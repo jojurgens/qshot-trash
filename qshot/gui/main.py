@@ -457,7 +457,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def setProject(self, project=None, setPage=True):
 		self.pageLoader.setProject(project, setPage)
 
-	def setPage(self, pageType, project=None, setProject=True, 
+	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            processEvents=None, select_initial_entity=None, called_from='MainWindow'):
 		kwargs = locals().copy(); del(kwargs['self'])
@@ -848,7 +848,7 @@ def main(exec_=True, show=None, args=None):
 class PageLoader(object):
 	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
 	def __init__(self, window):
-		self.w = window	
+		self.w = window
 		self.history = []
 		self.history_current = 0
 
@@ -900,7 +900,7 @@ class PageLoader(object):
 		w.signal_project_changed.emit(project)
 
 
-	def setPage(self, pageType, project=None, setProject=True, 
+	def setPage(self, pageType, project=None, setProject=True,
 	            called_from='PageLoader', addToHistory=True, **kwargs):
 		"""Now, THIS is the way to do it"""
 		if called_from=='PagesMenu':

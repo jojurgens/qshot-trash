@@ -659,7 +659,9 @@ def find_versions(shot, step, projectpaths=None, db_versions=None):
 
 	return version
 
-
+if __name__=='__main__':
+	pp = ProjectPaths('amnesty_international', seqname='q001.0', projectdir='P:/Amnesty_international')
+	pp.get('animdir', shotname='q001.0_s002.0').startfile()
 
 ##	if check_exists and not PATH(path).exists():
 ##		path = '{projectdir_}/assets/'

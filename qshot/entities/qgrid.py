@@ -7,6 +7,7 @@ import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth
+import qshot.lib.helpers as h
 
 # merge w project.ProjectDelegate
 # deprecate identical class in task_cell
@@ -189,7 +190,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 		if not status_code:
 			self.value, self.value_display, self.value_sort = '','',''
 		self.pixmap = ''
-	
+
 		entity_type = self._rowSourceData['entity_type']
 		projectname = self._rowSourceData['projectname']
 		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
@@ -231,7 +232,7 @@ class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	#column_config = StatusColumn()
+	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 
@@ -399,6 +400,26 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 			self.value_grouping = 'None'
 		else:
 			self.value_display = self.value_grouping = str(self.value)
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+
+
+class DateCell(qshot.qgrid.data.Cell):
+	_icons = qshot.config_tasks.STATUSES._icons
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		if self.value:
+			datestr = self.value.strftime('%d %B')
+			self.value_display = datestr
+		else:
+			self.value_display = ''
+
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data

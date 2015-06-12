@@ -267,6 +267,8 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
+		import qshot.loggers
+		qshot.loggers.LOGGING = True
 		os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
 
 	def show_shell(self, *x):

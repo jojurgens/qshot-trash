@@ -279,7 +279,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	if '%' in path_filmstrip:
 		path_filmstrip = path_filmstrip % w
 
-	if 'solan' in pth['source']:
+	if pth and 'solan' in pth['source']:
 		# goddamn aspect ratio - i give up
 		##	if 'comp' in pth['source']:
 		##		for i,f in enumerate(frames):
@@ -363,7 +363,7 @@ def do_filmstrip_lalala(projectname,
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
-		if CONFIG.IS_DEV2: # monkey brain, use catch errors
+		if CONFIG.IS_DEV2 == 2978398348738783: # monkey brain, use catch errors
 			Version__create_thumbnail_and_filmstrip(v,
 			                                        refresh=refresh,
 			                                        print_=print_,

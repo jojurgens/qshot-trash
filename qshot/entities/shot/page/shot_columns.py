@@ -429,13 +429,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
-			task_column = task_cell.TaskSummaryColumn('task:'+step,
-						                    step.capitalize(),
-						                    editable = False,
-						                    width = width,
-			                                columnGroup = 'Tasks',
-						                    step = step,
-						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
+			task_column = task_cell.TaskSummaryColumn(step)
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):

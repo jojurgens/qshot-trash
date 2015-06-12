@@ -29,8 +29,8 @@ class ViewContextMenu(QtGui.QMenu):
 	signal__reload_data = QtCore.pyqtSignal()
 	signal_command = QtCore.pyqtSignal(str, object)
 
-	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
-	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
+	signal_set_task_value = QtCore.pyqtSignal(dict)
+	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 	show_error = QtCore.pyqtSignal(unicode, unicode) #$  decrepating; replace with signal_show_message
 
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
@@ -220,7 +220,7 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
-		columnName = self.first.columnConfig.niceName
+		columnName = self.first.columnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 		                self.SHOW_HISTORY_FUCK_YEAH_column)
 
@@ -537,10 +537,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def selectedEntities(self):
 		if self.selected:
 			return [x.sourcedata for x in self.selected]
-	
+
 	def firstEntity(self):
 		if self.first:
-			return self.first.soucedata 
+			return self.first.soucedata
 		return {}
 
 
@@ -651,7 +651,9 @@ class CopyMenu(QtGui.QMenu):
 		                checkable=True, checked=self.useSelectedRows)
 		a2 = makeAction(self, 'Use All Rows',
 		                lambda *x: self.setUseSelectedRows(False),
-		                checkable=True, checked=not self.useSelectedRows)
+		                checkable=True,
+		                checked=not self.useSelectedRows,
+		                enabled = False)
 		self.copyOptions = QtGui.QActionGroup(self, exclusive=True)
 		self.copyOptions.addAction(a1)
 		self.copyOptions.addAction(a2)
@@ -699,9 +701,10 @@ class CopyMenu(QtGui.QMenu):
 				columns.append(c)
 		headers = [c.niceName for c in columns]
 		codes = [c.code for c in columns]
-		rows = []
 
-		for row in self.getData():
+		sourceData = self.getData()
+		rows = []
+		for row in sourceData:
 			data = []
 			for c in codes:
 				if c not in row:
@@ -717,33 +720,22 @@ class CopyMenu(QtGui.QMenu):
 					elif isinstance(value, basestring):
 						value = value.replace('"',r'\"')
 						try:
-							value = '"'+value.decode('latin1')+'"'#.encode('utf8')
+							value = u'"%s"' % value
 						except:
-							value = '#DECODE ERROR#'
+							from qshot.lib.helpers import unicode_hack
+							value = u'"DECODE ERROR %s"' % unicode_hack(value)
 						#value = unicode(value, 'utf8', "strict")
 					else:
 						value = '"%s"' % value
 				data.append(value)
 			rows.append(data)
 
-##		import qshot.lib.prettytable
-##		table = qshot.lib.prettytable.PrettyTable(headers)
-##		for row in rows:
-##			table.add_row(row)
-
 		text = ['\t'.join(headers)]
-		for row in rows:
-			text.extend(['\t'.join(row) for row in rows])
+		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
 		self.setClipBoard(text)
-##		print table
-		f = Path(__file__).parent / 'kuk.txt'
-		Path.write
-		f.write(text, 'latin1')
 
-
-		#columns = [c for c in columnList.getVisibleColumns()]
-		#self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
+		self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
 
 	def copySqlCommand(self, *x):
 		ids = [x['id'] for x in self.getData()]
@@ -857,7 +849,7 @@ class CopyMenu(QtGui.QMenu):
 		pos = self.mapTo(view, self.pos())
 		view.showPopupMessage(message,
 		                      showWhileMouseDown = False,
-		                      timeout = 1000)
+		                      timeout = 2000)
 
 
 

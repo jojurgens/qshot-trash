@@ -185,7 +185,6 @@ class NoteWidget(QtGui.QWidget):
 		self.__debug('')
 		"""This is attached to the parent window"""
 		self.noteHeaderWidget = QtGui.QWidget(self)
-		#self.noteHeaderWidget.setStyleSheet('background-color:pink')
 		layout = QtGui.QHBoxLayout(self.noteHeaderWidget)
 		self.noteHeaderWidget.setContentsMargins(0,0,0,0)
 		layout.setContentsMargins(0,0,0,0)
@@ -195,7 +194,7 @@ class NoteWidget(QtGui.QWidget):
 		self.title_label.setFixedHeight(30)
 		self.title_label.setAlignment(Qt.AlignCenter)
 		font = QtGui.QFont()
-		font.setPointSize(10)
+		font.setPointSize(9)
 		font.setBold(True)
 		self.title_label.setFont(font)
 

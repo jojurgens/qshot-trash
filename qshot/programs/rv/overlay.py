@@ -3,9 +3,9 @@ import qshot.lib.helpers as h
 import json
 
 FONT_SIZES = {
-    'medium': ['0.0017', '0.04'],
-    'small':  ['0.0013', '0.034'],
-    'tiny':   ['0.001', '0.025']
+    'medium': [0.0017, 0.04],
+    'small':  [0.0013, 0.034],
+    'tiny':   [0.001,  0.025]
 }
 SIZE = 'tiny'
 # width: 0 is middle of screen, knutsen 0.925 is outer edge
@@ -38,8 +38,10 @@ class Huds(object):
 		self.step = self.version.get('step')
 		self.task = {}
 
+
 		if 'qshot.sql.model.Take' not in str(type(self.entity))\
-		   and 'tasks' in self.entity:
+		   and 'tasks' in self.entity\
+		   and isinstance(self.entity['tasks'], list): # 2.3.8 maybe sometimes it's text?
 			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
 			self.task = self.task[0] if self.task else {}
 

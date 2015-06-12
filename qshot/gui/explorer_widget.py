@@ -280,7 +280,7 @@ class ExplorerWidget(QtGui.QWidget):
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
 
-		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)		
+		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
@@ -300,9 +300,10 @@ class ExplorerWidget(QtGui.QWidget):
 		self.spacer.hide()
 
 	def chdir(self, path, showHideWidgets=True):
-		self.__debug('CHDIR '+path)
 		if not path:
+			self.__debug('CHDIR abort - no path')
 			return False
+		self.__debug('CHDIR '+path)
 		# qvisten specific
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
@@ -583,7 +584,7 @@ class ToolBar(QtGui.QToolBar):
 		self.__debug('set_button_visibility %s'%entity_type)
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
-	
+
 		if entity_type == 'Asset':
 			self.dev_checkBox.setEnabled(True)
 			self.dev_checkBox.setText('dev')
@@ -596,7 +597,7 @@ class ToolBar(QtGui.QToolBar):
 			self.dev_checkBox.setMaximumWidth(1)
 		else:
 			return
-	
+
 		select = self.selected_buttons[entity_type]
 		try:
 			self.setCheckState(self.buttons2[entity_type][select], True)
@@ -612,7 +613,7 @@ class ToolBar(QtGui.QToolBar):
 			if butt is not checked_button:
 				butt.blockSignals(True)
 				butt.setChecked(False)
-				butt.blockSignals(False)	
+				butt.blockSignals(False)
 			checked_button.blockSignals(True)
 			checked_button.setChecked(True)
 			checked_button.blockSignals(False)

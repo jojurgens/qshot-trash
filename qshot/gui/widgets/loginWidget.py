@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.icons as qicons
+import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find

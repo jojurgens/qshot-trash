@@ -77,10 +77,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		makeAction(xmenu, "Export Quicktime...",
 		           lambda: self.showExportMovieWindow(),
 		           icon = qicons2.apps.quicktime)
-		makeAction(xmenu, "Batch Export Quicktime (comp)",
+		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
 		           lambda: self.batchExportMovies('comp'),
 		           icon = qicons2.apps.qube)
-		makeAction(xmenu, "Batch Export Quicktime (render)",
+		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
 		           lambda: self.batchExportMovies('render'),
 		           icon = qicons2.apps.qube)
 

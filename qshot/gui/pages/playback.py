@@ -246,7 +246,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		if parent.project['code']=="solan2":
 			self._actions_dragonTakes()
-			self._actions_matte()	
+			self._actions_matte()
 
 		self._actions_overlay()
 		self.addSeparator()

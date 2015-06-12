@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import sys
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -147,8 +147,10 @@ class PageLayout(qWidget):
 		self.__debug('')
 		self.main_layoutX = qHBoxLayout(self, 'main_layoutX')#.main_layoutX
 
-		if self.config_page['main_area_tabs_for_fucks_sake']\
-		   and not self.config_page['is_subtab']:
+		if (self.config_page['main_area_tabs_for_fucks_sake']\
+		   and not self.config_page['is_subtab'])\
+		   or (self.config_page['page_type']=='Asset'
+		       and self.config_page['projectname']=='hakkebakke'):
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.shitTab = ShitTab(self, self.config_page['name']+'/shitTab')
@@ -181,6 +183,7 @@ class PageLayout(qWidget):
 
 		if WITH(self.kakkakak):
 			if _MAIN_AREA_TABS:
+				# make a tab around whole page area, including botton and right panels
 				self.main_tabWidget = makeWidget(QtGui.QTabWidget, self,
 				                                 'main_tabWidget-3434',
 				                                 self.kakkakak)
@@ -328,22 +331,11 @@ class PageLayout(qWidget):
 		else:
 			self._splitter_center__top_layout.addLayout(self.grid_mainLayout)
 
-	def insert_details_tab(self, page_type, widget):
-		#if page_type=='Asset':
-		#self.entity_details = AssetDetails(self)
-		self.shitTab.addTab(widget, page_type+' Details')
-		self.shitTab.setTabIcon(1, qicons.gui.form.getQIcon())
-##			else:
-##				import qshot.gui.ui.shot_page_ui as shot_page_ui
-##				self.entity_details = QtGui.QWidget()
-##				form = shot_page_ui.Ui_Form()
-##				form.setupUi(self.entity_details)
-##
-##				self.shitTab.addTab(self.entity_details,
-##					                self.config_page['page_type']+' Details')
-
-			#self.shitTab.setTabsClosable(True)
-			#self.shitTab.tabBar().tabButt
+	def insertMainTab(self, widget, label, icon):
+		self.shitTab.addTab(widget, label)
+		self.shitTab.setTabIcon(1, icon)
+		if 'maya' in sys.executable.lower():
+			widget.hide()
 
 
 ##	def __add_views(self, parent):
@@ -493,12 +485,12 @@ class SidebarWidget(qWidget):
 			#self._sidebar_layout.addLayout(qHbox)
 			qHbox.setContentsMargins(*SPACE_AROUND_SEARCHBOX) # searchField area
 
-			
+
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SideBarWidget, but then they're connected to the sidebar by
 			# entity_page._build_sidebar()
 			self.searchButton_UGLY = SearchIconButton(self)
-			
+
 			TIP(self, 'SearchIconButton:af212')
 			qHbox.addWidget(self.searchButton_UGLY)
 
@@ -563,7 +555,7 @@ class SidebarWidget(qWidget):
 
 
 class SearchIconButton(QtGui.QPushButton):
-	def __init__(self, parent):		
+	def __init__(self, parent):
 		super(SearchIconButton, self).__init__(parent)
 		self.setMaximumWidth(16)
 		self.setMaximumHeight(16)
@@ -577,21 +569,21 @@ class SearchIconButton(QtGui.QPushButton):
                     subcontrol-origin: padding;
                     subcontrol-position: right bottom;
                     left: 116px;
-                }""") 
+                }""")
 
 
 class UrlMenu(QtGui.QMenu):
 	copyLink_all = QtCore.Signal()
 	copyLink_selected = QtCore.Signal()
 	pasteLink = QtCore.Signal()
-	def __init__(self, parent):		
+	def __init__(self, parent):
 		super(UrlMenu, self).__init__(parent)
 		import qshot.qt.qthelpers as qth
 		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
 		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
 
-		
+
 
 if __name__=='__main__':
 	def demo():

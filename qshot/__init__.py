@@ -22,9 +22,9 @@ HOSTNAME = _socket.gethostname().lower()
 def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
-from qshot.startup import (EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION, 
+from qshot.startup import (EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION,
                            get_environment, _set_session_data, _save_session_info,
-                           _update_session_info)                           
+                           _update_session_info)
 
 if EXECUTABLE == 'maya':
 	_startup.maya_startup()
@@ -114,6 +114,16 @@ def catch_errors(func):
 			except Exception as err:
 				print 'CAUGHT ERROR: '+repr(err)
 				return
+		return res
+	return wrapper
+
+def catch_errors2(func):
+	def wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
+			print 'CAUGHT ERROR: '+repr(err)
+			return
 		return res
 	return wrapper
 
@@ -234,19 +244,30 @@ def _pprintTooltip(widget, data, hello):
 
 def __SESSION():pass
 
-def get_page_module(page_type, projectname, what):
+##def get_module(what, page_type, projectname, default):
+##	return get_page_module(page_type, projectname, what,
+
+def get_page_module(page_type, projectname, what, default=None):
 	import imp
 	page_type = page_type.lower()
 	if page_type=='mytasks':
 		page_type = 'task'
-##	project_override_dir = (qshot.rootdir + '/projects/%s/gui/pages/%s'\
-##	                        % (page_type, projectname))
-##	default_module_name = None
 
-##	if Path(project_override_dir, what + '.py').exists():
-##		modules = imp.find_module(what, [project_override_dir])
-##		override_module = imp.load_module(what, *modules)
-##		return override_module
+	# Look in qshot/projects/gui for an override module.
+	# This is only on a page by page basis at this point; for example, we can
+	# have a file named asset_entitytab in order to override the EntityTabs on
+	# the asset page; but we can't override the EntityTabs for every page in the
+	# current project
+	project_override_dir = (rootdir + '/projects/%s/gui' % projectname)
+	module_name = '%s_%s' % (page_type, what)
+	if Path(project_override_dir, module_name+'.py').exists():
+		key = '%s-%s' % (projectname, module_name)
+		if key in MODULES:
+			return MODULES[key]
+		module = imp.load_module(module_name,
+		                         *imp.find_module(module_name, [project_override_dir]))
+		MODULES['%s-%s' % (projectname, module_name)] = module
+		return module
 
 	module = None
 	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
@@ -260,9 +281,14 @@ def get_page_module(page_type, projectname, what):
 		module = imp.load_module(module_name,
 		                         *imp.find_module(page_type+'_'+what, [shitdir]))
 		MODULES[module_name] = module
+	if not module:
+		return default
 	return module
 _get_page_module = get_page_module
 
+
+if __name__=='__main__':
+	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
 
 USER_SIGNATURES = {
 	'even':   'eho',

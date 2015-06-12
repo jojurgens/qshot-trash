@@ -159,6 +159,7 @@ class Column(DictMixin):
 	    'grouping': True,
 	    'columnGroup': None,
 	    'hidden': False,
+	    'private': False,
 	    'width': 50,
 	    'datatype': 'text',
 	    'icon': '',
@@ -186,39 +187,72 @@ class Column(DictMixin):
 	    'showMenuOnDoubleClick': False,
 	    'draggable': False
 	}
-
+	"""
+	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"
+	"""
 	_defaults = {}
 
 	def __init__(self,
 	             code=None,
-	             nicename=-1,
-	             datatype=-1,
-	             editable=-1,
+	             nicename=qshot.NO_VALUE,
+	             datatype=qshot.NO_VALUE,
+	             editable=qshot.NO_VALUE,
 	             gridConfig=None,
 	             **kwargs):
 		args = dict((k,v) for k,v in locals().items() \
-		            if v!=-1 and k in ('code', 'nicename', 'datatype',
-		                               'editable', 'gridConfig'))
-		kwargs.update(args)
+		            if v not in (None,-1,'',qshot.NO_VALUE) \
+		            and k in ('code', 'nicename', 'datatype',
+		                      'editable', 'gridConfig'))
+		#kwargs.update(args)
 		self.gridConfig = gridConfig
+		self.columnType = self.__class__.__name__
+		if self.columnType == 'TaskCodeColumn':
+			self
 
-		if not nicename:
-			kwargs['nicename'] = self._get_nicename(code)
 
 		self.__dict__ = self._global_defaults.copy()
+		if 'name' in self._defaults and 'code' not in self._defaults:# goddamn stupidity
+			self._defaults['code'] = self._defaults['name']
+		elif 'name' in self._defaults and 'code' in self._defaults:
+			assert self._defaults['code'] == self._defaults['name']
+
 		self.__dict__.update(self._defaults.copy())
+
+		# Some defaults may override passed values when we just do dict update,
+		# so make sure they're set correctly
+		if code not in (None,-1,'',qshot.NO_VALUE):
+			self.code = code
+		self.name = self.code # goddamn stupidity
+
+		if nicename not in (None,-1,'',qshot.NO_VALUE):
+			self.nicename = nicename
+		elif not self.nicename:
+			self.nicename = self._get_nicename(self.code)
+
+		if datatype not in (None,-1,'',qshot.NO_VALUE):
+			self.datatype = datatype
+		if editable not in (None,-1,'',qshot.NO_VALUE):
+			self.editable = editable
+		if not hasattr(self, 'code'):
+			if not self.name:
+				raise qshot.ArgumentError('code/name missing in column definition')
+			self.code = self.name
+
 		self._CODE = code
 		for k, v in kwargs.items():
 			# cant do self.__dict__.update(kwargs), because passed callables
 			# aren't included for some reason
 			setattr(self, k, v)
 
-		if not self.code:
-			self.code = self.name
-		else:
-			self.name = self.code
-
-		self.niceName = kwargs.get('nicename', kwargs.get('niceName', self._get_nicename(self.code)))
+##		if not self.code:
+##			raise Exception('faen heller')
+##		if not self.nicename:
+##			raise Exception('faen heller')
+####			self.code = self.name
+####		else:
+####			self.name = self.code
+####
+####		self.niceName = kwargs.get('nicename', kwargs.get('niceName', self._get_nicename(self.code)))
 
 
 	def _get_nicename(self, name): # not touched
@@ -371,7 +405,23 @@ class ColumnList(DictMixin):
 	def getAll(self):
 		self.__debug('')
 		return self.getColumns(hidden=False)
+	"""
+	private columns fail
+	def getColumns(self, hidden=False, private=False):
+		self.__debug('')
+		columns = []
+		for c in self._columns_:
+			if not hidden and c.hidden:
+				continue
+			if not private and c.private:
+				continue
+			columns.append(c)
+		return columns
 
+	def getColumnNames(self, hidden=True, private=False):
+		self.__debug('')
+		return [c['name'] for c in self.getColumns(hidden, private)]
+	"""
 
 	def getColumns(self, hidden=False):
 		self.__debug('')

@@ -181,13 +181,34 @@ class GalleryStatuses(Statuses):
 
 # ------------------------------------------------------------------------------
 
-class Step(Status):
+class Step(str):
 	entity_type = 'Step'
 	STEP_IDS = 0
-	def __init__(self, code):
-		self.code = code
-		self.name = code.capitalize()
-		self.icon =  get_step_icon(code)
+	def __new__(class_, step):
+		if isinstance(step, dict):
+			code = step['code']
+		else:
+			code = step
+		return str.__new__(class_, str(step))
+
+	def __init__(self, step):
+		if isinstance(step, dict):
+			self.code = step['code']
+			self.name = step['name']
+			self.substep = step.get('substep', False)
+			self.parent_step = step.get('parent_step', None)
+			if step:
+				self.__dict__.update(step)
+		else:
+			self.code = step
+			self.name = step.capitalize()
+			self.substep = False
+			self.parent_step = None
+
+		if self.substep:
+			self.icon =  get_step_icon(self.parent_step)
+		else:
+			self.icon =  get_step_icon(self.code)
 
 		self.id = self.__class__.STEP_IDS
 		self.weight = self.__class__.STEP_IDS
@@ -197,6 +218,23 @@ class Step(Status):
 	def qicon(self):
 		from qshot.qt import QtGui
 		return QtGui.QIcon(self.icon)
+
+	def __repr__(self):
+		return self.code
+	__str__ = __repr__
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	def __add__(self, other):
+		return str.__add__(self.code, other)
+
+	def __radd__(self, other):
+		return str.__add__(other, self.code)
+
 
 class Steps(sdict):
 	class NoneStep(object):
@@ -251,6 +289,9 @@ class Steps2(Steps):
 	              'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
 	              'john_wright','pedri','semafor']
 	}
+	def __init__(self, *args, **kwargs):
+		print 'Deprecated Steps2'
+		super(Steps2, self).__init__(*args, **kwargs)
 
 	def get(self, entity_type):
 		jaddajadda_fix_this = []
@@ -286,6 +327,8 @@ class Steps3(Steps):
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=-1, playable=False):
+		if projectcode == 'projectcode' and entity_type=='Asset':
+			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
 			return []
 		if projectcode:
@@ -296,14 +339,27 @@ class Steps3(Steps):
 			if not steps:
 				steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
 
+##			if projectcode == 'hakkebakke' and entity_type=='Asset':
+##				return self.get_NEW_steps(entity_type, steps, playable)
+
 			steps_cleaned = []
-			for code in steps:
-				st = self[entity_type].get(code)
-				if st:
-					steps_cleaned.append(st)
+			for entry in steps:
+				if isinstance(entry, dict):
+					code = entry['code']
+					step_instance = self[entity_type].get(code)
+					if step_instance:
+						steps_cleaned.append(step_instance)
+					else:
+						unknown_step = Step(entry)
+						steps_cleaned.append(unknown_step)
 				else:
-					unknown_step = Step(code)
-					steps_cleaned.append(unknown_step)
+					code = entry
+					st = self[entity_type].get(code)
+					if st:
+						steps_cleaned.append(st)
+					else:
+						unknown_step = Step(code)
+						steps_cleaned.append(unknown_step)
 			steps = steps_cleaned
 
 		else:
@@ -323,6 +379,28 @@ class Steps3(Steps):
 				                % (st, str(type(st)).split("'")[1].split("'")[0]))
 
 		return steps
+
+	def get_NEW_steps(self, entity_type, steps, playable):
+		steps_cleaned = []
+		for step in steps:
+			code = step['code']
+			st = self[entity_type].get(code)
+			if st:
+				steps_cleaned.append(st)
+			else:
+				unknown_step = Step(code)
+				steps_cleaned.append(unknown_step)
+		steps = steps_cleaned
+
+		for st in steps:
+			if 'Step' not in str(type(st)):
+				raise TypeError('%s (%s) is not Step instance' \
+				                % (st, str(type(st)).split("'")[1].split("'")[0]))
+
+		return steps
+
+
+
 
 def get_task_link_type(task):
 	"""Stupid helper function. link_type should always be set on tasks (fix in reader)"""
@@ -350,25 +428,25 @@ def sort_tasks_by_step(entities):
 	return [sortdict[k] for k in sorted(sortdict.keys())]
 
 
-def get_steps(entity_type, projectname, playable=False):
-	if not entity_type and not projectname:
-		return STEPS.all()
-
-	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-	if steps is False:
-		return []
-	if not steps:
-		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
-	if playable:
-		steps = [s for s in steps if s in CONFIG.playable_steps]
-	return steps[:]
-
-
-def get_steps2(entity_type, projectname, playable=False):
-	steps = get_steps(entity_type, projectname, playable)
-	if steps is False:
-		return []
-	return [STEPS[st] for st in steps]
+##def get_steps(entity_type, projectname, playable=False):
+##	if not entity_type and not projectname:
+##		return STEPS.all()
+##
+##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+##	if steps is False:
+##		return []
+##	if not steps:
+##		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
+##	if playable:
+##		steps = [s for s in steps if s in CONFIG.playable_steps]
+##	return steps[:]
+##
+##
+##def get_steps2(entity_type, projectname, playable=False):
+##	steps = get_steps(entity_type, projectname, playable)
+##	if steps is False:
+##		return []
+##	return [STEPS[st] for st in steps]
 
 
 def get_steps3(entity_type, projectname, playable=False):
@@ -378,6 +456,8 @@ def get_steps3(entity_type, projectname, playable=False):
 	if steps is False:
 		return []
 	return steps
+get_steps = get_steps3
+get_steps2 = get_steps3
 
 def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
@@ -563,8 +643,16 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
-	all_steps  = get_steps('', '',  '')
+	#all_steps  = get_steps('', '',  '')
+	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
 
+	all_steps_4    = get_steps3('Asset', '',  '')
+	hakke_steps_4  = get_steps3('Asset', 'hakkebakke',  '')
+	print hakke_steps_4
+	print '+'+hakke_steps[0]
+	print hakke_steps[0] + '+'
+	print '%% %s' % hakke_steps[0]
+	print '[] {0}'.format(hakke_steps[0])
 	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
 	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
 	task_statuses_knutsen_rf_comp  = get_statuses('Task', 'knutsen_REFACTOR', 'comp')

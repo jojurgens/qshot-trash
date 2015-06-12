@@ -93,6 +93,7 @@ class Controller(QtCore.QObject):
 	             app_id_REFACTOR_2015 = None,
 		         data = None,
 		         columnConfig = None,
+	             config_page = None,
 
 		         # view arguments
 		         sortBy = '',
@@ -139,6 +140,8 @@ class Controller(QtCore.QObject):
 	             columnWidth_overrideShitbang = qshot.NO_VALUE,
 	             alwaysHideColumns = qshot.NO_VALUE,
 		         fiskeFett = qshot.NO_VALUE,
+
+	             **swallow
 		         ):
 		"""
 		:param dict columnWidth_overrideShitbang: Override default column widths.
@@ -173,6 +176,7 @@ class Controller(QtCore.QObject):
 		    'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
 			'sortable':   False,
 			'editable':   None,
+		    'config_page':config_page,
 		    'focusShit':  focusShit,
 
 			'delegates':  {

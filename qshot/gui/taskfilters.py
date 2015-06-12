@@ -6,7 +6,7 @@ import qshot.loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
-import qshot.gui.widgetss.statusCombo
+# wtf import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.widgets.combos as combos
@@ -46,7 +46,7 @@ class TaskFilters(QtGui.QWidget):
 
 		self.projectname = projectname
 		self.entity_type = entity_type
-		self.steps = steps or self.get_steps()
+		self.steps = steps or self.getSteps()
 		self.useBoringCombo = useBoringCombo
 		self.rows = {}
 
@@ -222,23 +222,25 @@ class TaskFilters(QtGui.QWidget):
 	def hasFilters(self):
 		return len(self.getCondition('has_filters'))>0
 
+	@qshot.catch_errors2
 	def getSettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
+		#qsettings.setValue('widgets///'+self.objectName(), {})
 		values = qsettings.value('widgets///'+self.objectName(), {})
-		for k,v in qsettings.value('widgets///'+self.objectName(), {}).items():
+
+		for k,v in values.items():
 			values[str(k)] = v # wtf
 		return values
 
-	def get_steps(self):
-		steps3 = qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
-		return [st.code for st in steps3]
+	def getSteps(self):
+		return qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
 
 	def saveSettings(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
-	#@qshot.catch_errors
+	@qshot.catch_errors2
 	def applySettings(self, settings=None): # TaskFilters
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()
@@ -285,7 +287,8 @@ class TaskFilterRow(QtGui.QWidget):
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 
 
-	def __init__(self, parent, entity_type, step, projectname, users, useBoringCombo=False, lazy=False):
+	def __init__(self, parent, entity_type, step, projectname, users,
+	             useBoringCombo=False, lazy=False):
 		super(TaskFilterRow, self).__init__(parent)
 		self._debug('')
 		self.DICT = self.__dict__
@@ -298,6 +301,12 @@ class TaskFilterRow(QtGui.QWidget):
 		self.is_not = False
 		self.setMouseTracking(True)
 		self.build()
+##		try:
+		self.setToolTip(step.name)
+		self.setStatusTip(step.name)
+##		except:
+##			self.setToolTip(step)
+##			self.setStatusTip(step)
 
 	def build(self):
 		self._debug('')
@@ -311,12 +320,15 @@ class TaskFilterRow(QtGui.QWidget):
 		self.icon.setFixedSize(16, 14)
 
 		img = qshot.config_tasks.get_step_icon(self.step).getQPixmap()
-		self.icon.setPixmap(img)
+		self.icon.setPixmap(self.step.icon.QPixmap)
 		layout.addWidget(self.icon)
 
 		# step label
 		self.label = sbwidgets._SecretClickLabel(self)
-		self.label.setText('%s  '% self.step.capitalize())
+		if hasattr(self.step, 'shortname'):
+			self.label.setText('%s  '% self.step.shortname)
+		else:
+			self.label.setText('%s  '% self.step.name)
 
 		self.label.setFixedSize(48, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)

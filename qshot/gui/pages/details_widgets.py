@@ -548,15 +548,21 @@ def setup_shot_completer(widget):
 
 class LayersToShoot(Qg.QWidget):
 	def load(self, shot_ids):
+		return
 		if not isinstance(shot_ids, (list, tuple)):
 			shot_ids = [shot_ids]
 		self.entity_page.current_shots = shot_ids
 
 		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
-		self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
+		try:
+			self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
+		except:
+			pass
 
 	def build(self, DADDY):
 		layout = Qg.QVBoxLayout(self)
+		layout.addWidget(Qg.QLabel('Take page build failwhale'))
+		return
 		self.setContentsMargins(0,0,0,0)
 		layout.setMargin(0)
 		self.DADDY = DADDY

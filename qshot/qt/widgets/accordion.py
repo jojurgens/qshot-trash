@@ -741,7 +741,6 @@ class AccordionWidget( QScrollArea ):
 ##			from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
 ##			self.flickCharm = FlickCharm()
 ##			self.flickCharm.activateOn(self)
-
 		self.setFrameShape( QScrollArea.NoFrame )
 		self.setAutoFillBackground( False )
 		self.setWidgetResizable( True )

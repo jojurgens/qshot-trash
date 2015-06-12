@@ -74,6 +74,8 @@ class PlayBlast(object):
 		elif 'solan2_animatic3' in p.sceneName():
 			self.projectname = 'solan2_animatic3'
 			self.step = 'anim'
+		elif 'amnesty_international' in p.sceneName().lower():
+			self.projectname = 'amnesty_international'
 		else:
 			raise Exception('Unknown project')
 
@@ -82,8 +84,13 @@ class PlayBlast(object):
 		from random import randint
 		self.rvpush_tag = str(randint(1000, 9999))
 
+		if self.projectname == 'amnesty_international':
+			projectdir = 'P:/Amnesty_international'
+		else:
+			projectdir = FEATURE+self.projectname
+
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
-		                               projectdir=FEATURE+self.projectname)
+	                               projectdir=projectdir)
 
 		# get shots from sequencer or use passed
 		if not shots:
