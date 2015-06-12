@@ -31,10 +31,10 @@ class AssetWindow(QtGui.QMainWindow):
 		super(AssetWindow, self).__init__(parent)
 		from qshot.gui.main_config import Config
 		self.config_global = Config(self)
-		self.page = Page(self, 
+		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = {'code': 'HACK SHIT', 'config': {}},
-		                 projectname = 'HACK SHIT',
+		                 project = {'code': 'hakkebakke', 'id':958, 'config': {}},
+		                 projectname = 'hakkebakke',
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)
 		self.page.build()
@@ -50,21 +50,21 @@ class AssetWindow(QtGui.QMainWindow):
 		import qshot.startup
 		#qshot.startup._save_session_info()
 		qshot.qt.launch.launch(cls, dark=True)
-	
+
 if __name__=='__main__':
 	import time
 	tm = time.time()
 	AssetWindow.launch()
 ##	from qshot.gui.main_config import Config
 ##	#app = QtGui.QApplication([])
-##	class AssetWindow(QtGui.QMainWindow):		
+##	class AssetWindow(QtGui.QMainWindow):
 ##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 ##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 ##	window = AssetWindow(None)
 ##	config = Config(window)
 ##	window.config_global = config
 ##	print config
-##	page = Page(window, 
+##	page = Page(window,
 ##	            app_id = ('qScripts', 'qShot_2.4'),
 ##	            project = {'code': 'HACK SHIT', 'config': {}},
 ##	            projectname = 'HACK SHIT',

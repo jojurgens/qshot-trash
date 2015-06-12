@@ -390,7 +390,7 @@ class _TaskSummaryMenu_base(object):
 		        'value': value, # need this for backward comp with grid.inject_task
 		        'values': {key: value}}
 		if multiple:
-			raise Exception('not tested')
+			#raise Exception('not tested')
 			args['values'] = multiple
 			self.parent_menu.signal_set_task_multiple_values.emit(args)
 		else:

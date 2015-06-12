@@ -1,6 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
 q = QtGui
-DRAW_OBJECTNAME = 1
+DRAW_OBJECTNAME = False
 
 class _Base(object):
 	def __init__(self,
@@ -22,7 +22,7 @@ class _Base(object):
 
 	             debugColor = 'green',
 	             **kwargs):
-		
+
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 
@@ -66,26 +66,26 @@ class _Base(object):
 			self._mouseOver = True
 			self.repaint()
 			print 'enterEvent'
-	
+
 		def leaveEvent(self, event):
 			q.QWidget.enterEvent(self, event)
 			self._mouseOver = False
 			self.repaint()
 			print 'leaveEvent'
-	
+
 		def paintEvent(self, event):
 			self.__class__.paintEvent(self, event)
 			if self._mouseOver:
 				r = self.rect()
 				x,y,w,h = r.x(),r.y(),r.width(),r.height()
 				painter = q.QPainter(self)
-		
+
 				color = q.QColor(self._debugColor)
 				pen = q.QPen(q.QColor('red'))
 				painter.setPen(pen)
 				painter.fillRect(r, color)
 				painter.drawRect(x,y,w-1,h-1)
-	
+
 				text = self.objectName() or self.__class__.__name__
 				fontColor = q.QColor(1,222,22)
 				painter.setPen(fontColor.toRgb())
@@ -140,7 +140,7 @@ class SpinBox(q.QSpinBox, _Base):
 
 
 class LineEdit(q.QLineEdit, _Base):
-	def __init__(self, parent = None, 
+	def __init__(self, parent = None,
 	             value = '',
 	             readOnly = False,
 
@@ -169,8 +169,8 @@ class LineEdit(q.QLineEdit, _Base):
 		self.setText(value)
 
 class DateEdit(q.QDateEdit, _Base):
-	def __init__(self, parent = None, 
-	             objectName = '', 
+	def __init__(self, parent = None,
+	             objectName = '',
 	             value = None,
 	             calendarPopup = False,
 	             clearable = False,
@@ -216,12 +216,12 @@ class DateEdit(q.QDateEdit, _Base):
 		if self._clearable:
 			self.active = True
 			self.lineEdit().repaint()
-		
+
 class PushButton(q.QPushButton, _Base):
 	def __init__(self, parent,
 	             text = '',
 	             icon = None,
-	             flat = False,	             
+	             flat = False,
 	             clicked = None,
 
 	             objectName = '',
@@ -244,15 +244,15 @@ class PushButton(q.QPushButton, _Base):
 		_Base.__init__(self, **args)
 		if clicked:
 			self.clicked.connect(clicked)
-		
+
 
 
 class FlatHoverButt2(PushButton):
 	def __init__(self, parent,
 	             text = '',
 	             icon = None,
-	             flat = True,	           
-	             clicked = None,             
+	             flat = True,
+	             clicked = None,
 
 	             objectName = '',
 	             minimumWidth = None,
@@ -287,11 +287,11 @@ if __name__=='__main__':
 	app = q.QApplication([])
 	def callback():
 		print 'CLICKED'
-	b = FlatHoverButt(None, text='Hello, shitbrain', flat=True, 
+	b = FlatHoverButt(None, text='Hello, shitbrain', flat=True,
                   styleSheet='color:blue', objectName='balle',
 	              clicked=callback)
 	#fb = FlatHoverButt(None, 'fittekule')
-	
+
 	b.show()
 ##	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
 ##	w1.setValue(QtCore.QDate.currentDate(), True)

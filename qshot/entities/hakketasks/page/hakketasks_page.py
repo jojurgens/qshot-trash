@@ -81,6 +81,23 @@ class HakkeWindow(QtGui.QMainWindow):
 ##		colorScheme.applyStyle(self.page.widget)
 
 
+
+
+def _updateTaskPanelOnSelectionChanged(mainPage, selected):
+	"""Update the task tab when selection is changed in pivot grid. Need custom
+	solution, since there is no correspondence between assets and rows"""
+	selected = dict((x.sourcedata['asset_id'],x.sourcedata) for x in selected)
+	if selected:
+		assets = [{'entity_type': 'Project',
+	               'id': task['asset_id'],
+	               'code': task['code'].split(':')[0],
+	               'project': task['project']}
+	              for task in selected.values()]
+		#assets = set(assets)
+		mainPage._loadManager.loadSubtabs(assets, None)
+	else:
+		mainPage.sub_tabs.clear()
+
 def window():
 	tm_build = time.time()
 	#

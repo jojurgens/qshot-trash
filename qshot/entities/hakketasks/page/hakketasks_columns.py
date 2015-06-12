@@ -47,7 +47,7 @@ class ColumnConfig(ColumnConfig):
         #colors = ['design':
 
         for step in get_steps3('Asset', 'hakkebakke'):
-            if ':' in step:
+            if ':' in step.code: # huh - if ':' in step includes 'puppet'
                 color = {
                     'design': designGreen,
                     'sculpt': sculptLilla,

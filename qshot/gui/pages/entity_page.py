@@ -115,11 +115,6 @@ class LoadManager(object):
 		if page.mainTabs.get('entityForm'):
 			page.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
 			                                 page.GRID._current_filters)
-##	if self.projectname in ('solan2','hakkebakke'):
-##			self.page.sidePanel.addTakeTab()
-
-
-
 class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
@@ -166,7 +161,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		self.setObjectName(self._NAME)
 
 
-
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
     'GridContextMenuX_module': qshot.gui.menus,
@@ -183,7 +177,6 @@ class EntityPage(object):
 	_column_config = None
 	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
-
 
 	if CONFIG.NEW_WIDGETNAME_HACKS:
 		_PAGES_BY_NAMES = {}
@@ -413,13 +406,6 @@ class EntityPage(object):
 			gridConfig['enableDragXXX'] = True
 		gridConfig['config_page'] = config_page
 
-
-##		# Some extra settings to make things easier to locate in the code
-##		config_page.update({
-##		    'subTabs_hideSidebar': config_page['has_sidebar'] and config_page['is_ subtab'],
-##		    'subTabs_hideSubtabs': config_page['has_subtabs'] and config_page['is_ subtab'],
-##		    'subTabs_hideDetails': config_page['has_details'] and config_page['is_ subtab']})
-
 		self.config_page = config_page
 
 	def _import_module(self, what, default=None):
@@ -483,7 +469,6 @@ class EntityPage(object):
 		config = self.config_page
 		pg = self.page_layout
 
-# 2.3.8 conflict:
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
@@ -809,9 +794,9 @@ class EntityPage(object):
 	def _addShitTab(self):
 		self.__log.debug('')
 		what = 'taskApproval'
-		def on_hakkeTab_selectionChanged_hoho(mainTabPage, selected):
-			import qshot.scratch as scratch; reload(scratch)
-			return scratch.on_hakkeTab_selectionChanged_hoho(mainTabPage, selected)
+		def _updateTaskPanelOnSelectionChanged(mainTabPage, selected):
+			import qshot.entities.hakketasks.page.hakketasks_page as hakketasks_page; reload(hakketasks_page);print 'reload hakketasks_page'
+			return hakketasks_page._updateTaskPanelOnSelectionChanged(mainTabPage, selected)
 
 		def lazy_build(what, _JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
@@ -823,7 +808,7 @@ class EntityPage(object):
 			self.mainTabs[what] = None
 			widget.load()
 			widget.widget.signal_after_view_selection_changed_DATA.connect(
-			    lambda hakkePage, view, slected: on_hakkeTab_selectionChanged_hoho(self, slected))
+			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self, slected))
 			return widget
 
 		lazy = LazyWidget(self.widget, lambda: lazy_build(what))

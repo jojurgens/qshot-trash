@@ -33,25 +33,6 @@ from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot._config as QCONFIG
 import qshot.icons2 as qicons2
 
-def on_hakkeTab_selectionChanged_hoho(mainTabPage, selected):
-##	# goddamn hack - EntityTabs (and Notes) belong to main Asset page, so find
-##	# corresponding asset rows and just load stuff for them
-##	assets = dict((a['id'],a) for a in mainTabPage.ENTITY_LIST2)
-##	matching_assets = []
-##	for x in selected:
-##		matching_assets = assets[x['asset_id']
-	selected = dict((x.sourcedata['asset_id'],x.sourcedata) for x in selected)
-	if selected:
-		assets = [{'entity_type': 'Project',
-		           'id': task['asset_id'],
-		           'code': 't393u',
-			       'project': task['project']}
-			      for task in selected.values()]
-		#assets = set(assets)
-		mainTabPage._loadManager.loadSubtabs(assets, None)
-	else:
-		mainTabPage.sub_tabs.clear()
-
 ##import qshot.apps.qtray.launcher as launcher
 ##class QLaunch(launcher.QLaunch):
 ##	def __init__(self, *args, **kwargs):
