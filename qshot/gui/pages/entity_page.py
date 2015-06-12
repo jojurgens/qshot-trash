@@ -24,6 +24,7 @@ import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
+import qshot.gui.pages._stuff as _stuff
 LABELS = False
 
 
@@ -106,52 +107,11 @@ class LoadManager(object):
 ##			self.page.sidePanel.addTakeTab()
 
 
-
-class EntityPage_mainWidget(QtGui.QWidget):
-	# these are used for sure
-	# connected to slots on main window by QshotWindow.setup_pages
-	signal_go_to_project = pyqtSignal(object, bool)
-	signal_command = pyqtSignal(str, dict)
-
-	signal_view_selection_changed_DATA          = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_DATA    = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
-	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
-	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
-	signal_data_loaded = pyqtSignal(list)
-
-	signal_set_window_title = QtCore.pyqtSignal(str)
-	signal_set_url          = QtCore.pyqtSignal(dict)
-	signal_show_message     = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup  = QtCore.pyqtSignal(str, int)
-
-	# dont know anout these
-	kuk = pyqtSignal()
-	signal_got_sequence_list = pyqtSignal(list)
-	data_loaded              = pyqtSignal(list)
-	got_imseq                = pyqtSignal(unicode, unicode, unicode)
-	restore_defaults         = pyqtSignal()
-	show_panel               = pyqtSignal(str)
-	model_sorted             = pyqtSignal(int, int, str) # does nothing
-	switch_to = QtCore.pyqtSignal(str, list)
-
-	# belongs to VersionPage
-	load_media_from_versionpage   = QtCore.pyqtSignal(list)
-
-	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
-	_sig_recv_detailpage_updated  = QtCore.pyqtSignal(list)
-	TISSEFANT = QtCore.pyqtSignal()
-
-
-	def __init__(self, parent, page):
-		super(EntityPage_mainWidget, self).__init__(parent)
-		self.config_page = page.config_page# or self.__class__.__name__
-		self.page = page
-		self._NAME = page.objectName()+'/widget'
-		self.setObjectName(self._NAME)
-
+	def onControllerLoaded(self, sourcedata):
+		page = self.page
+		if page.mainTabs.get('entityForm'):
+			page.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
+			                                 page.GRID._current_filters)
 
 
 _DEFAULT_CLASSES = {
@@ -264,8 +224,7 @@ class EntityPage(object):
 		self._set_config(config_page, initialView, is_subtab, gridConfig)
 		# ----------------------------------------------------------------------
 
-
-		self.widget = EntityPage_mainWidget(parent, self)
+		self.widget = _stuff.EntityPage_mainWidget(parent, self)
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
