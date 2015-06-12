@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-
 import os, time
 import datetime
 # ------------------------------------------------------------------------------
@@ -1144,13 +1143,15 @@ UPDATE Take SET machine='' WHERE machine IS NULL;
 # ==============================================================================
 
 
-class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Task(_b.EntityBase,  DeclarativeBase,
+           _b.ProjectLink_mixin, _b.ShitbangColumns):
 	__tablename__ =  _cap('Task')
 
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
 
 	step        = sq.Column(sq.String(32), nullable=False)
+	parent_step = sq.Column(sq.String(32), nullable=False)
 	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), nullable=False)
@@ -1222,6 +1223,14 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return value.replace(',','.')
 		return value
 
+	@sq.orm.validates('step')
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and ':' in value:
+			self.parent_step = value.split(':')[0].strip()
+		else:
+			self.parent_step = value
+		return value
+
 ##	@sq.orm.validates('start_date', 'due_date')
 ##	def _validate_date(self, key, value):
 ##		if isinstance(value, dt.date) and not isinstance(value, dt.datetime):
@@ -1246,6 +1255,12 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+
+	"""hakke_date_hack #w181: Auto update custom date when str1 is changed"""
+	@sq.orm.validates('str1','str2','str3','str4','str5')
+	def _validate_worked(self, key, value):
+		setattr(self, 'datetime'+key[-1], dt.datetime.now())
+		return value
 """
 from qshot.sql.model import Shot, Task, sqh, func
 from sqlalchemy.orm import aliased

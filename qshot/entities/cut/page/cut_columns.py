@@ -216,6 +216,5 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                          columnGroup = 'Tasks',
 			                                          step = step,
 			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-			task_column.niceName = ''
 			task_column.nicename = ''
 			self._columns_config.insert(i, task_column)

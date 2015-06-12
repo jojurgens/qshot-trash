@@ -38,3 +38,4 @@ test_data
 /qshot/apps/solan_flask/static/storage
 trash/
 *.mpp
+/external/qube

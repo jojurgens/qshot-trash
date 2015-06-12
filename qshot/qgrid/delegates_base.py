@@ -90,7 +90,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	def setScheme(self, colors=None, dark=None, gradiated=None):
 		self.dark = 'dark' in qshot._color_scheme()
 		gridColors = config_gui.look['colors']['grid']
-		
+
 		self._CACHED_COLORS = {
 			  'rowVerticalSelect': Color2(gridColors['rowSelected']).hsvChange(0, 20, 0),
 			  'rowVerticalSelectDark': Color2(gridColors['rowSelected']).hsvChange(0, 20, 10),
@@ -508,8 +508,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			if columnCode not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
 				    columnCode: True,
-					'rowLight':        color,
-					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowLightRefactor':        color,
+					'rowDarkRefactor':         color.hsvChange(0, 0, -5),
 ##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
 ##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        color.hsvChange(0, 15, -10)

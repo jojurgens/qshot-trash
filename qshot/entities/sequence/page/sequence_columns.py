@@ -81,15 +81,20 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		for y, step in enumerate(steps):
 			headerIcon = config_tasks.get_step_icon(step)
-			if headerIcon:
-				headerIcon = headerIcon.getQPixmap()
-			task_column = TaskSummaryColumn('task:'+step,
-			                         step.capitalize(),
-			                         editable = False,
-			                         width = [66,30][SOLAN],
-			                         step = step,
-			                         hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
-			                         headerIcon = headerIcon)
+			#if headerIcon:
+			#	headerIcon = headerIcon.getQPixmap()
+			task_column = TaskSummaryColumn(step,
+						                    hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
+			                                #headerIcon = headerIcon.QPixmap,
+			                                width = [66,30][SOLAN],
+			                                 editable = False)
+##						'task:'+step,
+##			                         step.capitalize(),
+##			                         editable = False,
+##			                         width = [66,30][SOLAN],
+##			                         step = step,
+##			                         hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
+##			                         headerIcon = headerIcon)
 			_columns_config.insert(i+y, task_column)
 
 

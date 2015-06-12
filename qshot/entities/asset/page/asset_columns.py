@@ -7,7 +7,7 @@ from qshot.api.project import ProjectConfig
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
+import qshot.entities.task.page.task_cell as task_cell
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 IS_DEV = False
@@ -68,35 +68,13 @@ class PathCell(qshot.qgrid.data.Cell):
 	setGridDatax = set_data
 
 
-##		data = self._rowSourceData.get(self._columnConfig.code)
-##		self.value = data and data or ''
-##		self.value_sort = self.value
-##		self.value_display = self.value
-##
-##		img = self._icons.get(self._rowSourceData['link_type'])
-##		if img:
-##			self.pixmap = self.PIXMAP(img)
-##		else:
-##			self.pixmap = ''
-
-##class PathDelegate(BaseDelegate):
-##	#__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
-##
-##
-##	def paint(self, painter, option, index):
-##		'''Paints an icon on the left of the text'''
-##		import qshot.entities.task.page.scratch as scratch
-##		if QCONFIG.debug['reload_paint_task']:
-##			reloax(scratch)
-##		scratch.paint_path(self, painter, option, index)
-
-
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
+		self.projectname = projectname
 
-		_columns_config = [
+		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
@@ -161,106 +139,86 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
-		steps3 = config_tasks.get_steps3('Asset', projectname)
 
-		# find index of column after which we'll insert the task columns
-		insert = [i for i,x in enumerate(_columns_config) \
-		          if isinstance(x, (list, tuple)) and x[0]=='path_root'][0]
+		self.args = {
+		    'gridConfig': gridConfig or {},
+		    'no_grouping':  ['code', 'thumbnail','id','hack','path_ref'],
+		    'defaultColumnWidths': {'code': 126,
+		                            'description': 196,
+		                            'hack': 0,
+		                            'id': 30,
+		                            'path_ref': 184,
+		                            'path_root': 165,
+		                            'scenes': 70,
+		                            'scenes': 50,
+		                            'sequences': 56,
+		                            'shots': 50,
+		                            'subtype': 50,
+		                            'tag_str': 72,
+		                            'url': 72,
+		                            'technique': 50,
+		                            'thumbnail': 49,
+		                            'type': 50},
+		    'columns_hide': {},
+		    'tooltips': self._tooltips()
+		}
+		self.insert_task_columns('path_root')
+		self.do_that_thing()
 
-		for y, step in enumerate(steps3):
-			if step.icon:
-				headerIcon = step.icon.getQPixmap()
-			task_column = TaskSummaryColumn('task:'+step.code,
-			                                step.name,
-			                                editable = False,
-			                                width = 30,
-			                                step = step.code,
-			                                gridConfig = gridConfig,
-			                                headerIcon = headerIcon)
-			_columns_config.insert(insert+y, task_column)
+	def insert_task_columns(self, insert_after): # move to super- same as shotcols
+		steps = config_tasks.get_steps('Asset', self.projectname)
+		i = [i for i,x in enumerate(self._columns_config) \
+		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
+		for y, step in enumerate(steps):
+			if step in ('animatic','resize','denoise','offline'):
+				continue
+			i += 1
+			width = 66
+			if (self.projectname=='knutsen' and step=='block')\
+			   or step in ('xsheet','convert','editorial'):
+				width = 25
 
-		tooltips = {
-		    'path_root': ("""The Asset's root folder. <br><br>If the path is shown in
-		    grey, that means the asset folder couldn't be found on disk, and the path
-		    shown is simply the default one. <br><br>
-
-		    If the path is red, that means the folder is supposed to exist, but is
-		    missing. <br><br>
-
-		    To refresh the list of which folders that exist, shake your fist in the
-		    air"""),
-
-		    'path_ref': ("""The main Asset file that is used for referencing
-		    into animation scenes.
-
-		    <br><br>If the path is shown in grey, that means the file couldn't be
-		    found on disk, and the path shown is simply the default one. <br><br>
-
-		    If the path is red, that means the file is supposed to exist, but is
-		    missing. <br><br>
-
-		    To refresh the list of which files that exist, shake your fist in the
-		    air""") }
-		self._clean_tooltips(tooltips)
-
-		no_grouping = ['code', 'thumbnail','id','hack','path_ref']
-		columns_width = {'code': 126,
-				         'description': 196,
-				         'hack': 0,
-				         'id': 30,
-				         'path_ref': 184,
-				         'path_root': 165,
-				         'scenes': 70,
-				         'scenes': 50,
-				         'sequences': 56,
-				         'shots': 50,
-				         'subtype': 50,
-				         'tag_str': 72,
-				         'url': 72,
-				         'technique': 50,
-				         'thumbnail': 49,
-				         'type': 50}
-		columns_hide = {}
-
-		self.columns = []
-		columnconfig = []
-		for entry in _columns_config:
-			if isinstance(entry, (list,tuple)):
-				code, name, datatype, editable, config = entry
-
-				col = {
-					'code':     code,
-					'name':     code,
-					'grouping': code not in  no_grouping,
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
-				    'width':    columns_width.get(code, 50),
-					#'hidden':   config.get('hidden', False),
-					'tooltip':  tooltips.get(code, '')
-				}
-				if config:
-					col.update(config)
-				self.columns.append(col)
-			else:
-				if not isinstance(entry, qgrid_columns.Column):
-					raise TypeError(str(entry))
-				self.columns.append(entry)
-				if code in columns_width:
-					entry.width = columns_width[code]
-
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		self._add_auditing_columns()
+			task_column = task_cell.TaskSummaryColumn(step, width = 30)
+			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+			#	task_column.hidden = True
+			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
+				task_column.hidden = True
+			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
+			#	task_column.hidden = True
+			self._columns_config.insert(i, task_column)
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
 
-	def _clean_tooltips(self, tooltips):
-		for k, v in tooltips.items():
+	def _tooltips(self):
+		tips = {
+		    'path_root': ("""The Asset's root folder. <br><br>If the path is shown in
+		            grey, that means the asset folder couldn't be found on disk, and the path
+		            shown is simply the default one. <br><br>
+
+		            If the path is red, that means the folder is supposed to exist, but is
+		            missing. <br><br>
+
+		            To refresh the list of which folders that exist, shake your fist in the
+		            air"""),
+
+		    'path_ref': ("""The main Asset file that is used for referencing
+		            into animation scenes.
+
+		            <br><br>If the path is shown in grey, that means the file couldn't be
+		            found on disk, and the path shown is simply the default one. <br><br>
+
+		            If the path is red, that means the file is supposed to exist, but is
+		            missing. <br><br>
+
+		            To refresh the list of which files that exist, shake your fist in the
+		            air""")}
+
+		for k, v in tips.items():
 			v = v.replace('\n',' ').replace('\t', ' ')
 			while '  ' in v:
 				v = v.replace('  ', ' ')
-			tooltips[k] = v
-		return tooltips
+			tips[k] = v
+		return tips

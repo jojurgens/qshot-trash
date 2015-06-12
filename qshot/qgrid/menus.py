@@ -75,7 +75,7 @@ class ViewMenu(BaseMenu):
 
 	__logname = 'qshot.qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
-	
+
 	TIMING = qshot.loggers.TIMING['menu']
 
 	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
@@ -252,37 +252,37 @@ class ViewMenu(BaseMenu):
 			TCNF[key] = value
 			if key=='testScaling' and value is True:
 				TCNF['single'] = True
-				
-		qth.makeAction(self, 'Thumbnail Threading', 
+
+		qth.makeAction(self, 'Thumbnail Threading',
 		               lambda *x: setThumbnailOption('thread', not TCNF['thread']),
-		               checkable=True, 
+		               checkable=True,
 		               checked=TCNF['thread'])
-		qth.makeAction(self, 'Thumbnail Threading - MouseDown', 
+		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
 		               lambda *x: setThumbnailOption('mouseDown', not TCNF['mouseDown']),
-		               checkable=True, 
+		               checkable=True,
 		               checked=TCNF['mouseDown'])
-		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel', 
+		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel',
 		               lambda *x: setThumbnailOption('scrollWheel', not TCNF['scrollWheel']),
-		               checkable=True, 
+		               checkable=True,
 		               checked=TCNF['scrollWheel'])
 		self.addSeparator()
 
-		qth.makeAction(self, 'Debug Thumbnails: High Quality', 
+		qth.makeAction(self, 'Debug Thumbnails: High Quality',
 		               lambda *x: setThumbnailOption('quality', [Qt.IgnoreAspectRatio,
 		                                                         Qt.SmoothTransformation]),
 		               checkable=True, checked=len(TCNF['quality'])==2)
-		qth.makeAction(self, 'Debug Thumbnails: Low Quality', 
+		qth.makeAction(self, 'Debug Thumbnails: Low Quality',
 		               lambda *x: setThumbnailOption('quality', [Qt.IgnoreAspectRatio]),
 		               checkable=True, checked=len(TCNF['quality'])==1)
 
-		qth.makeAction(self, 'Debug Thumbnails: Scale', 
+		qth.makeAction(self, 'Debug Thumbnails: Scale',
 		               lambda *x: setThumbnailOption('scale', not TCNF['scale']),
 		               checkable=True, checked=TCNF['scale'])
 		self.addSeparator()
-		qth.makeAction(self, 'Debug Thumbnails: Test Image', 
+		qth.makeAction(self, 'Debug Thumbnails: Test Image',
 		               lambda *x: setThumbnailOption('testImage', not TCNF['testImage']),
 		               checkable=True, checked=TCNF['testImage'])
-		qth.makeAction(self, 'Debug Thumbnails: ToolTip', 
+		qth.makeAction(self, 'Debug Thumbnails: ToolTip',
 		               lambda *x: setThumbnailOption('tooltip', not TCNF['tooltip']),
 		               checkable=True, checked=TCNF['tooltip'])
 		self.addSeparator()
@@ -353,6 +353,7 @@ class ColumnsMenu(BaseMenu):
 
 	def __init__(self, parent, columns, title='', showRestoreAction=True):
 		super(ColumnsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.actions = {}
 		self.columns = columns
 		self.columnGroupMenus = {}
@@ -364,9 +365,6 @@ class ColumnsMenu(BaseMenu):
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 		members = []
-		def fistfuick(what, columns):
-			print what, columns
-			self.sig_showHideMultipleColumns.emit(what, columns)
 
 		def showHideAll(menu):
 			action1 = QtGui.QAction(menu)
@@ -374,16 +372,16 @@ class ColumnsMenu(BaseMenu):
 			action1.setText('Show All')
 			action2.setText('Hide All')
 			action1.triggered[bool].connect(
-	            lambda x, m=menu._MEMBERS: fistfuick('show', m))
+	            lambda x, m=menu._MEMBERS: self.sig_showHideMultipleColumns.emit('show', m))
 			action2.triggered[bool].connect(
-	            lambda x, m=menu._MEMBERS: fistfuick('hide', m))
+	            lambda x, m=menu._MEMBERS: self.sig_showHideMultipleColumns.emit('hide', m))
 			menu.addAction(action1)
 			menu.addAction(action2)
 			menu.addSeparator()
 
 		self._MEMBERS = []
 		showHideAll(self)
-
+		FITTENAG = []
 		for col in columns:
 			if col.get('private') or col['code']==' ':
 				continue
@@ -391,6 +389,8 @@ class ColumnsMenu(BaseMenu):
 			shitfuckers = {'main': []}
 			if col.get('columnGroup') not in (None, 'Main'):
 				colgroup = col.columnGroup
+				shitfuckers.setdefault(colgroup, {})
+				shitfuckers[colgroup][col.code] = col
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
 					menu._MEMBERS = []
@@ -403,6 +403,7 @@ class ColumnsMenu(BaseMenu):
 				menu = self.columnGroupMenus[colgroup]
 			else:
 				menu = self
+				shitfuckers['main'].append(col)
 
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(

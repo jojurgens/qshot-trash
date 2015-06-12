@@ -116,6 +116,16 @@ def catch_errors(func):
 		return res
 	return wrapper
 
+def catch_errors2(func):
+	def wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
+			print 'CAUGHT ERROR: '+repr(err)
+			return
+		return res
+	return wrapper
+
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
@@ -224,12 +234,20 @@ def userprefs(username=''): # nooooo
 
 def __SESSION():pass
 
+##def get_module(what, page_type, projectname, default):
+##	return get_page_module(page_type, projectname, what,
+
 def get_page_module(page_type, projectname, what, default=None):
 	import imp
 	page_type = page_type.lower()
 	if page_type=='mytasks':
 		page_type = 'task'
 
+	# Look in qshot/projects/gui for an override module.
+	# This is only on a page by page basis at this point; for example, we can
+	# have a file named asset_entitytab in order to override the EntityTabs on
+	# the asset page; but we can't override the EntityTabs for every page in the
+	# current project
 	project_override_dir = (rootdir + '/projects/%s/gui' % projectname)
 	module_name = '%s_%s' % (page_type, what)
 	if Path(project_override_dir, module_name+'.py').exists():
@@ -258,6 +276,9 @@ def get_page_module(page_type, projectname, what, default=None):
 	return module
 _get_page_module = get_page_module
 
+
+if __name__=='__main__':
+	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
 
 USER_SIGNATURES = {
 	'even':   'eho',

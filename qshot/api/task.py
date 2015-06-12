@@ -136,36 +136,25 @@ def update(tasks,
            start_date = -1,
            due_date = -1,
            user_records = None,
-           commit = True):
-	'''Helper function for updating multiple tasks at once.'''
+           commit = True,
+           **values):
+	'''Helper function for updating multiple tasks with the same values at once.'''
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
 	tasks = base.resolve_entities('Task', tasks)
-	#tasks = tasks or []
+	if values:
+		columns = m.Task.columns()
+		if any([x for x in values if x not in columns]):
+			message = ('Unknown column(s): '+\
+			         ', '.join([x for x in values if x not in columns]))
+			raise KeyError(message)
+
 	updated = []
-	#linked_entities = linked_entities or []
-
-	#if artist:
-	# TODO 2014-01
-	breakdown_hack = ''
-	if isinstance(artist, str) and 'Day' in artist:
-		# solan breakdown hack 986598
-		breakdown_hack = artist
-		artist = -1
-	elif artist not in (-1, None, []):
-		if isinstance(artist, basestring) and 'Tangseth' in artist:
-			artist = 'Oyvind Tangseth'
-		artist_record = base.resolve_user(artist, records=user_records)
-
 	for task in tasks:
-		if breakdown_hack:
-			# solan breakdown hack 986598
-			task.usernames = breakdown_hack
-			updated.append(task)
-
 		if artist != -1:
 			if artist not in (None,[]):
+				artist_record = base.resolve('User', artist)
 				if task.users == [artist_record]:
 					task
 				task.users = [artist_record] # fires off a lot of queries!
@@ -189,16 +178,15 @@ def update(tasks,
 
 		if not isinstance(status, basestring) and status not in (None,-1):
 			status = status['code']
-		set_value(task, 'status', status)
-		set_value(task, 'duration', duration)
-		set_value(task, 'bid_days', bid_days)
-		#set_value(task, 'duration_str', duration_str)
-		set_value(task, 'worked', worked)
-		set_value(task, 'progress', progress)
+
+		values.update({'status': status, 'duration': duration, 'bid_days': bid_days,
+		               'worked': worked,'progress': progress})
+		for k, v in values.items():
+			set_value(task, k, v)
 
 		# may 19
 		def set_date(task, key, value):
-			# todo: move to odel
+			# todo: move to model
 			# If given value is string, we need to convert it to datetime in order
 			# to calculate task_duration, even though SqlAlchemy can convert to datetime
 			# Actually, *should* we set duration?

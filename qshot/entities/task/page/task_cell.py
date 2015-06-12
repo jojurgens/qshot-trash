@@ -188,15 +188,8 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 class StepCell(StatusCell):
-	_lazy = True
-	_listOfShit = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_steps('', '',  ''))
-	_pixmaps = {}
 	def __init__(self, *args, **kwargs):
-		super(StepCell, self).__init__(*args, **kwargs)
-	def set_data(self):
-		super(StepCell, self).set_data()
-		self
+		raise Exception('sdklsdlksdl')
 
 
 class StepCell3(StatusCell):
@@ -205,27 +198,75 @@ class StepCell3(StatusCell):
 	_NOT_LAZY = True
 	_pixmaps = {}
 	_steps = {}
+	_hakkestepshack = None
 
 	def set_data(self):
 		entity_type = self._rowSourceData['entity_type']
+		columnCode = self._columnConfig['code']
 		if entity_type=='Task':
 			entity_type = self._rowSourceData['link_type']
 		elif entity_type == 'Note':
 			entity_type = self._rowSourceData['linked_entity_type']
 
-		data = self._rowSourceData.get(self._columnConfig.code)
-		self.value_display = self.value = self.value_sort = data or ''
-
-		if entity_type not in self._steps:
-			self._steps[entity_type] = dict((x.code,x)
-		                    for x in config_tasks.get_steps3(entity_type, ''))
-		step = self._steps[entity_type].get(data)
-		if step:
+		if self._rowSourceData['projectname']=='hakkebakke':
+			if not self._hakkestepshack:
+				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
+				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)
+			#if self._columnConfig.code == 'stepGroup':
+			#	step = self._rowSourceData['stepGroup']
+			#else:
+			step = self._rowSourceData[columnCode]
+			step = self._hakkestepshack.get(step)
+			#self.pixmap = step.icon.QPixmap
 			self.value_display = step.name
-			self.value_sort = str('%03d' % step.weight)
-			self.pixmap = QtGui.QPixmap(step.icon)
+			if ':' in step.name\
+			   and columnCode=='step':
+				name = step.name.split(':')[1].strip()
+				stepGroup = step.code.split(':')[0].strip()
+				self.value_display = name
+				self.pixmap = self._hakkestepshack[stepGroup].icon.QPixmap
+				#self._rowSourceData['stepGroup'] = stepGroup
+			else:
+				self.pixmap = step.icon.QPixmap
 
+			self.value = step.code
+			self.value_sort = '%03d' % step.weight
 
+		else:
+			data = self._rowSourceData.get(self._columnConfig.code)
+			self.value_display = self.value = self.value_sort = data or ''
+
+			if entity_type not in self._steps:
+				self._steps[entity_type] = dict((x.code,x)
+					            for x in config_tasks.get_steps3(entity_type, ''))
+			step = self._steps[entity_type].get(data)
+			if step:
+				self.value_display = step.name
+				self.value_sort = str('%03d' % step.weight)
+				self.pixmap = QtGui.QPixmap(step.icon)
+
+##class MainStep(qshot.qgrid.data.Cell):
+##
+##	def set_data(self):
+##		if self._rowSourceData['projectname']=='hakkebakke':
+##			if not self._hakkestepshack:
+##				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
+##				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)
+##				step = self._rowSourceData['step']
+##				step = self._hakkestepshack.get(step)
+##				#self.pixmap = step.icon.QPixmap
+##				self.value_display = step.name
+##				if ':' in step.name:
+##					name = step.name.split(':')[1].strip()
+##					stepGroup = step.code.split(':')[0].strip()
+##					self.value_display = name
+##					self.pixmap = self._hakkestepshack[stepGroup].icon.QPixmap
+##					self.value_display = stepGroup
+##				else:
+##					self.pixmap = step.icon.QPixmap
+##
+##				self.value = step.code
+##				self.value_sort = '%03d' % step.weight
 
 
 
@@ -251,11 +292,15 @@ class TaskCodeCell(StatusCell):
 
 
 class TaskLinkCell(TaskCodeCell):
+	"""Ugly hack to show name of asset/shot in Link column"""
 	_lazy = True
 	def set_data(self):
 		tm = time.time()
-
-		code = self._rowSourceData['code'].split('_')
+		code = self._rowSourceData['code'].split(':')[0]
+		code = code.split('_')
+		# hakkebakke asset task name hack
+		if ':' in code[-1]:
+			code[-1] = code[-1]
 		code = '_'.join(code[:-1])
 		self.value = self.value_sort = self.value_display = code
 
@@ -440,13 +485,38 @@ class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	_defaults = {
 	    'datatype': 'task',
-	    'name': 'task',
+	    #'name': 'task',
 	    'editable': False,
-	    'nicename': 'task',
+	    #'nicename': 'task',
 	    'cellClass': TaskSummaryCell,
 	    'cellDelegateClass': TaskSummaryDelegate,
 	    'cellContextMenu': task_menu.TaskSummaryMenu,
 	    'showMenuOnDoubleClick': True
 	}
-##	def __init__(self, *args, **kwargs):
-##		super(TaskSummaryColumn, self).__init__(*args, **kwargs)
+	def __init__(self, step, **kwargs):
+		kwargs.pop('width',None)
+		#hidden = kwargs.pop('hidden', step.substep)
+		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
+		                                        name = 'task:'+step.code,
+		                                        nicename = step.name,
+		                                        step = step.code,
+		                                        hidden = kwargs.pop('hidden', step.substep),
+		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
+		                                        width = [60,30][step.substep],
+		                                        #mapToDb = '',
+		                                        #datatype = 'task',
+				                                #editable = False,
+				                                #cellClass = TaskSummaryCell,
+				                                #cellDelegateClass = TaskSummaryDelegate,
+				                                #cellContextMenu = task_menu.TaskSummaryMenu,
+				                                #showMenuOnDoubleClick = True,
+				                                **kwargs)
+		stepdata = step.__dict__.copy()
+		del(stepdata['code'], stepdata['name'])
+		self.update(stepdata)
+		self.update(kwargs)
+		self.width = [60,30][step.substep]
+		#self.mapToDb = mapToDb
+		#self.name = self.code
+		#self.headerIcon = step.iconconfig_tasks.get_step_icon(step).getQPixmap()
+

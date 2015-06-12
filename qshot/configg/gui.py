@@ -69,11 +69,10 @@ def get_gui_config(page_type, project, what, **kwargs):
 		and page_type=='Shot' and project['code'] in ('solan2_animatic35','solan2_animatic2','solan2_animatic4'):
 		return True
 	if what=='main_area_tabs_for_fucks_sake':
-		what
-	if what=='main_area_tabs_for_fucks_sake'\
-	   and 'solan' in project['code']\
-	   and page_type=='Shot':
-		return True
+		return ('solan' in project['code']
+		        and page_type=='Shot')\
+		       or (project['code'] == 'hakkebakke'
+		           and page_type=='Asset')
 	return False
 
 grids = {

@@ -156,10 +156,6 @@ class Grid(object):
 		                  new_rows=select_rows)
 		self.current_load_id = time.time()
 
-# 2.4 dont set filters, lets see how it goes
-##		if filters==qshot.NO_VALUE:
-##			filters = {}
-
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()
@@ -173,9 +169,6 @@ class Grid(object):
 			self._load_progressively(self.page_type, filters,
 			                         emit_selection_changed=emit_selection_changed,
 			                         caller=_caller)
-##		elif self.page_type == 'Asset': # removed in 2.4
-##			self._load_progressively(self.page_type, filters,
-##			                         emit_selection_changed=emit_selection_changed)
 
 		else:
 			tm = time.time()
@@ -188,9 +181,6 @@ class Grid(object):
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
-
-##			elif self.page_type == 'Asset':
-##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
 
 			else:
 				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
@@ -714,15 +704,12 @@ class Grid(object):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
 
-		if CONFIG.INJECT:
-			self._after_data_changed(column['code'], value, changed_records)
-		else:
-			self.reload('_on_data_edited')
+		self._after_data_changed(column['code'], value, changed_records)
 
-		try:
-			self.DADDY.widget.setCursor(Qt.ArrowCursor)
-		except:
-			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
+		#try:
+		self.DADDY.widget.setCursor(Qt.ArrowCursor)
+		#except:
+		#	self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 8'
@@ -858,7 +845,7 @@ class Grid(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
-		task_records = []
+		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':
 				key = 'usernames'
@@ -871,7 +858,6 @@ class Grid(object):
 				# if updating more than one row, color highlight the cells
 				for t in e['tasks']:
 					if t['id'] in saved_tasks:
-						#task_records.append([e['id'], t])
 						if key=='artist':
 							t['usernames'] = saved_tasks[t['id']]['usernames']
 						else:
@@ -897,6 +883,12 @@ class Grid(object):
 					cell = row['task:'+step]
 					cell.inject(t, self.model())
 
+		# hakke hack - also update date column
+		if key.startswith('str'):
+			#date = 'datetime'+key[-1]
+			#hakke_date_hack.append(t[date]
+			self.inject_update_records('datetime'+key[-1], saved_tasks)
+
 
 	def inject_update_records(self, colname, records, update_others=True):
 		'''Applies updated data from list of records to corresponding rows.
@@ -918,29 +910,30 @@ class Grid(object):
 				# 2.4 refactor - sourceData is QueryResult
 				entity = [e for e in sourceData._raw if e['id']==record['id']][0]
 
-			row = self.data().find_one('id', record['id'])
+			# find row with matching id. In pivotGrid, this may actually be multiple rows
+			rows = self.data().find('id', record['id'])
+			for row in rows:
+				# Inject the actual cell that was changed
+				entity[colname] = record[colname]
+				cell = row.get(colname) # cell data
+				if cell:
+					cell.inject(record[colname], self.model(), highlight=False)
 
-			# Inject the actual cell that was changed
-			entity[colname] = record[colname]
-			cell = row.get(colname) # cell data
-			if cell:
-				cell.inject(record[colname], self.model(), highlight=False)
-
-			if update_others:
-				# Look for any other cells that may have changed and update those.
-				# This may happen if the record has changed in the database since
-				# it was loaded in current grid, or with auto calculated fields (eg
-				# cut_in/out>cut_length)
-				# Note that we're only highlighting the cell that was explictely
-				# altered; not those that may be updated automatically.
-				for c in self.columns().getColumnNames():
-					if c in entity and c in record\
-					   and entity[c] != record[c]:
-						cell = row.get(c) # cell data
-						if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
-							continue
-						cell.inject(record[c], self.model(), False)
-						entity[c] = record[c]
+				if update_others:
+					# Look for any other cells that may have changed and update those.
+					# This may happen if the record has changed in the database since
+					# it was loaded in current grid, or with auto calculated fields (eg
+					# cut_in/out>cut_length)
+					# Note that we're only highlighting the cell that was explictely
+					# altered; not those that may be updated automatically.
+					for c in self.columns().getColumnNames():
+						if c in entity and c in record\
+						   and entity[c] != record[c]:
+							cell = row.get(c) # cell data
+							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+								continue
+							cell.inject(record[c], self.model(), False)
+							entity[c] = record[c]
 
 	def _inject_versiondata(self, row, version):
 		#import qshot.scratch

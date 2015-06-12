@@ -75,17 +75,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		return args
 
 	def getColumns(self):
-		defaultWidths = self.args['defaultColumnWidths']
 		gridConfig = self.gridConfig
+		defaultWidths = self.args['defaultColumnWidths']
+		isSubTab = self.gridConfig['config_page']['is_subtab']
+##		show_extra_columns = (projectname == 'hakkebakke' and isSubTab)
 
 		columnConfig = [
-			('hack',          '.',         'str',      False,   {'hidden':True, 'private':True}),
-			('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
+			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),
+		    ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
 			TaskThumbnailColumn(width=defaultWidths['thumbnail'],
 		                        gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': True}),
 
-		    ('projectname',   'Project',   'str',      False  , {}),
+		    ('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
 
 		    ('link',    'Link',          'str',        False,
 		            {'cellClass':task_cell.TaskLinkCell,
@@ -195,6 +197,8 @@ class TaskStepColumn(qgrid_columns.Column):
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'
     }
+	def __init__(self, *args, **kwargs):
+		super(TaskStepColumn, self).__init__(*args, **kwargs)
 
 
 class TaskStepColumn3(qgrid_columns.Column):

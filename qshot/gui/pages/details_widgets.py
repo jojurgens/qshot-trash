@@ -548,6 +548,7 @@ def setup_shot_completer(widget):
 
 class LayersToShoot(Qg.QWidget):
 	def load(self, shot_ids):
+		return
 		if not isinstance(shot_ids, (list, tuple)):
 			shot_ids = [shot_ids]
 		self.entity_page.current_shots = shot_ids
