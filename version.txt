@@ -1,6 +1,6 @@
 2.3.8
-2.3.8-v7
-api:shitfuck
+2.3.8-v8
+api:xxx
 doc:2.3.8
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
@@ -8,6 +8,8 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
+* v8 - 2015-06-08
+  - Use Nuke 9/3 chunks for denoise
 * v7 - 2015-06-03
   - Fixed copy command - זרו and visible columns
   - Intro docs
