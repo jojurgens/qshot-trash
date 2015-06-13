@@ -46,8 +46,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
-	def build(self, *args, **kwargs):
-		super(Page, self).build(*args, **kwargs)
+	def _afterBuild(self):
+		#super(Page, self).build(*args, **kwargs)
 		self.toolBar.filters_changed.connect(self.filterData)
 
 	def filterData(self, filters):
@@ -96,7 +96,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.setCentralWidget(self.page.widget)
 
 ##		self.view().doubleClicked.connect(self._onDoubleClicked)
-##		
+##
 ##
 ##	def _onDoubleClicked(self, modelIndex):
 ##		item = modelIndex.internalPointer()
@@ -108,7 +108,7 @@ class ConfigWindow(QtGui.QMainWindow):
 ##			self.editWidget.show()
 	def view(self):
 		return self.page.GRID.view2()
-		
+
 
 	def show(self):
 		self.restoreSettings()

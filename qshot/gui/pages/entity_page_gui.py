@@ -215,9 +215,6 @@ class EntityPage_Gui(object):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
-
-
-
 	# DEPRECATE
 	def _solan_shot_sidebar_hack(self):
 		if self.config_page['projectname'] == 'solan2_animatic4':
@@ -292,7 +289,6 @@ class EntityPage_Gui(object):
 		if self.config_page['has_toolbar']:
 			self.toolBar = self._set_toolbar()
 
-		self._afterBuild() # this must be last
 		self.page_layout.insert_grid(self.CONTROLLER)
 
 		self._built = True
@@ -317,6 +313,9 @@ class EntityPage_Gui(object):
 		elif self.config_page.get('main_area_tabs_for_fucks_sake'):
 			tab = self._build_details_tab()
 		self._hide_stuff()
+
+		self._afterBuild() # this must be last
+
 		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 

@@ -107,12 +107,10 @@ class EntityPage(object):
 	_column_config = None
 	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
+	_guiClass = entity_page_gui.EntityPage_Gui
 
 	if CONFIG.NEW_WIDGETNAME_HACKS:
 		_PAGES_BY_NAMES = {}
-
-
-
 
 	def __init__(self, parent,
 	             project = None,
@@ -299,7 +297,7 @@ class EntityPage(object):
 
 
 	def build(self):
-		self.GUI = entity_page_gui.EntityPage_Gui(self)
+		self.GUI = self._guiClass(self)
 		self.GUI.build()
 		self.GRID = self.GUI.GRID
 		self.CONTROLLER = self.GUI.CONTROLLER

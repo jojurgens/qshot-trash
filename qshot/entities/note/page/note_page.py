@@ -3,50 +3,26 @@ import pprint
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page_gui as entity_page_gui
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = 'Note'
-
-	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
-	    },
-	    'config': {
-	        'auto_load':   True,
-	        'has_toolbar': True,
-	        'has_sidebar': True,
-	        'has_details': False,
-	        'has_subtabs': True,
-	        'has_notes': True,
-	        'sidebar_width': 200,
-	        'viewLayout_box': False,
-	        'viewLayout_card': False,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
-	        }
-	    }
-	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
+class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 	#@qshot.catch_errors
 	def build(self):
-		try:
-			super(Page, self).build()
-		except:
-			qth.showMessageBox(self.widget,
-			                   'Note Page is broken in 2.4 beta. Sorry')
-			return
+		super(EntityPage_Gui, self).build()
+##		try:
+##			super(EntityPage_Gui, self).build()
+##		except:
+##			qth.showMessageBox(self.widget,
+##			                   'Note Page is broken in 2.4 beta. Sorry')
+##			return
 		self.note_widget._set_show_closed_notes_visibility(False)
 
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		self.toolBar.sig_note_filters_changed.connect(self.load) # deprecate!
+		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
 
 ##		layout, TAB = self._hacky_sidebar_right_tabs(self.GUI.page_layout)
 ##		import qshot.entities.note.note_edit as note_edit
@@ -80,24 +56,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		#label.setText("   Note id")
 ##		gui.f_note_id.setText("?")
 
-
-	def reload(self):
-		filters = self.sidebar.get_filters('reload')
-		#ids = [x['id'] for x in
-		self.load(filters=filters)
-
-	def load(self, *args, **kwargs):
-		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self, *args, **kwargs)
-
-	def _after_grid_selection_changed(self, view, rows):
-		self.__debug(str(len(rows))+' rows')
-		if rows:
-			self.note_widget.GRID.load_notes([rows[-1]['sourcedata']])
-		else:
-			self.note_widget.GRID.load_notes([])
-
-
 	def _build_note_panel(self):
 		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown
 		in the Note sidebar and rearranges the furniture slightly. This is just a
@@ -122,7 +80,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return self.note_widget
 
 	def _set_toolbar(self):#, width=None, height=None):
-		self.__debug('')
+		#self.__debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,
@@ -145,10 +103,58 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#-----------------------------------------------------------------------
 		# only difference w original method. Call load on page instead of reload on grid
 		#-----------------------------------------------------------------------
-		toolbar.signal_reload_grid.connect(self.reload)
-		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
-		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
+		toolbar.signal_reload_grid.connect(self.page.reload)
+		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
+		toolbar.signal_create.connect(lambda *x: self.page.cmd_create(*x))
 		return toolbar
+
+
+
+class Page(qshot.gui.pages.entity_page.EntityPage):
+	page_type = 'Note'
+	_guiClass = EntityPage_Gui
+
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
+	        'GridContextMenuX_module': qshot.gui.menus
+	    },
+	    'config': {
+	        'auto_load':   True,
+	        'has_toolbar': True,
+	        'has_sidebar': True,
+	        'has_details': False,
+	        'has_subtabs': True,
+	        'has_notes': True,
+	        'sidebar_width': 200,
+	        'viewLayout_box': False,
+	        'viewLayout_card': False,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
+	    }
+	}
+
+	__debug = register_logger(_LOGNAME+'.Page').debug
+	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__critical = register_logger(_LOGNAME+'.Page').critical
+
+	def reload(self):
+		filters = self.sidebar.get_filters('reload')
+		#ids = [x['id'] for x in
+		self.load(filters=filters)
+
+	def load(self, *args, **kwargs):
+		import qshot.entities.note.page.note_page_scratch as scratch
+		scratch.load(self, *args, **kwargs)
+
+	def _after_grid_selection_changed(self, view, rows):
+		self.__debug(str(len(rows))+' rows')
+		if rows:
+			self.note_widget.GRID.load_notes([rows[-1]['sourcedata']])
+		else:
+			self.note_widget.GRID.load_notes([])
+
 
 
 ##	def _on_grid_selection_changed(self, view, rows):
@@ -156,11 +162,3 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##			self.note_edit_widget.clear()
 ##		#else:
 ##		#	self.note_edit_widget.load_note_in_form(rows[0].sourcedata)
-
-
-##	def __init__(self, *args, **kwargs):
-##		super(Page, self).__init__(*args, **kwargs)
-##	def load(self, *args, **kwargs):
-##		super(Page, self).load(*args, **kwargs)
-##	def build(self, *args, **kwargs):
-##		super(Page, self).build(*args, **kwargs)

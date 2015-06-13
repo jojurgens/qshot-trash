@@ -1,27 +1,9 @@
 import qshot.entities.note.page.note_page as note_page
+import qshot.gui.pages.entity_page_gui as entity_page_gui
 
-
-class Page(note_page.Page):
-	page_type = 'Ticket'
-
-	def load(self, *args, **kwargs):
-		import qshot.entities.ticket.page.ticket_page_scratch as scratch
-		#reload(scratch)
-		scratch.load(self, **kwargs)
-
-		if kwargs.get('force'):
-			self.GRID.select_rows_by_id(kwargs['force'],
-			                            emit_selection_changed=True)
-
-
-
-	def add_notes(self):
-		import qshot.entities.ticket.ticket_sidepanel as ticket_sidepanel
-		self.note_widget = ticket_sidepanel.NoteWidget(self.widget, self.config_page)
-		return self.note_widget
-
+class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	def _set_toolbar(self):
-		self.__debug('')
+		#self.__debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,
@@ -43,5 +25,25 @@ class Page(note_page.Page):
 		toolbar.signal_reload_grid.connect(lambda: \
 		                    self.load(_caller='button'))
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
-		toolbar.signal_create.connect(self.cmd_create)
+		toolbar.signal_create.connect(self.page.cmd_create)
 		return toolbar
+
+class Page(note_page.Page):
+	page_type = 'Ticket'
+	_guiClass = EntityPage_Gui
+
+	def load(self, *args, **kwargs):
+		import qshot.entities.ticket.page.ticket_page_scratch as scratch
+		#reload(scratch)
+		scratch.load(self, **kwargs)
+
+		if kwargs.get('force'):
+			self.GRID.select_rows_by_id(kwargs['force'],
+			                            emit_selection_changed=True)
+
+
+
+	def add_notes(self):
+		import qshot.entities.ticket.ticket_sidepanel as ticket_sidepanel
+		self.note_widget = ticket_sidepanel.NoteWidget(self.widget, self.config_page)
+		return self.note_widget

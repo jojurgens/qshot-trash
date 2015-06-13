@@ -202,7 +202,6 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		for etype in ('Shot','Sequence','Asset'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
-		self.parent().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(self.gridColor))
 
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
