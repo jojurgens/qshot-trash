@@ -36,7 +36,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		if not self.empty_filters(filters):
 ##			self.load(filters, _caller='_on_sidebar_filters_changed')
 
-##	def _after_build(self):
+##	def _afterBuild(self):
 ##		# GET SEQS *AFTER* BUILDING, SO THAT SEQLIST IS FILLED
 ##		self.__debug('')
 ##		self.get_sequences(self.projectname)

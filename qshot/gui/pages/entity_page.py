@@ -176,58 +176,39 @@ class EntityPage(object):
 		self._built = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
-	def build(self):
-		self.GUI = entity_page_gui.EntityPage_Gui(self)
-		self.GUI.build()
-		self.GRID = self.GUI.GRID
-		self.CONTROLLER = self.GUI.CONTROLLER
-		self.toolBar = self.GUI.toolBar
-		self.sub_tabs = self.GUI.sub_tabs
-		self.sidePanel = self.GUI.sidePanel
-		self.note_widget = self.GUI.note_widget
-		self.sidebar = self.GUI.sidebar
-		self.details = self.GUI.details
-		self.panels = self.GUI.panels
-		self._init_slots_after_build()
-
-
-	def sourceDataX(self, grid=None):
-		"""Used by 2.4 only"""
-		id_grid = id(self.ENTITY_LIST2)
-		id_page = id(self.GRID.ENTITY_LIST2)
-		id_cont = id(self.CONTROLLER.DATA.sourceData)
-		self.CONTROLLER.sourceData
-		if not id_grid == id_page and id_page is id_cont:
-			print 'sourcedata mismatch'
-		if grid:
-			return self.GRID.ENTITY_LIST2
-		return self.ENTITY_LIST2
-
 
 	def _set_config(self, config_page_passed, initialView, is_subtab, gridConfig):
 		config_page_passed = config_page_passed or {}
-		gridConfig = gridConfig or {}
+		if gridConfig:
+			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
+		gridConfig = {}
 		if not gridConfig and 'gridConfig' in config_page_passed:
 			gridConfig = config_page_passed.pop('gridConfig')
-		elif gridConfig and 'gridConfig' in config_page_passed:
-			raise qshot.ArgumentError('gridConfig passed separately and in config_page')
+		#if gridConfig and 'gridConfig' in config_page_passed:
+		#	raise qshot.ArgumentError('gridConfig passed separately and in config_page')
 		if config_page_passed:
 			print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
-		config_page = {'gridConfig': gridConfig or {}}
 
-		for k,v in self._config_overrides.get('config', {}).items():
-			if k not in config_page:
-				config_page[k] = v
+		config_page = {'gridConfig': gridConfig}
+		gridConfig['config_page'] = config_page
+
+		h.dict_update(config_page, self._config_overrides.get('config', {}))
+		#for k,v in self._config_overrides.get('config', {}).items():
+		#	if k not in config_page:
+		#		config_page[k] = v
 
 		# this sucks:
 		if 'gridConfig' in self._config_overrides.get('config', {}):
-			for k,v in self._config_overrides['config'].items():
-				if k not in gridConfig:
-					gridConfig[k] = v
+			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+			#for k,v in self._config_overrides['config']['gridConfig'].items():
+			#	if k not in gridConfig:
+			#		gridConfig[k] = v
 		elif 'gridConfig' in self._config_overrides:
-			for k,v in self._config_overrides.items():
-				if k not in gridConfig:
-					gridConfig[k] = v
+			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
+			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+			#for k,v in self._config_overrides.items():
+			#	if k not in gridConfig:
+			#		gridConfig[k] = v
 
 		config_page.update({
 		    'page_type':    self.page_type,
@@ -253,11 +234,6 @@ class EntityPage(object):
 		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
 			config_page[k] = gui_config.get_gui_config(config_page['page_type'],
 			                                             config_page['project'], k)
-
-		if self.project and self.project['code']=='solan2' \
-		   and self.page_type == 'Shot':
-			# project specific gui config - allow drag dropping solan shots to nuke
-			config_page['gridConfig']['enableDragXXX'] = True
 
 		config_page['classes2'] = _DEFAULT_CLASSES.copy()
 		config_page['classes2'].update(self._config_overrides.get('classes', {}))
@@ -295,7 +271,7 @@ class EntityPage(object):
 				if isinstance(v, dict):
 					if config_page.get(k, -38837837) is None:
 						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
-						config_page[k] = v
+						config_page[k] = v # breakpoint 2015-06-13
 					else:
 						# eh, so should we update the dict if values not present or what?
 						config_page.setdefault(k, {})
@@ -306,32 +282,65 @@ class EntityPage(object):
 
 		# enableDragXXX, acceptDropXXX
 		for k, v in gui_config.grids.items():
-			if k not in config_page['gridConfig']:
-				config_page['gridConfig'][k] = \
+			if isinstance(v, dict):
+				gridConfig[k] = v.get(self.page_type, v['default'])
+			elif k not in gridConfig:
+				gridConfig[k] = \
 				    config_page['page_type'] in gui_config.grids[k]
 
-		gridConfig = config_page['gridConfig']
-		if 'enableDragXXX' not in gridConfig and self.config_page['has_notes']:
+		#gridConfig = config_page['gridConfig']
+		if ('enableDragXXX' not in gridConfig and self.config_page['has_notes'])\
+		   or (self.project and self.project['code']=='solan2' \
+		       and self.page_type == 'Shot'):
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
-		gridConfig['config_page'] = config_page
 
 		self.config_page = config_page
 
-	def __build():pass
+
+	def build(self):
+		self.GUI = entity_page_gui.EntityPage_Gui(self)
+		self.GUI.build()
+		self.GRID = self.GUI.GRID
+		self.CONTROLLER = self.GUI.CONTROLLER
+		self.toolBar = self.GUI.toolBar
+		self.sub_tabs = self.GUI.sub_tabs
+		self.sidePanel = self.GUI.sidePanel
+		self.note_widget = self.GUI.note_widget
+		self.sidebar = self.GUI.sidebar
+		self.details = self.GUI.details
+		self.panels = self.GUI.panels
+		self._init_slots_after_build()
+		self._afterBuild()
+
+	def _afterBuild(self):
+		# this belongs on gui class, but keep one here to make subclassing easier
+		pass
+
+
+	def sourceDataX(self, grid=None):
+		"""Used by 2.4 only"""
+		id_grid = id(self.ENTITY_LIST2)
+		id_page = id(self.GRID.ENTITY_LIST2)
+		id_cont = id(self.CONTROLLER.DATA.sourceData)
+		self.CONTROLLER.sourceData
+		if not id_grid == id_page and id_page is id_cont:
+			print 'sourcedata mismatch'
+		if grid:
+			return self.GRID.ENTITY_LIST2
+		return self.ENTITY_LIST2
+
 
 	def objectName(self):
 		return self._NAME
-
-
 
 
 	def allThemPanels(self):
 		panels = {}
 		if self.GUI.note_widget:
 			panels['Note'] = self.GUI.note_widget
-		if self.GUI.sidebar:
-			panels['sideBar'] = self.GUI.sidebar
+		if self.sidebar:
+			panels['sideBar'] = self.sidebar
 		if self.GUI.sidePanel:
 			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabWidget
 			panels.update(self.GUI.sidePanel.tabs)
@@ -396,13 +405,13 @@ class EntityPage(object):
 		self.widget._sig_recv_detailpage_updated.connect(
 		    self.GRID.INJECT_PROJECT_CHANGES_LALALA)
 
-		if self.GUI.sidebar:
-			self.GUI.sidebar.sidebar_filters_changed.connect(
+		if self.sidebar:
+			self.sidebar.sidebar_filters_changed.connect(
 			    lambda: self._on_sidebar_filters_changed())
 
-		if hasattr(self.GUI.sidebar, 'fill_seqlist'):
+		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.GUI.sidebar.fill_seqlist)
+			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
@@ -508,8 +517,8 @@ class EntityPage(object):
 		self.__log.debug('')
 		self._loadlog('EntityPage.get_filters')
 		called_from += '/EntityPage.get_filters'
-		if self.GUI.sidebar:
-			return self.GUI.sidebar.get_filters(called_from)
+		if self.sidebar:
+			return self.sidebar.get_filters(called_from)
 		elif hasattr(self.GUI.toolBar, 'get_filters'):
 			return self.GUI.toolBar.get_filters(called_from)
 
@@ -706,8 +715,8 @@ class EntityPage(object):
 
 
 	def custom_filter(self):
-		if hasattr(self, 'sidebar') and hasattr(self.GUI.sidebar, 'custom_search'):
-			return self.GUI.sidebar.custom_search.text()
+		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
+			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
 		if ids:
@@ -715,7 +724,7 @@ class EntityPage(object):
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 	                      if x['id'] not in selected_ids]
-		bar = self.GUI.sidebar
+		bar = self.sidebar
 		bar.custom_search_checkbox.setVisible(True)
 		#bar.custom_search.setVisible(False)
 		if selected:
@@ -747,7 +756,7 @@ class EntityPage(object):
 
 
 	def empty_filters(self, filters=None):
-		filters = filters or self.GUI.sidebar.get_filters('empty_filters')
+		filters = filters or self.sidebar.get_filters('empty_filters')
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -762,15 +771,15 @@ class EntityPage(object):
 		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
 		              % (self.page_type, caller))
 		if self.page_type in ('Take','Version','Movie')\
-		   and not self.GUI.sidebar.has_filters():
+		   and not self.sidebar.has_filters():
 			# suddenly got this bug 2015-02-03
 			self.__log.debug('no filters - clear grid')
 			self.clear()
 			return
 		try:
-			filters = self.GUI.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
+			filters = self.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
 		except:
-			filters = self.GUI.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load
@@ -1089,7 +1098,7 @@ class EntityPage(object):
 		if force or (self.config_page['auto_load'] \
 		             or self.config_page.get('auto_load123') is True \
 		             or (self.config_page.get('auto_load_if_filters') is True\
-		                 and self.GUI.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+		                 and self.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
@@ -1138,7 +1147,7 @@ class EntityPage(object):
 			self.GUI.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
-				self.GUI.sidebar.clear_custom_search()
+				self.sidebar.clear_custom_search()
 			elif hasattr(self, 'GRID'):
 				self.GRID.CONTROLLER.clearSelection(True)
 

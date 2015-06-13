@@ -292,7 +292,7 @@ class EntityPage_Gui(object):
 		if self.config_page['has_toolbar']:
 			self.toolBar = self._set_toolbar()
 
-		self._after_build() # this must be last
+		self._afterBuild() # this must be last
 		self.page_layout.insert_grid(self.CONTROLLER)
 
 		self._built = True
@@ -621,7 +621,7 @@ class EntityPage_Gui(object):
 		self.CONTROLLER.signal_dataLoaded.connect(self.page.onControllerLoaded)
 
 
-	def _after_build(self): # signal?
+	def _afterBuild(self): # signal?
 		self.__log.debug('')
 		#self._after_build__apply_settings()
 		#self._init_slots()

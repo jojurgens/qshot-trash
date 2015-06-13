@@ -70,10 +70,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __build(): pass
 
 
-	def _after_build(self):
+	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
 		self.__debug('')
-		super(Page, self)._after_build()
+		super(Page, self)._afterBuild()
 
 		self.get_sequences(self.projectname)
 		page_settings = self.config_global.pages['Shot'].get(self.projectname)

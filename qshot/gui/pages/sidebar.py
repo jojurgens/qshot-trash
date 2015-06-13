@@ -12,7 +12,6 @@ import qshot.qgrid.methods
 import qshot._config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
 import qshot.loggers as loggers
 
@@ -256,10 +255,9 @@ class SideBar(stateful.StatefulScrollArea):
 	def _set_box_height(self, caller=None):
 		self._debug3('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
-			self._debug(str(box))
-			if isinstance(box, FilterBoxOLD):
+			if hasattr(box, 'set_height'):
 				box.set_height()
-		self._debug('_set_box_height end')
+		self._debug3('_set_box_height end')
 
 
 	#@qshot.catch_errors
