@@ -686,6 +686,20 @@ def group_by(data, key, include_orphans=False):
 			sorted_dict['_orphans'].append(item)
 	return sorted_dict
 
+def dict_update(orig, new):
+	"""Add data to dict, exluding keys that already exist"""
+	for k, v in new.items():
+		if k not in orig:
+			orig[k] = v
+	return orig
+
+def dict_remove(dct, *keys):
+	"""Remove given keys from dict"""
+	for k in keys:
+		if k in dct:
+			dct.pop(k)
+	return dct
+
 
 ##shots = [
 ##    {'seq': 'q001', 'code': 'q001_s001', 'status': 'ip'},

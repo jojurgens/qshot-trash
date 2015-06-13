@@ -318,18 +318,19 @@ def wordwrap(text, width):
 		          )
 
 
-##def __make_kwargs(argDict, ignore=None):# deprecated
-##	kwargs = {}
-##	ignore = ignore and ignore or []
-##	for k, v in argDict.copy().iteritems():
-##		if k=='self' or k=='tm' or k in ignore:
-##			continue
-##		elif k=='kw' or k=='kwargs':
-##			for kk, ww in v.iteritems():
-##				kwargs[kk] = ww
-##		else:
-##			kwargs[k]=v
-##	return kwargs
+def dict_update(orig, new):
+	"""Add data to dict, exluding keys that already exist"""
+	for k, v in new.items():
+		if k not in orig:
+			orig[k] = v
+	return orig
+
+def dict_remove(dct, *keys):
+	"""Remove given keys from dict"""
+	for k in keys:
+		if k in dct:
+			dct.pop(k)
+	return dct
 
 def __date_time(): pass
 
