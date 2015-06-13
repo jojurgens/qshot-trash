@@ -119,8 +119,6 @@ class SideBar(sidebar.SideBar):
 
 	def _addItems(self):
 		self._debug2('')
-		self.boxes = odict()
-		self.accordion_items = {}
 		self.loading = False
 
 		settings = self.get_saved_settings()

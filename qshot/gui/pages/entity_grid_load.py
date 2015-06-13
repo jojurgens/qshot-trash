@@ -376,7 +376,7 @@ class GridLoader(object):
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
-		parent.load(filters, caller=caller, force=True, clear=clear,
+		self.load(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
 		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
@@ -410,7 +410,7 @@ class GridLoader(object):
 
 
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
-	                    emit_selection_changed=False, caller='?'):
+	               emit_selection_changed=False, caller='?'):
 		message =  ('%s._afterLoad() - %s entities; called from %s' \
 		            % (self.__class__.__name__, listlength(entitylist), caller))
 		self._loadlog2(message)

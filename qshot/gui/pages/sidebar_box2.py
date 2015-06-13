@@ -14,7 +14,7 @@ class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
 	_boxType = None
-	
+
 
 	def __init__(self, parent, name, config_page, height=None, **swallow):
 		super(Box2, self).__init__(parent)
@@ -60,7 +60,7 @@ class Box2(q.QFrame):
 	def __filters(): pass
 
 
-	def getCondition(self, called_from=''): 
+	def getCondition(self, called_from=''):
 		filters = self.getBoxFilters()
 		if not filters:
 			return {}
@@ -157,8 +157,8 @@ class Box_EntityList(Box2):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		values = {
-		    'selected': [{'id': int(x['id']), 
-		                  'code': x['code'], 
+		    'selected': [{'id': int(x['id']),
+		                  'code': x['code'],
 		                  'entity_type': 'Sequence'}
 		                 for x in self.content.selectedEntities()],
 		    'step': self.content.step,
@@ -166,8 +166,8 @@ class Box_EntityList(Box2):
 		}
 		return values
 
-	def getBoxFilters(self): 
-		if 'seqlist' in self.objectName(): 
+	def getBoxFilters(self):
+		if 'seqlist' in self.objectName():
 			slected = self.getGuiValues()['selected']
 			if slected:
 				return ['id', 'is', slected]
@@ -177,7 +177,7 @@ class Box_EntityList(Box2):
 
 	def applyBoxSettings(self): # Box_SeqList nada
 		# does nothing, that shit is all done by build() when building SeqListWidget
-		self	
+		self
 
 
 class Box_FilterRows(Box2):
@@ -277,7 +277,7 @@ class Box_FilterRows(Box2):
 
 	def getCondition(self, called_from='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getCondition(self, called_from, 
+		return epl.Box_FilterRows__getCondition(self, called_from,
 		                                    ignore=ignore, returnEmpty=returnEmpty)
 
 
@@ -337,7 +337,7 @@ class Box_FilterRows(Box2):
 ##		return super(Box_FilterRows, self).saveBoxSettings(data)
 
 
-	#@qshot.catch_errors
+	@qshot.catch_errors2
 	def applyBoxSettings(self): # Box_FilterRows
 		self._debug2('')
 		settings = self.boxSettings()

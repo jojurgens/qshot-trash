@@ -916,9 +916,9 @@ class PageLoader(object):
 
 		if addToHistory:
 			self._addToHistory(pageType, project)
-			
 
-	def _addToHistory(self, pageType, project):		
+
+	def _addToHistory(self, pageType, project):
 		# this may have some issues with double entries, but i dont remember how it works
 		#if pages.history_current != -1:
 ##		self.history = self.history[:self.history_current+1]
@@ -949,7 +949,7 @@ class PageLoader(object):
 		#except:
 		#	return
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-		self.setPage(page, project, addToHistory=False)	
+		self.setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where
 
 
@@ -973,6 +973,7 @@ class PageLoader(object):
 	def _setInitialPage(self):
 		# add the initial page
 		initial_page = self.w.config_global.get('initial_page')
+		initial_page = 'Shot'
 ##		if w.gui._note_count[1]:
 ##			if initial_page!='Help':
 ##				initial_page = 'Note'
@@ -1022,7 +1023,7 @@ class PageLoader(object):
 			else:
 				projectname = entry[0]['name'] + ' - '
 			makeAction(self, '%s%s' % (projectname, entry[1]))
-	
+
 		self.exec_(QtGui.QCursor.pos())
 
 

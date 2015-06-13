@@ -114,21 +114,21 @@ class SideBar(stateful.StatefulScrollArea):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		self._addItems()	
+		self._addItems()
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
 		self.refreshClearButtons()
-		self.applySidebarSettings()	
+		self.applySidebarSettings()
 		self._setupBoxSignals()
 
 
 	def refreshClearButtons(self):
-		"""Show clear button in accordion header if box has any active filters.""" 
+		"""Show clear button in accordion header if box has any active filters."""
 		for code, box in self.boxes.items():
 			state = box.hasFilters()
 ##			print'box.hasFilters():', box.objectName(), state
 			state = box.hasFilters()
-			self.accordions[code].setShowClearButton(state, repaint=True)		
+			self.accordions[code].setShowClearButton(state, repaint=True)
 
 	def _set_box_height(self, caller=None):
 		self._debug3('_set_box_height start - called from %s'%caller)
@@ -138,7 +138,7 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self._debug('_set_box_height end')
 
-		
+
 	def __load_and_filters(): pass
 
 	def getSidebarFilters(self, called_from):
@@ -155,7 +155,7 @@ class SideBar(stateful.StatefulScrollArea):
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 			#self.accordions[code].setShowClearButton(False, repaint=True)
-			self.refreshClearButtons()			
+			self.refreshClearButtons()
 			self.customSearch.setActive(False, True)
 ##		if self.customSearch.checkBox.isChecked():
 ##			qth.setValue(self.customSearch.checkBox, False, True)
@@ -185,7 +185,10 @@ class SideBar(stateful.StatefulScrollArea):
 ##            quickf.applySettings()
 
 		for box in self.boxes.values():
-			box.applyBoxSettings()
+			if hasattr(box, 'applyBoxSettings'):
+				box.applyBoxSettings()
+			else:
+				print 'No applyBoxSettings method'
 		self.refreshClearButtons()
 
 
@@ -552,7 +555,7 @@ class ListWidget(QtGui.QListWidget):
 
 
 class CustomSearchWidget(QtGui.QWidget):
-	
+
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
 		layout = QtGui.QHBoxLayout(self)
@@ -579,7 +582,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		self.checkBox.clicked.connect(self.clearCustomSearch)
 		layout.addWidget(self.checkBox)
 		layout.addWidget(self.lineEdit)
-	
+
 	def setActive(self, state, blockSignals=True):
 		qth.setValue(self.checkBox, state, blockSignals)
 

@@ -198,7 +198,7 @@ class EntityPage(object):
 		self._set_config(config_page, initialView, is_subtab, gridConfig)
 		# ----------------------------------------------------------------------
 
-		self.widget = EntityPage_mainWidget(parent, self)
+		self.widget = _stuff.EntityPage_mainWidget(parent, self)
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
@@ -987,7 +987,7 @@ class EntityPage(object):
 
 		if self.page_type in ('Shot','Task'):
 			self._is_loading = False
-	
+
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         called_from='', LOAD_ID=None, SECRET_ARGUMENT=''):
@@ -998,7 +998,7 @@ class EntityPage(object):
 			self.GRID.STEPSTEPSTEP = self.step
 		if not filters:
 			filters = filters or self.getPageFilters('load')
-		
+
 		self.gridLoader.load(filters,
 		                     clear=clear,
 		                     force=force,
@@ -1088,7 +1088,7 @@ class EntityPage(object):
 			return self.sidebar.getSidebarFilters('Page.hasFilters')
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters('Page.hasFilters')
-		
+
 
 
 	@property
@@ -1332,7 +1332,7 @@ class EntityPage(object):
 					return False
 			elif v not in ('',None,[]):
 				return False
-		return True	
+		return True
 
 
 	"""
@@ -1596,9 +1596,9 @@ class EntityPage(object):
 					return False
 				if self._initialLoadDone:
 					return False
-		
+
 				window = self.widget.parent().parent().parent()
-				if getattr(window, 'BUILDING_WINDOW', False):
+				if hasattr(window, 'BUILDING_WINDOW'):
 					return False
 				return True
 
@@ -1630,7 +1630,7 @@ class EntityPage(object):
 			self.widget.signal_command.emit('page_selected', {})
 
 
-	def _initial_load(self):
+	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')
 		if self.page_type=='Assetfile' \
@@ -1656,7 +1656,7 @@ class EntityPage(object):
 		             or self.config_page.get('auto_load123') is True \
 		             or (self.config_page.get('auto_load_if_filters') is True\
 		                 and self.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_initial_load()')
+			self.load(None, called_from=='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 

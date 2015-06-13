@@ -247,7 +247,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		tm = time.time()
 		self.build_tabs(page_type)
 		loggers.timing('EntityTabWidget', 'build tabs', tm)
-		
+
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
@@ -1112,7 +1112,7 @@ class LinkedTasksTab(EntityTab):
 ##			})
 ##			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
 ##		else:
-		self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+		self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):

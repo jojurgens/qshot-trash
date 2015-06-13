@@ -34,8 +34,6 @@ class SideBar(sidebar.SideBar):
 
 	def _addItems(self):
 		self._debug('')
-		self.boxes = {}
-		self.accordion_items = {}
 
 		self.boxes['asset_type'] = \
 		    Box_FilterColumn(self, 'Asset', self._projectname,
@@ -49,7 +47,7 @@ class SideBar(sidebar.SideBar):
 		    sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
 		                            objectName=self.objectName())
 
-		acc = self.accordion_items
+		acc = self.accordions
 		box = self.boxes
 		ADD = self.accordion_widget.addItem
 
@@ -259,7 +257,7 @@ class Box_FilterColumn(sidebar.Box):
 				checked.append(key)
 		return checked
 
-	def has_filters(self):
+	def hasFilters(self):
 		return self.get_values() != []
 
 
