@@ -10,8 +10,6 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 
-
-
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Assetfile'
 	_config_overrides = {
@@ -101,10 +99,67 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def build_query(self):
-		import qshot.scratch
-		if 'qshot-dev' in __file__:
-			reload(qshot.scratch)
-		return qshot.scratch.Assetfile_build_query(self)
+		filters = self.get_filters('Assetfile_build_query')
+		if self.current_entities: # self.config_page['is_subtab']
+			entity_type = self.current_entities[0]['entity_type']
+			if entity_type=='Assetfile':
+				# show related images (other items belonging to the same entity as the selected one)
+				link_type = self.current_entities[0]['link_type']
+				link_id_column = link_type.lower()+'_id'
+				ids = [e[link_id_column] for e in self.current_entities]
+				conditions = [[link_id_column, 'is', ids]]
+			else:
+				ids = [e['id'] for e in self.current_entities]
+				conditions = [[entity_type.lower()+'_id', 'is', ids]]
+				if entity_type=='Project':
+					conditions.append(['show_in_project_gallery', 'is', [True]])
+				else:
+					conditions.append(['link_type', 'is', [entity_type]])
+		else:
+			conditions =  [
+				['projectname', 'is', [self.config_page['projectname']]]]
+			# This is *probably* the project wide Gallery page
+			if filters.get('link_type')=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			elif 'link_type' in filters and filters['link_type']!='All':
+				conditions.append(['link_type', 'is', [filters['link_type']]])
+
+
+		if filters.get('type'):
+			if filters['type']==[u'(none)']:
+				conditions.append(['type', 'is', None])
+			else:
+				conditions.append(['type', 'is', filters['type']])
+
+		if filters.get('date_added'):
+			conditions.append(['created_at', '>=', filters['date_added']])
+
+		if filters.get('shot_id') and filters['link_type']=='Shot':
+			conditions.append(['shot_id', 'is', filters['shot_id']])
+
+	##		if filters.get('version'):
+	##			conditions.append(['version', 'is', filters['version']])
+
+		if filters.get('status'):
+			conditions.append(['status', 'is', filters['status']]) # todo (none)
+
+		if filters.get('path'):
+			conditions.append(['path_origin', 'contains', filters['path']])
+
+		if filters.get('comment'):
+			conditions.append(['comment', 'contains', filters['comment']])
+
+
+		#self.__debug(str(conditions))
+
+		conditions = {
+			'conditions': {
+			    'operator': 'and',
+			    'conditions': conditions
+			    },
+			'show_latest_version': self.toolBar.show_latest_version.isChecked()
+		}
+		return conditions
 
 
 	def	_set_toolbar(self):
@@ -121,31 +176,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()
-##		type = self.toolBar.filter_type.get_value()
-##		status = self.toolBar.status_combo.get_value()
-##		if type:
-##			type = type['name']
-##			type = type.split(' ')
-##		if status:
-##			status = status['code']
-##		date_added = None
-##		if self.toolBar.date_added_checkbox.isChecked():
-##			date_added = self.toolBar.date_added_edit.date().toPyDate()
-##
-##		filters = {
-##		    'type': type,
-##			'path': self.toolBar.text_search_path.text(),
-##			'comment': self.toolBar.text_search_code.text(),
-##			'date_added': date_added,
-##			'version': '',
-##		    'status': status}
-##
-##		if not self.config_page['is_subtab']:
-##			filters['link_type'] = self.toolBar.link_type.currentText()
-##
-####		if hasattr(self.toolBar, 'filter_version'):
-####			filters['version'] = self.toolBar.filter_version.currentText()
-##		return filters
 
 
 	def _on_received_drop(self, view, cell, dropped):
@@ -196,11 +226,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
 				                                    errors='strict')
-		if self:
-			self.show_info_popup([message])
-##		else:
-##			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
-##				                                     dropped, type=self.step.capitalize())
+		self.show_info_popup([message])
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
