@@ -758,7 +758,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).showEvent(event)
 		if not self._built:
 			if hasattr(self.content, 'toolBar'):
-				tb = self.content.toolBar.view_buttons_controller.on_first_show()
+				tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
 		self._built = True
 
 	def build(self):
@@ -781,7 +781,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			    'operator': 'and'}}
 			if 'LinkedVersionsTab' in self._WIDGETNAMEX:
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
-				steps = self.content.toolBar.stepCombo.getCheckedData()
+				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
 				if steps:
 					filters['conditions']['conditions'].append(
 					    ['step', 'is', [x['code'] for x in steps]])
@@ -987,7 +987,8 @@ class LinkedVersionsTab(EntityTab):
 
 	def build(self):
 		super(LinkedVersionsTab, self).build()
-		self.content.toolBar.signal_toolbar_step_selected.connect(self._on_steps_changed)
+		self.content.GUI.toolBar.signal_toolbar_step_selected.connect(
+		    self._on_steps_changed)
 
 	def _on_steps_changed(self, steps):
 		if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):

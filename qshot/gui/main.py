@@ -8,8 +8,12 @@ test = l.Cache_master()
 When you set Exception handling to 'Immediately', Wing will also die on
 errors in the standard library (os.path.isdir(), for example). Being able to
 die on handled exceptions is very useful - since it lets you detect errors
-cause that are hidden by try/except statememnts. because your mommy sucks
-eggs - but it's very unpractical
+cause that are hidden by try/except statements - but this gets a lot less
+useful when a lot of standard Python packages that one is *not* currently
+trying to debug also cause Wing to fail. So maybe if you could limit this
+feature to, for example, only occur with exceptions in files that belong to
+the current project, or omit everything in Python's standad library, or
+something like that.
 
 """
 

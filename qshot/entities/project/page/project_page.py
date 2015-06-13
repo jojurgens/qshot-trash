@@ -45,13 +45,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			print 'project.Page.build() called twice'
 		self.___BUILT = True
 
-		self.page_layout.set_sidebar_width(220)
+		self.GUI.page_layout.set_sidebar_width(220)
 
 ##		# inject the toolbar. Have to do this after the ui file has loaded
-##		toolbar_placeholder = self.page_layout.gui.toolbar_placeholder
+##		toolbar_placeholder = self.GUI.page_layout.gui.toolbar_placeholder
 ##		layout = toolbar_placeholder.layout()
 ##		toolbar_placeholder.hide()
-##		self.page_layout.gui.verticalLayout_4.insertWidget(1, self.toolBar)
+##		self.GUI.page_layout.gui.verticalLayout_4.insertWidget(1, self.toolBar)
 
 		if self.toolBar:
 			self.toolBar.sig_project_toolbar_play.connect(self.cmd_play)
@@ -59,7 +59,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		#self._add_subtabs()
 		try:
-			self.page_layout.pagelayout_filters_changed.connect(
+			self.GUI.page_layout.pagelayout_filters_changed.connect(
 			    lambda flt: self.load(filters=flt, caller='build>pagelayout_filters_changed'))
 		except Exception as err:
 			print 'ERROR', err
@@ -71,15 +71,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##Press Esc to clear the search field.
 ##'''
 ##		print 'SKIP setToolTip flt_search_text'
-##		self.page_layout.search_lineedit_UGLY.setToolTip(doc)
-		self.page_layout.sidebar_widget.search_lineedit_UGLY.setStatusTip('Search by text')
+##		self.GUI.page_layout.search_lineedit_UGLY.setToolTip(doc)
+		self.GUI.page_layout.sidebar_widget.search_lineedit_UGLY.setStatusTip('Search by text')
 
 
 
 ##	def _build_pagelayout(self):
 ##		self.__debug('')
 ##		from qshot.entities.project.page.project_page_layout import PageLayout
-##		self.page_layout = PageLayout(self.widget, self._widget_name)
+##		self.GUI.page_layout = PageLayout(self.widget, self._widget_name)
 
 
 ##	def _set_toolbar(self, width=None, height=None):
@@ -94,16 +94,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##	def build(self):
 ##		# run normal build method, then parent page specific widget
 ##		super(Page, self).build()
-##		#view_owner_layout = self.page_layout._layout_left # NO, need one above, after kakakak
-##		self.page_layout.kakkakak.insertWidget(0, self.toolbar_filters)
-##		#self.page_layout.kakkakak.addWidget(self.toolbar_filters)
+##		#view_owner_layout = self.GUI.page_layout._layout_left # NO, need one above, after kakakak
+##		self.GUI.page_layout.kakkakak.insertWidget(0, self.toolbar_filters)
+##		#self.GUI.page_layout.kakkakak.addWidget(self.toolbar_filters)
 ##
 ##	def _set_toolbar(self):#, width=None, height=None):
 ##		# ad the standard grid toolbar
 ##		self.toolbar = super(Page, self)._set_toolbar()
 ##
 ##		# add the filters toolbar
-##		# this is added to the layout *after* self.page_layout has been built
+##		# this is added to the layout *after* self.GUI.page_layout has been built
 ##		import qshot.entities.project.page.project_toolbar as project_toolbar
 ##		self.toolbar_filters = project_toolbar.FilterToolbar(self.widget)
 
@@ -120,7 +120,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		rows = self.view2().getSelected()
 		if len(rows)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
-			QtGui.QMessageBox.warning(self.page_layout.gui.tabWidget_2, u'Warning',
+			QtGui.QMessageBox.warning(self.GUI.page_layout.gui.tabWidget_2, u'Warning',
 			    'Opening %i %s may not be such a great idea.' % (len(rows), sdafad21sd),
 			    QtGui.QMessageBox.Ok)
 			return
@@ -147,7 +147,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		if len(entities)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
-			QtGui.QMessageBox.warning(self.page_layout.gui.tabWidget_2, u'Warning',
+			QtGui.QMessageBox.warning(self.GUI.page_layout.gui.tabWidget_2, u'Warning',
 			    'Opening %i %s may not be such a great idea.' % (len(rows), sdafad21sd),
 			    QtGui.QMessageBox.Ok)
 			return
@@ -226,7 +226,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			def total_size_count(slected):
 				totalsize, totalsize_all   = 0, True
 				totalcount, totalcount_all = 0, True
-	
+
 				for x in slected:
 					if x['size']:
 						totalsize += x['size']
@@ -237,7 +237,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 					else:
 						totalcount_all = False
 				return totalsize, totalsize_all, totalcount, totalcount_all
-	
+
 			def sizeof_fmt(num):
 				#num = num / 1024.0 / 1024.0
 				#num = num * 1024
@@ -245,17 +245,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 					if num < 1024.0:
 						return "%3.1f %s" % (num, x)
 					num /= 1024.0
-	
+
 			if not self.ENTITY_LIST2:
 				return ''
 			count_all = len(self.ENTITY_LIST2)
 			slected = self.get_selected_entities()
 			count_selected = len(slected)
-	
+
 			if count_selected and count_all!=count_selected:
 				text = '%i/%s projects' % (count_selected, count_all)
 				totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(slected)
-	
+
 			elif self.ENTITY_LIST2:
 				text = '%i projects%s' % (count_all, ('','s')[count_all>1])
 				totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(self.ENTITY_LIST2)
@@ -263,7 +263,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				text = ''
 			if totalcount:
 				totalcount = pretty_number(totalcount)
-	
+
 			if count_all and totalsize == 0:
 				pass#text += ' - 0 kb'
 			elif totalsize:
@@ -326,7 +326,7 @@ class ProjectWindow(QtGui.QMainWindow):
 		super(ProjectWindow, self).__init__(parent)
 		from qshot.gui.main_config import Config
 		self.config_global = Config(self)
-		self.page = Page(self, 
+		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
 		                 project = {'code': 'HACK SHIT', 'config': {}},
 		                 projectname = 'HACK SHIT',
@@ -345,21 +345,21 @@ class ProjectWindow(QtGui.QMainWindow):
 		import qshot.startup
 		#qshot.startup._save_session_info()
 		qshot.qt.launch.launch(cls, dark=True)
-	
+
 if __name__=='__main__':
 	import time
 	tm = time.time()
 	ProjectWindow.launch()
 ##	from qshot.gui.main_config import Config
 ##	#app = QtGui.QApplication([])
-##	class ProjectWindow(QtGui.QMainWindow):		
+##	class ProjectWindow(QtGui.QMainWindow):
 ##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 ##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 ##	window = ProjectWindow(None)
 ##	config = Config(window)
 ##	window.config_global = config
 ##	print config
-##	page = Page(window, 
+##	page = Page(window,
 ##	            app_id = ('qScripts', 'qShot_2.4'),
 ##	            project = {'code': 'HACK SHIT', 'config': {}},
 ##	            projectname = 'HACK SHIT',

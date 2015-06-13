@@ -324,6 +324,8 @@ class Steps3(Steps):
 			return None
 		if key=='Ticket':
 			return []
+		if key=='Cut':
+			return getattr(self, 'Shot')
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=-1, playable=False):
