@@ -26,7 +26,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_subtabs': True,
 	        'viewLayout_card': True,
 	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777,
 	            'cardWidth': 300
 	        }
 	    }
