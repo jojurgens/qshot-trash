@@ -63,6 +63,8 @@ _BLUE_BUTTON_CSS = """
 		    color: white;
 		 }"""
 
+class _GuiMixin(object):
+	"""Gui building related methods - just to make the main SideBar class cleaner"""
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
@@ -99,7 +101,7 @@ class SideBar(sidebar.SideBar):
 					#print '#x', k, saved_gui_values[k]
 					box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
 					if saved_gui_values[k]:
-						self.showAccordionClearButton(k, True)
+						self._showAccordionClearButton(k, True)
 
 					self._debug("finished load on box '%s'" % k)
 
@@ -137,9 +139,9 @@ class SideBar(sidebar.SideBar):
 
 		for code in box_order:
 			code, title, height, collapse  = boxes[code]
-			self._add_box(code, title, height, collapse)
+			self._addBox(code, title, height, collapse)
 
-		self._add_checkBoxes()
+		self._addCheckBoxes()
 		self.accordions['date'].setCollapsed(True)
 
 		for acc in self.accordions.values():
@@ -147,7 +149,7 @@ class SideBar(sidebar.SideBar):
 			acc.setMaximumWidth(210)
 
 
-	def _add_box(self, code, label, height=None, collapsed=False):
+	def _addBox(self, code, label, height=None, collapsed=False):
 		if code=='project2':
 			self.boxes[code] = ProjectBox(self, 'project')
 
@@ -171,7 +173,7 @@ class SideBar(sidebar.SideBar):
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
-				lambda dirty: self.showAccordionClearButton(self.accordions[code], dirty))
+				lambda dirty: self._showAccordionClearButton(self.accordions[code], dirty))
 			self.accordions[code].clear_selection.connect(BOX.clear_selection)
 			self.accordions[code].clear_selection.connect(self._set_box_height)
 
@@ -195,9 +197,11 @@ class SideBar(sidebar.SideBar):
 
 
 	def _setupBoxSignals(self):
+		# nulls the original SideBar method, which normally adds
+		# signal_box_changed_2015, accordion.clear_selection
 		pass
 
-	def _add_checkBoxes(self):
+	def _addCheckBoxes(self):
 		self._debug2('')
 		def set_debug_printing(state):
 			self._debug_printing = state
@@ -210,7 +214,7 @@ class SideBar(sidebar.SideBar):
 
 		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
-		self.clear_filters_button.clicked.connect(self.clear_filters)
+		self.clear_filters_button.clicked.connect(self.clearFilters)
 		self.clear_filters_button.hide()
 
 		cleaButtonLayout = QtGui.QVBoxLayout()
@@ -227,26 +231,7 @@ class SideBar(sidebar.SideBar):
 		                               saved_settings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
-
-	def __set_saved_filters(self, gui_values):
-		self._debug('')
-		import pprint
-		print pprint.pformat(gui_values)
-		self.show_what.set_show_type(gui_values, blockSignals=True)
-
-
-	def clear_filters(self, *x):
-		self._debug('')
-		for name, box in self.boxes.items():
-			box.clear_selection(blockSignals=True)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
-		self.SEARCH_FIELD_UGLY_HACK.setText('')
-		task_sidebar_scratch.on_searchfield_textChanged(
-		    self, self.SEARCH_FIELD_UGLY_HACK, '', set_clear_filters_button=False)
-		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
-
-		self.FILTERS_CHANGED('clear_filters', True)
-
+	def __filters(): pass
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
 		self._debug('called_from:'+called_from)
@@ -263,7 +248,7 @@ class SideBar(sidebar.SideBar):
 		gui_values = self.get_gui_values(True)
 		filters = self.get_filters('TaskSideBar.FILTERS_CHANGED')
 
-		task_sidebar_scratch.set_clear_filters(self, filters)
+		self._setClearButtonVisibility(filters)
 
 		if self._debug_printing:
 			print '\n' + ('='*80)
@@ -273,26 +258,11 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# update the filter boxes
-		self.loadFilterBoxes(called_from, gui_values)
+		self._loadFilterBoxes(called_from, gui_values)
 
 		self.loading = False
 		if resize_boxes_after_load:
 			self._set_box_height()
-
-
-	def loadFilterBoxes(self, called_from, gui_values):
-		"""Update contents of filterboxes after selection has been changed in one
-		of them. This will update all boxes *except* the one that was changed."""
-		# MEGA TODO: Use thread
-		tm = time.time()
-		for k in self.boxes.keys():
-			if getattr(self, '_BUILDING', False):
-				return
-			if isinstance(self.boxes[k], task_sidebar_box.TaskFilterBox)\
-			   and not self.accordions[k].isCollapsed()\
-			   and called_from != k:
-				self.boxes[k].load(gui_values)
-		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
 
 	def get_filters(self, called_from='?', **gui_values):
@@ -311,6 +281,62 @@ class SideBar(sidebar.SideBar):
 		filth = task_sidebar_box.get_filters(self, called_from, **gui_values)
 		return filth
 
+	def get_gui_values(self, prnt=False):
+		self._debug2('')
+		return task_sidebar_box.get_gui_values(self)
+
+
+	def has_filters(self):
+		self._debug('')
+		return self.get_filters('has_filters') != {}
+
+	def __gui_stuff(): pass
+
+
+	def _loadFilterBoxes(self, called_from, gui_values):
+		"""Update contents of filterboxes after selection has been changed in one
+		of them. This will update all boxes *except* the one that was changed."""
+		# MEGA TODO: Use thread
+		tm = time.time()
+		for k in self.boxes.keys():
+			if getattr(self, '_BUILDING', False):
+				return
+			if isinstance(self.boxes[k], task_sidebar_box.TaskFilterBox)\
+			   and not self.accordions[k].isCollapsed()\
+			   and called_from != k:
+				self.boxes[k].load(gui_values)
+		print 'Refresh filterboxes:', round(time.time()-tm, 3)
+
+
+	def clearFilters(self, *x):
+		self._debug('')
+		for name, box in self.boxes.items():
+			box.clear_selection(blockSignals=True)
+		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
+		self.SEARCH_FIELD_UGLY_HACK.setText('')
+		self._on_searchField_textChanged('', set_clear_filters_button=False)
+		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
+
+		self.FILTERS_CHANGED('clearFilters', True)
+
+
+	def _on_searchField_textChanged(self, text, set_clear_filters_button=True):
+		self._debug('')
+		lineEdit = self.SEARCH_FIELD_UGLY_HACK
+		tx, bg, br = '33', '155', '25'
+		tx, bg, br = '240', '55', '150'
+		if text:
+			if set_clear_filters_button:
+				self._setClearButtonVisibility(force_on=True)
+		else:
+			if set_clear_filters_button:
+				self._setClearButtonVisibility()
+
+
+	def _STUPID_method__move_this(self):
+		self.SEARCH_FIELD_UGLY_HACK.textChanged.connect(
+		    lambda text: self._on_searchField_textChanged(text))
+
 
 	def _save_gui_settings_on_close_balooba_haha(self):
 		self._debug('')
@@ -326,18 +352,29 @@ class SideBar(sidebar.SideBar):
 		self._debug('')
 		return self.config_page['config_global']['pages']['Task'].get('filters')
 
-
-	def get_gui_values(self, prnt=False):
-		self._debug2('')
-		return task_sidebar_box.get_gui_values(self)
-
-
-	def has_filters(self):
+	def _setClearButtonVisibility(self, filters=None, force_on=False):
 		self._debug('')
-		return self.get_filters('has_filters') != {}
+		if force_on:
+			self.clear_filters_button.show()
+			return
+		filters = filters or self.get_filters('_setClearButtonVisibility')
+		user_limit = False
+		if filters['users'] and not filters['my_tasks']:
+			user_limit = True
+		if filters['default_projects']\
+		   and not user_limit\
+		   and not filters['asset_steps']\
+		   and not filters['dates']\
+		   and not filters['status']\
+		   and not filters['status']\
+		   and not filters['text_search']\
+		   and not filters['step_asset']:
+			self.clear_filters_button.hide()
+		else:
+			self.clear_filters_button.show()
 
 
-	def showAccordionClearButton(self, accordion, state):
+	def _showAccordionClearButton(self, accordion, state):
 		self._debug2('')
 		if isinstance(accordion, basestring):
 			if accordion=='project':
@@ -348,7 +385,6 @@ class SideBar(sidebar.SideBar):
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
-
 
 
 
@@ -394,7 +430,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 ##		self.clear_filters_button = QtGui.QPushButton('Clear Filters')
 ##		self.clear_filters_button.setStyleSheet(_BLUE_BUTTON_CSS)
 ##		self.clear_filters_button.setEnabled(False)
-##		#self.clear_filters_button.clicked.connect(self.clear_filters)
+##		#self.clear_filters_button.clicked.connect(self.clearFilters)
 ##		#self.clear_filters_button.hide()
 
 

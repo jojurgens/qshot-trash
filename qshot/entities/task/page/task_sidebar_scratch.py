@@ -48,35 +48,13 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 DEBUG = loggers.register_logger(_LOGNAME).debug
 
-def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button=True):
-	DEBUG('')
-	tx, bg, br = '33', '155', '25'
-	tx, bg, br = '240', '55', '150'
-	if text:
-		if set_clear_filters_button:
-			set_clear_filters(sidebar, force_on=True)
-	else:
-		if set_clear_filters_button:
-			set_clear_filters(sidebar)
-
-def set_clear_filters(self, filters=None, force_on=False):
-	DEBUG('')
-	if force_on:
-		self.clear_filters_button.show()
-		return
-
-	filters = filters or self.get_filters('set_clear_filters')
-	user_limit = False
-	if filters['users'] and not filters['my_tasks']:
-		user_limit = True
-	if filters['default_projects']\
-       and not user_limit\
-       and not filters['asset_steps']\
-       and not filters['dates']\
-       and not filters['status']\
-       and not filters['status']\
-       and not filters['text_search']\
-       and not filters['step_asset']:
-		self.clear_filters_button.hide()
-	else:
-		self.clear_filters_button.show()
+##def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button=True):
+##	DEBUG('')
+##	tx, bg, br = '33', '155', '25'
+##	tx, bg, br = '240', '55', '150'
+##	if text:
+##		if set_clear_filters_button:
+##			set_clear_filters(sidebar, force_on=True)
+##	else:
+##		if set_clear_filters_button:
+##			set_clear_filters(sidebar)
