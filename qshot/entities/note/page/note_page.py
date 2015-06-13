@@ -48,13 +48,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.load) # deprecate!
 
-##		layout, TAB = self._hacky_sidebar_right_tabs(self.page_layout)
+##		layout, TAB = self._hacky_sidebar_right_tabs(self.GUI.page_layout)
 ##		import qshot.entities.note.note_edit as note_edit
 ####		self.note_edit_widget = note_edit.NoteEditArea(self.widget,
 ####		                                               self.config_page, self)
-##		self.page_layout._widget_right.show()
+##		self.GUI.page_layout._widget_right.show()
 ##		TAB.addTab(self.note_edit_widget, 'filla')
-##		#self.page_layout.title_label.setFixedHeight(27)
+##		#self.GUI.page_layout.title_label.setFixedHeight(27)
 
 		# amazingly crappy Decreppate or change this. Same thing is done in
 		# NoteWidget._add_bottom_shit

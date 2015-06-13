@@ -201,6 +201,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				c.tooltip = str(c)
 
 	def insert_task_columns(self, insert_after): # move to super
+		print 'CutPage Task Columns disabled'
+		return
 		steps = config_tasks.get_steps('Cut', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]

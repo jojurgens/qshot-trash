@@ -57,6 +57,9 @@ class Grid(object):
 			print 'sourcedata mismatch'
 		return self.ENTITY_LIST2
 
+	def _on_data_loaded(self, *args, **kwargs):
+		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
+
 	def add_view(self):
 		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,

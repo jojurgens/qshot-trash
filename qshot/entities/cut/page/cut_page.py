@@ -130,7 +130,7 @@ class Page(shot_page.Page):
 		self.filterBar = cut_toolbar.FilterWidget(self.widget, self._app_id)
 		self.filterBar.filters_changed.connect(self.filterData)
 
-		layout = self.page_layout.grid_mainLayout
+		layout = self.GUI.page_layout.grid_mainLayout
 		layout.insertWidget(0, sep.Separator(active=70))
 		layout.insertWidget(0, self.filterBar)
 		layout.setMargin(0)
@@ -144,7 +144,7 @@ class Page(shot_page.Page):
 			filters['edl'] = paths[0]
 			self.filterData(filters)
 		self.pathWidget.selectionChanged.connect(selectionChanged)
-		self.page_layout.grid_mainLayout.insertWidget(1, self.pathWidget)
+		self.GUI.page_layout.grid_mainLayout.insertWidget(1, self.pathWidget)
 
 		filters = self.filterBar.getFilters()
 		self.filterData(filters)
@@ -155,9 +155,9 @@ class Page(shot_page.Page):
 		super(Page, self)._buildSidePanel()
 
 		import qshot.entities.cut.page.cut_widgets as cut_widgets
-		self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
+		self.panels['cutInfo'] = cut_widgets.CutInfo(self.widget, self.config_page)
 		rightTabs = self.sidePanel.tabWidget
-		rightTabs.insertTab(0, self.cutInfoPanel,
+		rightTabs.insertTab(0, self.panels['cutInfo'],
 		                    qicons.qshot.editorial.getQIcon(), 'Cut')
 		rightTabs.setTabPosition(QtGui.QTabWidget.North)
 		rightTabs.setContentsMargins(0,10,0,0)
@@ -171,8 +171,8 @@ class Page(shot_page.Page):
 				self.note_widget.setVisible(True)
 
 				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
-				layout.addWidget(self.cutInfoPanel)
-				#self.cutInfoPanel.build()
+				layout.addWidget(self.panels['cutInfo'])
+				#self.panels['cutInfo'].build()
 				pg._widget_right.hide()
 		except:
 			pass

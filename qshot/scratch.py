@@ -62,7 +62,7 @@ def _on_switch_tabs(self, tabnum):
 				self.GRID.reload(_caller='_on_switch_tabs')
 				self.tab_details.DIRTY = False
 	else:
-		lazyWidget = self.page_layout.shitTab.currentWidget()
+		lazyWidget = self.GUI.page_layout.shitTab.currentWidget()
 		lazyWidget.build()
 	self.sub_tabs.clear()
 ##		what = tabWidget.TAB_NAME
@@ -696,9 +696,10 @@ def AllShitDelegate_paint(self, painter, option, index):
 	   and rowdata['author'].lower() in ('unit','morten.s','janne'):
 		# solan hack
 		step = 'shoot'
-	stepIcon = self._steps[link_type].get(step)
-	if stepIcon:
-		painter.drawPixmap(x,y, stepIcon)
+	if link_type:
+		stepIcon = self._steps[link_type].get(step)
+		if stepIcon:
+			painter.drawPixmap(x,y, stepIcon)
 
 	noteType = rowdata['type']
 	if noteType not in ('todo',None,''):
