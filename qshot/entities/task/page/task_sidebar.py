@@ -36,14 +36,13 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.filterbox_old as filterbox
+import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
+from qshot.entities.task.page import kUSERS, kPROJECTS
 
 import os
 MYTASKS_ONLY = True
-kPROJECTS = 'project'
-kUSERS = 'users'
 
 
 _BLUE_BUTTON_CSS = """
@@ -85,7 +84,7 @@ class SideBar(sidebar.SideBar):
 			for k, box in self.boxes.items():
 				if k == 'dates':
 					coerce
-				if isinstance(box, filterbox.FilterBoxOLD):
+				if isinstance(box, task_sidebar_box.TaskFilterBox):
 					self._debug("call load on box '%s'" % k)
 
 					# Load the box contents. Note that we're passing previously
@@ -109,7 +108,7 @@ class SideBar(sidebar.SideBar):
 			self._debug('using gui values')
 
 			for k, box in self.boxes.items():
-				if isinstance(box, filterbox.FilterBoxOLD):
+				if isinstance(box, task_sidebar_box.TaskFilterBox):
 					self._debug("call load on box '%s'" % k)
 					box.load(gui_values)
 					self._debug("finished load on box '%s'" % k)
@@ -168,7 +167,7 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		if isinstance(BOX, filterbox.FilterBoxOLD)\
+		if isinstance(BOX, task_sidebar_box.TaskFilterBox)\
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
@@ -264,7 +263,6 @@ class SideBar(sidebar.SideBar):
 		gui_values = self.get_gui_values(True)
 		filters = self.get_filters('TaskSideBar.FILTERS_CHANGED')
 
-		if RELOAD: reload(task_sidebar_scratch)
 		task_sidebar_scratch.set_clear_filters(self, filters)
 
 		if self._debug_printing:
@@ -290,7 +288,7 @@ class SideBar(sidebar.SideBar):
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
 				return
-			if isinstance(self.boxes[k], filterbox.FilterBoxOLD)\
+			if isinstance(self.boxes[k], task_sidebar_box.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
 			   and called_from != k:
 				self.boxes[k].load(gui_values)
@@ -310,14 +308,12 @@ class SideBar(sidebar.SideBar):
 		if filters.pop('custom_search_filter', None):
 			return filters
 
-		if RELOAD: reload(task_sidebar_scratch)
-		filth = task_sidebar_scratch.get_filters(self, called_from, **gui_values)
+		filth = task_sidebar_box.get_filters(self, called_from, **gui_values)
 		return filth
 
 
 	def _save_gui_settings_on_close_balooba_haha(self):
 		self._debug('')
-		if RELOAD: reload(task_sidebar_scratch)
 		gui_values = self.get_gui_values(self)
 
 		# Only save selected projects; get_gui_values() will return *all* projects
@@ -333,8 +329,7 @@ class SideBar(sidebar.SideBar):
 
 	def get_gui_values(self, prnt=False):
 		self._debug2('')
-		if RELOAD: reload(task_sidebar_scratch)
-		return task_sidebar_scratch.get_gui_values(self)
+		return task_sidebar_box.get_gui_values(self)
 
 
 	def has_filters(self):
@@ -475,7 +470,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 
-class StatusBox2(filterbox.FilterBoxOLD):
+class StatusBox2(task_sidebar_box.TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox2')
 
@@ -502,16 +497,18 @@ class StatusBox2(filterbox.FilterBoxOLD):
 
 		super(StatusBox2, self)._load_data_in_grid()
 
-class UserBox(filterbox.FilterBoxOLD):
+class UserBox(task_sidebar_box.TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.UserBox')
 
-class ProjectBox(filterbox.FilterBoxOLD):
+class ProjectBox(task_sidebar_box.TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ProjectBox')
 
+	def load(self, gui_values):
+		super(ProjectBox, self).load(gui_values)
 
 
 
-class StepBox2(filterbox.FilterBoxOLD):
+class StepBox2(task_sidebar_box.TaskFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox2')
 
 
