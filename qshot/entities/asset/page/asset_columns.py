@@ -56,16 +56,12 @@ def fitteflesk(self):
 from qshot.qt.color import Color2
 class PathCell(qshot.qgrid.data.Cell):
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
+		super(PathCell, self).setCellData()
 		import qshot.entities.asset.page.asset_columns as ass
-		super(PathCell, self).set_data()
-		#re load(ass)
 		ass.fitteflesk(self)
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 

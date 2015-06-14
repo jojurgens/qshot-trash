@@ -62,7 +62,7 @@ class VersionCountColumn(qshot.qgrid.columns.Column):
 		super(VersionCountColumn, self).__init__(*args, **kwargs)
 
 class VersionCodeCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		import qshot.entities.version.page.version_columns as kuk
 		#reload(kuk)
@@ -71,12 +71,11 @@ class VersionCodeCell(qshot.qgrid.data.Cell):
 		except:
 			self.value_display = self._rowSourceData['code']
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 class TakeCodeCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		import qshot.entities.version.page.version_columns as kuk
 		#reload(kuk)
@@ -84,10 +83,8 @@ class TakeCodeCell(qshot.qgrid.data.Cell):
 			kuk.TAKE_CODE_setDATA(self)
 		except:
 			self.value_display = self._rowSourceData['code']
+		self._cellTime = time.time()-tm
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
 
 
 class VersionErrorsColumn(qshot.qgrid.columns.Column):
@@ -112,11 +109,11 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 
 class VersionSummaryCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
-	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
+	_lazySetData = True # TODO: GOTTA LOAD ALL WHEN SORTING
 	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionSummaryCell').debug
 
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		if 'version_latest' not in self._rowSourceData:
@@ -143,9 +140,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		#self.__debug(VERSION['code'])
 		self.set_color()
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 	def get_version_summary(self):
@@ -191,27 +186,23 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 ##			self.__debug('inject version')
 		self._rowSourceData['version_latest'] = value
 		#self.value = value
-		#self.set_data(value)
+		#self.setCellData(value)
 
 	def inject_take_shitbang(self, value):
 		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
 		self.__debug(value)
 		self._rowSourceData['version_latest'] = value
 		self.value = value
-		if self._lazy:
-			#if 'value_display' in self.__dict__:
-			#	del(self.value_display)
-			pass
-		else:
-			self.set_data()
+		if not self._lazySetData:
+			self.setCellData()
 
 
 
 class VersionErrorsCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
-	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
+	_lazySetData = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		if self._rowSourceData['entity_type'] != 'Version':
 			VERSION = self._rowSourceData['version_latest']
@@ -223,7 +214,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 
 		if VERSION in (None, []): # oh what the fuxk. Why suddenly [] - yeah cause of reader, shouyld never be none?
 			self.value, self.value_sort,  self.value_display = None, '',''
-			self._time = time.time()-tm
+			self._cellTime = time.time()-tm
 			return
 
 		self.value_sort = self.value_display = ''
@@ -250,15 +241,14 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 			self.value_display = '<br>'.join(err)
 			self.value = VERSION
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 # todo: VersionCountCell shows TOTAL cvount.
 # todo: move version count to reader
 class VersionCountCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
-	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
+	_lazySetData = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
 ##	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionCountCell').debug
 ##	def __init__(self, *args, **kwargs):
@@ -266,7 +256,7 @@ class VersionCountCell(qshot.qgrid.data.Cell):
 ##			self.__debug('')
 ##		super(VersionCountCell, self).__init__(*args, **kwargs)
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		versions = self._rowSourceData['versions']
 		if versions=='deferred_load':
@@ -275,15 +265,14 @@ class VersionCountCell(qshot.qgrid.data.Cell):
 		self.value_sort = len(versions)
 		self.value = versions
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 
 class EntityCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		shot = self._rowSourceData['shot']
@@ -296,9 +285,8 @@ class EntityCell(qshot.qgrid.data.Cell):
 			self.value_sort = 'Error: Not linked to shot'
 			self.value = 'Error: Not linked to shot'
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 
 class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
@@ -309,7 +297,7 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 		step = (data._rowSourceData['step'] \
 		        if data._rowSourceData['master'] else 'none')
 		if step not in self._icons:
-			self._icons[step] = _get_master_icon(step)
+			self._icons[step] = self._get_master_icon(step)
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
 		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
@@ -336,7 +324,7 @@ VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
 VersionCountColumn._defaults['cellClass'] = VersionCountCell
 
 class VersionSizeCell(qgrid_data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._celldata
@@ -346,6 +334,4 @@ class VersionSizeCell(qgrid_data.Cell):
 		if self.value:
 			self.value_display = pathstr.size_pretty(None, self.value)
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm

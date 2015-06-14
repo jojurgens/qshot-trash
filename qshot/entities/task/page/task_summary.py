@@ -1,5 +1,5 @@
 import datetime as dt
-import os
+import os, time
 import qshot.icons2 as qicons2
 from random import randint
 import qshot
@@ -7,6 +7,7 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config_tasks as config_tasks
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 import qshot.entities.task.page.task_menu as task_menu
@@ -44,9 +45,6 @@ TASK_DISPLAY = {
 ##
 ##	else:
 ##		self.value_display = ''
-##
-##	return self.value_display
-##
 
 
 
@@ -98,9 +96,10 @@ if 1:
 	PAINT_DAYS_REMAINING = True
 	PAINT_EMPTY = False
 
+
 import qshot.gui.datatypes.status
 class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
-	# todo: Don think anything else inherits from qshot.gui.datatypes.status.StatusCell
+	# todo: Don't think anything else inherits from qshot.gui.datatypes.status.StatusCell
 	"""
 	Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
 	This provides a summary of the task, with status, user name, duration and deadline.
@@ -110,8 +109,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	By default summary cells will only show deadlines if the start and/or due date
 	is in the current week or the next, *or* the task is overdue.
 	"""
-	_lazy = False
-	pixmaps = {}
+	_setDataForSorting = False
+	_cellTimeTotal = 0
 
 	if qshot.loggers.annoying_logging['Model.sort']:
 		__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryCell')
@@ -134,10 +133,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			tasks_by_step = dict((t['step'], t) for t in tasks)
 			task = tasks_by_step.get(step)
 			self.value = task
-			self.set_data(task)
+			self.setCellData(task)
 
-	def set_data(self, task=None):
-		if not task:
+	def setCellData(self, task=None):
+		tm = time.time()
+		if not task: # injectColumn passes Task
 			if not self._rowSourceData['tasks']:
 				self.value = None
 				return
@@ -153,7 +153,9 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			self.pixmap = None
 
-		#self.set_tooltip(task) # no, lazy
+		self._cellTime = time.time()-tm
+		self.__class__._cellTimeTotal +=  time.time()-tm
+		#print 'TaskSummaryCell.SetCellData ',task['code'], self._cellTimeTotal
 
 	def set_tooltip(self, task):
 		if not task:

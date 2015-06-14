@@ -8,13 +8,12 @@ import qshot.qgrid.columns as qgrid_columns
 
 
 class StatusCell(qshot.qgrid.data.Cell):
-	_NOT_LAZY = True
+	_setDataForSorting = False
 
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
-	_pixmaps = {}
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._rowSourceData.get(self._columnConfig.code)
@@ -33,19 +32,11 @@ class StatusCell(qshot.qgrid.data.Cell):
 		status = self._listOfShit.get(data['status'])
 		#entity = self._listOfShit.get(self.value)
 		if status:
-			self.pixmap = self.PIXMAP(status['icon'])
+			self.pixmap = self.cachedPixmap(status['icon'])
 		else:
 			self.pixmap = ''
 
-##		self._time = time.time()-tm
-		return self.value_display
-	#setGridDatax = set_data
-
-	def PIXMAP(self, icon):
-		if str(icon) not in self._pixmaps:
-			self._pixmaps[str(icon)] = icon.getQPixmap()
-		return self._pixmaps[str(icon)]
-
+		self._cellTime = time.time()-tm
 
 
 class TaskStatusColumn(qshot.qgrid.columns.Column):

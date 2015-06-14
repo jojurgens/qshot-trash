@@ -49,21 +49,20 @@ _ICONS2 = {
 
 import qshot.lib.helpers as h
 class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
-	_lazy = True
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 		self.value_display = ''
 		if self.value:
 			d = self.value
 			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 class AuthorDateSummary(qshot.qgrid.data.Cell):
-	_lazy = True
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 
 		author = self._rowSourceData['author'] or ''
@@ -78,25 +77,20 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		#self.value = d.strftime('%b %d')
 		self.value_display = '%s<br>%s' % (author, datestr.replace('\n','<br>'))
 		self.value_sort = datestr
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
-	_lazy = True
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 		self.value_display = ['',str(self.value)+' '][self.value not in (None,0)]
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 
 		code = self._columnConfig.code
@@ -110,23 +104,12 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 				pass # no status on sticky and comment (for now)
 			img = _ICONS[code].get(self.value)
 		if img:
-			self.pixmap = self.PIXMAP(img)
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-	def PIXMAP(self, icon):
-		if str(icon) not in self._pixmaps:
-			self._pixmaps[str(icon)] = icon.getQPixmap()
-		return self._pixmaps[str(icon)]
+			self.pixmap = self.cachedPixmap(img)
 
 
 
 #-------------------------------------------------------------------------------
 class EntityCell(qshot.qgrid.data.Cell):
-	_pixmaps = {}
 	_icons = {
         'Asset':    qicons2.shotgun.Asset,
         'Shot':     qicons2.shotgun.Shot,
@@ -134,7 +117,7 @@ class EntityCell(qshot.qgrid.data.Cell):
         'Version':  qicons2.qshot.Version
     }
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		link_code, link_type =  self._rowSourceData['link_code'], self._rowSourceData['linked_entity_type']
@@ -145,30 +128,24 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 		img = self._icons.get(link_type)
 		if img:
-			self.pixmap = self.PIXMAP(img)
+			self.pixmap = self.cachedPixmap(img)
 		else:
 			self.pixmap = ''
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-	def PIXMAP(self, icon):
-		if str(icon) not in self._pixmaps:
-			self._pixmaps[str(icon)] = icon.getQPixmap()
-		return self._pixmaps[str(icon)]
+		self._cellTime = time.time()-tm
 
 
 
 class ProjectEntityCell(EntityCell):
-	_lazy = True
-	def set_data(self):
-		super(ProjectEntityCell, self).set_data()
+
+	def setCellData(self):
+		tm = time.time()
+		super(ProjectEntityCell, self).setCellData()
 		d = self._rowSourceData
 		#link_cod = d['link_code'] or ''
 		self.value_display = '{link_code}\n({projectname})'.format(**d)
 		self.value_sort = '{projectname} {link_code})'.format(**d)
-		return self.value_display
+		self._cellTime = time.time()-tm
 
 class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
 	pass
@@ -176,14 +153,15 @@ class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
 
 
 class ProjectEntityCell(EntityCell):
-	_lazy = True
-	def set_data(self):
-		super(ProjectEntityCell, self).set_data()
+
+	def setCellData(self):
+		super(ProjectEntityCell, self).setCellData()
+		tm = time.time()
 		d = self._rowSourceData
 		#link_cod = d['link_code'] or ''
 		self.value_display = '{link_code}\n({projectname})'.format(**d)
 		self.value_sort = '{projectname} {link_code})'.format(**d)
-		return self.value_display
+		self._cellTime = time.time()-tm
 
 class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
 	pass

@@ -6,6 +6,7 @@ import qshot.qgrid.data
 import qshot.qgrid.delegates
 from qshot.gui.thumbnail import thumbnail_path
 import qshot.sql.base as base
+import qshot.loggers
 
 
 class FilmStripColumn(qshot.qgrid.columns.Column):
@@ -16,19 +17,15 @@ class FilmStripColumn(qshot.qgrid.columns.Column):
 	    'nicename':   'Thumbnail',
 	    'FANCY_NEW':  True
 	}
-	def __init__(self, *args, **kwargs):
-		super(FilmStripColumn, self).__init__(*args, **kwargs)
+##	def __init__(self, *args, **kwargs):
+##		super(FilmStripColumn, self).__init__(*args, **kwargs)
 
 ThumbnailColumn = FilmStripColumn
-TIMING = {
-    'count': 0,
-    'calls': 0,
-    'all': 0,
-    'extract': 0
-}
-TIMING = None
+TIMING = qshot.loggers.TIMING['FilmStripCell']
+
+
 class FilmStripCell(qshot.qgrid.data.Cell):
-	_lazy = True
+	#_lazySetData = False
 	def __init__(self, *args, **kwargs):
 		super(FilmStripCell, self).__init__(*args, **kwargs)
 		try:
@@ -37,28 +34,25 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			viewType = 'error'
 
 		if self._rowSourceData.get('entity_type')=='Assetfisle':
-			self.set_data()
+			self.setCellData()
 		elif self._rowSourceData['_thumbnail']:
 			del(self.value)
 
-#		if self.isLazy() and len(self.sourceData)>50 and viewType=='gridView':
-
-
 	def __getattr__(self, key):
 		if key=='value':
-			return self.set_data()
+			return self.setCellData()
 		super(FilmStripCell, self).__getattr__(key)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
 		if key =='value':
-			return self.set_data()
+			return self.setCellData()
 		return super(FilmStripCell, self).__getitem__(key)
 
-	def set_data(self):
+	def setCellData(self):
+		tm = time.time()
 		if TIMING:
-			tm = time.time()
 			TIMING['count'] += 1
 			TIMING['calls'] += 1
 		value = self._row_sourcedata.get('_thumbnail')
@@ -77,17 +71,15 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 
 		self.friendly_sort_hack()
 
-# HERE'S THE SUCKER THAT WAS CAUSING THE GODDAMN SLOWDOW
-##		if self.isLazy():
-##			self.requestRefreshCallback()
-
 		if TIMING:
 			TIMING['all'] += time.time()-tm
-			if TIMING['count'] % 100 == 0:
-				print '\nTHUMB CALLS:  ',round(TIMING['calls'], 3)
-				print '\nTHUMB EXTRACT:',round(TIMING['extract'], 3)
-				print '\nTHUMB ALL:    ',round(TIMING['all'], 3)
-				TIMING['count'] = 0
+##			if TIMING['count'] % 1000 == 0:
+##				print 'THUMB CALLS:  ',round(TIMING['calls'], 3)
+##				print 'THUMB EXTRACT:',round(TIMING['extract'], 3)
+##				print 'THUMB ALL:    ',round(TIMING['all'], 3)
+##				print
+##				TIMING['count'] = 0
+		self._cellTime = time.time()-tm
 
 
 	def friendly_sort_hack(self):
@@ -131,12 +123,12 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 ThumbnailCell = FilmStripCell
 
 ##class TaskFilmStripCell(ThumbnailCell):
-##	_lazy = False # todo - doesnt work with ImageDelegate
+##	_lazySetData = False # todo - doesnt work with ImageDelegate
 ##
-##	def set_data(self):
+##	def setCellData(self):
 ##		value = self._row_sourcedata.get('_thumbnail')
 ##		if not value:
-##			return super(FilmStripCell, self).set_data()
+##			return super(FilmStripCell, self).setCellData()
 ##		if value:
 ##			if isinstance(value, basestring):
 ##				value = eval(value.replace('Path(','('))

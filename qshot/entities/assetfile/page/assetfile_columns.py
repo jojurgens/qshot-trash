@@ -10,7 +10,7 @@ IS_DEV = False
 edit = True
 
 class SummaryCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		import qshot.entities.version.page.version_columns as kuk
@@ -22,12 +22,11 @@ class SummaryCell(qshot.qgrid.data.Cell):
 			else:
 				self.value_display = self._rowSourceData['code']
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 class RenderSummaryCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		import qshot.entities.version.page.version_columns as kuk
@@ -69,9 +68,9 @@ class RenderSummaryCell(qshot.qgrid.data.Cell):
 ##				self.value_display = 'RenderSummaryCell error: '+repr(err)
 ##			else:
 ##				self.value_display = self._rowSourceData['code']
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
+
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 

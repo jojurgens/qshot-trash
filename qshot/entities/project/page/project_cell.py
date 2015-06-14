@@ -5,9 +5,9 @@ import qshot.icons2 as qicons
 import qshot.qgrid.config as QGRID_CONFIG2
 
 class ProjectTypeCell(qshot.qgrid.data.Cell):
-	pixmaps = {}
+	#_pixmaps = {}
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		data = self._celldata
 		self.value = data and data or ''
@@ -17,18 +17,11 @@ class ProjectTypeCell(qshot.qgrid.data.Cell):
 		icons = self._columnConfig.icons()
 		img = icons.get(self.value.lower().replace(' ','_').replace('/','_'))
 		if img:
-			self.pixmap = self.PIXMAP(img)
+			self.pixmap = self.cachedPixmap(img)
 		else:
 			self.pixmap = ''
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-	def PIXMAP(self, img):
-		if img not in self.pixmaps:
-			self.pixmaps[img] = QtGui.QPixmap(img)
-		return self.pixmaps[img]
+		self._cellTime = time.time()-tm
 
 
 class ProjectTechniqueCell(ProjectTypeCell):
@@ -39,7 +32,7 @@ class ProjectStatusCell(ProjectTypeCell):
 
 
 class ProjectFileSizeCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._celldata
@@ -49,12 +42,11 @@ class ProjectFileSizeCell(qshot.qgrid.data.Cell):
 		if self.value:
 			self.value_display = _sizeof_fmt(self.value)
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 class ProjectFileCountCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._celldata
@@ -64,9 +56,7 @@ class ProjectFileCountCell(qshot.qgrid.data.Cell):
 		if self.value:
 			self.value_display = _group(self.value)
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 def _sizeof_fmt(num):

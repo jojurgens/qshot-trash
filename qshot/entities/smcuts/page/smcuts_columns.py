@@ -9,19 +9,17 @@ import qshot.programs.dragon.cuts as cuts
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 class CutTextCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
-		super(CutTextCell, self).set_data()
+		super(CutTextCell, self).setCellData()
 
 		tooltip = self._columnConfig.tooltip
 		colname = self._columnConfig.code
 		if colname in self._rowSourceData['calculations']:
 			tooltip += '<br><b>%s</b>' % self._rowSourceData['calculations'][colname]
 		self.tooltip = tooltip
+		self._cellTime = time.time()-tm
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
 
 class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data, **kwargs):

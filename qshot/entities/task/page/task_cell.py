@@ -24,13 +24,12 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
 class StatusCell(qshot.qgrid.data.Cell):
-	_NOT_LAZY = True
+	_setDataForSorting = False
 
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
-	_pixmaps = {}
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._rowSourceData.get(self._columnConfig.code)
@@ -45,35 +44,27 @@ class StatusCell(qshot.qgrid.data.Cell):
 		img = self._listOfShit.get(self.value)
 		entity = self._listOfShit.get(self.value)
 		if entity:
-			self.pixmap = self.PIXMAP(entity['icon'])
+			self.pixmap = self.cachedPixmap(entity['icon'])
 		else:
 			self.pixmap = ''
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-	def PIXMAP(self, icon):
-		if str(icon) not in self._pixmaps:
-			self._pixmaps[str(icon)] = icon.getQPixmap()
-		return self._pixmaps[str(icon)]
-
+		self._cellTime = time.time()-tm
 
 
 class StepCell(StatusCell):
+	_setDataForSorting = False
 	def __init__(self, *args, **kwargs):
 		raise Exception('sdklsdlksdl')
 
 
 class StepCell3(StatusCell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
-	#_lazy = True
-	_NOT_LAZY = True
-	_pixmaps = {}
+	_setDataForSorting = False
 	_steps = {}
 	_hakkestepshack = None
 
-	def set_data(self):
+	def setCellData(self):
+		tm = time.time()
 		entity_type = self._rowSourceData['entity_type']
 		columnCode = self._columnConfig['code']
 		if entity_type=='Task':
@@ -117,10 +108,11 @@ class StepCell3(StatusCell):
 				self.value_display = step.name
 				self.value_sort = str('%03d' % step.weight)
 				self.pixmap = QtGui.QPixmap(step.icon)
+		self._cellTime = time.time()-tm
 
 ##class MainStep(qshot.qgrid.data.Cell):
 ##
-##	def set_data(self):
+##	def setCellData(self):
 ##		if self._rowSourceData['projectname']=='hakkebakke':
 ##			if not self._hakkestepshack:
 ##				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
@@ -144,14 +136,13 @@ class StepCell3(StatusCell):
 
 
 class TaskCodeCell(StatusCell):
-	_pixmaps = {}
 	_icons = {
         'Asset': qicons.shotgun.Asset,
         'Shot': qicons.shotgun.Shot,
         'Sequence': qicons.shotgun.Sequence
     }
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._rowSourceData.get(self._columnConfig.code)
@@ -159,15 +150,16 @@ class TaskCodeCell(StatusCell):
 
 		img = self._icons.get(self._rowSourceData['link_type'])
 		if img:
-			self.pixmap = self.PIXMAP(img)
+			self.pixmap = self.cachedPixmap(img)
 		else:
 			self.pixmap = ''
+		self._cellTime = time.time()-tm
 
 
 class TaskLinkCell(TaskCodeCell):
 	"""Ugly hack to show name of asset/shot in Link column"""
-	_lazy = True
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 		code = self._rowSourceData['code'].split(':')[0]
 		code = code.split('_')
@@ -179,16 +171,16 @@ class TaskLinkCell(TaskCodeCell):
 
 		img = self._icons.get(self._rowSourceData['link_type'])
 		if img:
-			self.pixmap = self.PIXMAP(img)
+			self.pixmap = self.cachedPixmap(img)
 		else:
 			self.pixmap = ''
 
-		return self.value_display
+		self._cellTime = time.time()-tm
 
 
 class TaskLinkSeqAssTypeCell(TaskCodeCell):
-	_lazy = True
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 
 		sourcedata = self._rowSourceData
@@ -197,13 +189,13 @@ class TaskLinkSeqAssTypeCell(TaskCodeCell):
 			    self._rowSourceData['code'].split('_')[0]
 		else:
 			self.value = self.value_sort = self.value_display = ''
-		return self.value_display
+
+		self._cellTime = time.time()-tm
 
 
 class TaskDateCell(qshot.qgrid.data.Cell):
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		self.value = self._rowSourceData.get(self._columnConfig.code)
@@ -212,15 +204,12 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 		self.value_grouping = self.value_display.split('\n')[0]
 		if icon:
 			self.pixmap = icon.getQPixmap()
+		self._cellTime = time.time()-tm
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
 
 class TaskDateCell2(qshot.qgrid.data.Cell):
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		self.value = self._rowSourceData.get(self._columnConfig.code)
@@ -238,12 +227,9 @@ class TaskDateCell2(qshot.qgrid.data.Cell):
 		else:
 			self.value_display = ''
 			self.value_grouping
-##			self.pixmap = None
 
+		self._cellTime = time.time()-tm
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
 
 def pretty_date(date, date_format='%B %d'):
 	if not date:

@@ -578,11 +578,10 @@ are used in the Maya Camera Sequencer.'''
 
 
 class ListOfThings(qshot.qgrid.data.Cell):
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
-		super(ListOfThings, self).set_data()
+		super(ListOfThings, self).setCellData()
 
 		#self.value = self._rowSourceData.get(self._columnConfig.code)
 		#self.value = sourcedata
@@ -595,8 +594,7 @@ class ListOfThings(qshot.qgrid.data.Cell):
 			self.value_edit = self.value_display = ''
 
 		self.value_edit = self.value_display
-		self._time = time.time()-tm
-		return self.value_display
+		self._cellTime = time.time()-tm
 
 	def validate(self, value):
 		if value:
@@ -606,9 +604,8 @@ class ListOfThings(qshot.qgrid.data.Cell):
 
 
 class Seconds(qshot.qgrid.data.Cell):
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
 		self.value = rowdata['seconds']
@@ -617,6 +614,7 @@ class Seconds(qshot.qgrid.data.Cell):
 			self.value_sort = '%05d' % rowdata['cut_duration']
 		else:
 			self.value_sort = 'zzzz'
+		self._cellTime = time.time()-tm
 
 
 if __name__=='__main__':

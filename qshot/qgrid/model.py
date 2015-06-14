@@ -423,7 +423,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if cellData._columnConfig.datatype not in ('task', 'task2'):
 			# todo: Need setValue method on cell that can take value as argument
 			cell.value = newValue
-			cell.set_data()
+			cell.setCellData()
 			self.dataChanged.emit(index, index)
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 7'
