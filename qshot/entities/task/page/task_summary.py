@@ -1,6 +1,30 @@
 import datetime as dt
 import os
 import qshot.icons2 as qicons2
+from random import randint
+import qshot
+from qshot.qt import QtGui, Qt, QtCore
+import qshot._config as CONFIG
+import qshot.configg.gui as CONFIG2
+import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.entities.task.page.task_menu as task_menu
+import qshot.lib.timedate as timedate
+THIS_WEEK = timedate.get_days_in_week()
+NEXT_WEEK = timedate.get_days_in_week(offset=1)
+
+DURATION_STR = True
+DONT_CREATE_IF_NO_TASK = False
+
+TASK_DISPLAY = {
+        'show_all_tasks': False,
+        'show_assigned_waiting': False,
+        'show_unassigned_waiting': False,
+        'show_assigned_omit': False,
+        'show_unassigned_omit': False,
+        'show_time_range': True}
+
 ##import qshot.icons2 as qicons
 ##
 ##def set_date(self):
@@ -24,21 +48,7 @@ import qshot.icons2 as qicons2
 ##	return self.value_display
 ##
 
-from random import randint
-import qshot
-from qshot.qt import QtGui, Qt, QtCore
-import qshot._config as CONFIG
-import qshot.configg.gui as CONFIG2
-import qshot.qgrid.config as QGRID_CONFIG2
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
-import qshot.entities.task.page.task_menu as task_menu
-import qshot.lib.timedate as timedate
-THIS_WEEK = timedate.get_days_in_week()
-NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
-DURATION_STR = True
-DONT_CREATE_IF_NO_TASK = False
 
 def is_this_week(date):
 	if not date:
@@ -88,7 +98,7 @@ if 1:
 	PAINT_DAYS_REMAINING = True
 	PAINT_EMPTY = False
 
-
+import qshot.gui.datatypes.status
 class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	# todo: Don think anything else inherits from qshot.gui.datatypes.status.StatusCell
 	"""
@@ -178,13 +188,6 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
-# BUG #37371 Task display options are broken (show_all_tasks etc)
-SHOW_ALL_TASKS = False
-SHOW_ASSIGNED_WAITING = False
-SHOW_UNASSIGNED_WAITING = False
-SHOW_ASSIGNED_OMIT = False
-SHOW_UNASSIGNED_OMIT = False
-SHOW_TIME_RANGE = True
 
 
 class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
@@ -196,24 +199,6 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
-		import qshot.entities.task.page.scratch as scratch
-		#if QCONFIG.debug['reload_paint_task']:
-		#	reload(scratch)
-
-		# BUG #37371 Task display options are broken (show_all_tasks etc)
-		task_display_options_HACK_HACK_HACK = {
-		    'show_all_tasks': SHOW_ALL_TASKS,
-		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,
-		    'show_unassigned_waiting': SHOW_UNASSIGNED_WAITING,
-	        'show_assigned_omit': SHOW_ASSIGNED_OMIT,
-		    'show_unassigned_omit': SHOW_UNASSIGNED_OMIT,
-	        'show_time_range': SHOW_TIME_RANGE}
-##		scratch.paint(self, painter, option, index, task_display_options_HACK_HACK_HACK)
-##
-##	def helpEvent(self, event):
-##		event
-##
-##	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
 		if data['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, data)
@@ -266,25 +251,25 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 			else:
 				duration = task.get('duration')
 
-			if not task_display_options['show_time_range']:
+			if not TASK_DISPLAY['show_time_range']:
 				show_time_range = True
 			else:
 				show_time_range = show_dates(status, task.get('start_date'), due)
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 		"""
-##		if not task_display_options['show_all_tasks']:
+##		if not TASK_DISPLAY['show_all_tasks']:
 ##			if not show_time_range and status == 'wtg':
-##				if not (task_display_options['show_assigned_waiting']\
+##				if not (TASK_DISPLAY['show_assigned_waiting']\
 ##						and data['value']['usernames'])\
-##				   or (not task_display_options['show_unassigned_waiting']\
+##				   or (not TASK_DISPLAY['show_unassigned_waiting']\
 ##					   and not data['value']['usernames']):
 ##					self.drawGrid(painter, option, index)
 ##					return
 ##			elif not show_time_range and status == 'omt':
-##				if not (task_display_options['show_assigned_omit']\
+##				if not (TASK_DISPLAY['show_assigned_omit']\
 ##						and data['value']['usernames'])\
-##				   or (not task_display_options['show_unassigned_omit']\
+##				   or (not TASK_DISPLAY['show_unassigned_omit']\
 ##					   and not data['value']['usernames']):
 ##					self.drawGrid(painter, option, index)
 ##					return
@@ -398,7 +383,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		   and task.get('step') == 'block' \
 		   and task['projectname']=='knutsen'\
 		   and status not in ('wtg','omt','fin',''):
-			if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
+			if r.width() > 30 and show_time_range or not TASK_DISPLAY['show_time_range']:
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, data)
 		elif PAINT_DAYS_REMAINING:
