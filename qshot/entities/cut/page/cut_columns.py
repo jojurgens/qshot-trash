@@ -3,10 +3,9 @@ import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.entities.version.column as version_columns
 import qshot.entities.qgrid as qgrid
 from qshot.qt.color import Color2
-import qshot.entities.version.column as version_cell
+import qshot.entities.version.page.cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
@@ -119,10 +118,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
 
 		            #('status',          '\nStatus',           'str', False, {'hidden':True}),
-		            version_columns.VersionColumn('version_latest',
-		                                          '\nLatest Version',
-		                                          hidden = False,
-		                                          gridConfig = gridConfig),
+		            version_cell.VersionColumn('version_latest',
+		                                       '\nLatest Version',
+		                                       hidden = False,
+		                                       gridConfig = gridConfig),
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
 

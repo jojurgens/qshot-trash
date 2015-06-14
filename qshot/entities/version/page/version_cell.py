@@ -1,9 +1,339 @@
 import time
+import datetime as dt
+from qshot.qt import QtCore, QtGui
+import qshot.lib.helpers as h
+import qshot.qgrid.data
 import qshot.qgrid.data as qgrid_data
 import qshot.lib.qpath.pathstr as pathstr
+from qshot.qt.color import Color2
+import qshot.icons2 as qicons
+import qshot.qgrid.delegates
+import qshot.qgrid.columns
+import qshot.qgrid.menus
+from qshot import Path
+import qshot.entities.version.summary as summary
+import qshot.loggers as loggers
 
-#pathstr.size_pretty('', v['size'])
+COLORS = {
+    'grey': Color2('grey'),
+    'red': Color2('grey'),
+    'yellow': Color2('yellow')
+}
 
+LAZY_VERSIONS = False
+LAZY_ERRORS = False
+
+import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
+NAG = qshot.loggers.annoying_logging['Version.cell']
+
+
+class VersionColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype':   'str',
+	    'name':       'image_sequence',
+	    'nicename':   'Current Version',
+	    'html':       True,
+	    'wordwrap':   False,
+	    'editable':   False,
+	    'FANCY_NEW':  True,
+	    'width':      230,
+	    'showTooltip':True
+	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
+	}
+	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug
+	def __init__(self, *args, **kwargs):
+		if NAG:
+			self.__debug('')
+		super(VersionColumn, self).__init__(*args, **kwargs)
+
+class VersionCountColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype':   'int',
+	    'name':       'version_count',
+	    'nicename':   'Version Count',
+	    'FANCY_NEW': True,
+	    'width': 30
+	}
+	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionCountColumn').debug
+	def __init__(self, *args, **kwargs):
+		if NAG:
+			self.__debug('')
+		super(VersionCountColumn, self).__init__(*args, **kwargs)
+
+class VersionCodeCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		tm = time.time()
+		import qshot.entities.version.page.version_columns as kuk
+		#reload(kuk)
+		try:
+			kuk.CODE_setDATA(self)
+		except:
+			self.value_display = self._rowSourceData['code']
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+class TakeCodeCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		tm = time.time()
+		import qshot.entities.version.page.version_columns as kuk
+		#reload(kuk)
+		try:
+			kuk.TAKE_CODE_setDATA(self)
+		except:
+			self.value_display = self._rowSourceData['code']
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+class VersionErrorsColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype':   'str',
+	    'name':       'version_errors',
+	    'nicename':   'Render Errors',
+	    'html':       True,
+	    'wordwrap':   True,
+	    'editable':   False,
+	    'FANCY_NEW': True,
+	    'width': 230
+	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
+	}
+	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionErrorsColumn').debug
+	def __init__(self, *args, **kwargs):
+		if NAG:
+			self.__debug('')
+		super(VersionErrorsColumn, self).__init__(*args, **kwargs)
+
+
+
+class VersionSummaryCell(qshot.qgrid.data.Cell):
+	_required_keys = ('backgroundColor',)
+	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
+	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionSummaryCell').debug
+
+
+	def set_data(self):
+		tm = time.time()
+
+		if 'version_latest' not in self._rowSourceData:
+			self.value_display = 'no version'
+			return self.value_display
+		VERSION = self._rowSourceData['version_latest']
+		if VERSION=='deferred_load':
+			return ''
+
+		if VERSION in (None, [], {}):
+			self.value, self.value_sort,  self.value_display = None, '',''
+			return
+		#print VERSION['code']
+
+		self.value = VERSION
+		self.value_sort,  self.value_display = '',''
+		self.value_hello = 'sdi2-0ej'
+
+		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
+		self.value_sort = str(VERSION['newest'])
+		summary_html, summary_data = self.get_version_summary()
+		self.value_display = summary_html
+
+		#self.__debug(VERSION['code'])
+		self.set_color()
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+	def get_version_summary(self):
+		text = ''
+		if 'versions' in self._rowSourceData:
+			all_versions = self._rowSourceData['versions']
+		else:
+			all_versions = self._rowSourceData['version_latest']
+
+		text, data = summary.get_version_summary(self.value, all_versions)
+		if NAG:
+			self.__debug('Summary length: %i' % len(text))
+		return text, data
+
+
+	def set_color(self):
+		if self.value and getattr(self.value, '_placeholder', None):
+			#if 'VERSION' in self.value_display:
+			self.textColor = COLORS['grey']
+
+
+	def get_tooltip(self):
+		return summary.get_tooltip(self.value)
+##		self.__debug('')
+##		try:
+##			pth = Path(self.value['path_full'])
+##			parentdir = pth.parent
+##			filename = pth.name
+##			summary = self.value_display
+##			return '{parentdir}<br>{filename}<br>{summary}'\
+##		           .format(parentdir=pth.parent,
+##		                   filename=pth.name,
+##		                   summary=self.value_display)
+##		except Exception as err:
+##			return 'tooltip error:' + str(err)
+
+
+	def inject(self, value):
+		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
+##		try:
+##			self.__debug('inject version: %s %s' % (value['code'], value['id']))
+##		except:
+##			self.__debug('inject version')
+		self._rowSourceData['version_latest'] = value
+		#self.value = value
+		#self.set_data(value)
+
+	def inject_take_shitbang(self, value):
+		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
+		self.__debug(value)
+		self._rowSourceData['version_latest'] = value
+		self.value = value
+		if self._lazy:
+			#if 'value_display' in self.__dict__:
+			#	del(self.value_display)
+			pass
+		else:
+			self.set_data()
+
+
+
+class VersionErrorsCell(qshot.qgrid.data.Cell):
+	_required_keys = ('backgroundColor',)
+	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
+
+	def set_data(self):
+		tm = time.time()
+		if self._rowSourceData['entity_type'] != 'Version':
+			VERSION = self._rowSourceData['version_latest']
+		else:
+			VERSION = self._rowSourceData # Version
+
+		if VERSION=='deferred_load':
+			return ''
+
+		if VERSION in (None, []): # oh what the fuxk. Why suddenly [] - yeah cause of reader, shouyld never be none?
+			self.value, self.value_sort,  self.value_display = None, '',''
+			self._time = time.time()-tm
+			return
+
+		self.value_sort = self.value_display = ''
+
+		self.value = None
+		if (VERSION is not None and VERSION['errors']):
+			errors = []
+
+			for i, e in enumerate(errors):
+				if not e.startswith('#'):
+					errors[i] = '#9:'+e
+				errors.sort()# = [e for e in sorted(errors.split(';;')) if e]
+			self.value_sort = str(errors)
+			err = []
+			for line in errors:
+				if not line:
+					continue
+				if line.startswith('#1'):
+					err.append('<font color=red>%s</font>'%line[3:])
+				elif line.startswith('#2'):
+					err.append('<font color=yellow>%s</font>'%line[3:])
+				else:
+					err.append(line[3:])
+			self.value_display = '<br>'.join(err)
+			self.value = VERSION
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+# todo: VersionCountCell shows TOTAL cvount.
+# todo: move version count to reader
+class VersionCountCell(qshot.qgrid.data.Cell):
+	_required_keys = ('backgroundColor',)
+	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
+
+##	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionCountCell').debug
+##	def __init__(self, *args, **kwargs):
+##		if NAG:
+##			self.__debug('')
+##		super(VersionCountCell, self).__init__(*args, **kwargs)
+
+	def set_data(self):
+		tm = time.time()
+		versions = self._rowSourceData['versions']
+		if versions=='deferred_load':
+			return ''#<font color=darkGrey>Loading...</font>'
+		self.value_display = str(len(versions))
+		self.value_sort = len(versions)
+		self.value = versions
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+class EntityCell(qshot.qgrid.data.Cell):
+	_required_keys = ('backgroundColor',)
+
+	def set_data(self):
+		tm = time.time()
+
+		shot = self._rowSourceData['shot']
+		if shot:
+			self.value_display = shot['code']
+			self.value_sort = shot['code']
+			self.value = shot
+		else:
+			self.value_display = 'Error: Not linked to shot'
+			self.value_sort = 'Error: Not linked to shot'
+			self.value = 'Error: Not linked to shot'
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+	_icons = {}
+
+	def paint(self, painter, option, index):
+		data = index.internalPointer().itemData[index.column()]
+		step = (data._rowSourceData['step'] \
+		        if data._rowSourceData['master'] else 'none')
+		if step not in self._icons:
+			self._icons[step] = _get_master_icon(step)
+
+		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
+		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
+		                                          data, self._icons[step] )
+
+
+	def _get_master_icon(self, step):
+		#if step in ('layout','block','anim'):
+		#	icon = qicons.gui.checkbox_12_grey
+		if step in ('','none',None):
+			icon = qicons.gui.transparent
+		elif step in ('light','render'):
+			icon = qicons.gui.checkbox_12_blue
+		elif step == 'comp':
+			icon = qicons.gui.checkbox_12_green
+		else:
+			icon = qicons.gui.checkbox_12_grey
+		return icon
+
+
+
+VersionColumn._defaults['cellClass'] = VersionSummaryCell
+VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
+VersionCountColumn._defaults['cellClass'] = VersionCountCell
 
 class VersionSizeCell(qgrid_data.Cell):
 	def set_data(self):

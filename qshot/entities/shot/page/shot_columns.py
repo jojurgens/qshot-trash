@@ -5,7 +5,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
-import qshot.entities.version.column as version_columns
+import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid

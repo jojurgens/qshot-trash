@@ -2,8 +2,8 @@ import qshot.icons2 as qicons
 import qshot._config as CONFIG
 from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
-import qshot.entities.version.column as version_cell
+from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
 import qshot.qgrid.delegates
@@ -12,7 +12,6 @@ from qshot import Path
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 DEV = 'qshot-dev' in __file__
-#LOGGING = qshot.loggers.annoying_logging['Version.column']
 
 LAYERS_CACHE = {}
 

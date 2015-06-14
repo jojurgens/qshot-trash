@@ -7,7 +7,7 @@ import qshot.qgrid.data
 import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCodeColumn, task_cell.TaskStatusColumn, task_cell.TaskStepColumn, task_cell.TaskUserColumn
 import qshot.entities.task.page.task_menu as task_menu
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
+from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons

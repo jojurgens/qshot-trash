@@ -8,7 +8,7 @@ import qshot.qgrid.columns
 import qshot.entities.qgrid
 import qshot.entities.task.page.task_columns as task_columns
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
+from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.icons2 as qicons2
