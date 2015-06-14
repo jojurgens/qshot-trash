@@ -33,47 +33,6 @@ from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot._config as QCONFIG
 import qshot.icons2 as qicons2
 
-##import qshot.apps.qtray.launcher as launcher
-##class QLaunch(launcher.QLaunch):
-##	def __init__(self, *args, **kwargs):
-##		super(QLaunch, self).__init__(*args, **kwargs)
-##		self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
-##
-##		action = QtGui.QAction(self)
-##		action.setShortcut('Esc')
-##		action.triggered.connect(lambda *x: self.hide())
-##		self.addAction(action)
-
-##def _inject_versiondata(self, row, version):
-##	if version:
-##		for k, cell in row.items():
-##			if k.startswith('Version>'):
-##				k = k.split('>')[1]
-##				cell.inject(version[k])
-
-def _on_switch_tabs(self, tabnum):
-	# haha such a hack
-	from qshot.gui.pages.entity_page import LazyWidget
-	if tabnum==0:
-		if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
-			# How can we know it hasnt been built?
-			self.tab_details.clear()
-			if self.tab_details.DIRTY:
-				self.GRID.reload(_caller='_on_switch_tabs')
-				self.tab_details.DIRTY = False
-	else:
-		lazyWidget = self.GUI.page_layout.shitTab.currentWidget()
-		lazyWidget.build()
-	self.sub_tabs.clear()
-##		what = tabWidget.TAB_NAME
-##	if what=='entityForm':
-##		if isinstance(self.tab_details, LazyWidget):
-##			# Call build first, in case tab hasnt been built
-##			self.tab_details = self.tab_details.build()
-##	elif what=='taskApproval'
-##		if isinstance(self.tab_hakketest, LazyWidget):
-##			# Call build first, in case tab hasnt been built
-##			self.tab_hakketest = self.tab_hakketest.build(load=True)
 
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
@@ -91,8 +50,6 @@ def rv_play(input_string):
 	#print input_string
 	commands.addSource(input_string)
 	commands.play()
-
-
 
 THUMBS = {
     'count':0,

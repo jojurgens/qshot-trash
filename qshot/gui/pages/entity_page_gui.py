@@ -180,8 +180,8 @@ class EntityPage_Gui(object):
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake')\
 		   and not self.config_page['is_subtab']:
-			self.page_layout.shitTab.blockSignals(True) # huh, why is _on_switch_tabs getting called
-			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
+			self.page_layout.shitTab.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
+			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
 			self.page_layout.shitTab.blockSignals(False)
 
 		config = self.config_page
@@ -517,7 +517,7 @@ class EntityPage_Gui(object):
 			self.mainTabs[what] = None
 			widget.load()
 			widget.widget.signal_after_view_selection_changed_DATA.connect(
-			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self, slected))
+			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self.page, slected))
 			return widget
 
 		lazy = LazyWidget(self.widget, lambda: lazy_build(what))
@@ -530,29 +530,19 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
-
-	def _on_switch_tabs(self, tabnum):
-		import qshot.scratch as scratch;reload(scratch)
-		return scratch._on_switch_tabs(self, tabnum)
-		self.__log.debug('switch to tab %s' % tabnum)
-		# haha such a hack
+	def _afterSwitchMainTab(self, tabnum):
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasnt been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					# sidebar: self.gridLoader.reload(caller='_on_switch_tabs')
-					self.GRID.reload(_caller='_on_switch_tabs')
+					self.GRID.reload(_caller='_afterSwitchMainTab')
 					self.tab_details.DIRTY = False
-		elif tabnum == 1:
-			if isinstance(self.tab_details, LazyWidget):
-				# Call build first, in case tab hasnt been built
-				self.tab_details = self.tab_details.build()
-		elif tabnum == 2:
-			if isinstance(self.lazyWidgets['taskApproval'], LazyWidget):
-				# Call build first, in case tab hasnt been built
-				self.mainTabs['taskApproval'] = self.lazyWidgets['taskApproval'].build(load=True)
-				self.panels['taskApproval'] = self.mainTabs['taskApproval']
+		else:
+			lazyWidget = self.page_layout.shitTab.currentWidget()
+			lazyWidget.build()
+		self.sub_tabs.clear()
+
 
 	def _set_toolbar(self):#, width=None, height=None):
 		self.__log.debug('')
