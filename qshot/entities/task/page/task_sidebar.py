@@ -348,7 +348,11 @@ class SideBar(sidebar.SideBar):
 
 	def _getSavedGuiSettings(self):
 		self._debug('')
-		return self.config_page['config_global']['pages']['Task'].get('filters')
+		cf = self.config_page['config_global']['pages']['Task'].get('filters')
+		# hack 2015-06-14 - work_only checkBox isn't set based on saved settings
+		cf['work_only'] = True
+		cf['helloe-_getSavedGuiSettings'] = 2982982
+		return cf
 
 	def _setClearButtonVisibility(self, filters=None, force_on=False):
 		self._debug('')

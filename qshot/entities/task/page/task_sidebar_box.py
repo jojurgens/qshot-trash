@@ -22,9 +22,7 @@ class TaskFilterBox(QtGui.QFrame):
 	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ShowWhatBoxes')
-
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskFilterBox').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.TaskFilterBox')
 
 
 	_columns = [{
@@ -269,7 +267,7 @@ class TaskFilterBox(QtGui.QFrame):
 def __boxes():pass
 
 class ShowWhatBoxes(QtGui.QFrame):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ShowWhatBoxes')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.ShowWhatBoxes')
 
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
 		self._debug('')
@@ -388,7 +386,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.StatusBox')
 
 ##	def __init__(self, *args, **kwargs):
 ##		self._debug('')
@@ -414,10 +412,10 @@ class StatusBox(TaskFilterBox):
 		super(StatusBox, self)._load_data_in_grid()
 
 class UserBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.UserBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.UserBox')
 
 class ProjectBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ProjectBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.ProjectBox')
 
 	def load(self, gui_values):
 		super(ProjectBox, self).load(gui_values)
@@ -425,13 +423,13 @@ class ProjectBox(TaskFilterBox):
 
 
 class StepBox(TaskFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.StepBox')
 
 
 class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.DateBox')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.DateBox')
 
 	def __init__(self, parent):
 		super(DateBox, self).__init__(parent)
@@ -513,7 +511,7 @@ def __query(): pass
 
 
 class BuildBoxQuery(object):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.BuildBoxQuery')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.BuildBoxQuery')
 
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
 		self._debug('')
@@ -529,8 +527,7 @@ class BuildBoxQuery(object):
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
-		self.filters = get_filters('BuildBoxQuery (%s)'%self.what,
-		                           self.parent_box, **gui_values)
+		self.filters = get_filters(self, 'BuildBoxQuery (%s)'%self.what, **gui_values)
 
 		if self.what=='status':
 			columns = [m.func.count(m.Task.status), m.Task.status]
@@ -689,6 +686,8 @@ class BuildBoxQuery(object):
 	def _entry_project(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
 		# #self._debug('')
+		if not record['projectname']:
+			return nada, entries
 		prj = PROJECTCACHE.get(record['projectname'])
 		if prj:
 			entries.append({
@@ -749,8 +748,7 @@ def get_gui_values(self):
 			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
-	dates      = self.boxes['date'].get_filters('get_gui_values')
-	#my_tasks   = self.show_my_tasks.isChecked()
+	dates = self.boxes['date'].get_filters('get_gui_values')
 
 	result = {kPROJECTS: projects,
 	          'default_projects': default_projects,
@@ -772,11 +770,9 @@ def get_gui_values(self):
 
 
 def get_filters(self, called_from, **gui_values):
-	#DEBUG('')
-
-	if not gui_values:
-		gui_values = get_gui_values(self)
+	gui_values = gui_values or get_gui_values(self)
 	f = gui_values.copy()
+
 	f[kPROJECTS]     = gui_values.get(kPROJECTS)
 	f['status']      = gui_values.get('status')
 	f['shot_steps']  = gui_values.get('step_shot')
@@ -796,7 +792,6 @@ def get_filters(self, called_from, **gui_values):
 
 	if f['status']:
 		conditions['conditions'].append(['status', 'is', f['status']])
-		has_filters = True
 	elif f['work_only']: # and not status dirty?
 		conditions['conditions'].append(
 		    ['status', 'is_not', NOT_WORK_STATUSES])
