@@ -60,6 +60,9 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _loggers.timing('Startup', 'Main Imports', time.time()-_tm)
 
+# Don't execute sys.exit when closing window if running profiler
+SYS_EXIT = False #'cProfile' not in args,
+
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
@@ -532,7 +535,8 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			sys.exit(0)
+			if SYS_EXIT:
+				sys.exit(0)
 
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
@@ -846,7 +850,7 @@ def main(exec_=True, show=None, args=None):
 		else:
 			import weakref
 			gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
-			                         sysexit = 'cProfile' not in args,
+			                         sysexit = SYS_EXIT,#'cProfile' not in args,
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
@@ -866,7 +870,7 @@ def main(exec_=True, show=None, args=None):
 		                         load_entity = load_entity,
 		                         exec_ = exec_,
 		                         show = show,
-		                         sysexit = 'cProfile' not in args,
+		                         sysexit = SYS_EXIT,
 		                         clear_settings='clear_settings' in args)
 	return gui
 

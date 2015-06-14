@@ -519,8 +519,8 @@ class Grid(object):
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-		tm, xx, message = self._print_timing2('Grid._on_data_loaded - update entity_list', tm)
-		self._loadlog(message)
+		#tm, xx, message = self._print_timing2('Grid._on_data_loaded - update entity_list', tm)
+		#self._loadlog(message)
 
 		# ======================================================================
 		# UPDATE VIEW data
@@ -1000,7 +1000,7 @@ class Grid(object):
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
-						taskcell.set_data(task)
+						taskcell.setCellData(task)
 
 		self._emit_layoutChanged()
 		if data == []:

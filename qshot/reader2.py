@@ -31,7 +31,7 @@ if 1:
 		COUNT_CALLS += 1
 		if reader_call_balooba:
 			reader_call_balooba = ' - '+reader_call_balooba
-		print "\n%s  READ%s" % (COUNT_CALLS,reader_call_balooba)
+		print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
 
 		caller += 'reader.GET_FUCKSHIT > '
 
