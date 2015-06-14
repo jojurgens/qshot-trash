@@ -283,6 +283,18 @@ def like(field, operator, value): # contains, startswith, endswith
 def any_or_none(field, comparison, value):
 	if value in (None,''):
 		print "WARNING: Use '$NULL'"
+	if isinstance(value, tuple):
+		raise TypeError('tuple')
+	if isinstance(value, list):
+		if '$NULL' in value:
+			value = value[:]
+			del(value[value.index('$NULL')])
+			if comparison=='is':
+				return _or(field.in_(value), field == None)
+			elif comparison=='is_not':
+				return _and(field.notin_(value), field != None)
+			raise ArithmeticError('askdjkasjdkajsdkjaskdjaksdj')
+		return
 
 	if value in (None,'','$NULL'):
 		if comparison=='is':
