@@ -185,6 +185,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			# cheap Shot/Take page hack
 			length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 
+		try:
+			self.ENTITY_LIST2
+		except:
+			return 'Error 3ieie'
 		if not self.ENTITY_LIST2:
 			return ''
 		count_all = self.length()

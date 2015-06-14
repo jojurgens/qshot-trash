@@ -39,12 +39,25 @@ TIMING = {
     'build': [],
     'query': [],
     'load': [],
+    'FilmStripCell': {
+        'count': 0,
+        'calls': 0,
+        'all': 0,
+        'extract': 0,
+        'print': False
+    },
+    'qgrid.data': {
+        'rowdata.copy': 0,
+        'init Cell': 0,
+        'row total': 0
+    },
     'menu': {
 	    'init': 0,
 	    'build': 0,
 	    'calls': 0
 	}
 }
+
 TIMING_QUERY = []
 TIMING_LOAD = []
 
@@ -104,7 +117,7 @@ annoying_logging = {
     'Model.group': True,
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
-    'Version.column': DEFAULT,
+    'Version.cell': DEFAULT,
     'qtlib.widgets.CheckBoxCombo': False
 }
 
@@ -130,7 +143,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		if msg.endswith(' 0.0'):
 			return
 		TIMING['startup'].append(msg)
-		
+
 	import logging, logging.handlers
 	if INCLUDE:
 		if not any([x in self.name for x in EXCLUDE]):
@@ -207,12 +220,12 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	rootLogger = logging.getLogger('')
 	sideBarLog = register_logger('SideBar')
 	sideBarLog2 = register_logger('SideBar')
-	
+
 	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
 	def debugv(self, message, *args, **kws):
 		# Yes, logger takes its '*args' as 'args'.
 		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
-			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws) 
+			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
 	logging.Logger.debugv = debugv
 
 	LOADLOG = register_logger('loading').warn
@@ -283,9 +296,9 @@ def _make_sidebar_loggers(name):
 	NAG     = annoying_logging['Sidebar']
 	LOGALOT = annoying_logging['Sidebar-LogALot']
 	logger = register_logger(name)
-	return (logger.info, 
-	        logger.debug, 
-	        logger.warn if NAG else lambda *x: x, 
+	return (logger.info,
+	        logger.debug,
+	        logger.warn if NAG else lambda *x: x,
 	        logger.critical if LOGALOT else lambda *x: x)
 
 if LOGGING or ALWAYS_CREATE_LOGGERS:
