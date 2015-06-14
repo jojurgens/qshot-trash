@@ -3,10 +3,11 @@ import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.entities.qgrid as qgrid
 from qshot.qt.color import Color2
-import qshot.entities.version.page.cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
+import qshot.entities.version.page.cell as version_cell
+import qshot.qgrid.cell
 import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
@@ -90,8 +91,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		niceness = Color2((255,221,178))
 		clr = 'yet_another_color_config'
 
-		import qshot.entities.qgrid
-		import qshot.entities.task.page.task_cell as task_cell
 		self._columns_config = [
 		    		FilmStripColumn(nicename='\nThumbnail', gridConfig=gridConfig, draggable=True, width=128),
 
@@ -113,7 +112,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                     'width':80}),
 		            ('shoot_week',      'Week\nShoot',     'int',      False, {'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
-		                                                                     'cellClass': qgrid.HideZeroCell}),
+		                                                                     'cellClass': qgrid.cell.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
 
@@ -210,12 +209,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			i += 1
 			width = 20
 
-			task_column = task_cell.TaskSummaryColumn('task:'+step,
-			                                          '', # '\n'+
-			                                          editable = False,
-			                                          width = width,
-			                                          columnGroup = 'Tasks',
-			                                          step = step,
-			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
+			task_column = task_summary.TaskSummaryColumn('task:'+step,
+			                                             '', # '\n'+
+			                                             editable = False,
+			                                             width = width,
+			                                             columnGroup = 'Tasks',
+			                                             step = step,
+			                                             headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			task_column.nicename = ''
 			self._columns_config.insert(i, task_column)
