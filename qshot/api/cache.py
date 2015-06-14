@@ -183,6 +183,8 @@ class ProjectCache(object):
 
 	@classmethod
 	def get(cls, code_or_id):
+		if not code_or_id:
+			raise qshot.ArgumentError('No project code or id specified')
 		if code_or_id == 'Qvisten':
 			# cheap hack: This project is used for displaying *all* assets that exist in Qshot
 			return {'code':'Qvisten',
@@ -243,7 +245,7 @@ class ProjectCache(object):
 			    INNER JOIN Task
 			    ON Task.status NOT IN ('omt', 'fin')
 			       AND Task.retired!=1
-			       AND  Task.project_id=Project.id
+			       AND Task.project_id=Project.id
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
 			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)

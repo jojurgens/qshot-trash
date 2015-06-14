@@ -1420,7 +1420,7 @@ class EntityPage(object):
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')
-		self.page_layout.search_lineedit_UGLY.setFocus()
+		self.GUI.page_layout.sidebar_widget.search_lineedit_UGLY.setFocus()
 
 	selectedEntities = get_selected_entities
 

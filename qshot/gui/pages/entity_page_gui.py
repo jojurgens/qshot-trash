@@ -412,12 +412,16 @@ class EntityPage_Gui(object):
 			sidebar.hide()
 
 		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
-		if self.page_type=='Task':
-			def doodah(text):
-				import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-				task_sidebar_scratch.on_searchfield_textChanged(sidebar, sidebar.SEARCH_FIELD_UGLY_HACK, text)
 
-			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
+		if self.page_type=='Task':
+			sidebar._STUPID_method__move_this()
+
+##		if self.page_type=='Task':
+##			def doodah(text):
+##				import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+##				task_sidebar_scratch.on_searchfield_textChanged(sidebar, sidebar.SEARCH_FIELD_UGLY_HACK, text)
+##
+##			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
 		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(

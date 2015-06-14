@@ -366,9 +366,6 @@ def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
 	return []
 
 
-def is_local(f):
-	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
-
 
 def copy_source_image(entity_type, entity_id, source):
 	LOG('%s, %s, %s' % (entity_type, id, source))

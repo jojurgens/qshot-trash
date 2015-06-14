@@ -13,6 +13,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import time
+from qshot.shameful_hacks import is_local
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
 import qshot.api.thumbnail as api_thumbnail
@@ -398,9 +399,6 @@ def _is_unicode(f):
 	except:
 		print 'UNICODE ERROR' # todo: message
 		return True
-
-def is_local(f):
-	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
 
 def copy_source_image(entity_type, entity_id, source):
 	#LOG('%s, %s, %s' % (entity_type, id, source))
