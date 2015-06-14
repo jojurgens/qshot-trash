@@ -23,133 +23,6 @@ import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
-class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
-	# todo: Don think anything else inherits from qshot.gui.datatypes.status.StatusCell
-	"""
-	Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
-	This provides a summary of the task, with status, user name, duration and deadline.
-
-	Summary cells are rendered by ``TaskSummaryDelegate``.
-
-	By default summary cells will only show deadlines if the start and/or due date
-	is in the current week or the next, *or* the task is overdue.
-	"""
-	_lazy = False
-	pixmaps = {}
-
-	if qshot.loggers.annoying_logging['Model.sort']:
-		__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryCell')
-	else:
-		__debug = unicode
-
-	def __init__(self, *args, **kwargs):
-		super(TaskSummaryCell, self).__init__(*args, **kwargs)
-		tasks = self._rowSourceData.get('tasks')
-		if not tasks:
-			return
-
-		"""
-		Tasks are usually loaded separately, after the main entities.
-		If entity.tasks is set to 'deferred_load', that means we're still waiting
-		for the task data to arrive.
-		"""
-		if tasks and tasks != 'deferred_load':
-			step = self._columnConfig.step
-			tasks_by_step = dict((t['step'], t) for t in tasks)
-			task = tasks_by_step.get(step)
-			self.value = task
-			self.set_data(task)
-
-	def set_data(self, task=None):
-		if not task:
-			if not self._rowSourceData['tasks']:
-				self.value = None
-				return
-		self.value = task
-		if not task:
-			return
-
-		if task['projectname'] == 'solan2' and task['status'] == 'wtg':
-			self.pixmap = None
-		elif task['status']:
-			status_icon = self.get_icon(task['status'])
-			self.PIXMAP(status_icon)
-		else:
-			self.pixmap = None
-
-		#self.set_tooltip(task) # no, lazy
-
-	def set_tooltip(self, task):
-		if not task:
-			return ''
-		import qshot.apps.schedule.task_summary as summary
-		#reload(scratch)
-		return summary.task_summary(task)
-
-
-	def get_tooltip(self):
-		#if 'tooltip' in self.__dict__ and self.tooltip:
-		#	return self.tooltip
-		#self.tooltip = self.set_tooltip(self.value)
-		return self.set_tooltip(self.value)
-
-
-	def get_sort_value(self, what, default=''):
-		if not self.value:
-			return default
-		if what=='assignees':
-			what = 'usernames'
-			print self._rowSourceData['code'], self.value['usernames'], '#03kd'
-			if self.value['usernames']:
-				return self.value['usernames']#[0]['name']
-			return default
-
-		elif what=='status':
-			if self.value['status']:
-				return '%02d' % config_tasks.STATUSES[self.value['status']].weight
-			else:
-				return '666' # show last
-		else:
-			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
-
-# BUG #37371 Task display options are broken (show_all_tasks etc)
-SHOW_ALL_TASKS = False
-SHOW_ASSIGNED_WAITING = False
-SHOW_UNASSIGNED_WAITING = False
-SHOW_ASSIGNED_OMIT = False
-SHOW_UNASSIGNED_OMIT = False
-SHOW_TIME_RANGE = True
-
-
-class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
-
-	def createEditor(self, parent, option, index):
-		self.__debug('')
-		return
-
-	def paint(self, painter, option, index):
-		'''Paints an icon on the left of the text'''
-		import qshot.entities.task.page.scratch as scratch
-		if QCONFIG.debug['reload_paint_task']:
-			reload(scratch)
-
-		# BUG #37371 Task display options are broken (show_all_tasks etc)
-		task_display_options_HACK_HACK_HACK = {
-		    'show_all_tasks': SHOW_ALL_TASKS,
-		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,
-		    'show_unassigned_waiting': SHOW_UNASSIGNED_WAITING,
-	        'show_assigned_omit': SHOW_ASSIGNED_OMIT,
-		    'show_unassigned_omit': SHOW_UNASSIGNED_OMIT,
-	        'show_time_range': SHOW_TIME_RANGE}
-		scratch.paint(self, painter, option, index, task_display_options_HACK_HACK_HACK)
-
-	def helpEvent(self, event):
-		event
-
-
-
-
 class StatusCell(qshot.qgrid.data.Cell):
 	_NOT_LAZY = True
 
@@ -344,31 +217,6 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-def pretty_date(date, date_format='%B %d'):
-	if not date:
-		return '', None
-	# TASK DATETIME SCHEMA
-	try:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.date.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.date.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-	except:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.datetime.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.datetime.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-
-	return date_display, icon
-
 class TaskDateCell2(qshot.qgrid.data.Cell):
 	_lazy = True
 
@@ -396,6 +244,31 @@ class TaskDateCell2(qshot.qgrid.data.Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
+def pretty_date(date, date_format='%B %d'):
+	if not date:
+		return '', None
+	# TASK DATETIME SCHEMA
+	try:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.date.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.date.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+	except:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.datetime.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.datetime.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+
+	return date_display, icon
 
 def pretty_date2(date, date_format='%b %d'):
 	if not date:
@@ -480,43 +353,3 @@ class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 
 				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 				                   option.rect.y()+3,  note_icon)
-
-
-class TaskSummaryColumn(qshot.qgrid.columns.Column):
-	_defaults = {
-	    'datatype': 'task',
-	    #'name': 'task',
-	    'editable': False,
-	    #'nicename': 'task',
-	    'cellClass': TaskSummaryCell,
-	    'cellDelegateClass': TaskSummaryDelegate,
-	    'cellContextMenu': task_menu.TaskSummaryMenu,
-	    'showMenuOnDoubleClick': True
-	}
-	def __init__(self, step, **kwargs):
-		kwargs.pop('width',None)
-		#hidden = kwargs.pop('hidden', step.substep)
-		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
-		                                        name = 'task:'+step.code,
-		                                        nicename = step.name,
-		                                        step = step.code,
-		                                        hidden = kwargs.pop('hidden', step.substep),
-		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
-		                                        width = [60,30][step.substep],
-		                                        #mapToDb = '',
-		                                        #datatype = 'task',
-				                                #editable = False,
-				                                #cellClass = TaskSummaryCell,
-				                                #cellDelegateClass = TaskSummaryDelegate,
-				                                #cellContextMenu = task_menu.TaskSummaryMenu,
-				                                #showMenuOnDoubleClick = True,
-				                                **kwargs)
-		stepdata = step.__dict__.copy()
-		del(stepdata['code'], stepdata['name'])
-		self.update(stepdata)
-		self.update(kwargs)
-		self.width = [60,30][step.substep]
-		#self.mapToDb = mapToDb
-		#self.name = self.code
-		#self.headerIcon = step.iconconfig_tasks.get_step_icon(step).getQPixmap()
-

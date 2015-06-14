@@ -7,6 +7,7 @@ import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -429,7 +430,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
-			task_column = task_cell.TaskSummaryColumn(step)
+			task_column = task_summary.TaskSummaryColumn(step)
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):

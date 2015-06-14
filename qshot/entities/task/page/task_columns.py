@@ -4,8 +4,9 @@ import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid
 import qshot.qgrid.data
-import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCodeColumn, task_cell.TaskStatusColumn, task_cell.TaskStepColumn, task_cell.TaskUserColumn
+import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
+import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
@@ -154,19 +155,6 @@ class TaskCodeColumn(qgrid_columns.Column):
         'cellClass': task_cell.TaskCodeCell,
         'cellDelegateClass': task_cell.TaskCodeDelegate,
         'cellContextMenu': None
-    }
-
-
-class TaskSummaryColumn(qgrid_columns.Column):
-	_defaults = {
-        'datatype': 'task',
-        'name': 'task',
-        'editable': False,
-        'nicename': 'task',
-        'cellClass': task_cell.TaskSummaryCell,
-        'cellDelegateClass': task_cell.TaskSummaryDelegate,
-        'cellContextMenu': task_menu.TaskSummaryMenu,
-        'showMenuOnDoubleClick': True
     }
 
 class TaskThumbnailColumn(qgrid_columns.Column):
