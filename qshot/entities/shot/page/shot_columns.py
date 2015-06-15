@@ -116,9 +116,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('lut',           '',              'str',  True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
-		                                                         'columnGroup': 'Editorial'}),
 ##			('fps',           '',          'int',      False,   {'align': 'right',
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Editorial'}),
@@ -152,6 +149,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'lineBreaks': True,
 ##		                                                         'showTooltip': True}),
 
+
 		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': True,
 		                                                        'private': not SOLAN2,
 		                                                        'cellDelegateClass': shot_cell.TagDelegate,
@@ -177,6 +175,25 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
+
+		    qgrid.StatusColumn(code='sm_crop',
+		                       nicename='Crop/Pushin',
+		                       gridConfig=gridConfig,
+		                       columnGroup='Offline',
+		                       hidden = not SOLAN,
+		                       progressBar=False),
+
+		    ('lut',           '',              'str',  True,    {'hidden':  not SOLAN2,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Offline'}),
+		    ('sm_anim2',     'Anim 2',         'bool',  True,    {'hidden':  not SOLAN2,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Offline'}),
+		    ('sm_exposures',  'Exposures',     'int',  True,    {'hidden':  not SOLAN2,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Offline'}),
+
+
 			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
 		    #                                                   'columnGroup': 'Ver data'}),
 
@@ -188,6 +205,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			xversion_columns = [
+			    ('Version>name',           'Ver Name',              'int',    False,    {}),
 			    ('Version>source_in',      'Ver In',              'int',    False,    {}),
 			    ('Version>source_out',     'Ver Out',             'int',    False,    {}),
 			    ('Version>length',         'Ver  Length',         'int',    False,    {}),

@@ -547,6 +547,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 ##	sm_unit           = sq.Column(sq.Unicode(1111), nullable=True)
 ##	sm_shoot_date     = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_crop           = sq.Column(sq.String(16), default='')
+	lut               = sq.Column(sq.String(16), default='')
+	sm_anim2          = sq.Column(sq.Boolean, nullable=True)
+
 	sm_passes         = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_notes          = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_anim           = sq.Column(sq.Unicode(1111), nullable=True)
@@ -598,7 +602,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
 
 	splitscreen        = sq.Column(sq.String(64), default='')
-	lut                = sq.Column(sq.String(16), default='')
 	_metadata          = sq.Column(sq.VARCHAR(6666), nullable=True, info={'no_events': True})
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)

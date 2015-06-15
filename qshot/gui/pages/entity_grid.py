@@ -795,7 +795,7 @@ class Grid(object):
 
 		for record in records:
 			entity = [e for e in sourceData if e['id']==record['id']][0]
-			row = self.data().find_one('id', record['id'])
+			row = self.data().find_one('id', record['id']) # WHAT THE FUCK - NOOOOOO
 
 			# Inject the actual cell that was changed
 			entity[colname] = record[colname]
