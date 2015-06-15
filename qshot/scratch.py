@@ -309,6 +309,7 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks
+<<<<<<< HEAD
 
 
 
@@ -343,6 +344,36 @@ def calculate_shot_status(shot):
 			if sts.get(step) not in no_status:
 				return step, step_progress[step], sts[step]
 
+=======
+COLORS = QGRID_CONFIG2.colors
+
+def StatusCell_set_data(self):
+	status_code = self._celldata
+	if not status_code:
+		self.value, self.value_display, self.value_sort = '','',''
+	self.pixmap = ''
+
+	entity_type = self._rowSourceData['entity_type']
+	projectname = self._rowSourceData['projectname']
+	# oh cockfuck
+	#self._columnConfig.code == 'sm_crop'
+	project_statuses = qshot.config_tasks.get_statuses(
+	    entity_type, projectname, 'StatusCell.set_data')
+	if not project_statuses:
+		project_statuses = qshot.config_tasks.get_statuses(
+			self._columnConfig.code, projectname, 'StatusCell.set_data')
+
+	# 2.3.9: quick ugly hack for solan custom status columns
+	status = [st for st in project_statuses if st.code==status_code]
+	if not status:
+		project_statuses = qshot.config_tasks.get_statuses(
+		    self._columnConfig.code, projectname, 'StatusCell.set_data')
+		status = [st for st in project_statuses if st.code==status_code]
+
+	if not status:
+		self.value, self.value_display, self.value_sort = status_code,status_code,status_code
+		self.pixmap = ''
+>>>>>>> 2_3_3
 	else:
 		for step in ('layout','block','anim','sim','light','render','comp'):
 			if sts.get(step) not in no_status:

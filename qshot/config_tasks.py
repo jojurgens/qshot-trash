@@ -78,6 +78,10 @@ class Status(sdict):
 			self.icon = _qicons.qshot.watermark
 		elif code == 'paused':
 			self.icon = _qicons.qshot.paused
+		elif code == 'unknown':
+			self.icon = _qicons.icons.questionmark
+		elif code == 'use_cleanup':
+			self.icon = _qicons.tasks.cleanup_12
 		else:
 			self.icon = icon or _status_icons(code)
 

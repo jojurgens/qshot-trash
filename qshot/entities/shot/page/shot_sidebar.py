@@ -60,6 +60,7 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+			boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -108,6 +109,8 @@ class SideBar(sidebar.SideBar):
 			box = Box_Knutsen(self, 'knutsen_box', self.config_page)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, 'sm_misc', self.config_page)
+		elif code == 'sm_offline':
+			box = Box_SolanOffline(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot':
 			box = Box_SolanShoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
@@ -299,6 +302,10 @@ class SideBar(sidebar.SideBar):
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
+			shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
+			if shoot_conditions:
+				filters['conditions']['conditions'].append(shoot_conditions)
+
 		elif 'knutsen_box' in self.boxes:
 			knut_conditions = self.boxes['knutsen_box'].getFilters('SideBar.get_filters')
 			if knut_conditions:
@@ -372,6 +379,29 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 		    sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',
 		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
+
+class Box_SolanOffline(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	_settings_name = 'sm_offline'
+
+	def build(self):
+		self.__debug('')
+		super(Box_SolanOffline, self).build()
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		isIsNot = ['is','is_not']
+		entries = [
+		    ['sm_crop',   'Crop/Pushin',  isIsNot, ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']],
+		    ['lut',       'Lut',          isIsNot, ['Exterior','Interior','Night']],
+		    ['sm_anim2',  'Anim 2',       isIsNot, ['yes','no']],
+		    ['sm_take_count',  'Take Count',  isIsNot, ['1','2','3','4']],
+		    ['sm_exposures','Exposures',  isIsNot, ['1','2','3','4']],
+		]
+		return self._add_any_none_to_entries(entries)
 
 
 class Box_SolanShoot(sidebar_box2.Box_FilterRows):
