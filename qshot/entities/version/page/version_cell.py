@@ -293,15 +293,16 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 	_icons = {}
 
 	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		step = (data._rowSourceData['step'] \
-		        if data._rowSourceData['master'] else 'none')
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
+
+		step = (cell._rowSourceData['step'] \
+		        if cell._rowSourceData['master'] else 'none')
 		if step not in self._icons:
 			self._icons[step] = self._get_master_icon(step)
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
 		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
-		                                          data, self._icons[step] )
+		                                          cell, self._icons[step] )
 
 
 	def _get_master_icon(self, step):

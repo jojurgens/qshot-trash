@@ -13,6 +13,9 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.qgrid.model_sort as model_sort
 
+if qsconfig.LAZY_CELLS:
+	import qshot.qgrid.data
+
 DEFAULT_COLNUM = 1
 
 def _assertModelIndex(func):
@@ -94,9 +97,16 @@ class TreeItem(object):
 		# hmmm - bug 2014-10-29
 		# what exactly should we do when this is called on a groupingRow?
 		# it fails anyway, so whatever
-		entry = [e for e in self.itemData \
-		        if not e['isGroupingRow'] and e._columnConfig.code == column]
-		return entry and entry[0] or {}
+		for e in self.itemData:
+			# todo: Make sure lazyCells are instanced
+			if not isinstance(e, qshot.qgrid.data.PlaceHolderCell)\
+				and not e['isGroupingRow']\
+			    and e._columnConfig.code == column:
+					return e
+
+		#entry = [e for e in self.itemData \
+		#        if not e['isGroupingRow'] and e._columnConfig.code == column]
+		return {}
 
 	def getValue(self, key):
 		'''Gets the value for the current column. This is usually the same as the
@@ -301,11 +311,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
-				        Qt.DecorationRole):
+				        Qt.DecorationRole,
+		                'DataRole'):
 			_timing('data', tm) if TIMING else None
 			return None
 
 		dark = self.dark
+
 
 		#-----------------------------------------------------------------------
 		# avoid thousands of calls to self.getItem
@@ -319,6 +331,25 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		data = item.data(colNum)
+		if qsconfig.LAZY_CELLS:
+			if isinstance(data, qshot.qgrid.data.PlaceHolderCell):
+				row = self.DATA.rows[index.row()]
+				c = row.LAZY[colNum]
+				cellClass = c['class']
+##				cell = cellClass(i, cn, rowdata, columnConfig,
+##				                    gridConfig = self.gridConfig,
+##				                    requestRefreshCallback = self.requestRefreshCallback,
+##				                    sourceData = self.sourceData,
+##				                    controller = self.controller)
+				cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+				                 c['columnConfig'],
+				                 gridConfig = c['gridConfig'],
+				                 requestRefreshCallback = c['requestRefreshCallback'],
+				                 sourceData = c['sourceData'],
+				                 controller = c['controller'])
+				row[c['key']] = cell
+				data = cell
+				item.itemData[colNum] = cell
 
 		if not data:
 			if role == Qt.DisplayRole:

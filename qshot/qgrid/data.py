@@ -1,14 +1,11 @@
 import os, sys, time
 from datetime import datetime, timedelta
 import pprint
-#from qshot import Path # temp until fxed in thumbnail eval
-
 from _import_modules import *
 import _import_modules as CONFIG
 import qshot._config as qshotConfig
 from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
-#from UserList import UserList
 from qshot.qt.color import Color2 # temp backw compatible hack
 
 import qshot.loggers
@@ -16,29 +13,31 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 # way too much work at this point
-##class Row(DictMixin):
-##	def __init__(self):
-##		self.__dict__['_lazyColumns'] = {}
-##
-##	def get(self, key):
-##		return self._lazyColumns[key]
-##
-##	def __setattribute__(self, key, value):
-##		key
-##	def __init__(self, parent):
-##		self._parent = parent
-##	def __setitem__(self, key, value):
-##		self.__dict__[key] = value
-##	def __getitem__(self, key):
-##		return self.__dict__[key]
-##
-##	def __len__(self):
-##		return len(self.__dict__)
-##
-##	def get(self, x, default=-666):
-##		if k not in self.__dict__ and default==-666:
-##			raise KeyError(x)
-##		return self.__dict__.get(x, default)
+class Row(DictMixin):
+	def __init__(self, data):
+		self.__dict__ = data
+		self._lazyColumns = {}
+		self.LAZY = []
+
+	def get(self, key):
+		return self._lazyColumns[key]
+
+	#def __setattribute__(self, key, value):
+	#	key
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __len__(self):
+		return len(self.__dict__)
+
+	def get(self, key, default=-666):
+		if key in ('',' '):
+			return PLACEHOLDER
+		if key not in self.__dict__ and default==-666:
+			raise KeyError(key)
+		return self.__dict__.get(key, default)
 
 
 DEV = 'qshot-dev' in __file__
@@ -50,20 +49,20 @@ TIMING = qshot.loggers.TIMING['qgrid.data']
 class Cell(DictMixin): # TODO: base dict; not sdict
 	_lazySetData = False
 	_inherit_from_columnConfig = (
-	    'textColor', 'cellContextMenu', 'isGroupingRow')
+		'textColor', 'cellContextMenu', 'isGroupingRow')
 	#
 	_required_keys = ('backgroundColor','foregroundColor')
 	_pixmaps = {}
 
 	def __init__(self,
-	             rowNum,
-	             key,
-	             rowSourceData,
-	             columnConfig,
-	             requestRefreshCallback = None,
-	             gridConfig = None,
-	             sourceData = None,
-	             controller = None):
+		         rowNum,
+		         key,
+		         rowSourceData,
+		         columnConfig,
+		         requestRefreshCallback = None,
+		         gridConfig = None,
+		         sourceData = None,
+		         controller = None):
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
 		self.controller = controller
@@ -84,7 +83,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self.highlighted = False
 
 		self.value = rowSourceData.get(key,
-		                    CONFIG.missing_celldata_placeholder)
+				                       CONFIG.missing_celldata_placeholder)
 
 		if not self._lazySetData or self._setDataForSorting:
 			self.setCellData()
@@ -252,18 +251,18 @@ class DisplayData(QtCore.QObject):
 	colors = {}
 
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
-	             gridConfig=None, **kwargs):
+		         gridConfig=None, **kwargs):
 		super(DisplayData, self).__init__(None)
 		self.__debug('DisplayData')
 		self.timing = {
-		    'setText': 0,
-		    'setAlign': 0,
-		    'setIcon': 0,
-		    'checkPath': 0,
-		    'setTextColor': 0,
-		    'setbackgroundColor': 0,
-		    'setTooltip': 0,
-		    'timecodes': []
+			'setText': 0,
+			'setAlign': 0,
+			'setIcon': 0,
+			'checkPath': 0,
+			'setTextColor': 0,
+			'setbackgroundColor': 0,
+			'setTooltip': 0,
+			'timecodes': []
 		}
 		self.DIE = False
 		self.controller = controller
@@ -276,19 +275,13 @@ class DisplayData(QtCore.QObject):
 		self.columnNames = self.columns.getColumnNames()
 
 		self._args = kwargs
-
-##		self._setMissingData(data)
-##		self._typeCheck(data, columns)
-
-##		self.__debug('DisplayData > setRowData')
-##		if qshotConfig.TASK_TOTAL:
 		self.rows = []
 
-		import UserList
 		if isinstance(self.sourceData, list):
 			sourceData = self.sourceData
 		else:
 			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
+		self._dataLength = len(sourceData)
 
 		for i, row in enumerate(sourceData):
 			if self.DIE:
@@ -297,68 +290,9 @@ class DisplayData(QtCore.QObject):
 
 		if qshotConfig.debug['print_query_timing']:
 			print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
-				                                          self.CELL_COUNT,
-				                                          round(self.ROW_TIME,3))
-##			self.__debug('DisplayData > setRowData %i' % i)
+						                                  self.CELL_COUNT,
+						                                  round(self.ROW_TIME,3))
 
-##		else:
-##
-##			display_data = []
-##			for i, row in enumerate(data):
-##				if self.DIE:
-##					return
-##				display_data.append(self.setRowData(i, row))
-##				self.__debug('DisplayData > setRowData %i' % i)
-##
-##			self.data = display_data
-##			self.DATA_ROWS = display_data
-
-##		self.__debug('DisplayData > setRowData DONE')
-##		self.___DEBUG__DisplayData__init__ = 398398
-##		for r in self.data:
-##			r.___DEBUG__DisplayData__init__ = 398398
-
-
-##		for d in self.sourceData:
-##			if not isinstance(d, dict):
-##				raise TypeError('sourceData has been changed')
-
-##	def _typeCheck(self, data, columns):
-##		"""Assert that value for int/float cells isn't string (will sort
-##		incorrectly). We don't assert that it's int or float, because
-##		that would just cause problems with things like NumPy"""
-##		return
-##		# basic type checking
-##		for i, row in enumerate(data):
-##			for i, (k, v) in enumerate(row.items()):
-##				if k in columns \
-##			       and columns[k].datatype in ('int', 'float')\
-##			       and v is not None \
-##			       and isinstance(v, basestring):
-##					prinxt TypeError("row[%i]['%s'] is %s; expected number" \
-##				                    % (i, k, str(type(v)).split("'")[1]))
-
-##	def _setMissingData(self, data):
-##		"""If any rows are incomplete; ie not all expected keys are included,
-##		just add them here. Hacky, but why bother"""
-##
-##		for row in data:
-##			for cn in self.columnNames: # blahhhrggh, refactor this, bitch
-##				if cn=='hack':
-##					row[cn] = ''
-##				else:
-##					try:
-##						if cn not in row:
-##							row[cn] = ''#'no data'
-##					except:
-##						# TODO: bugfix hack when entity is SqlAlchemy object
-##						row[cn] = ''
-##
-##		#self.COLS = data
-##		#self.data = data
-
-
-	#if qshotConfig.TASK_TOTAL:
 	@property
 	def data(self):
 		return self.rows
@@ -435,45 +369,48 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-		#rowdata = rowdata
-		row = rowdata.copy() # is this necessary? 2014-10-30 - yes, seriously? 2015-05-23
+		SPEEDY_GONZALES = self._dataLength > 200 and qshotConfig.LAZY_CELLS
+
+		row = rowdata.copy()
+		if SPEEDY_GONZALES:
+			row = Row(row)
 		TIMING['rowdata.copy'] += time.time()-tm
 
-		for cn in self.columnNames: # blahhhrggh, refactor this, bitch
+		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
 			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
-
-			SPEEDY_GONZALES = False
-			if columnConfig.hidden and SPEEDY_GONZALES:
+			if SPEEDY_GONZALES:
+				row[cn] = PLACEHOLDER
 				row._lazyColumns[cn] = {'class': cellClass,
-				                        'rowNum': i,
-				                        'key': cn,
-				                        'rowSourceData': rowdata,
-				                        '_columnConfig': columnConfig,
-				                        'columnConfig': columnConfig,
-				                        'requestRefreshCallback': self.requestRefreshCallback,
-				                        'gridConfig': self.gridConfig,
-				                        'sourceData':  self.sourceData,
-				                        'isGroupingRow': False,
-				                        'controller': self.controller}
+								        'rowNum': i,
+								        'key': cn,
+								        'rowSourceData': rowdata,
+								        '_columnConfig': columnConfig,
+								        'columnConfig': columnConfig,
+								        'requestRefreshCallback': self.requestRefreshCallback,
+								        'gridConfig': self.gridConfig,
+								        'sourceData':  self.sourceData,
+								        'controller': self.controller}
+				row.LAZY.append(row._lazyColumns[cn])
 			else:
 				row[cn] = cellClass(i, cn, rowdata, columnConfig,
-					                gridConfig = self.gridConfig,
-					                requestRefreshCallback = self.requestRefreshCallback,
-					                sourceData = self.sourceData,
-					                controller = self.controller)
-				self.CELL_COUNT += 1
-				TIMING['init Cell'] += time.time()-tm
+				                    gridConfig = self.gridConfig,
+				                    requestRefreshCallback = self.requestRefreshCallback,
+				                    sourceData = self.sourceData,
+				                    controller = self.controller)
 
-##
-##		for v in rowdata.values():
-##			if isinstance(v, Cell):
-##				raise Exception('original source data has been modified')
+			TIMING['init Cell'] += time.time()-tm
+
+		for v in rowdata.values():
+			if isinstance(v, Cell):
+				# no idea about this
+				raise Exception('original source data has been modified')
 ##		for r in row.values():
 ##			if isinstance(r, dict):
+##				# no idea about this
 ##				raise TypeError('expected cell, got dict')
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM
@@ -513,3 +450,26 @@ class DisplayData(QtCore.QObject):
 			return None
 
 		return rows[0]
+
+class PlaceHolderCell(Cell):
+	def __init__(self):
+		pass
+	def setCellData(self, *x):
+		self
+
+
+PLACEHOLDER = PlaceHolderCell()
+PLACEHOLDER.__dict__.update({'class': None,
+                             'rowNum': 0,
+                             'key': 'cn',
+                             'rowSourceData': {},
+                             '_rowSourceData': {},
+                             '_columnConfig': {},
+                             'columnConfig': {},
+                             'requestRefreshCallback': None,
+                             'gridConfig': {},
+                             'sourceData':  [],
+                             'isGroupingRow': False,
+                             'controller': None,
+                             'value': None,
+                             'value_display': '[placeholder]'})

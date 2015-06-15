@@ -155,6 +155,8 @@ if 1:
 			                    RECT.width()-20, RECT.height()-20)
 
 		if 1:#index:
+			# eval lazy cells. This is not the aame as getData in this module. Clean up later
+			self.getData(index)
 			"""Get item and cell from index, and the thumbnail entry from the
 			original sourcedata. If no thumbnail specified, or deferred load,
 			return transparent.png"""

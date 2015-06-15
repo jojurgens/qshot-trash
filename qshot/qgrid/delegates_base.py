@@ -11,6 +11,7 @@ are not returning the editor to the view.
 import qshot._config as qsconfig
 import qshot.configg.gui as guiConfig
 from qshot.qgrid._import_modules import *
+from qshot.qgrid.data import PlaceHolderCell
 import time
 
 from qshot.qt import QtCore, QtGui, Qt
@@ -307,57 +308,47 @@ class EditDelegate_mixin(object):
 
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
-	def paint(self, painter, option, index, data=None):
+	def getData(self, index):
+		rowNum = index.row()
+		colNum = index.column()
+		data = self.parent().CONTROLLER.DATA
+		if isinstance(data, tuple):
+			raise TypeError("data = item.itemData[index.column()] = data[0](*data[1])")
+		displayValue = index.model().data(index, Qt.DisplayRole)
+		item = index.internalPointer()
+		cell = item.itemData[index.column()]
+		return rowNum, colNum, item, cell, displayValue
+
+
+	def paint(self, painter, option, index, cell=None):
+		if cell:
+			raise TypeError('adat')
 		if TIMING:
 			tm = time.time()
-		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
-		item = index.internalPointer()
-		if qsconfig.LAZY_DATA_INIT:
-			data = item.itemData[index.column()]
-			if isinstance(data, tuple):
-				data = item.itemData[index.column()] = data[0](*data[1])
-		else:
-			data = data or index.internalPointer().itemData[index.column()]
+		# avoid ugly stipled selection border
+		option.state &= ~QtGui.QStyle.State_HasFocus
 
-# 2014-07-12 grouping repair
-##		if isinstance(data,  dict):
-##			return None  # grouping trouble #4934
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, data)
 
-		value = index.model().data(index, Qt.DisplayRole)#camelot_util.variant_to_pyobject(index.model().data(index, Qt.DisplayRole))
-
-		fontColor, backgroundColor = self.getColors(painter, option, index, data)
-
-##		r = option.rect
-##		rect = QtCore.QRect(r.x()-12, r.y()-1, r.width()-1, r.height()-1)
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 
-##		if data._columnSingle.code=='qtcolor': # hack, used by demo only
-##			try:
-##				value += ' rgb: %s, hsv: %s' % (backgroundColor.getRgb(),backgroundColor.getHsv())
-##			except: # hack, differnt color returns. stop returning brush or onlyP
-##				value += ' rgb: %s, hsv: %s' % (backgroundColor.color().getRgb(),backgroundColor.color().getHsv())
-##		elif data._columnSingle.code=='textColor2': # hack, used by demo only
-##			#try:
-##			value += ' ' + str(fontColor.getRgb())
-##			#except: # hack, differnt color returns. stop returning brush or onlyP
-##			#	value += ' ' + str(backgroundColor.getHsv())
-
-		self.paintText(painter, option, index, fontColor, data, value)
+		self.paintText(painter, option, index, fontColor, cell, displayValue)
 		self.drawGrid(painter, option, index) # blur
 		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		if TIMING:
 			TIMING['BaseDelegate.paint'][0] += 1
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm
 
+
+	'''
+
 ##		option.state &= ~QtGui.QStyle.State_HasFocus
 ##		style = QtGui.QApplication.style()
 ##		style.drawControl( QtGui.QStyle.CE_ItemViewItem, option, painter)
-
-
-	'''
 	# https://github.com/hlamer/qutepart/blob/master/qutepart/htmldelegate.py
 	def paint(self, painter, option, index):
 		"""QStyledItemDelegate.paint implementation
@@ -475,8 +466,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 	def getColors(self, painter, option, index, data=None,
-	                       alternatingRowColors = True,
-	                       hover = True):
+	              alternatingRowColors = True,
+	              hover = True):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
@@ -499,7 +490,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			tm = time.time()
 
 		self.__colorWhere = 0
-		data = data or index.internalPointer().itemData[index.column()]
+		#data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
 		if 'yet_another_color_config' in data._columnConfig:

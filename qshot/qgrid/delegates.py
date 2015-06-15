@@ -462,25 +462,25 @@ class ImageDelegate(BaseDelegate):
 
 	def paint(self, painter, option, index, data=None, pth=''):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		data = data or index.internalPointer().itemData[index.column()]
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
 
-		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index, data)
+		if cell['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
+			return self.paintGroupRow(painter, option, index, cell)
 
-		pth = pth or data['value']
+		pth = pth or cell['value']
 		if not pth:
 			pth = self._transparent_png
 
 		self.paintBackground(painter, option, index)
 
-		if (data is self.underCursor['data']) and self.columnSingle['hoverImage']:
+		if (cell is self.underCursor['data']) and self.columnSingle['hoverImage']:
 			# alternate image to show when mouse is over row
 			pth = self.columnSingle['hoverImage']
 
-		if data._columnConfig.datatype in ('icon', 'bool'):
+		if cell._columnConfig.datatype in ('icon', 'bool'):
 			self._paintIcon(pth, option, painter)
 		else:
-			self._paintImage(painter, option, index, data, pth)
+			self._paintImage(painter, option, index, cell, pth)
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, data, pth=''):
@@ -554,7 +554,7 @@ class PixmapThread(QtCore.QThread):
 						path = pathTemplate % thumbSize
 					else:
 						path = pathTemplate
-						
+
 					"""
 					QImageReader is a specialized class which gives you more control when
 					reading images. For example, you can read an image into a specific size by
@@ -704,10 +704,11 @@ class FilmStripDelegate(_FilmStripMixin):
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']:
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
+
+		if cell['isGroupingRow']:
 			# This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index, cell)
 
 		# draw grid
 		self.paintBackground(painter, option, index)
@@ -832,16 +833,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
 
-		model = index.model()
-		item = index.internalPointer()
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 		if item.isGroupingRow:
 			self._paintGroupRow(option, painter)
 			return
 
-##		rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
-		sourcedata = item.cell(index)._rowSourceData
-		imageColumns = [c for c in model.COLUMNS if c['datatype'] in ('image','filmstrip')]
+		imageColumns = [c for c in index.model().COLUMNS
+		                if c['datatype'] in ('image','filmstrip')]
 
 		img = item.get(imageColumns[0]['name'])['value'] or ''
 		if isinstance(img, dict):
@@ -892,7 +891,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
 
-			# do paint			
+			# do paint
 			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
 			self._TIMING['total+paint'] += time.time()-tm_total
@@ -969,14 +968,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def _getCardHtml(self, item, doc):
 		import qshot.qgrid.delegates_scratch as scratch
 		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
-	
+
 		if not doc:
 			doc = QtGui.QTextDocument(self)
-	
+
 		if data['entity_type'] == 'Note':
 			doc.setTextWidth(180)
 		return doc, html
-	
+
 
 	def _get_html__thumbBox_empty(self, item, doc):
 		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"
@@ -1119,13 +1118,13 @@ class CheckBoxDelegate(ImageDelegate):
 	iconOff = qicons.gui.checkbox_dark_off
 
 	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
 		icon = self.iconOff
-		if data['value']:
-			icon = data._columnConfig.get('iconOn', self.iconOn)
+		if cell.value:
+			icon = cell._columnConfig.get('iconOn', self.iconOn)
 		else:
-			icon = data._columnConfig.get('iconOff', self.iconOff)
-		super(CheckBoxDelegate, self).paint(painter, option, index, data, icon)
+			icon = cell._columnConfig.get('iconOff', self.iconOff)
+		super(CheckBoxDelegate, self).paint(painter, option, index, cell, icon)
 
 	def sizeHint(self, option, index):
 		data = index.internalPointer().itemData[index.column()]

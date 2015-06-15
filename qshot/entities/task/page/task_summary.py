@@ -201,12 +201,12 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		if cell.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
 		r = option.rect
-		task = data.value
-		entity_type = data._rowSourceData['entity_type']
+		task = cell.value
+		entity_type = cell._rowSourceData['entity_type']
 
 		if not task:
 			self.paintEmptyCell(painter, option, index)
@@ -240,7 +240,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##								 r.width() - 30,
 ##								 r.height() - 2,
 ##								 Qt.AlignLeft | Qt.AlignTop,
-##								 str(data['value']['id']))
+##								 str(cell['value']['id']))
 ##				return
 
 		#painter.save()
@@ -263,28 +263,28 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##		if not TASK_DISPLAY['show_all_tasks']:
 ##			if not show_time_range and status == 'wtg':
 ##				if not (TASK_DISPLAY['show_assigned_waiting']\
-##						and data['value']['usernames'])\
+##						and cell['value']['usernames'])\
 ##				   or (not TASK_DISPLAY['show_unassigned_waiting']\
-##					   and not data['value']['usernames']):
+##					   and not cell['value']['usernames']):
 ##					self.drawGrid(painter, option, index)
 ##					return
 ##			elif not show_time_range and status == 'omt':
 ##				if not (TASK_DISPLAY['show_assigned_omit']\
-##						and data['value']['usernames'])\
+##						and cell['value']['usernames'])\
 ##				   or (not TASK_DISPLAY['show_unassigned_omit']\
-##					   and not data['value']['usernames']):
+##					   and not cell['value']['usernames']):
 ##					self.drawGrid(painter, option, index)
 ##					return
 		"""
 
-		if data.get('pixmap'):
+		if cell.get('pixmap'):
 			if r.width() > 30:
 				painter.drawPixmap((option.rect.left() + 2),
-								   option.rect.y()+2, data['pixmap'])
+								   option.rect.y()+2, cell['pixmap'])
 			else:
 				# draw icon centered
 				painter.drawPixmap((option.rect.left() + 6),
-								   option.rect.y()+2, data['pixmap'])
+								   option.rect.y()+2, cell['pixmap'])
 
 		painter.setPen(self._CACHED_COLORS['fontColor'])
 		name_offset = 18
@@ -300,7 +300,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##			'blueSelected':  (155,155,155),
 ##		}
 ##
-##		if data._rowSourceData['projectname'] == 'solan2':
+##		if cell._rowSourceData['projectname'] == 'solan2':
 ##			GREY = {
 ##				'default': (188,188,188),
 ##				'blue': (200,200,200),
@@ -313,13 +313,13 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##			if (option.state & QtGui.QStyle.State_Selected):
 ##				scheme = 'blueSelected'
 
-		if data.highlighted:
+		if cell.highlighted:
 			grey = QtGui.QColor(66,66,66)
 
 		if r.width() > 30:
 			if status in ('fin','omt'):
 				fontColor = QtGui.QColor(*GREY)
-				#if data._rowSourceData['projectname'] == 'solan2'
+				#if cell._rowSourceData['projectname'] == 'solan2'
 				painter.setPen(fontColor.toRgb())
 			else:
 				GREY_WTG = False
@@ -343,10 +343,10 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 				painter.setPen(fontColor.toRgb())
 
 			has_notes = True if task['note_count'] else False
-			if data['value']['step'] == 'shoot'\
-			   and data['value']['usernames']\
+			if cell['value']['step'] == 'shoot'\
+			   and cell['value']['usernames']\
 			   and r.height() > 30:
-				splat = data['value']['usernames'].split(', ')
+				splat = cell['value']['usernames'].split(', ')
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
 								 r.width() - [2,30][has_notes],
@@ -366,14 +366,14 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 								 r.width() - 30,
 								 r.height() - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 data['value']['usernames'])
+								 cell['value']['usernames'])
 			else:
 				painter.drawText(r.x() + name_offset,
 								 r.y() + 2,
 								 r.width() - 6,
 								 r.height() - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 data['value']['usernames'])
+								 cell['value']['usernames'])
 
 		if bold: # restore none-bold font
 			font = QtGui.QFont()
@@ -387,7 +387,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		   and status not in ('wtg','omt','fin',''):
 			if r.width() > 30 and show_time_range or not TASK_DISPLAY['show_time_range']:
 				self._paint_dates(painter, option, index, r,
-				                  task.get('step'), duration, status, due, data)
+				                  task.get('step'), duration, status, due, cell)
 		elif PAINT_DAYS_REMAINING:
 			self._paint_days_remaining(painter, option, task, r)
 
