@@ -550,6 +550,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_crop           = sq.Column(sq.String(16), default='')
 	lut               = sq.Column(sq.String(16), default='')
 	sm_anim2          = sq.Column(sq.Boolean, nullable=True)
+	sm_exposures      = sq.Column(sq.Integer, nullable=True)
+	sm_take_count     = sq.Column(sq.Integer, nullable=True)
 
 	sm_passes         = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_notes          = sq.Column(sq.Unicode(1111), nullable=True)

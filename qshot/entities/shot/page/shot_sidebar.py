@@ -58,6 +58,7 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+			boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -124,6 +125,8 @@ class SideBar(sidebar.SideBar):
 			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
+		elif code == 'sm_offline':
+			box = Box_SolanOffline(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
 			box = Box_SolanShoot(self, self.page_type, self._projectname)
 		elif code == 'sm_vfx':
@@ -285,6 +288,10 @@ class SideBar(sidebar.SideBar):
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
 			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
+			if shoot_conditions:
+				filters['conditions']['conditions'].append(shoot_conditions)
+
+			shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
@@ -501,6 +508,30 @@ class Box_Knutsen(Box_FilterRows):
 		weeks.append('666')
 		entries = [
 		    ['sm_breakdown_status', 'Fix Shots',  ['is','is_not'], qshot.KNUTSEN_FIX_SHOT] ]
+		return self._add_any_none_to_entries(entries)
+
+
+class Box_SolanOffline(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	_settings_name = 'sm_offline'
+
+	def build(self):
+		self.__debug('')
+		super(Box_SolanOffline, self).build()
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		isIsNot = ['is','is_not']
+		entries = [
+		    ['sm_crop',   'Crop/Pushin',  isIsNot, ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']],
+		    ['lut',       'Lut',          isIsNot, ['Exterior','Interior','Night']],
+		    ['sm_anim2',  'Anim 2',       isIsNot, ['yes','no']],
+		    ['sm_take_count',  'Take Count',  isIsNot, ['1','2','3','4']],
+		    ['sm_exposures','Exposures',  isIsNot, ['1','2','3','4']],
+		]
 		return self._add_any_none_to_entries(entries)
 
 
