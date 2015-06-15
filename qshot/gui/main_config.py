@@ -245,7 +245,6 @@ class Config(DictMixin):
 			elif isinstance(v, QtGui.QWidget):
 				continue
 			else:
-				print 'sett', k
 				qsettings.setValue(k, v)
 
 		if not self._standalone:

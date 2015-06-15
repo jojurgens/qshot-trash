@@ -1525,7 +1525,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def _build_setDelegates(self, wordwrap_list=True):
 		self.__debug('')
 		self.delegates = {}
-		return
 
 		if self.resizableImage():
 			thumbnailWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()

@@ -101,6 +101,65 @@ class LinkItemDelegate(BaseDelegate): # not in use, but we gonna
 
 class DisplayData:
 
+##			self.__debug('DisplayData > setRowData %i' % i)
+
+##		else:
+##
+##			display_data = []
+##			for i, row in enumerate(data):
+##				if self.DIE:
+##					return
+##				display_data.append(self.setRowData(i, row))
+##				self.__debug('DisplayData > setRowData %i' % i)
+##
+##			self.data = display_data
+##			self.DATA_ROWS = display_data
+
+##		self.__debug('DisplayData > setRowData DONE')
+##		self.___DEBUG__DisplayData__init__ = 398398
+##		for r in self.data:
+##			r.___DEBUG__DisplayData__init__ = 398398
+
+
+##		for d in self.sourceData:
+##			if not isinstance(d, dict):
+##				raise TypeError('sourceData has been changed')
+
+##	def _typeCheck(self, data, columns):
+##		"""Assert that value for int/float cells isn't string (will sort
+##		incorrectly). We don't assert that it's int or float, because
+##		that would just cause problems with things like NumPy"""
+##		return
+##		# basic type checking
+##		for i, row in enumerate(data):
+##			for i, (k, v) in enumerate(row.items()):
+##				if k in columns \
+##			       and columns[k].datatype in ('int', 'float')\
+##			       and v is not None \
+##			       and isinstance(v, basestring):
+##					prinxt TypeError("row[%i]['%s'] is %s; expected number" \
+##				                    % (i, k, str(type(v)).split("'")[1]))
+
+##	def _setMissingData(self, data):
+##		"""If any rows are incomplete; ie not all expected keys are included,
+##		just add them here. Hacky, but why bother"""
+##
+##		for row in data:
+##			for cn in self.columnNames: # blahhhrggh, refactor this, bitch
+##				if cn=='hack':
+##					row[cn] = ''
+##				else:
+##					try:
+##						if cn not in row:
+##							row[cn] = ''#'no data'
+##					except:
+##						# TODO: bugfix hack when entity is SqlAlchemy object
+##						row[cn] = ''
+##
+##		#self.COLS = data
+##		#self.data = data
+
+
 	def setRowData(self, i, rowdata):
 		#....
 		if 1:

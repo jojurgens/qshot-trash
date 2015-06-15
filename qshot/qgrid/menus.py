@@ -338,12 +338,13 @@ class ColumnsMenu(BaseMenu):
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
 		        lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
-			KOLL = '[%s %s %s]' % (col.__class__.__name__, col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
-			if col.cellClass:
-				KOLL = '[%s - %s]' % (col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
-			else:
-				KOLL = '[%s]' % (col.delegate.__class__.__name__)
-			action.setText(col['nicename']+KOLL)
+##			KOLL = '[%s %s %s]' % (col.__class__.__name__, col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
+##			if col.cellClass:
+##				KOLL = '[%s - %s]' % (col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
+##			else:
+##				KOLL = '[%s]' % (col.delegate.__class__.__name__)
+##			action.setText(col['nicename']+KOLL)
+			action.setText(col['nicename'])
 			action.setCheckable(True)
 			if col.get('headerIcon') is not None:
 				action.setIcon(QtGui.QIcon(col['headerIcon']))
