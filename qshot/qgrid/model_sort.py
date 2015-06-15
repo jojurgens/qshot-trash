@@ -128,8 +128,11 @@ if 1:
 			# create top level node (ie project, when showing project/seq/shot
 			if 'task:' in GROUP_COLNAME:
 				step, what = GROUP_COLNAME.split(':')[1].split('/')
-				icon = self.COLUMNS['task:'+step]['headerIcon'].path
-
+				try:
+					icon = self.COLUMNS['task:'+step]['headerIcon'].path
+				except:
+					icon = None
+					pass
 				status_icon = ''
 				if what=='status':
 					import qshot.config_tasks

@@ -70,7 +70,7 @@ class SideBar(sidebar.SideBar):
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
 		if any([x not in box_order for x in boxes]):
 			# new box has been added since last time prefs were saved
-			box_order = boxes.keys()					       
+			box_order = boxes.keys()
 		if len(box_order) != len(boxes):
 			box_order = boxes.keys()
 		for x in box_order:
@@ -110,7 +110,7 @@ class SideBar(sidebar.SideBar):
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, 'sm_misc', self.config_page)
 		elif code == 'sm_offline':
-			box = Box_SolanOffline(self, self.page_type, self._projectname)
+			box = Box_SolanOffline(self, 'sm_offline', self.config_page)
 		elif code == 'sm_shoot':
 			box = Box_SolanShoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
@@ -302,7 +302,7 @@ class SideBar(sidebar.SideBar):
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
-			shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
+			shoot_conditions = self.boxes['sm_offline'].getFilters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
@@ -368,8 +368,6 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
-				
-			
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
 
 	def _setRows(self):
@@ -380,17 +378,28 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
 
-class Box_SolanOffline(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+class Box_SolanOffline(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanOffline')
 	_settings_name = 'sm_offline'
 
-	def build(self):
-		self.__debug('')
-		super(Box_SolanOffline, self).build()
+##	def build(self):
+##		self._debug('')
+##		super(Box_SolanOffline, self).build()
+##
+##		# Misc search combos
+##		for entry in self.():
+##			self._buildComboWidget(*entry)
 
-		# Misc search combos
-		for entry in self.entries():
-			self._buildComboWidget(*entry)
+	def _setRows(self):
+		cropStatuses = ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']
+		entries = [
+		    self._addRow('sm_crop',       'Crop/Pushin', cropStatuses),
+		    self._addRow('lut',           'Lut',         ['Exterior','Interior','Night']),
+		    self._addRow('sm_anim2',      'Anim 2',      ['yes','no']),
+		    self._addRow('sm_take_count', 'Take Count',  ['1','2','3','4']),
+		    self._addRow('sm_exposures',  'Exposures',   ['1','2','3','4']),
+		]
+		return entries
 
 	def entries(self):
 		isIsNot = ['is','is_not']

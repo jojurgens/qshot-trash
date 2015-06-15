@@ -345,9 +345,9 @@ class SideBar(sidebar.SideBar):
 		gui_values['project'] = self.boxes['project2'].get_selected_text()
 		return gui_values
 
-
 	def _getSavedGuiSettings(self):
 		self._debug('')
+		return {}
 		cf = self.config_page['config_global']['pages']['Task'].get('filters')
 		# hack 2015-06-14 - work_only checkBox isn't set based on saved settings
 		cf['work_only'] = True
