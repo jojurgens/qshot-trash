@@ -8,6 +8,7 @@ _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
 
+DRAGDROP_HACK_USJA_BUSJA = {}
 _DEFAULT_PROJECTS = {
     'knutsen': {
         'code': 'knutsen',
@@ -78,7 +79,16 @@ class Config(DictMixin):
 	        'show_unassigned_waiting': False,
 	        'show_assigned_omit': False,
 	        'show_unassigned_omit': False,
-	        'show_time_range': True}
+	        'show_time_range': True},
+
+	    'dragDrop': {
+	        'default': 'thumbnail_240',
+	        'Asset':   'mayaMagic',
+	        'Shot':    'thumbnail_240', # nukeReadNode
+	        'Version': 'thumbnail_240', # nukeReadNode
+	        'Take':    'thumbnail_240',
+	        'Movie':   'movie',
+	    }
     }
 
 	def __init__(self, parent, clear_settings=False):
@@ -163,7 +173,15 @@ class Config(DictMixin):
 				prj['technique'] = '3d'
 			prj['hello238'] = '303ke303'
 
+		if 'dragDrop' not in settings:
+			settings['dragDrop'] = self._defaults['dragDrop']
 		self._saved_settings = settings
+
+
+		# hack hack hack hack hack hack hack hack hack hack
+		if not DRAGDROP_HACK_USJA_BUSJA:
+			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
+
 
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
@@ -265,6 +283,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
+		qsettings.setValue('dragDrop', self.dragDrop)
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 

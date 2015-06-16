@@ -214,9 +214,10 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def _startDragging(self, event):
+		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
 		import qshot.qgrid.view_drag_drop as view_drag_drop
-
+		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
 		selectedIndexes = self.getSelectedIndexes('DragDropMixin._startDragging')
@@ -264,10 +265,17 @@ class DragDropMixin(QtCore.QObject):
 
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
-				view_drag_drop.drag_to_nuke('Shot', sourcedata, mimeData)
+				if dragOptions['Shot']=='nukeReadNode':
+					view_drag_drop.drag_to_nuke('Shot', sourcedata, mimeData)
+				else:
+					view_drag_drop.dragFile('Shot', dragOptions['Shot'], sourcedata, mimeData)
+					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] == 'Version':
-				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+				if dragOptions['Shot']=='nukeReadNode':
+					view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+				else:
+					view_drag_drop.dragThumbnail('Version', sourcedata, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -309,8 +317,8 @@ class DragDropMixin(QtCore.QObject):
 
 			# create the drag
 			drag = QtGui.QDrag(self)
-##			if sourcedata['entity_type'] == 'Movie':
-##				drag.setDra(Qt.CopyAction)
+##			if DRAG_ACTION:
+##				drag.setA(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 

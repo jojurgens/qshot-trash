@@ -232,6 +232,22 @@ class ViewMenu(BaseMenu):
 
 
 
+
+
+		makeAction(self, "Drag'n Drop...",
+		           lambda: self.showDragnDropOptions(),
+		           qicons.icons.hand)
+
+
+	def showDragnDropOptions(self, *x):
+		import qshot.qgrid.view_drag_drop as drag
+		reload(drag)
+		dlg = drag.DragDropDialog(self)
+		dlg.show()
+
+
+
+
 	def set_task_display_option(self, what):
 		# This doesnt belong here at all if we're supposed to write kosher
 		# object oriented coe. But let's just get it done, m'kay?
