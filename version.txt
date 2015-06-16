@@ -1,5 +1,5 @@
 2.3.8
-2.3.8-v9
+2.3.8-v10
 api:xxx
 doc:2.3.8
 
@@ -8,8 +8,9 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
-* v9 - 2015-06-16
-  - Sync with 2.4-beta-10
+* v10 - 2015-06-16 - Sync with 2.4-beta-10
+  Odd er et Egg
+* v9 - 2015-06-16 - Sync with 2.4-beta-10
   - Rollbar on all
   - Copy Submit batch Quicktime to QClipBoard
   - Published
