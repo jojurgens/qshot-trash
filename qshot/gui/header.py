@@ -435,6 +435,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif project['code'] == 'odd':
+			self.logoButton.setIcon(qicons.qvisten.odd.getQIcon())
 		elif 'hakkebakke' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
 		elif 'rulletrappen' == project['code'].lower():
