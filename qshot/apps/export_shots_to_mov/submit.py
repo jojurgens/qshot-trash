@@ -111,6 +111,7 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 	    'notes':         '\n'.join([x['movie'] for x in entries]),
 	    #'hosts': 'rb25,Stasjon78',
 	    'reservations':  'host.processors=1+,global.rvio=1',
+	    'omitgroups':   ['sm','hq']['solan2' in projectname],
 	    'package' : {
 	'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
 	'prototype':       'cmdrange',
@@ -134,6 +135,10 @@ def submit_rvio_to_qube(projectname, cmd):
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
+
+	#omitgroups = 'sm'
+	#if '\\solan2\\' in cmd or '/solan2/' in cmd:
+	#	omitgroups = 'hq'
 
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
