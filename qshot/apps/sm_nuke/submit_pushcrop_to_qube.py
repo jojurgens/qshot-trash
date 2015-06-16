@@ -39,20 +39,22 @@ def submit(shots):
             messages.append('%s already has a comp version.' % s.code)
             continue
 
-        # assert that there's only ONE anim take (deal w the rest later)
+        # assert that there's only ONE anim take, and only ONE exposure (deal w the rest later)
         animtakes = [t for t in s.takes if 'anim' in str(t.layer) \
                      and str(t.status) not in ('None', '', 'Planned')]
         if len(animtakes) == 0:
             messages.append('%s has no animation takes.' % s.code)
             continue
         elif len(animtakes) > 1:
-            messages.append('%s has more than one animation takes.' % s.code)
-            continue
-        else:
-            take = animtakes[0]
-            if take.exposures > 1:
-                messages.append('%s has more than one exposure.' % take.code)
+            animtakes = [x for x in animtakes if x['status'] not in ('omt','rej')]
+            if len(animtakes) > 1:
+                messages.append('%s has more than one animation takes.' % s.code)
                 continue
+
+        take = animtakes[0]
+        if take.exposures > 1:
+            messages.append('%s has more than one exposure.' % take.code)
+            continue
 
         # find the denoised anim version
         denoise = [v for v in take.versions if v.step=='denoise']

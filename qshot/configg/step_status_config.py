@@ -116,7 +116,7 @@ CONFIG = _(
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
-             sm_crop = ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']
+             sm_crop = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'use_cleanup', 'omt', 'hld', 'unknown']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
