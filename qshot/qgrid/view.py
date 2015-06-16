@@ -266,16 +266,16 @@ class DragDropMixin(QtCore.QObject):
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Shot', sourcedata, mimeData)
+					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
 				else:
-					view_drag_drop.dragFile('Shot', dragOptions['Shot'], sourcedata, mimeData)
+					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] == 'Version':
 				if dragOptions['Shot']=='nukeReadNode':
 					view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
 				else:
-					view_drag_drop.dragThumbnail('Version', sourcedata, mimeData)
+					view_drag_drop.dragFile('Version', sourcedata, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -321,7 +321,7 @@ class DragDropMixin(QtCore.QObject):
 ##				drag.setA(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
-
+			#drag.setHotSpot(event.pos())
 			dropAction = drag.exec_(QtCore.Qt.CopyAction, QtCore.Qt.CopyAction)
 
 		else:
@@ -389,16 +389,21 @@ class DragDropMixin(QtCore.QObject):
 
 		pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
 
+		painter = QtGui.QPainter(pixmap)
+		r = pixmap.rect()
+
 		#// paints a midget of icon2 onto icon1
 		#icon2 = icon2.scaled(QSize(12,12),Qt::KeepAspectRatio, Qt::SmoothTransformation);
 		if len(slected)>1:
-			painter = QtGui.QPainter(pixmap)
-			r = pixmap.rect()
-			painter.fillRect(pixmap.rect(), QtGui.QColor(110, 110, 110, 210))
-			paintRect = QtCore.QRect(r.x(), r.y(), r.width()+30, r.height()+30)
-			painter.drawText(r,
+			#painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			painter.fillRect(pixmap.rect(), QtGui.QColor(188, 188, 188, 200))
+			textRect = QtCore.QRect(r.x()+3, r.y(), r.width(), r.height()-2)
+			painter.drawText(textRect,
 		                     Qt.AlignLeft | Qt.AlignBottom, '%i files' % len(slected))
-			painter.end()
+		else:
+			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 210))
+		painter.end()
 		return pixmap
 
 

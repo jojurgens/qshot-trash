@@ -73,26 +73,41 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-def dragFile(entity_type, what, sourcedata, mimeData):
+def dragFile(entity_type, what, entities, mimeData):
 	import datetime
 	from qshot import Path
 	i = 0
 	thumbnails = []
+	if isinstance(entities, dict):
+		entities = [entities]
 	passes = []
-	if entity_type=='Shot':
-		version = sourcedata['version_latest']
-		if not version:
-			return
-		if what == 'imageSequence_firstFrame':
-			if version['path_proxy']:
-				thumbnails.append(version['path_proxy'] % version['source_in'])
-		elif what == 'imageSequence_parentFolder':
-			if version['path_proxy']:
-				parent = Path(version['path_proxy']).parent
-				if parent.exists():
-					thumbnails.append(parent.str)
-	else:
-		raise Exception('sdksdjksjjskdjskdjs')
+	for sourcedata in entities:
+		if entity_type=='Shot':
+			version = sourcedata['version_latest']
+			if not version:
+				return
+			if what == 'imageSequence_firstFrame':
+				if version['path_proxy']:
+					thumbnails.append(version['path_proxy'] % version['source_in'])
+			elif what == 'imageSequence_parentFolder':
+				if version['path_proxy']:
+					parent = Path(version['path_proxy']).parent
+					if parent.exists():
+						thumbnails.append(parent.str)
+			elif what.startswith('thumbnail'):
+				version = sourcedata['version_latest']
+				if 'thumbnail' not in version:
+					try:
+						version['thumbnail'] = eval(version['_thumbnail'])
+					except:
+						return
+				if not version['thumbnail']:
+					return
+				thm = version['thumbnail']
+				size = int(what.split('_')[1])
+				thumbnails.append(thm['thumbnail_path'] % size)
+			else:
+				raise Exception('sdksdjksjjskdjskdjs')
 
 
 
