@@ -1430,7 +1430,7 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	description = sq.Column(sq.String(25000), default='',  info={'no_events': True})
 
 """
-MISSING,
+All the stupid thumbnail fields - and this is just on Version:
 
 15208         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
  7297         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
@@ -1450,7 +1450,7 @@ MISSING,
     2         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,movie,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
     1         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,shot_id,source,source_in,source_out,step,thumbnail_error,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
 """
-
+"""
 
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'Thumbnail'
@@ -1490,7 +1490,7 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 Version.thumb_id = sq.Column(sq.Integer, sq.ForeignKey('Thumbnail.id'))
 Version.thumb    = sq.relationship("Thumbnail",
                                    backref=sq.backref("version", uselist=False))
-
+"""
 
 ##class Cut:
 ##	"""Just trying this out"""
