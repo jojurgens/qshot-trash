@@ -1429,41 +1429,102 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	data  = sq.Column(sq.PickleType,                       info={'no_events': True})
 	description = sq.Column(sq.String(25000), default='',  info={'no_events': True})
 
+"""
+MISSING,
+
+15208         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+ 7297         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
+ 6522         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+ 3323         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
+ 1689         created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+  441         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
+  302 MISSING,created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+   47 MISSING,created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+   34         created_at,ext,                                                                                  moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+   31 MISSING,created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
+   25 MISSING,created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
+   19 MISSING,created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
+   18         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
+   13 MISSING,created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
+    4         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_error,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
+    2         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,movie,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
+    1         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,shot_id,source,source_in,source_out,step,thumbnail_error,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
+"""
 
 
-class Cut:
-	"""Just trying this out"""
-	shot_id =  0
-	shotname = ''
+class Thumbnail(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'Thumbnail'
+	entity_type = sq.Column(sq.String(256), default='')
+	projectname = sq.Column(sq.String(256), default='')
+	entity_code = sq.Column(sq.String(256), default='')
+	missing     = sq.Column(sq.Boolean)
+	t_sizes     = sq.Column(sq.String(64), default='')
+	t_sourceframe = sq.Column(sq.Integer)
+	t_date      = sq.Column(sq.DateTime)
+	t_exists    = sq.Column(sq.Boolean, default=True)
+	t_error     = sq.Column(sq.String(320), default='')
+	ext         = sq.Column(sq.String(6), default='')
+	f_path      = sq.Column(sq.String(256), default='')
+	f_frames    = sq.Column(sq.Integer)
+	f_gapsize   = sq.Column(sq.Integer)
+	f_sizes     = sq.Column(sq.String(64), default='')
+	f_date      = sq.Column(sq.DateTime)
+	f_exists    = sq.Column(sq.Boolean, default=True)
+	f_error     = sq.Column(sq.String(320), default='')
+	source      = sq.Column(sq.String(320), default='')
+	source_date = sq.Column(sq.DateTime)
+	source_in   = sq.Column(sq.Integer)
+	source_out  = sq.Column(sq.Integer)
+	step        = sq.Column(sq.String(32), default='')
+	location    = sq.Column(sq.Integer)
+	time_convert= sq.Column(sq.Float)
 
-	start =  0
-	end =  0
-	cut_in =  0
-	cut_out =  0
+	project_id  = sq.Column(sq.Integer)
+	entity_id   = sq.Column(sq.Integer)
+	task_id     = sq.Column(sq.Integer)
+	note_id     = sq.Column(sq.Integer)
+	shot_id     = sq.Column(sq.Integer)
+	sequence_id = sq.Column(sq.Integer)
+	take_id     = sq.Column(sq.Integer)
 
-	length =  0
-	head = 0
-	tail = 0
+Version.thumb_id = sq.Column(sq.Integer, sq.ForeignKey('Thumbnail.id'))
+Version.thumb    = sq.relationship("Thumbnail",
+                                   backref=sq.backref("version", uselist=False))
 
-	seqStart =  0
-	seqEnd =  0
-	reelStart =  0
-	reelEnd =  0
 
-	seq_in =  0
-	seq_out =  0
-	reel_in =  0
-	reel_out =  0
-
-	movie_in =  0
-	movie_out =  0
-
-	overlap = True
-	face_in = 0
-	fade_out = 0
-	fps = 24
-	edl = 'eijdsjkdjs'
-	master = True
+##class Cut:
+##	"""Just trying this out"""
+##	shot_id =  0
+##	shotname = ''
+##
+##	start =  0
+##	end =  0
+##	cut_in =  0
+##	cut_out =  0
+##
+##	length =  0
+##	head = 0
+##	tail = 0
+##
+##	seqStart =  0
+##	seqEnd =  0
+##	reelStart =  0
+##	reelEnd =  0
+##
+##	seq_in =  0
+##	seq_out =  0
+##	reel_in =  0
+##	reel_out =  0
+##
+##	movie_in =  0
+##	movie_out =  0
+##
+##	overlap = True
+##	face_in = 0
+##	fade_out = 0
+##	fps = 24
+##	edl = 'eijdsjkdjs'
+##	master = True
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
