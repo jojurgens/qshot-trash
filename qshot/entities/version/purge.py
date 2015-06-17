@@ -79,26 +79,15 @@ def purge_version(version):
 			print 'Only thumbs.db in target dir', version
 			return
 		if destdir.exists() and destdir.files() and version.status != 'purged':
-			activity = m.Activity(code = 'version_already_purged_%i' % version.id,
-						          name = 'Version already purged, but Qshot not updated',
-						          project_id = version.project_id,
-						          projectname = version.projectname,
-						          data = {'sourcedir': str(sourcedir),
-						                  'destdir': str(destdir),
-						                  'files': map(str, destdir.files()),
-						                  'version_id': int(version.id),
-						                  'qshot_version': qshot_version,
-						                  'result_code': None})
-			activity.add_to_session()
-			version.path_root = 'R:/purgatory/N/knutsen'
-			version.path_base = dest
-			version.status = 'purged'
-			version.commit()
+			register_already_purged_version(version, qshot_version, dest, sourcedir, destdir)
 			return
 
 		return 'Source folder does not exist: '+sourcedir
 	files = sourcedir.files()
 	if not files:
+		if destdir.files():
+			register_already_purged_version(version, qshot_version, dest, sourcedir, destdir)
+			return
 		return 'Source folder is empty: '+sourcedir
 
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
@@ -140,6 +129,23 @@ def purge_version(version):
 		                          'version_id': int(version.id),
 		                          'qshot_version': qshot_version,
 		                          'result_code': go})
+	activity.add_to_session()
+	version.path_root = 'R:/purgatory/N/knutsen'
+	version.path_base = dest
+	version.status = 'purged'
+	version.commit()
+
+def register_already_purged_version(version, qshot_version, dest, sourcedir, destdir):
+	activity = m.Activity(code = 'version_already_purged_%i' % version.id,
+				          name = 'Version already purged, but Qshot not updated',
+				          project_id = version.project_id,
+				          projectname = version.projectname,
+				          data = {'sourcedir': str(sourcedir),
+				                  'destdir': str(destdir),
+				                  'files': map(str, destdir.files()),
+				                  'version_id': int(version.id),
+				                  'qshot_version': qshot_version,
+				                  'result_code': None})
 	activity.add_to_session()
 	version.path_root = 'R:/purgatory/N/knutsen'
 	version.path_base = dest

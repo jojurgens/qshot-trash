@@ -1,3 +1,4 @@
+import os
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -55,8 +56,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			ids = [q.sourcedata['id'] for q in self.selected]
 			purgepy = qshot.rootdir + '/entities/version/purge.py'
 			bat = Path('R:/purgatory/history/purge_versions.bat')
-			bat.write(purgepy + ' ' + ' '.join(map(str, ids)))
+			command = purgepy + ' ' + ' '.join(map(str, ids))
+			bat.write(command)
 			bat.startfile()
+
+			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(command)
 			#import os
 			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
 ##			versions = [s.sourcedata for s in self.selected]
