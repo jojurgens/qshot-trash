@@ -193,7 +193,7 @@ class EntityPage_Gui(object):
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
-		if config['is_subtab']:
+		if config['is_subtab'] or config.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebar_widget.hide()
 			pg._widget_right.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
@@ -211,7 +211,8 @@ class EntityPage_Gui(object):
 
 			if (config['has_details']) \
 		       or config.get('has_notes') \
-			   or config.get('has_movie'):
+			   or config.get('has_movie')\
+			   and not config.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 

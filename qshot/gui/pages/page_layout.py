@@ -29,12 +29,14 @@ if _DEBUG:
 
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
-class _QtContext(object):
-	def __init__(self, parent=None, objectName='', parentLayout=None):
-		super(_QtContext, self).__init__(parent)
+class _QtBase(object):
+	def __init__(self, parent=None,
+	             objectName='',
+	             parentLayout=None,
+	             margin=0, spacing=0):
+		super(_QtBase, self).__init__(parent)
 		if objectName and not isinstance(objectName, basestring):
 			raise TypeError('objectName')
-
 		self.DICT = self.__dict__
 		self._parent = parent
 		self._parentLayout = parentLayout
@@ -50,32 +52,39 @@ class _QtContext(object):
 			self.setSpacing(0)
 		self.setContentsMargins(0,0,0,0)
 
-class qHBoxLayout(_QtContext, QtGui.QHBoxLayout):
+class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
 	pass
 
-class qVBoxLayout(_QtContext, QtGui.QVBoxLayout):
+class qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
 	pass
 
-class qWidget(_QtContext, QtGui.QWidget):
+class qWidget(_QtBase, QtGui.QWidget):
 ##	def __init__(self, parent, *args, **kwargs):
 ##		QtGui.QWidget.__init__(self, parent)
-##		_QtContext.__init__(self, parent, *args, **kwargs)
+##		_QtBase.__init__(self, parent, *args, **kwargs)
 ##
 ##		self.setMouseTracking(True)
 ##
+##	def enterEvent(self,event):
+##		self.setStyleSheet('border: solid 1px #20538D')
+##		super(qWidget, self).enterEvent(event)
 ##	def leaveEvent(self, event):
 ##		super(qWidget, self).leaveEvent(event)
-##		self.repaint()
-##		print 'plaaala'
-##
+##		#self.repaint()
+##		self.setStyleSheet('')
+
 ##	def paintEvent(self, event):
-##		super(qWidget, self).paintEvent(event)
 ##		if self.underMouse():
 ##			painter = QtGui.QPainter(self)
+##			painter.save()
 ##			r = self.rect()
+##			rr = QtCore.QRect(r.x()-1, r.y()-1, r.width()-1, r.height()-1)
 ##			#painter.fillRect(r, QtGui.QColor('orange'))
-##			painter.drawRect(r)
+##			painter.drawRect(rr)
 ##			painter.drawText(0,0, self.parent().objectName())
+##			painter.restore()
+##		else:
+##			super(qWidget, self).paintEvent(event)
 
 	def spacer(self, layout, width, height):
 		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
@@ -93,13 +102,13 @@ def makeWidget(class_, parent, name, parentLayout=None):
 	return widget
 
 
-class qTabWidget(_QtContext, QtGui.QTabWidget):
+class qTabWidget(_QtBase, QtGui.QTabWidget):
 	pass
 ##	def __init__(self, parent, *args, **kwargs):
 ##		super(qTabWidget, self).__init__(parent, *args, **kwargs)
 ##		self.setTabBar(qTabBar(self))
 
-class qGroupBox(_QtContext, QtGui.QGroupBox):
+class qGroupBox(_QtBase, QtGui.QGroupBox):
 	pass
 class _StatefulSplitter(stateful.StatefulSplitter):
 	def __enter__(self, *args): return self
@@ -108,7 +117,7 @@ class _StatefulSplitter(stateful.StatefulSplitter):
 def WITH(x):
 	return True
 
-
+def __MAIN_CLASS_COMES_NOW():pass
 
 class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
@@ -208,18 +217,16 @@ class PageLayout(qWidget):
 				self.splitter_main_vertical.setContentsMargins(0,0,0,0)
 
 				if WITH(self.splitter_main_vertical):
-					silly = _silly_frame(self, u'splitterLeftArea',
-					                     self.splitter_main_vertical,
-					                     'horizontal')
-					self._widget_left = silly[0]
-					self._layout_left = silly[1]
+					self._widget_left, self._layout_left = \
+					    _silly_frame(self, u'splitterLeftArea',
+					                 self.splitter_main_vertical,
+					                 'horizontal')
 
 
-					silly = _silly_frame(self, u'splitterRightArea',
+					self._widget_right, self._layout_right = \
+					    _silly_frame(self, u'splitterRightArea',
 					                     self.splitter_main_vertical,
 					                     'vertical')
-					self._widget_right = silly[0]
-					self._layout_right = silly[1]
 
 					if self.config_page['main_area_tabs_for_fucks_sake']:
 						self._layout_right.addItem(QtGui.QSpacerItem(1, 30,
