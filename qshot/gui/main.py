@@ -1061,7 +1061,7 @@ class PageLoader(object):
 def _run_with_rollbar(exec_=True):
 	qshot.ROLLBAR = True
 	try:
-		sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
+		sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
 		version = qshot.__version_string__
 		if 'qshot-dev' in __file__:
