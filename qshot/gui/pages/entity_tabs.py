@@ -26,32 +26,36 @@ from qshot.configg.gui import scheme
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-if CONFIG.LAZY_TABWIDGETS:
-	class LazyWidget(QtGui.QWidget):
-		def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
-			super(LazyWidget, self).__init__(parent)
-			self._built = False
-			self._build_method = build_method
-			#self._build_arguments = build_arguments
+class LazyWidget(QtGui.QWidget):
+	def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
+		super(LazyWidget, self).__init__(parent)
+		self._built = False
+		self._build_method = build_method
 
-		def showEvent(self, event):
-			super(LazyWidget, self).showEvent(event)
-			if not self._built:
-				self.build()
+	def showEvent(self, event):
+		super(LazyWidget, self).showEvent(event)
+		if not self._built and self.height() > 0:
+			self.build()
 
-		def build(self):
+	def resizeEvent(self, event):
+		super(LazyWidget, self).resizeEvent(event)
+		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
+			self.build()
+
+	def build(self):
+		tm = time.time()
+		if not self._built:
 			tm = time.time()
-			if not self._built:
-				self.child_widget = self._build_method()
-				self._built = True
-				layout = QtGui.QVBoxLayout(self)
-				self.setContentsMargins(0,0,0,0)
-				layout.setContentsMargins(0,0,0,0)
-				layout.addWidget(self.child_widget)
-			return self.child_widget
+			self.child_widget = self._build_method()
+			self._built = True
+			layout = QtGui.QVBoxLayout(self)
+			self.setContentsMargins(0,0,0,0)
+			layout.setContentsMargins(0,0,0,0)
+			layout.addWidget(self.child_widget)
+			print '\n\nBUILT LAZY TAB\n', self.child_widget, round(time.time()-tm, 3)
+		return self.child_widget
 
-SAVE_TEAROFF_POS = True
-SAVE_GEOMETRY = True
+
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
 	def __init__(self, parent, name, defaultSize=None, defaultPosition=None):
@@ -64,38 +68,32 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 		#self.setInitialGeometry(self._defaultSize)
 
 	def showEvent(self, event):
-		if SAVE_TEAROFF_POS:
+		try:
 			qsettings = QtCore.QSettings(*qshot.__id__)
 			settings = qsettings.value('widgets///'+self._WIDGETNAMEX, {})
-			if settings.get('geometry'):# and SAVE_GEOMETRY:
+			if settings.get('geometry'):
 				self.restoreGeometry(settings.get('geometry', None))
 				self.restoreState(settings.get('state', 1))
 			else:
 				self.resize(self._defaultSize)
 				self.move(self._defaultPosition)
-				#pos = self.mapFromGlobal(pos)
-		else:
-			self.move(self._defaultSize)
-			self.resize(self._defaultPosition)
+		except:
+			print "FAIL TornOffPanelWindow.showEvent 323092"
 		super(TornOffPanelWindow, self).showEvent(event)
 
 	def closeEvent(self, event):
 		self.hide()
 		self.signal_closed.emit()
-		if SAVE_TEAROFF_POS:
-			self.saveSettings()
+		self.saveSettings()
 		event.ignore()
 
-	if SAVE_TEAROFF_POS:
-		def saveSettings(self):
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			#size, position =
-			#if SAVE_GEOMETRY:
-			values = {'geometry': self.saveGeometry(),
-		              'state': self.saveState(1),
-		              'size': self.size(),
-		              'pos': self.pos()}
-			qsettings.setValue('widgets///'+self._WIDGETNAMEX, values)
+	def saveSettings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		values = {'geometry': self.saveGeometry(),
+	              'state': self.saveState(1),
+	              'size': self.size(),
+	              'pos': self.pos()}
+		qsettings.setValue('widgets///'+self._WIDGETNAMEX, values)
 
 
 
@@ -283,13 +281,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 		                 'Movie', 'Version'):
-			tm = time.time()
-			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
-			self.addTab(self.tabs['Explore'],
-			            qicons.filetypes.folders.folder_grey.getQIcon(),
-			            "File Browser")
-			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
-			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
+			self._addExploreTab()
 
 		self._add_asset_shots_tabs(page_type, project['config'], ADD_TAB)
 
@@ -309,12 +301,11 @@ class EntityTabWidget(TearOffableTabWidget):
 			if page_type=='Shot' and SOLAN:
 				pass
 			else:
-				self.tabs['Assetfile'] = AssetfileTab(self,
-				                                      self.config_page,
-				                                      link_type=page_type)#, app_id, config_global)
-				ADD_TAB(self.tabs['Assetfile'],
-				        qicons.icons.gallery_grey.getQIcon(),
-				        ['Gallery',' Related Images '][page_type=='Assetfile'])
+				#def _add_lazy_widget(self, class_, tabname, label, icon, **kwargs):
+				self._add_lazy_widget(AssetfileTab, 'Assetfile',
+				                      ['Gallery',' Related Images '][page_type=='Assetfile'],
+				                      qicons.icons.gallery_grey.getQIcon(),
+				                      link_type=page_type)
 
 		# Project > Users/FileSizes
 		if page_type == 'Project':
@@ -330,7 +321,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		# LinkedTasks
 		elif page_type in ('Asset','Shot', 'Take', 'Version', 'Movie',
 		                   'Assetfile', 'Task'):
-			self._buildLinkedTasksTab(page_type)
+			self._addLinkedTasksTab(page_type)
 
 		# ShotCards
 		if page_type == 'Shot'\
@@ -353,6 +344,23 @@ class EntityTabWidget(TearOffableTabWidget):
 		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+
+
+
+	def _add_lazy_widget(self, class_, tabname, label, icon, **kwargs):
+		def build_method():
+			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
+			return self.tabs[tabname]
+		lazyWidget = LazyWidget(self, build_method)
+		#tiss = class_(self, config_page=self.config_page, **kwargs)
+		#tiss.hide()
+		#self.tabs[tabname]
+		self.addTab(lazyWidget, icon, label)
+		self.tabs[tabname] = lazyWidget
+
+	def _addExploreTab(self):
+		self._add_lazy_widget(ExploreTab, 'Explore', 'File Browser',
+	                          qicons.filetypes.folders.folder_grey.getQIcon())
 
 
 	def _add_asset_shots_tabs(self, page_type, projectConfig, ADD_TAB):
@@ -403,23 +411,10 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 
-	def _buildLinkedTasksTab(self, page_type):
-		self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-		label = ['Tasks','Related Tasks'][page_type in ('Assetfile', 'Task')]
-		self.addTab(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), label)
-
-
-	def _add_lazy_widget(self, class_, tabname, label, icon, **kwargs):
-		def build_method():
-			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
-			return self.tabs[tabname]
-		lazyWidget = LazyWidget(self, build_method)
-		#tiss = class_(self, config_page=self.config_page, **kwargs)
-		#tiss.hide()
-		#self.tabs[tabname]
-		self.addTab(lazyWidget, icon, label)
-		self.tabs[tabname] = lazyWidget
-
+	def _addLinkedTasksTab(self, page_type):
+		self._add_lazy_widget(LinkedTasksTab, 'Task',
+		                      ['Tasks','Related Tasks'][page_type in ('Assetfile', 'Task')],
+		                      qicons2.shotgun.Task.getQIcon())
 
 	def get_visible_tab(self):
 		visible_tabs =  [t for t in self.tabs.values() if t.isVisible()]
@@ -742,7 +737,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		    config_page = config_page,
 		    is_subtab = True
 		)
-		self.build()
+		self.build() # bug737 lazy showEvent buyild not working
 		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
 
 
@@ -756,7 +751,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)
-		if not self._built:
+		if not self._built:#and self.height()>0:
+			#self.build() # bug737 lazy showEvent buyild not working
 			if hasattr(self.content, 'toolBar'):
 				tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
 		self._built = True
@@ -813,9 +809,10 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
-		self.content.views().clear()
-		#print '2.4: self.content.GRID._current_filters = None'
-		self.content.GRID._current_filters = None
+		if self._built:# bug737 lazy showEvent buyild not working
+			self.content.views().clear()
+			#print '2.4: self.content.GRID._current_filters = None'
+			self.content.GRID._current_filters = None
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
@@ -1124,8 +1121,12 @@ class AssetfileTab(EntityTab):
 
 	def __init__(self, parent, config_page, link_type):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/AssetfileTab'
+		self._link_type = link_type
 		super(AssetfileTab, self).__init__(parent, 'Assetfile', config_page)
-		self.content.link_type = link_type # hack hack hack
+
+	def build(self):# bug737 lazy showEvent buyild not working
+		super(AssetfileTab, self).build()
+		self.content.link_type = self._link_type # hack hack hack
 		#self.setAcceptDrops(True)
 
 	def load(self, data):
