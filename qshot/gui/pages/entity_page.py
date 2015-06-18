@@ -109,8 +109,7 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
 
-	if CONFIG.NEW_WIDGETNAME_HACKS:
-		_PAGES_BY_NAMES = {}
+	_PAGES_BY_NAMES = {}
 
 	def __init__(self, parent,
 	             project = None,
@@ -134,15 +133,20 @@ class EntityPage(object):
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
 
-		if CONFIG.NEW_WIDGETNAME_HACKS:
-			if project:
-				self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
-				self._NAME = '%s-%s' % (projectname, self.page_type)
-			else:
-				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
-				self._NAME = 'x-%s' % (self.page_type)
 		if widget_name:
 			print('widget_name passed: %s' % widget_name)
+			self._NAME = widget_name
+			if self._NAME in self._PAGES_BY_NAMES:
+				raise Exception('widget name %s already registered') # breakpoint 2015-06-18
+		elif project:
+			#self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
+			self._NAME = '%s-%s' % (projectname, self.page_type)
+			if self._NAME in self._PAGES_BY_NAMES:
+				print 'widget name %s already registered' # breakpoint 2015-06-18
+			else:
+				self._PAGES_BY_NAMES[self._NAME] = self
+		else:
+			self._NAME = 'x-%s' % (self.page_type)
 
 		if not app_id:
 			app_id = config_global['app_id']
@@ -163,7 +167,10 @@ class EntityPage(object):
 		# ----------------------------------------------------------------------
 		# this is passed to all children
 		self.config_global = config_global
-		self._set_config(config_page, initialView, is_subtab, gridConfig)
+		#self._set_config(config_page, initialView, is_subtab, gridConfig)
+		self.config_page = PageConfig(self, config_page, initialView, is_subtab,
+		                              gridConfig, config_global, self._config_overrides)
+
 		# ----------------------------------------------------------------------
 
 		self.widget = _stuff.EntityPage_mainWidget(parent, self)
@@ -173,129 +180,6 @@ class EntityPage(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
-
-
-	def _set_config(self, config_page_passed, initialView, is_subtab, gridConfig):
-		config_page_passed = config_page_passed or {}
-		if gridConfig:
-			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
-		gridConfig = {}
-		if not gridConfig and 'gridConfig' in config_page_passed:
-			gridConfig = config_page_passed.pop('gridConfig')
-		#if gridConfig and 'gridConfig' in config_page_passed:
-		#	raise qshot.ArgumentError('gridConfig passed separately and in config_page')
-		if config_page_passed:
-			print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
-			config_page = config_page_passed
-		else:
-			config_page = {}
-		config_page['gridConfig'] = gridConfig
-		gridConfig['config_page'] = config_page
-
-		h.dict_update(config_page, self._config_overrides.get('config', {}))
-		#for k,v in self._config_overrides.get('config', {}).items():
-		#	if k not in config_page:
-		#		config_page[k] = v
-
-		# this sucks:
-		if 'gridConfig' in self._config_overrides.get('config', {}):
-			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
-			#for k,v in self._config_overrides['config']['gridConfig'].items():
-			#	if k not in gridConfig:
-			#		gridConfig[k] = v
-		elif 'gridConfig' in self._config_overrides:
-			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
-			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
-			#for k,v in self._config_overrides.items():
-			#	if k not in gridConfig:
-			#		gridConfig[k] = v
-
-		config_page.update({
-		    'page_type':    self.page_type,
-		    'app_id':       self._app_id,
-		    'name':         self._NAME,
-##		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-##		                                    if projectname else self.page_type),
-		    'project':      self.project,
-		    'projectname':  self.projectname,
-		    'config_global':self.config_global,
-		    'initialView':  initialView,
-		    'is_subtab':    is_subtab,
-		    #'select_initial_entity': select_initial_entity,
-		    'hello':       'dkjsiw3u'
-		})
-		#if CONFIG.NEW_WIDGETNAME_HACKS: # always true
-		config_page['widget_name__aug2014z'] = config_page['name'] # huh?
-		if config_page['name'] in self._PAGES_BY_NAMES:
-			print 'widget name %s already registered'
-		else:
-			self._PAGES_BY_NAMES[config_page['name']] = self
-
-		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
-			config_page[k] = gui_config.get_gui_config(config_page['page_type'],
-			                                             config_page['project'], k)
-
-		config_page['classes2'] = _DEFAULT_CLASSES.copy()
-		config_page['classes2'].update(self._config_overrides.get('classes', {}))
-
-##		for k, v in self._defaults.items():
-##			if self.args.get(k) is None:
-##				print 'HEY, its in use after all'
-##				self.args[k] = config_page['page_type'] in values
-
-		for key, pages in gui_config.pages.items():
-			# Some gui settings are stored in qshot.configg.gui
-			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
-			#	has_add_entity has_tabs has_movie has_open_dir
-			# Add thse if they haven't been passed or set in page override
-			if key not in config_page:
-				config_page[key] = config_page['page_type'] in pages
-
-		if hasattr(self, '_defaults'):
-			print Exception('oh, so you do have')
-			for k, v in self._defaults.items():
-				if k not in config_page:
-					config_page[k] = v
-
-		# default page config
-		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box
-		# has_details has_subtabs viewLayout_card sidebar_width auto_load textsearch_delay
-		# These are often overridden in Page._config_overrides
-		for k, v in gui_config.default_page_config.items():
-			if k not in config_page:
-				config_page[k] = v
-
-		if config_page:
-			# configs that are passed explicitely to this constructor trump everything else
-			for k, v in config_page.items():
-				if isinstance(v, dict):
-					if config_page.get(k, -38837837) is None:
-						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
-						config_page[k] = v # breakpoint 2015-06-13
-					else:
-						# eh, so should we update the dict if values not present or what?
-						config_page.setdefault(k, {})
-						for kk, vv in v.items():
-							config_page[k][kk] = vv
-				else:
-					config_page[k] = v
-
-		# enableDragXXX, acceptDropXXX
-		for k, v in gui_config.grids.items():
-			if isinstance(v, dict):
-				gridConfig[k] = v.get(self.page_type, v['default'])
-			elif k not in gridConfig:
-				gridConfig[k] = \
-				    config_page['page_type'] in gui_config.grids[k]
-
-		#gridConfig = config_page['gridConfig']
-		if ('enableDragXXX' not in gridConfig and self.config_page['has_notes'])\
-		   or (self.project and self.project['code']=='solan2' \
-		       and self.page_type == 'Shot'):
-			print 'WARNING: Forcing dragEnabled on page with Notes'
-			gridConfig['enableDragXXX'] = True
-
-		self.config_page = config_page
 
 
 	def build(self):
@@ -1427,3 +1311,124 @@ class EntityPage(object):
 	selectedEntities = get_selected_entities
 
 
+from qshot.lib.dicts import sdict
+class PageConfig(sdict):
+	def __init__(self, owner, config_page_passed, initialView, is_subtab,
+	             gridConfig, config_global, config_overrides):
+		self._config_overrides = config_overrides
+		self._page = owner
+
+		config_page_passed = config_page_passed or {}
+		if gridConfig:
+			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
+		gridConfig = {}
+		if not gridConfig and 'gridConfig' in config_page_passed:
+			gridConfig = config_page_passed.pop('gridConfig')
+		if gridConfig and 'gridConfig' in config_page_passed:
+			raise qshot.ArgumentError('gridConfig passed separately and in config_page')
+		if config_page_passed:
+			print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
+			self.update(config_page_passed)
+
+		config_page = self.__dict__
+
+		config_page['gridConfig'] = gridConfig
+		gridConfig['config_page'] = config_page
+
+		h.dict_update(config_page, self._config_overrides.get('config', {}))
+		#for k,v in self._config_overrides.get('config', {}).items():
+		#	if k not in config_page:
+		#		config_page[k] = v
+
+		# this sucks:
+		if 'gridConfig' in self._config_overrides.get('config', {}):
+			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+			#for k,v in self._config_overrides['config']['gridConfig'].items():
+			#	if k not in gridConfig:
+			#		gridConfig[k] = v
+		elif 'gridConfig' in self._config_overrides:
+			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
+			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+			#for k,v in self._config_overrides.items():
+			#	if k not in gridConfig:
+			#		gridConfig[k] = v
+
+		config_page.update({
+			'page_type':    owner.page_type,
+			'app_id':       owner._app_id,
+			'name':         owner._NAME,
+		    #'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
+		    #                                if projectname else self.page_type),
+		    'project':      owner.project,
+		    'projectname':  owner.projectname,
+		    'config_global':owner.config_global,
+		    'initialView':  initialView,
+		    'is_subtab':    is_subtab,
+		    #'select_initial_entity': select_initial_entity,
+		    'hello':       'dkjsiw3u'
+		})
+
+
+		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
+			config_page[k] = gui_config.get_gui_config(config_page['page_type'],
+				                                       config_page['project'], k)
+
+		config_page['classes2'] = _DEFAULT_CLASSES.copy()
+		config_page['classes2'].update(self._config_overrides.get('classes', {}))
+
+	##		for k, v in self._defaults.items():
+	##			if self.args.get(k) is None:
+	##				print 'HEY, its in use after all'
+	##				self.args[k] = config_page['page_type'] in values
+
+		for key, pages in gui_config.pages.items():
+			# Some gui settings are stored in qshot.configg.gui
+			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
+			#	has_add_entity has_tabs has_movie has_open_dir
+			# Add thse if they haven't been passed or set in page override
+			if key not in config_page:
+				config_page[key] = config_page['page_type'] in pages
+
+		if hasattr(owner, '_defaults'):
+			print Exception('oh, so you do have')
+			for k, v in owner._defaults.items():
+				if k not in config_page:
+					config_page[k] = v
+
+		# default page config
+		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box
+		# has_details has_subtabs viewLayout_card sidebar_width auto_load textsearch_delay
+		# These are often overridden in Page._config_overrides
+		for k, v in gui_config.default_page_config.items():
+			if k not in config_page:
+				config_page[k] = v
+
+		if config_page:
+			# configs that are passed explicitely to this constructor trump everything else
+			for k, v in config_page.items():
+				if isinstance(v, dict):
+					if config_page.get(k, -38837837) is None:
+						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
+						config_page[k] = v # breakpoint 2015-06-13
+					else:
+						# eh, so should we update the dict if values not present or what?
+						config_page.setdefault(k, {})
+						for kk, vv in v.items():
+							config_page[k][kk] = vv
+				else:
+					config_page[k] = v
+
+		# enableDragXXX, acceptDropXXX
+		for k, v in gui_config.grids.items():
+			if isinstance(v, dict):
+				gridConfig[k] = v.get(owner.page_type, v['default'])
+			elif k not in gridConfig:
+				gridConfig[k] = \
+					config_page['page_type'] in gui_config.grids[k]
+
+		#gridConfig = config_page['gridConfig']
+		if ('enableDragXXX' not in gridConfig and config_page['has_notes'])\
+		   or (self.project and self.project['code']=='solan2' \
+			   and self.page_type == 'Shot'):
+			print 'WARNING: Forcing dragEnabled on page with Notes'
+			gridConfig['enableDragXXX'] = True
