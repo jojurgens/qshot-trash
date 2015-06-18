@@ -66,46 +66,54 @@ def find(conditions, show_latest_version=False):
 	return result
 
 def create(entity, dropped,
-           type=None,
-           version='',
-           single_frame='',
-           framenumber=None,
-           qube_label=None,
-           errors='warn',
-           verbosity=0,
-           start_time=None,
+           type = None,
+           version = '',
+           single_frame = '',
+           framenumber = None,
+           qube_label = None,
+           errors = 'warn',
+           verbosity = 3,
+           start_time = None,
            refresh = False,
+           called_from = '',
            **kwargs):
 	#LOG(dropped)
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
 	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
+	called_from += 'qshot.api.gallery.create() > '
 
+	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
 		#_log("Replace <type 'type'> with ''", verbosity, start_time)
-		type = ''
+		raise Exception("<type 'type'>")
 	entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
-
 	files = map(Path, dropped)
-	new_files, existing_files = _exclude_existing(entity, files)
+
+	# Exclude items in ``files`` that have already been added to given ``entity``
+	new_files, existing_files = exclude_existing(entity, files)
 
 	records = []
-	for f in new_files:
+	temp = []
+	for i, f in enumerate(new_files):
 		_log(1, f, verbosity, start_time)
 		if f.size()==0:
 			_log(1, f.name+' is 0 kb; skipping', verbosity, start_time)
-			continue # todo: message
+		else:
+			temp.append(f)
+	new_files = temp
 
+	for f in new_files:
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
 		code = name = f.stem
 ##		link_name = ''
 
-# new in api -------------------------------------------------------------------
-		# if this is a a shot test frame and laidadai
+		# -------------------------------------------------------------------
+		# Cheap Knutsen hack - modify name if this is a test render frame passed from Qube
 		if type == 'RenderTest' and single_frame:
 			# stupid cocksucker
 			ff = f.replace('_beauty', '').replace('-beauty', '')
@@ -114,7 +122,6 @@ def create(entity, dropped,
 			if name[-1] in ('.','-','_'):
 				name = name[:-1]
 			name += ' (' + single_frame + ')'
-# /end new in api --------------------------------------------------------------
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -154,12 +161,9 @@ def create(entity, dropped,
 		if qube_label:
 			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
 
-
-		#if 'approved' in f.lower():
-		#	args['status'] = 'apr'
-
 		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User'):
-			# we won't get proper EventLog entries this way. but it's faster
+			# Set relation id manually.  We won't get proper EventLog entries
+			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
 			args['%s_id' % entity['entity_type'].lower()] = entity['id']
 ##		#elif entity['entity_type']=='Project':
@@ -191,26 +195,21 @@ def create(entity, dropped,
 			f = Path(record.path)
 			# todo: most of the save_thumbnail() stuff isnt needed here, should use convert_thumbnail()
 			if 1:
-				ext = Path(f).ext[1:].lower()
-				# use default thumbnail for pdf, doc, etc
-				if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
-					# no-thumbnail file type
-					_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
-					thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
-
-				elif filetype == 'movie':
-					_log(2, '_extract_video_thumbnail()', verbosity, start_time)
-					thumbnail_source = _extract_video_thumbnail(f)
-
+				if filetype == 'movie': # MOVE THIS
+					_log(2, 'extract_video_thumbnail()', verbosity, start_time)
+					thumbnail_source = extract_video_thumbnail(f)
 				else:
-					thumbnail_source = record['path']
+					# Use record['path'] as source for thumbnail - unless it's
+					# a none- image file type (txt, doc, pdf, etc)
+					thumbnail_source = _get_thumbnail_source(f, record, start_time, verbosity)
 
 				_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
 
-				args = dict(entity_type='Assetfile',
-			                entity_id=record.id,
+				args = dict(entity_type = 'Assetfile',
+			                entity_id = record.id,
 			                source = thumbnail_source,
-			                fit = 'square',
+				            fit = 'square',
+				            called_from = called_from,
 			                save_to_database = False)
 
 				if errors=='strict':
@@ -228,40 +227,7 @@ def create(entity, dropped,
 				# If dropped is movie, we will be copying the extracted image from
 				# the users temp folder
 				# TODO: Should we copy movies as well, maybe not if theyre huge
-
-				if filetype=='movie':
-					# For movies, thumbnail souce is the extracted image
-					# this is copied from the users local temp folder
-					if thumb: # this should be handled same way as when dropping local images
-						thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
-						thumb['thumbnail_source'] = thumbnail_source_copy
-
-					# Copy movies to storage if theyre smaller than 100 mb (Make
-					# this a user setting?). If movie is local, it's been copied
-					# already above
-					if f.size_kb() < 100000:
-						source_copy = copy_source_image('Assetfile', record.id, f)
-						record.path = source_copy
-						if is_local(f):
-							#from socket import gethostname
-							record.path_origin = source_copy#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
-						else:
-							record.path_origin = f
-				else:
-					# copy file to cache
-					_log(2, 'copy_source_image()', verbosity, start_time)
-					source_copy = copy_source_image('Assetfile', record.id, f)
-					_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
-					if is_local(f):
-						_log(1, 'Source file is local', verbosity, start_time)
-						# if local file, use source copy as original source path
-						if thumb:
-							thumb['thumbnail_source'] = source_copy
-						record.path = source_copy
-						record.path_origin = f
-					else:
-						record.path_origin = record.path
-						record.path = source_copy
+				copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity)
 
 			if thumb:
 				_log(2, 'Set thumbnail', verbosity, start_time)
@@ -293,62 +259,10 @@ def create(entity, dropped,
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
 
-def _extract_qube_data(qube_label, start_time, verbosity):
-	def DO_EXTRACT(qube_label, start_time, verbosity):
-		sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-		import qshot.programs.qube.query as qq
-		sys.path.pop(0)
-		jobs = qq.jobinfo(fields=['agenda'],
-			              filters={'label': qube_label, 'kind':'arnold'})
-		if jobs:
-			job = jobs[0]
-			dur = qq.calculate_durations(job)
-			ram = qq.get_memory_info(jobs[0])
-			qube_data = {
-				 'duration': qq.calculate_durations(job),
-				 'memory': qq.get_memory_info(job)}
-			for k in ('id','user','label','env','package'):
-				qube_data[k] = job[k]
-			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-				del(qube_data['package'][k])
 
-			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-			_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
-			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
-
-			# set the LoggedInUser to whoever submitted this job
-			import qshot
-			qshot.LoggedInUser.set_user(job['user'])
-			return qube_data
-
-	if 'qshot-dev' in __file__:
-		data = DO_EXTRACT(qube_label, start_time, verbosity)
-	else:
-		try:
-			data = DO_EXTRACT(qube_label, start_time, verbosity)
-		except Exception as err:
-			_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
-	return data
-
-
-
-
-def _extract_video_thumbnail(f):
-	from qshot.lib.video import create_video_thumbnail
-	import tempfile
-	movie_image = create_video_thumbnail(f,
-	                                     imagePath = tempfile.gettempdir(),
-	                                     imageFileName = f.stem + '.jpg',
-	                                     overwrite=True)
-	if not movie_image.exists()\
-	   or movie_image.size()==0:
-		movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
-	return movie_image
-
-def _exclude_existing(entity, files):
-	# get list of all existing asset files that belong to given entity.
-	# Exclude those that already exist. TODO: Pass list of assetfile records
+def exclude_existing(entity, files):
+	"""Exclude items in ``files`` that have already been added to given ``entity``."""
+	# TODO: Pass list of assetfile records
 	relation_column = getattr(AF, entity['entity_type'].lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity['entity_type'],
@@ -400,7 +314,110 @@ def _is_unicode(f):
 		print 'UNICODE ERROR' # todo: message
 		return True
 
-def copy_source_image(entity_type, entity_id, source):
+def _get_thumbnail_source(f, record, start_time, verbosity):
+	"""Use record['path'] as source for thumbnail - unless it's a none-image
+	file type (txt, doc, pdf, etc)"""
+	ext = Path(f).ext[1:].lower()
+	# use default thumbnail for pdf, doc, etc
+	if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
+		# no-thumbnail file type
+		_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
+		thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
+	else:
+		thumbnail_source = record['path']
+	return thumbnail_source
+
+
+def _extract_qube_data(qube_label, start_time, verbosity):
+	def DO_EXTRACT(qube_label, start_time, verbosity):
+		sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+		import qshot.programs.qube.query as qq
+		sys.path.pop(0)
+		jobs = qq.jobinfo(fields=['agenda'],
+			              filters={'label': qube_label, 'kind':'arnold'})
+		if jobs:
+			job = jobs[0]
+			dur = qq.calculate_durations(job)
+			ram = qq.get_memory_info(jobs[0])
+			qube_data = {
+				 'duration': qq.calculate_durations(job),
+				 'memory': qq.get_memory_info(job)}
+			for k in ('id','user','label','env','package'):
+				qube_data[k] = job[k]
+			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
+				del(qube_data['package'][k])
+
+			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
+			_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
+			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
+
+			# set the LoggedInUser to whoever submitted this job
+			import qshot
+			qshot.LoggedInUser.set_user(job['user'])
+			return qube_data
+
+	if 'qshot-dev' in __file__:
+		data = DO_EXTRACT(qube_label, start_time, verbosity)
+	else:
+		try:
+			data = DO_EXTRACT(qube_label, start_time, verbosity)
+		except Exception as err:
+			_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+	return data
+
+
+def extract_video_thumbnail(f):
+	from qshot.lib.video import create_video_thumbnail
+	import tempfile
+	movie_image = create_video_thumbnail(f,
+	                                     imagePath = tempfile.gettempdir(),
+	                                     imageFileName = f.stem + '.jpg',
+	                                     overwrite=True)
+	if not movie_image.exists()\
+	   or movie_image.size()==0:
+		movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
+	return movie_image
+
+
+def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity):
+	if filetype=='movie':
+		# For movies, thumbnail source is the extracted image
+		# this is copied from the users local temp folder
+		if thumb: # this should be handled same way as when dropping local images
+			thumbnail_source_copy = \
+			    _do_copy_source_image('Assetfile', record.id, thumbnail_source)
+			thumb['thumbnail_source'] = thumbnail_source_copy
+
+		# Copy movies to storage if theyre smaller than 100 mb (Make
+		# this a user setting?). If movie is local, it's been copied
+		# already above
+		if f.size_kb() < 100000:
+			source_copy = _do_copy_source_image('Assetfile', record.id, f)
+			record.path = source_copy
+			if is_local(f):
+				#from socket import gethostname
+				record.path_origin = source_copy#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
+			else:
+				record.path_origin = f
+	else:
+		# copy file to cache
+		_log(2, '_do_copy_source_image()', verbosity, start_time)
+		source_copy = _do_copy_source_image('Assetfile', record.id, f)
+		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
+		if is_local(f):
+			_log(1, 'Source file is local', verbosity, start_time)
+			# if local file, use source copy as original source path
+			if thumb:
+				thumb['thumbnail_source'] = source_copy
+			record.path = source_copy
+			record.path_origin = f
+		else:
+			record.path_origin = record.path
+			record.path = source_copy
+
+
+def _do_copy_source_image(entity_type, entity_id, source):
 	#LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
 

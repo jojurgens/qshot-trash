@@ -24,7 +24,6 @@ LOG = _logger.debug
 STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
 
-
 def create(entity=None, entity_type='', entity_id=None,
            source='',
            target = '',
@@ -38,7 +37,8 @@ def create(entity=None, entity_type='', entity_id=None,
            callback = None,
            error_callback=None,
            thumbnail_data=None,
-           save_to_database=True):
+           save_to_database=True,
+           called_from = ''):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	if entity:
 		entity_type = entity['entity_type']

@@ -180,6 +180,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		# todo 2015-06-18: Extract this; shouldnt be grid dependent
 		if dropped[0].startswith('\\\\') \
 		   or os.name=='nt' and dropped[0].startswith('//'):
 			self.show_error(r"Can't handle UNC paths (\\qfile01, etc)", 'Error')
@@ -225,7 +226,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		reload(api_gallery)
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
-				                                    errors='strict')
+				                                    errors='strict',
+		                                            called_from='GalleryPage._on_received_drop > ')
 		self.show_info_popup([message])
 
 		if self.step:
