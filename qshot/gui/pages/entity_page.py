@@ -186,8 +186,10 @@ class EntityPage(object):
 		#	raise qshot.ArgumentError('gridConfig passed separately and in config_page')
 		if config_page_passed:
 			print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
-
-		config_page = {'gridConfig': gridConfig}
+			config_page = config_page_passed
+		else:
+			config_page = {}
+		config_page['gridConfig'] = gridConfig
 		gridConfig['config_page'] = config_page
 
 		h.dict_update(config_page, self._config_overrides.get('config', {}))

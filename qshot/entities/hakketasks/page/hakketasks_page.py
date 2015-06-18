@@ -15,6 +15,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		kwargs['gridConfig'] = kwargs.get('gridConfig', {})
 		kwargs['gridConfig']['grouping_NEW_CONFIG'] = 'link'
+		kwargs['config_page'] = kwargs.get('config_page') or {}
+		kwargs['config_page']['hideSidePanelFuckYouVeryMuch'] = True
 		super(Page, self).__init__(*args, **kwargs)
 
 
@@ -42,11 +44,15 @@ class HakkeWindow(QtGui.QMainWindow):
 		self.page = Page(None, projectname=None,
 		                 app_id = self._app_id,
 		                 config_global = self.config_global,
+		                 config_page = {'hideSidePanelFuckYouVeryMuch': True},
 		                 gridConfig = {'grouping_NEW_CONFIG': 'link'})
 		self.page.build()
 		#self.applyColorScheme()
 		scheme.applyScheme(self)
 		self.setCentralWidget(self.page.widget)
+
+		# why is right tabs showing up. just fix it
+		self.GUI._widget_right.hide()
 
 	def view(self):
 		return self.page.GRID.view2()
