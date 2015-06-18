@@ -9,7 +9,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 2.3.8
 * v11 - 2015-06-18 - Sync with 2.4-beta-10
-  Was settuing sys.path to qshot-dev, so rollbar failed
+  Was setting sys.path to qshot-dev, so rollbar failed
 * v11 - 2015-06-16 - Sync with 2.4-beta-10
   Odd er et Egg
 * v9 - 2015-06-16 - Sync with 2.4-beta-10
