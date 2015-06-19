@@ -5,6 +5,7 @@ from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
+from qshot.gui.pages.page_layout import _DEBUG_COLORS
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
@@ -64,7 +65,7 @@ class NoteWidget(QtGui.QWidget):
 		self._build_header()
 		self.build()
 
-		if CONFIG.COLOR_WIDGETS:
+		if _DEBUG_COLORS:
 			self.setStyleSheet('background-color:darkCyan;')
 			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
 			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
@@ -110,7 +111,7 @@ class NoteWidget(QtGui.QWidget):
 				self.setMinimumHeight(150)
 				layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
-				if CONFIG.COLOR_WIDGETS:
+				if _DEBUG_COLORS:
 					self.setStyleSheet('background-color:yellow')
 					layout.addWidget(QtGui.QPushButton('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
@@ -268,7 +269,7 @@ class NoteWidget(QtGui.QWidget):
 					DADDY.edit_area.gui.mainWidget1.layout().addWidget(self)
 				else:
 					DADDY.editAreaLayout.addWidget(self)
-				if CONFIG.COLOR_WIDGETS:
+				if _DEBUG_COLORS:
 					layout.insertWidget(0, QtGui.QLabel('layout'))
 					self.setStyleSheet('background-color:green')
 

@@ -50,7 +50,6 @@ IS_MAYA = False
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 
@@ -228,8 +227,9 @@ def _set_tooltip(widgets, text):
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:
-			wdg.setToolTip(text)
-			wdg.setStatusTip(text)
+			if hasattr(wdg, 'setToolTip'):
+				wdg.setToolTip(text)
+				wdg.setStatusTip(text)
 
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui

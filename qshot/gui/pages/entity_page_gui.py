@@ -180,9 +180,9 @@ class EntityPage_Gui(object):
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake')\
 		   and not self.config_page['is_subtab']:
-			self.page_layout.shitTab.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
-			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
-			self.page_layout.shitTab.blockSignals(False)
+			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
+			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
+			self.page_layout.centerTabWidget.blockSignals(False)
 
 		config = self.config_page
 		pg = self.page_layout
@@ -195,9 +195,9 @@ class EntityPage_Gui(object):
 
 		if config['is_subtab'] or config.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebar_widget.hide()
-			pg._widget_right.hide()
-			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
-			pg._splitter_center__bottom_frame.hide()
+			pg.mainSplitter_rightWidget.hide()
+			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
+			pg.centerSplitter_bottomWidget.hide()
 		else:
 			if config['has_sidebar']:
 				self.sidebar = self._build_sidebar()
@@ -207,7 +207,7 @@ class EntityPage_Gui(object):
 			if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 				self.sub_tabs = self._build_subtabs()
 			else:
-				pg._splitter_center__bottom_frame.hide()
+				pg.centerSplitter_bottomWidget.hide()
 
 			if (config['has_details']) \
 		       or config.get('has_notes') \
@@ -245,8 +245,8 @@ class EntityPage_Gui(object):
 	def _buildSidePanel(self):
 		self.__log.debug('')
 		self.sidePanel = SidebarRight(self)
-		self.page_layout._layout_right.setContentsMargins(5,0,0,0) # ltrb
-		self.page_layout._layout_right.addWidget(self.sidePanel)
+		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
+		self.page_layout.mainSplitter_rightLayout.addWidget(self.sidePanel)
 
 		config = self.config_page
 
@@ -303,10 +303,10 @@ class EntityPage_Gui(object):
 				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('deprecate _splitter_center__top_layout'))
 			else:
-				self.page_layout._splitter_center__top_frame.hide()
+				self.page_layout.centerSplitter_topWidget.hide()
 
 		if self.toolBar: # cocketi cock
-			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
+			self.page_layout.insertToolbar(self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
@@ -327,7 +327,7 @@ class EntityPage_Gui(object):
 		if not self.sidebar:
 			self.page_layout.sidebar_widget.hide()
 		if not self.sub_tabs:
-			self.page_layout._splitter_center__bottom_frame.hide()
+			self.page_layout.centerSplitter_bottomWidget.hide()
 
 
 	def _build_subtabs(self):
@@ -345,8 +345,9 @@ class EntityPage_Gui(object):
 			parent_widget.show()
 
 		tm = ttm()
-		parent_layout = self.page_layout._splitter_center__bottom_layout
-		parent_widget = self.page_layout._splitter_center__bottom_frame
+		pg = self.page_layout
+		parent_layout = self.page_layout.centerSplitter_bottomLayout
+		parent_widget = self.page_layout.centerSplitter_bottomWidget
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 
 			SUBTAB_ARGS = {'projectname': self.projectname,
@@ -541,7 +542,7 @@ class EntityPage_Gui(object):
 					self.GRID.reload(_caller='_afterSwitchMainTab')
 					self.tab_details.DIRTY = False
 		else:
-			lazyWidget = self.page_layout.shitTab.currentWidget()
+			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.build()
 		self.sub_tabs.clear()
 
@@ -762,7 +763,7 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page = self.parent_page.__class__(None, **args)
 			self.page.build()
 			self.page.tab_details._JUNIOR_SOLAN_HACK = True
-			for name in ('_splitter_center__bottom_frame', '_widget_right'):
+			for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
 				self.page.page_layout[name].hide()
 			self.page.sidebar.hide()
 			self.page.page_layout.sidebar_widget.hide()
@@ -809,7 +810,7 @@ class SidebarRight(QtGui.QWidget):
 		                                 self.DADDY.objectName()+'/rightSidebarBaby',
 		                                 paintTearoffButton=False,
 		                                 parentLayout = layout,
-		                                 hideOnTearOff = self.DADDY.page_layout._widget_right)
+		                                 hideOnTearOff = self.DADDY.page_layout.mainSplitter_rightWidget)
 		#rightTabs.setTabPosition(QtGui.QTabWidget.East)
 		rightTabs.setDocumentMode(gui_config.look['documentMode'])
 		rightTabs.setStyleSheet('''{
@@ -821,9 +822,9 @@ class SidebarRight(QtGui.QWidget):
 
 ##		def restoreNoteWidget(*x):
 ##			#layout.addWidget(rightTabs)
-##			self.page_layout._widget_right.show()
-##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
-##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout._widget_right.show())
+##			self.page_layout.mainSplitter_rightWidget.show()
+##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout.mainSplitter_rightWidget.hide())
+##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout.mainSplitter_rightWidget.show())
 		self.tabWidget = rightTabs
 		layout.addWidget(self.tabWidget)
 		#return layout, rightTabs

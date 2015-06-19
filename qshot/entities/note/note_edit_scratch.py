@@ -11,6 +11,7 @@ from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot._config as CONFIG
+from qshot.gui.pages.page_layout import _DEBUG_COLORS
 Note, Reply = m.Note, m.Reply
 
 import qshot.qt.qthelpers as qth
@@ -353,7 +354,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 			noteSidePanel.spacerWidgetXXXs.show()
 
 
-	if CONFIG.COLOR_WIDGETS:
+	if _DEBUG_COLORS:
 		self.gui.add_reply_textedit.setStyleSheet('background-color:green')
 	self.gui.frame_edit_note.show()
 	self.gui.step_combo.setVisible(on_off)
@@ -704,7 +705,7 @@ def _add_replybox(self):
 	replybox.gui.f_note_id.hide()
 	replybox.gui.f_id.hide()
 
-	if CONFIG.COLOR_WIDGETS:
+	if _DEBUG_COLORS:
 		replybox.gui.verticalLayout.insertWidget(0, QtGui.QLabel('replyBox'))
 		replybox.setStyleSheet('background-color:orange')
 

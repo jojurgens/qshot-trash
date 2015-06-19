@@ -326,7 +326,7 @@ class QshotWindow(qtwindow.MainWindow):
 		page_layout = self.currentPage().page_layout
 		showhide = not self.parts_of_gui_hidden
 
-		for name in ('_splitter_center__bottom_frame', '_widget_right'):
+		for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
 			widget = page_layout[name]
 			if widget:
 				if self.parts_of_gui_hidden:

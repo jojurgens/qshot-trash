@@ -1205,6 +1205,7 @@ class LinkedTakesTab(EntityTab):
 
 
 class ShotCardTab(EntityTab):
+	_widget_namex = 'ShotCardTab'
 	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotCardTab'
 		super(ShotCardTab, self).__init__(parent, 'ShotCard', config_page,
