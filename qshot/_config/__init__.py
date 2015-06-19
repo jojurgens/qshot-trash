@@ -51,7 +51,7 @@ DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
 COLOR_WIDGETS = False
-PRINT_TIMING = True
+PRINT_TIMING = False
 LOCATE = False
 
 # database

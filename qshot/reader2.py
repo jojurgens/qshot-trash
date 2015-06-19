@@ -31,7 +31,8 @@ if 1:
 		COUNT_CALLS += 1
 		if reader_call_balooba:
 			reader_call_balooba = ' - '+reader_call_balooba
-		print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
+		if CONFIG.debug['print_query_timing']:
+			print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
 
 		caller += 'reader.GET_FUCKSHIT > '
 
@@ -86,19 +87,12 @@ if 1:
 			                               **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
-##			X_queryset = api_query.QuerySet(entity_type,
-##			            project = projectname, joinedload = joinedload, **filters)
-##
-##			X_records = X_queryset.query.all()
-##			X_result = [e.extract() for e in X_records]
-
-			result = api_find.fancyfind('Sequence', projectname=projectname)
+			result = api_find.fancyfind('Sequence', filters,
+			                            projectname=projectname)
 			result._SHITFUCK_ITER_HACK = True
 			result.execute(True, caller)
-			_fetch_linked_tasks('Sequence', result, inject=True)
-
-##			assert len(X_records) == result.length()
-
+			_fetch_linked_tasks('Sequence', result, inject=True,
+			                    caller='GET_FUCKSHIT (Sequence)')
 		# TAKE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
@@ -213,8 +207,10 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	if not caller:# != '_TaskMixin.fetch_tasks':
 		caller # breakpoint 2015-04-27
 
-	if isinstance(entity_list[0], dict)\
-	   or 'Entity' in str(entity_list[0]):
+	# hopefully works w api 2: dont fail on nonezero
+	if entity_list\
+	   and (isinstance(entity_list[0], dict)\
+	        or 'Entity' in str(entity_list[0])):
 		ids = [x['id'] for x in entity_list]
 	elif isinstance(entity_list[0], (int,long)):
 		ids = entity_list
@@ -250,7 +246,8 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	tm = time.time()
 	tasks = api_find.execute_query(query,
 	                               called_from='reader._fetch_linked_tasks #348239')
-	print '    LINKED TASK QUERY', round(time.time()-tm, 3)
+	if CONFIG.debug['print_query_timing']:
+		print '    LINKED TASK QUERY', round(time.time()-tm, 3)
 
 	tasks_by_id = {}
 	for t in tasks:

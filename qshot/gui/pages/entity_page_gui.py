@@ -311,7 +311,8 @@ class EntityPage_Gui(object):
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			tab = self._addShitTab()
-		elif self.config_page.get('main_area_tabs_for_fucks_sake'):
+		elif self.config_page.get('main_area_tabs_for_fucks_sake')\
+		     and not self.config_page['is_subtab']:
 			tab = self._build_details_tab()
 		self._hide_stuff()
 

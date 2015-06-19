@@ -291,7 +291,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Version
 		if page_type in ('Shot', 'Task', 'Take', 'Movie'):
-			self.__addLinkedVersionsTab()
+			self._addLinkedVersionsTab()
 
 		# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
@@ -355,15 +355,15 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Shot/Asset
 		if self.parentPageType == 'Shot':
-			if track_asset_sequence:
-				self._addLazyWidget(LinkedAssetsTab, 'Asset', 'Linked Assets 1',
-							          qicons2.shotgun.Asset.getQIcon(),
-				                      linked_entity_type='Sequence')
-
-			elif track_asset_shot:#self.config_page['projectname'] in self.has_asset_shot:
+			if track_asset_shot:#self.config_page['projectname'] in self.has_asset_shot:
 				self._addLazyWidget(LinkedAssetsTab, 'Asset', 'Linked Assets 2',
 							          qicons2.shotgun.Asset.getQIcon(),
 				                      linked_entity_type='Shot')
+			if track_asset_sequence:
+				# knutsen and such temp - tracking asset on seq basis
+				self._addLazyWidget(LinkedAssetsTab, 'Asset', 'Linked Assets 1',
+							          qicons2.shotgun.Asset.getQIcon(),
+				                      linked_entity_type='Sequence')
 		# Sequence > Shot
 		# Sequence > Asset
 		if self.parentPageType == 'Sequence':

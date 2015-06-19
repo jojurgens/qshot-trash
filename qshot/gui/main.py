@@ -61,7 +61,7 @@ _LOGNAME = _loggers.get_logname(__file__)
 _loggers.timing('Startup', 'Main Imports', time.time()-_tm)
 
 # Don't execute sys.exit when closing window if running profiler
-SYS_EXIT = False #'cProfile' not in args,
+SYS_EXIT = 'cProfile' not in sys.argv
 
 # ==============================================================================
 
