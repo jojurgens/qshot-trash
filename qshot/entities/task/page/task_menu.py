@@ -41,10 +41,8 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 			comp_dir_exists = paths['comp_dir'].exists()
 
 			if comp_dir_exists:
-				comp_files = [f for f in paths['comp_dir'].files('*.nk') \
-				              if 'cleanup' not in f and 'carl' not in f.lower() and 'eva' not in f.lower()]
-				cleanup_files = [f for f in paths['comp_dir'].files('*.nk') \
-				                 if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
+				comp_files = [f for f in paths['comp_dir'].files('*.nk') if 'cleanup' not in f]# and 'carl' not in f.lower() and 'eva' not in f.lower()]
+				cleanup_files = [f for f in paths['comp_dir'].files('*.nk')]#  if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
 
 			def nukeActions(parent, what, icon, files, nuke_versions):
 				for v in nuke_versions:
