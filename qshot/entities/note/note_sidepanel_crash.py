@@ -5,7 +5,7 @@ from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot.gui.pages.page_layout import _DEBUG_COLORS
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
@@ -65,22 +65,23 @@ class NoteWidget(QtGui.QWidget):
 		self._build_header()
 		self.build()
 
+		if _DEBUG:
+			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
+			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
+			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 		if _DEBUG_COLORS:
 			self.setStyleSheet('background-color:darkCyan;')
-			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
-			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
-			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
 			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
-
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
-			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.frame_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
-			self.edit_area.gui.frame_replies.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
-			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
 			self.edit_area.gui.replySaveButtonsWidget.setStyleSheet('background-color: rgb(98, 123, 156);')
+		if _DEBUG or _DEBUG_COLORS:
+			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
 			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
+			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
+			self.edit_area.gui.frame_replies.setToolTip('noteSaveButtonsWidget')
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
 
@@ -113,6 +114,7 @@ class NoteWidget(QtGui.QWidget):
 				self.setLayout(layout)
 				if _DEBUG_COLORS:
 					self.setStyleSheet('background-color:yellow')
+				if _DEBUG:
 					layout.addWidget(QtGui.QPushButton('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
 				                               QtGui.QSizePolicy.Expanding,
@@ -269,8 +271,9 @@ class NoteWidget(QtGui.QWidget):
 					DADDY.edit_area.gui.mainWidget1.layout().addWidget(self)
 				else:
 					DADDY.editAreaLayout.addWidget(self)
-				if _DEBUG_COLORS:
+				if _DEBUG:
 					layout.insertWidget(0, QtGui.QLabel('layout'))
+				if _DEBUG_COLORS:
 					self.setStyleSheet('background-color:green')
 
 		w = self.openClose_buttonsWidget = openClose_buttonsWidgetWidget(self)

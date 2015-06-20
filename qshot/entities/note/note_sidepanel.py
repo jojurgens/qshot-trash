@@ -6,7 +6,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot.gui.pages.page_layout import _DEBUG_COLORS
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
@@ -66,13 +66,15 @@ class NoteWidget(QtGui.QWidget):
 		self._build_header()
 		self.build()
 
+		if _DEBUG:
+			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
+			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
+			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
+
 		if _DEBUG_COLORS:
 			# apply various ugly colors to all widgets for debug purposes
 			self.setStyleSheet('background-color:darkCyan;')
-			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
-			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
-			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
 			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')

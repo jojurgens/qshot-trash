@@ -13,7 +13,7 @@ _LOGNAME = get_logname(__file__)
 _MAIN_TAB_WIDGET_test = False
 _MAINTAB_DOCUMENTMODE = True
 TIP = CONFIG._set_tooltip
-_DEBUG = 1
+_DEBUG = False
 _DEBUG_COLORS = False
 
 import qshot.qt.color as c
