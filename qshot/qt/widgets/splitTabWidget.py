@@ -27,6 +27,7 @@ class SplitTabWidget(QtGui.QSplitter):
     new_window_request = Signal(QtCore.QPoint, QtGui.QWidget)
     tab_close_request = Signal(QtGui.QWidget)
     tab_window_changed = Signal(QtGui.QWidget)
+    currentChanged = tab_window_changed # jj
 
     # The different hotspots of a QTabWidget.  An non-negative value is a tab
     # index and the hotspot is to the left of it.
@@ -38,11 +39,12 @@ class SplitTabWidget(QtGui.QSplitter):
     _HS_WEST = -6
     _HS_OUTSIDE = -7
 
-    def __init__(self, *args):
+    def __init__(self, parent, objectName):#jj
         """ Initialise the instance. """
 
-        QtGui.QSplitter.__init__(self, *args)
-
+        QtGui.QSplitter.__init__(self, parent)#jj
+        self.setObjectName(objectName)#jj
+        self.DICT = self.__dict__#jj
         self.clear()
 
         QtCore.QObject.connect(QtGui.qApp,
@@ -159,9 +161,11 @@ class SplitTabWidget(QtGui.QSplitter):
         # implementation).
         QtGui.QSplitter.restoreState(qsplitter, sp_qstate)
 
-    def addTab(self, w, text):
+    def addTab(self, w, text, icon=None):#jj
         """ Add a new tab to the main tab widget. """
-
+        # jj: make this work same way as equivalent QTabWidget method
+        if isinstance(icon, basestring):
+            text = icon
         # Find the first tab widget going down the left of the hierarchy.  This
         # will be the one in the top left corner.
         if self.count() > 0:
@@ -748,7 +752,7 @@ class _TabWidget(QtGui.QTabWidget):
         """ Initialise the instance. """
 
         QtGui.QTabWidget.__init__(self, *args)
-
+        self.DICT = self.__dict__ # jj
         # XXX this requires Qt > 4.5
         if sys.platform == 'darwin':
             self.setDocumentMode(True)

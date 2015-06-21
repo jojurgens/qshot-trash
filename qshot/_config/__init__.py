@@ -27,9 +27,10 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 # ------------------------------------------------------------------------------
 
 # debug KeyValue when setting data
-PRINT_SETTING_DATA = True
+PRINT_SETTING_DATA = False
 
 # 2.3.7
+SPLITTABWIDGET = True
 HIDE_OFFLINE = False
 VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
 MENU_TOP_LEVEL_SELECTION_ACTIONS = True

@@ -25,8 +25,17 @@ from qshot.configg.gui import scheme
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 
-class LazyWidget(QtGui.QWidget):
+SPLITTABWIDGET = CONFIG.SPLITTABWIDGET
+if SPLITTABWIDGET:
+	class _lazyWidgetBase(_TabWidget):
+		pass
+else:
+	class _lazyWidgetBase(QtGui.QWidget):
+		pass
+
+class LazyWidget(_lazyWidgetBase):
 	def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._built = False
@@ -95,9 +104,18 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 	              'pos': self.pos()}
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, values)
 
+if SPLITTABWIDGET:
+	class _tearOffableTabWidget_base(SplitTabWidget):
+		def tabBar(self):
+			pass
+		def setDocumentMode(self, x):
+			pass
+else:
+	class _tearOffableTabWidget_base(qshot.qt.widgets.stateful.StatefulTabWidget):
+		pass
 
 
-class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
+class TearOffableTabWidget(_tearOffableTabWidget_base):
 	"""
 	Tabwidget that can be torn off to a new window. Has a tearoff button
 	in the upper right corner."""
@@ -123,11 +141,10 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._paintTearoffButton = paintTearoffButton
 
 		self._icon = qicons.gui.open_in_new_window.QPixmap
-
 		super(TearOffableTabWidget, self).__init__(parent, objectName)
-		self.setDocumentMode(False)
-		self.setMouseTracking(True)
-
+		if not SPLITTABWIDGET:
+			self.setMouseTracking(True)
+			self.setDocumentMode(False)
 	def setDisabled(self, state):
 		self.__debug('')
 		for code, widget in self.tabs.items():
@@ -136,65 +153,66 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 			else:
 				print 'tab no clear:', code
 
-	def _clickAreaRect(self):
-		rect = self.rect()
-		if self.tabPosition() == QtGui.QTabWidget.East:
-			return QtCore.QRect(rect.width() - 45, rect.y(), 30, 50)
-		return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
+	if not SPLITTABWIDGET:
+		def _clickAreaRect(self):
+			rect = self.rect()
+			if self.tabPosition() == QtGui.QTabWidget.East:
+				return QtCore.QRect(rect.width() - 45, rect.y(), 30, 50)
+			return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
 
-	def paintEvent( self, event):
-		if not self._tornOff and self._paintTearoffButton:
-			painter = QtGui.QPainter()
-			painter.begin(self)
+		def paintEvent( self, event):
+			if not self._tornOff and self._paintTearoffButton:
+				painter = QtGui.QPainter()
+				painter.begin(self)
 
-			clickArea = self._clickAreaRect()
-			painter.drawPixmap(clickArea.x(), clickArea.y()+4, self._icon)
-			painter.end()
+				clickArea = self._clickAreaRect()
+				painter.drawPixmap(clickArea.x(), clickArea.y()+4, self._icon)
+				painter.end()
 
-		super(TearOffableTabWidget, self).paintEvent(event)
+			super(TearOffableTabWidget, self).paintEvent(event)
 
-	def mouseReleaseEvent(self, event):
-		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
-			print 'mouseReleaseEvent', event.pos()
-			self.tearOff()
-			event.accept()
-		else:
-			event.ignore()
-
-	def tearOff(self):
-		self.__debug('tear off tabWidget')
-		self._beingTornOff = True
-		if self._hideOnTearOff:
-			self._hideOnTearOff.hide()
-		if not self._window:
-			self._window = TornOffPanelWindow(self.parent(),
-			                                  self._WIDGETNAMEX,
-			                                  self.size(),
-			                                  self.mapToGlobal(self.pos()))
-			self._window.signal_closed.connect(self.restore)
-		self._tornOff = True
-		self._window.setCentralWidget(self)
-		self._window.show()
-
-		# the signal_window_torn_off signal must be set on child TabWidget class
-		self.signal_window_torn_off.emit()
-		self._beingTornOff = False
-
-	def restore(self):
-		self.__debug('restore tabWidget')
-		self._beingTornOff = True
-		self._tornOff = False
-		if self._parentLayout is not None:
-			if self._positionInLayout is not None:
-				self._parentLayout.insertWidget(self._positionInLayout, self)
+		def mouseReleaseEvent(self, event):
+			if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
+				print 'mouseReleaseEvent', event.pos()
+				self.tearOff()
+				event.accept()
 			else:
-				self._parentLayout.addWidget(self)
-		if self._hideOnTearOff:
-			self._hideOnTearOff.show()
-		self.signal_restore_panel.emit()
-		def afterRestore(*x):
+				event.ignore()
+
+		def tearOff(self):
+			self.__debug('tear off tabWidget')
 			self._beingTornOff = True
-		QtCore.QTimer.singleShot(1000, afterRestore)
+			if self._hideOnTearOff:
+				self._hideOnTearOff.hide()
+			if not self._window:
+				self._window = TornOffPanelWindow(self.parent(),
+					                              self._WIDGETNAMEX,
+					                              self.size(),
+					                              self.mapToGlobal(self.pos()))
+				self._window.signal_closed.connect(self.restore)
+			self._tornOff = True
+			self._window.setCentralWidget(self)
+			self._window.show()
+
+			# the signal_window_torn_off signal must be set on child TabWidget class
+			self.signal_window_torn_off.emit()
+			self._beingTornOff = False
+
+		def restore(self):
+			self.__debug('restore tabWidget')
+			self._beingTornOff = True
+			self._tornOff = False
+			if self._parentLayout is not None:
+				if self._positionInLayout is not None:
+					self._parentLayout.insertWidget(self._positionInLayout, self)
+				else:
+					self._parentLayout.addWidget(self)
+			if self._hideOnTearOff:
+				self._hideOnTearOff.show()
+			self.signal_restore_panel.emit()
+			def afterRestore(*x):
+				self._beingTornOff = True
+			QtCore.QTimer.singleShot(1000, afterRestore)
 
 
 ##	def showMenu(self, position):
@@ -227,7 +245,8 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent, self._WIDGETNAMEX, **kwargs)
 
-		self.tabBar().setObjectName('EntityTabs-tabBar')
+		if not SPLITTABWIDGET:
+			self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
 
 		for k in ('projectname', 'app_id', 'config_global'):
@@ -296,7 +315,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
 		   and not (page_type=='Shot' and SOLAN):
-				self._addLazyWidget(AssetfileTab, 'Assetfile',
+				self.addLazyTab(AssetfileTab, 'Assetfile',
 				                    ['Gallery',' Related Images '][page_type=='Assetfile'],
 				                    qicons.icons.gallery_grey.getQIcon(),
 				                    link_type=page_type)
@@ -308,7 +327,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			# 	ADD_TAB(self.tabs['User'], "Users")
 			# except:
 			# 	print 'PROJECT USERS NADA'
-			self._addLazyWidget(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
+			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
 
 		# LinkedTasks
 		elif page_type in ('Asset','Shot', 'Take', 'Version', 'Movie',
@@ -333,16 +352,20 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 
-	def _addLazyWidget(self, class_, tabname, label, icon, **kwargs):
-		def build_method():
+	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
+		if SPLITTABWIDGET==9393939:
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
-			return self.tabs[tabname]
-		lazyWidget = LazyWidget(self, build_method)
-		self.addTab(lazyWidget, icon, label)
-		self.tabs[tabname] = lazyWidget
+			self.addTab(self.tabs[tabname], label)
+		else:
+			def build_method():
+				self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
+				return self.tabs[tabname]
+			lazyWidget = LazyWidget(self, build_method)
+			self.addTab(lazyWidget, icon, label)
+			self.tabs[tabname] = lazyWidget
 
 	def _addExploreTab(self):
-		self._addLazyWidget(ExploreTab, 'Explore', 'File Browser',
+		self.addLazyTab(ExploreTab, 'Explore', 'File Browser',
 	                          qicons.filetypes.folders.folder_grey.getQIcon())
 
 
@@ -355,65 +378,61 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Shot/Asset
 		if self.parentPageType == 'Shot':
-			if track_asset_shot:#self.config_page['projectname'] in self.has_asset_shot:
-				self._addLazyWidget(LinkedAssetsTab, 'Asset', 'Linked Assets 2',
+			linked_entity_type = ['Sequence','Shot'][track_asset_shot]
+			if track_asset_shot or track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
+				self.addLazyTab(LinkedAssetsTab, 'Asset', 'Assets',
 							          qicons2.shotgun.Asset.getQIcon(),
-				                      linked_entity_type='Shot')
-			if track_asset_sequence:
-				# knutsen and such temp - tracking asset on seq basis
-				self._addLazyWidget(LinkedAssetsTab, 'Asset', 'Linked Assets 1',
-							          qicons2.shotgun.Asset.getQIcon(),
-				                      linked_entity_type='Sequence')
+				                      linked_entity_type=linked_entity_type)
 		# Sequence > Shot
 		# Sequence > Asset
 		if self.parentPageType == 'Sequence':
 			if track_asset_sequence:#self.config_page['projectname'] == 'knutsen':
-				self._addLazyWidget(LinkedAssetsTab, 'Asset', 'Linked Assets 3',
+				self.addLazyTab(LinkedAssetsTab, 'Asset', 'Linked Assets 3',
 							          qicons2.shotgun.Asset.getQIcon(),
 				                      linked_entity_type='Sequence')
 
 			elif track_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
-				self._addLazyWidget(SeqTab_Linked_Assets, 'Asset', 'Linked Assets 4',
+				self.addLazyTab(SeqTab_Linked_Assets, 'Asset', 'Linked Assets 4',
 							          qicons2.shotgun.Asset.getQIcon())
 
 		# linked seqs/shots
 		if self.parentPageType == 'Asset':
 			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
-				self._addLazyWidget(Linked_Asset_to_Seqs_Tab, 'Linked_Asset_to_Seqs',
+				self.addLazyTab(Linked_Asset_to_Seqs_Tab, 'Linked_Asset_to_Seqs',
 				                    'Sequences',  qicons2.shotgun.Sequence.getQIcon())
 
 			if track_asset_shot:
-				self._addLazyWidget(Linked_Asset_to_Shots_Tab, 'Linked_Asset_to_Shots',
+				self.addLazyTab(Linked_Asset_to_Shots_Tab, 'Linked_Asset_to_Shots',
 				                      'Shots', qicons2.shotgun.Shot.getQIcon())
 
 	def _addGalleryTab(self):
-		self._addLazyWidget(ShotCardTab, 'Shot',
+		self.addLazyTab(ShotCardTab, 'Shot',
 		                    'Shots', qicons2.shotgun.Shot.getQIcon())
 
 	def _addLinkedShotsTab(self):
-		self._addLazyWidget(ShotCardTab, 'Shot',
+		self.addLazyTab(ShotCardTab, 'Shot',
 		                    'Shots', qicons2.shotgun.Shot.getQIcon())
 
 	def _addShotCardstab(self):
-		self._addLazyWidget(LinkedShotsTab, 'ShotCards',
+		self.addLazyTab(LinkedShotsTab, 'ShotCards',
 		                    'ShotCards', qicons2.view.shotcard_form.getQIcon())
 
 	def _addLinkedVersionsTab(self):
-		self._addLazyWidget(LinkedVersionsTab, 'Version',
+		self.addLazyTab(LinkedVersionsTab, 'Version',
 		                    'Versions', qicons2.shotgun.Version.getQIcon())
 
 	def _addLinkedTasksTab(self):
-		self._addLazyWidget(LinkedTasksTab, 'Task',
+		self.addLazyTab(LinkedTasksTab, 'Task',
 		                      ['Tasks','Related Tasks'][self.parentPageType in ('Assetfile', 'Task')],
 		                      qicons2.shotgun.Task.getQIcon())
 
 	def _addSmCutsTab(self):
 		import qshot.entities.smcuts.page.smcuts_tab as tab
-		self._addLazyWidget(tab.SmCutsTab, 'SmCuts', 'DragonFrame',
+		self.addLazyTab(tab.SmCutsTab, 'SmCuts', 'DragonFrame',
 		                    qicons2.apps.dragon_scenefolder_16.getQIcon())
 
 	def _addLinkedTakesTab(self):
-		self._addLazyWidget(LinkedTakesTab, 'Take', 'Takes',
+		self.addLazyTab(LinkedTakesTab, 'Take', 'Takes',
 		                    qicons2.qshot.take.getQIcon())
 
 	def get_visible_tab(self):
@@ -438,13 +457,13 @@ class EntityTabWidget(TearOffableTabWidget):
 				print 'FOUND NO MAIN TAB'
 				return tab
 
-	def clear(self):
-		self.__debug('EntityTabWidget.clear() start')
+	def clearTabs(self):
+		self.__debug('EntityTabWidget.clearTabs() start')
+		#return
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				tab.clear()
-		self.__debug('EntityTabWidget.clear() done')
-
+		self.__debug('EntityTabWidget.clearTabs() done')
 
 	def _on_current_changed(self, *x):
 		"""Load data after switching tabs."""
@@ -1291,8 +1310,11 @@ class ShotCardTab(EntityTab):
 		import webbrowser
 		webbrowser.open_new_tab(page)
 
+_base = qshot.qt.widgets.stateful.StatefulFrame
+if SPLITTABWIDGET:
+	_base = _TabWidget
 
-class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
+class ExploreTab(_base):
 	_widget_namex = 'Explore'
 	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 
@@ -1318,7 +1340,10 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 
 
 
-class ProjectUsersTab(QtGui.QWidget):
+_base = QtGui.QWidget
+if SPLITTABWIDGET:
+	_base = _TabWidget
+class ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
 	def __init__(self, parent, page_type, projectname, app_id, config_global):
 		tm = time.time()
@@ -1362,7 +1387,7 @@ class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
 	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
 
 
-class ProjectFileSizes(QtGui.QWidget):
+class ProjectFileSizes(_base):
 	_widget_namex = 'ProjectFileSizes'
 	_WIDGETNAMEX = 'ProjectFileSizes'
 	def __init__(self, parent, config_page):
@@ -1390,40 +1415,51 @@ class ProjectFileSizes(QtGui.QWidget):
 		else:
 			self.clear()
 
-if __name__=='__main__':
-	from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication([])
 
+def demo():
 	mainWidget = QtGui.QWidget(None)
 	layout = QtGui.QVBoxLayout(mainWidget)
-	widget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
-	widget.setContentsMargins(5,5,5,5)
-	tabBar = widget.tabBar()
-	tabBar.setExpanding(True)
+	if SPLITTABWIDGET:
+		tabWidget = TearOffableTabWidget(mainWidget)
+	else:
+		tabWidget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
+	tabWidget._WIDGETNAMEX = 'boing'
+	layout.addWidget(tabWidget)
 
+	tabWidget.setContentsMargins(5,5,5,5)
+	if not SPLITTABWIDGET:
+		tabBar = tabWidget.tabBar()
+		tabBar.setExpanding(True)
+
+	qwidget = QtGui.QWidget
+	if SPLITTABWIDGET:
+		qwidget = _TabWidget
 	#widget.setDocumentMode(True)
-	tab1 = QtGui.QWidget()
-	tab1Lay = QtGui.QVBoxLayout()
-	tab1.setLayout(tab1Lay)
-	tab1Lay.addWidget(QtGui.QPushButton('a'))
-	widget.addTab(tab1, 'Shots')
-	widget.addTab(QtGui.QPushButton('b'), 'Takes')
-	layout.addWidget(widget)
-	layout.setMargin(5)
+	for x in ('a','b','c','d','e'):
+		tab = qwidget(tabWidget)
+		tabWidget.addTab(tab, x)
+
+	ARGS = {'name': 'shotcard',
+	        'projectname': '',
+	        'project': {},
+	        'app_id':('qshit','xxx'),
+	        'config_global': {}}
+
+	args = ARGS.copy(); args['name'] = 'explore'
+	tab = ExploreTab(tabWidget, args)
+	tabWidget.addTab(tab, 'Explore')
+
+	args = ARGS.copy(); args['name'] = 'shotcard'
+	tab = ShotCardTab(tabWidget, args)
+	tabWidget.addTab(tab, 'ShotCards')
+
+	return mainWidget
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	from qshot.qt.darkscheme import applyScheme
+	mainWidget = demo()
+	applyScheme(mainWidget)
 	mainWidget.show()
 	mainWidget.move(100,100)
-
-	mainWidget2 = QtGui.QWidget(None)
-	layout = QtGui.QVBoxLayout(mainWidget2)
-	widget = TearOffableTabWidget(mainWidget2, _WIDGETNAMEX='sdlsdkjsd')
-	widget.setDocumentMode(True)
-	widget.addTab(QtGui.QPushButton('a'), 'k')
-	widget.addTab(QtGui.QPushButton('b'), 'uk')
-	layout.addWidget(widget)
-	mainWidget2.show()
-	mainWidget2.move(300,100)
-
-	applyScheme(mainWidget)
-	applyScheme(mainWidget2)
-
 	app.exec_()
