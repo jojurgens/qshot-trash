@@ -132,7 +132,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
                 # Go through each tab and use the factory to restore the page.
                 for name, title in tabs:
-                    page = factory(name)
+                    page = factory(name, title) # jj
 
                     if page is not None:
                         new_tab.addTab(page, title)
@@ -179,7 +179,7 @@ class SplitTabWidget(QtGui.QSplitter):
             ch = _TabWidget(self)
             self.addWidget(ch)
 
-        idx = ch.addTab(w, text)
+        idx = ch.addTab(w, text, icon)
 
         # If the tab has been added to the current tab widget then make it the
         # current tab.

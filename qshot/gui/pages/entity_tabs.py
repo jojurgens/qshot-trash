@@ -263,9 +263,23 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.currentChanged.connect(self._on_current_changed)
 
 		tm = time.time()
+		"""
+		cnf = HACK_SHIT_daddy_Page.config_global
+		cnf = cnf.get('widgets',{}).get(self.objectName())
+		if cnf:
+			def lazyWidgetBuild(*x, **xx):
+				print 'Lazy man', x, xx
+			def factory(name, title):
+				print 'factory:',name, title
+				return LazyWidget(self, lazyWidgetBuild)
+			self.restoreState(cnf, factory)
+		"""
+
 		self.build_tabs(page_type)
+
 		if CONFIG.debug['print_build_timing']:
 			print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
+
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
