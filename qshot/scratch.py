@@ -597,7 +597,7 @@ def AllShitDelegate_paint(self, painter, option, index):
 
 	noteType = rowdata['type']
 	if noteType not in ('todo',None,''):
-		painter.drawPixmap(r-16,y, _ICONS['type'][noteType].getQPixmap())
+		painter.drawPixmap(r-16,y, _ICONS['type'][noteType])#.getQPixmap()
 		rightIconOffset = 15
 	else:
 		rightIconOffset = 0

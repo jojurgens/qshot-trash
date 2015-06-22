@@ -263,7 +263,7 @@ class Box_FilterRows(Box2):
 
 
 	def _buildComboWidget(self, entry):
-		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
+		#self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
 		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label,
 		                                             entry.values,
 		                                             comboWidth=entry.width,

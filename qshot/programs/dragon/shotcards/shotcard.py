@@ -63,8 +63,9 @@ def write(shots, outpath='', demo=False):
 
 	shotdata = extract_shotdata(shots)
 	for i, s in enumerate(shotdata):
-		if s['takes']:
-			for i in range(len(s['takes'])+1):
+		takes = [t for t in s['takes'] if t['status'].lower()=='planned']
+		if takes:
+			for i in range(len(takes)):
 				html = card
 
 				if s['shortname'].startswith('w') or s['shortname'].startswith('m'):

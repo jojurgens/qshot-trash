@@ -96,8 +96,11 @@ class EntityPage_Gui(object):
 				if subTabWhat:
 					kuk = self.GRID.view()
 					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
-					                        self.sub_tabs.mainShitWidget())
+					try:
+						self.widget.setTabOrder(self.GRID.view(),
+							                    self.sub_tabs.mainShitWidget())
+					except:
+						pass # fixme
 
 		def focused(self):
 			mainShit = self.sub_tabs.mainShitWidget()

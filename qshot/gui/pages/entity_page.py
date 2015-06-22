@@ -42,8 +42,7 @@ class LoadManager(object):
 			# hakke hack
 			pass
 		self.page.sub_tabs.load(rows,
-			                   self.page.projectname, seqname='', what='',
-			                   LOAD_ID = LOAD_ID)
+			                   self.page.projectname, seqname='', what='')
 
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible

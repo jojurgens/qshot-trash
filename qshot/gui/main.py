@@ -323,7 +323,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _hideThings(self):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
-		page_layout = self.currentPage().page_layout
+		page_layout = self.currentPage().GUI.page_layout
 		showhide = not self.parts_of_gui_hidden
 
 		for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
@@ -932,6 +932,9 @@ class PageLoader(object):
 	def setPage(self, pageType, project=None, setProject=True,
 	            called_from='PageLoader', **kwargs):
 		"""Now, THIS is the way to do it"""
+		if pageType == 'Take':
+			pageType = 'Shot'
+			print 'TAKE PAGE NO WORKIE'
 		project = project or self.w.project
 		if isinstance(project, basestring):
 			project = main_config._DEFAULT_PROJECTS[project]

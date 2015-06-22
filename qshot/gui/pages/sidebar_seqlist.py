@@ -24,7 +24,7 @@ class Gui(object):
 class Box_SeqList(sidebar_box2.Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 
-	def __init__(self, parent, name, config_page):
+	def __init__(self, parent, name, config_page, **swallow):
 		self._debug2('')
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(parent, name, config_page)
