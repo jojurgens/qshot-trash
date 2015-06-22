@@ -161,11 +161,10 @@ class SplitTabWidget(QtGui.QSplitter):
         # implementation).
         QtGui.QSplitter.restoreState(qsplitter, sp_qstate)
 
-    def addTab(self, w, text, icon=None):#jj
+    def addTab(self, w, *args):#jj
         """ Add a new tab to the main tab widget. """
         # jj: make this work same way as equivalent QTabWidget method
-        if isinstance(icon, basestring):
-            text = icon
+
         # Find the first tab widget going down the left of the hierarchy.  This
         # will be the one in the top left corner.
         if self.count() > 0:
@@ -179,7 +178,7 @@ class SplitTabWidget(QtGui.QSplitter):
             ch = _TabWidget(self)
             self.addWidget(ch)
 
-        idx = ch.addTab(w, text, icon)
+        idx = ch.addTab(w, *args)
 
         # If the tab has been added to the current tab widget then make it the
         # current tab.
