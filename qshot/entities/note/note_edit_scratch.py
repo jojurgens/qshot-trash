@@ -15,7 +15,7 @@ from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 Note, Reply = m.Note, m.Reply
 
 import qshot.qt.qthelpers as qth
-from qshot.entities.note.page.note_columns import _ICONS
+from qshot.entities.note.page.note_cell import _ICONS
 import qshot.config_tasks as config_tasks
 
 import qshot.entities.note.note_widgets as note_widgets
