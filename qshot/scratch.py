@@ -156,10 +156,10 @@ def save_multiple_sep2014(page, entities, key, value, after_save_NEW_callback=No
 
 
 
-if __name__=='__main__':
-	import qshot.sql.model as m
-	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
-	set_main_take(take)
+##if __name__=='__main__':
+##	import qshot.sql.model as m
+##	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
+##	set_main_take(take)
 
 
 def load_takes(self, projectname, filters, step, load_id):
@@ -535,27 +535,28 @@ def draw_progress_bar(painter, status, progress, x, y, w, h, rect=None):
 
 	#painter.drawLine(x, y, x+20, y)
 
-import qshot.icons2 as qicons2
 
-_iconpath = r'C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui'
-_ICONS = {
-    'type': {
-        'bug':     qicons2.gui.transparent,
-        'sticky':  qicons2.icon(_iconpath+'/sticky.png'),
-        'comment': qicons2.Icon(_iconpath+'/info.png'),
-        'todo':    qicons2.Icon(_iconpath+'/todo.png')
-    },
-    'status': {
-        'unread': qicons2.shotgun.rdy,
-        'read':   qicons2.shotgun.fin,
-        'ip':     qicons2.shotgun.ip,
-        'rev':    qicons2.shotgun.rev,
-        'apr':    qicons2.shotgun.apr,
-        'closed': qicons2.shotgun.omt
-    }
-}
 
 def AllShitDelegate_paint(self, painter, option, index):
+	import qshot.icons2 as qicons2
+
+	_iconpath = r'C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui'
+	_ICONS = {
+		'type': {
+		    'bug':     qicons2.gui.transparent,
+		    'sticky':  qicons2.icon(_iconpath+'/sticky.png'),
+		    'comment': qicons2.Icon(_iconpath+'/info.png'),
+		    'todo':    qicons2.Icon(_iconpath+'/todo.png')
+		},
+		'status': {
+		    'unread': qicons2.shotgun.rdy,
+		    'read':   qicons2.shotgun.fin,
+		    'ip':     qicons2.shotgun.ip,
+		    'rev':    qicons2.shotgun.rev,
+		    'apr':    qicons2.shotgun.apr,
+		    'closed': qicons2.shotgun.omt
+		}
+	}
 	#self.parent().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(self.gridColor))
 ##	w = self.parent().topLevelWidget()
 ##	for c in self.parent().topLevelWidget().findChildren(Qg.QWidget):

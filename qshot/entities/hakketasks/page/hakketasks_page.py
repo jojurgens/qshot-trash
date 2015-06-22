@@ -102,7 +102,7 @@ def _updateTaskPanelOnSelectionChanged(mainPage, selected):
 		#assets = set(assets)
 		mainPage._loadManager.loadSubtabs(assets, None)
 	else:
-		mainPage.sub_tabs.clear()
+		mainPage.sub_tabs.clearTabs()
 
 def window():
 	tm_build = time.time()

@@ -544,7 +544,7 @@ class EntityPage_Gui(object):
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.build()
-		self.sub_tabs.clear()
+		self.sub_tabs.clearTabs()
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -859,7 +859,8 @@ class SidebarRight(QtGui.QWidget):
 		                      qicons.qshot.Note.getQIcon(),
 		                      'Notes')
 
-		noteWidget.tearoffButton.clicked.connect(self.tabWidget.tearOff)
+		if hasattr(self.tabWidget,'tearOff'):
+			noteWidget.tearoffButton.clicked.connect(self.tabWidget.tearOff)
 		self.tabs['Note']  = noteWidget
 		self.noteTab = noteWidget
 

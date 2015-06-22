@@ -8,7 +8,6 @@ _time_load = _loggers._time_load
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
-
 import qshot
 import qshot.config_tasks
 import qshot.lib.helpers as h
