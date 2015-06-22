@@ -4,6 +4,7 @@ Qc,Qg = QtCore, QtGui
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qgrid.data
+import qshot.entities.qgrid
 import qshot.config_tasks as config_tasks
 
 _ICONS = qicons.noteIcons()

@@ -26,7 +26,7 @@ import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages._stuff as _stuff
 LABELS = False
-
+SPACE = 0
 
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -37,6 +37,7 @@ class LazyWidget(QtGui.QWidget):
 		self._built = False
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
+		self.setStyleSheet('color:yellow')
 
 	def build(self, load=False):
 		if not self._built:
@@ -45,8 +46,8 @@ class LazyWidget(QtGui.QWidget):
 			self.__log.debug('Finished build lazy widget')
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
-			self.setContentsMargins(0,0,0,0)
-			layout.setContentsMargins(0,0,0,0)
+			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			if isinstance(self.child_widget, QtGui.QWidget):
 				layout.addWidget(self.child_widget)
 			else:
@@ -744,13 +745,13 @@ class SolanAnimaticTab(QtGui.QWidget):
 		self.other_project = other_project
 		layout = QtGui.QVBoxLayout(self)
 		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 
 		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
 		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(0,0,0,0)
-		lay.setContentsMargins(0,0,0,0)
+		self.tearoff_widget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		lay.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 
 		layout.addWidget(self.tearoff_widget)
 
@@ -804,8 +805,8 @@ class SidebarRight(QtGui.QWidget):
 		self.tabs = {}
 
 		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 		layout.setSpacing(0)
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
@@ -871,8 +872,8 @@ class SidebarRight(QtGui.QWidget):
 		self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
 		noteWidget.noteHeaderWidget.setMinimumHeight(40)
 		noteWidget.noteHeaderWidget.setMaximumHeight(40)
-		noteWidget.setContentsMargins(0,0,0,0)
-		noteWidget.layout().setContentsMargins(0,0,0,0)
+		noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
 		return noteWidget
 

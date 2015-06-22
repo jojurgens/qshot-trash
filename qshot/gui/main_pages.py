@@ -32,6 +32,9 @@ tm = time.time()
 import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
 
+_NO_PROJECT_HACK = {'code': 'HACK SHIT',
+                    'technique': 'HACK SHIT',
+                    'config': {}}
 
 
 class PageManager(QtGui.QWidget):
@@ -126,7 +129,7 @@ class PageManager(QtGui.QWidget):
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
 			#if etype=='Project':
 			page = self.pages[etype] = \
-			    self.add_entity_page(etype, {'code': 'HACK SHIT', 'config': {}})
+			    self.add_entity_page(etype, _NO_PROJECT_HACK)
 		else:
 			if etype=='emptyWidget':
 				return
@@ -295,11 +298,11 @@ class PageManager(QtGui.QWidget):
 		self.set_pagebuttons_checkstate.emit(page_type)
 
 		if processEvents:
-			print 'DEPRECTATED ARGUMENT: processEvents'
+			raise DeprecationWarning('processEvents')
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
-				page = self.add_page({'code': 'HACK SHIT', 'config': {}}, page_type)
+				page = self.add_page(_NO_PROJECT_HACK, page_type)
 			else:
 				page = self.pages[page_type]
 		else:

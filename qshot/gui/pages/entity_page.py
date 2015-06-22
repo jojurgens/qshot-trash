@@ -41,6 +41,7 @@ class LoadManager(object):
 		except:
 			# hakke hack
 			pass
+		self.page.sub_tabs.clearTabs()
 		self.page.sub_tabs.load(rows,
 			                   self.page.projectname, seqname='', what='')
 

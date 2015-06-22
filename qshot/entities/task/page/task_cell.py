@@ -139,7 +139,7 @@ class TaskCodeCell(StatusCell):
 	_icons = {
         'Asset': qicons.shotgun.Asset,
         'Shot': qicons.shotgun.Shot,
-        'Sequence': qicons.shotgun.Sequence
+        'Sequence': qicons.qshot.Sequence
     }
 
 	def setCellData(self):

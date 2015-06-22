@@ -325,9 +325,10 @@ class ProjectWindow(QtGui.QMainWindow):
 		super(ProjectWindow, self).__init__(parent)
 		from qshot.gui.main_config import Config
 		self.config_global = Config(self)
+		from qshot.gui.main_pages import _NO_PROJECT_HACK
 		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = {'code': 'HACK SHIT', 'config': {}},
+		                 project = _NO_PROJECT_HACK,
 		                 projectname = 'HACK SHIT',
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)

@@ -110,7 +110,7 @@ class AccordionItem(QGroupBox):
 
 ##		import qshot.icons2 as qicons2
 ##		if title=='Sequences':
-##			self._pixmap = qicons2.shotgun.Sequence_dark.getQPixmap()
+##			self._pixmap = qicons2.qshot.Sequence_dark.getQPixmap()
 ##		elif title=='Tasks':
 ##			self._pixmap = qicons2.shotgun.Task.getQPixmap()
 ##		elif title=='Versions':
