@@ -847,8 +847,13 @@ class _DragableTabBar(QtGui.QTabBar):
         QtGui.QTabBar.__init__(self, parent)
 
         # XXX this requires Qt > 4.5
-        if sys.platform == 'darwin':
-            self.setDocumentMode(True)
+        #if sys.platform == 'darwin':
+        self.setDocumentMode(True)
+        self.setStyleSheet("""QTabBar::tab:selected {
+             /*font-weight: bold;*/
+             /*color:rgb(254,194,58)*/
+             color:rgb(255,255,255)
+        }""")
 
         self._root = root
         self._drag_state = None

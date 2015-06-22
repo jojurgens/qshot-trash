@@ -44,8 +44,9 @@ SEQLIST_ON_ASSPAGE = 'SeqList_on_AssPage'
 SHOTLIST_ON_ASSPAGE = 'ShotList_on_AssPage'
 
 LOAD_ALL = False
-LOAD_FIRST = False
-LOAD_LAST = True
+LOAD_FIRST = True
+LOAD_LAST = False
+SPACE = 0
 
 
 SPLITTABWIDGET = CONFIG.SPLITTABWIDGET
@@ -79,9 +80,11 @@ class LazyWidget(_lazyWidgetBase):
 			self.child_widget = self._build_method()
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
-			self.setContentsMargins(0,0,0,0)
-			layout.setContentsMargins(0,0,0,0)
+			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			layout.addWidget(self.child_widget)
+			#self.setStyleSheet('background-color:yellow')
+			#self.child_widget.setStyleSheet('background-color:green')
 			print '\n\nBUILT LAZY TAB\n', self.child_widget, round(time.time()-tm, 3)
 		return self.child_widget
 
@@ -127,8 +130,8 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 
 if SPLITTABWIDGET:
 	class _tearOffableTabWidget_base(SplitTabWidget):
-		def tabBar(self):
-			pass
+		#def tabBar(self):
+		#	pass
 		def setDocumentMode(self, x):
 			pass
 else:
@@ -268,7 +271,16 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+		#self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
+            border-top: 1px solid rgb(KAKKA);
+            margin: 0px,0px,0px,10px;
+            border: 3px;
+            border-top: 1px solid rgb(KAKKA);
+         }
+		 """.replace('KAKKA','55,55,55'))
+		self.setDocumentMode(True)
+		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -650,6 +662,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		)
 		self.build() # bug737 lazy showEvent buyild not working
 		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 
 ##	def setFocus(self):
@@ -749,6 +762,7 @@ class TabConfig(object):
 	def _tabConfig(self):
 		pageType = self.parentPageType
 		project = self.config_page['project']
+
 		STOPMOTION = self.config_page['project']['technique']=='Stop Motion'
 		TABS = self.TABS
 
@@ -757,7 +771,7 @@ class TabConfig(object):
 			TABS.append([EXPLORE, self._addExploreTab])
 
 		# self._addAssetSeqShotLinkTabs(project['config'])
-		self.tabConfig_addLinkedAssetSeqShot(TABS)
+		self._tabConfig_addLinkedAssetSeqShot(TABS)
 
 		if pageType=='Sequence':
 			TABS.append([SHOT, self._addLinkedShotsTab])
@@ -836,13 +850,13 @@ class TabConfig(object):
 				TABS.append([SEQLIST_ON_ASSPAGE, {'class': SeqList_on_AssPage,
 				                                  'code': SEQLIST_ON_ASSPAGE,
 				                                  'name': 'Sequences',
-				                                  'icon': qicons2.shotgun.Sequence.QIcon}])
+				                                  'icon': qicons2.qshot.Sequence.QIcon}])
 
 			if track_asset_shot:
 				TABS.append([SHOTLIST_ON_ASSPAGE, {'class': ShotList_on_AssPage,
 				                                   'code': SHOTLIST_ON_ASSPAGE,
 				                                   'name': 'Shots',
-				                                   'icon': qicons2.shotgun.Sequence.QIcon}])
+				                                   'icon': qicons2.shotgun.Shot.QIcon}])
 
 
 	def _addExploreTab(self):
@@ -1266,7 +1280,7 @@ class ShotCardTab(EntityTab):
 				lay = QtGui.QVBoxLayout(self)
 				self.setLayout(lay)
 				lay.setMargin(0)
-				self.setContentsMargins(0,0,0,0)
+				self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 				self.setMaximumWidth(30)
 
 				butt3 = FlatHoverButt(self, width=25)
