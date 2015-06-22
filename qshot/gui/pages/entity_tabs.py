@@ -85,7 +85,7 @@ class LazyWidget(_lazyWidgetBase):
 			layout.addWidget(self.child_widget)
 			#self.setStyleSheet('background-color:yellow')
 			#self.child_widget.setStyleSheet('background-color:green')
-			print '\n\nBUILT LAZY TAB\n', self.child_widget, round(time.time()-tm, 3)
+			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
 		return self.child_widget
 
 
@@ -166,9 +166,10 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 
 		self._icon = qicons.gui.open_in_new_window.QPixmap
 		super(TearOffableTabWidget, self).__init__(parent, objectName)
+
 		if not SPLITTABWIDGET:
-			self.setMouseTracking(True)
 			self.setDocumentMode(False)
+
 	def setDisabled(self, state):
 		self.__debug('')
 		for code, widget in self.tabs.items():
@@ -177,66 +178,71 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 			else:
 				print 'tab no clear:', code
 
-	if not SPLITTABWIDGET:
-		def _clickAreaRect(self):
-			rect = self.rect()
-			if self.tabPosition() == QtGui.QTabWidget.East:
-				return QtCore.QRect(rect.width() - 45, rect.y(), 30, 50)
-			return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
+	def _clickAreaRect(self):
+		rect = self.rect()
+		return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
 
-		def paintEvent( self, event):
-			if not self._tornOff and self._paintTearoffButton:
-				painter = QtGui.QPainter()
-				painter.begin(self)
+	def paintEvent( self, event):
+		if not self._tornOff and self._paintTearoffButton:
+			painter = QtGui.QPainter()
+			painter.begin(self)
 
-				clickArea = self._clickAreaRect()
-				painter.drawPixmap(clickArea.x(), clickArea.y()+4, self._icon)
-				painter.end()
+			clickArea = self._clickAreaRect()
+			painter.drawPixmap(clickArea.x(), clickArea.y()+4, self._icon)
+			painter.end()
 
-			super(TearOffableTabWidget, self).paintEvent(event)
+		super(TearOffableTabWidget, self).paintEvent(event)
 
-		def mouseReleaseEvent(self, event):
-			if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
-				print 'mouseReleaseEvent', event.pos()
-				self.tearOff()
-				event.accept()
+	def _mouseReleased(self, pos):
+		if self._paintTearoffButton and self._clickAreaRect().contains(pos):
+			print 'mouseReleaseEvent', pos
+			print 'FUCK YEAH'
+			self.tearOff()
+		else:
+			print 'FUCK NO'
+
+	def mouseReleaseEvent(self, event):
+		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
+			print 'mouseReleaseEvent', event.pos()
+			self.tearOff()
+			event.accept()
+		else:
+			event.ignore()
+
+	def tearOff(self):
+		self.__debug('tear off tabWidget')
+		self._beingTornOff = True
+		if self._hideOnTearOff:
+			self._hideOnTearOff.hide()
+		if not self._window:
+			self._window = TornOffPanelWindow(self.parent(),
+		                                      self._WIDGETNAMEX,
+		                                      self.size(),
+		                                      self.mapToGlobal(self.pos()))
+			self._window.signal_closed.connect(self.restore)
+		self._tornOff = True
+		self._window.setCentralWidget(self)
+		self._window.show()
+
+		# the signal_window_torn_off signal must be set on child TabWidget class
+		self.signal_window_torn_off.emit()
+		self._beingTornOff = False
+
+	def restore(self):
+		self.__debug('restore tabWidget')
+		self._beingTornOff = True
+		self._tornOff = False
+		if self._parentLayout is not None:
+			if self._positionInLayout is not None:
+				self._parentLayout.insertWidget(self._positionInLayout, self)
 			else:
-				event.ignore()
-
-		def tearOff(self):
-			self.__debug('tear off tabWidget')
+				self._parentLayout.addWidget(self)
+		if self._hideOnTearOff:
+			self._hideOnTearOff.show()
+		self.signal_restore_panel.emit()
+		def afterRestore(*x):
 			self._beingTornOff = True
-			if self._hideOnTearOff:
-				self._hideOnTearOff.hide()
-			if not self._window:
-				self._window = TornOffPanelWindow(self.parent(),
-					                              self._WIDGETNAMEX,
-					                              self.size(),
-					                              self.mapToGlobal(self.pos()))
-				self._window.signal_closed.connect(self.restore)
-			self._tornOff = True
-			self._window.setCentralWidget(self)
-			self._window.show()
-
-			# the signal_window_torn_off signal must be set on child TabWidget class
-			self.signal_window_torn_off.emit()
-			self._beingTornOff = False
-
-		def restore(self):
-			self.__debug('restore tabWidget')
-			self._beingTornOff = True
-			self._tornOff = False
-			if self._parentLayout is not None:
-				if self._positionInLayout is not None:
-					self._parentLayout.insertWidget(self._positionInLayout, self)
-				else:
-					self._parentLayout.addWidget(self)
-			if self._hideOnTearOff:
-				self._hideOnTearOff.show()
-			self.signal_restore_panel.emit()
-			def afterRestore(*x):
-				self._beingTornOff = True
-			QtCore.QTimer.singleShot(1000, afterRestore)
+		QtCore.QTimer.singleShot(1000, afterRestore)
 
 
 ##	def showMenu(self, position):
@@ -260,6 +266,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
+
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
@@ -279,7 +286,7 @@ class EntityTabWidget(TearOffableTabWidget):
             border-top: 1px solid rgb(KAKKA);
          }
 		 """.replace('KAKKA','55,55,55'))
-		self.setDocumentMode(True)
+		#self.setDocumentMode(True)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
@@ -289,6 +296,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.parentPageType = page_type
 		self.current_sequence = ''
 		self.tabs = {}
+		self.lazyTabs = {}
 
 		# store the arguments to each call to self.load(), so that we can
 		# auto load the correct content whenever user changes tab
@@ -350,81 +358,16 @@ class EntityTabWidget(TearOffableTabWidget):
 				config()
 
 
-	def __build_tabs(self, page_type):
-		# todo: only import/load entity tabs when tab first shown
-		ADD_TAB = self.addTab
-
-		project = self.config_page['project']
-		if 'config' not in project:
-			raise Exception("\n\nBUG SHITBANG 2015-04-12 - project['config'] MISSING!")
-			project['config'] = {}
-		SOLAN = project['code'] == 'solan2'
-
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-		                 'Movie', 'Version'):
-			self._addExploreTab()
-
-		self._addAssetSeqShotLinkTabs(project['config'])
-
-		if page_type=='Sequence':
-			self._addLinkedShotsTab()
-
-		# Version
-		if page_type in ('Shot', 'Task', 'Take', 'Movie'):
-			self._addLinkedVersionsTab()
-
-		# Misc > Gallery
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
-		   and not (page_type=='Shot' and SOLAN):
-				self.addLazyTab(AssetfileTab, 'Assetfile',
-				                    ['Gallery',' Related Images '][page_type=='Assetfile'],
-				                    qicons.icons.gallery_grey.getQIcon(),
-				                    link_type=page_type)
-
-		# Project > Users/FileSizes
-		if page_type == 'Project':
-			# try:
-			# 	self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
-			# 	ADD_TAB(self.tabs['User'], "Users")
-			# except:
-			# 	print 'PROJECT USERS NADA'
-			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
-
-		# LinkedTasks
-		elif page_type in ('Asset','Shot', 'Take', 'Version', 'Movie',
-		                   'Assetfile', 'Task'):
-			self._addLinkedTasksTab()
-
-		# ShotCards
-		if page_type == 'Shot'\
-		   and  'solan' in self.config_page['projectname']:
-			self._addShotCardstab()
-
-		# Sequence > SmCuts
-		if page_type == 'Sequence' \
-		   and self.config_page['project']['technique'] == 'Stop Motion':
-			self._addSmCutsTab()
-
-		# Shot > Take/Shotcards
-		# add takes last, easy to confuse with versions
-		if page_type == 'Shot'\
-		   and self.config_page['project']['technique'] == 'Stop Motion':
-			self._addLinkedTakesTab()
-
-
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
-		if SPLITTABWIDGET==9393939:
+		def build_method():
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
-			self.addTab(self.tabs[tabname], label)
-		else:
-			def build_method():
-				self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
-				self.tabs[tabname].fuckName = tabname
-				return self.tabs[tabname]
-			lazyWidget = LazyWidget(self, build_method)
-			self.addTab(lazyWidget, icon, label)
-			self.tabs[tabname] = lazyWidget
+			#self.lazyTabs[tabname].tabBar().DADDY_HACK = self
+			return self.tabs[tabname]
+		lazyWidget = LazyWidget(self, build_method)
+		self.addTab(lazyWidget, icon, label)
+		self.tabs[tabname] = lazyWidget
+		self.lazyTabs[tabname] = lazyWidget
 
 	def visibleTabs(self):
 		visibleTabs =  [t for t in self.tabs.values() if t.isVisible()]
@@ -894,6 +837,8 @@ class TabConfig(object):
 	def _addLinkedTakesTab(self):
 		self.daddy.addLazyTab(LinkedTakesTab, 'Take', 'Takes',
 		                qicons2.qshot.take.getQIcon())
+
+
 
 
 

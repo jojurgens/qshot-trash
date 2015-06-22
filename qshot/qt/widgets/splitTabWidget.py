@@ -752,16 +752,20 @@ class _TabWidget(QtGui.QTabWidget):
 
         QtGui.QTabWidget.__init__(self, *args)
         self.DICT = self.__dict__ # jj
+        #self.setStyleSheet('background-color:blue')
         # XXX this requires Qt > 4.5
         if sys.platform == 'darwin':
             self.setDocumentMode(True)
         #self.setStyleSheet(inactive_style)
+        self.setMouseTracking(True)
 
         self._root = root
 
         # We explicitly pass the parent to the tab bar ctor to work round a bug
         # in PyQt v4.2 and earlier.
-        self.setTabBar(_DragableTabBar(self._root, self))
+        self.TAB_BAR = _DragableTabBar(self._root, self)
+        self.TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleased(x))
+        self.setTabBar(self.TAB_BAR)
 
         self.setTabsClosable(CLOSABLE)
         self.tabCloseRequested.connect(self._close_tab)
@@ -849,6 +853,7 @@ class _DragableTabBar(QtGui.QTabBar):
         # XXX this requires Qt > 4.5
         #if sys.platform == 'darwin':
         self.setDocumentMode(True)
+        self.setMouseTracking(True)
         self.setStyleSheet("""QTabBar::tab:selected {
              /*font-weight: bold;*/
              /*color:rgb(254,194,58)*/
@@ -918,7 +923,8 @@ class _DragableTabBar(QtGui.QTabBar):
 
     def mouseReleaseEvent(self, e):
         """ Reimplemented to handle mouse release events. """
-
+        #print '_DraggableTabBar.mouseReleaseEvent', e.pos()
+        self.mouseReleased.emit(e.pos())
         QtGui.QTabBar.mouseReleaseEvent(self, e)
 
         if e.button() != QtCore.Qt.LeftButton:
