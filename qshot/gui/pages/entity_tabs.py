@@ -327,8 +327,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def _buidLazyTabs(self):
-		tabs = self.tabCONFIGblammo()
-		for code, config in tabs:
+		tabs = TabConfig(self)
+		for code, config in tabs.TABS:
 			if isinstance(config, dict):
 				class_ = config['class']
 				args = config.get('args',{})
@@ -400,108 +400,6 @@ class EntityTabWidget(TearOffableTabWidget):
 			self._addLinkedTakesTab()
 
 
-
-	def tabCONFIGblammo(self):
-		pageType = self.parentPageType
-		project = self.config_page['project']
-		STOPMOTION = self.config_page['project']['technique']=='Stop Motion'
-		TABS = []
-
-		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-		                 'Movie', 'Version'):
-			TABS.append([EXPLORE, self._addExploreTab])
-
-		# self._addAssetSeqShotLinkTabs(project['config'])
-		self._addAssetSeqShotLinkTabs_BLAMMO(TABS)
-
-		if pageType=='Sequence':
-			TABS.append([SHOT, self._addLinkedShotsTab])
-
-		# Version
-		if pageType in ('Shot', 'Task', 'Take', 'Movie'):
-			TABS.append([VERSION, self._addLinkedVersionsTab])
-
-		# Gallery
-		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
-		   and not (pageType=='Shot' and STOPMOTION):
-			TABS.append([GALLERY, self._addGalleryTab])
-
-##		# Project > Users/FileSizes
-##		if pageType == 'Project':
-##			# try:
-##			# 	self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
-##			# 	ADD_TAB(self.tabs['User'], "Users")
-##			# except:
-##			# 	print 'PROJECT USERS NADA'
-##			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
-
-		# LinkedTasks
-		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task'):
-			TABS.append([TASK, self._addLinkedTasksTab])
-
-		# ShotCards
-		if pageType == 'Shot' and STOPMOTION:
-			TABS.append([TASK, self._addShotCardstab])
-
-		# Sequence > SmCuts
-		if pageType == 'Sequence' and STOPMOTION:
-			TABS.append([SMCUT, self._addSmCutsTab])
-
-		# Shot > Take/Shotcards
-		# add takes last, easy to confuse with versions
-		if pageType == 'Shot' and STOPMOTION:
-			TABS.append([TAKE, self._addLinkedTakesTab])
-		return TABS
-
-	def _addAssetSeqShotLinkTabs_BLAMMO(self, TABS):
-		def tooltip(tab, tip):
-			if 'qshot-dev' in __file__:
-				tab.setToolTip(tip)
-		project = self.config_page['project']
-		track_asset_shot     = project['config'].get('track_asset_shot', True)
-		track_asset_sequence = project['config'].get('track_asset_sequence', True)
-
-		if self.parentPageType == 'Shot':
-			# Shot page Asset tab
-			linked_entity_type = ['Sequence','Shot'][track_asset_shot]
-			if track_asset_shot or track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
-				TABS.append([ASSLIST_ON_SHOTPAGE, {'class': LinkedAssetsTab,
-				                                   'code': ASSLIST_ON_SHOTPAGE,
-				                                   'name': 'Assets',
-				                                   'icon': qicons2.shotgun.Asset.QIcon,
-				                                   'tip': 'ASSLIST_ON_SHOTPAGE '+linked_entity_type,
-				                                   'args': {'linked_entity_type': linked_entity_type}}])
-
-		elif self.parentPageType == 'Sequence':
-			# Seq page Asset tab
-			if track_asset_sequence:#self.config_page['projectname'] == 'knutsen':
-				TABS.append([ASSLIST_ON_SEQPAGE, {'class': LinkedAssetsTab,
-				                                  'code': ASSLIST_ON_SEQPAGE,
-				                                  'name': 'Assets',
-				                                  'icon': qicons2.shotgun.Asset.QIcon,
-				                                  'args': {'linked_entity_type': 'Sequence'}}])
-
-			elif track_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
-				TABS.append([ASSLIST_ON_SEQPAGE, {'class': SeqTab_Linked_Assets,
-				                                  'code': ASSSHOTLIST_ON_SEQPAGE,
-				                                  'name': 'Shot <> Assets',
-				                                  'icon': qicons2.shotgun.Asset.QIcon}])
-
-		elif self.parentPageType == 'Asset':
-			# Asset oage Seq/Shpt tabs 'Sequences'
-			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
-				TABS.append([SEQLIST_ON_ASSPAGE, {'class': SeqList_on_AssPage,
-				                                  'code': SEQLIST_ON_ASSPAGE,
-				                                  'name': 'SEQLIST_ON_ASSPAGE',
-				                                  'icon': qicons2.shotgun.Sequence.QIcon}])
-
-			if track_asset_shot:
-				TABS.append([SHOTLIST_ON_ASSPAGE, {'class': ShotList_on_AssPage,
-				                                  'code': SHOTLIST_ON_ASSPAGE,
-				                                  'name': 'SHOTLIST_ON_ASSPAGE',
-				                                  'icon': qicons2.shotgun.Sequence.QIcon}])
-
-
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		if SPLITTABWIDGET==9393939:
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
@@ -515,42 +413,6 @@ class EntityTabWidget(TearOffableTabWidget):
 			lazyWidget = LazyWidget(self, build_method)
 			self.addTab(lazyWidget, icon, label)
 			self.tabs[tabname] = lazyWidget
-
-	def _addExploreTab(self):
-		self.addLazyTab(ExploreTab, EXPLORE, 'File Browser',
-		                qicons.filetypes.folders.folder_grey.getQIcon())
-
-	def _addGalleryTab(self):
-		title = ['Gallery',' Related Images '][self.parentPageType=='Assetfile']
-		self.addLazyTab(AssetfileTab, GALLERY, title,
-                        qicons.icons.gallery_grey.getQIcon(),
-                        link_type=self.parentPageType)
-
-	def _addLinkedShotsTab(self):
-		self.addLazyTab(ShotCardTab, 'Shot',
-		                    'Shots', qicons2.shotgun.Shot.getQIcon())
-
-	def _addShotCardstab(self):
-		self.addLazyTab(ShotCardTab, SHOTCARDS,
-		                'ShotCards', qicons2.view.shotcard_form.getQIcon())
-
-	def _addLinkedVersionsTab(self):
-		self.addLazyTab(LinkedVersionsTab, VERSION,
-		                'Versions', qicons2.shotgun.Version.getQIcon())
-
-	def _addLinkedTasksTab(self):
-		self.addLazyTab(LinkedTasksTab, 'Task',
-		                      ['Tasks','Related Tasks'][self.parentPageType in ('Assetfile', 'Task')],
-		                      qicons2.shotgun.Task.getQIcon())
-
-	def _addSmCutsTab(self):
-		import qshot.entities.smcuts.page.smcuts_tab as tab
-		self.addLazyTab(tab.SmCutsTab, SMCUT, 'DragonFrame',
-		                    qicons2.apps.dragon_scenefolder_16.getQIcon())
-
-	def _addLinkedTakesTab(self):
-		self.addLazyTab(LinkedTakesTab, 'Take', 'Takes',
-		                    qicons2.qshot.take.getQIcon())
 
 	def visibleTabs(self):
 		visibleTabs =  [t for t in self.tabs.values() if t.isVisible()]
@@ -588,6 +450,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.load(**self._last_load_data)
 
 
+	def LOAD(self, func, *args, **kwargs):
+		# just route loads through here so we can set breakpoints in one place
+		func(*args, **kwargs)
+
 	def load(self, data, projectname='', seqname='', what='', caller=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 		             % (len(data), projectname, seqname, what))
@@ -605,10 +471,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		else:
 			loadData = data
 		allData = data
-
-		def LOAD(func, *args, **kwargs):
-			# just route loads through here so we can set breakpoints in one place
-			func(*args, **kwargs)
 
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:
@@ -645,12 +507,12 @@ class EntityTabWidget(TearOffableTabWidget):
 					    ['step', 'is', steps]],
 					'operator': 'and'}}
 				_HELLO = 14
-				LOAD(tab.content.load, filters, clear=False, _caller='EntityTabWidget')
+				self.LOAD(tab.content.load, filters, clear=False, _caller='EntityTabWidget')
 
 			elif tab_name == 'ShotCardTab':
-				LOAD(tab.load, allData)
+				self.LOAD(tab.load, allData)
 			else:
-				LOAD(tab.load, loadData)
+				self.LOAD(tab.load, loadData)
 
 
 	def loadExploreTab(self, page_type, what, data, dev=False):
@@ -873,6 +735,152 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			return x
 		else:
 			return self
+
+
+class TabConfig(object):
+	def __init__(self, daddy):
+		self.daddy = daddy
+		self.parentPageType = self.daddy.parentPageType
+		self.config_page = self.daddy.config_page
+		self.TABS = []
+		self._tabConfig()
+
+
+	def _tabConfig(self):
+		pageType = self.parentPageType
+		project = self.config_page['project']
+		STOPMOTION = self.config_page['project']['technique']=='Stop Motion'
+		TABS = self.TABS
+
+		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
+		                'Movie', 'Version'):
+			TABS.append([EXPLORE, self._addExploreTab])
+
+		# self._addAssetSeqShotLinkTabs(project['config'])
+		self.tabConfig_addLinkedAssetSeqShot(TABS)
+
+		if pageType=='Sequence':
+			TABS.append([SHOT, self._addLinkedShotsTab])
+
+		# Version
+		if pageType in ('Shot', 'Task', 'Take', 'Movie'):
+			TABS.append([VERSION, self._addLinkedVersionsTab])
+
+		# Gallery
+		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
+		   and not (pageType=='Shot' and STOPMOTION):
+			TABS.append([GALLERY, self._addGalleryTab])
+
+##		# Project > Users/FileSizes
+##		if pageType == 'Project':
+##			# try:
+##			# 	self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
+##			# 	ADD_TAB(self.tabs['User'], "Users")
+##			# except:
+##			# 	print 'PROJECT USERS NADA'
+##			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
+
+		# LinkedTasks
+		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task'):
+			TABS.append([TASK, self._addLinkedTasksTab])
+
+		# ShotCards
+		if pageType == 'Shot' and STOPMOTION:
+			TABS.append([TASK, self._addShotCardstab])
+
+		# Sequence > SmCuts
+		if pageType == 'Sequence' and STOPMOTION:
+			TABS.append([SMCUT, self._addSmCutsTab])
+
+		if pageType == 'Shot' and STOPMOTION:
+			TABS.append([TAKE, self._addLinkedTakesTab])
+		return TABS
+
+	def _tabConfig_addLinkedAssetSeqShot(self, TABS):
+		def tooltip(tab, tip):
+			if 'qshot-dev' in __file__:
+				tab.setToolTip(tip)
+		project = self.config_page['project']
+		track_asset_shot     = project['config'].get('track_asset_shot', True)
+		track_asset_sequence = project['config'].get('track_asset_sequence', True)
+
+		if self.parentPageType == 'Shot':
+			# Shot page Asset tab
+			linked_entity_type = ['Sequence','Shot'][track_asset_shot]
+			if track_asset_shot or track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
+				TABS.append([ASSLIST_ON_SHOTPAGE, {'class': LinkedAssetsTab,
+				                                   'code': ASSLIST_ON_SHOTPAGE,
+				                                   'name': 'Assets',
+				                                   'icon': qicons2.shotgun.Asset.QIcon,
+				                                   'tip': 'ASSLIST_ON_SHOTPAGE '+linked_entity_type,
+				                                   'args': {'linked_entity_type': linked_entity_type}}])
+
+		elif self.parentPageType == 'Sequence':
+			# Seq page Asset tab
+			if self.config_page['projectname'] == 'knutsen':
+				TABS.append([ASSLIST_ON_SEQPAGE, {'class': LinkedAssetsTab,
+				                                  'code': ASSLIST_ON_SEQPAGE,
+				                                  'name': 'Assets (seq)',
+				                                  'icon': qicons2.shotgun.Asset.QIcon,
+				                                  'args': {'linked_entity_type': 'Sequence'}}])
+
+			elif track_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
+				TABS.append([ASSLIST_ON_SEQPAGE, {'class': SeqTab_Linked_Assets,
+				                                  'code': ASSSHOTLIST_ON_SEQPAGE,
+				                                  'name': 'Assets (shot)',
+				                                  'icon': qicons2.shotgun.Asset.QIcon}])
+
+		elif self.parentPageType == 'Asset':
+			# Asset oage Seq/Shpt tabs 'Sequences'
+			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
+				TABS.append([SEQLIST_ON_ASSPAGE, {'class': SeqList_on_AssPage,
+				                                  'code': SEQLIST_ON_ASSPAGE,
+				                                  'name': 'Sequences',
+				                                  'icon': qicons2.shotgun.Sequence.QIcon}])
+
+			if track_asset_shot:
+				TABS.append([SHOTLIST_ON_ASSPAGE, {'class': ShotList_on_AssPage,
+				                                   'code': SHOTLIST_ON_ASSPAGE,
+				                                   'name': 'Shots',
+				                                   'icon': qicons2.shotgun.Sequence.QIcon}])
+
+
+	def _addExploreTab(self):
+		self.daddy.addLazyTab(ExploreTab, EXPLORE, 'File Browser',
+		                qicons.filetypes.folders.folder_grey.getQIcon())
+
+	def _addGalleryTab(self):
+		title = ['Gallery',' Related Images '][self.parentPageType=='Assetfile']
+		self.daddy.addLazyTab(AssetfileTab, GALLERY, title,
+		                qicons.icons.gallery_grey.getQIcon(),
+		                link_type=self.parentPageType)
+
+	def _addLinkedShotsTab(self):
+		self.daddy.addLazyTab(ShotCardTab, 'Shot',
+		                'Shots', qicons2.shotgun.Shot.getQIcon())
+
+	def _addShotCardstab(self):
+		self.daddy.addLazyTab(ShotCardTab, SHOTCARDS,
+		                'ShotCards', qicons2.view.shotcard_form.getQIcon())
+
+	def _addLinkedVersionsTab(self):
+		self.daddy.addLazyTab(LinkedVersionsTab, VERSION,
+		                'Versions', qicons2.shotgun.Version.getQIcon())
+
+	def _addLinkedTasksTab(self):
+		self.daddy.addLazyTab(LinkedTasksTab, 'Task',
+		                ['Tasks','Related Tasks'][self.parentPageType in ('Assetfile', 'Task')],
+		                qicons2.shotgun.Task.getQIcon())
+
+	def _addSmCutsTab(self):
+		import qshot.entities.smcuts.page.smcuts_tab as tab
+		self.daddy.addLazyTab(tab.SmCutsTab, SMCUT, 'DragonFrame',
+		                qicons2.apps.dragon_scenefolder_16.getQIcon())
+
+	def _addLinkedTakesTab(self):
+		self.daddy.addLazyTab(LinkedTakesTab, 'Take', 'Takes',
+		                qicons2.qshot.take.getQIcon())
+
 
 
 # dont need this class
