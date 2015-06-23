@@ -733,6 +733,10 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar._change_task_status2(steps_statuses)
 
 		elif what=='page_selected':
+			if self.BUILDING_WINDOW:
+				# dont run this when gui is still being built
+				return
+			# todo: How does this work w page being built
 			page = self.currentPage()
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
@@ -914,7 +918,7 @@ class PageLoader(object):
 		if pageType == 'Take': # merge june
 			pageType = 'Shot'
 			print 'TAKE PAGE NO WORKIE'
-			
+
 		if called_from=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:
@@ -924,7 +928,7 @@ class PageLoader(object):
 			project = main_config._DEFAULT_PROJECTS[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.setProject(project, setPage=False)
-			
+
 		try:
 			currPage = self.page()
 			currPage.sub_tabs._window.hide()
@@ -934,7 +938,7 @@ class PageLoader(object):
 
 		if addToHistory:
 			self._addToHistory(pageType, project)
-	
+
 		try:
 			window = page.sub_tabs._window
 			if window.showHideHack:
