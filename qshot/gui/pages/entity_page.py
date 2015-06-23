@@ -30,8 +30,52 @@ LABELS = False
 class LoadManager(object):
 	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
+	_loadlog2= _loggers.LOADLOG2
+
 	def __init__(self, page):
 		self.page = page
+		self.PAGEDADDY = page
+		self.pageConfig = self.page.config_page
+		self.globalConfig = self.page.config_global
+
+	def load(self, filters=None, clear=True, force=False, inject=None,
+             _caller='', LOAD_ID=None):
+		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		_caller += 'EntityPage.load > '
+
+		#if filters:
+		#	raise Exception('got filters')
+		if LOAD_ID:
+			raise Exception('LOAD_ID')
+
+		if hasattr(self.page, 'step'):
+			self.page.GRID.STEPSTEPSTEP = self.page.step
+		filters = filters or self.page.get_filters('load')
+
+		self.page.GRID.load(filters,
+		                    clear=clear,
+		                    force=force,
+		                    inject=inject,
+		                    LOAD_ID=LOAD_ID,
+		                    _caller=_caller,
+		                    SECRET_ARGUMENT = 'LoadManager.load()',
+		                    limit = self.pageConfig.loadRowLimit)
+		self.page.widget.setCursor(Qt.ArrowCursor)
+		self._loadlog(self.__class__.__name__+".load() done")
+
+
+	def reload(self, _caller='', busyCursor=True, loadRowLimit=None):
+		if loadRowLimit is not None:
+			self.pageConfig.loadRowLimit = loadRowLimit
+
+		self.page.widget.setCursor(Qt.BusyCursor)
+		self.page.GRID.reload(_caller=_caller,
+		                      busyCursor=False,
+		                      SECRET_ARGUMENT = 'LoadManager.reload()',
+		                      limit=self.pageConfig.loadRowLimit)
+		self.page.widget.setCursor(Qt.ArrowCursor)
+
+	#def loadWithLimits(self, *args, **kwargs)
 
 	def loadSubtabs(self, rows, LOAD_ID):
 		self.__log.info('call load on subtabs')
@@ -135,7 +179,6 @@ class EntityPage(object):
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._initial_load_done = False
-		self._loadManager  = self._loadManagerClass(self)
 
 		if widget_name:
 			print('widget_name passed: %s' % widget_name)
@@ -174,6 +217,7 @@ class EntityPage(object):
 		#self._set_config(config_page, initialView, is_subtab, gridConfig)
 		self.config_page = PageConfig(self, config_page, initialView, is_subtab,
 		                              gridConfig, config_global, self._config_overrides)
+		self.loadManager  = self._loadManagerClass(self)
 
 		# ----------------------------------------------------------------------
 
@@ -309,6 +353,7 @@ class EntityPage(object):
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
 		def _on_data_loaded(*x):
+			raise Exception('yeah okay')
 			self.__log.debug('EntityPage > call self.GRID._on_data_loaded')
 			self.GRID._on_data_loaded(*x)
 		self.widget.data_loaded.connect(_on_data_loaded) # when is this used?
@@ -324,6 +369,7 @@ class EntityPage(object):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         _caller='', LOAD_ID=None):
+		raise Exception('DONT CALL THIS METHOD, YOU WHORE')
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'EntityPage.load > '
 
@@ -341,7 +387,8 @@ class EntityPage(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 
 	def reload(self, *args, **kwargs):
-		self.GRID.reload(*args, **kwargs)
+		self.loadManager.reload(*args, **kwargs)
+		#self.GRID.reload(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
@@ -672,7 +719,7 @@ class EntityPage(object):
 		else:
 			if self.GUI.mainTabs.get('entityForm'):
 				self.GUI.mainTabs['entityForm'].clear()
-			self.load(filters=filters, _caller=caller)
+			self.loadManager.load(filters=filters, _caller=caller)
 
 
 	def _on_show_contextmenu(self, menu):
@@ -741,22 +788,22 @@ class EntityPage(object):
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 		if self.GUI.sub_tabs is not None:
-			self._loadManager.loadSubtabs(rows, self.LOAD_ID)
+			self.loadManager.loadSubtabs(rows, self.LOAD_ID)
 		sourcedata = None
 		if rows:
 			sourcedata = rows[0].sourcedata
 
 		if self.GUI.note_widget and self.GUI.note_widget.width() > 10:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
-			self._loadManager.loadNotes(sourcedata)
+			self.loadManager.loadNotes(sourcedata)
 
-		self._loadManager.loadWhatever(sourcedata)
+		self.loadManager.loadWhatever(sourcedata)
 
 		if self.page_type == 'Cut':# and self.panels['cutInfo'].isVisible():
-			self._loadManager.loadCutInfo(sourcedata)
+			self.loadManager.loadCutInfo(sourcedata)
 
 		if self.panels['movieView'] and self.panels['movieView'].isVisible():
-			self._loadManager.loadMoviePanel(sourcedata)
+			self.loadManager.loadMoviePanel(sourcedata)
 
 		self.__log.debug('_after_grid_selection_changed_DATA done')
 
@@ -980,7 +1027,7 @@ class EntityPage(object):
 		             or self.config_page.get('auto_load123') is True \
 		             or (self.config_page.get('auto_load_if_filters') is True\
 		                 and self.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_initial_load()')
+			self.loadManager.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 

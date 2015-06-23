@@ -675,7 +675,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			    'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 			    'operator': 'and'}}
 
-		self.content.load(filters, clear=False, _caller='EntityTabWidget')
+		self.content.loadManager.load(filters, clear=False, _caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def setGrouping(self, colName, parentEntityIds):
@@ -1018,7 +1018,7 @@ class LinkedShotsTab(EntityTab):
 		filters = {'conditions': {
 		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 		    'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
+		self.content.loadManager.load(filters, clear=False, _caller='LinkedShotsTab')
 
 
 class SeqList_on_AssPage(EntityTab):
@@ -1065,7 +1065,8 @@ class SeqList_on_AssPage(EntityTab):
 		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
 		filters = {'conditions': {'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
 		                          'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+		self.content.loadManager.load(
+		    filters, clear=False, _caller='Linked_Asset_to_Seqs')
 
 
 
@@ -1103,7 +1104,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+		self.content.loadManager.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
 
 class ShotList_on_AssPage(EntityTab):
 	_widget_namex = 'ShotList_on_AssPage'
@@ -1132,7 +1133,7 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='ShotList_on_AssPage')
+		self.content.loadManager.load(filters, clear=False, _caller='ShotList_on_AssPage')
 
 
 
@@ -1307,10 +1308,10 @@ class AssetfileTab(EntityTab):
 		#self.setAcceptDrops(True)
 
 	def load(self, data):
-		self.content.load(data)
+		self.content.load2(data)
 
 	def load_siblings(self, data):
-		self.content.load(data)
+		self.content.load2(data)
 
 
 class LinkedAssetsTab(EntityTab):
@@ -1364,6 +1365,7 @@ class LinkedTakesTab(EntityTab):
 		self.content.GRID.load(fancyfilters)
 
 	def reload(self):
+		raise Exception('reload')
 		self.content.GRID.reload()
 
 

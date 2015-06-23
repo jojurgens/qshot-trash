@@ -528,7 +528,7 @@ class EntityPage_Gui(object):
 			widget.build()
 			widget.TAB_NAME = what
 			self.mainTabs[what] = None
-			widget.load()
+			widget.loadManager.load()
 			widget.widget.signal_after_view_selection_changed_DATA.connect(
 			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self.page, slected))
 			return widget
@@ -584,20 +584,24 @@ class EntityPage_Gui(object):
 		# PARENT GRID HACK
 		# if this has a parent grid, reroute requests for refresh to the parent
 		if self._parentPage:
-			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+			def releoelel(*x):
+				raise NotImplemented('sdksjkdjkskdjks')
+			toolbar.signal_reload_grid.connect(releoelel)
+			#toolbar.signal_reload_grid.connect(lambda: \
+			#                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
 		else:
 			# temp reload hack - gota use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
-				toolbar.signal_reload_grid.connect(lambda: self.load())
+				toolbar.signal_reload_grid.connect(releoelel)
+				#toolbar.signal_reload_grid.connect(lambda: self.load())
 			else:
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
-				                                   self.GRID.reload(_caller='button', busyCursor=False))
+				                                   self.page.loadManager.reload(_caller='button', busyCursor=False))
 
-		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
-		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
-		toolbar.signal_command.connect( lambda *x: self._command_delegator(*x))
+		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
+		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
+		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		return toolbar
 
 

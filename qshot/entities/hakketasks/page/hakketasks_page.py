@@ -100,7 +100,7 @@ def _updateTaskPanelOnSelectionChanged(mainPage, selected):
 	               'project': task['project']}
 	              for task in selected.values()]
 		#assets = set(assets)
-		mainPage._loadManager.loadSubtabs(assets, None)
+		mainPage.loadManager.loadSubtabs(assets, None)
 	else:
 		mainPage.sub_tabs.clearTabs()
 

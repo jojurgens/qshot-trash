@@ -120,11 +120,14 @@ class Grid(object):
 	         _caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
+	         SECRET_ARGUMENT = '',
 	         LOAD_ID = None,
 	         limit = None):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'Grid.load > '
+		if not SECRET_ARGUMENT:
+			SECRET_ARGUMENT
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
@@ -414,6 +417,8 @@ class Grid(object):
 	           select_rows = None,
 	           busyCursor = True,
 	           emit_selection_changed = False,
+	           SECRET_ARGUMENT = '',
+	           limit = 0):
 		"""
 		:param bool clear: Clear grid before reloading. Default ``False``.
 		:param list filters: Usually none, then we use ``self._current_filters``.
@@ -447,7 +452,8 @@ class Grid(object):
 
 		self.load(filters, _caller=_caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
-		          emit_selection_changed=emit_selection_changed, limit=limit)
+		          emit_selection_changed=emit_selection_changed, limit=limit,
+		          SECRET_ARGUMENT=SECRET_ARGUMENT)
 		if busyCursor:
 			self.view2().setCursor(Qt.ArrowCursor)
 
