@@ -492,7 +492,8 @@ class Controller(QtCore.QObject):
 			if self.savedSettings.get('selected')\
 			   and len(self.savedSettings.get('selected')) < 666:
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
-				self.VIEW._emit_AFTER_selectionChanged()
+				self.VIEW._emit_ALL_selectionChanged()
+				#self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
 
 		if inject:
