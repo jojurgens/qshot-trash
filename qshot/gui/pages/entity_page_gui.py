@@ -248,27 +248,34 @@ class EntityPage_Gui(object):
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
-		self.sidePanel = SidebarRight(self)
+		import qshot.gui.pages.entity_tabs as entity_tabs
+		self.sidePanel = entity_tabs.SidebarRight(self.widget,
+		                                          {'config_page':self.config_page,
+		                                           'projectname': self.config_page['projectname'],
+		                                           'page_type': self.config_page['page_type'],
+		                                           'app_id': self.config_global['app_id'],
+		                                           'config_global': self.config_global},
+		                                          self)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
 		self.page_layout.mainSplitter_rightLayout.addWidget(self.sidePanel)
 
 		config = self.config_page
 
-		if config['has_details']:
-			#self.sidePanel.addDetailsTab(self.details)
-			self.details = self._build_sidebar_details_form()
-			self.sidePanel.tabWidget.addTab(self.details,
-			                                qicons.gui.form.getQIcon(),
-			                                self.config_page['page_type'] + ' Details')
-
-		if config.get('has_notes'):
-			self.note_widget = self.sidePanel.addNoteTab()
-
-		if config['has_movie'] and not config['is_subtab']:
-			self.sidePanel.addMovieTab()
-
-		if self.projectname in ('solan2','hakkebakke'):
-			self.sidePanel.addTakeTab()
+##		if config['has_details']:
+##			#self.sidePanel.addDetailsTab(self.details)
+##			self.details = self._build_sidebar_details_form()
+##			self.sidePanel.tabWidget.addTab(self.details,
+##			                                qicons.gui.form.getQIcon(),
+##			                                self.config_page['page_type'] + ' Details')
+##
+##		if config.get('has_notes'):
+##			self.note_widget = self.sidePanel.addNoteTab()
+##
+##		if config['has_movie'] and not config['is_subtab']:
+##			self.sidePanel.addMovieTab()
+##
+##		if self.projectname in ('solan2','hakkebakke'):
+##			self.sidePanel.addTakeTab()
 
 		return self.sidePanel
 

@@ -45,6 +45,11 @@ class LoadManager(object):
 		self.page.sub_tabs.load(rows,
 			                   self.page.projectname, seqname='', what='')
 
+		try:
+			self.page.sidePanel.load(rows)
+		except:
+			pass
+
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
 		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch

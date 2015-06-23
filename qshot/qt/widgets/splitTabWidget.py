@@ -844,7 +844,7 @@ class _TabWidget(QtGui.QTabWidget):
 
 class _DragableTabBar(QtGui.QTabBar):
     """ The _DragableTabBar class is a QTabBar that can be dragged around. """
-
+    mouseReleased = QtCore.Signal(object)
     def __init__(self, root, parent):
         """ Initialise the instance. """
 

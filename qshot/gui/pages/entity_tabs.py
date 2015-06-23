@@ -201,13 +201,13 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 		else:
 			print 'FUCK NO'
 
-	def mouseReleaseEvent(self, event):
-		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
-			print 'mouseReleaseEvent', event.pos()
-			self.tearOff()
-			event.accept()
-		else:
-			event.ignore()
+##	def mouseReleaseEvent(self, event):
+##		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
+##			print 'mouseReleaseEvent', event.pos()
+##			self.tearOff()
+##			event.accept()
+##		else:
+##			event.ignore()
 
 	def tearOff(self):
 		self.__debug('tear off tabWidget')
@@ -267,7 +267,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, **kwargs):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, tabConfig=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
@@ -293,6 +293,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			assert k in SUBTAB_ARGS
 		self.SUBTAB_ARGS = SUBTAB_ARGS
 		page_type = SUBTAB_ARGS['page_type']
+
 		self.parentPageType = page_type
 		self.current_sequence = ''
 		self.tabs = {}
@@ -316,7 +317,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				return LazyWidget(self, lazyWidgetBuild)
 			self.restoreState(cnf, factory)
 		"""
-
+		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
 
 		if CONFIG.debug['print_build_timing']:
@@ -338,6 +339,9 @@ class EntityTabWidget(TearOffableTabWidget):
 		except:
 			pass
 
+	def _getTabConfig(self):
+		return TabConfig(self)
+
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
 
@@ -347,8 +351,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def _buidLazyTabs(self):
-		tabs = TabConfig(self)
-		for code, config in tabs.TABS:
+		for code, config in self._tabConfig.TABS:
 			if isinstance(config, dict):
 				class_ = config['class']
 				args = config.get('args',{})
@@ -555,11 +558,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	             initialView = 'boxView',
 	             sortBy = '',
 	             groupBy = '',
+	             #config_page = None,
 	             toolbar_module = None):
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 		self._built = False
+		#if config_page and not self.config_page:
+		#	self.config_page = config_page # remove from subclass inits
 
 		if self._widget_namex in ('','SET IN SUBCLASS'):
 			raise Exception('must set _widget_namex')
@@ -812,9 +818,9 @@ class TabConfig(object):
 		                qicons.icons.gallery_grey.getQIcon(),
 		                link_type=self.parentPageType)
 
-	def _addLinkedShotsTab(self):
-		self.daddy.addLazyTab(ShotCardTab, 'Shot',
-		                'Shots', qicons2.shotgun.Shot.getQIcon())
+##	def _addLinkedShotsTab(self):
+##		self.daddy.addLazyTab(ShotCardTab, 'Shot',
+##		                'Shots', qicons2.shotgun.Shot.getQIcon())
 
 	def _addShotCardstab(self):
 		self.daddy.addLazyTab(ShotCardTab, SHOTCARDS,
@@ -832,33 +838,179 @@ class TabConfig(object):
 	def _addSmCutsTab(self):
 		import qshot.entities.smcuts.page.smcuts_tab as tab
 		self.daddy.addLazyTab(tab.SmCutsTab, SMCUT, 'DragonFrame',
-		                qicons2.apps.dragon_scenefolder_16.getQIcon())
+		                      qicons2.apps.dragon_scenefolder_16.getQIcon())
 
 	def _addLinkedTakesTab(self):
 		self.daddy.addLazyTab(LinkedTakesTab, 'Take', 'Takes',
-		                qicons2.qshot.take.getQIcon())
+		                      qicons2.qshot.take.getQIcon())
+
+	# SidebarRight tabs
+	def _addNoteTab(self):
+		self.daddy.addLazyTab(NoteTab, 'Notes', 'Notes',
+		                      qicons2.qshot.Note.getQIcon())
+
+	def _addQTakeTab(self):
+		self.daddy.addLazyTab(QTakeTab, 'QTake', 'QTake',
+		                      qicons2.qshot.take.getQIcon())
+
+	def _addFitteTab(self):
+		self.daddy.addLazyTab(CockWidget, 'FuckBrain', 'FuckBrain',
+		                      qicons2.icons.bug.getQIcon())
+
+class CockWidget(QtGui.QWidget):
+	def __init__(self, parent, *x, **xx):
+		super(CockWidget, self).__init__(parent)
+
+class SidebarRight(EntityTabWidget):
+
+	class SidebarRight_TabConfig(TabConfig):
+		def __init__(self, daddy):
+			self.daddy = daddy
+			self.parentPageType = self.daddy.parentPageType
+			config = self.config_page = self.daddy.config_page
+			self.TABS = []
+
+##			if config['has_details']:
+##				#self.sidePanel.addDetailsTab(self.details)
+##				self.details = self._build_sidebar_details_form()
+##				self.sidePanel.tabWidget.addTab(self.details,
+##					                            qicons.gui.form.getQIcon(),
+##					                            self.config_page['page_type'] + ' Details')
+
+			if config.get('has_notes'):
+				self.TABS.append(['Note', self._addNoteTab])
+				#self.note_widget = self.sidePanel.addNoteTab()
+
+			if config['has_movie'] and not config['is_subtab']:
+				self.TABS.append(['Movie', self._addMovieTab])
+				#self.sidePanel.addMovieTab()
+
+			if config.projectname in ('solan2','hakkebakke'):
+				self.TABS.append(['QTake', self._addQTakeTab])
+				#self.sidePanel.addTakeTab()
+
+			#self.TABS.append(['Note', self.daddy._addNoteTab])
+			self.TABS.append(['Fitte', self._addFitteTab])
 
 
+	def _getTabConfig(self):
+		return self.SidebarRight_TabConfig(self)
+
+##	def load(self):
+##		self
 
 
-
-# dont need this class
-class LinkedShotsTab(EntityTab):
-	_widget_namex = 'LinkedShotsTab'
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
-
+class QTakeTab(EntityTab):
+	_widget_namex = 'Qtake'
 	def __init__(self, parent, config_page):
-		self.__debug('')
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
-		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
+		#self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/QTakeTab'
+		super(QTakeTab, self).__init__(parent, 'Shot', config_page)
+
+	def build(self):
+		import qshot.ui.take_panel_ui as take
+		self.content = QtGui.QScrollArea(self)
+		ui = take.Ui_ScrollArea()
+		ui.setupUi(self.content)
 
 
-	def load(self, data):
-		# VERSION TAB REFACTOR THIS, MAN!
-		filters = {'conditions': {
-		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
-		    'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
+class NoteTab(EntityTab):
+	_widget_namex = 'NoteTab'
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/NoteTab'
+		super(NoteTab, self).__init__(parent, 'NoteTab', config_page)
+
+	def build(self):
+		#tm = ttm()
+		if self.parent_page_config.page_type == 'Cut':# 2.37 CutPage
+			# the cut page shows notes for shots
+			config_page = self.parent_page_config.copy()
+			config_page['page_type'] = 'Shot'
+		else:
+			config_page = self.parent_page_config
+
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		noteWidget = note_sidepanel.NoteWidget(self, config_page)
+##		_loggers.timing('Build', 'note widget', tm)
+
+		#if CONFIG2.note_space:
+		noteWidget.setContentsMargins(5,10,5,5) # ltrb
+		#else:
+		#	noteWidget.setContentsMargins(5,5,5,5) # ltrb
+# / 2.3.8 conflict
+				# reparent the Note header thing to top of layout
+				#rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
+	##			notewidget.noteHeaderWidget.setFixedHeight(27)
+	##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
+
+##		self.tabWidget.addTab(noteWidget,
+##		                      qicons.qshot.Note.getQIcon(),
+##		                      'Notes')
+
+##		if hasattr(self.tabWidget,'tearOff'):
+##			noteWidget.tearoffButton.clicked.connect(self.tabWidget.tearOff)
+##		self.tabs['Note']  = noteWidget
+##		self.noteTab = noteWidget
+
+		# parent the note label to the top of the sidePanel, above the tabWidget
+		try:
+			self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
+			noteWidget.noteHeaderWidget.setMinimumHeight(40)
+			noteWidget.noteHeaderWidget.setMaximumHeight(40)
+			noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		except:
+			pass
+		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
+		#return noteWidget
+		self.content = noteWidget
+
+	def load(self, sourcedata):
+		# TODO: Better testing of whether it's visible
+		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
+		if CONFIG.debug['reload_notes']:
+			reload(note_sidepanel_scratch)#
+		if not sourcedata:
+			note_sidepanel_scratch.PANEL_clear(self.page.note_widget)
+			return
+
+		#self.__log.info('call load on NotePanel')
+		#self._loadlog('call load on NotePanel')
+		if self.parent_page_config.page_type == 'Task':
+			print 'TaskPage note linked_entity HACK'
+			sourcedata['linked_entity'] = {}
+			if sourcedata['shot_id']:
+				sourcedata['linked_entity'] = {
+				    'entity_type': 'Shot',
+				    'id': sourcedata['shot_id']}
+			elif sourcedata['asset_id']:
+				sourcedata['linked_entity'] = {
+				    'entity_type': 'Asset',
+				    'id': sourcedata['asset_id']}
+
+		note_sidepanel_scratch.PANEL_load_notes(self.content,
+	                                            self.parent_page_config,
+	                                            sourcedata[0])
+
+
+
+### dont need this class
+##class LinkedShotsTab(EntityTab):
+##	_widget_namex = 'LinkedShotsTab'
+##	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+##
+##	def __init__(self, parent, config_page):
+##		self.__debug('')
+##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
+##		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
+##
+##
+##	def load(self, data):
+##		# VERSION TAB REFACTOR THIS, MAN!
+##		filters = {'conditions': {
+##		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
+##		    'operator': 'and'}}
+##		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
 
 
 class SeqList_on_AssPage(EntityTab):
