@@ -1,4 +1,5 @@
 import sys, os, time
+import datetime as dt
 ttm = time.time
 
 import qshot.loggers as _loggers
@@ -31,6 +32,7 @@ class LoadManager(object):
 	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
 	_loadlog2= _loggers.LOADLOG2
+	LOADS = {}
 
 	def __init__(self, page):
 		self.page = page
@@ -38,10 +40,34 @@ class LoadManager(object):
 		self.pageConfig = self.page.config_page
 		self.globalConfig = self.page.config_global
 
+
+	def setLoadId(self, what):
+		now = dt.datetime.now()
+		self.loadId = '%s/%s/%s ' % (self.pageConfig.page_type, what,
+		                             dt.datetime.now())
+		self.LOADS[self.loadId] = {'date': now,
+		                           'time': time.time()}
+
+
+		window = self.globalConfig['mainwindow_instance']
+		windowTitle = window.windowTitle().split(' #')[0]
+		window.setWindowTitle(windowTitle+' # '+self.loadId)
+		QtGui.QApplication.processEvents()
+
+
+	def megaLoad(self, *args, **kwargs):
+		self.setLoadId('megaLoad')
+		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
+		self.load(MEGALOAD=self.loadId, *args, **kwargs)
+
 	def load(self, filters=None, clear=True, force=False, inject=None,
-             _caller='', LOAD_ID=None):
+             _caller='', LOAD_ID=None, MEGALOAD=None):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'EntityPage.load > '
+
+		print '#### load %s %s' % (self.pageConfig.page_type, MEGALOAD)
+		if not MEGALOAD:
+			MEGALOAD
 
 		#if filters:
 		#	raise Exception('got filters')
@@ -77,9 +103,16 @@ class LoadManager(object):
 
 	#def loadWithLimits(self, *args, **kwargs)
 
-	def loadSubtabs(self, rows, LOAD_ID):
+	def loadSubtabs(self, rows):
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
+		#if doMegaLoad:
+		#	print 'loadSubtabs megaLoad
+		self.setLoadId('loadSubtabs')
+		#self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
+
+		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
+
 		try:
 			rows = [r.sourcedata for r in rows]
 		except:
@@ -132,6 +165,19 @@ class LoadManager(object):
 
 	def loadWhatever(self, sourcedata):
 		pass
+
+
+
+
+
+##	def onControllerLoaded(self, sourceData):
+##		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
+##		entityForm's gid, if it exists"""
+##		# This is a goddamn mess - does some page/gui stuff, and some loading stuff.
+##		# But we'll keep it all here in one place until we xcan clean it better
+##
+##		# Receiving sourceData from Grid, which is just list, not queryresult.
+##		# Need to use queryResult
 
 	def onControllerLoaded(self, sourcedata):
 		page = self.page
@@ -286,6 +332,7 @@ class EntityPage(object):
 		if self.GUI.tab_details:
 			panels['tab_details'] = self.GUI.tab_details
 
+	def __signal(): pass
 
 	def _init_slots_after_build(self):
 		self.__log.debug('')
@@ -719,7 +766,7 @@ class EntityPage(object):
 		else:
 			if self.GUI.mainTabs.get('entityForm'):
 				self.GUI.mainTabs['entityForm'].clear()
-			self.loadManager.load(filters=filters, _caller=caller)
+			self.loadManager.megaLoad(filters=filters, _caller=caller)
 
 
 	def _on_show_contextmenu(self, menu):
@@ -788,7 +835,7 @@ class EntityPage(object):
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 		if self.GUI.sub_tabs is not None:
-			self.loadManager.loadSubtabs(rows, self.LOAD_ID)
+			self.loadManager.loadSubtabs(rows)
 		sourcedata = None
 		if rows:
 			sourcedata = rows[0].sourcedata
@@ -1027,7 +1074,7 @@ class EntityPage(object):
 		             or self.config_page.get('auto_load123') is True \
 		             or (self.config_page.get('auto_load_if_filters') is True\
 		                 and self.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.loadManager.load(None, _caller='_initial_load()')
+			self.loadManager.megaLoad(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
