@@ -202,7 +202,14 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 		super(TearOffableTabWidget, self).paintEvent(event)
 
 	def _mouseReleased(self, pos):
-		if self._paintTearoffButton and self._clickAreaRect().contains(pos):
+		clickArea = self._clickAreaRect()
+		clickAreaGlobalPoint = self.mapToGlobal(QtCore.QPoint(clickArea.x(), clickArea.y()))
+		clickAreaGlobal = QtCore.QRect(clickAreaGlobalPoint.x(), clickAreaGlobalPoint.y(),
+		                               clickArea.width(), clickArea.height())
+		globalPos = self.mapToGlobal(pos)
+		globalPos = QtGui.QCursor.pos()
+		print clickAreaGlobal,'\n',globalPos
+		if self._paintTearoffButton and clickAreaGlobal.contains(globalPos):
 			print 'mouseReleaseEvent', pos
 			print 'FUCK YEAH'
 			self.tearOff()
