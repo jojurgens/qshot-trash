@@ -192,6 +192,11 @@ class ToolBar(QtGui.QToolBar):
 ##					menuButt.setStyleSheet('background-color:fuchsia')
 					menuButt.setActive(True)
 
+	def gridSelectionChanged(self, sourceRows):
+		pass
+
+	def gridLoaded(self, sourceRows):
+		pass
 
 
 

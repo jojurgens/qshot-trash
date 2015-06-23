@@ -13,3 +13,19 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_play_selected_button(self, self.mainLayout)
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('  '))
+		self.play_selected_button.setDisabled(True)
+		self.playback_menu_button.setDisabled(True)
+
+
+	def gridLoaded(self, sourceRows):
+		etype = [x['link_type'] for x in sourceRows]
+		isAsset = not sourceRows or list(set(etype)) == ['Asset']
+		self.play_selected_button.setDisabled(isAsset)
+		self.playback_menu_button.setDisabled(isAsset)
+
+	def gridSelectionChanged(self, sourceRows):
+		etype = [x['link_type'] for x in sourceRows]
+		isAsset = not sourceRows or list(set(etype)) == ['Asset']
+		self.play_selected_button.setDisabled(isAsset)
+		self.playback_menu_button.setDisabled(isAsset)
+

@@ -393,6 +393,9 @@ class EntityPage(object):
 				return
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
 			                                 self.GRID._current_filters)
+		if self.toolBar:
+			self.toolBar.gridLoaded(sourceData)
+
 
 
 	def clear_subtabs(self):
@@ -715,15 +718,18 @@ class EntityPage(object):
 			self._mixin__on_show_contextmenu(menu)
 
 
-	def _on_grid_selection_changed_DATA(self, view, rows):
+	def _on_grid_selection_changed_DATA(self, view, items):
 		"""Called when Controller.signal_selectionChanged_DATA is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
+		sourceRows = [r.sourcedata for r in items]
 		if self.GUI.details and self.GUI.details.isVisible():
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.GUI.details.set_values')
-			self.GUI.details.set_values([r.sourcedata for r in rows])
+			self.GUI.details.set_values(sourceRows)
+		if self.toolBar:
+			self.toolBar.gridSelectionChanged(sourceRows)
 
 
 	def set_load_id(self):
