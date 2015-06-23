@@ -133,7 +133,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug3('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
 			self._debug(str(box))
-			if isinstance(box, FilterBoxOLD):
+			if hasattr(box, 'set_height'):
 				box.set_height()
 		self._debug('_set_box_height end')
 

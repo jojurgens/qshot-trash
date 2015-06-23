@@ -58,6 +58,7 @@ class Grid(object):
 		return self.ENTITY_LIST2
 
 	def _on_data_loaded(self, *args, **kwargs):
+		print 'DONT CALL GRID._on_data_loaded'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):

@@ -548,7 +548,8 @@ class EntityPage_Gui(object):
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.build()
-		self.sub_tabs.clearTabs()
+		if self.sub_tabs:
+			self.sub_tabs.clearTabs()
 
 
 	def _set_toolbar(self):#, width=None, height=None):

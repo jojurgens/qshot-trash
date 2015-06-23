@@ -38,12 +38,14 @@ class GridLoader(object):
 	         caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
+	         SECRET_ARGUMENT = '',
 	         LOAD_ID = None,
-	         limit = CONFIG.TASK_TOTAL):
+	         limit = None):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load > '
-		parent = self.parent
+		if not SECRET_ARGUMENT:
+			SECRET_ARGUMENT
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)

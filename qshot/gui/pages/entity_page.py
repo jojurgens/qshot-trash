@@ -40,6 +40,13 @@ class LoadManager(object):
 		self.pageConfig = self.page.config_page
 		self.globalConfig = self.page.config_global
 
+	@property
+	def grid(self):
+		return self.page.GRID
+
+	@property
+	def gridLoader(self):
+		return self.page.GRID.LOADER
 
 	def setLoadId(self, what):
 		now = dt.datetime.now()
@@ -61,7 +68,7 @@ class LoadManager(object):
 		self.load(MEGALOAD=self.loadId, *args, **kwargs)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-             _caller='', LOAD_ID=None, MEGALOAD=None):
+             _caller='', LOAD_ID=None, MEGALOAD=None, **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'EntityPage.load > '
 
@@ -76,16 +83,16 @@ class LoadManager(object):
 
 		if hasattr(self.page, 'step'):
 			self.page.GRID.STEPSTEPSTEP = self.page.step
-		filters = filters or self.page.get_filters('load')
+		filters = filters or self.page.getPageFilters('load')
 
-		self.page.GRID.load(filters,
-		                    clear=clear,
-		                    force=force,
-		                    inject=inject,
-		                    LOAD_ID=LOAD_ID,
-		                    _caller=_caller,
-		                    SECRET_ARGUMENT = 'LoadManager.load()',
-		                    limit = self.pageConfig.loadRowLimit)
+		self.gridLoader.load(filters,
+		                     clear=clear,
+		                     force=force,
+		                     inject=inject,
+		                     LOAD_ID=LOAD_ID,
+		                     caller=_caller,
+		                     SECRET_ARGUMENT = 'LoadManager.load()',
+		                     limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
 
@@ -95,10 +102,10 @@ class LoadManager(object):
 			self.pageConfig.loadRowLimit = loadRowLimit
 
 		self.page.widget.setCursor(Qt.BusyCursor)
-		self.page.GRID.reload(_caller=_caller,
-		                      busyCursor=False,
-		                      SECRET_ARGUMENT = 'LoadManager.reload()',
-		                      limit=self.pageConfig.loadRowLimit)
+		self.gridLoader.reload(caller=_caller,
+		                       busyCursor=False,
+		                       SECRET_ARGUMENT = 'LoadManager.reload()',
+		                       limit=self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	#def loadWithLimits(self, *args, **kwargs)
@@ -183,7 +190,7 @@ class LoadManager(object):
 		page = self.page
 		if page.GUI.mainTabs.get('entityForm'):
 			page.GUI.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
-			                                 page.GRID._current_filters)
+			                                 page.GRID.LOADER._current_filters)
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -224,7 +231,7 @@ class EntityPage(object):
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._initialLoadDone = False
-		
+
 		# merge june conflict
 		"""
 		if CONFIG.NEW_WIDGETNAME_HACKS:
@@ -261,7 +268,7 @@ class EntityPage(object):
 		self._app_id = app_id
 		self.project = project
 		self.projectname = projectname
-		self._current_filters = qshot.NO_VALUE
+		#self._current_filters = qshot.NO_VALUE
 		self._is_loading = False
 		self._parentPage = parentPage
 
@@ -425,51 +432,51 @@ class EntityPage(object):
 
 	def __data():pass
 
-	def _on_sidebar_filters_changed(self, called_from=''):
-		#self.__log.info('_on_sidebar_filters_changed (called_from: %s)'%called_from)
-		self._loadlog("%s page _on_sidebar_filters_changed() - called_from: %s" \
-		              % (self.page_type, called_from))
-		called_from += '/_on_sidebar_filters_changed'
-
-		#caller += 'shot.Page._on_sidebar_filters_changed > '
-		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
-		# reset this, in case something goes wrong.
-		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
-		if self.page_type == 'Shot':
-			if self._is_loading:
-				return
-			self._is_loading = True
-			def self_loading_false():
-				self._is_loading = False
-			QtCore.QTimer.singleShot(1000, self_loading_false)
-
-		if self.page_type in ('Take','Version','Movie')\
-		   and not self.sidebar.hasFilters():
-			# suddenly got this bug 2015-02-03
-			self.__log.debug('no filters - clear grid')
-			self.clear()
-			return
-
-		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
-
-		if not filters or self.empty_filters(filters):
-			#raise Exception('yeah okay, so that happened')
-			if self.config_page['auto_load'] in (True,1):
-				# Clean up this: supposed to show ALL assets etc on load
-				# ie show everything when no filters
-				# Shot Task Version NO.
-				# Asset yes
-				raise Exception('we not here')
-				self._loadlog("no filters - show everything")
-				self.load(filters=None, called_from='_on_sidebar_filters_changed')
-			else:
-				self._loadlog('call views clear()')
-				self.views().clear()
-		else:
-			self.load(filters=filters, called_from=called_from, SECRET_ARGUMENT='kuk')
-
-		if self.page_type in ('Shot','Task'):
-			self._is_loading = False
+##	def _on_sidebar_filters_changed(self, called_from=''):
+##		#self.__log.info('_on_sidebar_filters_changed (called_from: %s)'%called_from)
+##		self._loadlog("%s page _on_sidebar_filters_changed() - called_from: %s" \
+##		              % (self.page_type, called_from))
+##		called_from += '/_on_sidebar_filters_changed'
+##
+##		#caller += 'shot.Page._on_sidebar_filters_changed > '
+##		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
+##		# reset this, in case something goes wrong.
+##		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
+##		if self.page_type == 'Shot':
+##			if self._is_loading:
+##				return
+##			self._is_loading = True
+##			def self_loading_false():
+##				self._is_loading = False
+##			QtCore.QTimer.singleShot(1000, self_loading_false)
+##
+##		if self.page_type in ('Take','Version','Movie')\
+##		   and not self.sidebar.hasFilters():
+##			# suddenly got this bug 2015-02-03
+##			self.__log.debug('no filters - clear grid')
+##			self.clear()
+##			return
+##
+##		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+##
+##		if not filters or self.empty_filters(filters):
+##			#raise Exception('yeah okay, so that happened')
+##			if self.config_page['auto_load'] in (True,1):
+##				# Clean up this: supposed to show ALL assets etc on load
+##				# ie show everything when no filters
+##				# Shot Task Version NO.
+##				# Asset yes
+##				raise Exception('we not here')
+##				self._loadlog("no filters - show everything")
+##				self.load(filters=None, called_from='_on_sidebar_filters_changed')
+##			else:
+##				self._loadlog('call views clear()')
+##				self.views().clear()
+##		else:
+##			self.load(filters=filters, called_from=called_from, SECRET_ARGUMENT='kuk')
+##
+##		if self.page_type in ('Shot','Task'):
+##			self._is_loading = False
 
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
@@ -534,7 +541,7 @@ class EntityPage(object):
 				# probably not built yet
 				return
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-			                                 self.GRID._current_filters)
+			                                 self.GRID.LOADER._current_filters)
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
@@ -805,39 +812,54 @@ class EntityPage(object):
 				return False
 		return True
 
-	# merge june conflict	
-	"""
-		def _on_sidebar_filters_changed(self, caller=''):
-		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
-		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
-		              % (self.page_type, caller))
+	def _on_sidebar_filters_changed(self, called_from=''):
+		#self.__log.info('_on_sidebar_filters_changed (called_from: %s)'%called_from)
+		self._loadlog("%s page _on_sidebar_filters_changed() - called_from: %s" \
+		              % (self.page_type, called_from))
+		called_from += '/_on_sidebar_filters_changed'
+
+		#caller += 'shot.Page._on_sidebar_filters_changed > '
+		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
+		# reset this, in case something goes wrong.
+		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
+		if self.page_type == 'Shot':
+			if self._is_loading:
+				return
+			self._is_loading = True
+			def self_loading_false():
+				self._is_loading = False
+			QtCore.QTimer.singleShot(1000, self_loading_false)
+
 		if self.page_type in ('Take','Version','Movie')\
-		   and not self.sidebar.has_filters():
+		   and not self.sidebar.hasFilters():
 			# suddenly got this bug 2015-02-03
-			self.__log.debug('no filters - clear grid')
+			self._loadlog('no filters - clear grid')
 			self.clear()
 			return
-		try:
-			filters = self.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
-		except:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+
+		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+
 		if not filters or self.empty_filters(filters):
-			if self.config_page['auto_load']:
-				# clean up this: supposed to show ALL assets etc on load
+			#raise Exception('yeah okay, so that happened')
+			if self.config_page['auto_load'] in (True,1):
+				# Clean up this: supposed to show ALL assets etc on load
 				# ie show everything when no filters
 				# Shot Task Version NO.
 				# Asset yes
+				raise Exception('we not here')
 				self._loadlog("no filters - show everything")
-				self.load(filters=None, _caller='_on_sidebar_filters_changed')
+				self.load(filters=None, called_from='_on_sidebar_filters_changed')
 			else:
-				self._loadlogg('call views clear()')
+				self._loadlog('call views clear()')
 				self.views().clear()
 		else:
 			if self.GUI.mainTabs.get('entityForm'):
 				self.GUI.mainTabs['entityForm'].clear()
-			self.loadManager.megaLoad(filters=filters, _caller=caller)
-			
-	"""
+			self.loadManager.megaLoad(filters=filters, called_from=called_from)
+
+		if self.page_type in ('Shot','Task'):
+			self._is_loading = False
+
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
 
@@ -1091,17 +1113,17 @@ class EntityPage(object):
 			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
-		if 1:
-			def _initial_load_ok():
-				if kwargs.get('cancel_initial_load'):
-					return False
-				if self._initialLoadDone:
-					return False
 
-				window = self.widget.parent().parent().parent()
-				if hasattr(window, 'BUILDING_WINDOW'):
-					return False
-				return True
+		def _initial_load_ok():
+			if kwargs.get('cancel_initial_load'):
+				return False
+			if self._initialLoadDone:
+				return False
+
+			window = self.widget.parent().parent().parent()
+			if hasattr(window, 'BUILDING_WINDOW'):
+				return False
+			return True
 
 		if _initial_load_ok():
 			print 'do initial load'
@@ -1137,27 +1159,15 @@ class EntityPage(object):
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
-			self.load(None, projectname=self.projectname,
-					  LOAD_ID='EntityPage._initialLoad-#78851-%i' % ttm(),
-			          called_from='_initialLoad()')
-		"""
-		MINE
-		if self.config_page['auto_load'] or self.hasFilters():# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, called_from='_initialLoad()')
-			self.config_page['auto_load'] = None # deprecate?
+			self.loadManager.megaLoad(None, projectname=self.projectname,
+			                          called_from='_initialLoad()')
 
-##		if self.config_page['auto_load'] \
-##		   or (self.config_page.get('auto_load_if_filters') is True\
-##		       and self.sidebar.hasFilters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-##			self.load(None, called_from='_initialLoad()')
-##			self.config_page['auto_load'] = -1 # deprecate?
-		"""
-		# THEIRS
-		if force or (self.config_page['auto_load'] \
-		             or self.config_page.get('auto_load123') is True \
-		             or (self.config_page.get('auto_load_if_filters') is True\
-		                 and self.GUI.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+		if force or self.config_page['auto_load'] \
+		   or self.config_page.get('auto_load123') is True:
 			self.loadManager.megaLoad(None, _caller='_initial_load()')
+			self.config_page['auto_load'] = -1 # deprecate?
+		if self.GUI.sidebar.hasFilters():
+			self.loadManager.megaLoad(None, _caller='_initial_load() - hasFilters')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
@@ -1645,4 +1655,8 @@ class PageConfig(sdict):
 			self.loadRowLimit = 666
 		else:
 			self.loadRowLimit = None
+
+	def copy(self):
+		# fuckit
+		return self.__dict__.copy()
 

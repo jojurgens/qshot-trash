@@ -699,7 +699,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		if self._built:# bug737 lazy showEvent buyild not working
 			self.content.views().clear()
 			#print '2.4: self.content.GRID._current_filters = None'
-			self.content.GRID._current_filters = None
+			self.content.GRID.LOADER._current_filters = None
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
@@ -870,6 +870,17 @@ class TabConfig(object):
 	def _addFitteTab(self):
 		self.daddy.addLazyTab(CockWidget, 'FuckBrain', 'FuckBrain',
 		                      qicons2.icons.bug.getQIcon())
+
+	def _addMovieTab(self):
+		# Not lazy enough - shouldnt need to import module yet
+		import qshot.entities.movie.page.movie_widgets as movie_widgets
+##		self.movieTab = movie_widgets.MoviePanel()
+##		self.tabWidget.addTab(self.movieTab,
+##		                      qicons.filetypes.mov.getQIcon(),
+##		                      'Movies')
+		#self.tabs['Movie']  = self.movieTab
+		self.daddy.addLazyTab(movie_widgets.MoviePanel, 'Movie', 'Movie',
+		                      qicons2.filetypes.mov.getQIcon())
 
 class CockWidget(QtGui.QWidget):
 	def __init__(self, parent, *x, **xx):
@@ -1294,7 +1305,7 @@ class LinkedTasksTab(EntityTab):
 ##			})
 ##			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
 ##		else:
-		self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
+		self.content.GRID.LOADER._afterLoad(result, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):
@@ -1368,7 +1379,7 @@ class LinkedTakesTab(EntityTab):
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
 		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]
-		self.content.GRID.load(fancyfilters)
+		self.content.GRID.LOADER.load(fancyfilters)
 
 	def reload(self):
 		raise Exception('reload')

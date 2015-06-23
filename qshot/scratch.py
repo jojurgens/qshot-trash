@@ -197,9 +197,9 @@ def load_takes(self, projectname, filters, step, load_id):
 					take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
-	self._on_data_loaded(result_takes.data,
-		                 emit_selection_changed=False,
-		                 caller='TATATATTATATA.load_takes')
+	self._afterLoad(result_takes.data,
+	                emit_selection_changed=False,
+	                caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
 
 	from qshot.sql.model import Version
