@@ -24,7 +24,7 @@ if 1:
 	                 joinedload = None,
 	                 step = '',
 	                 LOAD_ID = None,
-	                 limit = CONFIG.TASK_TOTAL,
+	                 limit = None,
 	                 caller = '',
 	                 reader_call_balooba  =  ''):
 		global COUNT_CALLS
@@ -308,7 +308,7 @@ def find_takes(fancyfilters=None,
 	return scratch.find_takes(fancyfilters, joinedload)
 
 
-def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
+def find_tasks_new(filters, limit=None):
 	return read3.find_tasks(filters, limit=limit)
 
 

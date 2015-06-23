@@ -259,6 +259,10 @@ class EntityPage(object):
 			self.CONTROLLER.signal_dataLoaded.connect(
 			    lambda *x: self.widget.signal_data_loaded.emit(*x))
 
+			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
+			    lambda *x: self.loadManager.reload(_caller='Controller.signal_reload_no_limit_for_fucks_sake',
+			                                       loadRowLimit=0))
+
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
@@ -360,31 +364,14 @@ class EntityPage(object):
 			return iter(entity_list._raw) # query iter
 
 
-		return
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
 		entityForm's gid, if it exists"""
 		# Receiving sourceData from Grid, which is just list, not queryresult.
 		# Need to use queryResult
 		self._loadlog('')
-		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':
-			# why i heaven's name is this done here
-			sourceData == self.CONTROLLER.sourceData()
-			sourceData = self.ENTITY_LIST2
-			bottomBar = self.CONTROLLER.viewManager.bottomBar
-			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
-			if hasattr(sourceData, 'total_count'):
-				if sourceData.length() == sourceData.total_count:
-					bottomBar.hide()
-				else:#if sourceData.limit:
-					bottomLabel.setText(('Showing %i of %i items - '
-					                     '<a href="bah" style="color:lightBlue"> Load All</a>') \
-					                    % (sourceData.length(),sourceData.total_count))
-					bottomBar.show()
-			else:
-				bottomBar.hide()
 
-		self._loadManager.onControllerLoaded(sourceData)
+		self.loadManager.onControllerLoaded(sourceData)
 		if self.config_page['main_area_tabs_for_fucks_sake']:
 			try:
 				self.GUI.tab_details._load_shot_grid
@@ -1442,3 +1429,15 @@ class PageConfig(sdict):
 			   and self.page_type == 'Shot'):
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
+
+		self.setLoadLimit()
+
+
+	def setLoadLimit(self, limit=None):
+		if limit is not None:
+			self.loadRowLimit = limit
+		elif self.page_type == 'Task':
+			self.loadRowLimit = 666
+		else:
+			self.loadRowLimit = None
+

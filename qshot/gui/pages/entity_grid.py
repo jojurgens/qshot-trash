@@ -104,9 +104,9 @@ class Grid(object):
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
-		if CONFIG.TASK_TOTAL:
-			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-			    lambda *x: self.reload(limit=qshot.NO_VALUE))
+##		if CONFIG.TASK_TOTAL:
+##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
+##			    lambda *x: self.reload())
 
 	def __load(): pass
 
@@ -121,7 +121,7 @@ class Grid(object):
 	         select_rows = None,
 	         emit_selection_changed = False,
 	         LOAD_ID = None,
-	         limit = CONFIG.TASK_TOTAL):
+	         limit = None):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'Grid.load > '
@@ -378,7 +378,7 @@ class Grid(object):
 ##		return time_load
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL,
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=None,
 	                 caller='', reader_call_balooba=''):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
@@ -414,7 +414,6 @@ class Grid(object):
 	           select_rows = None,
 	           busyCursor = True,
 	           emit_selection_changed = False,
-	           limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear: Clear grid before reloading. Default ``False``.
 		:param list filters: Usually none, then we use ``self._current_filters``.

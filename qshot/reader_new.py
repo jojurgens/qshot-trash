@@ -404,7 +404,7 @@ def _assert_find_shots(args, api_query, shotdata_new):
 	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
 
 
-def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
+def find_tasks(filters, limit=None):
 	"""Used by task page"""
 	import qshot.sql.base as base
 	import qshot.api.project as api_project
