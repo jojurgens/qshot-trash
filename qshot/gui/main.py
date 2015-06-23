@@ -936,11 +936,24 @@ class PageLoader(object):
 			pageType = 'Shot'
 			print 'TAKE PAGE NO WORKIE'
 		project = project or self.w.project
+		try:
+			currPage = self.page()
+			currPage.sub_tabs._window.hide()
+		except:
+			pass
 		if isinstance(project, basestring):
 			project = main_config._DEFAULT_PROJECTS[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.setProject(project, set_page=False)
-		return self.w.pages.set_page(project, pageType, called_from=called_from, **kwargs)
+
+		page = self.w.pages.set_page(project, pageType, called_from=called_from, **kwargs)
+		try:
+			window = page.sub_tabs._window
+			if window.showHideHack:
+				page.sub_tabs._window.show()
+		except:
+			pass
+		return page
 
 
 	def page(self):
