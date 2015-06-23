@@ -7,7 +7,7 @@ mysql_test_database = False
 TEST_DB = False
 TEST_CARL = False
 
-USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = False
+USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = True
 
 if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'

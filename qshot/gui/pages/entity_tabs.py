@@ -194,8 +194,8 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 			painter = QtGui.QPainter()
 			painter.begin(self)
 			clickArea = self._clickAreaRect()
-			if clickArea.contains(mousePos):
-				painter.fillRect(clickArea, QtGui.QColor('yellow'))
+			#if clickArea.contains(mousePos):
+			#	painter.fillRect(clickArea, QtGui.QColor('yellow'))
 			painter.drawPixmap(clickArea.x()+10, clickArea.y()+4, self._icon)
 			painter.end()
 

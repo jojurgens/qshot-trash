@@ -37,7 +37,6 @@ class LazyWidget(QtGui.QWidget):
 		self._built = False
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
-		self.setStyleSheet('color:yellow')
 
 	def build(self, load=False):
 		if not self._built:
@@ -639,12 +638,6 @@ class EntityPage_Gui(object):
 				self._setCustomTabOrder()
 			except:
 				pass
-
-
-
-	def tear_off_grid(self, parent=None):
-		if parent:
-			parent.addWidget(self.view().parent())
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -663,10 +656,6 @@ class EntityPage_Gui(object):
 
 	def enable_toolbar(self):
 		self.widget.setCursor(Qt.ArrowCursor)
-
-	def tear_off_grid(self, parent=None):
-		if parent:
-			parent.addWidget(self.view().parent())
 
 
 	#---------------------------------------------------------------------------

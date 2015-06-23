@@ -584,6 +584,8 @@ def add_BREAKDOWN_days_fucketi(self):
 		qth.makeAction(active_users_subMenu,
 	                   'Day %i' % i,
 	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
+
+
 def _build_datewidget(self):
 	from qshot.entities.task.page.task_menu import Ui_Form
 
