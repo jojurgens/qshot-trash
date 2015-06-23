@@ -563,6 +563,7 @@ class EntityPage_Gui(object):
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,
+			                                 page = self.page,
 			                                 page_type = self.page_type,
 			                                 project = {'code': self.projectname},
 			                                 config_global = self.config_global,
@@ -572,6 +573,7 @@ class EntityPage_Gui(object):
 		else:
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget,
+			                      page = self.page,
 			                      config_page = self.config_page,
 			                      view_controller=self.CONTROLLER)# todo: self.classes
 

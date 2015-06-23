@@ -15,7 +15,7 @@ class ToolBar(QtGui.QToolBar):
 	signal_create = QtCore.pyqtSignal()
 	signal_command = QtCore.pyqtSignal(str, dict)
 
-	def __init__(self, parent,
+	def __init__(self, parent, page,
 	             page_type = '',
 	             project = '',
 	             DADDY_DEPRECATE  =  None,
@@ -27,10 +27,15 @@ class ToolBar(QtGui.QToolBar):
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
 		self.page_type = page_type
+		self.page = page
+		if page.config_page is not config_page:
+			raise TypeError(str(page))
+		if DADDY_DEPRECATE:
+			raise TypeError('DADDY_DEPRECATE'+DADDY_DEPRECATE)
 		self.config_global = config_global
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
-		self.DADDY = DADDY_DEPRECATE
+		#self.DADDY = daddy
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
