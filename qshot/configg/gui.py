@@ -79,6 +79,15 @@ grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version', 'Note', 'Movie'],
     'acceptDropXXX': ['Asset','Assetfile', 'Sequence','Shot', 'Movie',
                       'Project', 'User'],
+    'thumbnailRatio': {'default': 1,
+                       'Project': 1.7777777,
+                       'Shot': 1.7777777,
+                       'Scene': 1.7777777,
+                       'Sequence': 1.7777777,
+                       'Version': 1.7777777,
+                       'Take': 1.7777777,
+                       'Movie': 1.7777777,
+                       'Cut': 1.7777777}
 ##    'dropFileTypes': {
 ##        'Assetfile': ['image'],
 ##        'Asset': ['image','movie','scene','folder'],

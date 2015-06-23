@@ -20,9 +20,9 @@ from qshot import Path
 
 from _import_modules import *
 import _import_modules as CONFIG
-import qshot._config as qshotConfig	
+import qshot._config as qshotConfig
 from qshot.lib.dicts import sdict
-import qshot.qt.darkscheme	
+import qshot.qt.darkscheme
 import delegates
 from model import TreeModel
 import data
@@ -746,7 +746,7 @@ class ViewBase(DragDropMixin):
 	else:
 		_focusColor = '95,150,223'
 		_noFocusColor = 'rgb(155,155,155)' # transparent
-		
+
 	_styleSheets = {
 	    'focused': """
 	         QTreeView{
@@ -921,7 +921,7 @@ class ViewBase(DragDropMixin):
 			self.__debug('Dragging; cancel selectionChanged')
 			return
 		self._emit_ON_selectionChanged()
-		
+
 		# I got the Nobel Pize for Incompetence for the following:
 		#self.model().layoutChanged.emit()
 

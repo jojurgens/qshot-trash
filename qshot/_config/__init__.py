@@ -27,9 +27,10 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 # ------------------------------------------------------------------------------
 
 # debug KeyValue when setting data
-PRINT_SETTING_DATA = True
+PRINT_SETTING_DATA = False
 
 # 2.3.7
+SPLITTABWIDGET = True
 QUICKFILTERS = False
 HIDE_OFFLINE = False
 VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
@@ -51,7 +52,6 @@ IS_MAYA = False
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 
@@ -111,8 +111,9 @@ else:
 	FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD = True
 
 SHOW_DUPE_BUTTON = True
-LAZY_TABWIDGETS = True
+#LAZY_TABWIDGETS = True
 NOTE_REDESIGN = True
+#NUKE_FILTERBUTTONS = True
 #TAKE_STATUS_SAVE = True
 NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
@@ -179,6 +180,7 @@ debug = {
     'load_time_total':     False,
     'show_layout_labels':  False,
     'show_menu_labels':    LOCATE,
+    #'joinload_entities_with_notes': False, depr
 
     'rightTabs_border': False
 }
@@ -228,8 +230,9 @@ def _set_tooltip(widgets, text):
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:
-			wdg.setToolTip(text)
-			wdg.setStatusTip(text)
+			if hasattr(wdg, 'setToolTip'):
+				wdg.setToolTip(text)
+				wdg.setStatusTip(text)
 
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui

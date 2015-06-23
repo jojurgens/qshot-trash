@@ -29,9 +29,9 @@ def read():
 				         'id':      t['id'],
 				         'status':  t['str%i' % num],
 				         'comment': t['text%i' % num],
-				         'date':    t['datetime%i' % num],
+				         'date':    t['date%i' % num],
 				         'mapping': {'status':  'str%i' % num,
-				                     'date':    'datetime%i '% num,
+				                     'date':    'date%i '% num,
 				                     'comment': 'text%i' % num}}
 				task[step+'-status'] = entry
 				task['approved_by'] = name
@@ -39,11 +39,11 @@ def read():
 
 ##				task['approved_by']             = name
 ##				task[step+'-status']            = t['str%i'%num]
-##				task[step+'-approval_date']     = t['datetime%i'%num]
+##				task[step+'-approval_date']     = t['date%i'%num]
 ##				task[step+'-approval_comment']  = t['text%i'%num]
 ##				task['pivotGridMappingHackBang'] = True
 ##				task['mapping'][step]  = {step: 'str%i'%num,
-##								          step+'-approval_date': 'datetime%i'%num,
+##								          step+'-approval_date': 'date%i'%num,
 ##								          step+'-approval_comment': 'text%i'%num}
 	return data
 

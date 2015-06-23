@@ -158,8 +158,6 @@ class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 	def __init__(self, parent, readOnly=False):
 		super(TextLineEditor, self).__init__(parent)
-		#print 'TextLineEditor'
-		#self.setStyleSheet('background-color:red;color:yellow')
 		self._editing = False
 		if readOnly:
 			self.setReadOnly(True)

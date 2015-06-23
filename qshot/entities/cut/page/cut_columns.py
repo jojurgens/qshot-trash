@@ -3,11 +3,11 @@ import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.entities.version.column as version_columns
-import qshot.entities.qgrid as qgrid
 from qshot.qt.color import Color2
-import qshot.entities.version.column as version_cell
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
+import qshot.entities.version.page.version_cell as version_cell
+import qshot.qgrid.cell
 import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
@@ -15,18 +15,18 @@ import socket
 SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
 
 class FileSizeCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
+		tm = time.time()
 		data = self._rowSourceData
 		#self.value = data and data or ''
 		self.value_sort = data['size_bytes']
 		self.value_display = self.value+' '
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData['file_date']
 		self.value_sort = str(self.value)
@@ -36,17 +36,12 @@ class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 		else:
 			self.value_display = ''
 			self.value_grouping = 'No date'
-
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData['file_date']
 		if self.value:
@@ -65,9 +60,7 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 			self.value_display = ''
 			self.value_grouping = 'No date'
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 #('%B %m, %Y - %H.%M.%S')
 
@@ -91,8 +84,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		niceness = Color2((255,221,178))
 		clr = 'yet_another_color_config'
 
-		import qshot.entities.qgrid
-		import qshot.entities.task.page.task_cell as task_cell
 		self._columns_config = [
 		    		FilmStripColumn(nicename='\nThumbnail', gridConfig=gridConfig, draggable=True, width=128),
 
@@ -114,15 +105,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                     'width':80}),
 		            ('shoot_week',      'Week\nShoot',     'int',      False, {'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
-		                                                                     'cellClass': qgrid.HideZeroCell}),
+		                                                                     'cellClass': qshot.qgrid.cell.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
 
 		            #('status',          '\nStatus',           'str', False, {'hidden':True}),
-		            version_columns.VersionColumn('version_latest',
-		                                          '\nLatest Version',
-		                                          hidden = False,
-		                                          gridConfig = gridConfig),
+		            version_cell.VersionColumn('version_latest',
+		                                       '\nLatest Version',
+		                                       hidden = False,
+		                                       gridConfig = gridConfig),
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
 
@@ -211,12 +202,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			i += 1
 			width = 20
 
-			task_column = task_cell.TaskSummaryColumn('task:'+step,
-			                                          '', # '\n'+
-			                                          editable = False,
-			                                          width = width,
-			                                          columnGroup = 'Tasks',
-			                                          step = step,
-			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
+			task_column = task_summary.TaskSummaryColumn('task:'+step,
+			                                             '', # '\n'+
+			                                             editable = False,
+			                                             width = width,
+			                                             columnGroup = 'Tasks',
+			                                             step = step,
+			                                             headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			task_column.nicename = ''
 			self._columns_config.insert(i, task_column)

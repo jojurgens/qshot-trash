@@ -60,6 +60,7 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+			boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -69,7 +70,7 @@ class SideBar(sidebar.SideBar):
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
 		if any([x not in box_order for x in boxes]):
 			# new box has been added since last time prefs were saved
-			box_order = boxes.keys()					       
+			box_order = boxes.keys()
 		if len(box_order) != len(boxes):
 			box_order = boxes.keys()
 		for x in box_order:
@@ -106,6 +107,8 @@ class SideBar(sidebar.SideBar):
 			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, 'knutsen_box', self.config_page)
+		elif code == 'sm_offline': # merge june
+			box = Box_SolanOffline(self, 'sm_offline', self.config_page)
 		elif code == 'sm_misc':
 			box = Box_Sm_ShotData(self, 'sm_misc', self.config_page)
 		elif code == 'sm_shoot':
@@ -251,8 +254,6 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
-				
-			
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
 
 	def _setRows(self):
@@ -262,6 +263,40 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 		    sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',
 		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
+
+class Box_SolanOffline(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanOffline')
+	_settings_name = 'sm_offline'
+
+##	def build(self):
+##		self._debug('')
+##		super(Box_SolanOffline, self).build()
+##
+##		# Misc search combos
+##		for entry in self.():
+##			self._buildComboWidget(*entry)
+
+	def _setRows(self):
+		cropStatuses = ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']
+		entries = [
+		    self._addRow('sm_crop',       'Crop/Pushin', cropStatuses),
+		    self._addRow('lut',           'Lut',         ['Exterior','Interior','Night']),
+		    self._addRow('sm_anim2',      'Anim 2',      ['yes','no']),
+		    self._addRow('sm_take_count', 'Take Count',  ['1','2','3','4']),
+		    self._addRow('sm_exposures',  'Exposures',   ['1','2','3','4']),
+		]
+		return entries
+
+	def entries(self):
+		isIsNot = ['is','is_not']
+		entries = [
+		    ['sm_crop',   'Crop/Pushin',  isIsNot, ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']],
+		    ['lut',       'Lut',          isIsNot, ['Exterior','Interior','Night']],
+		    ['sm_anim2',  'Anim 2',       isIsNot, ['yes','no']],
+		    ['sm_take_count',  'Take Count',  isIsNot, ['1','2','3','4']],
+		    ['sm_exposures','Exposures',  isIsNot, ['1','2','3','4']],
+		]
+		return self._add_any_none_to_entries(entries)
 
 
 class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):

@@ -26,7 +26,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_subtabs': True,
 	        'viewLayout_card': True,
 	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777,
 	            'cardWidth': 300
 	        }
 	    }
@@ -38,8 +37,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.___BUILT = False
 		super(Page, self).__init__(*args, **kwargs)
 
-	def build(self): # signal?
-		super(Page, self).build()
+	def _afterBuild(self): # signal?
+		#super(Page, self).build()
 		self.__debug('')
 		if self.___BUILT:
 			print 'project.Page.build() called twice'
@@ -326,9 +325,10 @@ class ProjectWindow(QtGui.QMainWindow):
 		super(ProjectWindow, self).__init__(parent)
 		from qshot.gui.main_config import Config
 		self.config_global = Config(self)
+		from qshot.gui.main_pages import _NO_PROJECT_HACK
 		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = {'code': 'HACK SHIT', 'config': {}},
+		                 project = _NO_PROJECT_HACK,
 		                 projectname = 'HACK SHIT',
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)

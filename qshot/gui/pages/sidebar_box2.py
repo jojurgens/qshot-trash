@@ -20,7 +20,7 @@ class Box2(q.QFrame):
 		super(Box2, self).__init__(parent)
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(name, basestring)
-		assert isinstance(config_page, dict)
+		#assert isinstance(config_page, dict)
 
 		self._name = '%s/%s/%s' % (config_page['page_type'],
 		                           config_page['projectname'], name)
@@ -292,7 +292,7 @@ class Box_FilterRows(Box2):
 
 
 	def _buildComboWidget(self, entry):
-		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
+		#self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
 		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label,
 		                                             entry.values,
 		                                             comboWidth=entry.width,

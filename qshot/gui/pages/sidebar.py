@@ -13,7 +13,6 @@ import qshot.qgrid.methods
 import qshot._config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
 import qshot.loggers as loggers
 
@@ -169,6 +168,29 @@ class SideBar(stateful.StatefulScrollArea):
 		self.sidebar_filters_changed.emit()
 
 	def __settings(): pass
+	# june merge conflict
+	"""
+		def _set_box_height(self, caller=None):
+		self._debug3('_set_box_height start - called from %s'%caller)
+		for box in self.boxes.values():
+			if hasattr(box, 'set_height'):
+				box.set_height()
+		self._debug3('_set_box_height end')
+
+
+	#@qshot.catch_errors
+	def set_accordion_clearButton(self):
+		self._debug2('')
+		for code, box in self.boxes.items():
+			try:
+				if hasattr(box, 'hasFilters'):
+					state = box.hasFilters() # use dirty
+					self.accordions[code].setShowClearButton(state, repaint=True)
+				else:
+					print 'no hasFilters(): %s:' % box
+			except:
+				print 'set_accordion_clearButton error'
+	"""
 
 	#@qshot.catch_errors
 	def applySidebarSettings(self):

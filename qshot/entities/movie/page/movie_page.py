@@ -21,10 +21,7 @@ class Page(Page):
 	        #'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        'sidebar_width': 280,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
-	        }
+	        'sidebar_width': 280
 	    }
 	}
 

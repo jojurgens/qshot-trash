@@ -137,7 +137,6 @@ class Shotgun(_Icons):
 		return getattr(self, what, '')
 
 shotgun = Shotgun()
-shotgun.Sequence_dark = ICONS + 'shotgun/entities_dark/icon_Sequence.png'
 
 
 class Qshot(_Icons):
@@ -240,7 +239,7 @@ def get_qvisten_icon():
 
 
 class ProjectTypeIcons(_Icons):
-	__shared_state__ = {}	
+	__shared_state__ = {}
 	_icon_path = _ROOT + '/qshot/project/project_type'
 
 	def __init__(self):
@@ -260,6 +259,32 @@ class ProjectStatusIcons(ProjectTypeIcons):
 
 
 
+def noteIcons():
+	_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
+	icons = {
+		    'type': {
+		        'bug':     gui.transparent,
+		        'sticky':  Icon(_iconpath+'/sticky.png'),
+		        'comment': Icon(_iconpath+'/info.png'),
+		        'todo':    Icon(_iconpath+'/todo.png')
+		    },
+		    'status': {
+		        'unread': shotgun.rdy,
+		        'read':   shotgun.fin,
+		        'ip':     shotgun.ip,
+		        'rev':    shotgun.rev,
+		        'apr':    shotgun.apr,
+		        'closed': shotgun.omt
+		    },
+	        'entity_types': {
+	            'Asset':    shotgun.Asset,
+	            'Shot':     shotgun.Shot,
+	            'Sequence': qshot.Sequence,
+	            'Version':  qshot.Version
+	        }
+
+		}
+	return icons
 
 def getProjectIcon(type, what):
 	"""Returns project specific icons for type, status and technique"""

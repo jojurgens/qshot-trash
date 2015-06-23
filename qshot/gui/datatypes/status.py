@@ -30,8 +30,11 @@ class StatusColumn(Column):
 
 class StatusCell(Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
+	_setDataForSorting = False
+	pixmaps_fucketi = {}
 
-	def set_data(self):
+	# todo: Only TaskSummaryCell inherits from this (i think)
+	def setCellData(self):
 		tm = time.time()
 
 		data = self._celldata
@@ -45,9 +48,7 @@ class StatusCell(Cell):
 		self.value = data
 		self.value_display = status_icon and status_icon or status_text
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 	def get_icon(self, status):
@@ -75,11 +76,10 @@ class StatusCell(Cell):
 
 		return status_icon, status_nicename
 
-
 	def PIXMAP(self, img):
-		if img not in self.pixmaps:
-			self.pixmaps[img] = QtGui.QPixmap(img)
-		return self.pixmaps[img]
+		if img not in self.pixmaps_fucketi:
+			self.pixmaps_fucketi[img] = QtGui.QPixmap(img)
+		return self.pixmaps_fucketi[img]
 
 
 class StatusDelegate(BaseDelegate):

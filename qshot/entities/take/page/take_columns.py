@@ -7,9 +7,9 @@ import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 
-import qshot.entities.version.column as version_column
+import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates
 
@@ -93,7 +93,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('code',          '',           'str',         False,
 			 {'hidden': True,
 		      'html': True,
-			  'cellClass': version_column.TakeCodeCell,
+			  'cellClass': version_cell.TakeCodeCell,
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',           'str',         True,  {}),
@@ -148,7 +148,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('started',         '',         'datetime',     DEV,  {'cellClass':task_cell.TaskDateCell2,}),
 		    ('finished',        '',         'datetime',     DEV,  {'cellClass':task_cell.TaskDateCell2,}),
 
-		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
+		    version_cell.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,
 		                                                         'lineBreaks': True}),
 ##		    ('path_root',     'Path',       'str',       False, {'wordwrap': True,

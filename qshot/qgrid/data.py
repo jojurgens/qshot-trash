@@ -10,6 +10,8 @@ from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
 #from UserList import UserList
 from qshot.qt.color import Color2 # temp backw compatible hack
+
+import qshot.loggers
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
@@ -39,18 +41,19 @@ _LOGNAME = get_logname(__file__)
 ##		return self.__dict__.get(x, default)
 
 
-SPEEDSHITTER = True
 DEV = 'qshot-dev' in __file__
 
 #class agagga(object)
 
+TIMING = qshot.loggers.TIMING['qgrid.data']
+
 class Cell(DictMixin): # TODO: base dict; not sdict
-	_lazy = SPEEDSHITTER
+	_lazySetData = False
 	_inherit_from_columnConfig = (
 	    'textColor', 'cellContextMenu', 'isGroupingRow')
 	#
 	_required_keys = ('backgroundColor','foregroundColor')
-	pixmaps = {}
+	_pixmaps = {}
 
 	def __init__(self,
 	             rowNum,
@@ -78,46 +81,13 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self._columnConfig = columnConfig
 		self._rownum = rowNum
 		self._rowSourceData = rowSourceData
-		self._pixmaps = {}
 		self.highlighted = False
 
 		self.value = rowSourceData.get(key,
 		                    CONFIG.missing_celldata_placeholder)
 
-		if getattr(self, '_NOT_LAZY') is True:
-			self.set_data()
-
-##		# Assert that value for int/float cells isn't string (will sort incorrectly).
-##		# We don't assert that it's int or float, because that would just cause
-##		# problems with things like NumPy
-##		if columnConfig.datatype in ('int', 'float') \
-##		   and self.value is not None \
-##           and isinstance(self.value, basestring):
-##			raise TypeError("row[%i]['%s'] is %s; expected number" \
-##	                        % (rowNum, columnConfig.code, str(type(self.value)).split("'")[1]))
-
-##		if not self.isLazy():
-##			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
-##			##		   and (sourceData and len(sourceData)>500 and key!='code'):
-##			##			pass
-##			##		elif self.value == 'deferred' or (self._lazy and key!='code'):
-##			##			pass
-##			##		else:
-##			self.set_data()
-
-	def isLazy(self):
-		return True
-		defer = qshotConfig.LOAD_SETTINGS['defer_paint']
-		if not defer:
-			return False
-		col = self._columnConfig
-		if col['datatype'] in ('str','int','float') and not col['wordwrap'] and not col['html']:
-			return False
-		if (len(self.sourceData) >= defer and self.colName!='code')\
-		   or self.value == 'deferred' \
-		   or (self._lazy and self.colName != 'code'):
-			return True
-		return False
+		if not self._lazySetData or self._setDataForSorting:
+			self.setCellData()
 
 	def __repr__(self):
 		return "%s('%s')" % (self.__class__.__name__, self._columnConfig['code'])
@@ -145,9 +115,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def __getattr__(self, key):
 		if key=='value_display':
-			self.set_data()
+			self.setCellData()
 			#if 'value_display' not in self.__dict__:
-			#	raise Exception("self.set_data() did not set the 'value_display' attribute")
+			#	raise Exception("self.setCellData() did not set the 'value_display' attribute")
 			self.requestRefreshCallback()
 			if 'value_display' in self.__dict__:
 				return self.value_display
@@ -168,7 +138,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			return getattr(self, key)
 
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		self.value_edit = self.value
@@ -193,17 +163,21 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			# any other data types (int, float, list, tuple, date, etc) are displayed as string
 			self.value_display = unicode(self.value)
 
-		self._time = time.time()-tm
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
+	def cachedPixmap(self, image):
+		if str(image) not in self._pixmaps:
+			self._pixmaps[str(image)] = image.getQPixmap()
+		return self._pixmaps[str(image)]
 
 
 	def inject(self, value, model=None, highlight=False):
 		#self.__debug('')
 		self.value = value
 		try:
-			self.set_data(value) # if is task, hack clean up
+			self.setCellData(value) # if is task, hack clean up
 		except:
-			self.set_data()
+			self.setCellData()
 		if highlight:
 			self.highlightCell(model)
 
@@ -460,13 +434,15 @@ class DisplayData(QtCore.QObject):
 	CELL_COUNT = 0
 
 	def setRowData(self, i, rowdata):
-		tm = time.time()
+		TM = tm = time.time()
 		#rowdata = rowdata
 		row = rowdata.copy() # is this necessary? 2014-10-30 - yes, seriously? 2015-05-23
+		TIMING['rowdata.copy'] += time.time()-tm
 
 		for cn in self.columnNames: # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
+			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
 
@@ -490,6 +466,7 @@ class DisplayData(QtCore.QObject):
 					                sourceData = self.sourceData,
 					                controller = self.controller)
 				self.CELL_COUNT += 1
+				TIMING['init Cell'] += time.time()-tm
 
 ##
 ##		for v in rowdata.values():
@@ -498,7 +475,8 @@ class DisplayData(QtCore.QObject):
 ##		for r in row.values():
 ##			if isinstance(r, dict):
 ##				raise TypeError('expected cell, got dict')
-		self.ROW_TIME += time.time()-tm
+		self.ROW_TIME += time.time()-TM
+		TIMING['row total'] += time.time()-TM
 		return row
 
 	# couple of list like methods. Don't overdo it.

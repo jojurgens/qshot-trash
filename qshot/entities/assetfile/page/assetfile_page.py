@@ -9,11 +9,116 @@ import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
+class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
+	def load(self,
+	         entities=None,
+	         projectname='',
+	         clear=True,
+	         force=False,
+	         inject=None,
+		     maintain_selection=True,
+	         _caller='Assetfile-page',
+	         step='',
+	         LOAD_ID = 'not implemented'):
+
+		# Current entities are whichever entities were selected in the parent grid.
+		# If this is on the task page, it'll be the linked entity; not the task itself.
+
+		if entities:
+			if entities[0]['entity_type']=='Task':
+				self.PAGEDADDY.step = entities[0]['step']
+				self.PAGEDADDY.current_entities = []
+				step = []
+				for e in entities:
+					id_key = e['link_type'].lower()+'_id'
+					self.PAGEDADDY.current_entities.append(
+						{'entity_type': e['link_type'],
+						 'project_id': e['project_id'],
+						 'projectname': e['projectname'],
+						 'id': e[id_key]})
+			else:
+				self.PAGEDADDY.step = ''
+				self.PAGEDADDY.current_entities = entities
+				self.currentEntities = entities
+
+		conditions = self.buildQuery()
+		self.page.GRID.load(conditions,
+		                    clear=clear,
+		                    force=force,
+		                    inject=inject,
+		                    SECRET_ARGUMENT = 'GalleryLoadManager.load()',
+		                    _caller=_caller)
+		self.page.widget.setCursor(Qt.ArrowCursor)
+		return entities # emit on loaded
 
 
+	def buildQuery(self):
+		filters = self.PAGEDADDY.get_filters('Assetfile_build_query')
+		currentEntities = self.PAGEDADDY.current_entities
+		if currentEntities: # self.config_page['is_subtab']
+			entity_type = currentEntities[0]['entity_type']
+			if entity_type=='Assetfile':
+				# show related images (other items belonging to the same entity as the selected one)
+				link_type = currentEntities[0]['link_type']
+				link_id_column = link_type.lower()+'_id'
+				ids = [e[link_id_column] for e in currentEntities]
+				conditions = [[link_id_column, 'is', ids]]
+			else:
+				ids = [e['id'] for e in currentEntities]
+				conditions = [[entity_type.lower()+'_id', 'is', ids]]
+				if entity_type=='Project':
+					conditions.append(['show_in_project_gallery', 'is', [True]])
+				else:
+					conditions.append(['link_type', 'is', [entity_type]])
+		else:
+			conditions =  [
+				['projectname', 'is', [self.pageConfig['projectname']]]]
+			# This is *probably* the project wide Gallery page
+			if filters.get('link_type')=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			elif 'link_type' in filters and filters['link_type']!='All':
+				conditions.append(['link_type', 'is', [filters['link_type']]])
+
+
+		if filters.get('type'):
+			if filters['type']==[u'(none)']:
+				conditions.append(['type', 'is', None])
+			else:
+				conditions.append(['type', 'is', filters['type']])
+
+		if filters.get('date_added'):
+			conditions.append(['created_at', '>=', filters['date_added']])
+
+		if filters.get('shot_id') and filters['link_type']=='Shot':
+			conditions.append(['shot_id', 'is', filters['shot_id']])
+
+	##		if filters.get('version'):
+	##			conditions.append(['version', 'is', filters['version']])
+
+		if filters.get('status'):
+			conditions.append(['status', 'is', filters['status']]) # todo (none)
+
+		if filters.get('path'):
+			conditions.append(['path_origin', 'contains', filters['path']])
+
+		if filters.get('comment'):
+			conditions.append(['comment', 'contains', filters['comment']])
+
+
+		#self.__debug(str(conditions))
+
+		conditions = {
+			'conditions': {
+			    'operator': 'and',
+			    'conditions': conditions
+			    },
+			'show_latest_version': self.PAGEDADDY.toolBar.show_latest_version.isChecked()
+		}
+		return conditions
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Assetfile'
+	_loadManagerClass = GalleryLoadManager
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
@@ -43,7 +148,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.step = ''
 
 
-	def load(self,
+	def load2(self,
 	         entities=None,
 	         projectname='',
 	         clear=True,
@@ -54,33 +159,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         step='',
 	         LOAD_ID = 'not implemented'):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-
-		# Current entities are whichever entities were selected in the parent grid.
-		# If this is on the task page, it'll be the linked entity; not the task itself.
-
-		if entities:
-			if entities[0]['entity_type']=='Task':
-				self.step = entities[0]['step']
-				self.current_entities = []
-				step = []
-				for e in entities:
-					id_key = e['link_type'].lower()+'_id'
-					self.current_entities.append(
-						{'entity_type': e['link_type'],
-						 'project_id': e['project_id'],
-						 'projectname': e['projectname'],
-						 'id': e[id_key]})
-			else:
-				self.step = ''
-				self.current_entities = entities
-
-		conditions = self.build_query()
-		self.GRID.load(conditions,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               _caller=_caller)
-		self.widget.setCursor(Qt.ArrowCursor)
+		args = locals().copy(); del(args['self'])
+		entities = self.loadManager.load(**args)
 
 		if entities:
 			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
@@ -100,13 +180,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.toolBar.filter_version.refresh(versions)
 
 
-	def build_query(self):
-		import qshot.scratch
-		if 'qshot-dev' in __file__:
-			reload(qshot.scratch)
-		return qshot.scratch.Assetfile_build_query(self)
-
-
 	def	_set_toolbar(self):
 		self.__debug('')
 		toolbar = super(Page, self)._set_toolbar()
@@ -121,35 +194,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()
-##		type = self.toolBar.filter_type.get_value()
-##		status = self.toolBar.status_combo.get_value()
-##		if type:
-##			type = type['name']
-##			type = type.split(' ')
-##		if status:
-##			status = status['code']
-##		date_added = None
-##		if self.toolBar.date_added_checkbox.isChecked():
-##			date_added = self.toolBar.date_added_edit.date().toPyDate()
-##
-##		filters = {
-##		    'type': type,
-##			'path': self.toolBar.text_search_path.text(),
-##			'comment': self.toolBar.text_search_code.text(),
-##			'date_added': date_added,
-##			'version': '',
-##		    'status': status}
-##
-##		if not self.config_page['is_subtab']:
-##			filters['link_type'] = self.toolBar.link_type.currentText()
-##
-####		if hasattr(self.toolBar, 'filter_version'):
-####			filters['version'] = self.toolBar.filter_version.currentText()
-##		return filters
 
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		# todo 2015-06-18: Extract this; shouldnt be grid dependent
 		if dropped[0].startswith('\\\\') \
 		   or os.name=='nt' and dropped[0].startswith('//'):
 			self.show_error(r"Can't handle UNC paths (\\qfile01, etc)", 'Error')
@@ -195,12 +244,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		reload(api_gallery)
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
-				                                    errors='strict')
-		if self:
-			self.show_info_popup([message])
-##		else:
-##			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
-##				                                     dropped, type=self.step.capitalize())
+				                                    errors='strict',
+		                                            called_from='GalleryPage._on_received_drop > ')
+		self.show_info_popup([message])
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)

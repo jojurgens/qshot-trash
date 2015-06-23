@@ -29,7 +29,7 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 	_boxType = 'entityList'
 	_fistFuck = False
 
-	def __init__(self, parent, name, config_page):
+	def __init__(self, parent, name, config_page, **swallow):
 		self._debug2('')
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(parent, name, config_page)

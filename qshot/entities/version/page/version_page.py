@@ -19,10 +19,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'auto_load_if_filters': True,
 	        'has_sidebar': True,
 	        'has_subtabs': True,
-	        'sidebar_width': 280,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
-	        }
+	        'sidebar_width': 280
 	    }
 	}
 
@@ -32,6 +29,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
+##	def _after_build(self):
 	def get_info(self):
 		if not self.ENTITY_LIST2:
 			return ''

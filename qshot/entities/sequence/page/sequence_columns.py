@@ -4,7 +4,7 @@ import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.entities.qgrid as qgrid
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
+import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 
@@ -83,11 +83,11 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			headerIcon = config_tasks.get_step_icon(step)
 			#if headerIcon:
 			#	headerIcon = headerIcon.getQPixmap()
-			task_column = TaskSummaryColumn(step,
-						                    hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
-			                                #headerIcon = headerIcon.QPixmap,
-			                                width = [66,30][SOLAN],
-			                                 editable = False)
+			task_column = task_summary.TaskSummaryColumn(step,
+			                                            hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
+			                                            #headerIcon = headerIcon.QPixmap,
+			                                            width = [66,30][SOLAN],
+			                                             editable = False)
 ##						'task:'+step,
 ##			                         step.capitalize(),
 ##			                         editable = False,

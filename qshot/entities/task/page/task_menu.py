@@ -320,9 +320,8 @@ class _TaskSummaryMenu_base(object):
 		1
 
 	def _build_datewidget(self):
-		import qshot.entities.task.page.scratch as scratch
-		reload(scratch)
-		scratch._build_datewidget(self)
+		import qshot.entities.task.page.task_summary as task_summary
+		task_summary._build_datewidget(self)
 
 ##		def on_set_date(x):
 ##			self.close()

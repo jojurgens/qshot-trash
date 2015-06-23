@@ -7,7 +7,7 @@ from qshot.api.project import ProjectConfig
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
-import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 IS_DEV = False
@@ -56,16 +56,12 @@ def fitteflesk(self):
 from qshot.qt.color import Color2
 class PathCell(qshot.qgrid.data.Cell):
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
+		super(PathCell, self).setCellData()
 		import qshot.entities.asset.page.asset_columns as ass
-		super(PathCell, self).set_data()
-		#re load(ass)
 		ass.fitteflesk(self)
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 
@@ -179,7 +175,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
-			task_column = task_cell.TaskSummaryColumn(step, width = 30)
+			task_column = task_summary.TaskSummaryColumn(step, width = 30)
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):

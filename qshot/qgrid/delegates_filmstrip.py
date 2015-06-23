@@ -358,8 +358,8 @@ if 1:
 		rowSourceData = cell._rowSourceData
 
 		if cell.value == 'deferred':
-			# todo: this should all have been handled by cell data class, but shit on that
-			cell.set_data()
+			# todo: this should all have been handled by cell data class, but screw that
+			cell.setCellData()
 
 		if not cell.value or cell.value=='deferred':
 			filmstrip = {}

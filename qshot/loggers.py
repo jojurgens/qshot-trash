@@ -39,12 +39,25 @@ TIMING = {
     'build': [],
     'query': [],
     'load': [],
+    'FilmStripCell': {
+        'count': 0,
+        'calls': 0,
+        'all': 0,
+        'extract': 0,
+        'print': False
+    },
+    'qgrid.data': {
+        'rowdata.copy': 0,
+        'init Cell': 0,
+        'row total': 0
+    },
     'menu': {
 	    'init': 0,
 	    'build': 0,
 	    'calls': 0
 	}
 }
+
 TIMING_QUERY = []
 TIMING_LOAD = []
 
@@ -104,7 +117,7 @@ annoying_logging = {
     'Model.group': True,
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
-    'Version.column': DEFAULT,
+    'Version.cell': DEFAULT,
     'qtlib.widgets.CheckBoxCombo': False
 }
 

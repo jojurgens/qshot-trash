@@ -27,6 +27,7 @@ class SplitTabWidget(QtGui.QSplitter):
     new_window_request = Signal(QtCore.QPoint, QtGui.QWidget)
     tab_close_request = Signal(QtGui.QWidget)
     tab_window_changed = Signal(QtGui.QWidget)
+    currentChanged = tab_window_changed # jj
 
     # The different hotspots of a QTabWidget.  An non-negative value is a tab
     # index and the hotspot is to the left of it.
@@ -38,11 +39,12 @@ class SplitTabWidget(QtGui.QSplitter):
     _HS_WEST = -6
     _HS_OUTSIDE = -7
 
-    def __init__(self, *args):
+    def __init__(self, parent, objectName):#jj
         """ Initialise the instance. """
 
-        QtGui.QSplitter.__init__(self, *args)
-
+        QtGui.QSplitter.__init__(self, parent)#jj
+        self.setObjectName(objectName)#jj
+        self.DICT = self.__dict__#jj
         self.clear()
 
         QtCore.QObject.connect(QtGui.qApp,
@@ -130,7 +132,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
                 # Go through each tab and use the factory to restore the page.
                 for name, title in tabs:
-                    page = factory(name)
+                    page = factory(name, title) # jj
 
                     if page is not None:
                         new_tab.addTab(page, title)
@@ -159,8 +161,9 @@ class SplitTabWidget(QtGui.QSplitter):
         # implementation).
         QtGui.QSplitter.restoreState(qsplitter, sp_qstate)
 
-    def addTab(self, w, text):
+    def addTab(self, w, *args):#jj
         """ Add a new tab to the main tab widget. """
+        # jj: make this work same way as equivalent QTabWidget method
 
         # Find the first tab widget going down the left of the hierarchy.  This
         # will be the one in the top left corner.
@@ -175,7 +178,7 @@ class SplitTabWidget(QtGui.QSplitter):
             ch = _TabWidget(self)
             self.addWidget(ch)
 
-        idx = ch.addTab(w, text)
+        idx = ch.addTab(w, *args)
 
         # If the tab has been added to the current tab widget then make it the
         # current tab.
@@ -748,17 +751,21 @@ class _TabWidget(QtGui.QTabWidget):
         """ Initialise the instance. """
 
         QtGui.QTabWidget.__init__(self, *args)
-
+        self.DICT = self.__dict__ # jj
+        #self.setStyleSheet('background-color:blue')
         # XXX this requires Qt > 4.5
         if sys.platform == 'darwin':
             self.setDocumentMode(True)
         #self.setStyleSheet(inactive_style)
+        self.setMouseTracking(True)
 
         self._root = root
 
         # We explicitly pass the parent to the tab bar ctor to work round a bug
         # in PyQt v4.2 and earlier.
-        self.setTabBar(_DragableTabBar(self._root, self))
+        self.TAB_BAR = _DragableTabBar(self._root, self)
+        self.TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleased(x))
+        self.setTabBar(self.TAB_BAR)
 
         self.setTabsClosable(CLOSABLE)
         self.tabCloseRequested.connect(self._close_tab)
@@ -837,15 +844,21 @@ class _TabWidget(QtGui.QTabWidget):
 
 class _DragableTabBar(QtGui.QTabBar):
     """ The _DragableTabBar class is a QTabBar that can be dragged around. """
-
+    mouseReleased = QtCore.Signal(object)
     def __init__(self, root, parent):
         """ Initialise the instance. """
 
         QtGui.QTabBar.__init__(self, parent)
 
         # XXX this requires Qt > 4.5
-        if sys.platform == 'darwin':
-            self.setDocumentMode(True)
+        #if sys.platform == 'darwin':
+        self.setDocumentMode(True)
+        self.setMouseTracking(True)
+        self.setStyleSheet("""QTabBar::tab:selected {
+             /*font-weight: bold;*/
+             /*color:rgb(254,194,58)*/
+             color:rgb(255,255,255)
+        }""")
 
         self._root = root
         self._drag_state = None
@@ -910,7 +923,8 @@ class _DragableTabBar(QtGui.QTabBar):
 
     def mouseReleaseEvent(self, e):
         """ Reimplemented to handle mouse release events. """
-
+        #print '_DraggableTabBar.mouseReleaseEvent', e.pos()
+        self.mouseReleased.emit(e.pos())
         QtGui.QTabBar.mouseReleaseEvent(self, e)
 
         if e.button() != QtCore.Qt.LeftButton:

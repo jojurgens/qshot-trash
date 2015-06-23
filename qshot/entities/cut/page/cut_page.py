@@ -22,6 +22,7 @@ import qshot.entities.cut.page.cut_toolbar as cut_toolbar
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.separator as sep
 import qshot.apps.conform.load_edl as load_edl
+import qshot.gui.pages.entity_page_gui as entity_page_gui
 from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
@@ -29,8 +30,39 @@ _LOGNAME = get_logname(__file__)
 NOTEWIDGET = False
 DEFAULT_STEP = ('date','comp')[qshot.EXECUTABLE=='hiero']
 
+
+class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
+
+	def _buildSidePanel(self):
+		super(EntityPage_Gui, self)._buildSidePanel()
+
+		import qshot.entities.cut.page.cut_widgets as cut_widgets
+		self.panels['cutInfo'] = cut_widgets.CutInfo(self.widget, self.config_page)
+		rightTabs = self.sidePanel.tabWidget
+		rightTabs.insertTab(0, self.panels['cutInfo'],
+		                    qicons.qshot.editorial.getQIcon(), 'Cut')
+		rightTabs.setTabPosition(QtGui.QTabWidget.North)
+		rightTabs.setContentsMargins(0,10,0,0)
+		try:
+			# HIERO HACK 2015-04-12
+			mainWindow = self.config_global.mainwindow_instance
+			if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
+				layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
+				layout.addWidget(self.note_widget)
+				#self.note_widget.build()
+				self.note_widget.setVisible(True)
+
+				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
+				layout.addWidget(self.panels['cutInfo'])
+				#self.panels['cutInfo'].build()
+				pg.mainSplitter_rightWidget.hide()
+		except:
+			pass
+
+
 class Page(shot_page.Page):
 	page_type = 'Cut'
+	#_guiClass = EntityPage_Gui
 
 	_config_overrides = {
 		'classes': {
@@ -46,10 +78,7 @@ class Page(shot_page.Page):
 		    'has_details': False,
 		    'has_subtabs': False,
 		    'config overrides hello': __file__,
-		    'sidebar_width': 280,
-		    'gridConfig': {
-		        'thumbnailRatio': 1.77777777
-		    }
+		    'sidebar_width': 280
 		}
 	}
 
@@ -90,8 +119,8 @@ class Page(shot_page.Page):
 				self.GRID._on_data_loaded(filtered,
 								          caller = 'filterData',
 								          emit_selection_changed = False)
-		self.pathWidget.setText(self.currentEdl)
-		self.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
+		self.GUI.pathWidget.setText(self.currentEdl)
+		self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
 
 	def _get_quicktime(self):
 		for x in ('.mov','.mp4','m4v','avi'):
@@ -113,69 +142,11 @@ class Page(shot_page.Page):
 				                  caller = 'CutPage.load',
 				                  emit_selection_changed = False)
 		self._orig_data = self.ENTITY_LIST2
-		self.pathWidget.setText(self.currentEdl)
+		self.GUI.pathWidget.setText(self.currentEdl)
 
 
 	def get_info(self, length_key=''):
 		return super(Page, self).get_info('length_edit')
-
-
-	def build(self):
-		super(Page, self).build()
-
-		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
-		injectWidget_notePanel(self, tagWidget)
-		tagWidget.hide()
-
-		self.filterBar = cut_toolbar.FilterWidget(self.widget, self._app_id)
-		self.filterBar.filters_changed.connect(self.filterData)
-
-		layout = self.GUI.page_layout.grid_mainLayout
-		layout.insertWidget(0, sep.Separator(active=70))
-		layout.insertWidget(0, self.filterBar)
-		layout.setMargin(0)
-		layout.setSpacing(5)
-
-		from qshot.qt.widgets.pathWidget3 import PathWidget
-		self.pathWidget = PathWidget(self.widget)
-		def selectionChanged(paths):
-			qth.setValue(self.filterBar.reel_combo, 0, True)
-			filters = self.filterBar.getFilters()
-			filters['edl'] = paths[0]
-			self.filterData(filters)
-		self.pathWidget.selectionChanged.connect(selectionChanged)
-		self.GUI.page_layout.grid_mainLayout.insertWidget(1, self.pathWidget)
-
-		filters = self.filterBar.getFilters()
-		self.filterData(filters)
-		if not NOTEWIDGET:
-			self.note_widget.hide
-
-	def _buildSidePanel(self):
-		super(Page, self)._buildSidePanel()
-
-		import qshot.entities.cut.page.cut_widgets as cut_widgets
-		self.panels['cutInfo'] = cut_widgets.CutInfo(self.widget, self.config_page)
-		rightTabs = self.sidePanel.tabWidget
-		rightTabs.insertTab(0, self.panels['cutInfo'],
-		                    qicons.qshot.editorial.getQIcon(), 'Cut')
-		rightTabs.setTabPosition(QtGui.QTabWidget.North)
-		rightTabs.setContentsMargins(0,10,0,0)
-		try:
-			# HIERO HACK 2015-04-12
-			mainWindow = self.config_global.mainwindow_instance
-			if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
-				layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
-				layout.addWidget(self.note_widget)
-				#self.note_widget.build()
-				self.note_widget.setVisible(True)
-
-				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
-				layout.addWidget(self.panels['cutInfo'])
-				#self.panels['cutInfo'].build()
-				pg._widget_right.hide()
-		except:
-			pass
 
 
 	def currentStep(self):
@@ -195,6 +166,37 @@ class Page(shot_page.Page):
 			build_reel.build_reel(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+	def _afterBuild(self):
+		#super(EntityPage_Gui, self)._afterBuild()
+		# this really belongs to, EntityPage_Gui, but just keep it here to make a few things easier
+		gui = self.GUI
+		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
+		injectWidget_notePanel(self, tagWidget)
+		tagWidget.hide()
+
+		gui.filterBar = cut_toolbar.FilterWidget(self.widget, self._app_id)
+		gui.filterBar.filters_changed.connect(self.filterData) # emit something
+
+		layout = gui.page_layout.grid_mainLayout
+		layout.insertWidget(0, sep.Separator(active=70))
+		layout.insertWidget(0, gui.filterBar)
+		layout.setMargin(0)
+		layout.setSpacing(5)
+
+		from qshot.qt.widgets.pathWidget3 import PathWidget
+		gui.pathWidget = PathWidget(self.widget)
+		def selectionChanged(paths):
+			qth.setValue(gui.filterBar.reel_combo, 0, True)
+			filters = gui.filterBar.getFilters()
+			filters['edl'] = paths[0]
+			self.filterData(filters)
+		gui.pathWidget.selectionChanged.connect(selectionChanged)
+		gui.page_layout.grid_mainLayout.insertWidget(1, gui.pathWidget)
+
+		filters = gui.filterBar.getFilters()
+		self.filterData(filters)
+		gui.note_widget.setVisible(NOTEWIDGET)
 
 
 

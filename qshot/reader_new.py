@@ -278,7 +278,7 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 				tm = time.time()
 				shots_on_versions = api_find.execute_query(
 					'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
-				print 'Shots in versions', round(time.time()-tm, 3)
+				print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 				shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 				for v in versions:
 					#if v['shot_id'] in shots_on_versions:
@@ -299,7 +299,7 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 			print 'Version page old', round(tm_old, 3)
 			print 'Version page new', round(tm_new, 3), 'diff',round(tm_old-tm_new, 3)
 		else:
-			print 'Version page new', round(tm_new, 3)
+			print 'Version page query:', round(tm_new, 3)
 		print '-'*90
 
 ##	tm = time.time()
@@ -409,7 +409,7 @@ def _assert_find_shots(args, api_query, shotdata_new):
 	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
 
 
-def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
+def find_tasks(filters, limit=None):
 	"""Used by task page"""
 	import qshot.sql.base as base
 	import qshot.api.project as api_project
@@ -464,7 +464,10 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 
 	import datetime
 	from qshot import Path
-	for record in result.execute():
+	tasks = result.execute()
+	print 'find_tasks: execute', round(time.time()-tm, 3)
+	tm = time.time()
+	for record in tasks:
 		record['entity_type'] = 'Task'
 ####		if not record['project_id'] or \
 ####		   (not record['shot_id'] and not not record['shot_id']):
@@ -501,7 +504,7 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 ##								record[kk] = None
 ##					else:
 ##						record[kk] = None
-	print 'RAW extract', round(time.time()-tm, 3)
+	print 'find_tasks: extract', round(time.time()-tm, 3)
 
 ##	result.total_count = total_count
 	return result

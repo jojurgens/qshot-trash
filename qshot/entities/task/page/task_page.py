@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.task.page.task_menu as task_menu
+import qshot._config as CONFIG
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -54,7 +55,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		self.widget.setCursor(Qt.ArrowCursor)
 
 
-	def _after_page_selected(self, previous_page, **kwargs):
+	def _after_self_selected(self, previous_page, **kwargs):
 		if hasattr(self, 'ENTITY_LIST2'):
 			# always reload when going to Task page
 			self.GRID.reload('_after_page_selected')
@@ -70,3 +71,23 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])
 		self.toolBar.playback_menu_button.setEnabled(shots_selected)
 		self.toolBar.play_selected_button.setEnabled(shots_selected)
+
+
+	def onControllerLoaded(self, sourceData):
+		# Show @Load All@ link on on Takwe page. Really stupid to do this here
+		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':
+			# why in heaven's name is this done here
+			sourceData == self.CONTROLLER.sourceData()
+			sourceData = self.ENTITY_LIST2
+			bottomBar = self.CONTROLLER.viewManager.bottomBar
+			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
+			if hasattr(sourceData, 'total_count'):
+				if sourceData.length() == sourceData.total_count:
+					bottomBar.hide()
+				else:#if sourceData.limit:
+					bottomLabel.setText(('Showing %i of %i items - '
+						                 '<a href="bah" style="color:lightBlue"> Load All</a> #920') \
+						                % (sourceData.length(),sourceData.total_count))
+					bottomBar.show()
+			else:
+				bottomBar.hide()

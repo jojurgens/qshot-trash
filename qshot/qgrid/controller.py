@@ -301,6 +301,7 @@ class Controller(QtCore.QObject):
 			                       controller = self)
 		return self.DATA
 
+
 	def _setupModel(self, sortBy='', groupBy='', caller=''):
 		self.__debug('')
 		if sortBy or groupBy:
@@ -491,7 +492,8 @@ class Controller(QtCore.QObject):
 			if self.savedSettings.get('selected')\
 			   and len(self.savedSettings.get('selected')) < 666:
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
-				self.VIEW._emit_AFTER_selectionChanged()
+				self.VIEW._emit_ALL_selectionChanged()
+				#self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
 
 		if inject:
@@ -802,13 +804,39 @@ class Controller(QtCore.QObject):
 
 	def _debugarooni(self):
 		data = self.DATA.data
-		timing = dict((k, 0) for k in data[0].keys() if not k.startswith('_'))
+		wtf = {}
+		fail = []
+		timing = dict((k, [0,0])
+		              for k in self.DATA.data[0].keys()
+		              if not k.startswith('_'))
 		for row in data:
+			row
 			for k, cell in row.items():
-				try:
-					timing[cell.colName] += cell._time
-				except:
-					pass
+				if isinstance(cell, qshot.qgrid.data.Cell):
+					if hasattr(cell, '_cellTime') and cell._cellTime:
+						try:
+							timing[cell.colName][0] += cell._cellTime
+							timing[cell.colName][1] += 1
+						except:
+							fail.append(cell.colName)
+				elif not isinstance(cell, (basestring,int,float,bool)):
+					wtf.setdefault(k, 0)
+					wtf[k] += 1
 		timing = sorted([(v, k) for k,v in timing.items() if v])
+		timing.reverse()
 		for v,k in timing:
-			print k.ljust(15),round(v,5)
+			if v[1] > 0.001:
+				print '{0:>20} {1:.2f} {2}'.format(k,v[0],v[1]), v[0]
+		#print wtf
+		if fail:
+			print 'fail:', ' '.join(sorted(set(fail)))
+
+
+		import qshot.gui.datatypes.thumbnail as thm
+		print 'THUMBNAIL:'
+		for k, v in _loggers.TIMING['FilmStripCell'].items():
+			print k.ljust(12,'.')+str(v)
+		print '\nRows:'
+		print 'rowdata.copy', _loggers.TIMING['qgrid.data']['rowdata.copy']
+		print 'init Cell   ', _loggers.TIMING['qgrid.data']['init Cell']
+		print 'row total   ', _loggers.TIMING['qgrid.data']['row total']

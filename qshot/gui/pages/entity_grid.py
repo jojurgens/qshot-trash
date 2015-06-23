@@ -103,9 +103,9 @@ class Grid(object):
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
-		if CONFIG.TASK_TOTAL:
-			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-			    lambda *x: self.reload(limit=qshot.NO_VALUE))
+##		if CONFIG.TASK_TOTAL:
+##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
+##			    lambda *x: self.reload())
 
 	def __save(): pass
 
@@ -493,7 +493,7 @@ class Grid(object):
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
-						taskcell.set_data(task)
+						taskcell.setCellData(task)
 
 		self._emit_layoutChanged()
 		if data == []:

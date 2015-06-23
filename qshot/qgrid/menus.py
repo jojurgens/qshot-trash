@@ -227,65 +227,17 @@ class ViewMenu(BaseMenu):
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
-		"""
-##		TASK_DISPLAY_MENU = False
-##		if TASK_DISPLAY_MENU:
-##			menu = QtGui.QMenu(self)
-##			menu.setTearOffEnabled(True)
-##			self.addAction(menu.menuAction())
-##			cmd = self.set_task_display_option
-##			menu.setTitle("Display Options")
-##			qth.makeAction(menu, 'Show All Tasks BROKEN COCKSUCKER',   lambda: cmd('show_all_tasks'))
-##			menu.addSeparator()
-##			qth.makeAction(menu, 'Show Assigned Waiting',   lambda: cmd('show_assigned_waiting'))
-##			qth.makeAction(menu, 'Show Unassigned Waiting', lambda: cmd('show_unassigned_waiting'))
-##			qth.makeAction(menu, 'Show Assigned Omit',      lambda: cmd('show_assigned_omit'))
-##			qth.makeAction(menu, 'Show Unassigned Omitted', lambda: cmd('show_unassigned_omit'))
-##			qth.makeAction(menu, 'Limit to Time Range',     lambda: cmd('show_time_range'))
-		"""
 
-		if QCONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-7133')
 
-		from qshot._config import THUMBNAIL_CONFIG as TCNF
-		def setThumbnailOption(key, value):
-			TCNF[key] = value
-			if key=='testScaling' and value is True:
-				TCNF['single'] = True
+		menu = TaskDisplayMenu(self)
+		menu.setTitle('Task Display')
+		menu.setTearOffEnabled(True)
+		self.addAction(menu.menuAction())
 
-		qth.makeAction(self, 'Thumbnail Threading',
-		               lambda *x: setThumbnailOption('thread', not TCNF['thread']),
-		               checkable=True,
-		               checked=TCNF['thread'])
-		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
-		               lambda *x: setThumbnailOption('mouseDown', not TCNF['mouseDown']),
-		               checkable=True,
-		               checked=TCNF['mouseDown'])
-		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel',
-		               lambda *x: setThumbnailOption('scrollWheel', not TCNF['scrollWheel']),
-		               checkable=True,
-		               checked=TCNF['scrollWheel'])
-		self.addSeparator()
-
-		qth.makeAction(self, 'Debug Thumbnails: High Quality',
-		               lambda *x: setThumbnailOption('quality', [Qt.IgnoreAspectRatio,
-		                                                         Qt.SmoothTransformation]),
-		               checkable=True, checked=len(TCNF['quality'])==2)
-		qth.makeAction(self, 'Debug Thumbnails: Low Quality',
-		               lambda *x: setThumbnailOption('quality', [Qt.IgnoreAspectRatio]),
-		               checkable=True, checked=len(TCNF['quality'])==1)
-
-		qth.makeAction(self, 'Debug Thumbnails: Scale',
-		               lambda *x: setThumbnailOption('scale', not TCNF['scale']),
-		               checkable=True, checked=TCNF['scale'])
-		self.addSeparator()
-		qth.makeAction(self, 'Debug Thumbnails: Test Image',
-		               lambda *x: setThumbnailOption('testImage', not TCNF['testImage']),
-		               checkable=True, checked=TCNF['testImage'])
-		qth.makeAction(self, 'Debug Thumbnails: ToolTip',
-		               lambda *x: setThumbnailOption('tooltip', not TCNF['tooltip']),
-		               checkable=True, checked=TCNF['tooltip'])
-		self.addSeparator()
+		menu = DebugMenu(self)
+		menu.setTitle('Thumbnail Debug')
+		menu.setTearOffEnabled(True)
+		self.addAction(menu.menuAction())
 
 	#if 'qshot-dev' in __file__:
 	def showEvent(self, event):
@@ -294,28 +246,6 @@ class ViewMenu(BaseMenu):
 		self.TIMING['build'] = round(time.time()-self.TIMING['build'], 3)
 		qth.makeAction(self, 'init: {init}, build: {build}, calls: {calls}'.format(**self.TIMING))
 		super(ViewMenu, self).showEvent(event)
-
-
-
-	# BUG #37371 Task display options are broken (show_all_tasks etc)
-	def set_task_display_option(self, what):
-		# This doesnt belong here at all if we're supposed to write kosher
-		# object oriented code. But let's just get it done, m'kay?
-		import qshot.entities.task.page.task_cell as task_cell
-		if what == 'show_all_tasks':
-			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS
-		if what == 'show_assigned_waiting':
-			task_cell.SHOW_ASSIGNED_WAITING = not task_cell.SHOW_ASSIGNED_WAITING
-		if what == 'show_unassigned_waiting':
-			task_cell.SHOW_UNASSIGNED_WAITING = not task_cell.SHOW_UNASSIGNED_WAITING
-		if what == 'show_assigned_omit':
-			task_cell.SHOW_ASSIGNED_OMIT = not task_cell.SHOW_ASSIGNED_OMIT
-		if what == 'show_unassigned_omit':
-			task_cell.SHOW_UNASSIGNED_OMIT = not task_cell.SHOW_UNASSIGNED_OMIT
-		if what == 'show_time_range':
-			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
-		self.VIEW.model().layoutChanged.emit()
-
 
 	def columnsMenu(self):
 		menu = ColumnsMenu(self, self.COLUMNS)#, columnsOnly=True)
@@ -408,6 +338,12 @@ class ColumnsMenu(BaseMenu):
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
 		        lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
+##			KOLL = '[%s %s %s]' % (col.__class__.__name__, col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
+##			if col.cellClass:
+##				KOLL = '[%s - %s]' % (col.cellClass.__class__.__name__, col.delegate.__class__.__name__)
+##			else:
+##				KOLL = '[%s]' % (col.delegate.__class__.__name__)
+##			action.setText(col['nicename']+KOLL)
 			action.setText(col['nicename'])
 			action.setCheckable(True)
 			if col.get('headerIcon') is not None:
@@ -569,3 +505,74 @@ class ViewContextMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
 		           qicons.actions.refresh)
+
+
+
+
+from qshot.entities.task.page.task_summary import TASK_DISPLAY
+class TaskDisplayMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(TaskDisplayMenu, self).__init__(parent)
+		qth.makeAction(self, 'This menu doesnt work. Sorry')
+		self.addSeparator()
+		for label, key in [('Show All Tasks',          'show_all_tasks'),
+		                   ('Show Assigned Waiting',   'show_assigned_waiting'),
+						   ('Show Unassigned Waiting', 'show_unassigned_waiting'),
+						   ('Show Assigned Omit',      'show_assigned_omit'),
+						   ('Show Unassigned Omitted', 'show_unassigned_omit'),
+						   ('Limit to Time Range',     'show_time_range')]:
+			if not label:
+				self.addSeparator()
+			else:
+				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=TASK_DISPLAY[key])
+
+	def setOption(self, what):
+		TASK_DISPLAY[what] = not TASK_DISPLAY[what]
+		#if what == 'show_all_tasks' and TASK_DISPLAY[what]:
+		#	TASK_DISPLAY.update({
+		self.VIEW.model().layoutChanged.emit()
+
+
+class DebugMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(DebugMenu, self).__init__(parent)
+
+		from qshot._config import THUMBNAIL_CONFIG as TCNF
+
+		qth.makeAction(self, 'Thumbnail Threading',
+		               lambda *x: self.setOption('thread', not TCNF['thread']),
+		               checkable=True,
+		               checked=TCNF['thread'])
+		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
+		               lambda *x: self.setOption('mouseDown', not TCNF['mouseDown']),
+		               checkable=True,
+		               checked=TCNF['mouseDown'])
+		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel',
+		               lambda *x: self.setOption('scrollWheel', not TCNF['scrollWheel']),
+		               checkable=True,
+		               checked=TCNF['scrollWheel'])
+		self.addSeparator()
+
+		qth.makeAction(self, 'Debug Thumbnails: High Quality',
+		               lambda *x: self.setOption('quality', [Qt.IgnoreAspectRatio,
+		                                                     Qt.SmoothTransformation]),
+		               checkable=True, checked=len(TCNF['quality'])==2)
+		qth.makeAction(self, 'Debug Thumbnails: Low Quality',
+		               lambda *x: self.setOption('quality', [Qt.IgnoreAspectRatio]),
+		               checkable=True, checked=len(TCNF['quality'])==1)
+
+		qth.makeAction(self, 'Debug Thumbnails: Scale',
+		               lambda *x: self.setOption('scale', not TCNF['scale']),
+		               checkable=True, checked=TCNF['scale'])
+		self.addSeparator()
+		qth.makeAction(self, 'Debug Thumbnails: Test Image',
+		               lambda *x: self.setOption('testImage', not TCNF['testImage']),
+		               checkable=True, checked=TCNF['testImage'])
+		qth.makeAction(self, 'Debug Thumbnails: ToolTip',
+		               lambda *x: self.setOption('tooltip', not TCNF['tooltip']),
+		               checkable=True, checked=TCNF['tooltip'])
+
+	def setOption(key, value):
+		TCNF[key] = value
+		if key=='testScaling' and value is True:
+			TCNF['single'] = True

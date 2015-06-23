@@ -31,10 +31,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        'sidebar_width': 280,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
-	        }
+	        'sidebar_width': 280
 	    }
 	}
 
@@ -55,10 +52,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def __build(): pass	
 
-	def _after_build(self):
+	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
 		self.__debug('')
-		super(Page, self)._after_build()
+		super(Page, self)._afterBuild()
 
 		self.get_sequences(self.projectname)
 		page_settings = self.config_global.pages['Shot'].get(self.projectname)
@@ -144,6 +141,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			# cheap Shot/Take page hack
 			length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 
+		try:
+			self.ENTITY_LIST2
+		except:
+			return 'Error 3ieie'
 		if not self.ENTITY_LIST2:
 			return ''
 		count_all = self.length()

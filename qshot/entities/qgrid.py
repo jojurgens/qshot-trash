@@ -174,8 +174,7 @@ class StatusColumn(qshot.qgrid.columns.Column):
 
 class StatusCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
-	_lazy = False
-	#pixmaps = {}
+	_setDataForSorting = False
 
 	def __init__(self, *args, **kwargs):
 		self.pixmap = ''
@@ -184,7 +183,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 		#st = qshot.config_tasks.STATUSES
 
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		status_code = self._celldata
 		if not status_code:
@@ -193,7 +192,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 		entity_type = self._rowSourceData['entity_type']
 		projectname = self._rowSourceData['projectname']
-		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
+		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.setCellData')
 		status = [st for st in project_statuses if st.code==status_code]
 		if not status:
 			self.value, self.value_display, self.value_sort = status_code,status_code,status_code
@@ -206,20 +205,13 @@ class StatusCell(qshot.qgrid.data.Cell):
 				self.pixmap = status[0].icon.getQPixmap()
 ##				img = self._icons.get(status[0].code)
 ##				if img:
-##					self.pixmap = self.PIXMAP(img)
+##					self.pixmap = self.cachedPixmap(img)
 ##				else:
 ##					self._icons[status[0].code] = QtGui.QPixmap(img)
 ##					self.pixmap = self._icons[status[0].code]
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
-
-	def PIXMAP(self, img):
-		if img not in self.pixmaps:
-			self.pixmaps[img] = QtGui.QPixmap(img)
-		return self.pixmaps[img]
 
 
 class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
@@ -247,8 +239,12 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
+		if self.first.columnConfig.code == 'sm_crop':
+			statuses = qshot.config_tasks.get_statuses('sm_crop',
+	                                           self.data['projectname'])
+		else:
+			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+			                                           self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
@@ -268,7 +264,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
 
-		self.signal_command.emit('save_multiple', {'colname': 'status',
+		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
 		                                           'ids': ids,
 		                                           'value':status_code})
 
@@ -310,24 +306,19 @@ class CurrentStepColumn(qshot.qgrid.columns.Column):
 
 class CurrentStepCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 
 		import qshot.scratch
 		#reload(qshot.scratch)
-		qshot.scratch.CurrentStepCell_set_data(self)
+		try:
+			qshot.scratch.CurrentStepCell_setCellData(self)
+		except:
+			self.value = None
+			self.value_display = 'goddamn error 397387'
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-	def PIXMAP(self, img):
-		if img not in self.pixmaps:
-			self.pixmaps[img] = QtGui.QPixmap(img)
-		return self.pixmaps[img]
+		self._cellTime = time.time()-tm
 
 
 class CurrentStepDelegate(qshot.qgrid.delegates.BaseDelegate):
@@ -390,8 +381,8 @@ CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
 
 class HideZeroCell(qshot.qgrid.data.Cell):
 	"""Dont't display anything if value is zero or less"""
-	_lazy = True
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
@@ -400,18 +391,15 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 			self.value_grouping = 'None'
 		else:
 			self.value_display = self.value_grouping = str(self.value)
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 
 
 class DateCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		if self.value:
@@ -420,6 +408,4 @@ class DateCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_display = ''
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm

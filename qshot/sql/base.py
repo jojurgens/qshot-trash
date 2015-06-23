@@ -877,7 +877,7 @@ class ShotLink_mixin(object):
 
 class ShitbangColumns(object):
 	"""
-	ALTER TABLE `qshot3`.`task`   
+	ALTER TABLE `qshot3`.`task`
 	ADD COLUMN `str1`  VARCHAR(256) NULL AFTER `remaining`,
 	ADD COLUMN `str2`  VARCHAR(256) NULL AFTER `str1`,
 	ADD COLUMN `str3`  VARCHAR(256) NULL AFTER `str2`,
@@ -888,7 +888,7 @@ class ShitbangColumns(object):
 	ADD COLUMN `str8`  VARCHAR(256) NULL AFTER `str7`,
 	ADD COLUMN `str9`  VARCHAR(256) NULL AFTER `str8`,
 	ADD COLUMN `str10` VARCHAR(256) NULL AFTER `str9`,
-	
+
 	ADD COLUMN `text1`  VARCHAR(2048) NULL AFTER `str10`,
 	ADD COLUMN `text2`  VARCHAR(2048) NULL AFTER `text1`,
 	ADD COLUMN `text3`  VARCHAR(2048) NULL AFTER `text2`,
@@ -899,7 +899,7 @@ class ShitbangColumns(object):
 	ADD COLUMN `text8`  VARCHAR(2048) NULL AFTER `text7`,
 	ADD COLUMN `text9`  VARCHAR(2048) NULL AFTER `text8`,
 	ADD COLUMN `text10` VARCHAR(2048) NULL AFTER `text9`,
-	
+
 	ADD COLUMN `datetime1` DATETIME NULL AFTER `text10`,
 	ADD COLUMN `datetime2` DATETIME NULL AFTER `datetime1`,
 	ADD COLUMN `datetime3` DATETIME NULL AFTER `datetime2`,
@@ -910,7 +910,7 @@ class ShitbangColumns(object):
 	ADD COLUMN `datetime8` DATETIME NULL AFTER `datetime7`,
 	ADD COLUMN `datetime9` DATETIME NULL AFTER `datetime8`,
 	ADD COLUMN `datetime10` DATETIME NULL AFTER `datetime9`,
-	
+
 	ADD COLUMN `int1` INT(32) NULL AFTER `datetime10`,
 	ADD COLUMN `int2` INT(32) NULL AFTER `int1`,
 	ADD COLUMN `int3` INT(32) NULL AFTER `int2`,
@@ -921,7 +921,7 @@ class ShitbangColumns(object):
 	ADD COLUMN `int8` INT(32) NULL AFTER `int7`,
 	ADD COLUMN `int9` INT(32) NULL AFTER `int8`,
 	ADD COLUMN `int10` INT(32) NULL AFTER `int9`,
-	
+
 	ADD COLUMN `float1` FLOAT(16) NULL AFTER `int10`,
 	ADD COLUMN `float2` FLOAT(16) NULL AFTER `float1`,
 	ADD COLUMN `float3` FLOAT(16) NULL AFTER `float2`,
@@ -932,7 +932,7 @@ class ShitbangColumns(object):
 	ADD COLUMN `float8` FLOAT(16) NULL AFTER `float7`,
 	ADD COLUMN `float9` FLOAT(16) NULL AFTER `float8`,
 	ADD COLUMN `float10` FLOAT(16) NULL AFTER `float9`,
-	
+
 	ADD COLUMN `bool1` TINYINT(1) NULL AFTER `float10`,
 	ADD COLUMN `bool2` TINYINT(1) NULL AFTER `bool1`,
 	ADD COLUMN `bool3` TINYINT(1) NULL AFTER `bool2`,
@@ -954,7 +954,7 @@ class ShitbangColumns(object):
 ##	str8  = sq.Column(sq.Unicode(256),  default=u'')
 ##	str9  = sq.Column(sq.Unicode(256),  default=u'')
 ##	str10 = sq.Column(sq.Unicode(256),  default=u'')
-	
+
 	text1  = sq.Column(sq.Unicode(2048), default=u'')
 	text2  = sq.Column(sq.Unicode(2048), default=u'')
 	text3  = sq.Column(sq.Unicode(2048), default=u'')
@@ -965,18 +965,18 @@ class ShitbangColumns(object):
 ##	text8  = sq.Column(sq.Unicode(2048), default=u'')
 ##	text9  = sq.Column(sq.Unicode(2048), default=u'')
 ##	text10 = sq.Column(sq.Unicode(2048), default=u'')
-	
-	datetime1  = sq.Column(sq.DateTime)
-	datetime2  = sq.Column(sq.DateTime)
-	datetime3  = sq.Column(sq.DateTime)
-	datetime4  = sq.Column(sq.DateTime)
-	datetime5  = sq.Column(sq.DateTime)
+
+	date1  = sq.Column(sq.DateTime)
+	date2  = sq.Column(sq.DateTime)
+	date3  = sq.Column(sq.DateTime)
+	date4  = sq.Column(sq.DateTime)
+	date5  = sq.Column(sq.DateTime)
 ##	datetime6  = sq.Column(sq.DateTime)
 ##	datetime7  = sq.Column(sq.DateTime)
 ##	datetime8  = sq.Column(sq.DateTime)
 ##	datetime9  = sq.Column(sq.DateTime)
 ##	datetime10 = sq.Column(sq.DateTime)
-	
+
 ##	int1  = sq.Column(sq.Integer)
 ##	int2  = sq.Column(sq.Integer)
 ##	int3  = sq.Column(sq.Integer)
@@ -987,7 +987,7 @@ class ShitbangColumns(object):
 ##	int8  = sq.Column(sq.Integer)
 ##	int9  = sq.Column(sq.Integer)
 ##	int10 = sq.Column(sq.Integer)
-##	
+##
 ##	float1  = sq.Column(sq.Float)
 ##	float2  = sq.Column(sq.Float)
 ##	float3  = sq.Column(sq.Float)
@@ -998,7 +998,7 @@ class ShitbangColumns(object):
 ##	float8  = sq.Column(sq.Float)
 ##	float9  = sq.Column(sq.Float)
 ##	float10 = sq.Column(sq.Float)
-##	
+##
 ##	bool1  = sq.Column(sq.Boolean)
 ##	bool2  = sq.Column(sq.Boolean)
 ##	bool3  = sq.Column(sq.Boolean)

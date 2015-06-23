@@ -6,21 +6,22 @@ from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.qgrid as qgrid
 
 class FileSizeCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+
+	def setCellData(self):
+		tm = time.time()
 		data = self._rowSourceData
-		#self.value = data and data or ''
 		self.value_sort = data['size_bytes']
 		if self.value:
 			self.value_display = self.value+' '
 		else:
 			self.value_display = ''
-		return self.value_display
-	setGridDatax = set_data
+
+		self._cellTime = time.time()-tm
+
 
 class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData['file_date']
 		self.value_sort = str(self.value)
@@ -31,16 +32,12 @@ class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 			self.value_display = ''
 			self.value_grouping = 'No date'
 
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData['file_date']
 		if self.value:
@@ -59,9 +56,8 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 			self.value_display = ''
 			self.value_grouping = 'No date'
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 #('%B %m, %Y - %H.%M.%S')
 

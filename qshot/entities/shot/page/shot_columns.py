@@ -5,8 +5,9 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
-import qshot.entities.version.column as version_columns
+import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -117,9 +118,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('lut',           '',              'str',  True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
-		                                                         'columnGroup': 'Editorial'}),
 ##			('fps',           '',          'int',      False,   {'align': 'right',
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Editorial'}),
@@ -153,6 +151,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'lineBreaks': True,
 ##		                                                         'showTooltip': True}),
 
+
 		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': True,
 		                                                        'private': not SOLAN2,
 		                                                        'cellDelegateClass': shot_cell.TagDelegate,
@@ -178,6 +177,28 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
+
+		    qgrid.StatusColumn(code='sm_crop',
+		                       nicename='Crop/Pushin',
+		                       gridConfig=gridConfig,
+		                       columnGroup='Offline',
+		                       hidden = not SOLAN,
+		                       progressBar=False),
+
+		    ('lut',           '',              'str',   True,   {'hidden':  not SOLAN2,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Offline'}),
+		    ('sm_anim2',     'Anim 2',         'bool',  True,   {'hidden':  not SOLAN2,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Offline'}),
+		    ('sm_take_count','Take Count',     'int',   True,   {'hidden':  not SOLAN2,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Offline'}),
+		    ('sm_exposures',  'Exposures',     'int',  True,    {'hidden':  not SOLAN2,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Offline'}),
+
+
 			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
 		    #                                                   'columnGroup': 'Ver data'}),
 
@@ -189,6 +210,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			xversion_columns = [
+			    ('Version>name',           'Ver Name',              'int',    False,    {}),
 			    #('Version>source_in',      'Ver In',              'int',    False,    {}),
 			    #('Version>source_out',     'Ver Out',             'int',    False,    {}),
 			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
@@ -429,7 +451,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
-			task_column = task_cell.TaskSummaryColumn(step)
+			task_column = task_summary.TaskSummaryColumn(step)
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
@@ -577,11 +599,10 @@ are used in the Maya Camera Sequencer.'''
 
 
 class ListOfThings(qshot.qgrid.data.Cell):
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
-		super(ListOfThings, self).set_data()
+		super(ListOfThings, self).setCellData()
 
 		#self.value = self._rowSourceData.get(self._columnConfig.code)
 		#self.value = sourcedata
@@ -594,8 +615,7 @@ class ListOfThings(qshot.qgrid.data.Cell):
 			self.value_edit = self.value_display = ''
 
 		self.value_edit = self.value_display
-		self._time = time.time()-tm
-		return self.value_display
+		self._cellTime = time.time()-tm
 
 	def validate(self, value):
 		if value:
@@ -605,9 +625,8 @@ class ListOfThings(qshot.qgrid.data.Cell):
 
 
 class Seconds(qshot.qgrid.data.Cell):
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
 		self.value = rowdata['seconds']
@@ -616,6 +635,7 @@ class Seconds(qshot.qgrid.data.Cell):
 			self.value_sort = '%05d' % rowdata['cut_duration']
 		else:
 			self.value_sort = 'zzzz'
+		self._cellTime = time.time()-tm
 
 
 if __name__=='__main__':

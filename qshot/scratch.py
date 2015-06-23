@@ -33,47 +33,6 @@ from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot._config as QCONFIG
 import qshot.icons2 as qicons2
 
-##import qshot.apps.qtray.launcher as launcher
-##class QLaunch(launcher.QLaunch):
-##	def __init__(self, *args, **kwargs):
-##		super(QLaunch, self).__init__(*args, **kwargs)
-##		self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
-##
-##		action = QtGui.QAction(self)
-##		action.setShortcut('Esc')
-##		action.triggered.connect(lambda *x: self.hide())
-##		self.addAction(action)
-
-##def _inject_versiondata(self, row, version):
-##	if version:
-##		for k, cell in row.items():
-##			if k.startswith('Version>'):
-##				k = k.split('>')[1]
-##				cell.inject(version[k])
-
-def _on_switch_tabs(self, tabnum):
-	# haha such a hack
-	from qshot.gui.pages.entity_page import LazyWidget
-	if tabnum==0:
-		if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
-			# How can we know it hasnt been built?
-			self.tab_details.clear()
-			if self.tab_details.DIRTY:
-				self.GRID.reload(_caller='_on_switch_tabs')
-				self.tab_details.DIRTY = False
-	else:
-		lazyWidget = self.GUI.page_layout.shitTab.currentWidget()
-		lazyWidget.build()
-	self.sub_tabs.clear()
-##		what = tabWidget.TAB_NAME
-##	if what=='entityForm':
-##		if isinstance(self.tab_details, LazyWidget):
-##			# Call build first, in case tab hasnt been built
-##			self.tab_details = self.tab_details.build()
-##	elif what=='taskApproval'
-##		if isinstance(self.tab_hakketest, LazyWidget):
-##			# Call build first, in case tab hasnt been built
-##			self.tab_hakketest = self.tab_hakketest.build(load=True)
 
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
@@ -91,8 +50,6 @@ def rv_play(input_string):
 	#print input_string
 	commands.addSource(input_string)
 	commands.play()
-
-
 
 THUMBS = {
     'count':0,
@@ -199,75 +156,10 @@ def save_multiple_sep2014(page, entities, key, value, after_save_NEW_callback=No
 
 
 
-if __name__=='__main__':
-	import qshot.sql.model as m
-	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
-	set_main_take(take)
-
-
-
-def Assetfile_build_query(self):
-	filters = self.get_filters('Assetfile_build_query')
-	if self.current_entities: # self.config_page['is_subtab']
-		entity_type = self.current_entities[0]['entity_type']
-		if entity_type=='Assetfile':
-			# show related images (other items belonging to the same entity as the selected one)
-			link_type = self.current_entities[0]['link_type']
-			link_id_column = link_type.lower()+'_id'
-			ids = [e[link_id_column] for e in self.current_entities]
-			conditions = [[link_id_column, 'is', ids]]
-		else:
-			ids = [e['id'] for e in self.current_entities]
-			conditions = [[entity_type.lower()+'_id', 'is', ids]]
-			if entity_type=='Project':
-				conditions.append(['show_in_project_gallery', 'is', [True]])
-			else:
-				conditions.append(['link_type', 'is', [entity_type]])
-	else:
-		conditions =  [
-			['projectname', 'is', [self.config_page['projectname']]]]
-		# This is *probably* the project wide Gallery page
-		if filters.get('link_type')=='Project':
-			conditions.append(['show_in_project_gallery', 'is', [True]])
-		elif 'link_type' in filters and filters['link_type']!='All':
-			conditions.append(['link_type', 'is', [filters['link_type']]])
-
-
-	if filters.get('type'):
-		if filters['type']==[u'(none)']:
-			conditions.append(['type', 'is', None])
-		else:
-			conditions.append(['type', 'is', filters['type']])
-
-	if filters.get('date_added'):
-		conditions.append(['created_at', '>=', filters['date_added']])
-
-	if filters.get('shot_id') and filters['link_type']=='Shot':
-		conditions.append(['shot_id', 'is', filters['shot_id']])
-
-##		if filters.get('version'):
-##			conditions.append(['version', 'is', filters['version']])
-
-	if filters.get('status'):
-		conditions.append(['status', 'is', filters['status']]) # todo (none)
-
-	if filters.get('path'):
-		conditions.append(['path_origin', 'contains', filters['path']])
-
-	if filters.get('comment'):
-		conditions.append(['comment', 'contains', filters['comment']])
-
-
-	#self.__debug(str(conditions))
-
-	conditions = {
-		'conditions': {
-		    'operator': 'and',
-		    'conditions': conditions
-		    },
-		'show_latest_version': self.toolBar.show_latest_version.isChecked()
-	}
-	return conditions
+##if __name__=='__main__':
+##	import qshot.sql.model as m
+##	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
+##	set_main_take(take)
 
 
 def load_takes(self, projectname, filters, step, load_id):
@@ -643,172 +535,6 @@ def draw_progress_bar(painter, status, progress, x, y, w, h, rect=None):
 
 	#painter.drawLine(x, y, x+20, y)
 
-import qshot.icons2 as qicons2
-
-_iconpath = r'C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui'
-_ICONS = {
-    'type': {
-        'sticky':  qicons2.Icon(_iconpath+'/sticky.png'),
-        'comment': qicons2.Icon(_iconpath+'/info.png'),
-        'todo':    qicons2.Icon(_iconpath+'/todo.png')
-    },
-    'status': {
-        'unread': qicons2.shotgun.rdy,
-        'read': qicons2.shotgun.fin,
-        'ip': qicons2.shotgun.ip,
-        'rev': qicons2.shotgun.rev,
-        'apr': qicons2.shotgun.apr,
-        'closed': qicons2.shotgun.omt
-    }
-}
-
-def AllShitDelegate_paint(self, painter, option, index):
-	#self.parent().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(self.gridColor))
-##	w = self.parent().topLevelWidget()
-##	for c in self.parent().topLevelWidget().findChildren(Qg.QWidget):
-##		name = str(c).split(' ')[0]+'> '
-##		c.setToolTip(name+c.objectName())
-
-	item = index.internalPointer()#.itemData[index.column()]
-	if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
-		return self.paintGroupRow(painter, option, index)
-
-	cell = item.itemData[index.column()]
-	rowdata = item._sourceData_
-	kuk = cell.value_display
-
-	self.paintBackground(painter, option, index)
-
-	rect = option.rect
-	x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
-	x += 3
-	y += 3
-
-	align = Qt.AlignLeft|Qt.AlignTop
-	grey = 180
-	if rowdata['closed']:
-		grey = 150
-
-	# STEP
-	link_type = rowdata['linked_entity_type']
-	step = rowdata['step']
-	if not step and rowdata['author'] \
-	   and rowdata['author'].lower() in ('unit','morten.s','janne'):
-		# solan hack
-		step = 'shoot'
-	if link_type:
-		stepIcon = self._steps[link_type].get(step)
-		if stepIcon:
-			painter.drawPixmap(x,y, stepIcon)
-
-	noteType = rowdata['type']
-	if noteType not in ('todo',None,''):
-		painter.drawPixmap(r-16,y, _ICONS['type'][noteType].getQPixmap())
-		rightIconOffset = 15
-	else:
-		rightIconOffset = 0
-	painter.save()
-
-	if rowdata['closed']:
-		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
-
-	# SUBJECT
-	font = Qg.QFont()
-	font.setWeight(75)
-	font.setBold(True)
-	painter.setFont(font)
-	subject = rowdata['subject']
-	if subject:
-		subject = subject.capitalize()
-	elif rowdata['step']:
-		subject = rowdata['step'].capitalize()
-
-	if rowdata['author']=='Raymond':
-		rightTextOffset = 80
-	else:
-		rightTextOffset = 50
-
-	if step=='shoot':
-		# solan hack
-		painter.drawText(x+20, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
-	else:
-		painter.drawText(x+18, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
-
-	painter.restore()
-	painter.save()
-
-	# AUTHOR
-	painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
-	painter.drawText(r-rightTextOffset, y, rightTextOffset-2-rightIconOffset, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
-	if not rowdata['closed']:
-		painter.restore()
-
-	painter.drawText(x, y+16, w, 16, align, rowdata['content'])
-
-	if rowdata['closed']:
-		painter.restore()
-
-
-##def AllShitDelegate_paint(self, painter, option, index):
-##	self._steps = {}
-##
-##	item = index.internalPointer()#.itemData[index.column()]
-##	if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
-##		return self.paintGroupRow(painter, option, index)
-##
-##	cell = item.itemData[index.column()]
-##	rowdata = item._sourceData_
-##	kuk = cell.value_display
-##
-##	self.paintBackground(painter, option, index)
-##
-##	rect = option.rect
-##	x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
-##
-##	align = Qt.AlignLeft|Qt.AlignTop
-##
-##	# STEP ICON
-##	link_type = rowdata['linked_entity_type']
-##	if link_type not in self._steps:
-##		self._steps[link_type] = dict((x.code,x.icon.getQPixmap())
-##	                    for x in config_tasks.get_steps3(link_type, ''))
-##		stepIcon = self._steps[link_type].get(rowdata['step'])
-##		if stepIcon:
-##			painter.drawPixmap(x+2,y+2, stepIcon)
-##
-##	# NOTE TYPE ICON
-##	noteType = rowdata['type']
-##	if noteType not in ('todo','',None):
-##		painter.drawPixmap(r-16,y, _ICONS['type'][noteType].getQPixmap())
-##		#painter.drawPixmap(x,y+16, _ICONS['type'][noteType].getQPixmap())
-##		rightTextOffset = 18
-##	else:
-##		rightTextOffset = 0
-##
-##	POS
-##
-##	# SUBJECT
-##	painter.save()
-##	font = Qg.QFont()
-##	font.setWeight(75)
-##	font.setBold(True)
-##	painter.setFont(font)
-##	painter.drawText(x+18, y, w-55-rightTextOffset, 20, align, rowdata['subject'])
-##	painter.restore()
-##	painter.save()
-##
-##	painter.drawText(x+18, y+30, w-85-rightTextOffset, 16, align, rowdata['content'])
-##	painter.save()
-##
-##	painter.setPen(QtGui.QPen(Qg.QColor(180,180,180)))
-##
-##	import qshot.lib.helpers as h
-##	age = h.time_ago(rowdata['created_at'])
-##	#rowdata['created_at'].strftime('%b %d')
-##	autor_date = '%s - %s' % (rowdata['author'], age)
-##	#painter.drawText(r-80-rightTextOffset, y, 80, 40, Qt.AlignRight|Qt.AlignTop, autor_date)
-##	painter.drawText(x+18, y+14, w, 15, align, autor_date)
-##	painter.restore()
 
 
 def setHalfBitch(window, corner):
