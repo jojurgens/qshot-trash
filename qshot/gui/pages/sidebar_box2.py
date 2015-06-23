@@ -140,10 +140,9 @@ class Box2(q.QFrame):
 class Box_EntityList(Box2):
 	_boxType = 'EntityList'
 
-	def selectItems(self, entities, blockSignals=True):
+	def selectEntListShit(self, entities, blockSignals=True):
 		self._debug('')
-		self.content.select_items(entities, blockSignals)
-	setValue = selectItems
+		self.content.selectEntListShit(entities, blockSignals)
 
 	def selectAll(self, blockSignals=False):
 		self._debug('')
@@ -176,8 +175,13 @@ class Box_EntityList(Box2):
 			raise Exception('failwhale')
 
 	def applyBoxSettings(self): # Box_SeqList nada
-		# does nothing, that shit is all done by build() when building SeqListWidget
-		self
+		settings = self.boxSettings()
+		if settings.get('selected'):
+			self.content.selectEntListShit(settings['selected'])
+		elif self.content.selectedEntities():
+			self.content.clearSelection()
+
+
 
 
 class Box_FilterRows(Box2):

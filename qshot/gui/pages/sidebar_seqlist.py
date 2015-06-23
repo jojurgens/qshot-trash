@@ -49,7 +49,6 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 
 		self.content = SeqListWidget(self,
 		                             config_page=self.config_page,
-		                             select = settings.get('selected'),
 		                             order_by = order_by,
 		                             step = step)
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
@@ -66,12 +65,11 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		gui['bottomButtons'] = BootomButtonsBababab(self, step, order_by)
 		gui['mainLayout'].addWidget(gui['bottomButtons'])
 
-
 		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
 
 		self._buildDebugBar()
-			
+
 
 	# --------------------------------------------------------------------------
 	def __load(): pass
@@ -192,7 +190,6 @@ class SeqListWidget(QtGui.QListWidget):
 	             config_page = None,
 	             step = 'all',
 	             order_by = 'name',
-	             select = None,
 	             height = None):
 		self._debug('INIT SeqListWidget')
 		super(SeqListWidget, self).__init__(parent)
@@ -214,8 +211,6 @@ class SeqListWidget(QtGui.QListWidget):
 		self.setMouseTracking(True)
 
 		self.load(step=step, order_by=order_by)
-		if select:
-			self.select(select)
 
 
 ##    def selectedNames(self):
@@ -324,39 +319,12 @@ class SeqListWidget(QtGui.QListWidget):
 
 		# remember EntityList selection hack 38k39x
 		if self._previousSelection:
-			self.select(self._previousSelection)
+			self.selectEntListShit(self._previousSelection)
 		self.blockSignals(False)
 		self._debug('load 3 done')
 
 
-	def select_items(self, seqnames, blockSignals=True):
-		self._debug('') # breakpoint
-		if blockSignals:
-			self.blockSignals(True)
-		if isinstance(seqnames[0], dict):
-			seqnames = [q['code'] for q in seqnames]
-		elif seqnames and isinstance(seqnames[0], (int,long)):
-			seqs_by_id = dict((q['id'],q) for q in self.sequences)
-			codes = []
-			for seq_id in seqnames:
-				if seq_id in seqs_by_id:
-					codes.append(seqs_by_id[seq_id]['code'])
-			seqnames = codes
-		seqnames = map(unicode, seqnames)
-		items = []
-		for item in self.items:
-			text = unicode(item.text()).split(' ')[0]
-			item.setSelected(text in seqnames)
-			if text in seqnames:
-				items.append(item)
-		if not seqnames or seqnames==['']:
-			self.clearSelection()
-		elif items:
-			self.scrollToItem(items[0])
-		self.blockSignals(False)
-
-
-	def select(self, sequences, blockSignals=True, saveSelection=True):
+	def selectEntListShit(self, sequences, blockSignals=True, saveSelection=True):
 		self._debug('')
 		if blockSignals:
 			self.blockSignals(True)
