@@ -81,6 +81,11 @@ class StepCell3(StatusCell):
 			#else:
 			step = self._rowSourceData[columnCode]
 			step = self._hakkestepshack.get(step)
+			if not step:
+				self.value_display = 'NADA'
+				self.value = None
+				self.value_sort = '66666'
+				return
 			#self.pixmap = step.icon.QPixmap
 			self.value_display = step.name
 			if ':' in step.name\

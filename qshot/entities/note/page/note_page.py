@@ -140,11 +140,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
 	def reload(self):
+		raise Exception('reload')
 		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
 
 	def load(self, *args, **kwargs):
+		raise Exception('load')
 		import qshot.entities.note.page.note_page_scratch as scratch
 		scratch.load(self, *args, **kwargs)
 

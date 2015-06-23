@@ -23,5 +23,6 @@ class NoteWidget(note_sidepanel.NoteWidget):
 		return box
 
 	def reload(self, current_note_id=None, caller_=''):
+		raise Exception('reload')
 		if RELOAD:reload(sidepanel_scratch)
 		sidepanel_scratch.reload_all(self, current_note_id)

@@ -533,7 +533,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			_HELLO = 17
 			LOAD('Sequence', what, data,
 				 projectname=self.SUBTAB_ARGS['projectname'],
-				 seqname=seqname)
+				 seqname=data[0]['code'])
 
 		elif page_type == 'Shot':
 			if not data:

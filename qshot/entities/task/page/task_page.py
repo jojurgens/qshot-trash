@@ -55,7 +55,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		self.widget.setCursor(Qt.ArrowCursor)
 
 
-	def _after_page_selected(self, previous_page, **kwargs):
+	def _after_self_selected(self, previous_page, **kwargs):
 		if hasattr(self, 'ENTITY_LIST2'):
 			# always reload when going to Task page
 			self.GRID.reload('_after_page_selected')
@@ -70,7 +70,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			    rows[0]['sourcedata']['project'], False)
 		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])
 		self.toolBar.playback_menu_button.setEnabled(shots_selected)
-		self.toolBar.play_selected_button.setEnabled(shots_selected)	def onControllerLoaded(self, sourceData):
+		self.toolBar.play_selected_button.setEnabled(shots_selected)
+
+
+	def onControllerLoaded(self, sourceData):
 		# Show @Load All@ link on on Takwe page. Really stupid to do this here
 		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':
 			# why in heaven's name is this done here
