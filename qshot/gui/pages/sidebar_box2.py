@@ -127,12 +127,12 @@ class Box2(q.QFrame):
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
-		return self.qsettings().value('widgets///'+self.objectName(), {})
+		return self.qsettings().value('box2:'+self.objectName(), {})
 
 	def saveBoxSettings(self, called_from=''): # Box2
 		guiValues = self.getGuiValues()
 		qsettings = self.qsettings()
-		qsettings.setValue('widgets///'+self.objectName(), guiValues)
+		qsettings.setValue('box2:'+self.objectName(), guiValues)
 		qshot._pprintTooltip(self, guiValues, 's203')
 		return qsettings, guiValues
 
