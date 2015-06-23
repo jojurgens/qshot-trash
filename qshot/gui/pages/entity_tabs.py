@@ -97,6 +97,7 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 		self._WIDGETNAMEX = name+'/TearOffWindow'
 		self._defaultSize = defaultSize
 		self._defaultPosition = defaultPosition
+		self.showHideHack = None
 
 		#self.setInitialGeometry(self._defaultSize)
 
@@ -112,12 +113,14 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 				self.move(self._defaultPosition)
 		except:
 			print "FAIL TornOffPanelWindow.showEvent 323092"
+		self.showHideHack = True
 		super(TornOffPanelWindow, self).showEvent(event)
 
 	def closeEvent(self, event):
 		self.hide()
 		self.signal_closed.emit()
 		self.saveSettings()
+		self.showHideHack = False
 		event.ignore()
 
 	def saveSettings(self):
@@ -180,15 +183,20 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 
 	def _clickAreaRect(self):
 		rect = self.rect()
-		return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
+		c = self.clik
+		return QtCore.QRect(rect.width()+c[0], rect.y()+c[1], c[2], c[3])
 
-	def paintEvent( self, event):
+	clik = [-35, 0, 30, 20]
+
+	def paintEvent(self, event):
 		if not self._tornOff and self._paintTearoffButton:
+			mousePos = QtGui.QCursor.pos()
 			painter = QtGui.QPainter()
 			painter.begin(self)
-
 			clickArea = self._clickAreaRect()
-			painter.drawPixmap(clickArea.x(), clickArea.y()+4, self._icon)
+			if clickArea.contains(mousePos):
+				painter.fillRect(clickArea, QtGui.QColor('yellow'))
+			painter.drawPixmap(clickArea.x()+10, clickArea.y()+4, self._icon)
 			painter.end()
 
 		super(TearOffableTabWidget, self).paintEvent(event)
@@ -810,30 +818,30 @@ class TabConfig(object):
 
 	def _addExploreTab(self):
 		self.daddy.addLazyTab(ExploreTab, EXPLORE, 'File Browser',
-		                qicons.filetypes.folders.folder_grey.getQIcon())
+		                      qicons.filetypes.folders.folder_grey.getQIcon())
 
 	def _addGalleryTab(self):
 		title = ['Gallery',' Related Images '][self.parentPageType=='Assetfile']
 		self.daddy.addLazyTab(AssetfileTab, GALLERY, title,
-		                qicons.icons.gallery_grey.getQIcon(),
-		                link_type=self.parentPageType)
+		                      qicons.icons.gallery_grey.getQIcon(),
+		                      link_type=self.parentPageType)
 
-##	def _addLinkedShotsTab(self):
-##		self.daddy.addLazyTab(ShotCardTab, 'Shot',
-##		                'Shots', qicons2.shotgun.Shot.getQIcon())
+	def _addLinkedShotsTab(self):
+		self.daddy.addLazyTab(LinkedShotsTab, 'Shot',
+		                      'Shots', qicons2.shotgun.Shot.getQIcon())
 
 	def _addShotCardstab(self):
 		self.daddy.addLazyTab(ShotCardTab, SHOTCARDS,
-		                'ShotCards', qicons2.view.shotcard_form.getQIcon())
+		                      'ShotCards', qicons2.view.shotcard_form.getQIcon())
 
 	def _addLinkedVersionsTab(self):
 		self.daddy.addLazyTab(LinkedVersionsTab, VERSION,
-		                'Versions', qicons2.shotgun.Version.getQIcon())
+		                      'Versions', qicons2.shotgun.Version.getQIcon())
 
 	def _addLinkedTasksTab(self):
 		self.daddy.addLazyTab(LinkedTasksTab, 'Task',
-		                ['Tasks','Related Tasks'][self.parentPageType in ('Assetfile', 'Task')],
-		                qicons2.shotgun.Task.getQIcon())
+		                      ['Tasks','Related Tasks'][self.parentPageType in ('Assetfile', 'Task')],
+		                      qicons2.shotgun.Task.getQIcon())
 
 	def _addSmCutsTab(self):
 		import qshot.entities.smcuts.page.smcuts_tab as tab
@@ -994,23 +1002,23 @@ class NoteTab(EntityTab):
 
 
 
-### dont need this class
-##class LinkedShotsTab(EntityTab):
-##	_widget_namex = 'LinkedShotsTab'
-##	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
-##
-##	def __init__(self, parent, config_page):
-##		self.__debug('')
-##		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
-##		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
-##
-##
-##	def load(self, data):
-##		# VERSION TAB REFACTOR THIS, MAN!
-##		filters = {'conditions': {
-##		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
-##		    'operator': 'and'}}
-##		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
+# dont need this class
+class LinkedShotsTab(EntityTab):
+	_widget_namex = 'LinkedShotsTab'
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedShotsTab'
+		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		filters = {'conditions': {
+		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
+		    'operator': 'and'}}
+		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
 
 
 class SeqList_on_AssPage(EntityTab):
