@@ -208,10 +208,10 @@ def getStates(topWidget):
 		name = widget.objectName()
 		if not name:
 			raise Exception('objectname')
-		if isinstance(widget, SplitTabWidget):
-			print name, widget
-			savedata[name] = widget.saveState()
-		else:
-			savedata[name] = widget._settings_get()
+		#if isinstance(widget, SplitTabWidget):
+		#	print name, widget
+		#	savedata[name] = widget.saveState()
+		#else:
+		savedata[name] = widget._settings_get()
 
 	return savedata
