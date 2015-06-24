@@ -66,7 +66,7 @@ class EntityPage_Gui(object):
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
 			setattr(self, k, getattr(page, k))
 
-		for k in ('sidePanel', 'note_widget','sidebar_right_tabwidget',
+		for k in ('sidePanel', 'sidebar_right_tabwidget',
 		          'toolBar','sub_tabs','sidebar','sidebar_right','details',
 		          'tab_details'):
 			setattr(self, k, None)
@@ -115,8 +115,6 @@ class EntityPage_Gui(object):
 				mainShit = self.sub_tabs.mainShitWidget()
 				if mainShit and mainShit.hasFocus():
 					return self.sub_tabs.mainShitWidget()
-
-
 
 
 	def _import_module(self, what, default=None):
@@ -259,23 +257,6 @@ class EntityPage_Gui(object):
 		self.page_layout.mainSplitter_rightLayout.addWidget(self.sidePanel)
 
 		config = self.config_page
-
-##		if config['has_details']:
-##			#self.sidePanel.addDetailsTab(self.details)
-##			self.details = self._build_sidebar_details_form()
-##			self.sidePanel.tabWidget.addTab(self.details,
-##			                                qicons.gui.form.getQIcon(),
-##			                                self.config_page['page_type'] + ' Details')
-##
-##		if config.get('has_notes'):
-##			self.note_widget = self.sidePanel.addNoteTab()
-##
-##		if config['has_movie'] and not config['is_subtab']:
-##			self.sidePanel.addMovieTab()
-##
-##		if self.projectname in ('solan2','hakkebakke'):
-##			self.sidePanel.addTakeTab()
-
 		return self.sidePanel
 
 
@@ -793,111 +774,3 @@ class PageWrapper(object):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
 ##				relo ad(s cratch)
 ##				scratch.sync_selection(self, view, indexes)
-
-class SidebarRight(QtGui.QWidget):
-	def __init__(self, parent):
-		super(SidebarRight, self).__init__(parent.widget)
-		layout = QtGui.QVBoxLayout(self)
-		self.DADDY = parent
-		self.tabs = {}
-
-		self.setLayout(layout)
-		self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		layout.setSpacing(0)
-
-		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-		rightTabs = TearOffableTabWidget(self,
-		                                 self.DADDY.objectName()+'/rightSidebarBaby',
-		                                 paintTearoffButton=False,
-		                                 parentLayout = layout,
-		                                 hideOnTearOff = self.DADDY.page_layout.mainSplitter_rightWidget)
-		#rightTabs.setTabPosition(QtGui.QTabWidget.East)
-		rightTabs.setDocumentMode(gui_config.look['documentMode'])
-		rightTabs.setStyleSheet('''{
-                border-top: 1px solid red;
-                border-right: 1px solid red;
-        }''')
-		CONFIG._set_tooltip(rightTabs, 'right side QTabWidget 023302')
-		layout.addWidget(rightTabs)
-
-##		def restoreNoteWidget(*x):
-##			#layout.addWidget(rightTabs)
-##			self.page_layout.mainSplitter_rightWidget.show()
-##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout.mainSplitter_rightWidget.hide())
-##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout.mainSplitter_rightWidget.show())
-		self.tabWidget = rightTabs
-		layout.addWidget(self.tabWidget)
-		#return layout, rightTabs
-
-
-	def addNoteTab(self):
-		'''Todo: Make this page and project dependent'''
-		#self.__log.debug('')
-		tm = ttm()
-		if self.DADDY.page_type == 'Cut':# 2.37 CutPage
-			# the cut page shows notes for shots
-			config_page = self.DADDY.config_page.copy()
-			config_page['page_type'] = 'Shot'
-		else:
-			config_page = self.DADDY.config_page
-
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		noteWidget = note_sidepanel.NoteWidget(self, config_page)
-		_loggers.timing('Build', 'note widget', tm)
-
-		if CONFIG2.note_space:
-			noteWidget.setContentsMargins(5,10,5,5) # ltrb
-		else:
-			noteWidget.setContentsMargins(5,5,5,5) # ltrb
-# / 2.3.8 conflict
-				# reparent the Note header thing to top of layout
-				#rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
-	##			notewidget.noteHeaderWidget.setFixedHeight(27)
-	##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-
-		self.tabWidget.addTab(noteWidget,
-		                      qicons.qshot.Note.getQIcon(),
-		                      'Notes')
-
-		if hasattr(self.tabWidget,'tearOff'):
-			noteWidget.tearoffButton.clicked.connect(self.tabWidget.tearOff)
-		self.tabs['Note']  = noteWidget
-		self.noteTab = noteWidget
-
-		# parent the note label to the top of the sidePanel, above the tabWidget
-		self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
-		noteWidget.noteHeaderWidget.setMinimumHeight(40)
-		noteWidget.noteHeaderWidget.setMaximumHeight(40)
-		noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
-		return noteWidget
-
-	def addMovieTab(self):
-		import qshot.entities.movie.page.movie_widgets as movie_widgets
-		self.movieTab = movie_widgets.MoviePanel()
-		self.tabWidget.addTab(self.movieTab,
-		                      qicons.filetypes.mov.getQIcon(),
-		                      'Movies')
-		self.tabs['Movie']  = self.movieTab
-
-	def addTakeTab(self):
-##		import qshot.ui.shotForm_sm_3_ui as shotForm
-##		widget = QtGui.QWidget(self)
-##		ui = shotForm.Ui_Form()
-##		ui.setupUi(widget)
-##		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 1')
-
-##		import qshot.ui.shotForm_sm_4_ui as shotForm
-##		self.shotTab = QtGui.QScrollArea(self)
-##		ui = shotForm.Ui_ScrollArea()
-##		ui.setupUi(self.shotTab)
-##		self.tabWidget.addTab(self.shotTab, qicons.film.camera_negative.getQIcon(), 'Shot 2')
-
-		import qshot.ui.take_panel_ui as take
-		self.takeTab = QtGui.QScrollArea(self)
-		ui = take.Ui_ScrollArea()
-		ui.setupUi(self.takeTab)
-		self.tabWidget.addTab(self.takeTab, qicons.qshot.take.getQIcon(), 'Takes')
-
