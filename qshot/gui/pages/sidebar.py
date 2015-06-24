@@ -141,8 +141,6 @@ class SideBar(stateful.StatefulScrollArea):
 	def __load_and_filters(): pass
 
 
-
-
 	def get_standard_filters(self, called_from=''):
 		print 'DEPRECATED? SideBar.get_standard_filters()'
 ##		if not isinstance(called_from, basestring):
@@ -451,7 +449,7 @@ class FilterBox(Box):
 			self.dirty = state
 
 	def hasFilters(self): # FilterBox (listWidget)
-		raise Exception('self.listWidget.selectedItems')
+		#raise Exception('self.listWidget.selectedItems')
 		self._debug('')
 		return len(self.listWidget.selectedItems())>0
 
@@ -496,6 +494,7 @@ class FilterBox(Box):
 		self._debug('')
 		super(FilterBox, self).destroy()
 
+	@qshot.catch_errors2
 	def saveBoxSettings(self, settings=None): # FilterBox
 		self._debug('')
 		import time
@@ -513,6 +512,7 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
+	@qshot.catch_errors2
 	def applyBoxSettings(self): # FilterBox
 		self._debug('')
 		qsettings = self.boxSettings()

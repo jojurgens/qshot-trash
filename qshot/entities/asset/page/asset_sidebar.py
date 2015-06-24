@@ -119,15 +119,15 @@ class SideBar(sidebar.SideBar):
 			self.load('_on_sidebar_filters_changed', filters)
 
 
-	def get_filters(self, caller='?'):
+	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
 		asset_type = self.boxes['asset_type'].get_values()
 		subtype = self.boxes['asset_subtype'].get_values()
-		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
-
+		#linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
+		linked_tasks = None
 		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		conditions, linked = {}, {}
