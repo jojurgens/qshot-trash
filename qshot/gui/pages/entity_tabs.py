@@ -942,8 +942,7 @@ class NoteTab(EntityTab):
 		super(NoteTab, self).__init__(parent, 'NoteTab', config_page)
 
 	def build(self):
-		#tm = ttm()
-		if self.parent_page_config.page_type == 'Cut':# 2.37 CutPage
+		if self.parent_page_config.page_type == 'Cut':
 			# the cut page shows notes for shots
 			config_page = self.parent_page_config.copy()
 			config_page['page_type'] = 'Shot'
@@ -985,6 +984,28 @@ class NoteTab(EntityTab):
 		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
 		#return noteWidget
 		self.content = noteWidget
+
+		if self.parent_page_config.page_type == 'Note':
+			'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown
+			in the Note sidebar and rearranges the furniture slightly. This is just a
+			quick hack to get the NodeSideBar to work with the minuimum of fuzz on the
+			main Note page.'''
+			#super(Page, self)._build_note_panel()
+			noteWidget.GRID.CONTROLLER.gridView.hide() # need a method for this
+			noteWidget._set_show_closed_notes_visibility(False)
+
+			def request_reload(ids, caller):
+				print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
+				self.GRID.reload(caller=caller, force_load=ids,
+					             emit_selection_changed=True)
+
+			#def request_reload(ids, caller):
+			#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
+			#	self.GRID.load(caller=caller)
+			noteWidget.signal_note_saved.connect(request_reload)
+			noteWidget.GRID.HACK_SHOW_CLOSED_NOTES = True
+			noteWidget.signal_note_closed.connect(request_reload)
+			noteWidget.signal_note_opened.connect(request_reload)
 
 	def load(self, sourcedata):
 		# TODO: Better testing of whether it's visible

@@ -67,6 +67,12 @@ class LoadManager(object):
 	def megaLoad(self, *args, **kwargs):
 		self.setLoadId('megaLoad')
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
+		if self.pageConfig.page_type=='Note':
+			# hackbang, should happen in derrived class
+			import qshot.entities.note.page.note_page_scratch as skratsj
+			skratsj.load(self.page, *args, **kwargs)
+			return
+
 		self.load(MEGALOAD=self.loadId, *args, **kwargs)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,

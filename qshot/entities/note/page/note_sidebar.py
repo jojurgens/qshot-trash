@@ -135,7 +135,7 @@ class SideBar(sidebar.SideBar):
 			lineEdit.textEditedDelayed.connect(lambda x: self.sidebar_filters_changed.emit())
 
 
-	def get_filters(self, caller='?'):
+	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters

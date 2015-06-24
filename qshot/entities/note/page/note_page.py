@@ -20,8 +20,8 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 ##			qth.showMessageBox(self.widget,
 ##			                   'Note Page is broken in 2.4 beta. Sorry')
 ##			return
-		self._notePanel = self.page.notePanel()
-		self._notePanel._set_show_closed_notes_visibility(False)
+##		self._notePanel = self.page.notePanel()
+##		self._notePanel._set_show_closed_notes_visibility(False)
 
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
