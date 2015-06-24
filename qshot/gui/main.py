@@ -733,7 +733,7 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar._change_task_status2(steps_statuses)
 
 		elif what=='page_selected':
-			if self.BUILDING_WINDOW:
+			if self.__dict__.get('BUILDING_WINDOW'):
 ##				# dont run this when gui is still being built
 				return
 			# todo: How does this work w page being built

@@ -196,7 +196,8 @@ class Page(shot_page.Page):
 
 		filters = gui.filterBar.getFilters()
 		self.filterData(filters)
-		gui.note_widget.setVisible(NOTEWIDGET)
+		if NOTEWIDGET:
+			gui.notesdsdsdsdsd.setVisible(NOTEWIDGET)
 
 
 
@@ -289,7 +290,9 @@ def injectWidget_rightSidebar(page, widget, tab=None, insert=None, separator=Tru
 	return rightSideBarLayout
 
 def injectWidget_notePanel(page, widget, separator=True):
-	layout = page.note_widget.layout()
+	if not NOTEWIDGET:
+		return
+	layout = page.notePanel().layout()
 	if separator:
 		layout.addWidget(sep.Separator())
 	layout.addWidget(widget)

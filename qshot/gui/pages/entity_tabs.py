@@ -337,21 +337,21 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		loggers.timing('EntityTabWidget', 'build tabs', tm)
 
-		# preselect tabs
-		if page_type == 'Project':
-			self.setCurrentIndex(1)
-		if page_type == 'Project':
-			self.setCurrentIndex(1)
-		try:
-			if SUBTAB_ARGS['projectname'] in ('solan','solan2'):
-				if page_type == 'Asset':
-					self.setCurrentIndex(3)
-				elif page_type == 'Shot':
-					self.setCurrentIndex(4)
-				else:
-					self.setCurrentIndex(2)
-		except:
-			pass
+##		# preselect tabs
+##		if page_type == 'Project':
+##			self.setCurrentIndex(1)
+##		if page_type == 'Project':
+##			self.setCurrentIndex(1)
+##		try:
+##			if SUBTAB_ARGS['projectname'] in ('solan','solan2'):
+##				if page_type == 'Asset':
+##					self.setCurrentIndex(3)
+##				elif page_type == 'Shot':
+##					self.setCurrentIndex(4)
+##				else:
+##					self.setCurrentIndex(2)
+##		except:
+##			pass
 
 	def _getTabConfig(self):
 		return TabConfig(self)

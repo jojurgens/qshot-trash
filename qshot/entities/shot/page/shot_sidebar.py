@@ -129,6 +129,7 @@ class SideBar(sidebar.SideBar):
 			acc.layout().setContentsMargins(5,0,0,0)
 		loggers.timing('Build Sidebar', 'Sidebar added box '+code, tm)
 
+
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
 			if code!='quickfilters':

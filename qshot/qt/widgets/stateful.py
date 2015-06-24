@@ -214,5 +214,4 @@ def getStates(topWidget):
 			#savedata[name] = widget.saveState()
 		else:
 			savedata[name] = widget._settings_get()
-
 	return savedata
