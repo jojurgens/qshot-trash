@@ -10,8 +10,16 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 #import qshot.entities.config.page.config_menu as config_menu
 
 
+class HakkeLoadManager(qshot.gui.pages.entity_page.LoadManager):
+	def load(self, *args, **kwargs):
+		import qshot.entities.hakketasks.page.hakketasks_read as read
+		data = read.read()
+		self.page.GRID.LOADER._afterLoad(data)
+
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'hakketasks'
+	_loadManagerClass = HakkeLoadManager
+
 	def __init__(self, *args, **kwargs):
 		kwargs['gridConfig'] = kwargs.get('gridConfig', {})
 		kwargs['gridConfig']['grouping_NEW_CONFIG'] = 'link'
@@ -33,19 +41,19 @@ class HakkeWindow(QtGui.QMainWindow):
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'sm_schedule_board':[]}
+				                                              'sm_schedule_board':[]}
 
 	def build(self):
 		ARGS = {
-		    'app_id': qshot.__id__,
-		    'config_global': self.config_global}
+			'app_id': qshot.__id__,
+			'config_global': self.config_global}
 
 		tm = TM = time.time()
 		self.page = Page(None, projectname=None,
-		                 app_id = self._app_id,
-		                 config_global = self.config_global,
-		                 config_page = {'hideSidePanelFuckYouVeryMuch': True},
-		                 gridConfig = {'grouping_NEW_CONFIG': 'link'})
+				         app_id = self._app_id,
+				         config_global = self.config_global,
+				         config_page = {'hideSidePanelFuckYouVeryMuch': True},
+				         gridConfig = {'grouping_NEW_CONFIG': 'link'})
 		self.page.build()
 		#self.applyColorScheme()
 		scheme.applyScheme(self)
@@ -95,12 +103,12 @@ def _updateTaskPanelOnSelectionChanged(mainPage, selected):
 	selected = dict((x.sourcedata['asset_id'],x.sourcedata) for x in selected)
 	if selected:
 		assets = [{'entity_type': 'Project',
-	               'id': task['asset_id'],
-	               'code': task['code'].split(':')[0],
-	               'project': task['project']}
-	              for task in selected.values()]
+				   'id': task['asset_id'],
+				   'code': task['code'].split(':')[0],
+				   'project': task['project']}
+				  for task in selected.values()]
 		#assets = set(assets)
-		mainPage.loadManager.loadSubtabs(assets, None)
+		mainPage.loadManager.loadSubtabs(assets)
 	else:
 		mainPage.sub_tabs.clearTabs()
 
