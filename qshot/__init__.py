@@ -106,14 +106,13 @@ class FindOneError(BaseException):
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		try:
 			res = func(*args, **kw)
-		else:
-			try:
-				res = func(*args, **kw)
-			except Exception as err:
-				print 'CAUGHT ERROR: '+repr(err)
-				return
+		except Exception as e:
+			if 'qshot-dev' in __file__:
+				raise type(e), e, _sys.exc_info()[2]
+			print 'CAUGHT ERROR: '+repr(e)
+			return
 		return res
 	return wrapper
 
@@ -121,8 +120,8 @@ def catch_errors2(func):
 	def wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
-		except Exception as err:
-			print 'CAUGHT ERROR: '+repr(err)
+		except Exception as e:
+			print 'CAUGHT ERROR: '+repr(e)
 			return
 		return res
 	return wrapper
@@ -239,8 +238,8 @@ def _pprintTooltip(widget, data, hello):
 		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
 	except Exception as err:
 		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
-		
-		
+
+
 
 def __SESSION():pass
 
