@@ -284,6 +284,8 @@ class QuerySet(object):
 		return self
 
 	def add_project(self, project):
+		if project == 'HACK SHIT':
+			return self
 		clause = qh.make_project_clause(self.table, project)
 		self.query = self.query.filter(clause)
 		return self
