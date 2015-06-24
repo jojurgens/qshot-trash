@@ -46,6 +46,8 @@ class LoadManager(object):
 
 	@property
 	def gridLoader(self):
+		import entity_grid_load
+		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
 		return self.page.GRID.LOADER
 
 	def setLoadId(self, what):
@@ -68,9 +70,9 @@ class LoadManager(object):
 		self.load(MEGALOAD=self.loadId, *args, **kwargs)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-             _caller='', LOAD_ID=None, MEGALOAD=None, **swallow):
-		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		_caller += 'EntityPage.load > '
+             caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
+		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		caller += 'EntityPage.load > '
 
 		print '#### load %s %s' % (self.pageConfig.page_type, MEGALOAD)
 		if not MEGALOAD:
@@ -85,24 +87,23 @@ class LoadManager(object):
 			self.page.GRID.STEPSTEPSTEP = self.page.step
 		filters = filters or self.page.getPageFilters('load')
 
-		self.gridLoader.load(filters,
-		                     clear=clear,
-		                     force=force,
-		                     inject=inject,
-		                     LOAD_ID=LOAD_ID,
-		                     caller=_caller,
-		                     SECRET_ARGUMENT = 'LoadManager.load()',
-		                     limit = self.pageConfig.loadRowLimit)
+		self.page.GRID.LOADER.load(filters,
+		                           clear=clear,
+		                           force=force,
+		                           inject=inject,
+		                           caller=caller,
+		                           SECRET_ARGUMENT = SECRET_ARGUMENT,
+		                           limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
 
 
-	def reload(self, _caller='', busyCursor=True, loadRowLimit=None):
+	def reload(self, caller='', busyCursor=True, loadRowLimit=None):
 		if loadRowLimit is not None:
 			self.pageConfig.loadRowLimit = loadRowLimit
 
 		self.page.widget.setCursor(Qt.BusyCursor)
-		self.gridLoader.reload(caller=_caller,
+		self.gridLoader.reload(caller=caller,
 		                       busyCursor=False,
 		                       SECRET_ARGUMENT = 'LoadManager.reload()',
 		                       limit=self.pageConfig.loadRowLimit)
@@ -369,7 +370,7 @@ class EntityPage(object):
 			    lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-			    lambda *x: self.loadManager.reload(_caller='Controller.signal_reload_no_limit_for_fucks_sake',
+			    lambda *x: self.loadManager.reload(caller='Controller.signal_reload_no_limit_for_fucks_sake',
 			                                       loadRowLimit=0))
 
 			# selection changed signals:
@@ -432,11 +433,11 @@ class EntityPage(object):
 
 	def __data():pass
 
-##	def _on_sidebar_filters_changed(self, called_from=''):
-##		#self.__log.info('_on_sidebar_filters_changed (called_from: %s)'%called_from)
-##		self._loadlog("%s page _on_sidebar_filters_changed() - called_from: %s" \
-##		              % (self.page_type, called_from))
-##		called_from += '/_on_sidebar_filters_changed'
+##	def _on_sidebar_filters_changed(self, caller=''):
+##		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
+##		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
+##		              % (self.page_type, caller))
+##		caller += '/_on_sidebar_filters_changed'
 ##
 ##		#caller += 'shot.Page._on_sidebar_filters_changed > '
 ##		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
@@ -468,23 +469,23 @@ class EntityPage(object):
 ##				# Asset yes
 ##				raise Exception('we not here')
 ##				self._loadlog("no filters - show everything")
-##				self.load(filters=None, called_from='_on_sidebar_filters_changed')
+##				self.load(filters=None, caller='_on_sidebar_filters_changed')
 ##			else:
 ##				self._loadlog('call views clear()')
 ##				self.views().clear()
 ##		else:
-##			self.load(filters=filters, called_from=called_from, SECRET_ARGUMENT='kuk')
+##			self.load(filters=filters, caller=caller, SECRET_ARGUMENT='kuk')
 ##
 ##		if self.page_type in ('Shot','Task'):
 ##			self._is_loading = False
 
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         _caller='', LOAD_ID=None):
+	         caller='', LOAD_ID=None):
 		raise Exception('DONT CALL THIS METHOD, YOU WHORE')
 		"""
-				self._loadlog2("%s.load() - called_from: %s" % (self.__class__.__name__, called_from))
-		called_from += 'EntityPage.load > '
+				self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		caller += 'EntityPage.load > '
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
@@ -496,7 +497,7 @@ class EntityPage(object):
 		                     force=force,
 		                     inject=inject,
 		                     LOAD_ID=LOAD_ID,
-		                     caller=called_from)
+		                     caller=caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
 		"""
@@ -553,14 +554,14 @@ class EntityPage(object):
 			self.GUI.sub_tabs.clear()
 
 
-	def getPageFilters(self, called_from='?'):
+	def getPageFilters(self, caller='?'):
 		self.__log.debug('')
 		self._loadlog('EntityPage.getPageFilters')
-		called_from += '/EntityPage.getPageFilters'
+		caller += '/EntityPage.getPageFilters'
 		if self.GUI.sidebar:
-			return self.GUI.sidebar.getSidebarFilters(called_from)
+			return self.GUI.sidebar.getSidebarFilters(caller)
 		elif hasattr(self.GUI.toolBar, 'get_filters'):
-			return self.GUI.toolBar.get_filters(called_from)
+			return self.GUI.toolBar.get_filters(caller)
 
 	def hasFilters(self):
 		self._loadlog('EntityPage.hasFilters')
@@ -812,11 +813,11 @@ class EntityPage(object):
 				return False
 		return True
 
-	def _on_sidebar_filters_changed(self, called_from=''):
-		#self.__log.info('_on_sidebar_filters_changed (called_from: %s)'%called_from)
-		self._loadlog("%s page _on_sidebar_filters_changed() - called_from: %s" \
-		              % (self.page_type, called_from))
-		called_from += '/_on_sidebar_filters_changed'
+	def _on_sidebar_filters_changed(self, caller=''):
+		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
+		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
+		              % (self.page_type, caller))
+		caller += '/_on_sidebar_filters_changed'
 
 		#caller += 'shot.Page._on_sidebar_filters_changed > '
 		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
@@ -839,6 +840,13 @@ class EntityPage(object):
 
 		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
 
+		if self.GUI.mainTabs.get('entityForm'):
+			self.GUI.mainTabs['entityForm'].clear()
+		if self.sub_tabs:
+			self.sub_tabs.clearTabs()
+		if self.note_widget:
+			self.note_widget.clear()
+
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
 			if self.config_page['auto_load'] in (True,1):
@@ -848,14 +856,13 @@ class EntityPage(object):
 				# Asset yes
 				raise Exception('we not here')
 				self._loadlog("no filters - show everything")
-				self.load(filters=None, called_from='_on_sidebar_filters_changed')
+				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self._loadlog('call views clear()')
 				self.views().clear()
 		else:
-			if self.GUI.mainTabs.get('entityForm'):
-				self.GUI.mainTabs['entityForm'].clear()
-			self.loadManager.megaLoad(filters=filters, called_from=called_from)
+			self.loadManager.megaLoad(filters=filters,
+			                          caller=caller)
 
 		if self.page_type in ('Shot','Task'):
 			self._is_loading = False
@@ -1160,14 +1167,14 @@ class EntityPage(object):
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.loadManager.megaLoad(None, projectname=self.projectname,
-			                          called_from='_initialLoad()')
+			                          caller='_initialLoad()')
 
 		if force or self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True:
-			self.loadManager.megaLoad(None, _caller='_initial_load()')
+			self.loadManager.megaLoad(None, caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 		if self.GUI.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, _caller='_initial_load() - hasFilters')
+			self.loadManager.megaLoad(None, caller='_initial_load() - hasFilters')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 

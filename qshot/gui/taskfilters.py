@@ -163,7 +163,7 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 
-	def getCondition(self, called_from='?', newStyleBitch=False):
+	def getCondition(self, caller='?', newStyleBitch=False):
 		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
 		# if Solan QuickFilters are being used
 		self._debug('')

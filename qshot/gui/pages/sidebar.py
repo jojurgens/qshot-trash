@@ -140,9 +140,9 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def __load_and_filters(): pass
 
-	def getSidebarFilters(self, called_from):
+	def getSidebarFilters(self, caller):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.getSidebarFilters(self, called_from)
+		return epl.getSidebarFilters(self, caller)
 
 
 	def hasFilters(self): # SideBar
@@ -318,7 +318,7 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveBoxSettings(self, called_from=''): # sidebar.Box
+	def saveBoxSettings(self, caller=''): # sidebar.Box
 		return
 ##		if isinstance(values, basestring):
 ##			values
@@ -356,7 +356,7 @@ class Box_TaskFilters(Box):
 	def clearSelection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
 
-	def saveBoxSettings(self, called_from=''): # Box_TaskFilters
+	def saveBoxSettings(self, caller=''): # Box_TaskFilters
 		self.content.saveSettings()
 
 	def applyBoxSettings(self): # Box_TaskFilters

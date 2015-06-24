@@ -162,17 +162,17 @@ def show_qtake__called_from_takepage(page, noisy=True):
 		import qshot.api.shot as api_shot
 		shot = api_shot.find(projectname = take['projectname'],
 		                     code = take['shotname'],
-		                     called_from='show_qtake__called_from_takepage')
+		                     caller='show_qtake__called_from_takepage')
 		shot = shot['data'][0]
 	if getattr(page, 'HACKSHIT_EntityTab', None):
 		page.HACKSHIT_EntityTabWidget_Page.widget.signal_command\
 		    .emit('show_qtake',
 		          {'shot_record': shot, 'load_take': take,
-		           'called_from': 'take_page', 'hello': '23349'})
+		           'caller': 'take_page', 'hello': '23349'})
 	else:
 		page.widget.signal_command.emit('show_qtake',
 			            {'shot_record': shot, 'load_take': take,
-			             'called_from': 'take_page', 'hello': '30eje0'})
+			             'caller': 'take_page', 'hello': '30eje0'})
 
 ##	# launch the gui
 ##	#gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
@@ -209,8 +209,8 @@ def submit_denoise(takes, widget=None, callback=None):
 		take_db = scan.scan_takedir(take)
 		jobs = denoise.submit(take)
 		result.extend(map(str, jobs))
-		
-	# callback	
+
+	# callback
 	if not result:
 		result_text = 'No jobs submitted'
 	else:
@@ -224,7 +224,7 @@ def submit_denoise(takes, widget=None, callback=None):
 		mbox = q.QMessageBox.warning if errors else q.QMessageBox.information
 		mbox(widget, 'Submit Denoise', result_text, q.QMessageBox.Ok)
 
-	return {'errors': result, 'result_text':result_text, 'errors':errors} 
+	return {'errors': result, 'result_text':result_text, 'errors':errors}
 
 
 def move_to_server(takes, widget=None):
@@ -238,10 +238,10 @@ def move_to_server(takes, widget=None):
 		message = 'Submitted %i move job%s' % (count, ['','s'][count>1])
 		if 'qshot-dev' in __file__:
 			message += '\n\n'+move.__file__.replace('.pyc','.py')
-		qt.QMessageBox.information(widget, 'Move Takes', 
+		qt.QMessageBox.information(widget, 'Move Takes',
 		                           message, qt.QMessageBox.Ok)
-	
-	
+
+
 def compare_local_server(take):
 	import qshot.programs.dragon.move_takes as move_takes
 	move_takes.beyond_compare(take['projectname'],'',

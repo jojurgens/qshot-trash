@@ -147,7 +147,7 @@ def PANEL_reload_all(self, current_note_id=-1):
 
 	notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
 	                                             self.linked_entity,
-	                                             called_from='PANEL_reload_all',
+	                                             caller='PANEL_reload_all',
 	                                             replies=True)
 	self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
@@ -254,7 +254,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		# show ALL notes when selecting a task
 		notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
 		                                             linked_entity['linked_entity'],
-		                                             called_from='NoteWidget.load_notes',
+		                                             caller='NoteWidget.load_notes',
 		                                             replies=True)
 	elif self.linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
@@ -262,7 +262,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	else:
 		notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
 		                                             self.linked_entity,
-		                                             called_from='NoteWidget.load_notes',
+		                                             caller='NoteWidget.load_notes',
 		                                             replies=True)
 ##	assert len(notes_old)==len(notes)
 

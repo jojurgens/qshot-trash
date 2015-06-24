@@ -71,12 +71,12 @@ def import_module(site, name, default_only=False):
 	return mod
 
 
-##def import_module2(name, called_from):
+##def import_module2(name, caller):
 ##	'''Import module of given name.
 ##
 ##	http://stackoverflow.com/questions/211100/pythons-import-doesnt-work-as-expected
 ##	'''
-##	called_from = os.path.dirname(called_from)
+##	caller = os.path.dirname(caller)
 ##	here = os.path.dirname(__file__)
 ##
 ##	if name in SITES[site] and not default_only:

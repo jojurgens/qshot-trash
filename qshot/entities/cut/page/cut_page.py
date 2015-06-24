@@ -129,7 +129,7 @@ class Page(shot_page.Page):
 		return ''
 
 
-	def load(self, filters=None, _caller=''):
+	def load(self, filters=None, caller=''):
 		if not self.currentEdl:
 			self.clear()
 			return

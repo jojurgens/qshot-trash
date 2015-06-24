@@ -67,12 +67,12 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
-			self.GRID.reload(_caller=caller, force_load=ids,
+			self.GRID.reload(caller=caller, force_load=ids,
 			                 emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
-		#	self.GRID.load(_caller=caller)
+		#	self.GRID.load(caller=caller)
 		self.note_widget.signal_note_saved.connect(request_reload)
 		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
 		self.note_widget.signal_note_closed.connect(request_reload)

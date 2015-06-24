@@ -781,7 +781,7 @@ class _PagesMenu(QtGui.QMenu):
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 	def setPage(self, pageType, project):
-		self._header._parent.setPage(pageType, project, called_from='PagesMenu')
+		self._header._parent.setPage(pageType, project, caller='PagesMenu')
 		self._header.pageLink_Pages.setChecked(True)
 
 

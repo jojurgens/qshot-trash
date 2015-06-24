@@ -479,7 +479,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					    ['step', 'is', steps]],
 					'operator': 'and'}}
 				_HELLO = 14
-				self.LOAD(tab.content.load, filters, clear=False, _caller='EntityTabWidget')
+				self.LOAD(tab.content.load, filters, clear=False, caller='EntityTabWidget')
 
 			elif tab_name == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
@@ -528,7 +528,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			filters = {'conditions': {
 				'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
-			##				visi	ble_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
+			##				visi	ble_tab.content.load(filters, clear=False, caller='EntityTabWidget')
 			_HELLO = 17
 			LOAD('Sequence', what, data,
 				 projectname=self.SUBTAB_ARGS['projectname'],
@@ -681,7 +681,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			    'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 			    'operator': 'and'}}
 
-		self.content.loadManager.load(filters, clear=False, _caller='EntityTabWidget')
+		self.content.loadManager.load(filters, clear=False, caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def setGrouping(self, colName, parentEntityIds):
@@ -1035,7 +1035,7 @@ class LinkedShotsTab(EntityTab):
 		filters = {'conditions': {
 		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 		    'operator': 'and'}}
-		self.content.loadManager.load(filters, clear=False, _caller='LinkedShotsTab')
+		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
 
 
 class SeqList_on_AssPage(EntityTab):
@@ -1083,7 +1083,7 @@ class SeqList_on_AssPage(EntityTab):
 		filters = {'conditions': {'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
 		                          'operator': 'and'}}
 		self.content.loadManager.load(
-		    filters, clear=False, _caller='Linked_Asset_to_Seqs')
+		    filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 
 
@@ -1121,7 +1121,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
-		self.content.loadManager.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+		self.content.loadManager.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 class ShotList_on_AssPage(EntityTab):
 	_widget_namex = 'ShotList_on_AssPage'
@@ -1150,7 +1150,7 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
-		self.content.loadManager.load(filters, clear=False, _caller='ShotList_on_AssPage')
+		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
 
 
 

@@ -38,7 +38,7 @@ def create(entity=None, entity_type='', entity_id=None,
            error_callback=None,
            thumbnail_data=None,
            save_to_database=True,
-           called_from = ''):
+           caller = ''):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	if entity:
 		entity_type = entity['entity_type']
@@ -490,4 +490,4 @@ def clear_thumbnails(SELF, entities):
 	for rec in records:
 		rec._thumbnail = ''
 	table.commit()
-	SELF.GRID.reload(_caller='clear_thumbnails')
+	SELF.GRID.reload(caller='clear_thumbnails')

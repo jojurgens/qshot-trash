@@ -247,10 +247,10 @@ class PageManager(QtGui.QWidget):
 
 	def setPageXXX(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, processEvents=None,
-	             select_initial_entity=None, called_from=''):
+	             select_initial_entity=None, caller=''):
 		self.__debug('')
-		if called_from != 'MainWindow':
-			called_from
+		if caller != 'MainWindow':
+			caller
 
 		if isinstance(project, basestring):
 			raise TypeError('project')

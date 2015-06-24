@@ -3,9 +3,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 if 1:
 
-	def getSidebarFilters(self, called_from):
+	def getSidebarFilters(self, caller):
 		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
-		     % (self.config_page['page_type'], called_from))
+		     % (self.config_page['page_type'], caller))
 		self._info(m)
 		print m
 
@@ -91,9 +91,9 @@ if 1:
 		return {}
 
 
-	def Box_FilterRows__getCondition(self, called_from='?',
+	def Box_FilterRows__getCondition(self, caller='?',
 	                                 ignore=None, returnEmpty=False):
-		if called_from!='hasFilters':
+		if caller!='hasFilters':
 			self._info('')
 		values = self.getGuiValues()
 		entries = []
@@ -135,8 +135,8 @@ if 1:
 		                        'value': qth.getComboValue(self.f_tagstr)}
 		return values
 
-	def Box_Sm_ShotData__getCondition(self, called_from='?'):
-		condition = Box_FilterRows__getCondition(self, called_from,
+	def Box_Sm_ShotData__getCondition(self, caller='?'):
+		condition = Box_FilterRows__getCondition(self, caller,
 		                                         ignore=['textSearch','tagstr'],
 		                                         returnEmpty = True)
 		guiValues = self.getGuiValues()
@@ -183,7 +183,7 @@ if 1:
 		}
 		return data
 
-	def Box_SmVfx__getFiltersSHITBANG(self, called_from='?'):
+	def Box_SmVfx__getFiltersSHITBANG(self, caller='?'):
 		fittebjelke = self.getGuiValues()
 		mattepaint = fittebjelke['clauses'].pop('sm_mattepaint')
 		searchText = fittebjelke['clauses'].pop('sm_vfx')
@@ -204,8 +204,8 @@ if 1:
 
 		return entries
 
-	def Box_SmVfx__getCondition(self, called_from='?'):
-		entries = Box_SmVfx__getFiltersSHITBANG(self, called_from)
+	def Box_SmVfx__getCondition(self, caller='?'):
+		entries = Box_SmVfx__getFiltersSHITBANG(self, caller)
 
 		condition = {
 	        qshot.CONDITION_GROUP_OPERATOR: self.operator(),

@@ -41,7 +41,7 @@ class Page(shot_page.Page):
 	def _initialLoad(self):
 		"""Buggy cocksucker - load a lot of takes if no filters"""
 		if self.sidebar.has_filters():
-			self.load(None, _caller='TakePage._initialLoad()')
+			self.load(None, caller='TakePage._initialLoad()')
 
 
 ##	def _get_module(self, projectname, what):
@@ -69,7 +69,7 @@ class Page(shot_page.Page):
 			return qth.showMessageBox(self.widget, 'No shot selected')
 		take_actions.quick_create(shots[0], text,
 		                          lambda x: qth.showMessageBox(self.widget, x))
-		self.GRID.reload(_caller='cmd_quick_create')
+		self.GRID.reload(caller='cmd_quick_create')
 
 
 	def cmd_create(self): # deprecate

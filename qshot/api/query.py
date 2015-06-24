@@ -90,10 +90,10 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		for x in ('exclude_omitted', 'comments', 'sequences'):	
+		for x in ('exclude_omitted', 'comments', 'sequences'):
 			if x in kwargs:
 				raise qshot.ArgumentError('Deprecated argument: '+x)
-		if not kwargs.get('called_from'):
+		if not kwargs.get('caller'):
 			kwargs # 2.x unimportant
 		columns = columns or []
 		if column_names:
@@ -202,10 +202,10 @@ class QuerySet(object):
 		if entity_type=='Shot' and conditions:
 			sequences = None
 			for i, cond in enumerate(conditions['conditions']):
-				if cond.get('join_path') == 'sequence.Sequence':	
+				if cond.get('join_path') == 'sequence.Sequence':
 					sequences = cond['conditions'][2]
 					del(conditions['conditions'][i])
-			if all_seqs or sequences:	
+			if all_seqs or sequences:
 				self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
 
 		if linked:

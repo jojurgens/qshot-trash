@@ -466,7 +466,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, add_to_history=True, clear=False,
-	            processEvents=None, select_initial_entity=None, called_from='MainWindow'):
+	            processEvents=None, select_initial_entity=None, caller='MainWindow'):
 		kwargs = locals().copy(); del(kwargs['self'])
 		return self.pageLoader.setPage(**kwargs)
 
@@ -712,7 +712,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 			page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
-			page.load(called_from='jump_to')
+			page.load(caller='jump_to')
 			if args.get('shot_ids'):
 				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
 				                                           emit_selection_changed = True,
@@ -913,13 +913,13 @@ class PageLoader(object):
 
 
 	def setPage(self, pageType, project=None, setProject=True,
-	            called_from='PageLoader', addToHistory=True, **kwargs):
+	            caller='PageLoader', addToHistory=True, **kwargs):
 		"""Now, THIS is the way to do it"""
 		if pageType == 'Take': # merge june
 			pageType = 'Shot'
 			print 'TAKE PAGE NO WORKIE'
 
-		if called_from=='PagesMenu':
+		if caller=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:
 			self.w.gui.setCheckedLink(pageType, True)
@@ -934,7 +934,7 @@ class PageLoader(object):
 			currPage.sub_tabs._window.hide()
 		except:
 			pass
-		page = self.w.pages.setPageXXX(project, pageType, called_from=called_from, **kwargs)
+		page = self.w.pages.setPageXXX(project, pageType, caller=caller, **kwargs)
 
 		if addToHistory:
 			self._addToHistory(pageType, project)

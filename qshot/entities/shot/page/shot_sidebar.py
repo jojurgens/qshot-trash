@@ -422,10 +422,10 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 		values = super(Box_Sm_ShotData, self).getGuiValues()
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.Box_Sm_ShotData__getGuiValues(self, values)
-		
-	def getCondition(self, called_from='?'):
+
+	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_Sm_ShotData__getCondition(self, called_from)
+		return epl.Box_Sm_ShotData__getCondition(self, caller)
 
 	def applyBoxSettings(self): # Box_Sm_ShotData
 		settings = super(Box_Sm_ShotData, self).applyBoxSettings()
@@ -490,9 +490,9 @@ class Box_SmVfx(sidebar_box2.Box2):
 
 	def __load_and_filters(): pass
 
-	def getCondition(self, called_from='?'):
+	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SmVfx__getCondition(self, called_from)
+		return epl.Box_SmVfx__getCondition(self, caller)
 
 
 	def operator(self):
@@ -542,16 +542,16 @@ class Box_SmVfx(sidebar_box2.Box2):
 		    .value('widgets///'+self.objectName(), {})
 		if settings:
 			#clauses = dict((x[0], x[2]) for x in settings['clauses'])
-	
+
 			self.setOperator(settings.get('operator'), True)
 			self.setComparision(settings.get('comparision'), True)
-	
+
 			for name, (widget, default) in self.statefulWidgets.items():
 				if name in settings['clauses']:
 					qth.setValue(widget, settings['clauses'][name], True, True)
 				else:
 					qth.setValue(widget, default, True, True)
-	
+
 			if not blockSignals:
 				self.onChanged()
 				raise ArithmeticError('wasnt supposed to happen')
@@ -720,7 +720,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 
 	def __load_and_filters(): pass
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		raise Exception('get_filters')
 		filters = []
 		if self.date_filter:
@@ -759,7 +759,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 	def __settings(): pass
 
 	#@qshot.catch_errors
-	def saveBoxSettings(self, called_from=''): # SmQuickFilters
+	def saveBoxSettings(self, caller=''): # SmQuickFilters
 		return
 		values = {}
 		if self.date_filter:
@@ -780,7 +780,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 	@qshot.catch_errors
 	def applyBoxSettings(self): # SmQuickFilters
 		# This is called from sidebar after everything has been built, since we
-		# need the taskfilters box to exist	
+		# need the taskfilters box to exist
 		return
 		settings = self.boxSettings()
 		statuses = settings.get('status', [])

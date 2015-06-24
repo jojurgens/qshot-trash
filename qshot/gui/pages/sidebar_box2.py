@@ -60,7 +60,7 @@ class Box2(q.QFrame):
 	def __filters(): pass
 
 
-	def getCondition(self, called_from=''):
+	def getCondition(self, caller=''):
 		filters = self.getBoxFilters()
 		if not filters:
 			return {}
@@ -129,7 +129,7 @@ class Box2(q.QFrame):
 	def boxSettings(self): # rename
 		return self.qsettings().value('box2:'+self.objectName(), {})
 
-	def saveBoxSettings(self, called_from=''): # Box2
+	def saveBoxSettings(self, caller=''): # Box2
 		guiValues = self.getGuiValues()
 		qsettings = self.qsettings()
 		qsettings.setValue('box2:'+self.objectName(), guiValues)
@@ -279,9 +279,9 @@ class Box_FilterRows(Box2):
 				             'value': value}
 		return values
 
-	def getCondition(self, called_from='?', ignore=None, returnEmpty=False):
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getCondition(self, called_from,
+		return epl.Box_FilterRows__getCondition(self, caller,
 		                                    ignore=ignore, returnEmpty=returnEmpty)
 
 
@@ -328,7 +328,7 @@ class Box_FilterRows(Box2):
 		return combo
 
 	#@qshot.catch_errors
-##	def saveBoxSettings(self, called_from=''): # Box_FilterRows
+##	def saveBoxSettings(self, caller=''): # Box_FilterRows
 ##		self._debug2('')
 ##		data = {}
 ##		for entry in self.rows():

@@ -17,7 +17,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	         force=False,
 	         inject=None,
 		     maintain_selection=True,
-	         _caller='Assetfile-page',
+	         caller='Assetfile-page',
 	         step='',
 	         LOAD_ID = 'not implemented'):
 
@@ -47,7 +47,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		                    force=force,
 		                    inject=inject,
 		                    SECRET_ARGUMENT = 'GalleryLoadManager.load()',
-		                    _caller=_caller)
+		                    caller=caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 
@@ -155,10 +155,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         force=False,
 	         inject=None,
 		     maintain_selection=True,
-	         _caller='Assetfile-page',
+	         caller='Assetfile-page',
 	         step='',
 	         LOAD_ID = 'not implemented'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 		entities = self.loadManager.load(**args)
 
@@ -185,12 +185,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load(self.current_entities,
-		                      _caller='toolbar.signal_assetfile_filters_changed'))
+		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
 
-	def get_filters(self, called_from='?'):
-		#x = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		#x = self.get_standard_filters(caller)
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()
@@ -245,7 +245,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
 				                                    errors='strict',
-		                                            called_from='GalleryPage._on_received_drop > ')
+		                                            caller='GalleryPage._on_received_drop > ')
 		self.show_info_popup([message])
 
 		if self.step:

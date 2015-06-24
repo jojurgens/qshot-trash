@@ -75,14 +75,14 @@ def create(entity, dropped,
            verbosity = 3,
            start_time = None,
            refresh = False,
-           called_from = '',
+           caller = '',
            **kwargs):
 	#LOG(dropped)
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
 	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
-	called_from += 'qshot.api.gallery.create() > '
+	caller += 'qshot.api.gallery.create() > '
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
@@ -209,7 +209,7 @@ def create(entity, dropped,
 			                entity_id = record.id,
 			                source = thumbnail_source,
 				            fit = 'square',
-				            called_from = called_from,
+				            caller = caller,
 			                save_to_database = False)
 
 				if errors=='strict':

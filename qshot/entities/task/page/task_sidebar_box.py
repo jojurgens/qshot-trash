@@ -457,7 +457,7 @@ class DateBox(QtGui.QWidget):
 		self.signal_boxfilters2_changed.emit()
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		if not self.gui.enable_filters.isChecked():
 			return {}
 		start = self.gui.start.isChecked()
@@ -769,7 +769,7 @@ def get_gui_values(self):
 	return result
 
 
-def get_filters(self, called_from, **gui_values):
+def get_filters(self, caller, **gui_values):
 	gui_values = gui_values or get_gui_values(self)
 	f = gui_values.copy()
 

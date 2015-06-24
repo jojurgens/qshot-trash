@@ -250,8 +250,8 @@ class SideBar(sidebar.SideBar):
 		self.FILTERS_CHANGED('clear_filters', True)
 	"""
 
-	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
-		self._debug('called_from:'+called_from)
+	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False):#, changed_what):
+		self._debug('caller:'+caller)
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -275,27 +275,27 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# update the filter boxes
-		self._loadFilterBoxes(called_from, gui_values)
+		self._loadFilterBoxes(caller, gui_values)
 
 		self.loading = False
 		if resize_boxes_after_load:
 			self._set_box_height()
 
 
-	def get_filters(self, called_from='?', **gui_values):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?', **gui_values):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
-		if not isinstance(called_from, basestring):
-			raise TypeError('called_from')
+		if not isinstance(caller, basestring):
+			raise TypeError('caller')
 		self._info('%s-SideBar.get_filters() - called from: %s' \
-		             % (self.config_page['page_type'], called_from))
+		             % (self.config_page['page_type'], caller))
 
 		filters = self.get_standard_filters()
 		if filters.pop('custom_search_filter', None):
 			return filters
 
-		filth = tbox.get_filters(self, called_from, **gui_values)
+		filth = tbox.get_filters(self, caller, **gui_values)
 		return filth
 
 	def get_gui_values(self, prnt=False):
@@ -310,7 +310,7 @@ class SideBar(sidebar.SideBar):
 	def __gui_stuff(): pass
 
 
-	def _loadFilterBoxes(self, called_from, gui_values):
+	def _loadFilterBoxes(self, caller, gui_values):
 		"""Update contents of filterboxes after selection has been changed in one
 		of them. This will update all boxes *except* the one that was changed."""
 		# MEGA TODO: Use thread
@@ -320,7 +320,7 @@ class SideBar(sidebar.SideBar):
 				return
 			if isinstance(self.boxes[k], tbox.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
-			   and called_from != k:
+			   and caller != k:
 				self.boxes[k].load(gui_values)
 		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 

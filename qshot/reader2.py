@@ -82,7 +82,7 @@ if 1:
 			result = read3.find_shots(project = projectname,
 			                               joinedload = joinedload,
 			                               step = step,
-			                               called_from = caller,
+			                               caller = caller,
 			                               #LOAD_ID = LOAD_ID,
 			                               **filters)
 		# SEQUENCE
@@ -245,7 +245,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	             ids = ','.join(map(str, ids)))
 	tm = time.time()
 	tasks = api_find.execute_query(query,
-	                               called_from='reader._fetch_linked_tasks #348239')
+	                               caller='reader._fetch_linked_tasks #348239')
 	if CONFIG.debug['print_query_timing']:
 		print '    LINKED TASK QUERY', round(time.time()-tm, 3)
 

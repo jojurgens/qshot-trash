@@ -23,7 +23,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
 			                                  blockSignals=True)
 		toolbar.signal_reload_grid.connect(lambda: \
-		                    self.load(_caller='button'))
+		                    self.load(caller='button'))
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(self.page.cmd_create)
 		return toolbar

@@ -1,6 +1,6 @@
 from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
-from qshot.lib.dicts import odict	
+from qshot.lib.dicts import odict
 
 import qshot._config as CONFIG
 
@@ -46,8 +46,8 @@ class SideBar(SideBar):
 ##			    self.boxes[name].listWidget.clearSelection)
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 		def make_condition(clauses):

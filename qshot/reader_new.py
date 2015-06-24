@@ -356,7 +356,7 @@ def find_shots(conditions = None,
 	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            called_from = kwargs['called_from'],
+	            caller = caller,
 	            joinedload = joinedload)
 
 	# do query

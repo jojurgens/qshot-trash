@@ -23,7 +23,7 @@ _NO_VALUE = _qshot.NO_VALUE
 _DEFAULT_EXPIRE = True
 
 def fancyfind(*args, **kwargs):
-	kwargs.setdefault('called_from', 'fancyfind')
+	kwargs.setdefault('caller', 'fancyfind')
 	return find(*args, **kwargs)
 
 
@@ -65,7 +65,7 @@ def find(entity_type,
          # what to return
          load_id        = None,
          extract_thumbnails = None,
-         called_from = 'api.find',
+         caller = 'api.find',
 
          *expressions,
          **kwargs
@@ -633,7 +633,7 @@ def _connect():
 queries:
 reader._fetch_linked_tasks #348239
 """
-def execute_query(querystring, cursor=None, timing=None, called_from=''):
+def execute_query(querystring, cursor=None, timing=None, caller=''):
 	"""Execute a query using MySQLdb directly.
 	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
 	#print 'host', db.mysql_hostname

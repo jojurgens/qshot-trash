@@ -96,7 +96,7 @@ del(ICONS, FOLDER)
 
 class Fitte(sidebar.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('Fitte')
-	
+
 # Asset
 class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
@@ -143,8 +143,8 @@ class SideBar(sidebar.SideBar):
 		self.sidebar_filters_changed.emit()
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
