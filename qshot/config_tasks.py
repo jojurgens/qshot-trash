@@ -50,6 +50,8 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':
 			self.icon = _qicons2.actions.kill
+		elif code=='moved':
+			self.icon = _qicons2.actions.move_files
 		elif code=='audio_xsheet_error':
 			self.icon = _qicons2.qshot.audio_error
 		elif code=='audio_error':

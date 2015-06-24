@@ -1,5 +1,5 @@
 2.3.8
-2.3.8-v12
+2.3.8-v13
 api:xxx
 doc:2.3.8
 
@@ -8,6 +8,9 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
+* v13 - 2015-06-18 - Sync with 2.4-beta-10
+  Move versions (in addition to purge)
+  Scan/convert movie commands to clipBoard
 * v12 - 2015-06-18 - Sync with 2.4-beta-10
   Remove carl/eva cleanup comp hack
 * v11 - 2015-06-18 - Sync with 2.4-beta-10

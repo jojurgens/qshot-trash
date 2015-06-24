@@ -112,7 +112,8 @@ CONFIG = _(
          default = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
+                        'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt']
@@ -329,7 +330,8 @@ STATUS_CODES_NAMES = [
 
 	('test','Test'),
 	('purge','Purge'),
-	('purged','Purged')
+	('purged','Purged'),
+	('moved','Moved')
 ]
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------

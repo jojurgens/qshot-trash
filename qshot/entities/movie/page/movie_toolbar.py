@@ -1,3 +1,4 @@
+import os
 from qshot.entities.shot.page.shot_toolbar import *
 _LOGNAME = get_logname(__file__)
 
@@ -29,6 +30,9 @@ class ToolBar(ToolBar):
 		cmd = 'C:/Python26/python.exe ' + qshot.rootdir + '/api/movie.py ' + self.config_page['projectname']
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
 		bat.startfile()
 
 	def convert_quicktimes(self, *x):
@@ -39,4 +43,7 @@ class ToolBar(ToolBar):
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print cmd
 		print bat
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
 		bat.startfile()
