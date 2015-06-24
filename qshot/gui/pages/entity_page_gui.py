@@ -559,9 +559,9 @@ class EntityPage_Gui(object):
 
 		# PARENT GRID HACK
 		# if this has a parent grid, reroute requests for refresh to the parent
+		def releoelel(*x):
+			raise NotImplemented('sdksjkdjkskdjks')
 		if self._parentPage:
-			def releoelel(*x):
-				raise NotImplemented('sdksjkdjkskdjks')
 			toolbar.signal_reload_grid.connect(releoelel)
 			#toolbar.signal_reload_grid.connect(lambda: \
 			#                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))

@@ -87,7 +87,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 
 	projects = query.all()
 
-	if count_links:
+	if projects and count_links:
 		print 'PROJECT.FIND conutn disabled'
 		for p in projects:
 			for typ in ('sequence', 'shot', 'task'):
@@ -95,7 +95,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		p['count_user'] = 666 # huh?
 		pprojects = []
 		#for i, p in enumerate(projects):
-		pprojects = [p.extract() for p in projects]
+		#pprojects = [p.extract() for p in projects]
 
 ##		import qshot.api.cache as api_cache
 ##		pcache = ProjectCache()
@@ -107,4 +107,4 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 ##			p['count_user'] = cached_queries.count_user.get(p['id'], 0)
 
 
-	return pprojects
+	return [p.extract() for p in projects]

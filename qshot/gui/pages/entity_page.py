@@ -57,7 +57,6 @@ class LoadManager(object):
 		self.LOADS[self.loadId] = {'date': now,
 		                           'time': time.time()}
 
-
 		window = self.globalConfig['mainwindow_instance']
 		windowTitle = window.windowTitle().split(' #')[0]
 		window.setWindowTitle(windowTitle+' # '+self.loadId)
@@ -98,6 +97,7 @@ class LoadManager(object):
 		                           force=force,
 		                           inject=inject,
 		                           caller=caller,
+		                           MEGALOAD = MEGALOAD,
 		                           SECRET_ARGUMENT = SECRET_ARGUMENT,
 		                           limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
@@ -570,8 +570,8 @@ class EntityPage(object):
 		self.__log.debug('')
 		self._loadlog('EntityPage.getPageFilters')
 		caller += '/EntityPage.getPageFilters'
-		if self.GUI.sidebar:
-			return self.GUI.sidebar.getSidebarFilters(caller)
+		if self.sidebar:
+			return self.sidebar.getSidebarFilters(caller)
 		elif hasattr(self.GUI.toolBar, 'get_filters'):
 			return self.GUI.toolBar.get_filters(caller)
 
@@ -776,8 +776,8 @@ class EntityPage(object):
 
 
 	def custom_filter(self):
-		if self.GUI.sidebar and hasattr(self.sidebar, 'custom_search'):
-			return self.GUI.sidebar.custom_search.text()
+		if self.sidebar and hasattr(self.sidebar, 'custom_search'):
+			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
 		if ids:
@@ -785,7 +785,7 @@ class EntityPage(object):
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
-		bar = self.GUI.sidebar
+		bar = self.sidebar
 		bar.customSearch.setVisible(True)
 		#bar.customSearch.setVisible(False)
 		if selected:
@@ -1185,7 +1185,7 @@ class EntityPage(object):
 		   or self.config_page.get('auto_load123') is True:
 			self.loadManager.megaLoad(None, caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
-		if self.GUI.sidebar.hasFilters():
+		if self.sidebar and self.sidebar.hasFilters():
 			self.loadManager.megaLoad(None, caller='_initial_load() - hasFilters')
 			self.config_page['auto_load'] = -1 # deprecate?
 

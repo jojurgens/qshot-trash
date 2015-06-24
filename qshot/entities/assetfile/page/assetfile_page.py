@@ -19,7 +19,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step='',
-	         LOAD_ID = 'not implemented'):
+	         MEGALOAD = ''):
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
@@ -42,12 +42,12 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 				self.currentEntities = entities
 
 		conditions = self.buildQuery()
-		self.page.GRID.load(conditions,
-		                    clear=clear,
-		                    force=force,
-		                    inject=inject,
-		                    SECRET_ARGUMENT = 'GalleryLoadManager.load()',
-		                    caller=caller)
+		self.page.GRID.LOADER.load(conditions,
+		                           clear=clear,
+		                           force=force,
+		                           inject=inject,
+		                           SECRET_ARGUMENT = 'GalleryLoadManager.load()',
+		                           caller=caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 

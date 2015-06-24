@@ -39,7 +39,7 @@ class GridLoader(object):
 	         select_rows = None,
 	         emit_selection_changed = False,
 	         SECRET_ARGUMENT = '',
-	         LOAD_ID = None,
+	         MEGALOAD = None,
 	         limit = None):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
@@ -49,7 +49,6 @@ class GridLoader(object):
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
-		self.LOAD_ID = LOAD_ID or time.time() # eh...
 
 ##		if parent.auto_load and not filters:
 ##			# hack to ensure that this is only touched once, even if the changed
@@ -330,7 +329,7 @@ class GridLoader(object):
 		                                  filters,
 		                                  joinedload,
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
-		                                  LOAD_ID = self.LOAD_ID,
+		                                  #LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
 		                                  caller=caller,
 		                                  reader_call_balooba=reader_call_balooba)
@@ -345,6 +344,7 @@ class GridLoader(object):
 	           select_rows = None,
 	           busyCursor = True,
 	           emit_selection_changed = False,
+	           SECRET_ARGUMENT = '',
 	           limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear: Clear grid before reloading. Default ``False``.
@@ -356,7 +356,8 @@ class GridLoader(object):
 		"""
 		self._loadlog('')
 		parent = self.parent
-
+		if not SECRET_ARGUMENT:
+			SECRET_ARGUMENT
 		if busyCursor:
 			parent.view2().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
@@ -380,6 +381,7 @@ class GridLoader(object):
 
 		self.load(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
+		          SECRET_ARGUMENT = SECRET_ARGUMENT,
 		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
 			parent.view2().setCursor(Qt.ArrowCursor)
