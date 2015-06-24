@@ -76,7 +76,7 @@ class LoadManager(object):
 		self.load(MEGALOAD=self.loadId, *args, **kwargs)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-             caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
+	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'EntityPage.load > '
 
@@ -134,7 +134,7 @@ class LoadManager(object):
 			pass
 		self.page.sub_tabs.clearTabs()
 		self.page.sub_tabs.load(rows,
-			                   self.page.projectname, seqname='', what='')
+		                        self.page.projectname, seqname='', what='')
 
 		try:
 			self.page.sidePanel.load(rows)
@@ -166,8 +166,8 @@ class LoadManager(object):
 				    'id': sourcedata['asset_id']}
 
 		note_sidepanel_scratch.PANEL_load_notes(self.page.notePanel(),
-	                                            self.page.page_type,
-	                                            sourcedata)
+		                                        self.page.page_type,
+		                                        sourcedata)
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
 		self._loadlog('loadCutInfo')
@@ -198,7 +198,7 @@ class LoadManager(object):
 		page = self.page
 		if page.GUI.mainTabs.get('entityForm'):
 			page.GUI.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
-			                                 page.GRID.LOADER._current_filters)
+			                                                page.GRID.LOADER._current_filters)
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -300,6 +300,11 @@ class EntityPage(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+
+
+	#@property
+	#def _built(self):
+	#	return self._built___YES_YOU_FUCKER
 
 
 	def build(self):
@@ -549,7 +554,7 @@ class EntityPage(object):
 				# probably not built yet
 				return
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-			                                 self.GRID.LOADER._current_filters)
+			                                     self.GRID.LOADER._current_filters)
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
@@ -558,7 +563,7 @@ class EntityPage(object):
 	def clear_subtabs(self):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
-			self.GUI.sub_tabs.clear()
+			self.GUI.sub_tabs.clearTabs()
 
 
 	def getPageFilters(self, caller='?'):
@@ -586,8 +591,8 @@ class EntityPage(object):
 
 	def get_url_data(self, items=None):
 		return {
-			'project': self.projectname,
-			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
+		    'project': self.projectname,
+		    'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
 		}
 
 
@@ -613,7 +618,7 @@ class EntityPage(object):
 
 		if emit:
 			self.__log.debug("Page.get_sequences > emit got_sequences([%s])" \
-			              % len(self.sequences))
+			                 % len(self.sequences))
 			self.widget.signal_got_sequence_list.emit(self.sequences)
 
 		return self.sequences
@@ -779,7 +784,7 @@ class EntityPage(object):
 			print 'hide_rows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
-	                      if x['id'] not in selected_ids]
+		                  if x['id'] not in selected_ids]
 		bar = self.GUI.sidebar
 		bar.customSearch.setVisible(True)
 		#bar.customSearch.setVisible(False)
@@ -966,7 +971,7 @@ class EntityPage(object):
 			details_scratch._after_grid_selection_changed(self, view, rows)
 
 		elif self.config_page['main_area_tabs_for_fucks_sake']\
-		   or self.config_page['solan_sidebar_hack']:
+		     or self.config_page['solan_sidebar_hack']:
 			import qshot.gui.pages.details_scratch as details_scratch
 			#reload(details_scratch)
 			details_scratch._after_grid_selection_changed(self, view, rows)
@@ -1028,8 +1033,8 @@ class EntityPage(object):
 					return
 				# show message
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-					    % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
-					       sourcedata['code']), 3000)
+				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
+				                                           sourcedata['code']), 3000)
 				self.gridLoader.reload(caller='_on_received_drop')
 				return
 			else:
@@ -1111,7 +1116,7 @@ class EntityPage(object):
 			self.build()
 
 			_loggers.timing('Build', '%s %s' % (self.projectname,
-			                                  self.config_page['page_type']), tm)
+			                                    self.config_page['page_type']), tm)
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
@@ -1195,24 +1200,24 @@ class EntityPage(object):
 
 	def _setCustomTabOrder(self):
 		if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
-	       and self.page_type == 'Shot':
+		   and self.page_type == 'Shot':
 			self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
-		                            self.sidebar.boxes['seqlist'].content)
+			                        self.sidebar.boxes['seqlist'].content)
 			self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-		                            self.GRID.view())
+			                        self.GRID.view())
 			subTabWhat = self.sub_tabs.mainShitWidget()
 			if subTabWhat:
 				kuk = self.GRID.view()
 				fitte = self.sub_tabs.mainShitWidget()
 				self.widget.setTabOrder(self.GRID.view(),
-			                            self.sub_tabs.mainShitWidget())
+				                        self.sub_tabs.mainShitWidget())
 
 	def focused(self):
 		mainShit = self.sub_tabs.mainShitWidget()
 		if mainShit and mainShit.hasFocus():
 			return mainShit
 		elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
-	         and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+		     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
 			return self.sidebar.SEARCH_FIELD_UGLY_HACK
 		elif self.GRID.view().hasFocus():
 			return self.GRID.view()
@@ -1243,7 +1248,7 @@ class EntityPage(object):
 			message = err
 
 		QtGui.QMessageBox.critical(self.widget, title,  message,
-				                   QtGui.QMessageBox.Ok)
+		                           QtGui.QMessageBox.Ok)
 
 
 
@@ -1451,16 +1456,16 @@ class EntityPage(object):
 
 			if not rows:
 				QtGui.QMessageBox.warning(self.widget,
-								          'Angry man says:', 'Nothing selected.',
-								          QtGui.QMessageBox.Ok)
+				                          'Angry man says:', 'Nothing selected.',
+				                          QtGui.QMessageBox.Ok)
 				return
 
 		if len(rows) > 10:
 			reply = QtGui.QMessageBox.question(self.widget,
-		                        "That's a lot",
-			                    'Are you sure you want to open %i folders?' % len(rows),
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
+			                                   "That's a lot",
+			                                   'Are you sure you want to open %i folders?' % len(rows),
+			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			                                   QtGui.QMessageBox.No)
 			if reply==QtGui.QMessageBox.No:
 				return
 
@@ -1502,9 +1507,9 @@ class EntityPage(object):
 
 		if not paths:
 			QtGui.QMessageBox.critical(self.widget,
-						               'Can\'t do that!',
-						               'The root folder has not been set for any of the selected items',
-						               QtGui.QMessageBox.Ok)
+			                           'Can\'t do that!',
+			                           'The root folder has not been set for any of the selected items',
+			                           QtGui.QMessageBox.Ok)
 			return
 
 		missing = []
@@ -1518,8 +1523,8 @@ class EntityPage(object):
 
 		if missing:
 			QtGui.QMessageBox.critical(self.widget, u'Error',
-						               ('Could not find\n.%s') % '\n'.join(missing),
-						               QtGui.QMessageBox.Ok)
+			                           ('Could not find\n.%s') % '\n'.join(missing),
+			                           QtGui.QMessageBox.Ok)
 
 	def cmd_create(self):
 		def after_save(records):
@@ -1587,9 +1592,9 @@ class PageConfig(sdict):
 			#		gridConfig[k] = v
 
 		config_page.update({
-			'page_type':    owner.page_type,
-			'app_id':       owner._app_id,
-			'name':         owner._NAME,
+		    'page_type':    owner.page_type,
+		    'app_id':       owner._app_id,
+		    'name':         owner._NAME,
 		    #'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
 		    #                                if projectname else self.page_type),
 		    'project':      owner.project,
@@ -1604,7 +1609,7 @@ class PageConfig(sdict):
 
 		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
 			config_page[k] = gui_config.get_gui_config(config_page['page_type'],
-				                                       config_page['project'], k)
+			                                           config_page['project'], k)
 
 		config_page['classes2'] = _DEFAULT_CLASSES.copy()
 		config_page['classes2'].update(self._config_overrides.get('classes', {}))
@@ -1657,12 +1662,12 @@ class PageConfig(sdict):
 				gridConfig[k] = v.get(owner.page_type, v['default'])
 			elif k not in gridConfig:
 				gridConfig[k] = \
-					config_page['page_type'] in gui_config.grids[k]
+				    config_page['page_type'] in gui_config.grids[k]
 
 		#gridConfig = config_page['gridConfig']
 		if ('enableDragXXX' not in gridConfig and config_page['has_notes'])\
 		   or (self.project and self.project['code']=='solan2' \
-			   and self.page_type == 'Shot'):
+		       and self.page_type == 'Shot'):
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
 
