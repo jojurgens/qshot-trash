@@ -20,7 +20,7 @@ import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
-
+LOG = register_logger(get_logname(__file__)).debug
 RELOAD = CONFIG.debug['reload_notes']
 
 class Splitarooni(QtGui.QSplitter):
@@ -113,8 +113,6 @@ class NoteWidget(QtGui.QWidget):
 			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 				                          self.linked_entity['code']))
 
-		if RELOAD: reload(sidepanel_scratch)
-
 		view = self.GRID.view()
 		view.blockSignals(True)
 		view.clearSelection()
@@ -123,17 +121,86 @@ class NoteWidget(QtGui.QWidget):
 		self.edit_area.add_note()
 
 
-	def close_note(self):
-		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_close_note(self)
+	def closeNote(self):
+		#if RELOAD:reload(sidepanel_scratch);sidepanel_scratch.PANEL_close_note(self)
+		LOG('')
+		note = Note.find_one(Note.id==self.box._note_values['id'])
+		note.closed = True
+		note.commit()
+		self.reloadNotes(qshot.NO_VALUE)
+		if self.box._note_values:
+			if self.config_page.get('page_type') == 'Ticket':
+				self.topLevelWidget().currentPage().reload()
+			else:
+				self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+		else:
+			# probably last note closed
+			self.signal_note_closed.emit([], 'PANEL_close_note')
 
-	def open_note(self):
-		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_open_note(self)
 
-	def reload(self, current_note_id=None, caller_=''):
-		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_reload_all(self, current_note_id)
+	def openNote(self):
+		#if RELOAD:reload(sidepanel_scratch);sidepanel_scratch.PANEL_open_note(self)
+		LOG('')
+		note = Note.find_one(Note.id==self.box._note_values['id'])
+		note.closed = False
+		note.commit()
+		self.reloadNotes(note.id)
+		self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
+
+	def reloadNotes(self, current_note_id=None, caller_=''):
+		#if RELOAD:reload(sidepanel_scratch);sidepanel_scratch.self.reloadNotes(current_note_id)
+
+		LOG('')
+		if self.config_page['page_type']=='Note':
+			# reload Note SidePanel grid and select same same row, after saving Reply
+			import qshot.sql.model as m
+			current_note = m.Note.find_one(m.Note.id==current_note_id,
+				                           joinedload=['replies'])
+			self.GRID.load([current_note.extract()])
+			self.GRID.select_rows_by_id([current_note_id])
+			return
+		# just fetch all notes again
+		# tightly coupled hackshit
+		if current_note_id == -1:
+			'no_value break'
+		if current_note_id in (-1, qshot.NO_VALUE):
+			current_selection = self.GRID.view2().getSelected()
+			if current_selection:
+				current_note_id = current_selection[0].sourcedata['id']
+			else:
+				current_note_id = None
+
+	##	note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
+	##	linked_type, linked_id = None, None
+	##	if self.linked_entity['entity_type'] in ('Task','Asset');:
+	##	if self.config_page['page_type']=='Note':
+	##		self.signal _note_closed.emit()
+	##		return
+
+		if self.config_page.get('page_type') == 'Ticket':
+			return
+
+		notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                         self.linked_entity,
+			                                         caller='PANEL_reload_all',
+			                                         replies=True)
+		self.GRID.load(notes, select_row=False)#, filter_hack=True)
+
+		# 2014-10-03 - bugfix: reload form after attaching or replying
+		if self.GRID.ENTITY_LIST2:
+			notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
+			if notes:
+				self.box.load_note_in_form(notes[0])
+
+
+	def clearNotes(self):
+		LOG('')
+		self.GRID.ENTITY_LIST2 = None
+		self.GRID.view2().clear()
+		self.title_label.setText(' ')
+		self.box.set_create_note_mode(False)
+		self.box.hide()
+		self.box.clear()
 
 
 	def build(self):
@@ -141,7 +208,7 @@ class NoteWidget(QtGui.QWidget):
 		self._build_grid()
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
-		self.show_closed_notes_checkBox.clicked[bool].connect(self._show_hide_closed_notes)
+		self.show_closed_notes_checkBox.clicked[bool].connect(self.toggleShowClosedNotes)
 		self.show_closed_notes_checkBox.setFocusPolicy(Qt.NoFocus)
 
 		self.retainSpacingLayout = QtGui.QHBoxLayout()
@@ -294,8 +361,8 @@ class NoteWidget(QtGui.QWidget):
 ##					    border-radius: 6px;
 ##					}""")
 				for label, name, callback in [
-					('Open Note', 'reopen_note', DADDY.open_note),
-					('Close Note', 'close_note', DADDY.close_note),
+					('Open Note', 'reopen_note', DADDY.openNote),
+					('Close Note', 'close_note', DADDY.closeNote),
 					('Add Note', 'add_note', DADDY.add_note)]:
 					button = QtGui.QPushButton(label)
 					button.setFixedHeight(26)
@@ -345,7 +412,7 @@ class NoteWidget(QtGui.QWidget):
 ##		QtGui.QScrollArea(self)
 ##		kukfitte(box, self)
 		self.editAreaLayout.addWidget(noteEditArea)
-		noteEditArea.signal_request_reload.connect(self.reload)
+		noteEditArea.signal_request_reload.connect(self.reloadNotes)
 		return noteEditArea
 
 ##		box.signal_note_saved.connect(lambda: self.emit_signal(self.signal_note_saved))
@@ -437,7 +504,7 @@ class NoteWidget(QtGui.QWidget):
 			self.button_close_note.setVisible(not closed)
 			self.button_reopen_note.setVisible(closed)
 
-	def _show_hide_closed_notes(self, on_off):
+	def toggleShowClosedNotes(self, on_off):
 		if RELOAD:reload(sidepanel_scratch)
 		sidepanel_scratch .PANEL_show_hide_closed_notes(self, on_off)
 
@@ -448,7 +515,7 @@ class NoteWidget(QtGui.QWidget):
 		self.show_closed_notes_checkBox.setVisible(on_off)
 
 	def _on_reply_saved(self, note_id, reply_id, caller_=''):
-		self.reload(note_id, caller_='signal_reply_saved')
+		self.reloadNotes(note_id, caller_='signal_reply_saved')
 ##		self._after_parent_grid_selection_changed()
 
 	if CONFIG.SET_FOCUS_NOTE_GRID:
