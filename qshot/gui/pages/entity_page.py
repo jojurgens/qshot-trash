@@ -315,6 +315,7 @@ class EntityPage(object):
 		self.panels = self.GUI.panels
 		self._init_slots_after_build()
 		self._afterBuild()
+		self._built = True
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
