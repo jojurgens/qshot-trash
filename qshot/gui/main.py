@@ -711,7 +711,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page.sidebar.clear()
 			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-			page.sidebar.boxes['seqlist'].content.select_items(seqs)
+			page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
 			page.load(called_from='jump_to')
 			if args.get('shot_ids'):
 				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],

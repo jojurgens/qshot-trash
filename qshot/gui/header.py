@@ -11,7 +11,7 @@ from qshot import Path
 ##import qshot.gui.misc as misc
 #from qshot.gui.main import *
 
-extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = 1
 SHOW_RESTARTBUTT = True
@@ -539,7 +539,7 @@ class StatusBarContents(object):
 		self.memory_thingy.hide()
 		self.qshot_version.hide()
 
-
+	@qshot.catch_errors2
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
 		tm = time.time()
 		if self.memory_thingy.isVisible():
