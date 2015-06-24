@@ -13,7 +13,7 @@ import qshot.gui.widgets.combos as combos
 import qshot.gui.widgets.statusCombo as statusCombo
 
 LABEL_WIDTH = 65 # move to config
-
+SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
 
 class UsersPerStepThread(QtCore.QThread):
 	gotit = QtCore.pyqtSignal(dict)
@@ -170,14 +170,18 @@ class TaskFilters(QtGui.QWidget):
 		values = []
 
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
-		clause_operator = self._MatchOptions.combo_comparison.currentText()
-		clause_operator = ['is_not','is'][clause_operator=='Status is']
+		if SHOW_COMBO_COMPARISION:
+			clause_operator = self._MatchOptions.combo_comparison.currentText()
+			clause_operator = ['is_not','is'][clause_operator=='Status is']
+		else:
+			clause_operator = 'is'
 
 		guishit = {
 	        'group_operator': operator,
-	        'clause_operator': clause_operator,
 	        'clauses': []
 	    }
+		if SHOW_COMBO_COMPARISION:
+			guishit['clause_operator'] = clause_operator,
 		shit = guishit['clauses']
 
 		conditions = []
@@ -514,6 +518,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 class _MatchOptions(QtGui.QWidget):
 	signal_matchOptionsChanged = QtCore.Signal()
+
 	def __init__(self, parent=None):
 		super(_MatchOptions, self).__init__(parent)
 		self.verticalLayout = QtGui.QVBoxLayout(self)
@@ -522,8 +527,8 @@ class _MatchOptions(QtGui.QWidget):
 		self.verticalLayout.addLayout(self.horizontalLayout_2)
 
 		self.label_2 = QtGui.QLabel(self)
-		self.label_2.setText("Match:")
-		self.verticalLayout.addWidget(self.label_2)
+		self.label_2.setText("Match Status:")
+		self.horizontalLayout_2.addWidget(self.label_2)
 
 		self.rb_groupOperator_all = QtGui.QRadioButton(self)
 		self.rb_groupOperator_all.setChecked(True)
@@ -532,17 +537,21 @@ class _MatchOptions(QtGui.QWidget):
 		self.rb_groupOperator_any = QtGui.QRadioButton(self)
 
 		self.horizontalLayout_2.addWidget(self.rb_groupOperator_any)
-		self.combo_comparison = QtGui.QComboBox(self)
 
-		self.combo_comparison.addItem('Status is')
-		self.combo_comparison.addItem('Status is not')
-		self.horizontalLayout_2.addWidget(self.combo_comparison)
+		if SHOW_COMBO_COMPARISION:
+			self.combo_comparison = QtGui.QComboBox(self)
+			self.combo_comparison.addItem('Status is')
+			self.combo_comparison.addItem('Status is not')
+			self.horizontalLayout_2.addWidget(self.combo_comparison)
+		else:
+			self.horizontalLayout_2.addItem(QtGui.QSpacerItem(1, 1,
+			        QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
 
 		self.rb_groupOperator_all.setText("All")
 		self.rb_groupOperator_all.setStatusTip('Find items matching ALL of the selected statuses')
 		self.rb_groupOperator_all.setToolTip(("Find items matching ALL of the selected statuses. "
 		                              "For example, if you search for items with Anim <i>On Hold</i> "
-		                              "and Light <i>In Progress</i>, you will only those "
+		                              "and Light <i>In Progress</i>, you will only get those "
 		                              "where both tasks have the selected statuses."))
 
 
@@ -554,12 +563,14 @@ class _MatchOptions(QtGui.QWidget):
 		                              "Anim is <i>On Hold</i>, as well as those where Light is "
 		                              "<i>In Progress</i>, regardless of what the other task's status is"))
 
-		self.combo_comparison.setToolTip("<b>is:</b> Find items matching the selected statuses. <br><b>is not:</b>  Find items NOT matching selected boxes.")
-		self.combo_comparison.setStatusTip("IS: Find items matching the selected statuses. IS NOT: Find items NOT matching selected boxes.")
+		if SHOW_COMBO_COMPARISION:
+			self.combo_comparison.setToolTip("<b>is:</b> Find items matching the selected statuses. <br><b>is not:</b>  Find items NOT matching selected boxes.")
+			self.combo_comparison.setStatusTip("IS: Find items matching the selected statuses. IS NOT: Find items NOT matching selected boxes.")
 
 		self.rb_groupOperator_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.rb_groupOperator_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
-		self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+		if SHOW_COMBO_COMPARISION:
+			self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 
 	def groupOperator(self):
 		return ['any','all'][self.rb_groupOperator_all.isChecked()]
@@ -572,15 +583,16 @@ class _MatchOptions(QtGui.QWidget):
 		else:
 			raise qshot.ArgumentError('setGroupOperator: %s'%value)
 
-	def clauseOperator(self):
-		value = qth.getValue(self.combo_comparison)
-		return ['is','is_not'][value=='Status is']
+	if SHOW_COMBO_COMPARISION:
+		def clauseOperator(self):
+			value = qth.getValue(self.combo_comparison)
+			return ['is','is_not'][value=='Status is']
 
-	def setClauseOperator(self, value, blockSignals=True):
-		if value in ('is','Status is'):
-			qth.setComboValue(self.combo_comparison, 0, blockSignals)
-		else:
-			qth.setComboValue(self.combo_comparison, 1, blockSignals)
+		def setClauseOperator(self, value, blockSignals=True):
+			if value in ('is','Status is'):
+				qth.setComboValue(self.combo_comparison, 0, blockSignals)
+			else:
+				qth.setComboValue(self.combo_comparison, 1, blockSignals)
 
 
 
