@@ -174,7 +174,7 @@ class Box_EntityList(Box2):
 		else:
 			raise Exception('failwhale')
 
-	def applyBoxSettings(self): # Box_SeqList nada
+	def applyBoxSettings(self): # Box_SeqList
 		settings = self.boxSettings()
 		if settings.get('selected'):
 			self.content.selectEntListShit(settings['selected'])

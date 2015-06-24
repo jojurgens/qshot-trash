@@ -11,7 +11,7 @@ if 1:
 
 ##		ID = int(time.time())
 ##		self.LOAD_IDS.append(time.time())
-##		filters = {'uid': ID, 
+##		filters = {'uid': ID,
 ##		           'custom_search_filter': False}
 
 		if self.customSearch.checkBox.isChecked():
@@ -22,7 +22,7 @@ if 1:
 			                   'conditions': [[key, 'is', value.split(',')]]}
 			}
 			return filters
-		
+
 		filters = {'conditions': {'conditions': []}}
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
@@ -33,7 +33,7 @@ if 1:
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].getCondition()
 			if linked_tasks:
-				filters['linked'] = {'Task': linked_tasks}	
+				filters['linked'] = {'Task': linked_tasks}
 
 # disabled StopMotion QuickFilters
 # Todo: Disable TaskBox while QuickFilters are active
@@ -58,16 +58,15 @@ if 1:
 		for code, box in self.boxes.items():
 			if code in ('tasks', ):
 				continue
-				
+
 			if code=='quickfilters':
 				print 'skip quickfilters'
 				continue
 			#if hasattr._boxType in ('entityList',):
-			conditions = box.getCondition('SideBar.getFiltersNEW') 
+			conditions = box.getCondition('SideBar.getFiltersNEW')
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
-			else:
-				print 'NO CONDITIONS', box.__class__.__name__
+
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
 		if filters['conditions'] == {'conditions': []}:
@@ -82,17 +81,17 @@ if 1:
 							cleaned.append(c2)#['conditions']#fliters['conditions']['conditions'].pop(i)
 					fliters['conditions']['conditions']	= cleaned
 		clean_condition(filters)
-					
+
 		qshot._pprintTooltip(self, filters, 'k920')
-	
+
 		if linked_tasks:
 			return filters
 		if filters['conditions']['conditions']:
 			return filters
 		return {}
-			
 
-	def Box_FilterRows__getCondition(self, called_from='?', 
+
+	def Box_FilterRows__getCondition(self, called_from='?',
 	                                 ignore=None, returnEmpty=False):
 		if called_from!='hasFilters':
 			self._info('')
@@ -111,7 +110,7 @@ if 1:
 	        'conditions': entries,
 		    '_hello': self.objectName()+'/e789'
 	    }
-		
+
 		if entries or returnEmpty:
 			return condition
 		else:
@@ -135,7 +134,7 @@ if 1:
 		                        'operator': 'contains',
 		                        'value': qth.getComboValue(self.f_tagstr)}
 		return values
-		
+
 	def Box_Sm_ShotData__getCondition(self, called_from='?'):
 		condition = Box_FilterRows__getCondition(self, called_from,
 		                                         ignore=['textSearch','tagstr'],
@@ -143,7 +142,7 @@ if 1:
 		guiValues = self.getGuiValues()
 		textSearch = guiValues['textSearch']
 		tagstr = guiValues['tagstr']
-		entries = [] 
+		entries = []
 		import qshot.gui.pages.details_config as dconfig
 
 		if textSearch:
@@ -155,12 +154,12 @@ if 1:
 				entries.append([code, 'contains', textSearch['value']])
 
 		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', 
+			entries.append(['tagstr', 'contains',
 			                qth.getComboValue(self.f_tagstr)])
 
 		condition['_hello'] = self.objectName()+'/e271'
-		condition['conditions'].extend(entries)	
-		
+		condition['conditions'].extend(entries)
+
 		if entries:
 			return condition
 		else:
@@ -201,10 +200,10 @@ if 1:
 			entries.append(['sm_vfx', 'contains', searchText])
 
 		if mattepaint:
-			entries.append(['sm_mattepaint','is',mattepaint])	
+			entries.append(['sm_mattepaint','is',mattepaint])
 
 		return entries
-	
+
 	def Box_SmVfx__getCondition(self, called_from='?'):
 		entries = Box_SmVfx__getFiltersSHITBANG(self, called_from)
 
@@ -213,7 +212,7 @@ if 1:
 	        qshot.CLAUSES: entries,
 		    '_hello': self.objectName()+'/e214'
 	    }
-		
+
 		if entries:
 			return condition
 		else:
