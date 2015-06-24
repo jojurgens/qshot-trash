@@ -860,7 +860,7 @@ class TabConfig(object):
 
 	# SidebarRight tabs
 	def _addNoteTab(self):
-		self.daddy.addLazyTab(NoteTab, 'Notes', 'Notes',
+		self.daddy.addLazyTab(NoteTab, 'NotePanelXYZ', 'Notes',
 		                      qicons2.qshot.Note.getQIcon())
 
 	def _addQTakeTab(self):
@@ -904,18 +904,14 @@ class SidebarRight(EntityTabWidget):
 
 			if config.get('has_notes'):
 				self.TABS.append(['Note', self._addNoteTab])
-				#self.note_widget = self.sidePanel.addNoteTab()
 
 			if config['has_movie'] and not config['is_subtab']:
 				self.TABS.append(['Movie', self._addMovieTab])
-				#self.sidePanel.addMovieTab()
 
 			if config.projectname in ('solan2','hakkebakke'):
 				self.TABS.append(['QTake', self._addQTakeTab])
-				#self.sidePanel.addTakeTab()
 
-			#self.TABS.append(['Note', self.daddy._addNoteTab])
-			self.TABS.append(['Fitte', self._addFitteTab])
+			self.TABS.append(['AnalSverd', self._addFitteTab])
 
 
 	def _getTabConfig(self):
@@ -996,7 +992,8 @@ class NoteTab(EntityTab):
 		if CONFIG.debug['reload_notes']:
 			reload(note_sidepanel_scratch)#
 		if not sourcedata:
-			note_sidepanel_scratch.PANEL_clear(self.page.note_widget)
+			self.page.notePanel().clearNotes()
+##			note_sidepanel_scratch.PANEL_clear(self.page.note_widget)
 			return
 
 		#self.__log.info('call load on NotePanel')
@@ -1018,6 +1015,10 @@ class NoteTab(EntityTab):
 	                                            sourcedata[0])
 
 
+	def clear(self):
+		#self.__debug('clear notes')
+		if self._built:# bug737 lazy showEvent buyild not working
+			self.content.clearNotes()
 
 # dont need this class
 class LinkedShotsTab(EntityTab):

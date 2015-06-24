@@ -141,7 +141,8 @@ class LoadManager(object):
 		if CONFIG.debug['reload_notes']:
 			reload(note_sidepanel_scratch)#
 		if not sourcedata:
-			note_sidepanel_scratch.PANEL_clear(self.page.note_widget)
+			self.page.notePanel().clearNotes()
+##			note_sidepanel_scratch.PANEL_clear(self.page.notePanel())
 			return
 
 		self.__log.info('call load on NotePanel')
@@ -158,7 +159,7 @@ class LoadManager(object):
 				    'entity_type': 'Asset',
 				    'id': sourcedata['asset_id']}
 
-		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
+		note_sidepanel_scratch.PANEL_load_notes(self.page.notePanel(),
 	                                            self.page.page_type,
 	                                            sourcedata)
 	def loadCutInfo(self, sourcedata):
@@ -303,7 +304,6 @@ class EntityPage(object):
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
 		self.sidePanel = self.GUI.sidePanel
-		self.note_widget = self.GUI.note_widget
 		self.sidebar = self.GUI.sidebar
 		self.details = self.GUI.details
 		self.panels = self.GUI.panels
@@ -334,8 +334,8 @@ class EntityPage(object):
 
 	def allThemPanels(self):
 		panels = {}
-		if self.GUI.note_widget:
-			panels['Note'] = self.GUI.note_widget
+		if self.notePanel():
+			panels['Note'] = self.notePanel()
 		if self.sidebar:
 			panels['sideBar'] = self.sidebar
 		if self.GUI.sidePanel:
@@ -844,8 +844,8 @@ class EntityPage(object):
 			self.GUI.mainTabs['entityForm'].clear()
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
-		if self.note_widget:
-			self.note_widget.clear()
+		if self.notePanel():
+			self.notePanel().clearNotes()
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
@@ -938,7 +938,7 @@ class EntityPage(object):
 		if rows:
 			sourcedata = rows[0].sourcedata
 
-		if self.GUI.note_widget and self.GUI.note_widget.width() > 10:
+		if self.notePanel() and self.notePanel().width() > 10:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			self.loadManager.loadNotes(sourcedata)
 
@@ -1052,8 +1052,8 @@ class EntityPage(object):
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
-		   and self.GUI.note_widget:
-			self.GUI.note_widget._on_hotkey_pressed(hotkey)
+		   and self.notePanel():
+			self.notePanel()._on_hotkey_pressed(hotkey)
 
 
 
@@ -1243,10 +1243,10 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hasattr(self, 'note_widget') \
+		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible when pressing Control-N
-			self.GUI.note_widget._on_hotkey_pressed(hotkey)
+			self.notePanel()._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
 				self.sidebar.clear_custom_search()
@@ -1528,6 +1528,13 @@ class EntityPage(object):
 		self.GUI.page_layout.sidebar_widget.search_lineedit_UGLY.setFocus()
 
 	selectedEntities = get_selected_entities
+
+	def notePanel(self):
+		if self.GUI.sidePanel:
+			panel = self.GUI.sidePanel.tabs.get('NotePanelXYZ')
+			if panel:
+				if 'LazyWidget' not in str(panel):
+					return panel.content
 
 
 from qshot.lib.dicts import sdict

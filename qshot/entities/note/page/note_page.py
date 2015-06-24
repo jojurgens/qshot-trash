@@ -13,13 +13,15 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	#@qshot.catch_errors
 	def build(self):
 		super(EntityPage_Gui, self).build()
+
 ##		try:
 ##			super(EntityPage_Gui, self).build()
 ##		except:
 ##			qth.showMessageBox(self.widget,
 ##			                   'Note Page is broken in 2.4 beta. Sorry')
 ##			return
-		self.note_widget._set_show_closed_notes_visibility(False)
+		self._notePanel = self.page.notePanel()
+		self._notePanel._set_show_closed_notes_visibility(False)
 
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
@@ -62,8 +64,8 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		quick hack to get the NodeSideBar to work with the minuimum of fuzz on the
 		main Note page.'''
 		super(Page, self)._build_note_panel()
-		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
-		self.note_widget._set_show_closed_notes_visibility(False)
+		self._notePanel.GRID.CONTROLLER.gridView.hide() # need a method for this
+		self._notePanel._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
@@ -73,11 +75,11 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
 		#	self.GRID.load(caller=caller)
-		self.note_widget.signal_note_saved.connect(request_reload)
-		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
-		self.note_widget.signal_note_closed.connect(request_reload)
-		self.note_widget.signal_note_opened.connect(request_reload)
-		return self.note_widget
+		self._notePanel.signal_note_saved.connect(request_reload)
+		self._notePanel.GRID.HACK_SHOW_CLOSED_NOTES = True
+		self._notePanel.signal_note_closed.connect(request_reload)
+		self._notePanel.signal_note_opened.connect(request_reload)
+		return self._notePanel
 
 	def _set_toolbar(self):#, width=None, height=None):
 		#self.__debug('')
@@ -153,9 +155,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
 		if rows:
-			self.note_widget.GRID.load_notes([rows[-1]['sourcedata']])
+			self._notePanel.GRID.load_notes([rows[-1]['sourcedata']])
 		else:
-			self.note_widget.GRID.load_notes([])
+			self._notePanel.GRID.load_notes([])
 
 
 
