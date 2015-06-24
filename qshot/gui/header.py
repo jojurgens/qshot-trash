@@ -428,26 +428,26 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
-		self.logoButton.setIcon(qicons.icons.rails_unicorn.QIcon)
 
-##		if 'pelle' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
-##		elif 'knutsen' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
-##		elif 'solan' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
-##		elif 'hakkebakke' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
-##		elif 'rulletrappen' == project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
-##		elif project['code'] == 'big_buck_bunny':
-##			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
-##		elif project['code'] in ('all','assetlib','assetlib_demo'):
-##			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
-##		elif 'kongsberg' in project['code']:
-##			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
-##		else:
-##			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+		if 'pelle' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
+		elif 'knutsen' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
+		elif 'solan' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif 'hakkebakke' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
+		elif 'rulletrappen' == project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
+		elif project['code'] == 'big_buck_bunny':
+			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
+		elif project['code'] in ('all','assetlib','assetlib_demo'):
+			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
+		elif 'kongsberg' in project['code']:
+			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
+		else:
+			#self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 		if SOLAN_KNUTSEN_HEADERCOLOR:
 			if project['code'] == 'solan2':
 				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')

@@ -1,4 +1,5 @@
 import qshot.entities.qgrid
+import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.page.note_columns as note_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 IS_DEV = True
@@ -11,7 +12,7 @@ class ColumnConfig(note_columns.ColumnConfig):
 			('id',            '',          'id',     False,   {'hidden': not IS_DEV}),
 
 			('status',        '',          'str',    False,    {'hidden': False,
-		                                                        'cellClass': note_columns.NoteIconCell,
+		                                                        'cellClass': note_cell.NoteIconCell,
 		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
 			('closed',        '',          'bool',    False,    {'hidden': True}),

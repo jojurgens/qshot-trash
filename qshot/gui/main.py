@@ -734,7 +734,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what=='page_selected':
 			if self.BUILDING_WINDOW:
-				# dont run this when gui is still being built
+##				# dont run this when gui is still being built
 				return
 			# todo: How does this work w page being built
 			page = self.currentPage()

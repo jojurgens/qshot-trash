@@ -103,7 +103,7 @@ class SideBar(note_sidebar.SideBar):
 		self.iconButton.setIconSize(QtCore.QSize(110,110))
 		self.mainLayout.addWidget(self.iconButton)
 
-	def get_filters(self, caller='?'):
+	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters

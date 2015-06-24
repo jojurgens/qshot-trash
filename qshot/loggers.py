@@ -9,7 +9,7 @@ import qshot._config as CONFIG
 # calls, since every logging call entails X number of function calls.
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
-LOGGING = 1
+LOGGING = False
 
 # if LOGGING is False, we normally just use a placeholder lambda for the
 # different loggers. This saves us a function call or two for each log call.
