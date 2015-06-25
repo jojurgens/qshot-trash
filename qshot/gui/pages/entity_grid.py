@@ -298,7 +298,7 @@ class Grid(object):
 ##			view.selectRows(new_row_indexes)
 ##			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
-
+	@qshot.catch_errors2
 	def inject2(self, changed, load_id=None):
 		'''load_progressively inject thumbnail'''
 		if changed and changed[0][1] not in ('thumbnail',):
@@ -442,6 +442,7 @@ class Grid(object):
 		except:
 			pass
 
+	@qshot.catch_errors2
 	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.

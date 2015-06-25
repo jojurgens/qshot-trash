@@ -837,6 +837,10 @@ class Controller(QtCore.QObject):
 		for k, v in _loggers.TIMING['FilmStripCell'].items():
 			print k.ljust(12,'.')+str(v)
 		print '\nRows:'
-		print 'rowdata.copy', _loggers.TIMING['qgrid.data']['rowdata.copy']
-		print 'init Cell   ', _loggers.TIMING['qgrid.data']['init Cell']
-		print 'row total   ', _loggers.TIMING['qgrid.data']['row total']
+		print 'rowdata.copy',         _loggers.TIMING['qgrid.data']['rowdata.copy']
+		print 'initial init Cell   ', _loggers.TIMING['qgrid.data']['initial init Cell']
+		print 'delayed init Cell   ', _loggers.TIMING['qgrid.data']['delayed init Cell']
+
+		print 'initial cellCount   ', _loggers.TIMING['qgrid.data']['initial cellCount']
+		print 'delayed cellCount   ', _loggers.TIMING['qgrid.data']['delayed cellCount']
+		print 'row total   ',         _loggers.TIMING['qgrid.data']['row total']

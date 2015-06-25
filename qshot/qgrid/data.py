@@ -383,10 +383,11 @@ class DisplayData(QtCore.QObject):
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
 			if SPEEDY_GONZALES:
-				row[cn] = PLACEHOLDER
+				row.__dict__[cn] = PLACEHOLDER
 				row._lazyColumns[cn] = {'class': cellClass,
 								        'rowNum': i,
 								        'key': cn,
+
 								        'rowSourceData': rowdata,
 								        '_columnConfig': columnConfig,
 								        'columnConfig': columnConfig,
@@ -402,7 +403,8 @@ class DisplayData(QtCore.QObject):
 				                    sourceData = self.sourceData,
 				                    controller = self.controller)
 
-			TIMING['init Cell'] += time.time()-tm
+			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
+			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
 
 		for v in rowdata.values():
 			if isinstance(v, Cell):
