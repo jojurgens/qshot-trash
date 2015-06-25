@@ -88,6 +88,8 @@ class Status(sdict):
 			self.icon = _qicons2.tasks.cleanup_12
 		elif code == 'deflickered':
 			self.icon = _qicons2.qshot.focus
+		elif code == 'autocrop':
+			self.icon = _qicons2.actions.crop_darkbg
 		else:
 			self.icon = icon or _status_icons(code)
 

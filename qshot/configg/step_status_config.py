@@ -116,8 +116,8 @@ CONFIG = _(
                         'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
-             sm_crop = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'use_cleanup', 'deflickered', 'omt', 'hld', 'unknown']
+             Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
+             sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -333,6 +333,7 @@ STATUS_CODES_NAMES = [
 	('unknown','Unknown'),
 	('use_cleanup','Use Cleanup'),
 	('deflickered','Deflickered'),
+	('autocrop','AutoCrop'),
 	('purge','Purge'),
 	('purged','Purged'),
 	('moved','Moved')

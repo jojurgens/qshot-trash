@@ -526,7 +526,7 @@ class Box_SolanOffline(Box_FilterRows):
 	def entries(self):
 		isIsNot = ['is','is_not']
 		entries = [
-		    ['sm_crop',   'Crop/Pushin',  isIsNot, ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'deflickered', 'unknown']],
+		    ['sm_crop',   'Offline',      isIsNot, ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']],
 		    ['lut',       'Lut',          isIsNot, ['Exterior','Interior','Night']],
 		    ['sm_anim2',  'Anim 2',       isIsNot, ['yes','no']],
 		    ['sm_take_count',  'Take Count',  isIsNot, ['1','2','3','4']],
