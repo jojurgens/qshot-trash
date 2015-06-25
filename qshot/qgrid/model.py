@@ -62,7 +62,7 @@ if TIMING:
 		return time.time()
 
 class TreeItem(object):
-	def __init__(self, data, parent=None, root=False):
+	def __init__(self, data, parent=None, root=False, displayData=None):
 		#self.log2(loc=locals())
 		if not data:
 			raise TypeError('data not specified') # not touched
@@ -72,10 +72,33 @@ class TreeItem(object):
 		self.parentItem = parent
 		self.itemData = data
 		self.childItems = []
+		self.DATA = displayData
 
 		self._asDict_ = {}
 		self._sourceData_ = {}
 
+	def replacePlaceHolderCell(self, rowNum, colNum):
+		tm = time.time()
+		row = self.DATA.rows[rowNum]
+		c = row.LAZY[colNum]
+		cellClass = c['class']
+##				cell = cellClass(i, cn, rowdata, columnConfig,
+##				                    gridConfig = self.gridConfig,
+##				                    requestRefreshCallback = self.requestRefreshCallback,
+##				                    sourceData = self.sourceData,
+##				                    controller = self.controller)
+		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+                         c['columnConfig'],
+                         gridConfig = c['gridConfig'],
+                         requestRefreshCallback = c['requestRefreshCallback'],
+                         sourceData = c['sourceData'],
+                         controller = c['controller'])
+		row[c['key']] = cell
+		data = cell
+		self.itemData[colNum] = cell
+		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
+		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
+		return cell
 
 	def get(self, colname):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
@@ -211,7 +234,7 @@ class TreeItem(object):
 
 		for row in range(count):
 			data = [None for v in range(columnCount)]
-			item = TreeItem(data, self)
+			item = TreeItem(data, self, displayData=self.DATA)
 			self.childItems.insert(position, item)
 
 		return True
@@ -331,25 +354,26 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		data = item.data(colNum)
-		if qsconfig.LAZY_CELLS:
-			if isinstance(data, qshot.qgrid.data.PlaceHolderCell):
-				row = self.DATA.rows[index.row()]
-				c = row.LAZY[colNum]
-				cellClass = c['class']
-##				cell = cellClass(i, cn, rowdata, columnConfig,
-##				                    gridConfig = self.gridConfig,
-##				                    requestRefreshCallback = self.requestRefreshCallback,
-##				                    sourceData = self.sourceData,
-##				                    controller = self.controller)
-				cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-				                 c['columnConfig'],
-				                 gridConfig = c['gridConfig'],
-				                 requestRefreshCallback = c['requestRefreshCallback'],
-				                 sourceData = c['sourceData'],
-				                 controller = c['controller'])
-				row[c['key']] = cell
-				data = cell
-				item.itemData[colNum] = cell
+		if qsconfig.LAZY_CELLS and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
+			data = item.replacePlaceHolderCell(index.row(), index.column())
+
+##				row = self.DATA.rows[index.row()]
+##				c = row.LAZY[colNum]
+##				cellClass = c['class']
+####				cell = cellClass(i, cn, rowdata, columnConfig,
+####				                    gridConfig = self.gridConfig,
+####				                    requestRefreshCallback = self.requestRefreshCallback,
+####				                    sourceData = self.sourceData,
+####				                    controller = self.controller)
+##				cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+##				                 c['columnConfig'],
+##				                 gridConfig = c['gridConfig'],
+##				                 requestRefreshCallback = c['requestRefreshCallback'],
+##				                 sourceData = c['sourceData'],
+##				                 controller = c['controller'])
+##				row[c['key']] = cell
+##				data = cell
+##				item.itemData[colNum] = cell
 
 		if not data:
 			if role == Qt.DisplayRole:
@@ -996,7 +1020,7 @@ class TreeModel(TreeModelCore):
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
-		self.rootItem = TreeItem(headers, root=True)
+		self.rootItem = TreeItem(headers, root=True, displayData=data)
 		self.setupModelData(caller)
 
 
