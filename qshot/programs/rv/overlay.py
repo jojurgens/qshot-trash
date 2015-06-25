@@ -184,7 +184,7 @@ class Huds(object):
 					k, label = k
 				else:
 					label = k.capitalize()
-				d[label] = self.entity.get(k, '').replace("Morten.S","Morten")
+				d[label] = (self.entity.get(k) or '').replace("Morten.S","Morten")
 			return self.compile('hud_bottom_right', d)
 		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
 

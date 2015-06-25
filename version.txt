@@ -1,5 +1,5 @@
 2.3.9
-2.3.9-a1
+2.3.9-beta-1
 api:xxx
 doc:2.3.8
 
@@ -8,6 +8,19 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
+* v13 - 2015-06-18 - Sync with 2.4-beta-10
+  Move versions (in addition to purge)
+  Scan/convert movie commands to clipBoard
+* v12 - 2015-06-18 - Sync with 2.4-beta-10
+  Remove carl/eva cleanup comp hack
+* v11 - 2015-06-18 - Sync with 2.4-beta-10
+  Was setting sys.path to qshot-dev, so rollbar failed
+* v11 - 2015-06-16 - Sync with 2.4-beta-10
+  Odd er et Egg
+* v9 - 2015-06-16 - Sync with 2.4-beta-10
+  - Rollbar on all
+  - Copy Submit batch Quicktime to QClipBoard
+  - Published
 * v8 - 2015-06-08
   - Use Nuke 9/3 chunks for denoise
 * v7 - 2015-06-03

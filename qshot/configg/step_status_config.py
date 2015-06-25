@@ -112,7 +112,8 @@ CONFIG = _(
          default = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
+                        'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
@@ -197,6 +198,16 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+                      ),
+            status = _(Task = _TASK_STATUS_KNUTSEN)
+            ),
+
+        odd = _(
+            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+                               'shapes', 'rig', 'sim', 'setdress'),
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
+                               'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
@@ -322,7 +333,8 @@ STATUS_CODES_NAMES = [
 	('unknown','Unknown'),
 	('use_cleanup','Use Cleanup'),
 	('purge','Purge'),
-	('purged','Purged')
+	('purged','Purged'),
+	('moved','Moved')
 ]
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------

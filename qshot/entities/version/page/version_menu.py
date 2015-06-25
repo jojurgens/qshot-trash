@@ -28,8 +28,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            self.load_siblings,
 				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
+		self.makeAction("Move Files",
+	                    lambda *x: self.purgeMove('move'),
+	                    icon = qicons2.actions.move_files)
 		self.makeAction("Purge Files",
-	                    self.purge,
+	                    lambda *x: self.purgeMove('purge'),
 	                    icon = qicons2.actions.kill)
 		self.addSeparator()
 ##		self.makeAction('Rvio: Exr to jpg',
@@ -46,48 +49,74 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                     'shot_ids': shot_ids,
 		                                     'sequences': sequence_ids})
 
-	def purge(self, *x):
+
+	def purgeMove(self, action):
+		ids = [q.sourcedata['id'] for q in self.selected]
+		purgepy = qshot.rootdir + '/entities/version/purge.py'
+		command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
+
 		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
 		                            ('Are you absolutely sure about this?\n'
-		                             'The files will be REMOVED from the server!'),
+		                             'The files will be REMOVED from the main server!'),
 		                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                            QtGui.QMessageBox.No)
+
 		if reply==QtGui.QMessageBox.Yes:
-			ids = [q.sourcedata['id'] for q in self.selected]
-			purgepy = qshot.rootdir + '/entities/version/purge.py'
-			bat = Path('R:/purgatory/history/purge_versions.bat')
-			command = purgepy + ' ' + ' '.join(map(str, ids))
+			bat = Path('R:/purgatory/history/%s_versions.bat').append_date(now=True)
 			bat.write(command)
 			bat.startfile()
 
-			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(command)
-			#import os
-			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
-##			versions = [s.sourcedata for s in self.selected]
-##			commands = []
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(command)
+
+
+
+##	def move(self, *x):
+##		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
+##		                                   ('Are you absolutely sure about this?\n'
+##		                                    'The files will be REMOVED from the server!'),
+##		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                                   QtGui.QMessageBox.No)
+##		if reply==QtGui.QMessageBox.Yes:
+##			ids = [q.sourcedata['id'] for q in self.selected]
+##			purgepy = qshot.rootdir + '/entities/version/purge.py'
+##			command = purgepy + ' move '.join(map(str, ids))
+##
 ##			bat = Path('R:/purgatory/history/purge_versions.bat')
-##			bat = bat.append_date(now=True)
+##			bat.write(command)
+##			bat.startfile()
 ##
-##			for v in versions:
-##				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
-##				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
-##				sourcedir = Path(source).parent
-##				destdir = Path(dest).parent
-##				print source
-##				print dest
+##			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+##				clipboard = QtGui.QApplication.clipboard()
+##				clipboard.setText(command)
 ##
-####				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
-####				log = log.append_date().replace('--_','--').write('')
-####				log
-##				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
-##				                .format(**locals()))
-####				                '/E /LOG:"{log}"').format(**locals()))
-##			print '\n'.join(commands)
-##			bat.write('\n'.join(commands))
-##			import os
-##			os.system.startfile()
+##
+##			#import os
+##			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
+####			versions = [s.sourcedata for s in self.selected]
+####			commands = []
+####			bat = Path('R:/purgatory/history/purge_versions.bat')
+####			bat = bat.append_date(now=True)
+####
+####			for v in versions:
+####				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
+####				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
+####				sourcedir = Path(source).parent
+####				destdir = Path(dest).parent
+####				print source
+####				print dest
+####
+######				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
+######				log = log.append_date().replace('--_','--').write('')
+######				log
+####				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
+####				                .format(**locals()))
+######				                '/E /LOG:"{log}"').format(**locals()))
+####			print '\n'.join(commands)
+####			bat.write('\n'.join(commands))
+####			import os
+####			os.system.startfile()
 
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]

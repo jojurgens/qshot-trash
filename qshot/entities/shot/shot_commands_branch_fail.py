@@ -1,3 +1,4 @@
+import os
 
 def exportMovieWindow(shots, widget):
 	"""Launch the ExportMov window with given list of shots. If ``widget`` is given,
@@ -116,4 +117,12 @@ def batch_export_quicktime(shots, step):
 	command = '{pyfile} {projectname} {step} {shotnames} 1'.format(**locals())
 	from  qshot import Path
 	print command
+	try:
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			from qshot.qt import QtGui
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(command)
+	except:
+		pass
+
 	Path().tempfile(suffix='.bat').write(command).startfile()

@@ -41,23 +41,27 @@ RESULT_CODES = {
                    on the source or destination directories.
 """
 
-def purge_version(version):
+def purge_version(action, version):
 	tm = time.time()
+	actioned = action+'d'
 	qshot_version = __version__
 	try:
 		version = resolve('Version', version)
 	except:
 		print 'ERROR: Could not resolve version', version
 		return
-	if version.status in ('purged','missing'):
+	if version.status in ('purged','missing') and action != 'move':
 		print 'IGNORE: %s has status %s' % (version, version.status)
 		return
 
-	print 'PURGE', version
+	print ['PURGE','MOVE'][action=='move'], version
 
 	source = '%s/%s' % (version.path_root, version.path_base)
 	source = source.replace('\\','/')
-	dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
+	if action == 'move':
+		dest = source.replace('N:/', 'R:/moved/N/').replace('n:/', 'R:/moved/N/')
+	else:
+		dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
 
 ##	# hahaha, such a joke
 	if 'R:/purgatory/N/knutsen/R:/' in dest:
@@ -92,7 +96,8 @@ def purge_version(version):
 
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
 
-	go = os.system(command)
+	#go = os.system(command)
+	go = 1
 	if go==16:
 		return
 	#print 'RESULT: %i - %s' % (go, RESULT_CODES.get(go, '?'))
@@ -102,8 +107,8 @@ def purge_version(version):
 	tm = round(time.time()-tm, 3)
 	result_text = RESULT_CODES.get(go, '?')
 
-	name = 'Purged version %s/%s (%i files) - result: %i'\
-		% (version.projectname, version.code, len(files), go)
+	name = '%s version %s/%s (%i files) - result: %i'\
+		% (actioned.capitalize(), version.projectname, version.code, len(files), go)
 
 	text = ('Source: {sourcedir}\n'
 		    'Target: {destdir}\n'
@@ -115,10 +120,7 @@ def purge_version(version):
 ##	print name
 ##	print text
 
-	if go==16:
-		return False
-
-	activity = m.Activity(code = 'purged_version_%i' % version.id,
+	activity = m.Activity(code = actioned+'_version_%i' % version.id,
 		                  name = name,
 		                  project_id = version.project_id,
 		                  projectname = version.projectname,
@@ -130,9 +132,15 @@ def purge_version(version):
 		                          'qshot_version': qshot_version,
 		                          'result_code': go})
 	activity.add_to_session()
-	version.path_root = 'R:/purgatory/N/knutsen'
-	version.path_base = dest
-	version.status = 'purged'
+	if action=='move':
+		version.status = 'moved'
+		version.path_root = 'R:/moved/N/knutsen'
+		version.path_base = dest
+	else:
+		version.status = 'purged'
+		version.path_root = 'R:/purgatory/N/knutsen'
+
+	version.path_base = dest#.replace(version.path_root,'')
 	version.commit()
 
 def register_already_purged_version(version, qshot_version, dest, sourcedir, destdir):
@@ -147,6 +155,13 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 				                  'qshot_version': qshot_version,
 				                  'result_code': None})
 	activity.add_to_session()
+	
+			if action=='move':
+				version.status = 'moved'
+				version.path_root = 'R:/moved/N/knutsen'
+			else:
+				version.status = 'purged'
+				version.path_root = 'R:/purgatory/N/knutsen'
 	version.path_root = 'R:/purgatory/N/knutsen'
 	version.path_base = dest
 	version.status = 'purged'
@@ -154,7 +169,8 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 
 
 if __name__=='__main__':
-	ids = map(int, sys.argv[1:])
+	action = sys.argv[1]
+	ids = map(int, sys.argv[2:])
 	print __file__, ids
 	for id in ids:
-		purge_version(id)
+		purge_version(action, id)

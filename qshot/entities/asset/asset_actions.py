@@ -72,8 +72,11 @@ def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # mov
 			cmd = 'start "" "%s"\n' % rootdir
 			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
 
-			#clipboard = QtGui.QApplication.clipboard()
-			#clipboard.setText(cmd)
+			try:
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(cmd)
+			except:
+				pass
 
 			bat = Path().tempfile(suffix='.bat').write(cmd)
 			print bat
@@ -106,7 +109,8 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		return
 
 	for row in rows:
-		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], step))
+		assetdirs.append(assetpath.assetdir(asset['project_id'],
+		                                    asset['id'], step))
 # dont create sculpt folder
 ##		if task['step']=='model':
 ##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
@@ -122,7 +126,6 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 				files_exist.append(f)
 			else:
 				files_create.append(f)
-
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
