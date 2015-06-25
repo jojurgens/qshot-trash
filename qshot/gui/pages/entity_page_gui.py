@@ -26,7 +26,7 @@ import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages._stuff as _stuff
 LABELS = False
-
+SPACE = 0
 
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -45,8 +45,8 @@ class LazyWidget(QtGui.QWidget):
 			self.__log.debug('Finished build lazy widget')
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
-			self.setContentsMargins(0,0,0,0)
-			layout.setContentsMargins(0,0,0,0)
+			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			if isinstance(self.child_widget, QtGui.QWidget):
 				layout.addWidget(self.child_widget)
 			else:
@@ -66,7 +66,7 @@ class EntityPage_Gui(object):
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
 			setattr(self, k, getattr(page, k))
 
-		for k in ('sidePanel', 'note_widget','sidebar_right_tabwidget',
+		for k in ('sidePanel', 'sidebar_right_tabwidget',
 		          'toolBar','sub_tabs','sidebar','sidebar_right','details',
 		          'tab_details'):
 			setattr(self, k, None)
@@ -96,8 +96,11 @@ class EntityPage_Gui(object):
 				if subTabWhat:
 					kuk = self.GRID.view()
 					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
-					                        self.sub_tabs.mainShitWidget())
+					try:
+						self.widget.setTabOrder(self.GRID.view(),
+							                    self.sub_tabs.mainShitWidget())
+					except:
+						pass # fixme
 
 		def focused(self):
 			mainShit = self.sub_tabs.mainShitWidget()
@@ -112,8 +115,6 @@ class EntityPage_Gui(object):
 				mainShit = self.sub_tabs.mainShitWidget()
 				if mainShit and mainShit.hasFocus():
 					return self.sub_tabs.mainShitWidget()
-
-
 
 
 	def _import_module(self, what, default=None):
@@ -180,9 +181,9 @@ class EntityPage_Gui(object):
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake')\
 		   and not self.config_page['is_subtab']:
-			self.page_layout.shitTab.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
-			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
-			self.page_layout.shitTab.blockSignals(False)
+			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
+			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
+			self.page_layout.centerTabWidget.blockSignals(False)
 
 		config = self.config_page
 		pg = self.page_layout
@@ -193,11 +194,11 @@ class EntityPage_Gui(object):
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
-		if config['is_subtab']:
+		if config['is_subtab'] or config.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebar_widget.hide()
-			pg._widget_right.hide()
-			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
-			pg._splitter_center__bottom_frame.hide()
+			pg.mainSplitter_rightWidget.hide()
+			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
+			pg.centerSplitter_bottomWidget.hide()
 		else:
 			if config['has_sidebar']:
 				self.sidebar = self._build_sidebar()
@@ -207,11 +208,12 @@ class EntityPage_Gui(object):
 			if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 				self.sub_tabs = self._build_subtabs()
 			else:
-				pg._splitter_center__bottom_frame.hide()
+				pg.centerSplitter_bottomWidget.hide()
 
 			if (config['has_details']) \
 		       or config.get('has_notes') \
-			   or config.get('has_movie'):
+			   or config.get('has_movie')\
+			   and not config.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
@@ -243,28 +245,18 @@ class EntityPage_Gui(object):
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
-		self.sidePanel = SidebarRight(self)
-		self.page_layout._layout_right.setContentsMargins(5,0,0,0) # ltrb
-		self.page_layout._layout_right.addWidget(self.sidePanel)
+		import qshot.gui.pages.entity_tabs as entity_tabs
+		self.sidePanel = entity_tabs.SidebarRight(self.widget,
+		                                          {'config_page':self.config_page,
+		                                           'projectname': self.config_page['projectname'],
+		                                           'page_type': self.config_page['page_type'],
+		                                           'app_id': self.config_global['app_id'],
+		                                           'config_global': self.config_global},
+		                                          self)
+		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
+		self.page_layout.mainSplitter_rightLayout.addWidget(self.sidePanel)
 
 		config = self.config_page
-
-		if config['has_details']:
-			#self.sidePanel.addDetailsTab(self.details)
-			self.details = self._build_sidebar_details_form()
-			self.sidePanel.tabWidget.addTab(self.details,
-			                                qicons.gui.form.getQIcon(),
-			                                self.config_page['page_type'] + ' Details')
-
-		if config.get('has_notes'):
-			self.note_widget = self.sidePanel.addNoteTab()
-
-		if config['has_movie'] and not config['is_subtab']:
-			self.sidePanel.addMovieTab()
-
-		if self.projectname in ('solan2','hakkebakke'):
-			self.sidePanel.addTakeTab()
-
 		return self.sidePanel
 
 
@@ -302,15 +294,16 @@ class EntityPage_Gui(object):
 				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('deprecate _splitter_center__top_layout'))
 			else:
-				self.page_layout._splitter_center__top_frame.hide()
+				self.page_layout.centerSplitter_topWidget.hide()
 
 		if self.toolBar: # cocketi cock
-			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
+			self.page_layout.insertToolbar(self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			tab = self._addShitTab()
-		elif self.config_page.get('main_area_tabs_for_fucks_sake'):
+		elif self.config_page.get('main_area_tabs_for_fucks_sake')\
+		     and not self.config_page['is_subtab']:
 			tab = self._build_details_tab()
 		self._hide_stuff()
 
@@ -325,7 +318,7 @@ class EntityPage_Gui(object):
 		if not self.sidebar:
 			self.page_layout.sidebar_widget.hide()
 		if not self.sub_tabs:
-			self.page_layout._splitter_center__bottom_frame.hide()
+			self.page_layout.centerSplitter_bottomWidget.hide()
 
 
 	def _build_subtabs(self):
@@ -343,8 +336,9 @@ class EntityPage_Gui(object):
 			parent_widget.show()
 
 		tm = ttm()
-		parent_layout = self.page_layout._splitter_center__bottom_layout
-		parent_widget = self.page_layout._splitter_center__bottom_frame
+		pg = self.page_layout
+		parent_layout = self.page_layout.centerSplitter_bottomLayout
+		parent_widget = self.page_layout.centerSplitter_bottomWidget
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 
 			SUBTAB_ARGS = {'projectname': self.projectname,
@@ -395,13 +389,7 @@ class EntityPage_Gui(object):
 		b.menu.pasteLink.connect(
 		    lambda: self._command_delegator('pasteLink', {'caller': self}))
 
-		try:
-			# develop branch
-			saved_text = sidebar.get_saved_settings().get('text_search')
-		except:
-			# sidebar branch
-			saved_text = sidebar.sidebarSettings().get('text_search')
-
+		saved_text = sidebar.sidebarSettings().get('text_search')
 		if saved_text:
 			# todo 2015-06-02: completely wrong place for this to happen
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
@@ -515,7 +503,7 @@ class EntityPage_Gui(object):
 			widget.build()
 			widget.TAB_NAME = what
 			self.mainTabs[what] = None
-			widget.load()
+			widget.loadManager.load()
 			widget.widget.signal_after_view_selection_changed_DATA.connect(
 			    lambda hakkePage, view, slected: _updateTaskPanelOnSelectionChanged(self.page, slected))
 			return widget
@@ -536,12 +524,13 @@ class EntityPage_Gui(object):
 				# How can we know it hasnt been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.GRID.reload(_caller='_afterSwitchMainTab')
+					self.GRID.reload(caller='_afterSwitchMainTab')
 					self.tab_details.DIRTY = False
 		else:
-			lazyWidget = self.page_layout.shitTab.currentWidget()
+			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.build()
-		self.sub_tabs.clear()
+		if self.sub_tabs:
+			self.sub_tabs.clearTabs()
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -549,6 +538,7 @@ class EntityPage_Gui(object):
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,
+			                                 page = self.page,
 			                                 page_type = self.page_type,
 			                                 project = {'code': self.projectname},
 			                                 config_global = self.config_global,
@@ -558,6 +548,7 @@ class EntityPage_Gui(object):
 		else:
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget,
+			                      page = self.page,
 			                      config_page = self.config_page,
 			                      view_controller=self.CONTROLLER)# todo: self.classes
 
@@ -568,21 +559,25 @@ class EntityPage_Gui(object):
 
 		# PARENT GRID HACK
 		# if this has a parent grid, reroute requests for refresh to the parent
+		def releoelel(*x):
+			raise NotImplemented('sdksjkdjkskdjks')
 		if self._parentPage:
-			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+			toolbar.signal_reload_grid.connect(releoelel)
+			#toolbar.signal_reload_grid.connect(lambda: \
+			#                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
 			# temp reload hack - gota use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
-				toolbar.signal_reload_grid.connect(lambda: self.load())
+				toolbar.signal_reload_grid.connect(releoelel)
+				#toolbar.signal_reload_grid.connect(lambda: self.load())
 			else:
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
-				                                   self.GRID.reload(_caller='button', busyCursor=False))
+				                                   self.page.loadManager.reload(caller='button', busyCursor=False))
 
-		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
-		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
-		toolbar.signal_command.connect( lambda *x: self._command_delegator(*x))
+		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
+		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
+		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		return toolbar
 
 
@@ -609,7 +604,7 @@ class EntityPage_Gui(object):
 		"""
 		self.grid = self.GRID = module.Grid(**args)
 		self.GRID.add_view()
-		# sidebar: self.gridLoader = self.GRID.LOADER
+		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
 		self.CONTROLLER.signal_dataLoaded.connect(self.page.onControllerLoaded)
 
@@ -623,12 +618,6 @@ class EntityPage_Gui(object):
 				self._setCustomTabOrder()
 			except:
 				pass
-
-
-
-	def tear_off_grid(self, parent=None):
-		if parent:
-			parent.addWidget(self.view().parent())
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -647,10 +636,6 @@ class EntityPage_Gui(object):
 
 	def enable_toolbar(self):
 		self.widget.setCursor(Qt.ArrowCursor)
-
-	def tear_off_grid(self, parent=None):
-		if parent:
-			parent.addWidget(self.view().parent())
 
 
 	#---------------------------------------------------------------------------
@@ -738,13 +723,13 @@ class SolanAnimaticTab(QtGui.QWidget):
 		self.other_project = other_project
 		layout = QtGui.QVBoxLayout(self)
 		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 
 		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
 		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(0,0,0,0)
-		lay.setContentsMargins(0,0,0,0)
+		self.tearoff_widget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+		lay.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 
 		layout.addWidget(self.tearoff_widget)
 
@@ -760,7 +745,7 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page = self.parent_page.__class__(None, **args)
 			self.page.build()
 			self.page.tab_details._JUNIOR_SOLAN_HACK = True
-			for name in ('_splitter_center__bottom_frame', '_widget_right'):
+			for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
 				self.page.page_layout[name].hide()
 			self.page.sidebar.hide()
 			self.page.page_layout.sidebar_widget.hide()
@@ -789,110 +774,3 @@ class PageWrapper(object):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
 ##				relo ad(s cratch)
 ##				scratch.sync_selection(self, view, indexes)
-
-class SidebarRight(QtGui.QWidget):
-	def __init__(self, parent):
-		super(SidebarRight, self).__init__(parent.widget)
-		layout = QtGui.QVBoxLayout(self)
-		self.DADDY = parent
-		self.tabs = {}
-
-		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-		layout.setSpacing(0)
-
-		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-		rightTabs = TearOffableTabWidget(self,
-		                                 self.DADDY.objectName()+'/rightSidebarBaby',
-		                                 paintTearoffButton=False,
-		                                 parentLayout = layout,
-		                                 hideOnTearOff = self.DADDY.page_layout._widget_right)
-		#rightTabs.setTabPosition(QtGui.QTabWidget.East)
-		rightTabs.setDocumentMode(gui_config.look['documentMode'])
-		rightTabs.setStyleSheet('''{
-                border-top: 1px solid red;
-                border-right: 1px solid red;
-        }''')
-		CONFIG._set_tooltip(rightTabs, 'right side QTabWidget 023302')
-		layout.addWidget(rightTabs)
-
-##		def restoreNoteWidget(*x):
-##			#layout.addWidget(rightTabs)
-##			self.page_layout._widget_right.show()
-##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
-##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout._widget_right.show())
-		self.tabWidget = rightTabs
-		layout.addWidget(self.tabWidget)
-		#return layout, rightTabs
-
-
-	def addNoteTab(self):
-		'''Todo: Make this page and project dependent'''
-		#self.__log.debug('')
-		tm = ttm()
-		if self.DADDY.page_type == 'Cut':# 2.37 CutPage
-			# the cut page shows notes for shots
-			config_page = self.DADDY.config_page.copy()
-			config_page['page_type'] = 'Shot'
-		else:
-			config_page = self.DADDY.config_page
-
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		noteWidget = note_sidepanel.NoteWidget(self, config_page)
-		_loggers.timing('Build', 'note widget', tm)
-
-		if CONFIG2.note_space:
-			noteWidget.setContentsMargins(5,10,5,5) # ltrb
-		else:
-			noteWidget.setContentsMargins(5,5,5,5) # ltrb
-# / 2.3.8 conflict
-				# reparent the Note header thing to top of layout
-				#rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
-	##			notewidget.noteHeaderWidget.setFixedHeight(27)
-	##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-
-		self.tabWidget.addTab(noteWidget,
-		                      qicons.qshot.Note.getQIcon(),
-		                      'Notes')
-
-		noteWidget.tearoffButton.clicked.connect(self.tabWidget.tearOff)
-		self.tabs['Note']  = noteWidget
-		self.noteTab = noteWidget
-
-		# parent the note label to the top of the sidePanel, above the tabWidget
-		self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
-		noteWidget.noteHeaderWidget.setMinimumHeight(40)
-		noteWidget.noteHeaderWidget.setMaximumHeight(40)
-		noteWidget.setContentsMargins(0,0,0,0)
-		noteWidget.layout().setContentsMargins(0,0,0,0)
-		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
-		return noteWidget
-
-	def addMovieTab(self):
-		import qshot.entities.movie.page.movie_widgets as movie_widgets
-		self.movieTab = movie_widgets.MoviePanel()
-		self.tabWidget.addTab(self.movieTab,
-		                      qicons.filetypes.mov.getQIcon(),
-		                      'Movies')
-		self.tabs['Movie']  = self.movieTab
-
-	def addTakeTab(self):
-##		import qshot.ui.shotForm_sm_3_ui as shotForm
-##		widget = QtGui.QWidget(self)
-##		ui = shotForm.Ui_Form()
-##		ui.setupUi(widget)
-##		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 1')
-
-##		import qshot.ui.shotForm_sm_4_ui as shotForm
-##		self.shotTab = QtGui.QScrollArea(self)
-##		ui = shotForm.Ui_ScrollArea()
-##		ui.setupUi(self.shotTab)
-##		self.tabWidget.addTab(self.shotTab, qicons.film.camera_negative.getQIcon(), 'Shot 2')
-
-		import qshot.ui.take_panel_ui as take
-		self.takeTab = QtGui.QScrollArea(self)
-		ui = take.Ui_ScrollArea()
-		ui.setupUi(self.takeTab)
-		self.tabWidget.addTab(self.takeTab, qicons.qshot.take.getQIcon(), 'Takes')
-

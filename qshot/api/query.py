@@ -86,14 +86,14 @@ class QuerySet(object):
 	             project = None,
 	             all_seqs = False, # SHOT ONLY
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
-	             sequences = None,
 
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		if 'exclude_omitted' in kwargs or 'comments' in kwargs:
-			raise qshot.ArgumentError('Deprecated argument')
-		if not kwargs.get('called_from'):
+		for x in ('exclude_omitted', 'comments', 'sequences'):
+			if x in kwargs:
+				raise qshot.ArgumentError('Deprecated argument: '+x)
+		if not kwargs.get('caller'):
 			kwargs # 2.x unimportant
 		columns = columns or []
 		if column_names:
@@ -196,8 +196,17 @@ class QuerySet(object):
 		if kwargs.get('with_path'): # Assetlib hack
 			self.query = self.query.filter(m.Asset.path_root != None)
 
-		if entity_type=='Shot':
-			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
+		if all_seqs:
+			raise Exception('deprecated')
+
+		if entity_type=='Shot' and conditions:
+			sequences = None
+			for i, cond in enumerate(conditions['conditions']):
+				if cond.get('join_path') == 'sequence.Sequence':
+					sequences = cond['conditions'][2]
+					del(conditions['conditions'][i])
+			if all_seqs or sequences:
+				self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
 
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
@@ -275,6 +284,8 @@ class QuerySet(object):
 		return self
 
 	def add_project(self, project):
+		if project == 'HACK SHIT':
+			return self
 		clause = qh.make_project_clause(self.table, project)
 		self.query = self.query.filter(clause)
 		return self
@@ -319,7 +330,8 @@ class QuerySet(object):
 			else:
 				raise TypeError('sequences must be list of strings, ints or dicts')
 			sequences = None
-
+		if all_seqs:
+			all_seqs # breakpoint 2015-05-30
 		if not all_seqs:
 			CLS = self.table
 			if seq_ids:
@@ -572,7 +584,6 @@ class DateQuery(QuerySet):
 					q = q.filter(end > date+b)
 
 		self.query = q
-
 
 def get_days_in_month(year=None, month=None, offset=0):
 	'''Returns tuple of first and last day in given month. Offsets may be

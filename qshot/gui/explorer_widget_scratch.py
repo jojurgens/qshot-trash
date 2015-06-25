@@ -87,7 +87,7 @@ if 1:
 		return self.chdir(path, False)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
-	                 projectpaths=None, change_shot=True, step='', called_from=''):
+	                 projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(what)
 		d = data[0]
 		if d['path_root']:
@@ -125,7 +125,7 @@ if 1:
 		#index = self.treewidget.get_index(path) # fix this later, gater
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
-	             projectpaths=None, change_shot=True, step='', called_from=''):
+	             projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(what)
 		if not projectname:
 			projectname = data[0]['projectname']
@@ -141,13 +141,13 @@ if 1:
 ##				if not what or what=='shotdir':
 ##					what = 'shot_dir'
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
-			                       projectpaths, change_shot, step, called_from)
+			                       projectpaths, change_shot, step, caller)
 		len_data = len(data)
-		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
+		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, caller]))
 
 		debug_message = (
 		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
-		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', called_from='{called_from}')\n").format(**locals())
+		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', caller='{caller}')\n").format(**locals())
 		debug_message += "self.what/projectname/seqname/shotname = '{what}'/'{projectname}'/'{seqname}'/'{shotname}'".format(**self.__dict__)
 
 		#if projectname=='
@@ -286,7 +286,7 @@ if 1:
 
 
 	def set_shot_solan2(self, what, data, projectname='', seqname='', shotname='',
-	                    projectpaths=None, change_shot=True, step='', called_from=''):
+	                    projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(what)
 		import qshot.programs.dragon.paths
 		reload(qshot.programs.dragon.paths)

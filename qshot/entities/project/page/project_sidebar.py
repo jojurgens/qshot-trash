@@ -96,12 +96,12 @@ del(ICONS, FOLDER)
 
 class Fitte(sidebar.FilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('Fitte')
-	
+
 # Asset
 class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug('')
 
 		ADD = self.accordion_widget.addItem
@@ -143,8 +143,8 @@ class SideBar(sidebar.SideBar):
 		self.sidebar_filters_changed.emit()
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def getSidebarFilters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
@@ -155,115 +155,8 @@ class SideBar(sidebar.SideBar):
 
 		return filters
 
-##		asset_type = self.boxes['asset_type'].get_values()
-##		subtype = self.boxes['asset_subtype'].get_values()
-##		linked_tasks = self.boxes['taskfilters'].content.get_fi lters()
-##
-##		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
-##
-##		conditions, linked = {}, {}
-##		if asset_type or subtype:
-##			conditions = {'operator': 'and', 'conditions': []}
-##			if asset_type:
-##				conditions['conditions'].append(['type', 'is', asset_type])
-##			if subtype:
-##				conditions['conditions'].append(['subtype', 'is', subtype])
-##
-##		if linked_tasks:
-##			linked = {'Task': linked_tasks}
-##
-##		filters = {}
-##		if conditions:
-##			filters['conditions'] = conditions
-##		if linked:
-##			filters['linked'] = linked
-##		if text_search:
-##			filters['text_search'] = text_search
-##
-##		return filters
-##
-##			box.changed.connect(lambda x: self.sidebar_filters_changed.emit())
-##			box.changed.connect(lambda x: self.sidebar_filters_changed.emit())
-##		self.box_taskfilters.content.taskfilters_changed.connect(
-##		    lambda: self._emit_signal(self.sidebar_filters_changed))
-##
-##		for box in self.boxes.values():
-####			self.boxes['asset_type'].changed.connect(
-####			    lambda: self.sidebar_filters_changed.emit())
-##			self.boxes['asset_subtype'].changed.connect(
-##			    lambda: self.sidebar_filters_changed.emit())
-##			self.boxes['taskfilters'].content.taskfilters_changed.connect(
-##			    lambda: self.sidebar_filters_changed.emit())
-##
-##		def pung(*x):
-##			selected_types = self.boxes['asset_type'].get_values()
-##			self.boxes['asset_subtype'].load(selected_types)
-##			self.sidebar_filters_changed.emit()
-##
-##		self.boxes['asset_type'].changed.connect(pung)
-
-
-
-
-
-##	def _on_sidebar_filters_changed(self):
-##		self._debug('')
-##		if not self.sidebar.has_filters():
-##			self.views().clear()
-##			self.set_sequence('', update_combo=True, update_sidebar=False)
-##		else:
-##			filters = self.sidebar.get_fil ters()
-##			if len(filters['seqnames'])==1:
-##				self.set_sequence(filters['seqnames'][0], update_combo=True,
-##					              update_sidebar=False)
-##			else:
-##				self.set_sequence('', update_combo=True, update_sidebar=False)
-##			self.load('_on_sidebar_filters_changed', filters)
-##
-##
-##	def get_fi lters(self):
-##		self.__critical('get database conditions from sidebar')
-##		asset_type = self.boxes['asset_type'].get_values()
-##		subtype = self.boxes['asset_subtype'].get_values()
-##		linked_tasks = self.boxes['taskfilters'].content.get _filters()
-##
-##		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
-##
-##		conditions, linked = {}, {}
-##		if asset_type or subtype:
-##			conditions = {'operator': 'and', 'conditions': []}
-##			if asset_type:
-##				conditions['conditions'].append(['type', 'is', asset_type])
-##			if subtype:
-##				conditions['conditions'].append(['subtype', 'is', subtype])
-##
-##		if linked_tasks:
-##			linked = {'Task': linked_tasks}
-##
-##		filters = {}
-##		if conditions:
-##			filters['conditions'] = conditions
-##		if linked:
-##			filters['linked'] = linked
-##		if text_search:
-##			filters['text_search'] = text_search
-##
-##		return filters
-##
-##	def has_filt ers(self):
-##		self._debug('')
-##		return self.g et_filters() != {}
-
-
-#class Box_FilterColumn(sidebar.Box):
-
 statuses = ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
             'Ready to Archive', 'Archive', 'Test')
-
-
-
-
-
 
 
 if __name__ == '__main__':

@@ -324,7 +324,7 @@ class NoteList(UserList):
 def find_notes_by_linked_entity(link_type, parent_entity,
                                 replies = True,
                                 load_parent_entities = "NOT IMPLEMENTED",
-                                called_from='', return_query=False):
+                                caller='', return_query=False):
 	import qshot.api.note as api_note
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	if link_type=='Note':

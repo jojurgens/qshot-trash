@@ -99,7 +99,7 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug2('')
 
 		from qshot.qt.widgets.separator import Separator
@@ -135,8 +135,8 @@ class SideBar(sidebar.SideBar):
 			lineEdit.textEditedDelayed.connect(lambda x: self.sidebar_filters_changed.emit())
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def getSidebarFilters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 

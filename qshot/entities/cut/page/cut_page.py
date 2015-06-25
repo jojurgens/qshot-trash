@@ -55,7 +55,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
 				layout.addWidget(self.panels['cutInfo'])
 				#self.panels['cutInfo'].build()
-				pg._widget_right.hide()
+				pg.mainSplitter_rightWidget.hide()
 		except:
 			pass
 
@@ -129,7 +129,7 @@ class Page(shot_page.Page):
 		return ''
 
 
-	def load(self, filters=None, _caller=''):
+	def load(self, filters=None, caller=''):
 		if not self.currentEdl:
 			self.clear()
 			return
@@ -196,7 +196,8 @@ class Page(shot_page.Page):
 
 		filters = gui.filterBar.getFilters()
 		self.filterData(filters)
-		gui.note_widget.setVisible(NOTEWIDGET)
+		if NOTEWIDGET:
+			gui.notesdsdsdsdsd.setVisible(NOTEWIDGET)
 
 
 
@@ -289,7 +290,9 @@ def injectWidget_rightSidebar(page, widget, tab=None, insert=None, separator=Tru
 	return rightSideBarLayout
 
 def injectWidget_notePanel(page, widget, separator=True):
-	layout = page.note_widget.layout()
+	if not NOTEWIDGET:
+		return
+	layout = page.notePanel().layout()
 	if separator:
 		layout.addWidget(sep.Separator())
 	layout.addWidget(widget)
@@ -328,7 +331,7 @@ class CutListWindow(QtGui.QMainWindow):
 		self.setCentralWidget(self.page.widget)
 
 		self._setupHotkeys()
-		self.page.note_widget.setDisabled(True)
+		self.page.notePanel().setDisabled(True)
 
 	def show(self):
 		try:
@@ -336,9 +339,9 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
-		tabWidget = self.page.note_widget.parent().parent()
-		widget    = self.page.note_widget.parent().parent().parent().parent()
-		splitter  = self.page.note_widget.parent().parent().parent().parent().parent()
+		tabWidget = self.page.notePanel().parent().parent()
+		widget    = self.page.notePanel().parent().parent().parent().parent()
+		splitter  = self.page.notePanel().parent().parent().parent().parent().parent()
 		super(CutListWindow, self).show()
 		self.restoreSettings()
 
@@ -346,8 +349,8 @@ class CutListWindow(QtGui.QMainWindow):
 		qsettings = self.config_global.save()
 		self.page.filterBar.reel_combo.saveSettings()
 
-		tabWidget = self.page.note_widget.parent().parent()
-		splitter  = self.page.note_widget.parent().parent().parent().parent().parent()
+		tabWidget = self.page.notePanel().parent().parent()
+		splitter  = self.page.notePanel().parent().parent().parent().parent().parent()
 
 		qsettings.setValue('splitter_geo', splitter.saveGeometry())
 		qsettings.setValue('splitter_state', splitter.saveState())
@@ -362,8 +365,8 @@ class CutListWindow(QtGui.QMainWindow):
 	#@qshot.catch_errors
 	def restoreSettings(self):
 		#self.config_global.restore()
-		splitter = self.page.note_widget.parent().parent().parent().parent().parent()
-		tabWidget = self.page.note_widget.parent().parent()
+		splitter = self.page.notePanel().parent().parent().parent().parent().parent()
+		tabWidget = self.page.notePanel().parent().parent()
 		qsettings = QtCore.QSettings(*self._app_id)
 		if qsettings.value('window_geo'):
 			splitter.restoreGeometry(qsettings.value('splitter_geo'))

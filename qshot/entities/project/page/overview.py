@@ -155,10 +155,10 @@ class Page(EntityPage):
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
 
-		self.content.load([{'entity_type': 'Project',
-		                    'code': self.project['code'],
-		                    'projectname': self.project['code'], # hacky; dont rememember why exactly
-		                    'id': self.project['id']}])
+		self.content.loadManager.load([{'entity_type': 'Project',
+				                        'code': self.project['code'],
+				                        'projectname': self.project['code'], # hacky; dont rememember why exactly
+				                        'id': self.project['id']}])
 
 
 		#self.content.build()
@@ -166,7 +166,7 @@ class Page(EntityPage):
 		#self.content.widget.setContentsMargins(0,0,0,0)
 
 	def reload(self, *args, **kwargs):
-		self.content.GRID.reload(*args, **kwargs)
+		self.content.loadManager.reload(*args, **kwargs)
 
 	def set_picture(self):
 		filename = QtGui.QFileDialog.getOpenFileName(self.widget,

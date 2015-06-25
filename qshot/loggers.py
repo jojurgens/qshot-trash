@@ -15,7 +15,7 @@ LOGGING = False
 # different loggers. This saves us a function call or two for each log call.
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
 # can start actual logging while a process is running
-ALWAYS_CREATE_LOGGERS = True
+ALWAYS_CREATE_LOGGERS = False
 
 LOCALS = False
 LOG_TO_STDOUT = False
@@ -87,8 +87,8 @@ def timing(what, text, tm): # 2.4 only
 	tm = time.time()-tm
 	TIMING.setdefault(what, [])
 	TIMING[what].append((text, tm))
-	message = ' --- %s: {0:>5}: {1}'.format(what, round(tm, 3), text)
-	#print message
+	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
+	print message
 	_log_time(message)
 	return time.time()
 
@@ -298,7 +298,7 @@ def _make_sidebar_loggers(name):
 	logger = register_logger(name)
 	return (logger.info,
 	        logger.debug,
-	        logger.warn if NAG else lambda *x: x,
+	        logger.debug if NAG else lambda *x: x,
 	        logger.critical if LOGALOT else lambda *x: x)
 
 if LOGGING or ALWAYS_CREATE_LOGGERS:

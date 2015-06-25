@@ -6,7 +6,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		#self.__debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(self.widget,
+			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,
 			                            page_type = self.page_type,
 			                            project = {'code': self.projectname},
 			                            config_global = self.config_global,
@@ -14,7 +14,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			                            view_controller = self.CONTROLLER) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(self.widget,
+			toolbar = tb3.ToolBar(self.widget,  page=self.page,
 			                      config_page = self.config_page,
 			                      view_controller=self.CONTROLLER)# todo: self.classes
 
@@ -23,7 +23,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
 			                                  blockSignals=True)
 		toolbar.signal_reload_grid.connect(lambda: \
-		                    self.load(_caller='button'))
+		                    self.load(caller='button'))
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(self.page.cmd_create)
 		return toolbar

@@ -1,5 +1,6 @@
 from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
+from qshot.lib.dicts import odict
 
 import qshot._config as CONFIG
 
@@ -9,15 +10,11 @@ class SideBar(SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
 
 
-	def add_items(self, seqlist_height=120):
+	def _addItems(self, seqlist_height=120):
 		self._debug2('')
 		ADD = self.accordion_widget.addItem
 
-		self._settings = self.get_saved_settings()
-
-		from qshot.lib.dicts import odict
 		self.boxes = odict()
-
 		self.boxes.seqlist = ('seqlist', 'Sequence')
 		self._add_box('seqlist', 'Sequence')
 
@@ -49,8 +46,8 @@ class SideBar(SideBar):
 ##			    self.boxes[name].listWidget.clearSelection)
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def getSidebarFilters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 		def make_condition(clauses):
@@ -62,9 +59,7 @@ class SideBar(SideBar):
 				    'conditions':  clauses}
 			return {}
 
-		_project_id = self.config_page['project']['id']
-		condition_groups = [make_condition([
-		                       ['project_id','is',[_project_id]]])]
+		condition_groups = []
 
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		sequences = [x['code'] for x in sequences]
@@ -84,6 +79,9 @@ class SideBar(SideBar):
 
 		filters = {}
 		if condition_groups:
+			_project_id = self.config_page['project']['id']
+			cond = make_condition([['project_id','is',[_project_id]]])
+			condition_groups.append(cond)
 			filters['conditions'] = make_condition(condition_groups)
 		return filters
 
@@ -97,6 +95,7 @@ class Box_Status(sidebar.FilterBox):
 		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
 		statuses = [x.code for x in statuses]
 		return statuses
+
 
 
 class Box_Step(sidebar.FilterBox):

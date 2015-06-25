@@ -66,8 +66,8 @@ if __name__=='__main__':
 ##	print config
 ##	page = Page(window,
 ##	            app_id = ('qScripts', 'qShot_2.4'),
-##	            project = {'code': 'HACK SHIT', 'config': {}},
-##	            projectname = 'HACK SHIT',
+##	            p roject = {'code': 'HAC K SHIT', 'config': {}},
+##	            projec tname = 'HACK  SHIT',
 ##	            config_global = config)
 ##	window.setCentralWidget(page.widget)
 ##	page.build()

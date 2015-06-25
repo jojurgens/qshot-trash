@@ -239,8 +239,12 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
+		if self.first.columnConfig.code == 'sm_crop':
+			statuses = qshot.config_tasks.get_statuses('sm_crop',
+	                                           self.data['projectname'])
+		else:
+			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+			                                           self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
@@ -260,7 +264,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
 
-		self.signal_command.emit('save_multiple', {'colname': 'status',
+		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
 		                                           'ids': ids,
 		                                           'value':status_code})
 

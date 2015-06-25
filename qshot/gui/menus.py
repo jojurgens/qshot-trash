@@ -158,8 +158,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
-		if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
-			and not self.parent_is_subtab():
+		#if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
+		if not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
 				self.addAction(self.selectionMenu.actions['showSelectedOnly'])
@@ -581,11 +581,11 @@ class SelectionMenu(QtGui.QMenu):
 	def showSelectedOnly(self, *x):
 		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
 		sidebar = self.parentPage().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('id:%s' % ','.join(map(str,shot_ids)))
-		sidebar.custom_search.show()
-		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.customSearch.checkBox.setVisible(True)
+		sidebar.customSearch.setVisible(False)
+		sidebar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.customSearch.show()
+		sidebar.customSearch.checkBox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 

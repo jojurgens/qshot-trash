@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-
+import qshot
 import qshot.loggers as loggers
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
@@ -13,7 +13,7 @@ class SideBar(shot_sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Take)')
 
 
-	def add_items(self, seqlist_height=120):
+	def _addItems(self, seqlist_height=120):
 		self._debug2('')
 		seqlist_height = 250
 
@@ -43,6 +43,9 @@ class SideBar(shot_sidebar.SideBar):
 			if code in boboxes:
 				config = boboxes[code].copy()
 				class_ = config.pop('class_')
+				if 'name' not in config:
+					config['name'] = config['code']
+
 				box = class_(**config)
 				self._addBoxWidget(config['code'], config['label'], box)
 
@@ -86,11 +89,11 @@ class SideBar(shot_sidebar.SideBar):
 ##		box.signal_box_changed_2015.connect(
 ##		    lambda *x: self._emit_filters_changed(*x))
 ##		self.accordions[code].clear_selection.connect(
-##				lambda b=box: b.clear_selection(False))
+##				lambda b=box: b.clearSelection(False))
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
@@ -176,7 +179,7 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 		weeks.append('666')
 		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
 		machines.append('Stasjon66')
-		            
+
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],
@@ -185,7 +188,7 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
 		return entries
 
-
+	@qshot.catch_errors2
 	def build(self):
 		super(Box_Shoot, self).build()
 		for row in self.rows():
@@ -214,6 +217,7 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 		    ['shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER]]
 		return entries
 
+	@qshot.catch_errors2
 	def build(self):
 		super(Box_Camera, self).build()
 		for entry in self.rows():

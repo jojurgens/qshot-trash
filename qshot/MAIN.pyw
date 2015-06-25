@@ -43,44 +43,44 @@ class SwallowStdOut:
 	def flush(self):
 		pass
 
-def main(no_chrome=True, dark=True):
-	import qshot
-	#logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
-	logdir = r'S:\pipeline\qscripts\logs'
-	if not os.path.exists(logdir):
-		try:
-			os.mkdir(logdir)
-		except:
-			pass
-
-	error_log = ''
-	if os.path.exists(logdir):
-		try:
-			error_log =  '%s/qshot_%s_%s_%s_%s.txt' %\
-				(logdir, qshot.__version__, gethostname(),
-				 os.environ.get('USER', os.environ.get('USERNAME')),
-				 time.strftime("%Y-%m-%d %I-%M%p"))
-
-			sys.stdout = SwallowStdOut()
-			sys.stderr = open(error_log, 'a')
-			qshot._SESSION['error_log'] = error_log
-		except:
-			pass
-
-	return qshot.gui.main.main(error_log=error_log)
+##def main(no_chrome=True, dark=True):
+##	import qshot
+##	#logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
+##	logdir = r'S:\pipeline\qscripts\logs'
+##	if not os.path.exists(logdir):
+##		try:
+##			os.mkdir(logdir)
+##		except:
+##			pass
+##
+##	error_log = ''
+##	if os.path.exists(logdir):
+##		try:
+##			error_log =  '%s/qshot_%s_%s_%s_%s.txt' %\
+##				(logdir, qshot.__version__, gethostname(),
+##				 os.environ.get('USER', os.environ.get('USERNAME')),
+##				 time.strftime("%Y-%m-%d %I-%M%p"))
+##
+##			sys.stdout = SwallowStdOut()
+##			sys.stderr = open(error_log, 'a')
+##			qshot._SESSION['error_log'] = error_log
+##		except:
+##			pass
+##
+##	return qshot.gui.main.main(error_log=error_log)
 
 
 if __name__=='__main__':
-	if os.path.exists('C:/qvisten_pipeline/ENABLE_QSHOT_ERROR_REPORTING.txt'):
+	if os.path.exists('C:/qvisten_pipeline/qshot/ENABLE_QSHOT_ERROR_REPORTING.txt'):
 		try:
 			sys.stdout = SwallowStdOut()
 			sys.stderr = SwallowStdOut()
 			gui = qshot.gui.main._run_with_rollbar()
 		except Exception as err:
 			print err
-			gui = main(exec_=True)
+			gui = qshot.gui.main.main(exec_=True)
 	else:
-		gui = main(exec_=True)
+		gui = qshot.gui.main.main(exec_=True)
 
 ##	gui.show()
 ##	from qshot.qt import QtGui

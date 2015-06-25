@@ -276,7 +276,7 @@ class ConnectionWrapper(object): # waste of time
 			for res in self.result:
 				res[k] = v
 
-		print self._timing['execute total']
+		print 'db execute total:', self._timing['execute total']
 		return self.result
 
 	def _execute_mysqldb(self, querystring):

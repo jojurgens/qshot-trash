@@ -24,7 +24,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'GridContextMenuX_module': shot_menu
 	    },
 	    'config': {
-	        'auto_load123': True,
 	        'viewLayout_box': True,
 	        'viewLayout_card': True,
 	        'has_toolbar': True,
@@ -51,24 +50,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
-	def _on_sidebar_filters_changed(self, caller=''):
-		self.__debug('')
-		caller += 'shot.Page._on_sidebar_filters_changed > '
-		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
-		# reset this, in case something goes wrong.
-		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
-		if self._is_loading:
-			return
-		self._is_loading = True
-		def self_loading_false():
-			self._is_loading = False
-		QtCore.QTimer.singleShot(1000, self_loading_false)
-
-		super(Page, self)._on_sidebar_filters_changed(caller)
-		self._is_loading = False
-
-	def __build(): pass
-
+	def __build(): pass	
 
 	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
@@ -93,32 +75,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self)._init_slots_after_build()
 		if self.toolBar:
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
-
-
-##	def _initial_load(self):
-##		if self.page_type != 'Shot':
-##			# seq page etc, just call EntityPage._initial_load, which will then call Grid.load
-##			super(Page, self)._initial_load()
-##
-##		self.__debug('')
-##		self.load(_caller='_initial_load')
-##		box = self.sidebar.boxes['seqlist']
-##		seqs = box.get_sequences()
-##
-##		# @29393: This doesnt work with restoring previous filters if SeqList was
-##		# NOT selected last time and other filters were active.
-##		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
-##			if len(seqs) < 15:
-##				box.select_all(blockSignals=True)
-##				self.load(_caller='_auto_load')
-##			elif seqs:
-##				# this messes up in Take
-##				if self.page_type == 'Take':
-##					self
-##				if not hasattr(box.content, '_shit_has_been_selected_hack'):
-##					box.content.select_items([seqs[0]['code']])
-##				self.load(_caller='_auto_load')
-
 	#---------------------------------------------------------------------------
 
 	def __navigation():pass

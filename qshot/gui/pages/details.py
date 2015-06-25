@@ -98,7 +98,7 @@ class Details(QtGui.QWidget):
 		                                         slot=self._delayed_resizeEvent)
 
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
-		                     self.DADDY.GRID._current_filters)
+		                     self.DADDY.GRID.LOADER._current_filters)
 
 
 	def __build():pass
@@ -418,7 +418,7 @@ class Details(QtGui.QWidget):
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
 		self.GRID._on_data_loaded(sourcedata)
-		self.GRID._current_filters = daddyGrid_currentFilters
+		self.GRID.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
 		# scroll to row
 		"""
@@ -1009,7 +1009,7 @@ class Form(_FormBase):
 		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
 		                            {'shot_record': self.DADDY.current_entity,
 		                             'hello': '2303je309',
-		                             'called_from': 'details.Form'})
+		                             'caller': 'details.Form'})
 
 	def __events(): pass
 

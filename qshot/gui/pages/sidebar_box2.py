@@ -13,12 +13,14 @@ COMBO_WIDTH = 1
 class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
+	_boxType = None
+
 
 	def __init__(self, parent, name, config_page, height=None, **swallow):
 		super(Box2, self).__init__(parent)
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(name, basestring)
-		assert isinstance(config_page, dict)
+		#assert isinstance(config_page, dict)
 
 		self._name = '%s/%s/%s' % (config_page['page_type'],
 		                           config_page['projectname'], name)
@@ -44,6 +46,7 @@ class Box2(q.QFrame):
 		self.build()
 		self._debug2('Box2.__init__ DONE')
 
+	def __build(): pass
 
 	def build(self):
 		#raise Exception('The build method must be implemented on the subclass')
@@ -54,20 +57,36 @@ class Box2(q.QFrame):
 		self.mainLayout.addWidget(self.debugWidget)
 
 
-##    def load(self, gui_values):
-##        raise Exception('The load method must be implemented on the subclass')
-##    def getFilters(self, called_from='?'):
-##        raise Exception('The get_filters method must be implemented on the subclass')
-##    def hasFilters(self):
-##        raise Exception('The hasFilters method must be implemented on the subclass')
+	def __filters(): pass
 
+
+	def getCondition(self, caller=''):
+		filters = self.getBoxFilters()
+		if not filters:
+			return {}
+		condition = {
+			    'operator': 'all',
+		        '_hello': self.objectName()+'/e891',
+		        'join_path': self.join_path(),
+			    'conditions': filters
+			}
+		if self.join_path():
+			condition['join_path'] = self.join_path()
+		return condition
+
+	def hasFilters(self): # Box2
+		return self.getCondition() != {}
+
+	def join_path(self):
+		return ''
+
+	def __misc(): pass
 
 	def onChanged(self, *x):
 		self._debug('')
 		self.signal_box_changed_2015.emit('abcde')
 
-
-	def clear_selection(self, blockSignals=False):
+	def clearSelection(self, blockSignals=False):
 		self._debug('')
 		#print 'clear_selection', self
 		for widget in self.widgets:
@@ -107,25 +126,66 @@ class Box2(q.QFrame):
 	def qsettings(self, values=False):
 		return QtCore.QSettings(*qshot.__id__)
 
-	def settings(self): # new qt naming
-		return self.qsettings().value('widgets///'+self.objectName(), {})
+	def boxSettings(self): # rename
+		return self.qsettings().value('box2:'+self.objectName(), {})
 
-	def saveSettings(self, data):
+	def saveBoxSettings(self, caller=''): # Box2
+		guiValues = self.getGuiValues()
 		qsettings = self.qsettings()
-		qsettings.setValue('widgets///'+self.objectName(), data)
+		qsettings.setValue('box2:'+self.objectName(), guiValues)
+		qshot._pprintTooltip(self, guiValues, 's203')
+		return qsettings, guiValues
 
-		try:
-			import pprint
-			self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.getFilters()),
-				                                     pprint.pformat(data)))
-		except:
-			pass
-		return qsettings, data
+
+class Box_EntityList(Box2):
+	_boxType = 'EntityList'
+
+	def selectEntListShit(self, entities, blockSignals=True):
+		self._debug('')
+		self.content.selectEntListShit(entities, blockSignals)
+
+	def selectAll(self, blockSignals=False):
+		self._debug('')
+		self.content.blockSignals(True)
+		self.content.selectAll()
+		self.content.blockSignals(False)
+		if not blockSignals:
+			self.onChanged()
+
+	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
+		values = {
+		    'selected': [{'id': int(x['id']),
+		                  'code': x['code'],
+		                  'entity_type': 'Sequence'}
+		                 for x in self.content.selectedEntities()],
+		    'step': self.content.step,
+		    'order_by': self.content.order_by
+		}
+		return values
+
+	def getBoxFilters(self):
+		if 'seqlist' in self.objectName():
+			slected = self.getGuiValues()['selected']
+			if slected:
+				return ['id', 'is', slected]
+			return []
+		else:
+			raise Exception('failwhale')
+
+	def applyBoxSettings(self): # Box_SeqList
+		settings = self.boxSettings()
+		if settings.get('selected'):
+			self.content.selectEntListShit(settings['selected'])
+		elif self.content.selectedEntities():
+			self.content.clearSelection()
+
 
 
 
 class Box_FilterRows(Box2):
-	"""oogga boogaa"""
+	_boxType = 'FilterRows'
 
 	def __init__(self, *args, **kwargs):
 		self._debug2("Box_FilterRows <%s>'" % (self.__class__.__name__))
@@ -180,19 +240,17 @@ class Box_FilterRows(Box2):
 		return getattr(self, key)
 
 
-	def getValues(self):
+	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
 		self._debug2('')
 		from qshot.qt.qthelpers import getValue
 
 		values = {}
 		for entry in self.rows():
-			if isinstance(entry, (list,tuple)):
-				k = entry[0]
-			else:
-				k = entry['code']
-
+			k = entry['code']
 			widget = getattr(self, 'f_'+k)
-
+			# deprecating this
 			if hasattr(widget, 'getFiltersYeah'):
 				widgetValue = widget.getFiltersYeah()
 				if widgetValue:
@@ -201,7 +259,7 @@ class Box_FilterRows(Box2):
 					k, operator, value = k, None, None
 				values[k] = {'code': k,
 				             'enabled': True,
-				             'negate': False,
+				             #'negate': False,
 				             'operator': operator,
 				             'value': value}
 			else:
@@ -216,41 +274,16 @@ class Box_FilterRows(Box2):
 					value = False
 				values[k] = {'code': k,
 				             'enabled': True,
-				             'negate': False,
+				             #'negate': False,
 				             'operator': operator,
 				             'value': value}
 		return values
 
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_FilterRows__getCondition(self, caller,
+		                                    ignore=ignore, returnEmpty=returnEmpty)
 
-	def getFilters(self, called_from='?'):
-		if called_from!='hasFilters':
-			self._info('')
-		values = self.getValues()
-		entries = []
-		url = []
-		for k, entry in values.items():
-			if entry['value'] not in ('',None):
-				entries.append([k, entry['operator'], entry['value']])
-
-		if entries:
-			filters = {
-			    'operator': 'all',
-			    'hello': 'Box_FilterRows.getFilters',
-			    'called_from': called_from,
-			    'conditions': entries
-			}
-		else:
-			filters = {}
-		return filters
-
-
-	def hasFilters(self):
-		self._debug2('')
-		#self._debug('')
-		filters = self.getFilters('hasFilters')
-		if not filters:
-			return False
-		return True
 
 	def _buildNewStyleWidget(self, config):
 		self._debug3("_buildNewStyleWidget '%s'" % config['code'])
@@ -263,7 +296,7 @@ class Box_FilterRows(Box2):
 
 
 	def _buildComboWidget(self, entry):
-		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
+		#self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
 		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label,
 		                                             entry.values,
 		                                             comboWidth=entry.width,
@@ -273,7 +306,7 @@ class Box_FilterRows(Box2):
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+entry.code, comboWidget)
-		self.setToolTip(entry.html())
+		self.setToolTip(entry._tip)
 		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))
 
 
@@ -295,39 +328,39 @@ class Box_FilterRows(Box2):
 		return combo
 
 	#@qshot.catch_errors
-	def saveSettings(self): # Box_FilterRows
-		self._debug2('')
-		data = {}
-		for entry in self.rows():
-			widget = getattr(self, 'f_'+entry['code'])
-			value = widget.getValue()
-			if hasattr(widget, 'operatorButton'):
-				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
-			else:
-				print 'widget %s has no operatorButton' % widget
-		return super(Box_FilterRows, self).saveSettings(data)
+##	def saveBoxSettings(self, caller=''): # Box_FilterRows
+##		self._debug2('')
+##		data = {}
+##		for entry in self.rows():
+##			widget = getattr(self, 'f_'+entry['code'])
+##			value = widget.getValue()
+##			if hasattr(widget, 'operatorButton'):
+##				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
+##			else:
+##				print 'widget %s has no operatorButton' % widget
+##		return super(Box_FilterRows, self).saveBoxSettings(data)
 
 
-	#@qshot.catch_errors
-	def applySettings(self): # Box_FilterRows
+	@qshot.catch_errors2
+	def applyBoxSettings(self): # Box_FilterRows
 		self._debug2('')
-		settings = self.settings()
+		settings = self.boxSettings()
+		#try:
 		for key, entry in settings.items():
-			if len(entry)==2:
-				value, operatorButtonChecked, active = entry[0], entry[1], True
-			else:
-				value, operatorButtonChecked, active = entry
-
 			widget = self.getWidget(key)
-
 			if hasattr(widget, 'setValue'):
-				widget.setValue(value, True)
+				widget.setValue(entry['value'], True)
 			else:
-				qth.setValue(widget, value, True)
+				try:
+					qth.setValue(widget, entry['value'], True)
+				except:
+					print 'FAIL', widget
 			if hasattr(widget, 'setOperator'):
-				widget.setOperator(operatorButtonChecked,
-				                   blockSignals=True,
-				                   setChecked=True)
+				widget.setOperator('not' in entry['operator'],
+			                       blockSignals=True,
+			                       setChecked=True)
+##		except:
+##			print 'applySettings FAIL', self.objectName()
 		return settings
 
 

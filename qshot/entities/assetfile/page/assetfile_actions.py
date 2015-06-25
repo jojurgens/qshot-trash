@@ -2,16 +2,16 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.api.db as db
 import qshot.api._base as api_base
 
-def _project_gallery_add_remove(widget, entities, operation, uuid):	
+def _project_gallery_add_remove(widget, entities, operation, uuid):
 	entities = entities or widget.selectedEntities()
-	updates = [{'id': x['id'], 
+	updates = [{'id': x['id'],
 	            'show_in_project_gallery': operation=='add'} for x in entities]
 
-	db.batch_update('Assetfile', updates)  
+	db.batch_update('Assetfile', updates)
 ##	['project_gallery-%s'%operation, uuid, entities])
 
 	if widget:
-		widget.signal_command.emit('setDirtyPage', 
+		widget.signal_command.emit('setDirtyPage',
 		                           {'page_type': 'Overview',
 		                            'projectname': entities[0]['projectname']})
 
@@ -35,16 +35,17 @@ def retire(widget, entities=None, uuid=''):
 
 	if reply==QtGui.QMessageBox.Yes:
 		import qshot.api.retire
-		qshot.api.retire.retire_assetfile(entities)
+		for e in entities:
+			qshot.api.retire.retire_assetfile(e)
 		widget.signal__reload_data.emit()
 		# save activity here
 
 
 def set_show_as_image_sequence(widget, entities=None, uuid=''):
-	entities = entities or widget.selectedEntities()		
-	updates = [{'id': x['id'], 
+	entities = entities or widget.selectedEntities()
+	updates = [{'id': x['id'],
 	            'format': 'imseq'} for x in widget.selectedEntities()]
-	db.batch_update('Assetfile',  updates) 
+	db.batch_update('Assetfile',  updates)
 ##	['gallery-show_as_imseq', uuid or 'sdskdjo9wwsdj', entities])
 	if widget:
 		widget.signal__reload_data.emit()

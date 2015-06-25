@@ -320,6 +320,10 @@ class Config(DictMixin):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
 				widget.saveSettings()
+			elif hasattr(widget, 'saveSidebarSettings'):
+				if hasattr(widget, 'saveSettings'):
+					raise Exception('saveSettings')
+				widget.saveSidebarSettings()
 			else:
 				widget.save_settings()
 

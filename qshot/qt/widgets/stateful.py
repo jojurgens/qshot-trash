@@ -178,9 +178,12 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 
 
 def getStatefulWidgets(topWidget):
+	from qshot.qt.widgets.splitTabWidget import SplitTabWidget
 	stateful = []
 	def recurse_children(widget):
 		if isinstance(widget, StatefulWidget):
+			stateful.append(widget)
+		if isinstance(widget, SplitTabWidget):
 			stateful.append(widget)
 
 		try:
@@ -198,10 +201,17 @@ def getStatefulWidgets(topWidget):
 
 
 def getStates(topWidget):
+	from qshot.qt.widgets.splitTabWidget import SplitTabWidget
 	widgets = getStatefulWidgets(topWidget)
 	savedata = {}
 	for widget in widgets:
-		name = widget._WIDGETNAMEX
-		savedata[name] = widget._settings_get()
-
+		name = widget.objectName()
+		if not name:
+			raise Exception('objectname')
+		if isinstance(widget, SplitTabWidget):
+			continue
+			#print name, widget
+			#savedata[name] = widget.saveState()
+		else:
+			savedata[name] = widget._settings_get()
 	return savedata

@@ -9,38 +9,7 @@ import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-
-class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = 'Assetfile'
-	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
-	        'GridContextMenuX_module': assetfile_menu
-	    },
-	    'config': {
-		        'auto_load': False,
-		        'has_sidebar': False,
-		        'has_details': False,
-		        'has_subtabs': True,
-	            'gridConfig': {
-	                'initialView': 'boxView'
-	            }
-	    }
-	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
-
-	def __init__(self, *args, **kwargs):
-		self.subtab = kwargs.pop('subtab', None)
-		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
-		self.current_entities = []
-		super(Page, self).__init__(*args, **kwargs)
-		self.imageViewer = None
-		self.step = ''
-
-
+class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self,
 	         entities=None,
 	         projectname='',
@@ -48,68 +17,54 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         force=False,
 	         inject=None,
 		     maintain_selection=True,
-	         _caller='Assetfile-page',
+	         caller='Assetfile-page',
 	         step='',
-	         LOAD_ID = 'not implemented'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+	         MEGALOAD = ''):
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
 
 		if entities:
 			if entities[0]['entity_type']=='Task':
-				self.step = entities[0]['step']
-				self.current_entities = []
+				self.PAGEDADDY.step = entities[0]['step']
+				self.PAGEDADDY.current_entities = []
 				step = []
 				for e in entities:
 					id_key = e['link_type'].lower()+'_id'
-					self.current_entities.append(
+					self.PAGEDADDY.current_entities.append(
 						{'entity_type': e['link_type'],
 						 'project_id': e['project_id'],
 						 'projectname': e['projectname'],
 						 'id': e[id_key]})
 			else:
-				self.step = ''
-				self.current_entities = entities
+				self.PAGEDADDY.step = ''
+				self.PAGEDADDY.current_entities = entities
+				self.currentEntities = entities
 
-		conditions = self.build_query()
-		self.GRID.load(conditions,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               _caller=_caller)
-		self.widget.setCursor(Qt.ArrowCursor)
-
-		if entities:
-			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
-			# the way that hash dict is set upstairs is very ugly
-			if entities[0]['entity_type']=='Project':
-				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['code']
-			else:
-				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
+		conditions = self.buildQuery()
+		self.page.GRID.LOADER.load(conditions,
+		                           clear=clear,
+		                           force=force,
+		                           inject=inject,
+		                           SECRET_ARGUMENT = 'GalleryLoadManager.load()',
+		                           caller=caller)
+		self.page.widget.setCursor(Qt.ArrowCursor)
+		return entities # emit on loaded
 
 
-	def _onDataLoaded(self, sourcedata):
-		# update Version combo with names of currently loaded versions
-		# todo: Call it something else
-		versions = [e['version'] for e in sourcedata if e['version']]
-		versions = sorted(set(versions), key=lambda x: x.lower())
-		if hasattr(self.toolBar, 'filter_version'):
-			self.toolBar.filter_version.refresh(versions)
-
-
-	def build_query(self):
-		filters = self.get_filters('Assetfile_build_query')
-		if self.current_entities: # self.config_page['is_subtab']
-			entity_type = self.current_entities[0]['entity_type']
+	def buildQuery(self):
+		filters = self.PAGEDADDY.get_filters('Assetfile_build_query')
+		currentEntities = self.PAGEDADDY.current_entities
+		if currentEntities: # self.config_page['is_subtab']
+			entity_type = currentEntities[0]['entity_type']
 			if entity_type=='Assetfile':
 				# show related images (other items belonging to the same entity as the selected one)
-				link_type = self.current_entities[0]['link_type']
+				link_type = currentEntities[0]['link_type']
 				link_id_column = link_type.lower()+'_id'
-				ids = [e[link_id_column] for e in self.current_entities]
+				ids = [e[link_id_column] for e in currentEntities]
 				conditions = [[link_id_column, 'is', ids]]
 			else:
-				ids = [e['id'] for e in self.current_entities]
+				ids = [e['id'] for e in currentEntities]
 				conditions = [[entity_type.lower()+'_id', 'is', ids]]
 				if entity_type=='Project':
 					conditions.append(['show_in_project_gallery', 'is', [True]])
@@ -117,7 +72,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 					conditions.append(['link_type', 'is', [entity_type]])
 		else:
 			conditions =  [
-				['projectname', 'is', [self.config_page['projectname']]]]
+				['projectname', 'is', [self.pageConfig['projectname']]]]
 			# This is *probably* the project wide Gallery page
 			if filters.get('link_type')=='Project':
 				conditions.append(['show_in_project_gallery', 'is', [True]])
@@ -157,9 +112,72 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			    'operator': 'and',
 			    'conditions': conditions
 			    },
-			'show_latest_version': self.toolBar.show_latest_version.isChecked()
+			'show_latest_version': self.PAGEDADDY.toolBar.show_latest_version.isChecked()
 		}
 		return conditions
+
+class Page(qshot.gui.pages.entity_page.EntityPage):
+	page_type = 'Assetfile'
+	_loadManagerClass = GalleryLoadManager
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
+	        'GridContextMenuX_module': assetfile_menu
+	    },
+	    'config': {
+		        'auto_load': False,
+		        'has_sidebar': False,
+		        'has_details': False,
+		        'has_subtabs': True,
+	            'gridConfig': {
+	                'initialView': 'boxView'
+	            }
+	    }
+	}
+
+	__debug = register_logger(_LOGNAME+'.Page').debug
+	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__critical = register_logger(_LOGNAME+'.Page').critical
+
+	def __init__(self, *args, **kwargs):
+		self.subtab = kwargs.pop('subtab', None)
+		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
+		self.current_entities = []
+		super(Page, self).__init__(*args, **kwargs)
+		self.imageViewer = None
+		self.step = ''
+
+
+	def load2(self,
+	         entities=None,
+	         projectname='',
+	         clear=True,
+	         force=False,
+	         inject=None,
+		     maintain_selection=True,
+	         caller='Assetfile-page',
+	         step='',
+	         LOAD_ID = 'not implemented'):
+		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		args = locals().copy(); del(args['self'])
+		entities = self.loadManager.load(**args)
+
+		if entities:
+			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
+			# the way that hash dict is set upstairs is very ugly
+			if entities[0]['entity_type']=='Project':
+				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['code']
+			else:
+				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
+
+
+	def _onDataLoaded(self, sourcedata):
+		# update Version combo with names of currently loaded versions
+		# todo: Call it something else
+		versions = [e['version'] for e in sourcedata if e['version']]
+		versions = sorted(set(versions), key=lambda x: x.lower())
+		if hasattr(self.toolBar, 'filter_version'):
+			self.toolBar.filter_version.refresh(versions)
 
 
 	def	_set_toolbar(self):
@@ -167,12 +185,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load(self.current_entities,
-		                      _caller='toolbar.signal_assetfile_filters_changed'))
+		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
 
-	def get_filters(self, called_from='?'):
-		#x = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		#x = self.get_standard_filters(caller)
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()
@@ -180,6 +198,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		# todo 2015-06-18: Extract this; shouldnt be grid dependent
 		if dropped[0].startswith('\\\\') \
 		   or os.name=='nt' and dropped[0].startswith('//'):
 			self.show_error(r"Can't handle UNC paths (\\qfile01, etc)", 'Error')
@@ -225,7 +244,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		reload(api_gallery)
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
-				                                    errors='strict')
+				                                    errors='strict',
+		                                            caller='GalleryPage._on_received_drop > ')
 		self.show_info_popup([message])
 
 		if self.step:

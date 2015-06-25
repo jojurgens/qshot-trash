@@ -116,10 +116,8 @@ class SideBar(sidebar.SideBar):
 		self._debug('task-SideBar.build done')
 
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug2('')
-		self.boxes = odict()
-		self.accordion_items = {}
 		self.loading = False
 
 		settings = self.get_saved_settings()
@@ -172,7 +170,7 @@ class SideBar(sidebar.SideBar):
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
 				lambda dirty: self._showAccordionClearButton(self.accordions[code], dirty))
-			self.accordions[code].clear_selection.connect(BOX.clear_selection)
+			self.accordions[code].clear_selection.connect(BOX.clearSelection)
 			self.accordions[code].clear_selection.connect(self._set_box_height)
 
 			if code=='status2':
@@ -230,9 +228,30 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.insertWidget(0, self.show_what)
 
 	def __filters(): pass
+	# merge june conflict
+	"""
+		def __set_saved_filters(self, gui_values):
+		self._debug('')
+		import pprint
+		print pprint.pformat(gui_values)
+		self.show_what.set_show_type(gui_values, blockSignals=True)
 
-	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
-		self._debug('called_from:'+called_from)
+
+	def clear_filters(self, *x):
+		self._debug('')
+		for name, box in self.boxes.items():
+			box.clearSelection(blockSignals=True)
+		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
+		self.SEARCH_FIELD_UGLY_HACK.setText('')
+		task_sidebar_scratch.on_searchfield_textChanged(
+		    self, self.SEARCH_FIELD_UGLY_HACK, '', set_clear_filters_button=False)
+		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
+
+		self.FILTERS_CHANGED('clear_filters', True)
+	"""
+
+	def FILTERS_CHANGED(self, caller='', resize_boxes_after_load=False):#, changed_what):
+		self._debug('caller:'+caller)
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -256,27 +275,27 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# update the filter boxes
-		self._loadFilterBoxes(called_from, gui_values)
+		self._loadFilterBoxes(caller, gui_values)
 
 		self.loading = False
 		if resize_boxes_after_load:
 			self._set_box_height()
 
 
-	def get_filters(self, called_from='?', **gui_values):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?', **gui_values):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
-		if not isinstance(called_from, basestring):
-			raise TypeError('called_from')
+		if not isinstance(caller, basestring):
+			raise TypeError('caller')
 		self._info('%s-SideBar.get_filters() - called from: %s' \
-		             % (self.config_page['page_type'], called_from))
+		             % (self.config_page['page_type'], caller))
 
 		filters = self.get_standard_filters()
 		if filters.pop('custom_search_filter', None):
 			return filters
 
-		filth = tbox.get_filters(self, called_from, **gui_values)
+		filth = tbox.get_filters(self, caller, **gui_values)
 		return filth
 
 	def get_gui_values(self, prnt=False):
@@ -291,7 +310,7 @@ class SideBar(sidebar.SideBar):
 	def __gui_stuff(): pass
 
 
-	def _loadFilterBoxes(self, called_from, gui_values):
+	def _loadFilterBoxes(self, caller, gui_values):
 		"""Update contents of filterboxes after selection has been changed in one
 		of them. This will update all boxes *except* the one that was changed."""
 		# MEGA TODO: Use thread
@@ -301,7 +320,7 @@ class SideBar(sidebar.SideBar):
 				return
 			if isinstance(self.boxes[k], tbox.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
-			   and called_from != k:
+			   and caller != k:
 				self.boxes[k].load(gui_values)
 		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
@@ -345,9 +364,9 @@ class SideBar(sidebar.SideBar):
 		gui_values['project'] = self.boxes['project2'].get_selected_text()
 		return gui_values
 
-
 	def _getSavedGuiSettings(self):
 		self._debug('')
+		return {}
 		cf = self.config_page['config_global']['pages']['Task'].get('filters')
 		# hack 2015-06-14 - work_only checkBox isn't set based on saved settings
 		cf['work_only'] = True

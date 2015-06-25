@@ -65,7 +65,7 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 		super(PlainTextEdit, self).focusInEvent(event)
 
 
-from qshot.entities.note.page.note_columns import _ICONS2
+from qshot.entities.note.page.note_cell import _ICONS2
 class MenuButton(QtGui.QMenu):
 ##	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 

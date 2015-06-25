@@ -12,7 +12,7 @@ import qshot.api.note as api_note
 import qshot.sql.helpers as sqh
 from qshot.sql.model import Note, Reply, Task, Asset, TABLES
 import qshot.qt.qthelpers as qth
-from qshot.entities.note.page.note_columns import _ICONS
+from qshot.entities.note.page.note_cell import _ICONS
 import qshot.entities.note.note_edit_scratch as note_edit_scratch
 import qshot._config as CONFIG
 
@@ -23,28 +23,28 @@ CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
 
 
-def PANEL_close_note(self):
-	LOG('')
-	note = Note.find_one(Note.id==self.box._note_values['id'])
-	note.closed = True
-	note.commit()
-	PANEL_reload_all(self, qshot.NO_VALUE)
-	if self.box._note_values:
-		if self.config_page.get('page_type') == 'Ticket':
-			self.topLevelWidget().currentPage().reload()
-		else:
-			self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
-	else:
-		# probably last note closed
-		self.signal_note_closed.emit([], 'PANEL_close_note')
+##def PANEL_close_note(self):
+##	LOG('')
+##	note = Note.find_one(Note.id==self.box._note_values['id'])
+##	note.closed = True
+##	note.commit()
+##	self.reloadNotes(qshot.NO_VALUE)
+##	if self.box._note_values:
+##		if self.config_page.get('page_type') == 'Ticket':
+##			self.topLevelWidget().currentPage().reload()
+##		else:
+##			self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+##	else:
+##		# probably last note closed
+##		self.signal_note_closed.emit([], 'PANEL_close_note')
 
-def PANEL_open_note(self):
-	LOG('')
-	note = Note.find_one(Note.id==self.box._note_values['id'])
-	note.closed = False
-	note.commit()
-	PANEL_reload_all(self, note.id)
-	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
+##def PANEL_open_note(self):
+##	LOG('')
+##	note = Note.find_one(Note.id==self.box._note_values['id'])
+##	note.closed = False
+##	note.commit()
+##	self.reloadNotes(note.id)
+##	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
 
 def PANEL_show_hide_closed_notes(self, on_off):
 	LOG('')
@@ -52,15 +52,15 @@ def PANEL_show_hide_closed_notes(self, on_off):
 	PANEL_reload_all(self)
 
 
-def PANEL_clear(self, clear_grid=True):
-	LOG('')
-	self.GRID.ENTITY_LIST2 = None
-	self.GRID.view2().clear()
-	self.title_label.setText(' ')
-	self.box.set_create_note_mode(False)
-	self.box.hide()
-	self.box.clear()
-##	self.spacerWidget.show()
+##def PANEL_clear(self, clear_grid=True):
+##	LOG('')
+##	self.GRID.ENTITY_LIST2 = None
+##	self.GRID.view2().clear()
+##	self.title_label.setText(' ')
+##	self.box.set_create_note_mode(False)
+##	self.box.hide()
+##	self.box.clear()
+####	self.spacerWidget.show()
 
 
 
@@ -110,52 +110,52 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 			self.box.load_note_in_form(rows[-1]['sourcedata'])
 			self.spacerWidgetXXXs.hide()
 	else:
-		PANEL_clear(self) #  breakpoint
+		self.clearNotes() #  breakpoint
 		self.spacerWidgetXXXs.setVisible(True)
 
 
-def PANEL_reload_all(self, current_note_id=-1):
-	LOG('')
-	if self.config_page['page_type']=='Note':
-		# reload Note SidePanel grid and select same same row, after saving Reply
-		import qshot.sql.model as m
-		current_note = m.Note.find_one(m.Note.id==current_note_id,
-		                               joinedload=['replies'])
-		self.GRID.load([current_note.extract()])
-		self.GRID.select_rows_by_id([current_note_id])
-		return
-	# just fetch all notes again
-	# tightly coupled hackshit
-	if current_note_id == -1:
-		'no_value break'
-	if current_note_id in (-1, qshot.NO_VALUE):
-		current_selection = self.GRID.view2().getSelected()
-		if current_selection:
-			current_note_id = current_selection[0].sourcedata['id']
-		else:
-			current_note_id = None
-
-##	note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
-##	linked_type, linked_id = None, None
-##	if self.linked_entity['entity_type'] in ('Task','Asset');:
+##def PANEL_reload_all(current_note_id=-1):
+##	LOG('')
 ##	if self.config_page['page_type']=='Note':
-##		self.signal _note_closed.emit()
+##		# reload Note SidePanel grid and select same same row, after saving Reply
+##		import qshot.sql.model as m
+##		current_note = m.Note.find_one(m.Note.id==current_note_id,
+##		                               joinedload=['replies'])
+##		self.GRID.load([current_note.extract()])
+##		self.GRID.select_rows_by_id([current_note_id])
 ##		return
-
-	if self.config_page.get('page_type') == 'Ticket':
-		return
-
-	notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-	                                             self.linked_entity,
-	                                             called_from='PANEL_reload_all',
-	                                             replies=True)
-	self.GRID.load(notes, select_row=False)#, filter_hack=True)
-
-	# 2014-10-03 - bugfix: reload form after attaching or replying
-	if self.GRID.ENTITY_LIST2:
-		notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
-		if notes:
-			self.box.load_note_in_form(notes[0])
+##	# just fetch all notes again
+##	# tightly coupled hackshit
+##	if current_note_id == -1:
+##		'no_value break'
+##	if current_note_id in (-1, qshot.NO_VALUE):
+##		current_selection = self.GRID.view2().getSelected()
+##		if current_selection:
+##			current_note_id = current_selection[0].sourcedata['id']
+##		else:
+##			current_note_id = None
+##
+####	note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
+####	linked_type, linked_id = None, None
+####	if self.linked_entity['entity_type'] in ('Task','Asset');:
+####	if self.config_page['page_type']=='Note':
+####		self.signal _note_closed.emit()
+####		return
+##
+##	if self.config_page.get('page_type') == 'Ticket':
+##		return
+##
+##	notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+##	                                             self.linked_entity,
+##	                                             caller='PANEL_reload_all',
+##	                                             replies=True)
+##	self.GRID.load(notes, select_row=False)#, filter_hack=True)
+##
+##	# 2014-10-03 - bugfix: reload form after attaching or replying
+##	if self.GRID.ENTITY_LIST2:
+##		notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
+##		if notes:
+##			self.box.load_note_in_form(notes[0])
 
 
 """
@@ -254,7 +254,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		# show ALL notes when selecting a task
 		notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
 		                                             linked_entity['linked_entity'],
-		                                             called_from='NoteWidget.load_notes',
+		                                             caller='NoteWidget.load_notes',
 		                                             replies=True)
 	elif self.linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
@@ -262,7 +262,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	else:
 		notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
 		                                             self.linked_entity,
-		                                             called_from='NoteWidget.load_notes',
+		                                             caller='NoteWidget.load_notes',
 		                                             replies=True)
 ##	assert len(notes_old)==len(notes)
 

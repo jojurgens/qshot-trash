@@ -32,10 +32,8 @@ class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug('')
-		self.boxes = {}
-		self.accordion_items = {}
 
 		self.boxes['asset_type'] = \
 		    Box_FilterColumn(self, 'Asset', self._projectname,
@@ -49,7 +47,7 @@ class SideBar(sidebar.SideBar):
 		    sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
 		                            objectName=self.objectName())
 
-		acc = self.accordion_items
+		acc = self.accordions
 		box = self.boxes
 		ADD = self.accordion_widget.addItem
 
@@ -102,7 +100,7 @@ class SideBar(sidebar.SideBar):
 ##			box.signal_box_changed_2015.connect(
 ##					lambda *x: self._emit_filters_changed(*x))
 ##			self.accordions[code].clear_selection.connect(
-##				    lambda b=box: b.clear_selection(False))
+##				    lambda b=box: b.clearSelection(False))
 
 
 
@@ -121,15 +119,15 @@ class SideBar(sidebar.SideBar):
 			self.load('_on_sidebar_filters_changed', filters)
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def getSidebarFilters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
 		asset_type = self.boxes['asset_type'].get_values()
 		subtype = self.boxes['asset_subtype'].get_values()
-		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
-
+		#linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
+		linked_tasks = None
 		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		conditions, linked = {}, {}
@@ -259,7 +257,7 @@ class Box_FilterColumn(sidebar.Box):
 				checked.append(key)
 		return checked
 
-	def has_filters(self):
+	def hasFilters(self):
 		return self.get_values() != []
 
 

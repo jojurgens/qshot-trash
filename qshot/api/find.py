@@ -9,6 +9,7 @@ import qshot._config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
+import qshot.api.db as db
 from sqlalchemy.sql.expression import _BinaryExpression
 
 import qshot.api.cache as api_cache
@@ -22,7 +23,7 @@ _NO_VALUE = _qshot.NO_VALUE
 _DEFAULT_EXPIRE = True
 
 def fancyfind(*args, **kwargs):
-	kwargs.setdefault('called_from', 'fancyfind')
+	kwargs.setdefault('caller', 'fancyfind')
 	return find(*args, **kwargs)
 
 
@@ -64,7 +65,7 @@ def find(entity_type,
          # what to return
          load_id        = None,
          extract_thumbnails = None,
-         called_from = 'api.find',
+         caller = 'api.find',
 
          *expressions,
          **kwargs
@@ -395,8 +396,6 @@ class QueryResult2(object):
 		self._errorcheck(expire, whats_this, overwrite)
 		self._querystring = _sqh.format_query(self._queryset.query)
 
-		import qshot.api.db as db
-
 		self._wrapper = db.ConnectionWrapper(self._querystring,
 				                             whats_this,
 				                             connection,
@@ -634,7 +633,7 @@ def _connect():
 queries:
 reader._fetch_linked_tasks #348239
 """
-def execute_query(querystring, cursor=None, timing=None, called_from=''):
+def execute_query(querystring, cursor=None, timing=None, caller=''):
 	"""Execute a query using MySQLdb directly.
 	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
 	#print 'host', db.mysql_hostname

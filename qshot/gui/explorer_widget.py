@@ -493,7 +493,7 @@ class ToolBar(QtGui.QToolBar):
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
 			self.parent().set_shitfucker(entity_type, what, data=None,
-			                             change_shot=False, called_from='ToolBar')
+			                             change_shot=False, caller='ToolBar')
 
 		X = False
 		self.buttonGroup= QtGui.QActionGroup(self)

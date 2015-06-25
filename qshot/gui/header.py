@@ -11,12 +11,12 @@ from qshot import Path
 ##import qshot.gui.misc as misc
 #from qshot.gui.main import *
 
-extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = 1
 SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
-SHOW_DB_WARNING = extra_header_shit
+SHOW_DB_WARNING = True
 NOTE_COUNT_THREAD = True
 NO_CHROME = False
 NO_CHROME_HOTSPOTS = False
@@ -135,7 +135,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			reloadButtn = misc.setup_reload_button(__file__)
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
-		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
+		helpButton.clicked[bool].connect(lambda x: self._parent.pages.setPage(None, 'Help'))
 
 		if self.no_chrome:
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
@@ -426,38 +426,28 @@ class Header(qshot_ui.Ui_MainWindow):
 					widget.setMinimumWidth(widget.width()+10)
 
 
-	def _set_pagebuttons_checkstate(self, currentpage): # kind'a decrepatish
-		return
-		currentpage = str(currentpage)
-		#self.__debug('')
-		pageLink_buttons = dict((name,widget) for name, widget in self.__dict__.items() \
-		                        if name.startswith('pageLink'))
-		for name, widget in pageLink_buttons.items():
-			widget.setChecked(name=='pageLink_'+currentpage)
-
-
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
-		self.logoButton.setIcon(qicons.icons.rails_unicorn.QIcon)
 
-##		if 'pelle' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
-##		elif 'knutsen' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
-##		elif 'solan' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
-##		elif 'hakkebakke' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
-##		elif 'rulletrappen' == project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
-##		elif project['code'] == 'big_buck_bunny':
-##			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
-##		elif project['code'] in ('all','assetlib','assetlib_demo'):
-##			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
-##		elif 'kongsberg' in project['code']:
-##			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
-##		else:
-##			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+		if 'pelle' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
+		elif 'knutsen' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
+		elif 'solan' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif 'hakkebakke' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
+		elif 'rulletrappen' == project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
+		elif project['code'] == 'big_buck_bunny':
+			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
+		elif project['code'] in ('all','assetlib','assetlib_demo'):
+			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
+		elif 'kongsberg' in project['code']:
+			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
+		else:
+			#self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 		if SOLAN_KNUTSEN_HEADERCOLOR:
 			if project['code'] == 'solan2':
 				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')
@@ -470,6 +460,13 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		super(QshotWindow, self).mousePressEvent(event)
 ##		if self.launcher and self.launcher.isVisible():
 ##			self.launcher.hide()
+	def setCheckedLink(self, pageType, blockSignals=True):
+		name = 'pageLink_'+pageType
+		if hasattr(self, name):
+			button = getattr(self, name)
+			button.blockSignals(blockSignals)
+			button.setChecked(True)
+			button.blockSignals(False)
 
 
 class StatusBarContents(object):
@@ -542,7 +539,7 @@ class StatusBarContents(object):
 		self.memory_thingy.hide()
 		self.qshot_version.hide()
 
-
+	@qshot.catch_errors2
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
 		tm = time.time()
 		if self.memory_thingy.isVisible():
@@ -784,7 +781,7 @@ class _PagesMenu(QtGui.QMenu):
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 	def setPage(self, pageType, project):
-		self._header._parent.setPage(pageType, project)
+		self._header._parent.setPage(pageType, project, caller='PagesMenu')
 		self._header.pageLink_Pages.setChecked(True)
 
 

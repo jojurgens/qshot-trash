@@ -2,7 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 from qshot import Path
 
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, config_page=None):
 		super(MoviePanel, self).__init__(parent)
 
 		mainLayout = QtGui.QVBoxLayout(self)

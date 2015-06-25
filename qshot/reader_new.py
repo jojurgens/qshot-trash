@@ -321,7 +321,7 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 # todo: why joinedload, fancyfilters NO_VALUE
 def find_shots(conditions = None,
                project = None,
-               sequences = None,
+               #sequences = None,
                linked = None,
                text_search = '',
                joinedload = qshot.NO_VALUE_WHY,
@@ -340,18 +340,23 @@ def find_shots(conditions = None,
 		joinedload = []
 
 	assert 'seqnames' not in kwargs
-	if sequences:
-		assert isinstance(sequences, list)
-		assert 'id' in sequences[0]
+	assert 'sequences' not in kwargs
+##	if sequences:
+##		if len(sequences)==3 and isinstance(sequences[0], basestring) \
+##		   and isinstance(sequences[1], basestring)\
+##		   and isinstance(sequences[2], list):
+##			sequences = sequences[2]
+##		assert isinstance(sequences, list)
+##		assert 'id' in sequences[0]
 
 	args = dict(conditions = conditions,
 	            fancyfilters = fancyfilters,
 	            include_ids = include_ids,
 	            project = project,
-	            sequences = sequences,
+	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            called_from = kwargs['called_from'],
+	            caller = caller,
 	            joinedload = joinedload)
 
 	# do query
@@ -404,7 +409,7 @@ def _assert_find_shots(args, api_query, shotdata_new):
 	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
 
 
-def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
+def find_tasks(filters, limit=None):
 	"""Used by task page"""
 	import qshot.sql.base as base
 	import qshot.api.project as api_project
@@ -503,34 +508,3 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 
 ##	result.total_count = total_count
 	return result
-
-##	tm = time.time()
-##
-##	statement = statement.split('\nFROM ')[1]
-
-##	if CONFIG.debug['show_request_as_tooltip']:
-##		import pprint
-##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
-##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
-
-##	if CONFIG.TASK_TOTAL:
-##		result = QueryResult({
-##		    'api_version': 1,
-##		    'query':      query,
-##		    'load_id':    None, #return_settings['load_id'],
-##		    'datatype':   'dict',
-##		    'records':    None,
-##		    'data':       raw_result,
-##		    'count':      len(raw_result),
-##		    'total_count':count,
-##		    'limit':      limit,
-##		    'offset':     0,
-##		    'args':       None,
-##		    'time':       None,
-##		    'start_date': None,#query_start_date,
-##		    'end_date':   None,#_dt.datetime.now(),
-##		    'statement': statement
-##		})
-	return raw_result
-##	else:
-##		return raw_result

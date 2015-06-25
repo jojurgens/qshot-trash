@@ -10,6 +10,7 @@ SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='so
 UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
 
 """
+NEW_FILTERS = True
 HIDE_OFFLINE = True # 2.4 compatibility hack
 import os as _os
 import sys as _sys
@@ -105,14 +106,13 @@ class FindOneError(BaseException):
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		try:
 			res = func(*args, **kw)
-		else:
-			try:
-				res = func(*args, **kw)
-			except Exception as err:
-				print 'CAUGHT ERROR: '+repr(err)
-				return
+		except Exception as e:
+			if 'qshot-dev' in __file__:
+				raise type(e), e, _sys.exc_info()[2]
+			print 'CAUGHT ERROR: '+repr(e)
+			return
 		return res
 	return wrapper
 
@@ -120,8 +120,8 @@ def catch_errors2(func):
 	def wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
-		except Exception as err:
-			print 'CAUGHT ERROR: '+repr(err)
+		except Exception as e:
+			print 'CAUGHT ERROR: '+repr(e)
 			return
 		return res
 	return wrapper
@@ -230,6 +230,15 @@ def userprefs(username=''): # nooooo
 		import qshot.api.config as _api_config
 		SETTINGS = _api_config.Config()
 	return SETTINGS.get_userprefs(username)
+
+
+def _pprintTooltip(widget, data, hello):
+	import pprint
+	try:
+		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
+	except Exception as err:
+		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
+
 
 
 def __SESSION():pass

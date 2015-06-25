@@ -221,7 +221,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 		if useSetValueMethod:
 			return widget.setValue(value, blockSignals)
 		else:
-			print 'Warning: Widget %s already has a setValue method' % (str(widget))
+			print '                          Warning: Widget %s already has a setValue method' % (str(widget))
 
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		signalsBlocked = widget.signalsBlocked()

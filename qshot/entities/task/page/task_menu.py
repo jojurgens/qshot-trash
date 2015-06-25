@@ -212,10 +212,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
 		sidebar = self.parent_page().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
-		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.customSearch.checkBox.setVisible(True)
+		sidebar.customSearch.setVisible(False)
+		sidebar.customSearch.lineEdit.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.customSearch.checkBox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 
@@ -320,9 +320,8 @@ class _TaskSummaryMenu_base(object):
 		1
 
 	def _build_datewidget(self):
-		import qshot.entities.task.page.scratch as scratch
-		reload(scratch)
-		scratch._build_datewidget(self)
+		import qshot.entities.task.page.task_summary as task_summary
+		task_summary._build_datewidget(self)
 
 ##		def on_set_date(x):
 ##			self.close()

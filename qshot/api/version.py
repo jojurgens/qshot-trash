@@ -42,7 +42,7 @@ def find(conditions = None,
 			project_id = project.id
 
 	queryset = api_query.QuerySet('Version',
-	                              called_from = 'api.version.find',
+	                              caller = 'api.version.find',
 	                              project     = ARGS['project'],
 	                              conditions  = ARGS['conditions'],
 	                              text_search = ARGS['text_search'],

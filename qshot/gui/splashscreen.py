@@ -32,9 +32,20 @@ SPLASHES = {
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
             'messageColor': (166,166,166),
             'fontSize':     12
+	    },
+
+	    '24': {
+	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\qshot_2.4.jpg",
+	        'versionColor': (250,250,1),
+            'drawLogo': False,
+	        'titleOffsetX': 20,
+	        'titleOffsetY': 20,
+            'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+            'messageColor': (250,250,1),
+            'fontSize':     12
 	    }
 	}
-X = SPLASHES['pig']
+X = SPLASHES['24']
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
@@ -110,13 +121,13 @@ else:
 			painter.drawText(x + w - 70, y + h -20,  65, 15,
 		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			#painter.end()
-
-			font = QtGui.QFont('Verdana')
-			font.setPixelSize(20)
-			font.setBold(True)
-			painter.setFont(font)
-			painter.drawText(x + X['titleOffsetX'], y + X['titleOffsetY'],  222, 222,
-		                     Qt.AlignLeft | Qt.AlignTop, 'Qshot')
+			if X.get('drawLogo') is not False:
+				font = QtGui.QFont('Verdana')
+				font.setPixelSize(20)
+				font.setBold(True)
+				painter.setFont(font)
+				painter.drawText(x + X['titleOffsetX'], y + X['titleOffsetY'],  222, 222,
+					             Qt.AlignLeft | Qt.AlignTop, 'Qshot')
 			painter.end()
 
 

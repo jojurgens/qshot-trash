@@ -13,13 +13,15 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	#@qshot.catch_errors
 	def build(self):
 		super(EntityPage_Gui, self).build()
+
 ##		try:
 ##			super(EntityPage_Gui, self).build()
 ##		except:
 ##			qth.showMessageBox(self.widget,
 ##			                   'Note Page is broken in 2.4 beta. Sorry')
 ##			return
-		self.note_widget._set_show_closed_notes_visibility(False)
+##		self._notePanel = self.page.notePanel()
+##		self._notePanel._set_show_closed_notes_visibility(False)
 
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
@@ -28,7 +30,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 ##		import qshot.entities.note.note_edit as note_edit
 ####		self.note_edit_widget = note_edit.NoteEditArea(self.widget,
 ####		                                               self.config_page, self)
-##		self.GUI.page_layout._widget_right.show()
+##		self.GUI.page_layout.mainSplitter_rightWidget.show()
 ##		TAB.addTab(self.note_edit_widget, 'filla')
 ##		#self.GUI.page_layout.title_label.setFixedHeight(27)
 
@@ -62,28 +64,28 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		quick hack to get the NodeSideBar to work with the minuimum of fuzz on the
 		main Note page.'''
 		super(Page, self)._build_note_panel()
-		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
-		self.note_widget._set_show_closed_notes_visibility(False)
+		self._notePanel.GRID.CONTROLLER.gridView.hide() # need a method for this
+		self._notePanel._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
-			self.GRID.reload(_caller=caller, force_load=ids,
+			self.GRID.reload(caller=caller, force_load=ids,
 			                 emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
-		#	self.GRID.load(_caller=caller)
-		self.note_widget.signal_note_saved.connect(request_reload)
-		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
-		self.note_widget.signal_note_closed.connect(request_reload)
-		self.note_widget.signal_note_opened.connect(request_reload)
-		return self.note_widget
+		#	self.GRID.load(caller=caller)
+		self._notePanel.signal_note_saved.connect(request_reload)
+		self._notePanel.GRID.HACK_SHOW_CLOSED_NOTES = True
+		self._notePanel.signal_note_closed.connect(request_reload)
+		self._notePanel.signal_note_opened.connect(request_reload)
+		return self._notePanel
 
 	def _set_toolbar(self):#, width=None, height=None):
 		#self.__debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(self.widget,
+			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,
 			                                 page_type = self.page_type,
 			                                 project = {'code': self.projectname},
 			                                 config_global = self.config_global,
@@ -91,7 +93,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			                                 view_controller = self.CONTROLLER) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(self.widget,
+			toolbar = tb3.ToolBar(self.widget, page=self.page,
 			                      config_page = self.config_page,
 			                      view_controller=self.CONTROLLER)# todo: self.classes
 
@@ -140,20 +142,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
 	def reload(self):
+		raise Exception('reload')
 		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
 
 	def load(self, *args, **kwargs):
+		raise Exception('load')
 		import qshot.entities.note.page.note_page_scratch as scratch
 		scratch.load(self, *args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
 		if rows:
-			self.note_widget.GRID.load_notes([rows[-1]['sourcedata']])
+			self._notePanel.GRID.load_notes([rows[-1]['sourcedata']])
 		else:
-			self.note_widget.GRID.load_notes([])
+			self._notePanel.GRID.load_notes([])
 
 
 

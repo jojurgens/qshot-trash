@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import Qg, Qc, Qt
 import qshot.loggers as loggers
 import qshot.qt.qthelpers as qth
@@ -18,7 +19,7 @@ class SideBar(shot_sidebar.SideBar):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
-	def add_items(self):
+	def _addItems(self):
 		ADD = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
 
@@ -95,18 +96,21 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['tasks'].setTitle('Shot Tasks')
 
 
-	def get_filters(self, called_from='?'):
-		filters = super(SideBar, self).get_filters(called_from)
+	def getSidebarFilters(self, caller='?'):
+		filters = super(SideBar, self).get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
 		steps = self.boxes['step'].listWidget.selectedItems()
 		# needs to be lowercased; shown capitalized in gui
-		filters['step'] = [x.text().lower() for x in steps]
+		if steps:
+			filters['step'] = [x.text().lower() for x in steps]
 
 		if 'layer' in self.boxes:
-			filters['layer'] = [x.text() \
-			            for x in self.boxes['layer'].listWidget.selectedItems()]
+			layers = [x.text() \
+			          for x in self.boxes['layer'].listWidget.selectedItems()]
+			if layers:
+				filters['layer'] = layers
 
 		if 'status' in self.boxes:
 			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
@@ -141,13 +145,14 @@ class StatusBox(sidebar.FilterBox):
 		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())
 
-	def saveSettings(self):
+	def saveBoxSettings(self, caller=''): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveSettings(settings)
+		super(StatusBox, self).saveBoxSettings(settings)
 
-	def applySettings(self):
-		super(StatusBox, self).applySettings()
-		settings = self.get_saved_settings()
+	@qshot.catch_errors2
+	def applyBoxSettings(self): # version.Status
+		super(StatusBox, self).applyBoxSettings()
+		settings = self.boxSettings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
