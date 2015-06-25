@@ -196,6 +196,7 @@ class DictionaryCompleter(Qg.QCompleter):
 ##        except IOError:
 ##            print "dictionary not in anticipated location"
 		Qg.QCompleter.__init__(self, words, parent)
+		self.setCaseSensitivity(Qt.CaseInsensitive)
 
 class CompletionTextEdit(Qg.QTextEdit):
 	valueChanged = Qc.pyqtSignal(object, unicode)
@@ -374,8 +375,8 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.completer.complete(cr) ## popup it up!
 
 
-import qshot.qt.projexui.xmultitagedit as tagedit
-class TagWidget(tagedit.XMultiTagEdit):
+import qshot.qt.projexui.xmultitagedit as _tagedit
+class TagWidget(_tagedit.XMultiTagEdit):
 	valueChanged = Qc.pyqtSignal(object, unicode)
 
 	def __init__(self, parent=None):

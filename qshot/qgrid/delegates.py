@@ -1240,9 +1240,76 @@ class FuckDolly(QtGui.QComboBox):
 			return super(FuckDolly, self).event(event)
 
 
+##tm = time.time()
+##import qshot.qt.projexui.xmultitagedit as xmultitagedit
+##print 'import projexui.xmultitagedit', round(time.time()-tm, 3)
+
+class TagDelegate(BaseDelegate):
+	_cachedTags = {}
+	def __init__(self, parent, *args, **kwargs):
+		super(TagDelegate, self).__init__(parent, *args, **kwargs)
+
+		import qshot.gui.pages.details_widgets as details_widgets
+
+		project_id = 409
+		self._completerClass = details_widgets.DictionaryCompleter
+		self._editorClass = details_widgets.TagWidget
+
+	def cachedTags(self, rowSourceData):
+		import qshot.api.cache as api_cache
+##		project_id = 409
+		return api_cache.Tags.get(rowSourceData['entity_type'],
+		                          rowSourceData['project_id'], refresh=True)
 
 
+	def createEditor(self, parent, option, index):
+		self.model = self.parent().model()
+		self.index = index
+		item = index.internalPointer()
 
+		#import qshot.qt.qthelpers as qth
+		#daddy = qth.findTopParent(self)
+
+		self.eeditor = self._editorClass(parent)
+
+#		#get, cell_coordinates relative to viewport, move widget
+		r = option.rect#.getCoords()
+		#self.eeditor.setGeometry(self.rect())
+		self.eeditor.resize(r.width(),r.height())
+		self.eeditor.move(r.x(),r.y())
+##
+
+		# tags completer
+		import qshot.api.cache as api_cache
+		#project_id = self.DADDY.config_page['project']['id']
+		project_id = 409
+
+		tags = self.cachedTags(item._sourceData_)
+		print 'GOT TAGS:',tags
+		completer = self._completerClass(tags, self.eeditor)
+		self.eeditor.setCompleter(completer)
+		self.eeditor.minimumCompletionLength = 1
+		print completer
+
+		self.eeditor.show()
+
+		e = self.eeditor
+		return self.eeditor
+
+	def setEditorData(self, editor, index):
+		value = index.model().data(index, QtCore.Qt.EditRole)
+		if value:
+			self.eeditor.clear()
+			self.eeditor.setTags(value.split('#'))
+		e = self.eeditor
+		e.setFocus()
+		items = [e.item(row) for row in range(e.count() - 1)]
+		items
+		print 'ee fock',items
+
+	def setModelData(self, editor, model, index):
+		tagstr = u'#'.join(self.eeditor.tags())
+		model.setData(index, tagstr, QtCore.Qt.EditRole)
 
 
 def show_message(widget, text, timeout=2000):

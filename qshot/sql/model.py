@@ -201,6 +201,9 @@ such as *char, prop,set, vehicle* and *setdress*.
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
+
+	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
+
 	projectname = sq.Column(sq.Unicode(64), nullable=True,
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32), nullable=True,
@@ -1034,6 +1037,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
 	_overrides    = sq.Column(sq.String(256), info={'join': ','})
+	tagstr        = sq.Column(sq.Unicode(2000), nullable=True)
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 ##	@property

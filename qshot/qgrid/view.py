@@ -1538,6 +1538,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
+			# why are we doing this?
+			# Probly some old cheap CompleterDelegate thing or something *- dont remember
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
@@ -1625,6 +1627,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 			elif col['datatype']=='icon':
 				delegate = delegates.ImageDelegate(**args)
+
+			elif col['datatype']=='tags':
+				delegate = delegates.TagDelegate(**args)
 
 ##			elif col['datatype']=='link':
 ##				delegate = delegates.LinkItemDelegate(**args)

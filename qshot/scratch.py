@@ -272,7 +272,7 @@ def show_multi_edit_gui(parent_menu):
 				self.inputField.setMaximum(999999999)
 			elif columnConfig.datatype=='float':
 				self.inputField = QtGui.QDoubleSpinBox()
-			elif columnConfig.datatype=='str':
+			elif columnConfig.datatype in ('str','tags'):
 				if columnConfig.lineBreaks:
 					self.inputField = QtGui.QPlainTextEdit()
 					self.inputField.setMaximumHeight(50)
@@ -280,7 +280,6 @@ def show_multi_edit_gui(parent_menu):
 					self.inputField = QtGui.QLineEdit()
 			elif columnConfig.datatype == 'date':
 				self.inputField = QtGui.QDateEdit()
-
 
 			self.butt = QtGui.QPushButton('Save')
 			self.butt.clicked.connect(self.save)

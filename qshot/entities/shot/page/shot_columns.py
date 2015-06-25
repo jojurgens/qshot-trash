@@ -76,6 +76,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
+		    qgrid.TagColumn(),
+
+
+##		    ('tagstr',        'Tags',     'tags',      True,   {'hidden': True,
+##		                                                        'private': not SOLAN2,
+##		                                                        'cellClass': qshot.qgrid.columns.TAGGY_CELL,
+##		                                                        #'lineBreaks': True,
+##		                                                        'width':100,
+##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+##		                                                        'showTooltip': True}),
+
 ##		    qgrid.StatusColumn(gridConfig = gridConfig,
 ##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
 ##		                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
@@ -148,17 +159,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'width':250,
 ##		                                                         'lineBreaks': True,
 ##		                                                         'showTooltip': True}),
-
-
-		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': True,
-		                                                        'private': not SOLAN2,
-		                                                        'cellDelegateClass': shot_cell.TagDelegate,
-		                                                        'lineBreaks': True,
-		                                                        'width':100,
-		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-		                                                        'showTooltip': True}),
-
-
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
 		                                                         'lineBreaks': True,
