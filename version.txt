@@ -7,6 +7,18 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+2.3.9 beta 1
+* Rv overlay - switch size/color
+* apps/sm_nuke/submit_pushcrop_to_qube.py
+* Shot crop columns - sm_crop, lut, sm_anim2, sm_exposures, sm_take_count
+* Solan offline filterBox
+* Drag drop thumbnails
+* Qshot wrapper
+* projects/solan2/solan_scan_comp_folders
+
+
+--------------------------------------------------------------------------------
+
 2.3.8
 * v13 - 2015-06-18 - Sync with 2.4-beta-10
   Move versions (in addition to purge)
@@ -55,7 +67,6 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Repaired Contrl+E hotkey (MovieDrop)
 * Added move version script
 * FilmStrip: Goddamn aspect ratio fail - i give up
-
 
 
 --------------------------------------------------------------------------------
