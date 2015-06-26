@@ -318,7 +318,9 @@ class Grid(object):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
-			projectname = 'All'
+			projectname = 'Qvisten Assets'
+		#if projectname == 'Qvisten':
+		#	projectname = 'All'
 		if self.page_type=='Take':
 			import qshot.scratch as scratch
 			if CONFIG.debug['reload_take_find']:

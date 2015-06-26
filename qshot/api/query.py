@@ -166,15 +166,28 @@ class QuerySet(object):
 		if expressions:
 			self.add_expressions(*expressions)
 
-		if project and entity_type!='Assetfile' and project!='All':
+		if project and entity_type!='Assetfile' \
+		   and project not in ('Qvisten Assets','Qvisten Characters', 'All'):
 			self.add_project(project)
 
-		if project=='All':
+		if project=='Qvisten Assets':
 			ignore = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
 			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
 			          'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
 			          'hakkebakke_pilot', 'mayarigs')
-			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
+			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)),
+			                               m.Asset.tagstr!='char')
+		elif project=='Qvisten Characters':
+			ignore = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
+			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+			          'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+			          'hakkebakke_pilot', 'mayarigs')
+			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)),
+			                               m.or_(m.Asset.tagstr=='char',
+			                                     m.Asset.tagstr.like('char#%'),
+			                                     m.Asset.tagstr.like('%#char#%'),
+			                                     m.Asset.tagstr.like('%#char')))
+
 
 		if kwargs.get('with_thumbnail'):
 			self.query = self.query.filter(m.Asset._thumbnail != None)

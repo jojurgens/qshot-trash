@@ -62,10 +62,15 @@ class Header(qshot_ui.Ui_MainWindow):
 		import qshot.qt.qthelpers as qth
 
 		qth.makeAction(MENU, 'Qvisten Assets',
-		               lambda: self._parent.set_page({'code':'Qvisten',
-		                                              'id': 0,
+	               lambda: self._parent.set_page({'code':'Qvisten',
+	                                              'id': 0,
+	                                              'project_type': None,
+	                                              'name':'Qvisten'}, 'Asset'))
+		qth.makeAction(MENU, 'Qvisten Characters',
+		               lambda: self._parent.set_page({'code':'Qvisten Characters',
+		                                              'id': -1,
 		                                              'project_type': None,
-		                                              'name':'Qvisten'}, 'Asset'))
+		                                              'name':'Qvisten Characters'}, 'Asset'))
 		qth.makeAction(MENU, 'Blender Assets',
 		               lambda: self._parent.set_page({'code':'assetlib_demo',
 		                                              'id': 834,
