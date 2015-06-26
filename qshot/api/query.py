@@ -171,7 +171,9 @@ class QuerySet(object):
 
 		if project=='All':
 			ignore = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
-			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
+			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+			          'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+			          'hakkebakke_pilot', 'mayarigs')
 			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
 
 		if kwargs.get('with_thumbnail'):

@@ -1257,18 +1257,17 @@ class TagDelegate(BaseDelegate):
 
 	def cachedTags(self, rowSourceData):
 		import qshot.api.cache as api_cache
-##		project_id = 409
-		return api_cache.Tags.get(rowSourceData['entity_type'],
-		                          rowSourceData['project_id'], refresh=True)
+		if rowSourceData['entity_type']=='Asset':
+			return api_cache.Tags.get(rowSourceData['entity_type'], None, refresh=True)
+		else:
+			return api_cache.Tags.get(rowSourceData['entity_type'],
+			                          rowSourceData['project_id'], refresh=True)
 
 
 	def createEditor(self, parent, option, index):
 		self.model = self.parent().model()
 		self.index = index
 		item = index.internalPointer()
-
-		#import qshot.qt.qthelpers as qth
-		#daddy = qth.findTopParent(self)
 
 		self.eeditor = self._editorClass(parent)
 

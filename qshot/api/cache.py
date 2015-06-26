@@ -108,9 +108,12 @@ class Tags(object):
 		#global TAGS
 		#TAGS = TAGS[:]
 		tm = time.time()
+		projectId = ''
+		if project_id:
+			projectId = 'project_id=%s AND '
 		_tags_query = sqh.execute(("SELECT tagstr FROM %s "
-	                               "WHERE project_id='%s' AND retired!=1 "
-	                               "GROUP BY tagstr") % (entity_type, project_id))
+	                               "WHERE %s retired!=1 "
+	                               "GROUP BY tagstr") % (entity_type, projectId))
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
