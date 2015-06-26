@@ -1249,11 +1249,11 @@ class TagDelegate(BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(TagDelegate, self).__init__(parent, *args, **kwargs)
 
-		import qshot.gui.pages.details_widgets as details_widgets
+		import qshot.gui.tagEditor as tagEditor
 
 		project_id = 409
-		self._completerClass = details_widgets.DictionaryCompleter
-		self._editorClass = details_widgets.TagWidget
+		self._completerClass = tagEditor.DictionaryCompleter
+		self._editorClass = tagEditor.TagEdit
 
 	def cachedTags(self, rowSourceData):
 		import qshot.api.cache as api_cache
@@ -1270,6 +1270,8 @@ class TagDelegate(BaseDelegate):
 		item = index.internalPointer()
 
 		self.eeditor = self._editorClass(parent)
+		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
 #		#get, cell_coordinates relative to viewport, move widget
 		r = option.rect#.getCoords()
@@ -1285,6 +1287,12 @@ class TagDelegate(BaseDelegate):
 
 		tags = self.cachedTags(item._sourceData_)
 		print 'GOT TAGS:',tags
+
+##		editItem = self.eeditor.createItem()
+##		if editItem:
+##			self.eeditor.setCurrentItem(editItem)
+##			self.eeditor.editItem(editItem)
+
 		completer = self._completerClass(tags, self.eeditor)
 		self.eeditor.setCompleter(completer)
 		self.eeditor.minimumCompletionLength = 1
@@ -1301,10 +1309,6 @@ class TagDelegate(BaseDelegate):
 			self.eeditor.clear()
 			self.eeditor.setTags(value.split('#'))
 		e = self.eeditor
-		e.setFocus()
-		items = [e.item(row) for row in range(e.count() - 1)]
-		items
-		print 'ee fock',items
 
 	def setModelData(self, editor, model, index):
 		tagstr = u'#'.join(self.eeditor.tags())

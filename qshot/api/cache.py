@@ -110,7 +110,7 @@ class Tags(object):
 		tm = time.time()
 		projectId = ''
 		if project_id:
-			projectId = 'project_id=%s AND '
+			projectId = 'project_id=%s AND ' % project_id
 		_tags_query = sqh.execute(("SELECT tagstr FROM %s "
 	                               "WHERE %s retired!=1 "
 	                               "GROUP BY tagstr") % (entity_type, projectId))

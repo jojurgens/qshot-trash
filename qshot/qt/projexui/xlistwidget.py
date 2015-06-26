@@ -612,3 +612,9 @@ class XListWidget(QtGui.QListWidget):
 
 # define the designer properties
 __designer_plugins__ = [XListWidget]
+
+if __name__=='__main__':
+    app = QtGui.QApplication([])
+    widget = XListWidget(None)
+    widget.show()
+    app.exec_()

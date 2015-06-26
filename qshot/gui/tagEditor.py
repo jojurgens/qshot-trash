@@ -24,6 +24,11 @@ class TagEdit(_tagedit.XMultiTagEdit):
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 
+		from qshot.qt.QtGui import QBrush, QPalette, QColor
+		palette = self.palette()
+		palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
+		self.setPalette(palette)
+
 	def setValue(self, value, blockSignals=True):
 		self._defaultValue = value
 		self.clear()
@@ -36,9 +41,7 @@ class TagEdit(_tagedit.XMultiTagEdit):
 	def _emitValueChanged(self, *x):
 		self.valueChanged.emit(self, TAG_SEPARATOR.join(self.tags()))
 
-"""
-It's basically standard NukeX combined with Hiero - so you get editorial functionality and all sorts of conform tools on top of the usual comp stuff. Think of it as AfterEffects for grownups. We use it at Qvisten for building the final offline before delivery to grade. You can use it for grading with Nuke's colour tools as well of course - so unless you need realtime online balooba, for a smaller project you can do everything from ingest to final delivery inside one softwae
-"""
+
 
 class MultiTagEditor(qg.QDialog):
 	valueChanged = qc.Signal(str, list)
@@ -104,7 +107,54 @@ class MultiTagEditor(qg.QDialog):
 		super(MultiTagEditor, self).accept(*x)
 
 def dotagEditDoodleDoddle(menu):
-	operation
+	entities = [x.sourcedata for x in menu.selected]
+	widget = menu.tagEditor = MultiTagEditor(menu, entities[0]['entity_type'],
+	                                         entities[0]['project_id'])
+
+	widget.valueChanged.connect(
+	    lambda operation, tags:  tagEditorCallback(menu, operation, tags, entities))
+	widget.show()
+	#menu.tagEditor.tagEdit.setFocus()
+
+	editItem = widget.tagEdit.createItem()
+	if editItem:
+		widget.tagEdit.setCurrentItem(editItem)
+		widget.tagEdit.editItem(editItem)
+
+##	from qshot.qt.QtGui import QBrush, QPalette, QColor
+##	palette = widget.tagEdit.palette()
+##	palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
+##	widget.tagEdit.setPalette(palette)
+
+def tagEditorCallback(menu, operation, tags, entities):
+	print operation, tags, len(entities)
+	import qshot.api._base as api
+	tags = [t.strip() for t in tags]
+
+	entities = api.resolve(entities[0]['entity_type'], entities)
+	for e in entities:
+		tagstr = e.tagstr or ''
+		if operation == 'replace':
+			e.tagstr = u'#'.join([t.strip() for t in tags if t])
+		else:
+			taglist = [t.strip() for t in tagstr.split('#') if t]
+			for t in tags:
+				if operation == 'add' and t not in taglist:
+					taglist.append(t)
+				elif operation == 'remove' and t in taglist:
+					taglist = taglist.pop(taglist.index(t))
+			e.tagstr = u'#'.join(taglist)
+
+	entities[0].commit()
+	for e in entities:
+		# hacky ha ha
+		menu.signal_command.emit('save_multiple_sep2014',
+		                         {'entities':[(e['entity_type'], e['id'])],
+		                          'key':'tagstr',
+		                          'value': e['tagstr']})
+
+	entities
+
 
 
 if __name__=='__main__':
