@@ -42,9 +42,15 @@ class SideBar(sidebar.SideBar):
 		self.boxes = {}
 		self.accordion_items = {}
 
-		self.boxes['asset_type'] = \
-		    Box_FilterColumn(self, 'Asset', self._projectname,
-		                     column='type', objectName=self.objectName())
+##		self.boxes['asset_type'] = \
+##		    Box_FilterColumn(self, 'Asset', self._projectname,
+##		                     column='type', objectName=self.objectName())
+
+		assetTypes = _get_things_from_db('type', self._projectname)
+		assetTypes = [a['value'] for a in assetTypes if a['value']]
+		self.boxes['assetType2'] = sidebar.FilterBox(self, 'assetType2',
+		                                             self._WIDGETNAMEX+'/box/assetType2',
+		                                             assetTypes, 140)
 
 		self.boxes['asset_subtype'] = \
 		    Box_FilterColumn(self, 'Asset', self._projectname,
@@ -58,7 +64,8 @@ class SideBar(sidebar.SideBar):
 		box = self.boxes
 		ADD = self.accordion_widget.addItem
 
-		acc['asset_type']    = ADD('asset_type', 'Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
+##		acc['asset_type']    = ADD('asset_type', 'Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
+		acc['assetType2']    = ADD('assetType2', 'Type',         box['assetType2'], False)#settings['collapse_state'][boxname])
 		acc['asset_subtype'] = ADD('asset_subtype', 'SubType',   box['asset_subtype'], False)#settings['collapse_state'][boxname])
 		acc['taskfilters']   = ADD('taskfilters', 'Task Filters',box['taskfilters'], False)#settings['collapse_state'][boxname])
 
@@ -97,11 +104,12 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
 
-		def pung(*x):
-			selected_types = self.boxes['asset_type'].get_values()
+		def loadSubtypes(*x):
+			selected_types = self.boxes['assetType2'].listWidget.selectedItems()
+			selected_types = [x.text() for x in selected_types]
 			self.boxes['asset_subtype'].load(selected_types)
 			self.sidebar_filters_changed.emit()
-		self.boxes['asset_type'].signal_box_changed_2015.connect(pung)
+		self.boxes['assetType2'].signal_box_changed_2015.connect(loadSubtypes)
 
 ##		for code, box in self.boxes.items():
 ##			box.signal_box_changed_2015.connect(
@@ -131,7 +139,8 @@ class SideBar(sidebar.SideBar):
 		if filters.pop('custom_search_filter', None):
 			return filters
 
-		asset_type = self.boxes['asset_type'].get_values()
+		asset_type = self.boxes['assetType2'].listWidget.selectedItems()
+		asset_type = [x.text() for x in asset_type]
 		subtype = self.boxes['asset_subtype'].get_values()
 		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
 
@@ -221,6 +230,7 @@ class Box_FilterColumn(sidebar.Box):
 		self.all_shit = []
 
 		shit = self._get_things_from_db(asset_types)
+		self.assets = shit
 		for entry in shit:
 			# hmmm this bug suddenly appeared:
 			# QLayout: Attempting to add QLayout "" to SideBar "", which already has a layout
@@ -257,8 +267,25 @@ class Box_FilterColumn(sidebar.Box):
 		return self.get_values() != []
 
 
+def _get_things_from_db(column, projectname, asset_types=None):
+	if asset_types and len(asset_types)==1:
+		asset_types = "AND type='%s'"%asset_types[0]
+	elif asset_types:
+		asset_types_list = []
+		for a in asset_types:
+			asset_types_list.append('"%s"'%a)
+		asset_types = "AND type IN (%s)" % ', '.join(asset_types_list)
+	else:
+		asset_types = ''
+
+	query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
+             'WHERE projectname="{prj}" {a} and retired != 1 GROUP BY `{c}`')\
+            .format(c=column, prj=projectname, a=asset_types)
+	shit = sqh.execute(query)
+	return shit
+
 def demo(sidebar_class):
-	from qshot.qgrid._dependencies.window3 import MainWindow
+	from qshot.qt.window import MainWindow
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
@@ -269,7 +296,9 @@ def demo(sidebar_class):
 		def setupUi(self, parent):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
-			self.sidebar = sidebar_class(self, 'assetlib_demo')
+			self.sidebar = sidebar_class(self, 'assetlib_demo',
+			                             config_page={'projectname':'assetlib_demo',
+			                                          'page_type': 'Asset'})
 			widget.setLayout(self.sidebar.mainLayout)
 
 		def sequence_selected(self, selected):

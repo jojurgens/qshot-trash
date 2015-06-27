@@ -142,7 +142,7 @@ def tagEditorCallback(menu, operation, tags, entities):
 				if operation == 'add' and t not in taglist:
 					taglist.append(t)
 				elif operation == 'remove' and t in taglist:
-					taglist = taglist.pop(taglist.index(t))
+					taglist.pop(taglist.index(t))
 			e.tagstr = u'#'.join(taglist)
 
 	entities[0].commit()
