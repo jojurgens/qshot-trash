@@ -1,3 +1,4 @@
+import os,sys
 from qshot.qt._qt_version import QT_VERSION
 
 if QT_VERSION.lower() == 'pyside':
@@ -17,7 +18,24 @@ if QT_VERSION.lower() == 'pyside':
 
 else:
 	#import qshot.qt._set_pyqt_api2
-	from PyQt4.QtGui import *
+	if QT_VERSION=='PyQt5':
+		from PyQt5.QtGui import *
+		from PyQt5.QtWidgets import *
+		qt5 = True
+
+		def deprecatedMethod(*x):
+			x
+		QVBoxLayout.setMargin = deprecatedMethod
+		QHBoxLayout.setMargin = deprecatedMethod
+
+		class QApplication(QApplication):
+			@classmethod
+			def translate(x, text, *xx):
+				return text
+			UnicodeUTF8 = None
+	else:
+		from PyQt4.QtGui import *
+		qt5 = False
 	PYSIDE = False
 
 ##if _is_maya_nuke_hiero:

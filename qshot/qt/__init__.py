@@ -109,6 +109,5 @@ def set_windows_app_id(name):
 
 class Base(object):
 	def topLevelWidget(self):
-		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""	
+		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""
 		self
-		

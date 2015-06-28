@@ -1,3 +1,4 @@
+import os
 from qshot.qt._qt_version import QT_VERSION
 
 if QT_VERSION.lower() == 'pyside':
@@ -5,15 +6,24 @@ if QT_VERSION.lower() == 'pyside':
 	from PySide.QtCore import *
 	print 'PySide.QtGui', PySide
 
-	# https://github.com/matplotlib/matplotlib/blob/master/lib/matplotlib/backends/qt4_compat.py
 	PYSIDE     = True
 	pyqtSignal = Signal
 	pyqtSlot   = Slot
 	QString    = unicode
 	pyqtProperty = Property
 else:
-	#import qshot.qt._set_pyqt_api2
-	from PyQt4.QtCore import *
+	if QT_VERSION=='PyQt5':
+		from PyQt5.QtCore import *
+
+		class QObject(QObject):
+			@classmethod
+			def connect(*x):
+				x
+		def SIGNAL(*x):
+			x
+
+	else:
+		from PyQt4.QtCore import *
 
 	PYSIDE  = False
 	QString = unicode

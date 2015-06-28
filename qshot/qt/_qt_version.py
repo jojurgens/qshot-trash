@@ -12,15 +12,16 @@ if 'Maya2013' in sys.executable:
 if 'Maya2014' in sys.executable:
 	_maya_version = 2014
 
+QT_VERSION = getattr(__main__,'QT_VERSION', DEFAULT)
 if _maya_version > 2013 or is_maya_nuke_hiero:
 	QT_VERSION = 'PySide'
 else:
-	QT_VERSION = getattr(__main__,'QT_VERSION', DEFAULT)
-	import sip
-	sip.setapi(u'QDate', 2)
-	sip.setapi(u'QDateTime', 2)
-	sip.setapi(u'QString', 2)
-	sip.setapi(u'QTextStream', 2)
-	sip.setapi(u'QTime', 2)
-	sip.setapi(u'QUrl', 2)
-	sip.setapi(u'QVariant', 2)
+	if not os.getenv('QSHOT_PYQT5'):
+		import sip
+		sip.setapi(u'QDate', 2)
+		sip.setapi(u'QDateTime', 2)
+		sip.setapi(u'QString', 2)
+		sip.setapi(u'QTextStream', 2)
+		sip.setapi(u'QTime', 2)
+		sip.setapi(u'QUrl', 2)
+		sip.setapi(u'QVariant', 2)
