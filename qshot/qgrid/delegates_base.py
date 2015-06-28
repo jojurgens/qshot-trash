@@ -111,6 +111,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		""" draw grid lines for this item """
+		if QtGui.qt5:
+			return
 		if not self.delegateConfig['showGridLines']:
 			return
 		if TIMING:

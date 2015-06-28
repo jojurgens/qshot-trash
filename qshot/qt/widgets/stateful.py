@@ -6,6 +6,30 @@ from qshot.configg.gui import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
+def qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page):
+	self.DICT = self.__dict__
+	##		if not config_page:
+	##			print 'StatefulWidget WARNING: config_page not passed'
+
+	if not hasattr(self, 'config_page'):
+		# already setting this on subclasses. refactor schmaxctor
+		self.config_page = config_page
+
+	if not hasattr(self, '_WIDGETNAMEX'):
+		if not _WIDGETNAMEX:
+			raise ValueError('widget name not specified')
+		self._WIDGETNAMEX = _WIDGETNAMEX
+		self._NAME = _WIDGETNAMEX
+		self.setObjectName(_WIDGETNAMEX)
+
+	def _settings_apply(*x):
+		print '_settings_apply', x
+	self._settings_apply = _settings_apply
+
+##		if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
+##			print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
+##			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
+
 class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 	_STATEFUL_WIDGETS = []
@@ -98,7 +122,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 ##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
 
-class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
+class StatefulSplitter(QtGui.QSplitter):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -107,7 +131,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		self._initialSize = initialSize
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
 		self.setObjectName(_WIDGETNAMEX)
 
 	def createHandle(self):
@@ -130,12 +154,12 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 
 
-class StatefulFrame(QtGui.QFrame, StatefulWidget):
+class StatefulFrame(QtGui.QFrame):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QFrame.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
@@ -143,12 +167,12 @@ class StatefulFrame(QtGui.QFrame, StatefulWidget):
 		super(StatefulFrame, self).showEvent(event)
 
 
-class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
+class StatefulScrollArea(QtGui.QScrollArea):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QScrollArea.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
@@ -156,20 +180,21 @@ class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 		super(StatefulScrollArea, self).showEvent(event)
 
 
-class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
+class StatefulTabWidget(QtGui.QTabWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QTabWidget.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
 
 	def _settings_apply(self):
-		if not self._beingTornOff:
-			settings = self.get_qsettings()
-			if settings:
-				self.setCurrentIndex(settings['currentIndex'])
+		if not QtGui.qt5:
+			if not self._beingTornOff:
+				settings = self.get_qsettings()
+				if settings:
+					self.setCurrentIndex(settings['currentIndex'])
 
 	def showEvent(self, event):
 		self.__debug('')

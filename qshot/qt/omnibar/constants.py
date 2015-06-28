@@ -14,7 +14,7 @@
 """constants"""
 
 try:
-    from PyQt4 import QtCore
+    from qshot.qt import QtCore
 except ImportError:
     from PySide import QtCore
 

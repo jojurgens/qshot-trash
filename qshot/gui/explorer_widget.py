@@ -90,8 +90,8 @@ class AdressBar(QtGui.QToolBar):
 		def open_dir():
 			os.startfile(self.adress_field.text())
 		self.open_folder_action = ex.create_action(self, '',
-                                 icon=qicons.folder_open.getQIcon(),
-                                 triggered=open_dir)
+				                                   icon=qicons.folder_open.getQIcon(),
+				                                   triggered=open_dir)
 		self.addAction(self.open_folder_action)
 
 
@@ -113,29 +113,29 @@ class AdressBar(QtGui.QToolBar):
 				self.parent().spacer.show()
 
 		self.previous_action =\
-		    ex.create_action(self, text='',
-		                     icon=ex.get_icon('previous.png'),
-		                     triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
+			ex.create_action(self, text='',
+				             icon=ex.get_icon('previous.png'),
+				             triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
 		self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
-	                 self.previous_action.setEnabled)
+				     self.previous_action.setEnabled)
 
 		self.next_action = ex.create_action(self, '',
-		                    icon=ex.get_icon('next.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_next_directory))
+				                            icon=ex.get_icon('next.png'),
+				                            triggered = lambda: go_to(self.treewidget.go_to_next_directory))
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 
 		set_next_enabled = QtCore.pyqtSlot(bool)
 
 		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
-	                 self.next_action.setEnabled)
+				     self.next_action.setEnabled)
 
 		parent_action = ex.create_action(self, text='',
-		                    icon=ex.get_icon('up.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
+				                         icon=ex.get_icon('up.png'),
+				                         triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
 		self.addAction(parent_action)
 
 
@@ -150,15 +150,15 @@ class ExplorerWidget(QtGui.QWidget):
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,
-	             rootdir = '',
-	             name_filters = None,
+		         rootdir = '',
+		         name_filters = None,
 		         valid_types = None,
-	             show_all = False,
+		         show_all = False,
 		         show_cd_only = None,
-	             show_toolbar = True,
-	             show_icontext = True,
-	             projectname_HACK = '',
-	             SUBTAB_ARGS=None):
+		         show_toolbar = True,
+		         show_icontext = True,
+		         projectname_HACK = '',
+		         SUBTAB_ARGS=None):
 		QtGui.QWidget.__init__(self, parent)
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -179,14 +179,14 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.on_selection_changed.connect(self.on_selection_changed)
 		self.treewidget.setup(name_filters=name_filters,
 				              valid_types=valid_types,
-		                      show_all=show_all)
+				              show_all=show_all)
 
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
 		# override standard menu
 		self.treewidget.create_context_menu_actions = \
-		    lambda: _override__create_context_menu_actions(self.treewidget)
+			lambda: _override__create_context_menu_actions(self.treewidget)
 
 		# Setup toolbar
 		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
@@ -212,7 +212,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		self.sub_panel = QtGui.QTabWidget(self)
 		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-		                                                SUBTAB_ARGS['app_id'])
+				                                           SUBTAB_ARGS['app_id'])
 		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
 ##		self.tab_debug = DebugTab(self.sub_panel)
 ##		self.tab_debug.hide()
@@ -365,9 +365,9 @@ class ExplorerWidget(QtGui.QWidget):
 		if 'solan' in link and 'xsheet' in link:
 			# we could use lots of warnings likethis
 			QtGui.QMessageBox.information(self, 'Creating X-Sheets',
-			        ('The X-Sheet folder has been created. To set up the actual '
-			         'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
-			        QtGui.QMessageBox.Ok)
+						                  ('The X-Sheet folder has been created. To set up the actual '
+						                   'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
+						                  QtGui.QMessageBox.Ok)
 
 	def _fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('%s %s' % (entity_type, what))
@@ -399,8 +399,8 @@ class ToolBar(QtGui.QToolBar):
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
 		self.selected_buttons = {
-		    'Shot': 'shotdir',
-		    'Asset': 'assetdir'
+			'Shot': 'shotdir',
+			'Asset': 'assetdir'
 		}
 
 		if not ADRESSBAR:
@@ -420,8 +420,8 @@ class ToolBar(QtGui.QToolBar):
 					path.startfile()
 
 			self.open_folder_action = ex.create_action(self, '',
-				                     icon=qicons2.folder_open.getQIcon(),
-				                     triggered=open_dir)
+						                               icon=qicons2.folder_open.getQIcon(),
+						                               triggered=open_dir)
 			self.addAction(self.open_folder_action)
 
 
@@ -453,28 +453,29 @@ class ToolBar(QtGui.QToolBar):
 				self.parent().spacer.show()
 
 		self.previous_action =  ex.create_action(self, text='',
-		                    icon=ex.get_icon('previous.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
+				                                 icon=ex.get_icon('previous.png'),
+				                                 triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
-		self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
-	                 self.previous_action.setEnabled)
+		self.treewidget.set_previous_enabled.connect(self.previous_action.setEnabled)
+##		#self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
+##	            self.previous_action.setEnabled)
 
 		self.next_action = ex.create_action(self, '',
-		                    icon=ex.get_icon('next.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_next_directory))
+				                            icon=ex.get_icon('next.png'),
+				                            triggered = lambda: go_to(self.treewidget.go_to_next_directory))
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 
 		set_next_enabled = QtCore.pyqtSlot(bool)
-
-		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
-	                 self.next_action.setEnabled)
+		self.treewidget.set_next_enabled.connect(self.next_action.setEnabled)
+##		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
+##				     self.next_action.setEnabled)
 
 		parent_action = ex.create_action(self, text='',
-		                    icon=ex.get_icon('up.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
+				                         icon=ex.get_icon('up.png'),
+				                         triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
 		self.addAction(parent_action)
 
 
@@ -493,21 +494,21 @@ class ToolBar(QtGui.QToolBar):
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
 			self.parent().set_shitfucker(entity_type, what, data=None,
-			                             change_shot=False, caller='ToolBar')
+						                 change_shot=False, caller='ToolBar')
 
 		X = False
 		self.buttonGroup= QtGui.QActionGroup(self)
 
 		for entity_type, category in (('Asset',self._get_buttons__asset()),
-		                              ('Sequence', self._get_buttons__sequence()),
-		                              ('Shot', self._get_buttons__shot())):
+				                      ('Sequence', self._get_buttons__sequence()),
+				                      ('Shot', self._get_buttons__shot())):
 			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
 
 			if not X:
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(
-				    lambda: switch_dir('Asset', self.selected_buttons['Asset']))
+					lambda: switch_dir('Asset', self.selected_buttons['Asset']))
 				#self.dev_checkBox.hide()
 				self.addWidget(self.dev_checkBox)
 				X = True
@@ -530,26 +531,26 @@ class ToolBar(QtGui.QToolBar):
 		names_codes = []
 		if projectname=='solan':
 			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
-			               ('Comp','compdir'),('Comp Output','output_comp'),
-			               ('Plate','plate'), ('grShots','grShots'))
+						   ('Comp','compdir'),('Comp Output','output_comp'),
+						   ('Plate','plate'), ('grShots','grShots'))
 		elif projectname=='solan2':
 			names_codes = (('Editorial','editorial_dir'),
-			               ('X-Sheet','xsheet_dir'),
-			               ('Sequence','seq_dir'),
-			               ('Shot','shot_dir'),
-			               ('Takes','scene_dir'),
-			               ('Plates','plate_root'),
-			               ('Comp','comp_dir'),
-			               ('Comp Output','output_comp'))
+						   ('X-Sheet','xsheet_dir'),
+						   ('Sequence','seq_dir'),
+						   ('Shot','shot_dir'),
+						   ('Takes','scene_dir'),
+						   ('Plates','plate_root'),
+						   ('Comp','comp_dir'),
+						   ('Comp Output','output_comp'))
 		else:
 			names_codes = [('Editorial','editorial_sequence'),
-			               ('Sequence','seqdir'),
-			               ('Shot','shotdir'),
-			               ('Anim','animdir'),
-			               ('Light','lightdir'),
-			               ('Comp','compdir'),
-			               ('Render','output_render'),
-			               ('Comp Output','output_comp')]
+						   ('Sequence','seqdir'),
+						   ('Shot','shotdir'),
+						   ('Anim','animdir'),
+						   ('Light','lightdir'),
+						   ('Comp','compdir'),
+						   ('Render','output_render'),
+						   ('Comp Output','output_comp')]
 
 		return names_codes
 
@@ -560,9 +561,9 @@ class ToolBar(QtGui.QToolBar):
 		names_codes = []
 		if projectname=='solan2':
 			names_codes = (('Sequence','seqdir'),
-			               ('X-Sheets','xsheet'),
-			               ('Editorial','editorial'),
-			               ('Audio','audio'))
+						   ('X-Sheets','xsheet'),
+						   ('Editorial','editorial'),
+						   ('Audio','audio'))
 
 		return names_codes
 
@@ -671,17 +672,17 @@ def _override_create_file_manage_actions(self, fnames):
 		#maya_overrides.explorer_contextMenu(self, names)
 		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 		maya_open = ex.create_action(self,'Open',
-		                             enabled = is_mayafile,
-		                             icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-		                             triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
+				                     enabled = is_mayafile,
+				                     icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                     triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
 		maya_reference = ex.create_action(self,'Create Reference',
-		                                  enabled = is_mayafile,
-		                                  icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-		                                  triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
+				                          enabled = is_mayafile,
+				                          icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                          triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
 		maya_launch = ex.create_action(self,'Open in New Maya',
-		                                  enabled = is_mayafile,
-		                                  icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-		                                  triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
+				                       enabled = is_mayafile,
+				                       icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                       triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
 
@@ -695,25 +696,25 @@ def _override_create_file_manage_actions(self, fnames):
 
 			is_added = svn.client.is_added(fnames[0])
 			commit = ex.create_action(self, "Svn Commit",
-				                      icon=qicons.subversion.comitted12.getQIcon(),
-				                      enabled = is_svn,
-				                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
+						              icon=qicons.subversion.comitted12.getQIcon(),
+						              enabled = is_svn,
+						              triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
 
 			add = ex.create_action(self, "Svn Add",
-				                      icon=qicons.subversion.added12.getQIcon(),
-				                      enabled = not is_svn,
-				                      triggered=lambda f=fnames[0]: tortoise_svn('add', f))
+						           icon=qicons.subversion.added12.getQIcon(),
+						           enabled = not is_svn,
+						           triggered=lambda f=fnames[0]: tortoise_svn('add', f))
 
 			log = ex.create_action(self, "Svn - Show Log",
-				                      icon=qicons.subversion.log.getQIcon(),
-				                      enabled = is_svn,
-				                      triggered=lambda f=fnames[0]: tortoise_svn('log', f))
+						           icon=qicons.subversion.log.getQIcon(),
+						           enabled = is_svn,
+						           triggered=lambda f=fnames[0]: tortoise_svn('log', f))
 
 			actions += [None, commit, add, log]
 
 	actions += [
-	    None,
-	    ex.create_action(self, "Copy Path to Clipboard", triggered=copy_path(fnames))
+		None,
+		ex.create_action(self, "Copy Path to Clipboard", triggered=copy_path(fnames))
 	]
 	return actions
 
@@ -752,8 +753,8 @@ def demo(rootdir):
 			self.resize(800, 600)
 
 			ex = ExplorerWidget(rootdir=rootdir,
-	                      SUBTAB_ARGS={'page_type':'Shot',
-	                                   'projectname':'pelle2'})
+						        SUBTAB_ARGS={'page_type':'Shot',
+						                     'projectname':'pelle2'})
 			self.setCentralWidget(ex)
 
 	Demo.launch(dark=True)
@@ -819,9 +820,9 @@ if __name__ == "__main__":
 	tm = time.time()
 	app = qapplication()
 	test = ExplorerWidget(rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
-	                      SUBTAB_ARGS={'page_type':'Shot',
-	                                   'app_id': 's;ldkslk',
-	                                   'projectname':'pelle2'})
+		                  SUBTAB_ARGS={'page_type':'Shot',
+		                               'app_id': 's;ldkslk',
+		                               'projectname':'pelle2'})
 	test.resize(900, 900)
 	test.show()
 

@@ -31,10 +31,11 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setMenu(self)
 		self.projects = {}
 
-		self.omnibar = self._build_omnibar()
-		wac=QtGui.QWidgetAction(self)
-		wac.setDefaultWidget(self.omnibar)
-		self.addAction(wac)
+		if not QtGui.qt5:
+			self.omnibar = self._build_omnibar()
+			wac=QtGui.QWidgetAction(self)
+			wac.setDefaultWidget(self.omnibar)
+			self.addAction(wac)
 
 		project_cache = api_cache.ProjectCache()
 		projects1 = project_cache.active_projects
@@ -115,7 +116,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _get_icon(self, prj):
 		prj = self.projects.get(prj['id'], prj)
-		icon = qicons.getProjectIcon('project_type', prj['project_type']) 
+		icon = qicons.getProjectIcon('project_type', prj['project_type'])
 		return icon
 
 	def _on_project_selected(self, project, icon):

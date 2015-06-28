@@ -1,5 +1,6 @@
 import sys, os
 import __main__
+
 DEFAULT = 'PyQt4'
 
 is_maya_nuke_hiero = any([x in sys.executable.lower() \
@@ -12,11 +13,15 @@ if 'Maya2013' in sys.executable:
 if 'Maya2014' in sys.executable:
 	_maya_version = 2014
 
-QT_VERSION = getattr(__main__,'QT_VERSION', DEFAULT)
+#QT_VERSION = getattr(__main__,'QT_VERSION', DEFAULT)
+QT_VERSION = 'PyQt4'
+
 if _maya_version > 2013 or is_maya_nuke_hiero:
 	QT_VERSION = 'PySide'
 else:
-	if not os.getenv('QSHOT_PYQT5'):
+	if QT_VERSION == 'PyQt5':
+		sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
+	else:
 		import sip
 		sip.setapi(u'QDate', 2)
 		sip.setapi(u'QDateTime', 2)

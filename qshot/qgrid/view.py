@@ -657,7 +657,7 @@ class ResizeImage_mixin(object):
 		'layoutChanged' in order to redraw the gui (model.data is called with the
 		SizeHint role when 'layoutChanged'; by default this only happens when
 		initing the model)"""
-		self.model().emit(QtCore.SIGNAL("layoutChanged()"))
+		self.model().layoutChanged.emit()
 
 		"""Set resizingColumns to True while resizing columns. When dragging is
 		done, the view.mouseMoveEvent will emit a final 'layoutChanged' signal, to
@@ -873,6 +873,8 @@ class ViewBase(DragDropMixin):
 
 	def selectRows(self, indexes, blockSignals=False):
 		self.__debug('')
+		if QtGui.qt5:
+			return
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
@@ -1241,7 +1243,8 @@ class TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(TreeViewHeader, self).__init__(*x)
-		self.setMovable(True)
+		if not QtGui.qt5:
+			self.setMovable(True)
 		self.setStretchLastSection(True)
 
 	def mousePressEvent(self, event):
@@ -1426,7 +1429,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		#if self.viewConfig['sortingEnabled']:
 		header.setSortIndicatorShown(True)
-		header.setClickable(True)
+		if not QtGui.qt5:
+			header.setClickable(True)
 		header.clicked.connect(self.sort)
 
 

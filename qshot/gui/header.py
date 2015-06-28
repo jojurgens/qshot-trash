@@ -192,7 +192,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		qtrayButton.clicked.connect(lambda *x: show_qtray_man(self, qtrayButton))
 		self.horizontalLayout_3.insertWidget(6, qtrayButton)
 
-
+	@qshot.catch_errors2 # qt5 fail wtf
 	def _add_test_db_warning(self):
 		import database_config
 		warning = ' '

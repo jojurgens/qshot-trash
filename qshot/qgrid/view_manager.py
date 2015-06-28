@@ -2,7 +2,7 @@ import os, time
 
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QSettings, QObject, SIGNAL
-from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView, QItemSelectionModel
+from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
 import qshot.qgrid.view
 import qshot.loggers
 import qshot._config as qsconfig
@@ -117,9 +117,10 @@ class ViewManager(object):
 ##				colnum = columns.get(sortKey)['num']
 ##				self.__debug('do initial model sort by %s/%i' % (sortKey,colnum))
 
-
-		self.gridView.emit(QtCore.SIGNAL("rowCountChanged(int)"),
-		                   len(self.controller.DATA)) # deprecate?
+# removed for qt5
+##		self.gridView.rowCountChanged.emit(len(self.controller.DATA))
+##		(QtCore.SIGNAL("rowCountChanged(int)"),
+##		                   len(self.controller.DATA)) # deprecate?
 
 ##		if groupBy:
 ##			self.gridView.setRootIsDecorated(True)
