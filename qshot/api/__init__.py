@@ -11,6 +11,15 @@
 
 	"""
 
+_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
+                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
+
+_ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
+                         'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+                         'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                         'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
 
 
 import qshot.loggers as _loggers
