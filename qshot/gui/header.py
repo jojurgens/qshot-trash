@@ -71,6 +71,11 @@ class Header(qshot_ui.Ui_MainWindow):
 		                                              'id': -1,
 		                                              'project_type': None,
 		                                              'name':'Qvisten Characters'}, 'Asset'))
+		qth.makeAction(MENU, 'Maya Rigs',
+		               lambda: self._parent.set_page({'code':'mayarigs',
+		                                              'id': 966,
+		                                              'project_type': None,
+		                                              'name':'Maya Rigs'}, 'Asset'))
 		qth.makeAction(MENU, 'Blender Assets',
 		               lambda: self._parent.set_page({'code':'assetlib_demo',
 		                                              'id': 834,

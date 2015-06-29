@@ -298,7 +298,8 @@ class PageManager(QtGui.QWidget):
 				self.__debug('Previous page is emptyWidget')
 
 		# hack for library projects that should only have asset page
-		if project and project['code'] in ('All', 'assetlib', 'assetlib_demo')\
+		if project and project['code'] in ('All', 'Qvisten', 'Qvisten Characters',
+		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
 		   and page_type not in ('Project','User','MyTasks', 'Note'):
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
