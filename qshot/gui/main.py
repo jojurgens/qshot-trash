@@ -172,6 +172,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+		#self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
 
 
 	def setupUi(self, parent):

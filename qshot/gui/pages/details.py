@@ -441,7 +441,7 @@ class Details(QtGui.QWidget):
 
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
+		selected_in_daddy_grid = self.DADDY.page.get_selected_entities(quiet=True)
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])

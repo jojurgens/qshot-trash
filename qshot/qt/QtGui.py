@@ -1,16 +1,15 @@
 import os,sys
 from qshot.qt._qt_version import QT_VERSION
 
+def _setMargin(self, value):
+	"""Replaces the setMargin(n) method on QVBoxLayout with setContentsMargins(0,0,0,0)
+
+	setMargin is obsolete in Qt 4.3, but still available in PyQt4"""
+	self.setContentsMargins(value,value,value,value)
+
 if QT_VERSION.lower() == 'pyside':
 	print 'PySide.QtGui'
 	from PySide.QtGui import *
-
-	def _setMargin(self, value):
-		'''Replaces the setMargin(n) method on QVBoxLayout with setContentsMargins(0,0,0,0)
-
-		setMargin is obsolete in Qt 4.3, but still available in PyQt4
-		'''
-		self.setContentsMargins(value,value,value,value)
 
 	QVBoxLayout.setMargin = _setMargin
 	QHBoxLayout.setMargin = _setMargin
@@ -21,16 +20,15 @@ else:
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtGui import *
 		from PyQt5.QtWidgets import *
+		from PyQt5.QtCore import QSortFilterProxyModel
 		qt5 = True
 
-		def deprecatedMethod(*x):
-			x
-		QVBoxLayout.setMargin = deprecatedMethod
-		QHBoxLayout.setMargin = deprecatedMethod
+		QVBoxLayout.setMargin = _setMargin
+		QHBoxLayout.setMargin = _setMargin
 
 		class QApplication(QApplication):
 			@classmethod
-			def translate(x, text, *xx):
+			def translate(class_, objectName, text, *xx):
 				return text
 			UnicodeUTF8 = None
 	else:

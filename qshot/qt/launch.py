@@ -10,7 +10,8 @@ import qshot.configg.gui as config_gui
 
 MOVE_WINDOW = False
 DEFAULT_STYLE = 'Plastique'
-DEFAULT_STYLE = 'Plastique'
+if QtGui.qt5:
+	DEFAULT_STYLE = 'Fusion'
 
 if config_gui.SCHEME=='motif':
 	DEFAULT_STYLE = 'motif'
@@ -45,8 +46,9 @@ def getMayaWindow():
 	# PySide
 	import pymel.all as p
 	import maya.OpenMayaUI as apiUI
+	import qshot.qt._qt_version as qt_version
 
-	if p.mel.getApplicationVersionAsFloat() >= 2014:
+	if qt_version=='PySide':#p.mel.getApplicationVersionAsFloat() >= 2014:
 		# pyside
 		import shiboken
 		ptr = apiUI.MQtUtil.mainWindow()

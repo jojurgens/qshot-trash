@@ -1077,88 +1077,87 @@ Do you really want to delete <b>%s</b>?'''
 				self.fsmodel.directoryLoaded.connect(
 					self.follow_directories_loaded)
 
-if not QtGui.qt5:
-	from qshot.qt.QtGui import QSortFilterProxyModel
-	class ProxyModel(QSortFilterProxyModel):
-		"""Proxy model: filters tree view"""
-		def __init__(self, parent):
-			super(ProxyModel, self).__init__(parent)
-			self.root_path = None
-			self.path_list = []
-			self.setDynamicSortFilter(True)
+from qshot.qt.QtGui import QSortFilterProxyModel
+class ProxyModel(QSortFilterProxyModel):
+	"""Proxy model: filters tree view"""
+	def __init__(self, parent):
+		super(ProxyModel, self).__init__(parent)
+		self.root_path = None
+		self.path_list = []
+		self.setDynamicSortFilter(True)
 
-		def setup_filter(self, root_path, path_list):
-			"""Setup proxy model filter parameters"""
-			self.root_path = osp.normpath(to_text_string(root_path))
-			self.path_list = [osp.normpath(to_text_string(p)) for p in path_list]
-			self.invalidateFilter()
+	def setup_filter(self, root_path, path_list):
+		"""Setup proxy model filter parameters"""
+		self.root_path = osp.normpath(to_text_string(root_path))
+		self.path_list = [osp.normpath(to_text_string(p)) for p in path_list]
+		self.invalidateFilter()
 
-		def sort(self, column, order=Qt.AscendingOrder):
-			"""Reimplement Qt method"""
-			self.sourceModel().sort(column, order)
+	def sort(self, column, order=Qt.AscendingOrder):
+		"""Reimplement Qt method"""
+		self.sourceModel().sort(column, order)
 
-		def filterAcceptsRow(self, row, parent_index):
-			"""Reimplement Qt method"""
-			if self.root_path is None:
-				return True
-			index = self.sourceModel().index(row, 0, parent_index)
-			path = osp.normpath(to_text_string(self.sourceModel().filePath(index)))
-			if self.root_path.startswith(path):
-				# This is necessary because parent folders need to be scanned
-				return True
+	def filterAcceptsRow(self, row, parent_index):
+		"""Reimplement Qt method"""
+		if self.root_path is None:
+			return True
+		index = self.sourceModel().index(row, 0, parent_index)
+		path = osp.normpath(to_text_string(self.sourceModel().filePath(index)))
+		if self.root_path.startswith(path):
+			# This is necessary because parent folders need to be scanned
+			return True
+		else:
+			for p in self.path_list:
+				if path == p or path.startswith(p+os.sep):
+					return True
 			else:
-				for p in self.path_list:
-					if path == p or path.startswith(p+os.sep):
-						return True
-				else:
-					return False
+				return False
 
 
-	class FilteredDirView(DirView):
-		"""Filtered file/directory tree view"""
-		def __init__(self, parent=None):
-			super(FilteredDirView, self).__init__(parent)
-			self.proxymodel = None
-			self.setup_proxy_model()
-			self.root_path = None
+class FilteredDirView(DirView):
+	"""Filtered file/directory tree view"""
+	def __init__(self, parent=None):
+		super(FilteredDirView, self).__init__(parent)
+		self.proxymodel = None
+		self.setup_proxy_model()
+		self.root_path = None
 
-		#---- Model
-		def setup_proxy_model(self):
-			"""Setup proxy model"""
-			self.proxymodel = ProxyModel(self)
-			self.proxymodel.setSourceModel(self.fsmodel)
+	#---- Model
+	def setup_proxy_model(self):
+		"""Setup proxy model"""
+		self.proxymodel = ProxyModel(self)
+		self.proxymodel.setSourceModel(self.fsmodel)
 
-		def install_model(self):
-			"""Install proxy model"""
-			if self.root_path is not None:
-				self.fsmodel.setNameFilters(self.name_filters)
-				self.setModel(self.proxymodel)
+	def install_model(self):
+		"""Install proxy model"""
+		if self.root_path is not None:
+			self.fsmodel.setNameFilters(self.name_filters)
+			self.setModel(self.proxymodel)
 
-		def set_root_path(self, root_path):
-			"""Set root path"""
-			self.root_path = root_path
-			self.install_model()
-			index = self.fsmodel.setRootPath(root_path)
-			self.setRootIndex(self.proxymodel.mapFromSource(index))
+	def set_root_path(self, root_path):
+		"""Set root path"""
+		self.root_path = root_path
+		self.install_model()
+		index = self.fsmodel.setRootPath(root_path)
+		self.setRootIndex(self.proxymodel.mapFromSource(index))
 
-		def get_index(self, filename):
-			"""Return index associated with filename"""
-			index = self.fsmodel.index(filename)
-			if index.isValid() and index.model() is self.fsmodel:
-				return self.proxymodel.mapFromSource(index)
+	def get_index(self, filename):
+		"""Return index associated with filename"""
+		index = self.fsmodel.index(filename)
+		if index.isValid() and index.model() is self.fsmodel:
+			return self.proxymodel.mapFromSource(index)
 
-		def set_folder_names(self, folder_names):
-			"""Set folder names"""
-			assert self.root_path is not None
-			path_list = [osp.join(self.root_path, dirname)
-		                 for dirname in folder_names]
-			self.proxymodel.setup_filter(self.root_path, path_list)
+	def set_folder_names(self, folder_names):
+		"""Set folder names"""
+		assert self.root_path is not None
+		path_list = [osp.join(self.root_path, dirname)
+	                 for dirname in folder_names]
+		self.proxymodel.setup_filter(self.root_path, path_list)
 
-		def get_filename(self, index):
-			"""Return filename from index"""
-			if index:
-				path = self.fsmodel.filePath(self.proxymodel.mapToSource(index))
-				return osp.normpath(to_text_string(path))
+	def get_filename(self, index):
+		"""Return filename from index"""
+		if index:
+			path = self.fsmodel.filePath(self.proxymodel.mapToSource(index))
+			return osp.normpath(to_text_string(path))
 
 
 class ExplorerTreeWidget(DirView):

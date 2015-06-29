@@ -462,11 +462,11 @@ class EntityPage_Gui(object):
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
 			# is selected in main grid
-##			slect = self.get_selected_entities(quiet=True)
+##			slect = self.page.get_selected_entities(quiet=True)
 ##			if slect:
 ##				tab_details.set_entity(slect[0], force=True)
 
-			selected = self.get_selected_entities(quiet=True)
+			selected = self.page.get_selected_entities(quiet=True)
 			if selected:
 				tab_details.set_entity(selected[0], force=True)
 			elif self.ENTITY_LIST2:
