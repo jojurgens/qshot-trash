@@ -1,173 +1,13 @@
 import time
 import qshot.sql.helpers as sqh
+from qshot.gui.pages.details_config import *
 
-CONFIG = {
-    'shot_group': {
-        'hotkey': 'Alt+G',
-        'name': 'Layers to shoot',
-        'help': u'Collection of shots with the same setup.',
-    },
-    'tagstr': {
-        'hotkey': 'Alt+T',
-        'name': 'Tags',
-        'help': u'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-    },
-    'f_sm_passes':{
-        'hotkey': 'Alt+S',
-        'name': 'Layers to shoot',
-        'help': u'Required layers - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
-    },
-    'f_sm_anim':{
-        'hotkey': 'Alt+A',
-        'name': 'Animation comments',
-        'help': u'Comments for the animator',
-    },
-    'f_sm_camera':{
-        'hotkey': 'Alt+C',
-        'name': 'Camera/Light comments',
-        'help': 'General photography<br>and lighting comments',
-    },
-    'f_sm_moco':{
-        'hotkey': 'Alt+M',
-        'name': 'Camera Move Comments',
-        'help': u'Camera moves',
-    },
-    'f_sm_notes':{
-        'hotkey': 'Alt+N',
-        'name': 'Notes',
-        'help': ('General comments)'),
-    },
-    'f_sm_prop_anim':{
-        'hotkey': 'Alt+O',
-        'name': 'Animated Prop list',
-        'help': u'General props',
-    },
-    'f_sm_prop_special':{
-        'hotkey': 'Alt+L',
-        'name': 'Special Prop list',
-        'help': 'Expensive props',
-    },
-    'f_sm_puppet':{
-        'hotkey': 'Alt+P',
-        'name': 'Puppet list',
-        'help': 'List of puppets and puppet properties.',
-    },
-    'f_sm_cheese':{
-        'hotkey': 'Alt+H',
-        'name': 'Cheese Carrier',
-        'help': 'The most important thing of all:<br>WHO\'S CARRYING THE CHEESE?',
-    },
-    'f_sm_rig':{
-        'hotkey': 'Alt+R',
-        'name': 'Rig comments',
-        'help': '',
-    },
-    'f_sm_set':{
-        'hotkey': 'Alt+E',
-        'name': 'Set Comments',
-        'help': 'Set comments',
-    },
-    'f_location':{
-        'name': 'Location',
-        'help': 'What set to use',
-    },
-    'f_sm_vfx':{
-        'hotkey': 'Alt+V',
-        'name': 'Vfx Comments',
-        'help': '',
-    },
-    'f_time_of_day':{
-        'hotkey': 'Alt+D',
-        'help': 'Time of day',
-    },
-    'f_title':{
-        'hotkey': 'Alt+I',
-        'help': '',
-    },
-    'gridCombo':{
-        'help': ('Select shot to display, out of the list of<br>'
-                 'shots that match the current filters'),
-        'offset_y': 20
-    },
-    'pushButton':{
-        'help': ('Duplicate the current<br>'
-                 'shot, including all data<br>'
-                 '(except notes)'),
-        'offset_x': -80,
-        'offset_y': 15
-    },
-    'pushButton_5':{
-        'help': 'Copy/Paste all data (except notes)<br>from one shot to another',
-        'offset_x': -20,
-        'offset_y': 20
-    },
-    'tearOff_2':{
-        'help': 'Show <br>movie in<br>separate<br>window',
-        'offset_x': -40,
-        'offset_y': 20
-    },
-    'thumbnailContainer':{
-        'help': ('Filmstrip thumbnail. Drag mouse horizontally to<br>'
-                 '"scrub" the shot. Click to see the Quicktime'),
-        'offset_x': 20,
-        'offset_y': 30
-    },
-
-    'comboBox_4': {
-        'help': u'Rv and Quicktime<br>playback settings',
-        'offset_x': -33,
-        'offset_y': 15
-    },
-
-    # more things used by columns
-    'edit_in': ('The in point of the shot, relative to the whole sequence.'),
-    'edit_out': ('The out point of the shot, relative to the whole sequence.'),
-    'cut_in': ('The in point of the shot, excluding handles. On Solan2, each shot has 10 frames '
-               'handles, so the real starting frame is always 11.'),
-    'cut_out': ('The out point of the shot, excluding handles.'),
-}
+TIME_OF_DAY = time_of_day('solan2')
 
 
-##TIME_OF_DAY = ['Dawn',
-##               'Soft Sunrise',
-##               'Sunrise',
-##               'Morning',
-##               'Noon',
-##               'Day',
-##               'Day, sunshine',
-##               'Day, cloudy',
-##               'Day, dark',
-##               'Low Sun',
-##               'Afternoon',
-##               'Sunset',
-##               'Evening',
-##               'Night']
-_tits_of_day = sqh.execute("SELECT time_of_day FROM shot "
-                           "WHERE projectname='solan2' "
-                           "GROUP BY time_of_day")
-TIME_OF_DAY = [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
-
-
-def get_animators():
-	ANIMATORS = sqh.execute(
-	    "SELECT animator FROM Take "
-	    "WHERE projectname='solan2' AND retired=0 AND animator IS NOT NULL "
-	    "GROUP BY animator ORDER BY animator")
-	ANIMATORS = [x['animator'] for x in ANIMATORS]
-	return ANIMATORS
-ANIMATORS = get_animators()
-
-# ------------------------------------------------------------------------------
-
-
-_assets = sqh.execute(("SELECT code, type FROM Asset "
-                       "WHERE projectname='solan2' AND retired!=1 ORDER BY code"))
-_assets = [x for x in _assets if x['type']]
-
-SETS = [x['code'] for x in _assets if x and x['type'] and x['type'].lower()=='set']
-
-
-
+ANIMATORS = get_animators('solan2')
+ASSETS = get_assets('solan2')
+SETS = get_sets(assets=ASSETS)
 
 _PUPPETS_ONLY = '''
 Solan
@@ -202,18 +42,8 @@ crowd9 Liliana
 '''
 PUPPETS_ONLY = _PUPPETS_ONLY.strip().split('\n')
 
-#PUPPETS_ONLY = [w for w in PUPPET if w]
-assnames = [a['code'] for a in _assets]
-##for p in PUPPETS_ONLY:
-##	if p not in assnames:
-##		print 'NO', p
-
-for a in _assets:
+for a in ASSETS:
 	if a['code'] not in PUPPETS_ONLY and a['type'].lower()=='char':
-		try:
-			print 'MISSING', a['code']
-		except:
-			print 'UNICODE'
 		PUPPETS_ONLY.append(a['code'])
 
 PUPPET = PUPPETS_ONLY + ['no backpack',
@@ -300,76 +130,12 @@ wine opener
 '''.split('\n')
 PROP = [w for w in PROP if w]
 
-for a in _assets:
+for a in ASSETS:
 	if a['code'] not in PROP and a['type'].lower()=='prop':
 		PROP.append(a['code'])
-
-NOTE = '''Dept: Anim
-Dept: Art
-Dept: Cam
-Dept: Director
-Dept: Editorial
-Dept: Puppet
-Type: Anim test
-Type: Other test
-Type: Build
-Type: Redesign
-Type: Redraw
-Type: Edit
-Type: Meeting
-Type: Question
-'''.split('\n')
 
 
 LUT = ['Interior', 'Exterior', 'Storm', 'Night']# 2.37 pushCrop
 
-MATTEPAINT = ['Flaaklypa_Tidene_1', 'Whatever']
-_matttepaint = sqh.execute("SELECT sm_mattepaint FROM shot WHERE projectname LIKE 'solan2%%'"
-                          "AND sm_mattepaint NOT IN %s GROUP BY sm_mattepaint" \
-                          % str(tuple(MATTEPAINT)))
-MATTEPAINT.extend([x['sm_mattepaint'] for x in _matttepaint])
-MATTEPAINT.pop(0)
-MATTEPAINT.pop(0)
+MATTEPAINT = get_mattepaints('hakkebakke')
 
-MOCO = '''
-crane
-dolly
-forward
-backwards
-back
-up
-down
-left
-right
-focus
-follow
-jib
-pan
-parallel
-POV
-pull
-shift
-slide
-slow
-switch
-tilt
-tilt-pan
-pan-tilt
-track
-zoom'''.split('\n')
-MOCO = [w for w in MOCO if w]
-
-PASSES = ['foreground', 'background', 'checkerboard']
-
-TEXTSEARCH_COLUMNS = [
-    ['Title',     'title'],
-    ['Notes',     'sm_notes'],
-    ['Animation', 'sm_anim'],
-    ['Layers',    'sm_passes'],
-    ['Set Notes', 'sm_set'],
-    ['Puppets',   'sm_puppet'],
-    ['Rig',       'sm_rig'],
-    ['Props',     'sm_prop_anim'],
-    ['Camera',    'sm_camera'],
-    ['Camera Move','sm_moco']
-]

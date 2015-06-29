@@ -12,7 +12,7 @@ import qshot.qt.delayedSignalProxy
 #import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.pages.details_widgets as details_widgets
-#import qshot.gui.pages.details_config as self.pconfig
+from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
 
 from qshot.loggers import register_logger, get_logname
@@ -29,13 +29,6 @@ COPY_SOLAN_DATA_BUTTON = False
 UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
 USERNAME = os.getenv('USERNAME',os.getenv('USER')).lower()
-
-def getPageConfig(projectname):
-	if 'solan' in projectname:
-		import qshot.gui.pages.details_config as pageConfig
-	else:
-		import qshot.gui.pages.details_config_hakke as pageConfig
-	return pageConfig
 
 class Details(QtGui.QWidget):
 	page_type = None
