@@ -53,12 +53,15 @@ class SideBar(sidebar.SideBar):
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
-		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
+		# self.config_page['project']['technique'] == 'Stop Motion'
+		if self.config_page['projectname'] in ('hakkebakke', 'solan','solan2','solan2_animatic2',
 		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+			if self.config_page['projectname'] == 'solan2':
+				boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
-			boxes.sm_offline = ('sm_offline', 'Solan Offline')
+			if self.config_page['projectname'] == 'solan2':
+				boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -287,6 +290,7 @@ class SideBar(sidebar.SideBar):
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
+		if 'sm_shoot_more' in self.boxes:
 			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
@@ -295,7 +299,7 @@ class SideBar(sidebar.SideBar):
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
-		elif 'knutsen_box' in self.boxes:
+		if 'knutsen_box' in self.boxes:
 			knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
 			if knut_conditions:
 				filters['conditions']['conditions'].append(knut_conditions)

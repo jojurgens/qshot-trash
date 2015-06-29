@@ -21,7 +21,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
 		SOLAN  = 'solan' in projectname
-		SOLAN2 = 'solan2' in projectname
+		SOLAN2 = 'solan2' in projectname or 'hakkebakke' in projectname
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),

@@ -838,7 +838,7 @@ QPushButton::pressed {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-4</y>
+               <y>0</y>
                <width>565</width>
                <height>718</height>
               </rect>
@@ -1767,92 +1767,22 @@ p, li { white-space: pre-wrap; }
                               </item>
                               <item>
                                <property name="text">
-                                <string>Reodor House</string>
+                                <string>bakery_ext</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Flaaklypa Town</string>
+                                <string>bakery_store_int</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Flaaklypa Tidene</string>
+                                <string>bakery_workshop_int</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Slidre Town</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Mountaintop</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Frozen Riverbed</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Frozen Lake</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Forest Ruin</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Forest Reodor Camp1</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Forest modules</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Forest Kleppvold Camp1</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Forest Kleppvold Camp2</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Flaaklypa extention</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Farm int</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Farm hillside</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Farm ext</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Cabin_gorge</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Cabin int</string>
+                                <string>BamseHouse_ext</string>
                                </property>
                               </item>
                              </widget>
@@ -2581,7 +2511,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Re</string>
+                                  <string>Cl</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2612,7 +2542,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>So</string>
+                                  <string>Fox</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2643,7 +2573,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Lu</string>
+                                  <string>Bf</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2674,7 +2604,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Plo</string>
+                                  <string>Bm</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2705,7 +2635,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Mel</string>
+                                  <string>Bb</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2736,7 +2666,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Em</string>
+                                  <string>Mm</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2767,7 +2697,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Olr</string>
+                                  <string>x</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2798,7 +2728,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Kle</string>
+                                  <string>y</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2815,7 +2745,7 @@ p, li { white-space: pre-wrap; }
                                  </property>
                                  <property name="font">
                                   <font>
-                                   <italic>true</italic>
+                                   <italic>false</italic>
                                   </font>
                                  </property>
                                  <property name="focusPolicy">
@@ -2834,7 +2764,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>nh</string>
+                                  <string>x</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -3187,17 +3117,17 @@ p, li { white-space: pre-wrap; }
                               </item>
                               <item>
                                <property name="text">
-                                <string>Solan</string>
+                                <string>Claus Climbermouse</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Ludvig</string>
+                                <string>Marvin Fox</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Reodor Felgen</string>
+                                <string>Bla bla bla</string>
                                </property>
                               </item>
                               <item>

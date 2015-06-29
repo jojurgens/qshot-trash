@@ -78,10 +78,10 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = True
 
 		# build gui stuff on form. This all should  probably be moved down to form class
-		if UI2:
+		if self.projectname=='solan2':
 			import qshot.ui.shot_form_solan2_ui as ui
 		else:
-			import qshot.ui.shot_form_solan3_ui as ui
+			import qshot.ui.shot_form_hakkebakke_ui as ui
 
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.gui = self._setupUi(ui)

@@ -26,6 +26,14 @@ _DEFAULT_PROJECTS = {
         'project_type': 'Feature Film',
         'hello238': '2534weq222',
         'status': 'Active'},
+    'hakkebakke': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Hakkebakkeskogen',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'hello238': 'dad3w2dwqd',
+        'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
         'id': 98,
