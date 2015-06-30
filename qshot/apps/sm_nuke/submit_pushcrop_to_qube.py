@@ -29,49 +29,70 @@ C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/scan_scene_command.py cleanu
 """
 
 
-def submit(shots):
+def submit(shots, projectname=None):
     messages = []
     jobs = []
-    shots = resolve('Shot', shots, joinedload=['takes','versions'])
+    shots = resolve('Shot', shots, projectname, joinedload=['takes','versions'])
+    if not isinstance(shots, list):
+        shots = [shots]
     for s in shots: # s = shots[0]
         # assert that no comp version exists
         if [v for v in s.versions if v.step=='comp']:
             messages.append('%s already has a comp version.' % s.code)
             continue
 
-        # assert that there's only ONE anim take, and only ONE exposure (deal w the rest later)
-        animtakes = [t for t in s.takes if 'anim' in str(t.layer) \
-                     and str(t.status) not in ('None', '', 'Planned')]
-        if len(animtakes) == 0:
-            messages.append('%s has no animation takes.' % s.code)
-            continue
-        elif len(animtakes) > 1:
-            animtakes = [x for x in animtakes if x['status'] not in ('omt','rej')]
-            if len(animtakes) > 1:
-                messages.append('%s has more than one animation takes.' % s.code)
+        cleanup = False
+        for v in s.versions:
+            if v.step=='cleanup':
+                cleanup = True
                 continue
+            if v.step=='cleanup':
+                print '$s has more than one cleanup version' % v
 
-        take = animtakes[0]
-        if take.exposures > 1:
-            messages.append('%s has more than one exposure.' % take.code)
-            continue
-
-        # find the denoised anim version
-        denoise = [v for v in take.versions if v.step=='denoise']
-        if len(denoise) != 1:
-            messages.append('Take %s does not have a single denoise version.' % take.code)
-            continue
-        denoise = denoise[0]
-
-        job = submit_shot(s, denoise, take)
-        jobs.append(job['id'])
+        if cleanup:
+            job = _submit_cleanup_version(s, v, messages)
+        else:
+            job = _submit_denoised_version(s, v, messages)
+        if job:
+            jobs.append(job['id'])
 
     print '\n'.join(sorted(messages))
     shots[0].commit()
     return messages, jobs
 
+def _submit_denoised_version(s, v, messages):
+    # assert that there's only ONE anim take, and only ONE exposure (deal w the rest later)
+    animtakes = [t for t in s.takes if 'anim' in str(t.layer) \
+                 and str(t.status) not in ('None', '', 'Planned')]
+    if len(animtakes) == 0:
+        messages.append('%s has no animation takes.' % s.code)
+        return
+    elif len(animtakes) > 1:
+        animtakes = [x for x in animtakes if x['status'] not in ('omt','rej')]
+        if len(animtakes) > 1:
+            messages.append('%s has more than one animation takes.' % s.code)
+            return
 
-def submit_shot(s, denoise, take):
+    take = animtakes[0]
+    if take.exposures > 1:
+        messages.append('%s has more than one exposure.' % take.code)
+        return
+
+    # find the denoised anim version
+    denoise = [v for v in take.versions if v.step=='denoise']
+    if len(denoise) != 1:
+        messages.append('Take %s does not have a single denoise version.' % take.code)
+        return
+    denoise = denoise[0]
+
+    job = submit_shot(s, denoise, take)
+    return job
+
+
+def _submit_cleanup_version(s, v, messages):
+    submit_shot(s, v, None, True)
+
+def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
     output = ('C:/qvisten/solan2/footage/{seqname}/shots/{shotname}/output_comp/'
               'v000/{shotname}_comp_v000.%04d.').format(seqname = s.seqname,
                                                         shotname = s.code)
@@ -83,6 +104,7 @@ def submit_shot(s, denoise, take):
             'NUKE_OUTPUT_EXR':  output+'exr',
             'NUKE_OUTPUT_JPEG': output+'jpeg',
             'NUKE_LUT':         s.lut or '',
+            'QUBE':             1,
 
             'NUKE_PATH': os.getenv('NUKE_PATH'),
             'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
@@ -97,8 +119,15 @@ def submit_shot(s, denoise, take):
     for k in ('NUKE_INPUT','NUKE_STARTFRAME','NUKE_ENDFRAME','NUKE_LUT','NUKE_OUTPUT_EXR'):
         print '      '+k.ljust(20,'.')+str(env[k])
 
+    if SUBMITTING_CLEANUP_HACK_COCKSUCKER:
+        framerange_str = '%i-%i' % (version['source_in'], version['source_out'])
+        ARG['NUKE_FILENAME'] = ('C:/qvisten/solan2/footage/{seqname}/shots/{shotname}/comp/'
+                                '{shotname}_comp_v000_qshot.nk').format(seqname = s.seqname,
+                                                                        shotname = s.code)
+        #"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s008.0\comp\q004.0_s008.0_cleanup_v001_eva.nk"
 
-    framerange_str = '1-%i' % take['length_real']
+    else:
+        framerange_str = '1-%i' % take['length_real']
     nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
     nukefile = 'C:/QVISTEN/solan2/footage/templates/solan2_comp_template_v002.nk'
     cmd = str((r'"%(nuke_exe)s" -t -x '
@@ -210,3 +239,6 @@ def submit_shot(s, denoise, take):
 ##        job_exr = qb.submit(args)
 
         # s.add_tag('billy_bob_boom')
+
+if __name__=='__main__':
+    submit('q004.0_s008.0', 'solan2')
