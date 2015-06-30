@@ -1,11 +1,20 @@
 # -*- coding: utf-8-*-
-
+import os
 import nuke
 from qshot import Path
 import qshot.api.find as api_find
 import qshot.programs.dragon.paths as take_paths
 
+IS_GUI = os.getenv('QUBE', False)
+if not IS_GUI:
+	def prnt(x):
+		print x
+	nuke.message = prnt
+
 """
+os.environ['NUKE_FILENAME'] = r"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s008.0\comp\q004.0_s008.0_comp_v001_jo.nk"
+os.getenv('NUKE_FILENAME')
+
 import qshot.apps.sm_nuke.load_footage as load
 reload(load)
 load.load_footage()
@@ -13,9 +22,12 @@ load.load_footage()
 
 def load_footage(comp=None, specific_qreads=None): # Executed when a Solan cleanup or comp file is loaded. If footage hasnt already been loaded into default readNodes; loads takes and sets the output paths on thw writeNodes
 	print 'Executing qshot.apps.sm_nuke.load_footage.load_footage() -',__file__
-	filepath = Path(nuke.root().knob('name').value())
+	filepath = Path(os.getenv('NUKE_FILENAME',
+	                          nuke.root().knob('name').value()))
+	#import wing
+	#wing.Ensure()
 
-	if comp is None:
+	if comp is None: # BUG: comp variable isnt used!
 		comp = 'comp' in filepath.name
 
 	shotname = filepath.name[:13]
@@ -89,6 +101,10 @@ def load_footage(comp=None, specific_qreads=None): # Executed when a Solan clean
 	if message:
 		nuke.message(message)
 
+	if os.getenv('NUKE_LUT', ''):
+		gradeNode = [n for n in nuke.allNodes() if n.name()=='solan_grade_v001_1'][0]
+		gradeNode['Grade'].setValue(os.getenv('NUKE_LUT'))
+
 
 def find_higher_version(plate_path):
 	# FUCK UGLY HACKSHIT - path template just gives us v001; look for higher versions
@@ -102,6 +118,8 @@ def find_higher_version(plate_path):
 		else:
 			highest_version = plate_path.replace('v001', 'v%03d' % i).replace('X1','X1_v002')
 	return highest_version
+
+
 
 
 def load_qread(qread, take, exposure, ok):
@@ -123,6 +141,8 @@ def load_qread(qread, take, exposure, ok):
 ##			plate_path = plate_path.replace('v004', 'v001')
 ##			plate_path = plate_path.replace('v005', 'v001')
 
+
+
 	qread['file'].setValue(plate_path.replace('%s','exr'))
 	qread['proxy'].setValue(plate_path.replace('%s','jpeg'))
 	qread['first'].setValue(1)
@@ -140,7 +160,9 @@ def get_paths(take, errors):
 		return None, errors
 	return paths, errors
 
+
 def set_write_paths(comp, takes, shotname):
+	# get the master anim take and set writeNode length to same
 	anim_take = [t for t in takes.data if t['layer']=='anim1']
 	if not anim_take:
 		anim_take = [t for t in takes.data if t['layer']=='anim2']
@@ -155,15 +177,19 @@ def set_write_paths(comp, takes, shotname):
 	qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
 	qWrite_jpeg   = [n for n in nuke.allNodes() if n.name()=='qWrite_jpeg']
 
+	# get all file and folder paths with take_paths.get_paths
 	paths, errors = get_paths(anim_take, [])
 	if not paths:
 		return None
 
+
 	if comp:
+		# set shot/output_comp paths
 		output = (paths['output_comp']%1)+'/'+shotname+'_comp_v001.####.'
 		qWrite_master[0]['file'].setValue(output+'dpx')
 		qWrite_jpeg[0]['file'].setValue(output+'jpeg')
 	else:
+		# set shot/plate paths (for cleanup renders)
 		# todo: what if no anim take
 		plate_path = get_plate_path(anim_take, 1)
 		output = plate_path.replace('v001','v002')\
@@ -175,6 +201,9 @@ def set_write_paths(comp, takes, shotname):
 	return output + ' exr/jpeg'
 
 
+
+
+
 def get_plate_path(take, exposure):
 	args = take.copy()
 	args['exposure_num'] = exposure
@@ -183,6 +212,9 @@ def get_plate_path(take, exposure):
 	return plate_path
 
 load_comp = load_footage
+
+
+
 
 # 2.37 pushCrop
 def load_pushcrop(args):
@@ -215,20 +247,29 @@ def load_pushcrop(args):
 
 
 def errorMessage(text):
-	class LongMessagePanel:
-		'''
-		Wrapper class for Nuke dialog that displays long messages with 2 buttons
-		@author Paul Hudson
-		@date 2008-12-08
-		'''
+	if not IS_GUI:
+		print text
+	else:
+		class LongMessagePanel:
+			'''
+			Wrapper class for Nuke dialog that displays long messages with 2 buttons
+			@author Paul Hudson
+			@date 2008-12-08
+			'''
 
-		def __init__(self, title, message, acceptButtonText="OK", cancelButtonText="Cancel"):
-			self.messagePanel = nuke.Panel(title)
-			self.messagePanel.addMultilineTextInput("Message", message)
-			self.messagePanel.addButton(acceptButtonText)
-			self.messagePanel.setWidth(300)
+			def __init__(self, title, message, acceptButtonText="OK", cancelButtonText="Cancel"):
+				self.messagePanel = nuke.Panel(title)
+				self.messagePanel.addMultilineTextInput("Message", message)
+				self.messagePanel.addButton(acceptButtonText)
+				self.messagePanel.setWidth(300)
 
-		def show(self):
-			return self.messagePanel.show()
+			def show(self):
+				return self.messagePanel.show()
 
-	LongMessagePanel('Error', text).show()
+		LongMessagePanel('Error', text).show()
+
+"""
+import qshot.apps.sm_nuke.load_footage as load
+reload(load)
+load.load_footage()
+"""
