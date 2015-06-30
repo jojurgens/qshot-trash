@@ -46,7 +46,7 @@ for a in ASSETS:
 	if a['code'] not in PUPPETS_ONLY and a['type'].lower()=='char':
 		PUPPETS_ONLY.append(a['code'])
 
-PUPPET = PUPPETS_ONLY + ['no backpack',
+PUPPETS = PUPPETS_ONLY + ['no backpack',
                          'no hat',
                          'backpack on',
                          'backpack off',
@@ -62,30 +62,8 @@ PUPPET = PUPPETS_ONLY + ['no backpack',
                          'BouncingBoots']
 
 
-CHEESE = '''
-None
-Solan
-Ludvig
-Reodor
-Frimand Plosen
-Melvind Snerken
-Emanuel Desperados
-Olram Slaapen
-Olvar Kleppvold
 
-Builder
-coffeseller/shop lady
-cow
-
-Goat
-Lumberjack
-Old Man
-Oliana
-Postmann
-Vusvol'''.split('\n')
-CHEESE = [w for w in CHEESE if w]
-
-PROP = '''
+PROPS = '''
 code
 backpack_reodor
 Camera
@@ -128,11 +106,11 @@ Tractor
 Wheelbarrow
 wine opener
 '''.split('\n')
-PROP = [w for w in PROP if w]
+PROPS = [w for w in PROPS if w]
 
 for a in ASSETS:
-	if a['code'] not in PROP and a['type'].lower()=='prop':
-		PROP.append(a['code'])
+	if a['code'] not in PROPS and a['type'].lower()=='prop':
+		PROPS.append(a['code'])
 
 
 LUT = ['Interior', 'Exterior', 'Storm', 'Night']# 2.37 pushCrop

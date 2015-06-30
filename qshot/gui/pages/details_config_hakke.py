@@ -43,15 +43,15 @@ for a in ASSETS:
 		PUPPETS_ONLY.append(a['code'])
 
 
-PROP = '''
+PROPS = '''
 thing
 dingdoing
 '''.split('\n')
-PROP = [w for w in PROP if w]
+PROPS = [w for w in PROPS if w]
 
 for a in ASSETS:
-	if a['code'] not in PROP and a['type'].lower()=='prop':
-		PROP.append(a['code'])
+	if a['code'] not in PROPS and a['type'].lower()=='prop':
+		PROPS.append(a['code'])
 
 NOTE = '''Dept: Anim
 Dept: Art
