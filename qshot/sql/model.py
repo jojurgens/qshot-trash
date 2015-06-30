@@ -568,7 +568,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_camera         = sq.Column(sq.Unicode(256),  nullable=True)
 	sm_moco           = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_vfx            = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_cheese         = sq.Column(sq.Unicode(256),  nullable=True)
+	#sm_cheese         = sq.Column(sq.Unicode(256),  nullable=True)
 	sm_mattepaint     = sq.Column(sq.Unicode(256),  nullable=True)
 	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
 	vfx_mattepainting = sq.Column(sq.Boolean, nullable=True)

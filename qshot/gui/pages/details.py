@@ -919,9 +919,6 @@ class Form(_FormBase):
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 
-		cheese = Path(__file__).parent.parent.parent / 'ui/icons/cheese.png'
-		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
-
 		#self.gui.button_copy_anm2.setVisible(False)
 		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
 			for thing in ('clear','same','reject','missing','copy'):
@@ -1144,23 +1141,23 @@ class Form(_FormBase):
 
 	def _setup_completers(self):
 		puppet_names = []
-		for pu in self.pconfig.PUPPET:
+		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
 		self.gui.f_sm_notes.setCompleter(
-		        details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROP,
+		        details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS,
 		                                            self.DADDY))
 
 		self.gui.f_sm_passes.setCompleter(
 	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PROP, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_puppet.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPET, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 		self.gui.f_sm_moco.setCompleter(
 	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
 		self.gui.f_sm_rig.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPET+self.pconfig.PROP, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
 		# tags completer
 		import qshot.api.cache as api_cache
@@ -1444,14 +1441,6 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 			for entry in self.pconfig.SETS:
 				callback = lambda x, value=entry:\
 			        self.save_MULTI_SHITBANG('location', value)
-				self.makeAction(entry, callback)
-
-		cheese = self.pconfig.CHEESE[:]
-		cheese.insert(0,'')
-		if code=='sm_cheese':
-			for entry in cheese:
-				callback = lambda x, value=entry:\
-			        self.save_MULTI_SHITBANG('sm_cheese', value)
 				self.makeAction(entry, callback)
 
 	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
