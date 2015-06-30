@@ -61,11 +61,6 @@ CONFIG = {
         'name': 'Puppet list',
         'help': 'List of puppets and puppet properties.',
     },
-    'f_sm_cheese':{
-        'hotkey': 'Alt+H',
-        'name': 'Cheese Carrier',
-        'help': 'The most important thing of all:<br>WHO\'S CARRYING THE CHEESE?',
-    },
     'f_sm_rig':{
         'hotkey': 'Alt+R',
         'name': 'Rig comments',
@@ -185,7 +180,7 @@ def get_sets(projectname='', assets=None):
 PUPPETS = []
 PUPPETS_ONLY = []
 CHEESE = []
-PROP = []
+PROPS = []
 
 NOTE = '''Dept: Anim
 Dept: Art
