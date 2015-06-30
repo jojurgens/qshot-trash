@@ -97,22 +97,22 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
               'v000/{shotname}_comp_v000.%04d.').format(seqname = s.seqname,
                                                         shotname = s.code)
     env = {
-            'NUKE_EXECUTE_ON_STARTUP': 'solan2_pushcrop',
-            'NUKE_INPUT':       denoise.pathXX(True),
-            'NUKE_STARTFRAME':  str(denoise.source_in),
-            'NUKE_ENDFRAME':    str(denoise.source_out),
-            'NUKE_OUTPUT_EXR':  output+'exr',
-            'NUKE_OUTPUT_JPEG': output+'jpeg',
-            'NUKE_LUT':         s.lut or '',
-            'QUBE':             1,
+        'NUKE_EXECUTE_ON_STARTUP': 'solan2_pushcrop',
+        'NUKE_INPUT':       version.pathXX(True),
+        'NUKE_STARTFRAME':  str(version.source_in),
+        'NUKE_ENDFRAME':    str(version.source_out),
+        'NUKE_OUTPUT_EXR':  output+'exr',
+        'NUKE_OUTPUT_JPEG': output+'jpeg',
+        'NUKE_LUT':         s.lut or '',
+        'QUBE':             1,
 
-            'NUKE_PATH': os.getenv('NUKE_PATH'),
-            'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
-            'hello': 'p9thigklut7ip9u',
+        'NUKE_PATH': os.getenv('NUKE_PATH'),
+        'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
+        'hello': 'p9thigklut7ip9u',
 
-            'hostname': socket.gethostname(),
-            'qshot': 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
-            'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__)}
+        'hostname': socket.gethostname(),
+        'qshot': 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
+        'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__)}
 
     print '-'*80
     print s
@@ -121,7 +121,7 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
 
     if SUBMITTING_CLEANUP_HACK_COCKSUCKER:
         framerange_str = '%i-%i' % (version['source_in'], version['source_out'])
-        ARG['NUKE_FILENAME'] = ('C:/qvisten/solan2/footage/{seqname}/shots/{shotname}/comp/'
+        env['NUKE_FILENAME'] = ('C:/qvisten/solan2/footage/{seqname}/shots/{shotname}/comp/'
                                 '{shotname}_comp_v000_qshot.nk').format(seqname = s.seqname,
                                                                         shotname = s.code)
         #"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s008.0\comp\q004.0_s008.0_cleanup_v001_eva.nk"
@@ -131,18 +131,24 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
     nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
     nukefile = 'C:/QVISTEN/solan2/footage/templates/solan2_comp_template_v002.nk'
     cmd = str((r'"%(nuke_exe)s" -t -x '
-	           '-- "%(nukefile)s"  '
-	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
+               '-- "%(nukefile)s"  '
+               'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 
     qube_args = {
         'agenda':    qb.genchunks(10, framerange_str),
         'cpus':      6,#renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
-        'name':      str('solan2: crop %s (nuke)' % s.code),
+        'name':      str('solan2: crop %s (nuke)' % s.code) + '   FISKETROLLET',
         'prototype': 'cmdrange',
         'env':       env,
-        'priority':  35,
-        'groups':    'sm',
-        'omitgroups':'hq',
+
+
+
+        'priority':  1,
+        #'groups':    'sm',
+        #'omitgroups':'hq',
+        'hosts':'sm03',
+
+
         'reservations':'global.nuke=1,host.processors=1+',
         'prod_show':   'solan2',
         'prod_custom1': 'nuke_crop',
@@ -159,7 +165,7 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
             'regex_highlights': 'qSubmit*|qread*|qnuke*',
 
             # wtffff
-            'frameCount': int(denoise.source_out)
+            'frameCount': int(version.source_out)
         }
     }
 
