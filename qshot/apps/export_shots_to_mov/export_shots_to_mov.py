@@ -169,10 +169,10 @@ def export_quicktime(entity_type,
 
 def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, prpaths):
 	version = entity['version_latest']
-
-	if 'v000' in version['code']:
-		print 'Skip',version['code']
-		return
+# oh but whyyyyyyyy
+##	if 'v000' in version['code']:
+##		print 'Skip',version['code']
+##		return
 
 	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
 		return
