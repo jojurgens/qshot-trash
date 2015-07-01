@@ -166,12 +166,13 @@ def export_quicktime(entity_type,
 
 	return {'new': NEW, 'update': UPDATE, 'same': SAME}
 
+
 def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, prpaths):
 	version = entity['version_latest']
 
-	if 'v000' in version['code']:
-		print 'Skip',version['code']
-		return
+##	if 'v000' in version['code']:
+##		print 'Skip',version['code']
+##		return
 
 	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
 		return
@@ -242,7 +243,7 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 		BATCH_COMMANDS = []
 	for entry in entries:
 		if not batch and qube:
-			# DO THE SUBMIT TO QUBE!
+			# SUBMIT NONE-BATCH JOB --------------------------------------------
 			job = submit.submit_rvio_to_qube(projectname, entry['command'])
 
 			entry.update({
@@ -287,6 +288,7 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 ##                          projectname = projectname)
 
 	if batch or not qube:
+		# SUBMIT BATCH JOB -----------------------------------------------------
 		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
 ##		activity.description += ' (Qube id: %i)' % job['id']
 ##	activity.add_to_session()
@@ -300,8 +302,8 @@ def export_shot(project, steps, seq=None, shots=None,
 ##	if not seq:
 ##		seqs = list(set([s[:13] for s in shotnames]))
 
-	shots = get_shots(project, steps, seq, shots)
-	return export_quicktime('Shot', shots,
+	shotrecords = get_shots(project, steps, seq, shots)
+	return export_quicktime('Shot', shotrecords,
 	                 create_new, update_existing, update_same,
 	                 batch=len(shots)>1, qube = qube)
 
@@ -313,7 +315,7 @@ if __name__=='__main__':
 			project, steps, shots = sys.argv[1:]
 			show_feedback = False
 		steps = steps.split(',')
-		shots = shots.split(',')
+		shots = [x.strip() for x in shots.split(',')]
 		result = export_shot(project, steps, '', shots)
 		if show_feedback:
 			print'\n'
