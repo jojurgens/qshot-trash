@@ -48,7 +48,7 @@ class MultiTagEditor(qg.QDialog):
 	def __init__(self, parent=None, entity_type=None, project_id=None):
 		super(MultiTagEditor, self).__init__(parent)
 		self._entity_type = entity_type
-		self.project_id = project_id
+		self._project_id = project_id
 		self.resize(197, 143)
 		self.verticalLayout = qg.QVBoxLayout(self)
 
