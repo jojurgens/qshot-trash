@@ -273,8 +273,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		completer.setCompletionMode(Qg.QCompleter.PopupCompletion)
 		completer.setCaseSensitivity(Qc.Qt.CaseInsensitive)
 		self.completer = completer
-		self.connect(self.completer,
-				     Qc.SIGNAL("activated(const QString&)"), self.insertCompletion)
+		self.completer.activated.connect(self.insertCompletion)
 
 	def insertCompletion(self, completion):
 		#print 'insertCompletion', completion

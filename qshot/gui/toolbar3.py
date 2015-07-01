@@ -172,19 +172,20 @@ class ToolBar(QtGui.QToolBar):
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
 		if 1:#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
-			buttRow = self.view_buttons
-			menuButt = self.view_buttons_menuButton
-##			print 'self.isVisible()', self.isVisible()
-			if self.isVisible():
-##				print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
-				if buttRow.isVisible():# and not menuButt.isVisible():
-##					print 'HIDE'
-##					menuButt.setVisible(True)
-					menuButt.setActive(False)
-				else:
-##					print 'SHOW'
-##					menuButt.setStyleSheet('background-color:fuchsia')
-					menuButt.setActive(True)
+			if not QtGui.qt5:
+				buttRow = self.view_buttons
+				menuButt = self.view_buttons_menuButton
+##				print 'self.isVisible()', self.isVisible()
+				if self.isVisible():
+##					print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
+					if buttRow.isVisible():# and not menuButt.isVisible():
+##						print 'HIDE'
+##						menuButt.setVisible(True)
+						menuButt.setActive(False)
+					else:
+##						print 'SHOW'
+##						menuButt.setStyleSheet('background-color:fuchsia')
+						menuButt.setActive(True)
 
 
 

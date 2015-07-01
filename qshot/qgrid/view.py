@@ -679,7 +679,7 @@ class ResizeImage_mixin(object):
 		'layoutChanged' in order to redraw the gui (model.data is called with the
 		SizeHint role when 'layoutChanged'; by default this only happens when
 		initing the model)"""
-		self.model().emit(QtCore.SIGNAL("layoutChanged()"))
+		self.model().layoutChanged.emit()
 
 		"""Set resizingColumns to True while resizing columns. When dragging is
 		done, the view.mouseMoveEvent will emit a final 'layoutChanged' signal, to
@@ -872,6 +872,8 @@ class ViewBase(DragDropMixin):
 		return False
 
 	def selectRows(self, indexes, blockSignals=False):
+		if QtGui.qt5:
+			return
 		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1363,7 +1365,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		del(self.viewConfig['self'])
 
 		header = TreeViewHeader(Qt.Horizontal, self)
-		header.setMovable(True)
+		if not qt5:
+			header.setMovable(True)
 		self.setHeader(header)
 		header.signal_clickedSection.connect(self._onHeaderClicked)
 		header.setStretchLastSection(True)
@@ -1379,9 +1382,12 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		# set darker base color for view
 		if dark_scheme():
-			import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
-			colorScheme.applyViewScheme(self)
+			try:
+				import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
+				colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
+				colorScheme.applyViewScheme(self)
+			except AttributeError:
+				print 'PyQt5 what the FUCK!'
 
 		self.setDefaults()
 
@@ -1486,7 +1492,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		if self.viewConfig['sortingEnabled']:
 			header.setSortIndicatorShown(True)
-			header.setClickable(True)
+			if not qt5:
+				header.setClickable(True)
 			header.clicked.connect(self.sort)
 
 		self.clicked.connect(self.onClicked)

@@ -342,34 +342,36 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_test_db_warning(self):
-		import database_config
-		warning = ' '
+		# but what the fuck
+		if not QtGui.qt5:
+			import database_config
+			warning = ' '
 
-		path = __file__.replace('\\','/')
-		dev = ''
-		if 'qshot/qshot/' in path:
-			pass
-		elif 'qshot/qshot-dev/' in path:
-			pass
-		else:
-			dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
+			path = __file__.replace('\\','/')
+			dev = ''
+			if 'qshot/qshot/' in path:
+				pass
+			elif 'qshot/qshot-dev/' in path:
+				pass
+			else:
+				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
 
-		if dev:
-			warning = '%s %s' % (qshot.__version__, dev)
-		if database_config.mysql_test_database:
-			warning += '\nUsing test database'
-
-		if database_config.mysql_test_database:
+			if dev:
+				warning = '%s %s' % (qshot.__version__, dev)
 			if database_config.mysql_test_database:
-				self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-				                                   'font-weight:bold; text-align:right')
-			self.test_db_warning.setText(warning)
-		elif dev:
-			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-			self.test_db_warning.setText(warning)
+				warning += '\nUsing test database'
 
-		if dev or database_config.mysql_test_database:
-			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
+			if database_config.mysql_test_database:
+				if database_config.mysql_test_database:
+					self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+						                               'font-weight:bold; text-align:right')
+				self.test_db_warning.setText(warning)
+			elif dev:
+				self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+				self.test_db_warning.setText(warning)
+
+			if dev or database_config.mysql_test_database:
+				self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 
 

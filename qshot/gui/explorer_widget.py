@@ -436,28 +436,29 @@ class ToolBar(QtGui.QToolBar):
 				self.parent().spacer.show()
 
 		self.previous_action =  ex.create_action(self, text='',
-		                    icon=ex.get_icon('previous.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
+				                                 icon=ex.get_icon('previous.png'),
+				                                 triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
-		self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
-	                 self.previous_action.setEnabled)
+		self.treewidget.set_previous_enabled.connect(self.previous_action.setEnabled)
+##		#self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
+##	            self.previous_action.setEnabled)
 
 		self.next_action = ex.create_action(self, '',
-		                    icon=ex.get_icon('next.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_next_directory))
+				                            icon=ex.get_icon('next.png'),
+				                            triggered = lambda: go_to(self.treewidget.go_to_next_directory))
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 
 		set_next_enabled = QtCore.pyqtSlot(bool)
-
-		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
-	                 self.next_action.setEnabled)
+		self.treewidget.set_next_enabled.connect(self.next_action.setEnabled)
+##		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
+##				     self.next_action.setEnabled)
 
 		parent_action = ex.create_action(self, text='',
-		                    icon=ex.get_icon('up.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
+				                         icon=ex.get_icon('up.png'),
+				                         triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
 		self.addAction(parent_action)
 
 
@@ -751,10 +752,14 @@ class FileInfoTab(QtGui.QWidget):
 		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
 
-		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-		self.image.setContentsMargins(0,0,0,0)
-		self.image.toolbar.hide()
-		self.image.layout().setContentsMargins(0,0,0,0)
+		if QtGui.qt5:
+			self.image = QtGui.QPushButton('qt 5 nada')
+		else:
+			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
+			self.image.setContentsMargins(0,0,0,0)
+			self.image.toolbar.hide()
+			self.image.layout().setContentsMargins(0,0,0,0)
+
 		#self.image.setFixedSize(320, 240)
 
 		self.setMaximumWidth(700)

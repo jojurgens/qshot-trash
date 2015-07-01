@@ -2,7 +2,6 @@
 # -*- coding: utf-8-*-
 
 import sys, random
-import qshot.config as CONFIG
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
@@ -174,9 +173,10 @@ class CheckBoxCombo(QComboBox):
 		self.view().hideView.connect(self.onViewHide)
 
 
-		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
-##		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
-		self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
+##		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
+####		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
+##		self.editTextChanged.connect(self.onEditTextChanged)
+##		#self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
 
 		'''
 		ed = self.lineEdit()
@@ -503,7 +503,7 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).hidePopup()
 
 
-	def onEditTextChanged(self, text):
+	def __onEditTextChanged(self, text):
 		self.__debug('')
 		return
 		previousSelection = self.CHECKED[:]
