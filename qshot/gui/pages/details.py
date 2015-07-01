@@ -130,6 +130,13 @@ class Details(QtGui.QWidget):
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 			self.gui.webView.setMinimumSize(QtCore.QSize(615, 400))
 			self.gui.webView.hide()
+##			if QtGui.qt5:
+##				# this is just too much trouble - screw it
+##				from qshot.gui.widgetss import qt5_videowidget
+##				self.videoWidget = qt5_videowidget.VideoPlayer(self)
+##				self.gui.verticalLayout_21.addWidget(self.videoWidget)
+##				self.videoWidget.setMinimumHeight(200)
+##				self.videoWidget.hide()
 
 		if hasattr(self.gui, 'tearOff'):
 			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
