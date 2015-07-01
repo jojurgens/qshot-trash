@@ -1767,22 +1767,92 @@ p, li { white-space: pre-wrap; }
                               </item>
                               <item>
                                <property name="text">
-                                <string>bakery_ext</string>
+                                <string>Reodor House</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>bakery_store_int</string>
+                                <string>Flaaklypa Town</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>bakery_workshop_int</string>
+                                <string>Flaaklypa Tidene</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>BamseHouse_ext</string>
+                                <string>Slidre Town</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Mountaintop</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Frozen Riverbed</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Frozen Lake</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Forest Ruin</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Forest Reodor Camp1</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Forest modules</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Forest Kleppvold Camp1</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Forest Kleppvold Camp2</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Flaaklypa extention</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Farm int</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Farm hillside</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Farm ext</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Cabin_gorge</string>
+                               </property>
+                              </item>
+                              <item>
+                               <property name="text">
+                                <string>Cabin int</string>
                                </property>
                               </item>
                              </widget>
@@ -2511,7 +2581,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Cl</string>
+                                  <string>Re</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2542,7 +2612,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Fox</string>
+                                  <string>So</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2573,7 +2643,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Bf</string>
+                                  <string>Lu</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2604,7 +2674,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Bm</string>
+                                  <string>Plo</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2635,7 +2705,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Bb</string>
+                                  <string>Mel</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2666,7 +2736,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>Mm</string>
+                                  <string>Em</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2697,7 +2767,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>x</string>
+                                  <string>Olr</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2728,7 +2798,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>y</string>
+                                  <string>Kle</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2745,7 +2815,7 @@ p, li { white-space: pre-wrap; }
                                  </property>
                                  <property name="font">
                                   <font>
-                                   <italic>false</italic>
+                                   <italic>true</italic>
                                   </font>
                                  </property>
                                  <property name="focusPolicy">
@@ -2764,7 +2834,7 @@ p, li { white-space: pre-wrap; }
                                   <string notr="true">background-color: rgb(170, 170, 255);</string>
                                  </property>
                                  <property name="text">
-                                  <string>x</string>
+                                  <string>nh</string>
                                  </property>
                                  <property name="flat">
                                   <bool>true</bool>
@@ -2909,182 +2979,6 @@ p, li { white-space: pre-wrap; }
                              </spacer>
                             </item>
                             <item>
-                             <widget class="QLabel" name="cheeseLabel">
-                              <property name="text">
-                               <string/>
-                              </property>
-                              <property name="pixmap">
-                               <pixmap>icons/cheese.png</pixmap>
-                              </property>
-                             </widget>
-                            </item>
-                            <item>
-                             <widget class="ComboBox" name="f_sm_cheese">
-                              <property name="maximumSize">
-                               <size>
-                                <width>150</width>
-                                <height>16777215</height>
-                               </size>
-                              </property>
-                              <property name="palette">
-                               <palette>
-                                <active>
-                                 <colorrole role="Base">
-                                  <brush brushstyle="SolidPattern">
-                                   <color alpha="255">
-                                    <red>62</red>
-                                    <green>62</green>
-                                    <blue>62</blue>
-                                   </color>
-                                  </brush>
-                                 </colorrole>
-                                </active>
-                                <inactive>
-                                 <colorrole role="Base">
-                                  <brush brushstyle="SolidPattern">
-                                   <color alpha="255">
-                                    <red>62</red>
-                                    <green>62</green>
-                                    <blue>62</blue>
-                                   </color>
-                                  </brush>
-                                 </colorrole>
-                                </inactive>
-                                <disabled>
-                                 <colorrole role="Base">
-                                  <brush brushstyle="SolidPattern">
-                                   <color alpha="255">
-                                    <red>240</red>
-                                    <green>240</green>
-                                    <blue>240</blue>
-                                   </color>
-                                  </brush>
-                                 </colorrole>
-                                </disabled>
-                               </palette>
-                              </property>
-                              <property name="font">
-                               <font>
-                                <pointsize>9</pointsize>
-                               </font>
-                              </property>
-                              <property name="focusPolicy">
-                               <enum>Qt::ClickFocus</enum>
-                              </property>
-                              <property name="editable">
-                               <bool>true</bool>
-                              </property>
-                              <property name="maxVisibleItems">
-                               <number>50</number>
-                              </property>
-                              <item>
-                               <property name="text">
-                                <string/>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>None</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Solan</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Ludvig</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Reodor Felgen</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string/>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Emanuel Desperados</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Frimand Plosen</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Melvind Snerken</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Olvar Kleppvold</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Olram Slaapen</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string/>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Builder</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>coffeseller/shop lady</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>cow</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Goat</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Lumberjack</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Old Man</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Oliana</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Postmann</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Vusvol</string>
-                               </property>
-                              </item>
-                             </widget>
-                            </item>
-                            <item>
                              <widget class="QLabel" name="label_12">
                               <property name="text">
                                <string>    P:</string>
@@ -3117,17 +3011,17 @@ p, li { white-space: pre-wrap; }
                               </item>
                               <item>
                                <property name="text">
-                                <string>Claus Climbermouse</string>
+                                <string>Solan</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Marvin Fox</string>
+                                <string>Ludvig</string>
                                </property>
                               </item>
                               <item>
                                <property name="text">
-                                <string>Bla bla bla</string>
+                                <string>Reodor Felgen</string>
                                </property>
                               </item>
                               <item>
@@ -4278,7 +4172,6 @@ QPushButton::pressed {
   <tabstop>f_time_of_day</tabstop>
   <tabstop>f_sm_moco</tabstop>
   <tabstop>f_sm_puppet</tabstop>
-  <tabstop>f_sm_cheese</tabstop>
   <tabstop>f_sm_rig</tabstop>
   <tabstop>f_sm_mattepaint</tabstop>
   <tabstop>f_sm_vfx</tabstop>

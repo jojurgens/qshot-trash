@@ -255,7 +255,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		if parent.project['code']=="solan2":
 			self._actions_dragonTakes()
-			self._actions_matte()	
+			self._actions_matte()
 
 		self._actions_overlay()
 		self.addSeparator()
@@ -610,8 +610,8 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 			if entity_type == 'Sequence':
 				message = ('None of the shots belonging to the selected sequences have\n'
 			               'associated image sequences. ')
-			elif slectedOnly:
-				message = 'None of the selected shots have associated image sequences. '
+			#elif slectedOnly:
+			#	message = 'None of the selected shots have associated image sequences. '
 			else:
 				message = 'None of the current shots have associated image sequences. '
 

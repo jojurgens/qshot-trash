@@ -20,6 +20,11 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 --------------------------------------------------------------------------------
 
 2.3.8
+* v14 - 2015-06-18 - Sync with 2.4-beta-10
+  SOLAN: Batch submitting cleanup to comp...
+         - Dont show gui messages when in Qube
+         - Pass filepath as env var
+         - Set lut
 * v13 - 2015-06-18 - Sync with 2.4-beta-10
   Move versions (in addition to purge)
   Scan/convert movie commands to clipBoard

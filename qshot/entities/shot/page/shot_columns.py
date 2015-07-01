@@ -273,7 +273,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'location':        det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
-			    'sm_cheese':       det.AssetContextMenu ,
 			    'sm_breakdown_status': det.AssetContextMenu,
 			    'lut':             det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
@@ -304,7 +303,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
 	                 'vfx_deflicker vfx_5k vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				# sm_prop_special sm_passes sm_cheese
+
 				datatype = ['str','bool'][code.startswith('vfx_')]
 				if code=='sm_puppet_count':
 					datatype = 'int'
