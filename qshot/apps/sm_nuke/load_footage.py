@@ -11,6 +11,22 @@ if not IS_GUI:
 		print x
 	nuke.message = prnt
 
+def log(message):
+	import inspect
+	stack = inspect.stack()
+	frameinfo = inspect.getframeinfo(stack[1][0])
+	filename = frameinfo.filename.replace('\\','/')
+	if 'qshot' in filename:
+		filename = 'qshot/' + filename.split('/qshot/')[-1]
+	if 'qload' in filename:
+		filename = 'qload/' + filename.split('/qload/')[-1]
+	elif 'qscripts_beta' in filename:
+		filename = 'qscripts_beta/' + filename.split('qscripts_beta/qscripts/')[-1]
+	elif 'qscripts_current' in filename:
+		filename = 'qscripts_current/' + filename.split('qscripts_current/qscripts/')[-1]
+	return '%s, line %i  - %s' % (filename, frameinfo.lineno, message)
+
+print log('Imported '+__file__)
 """
 os.environ['NUKE_FILENAME'] = r"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s008.0\comp\q004.0_s008.0_comp_v001_jo.nk"
 os.getenv('NUKE_FILENAME')
@@ -21,9 +37,14 @@ load.load_footage()
 """
 
 def load_footage(comp=None, specific_qreads=None): # Executed when a Solan cleanup or comp file is loaded. If footage hasnt already been loaded into default readNodes; loads takes and sets the output paths on thw writeNodes
-	print 'Executing qshot.apps.sm_nuke.load_footage.load_footage() -',__file__
+	print '-'*100
+	print '\n[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
+	for k,v in os.environ.items():
+		if k.startswith('NUKE'):
+			print k,v
+	print log('Nuke filepath:' + filepath)
 	#import wing
 	#wing.Ensure()
 
@@ -50,7 +71,10 @@ def load_footage(comp=None, specific_qreads=None): # Executed when a Solan clean
 	errors = []
 	message = ''
 	take, exposures, x, qread = None,None,None,None
+	print log('Doing %i takes' % len(takes.data))
 	for take in takes.data:
+		print log('%s' % take)
+
 		if not take['status']:
 			print 'POSSIBLE ERROR: %s has no status' % take
 		if str(take['status']).lower() == 'planned':
@@ -60,17 +84,21 @@ def load_footage(comp=None, specific_qreads=None): # Executed when a Solan clean
 		else:
 			paths, errors = get_paths(take, errors)
 			if not paths:
+				print log('Failed to get paths for %s' % take)
 				continue
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]
 		else:
 			exposures = [1]
+		print log('%i exposures' % len(exposures))
 		for exposure in exposures:
 			key = '%s/t%i/x%i' % (take['layer'], take['takenum'], exposure)
 			if key not in qreads:
+				print log('No matching qRead node for take %s (X%i)' % (take['code'], exposure))
 				errors.append('No matching qRead node for take %s (X%i)' % (take['code'], exposure))
 				continue
 			for qread in qreads[key]:
+				print log('Load qread - key: %s, take: %s, exposure: %s')
 				load_qread(qread, take, exposure, ok)
 	del(take, exposures, x, qread)
 
@@ -124,6 +152,7 @@ def find_higher_version(plate_path):
 
 def load_qread(qread, take, exposure, ok):
 	if qread['q_footage_loaded'].value():
+		print log('q_footage_loaded is True; aborting')
 		return
 
 	plate_path = get_plate_path(take, exposure)
@@ -144,9 +173,12 @@ def load_qread(qread, take, exposure, ok):
 
 
 	qread['file'].setValue(plate_path.replace('%s','exr'))
+	print log("qread['file'] = "+plate_path.replace('%s','exr'))
 	qread['proxy'].setValue(plate_path.replace('%s','jpeg'))
+	print log("qread['proxy'] = "+plate_path.replace('%s','jpeg'))
 	qread['first'].setValue(1)
 	qread['last'].setValue(take['length_real'])
+	print log("qread['last'] = %s" % take['length_real'])
 	qread['postage_stamp'].setValue(True)
 	qread['q_footage_loaded'].setValue(True)
 
