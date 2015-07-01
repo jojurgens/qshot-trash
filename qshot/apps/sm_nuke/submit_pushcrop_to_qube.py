@@ -90,7 +90,7 @@ def _submit_denoised_version(s, v, messages):
 
 
 def _submit_cleanup_version(s, v, messages):
-    submit_shot(s, v, None, True)
+    return submit_shot(s, v, None, True)
 
 def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
     output = ('C:/qvisten/solan2/footage/{seqname}/shots/{shotname}/output_comp/'
@@ -137,7 +137,7 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
     qube_args = {
         'agenda':    qb.genchunks(10, framerange_str),
         'cpus':      6,#renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
-        'name':      str('solan2: crop %s (nuke)' % s.code) + '   FISKETROLLET',
+        'name':      str('solan2: crop %s (nuke)' % s.code),
         'prototype': 'cmdrange',
         'env':       env,
 
@@ -146,7 +146,7 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
         'priority':  1,
         #'groups':    'sm',
         #'omitgroups':'hq',
-        'hosts':'sm03',
+        'hosts':'sm01,sm02,sm03,sm04,sm05,sm06',
 
 
         'reservations':'global.nuke=1,host.processors=1+',
@@ -202,9 +202,11 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
         return data
 
     qube_args = string_dict(qube_args)
-
-    job = qb.submit(qube_args)[0]
-
+    try:
+        job = qb.submit(qube_args)[0]
+    except TypeError:
+        job = {'id':-1}
+        pass
     s.add_tag('nuke_crop')
 ##    metadata = s.data
 ##    metadata.setdefault('nuke_crop', [])

@@ -1454,7 +1454,8 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.makeAction(entry, callback)
 
 		if code =='lut':# 2.37 pushCrop
-			for entry in self.pconfig.LUT:
+			LUT = ['Interior', 'Exterior', 'Night']
+			for entry in LUT:
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('lut', value)
 				self.makeAction(entry, callback)
