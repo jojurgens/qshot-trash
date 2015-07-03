@@ -171,7 +171,8 @@ class DragDropMixin(QtCore.QObject):
 			self._popupMessage.hide()
 			self._popupMessage.showWhileMouseDown = False
 
-		self.edit(indexAt)
+		if indexAt.internalPointer().columnConfig(indexAt).singleClick:
+			self.edit(indexAt)
 
 
 	def _mouseMoveEvent(self, event):

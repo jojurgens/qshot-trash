@@ -301,6 +301,7 @@ def afterDelegateChangeTags(view, tags):
 		# this won't remove tags
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
+
 class TagColumn(qshot.qgrid.columns.Column):
 	_defaults = {
 	    'datatype': 'tags',
@@ -309,6 +310,7 @@ class TagColumn(qshot.qgrid.columns.Column):
 	    'cellClass': TagCell, # defined below
 	    'cellDelegateClass': qshot.qgrid.delegates.TagDelegate,
 	    'editable': True,
+	    'singleClick': True,
 	    #'cellContextMenu': 123, # defined below,
 	    #'showMenuOnDoubleClick': None,
 	    'width': 80,
