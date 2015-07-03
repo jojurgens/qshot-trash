@@ -15,20 +15,33 @@ EDIT = True
 
 
 
-def get_types(parent, option, index):
-	projectname = index.internalPointer()._sourceData_['projectname']
+def get_types(parent, option, index, projectname=None):
+	projectname = projectname or index.internalPointer()._sourceData_['projectname']
 	if projectname == 'knutsen':
 		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
 		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
-	if projectname == 'kongsberg_uae':
+	elif projectname == 'kongsberg_uae':
 		return ['Char', 'Prop', 'Set', 'Kit', 'Setdress', 'Vehicle']
-	return ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']
+	else:
+		types = sqh.execute('SELECT type FROM Asset WHERE type!="" AND retired=0 AND projectname="%s"' % projectname)
+	types = [x['type'].capitalize() for x in types]
+	for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
+		if x not in types:
+			types.append(x)
+	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
 	return api_asset.AssetCache().get_subtypes()
 
 def get_techniques(parent, option, index):
 	return api_asset.AssetCache().get_techniques()
+
+def invalidate_assetType_cache(view, value):
+	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(
+	    get_types(None,None,None,view.topLevelWidget().current_page().projectname))
+	cc = api_asset.AssetCache()
+	if cc._subtypes and value not in cc._subtypes:
+		api_asset.AssetCache()._subtypes = None
 
 def invalidate_asset_subtypes_cache(value):
 	cc = api_asset.AssetCache()
@@ -39,6 +52,10 @@ def invalidate_asset_techniques_cache(value):
 	cc = api_asset.AssetCache()
 	if cc._techniques and value not in cc._techniques:
 		api_asset.AssetCache()._techniques = None
+
+def afterTagsChanged(view, value):
+	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
+
 
 def fitteflesk(self):
 	code = self._columnConfig.code
@@ -118,9 +135,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
 		        'cellDelegateArgs': {
 		            'listGetter': get_types,
-		            'allow_custom': False,
+		            'allow_custom': True,
 		            'whatsThisThing': 'Asset Type',
-		            'after_delegate_setvalue': invalidate_asset_subtypes_cache,
+		            'after_delegate_setvalue': invalidate_assetType_cache,
 		            'listWidth': 80
 		        }
 		    }),
