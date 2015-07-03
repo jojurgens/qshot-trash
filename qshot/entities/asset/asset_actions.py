@@ -59,31 +59,37 @@ def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # mov
 			svn_add.append(entry)
 
 	if svn_add:
-		if 'XX' in __file__:
-			import qsvn.svn as qsvn
-			client = qsvn.Client()
-			client.add_commit(svn_add, 'Qshot')
-			client.commit(svn_add, 'Qshot')
-			Path(str(shortest)).startfile()
-		else:
-			import qshot.programs.subversion as qsvn
-			svnpath = Path(qsvn.__file__).parent / 'svn.py'
-			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
-			cmd = 'start "" "%s"\n' % rootdir
-			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-
-			try:
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(cmd)
-			except:
-				pass
-
-			bat = Path().tempfile(suffix='.bat').write(cmd)
-			print bat
-			print cmd
-			bat.startfile()
+		#if 'XX' in __file__:
+		rootdir.startfile()
+		add_to_svn(svn_add)
+##		else:
+##			import qshot.programs.subversion as qsvn
+##			svnpath = Path(qsvn.__file__).parent / 'svn.py'
+##			#start "" "P:/kongsberg_ics/asset/test/testtt/model"
+##			#C:\qvisten_pipeline\qshot\qshot\programs\subversion\svn.py "Qshot add" P:/kongsberg_ics/asset/test/testtt/model/dev/testtt_model.ma P:/kongsberg_ics/asset/test/testtt/model/testtt_model.mb
+##			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
+##			cmd = 'start "" "%s"\n' % rootdir
+##			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
+##
+##			try:
+##				clipboard = QtGui.QApplication.clipboard()
+##				clipboard.setText(cmd)
+##			except:
+##				pass
+##
+##			bat = Path().tempfile(suffix='.bat').write(cmd)
+##			print bat
+##			print cmd
+##			bat.startfile()
 	else:
 		rootdir.startfile()
+
+def add_to_svn(svn_add):
+	import qshot.programs.subversion.svn as svn
+	client = svn.Client()
+	client.add_commit(svn_add, 'Qshot')
+	client.commit(svn_add, 'Qshot')
+	#Path(str(shortest)).startfile()
 
 
 def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
@@ -174,13 +180,23 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 ##			shortest = shortest.widget
 		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
 
-		create_assetfiles_folders(assetdirs[0], files_create)
+		error = None
+		try:
+			create_assetfiles_folders(assetdirs[0], files_create)
+		except Exception as error:
+			if widget:
+				from qshot.gui.misc import show_stacktrace
+				show_stacktrace(widget, error, 'Damnit')
 
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
 		if widget:
 			widget._emit_AFTER_selectionChanged()
 
+		if error:
+			# Something - most likely adding to Subversion - went wrong.
+			# Reraise the original exception so we can see it in the error logging system
+			raise error.__class__, error.__class__(error), sys.exc_info()[2] # raise original Exception
 
 DONT_CREATE_IF_NO_TASK = False
 def _create_assetfiles_validate(parent, asset, step, task, item): # migrate to asset_commands
