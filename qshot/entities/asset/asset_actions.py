@@ -93,6 +93,10 @@ def add_to_svn(svn_add):
 
 
 def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
+	if widget:
+		widget.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 	assetdirs = []
 	if len(rows)>1:
 		_show_error(widget, 'Please only select only one row')
@@ -182,6 +186,8 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 
 		error = None
 		try:
+			if widget:
+				widget.setCursor(Qt.BusyCursor)
 			create_assetfiles_folders(assetdirs[0], files_create)
 		except Exception as error:
 			if widget:
@@ -191,12 +197,13 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
 		if widget:
+			widget.setCursor(Qt.ArrowCursor)
 			widget._emit_AFTER_selectionChanged()
 
-		if error:
-			# Something - most likely adding to Subversion - went wrong.
-			# Reraise the original exception so we can see it in the error logging system
-			raise error.__class__, error.__class__(error), sys.exc_info()[2] # raise original Exception
+	if error:
+		# Something - most likely adding to Subversion - went wrong.
+		# Reraise the original exception so we can see it in the error logging system
+		raise error.__class__, error.__class__(error), sys.exc_info()[2] # raise original Exception
 
 DONT_CREATE_IF_NO_TASK = False
 def _create_assetfiles_validate(parent, asset, step, task, item): # migrate to asset_commands

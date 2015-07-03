@@ -14,6 +14,18 @@ committing files, etc.
 .. |add_all| replace:: :meth:`~qlib.svn.Client.add_all`
 '''
 import time, sys, os
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+
 from qshot import Path
 from qshot import sdict
 import qshot.lib.helpers as h
