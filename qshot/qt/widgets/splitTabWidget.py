@@ -859,6 +859,8 @@ class _DragableTabBar(QtGui.QTabBar):
              /*color:rgb(254,194,58)*/
              color:rgb(255,255,255)
         }""")
+        import qshot.configg.gui as config_gui
+        self.setStyleSheet(config_gui.scheme.TABWIDGET_STYLESHIT_single_tab)
 
         self._root = root
         self._drag_state = None

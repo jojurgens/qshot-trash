@@ -406,6 +406,31 @@ class DateCell(qshot.qgrid.data.Cell):
 			datestr = self.value.strftime('%d %B')
 			self.value_display = datestr
 		else:
-			self.value_display = ''
 
-		self._cellTime = time.time()-tm
+
+class TagCell(qshot.qgrid.data.Cell):
+	"""Dont't display anything if value is zero or less"""
+	_lazy = False
+
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		self.value_display = ', '.join(self.value.split('#'))
+
+
+
+class TagColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'tags',
+	    'name': 'tagstr',
+	    'nicename': 'Tags',
+	    'cellClass': TagCell, # defined below
+	    'cellDelegateClass': qshot.qgrid.delegates.TagDelegate,
+	    'editable': True,
+	    #'cellContextMenu': 123, # defined below,
+	    #'showMenuOnDoubleClick': None,
+	    'width': 80,
+	    #'copyable': False,
+	    #'progressBar': None
+	}
+	def __init__(self, *args, **kwargs):
+		super(TagColumn, self).__init__(*args, **kwargs)

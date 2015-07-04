@@ -13,10 +13,7 @@
 
 """constants"""
 
-try:
-    from PyQt4 import QtCore
-except ImportError:
-    from PySide import QtCore
+from qshot.qt import QtCore
 
 FILTER_ROLE = QtCore.Qt.UserRole
 LONG_NAME_ROLE = FILTER_ROLE + 1

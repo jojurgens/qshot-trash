@@ -1,4 +1,30 @@
 import os, sys, time
+"""
+		MENU = QtGui.QMenu(self.centralwidget)
+		import qshot.qt.qthelpers as qth
+
+		qth.makeAction(MENU, 'Qvisten Assets',
+	               lambda: self._parent.set_page({'code':'Qvisten',
+	                                              'id': 0,
+	                                              'project_type': None,
+	                                              'name':'Qvisten'}, 'Asset'))
+		qth.makeAction(MENU, 'Qvisten Characters',
+		               lambda: self._parent.set_page({'code':'Qvisten Characters',
+		                                              'id': -1,
+		                                              'project_type': None,
+		                                              'name':'Qvisten Characters'}, 'Asset'))
+		qth.makeAction(MENU, 'Maya Rigs',
+		               lambda: self._parent.set_page({'code':'mayarigs',
+		                                              'id': 966,
+		                                              'project_type': None,
+		                                              'name':'Maya Rigs'}, 'Asset'))
+		qth.makeAction(MENU, 'Blender Assets',
+		               lambda: self._parent.set_page({'code':'assetlib_demo',
+		                                              'id': 834,
+		                                              'project_type': None,
+		                                              'name':'Blender Assets'}, 'Asset'))
+		MENU.addSeparator()
+"""
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
@@ -194,34 +220,36 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_test_db_warning(self):
-		import database_config
-		warning = ' '
+		# but what the fuck
+		if not QtGui.qt5:
+			import database_config
+			warning = ' '
 
-		path = __file__.replace('\\','/')
-		dev = ''
-		if 'qshot/qshot/' in path:
-			pass
-		elif 'qshot/qshot-dev/' in path:
-			pass
-		else:
-			dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
+			path = __file__.replace('\\','/')
+			dev = ''
+			if 'qshot/qshot/' in path:
+				pass
+			elif 'qshot/qshot-dev/' in path:
+				pass
+			else:
+				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
 
-		if dev:
-			warning = '%s %s' % (qshot.__version__, dev)
-		if database_config.mysql_test_database:
-			warning += '\nUsing test database'
-
-		if database_config.mysql_test_database:
+			if dev:
+				warning = '%s %s' % (qshot.__version__, dev)
 			if database_config.mysql_test_database:
-				self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-				                                   'font-weight:bold; text-align:right')
-			self.test_db_warning.setText(warning)
-		elif dev:
-			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-			self.test_db_warning.setText(warning)
+				warning += '\nUsing test database'
 
-		if dev or database_config.mysql_test_database:
-			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
+			if database_config.mysql_test_database:
+				if database_config.mysql_test_database:
+					self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+						                               'font-weight:bold; text-align:right')
+				self.test_db_warning.setText(warning)
+			elif dev:
+				self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+				self.test_db_warning.setText(warning)
+
+			if dev or database_config.mysql_test_database:
+				self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 	def _add_projectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
@@ -435,6 +463,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif project['code'] == 'odd':
+			self.logoButton.setIcon(qicons.qvisten.odd.getQIcon())
 		elif 'hakkebakke' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
 		elif 'rulletrappen' == project['code'].lower():

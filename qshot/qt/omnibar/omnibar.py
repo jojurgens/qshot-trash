@@ -180,7 +180,7 @@ class Omnibar(QtGui.QLineEdit):
 		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
 
 		## -- Events
-		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
+		self._completer.activated.connect(self.doit)
 		self._loader.finished.connect(self.endGather)
 
 		if self._label:

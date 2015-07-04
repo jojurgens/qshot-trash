@@ -72,7 +72,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
-		xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
+		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
+		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
 		makeAction(xmenu, "Export Quicktime...",
 		           lambda: self.showExportMovieWindow(),

@@ -240,6 +240,8 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		return Qc.QSize(1, 38)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
+		if QtGui.qt5:
+			return
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)

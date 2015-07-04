@@ -199,8 +199,10 @@ def submit_denoise(takes, widget=None, callback=None):
 				status = 'something wrong'
 			errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
 			continue
-		elif take['Shoot Status'] not in ('fin','apr','omt'):
-			errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+		elif take.get('Shoot Status') not in ('fin','apr','omt'): # Shot>Shoot Status failed on q204.0_s002.0_anim1_t1
+			# BUG f392 q204.0_s002.0 4260
+			# errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+			print('Skipped %s - The shoot does not appear to be finished.' % take['code'])
 			continue
 		elif not take['moved']:
 			errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])

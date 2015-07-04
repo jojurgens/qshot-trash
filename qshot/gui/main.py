@@ -172,6 +172,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+		#self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
 
 
 	def setupUi(self, parent):
@@ -1060,7 +1061,10 @@ class PageLoader(object):
 def _run_with_rollbar(exec_=True):
 	qshot.ROLLBAR = True
 	try:
-		sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
+		if Path('c:/qvisten_pipeline/qshot-dev/external/').exists():
+			sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
+		else:
+			sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
 		version = qshot.__version_string__
 		if 'qshot-dev' in __file__:

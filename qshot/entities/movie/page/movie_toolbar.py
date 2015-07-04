@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot.entities.shot.page.shot_toolbar import *
 _LOGNAME = get_logname(__file__)

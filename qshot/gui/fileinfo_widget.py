@@ -46,16 +46,18 @@ class FileInfoWidget(QtGui.QWidget):
 		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
 
-		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-		self.image.setContentsMargins(0,0,0,0)
-		self.image.toolbar.hide()
-		self.image.layout().setContentsMargins(0,0,0,0)
-		#self.image.setFixedSize(320, 240)
+		if not QtGui.qt5:
+			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
+			self.image.setContentsMargins(0,0,0,0)
+			self.image.toolbar.hide()
+			self.image.layout().setContentsMargins(0,0,0,0)
+			#self.image.setFixedSize(320, 240)
 
-		self.setMaximumWidth(700)
-		self.movie = None#VideoPlayer(self, '')
-
+			self.setMaximumWidth(700)
+		else:
+			self.image = QtGui.QWidget(self)
 		self.main_layout.addWidget(self.image)
+		self.movie = None#VideoPlayer(self, '')
 		self.main_layout.addWidget(self.text)
 		self.main_layout.addWidget(self.treewidget)
 
@@ -162,13 +164,13 @@ class FileInfoWidget(QtGui.QWidget):
 		framerange = mscene.getRange()
 		fileinfo = mscene.getFileInfo()
 		requires = mscene.getRequires()
-		requires.sort()  
+		requires.sort()
 		eqdict = {'ai':[],'mia':[],'mib':[],'other':[]}
 ##		fett = ['ai', 'mia', 'mib', 'other']
 ##		for req in requires:
 ##			fo x in fett:
 ##				if req.startswit
-		
+
 		print 'READ MAYA SCENE', time.time()-tm
 
 		self.treewidget.fill_maya(fileinfo, framerange, cameras, references, requires)
@@ -340,7 +342,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 					item.setText(0, '')
 					item.setText(1+ROTFYLLING, v)
 					groupitem.addChild(item)
-			else:				
+			else:
 				for k,v in data.items():
 					item = QtGui.QTreeWidgetItem();
 					item.setText(0+ROTFYLLING, k)
@@ -392,7 +394,7 @@ class SvnTab(QtGui.QWidget):
 		text = log.html()
 		self.text.setHtml(text)
 
-	
+
 def mayaInfoWidget(path=''):
 	standalone = False
 	if not QtGui.QApplication.instance():
@@ -408,6 +410,6 @@ def mayaInfoWidget(path=''):
 		widget.show()
 		sys.exit(app.exec_())
 	return widget
-	
+
 if __name__=='__main__':
 	mayaInfoWidget('N:/knutsen/footage/q002.0/anim/q002.0_anim.ma')

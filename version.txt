@@ -1,78 +1,49 @@
 2.4
-2.4-hakke-1
+2.4-beta-10+
 api:0
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
-
 ================================================================================
 
-2.4 beta 9 - 2015-06-01
-  Fixed Amnesty playblast
-  Rewrite EDL tool
-
-2.4 beta 8 - 2015-05-28
-  A LOT of stuff. This version was used for Knutsen Reel 1
-
-2.4 beta 6b - 2015-05-26
-* Submit solan q20* jobs, show traceback
-
-2.4 beta 6 - 2015-05-22 (2.3.8 v2)
-* Export movie stuff
-
-2.4 beta 5 - 2015-05-21
-* Always close db connetion when inside Maya
-* Take page tasks disabled
-
-2.4 beta 3/4 - 2015-05-14
-  Way too much shit to write it all down
-
-2.4 beta 2
-Lots and lots of stuff - including major improvements to API and merged latest 2.3.7-9
-Only the Cut page/Conform window is available to most users.
-
-Cut page changes:
-* Build reel in Hiero (worked last time we tried it, on Knutsen trailers)
-* Find edls on disk
-* Fixing Knutsen cuts playback
+2.4 beta 10/ - 2015-06-16
+  Sync w 2.3.8-v9
+  Couple of Submit batch Quicktime fixes
 
 
-2.4 beta 1b (released to all)
-* MySQLdb unicode
-* Incompetent cache.ProjecConfig
-* Added more edls
-* export_shots_to_mov_command
-
----------------------------------------------------------------------------------------------
-
-
-2.3.9 (rv branch - probably won't release this)
-* Moved A LOT of things from qshot.scratch etc to their proper places
-  - launcher.buildParentedLauncher
-  - project_columns.ProjectStatusColumn, ProjectTypeColumn, ProjectTechniqueColumn
-  - shot_actions.after_shoot_finished
-  - shot_cell.ShortNameDelegate.getColors (scratch.ShortNameDelegate__getColors)
-  - _shot_sidebar._change_task_status
-  - shot_commands.rotate_shots
-  - take_actions.move_to_server, compare_local_server, scan_scene
-  - version_actions.purge, loadSiblings
-  - qgrid.set_data (scratch.  StatusCell_set_data)
-  - rv._do_handles
-  - qicons.ProjectTypeIcons, ProjectTechniqueIcons, ProjectStatusIcons, getProjectIcon()
-* Rv overlay fontsize
-* Moved all project icons to qshot/icons/qshot
-* denoise - fake Qube submit
-* entity_page/page_layout
-  - hacky access to SearchButton; add link menu
-  - copyLink(), SearchIconButton(), UrlMenu()
-* contextMenus: entities(), selectedEntities(), firstEntity()
-* Added ProjectWindow
-* take.actions.submit_denoise - nice error message (backport to 2.3.8?)
+2.3.9 beta 1
+* Rv overlay - switch size/color
+* apps/sm_nuke/submit_pushcrop_to_qube.py
+* Shot crop columns - sm_crop, lut, sm_anim2, sm_exposures, sm_take_count
+* Solan offline filterBox
+* Drag drop thumbnails
+* Qshot wrapper
+* projects/solan2/solan_scan_comp_folders
 
 
 --------------------------------------------------------------------------------
 
 2.3.8
+* v14 - 2015-06-18 - Sync with 2.4-beta-10
+  SOLAN: Batch submitting cleanup to comp...
+         - Dont show gui messages when in Qube
+         - Pass filepath as env var
+         - Set lut
+* v13 - 2015-06-18 - Sync with 2.4-beta-10
+  Move versions (in addition to purge)
+  Scan/convert movie commands to clipBoard
+* v12 - 2015-06-18 - Sync with 2.4-beta-10
+  Remove carl/eva cleanup comp hack
+* v11 - 2015-06-18 - Sync with 2.4-beta-10
+  Was setting sys.path to qshot-dev, so rollbar failed
+* v11 - 2015-06-16 - Sync with 2.4-beta-10
+  Odd er et Egg
+* v9 - 2015-06-16 - Sync with 2.4-beta-10
+  - Rollbar on all
+  - Copy Submit batch Quicktime to QClipBoard
+  - Published
+* v8 - 2015-06-08
+  - Use Nuke 9/3 chunks for denoise
 * v7 - 2015-06-03
   - Fixed copy command - זרו and visible columns
   - Intro docs
@@ -107,7 +78,6 @@ Cut page changes:
 * FilmStrip: Goddamn aspect ratio fail - i give up
 
 
-
 --------------------------------------------------------------------------------
 
 2.3.7 hotfix 12 2015-05-12
@@ -135,7 +105,6 @@ Cut page changes:
 * qgrid.delgates: Stupid hack to color highlight Solan xhseet/audio dates
 * 2.3.7: Tag all KeyErrors - still cant find the one
 * api: Improve expand_shotname; understands q001.0, s001.0 (use qconfig.is_sename() etc)
-
 
 
 2.3.7 hotfix 9 - 2015-04-29
@@ -234,6 +203,10 @@ Separate Debug menu class
 * Repaired sessions table (MyISam with no PK)
 * model.Task - auto set link_type validator on asset/sequence/shot_id
 
+
+
+2.3.7x
+A shitload of stuff
 
 2.3.6g - January 18
 * Fixed Alvaro's Copy/Paste note bug

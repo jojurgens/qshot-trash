@@ -9,6 +9,7 @@ from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
+DRAGDROP_HACK_USJA_BUSJA = {}
 _DEFAULT_PROJECTS = {
     'knutsen': {
         'code': 'knutsen',
@@ -25,6 +26,14 @@ _DEFAULT_PROJECTS = {
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
         'hello238': '2534weq222',
+        'status': 'Active'},
+    'hakkebakke': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Hakkebakkeskogen',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'hello238': 'dad3w2dwqd',
         'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
@@ -81,8 +90,17 @@ class Config(DictMixin):
 	        'show_unassigned_waiting': False,
 	        'show_assigned_omit': False,
 	        'show_unassigned_omit': False,
-	        'show_time_range': True}
-	}
+	        'show_time_range': True},
+
+	    'dragDrop': {
+	        'default': 'thumbnail_240',
+	        'Asset':   'mayaMagic',
+	        'Shot':    'thumbnail_240', # nukeReadNode
+	        'Version': 'thumbnail_240', # nukeReadNode
+	        'Take':    'thumbnail_240',
+	        'Movie':   'movie',
+	    }
+    }
 
 	def __init__(self, parent,
 	             clear_settings=False,
@@ -143,6 +161,16 @@ class Config(DictMixin):
 
 		# stupid backwards compatibility fix
 		prj  = settings.get('initial_project', 'solan2')
+
+		if 'dragDrop' not in settings: #239
+			settings['dragDrop'] = self._defaults['dragDrop']
+		self._saved_settings = settings
+		
+		# 239
+		# hack hack hack hack hack hack hack hack hack hack
+		if not DRAGDROP_HACK_USJA_BUSJA:
+			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
+		
 		if isinstance(prj, dict):
 			prj = prj['code']
 
@@ -252,6 +280,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
+		qsettings.setValue('dragDrop', self.dragDrop)
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 

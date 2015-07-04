@@ -411,7 +411,8 @@ def _silly_frame(owner, name, parent, direction='vertical', tip=''):
 class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
-		self.setStyleSheet(CONFIG2.scheme.TABWIDGET_STYLESHIT2)
+		#if not QtGui.qt5:
+		self.setStyleSheet(CONFIG2.scheme._TABWIDGET_STYLESHIT)
 
 
 class AssetDetails(object): # is this in use?

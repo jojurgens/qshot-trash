@@ -101,7 +101,7 @@ class CheckBoxCombo(QComboBox):
 	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
 		    if NAG else lambda *x: x
 	__critical = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').critical
-	
+
 	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
 	    if NAG else lambda *x: x
 
@@ -176,9 +176,10 @@ class CheckBoxCombo(QComboBox):
 		self.view().hideView.connect(self.onViewHide)
 
 
-		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
-##		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
-		self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
+##		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
+####		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
+##		self.editTextChanged.connect(self.onEditTextChanged)
+##		#self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
 
 		'''
 		ed = self.lineEdit()
@@ -505,7 +506,7 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).hidePopup()
 
 
-	def onEditTextChanged(self, text):
+	def __onEditTextChanged(self, text):
 		self.__debug('')
 		return
 		previousSelection = self.CHECKED[:]

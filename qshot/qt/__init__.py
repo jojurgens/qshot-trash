@@ -55,6 +55,17 @@ Qc = QtCore
 QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
 
+def loadUi(path, parent):
+	if QtGui.PYSIDE:
+		loader = QtUiTools.QUiLoader()
+		uifile = QtCore.QFile(path)
+		uifile.open(QtCore.QFile.ReadOnly)
+		return loader.load(uifile, parent)
+	else:
+		import PyQt4.uic
+		return PyQt4.uic.loadUi(path, parent)
+
+
 ##from PyQt4 import QtGui,QtCore
 ##QtCore.QString = unicode
 ##QtCore.Signal  = QtCore.pyqtSignal
@@ -109,6 +120,5 @@ def set_windows_app_id(name):
 
 class Base(object):
 	def topLevelWidget(self):
-		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""	
+		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""
 		self
-		

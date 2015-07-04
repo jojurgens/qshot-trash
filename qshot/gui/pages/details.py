@@ -12,7 +12,7 @@ import qshot.qt.delayedSignalProxy
 #import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.pages.details_widgets as details_widgets
-import qshot.gui.pages.details_config as cnf
+from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
 
 from qshot.loggers import register_logger, get_logname
@@ -66,22 +66,23 @@ class Details(QtGui.QWidget):
 		self._thumbnail_current_size = [0,0]
 		self._junior = junior
 		self._junior = False # was a stupid idea
+		self.pconfig = getPageConfig(projectname)
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		self.form = Form(self)
+		self.form = Form(self, self.pconfig)
 
 		self.dirty = False
 		self.initial_values = {}
 		self.setting_initial_values = True
 
 		# build gui stuff on form. This all should  probably be moved down to form class
-		if UI2:
+		if self.projectname=='solan2':
 			import qshot.ui.shot_form_solan2_ui as ui
 		else:
-			import qshot.ui.shot_form_solan3_ui as ui
+			import qshot.ui.shot_form_hakkebakke_ui as ui
 
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.gui = self._setupUi(ui)
@@ -129,6 +130,13 @@ class Details(QtGui.QWidget):
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 			self.gui.webView.setMinimumSize(QtCore.QSize(615, 400))
 			self.gui.webView.hide()
+##			if QtGui.qt5:
+##				# this is just too much trouble - screw it
+##				from qshot.gui.widgetss import qt5_videowidget
+##				self.videoWidget = qt5_videowidget.VideoPlayer(self)
+##				self.gui.verticalLayout_21.addWidget(self.videoWidget)
+##				self.videoWidget.setMinimumHeight(200)
+##				self.videoWidget.hide()
 
 		if hasattr(self.gui, 'tearOff'):
 			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
@@ -441,7 +449,7 @@ class Details(QtGui.QWidget):
 
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
+		selected_in_daddy_grid = self.DADDY.page.get_selected_entities(quiet=True)
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])
@@ -592,11 +600,12 @@ class _FormBase(object):
 	__debug = register_logger(_LOGNAME+'._FormBase').debug
 	__debug2 = register_logger(_LOGNAME+'._FormBase').warn
 
-	def __init__(self, daddy):
+	def __init__(self, daddy, pconfig):
 		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
 		self.shot_group_dialog = None
+		self.pconfig = pconfig
 
 		self._popup_messages = []
 		self._popup_messages_showing = False
@@ -875,7 +884,7 @@ class _FormBase(object):
 		if force or self.gui.helpButton.isChecked():
 			self._popup_messages_showing = True
 			for name, widget in self.gui.__dict__.items():
-				config = cnf.CONFIG.get(name, {})
+				config = self.pconfig.CONFIG.get(name, {})
 				hotkey = config.get('hotkey')
 				help   = config.get('help')
 
@@ -886,7 +895,7 @@ class _FormBase(object):
 				elif not help:
 					continue
 
-	##			if name in cnf.CONFIG and
+	##			if name in self.pconfig.CONFIG and
 	##			try:
 	##				#print name, widget.statusTip()
 	##				text = widget.statusTip()
@@ -916,9 +925,6 @@ class Form(_FormBase):
 
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
-
-		cheese = Path(__file__).parent.parent.parent / 'ui/icons/cheese.png'
-		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
 
 		#self.gui.button_copy_anm2.setVisible(False)
 		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
@@ -992,12 +998,12 @@ class Form(_FormBase):
 		self.gui.f_location.blockSignals(True)
 		self.gui.f_location.clear()
 		self.gui.f_location.addItem('')
-		for st in sorted(cnf.SETS):
+		for st in sorted(self.pconfig.SETS):
 			self.gui.f_location.addItem(st)
 		self.gui.f_location.blockSignals(False)
 
-		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
-		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+		self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
+		self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
 
 
 	def create_take(self, *x):
@@ -1064,7 +1070,7 @@ class Form(_FormBase):
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
-			hotkey = cnf.CONFIG.get(name,cnf.CONFIG.get('f_'+name, {})).get('hotkey')
+			hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
 
 			if hotkey:
 				def focusBunny(widget):
@@ -1142,23 +1148,23 @@ class Form(_FormBase):
 
 	def _setup_completers(self):
 		puppet_names = []
-		for pu in cnf.PUPPET:
+		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
 		self.gui.f_sm_notes.setCompleter(
-		        details_widgets.DictionaryCompleter(cnf.NOTE+puppet_names+cnf.PROP,
+		        details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS,
 		                                            self.DADDY))
 
 		self.gui.f_sm_passes.setCompleter(
-	                  details_widgets.DictionaryCompleter(cnf.PASSES, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(
-	                  details_widgets.DictionaryCompleter(cnf.PROP, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_puppet.setCompleter(
-	                  details_widgets.DictionaryCompleter(cnf.PUPPET, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 		self.gui.f_sm_moco.setCompleter(
-	                  details_widgets.DictionaryCompleter(cnf.MOCO, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
 		self.gui.f_sm_rig.setCompleter(
-	                  details_widgets.DictionaryCompleter(cnf.PUPPET+cnf.PROP, self.DADDY))
+	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
 		# tags completer
 		import qshot.api.cache as api_cache
@@ -1434,36 +1440,29 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		code = self.first.columnConfig.code
 	##	if code=='sm_puppet':
-	##		for x in [x for x in cnf.assets if x['type'].lower()=='char']:
+	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
 	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
 
 		if code=='location':
-			#for entry in [x for x in cnf.assets if x['type'].lower()=='set']:
-			for entry in cnf.SETS:
+			#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
+			for entry in self.pconfig.SETS:
 				callback = lambda x, value=entry:\
 			        self.save_MULTI_SHITBANG('location', value)
 				self.makeAction(entry, callback)
 
-		cheese = cnf.CHEESE[:]
-		cheese.insert(0,'')
-		if code=='sm_cheese':
-			for entry in cheese:
-				callback = lambda x, value=entry:\
-			        self.save_MULTI_SHITBANG('sm_cheese', value)
-				self.makeAction(entry, callback)
-
 	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
-	##		for x in [x for x in cnf.assets if x['type'].lower()=='prop']:
+	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
 	##			self.makeAction(x['code'], self.save_multi_shit)
 
 		if code =='time_of_day':
-			for entry in cnf.TIME_OF_DAY:
+			for entry in self.pconfig.TIME_OF_DAY:
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('time_of_day', value)
 				self.makeAction(entry, callback)
 
 		if code =='lut':# 2.37 pushCrop
-			for entry in cnf.LUT:
+			LUT = ['Interior', 'Exterior', 'Night']
+			for entry in LUT:
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('lut', value)
 				self.makeAction(entry, callback)
@@ -1475,7 +1474,7 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.makeAction(value, callback)
 
 		if code =='sm_mattepaint':
-			for entry in cnf.MATTEPAINT:
+			for entry in self.pconfig.MATTEPAINT:
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
 				self.makeAction(entry, callback)
