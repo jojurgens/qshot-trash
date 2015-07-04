@@ -196,13 +196,13 @@ such as *char, prop,set, vehicle* and *setdress*.
 	#shots2 = association_proxy('shot_links', 'shot')
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
-	type        = sq.Column(sq.Unicode(256), nullable=True,
+	type        = sq.Column(sq.Unicode(256), default='',
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 
-	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 
 	projectname = sq.Column(sq.Unicode(64), nullable=True,
 		                    doc = 'Same as project.code')
@@ -309,6 +309,11 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 		self._path_meta = str(meta)
 		return meta
+
+	@sq.orm.validates('type')
+	def _validate_type(self, key, value):
+		return value.lower().capitalize()
+
 
 	@sq.orm.validates('path_root')
 	def _validate_path_root(self, key, value):
@@ -514,7 +519,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
-	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 	#status      = sq.Column(sq.String(64), nullable=True)
 	#priority    = sq.Column(sq.Integer, nullable=True)
 
@@ -1037,7 +1042,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
 	_overrides    = sq.Column(sq.String(256), info={'join': ','})
-	tagstr        = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 ##	@property

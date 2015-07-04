@@ -171,6 +171,9 @@ class DragDropMixin(QtCore.QObject):
 			self._popupMessage.hide()
 			self._popupMessage.showWhileMouseDown = False
 
+		if indexAt.internalPointer().columnConfig(indexAt).singleClick:
+			self.edit(indexAt)
+
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
@@ -1692,13 +1695,20 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			if event.modifiers():# == Qt.ControlModifier:
 				if event.key() == Qt.Key_A:
 					self.selectAll()
-##				elif event.key() == Qt.Key_Alt:
-##					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
+##				if event.key() == Qt.Key_E:
+##					indexAt = self.indexAt(event.pos())
+##					self.edit(indexAt)
+####				elif event.key() == Qt.Key_Alt:
+####					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
 					self.clearSelection()
 			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
 			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
 				self._delayedSignalReceiver.emit('keyPress')
+			elif event.key() == Qt.Key_F2:
+				pos = self.mapFromGlobal(self.cursor().pos())
+				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
+				self.edit(indexAt)
 
 		super(TreeView, self).keyPressEvent(event)
 

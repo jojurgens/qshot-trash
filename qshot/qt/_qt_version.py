@@ -15,8 +15,8 @@ if 'Maya2014' in sys.executable:
 
 #QT_VERSION = getattr(__main__,'QT_VERSION', DEFAULT)
 QT_VERSION = 'PyQt4'
-if 'ython27' in sys.executable:
-	QT_VERSION = 'PyQt5'
+##if 'ython27' in sys.executable:
+##	QT_VERSION = 'PyQt5'
 setattr(__main__, 'QT_VERSION', QT_VERSION)
 
 #if _maya_version > 2013 or is_maya_nuke_hiero:

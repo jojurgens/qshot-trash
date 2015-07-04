@@ -289,6 +289,19 @@ class TagCell(qshot.qgrid.data.Cell):
 		self.value_display = ', '.join(self.value.split('#'))
 
 
+def afterDelegateChangeTags(view, tags):
+	box = view.topLevelWidget().current_page().sidebar.boxes['tags']
+	currentTags = box.listWidget.values
+	currentTagsLen = len(currentTags)
+	#if any([t not in currentTags for t in tags]):
+	for t in tags:
+		currentTags.append(t)
+	currentTags = sorted(set(currentTags))
+	if len(currentTags) != currentTagsLen:
+		# this won't remove tags
+		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
+
+
 class TagColumn(qshot.qgrid.columns.Column):
 	_defaults = {
 	    'datatype': 'tags',
@@ -297,11 +310,20 @@ class TagColumn(qshot.qgrid.columns.Column):
 	    'cellClass': TagCell, # defined below
 	    'cellDelegateClass': qshot.qgrid.delegates.TagDelegate,
 	    'editable': True,
+	    'singleClick': True,
 	    #'cellContextMenu': 123, # defined below,
 	    #'showMenuOnDoubleClick': None,
 	    'width': 80,
+	    'cellDelegateArgs': {
+		            'listGetter': None,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Tags',
+		            'after_delegate_setvalue': afterDelegateChangeTags,
+		            'listWidth': 80
+		        }
 	    #'copyable': False,
 	    #'progressBar': None
 	}
 	def __init__(self, *args, **kwargs):
 		super(TagColumn, self).__init__(*args, **kwargs)
+

@@ -987,6 +987,7 @@ class CompleterDelegate(BaseDelegate):
 		self.after_delegate_setvalue = after_delegate_setvalue
 		self.allow_custom = allow_custom
 		self.whatsThisThing = whatsThisThing
+		self.customEnteredHack = []
 
 	def createEditor(self, parent, option, index):
 		import qshot.qt.widgets.completer as cmpl
@@ -1030,6 +1031,9 @@ class CompleterDelegate(BaseDelegate):
 
 
 	def onUnknownEntered(self, text):
+		if text in self.customEnteredHack:
+			self.setModelData(text)
+			return
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(self.parent(),
 			                           'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
@@ -1041,7 +1045,7 @@ class CompleterDelegate(BaseDelegate):
 		reply = QtGui.QMessageBox.question(self.parent(),
 		                                   'Unknown Value', message,
 		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.No)
+		                                   QtGui.QMessageBox.Yes)
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
@@ -1052,12 +1056,13 @@ class CompleterDelegate(BaseDelegate):
 			self.commitData
 			self.closeEditor
 			self.setModelData(text)
+			self.customEnteredHack.append(text)
 
 			if self.after_delegate_setvalue is not None:
 				# this will just delete subtype from cached queries, so that
 				# we'll fetch it again next time
 				# should we pass the modelIndex? It ain't persistent
-				self.after_delegate_setvalue(text)
+				self.after_delegate_setvalue(self.parent(), text)
 			# todo: post commit action?
 
 	def setModelData(self, value):
@@ -1156,7 +1161,7 @@ class ComboDelegate(BaseDelegate):
 				# this will just delete subtype from cached queries, so that
 				# we'll fetch it again next time
 				# should we pass the modelIndex? It ain't persistent
-				self.after_delegate_setvalue(text)
+				self.after_delegate_setvalue(self.parent(), text)
 			# todo: post commit action?
 
 	def setModelData(self, value):
@@ -1254,6 +1259,7 @@ class TagDelegate(BaseDelegate):
 		project_id = 409
 		self._completerClass = tagEditor.DictionaryCompleter
 		self._editorClass = tagEditor.TagEdit
+		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
 
 	def cachedTags(self, rowSourceData):
 		import qshot.api.cache as api_cache
@@ -1311,8 +1317,11 @@ class TagDelegate(BaseDelegate):
 		e = self.eeditor
 
 	def setModelData(self, editor, model, index):
-		tagstr = u'#'.join(self.eeditor.tags())
+		tags = self.eeditor.tags()
+		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, QtCore.Qt.EditRole)
+		if self.after_delegate_setvalue is not None:
+			self.after_delegate_setvalue(self.parent(), tags)
 
 
 def show_message(widget, text, timeout=2000):
