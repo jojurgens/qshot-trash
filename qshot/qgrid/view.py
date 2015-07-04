@@ -205,9 +205,10 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def _startDragging(self, event):
+		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
 		import qshot.qgrid.view_drag_drop as view_drag_drop
-
+		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
 		selectedIndexes = self.getSelectedIndexes('DragDropMixin._startDragging')
@@ -255,10 +256,17 @@ class DragDropMixin(QtCore.QObject):
 
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
-				view_drag_drop.drag_to_nuke('Shot', sourcedata, mimeData)
+				if dragOptions['Shot']=='nukeReadNode':
+					view_drag_drop.drag_to_nuke('Shot', slected, mimeData)
+				else:
+					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
+					DRAG_ACTION = Qt.CopyAction
 
 			elif sourcedata['entity_type'] == 'Version':
-				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+				if dragOptions['Shot']=='nukeReadNode':
+					view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+				else:
+					view_drag_drop.dragFile('Version', sourcedata, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -300,11 +308,11 @@ class DragDropMixin(QtCore.QObject):
 
 			# create the drag
 			drag = QtGui.QDrag(self)
-##			if sourcedata['entity_type'] == 'Movie':
-##				drag.setDra(Qt.CopyAction)
+##			if DRAG_ACTION:
+##				drag.setA(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
-
+			#drag.setHotSpot(event.pos())
 			dropAction = drag.exec_(QtCore.Qt.CopyAction, QtCore.Qt.CopyAction)
 
 		else:
@@ -372,16 +380,21 @@ class DragDropMixin(QtCore.QObject):
 
 		pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
 
+		painter = QtGui.QPainter(pixmap)
+		r = pixmap.rect()
+
 		#// paints a midget of icon2 onto icon1
 		#icon2 = icon2.scaled(QSize(12,12),Qt::KeepAspectRatio, Qt::SmoothTransformation);
 		if len(slected)>1:
-			painter = QtGui.QPainter(pixmap)
-			r = pixmap.rect()
-			painter.fillRect(pixmap.rect(), QtGui.QColor(110, 110, 110, 210))
-			paintRect = QtCore.QRect(r.x(), r.y(), r.width()+30, r.height()+30)
-			painter.drawText(r,
+			#painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			painter.fillRect(pixmap.rect(), QtGui.QColor(188, 188, 188, 200))
+			textRect = QtCore.QRect(r.x()+3, r.y(), r.width(), r.height()-2)
+			painter.drawText(textRect,
 		                     Qt.AlignLeft | Qt.AlignBottom, '%i files' % len(slected))
-			painter.end()
+		else:
+			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 210))
+		painter.end()
 		return pixmap
 
 
@@ -872,9 +885,9 @@ class ViewBase(DragDropMixin):
 		return False
 
 	def selectRows(self, indexes, blockSignals=False):
-		self.__debug('')
 		if QtGui.qt5:
 			return
+		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
@@ -1479,6 +1492,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
+			# why are we doing this?
+			# Probly some old cheap CompleterDelegate thing or something *- dont remember
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
@@ -1564,6 +1579,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 			elif col['datatype']=='icon':
 				delegate = delegates.ImageDelegate(**args)
+
+			elif col['datatype']=='tags':
+				delegate = delegates.TagDelegate(**args)
 
 ##			elif col['datatype']=='link':
 ##				delegate = delegates.LinkItemDelegate(**args)

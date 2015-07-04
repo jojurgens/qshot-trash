@@ -128,6 +128,8 @@ def do_condition(E, condition):
 
 		# make sure comparision argument is named correctly
 		comparison = _check_comparision_argument(comparison)
+		if field == 'tagstr':
+			return tag_hack(getattr(E, field), comparison, value)
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
@@ -336,6 +338,25 @@ def date(field, comparison, value):
 		return field == date # breakpoint; wasnt returning before
 	else:
 		raise NotImplementedError('fancy date find')
+
+
+def tag_hack(field, comparison, value):
+	x = '%'
+	if len(value)==1:
+		v = value[0]
+		return m.or_(field==v,
+		             field.like('%#{0}#%'.format(v)),
+		             field.like('%#{0}'.format(v)),
+		             field.like('{0}#%'.format(v)))
+	else:
+		clauses = []
+		for v in value:
+			clauses.extend([field==v,
+			               field.like('%#{0}#%'.format(v)),
+			               field.like('%#{0}'.format(v)),
+			               field.like('{0}#%'.format(v))])
+	return m.or_(*clauses)
+
 
 
 """

@@ -7,6 +7,7 @@ from qshot.api.project import ProjectConfig
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
+import qshot.entities.qgrid as qgrid
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
@@ -80,8 +81,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('shortname',     'Short Name',      'str',      True,  {'hidden':True}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
-		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2',
-		                                                        'private': projectname!='solan2'}),
+##		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2',
+##		                                                        'private': projectname!='solan2'}),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -94,6 +95,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        }
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {}),
+
+		    qgrid.TagColumn(),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

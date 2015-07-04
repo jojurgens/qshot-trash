@@ -112,11 +112,12 @@ CONFIG = _(
          default = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
+                        'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
-             sm_crop = ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']
+             Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
+             sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -358,8 +359,11 @@ STATUS_CODES_NAMES = [
 	('test','Test'),
 	('unknown','Unknown'),
 	('use_cleanup','Use Cleanup'),
+	('deflickered','Deflickered'),
+	('autocrop','AutoCrop'),
 	('purge','Purge'),
-	('purged','Purged')
+	('purged','Purged'),
+	('moved','Moved')
 ]
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------

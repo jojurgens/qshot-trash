@@ -116,7 +116,12 @@ class ViewContextMenu(QtGui.QMenu):
 		if not self.first:
 			return
 		conf = self.first.columnConfig
-		if conf.datatype == 'bool' and conf.editable:
+		if 'ListView' in str(self.parent()):
+			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
+				self.makeAction('Edit Tags...', # show tag edit gui
+				                lambda *x: self.show_multi_edit_gui('tags'),
+				                icon=qicons.actions.pencil_outline)
+		elif conf.datatype == 'bool' and conf.editable:
 			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),
@@ -126,8 +131,12 @@ class ViewContextMenu(QtGui.QMenu):
 		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
 		elif len(self.selected)>1:
 			if conf.datatype in ('str','int','float') and conf.editable and conf.multiEdit:
-				self.makeAction('Edit %s...' % conf.nicename,
+				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
 				                lambda *x: self.show_multi_edit_gui(),
+				                icon=qicons.actions.pencil_outline)
+			elif conf.datatype in ('tags') and conf.editable and conf.multiEdit:
+				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
+				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
 
 ##		m1 = QtGui.QMenu(self)
@@ -244,11 +253,15 @@ class ViewContextMenu(QtGui.QMenu):
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
-	def show_multi_edit_gui(self):
+	def show_multi_edit_gui(self, dataType=''):
 		self.__debug('')
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.show_multi_edit_gui(self)
+		if dataType=='tags':
+			import qshot.gui.tagEditor
+			#reload(qshot.gui.tagEditor)
+			qshot.gui.tagEditor.dotagEditDoodleDoddle(self)
+		else:
+			import qshot.scratch
+			qshot.scratch.show_multi_edit_gui(self)
 
 
 	def retire(self, *x):

@@ -17,6 +17,7 @@ import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.api.query_helpers as qh
 import qshot.sql.model as m
+import qshot.api as api_init # bah
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
@@ -182,13 +183,25 @@ class QuerySet(object):
 		if expressions:
 			self.add_expressions(*expressions)
 
-		if project and entity_type!='Assetfile' and project!='All':
+		if project and entity_type!='Assetfile' \
+		   and project not in ('Qvisten Assets','Qvisten Characters', 'All'):
 			self.add_project(project)
 
-		if project=='All':
-			ignore = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
-			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
-			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
+		if project=='Qvisten Assets':
+			self.query = self.query\
+			    .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			            m.Asset.tagstr!='char',
+			            m.Asset.tagstr.notlike('char#%'),
+			            m.Asset.tagstr.notlike('%#char#%'),
+			            m.Asset.tagstr.notlike('%#char'))
+		elif project=='Qvisten Characters':
+			self.query = self.query\
+			    .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+			            m.or_(m.Asset.tagstr=='char',
+			                  m.Asset.tagstr.like('char#%'),
+			                  m.Asset.tagstr.like('%#char#%'),
+			                  m.Asset.tagstr.like('%#char')))
+
 
 		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
@@ -253,7 +266,8 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
-		if PRINT or print_query:
+
+		if 1:#PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)

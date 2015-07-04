@@ -71,3 +71,101 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 		print entry
 
 	mimeData.setText('\n'.join(nuke_readNode_text))
+
+
+from qshot.qt import QtCore, QtGui
+import qshot.icons2 as qicons
+def dragFile(entity_type, what, entities, mimeData):
+	import datetime
+	from qshot import Path
+	i = 0
+	thumbnails = []
+	if isinstance(entities, dict):
+		entities = [entities]
+	passes = []
+	for sourcedata in entities:
+		if entity_type=='Shot':
+			version = sourcedata['version_latest']
+			if not version:
+				return
+			if what == 'imageSequence_firstFrame':
+				if version['path_proxy']:
+					thumbnails.append(version['path_proxy'] % version['source_in'])
+			elif what == 'imageSequence_parentFolder':
+				if version['path_proxy']:
+					parent = Path(version['path_proxy']).parent
+					if parent.exists():
+						thumbnails.append(parent.str)
+			elif what.startswith('thumbnail'):
+				version = sourcedata['version_latest']
+				if 'thumbnail' not in version:
+					try:
+						version['thumbnail'] = eval(version['_thumbnail'])
+					except:
+						return
+				if not version['thumbnail']:
+					return
+				thm = version['thumbnail']
+				size = int(what.split('_')[1])
+				thumbnails.append(thm['thumbnail_path'] % size)
+			else:
+				raise Exception('sdksdjksjjskdjskdjs')
+
+
+
+##	if entity_type=='Shot':
+##		version = sourcedata['version_latest']
+##		if not version:
+##			return
+##		if 'thumbnail' not in version:
+##			try:
+##				version['thumbnail'] = eval(version['_thumbnail'])
+##			except:
+##				return
+##		thm = version['thumbnail']
+##		thumbnails.append(thm['thumbnail_path'] % 240)
+##	else:
+##		raise Exception('sdksdjksjjskdjskdjs')
+
+
+
+	mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, thumbnails))
+
+
+from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+class DragDropDialog(QtGui.QDialog):
+	def __init__(self, parent):
+		super(DragDropDialog, self).__init__(parent)
+		self.setWindowTitle("Drag'n Drop")
+		self.setWindowIcon(qicons.icons.hand.QIcon)
+		import qshot.ui.dragDropOptions_ui as ui
+		self.gui = ui.Ui_Dialog()
+		self.gui.setupUi(self)
+
+	def showEvent(self, event):
+		for ent in ('Shot',):
+			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
+			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+				if dragOptions['Shot'] == x:
+					widget = getattr(self.gui, '%s_%s' % (ent, x))
+					widget.setChecked(True)
+		super(DragDropDialog, self).showEvent(event)
+
+	def accept(self):
+		for ent in ('Shot',):
+			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
+			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
+				#widget = self.gui.__dict__['%s_%s' % (ent, x)]
+				widget = getattr(self.gui, '%s_%s' % (ent, x))
+				if widget.isChecked():
+					dragOptions[ent] = x
+		print dragOptions
+		super(DragDropDialog, self).accept()
+
+
+##						message = ('Using this option is the equivalent to moving a file or folder in Windows.\n'
+##						           'Use this to drag images/image sequences into Nuke, Hiero or Rv
+##						reply = QtGui.QMessageBox.question(self,
+##		                        title, message,
+##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                        QtGui.QMessageBox.No)

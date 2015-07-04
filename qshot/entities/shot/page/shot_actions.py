@@ -123,8 +123,8 @@ def kill_dragonframe(widget):
 
 
 def submit_pushcrop(menu): # 2.37 pushCrop
-	import qshot.apps.sm_nuke.submit_qube as submit_qube
-	reload(submit_qube)
+	import qshot.apps.sm_nuke.submit_pushcrop_to_qube as submitpush
+	reload(submitpush)
 	reply = QtGui.QMessageBox.question(menu,
 	                                   'Are you sure you want to_',
 	                                   'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
@@ -133,14 +133,12 @@ def submit_pushcrop(menu): # 2.37 pushCrop
 	if reply==QtGui.QMessageBox.No:
 		return
 	shots = [x.sourcedata for x in menu.selected]
-	[s['status'] for s in shots]
-	#def callback(level, title, message):
-	#	menu.signal_show_message.emit(level, title, message)
-	messages, jobs = submit_qube.submit(shots)
+
+	messages, jobs = submitpush.submit(shots)
 	messages, jobs
 	text = ''
 	if jobs:
-		text += 'Submitted %i jobs\n'
+		text += 'Submitted %i job%s\n' % (len(jobs), ('','s')[len(jobs)>1])
 	else:
 		text += 'No jobs submitted\n'
 	if messages:
@@ -176,7 +174,7 @@ def _create_take_action(menu):
 
 
 	dragonMenu = QtGui.QMenu(menu)
-	if dragonMenu:	
+	if dragonMenu:
 		dragonMenu.setTitle("Dragonframe")
 		dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
 		qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
@@ -189,11 +187,11 @@ def _create_take_action(menu):
 		qth.makeAction(dragonMenu, 'Open Xsheet in DragonFrame',
 			           lambda *x: launch_xsheet(menu),
 			           qicons.qshot.xsheet)
-	
+
 		qth.makeAction(dragonMenu, u'Force Open Xsheet in DragonFrame',
 			           lambda *x: launch_xsheet(menu, True),
 			           qicons.actions.kill)
-	
+
 		qth.makeAction(dragonMenu, u'Open Xsheet in Text Editor',
 			           lambda *x: launch_xsheet(menu, None, True),
 			           qicons.qshot.xsheet)

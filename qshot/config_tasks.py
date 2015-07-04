@@ -48,6 +48,8 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':
 			self.icon = _qicons.actions.kill
+		elif code=='moved':
+			self.icon = _qicons2.actions.move_files
 		elif code=='audio_xsheet_error':
 			self.icon = _qicons.qshot.audio_error
 		elif code=='audio_error':
@@ -82,6 +84,10 @@ class Status(sdict):
 			self.icon = _qicons.icons.questionmark
 		elif code == 'use_cleanup':
 			self.icon = _qicons.tasks.cleanup_12
+		elif code == 'deflickered':
+			self.icon = _qicons2.qshot.focus
+		elif code == 'autocrop':
+			self.icon = _qicons2.actions.crop_darkbg
 		else:
 			self.icon = icon or _status_icons(code)
 
