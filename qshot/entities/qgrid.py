@@ -395,7 +395,6 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 
 
 
-
 class DateCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 
@@ -406,6 +405,10 @@ class DateCell(qshot.qgrid.data.Cell):
 			datestr = self.value.strftime('%d %B')
 			self.value_display = datestr
 		else:
+			self.value_display = ''
+
+		self._cellTime = time.time()-tm
+
 
 
 class TagCell(qshot.qgrid.data.Cell):

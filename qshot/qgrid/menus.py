@@ -228,8 +228,6 @@ class ViewMenu(BaseMenu):
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 
-<<<<<<< HEAD
-=======
 		if QCONFIG.debug['show_menu_labels']:
 			makeAction(self, 'm-7133')
 
@@ -237,9 +235,15 @@ class ViewMenu(BaseMenu):
 			makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
+			menu = DebugMenu(self)
+			menu.setTitle('Thumbnail Debug')
+			menu.setTearOffEnabled(True)
+			self.addAction(menu.menuAction())
 
-
-
+		menu = TaskDisplayMenu(self)
+		menu.setTitle('Task Display')
+		menu.setTearOffEnabled(True)
+		self.addAction(menu.menuAction())
 
 		makeAction(self, "Drag'n Drop...",
 		           lambda: self.showDragnDropOptions(),
@@ -253,36 +257,24 @@ class ViewMenu(BaseMenu):
 		dlg.show()
 
 
-
-
-	def set_task_display_option(self, what):
-		# This doesnt belong here at all if we're supposed to write kosher
-		# object oriented coe. But let's just get it done, m'kay?
-		import qshot.entities.task.page.task_cell as task_cell
-		if what == 'show_all_tasks':
-			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS
-		if what == 'show_assigned_waiting':
-			task_cell.SHOW_ASSIGNED_WAITING = not task_cell.SHOW_ASSIGNED_WAITING
-		if what == 'show_unassigned_waiting':
-			task_cell.SHOW_UNASSIGNED_WAITING = not task_cell.SHOW_UNASSIGNED_WAITING
-		if what == 'show_assigned_omit':
-			task_cell.SHOW_ASSIGNED_OMIT = not task_cell.SHOW_ASSIGNED_OMIT
-		if what == 'show_unassigned_omit':
-			task_cell.SHOW_UNASSIGNED_OMIT = not task_cell.SHOW_UNASSIGNED_OMIT
-		if what == 'show_time_range':
-			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
-		self.VIEW.model().layoutChanged.emit()
->>>>>>> 2_3_3
-
-		menu = TaskDisplayMenu(self)
-		menu.setTitle('Task Display')
-		menu.setTearOffEnabled(True)
-		self.addAction(menu.menuAction())
-
-		menu = DebugMenu(self)
-		menu.setTitle('Thumbnail Debug')
-		menu.setTearOffEnabled(True)
-		self.addAction(menu.menuAction())
+##	def set_task_display_option(self, what):
+##		# This doesnt belong here at all if we're supposed to write kosher
+##		# object oriented coe. But let's just get it done, m'kay?
+##		import qshot.entities.task.page.task_cell as task_cell
+##		if what == 'show_all_tasks':
+##			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS
+##		if what == 'show_assigned_waiting':
+##			task_cell.SHOW_ASSIGNED_WAITING = not task_cell.SHOW_ASSIGNED_WAITING
+##		if what == 'show_unassigned_waiting':
+##			task_cell.SHOW_UNASSIGNED_WAITING = not task_cell.SHOW_UNASSIGNED_WAITING
+##		if what == 'show_assigned_omit':
+##			task_cell.SHOW_ASSIGNED_OMIT = not task_cell.SHOW_ASSIGNED_OMIT
+##		if what == 'show_unassigned_omit':
+##			task_cell.SHOW_UNASSIGNED_OMIT = not task_cell.SHOW_UNASSIGNED_OMIT
+##		if what == 'show_time_range':
+##			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
+##		self.VIEW.model().layoutChanged.emit()
+##>>>>>>> 2_3_3
 
 	#if 'qshot-dev' in __file__:
 	def showEvent(self, event):
@@ -554,7 +546,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 
-<<<<<<< HEAD
 from qshot.entities.task.page.task_summary import TASK_DISPLAY
 class TaskDisplayMenu(QtGui.QMenu):
 	def __init__(self, parent):
@@ -622,8 +613,7 @@ class DebugMenu(QtGui.QMenu):
 		TCNF[key] = value
 		if key=='testScaling' and value is True:
 			TCNF['single'] = True
-=======
+
 	def makeAction2(self, parent, *args, **kwargs):
 		self.__debug('')
 		return makeAction(parent, *args, **kwargs)
->>>>>>> 2_3_3

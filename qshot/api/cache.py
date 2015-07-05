@@ -4,6 +4,7 @@ import qshot._config as CONFIG
 from qshot.loggers import TIMING_QUERY
 import qshot.api as api
 import qshot.api.db as db
+import qshot.sql.helpers as sqh
 
 
 class Sequence(object):
