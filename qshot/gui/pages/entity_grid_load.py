@@ -81,8 +81,8 @@ class GridLoader(object):
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()
 
-		if self.pageType in ('Asset', 'Shot'):
-			if filters != qshot.NO_VALUE\
+		if self.pageType in ('Asset', 'Shot', 'Sequence'):
+			if filters not in (None, qshot.NO_VALUE)\
 			   and (sorted(filters.keys()) == ['text_search', 'uid'] \
 			        and not filters['text_search']\
 			   or filters.keys() == ['uid']):
@@ -97,23 +97,11 @@ class GridLoader(object):
 
 		else:
 			tm = time.time()
-			if self.pageType == 'Sequence':
-				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-				                        'knutsen',  'solan2',
-				                        'solan2_animatic3', 'kutoppen', 'pelle2',
-				                        'pelle2_animatic1', 'slipphaminn'):
-					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
-					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
-				else:
-					entity_list2 = self.GET_FUCKSHIT(filters)
+			entity_list2 = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
 
-##			elif self.pageType == 'Asset':
-##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
+			if entity_list2 == 'FUCK OFF': # take hack
+				raise Exception('breakpoint 2015-07-06')
 
-			else:
-				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
-			if entity_list2 == 'FUCK OFF':
-				return
 			if loadObject:
 				loadObject.grid_got_thing('gridLoader.load',
 				                          gridLoader=self, entity_list2=entity_list2)
