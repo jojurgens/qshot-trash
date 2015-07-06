@@ -109,13 +109,6 @@ class LoadManager(object):
 	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'EntityPage.load > '
-
-		print '#### load %s %s' % (self.pageConfig.page_type, MEGALOAD)
-		if not MEGALOAD:
-			MEGALOAD
-
-		#if filters:
-		#	raise Exception('got filters')
 		if LOAD_ID:
 			raise Exception('LOAD_ID')
 

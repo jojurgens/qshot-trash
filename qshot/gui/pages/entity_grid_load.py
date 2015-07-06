@@ -51,19 +51,6 @@ class GridLoader(object):
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 
-##		if parent.auto_load and not filters:
-##			# hack to ensure that this is only touched once, even if the changed
-##			# signals are fired multiple times
-##			#if parent._current _filters == qshot.NO_VALUE:
-##			#	return
-##			parent._current _filters = qshot.NO_VALUE
-##
-##			# We need to reset this after a short while. Otherwise, if load fails
-##			# for some reason, _current _filters will remain qshot.NO_VALUE and no more loading
-##			# will happen
-##			QtCore.QTimer.singleShot(1000,
-##			                    lambda: setattr(parent, '_current _filters', None))
-
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog('filters havent changed- abort load')
@@ -90,10 +77,7 @@ class GridLoader(object):
 				return
 			self._loadProgressively(self.pageType, filters,
 			                         emit_selection_changed=emit_selection_changed,
-			                         caller=caller)
-##		elif self.pageType == 'Asset': # removed in 2.4
-##			self._loadProgressively(self.pageType, filters,
-##			                         emit_selection_changed=emit_selection_changed)
+			                         caller=caller, loadObject=loadObject)
 
 		else:
 			tm = time.time()
@@ -233,8 +217,6 @@ class GridLoader(object):
 			self._loadlog(koj30+'TOTAL: %s' % round(time.time()-TM, 3))
 
 
-
-
 	def _instaLoadTasks(self):
 		"""	Get tasks right away if sorting by tasks
 		Tasks are USUALLY loaded after main entity data, but if user is
@@ -261,10 +243,11 @@ class GridLoader(object):
 		if not versions:
 			return
 
-##		if LOAD_LOGGING:
-##			tm, time_load, message = self._printTiming(
-##		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
-##			parent.__info(message)
+		if LOAD_LOGGING:
+			tm, time_load, message = self._printTiming(
+		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
+			self._loadlog(message)
+			#parent.__info(message)
 
 		if self.projectname=='knutsen'\
 		   and all([x is None for x in versions.values()]):

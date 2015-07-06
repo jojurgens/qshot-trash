@@ -623,11 +623,6 @@ def _connect():
 	DB['cursor'].execute('SELECT 1')
 	#print '--CONNECT--',round(time.time()-tm, 3)
 	#return connection, cursor
-##	if not DB['cursor'] and _CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##		cursor.execute('SELECT 1')
-##		cursor.fetchall()
-##		timing['connect']	= time.time()-tm
-##		print 'CONNECT',timing['connect']
 
 """
 queries:

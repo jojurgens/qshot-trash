@@ -142,19 +142,6 @@ if 1:
 		return result
 
 
-"""
-def get_seqnames_OLD(projectname, title=False, status=False, caller=''):
-	# onl used by EntityPage.get_sequences()
-	Q = m.Sequence
-	fields = [Q.id, Q.code]
-	if title:
-		fields.append(Q.title)
-	if status:
-		fields.append(Q.status)
-	if projectname=='solan2':
-		fields.append(Q.old_name)
-	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
-"""
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller=''):
@@ -294,11 +281,6 @@ def count_notes(task_ids): # not in use
 	    ON x_note_task.Note_id=Note.id
 	    WHERE x_note_task.Task_id IN (%s)
 	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
-
-
-##def find_versions(project=None, sequences=None, linked=None, text_search='',
-##                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
-##	return read3.find_versions(**locals())
 
 
 def find_takes(fancyfilters=None, text_search=''):

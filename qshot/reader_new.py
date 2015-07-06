@@ -38,7 +38,6 @@ import qshot.entities.version.version as version
 import qshot._config as CONFIG
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
-FLUSH = False
 
 
 LOAD_COLUMNS = {
@@ -281,19 +280,7 @@ def find_shots(conditions = None,
                loadObject = None,
                **kwargs):
 	tm = time.time()
-	if FLUSH:
-		SESSION.flush()
 	import qshot.api.query as api_query
-
-	assert 'seqnames' not in kwargs
-	assert 'sequences' not in kwargs
-##	if sequences:
-##		if len(sequences)==3 and isinstance(sequences[0], basestring) \
-##		   and isinstance(sequences[1], basestring)\
-##		   and isinstance(sequences[2], list):
-##			sequences = sequences[2]
-##		assert isinstance(sequences, list)
-##		assert 'id' in sequences[0]
 
 	args = dict(conditions = conditions,
 	            fancyfilters = fancyfilters,
@@ -355,42 +342,13 @@ def find_tasks(filters, limit=None):
 	filters = {'conditions': filters['conditions'],
 	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
-##	T = m.Task
-##	tm_col = time.time()
-##	result = find('Task',
-##	                            columns=[T.id, T.code, T.step, T.status,  T.link_type],
-##	                            caller='Main Grid.load',
-##	                            **filters)
-##	#result._queryset.query = result._queryset.query.limit(limit)
-##	result.execute()
-##	tm_col = round(time.time()-tm_col, 3)
-##
-##	tm_all = time.time()
+
 	result = find('Task',
 	                            caller='Main Grid.load',
 	                            **filters)
 
 	if limit and result.count > limit: # ugly
 		result.limit(limit)
-
-
-	#for d in result.
-
-##	tm = time.time()
-##	#if CONFIG.TASK_TOTAL:
-##	#count = query.query.count()
-##	limit = 0
-##	#print 'COUNT %i %s' % (count, round(time.time()-tm, 3))
-##	if limit and query.count > CONFIG.TASK_TOTAL:
-##		limit = CONFIG.TASK_TOTAL
-##	#if limit:
-##	if limit:
-##		query.query = query.query.limit(limit)
-
-##	statement = query.format_query()
-##
-##	import qshot.sql.helpers as sqh
-	#print 'RAW QUERY', round(time.time()-tm, 3)
 
 	tm = time.time()
 
@@ -401,20 +359,7 @@ def find_tasks(filters, limit=None):
 	tm = time.time()
 	for record in tasks:
 		record['entity_type'] = 'Task'
-####		if not record['project_id'] or \
-####		   (not record['shot_id'] and not not record['shot_id']):
-####			# Orphan task! These are old leftovers from Shotgun
-####			print 'Error: Task %s has no project and/or shot/asset' % record
-####			continue
-####		else:
-##		projects = api_project.Proje ctCache().get_project(record['project_id'])
-##		record['project'] = projects
-##
-####		if record['link_type'] == 'Shot':
-####			record['linked_entity'] = {'entity_type': 'Shot', 'id': record['shot_id']}
-####		else:
-####			record['linked_entity'] = {'entity_type': 'Asset', 'id': record['asset_id']}
-##
+
 		for k,v in record.items():
 			kk = k[1:]
 			if kk == 'thumbnail':
@@ -424,19 +369,6 @@ def find_tasks(filters, limit=None):
 					record[kk] = 'deferred'
 				else:
 					record[kk] = base.extract_thumbnail(v)
-##			else:
-##				if k.startswith('_'):
-##					if v:
-##						try:
-##							record[kk] = eval(v)
-##						except:
-##							try:
-##								record[kk] = v.split(',')
-##							except:
-##								record[kk] = None
-##					else:
-##						record[kk] = None
 	print 'find_tasks: extract', round(time.time()-tm, 3)
 
-##	result.total_count = total_count
 	return result

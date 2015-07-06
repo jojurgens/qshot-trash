@@ -396,39 +396,6 @@ def _execute_sqlalchemy_session(session, querystring):
 	import qshot.sql.helpers as sqh
 	return sqh.execute(querystring, session=session)
 
-##	def _debug__execute(self, whats_this):
-##		if CONFIG.FANCY_EXECUTE_COMPARE:
-##			import database_config
-##			if 'query' not in self._timing:
-##				self.data
-##			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-##				print whats_this+': connect', round(self._timing['connect'], 4)
-##
-##			if CONFIG.FANCY_PRINT:
-##				print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
-##				print whats_this+': extract', round(self._timing['extract'], 4)
-##				both = self._timing['query']+self._timing['extract']
-##				print whats_this+': both   ', round(both, 4)
-##				print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-##
-##			old_dict = dict((v.id, v)    for v in self._records)
-##			new_dict = dict((v['id'], v) for v in self._raw)
-##			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-##			if CONFIG.FANCY_PRINT:
-##				print 'fucking great, man'
-##		elif CONFIG.FANCY_PRINT:
-##			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-##				print whats_this+': connect', round(self._timing['connect'], 4)
-##				print whats_this+': raw    ', round(self._timing['raw'], 4)
-##				print whats_this+': total  ', round(self._timing['raw']+self._timing['connect'], 4)
-##			else:
-##				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
-##
-##		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
-##			print '-'*80
-
 
 if __name__=='__main__':
 	import time

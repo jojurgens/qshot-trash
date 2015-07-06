@@ -52,9 +52,6 @@ def find(conditions = None,
 	q = queryset.query
 
 	if linked:
-		#['shot.Shot.status', 'is', 'ip']
-		#join(Shot).filter( not if m2m
-
 		# This is just way too hacky and makes quries much slower, so we'll fix it
 		# soon enough. Get ALL matching shots when filtering by shot tasks
 			shots_new = api_find.fancyfind('Shot',
@@ -141,8 +138,6 @@ def find(conditions = None,
 ##		_add_version_data(v)
 ##	prinxt 'DO SHITBANG',round(time.time()-tm, 4),'\n'
 ##
-##	if FLUSH:
-##		SESSION.close()
 ##	return versions
 
 def _add_version_data(v):
