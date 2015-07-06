@@ -101,6 +101,12 @@ class QuerySet(object):
 			for col in column_names:
 				columns.append(COLUMNS[col])
 
+		if conditions:
+			# the conditions list may be emptied somewhere deep down,
+			# so deepcopy it to preserve the original
+			import copy
+			conditions = copy.deepcopy(conditions)
+
 		if text_search:
 			# Dirt cheap hack to execute SQL queries directly from find lineEdit
 			# in Qshot gui. Always includes project, but excludes other filters
@@ -267,7 +273,7 @@ class QuerySet(object):
 			self.order_by(CLS.code)
 
 
-		if 1:#PRINT or print_query:
+		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)
