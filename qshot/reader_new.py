@@ -326,7 +326,7 @@ def find_shots(conditions = None,
                fancyfilters = qshot.NO_VALUE_WHY,
                include_ids = None,
                caller = '',
-               #LOAD_ID = None,
+               loadObject = None,
                **kwargs):
 	tm = time.time()
 	if FLUSH:
@@ -352,13 +352,17 @@ def find_shots(conditions = None,
 	            text_search = text_search,
 	            caller = caller)
 
+	if loadObject:
+		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
+
 	# do query
 	shots_query = find('Shot', **args)
 	shots_query.execute(True, 'reader_new.find_shots')
 	shotdata = shots_query.raw
 
-	if CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:
-		_assert_find_shots(args, api_query, shotdata) # debug
+	if loadObject:
+		loadObject.did_query_ding_dong('reader_new.find_shots',
+		                               shots_query=shots_query, shotdata=shotdata)
 
 	for data in shotdata:
 		data.update({

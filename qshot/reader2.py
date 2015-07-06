@@ -54,6 +54,9 @@ if 1:
 			data = execute(query)
 			for d in data:
 				d['entity_type'] = 'Config'
+			if loadObject:
+				loadObject.did_query_ding_dong('reader2.GET_FUCKSHIT config',
+				                               query=query, data=data)
 			return data
 
 		if filters == -1: # no_value break

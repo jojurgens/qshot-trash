@@ -40,8 +40,9 @@ class GridLoader(object):
 	         emit_selection_changed = False,
 	         SECRET_ARGUMENT = '',
 	         MEGALOAD = None,
-	         limit = None):
-		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+	         limit = None,
+	         loadObject=None):
+		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load > '
 		if not SECRET_ARGUMENT:
@@ -113,6 +114,9 @@ class GridLoader(object):
 				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
 			if entity_list2 == 'FUCK OFF':
 				return
+			if loadObject:
+				loadObject.grid_got_thing('gridLoader.load',
+				                          gridLoader=self, entity_list2=entity_list2)
 
 			tm, xx, msg = self._printTiming('Grid.load: fetched %i %ss'
 			            % (listlength(entity_list2), self.pageType.lower()), tm)
@@ -314,8 +318,8 @@ class GridLoader(object):
 ##		return time_load
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL,
-	                 caller='', reader_call_balooba=''):
+	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
+	                 caller='', reader_call_balooba='', loadObject=None):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
 		parent = self.parent
@@ -339,7 +343,8 @@ class GridLoader(object):
 		                                  #LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
 		                                  caller=caller,
-		                                  reader_call_balooba=reader_call_balooba)
+		                                  reader_call_balooba=reader_call_balooba,
+		                                  loadObject=None)
 
 
 	"""Dont make new load_id when just reloading""" # ???

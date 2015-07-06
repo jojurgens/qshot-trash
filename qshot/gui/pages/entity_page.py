@@ -28,6 +28,37 @@ import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 LABELS = False
 
+class LoadObject(object):
+	def __init__(self,
+	             filters=None,
+	             clear = False,
+	             force = False,
+	             inject = None,
+	             maintain_selection = True,
+	             clear_subtabs = True,
+	             caller = '',
+	             select_rows = None,
+	             emit_selection_changed = False,
+	             #SECRET_ARGUMENT = '',
+	             #MEGALOAD = None,
+	             limit = None):
+		args = locals().copy();del(args['self'])
+		self.__dict__ = args
+
+	def do_query_ding_dong(self, what, **kwargs):
+		print 'ding dong DO QUERY', what
+
+	def	did_query_ding_dong(self, what, **kwargs):
+		print 'ding dong DID QUERY'
+
+	def grid_got_thing(self, what, *args, **kwargs):
+		print 'ding dong grid_got_thing'
+
+
+
+
+
+
 class LoadManager(object):
 	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
@@ -92,7 +123,20 @@ class LoadManager(object):
 			self.page.GRID.STEPSTEPSTEP = self.page.step
 		filters = filters or self.page.getPageFilters('load')
 
+		args = dict(filters=filters,
+		            clear=clear,
+		            force=force,
+		            inject=inject,
+		            caller=caller,
+		            MEGALOAD = MEGALOAD,
+		            SECRET_ARGUMENT = SECRET_ARGUMENT,
+		            limit = self.pageConfig.loadRowLimit)
+
+		import qshot.gui.pages.entity_grid_load as egl
+		isinstance(self.page.GRID.LOADER, egl.GridLoader)
+
 		self.page.GRID.LOADER.load(filters,
+		                           loadObject = LoadObject(args),
 		                           clear=clear,
 		                           force=force,
 		                           inject=inject,
