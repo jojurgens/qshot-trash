@@ -7,16 +7,15 @@ def _setMargin(self, value):
 	setMargin is obsolete in Qt 4.3, but still available in PyQt4"""
 	self.setContentsMargins(value,value,value,value)
 
+
+qt5 = False
 if QT_VERSION.lower() == 'pyside':
 	print 'PySide.QtGui'
 	from PySide.QtGui import *
-
 	QVBoxLayout.setMargin = _setMargin
 	QHBoxLayout.setMargin = _setMargin
 	PYSIDE = True
-
 else:
-	#import qshot.qt._set_pyqt_api2
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtGui import *
 		from PyQt5.QtWidgets import *
@@ -33,7 +32,6 @@ else:
 			UnicodeUTF8 = None
 	else:
 		from PyQt4.QtGui import *
-		qt5 = False
 	PYSIDE = False
 
 ##if _is_maya_nuke_hiero:
