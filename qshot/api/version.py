@@ -23,6 +23,8 @@ def find(conditions = None,
          fancy_execute = False,
          **binary_expressions):
 	binary_expressions = list(binary_expressions)
+	if joinedload not in (None, qshot.NO_VALUE_WHY):
+		raise Exception('joinedload')
 
 	ARGS = locals().copy()
 	initial_args = ARGS.copy()
@@ -46,7 +48,6 @@ def find(conditions = None,
 	                              project     = ARGS['project'],
 	                              conditions  = ARGS['conditions'],
 	                              text_search = ARGS['text_search'],
-	                              joinedload  = ARGS['joinedload'],
 	                              columns     = columns)
 	q = queryset.query
 

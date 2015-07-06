@@ -21,12 +21,12 @@ NO_VALUE = qshot.NO_VALUE
 COUNT_CALLS = 0
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
-	                 joinedload = None,
 	                 step = '',
 	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
-	                 reader_call_balooba  =  ''):
+	                 reader_call_balooba  =  '',
+	                 loadObject=None):
 		global COUNT_CALLS
 		COUNT_CALLS += 1
 		if reader_call_balooba:
@@ -80,7 +80,6 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
-			                               joinedload = joinedload,
 			                               step = step,
 			                               caller = caller,
 			                               #LOAD_ID = LOAD_ID,
@@ -124,11 +123,8 @@ if 1:
 		else:
 			if isinstance(filters, int):
 				raise TypeError('filters is int')
-			if entity_type=='Scene':
-				joinedload = ['tasks']
 			queryset = api_query.QuerySet(entity_type,
 		                                  project = projectname,
-		                                  joinedload = joinedload,
 		                                  **filters)
 
 			records = queryset.query.all()
@@ -302,10 +298,9 @@ def count_notes(task_ids): # not in use
 ##	return read3.find_versions(**locals())
 
 
-def find_takes(fancyfilters=None,
-               text_search='', joinedload=-1):
+def find_takes(fancyfilters=None, text_search=''):
 	import qshot.scratch as scratch
-	return scratch.find_takes(fancyfilters, joinedload)
+	return scratch.find_takes(fancyfilters)
 
 
 def find_tasks_new(filters, limit=None):

@@ -255,8 +255,7 @@ def _assert_add_master_version(ids, entities, step, versions_new):
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  layer = '', status='',  step='',
-                  joinedload=qshot.NO_VALUE_WHY, conditions=None, uid=None):
+                  layer = '', status='',  step='', conditions=None, uid=None):
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 
@@ -318,13 +317,12 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 	return versions
 
 
-# todo: why joinedload, fancyfilters NO_VALUE
+# todo: why fancyfilters NO_VALUE
 def find_shots(conditions = None,
                project = None,
                #sequences = None,
                linked = None,
                text_search = '',
-               joinedload = qshot.NO_VALUE_WHY,
                fancyfilters = qshot.NO_VALUE_WHY,
                include_ids = None,
                caller = '',
@@ -334,10 +332,6 @@ def find_shots(conditions = None,
 	if FLUSH:
 		SESSION.flush()
 	import qshot.api.query as api_query
-	if joinedload != qshot.NO_VALUE_WHY:
-		joinedload # breakpoint!
-	if not joinedload or joinedload==qshot.NO_VALUE:
-		joinedload = []
 
 	assert 'seqnames' not in kwargs
 	assert 'sequences' not in kwargs
@@ -356,8 +350,7 @@ def find_shots(conditions = None,
 	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            caller = caller,
-	            joinedload = joinedload)
+	            caller = caller)
 
 	# do query
 	shots_query = find('Shot', **args)
