@@ -43,6 +43,7 @@ NO_VALUE = qshot.NO_VALUE
 LOAD_COLUMNS = {
     'Version': {
         'main': ['Version.id',
+                 'Version.project_id', # could inject it, but fuckit
                  'Version.shot_id',
                  'Version.code',
                  'Version.step',
@@ -278,10 +279,11 @@ def find_shots(conditions = None,
                include_ids = None,
                caller = '',
                loadObject = None,
-               **kwargs):
+               **swallow):
 	tm = time.time()
-	import qshot.api.query as api_query
+	#import qshot.api.query as api_query
 
+	# bug 2015-07-06: conditions are emptied during query execution
 	args = dict(conditions = conditions,
 	            fancyfilters = fancyfilters,
 	            include_ids = include_ids,
@@ -295,17 +297,12 @@ def find_shots(conditions = None,
 		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
 
 	# do query
-	shots_query = find('Shot', **args)
-	shots_query.execute(True, 'reader_new.find_shots')
-	shotdata = shots_query.raw
+	shotlist = find('Shot', **args)
 
-	if loadObject:
-		loadObject.did_query_ding_dong('reader_new.find_shots',
-		                               shots_query=shots_query, shotdata=shotdata)
-
-	for data in shotdata:
+	for data in shotlist:
 		data.update({
 		    'hello':     'reader_new.find_shots(92921)',
+		    'hello-defer':     'reader_new.find_shots(98989899)',
 		    'tasks':     'deferred_load',
 		    'versions':  'deferred_load',
 		    'thumbnail': 'deferred',
@@ -314,10 +311,10 @@ def find_shots(conditions = None,
 
 		try:
 			if sequences:
-				# huh?
+				# what's this good for?
 				if ('solan' not in project or project=='solan2')\
 			       or sequences[0]['code']=='q349.8':
-					data['_thumbnail'] = 'deferred'
+					data['_thumbnail'] = 'deferred' # b
 			elif ('solan' not in project or project=='solan2'):
 				data['_thumbnail'] = 'deferred'
 		except:
@@ -330,8 +327,16 @@ def find_shots(conditions = None,
 		else:
 			data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
 
-	shots_query._SHITFUCK_ITER_HACK = True
-	return shots_query
+	return shotlist
+
+if __name__=='__main__':
+	find_shots({'conditions': [{'_hello': u'Shot/knutsen/seqlist/e891',
+	                            'conditions': ['id', 'is',
+	                                           [{'code': u'q010.0',
+	                                             'entity_type': 'Sequence',
+	                                             'id': 1679}]],
+	                            'join_path': 'sequence.Sequence',
+	                            'operator': 'all'}]})
 
 
 def find_tasks(filters, limit=None):

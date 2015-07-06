@@ -1,6 +1,7 @@
 import time
 from UserList import UserList
 import qshot as _qshot
+import qshot.api as _api_init
 import qshot.api.db as _db
 from qshot.api.find import find as _find
 import qshot.sql.helpers as _sqh
@@ -165,26 +166,39 @@ class _List_BaseClass(object):
 	def __cmp__(self, other):
 		return cmp(self.data, self.__cast(other))
 	__hash__ = None # Mutable sequence, so not hashable
-	def __contains__(self, item): return item in self.data
+	def __contains__(self, item):
+		return item in self.data
 ##	def __len__(self): return len(self.data)
 	def __getitem__(self, i): return self.data[i]
 ##	def __setitem__(self, i, item): self.data[i] = item
 ##	def __delitem__(self, i): del self.data[i]
-	def __getslice__(self, i, j):
-		i = max(i, 0); j = max(j, 0)
-		return self.__class__(self.data[i:j])
-	def __setslice__(self, i, j, other):
-		i = max(i, 0); j = max(j, 0)
-		if isinstance(other, UserList):
-			self.data[i:j] = other.data
-		elif isinstance(other, type(self.data)):
-			self.data[i:j] = other
-		else:
-			self.data[i:j] = list(other)
-	def __delslice__(self, i, j):
-		i = max(i, 0); j = max(j, 0)
-		del self.data[i:j]
-##	def __add__(self, other):
+
+
+##	def __getslice__(self, i, j):
+##		i = max(i, 0)
+##		j = max(j, 0)
+##		new = self.__class__(None, None, None, None, None)
+##		new._raw = self._DATA()[i:j]
+##		return new
+
+#	def __getslice__(self, i, j):
+#		i = max(i, 0); j = max(j, 0)
+#		return self.__class__(self.data[i:j])
+
+#	def __setslice__(self, i, j, other):
+#		i = max(i, 0); j = max(j, 0)
+#		if isinstance(other, UserList):
+#			self.data[i:j] = other.data
+#		elif isinstance(other, type(self.data)):
+#			self.data[i:j] = other
+#		else:
+#			self.data[i:j] = list(other)
+
+#	def __delslice__(self, i, j):
+#		i = max(i, 0); j = max(j, 0)
+#		del self.data[i:j]
+
+###	def __add__(self, other):
 ##		if isinstance(other, UserList):
 ##			return self.__class__(self.data + other.data)
 ##		elif isinstance(other, type(self.data)):
@@ -303,47 +317,64 @@ class EntityList(_List_BaseClass, _basebase):
 		return wrapper
 
 	def __getitem__(self, key):
-		if isinstance(key, (int,long)):
-			if self._raw is None:
-				if not self._config['auto_execute']:
-					raise Exception('Query has not been executed') # wing silly
-				else:
-					self.execute()
-			return self._raw[key]
-		raise AttributeError(key)
+		if isinstance(key, int):
+			return self._iter_or_len_or_fuck(True)[key]
+		else:
+			raise AttributeError(key)
 
+	def __slice__(self, key):
+		if isinstance(key, int):
+			return self._iter_or_len_or_fuck(True)[key]
+		else:
+			raise AttributeError(key)
 
-	@property
-	def data(self):
-		if self._raw is None:
-			if getattr(self, '_expired', None):
-				raise QueryError('Query has expired')
-			if self._config['auto_execute']:
-				self.execute()
-			else:
-				raise QueryError('Query has not been executed')
-		return self._raw
 
 	def __len__(self):
 		"""
-		I have a class that contains a database query result, which inherits from UserList.
-		The actual query is is executed when the user
-		calls len(instance), instance[n] or iterates it
+		The best thing would be to simply execute the query automatically when
+		__len__ is called, but this results in queries *always* executing
+		immediately when script is running inside WingIde (and probably other IDEs
+		as well.
 		"""
-		#if self._raw is None and not self._config['auto_execute']:
-		#	raise Exception('Query has not been executed')
-		return len(self.data)
+		if self._raw is None and not self._config['auto_execute']:
+			raise Exception('Query has not been executed')
+		return len(self._iter_or_len_or_fuck())
 
-##	def __iter__(self):
-##		return iter(self._DATA())
+	def __iter__(self):
+		# executes lazy queries automatically when called
+		raw = self._iter_or_len_or_fuck(True)
+		return iter(raw)
 
-##	def __getslice__(self, i, j):
-##		i = max(i, 0)
-##		j = max(j, 0)
-##		new = self.__class__(None, None, None, None, None)
-##		new._raw = self._DATA()[i:j]
-##		return new
+##	def length(self):
+##		raw = self._iter_or_len_or_fuck(True)
+##		return len(raw)
+##
+##	def iter(self):
+##		raw = self._iter_or_len_or_fuck(True)
+##		return len(raw)
 
+##	@property
+##	def data(self):
+##		if self._raw is None:
+##			if getattr(self, '_expired', None):
+##				raise QueryError('Query has expired')
+##			if self._config['auto_execute']:
+##				self.execute()
+##			else:
+##				raise QueryError('Query has not been executed')
+##		return self._raw
+
+	def _iter_or_len_or_fuck(self, force=False):
+		if self._raw is None:
+			if not force and not self._config['auto_execute']:
+				raise QueryError('Query has not been executed (api.LAZY_EXECUTE)')
+			if getattr(self, '_expired', None):
+				raise QueryError('Query has expired')
+			#if self._config['auto_execute']:
+			self.execute()
+			#else:
+			#	raise QueryError('Query has not been executed')
+		return self._raw
 
 	def __limit(self, limit):
 		self.total_count = int(self._queryset.query.count())
@@ -388,6 +419,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
+		print 'EXECUTE'
 		self._errorcheck(expire, whats_this)
 		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
 
@@ -403,6 +435,7 @@ class EntityList(_List_BaseClass, _basebase):
 		if expire:
 			self.expire()
 		return self
+
 
 	def execute2(self, connection_or_expire=True):
 		print 'EXECUTE2'

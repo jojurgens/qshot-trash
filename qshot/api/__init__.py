@@ -1,4 +1,5 @@
-RETURN_TYPE = 1
+RETURN_TYPE = 2
+LAZY_EXECUTE = True
 
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
                            'Project.name', 'Project.project_type', 'Project.technique')
@@ -9,13 +10,13 @@ class Keywords:
     is_not = isnot
     contains = 'contains'
     not_contains = 'not_contains'
-    
+
     all_ = 'all'
     any_ = 'any'
-    
+
     conditions = 'conditions'
     operator = 'operator'
-    
+
     no_value = '$NULL'
     any_value = '$ANY'
 

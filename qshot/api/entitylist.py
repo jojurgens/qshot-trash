@@ -1,5 +1,5 @@
 import time
-from qshot.api._entitylist_base import EntityList, Entity
+from qshot.api.entitylist_base import EntityList, Entity
 import qshot.api._base as _base
 import qshot.api.find as _api_find
 import qshot.api.db as _db
