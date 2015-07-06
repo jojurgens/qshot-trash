@@ -57,7 +57,6 @@ def find(conditions = None,
 
 		# This is just way too hacky and makes quries much slower, so we'll fix it
 		# soon enough. Get ALL matching shots when filtering by shot tasks
-		if CONFIG.FANCY_VERSIONS:
 			shots_new = api_find.fancyfind('Shot',
 			                           project_id = project_id,
 			                           columns = [m.Shot.id],
@@ -67,26 +66,6 @@ def find(conditions = None,
 			shots_new.execute(True)
 			shot_ids = [s['id'] for s in shots_new.raw]
 			tm_new = round(time.time()-tm, 3)
-
-##			tm = time.time()
-##			shots_old = api_query.QuerySet('Shot',
-##				                        project=project,
-##				                        sequences=sequences,
-##				                        linked=linked)
-##			shot_ids_old = [s.id for s in shots_old]
-##			tm_old = round(time.time()-tm, 3)
-##
-##			print '\n\nVERSION linked shots: %s/%s\n' % (tm_old, tm_new)
-##			assert shot_ids_old == shot_ids
-
-		else:
-			shots = api_query.QuerySet('Shot',
-				                        project=project,
-				                        sequences=sequences,
-				                        linked=linked)
-			#prinxt '\nSHOT QUERY',round(time.time()-tm, 4)
-			shot_ids = [s.id for s in shots]
-
 		q = q.filter(m.Version.shot_id.in_(shot_ids))
 
 	elif sequences:

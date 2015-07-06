@@ -101,9 +101,6 @@ def add_master_version_to_shot(entities, step,
 	              **fancyfind_args)
 	versions = result.execute(True, caller)
 
-	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
-		_assert_add_master_version(ids, entities, step, versions)
-
 ##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
 ##	more_than_one_version_for_shot = {}
 ##	for v in versions:
@@ -149,9 +146,6 @@ def add_master_version_to_shot(entities, step,
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
 	# ho ho hum; make sure we only got ONE version per entity
-
-	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
-		versions = [v.extract(extract_thumbnails=False) for v in versions]
 
 	import qshot.entities.version.summary as summary
 	versions = map(summary.get_version_summary2, versions)
@@ -232,34 +226,12 @@ def __speedtest_debug_version_query(fancyfind_args):
              round(tm_all1, 4), round(tm_all2, 4))
 
 
-def _assert_add_master_version(ids, entities, step, versions_new):
-	# old way
-	oldquery = m.Version.query(precommit=False)\
-	    .filter(m.Version.shot_id.in_(ids))
-
-	if entities[0]['projectname'] != 'kongsberg_uae':
-		oldquery = oldquery.filter(m.Version.master==True)
-
-	if step not in ('date','status','step'):
-		oldquery = oldquery.filter(m.Version.step==step)
-
-	# assert old/new same
-	tm = time.time()
-	versions_old = oldquery.all()
-	tm_old = time.time()-tm
-
-	#print 'VERSIONS old/new, diff:', round(tm_old, 3), round(tm_fancy, 3),'>', round(tm_old-tm_fancy, 3)
-	versions_old_dict = dict((v.id, v) for v in versions_old)
-	versions_new_dict = dict((v['id'], v) for v in versions_new)
-	assert sorted(versions_old_dict.keys()) == sorted(versions_new_dict.keys())
-
-
 def find_versions(project=None, sequences=None, linked=None, text_search='',
                   layer = '', status='',  step='', conditions=None, uid=None):
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 
-	if 1:# CONFIG.FANCY_VERSIONS:
+	if 1:
 		tm = time.time()
 		versions_new = api_version.find(extract=True, fancy_execute=True, **locals())
 		versions_new = versions_new.execute(True)
@@ -286,26 +258,6 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 			else:
 				for v in versions:
 					v['shot'] = None
-
-		if CONFIG.FANCY_VERSIONS_DEBUG:
-			tm = time.time()
-			versions_old = api_version.find(extract=True, **locals())
-			tm_old = time.time()-tm
-			old_dict = dict((v['id'], v)    for v in versions_old)
-			new_dict = dict((v['id'], v) for v in versions_new)
-			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-
-			print 'Version page old', round(tm_old, 3)
-			print 'Version page new', round(tm_new, 3), 'diff',round(tm_old-tm_new, 3)
-		else:
-			print 'Version page query:', round(tm_new, 3)
-		print '-'*90
-
-##	tm = time.time()
-##
-##	# OH MY GOD WHAT THE FUCK
-##	#versions = version.find(extract=True, **locals())
-##	#print 'VERSION QUERY',round(time.time()-tm, 4)
 
 	if CONFIG.IS_DEV:
 		versions = map(summary.get_version_summary2, versions)
@@ -395,17 +347,6 @@ def find_shots(conditions = None,
 	return shots_query
 
 
-def _assert_find_shots(args, api_query, shotdata_new):
-	# new style assert that Using Query and fancyfind are the same
-	query2 = api_query.QuerySet('Shot', **args)
-	shots = query2.all()
-	shotdata_old = [s.extract(extract_thumbnails=False) for s in shots]
-
-	new_dict   = dict((s['id'],s) for s in shotdata_new)
-	old_dict  = dict((s['id'],s) for s in shotdata_old)
-	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-
-
 def find_tasks(filters, limit=None):
 	"""Used by task page"""
 	import qshot.sql.base as base
@@ -428,13 +369,7 @@ def find_tasks(filters, limit=None):
 	result = find('Task',
 	                            caller='Main Grid.load',
 	                            **filters)
-##	#result2._queryset.query = result._queryset.query.limit(limit)
-##	result2.execute()
-##	tm_all = round(time.time()-tm_all, 3)
-##
-##	print '\nTASK all/cols: %s/%s' % (tm_all,tm_col)
 
-	#total_count = result.count
 	if limit and result.count > limit: # ugly
 		result.limit(limit)
 
