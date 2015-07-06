@@ -334,16 +334,9 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 				if CONFIG.HANDLES_V2: # 2.3
 					handles = 0
-					import qshot.scratch as scratch
-					reload(scratch)
-					if BETA:
-						listlength = len(entities) if isinstance(entities, list) \
-						    else entities.length()
-					else:
-						listlength = len(entities)
 					cut_in, cut_out, audio_offset = \
 					    _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-					                    single_cut = listlength==1)
+					                    single_cut = len(entities)==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({

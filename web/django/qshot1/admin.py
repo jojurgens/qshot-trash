@@ -27,6 +27,19 @@ class SequenceAdmin(admin.ModelAdmin):
     #fieldsets = Sequence._fieldsets
     inlines = [ShotInline]
 
+
+class NoteAdmin(admin.ModelAdmin):
+    list_display = ['author','link_code','subject','content',
+                     'step','closed','created_at']
+    list_filter = ['closed','created_at','step',]
+    search_fields = ['author','link_code','subject','content',
+                     'step','closed','created_at']
+
+
 admin.site.register(Project, ProjectAdmin)
 admin.site.register(Sequence, SequenceAdmin)
 admin.site.register(Shot)
+admin.site.register(Asset)
+admin.site.register(Task)
+admin.site.register(Note, NoteAdmin)
+admin.site.register(Take)

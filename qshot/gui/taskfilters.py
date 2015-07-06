@@ -242,7 +242,13 @@ class TaskFilters(QtGui.QWidget):
 	def saveSettings(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
+		try:
+			qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
+		except:
+			# this fails if Qt StanardItem something is set on step object
+			bang = self.getCondition(newStyleBitch=True)['gui']['clauses'][0]['step'].__dict__
+			sidebar = self.parent()
+			xsettings = self.getCondition(newStyleBitch=True)
 
 	@qshot.catch_errors2
 	def applySettings(self, settings=None): # TaskFilters

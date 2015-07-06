@@ -74,14 +74,14 @@ def project(request, code):
     current = m.Project.objects.filter(code=code)[0]
     values = dict((k,current[k]) \
                   for k in ['name', 'code', 'agency', 'client',
-                            'project_type', 'technique', 'status', 'due']),
+                            'project_type', 'technique', 'status']),
     context = {
         'x': current,
         'thumbnail': get_thumbnail(current),
         'projects': projects,
         'values': dict((k,current[k]) \
                         for k in ['name', 'code', 'agency', 'client',
-                                  'project_type', 'technique', 'status', 'due']),
+                                  'project_type', 'technique', 'status']),
     }
     return render(request, 'qshot1/index.html', context)
 

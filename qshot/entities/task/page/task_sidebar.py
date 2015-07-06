@@ -119,9 +119,12 @@ class SideBar(sidebar.SideBar):
 	def _addItems(self):
 		self._debug2('')
 		self.loading = False
-
-		settings = self.get_saved_settings()
-		collapse = settings.get('collapse',{})
+		try:
+			settings = self.get_saved_settings()
+			collapse = settings.get('collapse',{})
+		except:
+			print 'task_sidebar.get_settings() FAIL'
+			settings, collapse = {}, {}
 
 		boxes = odict()
 		boxes.project2   = ('project2',  'Projects',     None, collapse.get('project2'))
@@ -134,8 +137,8 @@ class SideBar(sidebar.SideBar):
 		box_order = settings.get('box_order', boxes.keys())
 
 		for code in box_order:
-			code, title, height, collapse  = boxes[code]
-			self._addBox(code, title, height, collapse)
+			code, title, height, boxCollapse  = boxes[code]
+			self._addBox(code, title, height, boxCollapse)
 
 		self._addCheckBoxes()
 		self.accordions['date'].setCollapsed(True)

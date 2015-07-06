@@ -404,6 +404,7 @@ class FilterBox(Box):
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 	def __init__(self, parent=None,
 	             what = '',
@@ -412,7 +413,7 @@ class FilterBox(Box):
 	             height = None,
 	             show_count = False,
 	             objectName = '', **swallow):
-		self._debug('')
+		#self._debug('')
 		if name and not objectName:
 			print 'FilterBox: Got name, not objectName argument'
 			objectName = name

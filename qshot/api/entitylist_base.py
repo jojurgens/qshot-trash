@@ -402,6 +402,7 @@ class EntityList(_List_BaseClass, _basebase):
 		for d in self._raw:
 			print d[keys[0]]
 
+	def __execute(): pass
 
 	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
 	            session=None, connection=None):
@@ -512,6 +513,7 @@ class EntityList(_List_BaseClass, _basebase):
 		self._count = len(self._raw)
 		self._expired = True
 
+	def __queryset_methods(): pass
 
 	@_cleanup_
 	def group_by(self, *columns):

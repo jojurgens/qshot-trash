@@ -256,6 +256,12 @@ class QshotWindow(qtwindow.MainWindow):
 		self._beforeShow()
 		self.showNormal()
 		self._afterShow()
+##		try:
+##			self._afterShow()
+##		except Exception as e:
+##			# Calling _afterShow() will initiate loading of pages. This may fail, but
+##			# we still want to actually show the window, so raise afterwards
+
 
 	def _beforeShow(self):
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])

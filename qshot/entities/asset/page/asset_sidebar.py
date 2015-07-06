@@ -62,7 +62,7 @@ class SideBar(sidebar.SideBar):
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
 				                    objectName=self.objectName())
 
-		acc = self.accordion_items
+		acc = self.accordions
 		box = self.boxes
 		ADD = self.accordion_widget.addItem
 
@@ -163,9 +163,12 @@ class SideBar(sidebar.SideBar):
 			if subtype:
 				conditions['conditions'].append(['subtype', 'is', subtype])
 
-		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
-		if linked_tasks:
-			linked = {'Task': linked_tasks}
+		try:
+			linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
+			if linked_tasks:
+				linked = {'Task': linked_tasks}
+		except:
+			print 'Asset linked tasks fail'
 
 		if conditions:
 			filters['conditions'] = conditions

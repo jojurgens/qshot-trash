@@ -84,7 +84,8 @@ class LoadManager(object):
 	def setLoadId(self, what):
 		now = dt.datetime.now()
 		self.loadId = '%s/%s/%s ' % (self.pageConfig.page_type, what,
-		                             dt.datetime.now())
+		                             now.strftime('%H:%M:%S.%f'))
+
 		self.LOADS[self.loadId] = {'date': now,
 		                           'time': time.time()}
 
@@ -95,7 +96,7 @@ class LoadManager(object):
 
 
 	def megaLoad(self, *args, **kwargs):
-		self.setLoadId('megaLoad')
+		self.setLoadId('main')
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
@@ -110,7 +111,11 @@ class LoadManager(object):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'EntityPage.load > '
 		if LOAD_ID:
-			raise Exception('LOAD_ID')
+			print Exception('LOAD_ID')
+		if SECRET_ARGUMENT:
+			print Exception('SECRET_ARGUMENT')
+		if not MEGALOAD:
+			print 'NOt MEGALOAD'
 
 		if hasattr(self.page, 'step'):
 			self.page.GRID.STEPSTEPSTEP = self.page.step
@@ -1602,7 +1607,8 @@ class PageConfig(sdict):
 		if gridConfig and 'gridConfig' in config_page_passed:
 			raise qshot.ArgumentError('gridConfig passed separately and in config_page')
 		if config_page_passed:
-			print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
+			if owner.page_type != 'Version':
+				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
 			self.update(config_page_passed)
 
 		config_page = self.__dict__
@@ -1684,6 +1690,7 @@ class PageConfig(sdict):
 				if isinstance(v, dict):
 					if config_page.get(k, -38837837) is None:
 						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
+						raise Exception('bug 2014-08-21 qshot 2.2.6')
 						config_page[k] = v # breakpoint 2015-06-13
 					else:
 						# eh, so should we update the dict if values not present or what?

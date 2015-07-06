@@ -50,7 +50,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
-	def __build(): pass	
+	def __build(): pass
 
 	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
@@ -131,7 +131,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.__debug('no shotlist; abort')
 			return
 
-		self.GRID.reload('set_step')
+		self.GRID.LOADER.reload('set_step')
 
 
 	def get_info(self, length_key=''):

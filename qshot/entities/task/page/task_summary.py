@@ -148,7 +148,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		if task['projectname'] == 'solan2' and task['status'] == 'wtg':
 			self.pixmap = None
 		elif task['status']:
-			status_icon = self.get_icon(task['status'])
+			status_icon = self.getStatusIcon(task['status'])
 			self.PIXMAP(status_icon)
 		else:
 			self.pixmap = None
