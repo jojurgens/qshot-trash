@@ -57,59 +57,59 @@ class Project(_b.EntityBase, DeclarativeBase):
 	"""
 	__tablename__ =  cap('Project')
 
-	agency      = models.CharField(max_length=256, default=None)    #uc
-	client      = models.CharField(max_length=256, default=None)    #uc
-	description = models.CharField(max_length=2000, default=None)   #uc
-	status      = models.CharField(max_length=32, default=None)      #make lc
-	pitch       = models.BooleanField(default=None)
-	due         = model.DateField(default=None)
-	name        = models.CharField(max_length=256, default=None)    #uc
-	resolution  = models.CharField(max_length=32, default=None)      #lc
-	fps         = model.IntegerField(default=None)
-	shortname   = models.CharField(max_length=256, default=None)     #lc
-	start_date  = model.DateField(default=None)
-	due_date    = model.DateField(default=None)
-	year        = model.IntegerField(   nullable=True)
-	technique   = models.CharField(max_length=32, default=None)      #make lc
-	project_type= models.CharField(max_length=32, default=None)      #make lc
-	pitch       = models.BooleanField(default=None)
+	agency      = m.CharField(max_length=256, blank=True)    #uc
+	client      = m.CharField(max_length=256, blank=True)    #uc
+	description = m.CharField(max_length=2000, blank=True)   #uc
+	status      = m.CharField(max_length=32, blank=True)      #make lc
+	pitch       = m.BooleanField(blank=True)
+	due         = m.DateField(blank=True)
+	name        = m.CharField(max_length=256, blank=True)    #uc
+	resolution  = m.CharField(max_length=32, blank=True)      #lc
+	fps         = m.IntegerField(blank=True)
+	shortname   = m.CharField(max_length=256, blank=True)     #lc
+	start_date  = m.DateField(blank=True)
+	due_date    = m.DateField(blank=True)
+	year        = m.IntegerField(   blank=True)
+	technique   = m.CharField(max_length=32, blank=True)      #make lc
+	project_type= m.CharField(max_length=32, blank=True)      #make lc
+	pitch       = m.BooleanField(blank=True)
 
-	credits       = models.CharField(max_length=2345, default=None)  #uc
-	crew_director = models.CharField(max_length=64, default=None)    #uc
-	crew_art_director = models.CharField(max_length=64, default=None)#uc
-	crew_producer = models.CharField(max_length=64, default=None)    #uc
-	crew_supervisor = models.CharField(max_length=64, default=None)  #uc
-	crew_production_manager = models.CharField(max_length=64, default=None) #uc
+	credits       = m.CharField(max_length=2345, blank=True)  #uc
+	crew_director = m.CharField(max_length=64, blank=True)    #uc
+	crew_art_director = m.CharField(max_length=64, blank=True)#uc
+	crew_producer = m.CharField(max_length=64, blank=True)    #uc
+	crew_supervisor = m.CharField(max_length=64, blank=True)  #uc
+	crew_production_manager = m.CharField(max_length=64, blank=True) #uc
 
-	project_id     = model.IntegerField(default=None)
-	#timetracker_id = model.IntegerField(default=None)#sq.deferred(model.IntegerField(default=None))
-	#timetracker_active = models.BooleanField( )#sq.deferred(model.IntegerField(default=None))
+	project_id     = m.IntegerField(blank=True)
+	#timetracker_id = m.IntegerField(blank=True)#sq.deferred(m.IntegerField(blank=True))
+	#timetracker_active = m.BooleanField( )#sq.deferred(m.IntegerField(blank=True))
 
-	path_root      = models.CharField(max_length=256, default=None) #uc
-	path_movie     = models.CharField(max_length=256, default=None) #uc
-	path_online    = models.CharField(max_length=256, default=None) #uc
-	path_offline   = models.CharField(max_length=256, default=None) #uc
+	path_root      = m.CharField(max_length=256, blank=True) #uc
+	path_movie     = m.CharField(max_length=256, blank=True) #uc
+	path_online    = m.CharField(max_length=256, blank=True) #uc
+	path_offline   = m.CharField(max_length=256, blank=True) #uc
 
-	path_root_exists    = models.BooleanField(default=None)
-	path_movie_exists   = models.BooleanField(default=None)
-	path_online_exists  = models.BooleanField(default=None)
-	path_offline_exists = models.BooleanField(default=None)
-	_thumbnail_source_exists = models.BooleanField(default=None)
+	path_root_exists    = m.BooleanField(blank=True)
+	path_movie_exists   = m.BooleanField(blank=True)
+	path_online_exists  = m.BooleanField(blank=True)
+	path_offline_exists = m.BooleanField(blank=True)
+	_thumbnail_source_exists = m.BooleanField(blank=True)
 
-	online_verified=models.BooleanField(default=None)
-	tag_str        = models.CharField(max_length=512, default=None) #uc
+	online_verified=m.BooleanField(blank=True)
+	tag_str        = m.CharField(max_length=512, blank=True) #uc
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
 
 	# still in use (Overview)
-	path_thumbnail = models.CharField(max_length=256),  nullable=True)
-	path_thumbnail_source = models.CharField(max_length=256, default=None) # defer
+	path_thumbnail = m.CharField(max_length=256),  blank=True)
+	path_thumbnail_source = m.CharField(max_length=256, blank=True) # defer
 
-	youtube        = models.CharField(max_length=256),  nullable=True) #lc
-	vimeo          = models.CharField(max_length=256, default=None)  #lc
-	report         = models.CharField(max_length=256, default=None)
-	size           = model.IntegerField(default=None)
-	file_count     = model.IntegerField(default=None)
-	tape           = models.CharField(max_length=32, default=None)   #force lc
+	youtube        = m.CharField(max_length=256),  blank=True) #lc
+	vimeo          = m.CharField(max_length=256, blank=True)  #lc
+	report         = m.CharField(max_length=256, blank=True)
+	size           = m.IntegerField(blank=True)
+	file_count     = m.IntegerField(blank=True)
+	tape           = m.CharField(max_length=32, blank=True)   #force lc
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -127,27 +127,27 @@ class User(_b.EntityBase, DeclarativeBase):
 
 	#_lazy_load = ['tasks']
 
-	created_by_str = models.CharField(max_length=64, default=None)
-	updated_by_str = models.CharField(max_length=64, default=None)
+	created_by_str = m.CharField(max_length=64, blank=True)
+	updated_by_str = m.CharField(max_length=64, blank=True)
 
-	firstname     = models.CharField(max_length=64, default=None)
-	lastname      = models.CharField(max_length=64, default=None)
-	shortname     = models.CharField(max_length=64, default=None)
-	login         = sq.deferred(models.CharField(max_length=256, default=None))
-	name          = models.CharField(max_length=77, default=None)
-	active        = models.BooleanField(default=1)
-	email         = models.CharField(max_length=64, default=None)
-	email_private = models.CharField(max_length=64, default=None)
-	shotgun_status= sq.deferred(models.CharField(max_length=16, default=None))
-	retired       = models.BooleanField(default=0)
-	info          = models.CharField(max_length=256, default=None)
-	location      = models.CharField(max_length=64, default=None)
-	phone         = models.CharField(max_length=16, default=None)
-	long_gone     = models.BooleanField(default=0)
-	#timetracker_id = sq.deferred(model.IntegerField(default=None))
-	#path_thumbnail = models.CharField(max_length=256),  nullable=True)
-	#path_thumbnail_source = models.CharField(max_length=256, default=None) # defer
-	_read_notes     = models.CharField(max_length=777, default=None)
+	firstname     = m.CharField(max_length=64, blank=True)
+	lastname      = m.CharField(max_length=64, blank=True)
+	shortname     = m.CharField(max_length=64, blank=True)
+	login         = sq.deferred(m.CharField(max_length=256, blank=True))
+	name          = m.CharField(max_length=77, blank=True)
+	active        = m.BooleanField(default=1)
+	email         = m.CharField(max_length=64, blank=True)
+	email_private = m.CharField(max_length=64, blank=True)
+	shotgun_status= sq.deferred(m.CharField(max_length=16, blank=True))
+	retired       = m.BooleanField(default=0)
+	info          = m.CharField(max_length=256, blank=True)
+	location      = m.CharField(max_length=64, blank=True)
+	phone         = m.CharField(max_length=16, blank=True)
+	long_gone     = m.BooleanField(default=0)
+	#timetracker_id = sq.deferred(m.IntegerField(blank=True))
+	#path_thumbnail = m.CharField(max_length=256),  blank=True)
+	#path_thumbnail_source = m.CharField(max_length=256, blank=True) # defer
+	_read_notes     = m.CharField(max_length=777, blank=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	#bookmarks      = sq.deferred(sq.Column(sq.PickleType))
 
@@ -181,7 +181,7 @@ We consider matte paintings, background plates and so on as elements,
 rather than assets. We do not have any definition or tracking of sub asset
 components, such as individdual Maya files and textures.
 
-All new assets must be initialized with a :class:`~qshot.sql.model.Project`
+All new assets must be initialized with a :class:`~qshot.sql.m.Project`
 link and a name (code). The name should preferably not have any spaces and
 none-standard characters, but this is not an absolute requirement.
 
@@ -195,38 +195,38 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 	#shots2 = association_proxy('shot_links', 'shot')
 
-	shortname   = models.CharField(max_length=16, default=None)
-	type        = models.CharField(max_length=256), nullable=True,
+	shortname   = m.CharField(max_length=16, blank=True)
+	type        = m.CharField(max_length=256), blank=True,
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
-	subtype     = models.CharField(max_length=2000), nullable=True,
+	subtype     = m.CharField(max_length=2000), blank=True,
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 
-	tagstr      = models.CharField(max_length=2000, default=None)
+	tagstr      = m.CharField(max_length=2000, blank=True)
 
-	projectname = models.CharField(max_length=64), nullable=True,
+	projectname = m.CharField(max_length=64, blank=True,
 		                    doc = 'Same as project.code')
-	technique   = models.CharField(max_length=32), nullable=True,
+	technique   = m.CharField(max_length=32), blank=True,
 		                    doc='3d, 3d rig, stop motion, etc')
 
-	status      = models.CharField(max_length=16), nullable=True,
+	status      = m.CharField(max_length=16), blank=True,
 		                    doc = ('Takes a standard list of ``status``es '
 		                           '(in Progress, To Approval, etc). Not in use in gui'))
-	#tag_str     = models.CharField(max_length=512, default=None)
-##	int_ext     = models.CharField(max_length=16), nullable=True,
+	#tag_str     = m.CharField(max_length=512, blank=True)
+##	int_ext     = m.CharField(max_length=16), blank=True,
 ##	                        doc = "Used on sets to denote if it's an interior or exterior set")
-	description = models.CharField(max_length=4000, default=None)
-	#parents     = models.CharField(max_length=64, default=None)
-	#sub_assets  = models.CharField(max_length=4000, default=None)
+	description = m.CharField(max_length=4000, blank=True)
+	#parents     = m.CharField(max_length=64, blank=True)
+	#sub_assets  = m.CharField(max_length=4000, blank=True)
 
-	#path_thumbnail = models.CharField(max_length=256),  nullable=True)
-	#path_thumbnail_source = models.CharField(max_length=256, default=None) # defer
-	path_root      = models.CharField(max_length=256), nullable=True,
+	#path_thumbnail = m.CharField(max_length=256),  blank=True)
+	#path_thumbnail_source = m.CharField(max_length=256, blank=True) # defer
+	path_root      = m.CharField(max_length=256), blank=True,
 		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = models.CharField(max_length=256), nullable=True,
+	path_ref       = m.CharField(max_length=256), blank=True,
 		                       doc =('The path to the main Maya scene that is '
 		                             'referenced into animation scenes')) # defer
-	url            = models.CharField(max_length=256), nullable=True,
+	url            = m.CharField(max_length=256), blank=True,
 		                       doc=('Link to web page.')) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
@@ -342,24 +342,24 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
-	name           = models.CharField(max_length=256, default=None)
-	type           = models.CharField(max_length=256, default=None)
-	step           = models.CharField(max_length=16, default=None)
-	status         = models.CharField(max_length=16, default=None)
-	link_type      = models.CharField(max_length=32, default=None)
-	format         = models.CharField(max_length=8, default=None)
-	path           = models.CharField(max_length=256, default=None)
-	path_origin    = models.CharField(max_length=256, default=None)
-	file_created   = models.DateField( Time, default=None)
-	file_modified  = models.DateField( Time, default=None)
-	file_size      = model.IntegerField(default=None)
-	file_size_pretty = models.CharField(max_length=256, default=None)
+	name           = m.CharField(max_length=256, blank=True)
+	type           = m.CharField(max_length=256, blank=True)
+	step           = m.CharField(max_length=16, blank=True)
+	status         = m.CharField(max_length=16, blank=True)
+	link_type      = m.CharField(max_length=32, blank=True)
+	format         = m.CharField(max_length=8, blank=True)
+	path           = m.CharField(max_length=256, blank=True)
+	path_origin    = m.CharField(max_length=256, blank=True)
+	file_created   = m.DateField( Time, blank=True)
+	file_modified  = m.DateField( Time, blank=True)
+	file_size      = m.IntegerField(blank=True)
+	file_size_pretty = m.CharField(max_length=256, blank=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	show_in_project_gallery = models.BooleanField(nullable=False, default=0)
-	link_code      = models.CharField(max_length=256))
-	frame          = model.IntegerField(default=None)
-	version        = models.CharField(max_length=256, default=None)
+	show_in_project_gallery = m.BooleanField(nullable=False, default=0)
+	link_code      = m.CharField(max_length=256)
+	frame          = m.IntegerField(blank=True)
+	version        = m.CharField(max_length=256, blank=True)
 	data           = sq.Column(sq.PickleType)
 
 	def extract(self, extract_thumbnails=True):
@@ -382,7 +382,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##                                      back_populates='files',
 ##                                      primaryjoin='Assetfile.asset_id==Asset.id',
 ##                                      lazy=False)
-##Assetfile.asset_id = model.IntegerField(sq.ForeignKey(cap('Asset.id')))
+##Assetfile.asset_id = m.IntegerField(sq.ForeignKey(cap('Asset.id')))
 
 # ==============================================================================
 
@@ -390,12 +390,12 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Element(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Element')
 
-	type        = models.CharField(max_length=256, default=None)
-	filename   = models.CharField(max_length=256, default=None)
-	projectname = models.CharField(max_length=64, default=None)
-	status      = models.CharField(max_length=16, default=None)
-	tag_str     = models.CharField(max_length=512, default=None)
-	description = models.CharField(max_length=4000, default=None)
+	type        = m.CharField(max_length=256, blank=True)
+	filename   = m.CharField(max_length=256, blank=True)
+	projectname = m.CharField(max_length=64, blank=True)
+	status      = m.CharField(max_length=16, blank=True)
+	tag_str     = m.CharField(max_length=512, blank=True)
+	description = m.CharField(max_length=4000, blank=True)
 
 	#shots = sq.orm.project.id('Shot', backref='Sequence')
 
@@ -441,26 +441,26 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 	__tablename__ =  cap('Sequence')
 
-	title       = models.CharField(max_length=256, default=None)
-	description = models.CharField(max_length=4000, default=None)
-	projectname = models.CharField(max_length=64, default=None)
-	status      = models.CharField(max_length=16, default=None)
-	old_name    = models.CharField(max_length=32, default=None)
+	title       = m.CharField(max_length=256, blank=True)
+	description = m.CharField(max_length=4000, blank=True)
+	projectname = m.CharField(max_length=64, blank=True)
+	status      = m.CharField(max_length=16, blank=True)
+	old_name    = m.CharField(max_length=32, blank=True)
 
-	location    = models.CharField(max_length=64, default=None)
-	int_ext     = models.CharField(max_length=12, default=None)
-	char_names  = models.CharField(max_length=888, default=None)
-	screenplay  = models.CharField(max_length=6666, default=None)
+	location    = m.CharField(max_length=64, blank=True)
+	int_ext     = m.CharField(max_length=12, blank=True)
+	char_names  = m.CharField(max_length=888, blank=True)
+	screenplay  = m.CharField(max_length=6666, blank=True)
 
-	time_of_day = models.CharField(max_length=256, default=None)
-	shot_count  = model.IntegerField(default=None)
-	cut_duration = model.IntegerField(default=None)
-	seconds     = model.IntegerField(default=None)
-	movie_date  = model.IntegerField(default=None)
+	time_of_day = m.CharField(max_length=256, blank=True)
+	shot_count  = m.IntegerField(blank=True)
+	cut_duration = m.IntegerField(blank=True)
+	seconds     = m.IntegerField(blank=True)
+	movie_date  = m.IntegerField(blank=True)
 
-	#path_thumbnail = models.CharField(max_length=256),  nullable=True)
-	#path_thumbnail_source = models.CharField(max_length=256, default=None) # defer
-	path_root      = models.CharField(max_length=256, default=None) # defer
+	#path_thumbnail = m.CharField(max_length=256),  blank=True)
+	#path_thumbnail_source = m.CharField(max_length=256, blank=True) # defer
+	path_root      = m.CharField(max_length=256, blank=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 ##	animatic_2     = sq.Column(sq.VARCHAR(256))
@@ -472,11 +472,11 @@ Shots may be added later. Each sequence must have unique names on a per project 
 class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Scene')
 
-	description = models.CharField(max_length=2000, default=None)
-	projectname = models.CharField(max_length=64, default=None)
-	seqname = models.CharField(max_length=64, default=None)
-	path_root  = models.CharField(max_length=64))
-	path_base = models.CharField(max_length=256))
+	description = m.CharField(max_length=2000, blank=True)
+	projectname = m.CharField(max_length=64, blank=True)
+	seqname = m.CharField(max_length=64, blank=True)
+	path_root  = m.CharField(max_length=64))
+	path_base = m.CharField(max_length=256)
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
@@ -495,7 +495,7 @@ Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence',
 Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
 ##                                     primaryjoin='Scene.sequence_id==Sequence.id',
 ##                                      lazy=False)
-Scene.sequence_id = model.IntegerField(sq.ForeignKey(cap('Sequence.id')))
+Scene.sequence_id = m.IntegerField(sq.ForeignKey(cap('Sequence.id')))
 
 
 # ==============================================================================
@@ -505,111 +505,111 @@ Scene.sequence_id = model.IntegerField(sq.ForeignKey(cap('Sequence.id')))
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 
-	projectname = models.CharField(max_length=64), nullable=True, info={'abcde':1234})
-	seqname     = models.CharField(max_length=64, default=None)
-	scenename   = models.CharField(max_length=256, default=None)
-	shortname   = models.CharField(max_length=16, default=None)
-	old_name    = models.CharField(max_length=32, default=None)
-	_color      = models.CharField(max_length=16, default=None)
+	projectname = m.CharField(max_length=64, blank=True, info={'abcde':1234})
+	seqname     = m.CharField(max_length=64, blank=True)
+	scenename   = m.CharField(max_length=256, blank=True)
+	shortname   = m.CharField(max_length=16, blank=True)
+	old_name    = m.CharField(max_length=32, blank=True)
+	_color      = m.CharField(max_length=16, blank=True)
 
-	title       = models.CharField(max_length=256, default=None)
-	description = models.CharField(max_length=2000, default=None)
-	tagstr      = models.CharField(max_length=2000, default=None)
-	#status      = models.CharField(max_length=64, default=None)
-	#priority    = model.IntegerField(default=None)
+	title       = m.CharField(max_length=256, blank=True)
+	description = m.CharField(max_length=2000, blank=True)
+	tagstr      = m.CharField(max_length=2000, blank=True)
+	#status      = m.CharField(max_length=64, blank=True)
+	#priority    = m.IntegerField(blank=True)
 
 	# solan
-	time_of_day  = models.CharField(max_length=64), default='')
-	location     = models.CharField(max_length=64), default='')
-	int_ext      = models.CharField(max_length=64, default=None)
-	#screenplay  = models.CharField(max_length=6666, default=None)
-	#movie_date  = model.DateField(default=None)
-	has_dialogue = models.BooleanField(default=None)
+	time_of_day  = m.CharField(max_length=64, default='')
+	location     = m.CharField(max_length=64, default='')
+	int_ext      = m.CharField(max_length=64, blank=True)
+	#screenplay  = m.CharField(max_length=6666, blank=True)
+	#movie_date  = m.DateField(blank=True)
+	has_dialogue = m.BooleanField(blank=True)
 
-	cut_duration = model.IntegerField(default=None)
-	cut_in       = model.IntegerField(default=None)
-	cut_order    = model.IntegerField(default=None)
-	cut_out      = model.IntegerField(default=None)
-	edit_in      = model.IntegerField(default=None)
-	edit_out     = model.IntegerField(default=None)
-	fps          = model.IntegerField(default=None)
+	cut_duration = m.IntegerField(blank=True)
+	cut_in       = m.IntegerField(blank=True)
+	cut_order    = m.IntegerField(blank=True)
+	cut_out      = m.IntegerField(blank=True)
+	edit_in      = m.IntegerField(blank=True)
+	edit_out     = m.IntegerField(blank=True)
+	fps          = m.IntegerField(blank=True)
 
 
-	aspect_ratio = sq.deferred(sq.Column(sq.Float, default=None)
-	rotate       = model.IntegerField(default=None)
-	#scale        = sq.Column(sq.Float, default=None)
-	#published    = models.CharField(max_length=128, default=None)
-	audio        = models.CharField(max_length=128, default=None)
-	audio_offset = model.IntegerField(default=None)
+	aspect_ratio = sq.deferred(m.FloatField(blank=True)
+	rotate       = m.IntegerField(blank=True)
+	#scale        = m.FloatField(blank=True)
+	#published    = m.CharField(max_length=128, blank=True)
+	audio        = m.CharField(max_length=128, blank=True)
+	audio_offset = m.IntegerField(blank=True)
 
-	#path_thumbnail = models.CharField(max_length=256),  nullable=True)
-	#path_thumbnail_source = models.CharField(max_length=256, default=None) # defer
+	#path_thumbnail = m.CharField(max_length=256),  blank=True)
+	#path_thumbnail_source = m.CharField(max_length=256, blank=True) # defer
 	#rv_strings = sq.Column(sq.PickleType)
-	path_root  = models.CharField(max_length=256, default=None) # defer
+	path_root  = m.CharField(max_length=256, blank=True) # defer
 	_thumbnail = sq.Column(sq.VARCHAR(2048))
 
-##	sm_unit           = models.CharField(max_length=1111, default=None)
-##	sm_shoot_date     = models.CharField(max_length=1111, default=None)
-	sm_crop           = models.CharField(max_length=16), default='')
-	lut               = models.CharField(max_length=16), default='')
-	sm_anim2          = models.BooleanField(default=None)
-	sm_exposures      = model.IntegerField(default=None)
-	sm_take_count     = model.IntegerField(default=None)
+##	sm_unit           = m.CharField(max_length=1111, blank=True)
+##	sm_shoot_date     = m.CharField(max_length=1111, blank=True)
+	sm_crop           = m.CharField(max_length=16), default='')
+	lut               = m.CharField(max_length=16), default='')
+	sm_anim2          = m.BooleanField(blank=True)
+	sm_exposures      = m.IntegerField(blank=True)
+	sm_take_count     = m.IntegerField(blank=True)
 
-	sm_passes         = models.CharField(max_length=1111, default=None)
-	sm_notes          = models.CharField(max_length=1111, default=None)
-	sm_anim           = models.CharField(max_length=1111, default=None)
-	sm_set            = models.CharField(max_length=256),  nullable=True)
-	sm_prop_anim      = models.CharField(max_length=256),  default=u'')
-	sm_prop_special   = models.CharField(max_length=256, default=None)
-	sm_puppet         = models.CharField(max_length=256),  default=u'')
-	sm_puppet_count   = model.IntegerField(      default=0)
-	sm_rig            = models.CharField(max_length=1111, default=None)
-	sm_camera         = models.CharField(max_length=256),  nullable=True)
-	sm_moco           = models.CharField(max_length=1111, default=None)
-	sm_vfx            = models.CharField(max_length=1111, default=None)
-	#sm_cheese         = models.CharField(max_length=256),  nullable=True)
-	sm_mattepaint     = models.CharField(max_length=256),  nullable=True)
-	vfx_chromakey     = models.BooleanField(default=None)
-	vfx_mattepainting = models.BooleanField(default=None)
-	vfx_setextension  = models.BooleanField(default=None)
-	vfx_rigremoval    = models.BooleanField(default=None)
-	vfx_cg            = models.BooleanField(default=None)
-	vfx_tracking      = models.BooleanField(default=None)
-	vfx_roto          = models.BooleanField(default=None)
-	vfx_prep          = models.BooleanField(default=None)
-	vfx_comp          = models.BooleanField(default=None)
-	vfx_deflicker     = models.BooleanField(default=None)
-	vfx_5k            = models.BooleanField(default=None)
+	sm_passes         = m.CharField(max_length=1111, blank=True)
+	sm_notes          = m.CharField(max_length=1111, blank=True)
+	sm_anim           = m.CharField(max_length=1111, blank=True)
+	sm_set            = m.CharField(max_length=256),  blank=True)
+	sm_prop_anim      = m.CharField(max_length=256),  default=u'')
+	sm_prop_special   = m.CharField(max_length=256, blank=True)
+	sm_puppet         = m.CharField(max_length=256),  default=u'')
+	sm_puppet_count   = m.IntegerField(      default=0)
+	sm_rig            = m.CharField(max_length=1111, blank=True)
+	sm_camera         = m.CharField(max_length=256),  blank=True)
+	sm_moco           = m.CharField(max_length=1111, blank=True)
+	sm_vfx            = m.CharField(max_length=1111, blank=True)
+	#sm_cheese         = m.CharField(max_length=256),  blank=True)
+	sm_mattepaint     = m.CharField(max_length=256),  blank=True)
+	vfx_chromakey     = m.BooleanField(blank=True)
+	vfx_mattepainting = m.BooleanField(blank=True)
+	vfx_setextension  = m.BooleanField(blank=True)
+	vfx_rigremoval    = m.BooleanField(blank=True)
+	vfx_cg            = m.BooleanField(blank=True)
+	vfx_tracking      = m.BooleanField(blank=True)
+	vfx_roto          = m.BooleanField(blank=True)
+	vfx_prep          = m.BooleanField(blank=True)
+	vfx_comp          = m.BooleanField(blank=True)
+	vfx_deflicker     = m.BooleanField(blank=True)
+	vfx_5k            = m.BooleanField(blank=True)
 
-	sm_match          = models.CharField(max_length=256, default=None)
-	sm_anm_cuts       = models.CharField(max_length=256, default=None)
-	sm_anm_source	  = models.CharField(max_length=256, default=None)
-	sm_breakdown_status = models.CharField(max_length=256, default=None)
+	sm_match          = m.CharField(max_length=256, blank=True)
+	sm_anm_cuts       = m.CharField(max_length=256, blank=True)
+	sm_anm_source	  = m.CharField(max_length=256, blank=True)
+	sm_breakdown_status = m.CharField(max_length=256, blank=True)
 
-	sched_unit        = model.IntegerField(default=None)
-	sched_date        = model.IntegerField(default=None)
-	#sched_start       = models.DateField( Time)
-	#sched_end         = models.DateField( Time)
-	sched_anim        = models.CharField(max_length=32), default='')
-	sched_dop         = models.CharField(max_length=32), default='')
+	sched_unit        = m.IntegerField(blank=True)
+	sched_date        = m.IntegerField(blank=True)
+	#sched_start       = m.DateField(blank=True)
+	#sched_end         = m.DateField(blank=True)
+	sched_anim        = m.CharField(max_length=32), default='')
+	sched_dop         = m.CharField(max_length=32), default='')
 
-	shoot_started      = models.DateField( Time)
-	xsheet_created     = models.DateField( )
-	xsheet_audio_offset= model.IntegerField(default=None)
-	audio_created      = models.DateField( )
-	#shoot_approved     = models.CharField(max_length=256))
-	shoot_finished     = models.DateField( Time)
-	shoot_week         = model.IntegerField(default=None)
-	comp_week          = model.IntegerField  )
+	shoot_started      = m.DateField(blank=True)
+	xsheet_created     = m.DateField( )
+	xsheet_audio_offset= m.IntegerField(blank=True)
+	audio_created      = m.DateField( )
+	#shoot_approved     = m.CharField(max_length=256)
+	shoot_finished     = m.DateField(blank=True)
+	shoot_week         = m.IntegerField(blank=True)
+	comp_week          = m.IntegerField  )
 
-	dialogue           = models.CharField(max_length=512, default=None)
-	dialogue_english   = models.CharField(max_length=512, default=None)
+	dialogue           = m.CharField(max_length=512, blank=True)
+	dialogue_english   = m.CharField(max_length=512, blank=True)
 
-	splitscreen        = models.CharField(max_length=64), default='')
-	_metadata          = sq.Column(sq.VARCHAR(6666), nullable=True, info={'no_events': True})
+	splitscreen        = m.CharField(max_length=64, default='')
+	_metadata          = sq.Column(sq.VARCHAR(6666), blank=True, info={'no_events': True})
 
-	#shotgroup_name = models.CharField(max_length=256, default=None)
+	#shotgroup_name = m.CharField(max_length=256, blank=True)
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
@@ -738,9 +738,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
-	name = models.CharField(max_length=256))
-	count = model.IntegerField(default=None)
-	shotnames = models.CharField(max_length=256))
+	name = m.CharField(max_length=256)
+	count = m.IntegerField(blank=True)
+	shotnames = m.CharField(max_length=256)
 
 
 ##	def update_name(self):
@@ -758,23 +758,23 @@ sqh.setup_one_to_many(Shotgroup,  Shot)
 class Audiofile(_b.EntityBase, DeclarativeBase):
 	"""Represents an audio file connected to a shot"""
 	__tablename__ =  cap('Audiofile')
-	sourcefile = models.CharField(max_length=256))
-	#source_in  = model.IntegerField(default=None)
-	#source_out = model.IntegerField(default=None)
+	sourcefile = m.CharField(max_length=256)
+	#source_in  = m.IntegerField(blank=True)
+	#source_out = m.IntegerField(blank=True)
 	data       = sq.Column(sq.PickleType)
-	length     = model.IntegerField(default=None)
-	head       = model.IntegerField(default=None)
-	tail       = model.IntegerField(default=None)
-	fps        = model.IntegerField(default=None)
-	offset_seconds = sq.Column(sq.Float)
-	offset_microseconds = model.IntegerField(default=None)
-	file_created = models.DateField( Time)
-	path_root  = models.CharField(max_length=256))
-	path_base  = models.CharField(max_length=256))
+	length     = m.IntegerField(blank=True)
+	head       = m.IntegerField(blank=True)
+	tail       = m.IntegerField(blank=True)
+	fps        = m.IntegerField(blank=True)
+	offset_seconds = m.FloatField()
+	offset_microseconds = m.IntegerField(blank=True)
+	file_created = m.DateField(blank=True)
+	path_root  = m.CharField(max_length=256)
+	path_base  = m.CharField(max_length=256)
 
-	shot_id = model.IntegerField(sq.ForeignKey('Shot.id'))
+	shot_id = m.IntegerField(sq.ForeignKey('Shot.id'))
 	shot    = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
-	take_id = model.IntegerField(sq.ForeignKey('Take.id'))
+	take_id = m.IntegerField(sq.ForeignKey('Take.id'))
 	take    = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
 
 	@property
@@ -788,19 +788,19 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Note')
 
-	author         = models.CharField(max_length=64, default=None)
-	written_by     = models.CharField(max_length=10, default=None)
-	status         = models.CharField(max_length=16, default=None)
-	closed         = models.BooleanField(default=None)
-	type           = models.CharField(max_length=16, default=None)
-	linked_entity_type = models.CharField(max_length=16, default=None)
-	link_code      = models.CharField(max_length=256, default=None)
-	step           = models.CharField(max_length=16, default=None)
-	subject        = models.CharField(max_length=256, default=None)
-	content        = models.CharField(max_length=4444, default=None)
-	data           = models.CharField(max_length=6000, default=None)
+	author         = m.CharField(max_length=64, blank=True)
+	link_code      = m.CharField(max_length=256, blank=True)
+	step           = m.CharField(max_length=16, blank=True)
+	subject        = m.CharField(max_length=256, blank=True)
+	content        = m.CharField(max_length=4444, blank=True)
+	#written_by     = m.CharField(max_length=10, blank=True)
+	status         = m.CharField(max_length=16, blank=True)
+	closed         = m.BooleanField(blank=True)
+	type           = m.CharField(max_length=16, blank=True)
+	linked_entity_type = m.CharField(max_length=16, blank=True)
+	data           = m.CharField(max_length=6000, blank=True)
 	attachment     = sq.Column(sq.Text)
-	priority       = model.IntegerField(default=None)
+	priority       = m.IntegerField(blank=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
@@ -913,11 +913,11 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Recipient(DeclarativeBase):
 	__tablename__ =  cap('Recipient')
 
-	id = model.IntegerField(primary_key=True)
-	user_name      = models.CharField(max_length=256, default=None)
-	user_shortname = models.CharField(max_length=256, default=None)
-	read           = models.BooleanField( )
-	auto_linked    = models.BooleanField(default=None)
+	id = m.IntegerField(primary_key=True)
+	user_name      = m.CharField(max_length=256, blank=True)
+	user_shortname = m.CharField(max_length=256, blank=True)
+	read           = m.BooleanField( )
+	auto_linked    = m.BooleanField(blank=True)
 
 	@sq.orm.validates('user') #link
 	def _validate_name(self, key, value):
@@ -933,10 +933,10 @@ class Recipient(DeclarativeBase):
 class Reply(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  cap('Reply')
 
-	author         = models.CharField(max_length=64, default=None)
-	written_by     = models.CharField(max_length=10, default=None)
-	status         = models.CharField(max_length=16, default=None)
-	content        = models.CharField(max_length=4444, default=None)
+	author         = m.CharField(max_length=64, blank=True)
+	written_by     = m.CharField(max_length=10, blank=True)
+	status         = m.CharField(max_length=16, blank=True)
+	content        = m.CharField(max_length=4444, blank=True)
 
 Note.replies = sq.orm.relationship(cap('Reply'),
                                    back_populates = 'note',
@@ -945,7 +945,7 @@ Reply.note = sq.orm.relationship(cap('Note'),
                                  back_populates='replies',
                                  primaryjoin='Reply.note_id==Note.id',
                                  lazy=False)
-Reply.note_id = model.IntegerField(sq.ForeignKey(cap('Note.id')))
+Reply.note_id = m.IntegerField(sq.ForeignKey(cap('Note.id')))
 
 
 # ==============================================================================
@@ -953,22 +953,22 @@ Reply.note_id = model.IntegerField(sq.ForeignKey(cap('Note.id')))
 class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Playlist')
 
-	name         = models.CharField(max_length=128))
-	#seqname      = models.CharField(max_length=32))
-	type         = models.CharField(max_length=32))
-	link_type    = models.CharField(max_length=16))
+	name         = m.CharField(max_length=128))
+	#seqname      = m.CharField(max_length=32)
+	type         = m.CharField(max_length=32)
+	link_type    = m.CharField(max_length=16))
 	description  = sq.Column(sq.VARCHAR(2048))
-	length       = model.IntegerField(default=0)
-	count        = model.IntegerField(default=0)
+	length       = m.IntegerField(default=0)
+	count        = m.IntegerField(default=0)
 	_thumbnail   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Playlistentry')
-	order  = model.IntegerField(default=None)
-	length = model.IntegerField(default=None)
-	link_type    = models.CharField(max_length=16))
-	link_code    = models.CharField(max_length=256))
+	order  = m.IntegerField(blank=True)
+	length = m.IntegerField(blank=True)
+	link_type    = m.CharField(max_length=16))
+	link_code    = m.CharField(max_length=256)
 
 sqh.setup_one_to_many(Playlist, Playlistentry)
 sqh.setup_one_to_many(Shot,     Playlistentry)
@@ -984,60 +984,60 @@ class Take(_b.EntityBase, DeclarativeBase,
 	def __init__(self, *args, **kwargs):
 		super(Take, self).__init__(*args, **kwargs)
 
-	code          = models.CharField(max_length=64))
-	name          = models.CharField(max_length=64)) # name
-	description   = models.CharField(max_length=256)) # name
-	started      = models.DateField( Time) # 'timeInserted',
-	finished      = models.DateField( Time) # 'timeFinished',
-	#synced       = models.DateField( Time)
-	#sequence = models.CharField(max_length=32))
-	seqname       = models.CharField(max_length=32))
-	shotname      = models.CharField(max_length=32))
-	layer         = models.CharField(max_length=32))
-	#take         = models.CharField(max_length=32))
-	takenum       = model.IntegerField(default=None)
-	#exposure = models.CharField(max_length=32))
-	#exposure_num = model.IntegerField(default=None)
-	exposures     = model.IntegerField(default=None)
-	image_quality = models.CharField(max_length=16))
-	status        = models.CharField(max_length=32))
+	code          = m.CharField(max_length=64))
+	name          = m.CharField(max_length=64)) # name
+	description   = m.CharField(max_length=256) # name
+	started      = m.DateField(blank=True) # 'timeInserted',
+	finished      = m.DateField(blank=True) # 'timeFinished',
+	#synced       = m.DateField(blank=True)
+	#sequence = m.CharField(max_length=32)
+	seqname       = m.CharField(max_length=32)
+	shotname      = m.CharField(max_length=32)
+	layer         = m.CharField(max_length=32)
+	#take         = m.CharField(max_length=32)
+	takenum       = m.IntegerField(blank=True)
+	#exposure = m.CharField(max_length=32)
+	#exposure_num = m.IntegerField(blank=True)
+	exposures     = m.IntegerField(blank=True)
+	image_quality = m.CharField(max_length=16))
+	status        = m.CharField(max_length=32)
 
-	length_full   = model.IntegerField(default=None) # 'cache_frameCount_total',
-	length_real   = model.IntegerField(default=None)
-	length_xsheet = model.IntegerField(default=None)
-	head          = model.IntegerField(default=None)
-	tail          = model.IntegerField(default=None)
-	cut_in        = model.IntegerField(default=None)
-	cut_out       = model.IntegerField(default=None)
-	audio         = models.CharField(max_length=256)) # 'filePath_audio',
-	audio_offset  = model.IntegerField(default=None) # 'filePath_audio',
+	length_full   = m.IntegerField(blank=True) # 'cache_frameCount_total',
+	length_real   = m.IntegerField(blank=True)
+	length_xsheet = m.IntegerField(blank=True)
+	head          = m.IntegerField(blank=True)
+	tail          = m.IntegerField(blank=True)
+	cut_in        = m.IntegerField(blank=True)
+	cut_out       = m.IntegerField(blank=True)
+	audio         = m.CharField(max_length=256) # 'filePath_audio',
+	audio_offset  = m.IntegerField(blank=True) # 'filePath_audio',
 
-	animator      = models.CharField(max_length=32))
-	lighting_camera = models.CharField(max_length=32)) # 'lightingCameraman',
-	camera_assistant = models.CharField(max_length=32)) # 'cameraAssistant',
-	camera        = models.CharField(max_length=32))
-	lens          = models.CharField(max_length=32))
-	iso           = models.CharField(max_length=32))
-	aperture      = models.CharField(max_length=32))
-	shutter       = models.CharField(max_length=32)) # 'shutterSpeed',
-	camera_motion = models.CharField(max_length=32)) # 'cameraMotion',
-	aspect        = sq.Column(sq.Float)
-	rotate        = model.IntegerField(default=None)
-	#pushin       = sq.Column(sq.Float) # 'pushIn',
-	#fps          = model.IntegerField(default=None)
-	#omit         = model.IntegerField(default=None)
-	comment       = models.CharField(max_length=2048))
-	#path_base    = models.CharField(max_length=256)) # 'filePath_audio',
-	path_base     = models.CharField(max_length=256)) # 'filePath_audio',
+	animator      = m.CharField(max_length=32)
+	lighting_camera = m.CharField(max_length=32) # 'lightingCameraman',
+	camera_assistant = m.CharField(max_length=32) # 'cameraAssistant',
+	camera        = m.CharField(max_length=32)
+	lens          = m.CharField(max_length=32)
+	iso           = m.CharField(max_length=32)
+	aperture      = m.CharField(max_length=32)
+	shutter       = m.CharField(max_length=32) # 'shutterSpeed',
+	camera_motion = m.CharField(max_length=32) # 'cameraMotion',
+	aspect        = m.FloatField()
+	rotate        = m.IntegerField(blank=True)
+	#pushin       = m.FloatField() # 'pushIn',
+	#fps          = m.IntegerField(blank=True)
+	#omit         = m.IntegerField(blank=True)
+	comment       = m.CharField(max_length=2048))
+	#path_base    = m.CharField(max_length=256) # 'filePath_audio',
+	path_base     = m.CharField(max_length=256) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	created       = models.BooleanField( )
-	local_shoot   = models.BooleanField(default=False)
-	local_purged  = models.BooleanField(default=False)
-	moved         = models.BooleanField(default=False)
+	created       = m.BooleanField( )
+	local_shoot   = m.BooleanField(default=False)
+	local_purged  = m.BooleanField(default=False)
+	moved         = m.BooleanField(default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
-	main          = models.BooleanField( )
-	_overrides    = models.CharField(max_length=256), info={'join': ','})
-	tagstr        = models.CharField(max_length=2000, default=None)
+	main          = m.BooleanField( )
+	_overrides    = m.CharField(max_length=256), info={'join': ','})
+	tagstr        = m.CharField(max_length=2000, blank=True)
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 ##	@property
@@ -1108,9 +1108,9 @@ UPDATE Take SET machine='' WHERE machine IS NULL;
 ##class Takeframe(_b.EntityBase, DeclarativeBase):
 ##	__tablename__ =  cap('Takeframe')
 ##
-##	code      = models.CharField(max_length=64))
-##	path_base = models.CharField(max_length=256))
-##	s = models.CharField(max_length=256))
+##	code      = m.CharField(max_length=64))
+##	path_base = m.CharField(max_length=256)
+##	s = m.CharField(max_length=256)
 
 
 # ==============================================================================
@@ -1122,27 +1122,27 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
 
-	step        = models.CharField(max_length=32), nullable=False)
-	status      = models.CharField(max_length=10), nullable=False) # need to count empty, so not nul
+	step        = m.CharField(max_length=32, blank=False)
+	status      = m.CharField(max_length=10, blank=False) # need to count empty, so not nul
 	# todo: is this really unicode
-	usernames   = models.CharField(max_length=128), nullable=False)
-	#comment    = models.CharField(max_length=2560, default=None)
-	#comment_status = models.CharField(max_length=16), nullable=True, default='open')
-	#comment_metadata = sq.Column(sq.PickleType, default=None)
-	start_date  = models.DateField( Time, default=None)
-	due_date    = models.DateField( Time, default=None)
-	duration    = sq.Column(sq.Float, default=None)
-	bid_days    = sq.Column(sq.Float, default=None)
-	remaining   = sq.Column(sq.Float, default=None)
-	duration_str=models.CharField(max_length=32))
-	#estimate_str=models.CharField(max_length=32))
-	worked      = sq.Column(sq.Float, default=None)
-	#progress    = model.IntegerField(default=0)
-	#meta       = sq.Column(sq.PickleType, default=None)
-	#priority   = model.IntegerField(default=None)
-	link_type   = models.CharField(max_length=32))
+	usernames   = m.CharField(max_length=128, blank=False)
+	#comment    = m.CharField(max_length=2560, blank=True)
+	#comment_status = m.CharField(max_length=16), blank=True, default='open')
+	#comment_metadata = sq.Column(sq.PickleType, blank=True)
+	start_date  = m.DateField( Time, blank=True)
+	due_date    = m.DateField( Time, blank=True)
+	duration    = m.FloatField(blank=True)
+	bid_days    = m.FloatField(blank=True)
+	remaining   = m.FloatField(blank=True)
+	duration_str=m.CharField(max_length=32)
+	#estimate_str=m.CharField(max_length=32)
+	worked      = m.FloatField(blank=True)
+	#progress    = m.IntegerField(default=0)
+	#meta       = sq.Column(sq.PickleType, blank=True)
+	#priority   = m.IntegerField(blank=True)
+	link_type   = m.CharField(max_length=32)
 	_thumbnail  = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	_note_count = model.IntegerField(nullable=True, info={'no_events': True})
+	_note_count = m.IntegerField(blank=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@property
@@ -1240,17 +1240,17 @@ result
 """
 ##class TaskStatistics(_b.Base):
 ##
-##	link_type   = models.CharField(max_length=32))
-##	step        = models.CharField(max_length=32), nullable=False)
-##	status      = models.CharField(max_length=10), nullable=False) # need to count empty, so not nul
-##	date        = models.DateField( Time, default=None)
-##	week_day    = model.IntegerField(default=None)
-##	count_step  = model.IntegerField(default=None)
-##	count_status= model.IntegerField(default=None)
-##	change_week = model.IntegerField(default=None)
-##	change_month = model.IntegerField(default=None)
-##	frames      = model.IntegerField(default=None)
-##	snapshot    = models.CharField(max_length=32))
+##	link_type   = m.CharField(max_length=32)
+##	step        = m.CharField(max_length=32, blank=False)
+##	status      = m.CharField(max_length=10, blank=False) # need to count empty, so not nul
+##	date        = m.DateField( Time, blank=True)
+##	week_day    = m.IntegerField(blank=True)
+##	count_step  = m.IntegerField(blank=True)
+##	count_status= m.IntegerField(blank=True)
+##	change_week = m.IntegerField(blank=True)
+##	change_month = m.IntegerField(blank=True)
+##	frames      = m.IntegerField(blank=True)
+##	snapshot    = m.CharField(max_length=32)
 ##
 ##	@sq.orm.validates('link_type','step','status','date')
 ##	def _validate_asset(self, key, value):
@@ -1267,7 +1267,7 @@ result
 
 class Tag(_b.Base, DeclarativeBase):
 	__tablename__ =  cap('Tag')
-	code = models.CharField(max_length=256, default=None)
+	code = m.CharField(max_length=256, blank=True)
 
 
 # ==============================================================================
@@ -1280,27 +1280,27 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	__tablename__ =  cap('Movie')
 	_force_sequence = True
 
-	step       = models.CharField(max_length=32), info={'no_events': True})
-	status     = models.CharField(max_length=32))
-	link_type  = models.CharField(max_length=32), info={'no_events': True})
-	file_date  = models.DateField( Time)
-	file_exists= models.BooleanField( )
-	age        = model.IntegerField(info={'no_events': True})
-	path_root  = models.CharField(max_length=64))
-	path_base  = models.CharField(max_length=256))
-	size_bytes = model.IntegerField(default=None) # long enough?
-	_info      = models.CharField(max_length=9999), info={'no_events': True})
-	info_date  = models.DateField( Time, info={'no_events': True})
+	step       = m.CharField(max_length=32), info={'no_events': True})
+	status     = m.CharField(max_length=32)
+	link_type  = m.CharField(max_length=32), info={'no_events': True})
+	file_date  = m.DateField(blank=True)
+	file_exists= m.BooleanField( )
+	age        = m.IntegerField(info={'no_events': True})
+	path_root  = m.CharField(max_length=64))
+	path_base  = m.CharField(max_length=256)
+	size_bytes = m.IntegerField(blank=True) # long enough?
+	_info      = m.CharField(max_length=9999), info={'no_events': True})
+	info_date  = m.DateField( Time, info={'no_events': True})
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
-	version_id = model.IntegerField(sq.ForeignKey('Version.id'))
+	version_id = m.IntegerField(sq.ForeignKey('Version.id'))
 	version    = sq.relationship("Version",
 	                             backref=sq.backref("movie", uselist=False))
 
-	width      = model.IntegerField(default=None)
-	height     = model.IntegerField(default=None)
-	ratio      = models.CharField(max_length=16))
-	khz        = models.CharField(max_length=16))
+	width      = m.IntegerField(blank=True)
+	height     = m.IntegerField(blank=True)
+	ratio      = m.CharField(max_length=16))
+	khz        = m.CharField(max_length=16))
 
 	@property
 	def size(self):
@@ -1317,29 +1317,29 @@ class Movie(_b.EntityBase, DeclarativeBase,
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
 
-	path_root  = models.CharField(max_length=64))
-	path_base = models.CharField(max_length=256))
-	type      = models.CharField(max_length=16), nullable=False)
-	start     = model.IntegerField(default=None)
-	end       = model.IntegerField(default=None)
-	length    = model.IntegerField(default=None)
-	padding   = model.IntegerField(default=None)
+	path_root  = m.CharField(max_length=64))
+	path_base = m.CharField(max_length=256)
+	type      = m.CharField(max_length=16, blank=False)
+	start     = m.IntegerField(blank=True)
+	end       = m.IntegerField(blank=True)
+	length    = m.IntegerField(blank=True)
+	padding   = m.IntegerField(blank=True)
 
-	#step      = models.CharField(max_length=8))
-	status    = models.CharField(max_length=16))
+	#step      = m.CharField(max_length=8))
+	status    = m.CharField(max_length=16))
 
-	oldest    = models.DateField( Time)
-	newest    = models.DateField( Time)
-	workdays      = model.IntegerField(default=None)
-	#checked   = models.DateField( Time)
-	#changed   = models.DateField( Time)
-	age_difference= model.IntegerField(default=None) # timedelta
+	oldest    = m.DateField(blank=True)
+	newest    = m.DateField(blank=True)
+	workdays      = m.IntegerField(blank=True)
+	#checked   = m.DateField(blank=True)
+	#changed   = m.DateField(blank=True)
+	age_difference= m.IntegerField(blank=True) # timedelta
 
-	size      = model.IntegerField(default=None)
-	path_full = models.CharField(max_length=256))
+	size      = m.IntegerField(blank=True)
+	path_full = m.CharField(max_length=256)
 
-	missing_frameranges = models.CharField(max_length=2048))
-	_errors         = models.CharField(max_length=512), info={'join': '\n'})
+	missing_frameranges = m.CharField(max_length=2048))
+	_errors         = m.CharField(max_length=512), info={'join': '\n'})
 
 
 # Shot > MattePaint > Media
@@ -1348,34 +1348,34 @@ class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 Shot.media = sq.orm.relationship(cap('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
 Media.shot = sq.orm.relationship(cap('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
-Media.shot_id = model.IntegerField(sq.ForeignKey(cap('Shot.id')))
+Media.shot_id = m.IntegerField(sq.ForeignKey(cap('Shot.id')))
 
 Version.media = sq.orm.relationship(cap('Media'),
                                     back_populates='version',
                                     lazy=_config.lazy_load['Version.media'],
                                     cascade='delete')
 Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
-Media.version_id = model.IntegerField(sq.ForeignKey(cap('Version.id')))
+Media.version_id = m.IntegerField(sq.ForeignKey(cap('Version.id')))
 
 
 
 
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
-	entity_type     = models.CharField(max_length=16), nullable=False)
-	projectname     = models.CharField(max_length=256), nullable=False)
-	code            = models.CharField(max_length=256), nullable=False)
-	entity_id       = model.IntegerField(nullable=False)
-	data            = sq.Column(sq.PickleType, default=None)
+	entity_type     = m.CharField(max_length=16, blank=False)
+	projectname     = m.CharField(max_length=256, blank=False)
+	code            = m.CharField(max_length=256, blank=False)
+	entity_id       = m.IntegerField(nullable=False)
+	data            = sq.Column(sq.PickleType, blank=True)
 
 
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
-	code  = models.CharField(max_length=256), nullable=False)
-	name  = models.CharField(max_length=256), nullable=False)
-	group = models.CharField(max_length=64))
-	text  = models.CharField(max_length=2048))
+	code  = m.CharField(max_length=256, blank=False)
+	name  = m.CharField(max_length=256, blank=False)
+	group = m.CharField(max_length=64))
+	text  = m.CharField(max_length=2048))
 	data  = sq.Column(sq.PickleType)
 
 
@@ -1421,15 +1421,15 @@ def __relations():pass
 # Version/Shot
 Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
 Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
-Version.shot_id = model.IntegerField(sq.ForeignKey(cap('Shot.id')))
+Version.shot_id = m.IntegerField(sq.ForeignKey(cap('Shot.id')))
 # Version/Sequence
 Sequence.versions = sq.orm.relationship(cap('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
 Version.sequence = sq.orm.relationship(cap('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
-Version.sequence_id = model.IntegerField(sq.ForeignKey(cap('Sequence.id')))
+Version.sequence_id = m.IntegerField(sq.ForeignKey(cap('Sequence.id')))
 # Version/Take
 Take.versions = sq.orm.relationship(cap('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
 Version.take  = sq.orm.relationship(cap('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
-Version.take_id = model.IntegerField(sq.ForeignKey(cap('Take.id')))
+Version.take_id = m.IntegerField(sq.ForeignKey(cap('Take.id')))
 
 #sqh.setup_one_to_many(Take,  Version)
 
@@ -1488,7 +1488,7 @@ Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset_id = model.IntegerField(sq.ForeignKey(cap('Asset.id')))
+Assetfile.asset_id = m.IntegerField(sq.ForeignKey(cap('Asset.id')))
 
 
 
@@ -1500,7 +1500,7 @@ Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
                                          back_populates='files',
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
                                          lazy=True)
-Assetfile.sequence_id = model.IntegerField(sq.ForeignKey(cap('Sequence.id')))
+Assetfile.sequence_id = m.IntegerField(sq.ForeignKey(cap('Sequence.id')))
 
 
 # Gallery > Shot
@@ -1511,7 +1511,7 @@ Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      back_populates='files',
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=True)
-Assetfile.shot_id = model.IntegerField(sq.ForeignKey(cap('Shot.id')))
+Assetfile.shot_id = m.IntegerField(sq.ForeignKey(cap('Shot.id')))
 
 
 # ------------------------------------------------------------------------------
@@ -1523,7 +1523,7 @@ for table in TASKABLE_ENTITIES:
 	Name = cap(table.__tablename__)
 	name = table.__tablename__.lower()
 	table.tasks = sq.orm.relationship(cap('Task'), back_populates=name, lazy='select')
-	setattr(Task, name+'_id', model.IntegerField(sq.ForeignKey(Name+'.id')))
+	setattr(Task, name+'_id', m.IntegerField(sq.ForeignKey(Name+'.id')))
 	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy='select'))
 del(Name, name, table)
 

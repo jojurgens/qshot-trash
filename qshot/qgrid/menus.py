@@ -229,10 +229,10 @@ class ViewMenu(BaseMenu):
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 
 		if QCONFIG.debug['show_menu_labels']:
-			makeAction(self, 'm-7133')
+			qth.makeAction(self, 'm-7133')
 
 		if 'qshot-dev' in __file__:
-			makeAction(self, 'debug',
+			qth.makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
 			menu = DebugMenu(self)
@@ -245,7 +245,7 @@ class ViewMenu(BaseMenu):
 		menu.setTearOffEnabled(True)
 		self.addAction(menu.menuAction())
 
-		makeAction(self, "Drag'n Drop...",
+		qth.makeAction(self, "Drag'n Drop...",
 		           lambda: self.showDragnDropOptions(),
 		           qicons.icons.hand)
 
@@ -616,4 +616,4 @@ class DebugMenu(QtGui.QMenu):
 
 	def makeAction2(self, parent, *args, **kwargs):
 		self.__debug('')
-		return makeAction(parent, *args, **kwargs)
+		return qth.makeAction(parent, *args, **kwargs)

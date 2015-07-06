@@ -71,6 +71,8 @@ def create(firstname, lastname='', code='', assert_unique=True, commit=True, **k
 	return entity
 
 
+
+
 ##	shortname = firstname.lower()
 ##	if U.find(U.shortname==shortname):
 ##		shortname += '.'+lastname[0].lower()
