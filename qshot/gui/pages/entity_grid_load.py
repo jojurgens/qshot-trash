@@ -175,18 +175,10 @@ class GridLoader(object):
 			tm = time.time()
 
 		#-----------------------------------------------------------------------
-		# get tasks right away if sorting by tasks
-		# Tasks are USUALLY loaded after main entity data, but if user is
-		# sorting or grouping by a task column, we need it right away
-		# 2.3 > 2.4
-		def instaLoadTasks():
-			grouping, sorting = parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
-			if grouping and any([c.startswith('task') for c in grouping['columns']]):
-				return True
 
-		if instaLoadTasks():
+		if self._instaLoadTasks():
 			self.__debug('fetch tasks right away; sorting by '+\
-		                  parent.model().modelSortConfig['name'].split(':')[-1])
+		                  self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
@@ -220,7 +212,7 @@ class GridLoader(object):
 
 			#if not INSTALOAD_TASKS:
 
-			if not instaLoadTasks():
+			if not self._instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
 				                                 caller='Grid._loadProgressively')
@@ -248,6 +240,21 @@ class GridLoader(object):
 			self._loadlog(koj30+'thumbnails: %s' % round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3))
 			self._loadlog(koj30+'TOTAL: %s' % round(time.time()-TM, 3))
 
+
+
+
+	def _instaLoadTasks(self):
+		"""	Get tasks right away if sorting by tasks
+		Tasks are USUALLY loaded after main entity data, but if user is
+		sorting or grouping by a task column, we need it right away"""
+		#grouping, sorting = self.parent.CONTROLLER.grouping(), "parent.CONTROLLER.sorting()"
+		grouping = self.parent.CONTROLLER._grouping
+		if grouping:
+			if isinstance(grouping, basestring):
+				return grouping.startswith('task')
+			else:
+				return any([c.startswith('task') for c in grouping['columns']])
+		return False
 
 	def _loadProgressively__versions(self, entity_list, inject):
 		parent = self.parent
