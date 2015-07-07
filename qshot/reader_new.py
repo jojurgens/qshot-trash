@@ -43,7 +43,6 @@ NO_VALUE = qshot.NO_VALUE
 LOAD_COLUMNS = {
     'Version': {
         'main': ['Version.id',
-                 'Version.project_id', # could inject it, but fuckit
                  'Version.shot_id',
                  'Version.code',
                  'Version.step',
@@ -53,7 +52,15 @@ LOAD_COLUMNS = {
                  'Version._thumbnail',
                  'Version.missing_frameranges',
                  'Version.size',
-                 'Version.length']
+                 'Version.length',
+
+                 # some more, to make Shots work and all. Fix later
+
+                 'Version.project_id', # could inject it, but fuckit
+                 'Version.path_root',
+                 'Version.path_base',
+                 'Version._filetypes'
+                 ]
     }
 }
 if CONFIG.VERSIONS_IN_SHOTLIST:
@@ -96,10 +103,9 @@ def add_master_version_to_shot(entities, step,
 
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
-	result = find('Version',
-	              column_names = columns,
-	              **fancyfind_args)
-	versions = result.execute(True, caller)
+
+	elist = find('Version', column_names = columns, **fancyfind_args)
+	versions = elist.execute(True, caller)
 
 ##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
 ##	more_than_one_version_for_shot = {}
@@ -226,18 +232,17 @@ def __speedtest_debug_version_query(fancyfind_args):
              round(tm_all1, 4), round(tm_all2, 4))
 
 
-def find_versions(project=None, sequences=None, linked=None, text_search='',
+def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
                   layer = '', status='',  step='', conditions=None, uid=None):
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
+	if linked:
+		raise Exception('linked')
 
-	if 1:
 		tm = time.time()
-		versions_new = api_version.find(extract=True, fancy_execute=True, **locals())
-		versions_new = versions_new.execute(True)
-		tm_new = round(time.time()-tm, 3)
-
-		versions = versions_new
+	versions = api_version.find(**locals())
+	#versions.execute(True)
+	#tm_new = round(time.time()-tm, 3)
 
 		# add some shot data
 		# if we're filtering by shot related data, this could be optimized even
@@ -259,13 +264,8 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 				for v in versions:
 					v['shot'] = None
 
-	if CONFIG.IS_DEV:
-		versions = map(summary.get_version_summary2, versions)
-	else:
-		try:
-			versions = map(summary.get_version_summary2, versions)
-		except:
-			pass
+	for v in versions:
+		summary.get_version_summary2(v)
 	return versions
 
 

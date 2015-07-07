@@ -147,7 +147,7 @@ class GridLoader(object):
 		if entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
 		   and self.length(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
 			INSTALOAD_VERSIONS = True
-			self._loadProgressively__versions(entity_list, False)
+			self._loadProgressively__versions(entity_list, False, time_load)
 			tm = time.time()
 
 		#-----------------------------------------------------------------------
@@ -230,16 +230,18 @@ class GridLoader(object):
 				return any([c.startswith('task') for c in grouping['columns']])
 		return False
 
-	def _loadProgressively__versions(self, entity_list, inject):
+	def _loadProgressively__versions(self, entity_list, inject, time_load):
 		parent = self.parent
 		self._loadlog('')
-		# add versions
-		#versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step)
-		import qshot.reader_new as reader
-		columns = reader.LOAD_COLUMNS['Version']['main']
-		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
-		                                             columns = columns,
-		                                             inject = False)
+		tm = time.time()
+		columns = read3.LOAD_COLUMNS['Version']['main']
+##		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
+##	                                         columns = columns,
+##	                                         inject = False)
+		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+		                                            inject = False,
+		                                            inject_thumbnail = False,
+		                                            columns = columns)
 		if not versions:
 			return
 
@@ -251,7 +253,7 @@ class GridLoader(object):
 
 		if self.projectname=='knutsen'\
 		   and all([x is None for x in versions.values()]):
-			versions # bug 387
+			versions # breakpoint 2015-07-06 - # bug 387
 
 		if inject:
 			thumbnails = []
@@ -270,9 +272,14 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					# this is where the shit gets silly (makes more sense in 2.3)
+					import qshot.api
+					if qshot.api.RETURN_TYPE==1:
+						# With old style api, version is a dict
 					for k, v in version.items():
 						shots_by_id[shot_id]['Version>'+k] = v
+					else:
+						for c in version._columns:
+							shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
 					if version['_thumbnail']:

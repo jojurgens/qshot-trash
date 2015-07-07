@@ -3,8 +3,8 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 import qshot.sql.model as m
 from qshot.api._base import m, sqh, resolve
-import qshot.api.query as api_query
 import qshot.api.find as api_find
+import qshot.api.query as api_query
 import qshot._config as CONFIG
 
 def find(conditions = None,
@@ -52,9 +52,10 @@ def find(conditions = None,
 	q = queryset.query
 
 	if linked:
+		raise Exception('linked')
 		# This is just way too hacky and makes quries much slower, so we'll fix it
 		# soon enough. Get ALL matching shots when filtering by shot tasks
-			shots_new = api_find.fancyfind('Shot',
+		shots_new = api_find.find('Shot',
 			                           project_id = project_id,
 			                           columns = [m.Shot.id],
 			                           sequences = sequences,
@@ -113,32 +114,10 @@ def find(conditions = None,
 ##		q = q.filter(*binary_expressions)
 
 	queryset.query = q
-	#queryset.print_()
-	if fancy_execute:
-		return api_find.QueryResult2(queryset, initial_args, columns,
-		                             load_id, False)
+	entlist = qshot.api.find._do_return('Version', queryset, initial_args,
+	                                 columns, load_id, extract_thumbnails=False)
+	return entlist
 
-	if ARGS['extract']:
-		print Exception('API Deprecation Error: 38393')
-		return [t.extract() for t in queryset.query.all()]
-	elif ARGS['execute']:
-		raise Exception('API Deprecation Error: 233301')
-		return queryset.all()
-	else:
-		raise Exception('API Deprecation Error: 989898')
-		return queryset
-
-
-##	#sqh.print_query(versions)
-##	versions = [v.extract() for v in query.all()]
-##	prinxt 'VERSION QUERY',round(time.time()-tm, 4)
-##	tm = time.time()
-##
-##	for v in versions:
-##		_add_version_data(v)
-##	prinxt 'DO SHITBANG',round(time.time()-tm, 4),'\n'
-##
-##	return versions
 
 def _add_version_data(v):
 	from qshot.lib.qpath import pathstr

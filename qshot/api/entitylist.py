@@ -161,20 +161,7 @@ class ShotList(EntityList, _TaskMixin):
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
-##	def fetch_master_versions(self, step, all_columns = True,
-##	                          inject=True, inject_thumbnail=None):
-##		import qshot.reader_new as rd
-##		versions = rd.add_master_version_to_shot(self.raw, step,
-##		                                         all_columns = all_columns,
-##		                                         inject = inject,
-##		                                         inject_thumbnail = inject_thumbnail,
-##		                                         caller = 'ShotQueryResult.fetch_master_versions')
-##		return versions
-
 	def fetch_versions(self):
-##		versions = api_find.find('Version',
-##	                     step = step,
-##	                     shot_id = [s['id'] for s in self.shit]])
 		versions = api_find.find('Version',
 		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
 		versions_by_shot = {}
@@ -191,12 +178,6 @@ class ShotList(EntityList, _TaskMixin):
 	                          caller = ''):
 		caller += 'ShotQueryResult.fetch_master_versions > '
 		import qshot.reader_new as read
-		reload(read)
-##		if columns is None:
-##			columns = True
-##		elif columns not in (1,0,True,False):
-##			raise qshot.ArgumentError('column fanciness not implemented')
-
 		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
