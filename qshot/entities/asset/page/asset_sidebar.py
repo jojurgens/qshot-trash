@@ -319,11 +319,12 @@ def _get_things_from_db(column, projectname, asset_types=None):
 		tagstrs = sqh.execute(query)
 		tags = {}
 		for entry in tagstrs:
-			tgs = entry['tagstr'].split('#')
-			#if tgs:
-			for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
-				tags.setdefault(t, [])
-				tags[t].append(entry['id'])
+			if entry['tagstr']:
+				tgs = entry['tagstr'].split('#')
+				#if tgs:
+				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+					tags.setdefault(t, [])
+					tags[t].append(entry['id'])
 		values = []
 		for t, ids in tags.items():
 			values.append({'count': len(ids), 'value': t})
