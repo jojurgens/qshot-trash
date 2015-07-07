@@ -290,7 +290,10 @@ class TagCell(qshot.qgrid.data.Cell):
 
 
 def afterDelegateChangeTags(view, tags):
-	box = view.topLevelWidget().current_page().sidebar.boxes['tags']
+	boxes = view.topLevelWidget().current_page().sidebar.boxes
+	if 'tags' not in boxes:
+		return
+	box = boxes['tags']
 	currentTags = box.listWidget.values
 	currentTagsLen = len(currentTags)
 	#if any([t not in currentTags for t in tags]):
@@ -310,7 +313,7 @@ class TagColumn(qshot.qgrid.columns.Column):
 	    'cellClass': TagCell, # defined below
 	    'cellDelegateClass': qshot.qgrid.delegates.TagDelegate,
 	    'editable': True,
-	    'singleClick': True,
+	    'singleClick': False, # aaaahhhrrrgggghhh
 	    #'cellContextMenu': 123, # defined below,
 	    #'showMenuOnDoubleClick': None,
 	    'width': 80,
