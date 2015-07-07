@@ -37,27 +37,7 @@ if 1:
 		caller += 'reader.GET_FUCKSHIT > '
 
 		if entity_type == 'Config':
-			from qshot.api.db import execute
-			query = 'SELECT * FROM Config WHERE retired=0'
-			predicates = ''
-			if filters and filters.get('text'):
-				if filters['column']:
-					predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
-				else:
-					predicates = []
-					for k in ('projectname','category','code','description','value'):
-						predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
-					#query += ' OR '.join(predicates)
-			if predicates:
-				query += ' AND ' +  ' OR '.join(predicates)
-
-			data = execute(query)
-			for d in data:
-				d['entity_type'] = 'Config'
-			if loadObject:
-				loadObject.did_query_ding_dong('reader2.GET_FUCKSHIT config',
-				                               query=query, data=data)
-			return data
+			return get_dbconfig(filters, loadObject)
 
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
@@ -83,30 +63,28 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
-			                               step = step,
-			                               caller = caller,
-			                               #LOAD_ID = LOAD_ID,
-			                               **filters)
+			                          step = step,
+			                          caller = caller,
+			                          #LOAD_ID = LOAD_ID,
+			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api_find.fancyfind('Sequence', filters,
 			                            projectname=projectname)
-			result._SHITFUCK_ITER_HACK = True
 			result.execute(True, caller)
-			_fetch_linked_tasks('Sequence', result, inject=True,
-			                    caller='GET_FUCKSHIT (Sequence)')
+
 		# TAKE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
 
 		# VERSION
 		elif entity_type=='Version':
-			result = read3.find_versions(project=projectname, **filters)
+			result = read3.READ_find_versions(project=projectname, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
-			import qshot.entities.project.find as ents_project
-			result = ents_project.find(filters)
+			import qshot.entities.project.find as project_find
+			result = project_find.find(filters)
 
 		# TASK
 		elif entity_type=='Task':
@@ -115,8 +93,7 @@ if 1:
 		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
-			result_api = api_gallery.find(**filters)
-			return result_api
+			result = api_gallery.find(**filters)
 
 		# ASSETFILE
 		elif entity_type=='Movie':
@@ -141,7 +118,28 @@ if 1:
 						e[k] = v.replace('\\','/')
 		return result
 
+def get_dbconfig(filters, loadObject):
+	from qshot.api.db import execute
+	query = 'SELECT * FROM Config WHERE retired=0'
+	predicates = ''
+	if filters and filters.get('text'):
+		if filters['column']:
+			predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
+		else:
+			predicates = []
+			for k in ('projectname','category','code','description','value'):
+				predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
+			#query += ' OR '.join(predicates)
+	if predicates:
+		query += ' AND ' +  ' OR '.join(predicates)
 
+	data = execute(query)
+	for d in data:
+		d['entity_type'] = 'Config'
+	if loadObject:
+		loadObject.did_query_ding_dong('reader2.GET_FUCKSHIT config',
+		                               query=query, data=data)
+	return data
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller=''):
