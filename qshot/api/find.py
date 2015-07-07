@@ -122,19 +122,7 @@ def find(entity_type,
 	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
-
-	import qshot.api as _api_init
-	if _api_init.RETURN_TYPE == 2:
-		import qshot.api.entitylist as ent
-		queryresult_class = ent._get_class(entity_type)
-	else:
-		if entity_type == 'Shot':
-			import qshot.api.shot as api_shot
-			queryresult_class = api_shot.ShotQueryResult
-		else:
-			queryresult_class = QueryResult2
-
-	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
+	return _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
@@ -234,6 +222,20 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 				print sqlalchemy.__version__
 	return queryset
 
+
+def _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails):
+	import qshot.api as _api_init
+	if _api_init.RETURN_TYPE == 2:
+		import qshot.api.entitylist as ent
+		queryresult_class = ent._get_class(entity_type)
+	else:
+		if entity_type == 'Shot':
+			import qshot.api.shot as api_shot
+			queryresult_class = api_shot.ShotQueryResult
+		else:
+			queryresult_class = QueryResult2
+
+	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 from UserList import UserList
 import qshot
