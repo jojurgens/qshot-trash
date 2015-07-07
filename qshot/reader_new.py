@@ -233,36 +233,36 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 
 def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
-                  layer = '', status='',  step='', conditions=None, uid=None):
+                       layer = '', status='',  step='', conditions=None, uid=None):
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 	if linked:
 		raise Exception('linked')
 
-		tm = time.time()
+	tm = time.time()
 	versions = api_version.find(**locals())
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
 
-		# add some shot data
-		# if we're filtering by shot related data, this could be optimized even
-		# more, since we'll be asking for the same shots twice
-		if versions:
-			shot_ids = [v['shot_id'] for v in versions]
-			if shot_ids:
-				shot_ids = ','.join(map(str, set(shot_ids)))
-				tm = time.time()
-				shots_on_versions = api_find.execute_query(
-					'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
-				print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
-				shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
-				for v in versions:
-					#if v['shot_id'] in shots_on_versions:
-					v['shot'] = shots_on_versions.get(v['shot_id'])
-					v['shot']['entity_type'] = 'Shot'
-			else:
-				for v in versions:
-					v['shot'] = None
+	# add some shot data
+	# if we're filtering by shot related data, this could be optimized even
+	# more, since we'll be asking for the same shots twice
+	if versions:
+		shot_ids = [v['shot_id'] for v in versions]
+		if shot_ids:
+			shot_ids = ','.join(map(str, set(shot_ids)))
+			tm = time.time()
+			shots_on_versions = api_find.execute_query(
+		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
+			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
+			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
+			for v in versions:
+				#if v['shot_id'] in shots_on_versions:
+				v['shot'] = shots_on_versions.get(v['shot_id'])
+				v['shot']['entity_type'] = 'Shot'
+		else:
+			for v in versions:
+				v['shot'] = None
 
 	for v in versions:
 		summary.get_version_summary2(v)

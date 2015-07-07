@@ -197,6 +197,7 @@ class ShotList(EntityList, _TaskMixin):
 
 class MovieEntity(Entity):
 	entity_type = 'Movie'
+
 	@property
 	def info(self):
 		if self._info:

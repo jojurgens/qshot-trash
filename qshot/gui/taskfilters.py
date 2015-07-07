@@ -270,10 +270,6 @@ class TaskFilters(QtGui.QWidget):
 						             operator = clause['operator'])
 
 
-
-
-
-
 class _ClearButton(QtGui.QPushButton):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._ClearButton')
 	def __init__(self, parent):

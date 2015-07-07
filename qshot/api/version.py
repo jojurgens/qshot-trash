@@ -56,14 +56,14 @@ def find(conditions = None,
 		# This is just way too hacky and makes quries much slower, so we'll fix it
 		# soon enough. Get ALL matching shots when filtering by shot tasks
 		shots_new = api_find.find('Shot',
-			                           project_id = project_id,
-			                           columns = [m.Shot.id],
-			                           sequences = sequences,
-			                           linked = linked)
-			tm = time.time()
-			shots_new.execute(True)
-			shot_ids = [s['id'] for s in shots_new.raw]
-			tm_new = round(time.time()-tm, 3)
+	                               project_id = project_id,
+	                               columns = [m.Shot.id],
+	                               sequences = sequences,
+	                               linked = linked)
+		tm = time.time()
+		shots_new.execute(True)
+		shot_ids = [s['id'] for s in shots_new.raw]
+		tm_new = round(time.time()-tm, 3)
 		q = q.filter(m.Version.shot_id.in_(shot_ids))
 
 	elif sequences:

@@ -9,14 +9,8 @@ from qshot.gui.splashscreen import SPLASH
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-LOAD_LOGGING = False
 
-
-def listlength(data):
-	if isinstance(data, list):
-		return len(data)
-	else:
-		return len(data.raw) # query iter
+LOAD_LOGGING = True
 
 
 class GridLoader(object):
@@ -59,9 +53,9 @@ class GridLoader(object):
 			self._current_filters = filters
 
 		self._beforeLoad(clear=clear,
-		                  maintain_selection=maintain_selection,
-		                  clear_subtabs=clear_subtabs,
-		                  new_rows=select_rows)
+		                 maintain_selection=maintain_selection,
+		                 clear_subtabs=clear_subtabs,
+		                 new_rows=select_rows)
 		#self.current_load_id = time.time()
 
 		if CONFIG.debug['print_query_timing']:
@@ -81,8 +75,8 @@ class GridLoader(object):
 
 		else:
 			tm = time.time()
-			entity_list2 = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
-
+			entity_list = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
+			entity_list2 = extract_entitylist(entity_list)
 			if entity_list2 == 'FUCK OFF': # take hack
 				raise Exception('breakpoint 2015-07-06')
 
@@ -91,25 +85,25 @@ class GridLoader(object):
 				                          gridLoader=self, entity_list2=entity_list2)
 
 			tm, xx, msg = self._printTiming('Grid.load: fetched %i %ss'
-			            % (listlength(entity_list2), self.pageType.lower()), tm)
+			            % (len(entity_list2), self.pageType.lower()), tm)
 			self._loadlog(msg)
 
 			# Load search results in grid
 			self._afterLoad(entity_list2,
-			                     caller='Grid.load',
-			                     emit_selection_changed=emit_selection_changed)
+			                caller='Grid.load',
+			                emit_selection_changed=emit_selection_changed)
 
 			tm, xx, msg = self._printTiming('Grid.load: loaded %i %ss'
-			            % (listlength(entity_list2), self.pageType.lower()), tm)
+			            % (len(entity_list2), self.pageType.lower()), tm)
 			self._loadlog(msg)
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
-	                        caller=''):
+	                        caller='', loadObject=None):
 		self.__debug("LOAD PROGRESSIVE")
 		parent = self.parent
-##		print '\n','*'*80
-##		print '_loadProgressively', entity_type
+
+
 		INSTALOAD_VERSIONS = False
 		INSTALOAD_TASKS = False
 
@@ -117,19 +111,19 @@ class GridLoader(object):
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 
 		tm = TM = time.time()
-		time_load = 0
-		time_build = 0
-		shot = 1
+		time_load, time_build, shot = 0, 0, 1
+
 		caller += 'Grid._loadProgressively > '
 		try:
 			reader_call_balooba = 'loadprog %s %s' % (entity_type,
 			                                  ','.join([x['code'] for x in filters['sequences']]))
+			print 'breakpoint 2015-07-06'
 		except:
 			reader_call_balooba = 'loadprog %s ' % entity_type
 		entity_list = self.GET_FUCKSHIT(filters,
-		                                joinedload=qshot.NO_VALUE_WHY,
 		                                caller=caller,
 										reader_call_balooba=reader_call_balooba)
+		entity_list = extract_entitylist(entity_list)
 
 		tm, time_load, message = self._printTiming(
 	                          '202: fetched %i {0}s'.format(entity_type.lower())
@@ -158,19 +152,21 @@ class GridLoader(object):
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
-				if LOAD_LOGGING:
-					tm, time_load, message = self._printTiming(
-					    'fetched %i tasks' % len(tasks), tm, time_load=time_load)
+
+				tm, time_load, message = self._printTiming(
+			        'fetched %i tasks (none-deferred)' % len(tasks), tm, time_load=time_load)
+				self._loadlog(message)
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
+					#raise Exception('not supposed to happen 2015-07-06')
 					e['tasks'] =  'deferred_load'
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
 
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
-		                     emit_selection_changed=emit_selection_changed)
+		                emit_selection_changed=emit_selection_changed)
 
 		tm, time_build, message = self._printTiming('build %i rows'
 		                    % self.length(entity_list), tm, time_build=time_build)
@@ -275,8 +271,8 @@ class GridLoader(object):
 					import qshot.api
 					if qshot.api.RETURN_TYPE==1:
 						# With old style api, version is a dict
-					for k, v in version.items():
-						shots_by_id[shot_id]['Version>'+k] = v
+						for k, v in version.items():
+							shots_by_id[shot_id]['Version>'+k] = v
 					else:
 						for c in version._columns:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
@@ -293,7 +289,6 @@ class GridLoader(object):
 ##			tm, time_build, message = self._printTiming(
 ##		        'inject %i versions'  % len(versions), tm, time_build=time_build)
 ##			self.__info(message)
-##		return time_load
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
@@ -316,7 +311,6 @@ class GridLoader(object):
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
 		                                  self.projectname,
 		                                  filters,
-		                                  joinedload,
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
 		                                  #LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
@@ -337,9 +331,9 @@ class GridLoader(object):
 	           SECRET_ARGUMENT = '',
 	           limit = CONFIG.TASK_TOTAL):
 		"""
-		:param bool clear: Clear grid before reloading. Default ``False``.
-		:param list filters: Usually none, then we use ``self._current_filters``.
-		:param list force_load: Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param bool clear:       Clear grid before reloading. Default ``False``.
+		:param list filters:     Usually none, then we use ``self._current_filters``.
+		:param list force_load:  Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
 		:param list include_ids: List of ids for shit that MUST be loaded. Useful if change excludes filters haha
 		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
 		:param bool emit_selection_changed: Force updating subtabs and such
@@ -355,7 +349,6 @@ class GridLoader(object):
 		if filters==qshot.NO_VALUE:
 			filters
 		# _current_filters isnt set on Note page
-
 
 		if not filters or filters==qshot.NO_VALUE and self.entityList:
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
@@ -406,9 +399,13 @@ class GridLoader(object):
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
 	               emit_selection_changed=False, caller='?'):
 		message =  ('%s._afterLoad() - %s entities; called from %s' \
-		            % (self.__class__.__name__, listlength(entitylist), caller))
+		            % (self.__class__.__name__, len(entitylist), caller))
 		self._loadlog2(message)
 		parent = self.parent
+
+		""" REALLY not sure about whether to keep EntityList.
+		This most likely will fail somewhere, hoho"""
+		entitylist = extract_entitylist(entitylist)
 
 		parent.view().setEnabled(True)
 
@@ -454,12 +451,12 @@ class GridLoader(object):
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView')
 		self.__debug2014__ID_DATA___afterLoad = id(entitylist)
 		parent.CONTROLLER.updateView(entitylist,
-		                           emit_layout_changed = True,
-		                           inject = inject)
+		                             emit_layout_changed = True,
+		                             inject = inject)
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
 
-##		if self.entityList is not parent.CONTROLLER.sourceData():
-##			print 'WARNING 9856: Controller data mismatch'
+		if self.entityList is not parent.CONTROLLER.sourceData():
+			print 'WARNING 9856: Controller data mismatch'
 
 ##		tm, xx = parent._print_timing('2 - Grid._afterLoad - called controller.updateView', tm)
 
@@ -482,12 +479,11 @@ class GridLoader(object):
 		#if PROCESS_EVENTS:
 		self.__debug('Grid._afterLoad > processEvents start')
 		tm = time.time()
-		#print 'PROCESS EVENTS <start>',
+		print 'data_loaded processEvents <start>',
 		QtGui.QApplication.processEvents()
-		#print '<end>'
 		self.__debug('Grid._afterLoad > processEvents done')
-		if CONFIG.FANCY_PRINT:
-			print 'data_loaded processEvents', round(time.time()-tm, 3)
+		#if CONFIG.FANCY_PRINT:
+		print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._printTiming('5 - Grid._afterLoad - LOADED %s %s'\
 		                                    %(self.length(entitylist), self.pageType.lower()), tm)
@@ -534,10 +530,10 @@ class GridLoader(object):
 		else:
 			return len(entity_list._raw) # query iter
 
-
-##	def iter(self, entity_list=None):
-##		entity_list = entity_list or self.ENTITY_LIST2
-##		if isinstance(entity_list, list):
-##			return iter(entity_list)
-##		else:
-##			return iter(entity_list._raw) # query iter
+def extract_entitylist(entitylist):
+	if 'entitylist' in str(type(entitylist)):
+		extract = []
+		for i, x in enumerate(entitylist):
+			extract.append(x.__dict__)
+		return extract
+	return entitylist

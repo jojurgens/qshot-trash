@@ -353,16 +353,11 @@ class EntityList(_List_BaseClass, _basebase):
 ##		raw = self._iter_or_len_or_fuck(True)
 ##		return len(raw)
 
-##	@property
-##	def data(self):
-##		if self._raw is None:
-##			if getattr(self, '_expired', None):
-##				raise QueryError('Query has expired')
-##			if self._config['auto_execute']:
-##				self.execute()
-##			else:
-##				raise QueryError('Query has not been executed')
-##		return self._raw
+	@property
+	def data(self):
+		if self._raw is None:
+			raw = self._iter_or_len_or_fuck()
+		return self._raw
 
 	def _iter_or_len_or_fuck(self, force=False):
 		if self._raw is None:
