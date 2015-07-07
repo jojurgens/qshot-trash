@@ -29,7 +29,7 @@ class Svn(object):
 	@property
 	def client(self):
 		if not self._client:
-			import qsvn.svn as svn
+			import qshot.programs.subversion.svn as svn
 			self._client = svn.Client()
 		return self._client
 
