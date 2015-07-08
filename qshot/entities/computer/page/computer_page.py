@@ -1,27 +1,59 @@
 import time
 TM_TOTAL = TM_IMPORT = time.time()
 from qshot.qt import QtGui,QtCore,Qt
+
+
+if __name__=='__main__':
+	import  qshot
+	qshot.NO_SPLASHSCREEN = True
+	APP = QtGui.QApplication([])
+	class Splash(QtGui.QSplashScreen):
+		def showMessage(self, message):
+			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
+	_splash_pix = QtGui.QPixmap(r"S:\splashscreens\early3d.jpg")
+
+	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
+	SPLASH.show()
+	QtGui.QApplication.processEvents()
+
 import qshot.icons2 as qicons
-import qshot.api.db as db
+#import qshot.api.db as db
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
+import qshot.entities.computer.page.computer_menu as computer_menu
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 #import qshot.entities.config.page.config_menu as config_menu
 
 
-class LoadManager(qshot.gui.pages.entity_page.LoadManager):
-	def load(self, *args, **kwargs):
-		import qshot.programs.spiceworks as sp
-		users, machines = sp.main()
-		data = machines.workstations()._names.values()
-		data = [x.__dict__ for x in data]
-		self.page.GRID.LOADER._afterLoad(data)
+##class LoadManager(qshot.gui.pages.entity_page.LoadManager):
+##	def load(self, *args, **kwargs):
+##		import qshot.programs.spiceworks as sp
+##		users, machines = sp.main()
+##		data = machines.workstations()._names.values()
+##		data = machines._names.values()
+##		data = [x.__dict__ for x in data]
+##		self.page.GRID.LOADER._afterLoad(data)
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Computer'
-	_loadManagerClass = LoadManager
+	#_loadManagerClass = LoadManager
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': computer_menu.ViewContextMenu,
+	        'GridContextMenuX_module': computer_menu
+	    },
+	    'config': {
+		        'auto_load': False,
+		        'has_sidebar': False,
+		        'has_details': False,
+		        'has_subtabs': True,
+	            'gridConfig': {
+	                'initialView': 'boxView'
+	            }
+	    }
+	}
 
 
 class Window(QtGui.QMainWindow):
@@ -108,6 +140,5 @@ def window():
 	return gui
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
 	gui = window()
-	app.exec_()
+	APP.exec_()

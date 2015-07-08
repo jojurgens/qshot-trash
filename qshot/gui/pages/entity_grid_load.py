@@ -179,7 +179,8 @@ class GridLoader(object):
 		# to speed up the initial load. This is real dirty and must be refactored
 		if entity_list: # redundant
 			if entity_type=='Shot' and not INSTALOAD_VERSIONS:
-				self._loadProgressively__versions(entity_list, True)
+				self._loadProgressively__versions(entity_list, inject=True,
+				                                  time_load=time_load)
 				tm = time.time()
 
 			#if not INSTALOAD_TASKS:
