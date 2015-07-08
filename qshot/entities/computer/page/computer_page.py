@@ -20,16 +20,16 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = 'machine'
+	page_type = 'Computer'
 	_loadManagerClass = LoadManager
 
 
-class HakkeWindow(QtGui.QMainWindow):
+class Window(QtGui.QMainWindow):
 	def __init__(self):
-		super(HakkeWindow, self).__init__(None)#app_id = qshot.__id__)
+		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('Qshot HakkeWindow', '2.4')
+		self._app_id = ('Qshot Window', '2.4')
 		self.config_global = main_config.Config(self, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
@@ -71,27 +71,27 @@ class HakkeWindow(QtGui.QMainWindow):
 
 	def show(self):
 		self.restoreSettings()
-		super(HakkeWindow, self).show()
+		super(Window, self).show()
 		#SPLASH.hide()
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
-		qsettings.setValue('HakkeWindow_geo', self.saveGeometry())
-		qsettings.setValue('HakkeWindow_state', self.saveState())
+		qsettings.setValue('Window_geo', self.saveGeometry())
+		qsettings.setValue('Window_state', self.saveState())
 
 	def restoreSettings(self):
 		qsettings = QtCore.QSettings(*self._app_id)
 		if not qsettings.allKeys():
 			self.resize(1500, 800)
-		if qsettings.value('HakkeWindow_geo'):
-			self.restoreGeometry(qsettings.value('HakkeWindow_geo'))
-			self.restoreState(qsettings.value('HakkeWindow_state'), 1)
+		if qsettings.value('Window_geo'):
+			self.restoreGeometry(qsettings.value('Window_geo'))
+			self.restoreState(qsettings.value('Window_state'), 1)
 
 def window():
 	tm_build = time.time()
 	#
 	tm_build = time.time()
-	gui = HakkeWindow()
+	gui = Window()
 	#gui.show()
 	QtGui.QApplication.processEvents()
 	#tm_build = round(time.time()-TM_TOTAL, 3)
