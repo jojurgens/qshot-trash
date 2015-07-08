@@ -70,7 +70,7 @@ def get_gui_config(page_type, project, what, **kwargs):
 	if what=='main_area_tabs_for_fucks_sake':
 		what
 	if what=='main_area_tabs_for_fucks_sake'\
-	   and ('solan' in project['code'] or project['code']=='hakkebakke')\
+	   and (project and ('solan' in project['code'] or project['code']=='hakkebakke'))\
 	   and page_type=='Shot':
 		return True
 	return False
