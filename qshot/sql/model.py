@@ -205,6 +205,28 @@ class User(_b.EntityBase, DeclarativeBase):
 			self.code = _str_safe(value)
 		return value
 
+
+class Computer(_b.EntityBase, DeclarativeBase):
+	__tablename__ = _cap('Computer')
+	device_type        = sq.Column(sq.String(24), default='')
+	production         = sq.Column(sq.Boolean, default=False)
+	qshot              = sq.Column(sq.String(24), default='')
+	qshot_beta         = sq.Column(sq.String(24), default='')
+	qshot_alpha        = sq.Column(sq.String(24), default='')
+	rv                 = sq.Column(sq.String(24), default='')
+	primary_owner_name = sq.Column(sq.VARCHAR(128), default='')
+	ip_address         = sq.Column(sq.String(64), default='')
+	last_boot_up_time  = sq.Column(sq.DateTime)
+	location           = sq.Column(sq.String(128), default='')
+	manufacturer       = sq.Column(sq.String(128), default='')
+	number_of_processors=sq.Column(sq.Integer, default=0)
+	processor_type     = sq.Column(sq.String(128), default='')
+	raw_model          = sq.Column(sq.String(128), default='')
+	human_readable_memory = sq.Column(sq.String(16), default='')
+	spiceworks_id      = sq.Column(sq.String(16), default='')
+	spiceworks_sync    = sq.Column(sq.String(16), default='')
+	comment            = sq.Column(sq.VARCHAR(2048), default='')
+
 # ==============================================================================
 
 
@@ -232,10 +254,10 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
 	type        = sq.Column(sq.Unicode(256), default='',
-		                    doc=('Distinguish between different asset categories, '
+		                    doc=(u'Distinguish between different asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
-		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
+		                    doc=(u'This will  probably be deprecated in favour of using *tags*.'))
 
 	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 
@@ -262,7 +284,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		                       doc =('The path to the main Maya scene that is '
 		                             'referenced into animation scenes')) # defer
 	url            = sq.Column(sq.String(256), nullable=True,
-		                       doc=('Link to web page.')) # defer
+		                       doc=(u'Link to web page.')) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 ##	set_reuse      = sq.Column(sq.VARCHAR(512))
@@ -1670,6 +1692,7 @@ TABLES.update({
     'Config': Config,
     'Project': Project,
     'User': User,
+    'Computer': Computer,
     'Asset': Asset,
     'Assetfile': Assetfile,
     'Element': Element,
