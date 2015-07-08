@@ -12,17 +12,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			        'human_readable_memory',)
 
         self._columns_config = [
-            ('hack',                '.',         'str',      False,  {'hidden':True, 'private':True}),
-            ('name',                '',          'str',      False,   {}),
-            ('primary_owner_name',  'Owner',          'str',      False,   {}),
-            ('ip_address',          '',          'str',      False,   {}),
-            ('last_boot_up_time',   'Last Boot',          'str',      False,   {}),
-            ('location',   '',          'str',      False,   {}),
-            ('manufacturer',   '',          'str',      False,   {}),
-            ('number_of_processors',   'CPUs',          'str',      False,   {}),
-            ('processor_type',   'CPU type',          'int',      False,   {}),
-            ('raw_model',   '',          'int',      False,   {}),
-            ('human_readable_memory',   '',          'int',      False,   {}),
+            ('hack',                  '.',         'str',      False,  {'hidden':True, 'private':True}),
+            ('name',                  '',          'str',      False,   {}),
+            ('primary_owner_name',    'Owner',     'str',      False,   {}),
+            ('ip_address',            '',          'str',      False,   {}),
+            ('last_boot_up_time',     'Last Boot', 'str',      False,   {}),
+            ('location',              '',          'str',      False,   {}),
+            ('manufacturer',          '',          'str',      False,   {}),
+            ('number_of_processors',  'CPUs',      'str',      False,   {}),
+            ('processor_type',        'CPU type',  'int',      False,   {}),
+            ('raw_model',             '',          'int',      False,   {}),
+            ('human_readable_memory', '',          'int',      False,   {}),
         ]
         self.args = {
 		    'gridConfig': gridConfig or {},

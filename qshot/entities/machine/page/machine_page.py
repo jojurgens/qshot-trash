@@ -14,7 +14,9 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self, *args, **kwargs):
 		import qshot.programs.spiceworks as sp
 		users, machines = sp.main()
-		self.page.GRID.LOADER._afterLoad(machines)
+		data = machines.workstations()._names.values()
+		data = [x.__dict__ for x in data]
+		self.page.GRID.LOADER._afterLoad(data)
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
