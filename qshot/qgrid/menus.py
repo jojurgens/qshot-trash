@@ -74,10 +74,10 @@ class ViewMenu(BaseMenu):
 	sig_collapseGroups = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ViewMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
-		self.__debug('')
+		self._debug('')
 		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
 		self.setTitle('View')
@@ -89,7 +89,7 @@ class ViewMenu(BaseMenu):
 		self._itemAt = itemAt
 
 	def emit_signal(self, what, *args):
-		self.__debug('emit %s%s' % (what, args))
+		self._debug('emit %s%s' % (what, args))
 		if what=='setViewLayout_grid':
 			self.sig_setViewLayout_grid.emit(*args)
 		elif what=='setViewLayout_box':
@@ -169,7 +169,8 @@ class ViewMenu(BaseMenu):
 			self.addSeparator()
 
 		# Grouping
-		if self.gridConfig['enableGrouping']:
+		if self.gridConfig['enableGrouping']\
+		   and isinstance(self.parent().parent(), QtGui.QTreeView):
 			action = self.buildGroupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
@@ -298,7 +299,7 @@ class ViewMenu(BaseMenu):
 
 class ColumnsMenu(BaseMenu):
 	__logname = 'qshot.qgrid.menus.ColumnsMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
 	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
@@ -377,7 +378,7 @@ class ColumnsMenu(BaseMenu):
 			self.addAction('m-7133')
 
 	def onShow(self):
-		self.__debug('')
+		self._debug('')
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
@@ -391,7 +392,7 @@ class GroupingMenu(BaseMenu):
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ColumnsMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
 		super(GroupingMenu, self).__init__(parent)
@@ -411,7 +412,7 @@ class GroupingMenu(BaseMenu):
 		scratch.groupingMenu_addItems(self)
 
 	def onShow(self):
-		self.__debug('')
+		self._debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
 		grouping = self.VIEW.CONTROLLER.grouping()
@@ -452,14 +453,14 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 
 class ViewContextMenu(QtGui.QMenu):
 	__logname = 'qshot.qgrid.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	signal__reload_data = QtCore.pyqtSignal()
 
 	def __init__(self, parent, position_DEPRECATED):
 		super(ViewContextMenu, self).__init__(parent)
-		self.__debug('')
+		self._debug('')
 		self.DICT = self.__dict__
 		#self.type = entity_type
 
@@ -482,7 +483,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def setup_menu(self):
-		self.__debug('')
+		self._debug('')
 
 		makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
@@ -490,10 +491,10 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def makeAction(self, *args, **kwargs):
-		self.__debug('')
+		self._debug('')
 		return makeAction(self, *args, **kwargs)
 
 
 	def makeAction2(self, parent, *args, **kwargs):
-		self.__debug('')
+		self._debug('')
 		return makeAction(parent, *args, **kwargs)
