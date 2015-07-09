@@ -49,7 +49,7 @@ ___t = True
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
 QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
 
-from qshot._config import THUMBNAIL_CONFIG as TCNF
+TCNF = qshot._config.qt_thumbnail_config()
 if TCNF['testScaling']:
 	TCNF['single'] = True
 
@@ -60,7 +60,6 @@ REPLACE_IMAGE = False
 LOCAL_CACHE = False #if HOSTNAME in ('qlap01','knut'):
 
 def _useTheading(self):
-	TCNF = QCONFIG.THUMBNAIL_CONFIG
 	if not TCNF['thread']:
 		return False
 	if TCNF['mouseDown'] \
@@ -68,7 +67,7 @@ def _useTheading(self):
 		return True
 
 ##	co = len(self.parent().CONTROLLER.DATA) \
-##        > QCONFIG.THUMBNAIL_CONFIG['threadMinimum']
+##        > TCNF['threadMinimum']
 
 	if TCNF['scrollWheel']:
 		view = self.parent()
@@ -295,7 +294,7 @@ if 1:
 				TIMING['drawPixmap'] += time.time() - tm_c
 				tm_c = time.time()
 
-		if QCONFIG.THUMBNAIL_CONFIG['tooltip']:
+		if TCNF['tooltip']:
 			loc = locals().copy()
 			del(loc['self'], loc['option'])
 			self._drawDebugTooltip(option, **loc)

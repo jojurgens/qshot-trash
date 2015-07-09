@@ -21,9 +21,9 @@ HOSTNAME = _socket.gethostname().lower()
 def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
-from qshot.startup import (EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION, 
+from qshot.startup import (EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION,
                            get_environment, _set_session_data, _save_session_info,
-                           _update_session_info)                           
+                           _update_session_info)
 
 if EXECUTABLE == 'maya':
 	_startup.maya_startup()
@@ -174,9 +174,6 @@ def playblast():
 
 
 def qshot():
-	if 'maya' in _sys.executable:
-		_sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
-		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
 	gui.main.main()
 

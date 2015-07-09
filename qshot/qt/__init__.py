@@ -14,10 +14,12 @@
 
 import os, sys
 import __main__
-
-if 'Maya2014' in sys.executable:
-	# temp hack: foce using Maya's PySide
-	sys.path.insert(0, r'C:\Program Files\Autodesk\Maya2014\Python\Lib\site-packages')
+#import wing
+#wing.Ensure()
+if 'maya' in sys.executable.lower():
+	import qshot.startup
+	# temp hack: force using Maya's PySide
+	sys.path.insert(0, qshot.startup.MAYA_SITE_PACKAGES)
 elif not 'nuke' in sys.executable.lower() \
      and not 'hiero' in sys.executable.lower()\
      and not 'python27' in sys.executable.lower():
@@ -109,6 +111,5 @@ def set_windows_app_id(name):
 
 class Base(object):
 	def topLevelWidget(self):
-		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""	
+		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""
 		self
-		

@@ -41,9 +41,16 @@ def startup():
 	#print '-'*80
 	#print '\n'.join(sys.path)
 	#print '-'*80
-	#sys	
+	#sys
 	if EXECUTABLE == 'maya':
 		maya_startup()
+
+
+if 'maya' in sys.executable.lower():
+	# temp hack: force using Maya's PySide
+	MAYA_SITE_PACKAGES = r'%sPython\Lib\site-packages' % sys.executable.split('bin')[0]
+else:
+	MAYA_SITE_PACKAGES = None
 
 def maya_startup():
 	import pymel.all as p

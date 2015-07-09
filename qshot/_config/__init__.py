@@ -60,20 +60,24 @@ CONNECTION_POOLING = True
 SESSION_EVENTS = True
 
 # refactor 2.4
-from qshot.qt import Qt # temp
-THUMBNAIL_CONFIG = {
-    'thread':      True,
-    'mouseDown':   True,
-    'scrollWheel': True,
-    'threadMinimum': 100,
-    'scale':       True,
-    'quality':     [Qt.IgnoreAspectRatio,
-                    Qt.SmoothTransformation],
-    'single':      True,
-    'testScaling': False,
-    'testImage':   False,
-    'tooltip':     False
-}
+
+def qt_thumbnail_config():
+	# This script is imported while initing Qshot. THUMBNAIL_CONFIG needs to
+	# import Qt, and we dont want to do that this early
+	from qshot.qt import Qt # temp
+	return {
+		'thread':      True,
+		'mouseDown':   True,
+		'scrollWheel': True,
+		'threadMinimum': 100,
+		'scale':       True,
+		'quality':     [Qt.IgnoreAspectRatio,
+		                Qt.SmoothTransformation],
+		'single':      True,
+		'testScaling': False,
+		'testImage':   False,
+		'tooltip':     False
+	}
 
 THUMBNAIL_THREAD = True
 THUMBNAIL_PROXY = False
