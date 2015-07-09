@@ -235,10 +235,6 @@ class Controller(QtCore.QObject):
 		if not lazy:
 			self.build(columnConfig, data)
 
-	@property
-	def _app_id(self):
-		raise Exception('Controller._app_id has beeen deprecated')
-
 
 	def build(self, columnConfig, data):
 		self.__debug('')

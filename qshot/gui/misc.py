@@ -491,6 +491,25 @@ class DebugMenu(QtGui.QMenu):
 		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
 
+		def objBrowser(*x):
+			sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
+			from objbrowser import ObjectBrowser
+			import qshot
+			data = {'CONFIG_MENU': parent,
+			        'WINDOW': parent.owner,
+			        'WINDOW_DICT': parent.owner.__dict__,
+			        'PAGE': parent.owner.currentPage(),
+			        'PAGE_DICT': parent.owner.currentPage().__dict__,
+			        'WINDOW_DICT': parent.owner.__dict__,
+			        'QSHOT': qshot,
+			        'CONFIG': CONFIG}
+			self.objBrowser = ObjectBrowser(data)
+			self.objBrowser.show()
+
+		qth.makeAction(submenu, 'ObjBrowser',
+		               objBrowser,
+		               qshot.shitdir + '/external/cmdprompt.png')
+
 		qth.makeAction(submenu, 'Show Log Window',
 	                parent.show_logwindow,
 	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
