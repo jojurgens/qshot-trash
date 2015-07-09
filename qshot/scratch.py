@@ -593,7 +593,7 @@ def groupingMenu_addItems(self):
 		#if col.get('headerIcon') is not None:
 		#	action.setIcon(QtGui.QIcon(col['headerIcon']))
 		menu.addAction(action)
-		#self.actions[col['code']] = action
+		self.actions[col['code']] = action
 
 	if taskColumns:
 		self.addSeparator()

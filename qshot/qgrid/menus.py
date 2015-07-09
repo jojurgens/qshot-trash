@@ -395,7 +395,7 @@ class GroupingMenu(BaseMenu):
 
 	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
 		super(GroupingMenu, self).__init__(parent)
-
+		self.DICT = self.__dict__
 		self.VIEW = view
 		self.columnsOnly = columnsOnly
 		self.columns = columns
@@ -414,8 +414,11 @@ class GroupingMenu(BaseMenu):
 		self.__debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
-		if self.VIEW.groupBy and self.VIEW.groupBy in self.actions:
-			self.actions[self.VIEW.groupBy].setChecked(True)
+		grouping = self.VIEW.CONTROLLER.grouping()
+		if grouping: # needs reworking for multigrouping
+			for colname in grouping['columns']:
+				if colname in self.actions:
+					self.actions[colname].setChecked(True)
 
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
