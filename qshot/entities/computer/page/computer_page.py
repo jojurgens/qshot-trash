@@ -49,9 +49,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		        'has_sidebar': False,
 		        'has_details': False,
 		        'has_subtabs': True,
-	            'gridConfig': {
-	                'initialView': 'boxView'
-	            }
+	            #'gridConfig': {
+	            #    'initialView': 'boxView'
+	            #}
 	    }
 	}
 
@@ -61,8 +61,9 @@ class Window(QtGui.QMainWindow):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('Qshot Window', '2.4')
+		self._app_id = ('Qshot Machines', '2.4')
 		self.config_global = main_config.Config(self, standalone=True)
+		self.config_global.app_id_REFACTOR_2015 = self._app_id
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Machines')

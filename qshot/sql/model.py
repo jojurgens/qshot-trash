@@ -252,38 +252,38 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 	#shots2 = association_proxy('shot_links', 'shot')
 
-	shortname   = sq.Column(sq.String(16), nullable=True)
-	type        = sq.Column(sq.Unicode(256), default='',
-		                    doc=(u'Distinguish between different asset categories, '
+	shortname   = sq.Column(sq.String(16), default='')
+	type        = sq.Column(sq.Unicode(256), default=u'',
+		                    doc=('Distinguish between different asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
-	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
-		                    doc=(u'This will  probably be deprecated in favour of using *tags*.'))
+	subtype     = sq.Column(sq.Unicode(2000), nullable=True, default=u'',
+		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 
 	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 
-	projectname = sq.Column(sq.Unicode(64), nullable=True,
+	projectname = sq.Column(sq.Unicode(64), default=u'',
 		                    doc = 'Same as project.code')
-	technique   = sq.Column(sq.String(32), nullable=True,
+	technique   = sq.Column(sq.String(32), default='',
 		                    doc='3d, 3d rig, stop motion, etc')
 
-	status      = sq.Column(sq.String(16), nullable=True,
+	status      = sq.Column(sq.String(16), default='',
 		                    doc = ('Takes a standard list of ``status``es '
 		                           '(in Progress, To Approval, etc). Not in use in gui'))
 	#tag_str     = sq.Column(sq.Unicode(512), nullable=True)
 ##	int_ext     = sq.Column(sq.Unicode(16), nullable=True,
 ##	                        doc = "Used on sets to denote if it's an interior or exterior set")
-	description = sq.Column(sq.Unicode(4000), nullable=True)
+	description = sq.Column(sq.Unicode(4000), default=u'')
 	#parents     = sq.Column(sq.Unicode(64), nullable=True)
 	#sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
 
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	path_root      = sq.Column(sq.Unicode(256), nullable=True,
+	path_root      = sq.Column(sq.Unicode(256), default=u'',
 		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
+	path_ref       = sq.Column(sq.Unicode(256), default=u'',
 		                       doc =('The path to the main Maya scene that is '
 		                             'referenced into animation scenes')) # defer
-	url            = sq.Column(sq.String(256), nullable=True,
+	url            = sq.Column(sq.String(256), default='',
 		                       doc=(u'Link to web page.')) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')

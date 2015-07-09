@@ -18,7 +18,12 @@ def sync():
 		for k in ('primary_owner_name', 'ip_address', 'last_boot_up_time',
 	              'location', 'manufacturer', 'processor_type', 'raw_model',
 		          'human_readable_memory', 'device_type'):
-			setattr(db_cmp, k, spice_cmp[k])
+			old, new = getattr(db_cmp, k), spice_cmp[k]
+			if old != new\
+			   and not (old,new)==('',None):
+				if k != 'last_boot_up_time':
+					print '%s: %s > %s' % (k, old, new)
+				setattr(db_cmp, k, spice_cmp[k])
 		db_cmp.spiceworks_id = spice_cmp.id
 		if code in PRODUCTION_MACHINES:
 			db_cmp.production = True
