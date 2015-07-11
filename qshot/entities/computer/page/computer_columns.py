@@ -24,11 +24,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
             ('qshot_beta',             'Qshot\nBeta',   'str',      True,   {}),
             ('qshot_alpha',            'Qshot\nAlpha',  'str',      True,   {}),
 
-            ('qload',                  'qLoad',          'str',     False,   {}),
+            ('qload',                  'qLoad',          'str',     False,   {'hidden':True}),
 
-            ('qcache',                 'qCache',         'str',     False,   {}),
-            ('qrender',                'qRender',        'str',     False,   {}),
-            ('python',                 '',               'str',     False,   {}),
+            ('qcache',                 'qCache',         'str',     False,   {'hidden':True}),
+            ('qrender',                'qRender',        'str',     False,   {'hidden':True}),
+            ('python',                 '',               'str',     False,   {'hidden':True}),
 
             ('ip_address',             '',               'str',     False,   {}),
             ('last_boot_up_time',      'Last Boot',      'str',     False,   {}),
@@ -59,9 +59,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
                                     'qcache': 50,
                                     'qload': 50,
                                     'qrender': 50,
-                                    'qshot': 51,
-                                    'qshot_alpha': 50,
-                                    'qshot_beta': 50,
+                                    'qshot': 71,
+                                    'qshot_alpha': 71,
+                                    'qshot_beta': 71,
                                     'raw_model': 167,
                                     'updated_at': 50,
                                     'updated_by_str': 53}}

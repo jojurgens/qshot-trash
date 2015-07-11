@@ -61,11 +61,95 @@ def executeCommand(self):
 		for name in names:
 			print (text.replace('$$', name))
 	self.dialog.go.connect(do_it)
+##if 0:
+##	import multiprocessing as mp
+##	import time
+##
+##	def foo_pool(x):
+##		time.sleep(2)
+##		return x*x
+##
+##	result_list = []
+##	def log_result(result):
+##		# This is called whenever foo_pool(i) returns a result.
+##		# result_list is modified only by the main process, not the pool workers.
+##		result_list.append(result)
+##
+##	def apply_async_with_callback():
+##		pool = mp.Pool()
+##		for i in range(10):
+##			pool.apply_async(foo_pool, args = (i, ), callback = log_result)
+##		pool.close()
+##		pool.join()
+##		print(result_list)
 
+##if __name__ == '__main__':
+##	apply_async_with_callback()
+
+import subprocess
+from multiprocessing import Pool
+
+class PythonPoolThread(QtCore.QThread):
+	didThing = QtCore.pyqtSignal(tuple)
+
+	def __init__(self, parent, names):
+		super(PythonPoolThread, self).__init__(parent)
+		self.names = names[:]
+
+	def callback(self, result):
+		self.didThing.emit(result)
+
+	def run(self):
+		pool = Pool(processes=10)
+		for name in self.names:
+			pool.apply_async(foo_pool, args = (name, ),# callback = callback)
+				             callback = self.callback)
+
+		pool.close()
+		pool.join()
+
+
+def foo_pool(name):
+	try:
+		process = subprocess.Popen(r'"C:\qvisten_pipeline\qshot-dev\qshot\entities\computer\scripts\listdirs.py" '+name, shell=True)
+		result = 'comunicate',name,':', process.communicate()
+		return (name, True)
+##		print '-'*80
+##		print 'FINISHED', name,'\n\n'
+##		if result[0] or result[1]:
+##			print result
+	except Exception as err:
+		return (name, False)
+		#print 'FAIL', repr(err)
+	#return name
 
 def executeListdir(self):
-	import subprocess
+	def callback(result):
+		print 'QTHREAD', result
 	names = [x['code'] for x in self.selectedEntities()]
+	self.thread = PythonPoolThread(self, names)
+	self.thread.didThing.connect(callback)
+	self.thread.run()
+##	def callback(result):
+##		pass#print 'callback', result
+##
+##	finished = []
+##
+##
+##	pool = Pool(processes=10)
+##	for name in names:
+##		pool.apply_async(foo_pool, args = (name, ),# callback = callback)
+##		                 callback = lambda n=name: callback(n))
+##
+##	pool.close()
+##	pool.join()
+
+##	import subprocess
+##	for name in names:
+##		print 'executing listdir '+name
+##		process = subprocess.Popen(r'"C:\qvisten_pipeline\qshot-dev\qshot\entities\computer\scripts\listdirs.py" '+name, shell=True)
+##		print process.communicate()
+##		print '-'*80
 
 
 ##	#self.dialog.exec_()

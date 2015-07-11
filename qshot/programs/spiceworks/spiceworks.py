@@ -46,6 +46,16 @@ def fetch_devices(opener=None):
 			device.pop(k, None)
 	return list_devices
 
+if __name__=='__main__':
+	opener = login()
+	users = fetch_users(opener)
+	Path(HERE, 'users.pcw').write(users, pickle=True)
+
+	devices = fetch_devices(opener)
+	Path(HERE, 'devices.pcw').write(devices, pickle=True)
+
+
+
 # old duplicate entries for users whose email address has changed
 IGNORE_EMAILS =  ('david.r@qvisten.no', 'angela.p@qvisten.no', 'lisw@qvisten.no',
                   'lucaspettersson89@gmail.com', 'jens.g@qvisten.no', 'janne.h@qvisten.no',
@@ -256,7 +266,7 @@ def table(data, keys, sortby='name', print_=True):
 		table.add_row([unicode(row[k]) for k in keys])
 	print(table)
 
-def main():
+def main(refresh=False):
 	users = Users()
 	machines = Computers()
 	match_users_devices(users, machines)
