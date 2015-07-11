@@ -50,9 +50,6 @@ def purge_version(action, version):
 	except:
 		print 'ERROR: Could not resolve version', version
 		return
-	if version.status in ('purged','missing') and action != 'move':
-		print 'IGNORE: %s has status %s' % (version, version.status)
-		return
 
 	print ['PURGE','MOVE'][action=='move'], version
 
@@ -73,6 +70,11 @@ def purge_version(action, version):
 
 	sourcedir = Path(source).parent
 	destdir = Path(dest).parent
+
+	if version.status in ('purged','missing') and action != 'move':
+		# bugØ What if this is set incoorectly and shit has NOT been moved
+		print 'IGNORE: %s has status %s' % (version, version.status)
+		return
 
 	if not sourcedir.exists():
 		if not destdir.exists():
@@ -96,7 +98,7 @@ def purge_version(action, version):
 
 	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
 
-	#go = os.system(command)
+	go = os.system(command)
 	go = 1
 	if go==16:
 		return
@@ -155,13 +157,14 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 				                  'qshot_version': qshot_version,
 				                  'result_code': None})
 	activity.add_to_session()
-	
-			if action=='move':
-				version.status = 'moved'
-				version.path_root = 'R:/moved/N/knutsen'
-			else:
-				version.status = 'purged'
-				version.path_root = 'R:/purgatory/N/knutsen'
+
+	if action=='move':
+		version.status = 'moved'
+		version.path_root = 'R:/moved/N/knutsen'
+	else:
+		version.status = 'purged'
+		version.path_root = 'R:/purgatory/N/knutsen'
+
 	version.path_root = 'R:/purgatory/N/knutsen'
 	version.path_base = dest
 	version.status = 'purged'

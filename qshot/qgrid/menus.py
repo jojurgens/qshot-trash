@@ -175,7 +175,8 @@ class ViewMenu(BaseMenu):
 			self.addSeparator()
 
 		# Grouping
-		if self.gridConfig['enableGrouping']:
+		if self.gridConfig['enableGrouping']\
+		   and isinstance(self.parent().parent(), QtGui.QTreeView):
 			action = self.buildGroupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
@@ -417,7 +418,7 @@ class GroupingMenu(BaseMenu):
 
 	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
 		super(GroupingMenu, self).__init__(parent)
-
+		self.DICT = self.__dict__
 		self.VIEW = view
 		self.columnsOnly = columnsOnly
 		self.columns = columns
@@ -475,7 +476,7 @@ class GroupingMenu(BaseMenu):
 			#if col.get('headerIcon') is not None:
 			#	action.setIcon(QtGui.QIcon(col['headerIcon']))
 			menu.addAction(action)
-			#self.actions[col['code']] = action
+			self.actions[col['code']] = action
 
 		if taskColumns:
 			self.addSeparator()
@@ -502,8 +503,11 @@ class GroupingMenu(BaseMenu):
 		self._debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
-		if self.VIEW.groupBy and self.VIEW.groupBy in self.actions:
-			self.actions[self.VIEW.groupBy].setChecked(True)
+		grouping = self.VIEW.CONTROLLER.grouping()
+		if grouping: # needs reworking for multigrouping
+			for colname in grouping['columns']:
+				if colname in self.actions:
+					self.actions[colname].setChecked(True)
 
 
 class ViewContextMenu(QtGui.QMenu):
