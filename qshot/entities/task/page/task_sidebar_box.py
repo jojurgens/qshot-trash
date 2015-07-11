@@ -88,8 +88,6 @@ class TaskFilterBox(QtGui.QFrame):
 ##		self.mainLayout.addWidget(self.listWidget)
 ##		self.mainLayout.setContentsMargins(5,15,5,5)
 
-
-
 	def build(self):
 		self._debug2('')
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -179,6 +177,11 @@ class TaskFilterBox(QtGui.QFrame):
 		return self.grid.VIEW.getSelected()
 
 
+	def hasFilters(self):
+		#print 'TaskFilterBox not implemented'
+		return len(self.get_selected()) > 0
+
+
 	def get_selected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
 		self._debug('')
@@ -195,7 +198,7 @@ class TaskFilterBox(QtGui.QFrame):
 		return text
 
 
-	def clear_selection(self, blockSignals=False):
+	def clearSelection(self, blockSignals=False):
 		self._debug('')
 		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
 		self.set_box_dirty(None, None, [])
@@ -492,13 +495,16 @@ class DateBox(QtGui.QWidget):
 		return values
 
 
+	def hasFilters(self):
+		return len(self.get_filters()) > 0
+
 	def select_today(self):
 		today = dt.date.today()
 		self.gui.calendarWidget.setSelectedDate(
 			QtCore.QDate(today.year, today.month, today.day))
 		self.gui.enable_filters.setChecked(True)
 
-	def clear_selection(self, blockSignals=True):
+	def clearSelection(self, blockSignals=True):
 		self.gui.enable_filters.blockSignals(blockSignals)
 		self.gui.enable_filters.setChecked(False)
 		self.gui.enable_filters.blockSignals(False)
@@ -563,7 +569,7 @@ class BuildBoxQuery(object):
 		if self._debug_printing:
 			query_result.print_query()
 
-		self.records = query_result.execute()
+		self.records = query_result.execute(map_to_entity=False)
 		result = self._cleanup_results(self.records)
 
 		import os, pprint
