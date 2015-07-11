@@ -363,6 +363,7 @@ class EntityPage(object):
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._built = True
+		self.wrapper = Wrapper(self)
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
@@ -393,7 +394,7 @@ class EntityPage(object):
 		if self.sidebar:
 			panels['sideBar'] = self.sidebar
 		if self.GUI.sidePanel:
-			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabWidget
+			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabs
 			panels.update(self.GUI.sidePanel.tabs)
 ##			if self.GUI.sidePanel.m:
 ##				panels['Movie'] = self.panels['movieView']
@@ -1583,12 +1584,14 @@ class EntityPage(object):
 
 	selectedEntities = get_selected_entities
 
-	def notePanel(self):
+	def notePanel(self, lazy=False):
 		if self.GUI.sidePanel:
 			panel = self.GUI.sidePanel.tabs.get('NotePanelXYZ')
 			if panel:
 				if 'LazyWidget' not in str(panel):
 					return panel.content
+				elif lazy:
+					return panel
 
 
 from qshot.lib.dicts import sdict
@@ -1730,3 +1733,35 @@ class PageConfig(sdict):
 		# fuckit
 		return self.__dict__.copy()
 
+
+class Wrapper(object):
+	def __init__(self, page):
+		p = self.page = page
+		self.pageWidget = page.widget
+		self.pageConfig = page.config_page
+		self.project = p.project
+		self.selectedEntities = p.selectedEntities
+		self.panels = page.allThemPanels()
+		self.sidePanel = page.GUI.sidePanel
+		self.sideBar = page.sidebar
+		self.subTabs = page.sub_tabs
+		self.grid = page.GRID
+		self.controller = page.CONTROLLER
+		self.toolBar = page.toolBar
+
+		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_rightLayout
+
+##		self.notePanel = None
+##		self.notePanelParent = None
+##
+##		if p.GUI.sidePanel:
+##			panel = self.GUI.sidePanel.tabs.get('NotePanelXYZ')
+##			if panel:
+##				if 'LazyWidget' in str(panel):
+##					self.notePanelParent = panel
+##				else:
+##					self.GUI.sidePanel.lazyTabs.get('NotePanelXYZ')
+##
+##					return panel.content
+##				elif lazy:
+##					return panel

@@ -1,5 +1,5 @@
 # -*- coding: utf-
-
+# 2.4
 """
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
@@ -172,6 +172,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+
+		self.wrapper = Wrapper(self)
 		#self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
 
 
@@ -1096,6 +1098,22 @@ def _run_with_rollbar(exec_=True):
 
 	gui = main(exec_=exec_)
 	return gui
+
+class Wrapper(object):
+	def __init__(self, window):
+		w = self.window = window
+		self.globalConfig = w.config_global
+		self.pageManager = w.pages
+		self.header = w.gui
+		self.headerWidget = w.gui.widget
+
+	@property
+	def project(self):
+		return self.window.project
+
+	@property
+	def page(self):
+		return self.window.currentPage().wrapper
 
 ROLLBAR = False
 if __name__=='__main__':
