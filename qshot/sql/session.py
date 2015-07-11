@@ -145,17 +145,6 @@ Yes, yes, I'm sure there's a better way
 
 # ------------------------------------------------------------------------------
 
-##class qSession(sqlalchemy.orm.Session):
-##	'''Subclass of standard sqlalchemy session. Simply adds the ability to count
-##	the number of queries made, to make it easier to notice clumsy code that
-##	makes too many database requests - and to set a breakpoint for checking all queries.'''
-##	_queries = []
-##
-##	def query(self, *entities, **kwargs):
-##		"""Return a new ``Query`` object corresponding to this ``Session``."""
-##		self._queries.append((entities, kwargs))
-##		return self._query_cls(entities, self, **kwargs)
-
 
 def setup_database(database = config.DATABASE,
                    in_memory = config.IN_MEMORY,

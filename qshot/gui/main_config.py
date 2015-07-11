@@ -165,12 +165,12 @@ class Config(DictMixin):
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']
 		self._saved_settings = settings
-		
+
 		# 239
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
-		
+
 		if isinstance(prj, dict):
 			prj = prj['code']
 
@@ -297,11 +297,11 @@ class Config(DictMixin):
 
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
-		task_page = self._parent.pages.pages['MyTasks']
-		if task_page:
-			page_settings['Task']['filters'] \
-			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
-			page_settings['Task']['filters']['saved_by_main'] = True
+##		task_page = self._parent.pages.pages['MyTasks']
+##		if task_page:
+##			page_settings['Task']['filters'] \
+##			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
+##			page_settings['Task']['filters']['saved_by_main'] = True
 		qsettings.setValue('pages', page_settings)
 
 

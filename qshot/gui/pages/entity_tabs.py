@@ -58,6 +58,7 @@ else:
 		pass
 
 class LazyWidget(_lazyWidgetBase):
+	built = QtCore.Signal(object, object)
 	def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._built = False
@@ -86,6 +87,7 @@ class LazyWidget(_lazyWidgetBase):
 			#self.setStyleSheet('background-color:yellow')
 			#self.child_widget.setStyleSheet('background-color:green')
 			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+		self.built.emit(self, self.child_widget)
 		return self.child_widget
 
 
