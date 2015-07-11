@@ -400,7 +400,7 @@ class EntityList(_List_BaseClass, _basebase):
 	def __execute(): pass
 
 	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
-	            session=None, connection=None):
+	            session=None, connection=None, map_to_entity=True):
 		"""
 		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
 		This is significantly faster than using SqlAlchemy.
@@ -427,7 +427,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 		self._raw = self._connection.result
 
-		self._add_some_shit_and_make_nice()
+		self._add_some_shit_and_make_nice(map_to_entity)
 		if expire:
 			self.expire()
 		return self
@@ -442,7 +442,7 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 
-	def _add_some_shit_and_make_nice(self):
+	def _add_some_shit_and_make_nice(self, map_to_entity=True):
 		#for row in self._raw:
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
@@ -469,16 +469,23 @@ class EntityList(_List_BaseClass, _basebase):
 ##			except:# _qshot.FilterError:
 ##				pass
 
-		if self.__entity_class__:
+		if self.__entity_class__ and map_to_entity:
 			for i, x in enumerate(self._raw):
 				if not isinstance(x, self.__entity_class__):
 					self._raw[i] = self.__entity_class__(x)
 
 		self.by_id = {}
 		self.by_code = {}
+		# if we're doing none standard queries, like counting results for use in
+		# filter boxes, id and code may not be included
+		has_code = all(['code' in x for x in self._raw])
+		has_id   = all(['id'   in x for x in self._raw])
+
 		for i, x in enumerate(self._raw):
-			self.by_id[x['id']] = x
-			self.by_code[x['code']] = x
+			if has_id:
+				self.by_id[x['id']] = x
+			if has_code:
+				self.by_id[x['code']] = x
 
 
 
