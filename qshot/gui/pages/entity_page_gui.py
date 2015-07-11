@@ -254,7 +254,21 @@ class EntityPage_Gui(object):
 		                                           'config_global': self.config_global},
 		                                          self)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
-		self.page_layout.mainSplitter_rightLayout.addWidget(self.sidePanel)
+
+
+		import qshot.qt.widgets.stateful as stateful
+		self.page_layout.mainSplitter_right_horSplitter = \
+		    stateful.StatefulSplitter(self.page_layout,
+		                              self.config_page['name']+'/splitter_center',
+		                              initialSize = (None, 100),
+		                              stretchFactor = [(0,1),(1,0)])
+
+		splitttt = self.page_layout.mainSplitter_right_horSplitter
+		splitttt.addWidget(self.sidePanel)
+
+		#splitttt.insertWidget(0, QtGui.QPushButton('skjdksjkdjskjdksjdkj'))
+		self.page_layout.mainSplitter_rightLayout.addWidget(splitttt)
+
 
 		config = self.config_page
 		return self.sidePanel
