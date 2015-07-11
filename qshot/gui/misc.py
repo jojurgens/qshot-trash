@@ -416,11 +416,10 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if CONFIG.SHOW_DUPE_BUTTON:
-			qth.makeAction(self,
-				    'Start new Qshot',
-				    lambda *x: restart_command(self.owner, False),
-		            qicons.actions.duplicate_window_darkbg)
+		qth.makeAction(self,
+	            'Start new Qshot',
+	            lambda *x: restart_command(self.owner, False),
+	            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
@@ -487,27 +486,13 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Wing Debug', wingDebug,
+		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
-
-		def objBrowser(*x):
-			sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
-			from objbrowser import ObjectBrowser
-			import qshot
-			data = {'CONFIG_MENU': parent,
-			        'WINDOW': parent.owner,
-			        'WINDOW_DICT': parent.owner.__dict__,
-			        'PAGE': parent.owner.currentPage(),
-			        'PAGE_DICT': parent.owner.currentPage().__dict__,
-			        'WINDOW_DICT': parent.owner.__dict__,
-			        'QSHOT': qshot,
-			        'CONFIG': CONFIG}
-			self.objBrowser = ObjectBrowser(data)
-			self.objBrowser.show()
-
 		qth.makeAction(submenu, 'ObjBrowser',
-		               objBrowser,
+		               self.objBrowser,
 		               qshot.shitdir + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
@@ -589,6 +574,34 @@ class DebugMenu(QtGui.QMenu):
 		dialog.show()
 		#self.gsggsgsgs = dialog
 
+
+	def objBrowser(self):
+		sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
+		from objbrowser import ObjectBrowser
+		import qshot
+		data = {'CONFIG_MENU': parent,
+	            'WINDOW': parent.owner,
+	            'WINDOW_DICT': parent.owner.__dict__,
+	            'PAGE': parent.owner.currentPage(),
+	            'PAGE_DICT': parent.owner.currentPage().__dict__,
+	            'WINDOW_DICT': parent.owner.__dict__,
+	            'QSHOT': qshot,
+	            'CONFIG': CONFIG}
+		self.objBrowser = ObjectBrowser(data)
+		self.objBrowser.show()
+
+
+
+def wingDebug():
+	if not any(['Wing IDE' in p for p in sys.path]):
+		if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
+		else:
+			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+	import wingdbstub
+	Ensure = wingdbstub.Ensure
+	Ensure()
+	wingdbstub
 
 def report_bug(self, window):
 	import database_config

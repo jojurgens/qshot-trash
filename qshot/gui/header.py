@@ -41,6 +41,7 @@ extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = 1
 SHOW_RESTARTBUTT = True
+SHOW_DUPE_BUTTON = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = True
 NOTE_COUNT_THREAD = True
@@ -135,7 +136,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-		if CONFIG.SHOW_DUPE_BUTTON:
+		if SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			self.horizontalLayout_3.insertWidget(1, newButtn)
 
@@ -160,6 +161,13 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_RELOADBUTT:
 			reloadButtn = misc.setup_reload_button(__file__)
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
+		if extra_header_shit:
+			wingButton = QtGui.QPushButton()
+			wingButton.setIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").getQIcon())
+			wingButton.setFlat(True)
+			wingButton.resize(30, 16)
+			self.horizontalLayout_3.insertWidget(1, wingButton)
+			wingButton.clicked.connect(misc.wingDebug)
 
 		helpButton.clicked[bool].connect(lambda x: self._parent.pages.setPage(None, 'Help'))
 
@@ -370,7 +378,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 
-		if qshot.EXECUTABLE in ('hiero', 'rv', 'nuke'):
+		if qshot.EXECUTABLE in ('hiero', 'nuke'):
 			self.top_navBar_scrollArea.hide()
 			for k in ('Overview','Asset','Assetfile'):
 				if hasattr(self, 'pageLinkSep_'+k):
