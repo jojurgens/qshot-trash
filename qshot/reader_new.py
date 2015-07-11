@@ -349,11 +349,13 @@ def find_tasks(filters, limit=None):
 	           'text_search': filters.get('text_search')}
 
 	result = find('Task',
-	                            caller='Main Grid.load',
-	                            **filters)
+	              caller='Main Grid.load',
+	              **filters)
 
-	if limit and result.count > limit: # ugly
-		result.limit(limit)
+	if CONFIG.TASK_LIMIT_BANG:
+		if limit and result.count > limit: # ugly
+			result.limit(limit) # gonna fail, fix later
+			result._queryset.query.count()
 
 	tm = time.time()
 

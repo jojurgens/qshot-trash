@@ -28,7 +28,7 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 
 # debug KeyValue when setting data
 PRINT_SETTING_DATA = False
-
+TASK_LIMIT_BANG = False
 # 2.3.7
 SPLITTABWIDGET = True
 QUICKFILTERS = False
@@ -36,8 +36,7 @@ HIDE_OFFLINE = False
 VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
 MENU_TOP_LEVEL_SELECTION_ACTIONS = True
 MENU_SHOW_RV_ACTIONS = True
-TAB_NAVIGATION = True
-SHOW_DUPE_BUTTON = True
+TAB_NAVIGATION = False
 CRASH_BANG_BOOM = True #_socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
 SHOW_GRID_FOCUS = False
 
