@@ -561,6 +561,8 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Wing Debug', wingDebug,
+		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
@@ -613,6 +615,16 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: parent.resize_window(1680,1050))
 
+def wingDebug():
+	if not any(['Wing IDE' in p for p in sys.path]):
+		if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
+		else:
+			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+	import wingdbstub
+	Ensure = wingdbstub.Ensure
+	Ensure()
+	wingdbstub
 
 def report_bug(self, window):
 	import database_config
