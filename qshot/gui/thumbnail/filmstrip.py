@@ -7,6 +7,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+import qshot
 from qshot import Path
 import qshot._config as CONFIG
 import qconfig.environment as qenv
@@ -48,6 +49,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
+@qshot.catch_errors
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
@@ -363,22 +365,13 @@ def do_filmstrip_lalala(projectname,
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
-		if CONFIG.IS_DEV2 == 2978398348738783: # monkey brain, use catch errors
-			Version__create_thumbnail_and_filmstrip(v,
-			                                        refresh=refresh,
-			                                        print_=print_,
-			                                        create_thumbnail=create_thumbnail,
-			                                        create_filmstrip=create_filmstrip,
-			                                        rotate=rotate)
-		else:
-			try:
-				Version__create_thumbnail_and_filmstrip(v,
-				                                        refresh=refresh,
-				                                        print_=print_,
-				                                        rotate=rotate)
-##				                                        force=force)
-			except Exception as err:
-				print 'THUMBNAIL ERROR', type(err), err
+		Version__create_thumbnail_and_filmstrip(v,
+	                                            refresh=refresh,
+	                                            print_=print_,
+	                                            rotate=rotate,
+	                                            ##create_thumbnail=create_thumbnail,
+	                                            ##create_filmstrip=create_filmstrip,
+	                                            )
 
 	TM = time.time()-TM
 
