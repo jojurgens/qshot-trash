@@ -127,7 +127,7 @@ class GridLoader(object):
 
 		tm, time_load, message = self._printTiming(
 	                          '202: fetched %i {0}s'.format(entity_type.lower())
-		                      % self.length(entity_list), tm, time_load=time_load)
+		                      % len(entity_list), tm, time_load=time_load)
 		self._loadlog(message)
 
 		if not entity_list:
@@ -139,7 +139,7 @@ class GridLoader(object):
 		# (default 100). If it's more, we'll load the main entity data into the
 		# grid first
 		if entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
-		   and self.length(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
+		   and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
 			INSTALOAD_VERSIONS = True
 			self._loadProgressively__versions(entity_list, False, time_load)
 			tm = time.time()
@@ -169,7 +169,7 @@ class GridLoader(object):
 		                emit_selection_changed=emit_selection_changed)
 
 		tm, time_build, message = self._printTiming('build %i rows'
-		                    % self.length(entity_list), tm, time_build=time_build)
+		                    % len(entity_list), tm, time_build=time_build)
 		self._loadlog(message)
 
 		#-----------------------------------------------------------------------
@@ -487,7 +487,7 @@ class GridLoader(object):
 		print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._printTiming('5 - Grid._afterLoad - LOADED %s %s'\
-		                                    %(self.length(entitylist), self.pageType.lower()), tm)
+		                                    %(len(entitylist), self.pageType.lower()), tm)
 		self._loadlog(message)
 
 		if SPLASH.VISIBLE:
@@ -525,6 +525,7 @@ class GridLoader(object):
 
 
 	def length(self, entity_list=None):
+		raise DeprecationWarning('sdjskjskjd')
 		entity_list = entity_list or self.ENTITY_LIST2
 		if isinstance(entity_list, list):
 			return len(entity_list)

@@ -641,7 +641,7 @@ def restart_command(window, exit=True, pyw=True):
 	QtGui.QApplication.processEvents()
 	try:
 		qsettings = window.config_global.save()
-		if not exit:
+		if not exit and not qshot.DEV:
 			qsettings.setValue('OVERRIDE_offset_window', True)
 		qshot._update_session_info('result','restart')
 	except:

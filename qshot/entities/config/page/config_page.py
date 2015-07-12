@@ -150,7 +150,7 @@ def standaloneCutlist():
 	#tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()
-	gui.page.load()
+	gui.page.loadManager.megaLoad()
 	gui.show()
 
 	print '-'*80

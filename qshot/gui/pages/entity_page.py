@@ -88,10 +88,10 @@ class LoadManager(object):
 
 		self.LOADS[self.loadId] = {'date': now,
 		                           'time': time.time()}
-
-		window = self.globalConfig['mainwindow_instance']
-		windowTitle = window.windowTitle().split(' #')[0]
-		window.setWindowTitle(windowTitle+' # '+self.loadId)
+		mainWindow = self.globalConfig.get('mainwindow_instance',
+		                                   self.page.widget.topLevelWidget())
+		windowTitle = mainWindow.windowTitle().split(' #')[0]
+		mainWindow.setWindowTitle(windowTitle+' # '+self.loadId)
 		QtGui.QApplication.processEvents()
 
 

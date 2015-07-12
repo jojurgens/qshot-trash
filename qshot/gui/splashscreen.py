@@ -42,7 +42,7 @@ SPLASHES = {
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
             'messageColor': (250,250,1),
-            'fontSize':     12
+            'fontSize':     11
 	    }
 	}
 X = SPLASHES['24']

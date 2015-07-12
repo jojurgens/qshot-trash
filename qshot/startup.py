@@ -1,8 +1,10 @@
 import os, sys
 import socket as _socket
 
-HOSTNAME = _socket.gethostname()
-USERNAME = os.getenv('USERNAME', os.getenv('USER'))
+
+HOSTNAME = _socket.gethostname().lower()
+USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+
 EXECUTABLE = 'python26-32'
 NO_SPLASHSCREEN = False
 for k in ('maya','hiero','nuke','rv'):

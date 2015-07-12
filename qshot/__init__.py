@@ -23,6 +23,8 @@ import qshot.startup as _startup
 from qshot.startup import (USERNAME, HOSTNAME, EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION,
                            get_environment, _set_session_data, _save_session_info, _update_session_info)
 
+DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
+
 if EXECUTABLE == 'maya':
 	_startup.maya_startup()
 

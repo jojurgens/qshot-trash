@@ -325,6 +325,7 @@ class ProjectWindow(QtGui.QMainWindow):
 		super(ProjectWindow, self).__init__(parent)
 		from qshot.gui.main_config import Config
 		self.config_global = Config(self)
+		self.config_global.mainwindow_instance = self
 		from qshot.gui.main_pages import _NO_PROJECT_HACK
 		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
@@ -337,7 +338,7 @@ class ProjectWindow(QtGui.QMainWindow):
 	def showEvent(self, event):
 		super(ProjectWindow, self).showEvent(event)
 		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
-		self.page.load()
+		self.page.loadManager.megaLoad()
 
 	@classmethod
 	def launch(cls):

@@ -331,7 +331,11 @@ class CutListWindow(QtGui.QMainWindow):
 		self.setCentralWidget(self.page.widget)
 
 		self._setupHotkeys()
-		self.page.notePanel().setDisabled(True)
+		notePanel = self.page.notePanel()
+		if notePanel:
+			notePanel.setDisabled(True)
+
+
 
 	def show(self):
 		try:
@@ -339,9 +343,11 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
-		tabWidget = self.page.notePanel().parent().parent()
-		widget    = self.page.notePanel().parent().parent().parent().parent()
-		splitter  = self.page.notePanel().parent().parent().parent().parent().parent()
+		notePanel = self.page.notePanel()
+		if notePanel:
+			tabWidget = notePanel.parent().parent()
+			widget    = notePanel.parent().parent().parent().parent()
+			splitter  = notePanel.parent().parent().parent().parent().parent()
 		super(CutListWindow, self).show()
 		self.restoreSettings()
 
@@ -362,7 +368,7 @@ class CutListWindow(QtGui.QMainWindow):
 		#super(CutListWindow, self).closeEvent(event)
 		sys.exit(0)
 
-	#@qshot.catch_errors
+	@qshot.catch_errors2
 	def restoreSettings(self):
 		#self.config_global.restore()
 		splitter = self.page.notePanel().parent().parent().parent().parent().parent()
