@@ -19,6 +19,7 @@ STARTED = _datetime.datetime.now()
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
+USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 
 import uuid as _uuid
 UUID = str(_uuid.uuid1())
@@ -292,7 +293,7 @@ def get_environment():
 	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = HOSTNAME,
 	            rollbar               = ROLLBAR,
-	            username              = _os.getenv('USERNAME', _os.getenv('USER')))
+	            username              = USERNAME)
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
