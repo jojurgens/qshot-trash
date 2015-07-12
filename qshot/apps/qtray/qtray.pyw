@@ -1,7 +1,3 @@
-"""
-http://qt-project.org/doc/qt-4.8/desktop-systray.html
-"""
-
 import os, sys
 print sys.executable
 print __file__
@@ -81,10 +77,6 @@ class Menu(object):
 							                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 							if self._restore_reply==QtGui.QMessageBox.Yes:
 								import qshot.gui.main
-##								bat = Path().tempfile(suffix='.bat')
-##								bat.write('c:/python26/python.exe "%s" clear_settings'\
-##								                 % qshot.gui.main.__file__.replace('.pyc','.py'))
-##								bat.startfile()
 								# todo: This makes qtray exit
 								import subprocess
 								subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
@@ -108,30 +100,11 @@ class Menu(object):
 			except:
 				pass
 
-##		menu = self.menus['Restart/Switch']
-##		menu.addSeparator()
-
-		def restart_command(*x):
-			# from current
-			try:
-				self.setIcon(self.getIcon(die=True).getQIcon())
-				from qshot.qt import QtGui
-				QtGui.QApplication.processEvents()
-			except:
-				pass
-			time.sleep(5)
-			pyfile = __file__
-			if pyfile.endswith('.py'):
-				pyfile += 'w'
-			if pyfile.endswith('.pyc'):
-				pyfile = pyfile[:-1]+'w'
-			self.startfile(pyfile)
-			self.die()
-
-		restart = self.menuItem(self.menu, 'Restart', restart_command, qicons.actions.refresh)
-
-		if hasattr(self, 'die') and 'qshot-dev' in __file__:
-			self.menuItem(self.menu, 'Quit', self.die, qicons.actions.exit)
+		restart = self.menuItem(self.menu, 'Restart', restart_command,
+		                        qicons.actions.refresh)
+		if qshot.USERNAME in ('jo,', 'joju'):
+			self.menuItem(self.menu, 'Quit', lambda: sys.exit(1),
+		                        qicons.actions.exit)
 
 	def menuItem(self, parent, name, command, icon='', tooltip=''):
 		action = QtGui.QAction(self)
@@ -164,6 +137,22 @@ class Menu(object):
 
 
 
+def restart_command(*x):
+	# from current
+	try:
+		self.setIcon(self.getIcon(die=True).getQIcon())
+		from qshot.qt import QtGui
+		QtGui.QApplication.processEvents()
+	except:
+		pass
+	time.sleep(5)
+	pyfile = __file__
+	if pyfile.endswith('.py'):
+		pyfile += 'w'
+	if pyfile.endswith('.pyc'):
+		pyfile = pyfile[:-1]+'w'
+	self.startfile(pyfile)
+	self.die()
 
 class StandaloneMenu(QtGui.QMenu, Menu):
 	def __init__(self, parent):
