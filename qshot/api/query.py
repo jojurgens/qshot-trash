@@ -87,6 +87,7 @@ class QuerySet(object):
 	             text_search = None,
 	             project = None,
 	             all_seqs = False, # SHOT ONLY
+	             caller = None,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs
@@ -95,8 +96,8 @@ class QuerySet(object):
 		for x in ('exclude_omitted', 'comments', 'sequences'):
 			if x in kwargs:
 				raise qshot.ArgumentError('Deprecated argument: '+x)
-		if not kwargs.get('caller'):
-			kwargs # 2.x unimportant
+		if caller:
+			caller # 2.x unimportant
 		columns = columns or []
 		if column_names:
 			for col in column_names:
@@ -145,17 +146,16 @@ class QuerySet(object):
 			raise TypeError('conditions (expected list or dict)')
 
 		if fancyfilters == qshot.NO_VALUE:
-			fancyfilters = None
+			fancyfilters = None # no value break
+		if fancyfilters == -1:
+			fancyfilters = None # no value break
 		if fancyfilters and conditions:
 			raise ArgumentError('Cannot pass both types of conditions')
+		if fancyfilters:
+			fancyfilters
 
 		joins, joins2 = [], []
-		if fancyfilters==-1:
-			fancyfilters = None
-			'no_value break'
-		elif fancyfilters==qshot.NO_VALUE:
-			fancyfilters = None
-		elif isinstance(fancyfilters, list) and fancyfilters:
+		if isinstance(fancyfilters, list) and fancyfilters:
 			from copy import deepcopy
 			fancyfilters = deepcopy(fancyfilters)
 			if not isinstance(fancyfilters[0], list):
@@ -334,7 +334,7 @@ class QuerySet(object):
 		return self
 
 
-	def shot_add_sequences(self, all_seqs, sequences):
+	def shot_add_sequences(self, all_seqs, sequences): # filter by seqname or sequence_id - this is NOT a join query
 		sequences = sequences or []
 		seqnames, seq_ids = [], []
 		if sequences:
@@ -874,3 +874,21 @@ if __name__=='__main__':
 
 
 
+
+##
+### Shotlist Sequence query
+##{'conditions': [{'_hello': u'Shot/knutsen/seqlist/e891',
+##                 'conditions': ['id', 'is',
+##                                [{'code': u'q008.0', 'entity_type': 'Sequence', 'id': 1852},
+##                                 {'code': u'q008.4', 'entity_type': 'Sequence', 'id': 1853},
+##                                 {'code': u'q008.7', 'entity_type': 'Sequence', 'id': 1854},
+##                                ]],
+##                 'join_path': 'sequence.Sequence',
+##                 'operator': 'all'}]}
+##{'sequence>status': 'ip'}
+##{'sequence>project>status': 'ip'}
+##join_path: 'sequence.Sequence.project.Project.status'
+##join_path: 'sequence>.project.status'
+## tasdk:
+##link>project.status
+##link.Shot>project.status
