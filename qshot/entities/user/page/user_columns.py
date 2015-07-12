@@ -7,7 +7,6 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
-IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, gridConfig=None, **swallow):
@@ -17,14 +16,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    # code            name           type     editable  hidden   html   config
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            'Database id',  'id',   False,    {'hidden': not IS_DEV}),
+			('id',            'Database id',  'id',   False,    {'hidden': True}),
 
 			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
 		    ('code',          '',             'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    ('shortname',     'Login',        'str',  True,     {'hidden': False, 'multiEdit':False}),
-		    #('signature',     'Signature',    'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
+		    #('signature',     'Signature',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('email',         '',            'str',   True,     {'multiEdit':True}),
 			('email_private', 'Email Private','str',  True,     {'multiEdit':True}),
 			('phone',         '',             'str',  True,     {'multiEdit':True}),

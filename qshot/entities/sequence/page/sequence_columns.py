@@ -9,7 +9,6 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 
 import qshot.icons2 as qicons
-IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
@@ -18,7 +17,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		_columns_config = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
+			('id',            '',          'id',   False,   {'hidden': True}),
 		    qgrid.StatusColumn(width=20, gridConfig = gridConfig),
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
@@ -69,8 +68,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 ##			('screenplay',     '',          'str',  True,  {'hidden': False,
 ##		                                                    'showTooltip':True,
 ##		                                                    'lineBreaks': True}),
-			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
-			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]
 		steps = config_tasks.get_steps('Sequence', projectname)
 		#i = len(_columns_config)

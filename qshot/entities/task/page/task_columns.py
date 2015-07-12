@@ -13,7 +13,6 @@ import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
-IS_DEV = False
 TIP = """<hr><b>Default Days:</b>
 The default estimate of how long each step on each sequence
 should take. This is calculated automatically by Qshot based
@@ -136,8 +135,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 
-			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
-			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
+		    #('sg',            'Shotgun Id',  'int',        False, {'hidden': True}),
+			('note_count',    '',  'str',        False, {'hidden': True}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
 		return columnConfig

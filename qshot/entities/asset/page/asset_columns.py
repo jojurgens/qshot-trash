@@ -11,7 +11,6 @@ import qshot.entities.qgrid as qgrid
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
-IS_DEV = False
 EDIT = True
 
 
@@ -97,7 +96,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
+			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True,  {}),
@@ -145,9 +144,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    }),
 			# todo: make config for description column
 			('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
-##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
-##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
+##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
+##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
@@ -159,7 +158,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                           'html':True,
 		                                                           'hidden':True}),
 
-			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
+		    #('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': True}),
 		]
 
 		self.args = {
