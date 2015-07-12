@@ -4,8 +4,6 @@ if 'nuke' in sys.executable.lower():
 else:
 	import qshot.programs.nuke.dummy_nuke as nuke
 
-is_dev = 'jj' in __file__
-
 USERNAME = os.environ.get('USER', os.environ.get('USERNAME'))
 NUKE_SKIP_QREAD = os.environ.get('NUKE_SKIP_QREAD', USERNAME=='qube')
 
@@ -36,9 +34,6 @@ def onScriptLoad():
 			if 'solan' in filepath:
 				print '[qread] - callbacks.onScriptLoad() - call  qnuke.qread.set_all_reads(), qnuke.qread.set_all_writes()'
 				import qnuke.qread
-				if is_dev:
-					reload(qnuke.qread)
-
 				qnuke.qread.set_all_reads()
 				qnuke.qread.set_all_writes()
 			else:

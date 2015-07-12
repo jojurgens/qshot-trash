@@ -627,7 +627,7 @@ class ExportMovieWindow(MainWindow):
 
 		settings = self.get_settings()
 
-		if CONFIG.IS_DEV:
+		if CONFIG.debugging.printSaveSettings:
 			print 'settings_save:'
 			pprint.pprint(settings)
 

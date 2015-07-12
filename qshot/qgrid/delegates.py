@@ -1370,8 +1370,8 @@ class CompleterDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if CONFIG.IS_DEV:
-			message += ' (CompleterDelegate.onUnknownEntered)'
+		if qshot.DEV:
+			message += ' (CompleterDelegate.onUnknownEntered)' # breakpoint
 		show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
 			self.commitData
@@ -1470,8 +1470,8 @@ class ComboDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if CONFIG.IS_DEV:
-			message += ' (CompleterDelegate.onUnknownEntered)'
+		if qshot.DEV:
+			message += ' (CompleterDelegate.onUnknownEntered)' # breapoint
 		show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
 			self.commitData

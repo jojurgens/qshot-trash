@@ -159,7 +159,7 @@ def _export_audio_command(projectname, seqname, callback=None, bat=False):
 	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
 	    .format(pyfile=dragondir+'/commands.py',
 	            projectname='solan2',
-	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+	            overwrite = ['','-overwrite True'][qshot.DEV],
 	            seqname=seqname)
 	print command
 	if bat:

@@ -397,7 +397,6 @@ class Header(qshot_ui.Ui_MainWindow):
 				                                         background-color: transparent;}
 				                             QPushButton:hover{color:orange;}""")
 
-		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 

@@ -707,7 +707,7 @@ if 1:
 		painter.drawRect(rect)
 		painter.restore()
 
-		if QCONFIG.IS_DEV:
+		if qshot.DEV:
 			self.count_calls += 1
 			data['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
 		        % (self.count_calls, option.rect.left(), option.rect.top(),
