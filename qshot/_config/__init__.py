@@ -2,6 +2,8 @@ import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look, NO_CHROME
 import debugging
+from _default_projects import DEFAULT_PROJECTS as default_projects
+no_project = default_projects['no_project']
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -163,34 +165,7 @@ if not IS_DEV:
 
 # ------------------------------------------------------------------------------
 
-default_projects = {
-    'solan2': {'type': 'Feature Film',
-               'name': 'Solan og Ludvig 2',
-               'code': 'solan2',
-               'project_type': 'Feature',
-               'technique': 'Stop Motion',
-               'hello238': 938983,
-               'status': 'ip',
-               'id': 409},
-    'qvisten_assets': {'code':'Qvisten',
-                       'id': 0,
-                       'project_type': 'Library',
-                       'technique': None,
-                       'name':'Qvisten'},
-    'assetlib_demo': {'code': 'assetlib_demo',
-                      'name': 'Blender Assets',
-                      'config': {},
-                      'id': 834,
-                      'project_type': 'Library',
-                      'technique': None}
-    }
 
-##default_project =  {'type': 'Project',
-##                    'name': 'Knutsen & Ludvigsen',
-##                    'code': 'knutsen',
-##                    'project_type': 'Feature',
-##                    'status': 'ip',
-##                    'id': 408}
 default_project =  default_projects['solan2']
 default_page = 'Help'
 

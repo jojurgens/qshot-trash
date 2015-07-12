@@ -1,6 +1,8 @@
 import time
 TM_TOTAL = TM_IMPORT = time.time()
 from qshot.qt import QtGui,QtCore,Qt
+from qshot._config import no_project
+
 
 
 if __name__=='__main__':
@@ -78,17 +80,14 @@ class Window(QtGui.QMainWindow):
 			'config_global': self.config_global}
 
 		tm = TM = time.time()
-		project_hack = {'code': 'HACK SHIT',
-		                'technique': 'HACK SHIT',
-		                'config': {}}
 		self.page = Page(None,
-		                 project = project_hack,
-		                 projectname='HACK SHIT',
+		                 project = no_project,
+		                 projectname = no_project['code'],
 				         app_id = self._app_id,
 				         config_global = self.config_global,
 				         config_page = {'hideSidePanelFuckYouVeryMuch': True,
-		                                'project': project_hack,
-		                                'projectname': 'HACK SHIT'},
+		                                'project': no_project,
+		                                'projectname': no_project['code']},
 				         gridConfig = {'grouping_NEW_CONFIG': 'link'})
 		self.page.build()
 		#self.applyColorScheme()

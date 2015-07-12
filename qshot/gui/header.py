@@ -789,24 +789,51 @@ class _GuiWhatever(object):
 			self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
 
 
+"""
+		MENU = QtGui.QMenu(self.centralwidget)
+		import qshot.qt.qthelpers as qth
+
+		qth.makeAction(MENU, 'Qvisten Assets',
+	               lambda: self._parent.set_page({'code':'Qvisten',
+		                        'id': 0,
+		                        'project_type': None,
+	                                              'name':'Qvisten'}, 'Asset'))
+		qth.makeAction(MENU, 'Qvisten Characters',
+		               lambda: self._parent.set_page({'code':'Qvisten Characters',
+		                                              'id': -1,
+		                                              'project_type': None,
+		                                              'name':'Qvisten Characters'}, 'Asset'))
+		qth.makeAction(MENU, 'Maya Rigs',
+		               lambda: self._parent.set_page({'code':'mayarigs',
+		                                              'id': 966,
+		                                              'project_type': None,
+		                                              'name':'Maya Rigs'}, 'Asset'))
+		qth.makeAction(MENU, 'Blender Assets',
+		               lambda: self._parent.set_page({'code':'assetlib_demo',
+		                              'id': 834,
+		                              'project_type': None,
+		                                              'name':'Blender Assets'}, 'Asset'))
+		MENU.addSeparator()
+"""
+
 class _PagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
 		super(_PagesMenu, self).__init__(parent)
 		import qshot.qt.qthelpers as qth
 		self._header = header
-		projects = {'Qvisten': {'code':'Qvisten',
-		                        'id': 0,
-		                        'project_type': None,
-		                        'name':'Qvisten'},
-		            'assetlib_demo': {'code':'assetlib_demo',
-		                              'id': 834,
-		                              'project_type': None,
-		                              'name':'Blender Assets'}}
 
 		qth.makeAction(self, 'Qvisten Assets',
-		               lambda: self.setPage('Asset', projects['Qvisten']))
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['qvisten_assets']))
+		qth.makeAction(self, 'Qvisten Characters',
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['qvisten_characters']))
+		qth.makeAction(self, 'Maya Rigs',
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['mayarigs']))
 		qth.makeAction(self, 'Blender Assets',
-                       lambda: self.setPage('Asset', projects['assetlib_demo']))
+                       lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['assetlib_demo']))
 		self.addSeparator()
 
 		qth.makeAction(self, 'Bug Reports',

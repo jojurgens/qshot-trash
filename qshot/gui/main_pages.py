@@ -31,11 +31,7 @@ SPLASH.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
-
-_NO_PROJECT_HACK = {'code': 'HACK SHIT',
-                    'technique': 'HACK SHIT',
-                    'config': {}}
-
+import qshot._config as CONFIG
 
 class PageManager(QtGui.QWidget):
 	pages = {'Help': None,
@@ -126,7 +122,7 @@ class PageManager(QtGui.QWidget):
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
 			#if etype=='Project':
 			page = self.pages[etype] = \
-			    self.add_entity_page(etype, _NO_PROJECT_HACK)
+			    self.add_entity_page(etype, CONFIG.default_projects['no_project'])
 		else:
 			if etype=='emptyWidget':
 				return
@@ -291,7 +287,7 @@ class PageManager(QtGui.QWidget):
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
-				page = self.add_page(_NO_PROJECT_HACK, page_type)
+				page = self.add_page(CONFIG.default_projects['no_project'], page_type)
 			else:
 				page = self.pages[page_type]
 		else:

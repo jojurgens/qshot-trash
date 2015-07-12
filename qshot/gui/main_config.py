@@ -10,40 +10,6 @@ import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'hakkebakke': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Hakkebakkeskogen',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': 'dad3w2dwqd',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '2534weq222',
-        'status': 'Test'}
-}
 
 
 class Config(DictMixin):

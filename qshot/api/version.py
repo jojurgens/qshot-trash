@@ -34,7 +34,7 @@ def find(conditions = None,
 			ARGS[k] = -1
 
 	#sequences = sequences or kwargs.pop('seqnames', [])
-	if ARGS['project']=='HACK SHIT':
+	if ARGS['project']==CONFIG.no_project['code']:
 		ARGS['project'] = None
 	else:
 		if isinstance(project, (int,long)):

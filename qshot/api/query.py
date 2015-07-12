@@ -22,6 +22,7 @@ import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
+from qshot._config import default_projects as _default_projects
 
 # see bottom of file: count notes fail, subclassing query
 
@@ -189,25 +190,8 @@ class QuerySet(object):
 		if expressions:
 			self.add_expressions(*expressions)
 
-		if project and entity_type!='Assetfile' \
-		   and project not in ('Qvisten Assets','Qvisten Characters', 'All'):
+		if project and entity_type!='Assetfile':
 			self.add_project(project)
-
-		if project=='Qvisten Assets':
-			self.query = self.query\
-			    .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
-			            m.Asset.tagstr!='char',
-			            m.Asset.tagstr.notlike('char#%'),
-			            m.Asset.tagstr.notlike('%#char#%'),
-			            m.Asset.tagstr.notlike('%#char'))
-		elif project=='Qvisten Characters':
-			self.query = self.query\
-			    .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-			            m.or_(m.Asset.tagstr=='char',
-			                  m.Asset.tagstr.like('char#%'),
-			                  m.Asset.tagstr.like('%#char#%'),
-			                  m.Asset.tagstr.like('%#char')))
-
 
 		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
@@ -304,8 +288,25 @@ class QuerySet(object):
 		return self
 
 	def add_project(self, project):
-		if project == 'HACK SHIT':
+		if project == _default_projects['no_project']['code']:
 			return self
+		elif project==_default_projects['qvisten_assets']['code']:
+			expression = m.and_(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			                    m.Asset.tagstr!='char',
+			                    m.Asset.tagstr.notlike('char#%'),
+			                    m.Asset.tagstr.notlike('%#char#%'),
+			                    m.Asset.tagstr.notlike('%#char'))
+			self.query = self.query.filter(expression)
+			return self
+		elif project==_default_projects['qvisten_characters']['code']:
+			expression = m.and_(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+			                    m.or_(m.Asset.tagstr=='char',
+			                          m.Asset.tagstr.like('char#%'),
+			                          m.Asset.tagstr.like('%#char#%'),
+			                          m.Asset.tagstr.like('%#char')))
+			self.query = self.query.filter(expression)
+			return self
+
 		clause = qh.make_project_clause(self.table, project)
 		self.query = self.query.filter(clause)
 		return self

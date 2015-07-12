@@ -163,7 +163,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = None
 		self.projectname = ''
 		if loadEntity: # 2014-08-21 not finished
-			self.setProject(main_config._DEFAULT_PROJECTS['solan2'], setPage=False)
+			self.setProject(CONFIG.default_projects['solan2'], setPage=False)
 			self.pages.setPage(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
@@ -934,7 +934,7 @@ class PageLoader(object):
 			self.w.gui.setCheckedLink(pageType, True)
 		project = project or self.w.project
 		if isinstance(project, basestring):
-			project = main_config._DEFAULT_PROJECTS[project]
+			project = CONFIG.default_projects[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.setProject(project, setPage=False)
 

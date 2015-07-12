@@ -3,33 +3,8 @@ import qshot
 import qshot.lib.edl.EDL as edl
 import qconfig.naming as naming
 from qshot.sql.helpers import execute
+import qshot._config as CONFIG
 
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '*^&^%(&%(&%*^%',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '*^&^%(&%(&%*^%',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '*^&^%(&%(&%*^%',
-        'status': 'Test'}
-}
 
 def load(projectname, edlpath,
          filters=None,
@@ -64,8 +39,8 @@ def load(projectname, edlpath,
 	#shot_ids = [x['id'] for x in shot_ids]
 	for s in shots:
 		s['projectname'] = projectname
-		s['project_id'] = _DEFAULT_PROJECTS[projectname]['id']
-		s['project'] = _DEFAULT_PROJECTS[projectname]
+		s['project_id']  = CONFIG.default_projects[projectname]['id']
+		s['project']     = CONFIG.default_projects[projectname]
 
 	import qshot.reader2 as read2
 	import qshot.reader_new as read3
@@ -123,7 +98,7 @@ def load(projectname, edlpath,
 
 			'seqname': cut.SEQNAME,
 			'shotname': cut.SHOTNAME,
-		    'project': _DEFAULT_PROJECTS[projectname],
+		    'project':     CONFIG.default_projects[projectname],
 		    'projectname': projectname,
 			'layer': 'None',
 		    'tasks': [],

@@ -12,6 +12,7 @@ from qshot import Path
 
 import time
 TM_TOTAL = time.time()
+import qshot._config as CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
@@ -324,7 +325,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 		tm = TM = time.time()
 		self.page = Page(None, projectname='knutsen',
-		                 project=main_config._DEFAULT_PROJECTS['knutsen'],
+		                 project=CONFIG.default_projects['knutsen'],
 		                 **ARGS)
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
