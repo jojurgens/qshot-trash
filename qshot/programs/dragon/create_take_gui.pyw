@@ -999,20 +999,10 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def set_path(self, *x):
 		self.__debug('')
-		def papapapa():
-			# 1.0.3
-			paths_local  = self.DADDY.get_paths(local_shoot=True)
-			paths_server = self.DADDY.get_paths(local_shoot=False)
-			self.gui.f_path.setText(paths_local['take_dir'])
-			self.gui.f_path_server.setText(paths_server['take_dir'])
-
-		if CONFIG.IS_DEV:
-			papapapa()
-		else:
-			try:
-				papapapa()
-			except Exception as err:
-				self.gui.f_path.setText(repr(err))
+		paths_local  = self.DADDY.get_paths(local_shoot=True)
+		paths_server = self.DADDY.get_paths(local_shoot=False)
+		self.gui.f_path.setText(paths_local['take_dir'])
+		self.gui.f_path_server.setText(paths_server['take_dir'])
 
 	# 1.1
 	def set_local_shoot(self, state):
