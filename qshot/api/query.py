@@ -205,7 +205,8 @@ class QuerySet(object):
 		if entity_type=='Shot' and conditions:
 			sequences = None
 			for i, cond in enumerate(conditions['conditions']):
-				if cond.get('join_path') == 'sequence.Sequence':
+				if isinstance(cond, dict)\
+				   and cond.get('join_path') == 'sequence.Sequence':
 					sequences = cond['conditions'][2]
 					del(conditions['conditions'][i])
 			if all_seqs or sequences:
