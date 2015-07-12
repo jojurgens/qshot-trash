@@ -201,16 +201,7 @@ class QuerySet(object):
 
 		if all_seqs:
 			raise Exception('deprecated')
-
-		if entity_type=='Shot' and conditions:
-			sequences = None
-			for i, cond in enumerate(conditions['conditions']):
-				if isinstance(cond, dict)\
-				   and cond.get('join_path') == 'sequence.Sequence':
-					sequences = cond['conditions'][2]
-					del(conditions['conditions'][i])
-			if all_seqs or sequences:
-				self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
+		self._cheap_seqLink_HACK(conditions, entity_type)
 
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
@@ -227,7 +218,7 @@ class QuerySet(object):
 			self.include_ids(include_ids)
 
 		if conditions == -1:
-			'no_value break'
+			raise Exception('no_value break')
 
 		# SOLAN TASK HACK
 		if entity_type=='Shot' and conditions and conditions['conditions']:
@@ -335,7 +326,29 @@ class QuerySet(object):
 		return self
 
 
-	def shot_add_sequences(self, all_seqs, sequences): # filter by seqname or sequence_id - this is NOT a join query
+	def _cheap_seqLink_HACK(self, conditions, entity_type):
+		# cheap hacking - figure out a way to know if we should do a join or just filter by id
+		# Doing this with Version is unstable
+		# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
+		has_sequence_cond = False
+		try:
+			for x in conditions['conditions']:
+				if x.get('join_path')=='sequence.Sequence':
+					has_sequence_cond = True
+					break
+		except:
+			pass
+		if has_sequence_cond or (entity_type=='Shot' and conditions):
+			sequences = None
+			for i, cond in enumerate(conditions['conditions']):
+				if isinstance(cond, dict)\
+			       and cond.get('join_path') == 'sequence.Sequence':
+					sequences = cond['conditions'][2]
+					del(conditions['conditions'][i])
+			if sequences:
+				self.shot_add_sequences(sequences) # SHOT ONLY
+
+	def shot_add_sequences(self, sequences): # filter by seqname or sequence_id - this is NOT a join query
 		sequences = sequences or []
 		seqnames, seq_ids = [], []
 		if sequences:
@@ -352,9 +365,8 @@ class QuerySet(object):
 			else:
 				raise TypeError('sequences must be list of strings, ints or dicts')
 			sequences = None
-		if all_seqs:
-			all_seqs # breakpoint 2015-05-30
-		if not all_seqs:
+
+		if 1:
 			CLS = self.table
 			if seq_ids:
 				if len(seq_ids)==1:
@@ -871,25 +883,3 @@ deprecated from __init__
 if __name__=='__main__':
 	api_query = QuerySet('Shot',
 	            fancyfilters=['shots>Shot.id', 'is', [19011]])
-
-
-
-
-
-##
-### Shotlist Sequence query
-##{'conditions': [{'_hello': u'Shot/knutsen/seqlist/e891',
-##                 'conditions': ['id', 'is',
-##                                [{'code': u'q008.0', 'entity_type': 'Sequence', 'id': 1852},
-##                                 {'code': u'q008.4', 'entity_type': 'Sequence', 'id': 1853},
-##                                 {'code': u'q008.7', 'entity_type': 'Sequence', 'id': 1854},
-##                                ]],
-##                 'join_path': 'sequence.Sequence',
-##                 'operator': 'all'}]}
-##{'sequence>status': 'ip'}
-##{'sequence>project>status': 'ip'}
-##join_path: 'sequence.Sequence.project.Project.status'
-##join_path: 'sequence>.project.status'
-## tasdk:
-##link>project.status
-##link.Shot>project.status
