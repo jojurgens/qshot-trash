@@ -554,7 +554,7 @@ class PixmapThread(QtCore.QThread):
 						path = pathTemplate % thumbSize
 					else:
 						path = pathTemplate
-						
+
 					"""
 					QImageReader is a specialized class which gives you more control when
 					reading images. For example, you can read an image into a specific size by
@@ -892,7 +892,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
 
-			# do paint			
+			# do paint
 			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
 			self._TIMING['total+paint'] += time.time()-tm_total
@@ -969,14 +969,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def _getCardHtml(self, item, doc):
 		import qshot.qgrid.delegates_scratch as scratch
 		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
-	
+
 		if not doc:
 			doc = QtGui.QTextDocument(self)
-	
+
 		if data['entity_type'] == 'Note':
 			doc.setTextWidth(180)
 		return doc, html
-	
+
 
 	def _get_html__thumbBox_empty(self, item, doc):
 		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"

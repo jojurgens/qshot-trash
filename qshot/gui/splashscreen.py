@@ -111,14 +111,15 @@ else:
 			painter.setRenderHint(painter.Antialiasing)
 			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
 			painter.setPen(pen)
-			font = QtGui.QFont('Arial')
+			font = QtGui.QFont()#'Arial')
 			font.setPixelSize(X['fontSize'])
 			painter.setFont(font)
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 
-			painter.drawText(x + w - 70, y + h -20,  65, 15,
+			# paint qshot version
+			painter.drawText(x + w - 70, y + h -15,  65, 15,
 		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			#painter.end()
 			if X.get('drawLogo') is not False:

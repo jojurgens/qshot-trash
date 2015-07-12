@@ -789,33 +789,6 @@ class _GuiWhatever(object):
 			self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
 
 
-"""
-		MENU = QtGui.QMenu(self.centralwidget)
-		import qshot.qt.qthelpers as qth
-
-		qth.makeAction(MENU, 'Qvisten Assets',
-	               lambda: self._parent.set_page({'code':'Qvisten',
-		                        'id': 0,
-		                        'project_type': None,
-	                                              'name':'Qvisten'}, 'Asset'))
-		qth.makeAction(MENU, 'Qvisten Characters',
-		               lambda: self._parent.set_page({'code':'Qvisten Characters',
-		                                              'id': -1,
-		                                              'project_type': None,
-		                                              'name':'Qvisten Characters'}, 'Asset'))
-		qth.makeAction(MENU, 'Maya Rigs',
-		               lambda: self._parent.set_page({'code':'mayarigs',
-		                                              'id': 966,
-		                                              'project_type': None,
-		                                              'name':'Maya Rigs'}, 'Asset'))
-		qth.makeAction(MENU, 'Blender Assets',
-		               lambda: self._parent.set_page({'code':'assetlib_demo',
-		                              'id': 834,
-		                              'project_type': None,
-		                                              'name':'Blender Assets'}, 'Asset'))
-		MENU.addSeparator()
-"""
-
 class _PagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
 		super(_PagesMenu, self).__init__(parent)

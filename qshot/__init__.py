@@ -108,7 +108,8 @@ def catch_errors(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-			if 'qshot-dev' in __file__:
+			if DEV:
+				# re-raise the original exception
 				raise type(e), e, _sys.exc_info()[2]
 			print 'CAUGHT ERROR: '+repr(e)
 			return

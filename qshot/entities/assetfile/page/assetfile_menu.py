@@ -65,14 +65,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('View', lambda x: view(self))
-		if CONFIG.IS_DEV:
-			self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self))
+		self.makeAction("Open Cache Folder # er2921", lambda x: open_cachefile_parent(self))
 
 		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
 		self.addSeparator()
 
-		show_in_project_gallery = [x['show_in_project_gallery'] 
+		show_in_project_gallery = [x['show_in_project_gallery']
 		                           for x in self.selectedEntities()]
 		if not all(show_in_project_gallery):
 			self.makeAction("Add to Project Gallery",
@@ -80,7 +79,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if any(show_in_project_gallery):
 			self.makeAction("Remove from Project Gallery",
 		                lambda x: actions.remove_from_project_gallery(self))
-			
+
 		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
 		self.addSeparator()
 

@@ -27,7 +27,7 @@ def _too_bool(x):
 	if x in ('1','True'):
 		return True
 	return x
-	
+
 # 2.3.7
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,
@@ -103,7 +103,7 @@ def create_xsheets(projectname, seqname, callback=None,
 		return created
 	else:
 		return paths['xsheet']
-		
+
 
 # 2.3.7
 def _create_xsheets_command(projectname, seqname, callback=None, bat=False):

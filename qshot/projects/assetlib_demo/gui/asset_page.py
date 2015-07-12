@@ -20,9 +20,12 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		webWidget = QtWebKit.QWebView(self.widget)
 		webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com/blends/view/44360'))
 		webWidget.setObjectName('assetlib_demo-webView')
-		self.sidePanel.tabWidget.addTab(webWidget,
-		                                qicons.apps.blender.getQIcon(),
-		                                'BlendSwap')
+		try:
+			self.sidePanel.tabWidget.addTab(webWidget,
+				                            qicons.apps.blender.getQIcon(),
+				                            'BlendSwap')
+		except:
+			print 'Add tabWidget blendSwap fail'
 		return self.sidePanel
 
 class Page(asset_page.Page):
