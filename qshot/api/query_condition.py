@@ -341,6 +341,8 @@ def date(field, comparison, value):
 
 
 def tag_hack(field, comparison, value):
+	if not isinstance(value, (list,tuple)):
+		value = [value]
 	x = '%'
 	if len(value)==1:
 		v = value[0]
