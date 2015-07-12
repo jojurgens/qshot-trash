@@ -65,22 +65,10 @@ class Grid(object):
 		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,
 		                                             self.projectname, 'columns')
-		if CONFIG.IS_DEV:
-			columnconfig = columnconfig_module.ColumnConfig(
-			    projectname=self.projectname,
-			    gridConfig = self.gridConfig,
-			    junior=self.gridConfig.get('junior', False))
-		else:
-			try:
-				columnconfig = columnconfig_module.ColumnConfig(
-				    projectname=self.projectname,
-				    gridConfig = self.gridConfig,
-				    junior=self.gridConfig.get('junior', False))
-			except Exception:
-				print '3831 columnconfig_module.ColumnConfig argument error'
-				columnconfig = columnconfig_module.ColumnConfig(
-				    projectname=self.projectname,
-				    junior=self.gridConfig.get('junior', False))
+		columnconfig = columnconfig_module.ColumnConfig(
+		                                    projectname=self.projectname,
+		                                    gridConfig = self.gridConfig,
+		                                    junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
 		    name = '%s/%s' % (self._name, self.projectname),
