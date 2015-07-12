@@ -5,6 +5,9 @@ from PyQt4 import QtCore, QtGui, uic
 from qshot.lib.qpath import Path
 
 PYUIC = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
+if not os.path.exists(PYUIC):
+	PYUIC = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
+
 
 def build(uidir):
 	uidir = Path(uidir)
@@ -33,8 +36,8 @@ def doIt(ui, py):
 	icondir = parentdir + '/icons/'
 	icondir = icondir.replace('\\','/')
 	icondir = icondir.replace('qshot-dev','qshot')
-
-	os.system('%s "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
+	command = ('%s "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
+	os.system(command)
 
 	script = open(py, 'r').read()
 	script = script.split('\nclass ')
@@ -42,6 +45,7 @@ def doIt(ui, py):
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
