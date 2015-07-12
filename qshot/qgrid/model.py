@@ -728,7 +728,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		if not parentItem:
-			if qsconfig.IS_DEV and not self._running_modelTest:
+			if qsconfig.debugging.printInvalidParentItem and not self._running_modelTest:
 				print 'TreeModelCore.parent() - invalid parentItem'
 			if logging:
 				nag('%i d - invalid parentItem' % count)
@@ -1216,8 +1216,6 @@ if __name__=='__main__':
 
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 	app.exec_()
-
-
 
 ##if __name__=='__main__':
 ##	#app = QtGui.QApplication([])
