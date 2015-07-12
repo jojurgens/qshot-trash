@@ -85,6 +85,12 @@ def find(entity_type,
 		fancyfilters, conditions, text_search = \
 			_resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
+	if conditions and conditions.keys() == ['conditions']:
+		conditions['operator'] = 'all'
+	if conditions and project != _NO_VALUE:
+		_inject_project_condition(project, conditions)
+		project = _NO_VALUE
+
 	expressions = list(expressions)
 	initial_args = locals().copy()
 
@@ -110,7 +116,7 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'fancyfilters', 'text_search', 'sequences',
-		      'columns', 'column_names', 'group_by', 'order_by',
+		      'columns', 'column_names', 'group_by', 'order_by', 'caller',
 		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
@@ -125,6 +131,7 @@ def find(entity_type,
 	return _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
+
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	if isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
@@ -137,6 +144,20 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	del(magic)
 	return fancyfilters, conditions, text_search
 
+def _inject_project_condition(project, conditions):
+	project = PROJECTCACHE.get(project)
+	if not project:
+		raise qshot.FilterError('project')
+	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
+	                     'conditions': [['project_id', 'is', project['id']]]}
+	if conditions['operator'] == 'all':
+		conditions['conditions'].append(project_condition)
+	else:
+		conditions = {'operator': 'all',
+		              'conditions': [project_condition,
+		                             conditions]}
+	return project_condition
+
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
 	# move/merge to api.query
@@ -148,9 +169,10 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 			raise ArgumentError('-1')
 		if v != _NO_VALUE:
 			if k == 'project':
-				import qshot.api.query_helpers as _qh
-				project_id = _qh.resolve_project_argument(v)
-				QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
+				raise DeprecationWarning('project')
+				#import qshot.api.query_helpers as _qh
+				#project_id = _qh.resolve_project_argument(v)
+				#QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
 			elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 				if isinstance(ARGS[k], (list,tuple,set)):
 					# what the hell is this then
