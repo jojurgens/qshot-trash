@@ -359,6 +359,23 @@ def tag_hack(field, comparison, value):
 
 
 
+def clean_condition(conditions):
+	if not conditions:
+		return conditions
+	if conditions == {'conditions': []}:
+		return conditions # dont empty yet - we might want to add more later
+	if conditions.keys() == ['conditions']:
+		conditions['operator'] = 'all'
+	#if 'conditions' in fliters:
+	cleaned = []
+	#if 'conditions' in conditions['conditions']:
+	for i, c2 in enumerate(conditions['conditions']):
+		if c2['conditions']:
+			cleaned.append(c2)
+	conditions['conditions'] = cleaned
+	return conditions
+
+
 """
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):
