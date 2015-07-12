@@ -224,16 +224,8 @@ class PlayBlast(object):
 				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio, audioOffset)
 
 			if self.config['movie']:
-				if CONFIG.IS_DEV:
-					self.submitQube(self.projectname, shot, seqname, shotName,
-						            start, end, self.step, version, blasted)
-				else:
-					try:
-						self.submitQube(self.projectname, shot, seqname, shotName,
-						                start, end, self.step, version, blasted)
-					except Exception as err:
-						print 'QUBE SUBMIT ERROR'
-						print repr(err)
+				self.submitQube(self.projectname, shot, seqname, shotName,
+				                start, end, self.step, version, blasted)
 
 
 			if self.config['updateQshot']:
@@ -338,6 +330,7 @@ class PlayBlast(object):
 		print '-'*80
 
 
+	@qshot.catch_errors
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
 		print ("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
 		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
