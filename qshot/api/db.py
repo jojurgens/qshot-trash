@@ -14,7 +14,6 @@ def batch_update(entity_type,
                  declarative = True,
                  events = None,
                  callback = None):
-##	import qshot.sql.model as m
 	if not changes:
 		print 'batch_update %s: No changes to save' % entity_type
 		return
@@ -22,13 +21,7 @@ def batch_update(entity_type,
 		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
 	if declarative:
-##		if events is False:
-##			import qshot.sql.events
-##			events_now = qshot.sql.events.NO_EVENTS2
-##			qshot.sql.events.NO_EVENTS2 = False
 		result = _update_declarative(entity_type, changes, events, True)
-##		if events is False:
-##			qshot.sql.events.NO_EVENTS2 = events_now
 	else:
 		result = _update_raw(entity_type, changes)
 
@@ -43,21 +36,6 @@ def batch_update(entity_type,
 		callback(entity_type=entity_type,  changes=changes,
                  declarative=declarative, events=events, result=result)
 	return result
-
-# sqlalchemy.core
-##		for change in changes:
-##			for k, value in change.items():
-##				if k == 'id' or k.startswith('__'):# not in columns:
-##					continue
-##				if k in columns:
-##					update = table.__table__.update()\
-##				        .where(table.id==change['id'])\
-##				        .values({'_thumbnail': 'asdasd'})#k: value,
-##						#.values(_thumbnail='asssdd23d')#k: value,
-##						#.values({'_thumbnail': 'asdasd'})#k: value,
-##					print update
-##				else:
-##					print 'Not a column:', k
 
 
 ##	if return_records:
@@ -148,6 +126,22 @@ def _update_declarative(entity_type, changes, events, commit):
 		table.commit()
 		qshot.sql.events.NO_EVENTS2 = current_events_setting
 	return result
+
+
+# sqlalchemy.core
+##		for change in changes:
+##			for k, value in change.items():
+##				if k == 'id' or k.startswith('__'):# not in columns:
+##					continue
+##				if k in columns:
+##					update = table.__table__.update()\
+##				        .where(table.id==change['id'])\
+##				        .values({'_thumbnail': 'asdasd'})#k: value,
+##						#.values(_thumbnail='asssdd23d')#k: value,
+##						#.values({'_thumbnail': 'asdasd'})#k: value,
+##					print update
+##				else:
+##					print 'Not a column:', k
 
 
 ##	def activity(changes=None, result=None, **kwargs):

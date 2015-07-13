@@ -15,6 +15,11 @@ feature to, for example, only occur with exceptions in files that belong to
 the current project, or omit everything in Python's standad library, or
 something like that.
 
+
+Sometimes I have a whole lot of breakpoints, but I need to execute
+something else before I actually want to use them. For example, I have a Qt gui with breakpoints in a lot of pages
+
+
 """
 
 import os, sys, time
@@ -199,6 +204,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
 
+		self.gui.pageLink_Home.setChecked(True) # hack to avoid head text moving when clicked first time
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
 		# ----------------------------------------------------------------------+

@@ -150,6 +150,7 @@ def _inject_project_condition(project, conditions):
 		raise qshot.FilterError('project')
 	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
 	                     'conditions': [['project_id', 'is', project['id']]]}
+	#project_condition = [['project_id', 'is', project['id']]]
 	if conditions['operator'] == 'all':
 		conditions['conditions'].append(project_condition)
 	else:
@@ -223,7 +224,8 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 	import qshot.api.query as _api_query
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
-	# -------------------------------------------------------------------------- # import qshot.sql.helpers as _sqh;_sqh.print_query(q)
+	# --------------------------------------------------------------------------
+##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
 		date_query = _api_query.DateQuery(q, ARGS['dates'])
@@ -234,14 +236,9 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 
 	if entity_type=='Take':# and ARGS.get('master_versions'):
 		import qshot.api
-		if qshot.api.RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes haha
+		if qshot.api.RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
 			from sqlalchemy.orm import joinedload
-			try:
-				queryset.query = q.options(joinedload('shots').joinedload('tasks')) # queryset.query = queryset.query.group_by(m.Take.id)
-			except:
-				print 'SQLALCHEMY ERROR',
-				import sqlalchemy
-				print sqlalchemy.__version__
+			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
 	return queryset
 
 

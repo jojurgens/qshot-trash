@@ -1,0 +1,61 @@
+from qshot.api.find import find
+from qshot.api.db import execute, batch_update
+
+if __name__=='__main__':
+	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired FROM Version WHERE retired=0')
+	seqs = execute('SELECT id,projectname,project_id,code,retired FROM Sequence')
+	shots = execute('SELECT id, projectname,sequence_id,project_id, code,retired FROM Shot')
+	#versions = dict((x['id'],x) for x in versions)
+	seqs = dict((x['id'],x) for x in seqs)
+	shots = dict((x['id'],x) for x in shots)
+
+	MISMATCH = []
+	MISMATCH2 = []
+	VERSION_NO_SHOT = []
+	PROJECT_MISMATCH = []
+	TOTALFUCK = {'version_shot__Project_mismatch':[],
+		         'version_seq__Project_mismatch':[], }
+
+	for v in versions:
+		version_shot = shots.get(v['shot_id'])
+		version_seq = seqs.get(v['sequence_id'])
+		if not version_shot:
+			VERSION_NO_SHOT.append((v, version_seq))
+		elif version_shot:# and version_shot['sequence_id']:
+
+			if version_shot['project_id'] != v['project_id']:
+				TOTALFUCK['version_shot__Project_mismatch'].append(
+					([(v['project_id'],v),
+					  (version_shot['project_id'], version_shot)]))
+				continue
+
+			shot_seq = seqs.get(version_shot['sequence_id'])
+			if not shot_seq:
+				SHOTS_NO_SEQ.append((v, version_shot))
+			else:
+				if version_seq and version_seq['project_id'] != v['project_id']:
+					TOTALFUCK['version_seq__Project_mismatch'].append(
+						([(v['project_id'],v),
+						  (version_shot['project_id'], version_shot)]))
+					continue
+
+				if version_seq != shot_seq:
+					MISMATCH.append({'version':v,
+						             'version_seq': version_seq,
+						             'version_shot': version_shot,
+						             'shot_seq':shot_seq})
+		#elif v['sequence_id']:
+		#	MISMATCH2.append((v, version_seq, shot_seq))
+
+	updates = []
+	for mis in MISMATCH:
+		#print 'code: %s, proj: %s, shot: %s, seq: %s
+		updates.append({'id': mis['version']['id'],
+			            'sequence_id': mis['version_shot']['sequence_id']})
+
+	batch_update('Version', updates)
+
+#all_version =
+#from qshot.sql.model import Version
+
+#versions = m.Version

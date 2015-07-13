@@ -256,7 +256,7 @@ class SideBar(sidebar.SideBar):
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
-
+	what = 'Knutsen TAGS'
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
