@@ -235,12 +235,17 @@ def __speedtest_debug_version_query(fancyfind_args):
 def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
                        layer = '', status='',  step='', conditions=None, uid=None):
 	import qshot.api.version as api_version
+	import qshot.api.find as api_find
 	import qshot.entities.version.summary as summary
 	if linked:
 		raise Exception('linked')
 
 	tm = time.time()
-	versions = api_version.find(**locals())
+	versions = api_find.find('Version',
+	                         conditions = conditions,
+	                         project = project,
+	                         linked = linked,
+	                         text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
 

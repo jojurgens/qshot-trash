@@ -6,7 +6,7 @@ from qshot.api._base import m, sqh, resolve
 import qshot.api.find as api_find
 import qshot.api.query as api_query
 import qshot._config as CONFIG
-
+"""
 def find(conditions = None,
          project = None,
          sequences = None,
@@ -117,7 +117,7 @@ def find(conditions = None,
 	entlist = qshot.api.find._do_return('Version', queryset, initial_args,
 	                                 columns, load_id, extract_thumbnails=False)
 	return entlist
-
+"""
 
 def _add_version_data(v):
 	from qshot.lib.qpath import pathstr
