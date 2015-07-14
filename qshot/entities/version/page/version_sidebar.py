@@ -96,37 +96,38 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['tasks'].setTitle('Shot Tasks')
 
 
-	def getSidebarFilters(self, caller='?'):
-		filters = super(SideBar, self).get_standard_filters(caller)
-		if filters.pop('custom_search_filter', None):
-			return filters
-
-		steps = self.boxes['step'].listWidget.selectedItems()
-		# needs to be lowercased; shown capitalized in gui
-		if steps:
-			filters['step'] = [x.text().lower() for x in steps]
-
-		if 'layer' in self.boxes:
-			layers = [x.text() \
-			          for x in self.boxes['layer'].listWidget.selectedItems()]
-			if layers:
-				filters['layer'] = layers
-
-		if 'status' in self.boxes:
-			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
-			            for x in self.boxes['status'].listWidget.selectedItems()]
-			statuses
-			#23796 OMT OMIT
-			for i, st in enumerate(statuses):
-				if st == 'Omit':
-					statuses[i] = 'omt'
-			if statuses:
-				filters['status'] = statuses
-			elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
-			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
-				filters['status'] = 'NOT PURGED'
-
-		return filters
+##	def getSidebarFilters(self, caller='?'):
+##		filters = super(SideBar, self).get_standard_filters(caller)
+##		if filters.pop('custom_search_filter', None):
+##			return filters
+##		filters['conditions'] = super(SideBar, self).getSidebarFilters(caller)
+##
+##		steps = self.boxes['step'].listWidget.selectedItems()
+##		# needs to be lowercased; shown capitalized in gui
+##		if steps:
+##			filters['step'] = [x.text().lower() for x in steps]
+##
+##		if 'layer' in self.boxes:
+##			layers = [x.text() \
+##			          for x in self.boxes['layer'].listWidget.selectedItems()]
+##			if layers:
+##				filters['layer'] = layers
+##
+##		if 'status' in self.boxes:
+##			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+##			            for x in self.boxes['status'].listWidget.selectedItems()]
+##			statuses
+##			#23796 OMT OMIT
+##			for i, st in enumerate(statuses):
+##				if st == 'Omit':
+##					statuses[i] = 'omt'
+##			if statuses:
+##				filters['status'] = statuses
+##			elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
+##			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
+##				filters['status'] = 'NOT PURGED'
+##
+##		return filters
 
 
 class StepBox(sidebar.FilterBox):

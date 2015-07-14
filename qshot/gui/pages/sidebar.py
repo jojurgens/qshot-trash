@@ -36,29 +36,6 @@ class RowConfig(object):
 	def __repr__(self):
 		return '<RowConfig %s>' % self.code
 
-	def __html(self):
-		# just testing writing html based on the same config as Qt uses
-		d = self.__dict__.copy()
-		d['values_str'] = ','.join(self.values)
-		html = """<b>{code} - {label}</b><br>
-		          {widgetType} - <i>{operator_str}</i><br>
-		          {values_str}<br>
-		          """.format(operator_str=', '.join(self.operator),
-		                     values_str=','.join(self.values),
-		                     **self.__dict__)
-##		html = """
-##<table border=1><tr>
-##     <td>active: {active}<td>
-##     <td><b>{label}</b><td>
-##     <td><i>{values_str}</i><td>
-##     <td>{operator_str}<td>
-##     <td>{negate}<td>
-##     <td>clear<td>
-##</tr></table>""".format(operator_str=', '.join(self.operator),
-##		                values_str=','.join(self.values),
-##		                **self.__dict__)
-		return html
-
 
 # page
 class SideBar(stateful.StatefulScrollArea):
@@ -442,6 +419,24 @@ class FilterBox(Box):
 		except:
 			print 'LALALALALALALALAL'
 
+
+	# same as Box2
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_FilterRows__getCondition(self, caller,
+		                                    ignore=ignore, returnEmpty=returnEmpty)
+
+	def join_path(self):
+		return None
+
+	def getGuiValues(self):
+		return {self.what: {'code': self.what,
+		                    'enabled': True,
+		                    'negate': False,
+		                    'operator': 'is',
+		                    'value': [x.text() for x in self.listWidget.selectedItems()]
+		                    }}
+
 	def set_box_dirty(self, state=None):
 		self._debug('')
 		if state is None:
@@ -449,8 +444,7 @@ class FilterBox(Box):
 		else:
 			self.dirty = state
 
-	def hasFilters(self): # FilterBox (listWidget)
-		#raise Exception('self.listWidget.selectedItems')
+	def hasFilters(self):
 		self._debug('')
 		return len(self.listWidget.selectedItems())>0
 
@@ -458,7 +452,6 @@ class FilterBox(Box):
 		self._debug('1')
 		super(FilterBox, self).build()
 		self._debug('2')
-		#self.grid = FAEN_I_HELVETE(self.values)
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
 		    lambda: self.signal_box_changed_2015.emit())
@@ -506,7 +499,6 @@ class FilterBox(Box):
 			settings['selected'] = slected
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings)
-		#print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
 
 	def get_saved_settings(self):
 		self._debug('')
