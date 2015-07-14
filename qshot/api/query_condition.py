@@ -1,72 +1,11 @@
 # -*- coding: utf-8-*-
-
+import qshot
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
 from qshot.sql.model import _not, _or, _and
 from qshot.api import Keywords as kw
 
-"""
-api suggestions
-find(['a','is','x'],['b','is','y'], operator='or')
-find(a=x, b=y, operator='or')
-find(a__lt=1, b__lt=2)
-find({'a': {'lt': 1}})
-find(tasks__status='ip')
-
-find(tasks__users__firstname='jo')
-find(['tasks.users.firstname','is','jo'])
-
-clause:
-   x=1, y=2
-predicate:
-   x=1
-   column  comparison  value
-   COLUMN   =     x
-   COLUMN   LIKE  x
-   COLUMN   IN    x
-
-clause_operator
-predicate_operator
-
-CLAUSE
-    SELECT UPDATE INSERT
-
-
-PREDICATES: (binary expressions)
-    https://mariadb.com/kb/en/sql-99/predicates/
-	= > >= < <= <>
-	BETWEEN IN LIKE, IS NULL etc
-
-	{
-	'operator':'all',
-	   'conditions': [{
-			'operator': 'and',
-			'conditions': [
-				['status', 'is', 'ip'],
-				['step', 'is', 'shoot'],
-				['projectname', 'is', u'solan2'],
-				['link_type', 'is', 'Shot']]}]}}
-
-	{'all': [
-	   ['status', 'is', 'ip'],
-	   ['step', 'is', 'shoot'],
-	   ['projectname', 'is', u'solan2'],
-	   ['link_type', 'is', 'Shot']]}]}}
-	{'all': [
-	   'status=ip',
-	   'step!=shoot,
-	   'frame==2',
-	   'length>1']
-	# oh you shit, just accept list of list
-
-	# grouped into one AND condition
-	[['status', 'is', 'ip'],
-	 ['step', 'is', 'shoot'],
-	 ['projectname', 'is', u'solan2'],
-	 ['link_type', 'is', 'Shot']]
-
-"""
 
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or
@@ -100,6 +39,11 @@ def do_condition(E, condition):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
+	clean_cond = print_clean(condition, False)
+
+	if isinstance(condition, dict):
+		condition.pop('hello', None)
+	#print '-----', condition
 	if isinstance(condition, dict):
 		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
@@ -142,20 +86,9 @@ def do_condition(E, condition):
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
 			return date(field, comparison, value)
-##			date = date_predicate(field, comparison, value)
-##			def date_predicate(field, comparison, value)
-##			# temp Assetfile: only search by full date
-##			date = str(value) # for printing
-##			a = ' 00:00:00'
-##			b = ' 23:59:99'
-##			if comparison in ('>=', 'larger_or_equal'):
-##				clause =  field >= (date+a)
-##				return clause
-##			elif comparison == 'is':
-##				return field == date # breakpoint; wasnt returning before
-##			else:
-##				raise NotImplementedError('fancy date find')
 
+		if isinstance(value, (list,tuple)) and len(value) == 1:
+			value = value[0]
 		if isinstance(value, (list,tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
 # no, dont die yet
@@ -184,14 +117,15 @@ def do_condition(E, condition):
 						values.append(v)
 
 			if len(values)==1:
-				if isinstance(values[0], BooleanClauseList):
-					clause = values[0]
-				elif comparison =='is':
-					clause = field==values[0]
-				elif comparison =='is_not':
-					clause = _not(field==values[0])
-				else:
-					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
+				raise DeprecationWarning('list with one member')
+##				if isinstance(values[0], BooleanClauseList):
+##					clause = values[0]
+##				elif comparison =='is':
+##					clause = field==values[0]
+##				elif comparison =='is_not':
+##					clause = _not(field==values[0])
+##				else:
+##					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':
@@ -332,13 +266,29 @@ def date(field, comparison, value):
 	date = str(value) # for printing
 	a = ' 00:00:00'
 	b = ' 23:59:99'
-	if comparison in ('>=', 'larger_or_equal'):
+	if comparison in ('>=', 'larger_or_equal', 'before_or_on'):
+		raise Exception('this is goddamn shit')
 		return field >= (date+a)
 	elif comparison == 'is':
-		return field == date # breakpoint; wasnt returning before
+		# todo? fuzzy dates - only deal with full dates, not time
+		# maybe syntax: is, is_not, on, not_on, before, before_day
+		# maybe just make it default and be done with it
+		# or expect user to pass dates only?
+		return field == date # breakpoint; wasn't returning before
 	else:
 		raise NotImplementedError('fancy date find')
 
+if __name__=='__main__':
+	import datetime
+	field = m.Shot.created_at
+	d = datetime.date(2015, 6, 12)
+	dt= datetime.datetime(2015, 6, 12, 12, 22, 31)
+	d1 = date(field, 'is', d)
+	d2 = date(field, 'is', dt)
+	assert str(d1), d1.right.value == ('"Shot".created_at = :created_at_1', '2015-06-12')
+	assert str(d2), d2.right.value == ('"Shot".created_at = :created_at_1','2015-06-12 12:22:31')
+	d2 = date(field, 'is', dt)
+	d
 
 def tag_hack(field, comparison, value):
 	if not isinstance(value, (list,tuple)):
@@ -359,8 +309,6 @@ def tag_hack(field, comparison, value):
 			               field.like('{0}#%'.format(v))])
 	return m.or_(*clauses)
 
-
-
 def clean_condition(conditions):
 	if not conditions:
 		return conditions
@@ -376,6 +324,28 @@ def clean_condition(conditions):
 			cleaned.append(c2)
 	conditions['conditions'] = cleaned
 	return conditions
+
+
+
+def print_clean(cond, prettyprint=True):
+	def clean(c):
+		if isinstance(c, dict):
+			c.pop('_hello',None)
+			if c.get('operator')=='all':
+				c.pop('operator')
+			clean(c['conditions'])
+		elif isinstance(c, list) and c and isinstance(c[0], dict):
+			for cc in c:
+				clean(cc)
+	import copy, pprint
+	cond = copy.deepcopy(cond)
+	clean(cond)
+	if prettyprint:
+		print pprint.pformat(cond)
+	return cond
+
+
+
 
 
 """
