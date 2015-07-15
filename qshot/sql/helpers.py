@@ -325,25 +325,24 @@ def format_query(statement, bind=None, pretty=True):
 		WHERE (`Project`.retired != 1 OR `Project`.retired IS NULL)
 			AND `Project`.code = 'big_buck_bunny'
 
-
 		# or simply:
 		print self.query.statement.compile(compile_kwargs={"literal_binds": True})
 
 	http://sqlformat.org/
 	"""
 
-	class SwallowStdOut(object):
-		def write(self, string):
-			pass
-		def close(self):
-			pass
-		def flush(self):
-			pass
-
-	#stderr = sys.stderr
-	#sys.stderr = SwallowStdOut
-
-	#rootLogger.setLevel(logging.INFO)
+##	class SwallowStdOut(object):
+##		def write(self, string):
+##			pass
+##		def close(self):
+##			pass
+##		def flush(self):
+##			pass
+##
+##	#stderr = sys.stderr
+##	#sys.stderr = SwallowStdOut
+##
+##	#rootLogger.setLevel(logging.INFO)
 
 	import warnings
 	from sqlalchemy import exc as sa_exc

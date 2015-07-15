@@ -390,12 +390,15 @@ class QueryResult2(object):
 			self._timing['query']	= time.time()-tm
 		return self._records
 
-	def print_query(self):
-		self._queryset.print_()
+	def format_query(self, pretty=True):
+		return self._queryset.format_query(pretty=pretty)
 
-	def print_(self, *keys):
-		for d in self.data:
-			print d[keys[0]]
+	def print_query(self, pretty=True, separator=''):
+		self._queryset.print_query(pretty, separator)
+
+##	def print_(self, *keys):
+##		for d in self.data:
+##			print d[keys[0]]
 
 
 	def execute(self, expire=_DEFAULT_EXPIRE, whats_this='',

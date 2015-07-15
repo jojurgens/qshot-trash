@@ -390,12 +390,12 @@ class EntityList(_List_BaseClass, _basebase):
 			self._timing['query']	= time.time()-tm
 		return self._records
 
-	def print_query(self):
-		self._queryset.print_()
+	def print_query(self, pretty=True, separator=''):
+		self._queryset.print_query(pretty, separator)
 
-	def print_(self, *keys):
-		for d in self._raw:
-			print d[keys[0]]
+##	def print_(self, *keys):
+##		for d in self._raw:
+##			print d[keys[0]]
 
 	def __execute(): pass
 
