@@ -1,5 +1,7 @@
+import time
+import qshot
 from qshot import Path
-from query_condition import m, do_condition, tag_hack, date
+from query_condition import m, do_condition, tag_hack, date, any_or_none
 
 def test_like_queries():
 	# test all variations of contains, startswith, endswith (LIKE, NOT LIKE)
@@ -124,6 +126,7 @@ def test_like_queries2():
 	                         ' OR "Version".layer LIKE :layer_4')
 	assert str(clause3_c) == '"Version".project_id = :project_id_1'
 
+
 def test_tagstr():
 	x1 = tag_hack(m.Shot.tagstr, 'is', 'abc')
 	assert [c.right.value for c in x1.clauses] == ['abc', '%#abc#%', '%#abc', 'abc#%']
@@ -140,6 +143,7 @@ def test_tagstr():
 	assert str(cond) == str(x1)
 	assert [c.right.value for c in cond.clauses] == [u'abc', '%#abc#%', '%#abc', 'abc#%']
 
+
 def test_date():
 	import datetime
 	field = m.Shot.created_at
@@ -150,6 +154,57 @@ def test_date():
 	assert str(d1), d1.right.value == ('"Shot".created_at = :created_at_1', '2015-06-12')
 	assert str(d2), d2.right.value == ('"Shot".created_at = :created_at_1','2015-06-12 12:22:31')
 	d2 = date(field, 'is', dt)
+
+
+
+def test_any_or_none():
+	from qshot.api.find import find
+	from qshot.api.entitylist import ShotEntity
+	from qshot.lib.helpers import assert_raises, run_test
+
+	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', None)
+	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', '')
+	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', '- None')
+	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', '- All')
+	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', ['x',None])
+	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', ['x',''])
+
+	TM = tm = time.time()
+	q1 = find('Shot', ['code','is','$NULL'])
+	assert "(`Shot`.code IS NULL OR `Shot`.code = '')" in q1._queryset.format_query(False)
+	#print 'q1',round(time.time()-tm, 3);tm=time.time()
+
+	TM = tm = time.time()
+	q1 = find('Shot', ['code','is','$NULL'])
+	assert "(`Shot`.code IS NULL OR `Shot`.code = '')" in q1._queryset.format_query(False)
+	#print 'q1',round(time.time()-tm, 3);tm=time.time()
+
+
+	q2 = find('Shot', ['code','is_not','$NULL'])
+	assert "`Shot`.code IS NOT NULL AND `Shot`.code != ''" in q2._queryset.format_query(False)
+	#print 'q2',round(time.time()-tm, 3);tm=time.time()
+
+	q3 = find('Shot', ['code','is',['abc','$NULL']])
+	assert "(`Shot`.code IN ('abc', '') OR `Shot`.code IS NULL)" in q3._queryset.format_query(False)
+	#print 'q3',round(time.time()-tm, 3);tm=time.time()
+
+	q4 = find('Shot', ['code','is_not',['abc','$NULL']])
+	assert "`Shot`.code NOT IN ('abc', '') AND `Shot`.code IS NOT NULL" in q4._queryset.format_query(False)
+	#print 'q4',round(time.time()-tm, 3);tm=time.time()
+
+	print 'quererp',round(time.time()-TM, 3)
+	import os
+
+##if __name__=='__main__':
+##
+##	import os
+##	import time
+##	test_hshshshs()
+##	import cProfile
+##	command = "test_hshshshs()"
+##	cProfile.runctx( command, globals(), locals(), filename="C:/Python27/snake.profile" )
+##	os.system(r"C:\Python27\Scripts\runsnake.exe C:/Python27/snake.profile")
+
 
 COVERAGE = 1
 if __name__=='__main__':
@@ -165,6 +220,7 @@ if __name__=='__main__':
 	test_like_queries2()
 	test_tagstr()
 	test_date()
+	test_any_or_none()
 
 	if COVERAGE:
 		cov.stop()

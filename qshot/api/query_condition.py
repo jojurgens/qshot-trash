@@ -17,13 +17,11 @@ def _get_and_or(condition):
 		condition['operator'] = kw.all_
 	elif condition['operator'] in ('any','or'):
 		condition['operator'] = kw.any_
-
 	elif condition['operator'] not in (kw.all_,kw.any_):
 		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
 	and_or = (_or, _and)[condition['operator'] == kw.all_]
 	return and_or
 
-#def _get_comparision(predicate )
 
 def do_condition(E, condition):
 	"""
@@ -144,16 +142,13 @@ def do_condition(E, condition):
 			if comparison=='is':
 				clause = field==value
 
-			elif comparison=='is_null':
-				clause = _or(field=='', field==None)
-
 			elif comparison == 'is_not':
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
 				# only used by 	Box_SmVfx (I think)
-				clause = _and(field!='', field!=None)
+				raise Exception("clause = _and(field!='', field!=None)")
 
 			elif comparison in kw.like_operators:
 				clause = like(field, comparison, value)
@@ -217,48 +212,68 @@ def like(field, operator, value): # contains, startswith, endswith
 
 
 def any_or_none(field, comparison, value):
-	if value in (None,''):
-		print "WARNING: Use '$NULL'"
+	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
+	                "Only 'is' and 'is_not' are supported.") % comparison
+	if value in (None,'','- None','None','NONE','NULL','- All','- Any'):
+		raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 	if isinstance(value, tuple):
 		raise TypeError('tuple')
+
+	if isinstance(value, list) and len(value)==1:
+		value = value[0]
+
 	if isinstance(value, list):
+		if any([x in (None,'','- None','- All') for x in value]):
+			raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+
 		if '$NULL' in value:
 			value = value[:]
 			del(value[value.index('$NULL')])
+			value.append('')
 			if comparison=='is':
 				return _or(field.in_(value), field == None)
 			elif comparison=='is_not':
 				return _and(field.notin_(value), field != None)
-			raise ArithmeticError('askdjkasjdkajsdkjaskdjaksdj')
+			else:
+				raise qshot.FilterError(errormessage)
 		return
 
-	if value in (None,'','$NULL'):
+	elif value == '$NULL':
 		if comparison=='is':
 			return _or(field==None, field=='')
 		elif comparison=='is_not':
-			return _and(field==None, field=='')
+			return _and(field != None, field != '')
 		else:
-			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
+			raise FilterError(errormessage)
 
-	if value in ('- Any', ['- Any']):
-		if comparison in ('is','contains'):
-			return _and(field != '',  field != None) #1
-		elif comparison in ('is_not', 'not_contains'):
-			return _or(field == '',  field == None) #2
-		else:
-			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
+##	if value in ('- Any', ['- Any']):
+##		if comparison in ('is','contains'):
+##			return _and(field != '',  field != None) #1
+##		elif comparison in ('is_not', 'not_contains'):
+##			return _or(field == '',  field == None) #2
+##		else:
+##			raise FilterError(errormessage)
 
-	elif value in ('- None', ['- None']):
-		if comparison in ('is','contains'):
-			return _or(field == '',  field == None) #2
-		elif comparison in ('is_not', 'not_contains'):
-			return _and(field != '',  field != None) #1
-		else:
-			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
-
-	elif value in ('- All', ['- All']):
-		raise FilterError("Use 'Any', not 'All'")
+##	elif value in ('- None', ['- None']):
+##		if comparison in ('is','contains'):
+##			return _or(field == '',  field == None) #2
+##		elif comparison in ('is_not', 'not_contains'):
+##			return _and(field != '',  field != None) #1
+##		else:
+##			raise FilterError(errormessage)
+##
+##	elif value in ('- All', ['- All']):
+##		raise FilterError("Use 'Any', not 'All'")
 	return
+
+
+
+##	format_query(q._queryset.query, pretty=False)
+##
+##	ka3 = any_or_none(m.Shot.code, 'is', ['gaga', '$NULL'])
+##	#ka3.clauses[0].right.element.clauses[0].value
+
+	1
 
 
 def date(field, comparison, value):
@@ -309,22 +324,29 @@ def tag_hack(field, comparison, value):
 			               field.like('{0}#%'.format(v))])
 	return m.or_(*clauses)
 
-def clean_condition(conditions):
-	if not conditions:
-		return conditions
-	if conditions == {'conditions': []}:
-		return conditions # dont empty yet - we might want to add more later
-	if conditions.keys() == ['conditions']:
-		conditions['operator'] = 'all'
-	#if 'conditions' in fliters:
-	cleaned = []
-	#if 'conditions' in conditions['conditions']:
-	for i, c2 in enumerate(conditions['conditions']):
-		if c2['conditions']:
-			cleaned.append(c2)
-	conditions['conditions'] = cleaned
-	return conditions
-
+##def clean_condition(conditions):
+##	if not conditions:
+##		return conditions
+##	if conditions == {'conditions': []}:
+##		return conditions
+##	if conditions == {'conditions': []}:
+##		return conditions # dont empty yet - we might want to add more later
+##	if conditions.keys() == ['conditions']:
+##		conditions['operator'] = 'all'
+##	#if 'conditions' in fliters:
+##	cleaned = []
+##	#if 'conditions' in conditions['conditions']:
+##	for i, c2 in enumerate(conditions['conditions']):
+##		if c2['conditions']:
+##			cleaned.append(c2)
+##	conditions['conditions'] = cleaned
+##	return conditions
+##
+##if __name__=='__main__':
+##	print id(clean_condition({'conditions': []}))
+##	x = {'conditions': {'conditions': []}}
+##	print id(clean_condition(x))
+##	print id(x)
 
 
 def print_clean(cond, prettyprint=True):
