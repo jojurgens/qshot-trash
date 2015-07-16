@@ -115,7 +115,7 @@ if 1:
 					elif entry['value'] == '- None':
 						entries.append([k, 'is', '$NULL'])
 					else:
-					entries.append([k, entry['operator'], entry['value']])
+						entries.append([k, entry['operator'], entry['value']])
 
 		if not special_wildcard_condition_hack:
 			condition = {

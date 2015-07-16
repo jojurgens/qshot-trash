@@ -70,7 +70,7 @@ def find(entity_type,
          *expressions,
          **kwargs
          ):
-
+	tm = time.time()
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
 	          'return2', 'return_query', 'extract_results'):
 		if k in kwargs:
@@ -127,9 +127,11 @@ def find(entity_type,
 
 	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
+	print ' -- TIME find()', round(time.time()-tm, 3)
+	tm = time.time()
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
+	print ' -- TIME queryset', round(time.time()-tm, 3)
 	return _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails)
-
 
 
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
@@ -243,6 +245,7 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 
 
 def _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails):
+	tm = time.time()
 	import qshot.api as _api_init
 	if _api_init.RETURN_TYPE == 2:
 		import qshot.api.entitylist as ent
@@ -254,6 +257,7 @@ def _do_return(entity_type, queryset, initial_args, columns, load_id, extract_th
 		else:
 			queryresult_class = QueryResult2
 
+	print ' -- TIME queryresult', round(time.time()-tm, 3)
 	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 from UserList import UserList

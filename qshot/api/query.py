@@ -233,8 +233,10 @@ class QuerySet(object):
 
 		if conditions not in (None, qshot.NO_VALUE, {}, -1,
 		                      {'conditions': [], 'operator': 'and'}):
+			tm = time.time()
 			self.query = self.query.filter(
 			    self.do_condition(self.table, conditions))
+			print " -- TIME  conditions", round(time.time()-tm, 3)
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
@@ -252,7 +254,7 @@ class QuerySet(object):
 		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
-			sqh.print_query(self.query)
+			self.print_query(self.query)
 			print '-'*80
 
 
@@ -471,9 +473,9 @@ class QuerySet(object):
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
 		formatted = self.format_query(self.query)
-			if separator:
-				print ('-'*80) + '# 23452'
-			print formatted
+		if separator:
+			print ('-'*80) + '# 23452'
+		print formatted
 
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
