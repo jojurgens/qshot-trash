@@ -1364,6 +1364,36 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
+class Versionfiles(DeclarativeBase):
+	"""
+	CREATE TABLE `Versionfiles` (
+	    id INTEGER NOT NULL AUTO_INCREMENT,
+		path_root VARCHAR(128),
+		path_base VARCHAR(256),
+		code VARCHAR(128),
+		created DATETIME,
+		modified DATETIME,
+		filetype VARCHAR(16),
+		size INTEGER,
+		size_mb FLOAT,
+		last_seen DATETIME,
+		version_id INTEGER,
+		PRIMARY KEY (id)
+	)
+	"""
+	__tablename__ = 'Versionfiles'
+	id = sq.Column(sq.Integer, primary_key=True)
+	path_root = sq.Column(sq.String(128), default='')
+	path_base = sq.Column(sq.String(256), default='')
+	code      = sq.Column(sq.String(128), default='')
+	created   = sq.Column(sq.DateTime)
+	modified  = sq.Column(sq.DateTime)
+	filetype  = sq.Column(sq.String(16), default='')
+	size      = sq.Column(sq.Integer)
+	size_mb   = sq.Column(sq.Float)
+	last_seen = sq.Column(sq.DateTime)
+sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
+
 
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
