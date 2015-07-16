@@ -36,9 +36,9 @@ elif ((os.getenv('USER', os.getenv('USERNAME'))=='jo' \
 	mysql_test_database = True
 else:
 	mysql_hostname = 'qman.qvisten.no'
-	mysql_user = 'root'
+	mysql_user = 'Qshot_root'
 	mysql_password = ''
-	mysql_port = 3307
+	mysql_port = 3306
 
 mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
