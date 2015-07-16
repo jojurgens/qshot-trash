@@ -64,10 +64,7 @@ if 1:
 
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
-		if filters['conditions'] == {'conditions': []}:
-			del(filters['conditions'])
-		else:
-			query_condition.clean_condition(filters['conditions'])
+		#query_condition.clean_condition(filters['conditions'])
 
 		qshot._pprintTooltip(self, filters, 'k920')
 
@@ -113,6 +110,11 @@ if 1:
 					else:
 						entries.append([k, entry['operator'], entry['value']])
 				else:
+					if entry['value'] == '- Any':
+						entries.append([k, 'is_not', '$NULL'])
+					elif entry['value'] == '- None':
+						entries.append([k, 'is', '$NULL'])
+					else:
 					entries.append([k, entry['operator'], entry['value']])
 
 		if not special_wildcard_condition_hack:
@@ -160,7 +162,9 @@ if 1:
 			name = qth.getValue(self.textSearchColumns)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 			if textSearch['value']=='/':
-				entries.append([code, 'is', '$NULL'])
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif textSearch['value']=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
 			elif textSearch['value']:
 				entries.append([code, 'contains', textSearch['value']])
 
@@ -206,7 +210,9 @@ if 1:
 				entries.append(([name, comparision, True]))
 
 		if searchText == '/':
-			entries.append(['sm_vfx', 'is_null', None])
+			entries.append(['sm_vfx', 'is', '$NULL']) # i3ww-a21
+		elif searchText == '*':
+			entries.append(['sm_vfx', 'is_not', '$NULL']) # i3ww-a21
 		elif searchText:
 			entries.append(['sm_vfx', 'contains', searchText])
 

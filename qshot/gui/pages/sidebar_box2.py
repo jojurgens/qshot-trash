@@ -223,7 +223,7 @@ class Box_FilterRows(Box2):
 
 		if widgetType == 'combo':
 			values = values or []
-			#values = ['- None','- Any'] + values
+			#values = ['$NULL','$ALL'] + values
 			import sidebar
 			return sidebar.RowConfig('combo', code, label, operator, values)
 
