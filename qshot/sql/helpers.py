@@ -9,7 +9,7 @@ SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
             print_query=False, print_timing=False, session=None,
-            caller='', inject = None):
+            caller='', inject = None, precommit = True):
 	#print 'EXECUTE',locals()
 	if inject:
 		if not isinstance(inject[0], (list,tuple)):
@@ -25,10 +25,12 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		#session.execute('show processlist')
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	else:
-		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
-		# know about changes made in the database to already loaded records
 		session = SESSION
-		SESSION.commit()
+		if precommit:
+			# ALWAYS commit before any transaction (unless you're certain you don't
+			# want to). Otherwise, SqlAlchemy won't know about changes made in the
+			# database to already loaded records
+			SESSION.commit()
 
 	result = session.execute(query_str)
 
@@ -196,7 +198,7 @@ def setup_one_to_many(one, many):
 	getattr(Shot, one_lower).__doc__ = doc
 '''
 
-def setup_one_to_many(One, Many, print_=False):
+def setup_one_to_many(One, Many, print_=False, backref=''):
 	"""Set up a one to many relationship.
 
 	For example: ::
@@ -240,15 +242,15 @@ def setup_one_to_many(One, Many, print_=False):
 		many_plural  = '%sies' % many_lower[:-1]
 	else:
 		many_plural  = '%ss' % many_lower
+	backref = backref or many_plural
 
 	x = locals()
-
 	if print_:
 		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
 		x['space'] = ' '*len(prent)
-		prent += """{one_lower}_id', Integer,
-{space}ForeignKey('{one_name}.id', use_alter=True,
-{space}            name='{many_name}_{one_name}'))""".format(**x)
+		prent += ("{one_lower}_id', Integer,"
+		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
+		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
 		print prent
 
 	# --------------------------------------------------------------------------
@@ -260,11 +262,11 @@ def setup_one_to_many(One, Many, print_=False):
 	if print_:
 		prent = '{many_name}.{one_lower} = relationship('.format(**x)
 		x['space'] = ' '*len(prent)
-		prent += """{one_name},
-{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',
-{space}extension = _events.ChildrenAttributeExtension(),
-{space}post_update = True, uselist = False,
-{space}backref = '{many_plural}'))""".format(**x)
+		prent += ("{one_name},"
+		          "\n{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',"
+		          "\n{space}extension = _events.ChildrenAttributeExtension(),"
+		          "\n{space}post_update = True, uselist = False,"
+		          "\n{space}backref = '{many_plural}'))").format(**x)
 		print prent
 	# --------------------------------------------------------------------------
 	setattr(Many, one_lower,
