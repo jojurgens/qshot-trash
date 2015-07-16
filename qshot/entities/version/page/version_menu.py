@@ -25,7 +25,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            self.jump_to_shotlist,
 				            icon = qicons2.arrow.thin_left_12)
 			self.makeAction("Load All Shot versions",
-				            self.load_siblings,
+				            self.loadSiblings,
 				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
 		self.makeAction("Move Files",

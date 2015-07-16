@@ -285,7 +285,7 @@ class EntityList(_List_BaseClass, _basebase):
 ##				return
 
 		self._queryset = queryset
-		if queryset:
+		if queryset is not None: # bug: using 'if queryset' calls __len__
 			self.entity_type = self._queryset.entity_type
 		else:
 			self.entity_type = self.__class__.__name__.replace('List','')

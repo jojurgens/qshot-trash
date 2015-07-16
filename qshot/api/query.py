@@ -261,6 +261,7 @@ class QuerySet(object):
 			yield record
 
 	def __len__(self):
+		print 'LENGTH'
 		return self.query.count()
 
 	def group_by(self, *columns):
@@ -466,18 +467,16 @@ class QuerySet(object):
 ##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
-	def print_(self, separator='', print_=True):
-		formatted = sqh.format_query(self.query)
-		if print_:
+	def print_query(self, pretty=True, separator=''):
+		if isinstance(pretty, basestring) or isinstance(separator, bool):
+			raise TypeError('separator argument goes last')
+		formatted = self.format_query(self.query)
 			if separator:
 				print ('-'*80) + '# 23452'
 			print formatted
-	print_query = print_
 
-
-	def format_query(self):
-		return sqh.format_query(self.query)
-
+	def format_query(self, pretty=True):
+		return sqh.format_query(self.query, pretty=pretty)
 
 	#def all(self):
 	#	return self.query.all()

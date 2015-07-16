@@ -309,6 +309,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
 	                 'vfx_deflicker vfx_5k vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+				name = {
+				    'sm_set': 'Set Comments'}.get(code, name)
 
 				datatype = ['str','bool'][code.startswith('vfx_')]
 				if code=='sm_puppet_count':

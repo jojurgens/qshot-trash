@@ -242,7 +242,7 @@ TEXTSEARCH_COLUMNS = [
     ['Notes',     'sm_notes'],
     ['Animation', 'sm_anim'],
     ['Layers',    'sm_passes'],
-    ['Set Notes', 'sm_set'],
+    ['Set Comments', 'sm_set'],
     ['Puppets',   'sm_puppet'],
     ['Rig',       'sm_rig'],
     ['Props',     'sm_prop_anim'],

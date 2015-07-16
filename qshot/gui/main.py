@@ -256,7 +256,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __build(self): pass
 
-
+	@qshot.catch_errors2
 	def show(self):
 		self.__debug('')
 		if hasattr(self, 'DATABASE_ERROR'):
