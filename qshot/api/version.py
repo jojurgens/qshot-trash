@@ -98,7 +98,7 @@ def find(conditions = None,
 ##		q = q.filter(*binary_expressions)
 
 	queryset.query = q
-	queryset.print_()
+	#queryset.print_()
 
 	if ARGS['extract']:
 		return [t.extract() for t in queryset.all()]
