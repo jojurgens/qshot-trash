@@ -399,6 +399,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		return value
 
 
+
 # ==============================================================================
 
 
@@ -1192,8 +1193,8 @@ class Task(_b.EntityBase,  DeclarativeBase,
 		super(Task, self).__init__(*args, **kwargs)
 
 	step        = sq.Column(sq.String(32), nullable=False)
-	parent_step = sq.Column(sq.String(32), nullable=False)
-	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
+	parent_step = sq.Column(sq.String(32), nullable=True)
+	status      = sq.Column(sq.String(10), nullable=True) # need to count empty, so not nul
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), nullable=False)
 	#comment    = sq.Column(sq.Unicode(2560), nullable=True)
@@ -1223,34 +1224,15 @@ class Task(_b.EntityBase,  DeclarativeBase,
 			return {}
 
 	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
-	def _set_linktype(self, key, value):
-		entity_type = key.split('_')[0].capitalize()
-		if not value and self.link_type==entity_type:
+	@sq.orm.validates('asset', 'sequence', 'scene', 'shot',
+	                  'asset_id', 'sequence_id', 'scene_id', 'shot_id')
+	def _validate_set_linktype__entity_id(self, key, value):
+		link_type = key.split('_')[0].capitalize()
+		if not value and self.link_type==link_type:
 			self.link_type = ''
 		elif value:
-			self.link_type = entity_type
+			self.link_type = link_type
 		return value
-
-
-##	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-##	@sq.orm.validates('asset','asset_id')
-##	def _validate_asset(self, key, value):
-##		self.link_type = ('','Asset')[value not in (None,'')]
-##		return value
-##
-##	@sq.orm.validates('shot','shot_id')
-##	def _validate_shot(self, key, value):
-##		self.link_type = ('','Shot')[value not in (None,'')]
-##		return value
-##
-##	@sq.orm.validates('sequence','sequence_id')
-##	def _validate_sequence(self, key, value):
-##		if not value and self.link_type=='Sequence':
-##			self.link_type = ''
-##		elif value:
-##			self.link_type = 'Sequence'
-##		return value
 
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
@@ -1290,6 +1272,7 @@ class Task(_b.EntityBase,  DeclarativeBase,
 ##		return value
 
 	def get_linked(self, link_type=''):
+		raise Exception('Task.get_linked()')
 		if link_type:
 			print 'Task.get_linked got link_type'
 		link_type = link_type = link_type or self.link_type

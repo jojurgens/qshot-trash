@@ -130,6 +130,22 @@ class test_Api_Task(unittest.TestCase):
 		assert anim_frank[0] is self.tasks['s1_anim']
 
 
+	def test_1_link_type(self):
+		for t in self.tasks.values():
+			assert t.link_type=='Shot'
+		asset_task = api_task.create(self.assets['ass1'], step='DingDong', commit=True)
+		assert asset_task.id is not None
+		assert asset_task.link_type == 'Asset'
+		asset_task.asset = None
+		assert not asset_task.link_type
+		asset_task.asset = self.assets['ass2']
+		assert asset_task.link_type == 'Asset'
+		asset_task.shot = self.shots['s1']
+		assert asset_task.link_type == 'Shot'
+		asset_task.asset = None
+		assert asset_task.link_type == 'Shot'
+
+
 
 class test_Api_Shots_filtered_by_tasks(test_Api_Task):
 	def make_filters(self, filters):
