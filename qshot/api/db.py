@@ -251,7 +251,9 @@ class ConnectionWrapper(object): # waste of time
 		else:
 			querystring = self.querystring
 
-		if self.session or _UNITTEST_SQLITE_SESSION:
+		if _UNITTEST_SQLITE_SESSION: # _UNITTEST_SQLITE_SESSION._ENGINE > Engine(sqlite:///:memory:)
+			self.result = _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
+		elif self.session:
 			self.result = _execute_sqlalchemy_session(self.session, querystring)
 		else:
 			if not self.connection:

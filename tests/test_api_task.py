@@ -71,8 +71,9 @@ def setup_tasks(project, users, seqs, shots, assets):
 ##		    'ass1_shading': api_task.create(assets['ass2'], step='shading', status='ip',  start_date='2014-05-29', due_date='2014-06-03', artist=users['bobby'], commit=False),
 ##		    'ass1_rig':     api_task.create(assets['ass2'], step='rig',     status='ip',  start_date='2014-05-28', due_date='2014-06-07', artist=users['marc'], commit=False),
 """
-
+RAW_QUERIES = True
 class test_Api_Task(unittest.TestCase):
+
 	def setUp(self):
 		tm = time.time()
 		m.set_sqlite_session()
@@ -88,10 +89,16 @@ class test_Api_Task(unittest.TestCase):
 		print 'setup database', round(time.time()-tm, 3)
 
 	def find(self, *args, **kwargs):
-		if FANCY_FIND:
-			return api_find.fancyfind(*args, **kwargs).records
+		entlist = api_find.find(*args, **kwargs)
+		# execute() doesnt work with sqlite
+		records = entlist.records
+		raw = entlist.execute()._raw
+		if records and not raw:
+			raise Exception('hahahaha')#entlist.execute()
+		if RAW_QUERIES:
+			return raw
 		else:
-			return api_find.find(*args, **kwargs)['records']
+			return records
 
 
 	def test_binary_expressions(self):
@@ -102,11 +109,14 @@ class test_Api_Task(unittest.TestCase):
 		anim_ollie = self.find('Task', m.Task.step=='anim', m.Task.usernames=='ollie')
 		assert len(anim_frank) == 2
 		assert len(anim_ollie) == 1
-		assert anim_frank[0] is self.tasks['s1_anim']
+		if RAW_QUERIES:
+			assert anim_frank[0].id == self.tasks['s1_anim'].id
+		else:
+			assert anim_frank[0] is self.tasks['s1_anim']
 
 		try:
-			# 'in_() not yet supported for relationships.  For a simple many-to-one, use '
-			# in_() against the set of foreign key values.')
+			"""in_() not yet supported for relationships.  For a simple many-to-one,
+			use in_() against the set of foreign key values.')"""
 			anim_frank2 = self.find('Task', m.Task.step=='anim',
 			                         m.Task.users.in_([self.users['frank'].id]))
 			raise Exception('Should have raised')
@@ -120,14 +130,20 @@ class test_Api_Task(unittest.TestCase):
 
 		anim_frank = self.find('Task', step='anim', usernames='frank')
 		assert len(anim_frank) == 2
-		assert anim_frank[0] is self.tasks['s1_anim']
+		if RAW_QUERIES:
+			assert anim_frank[0].id == self.tasks['s1_anim'].id
+		else:
+			assert anim_frank[0] is self.tasks['s1_anim']
 
 
 	def test_mix_keywords_binary(self):
 		anim_frank = self.find('Task', m.Task.usernames=='frank',
 		                        step='anim',)
 		assert len(anim_frank) == 2
-		assert anim_frank[0] is self.tasks['s1_anim']
+		if RAW_QUERIES:
+			assert anim_frank[0].id is self.tasks['s1_anim'].id
+		else:
+			assert anim_frank[0] is self.tasks['s1_anim']
 
 
 	def test_1_link_type(self):
@@ -259,6 +275,8 @@ def run(coverage=False):
 
 	#doctest.testmod(m=qpath, verbose=False)
 
+	run_test(test_Api_Task)
+	RAW_QUERIES = False
 	run_test(test_Api_Task)
 	run_test(test_Api_Shots_filtered_by_tasks)
 
