@@ -158,6 +158,11 @@ def test_date():
 
 
 def test_any_or_none():
+	def querystr(q):
+		# fix mysqldb/sqlite query string differences
+		querystr = q._queryset.format_query(False)
+		return querystr.replace(r"\'\'", "''").replace('`Shot`','Shot')\
+		       .replace('"Shot"','Shot')
 	from qshot.api.find import find
 	from qshot.api.entitylist import ShotEntity
 	from qshot.lib.helpers import assert_raises, run_test
@@ -171,25 +176,19 @@ def test_any_or_none():
 
 	TM = tm = time.time()
 	q1 = find('Shot', ['code','is','$NULL'])
-	assert "(`Shot`.code IS NULL OR `Shot`.code = '')" in q1._queryset.format_query(False)
+	assert "(Shot.code IS NULL OR Shot.code = '')" in querystr(q1)
 	#print 'q1',round(time.time()-tm, 3);tm=time.time()
-
-	TM = tm = time.time()
-	q1 = find('Shot', ['code','is','$NULL'])
-	assert "(`Shot`.code IS NULL OR `Shot`.code = '')" in q1._queryset.format_query(False)
-	#print 'q1',round(time.time()-tm, 3);tm=time.time()
-
 
 	q2 = find('Shot', ['code','is_not','$NULL'])
-	assert "`Shot`.code IS NOT NULL AND `Shot`.code != ''" in q2._queryset.format_query(False)
+	assert "Shot.code IS NOT NULL AND Shot.code != ''" in  querystr(q2)
 	#print 'q2',round(time.time()-tm, 3);tm=time.time()
 
 	q3 = find('Shot', ['code','is',['abc','$NULL']])
-	assert "(`Shot`.code IN ('abc', '') OR `Shot`.code IS NULL)" in q3._queryset.format_query(False)
+	assert "(Shot.code IN ('abc', '') OR Shot.code IS NULL)" in querystr(q3)
 	#print 'q3',round(time.time()-tm, 3);tm=time.time()
 
 	q4 = find('Shot', ['code','is_not',['abc','$NULL']])
-	assert "`Shot`.code NOT IN ('abc', '') AND `Shot`.code IS NOT NULL" in q4._queryset.format_query(False)
+	assert "Shot.code NOT IN ('abc', '') AND Shot.code IS NOT NULL" in querystr(q4)
 	#print 'q4',round(time.time()-tm, 3);tm=time.time()
 
 	print 'quererp',round(time.time()-TM, 3)
@@ -205,6 +204,12 @@ def test_any_or_none():
 ##	cProfile.runctx( command, globals(), locals(), filename="C:/Python27/snake.profile" )
 ##	os.system(r"C:\Python27\Scripts\runsnake.exe C:/Python27/snake.profile")
 
+def run():
+	test_like_queries()
+	test_like_queries2()
+	test_tagstr()
+	test_date()
+	test_any_or_none()
 
 COVERAGE = 1
 if __name__=='__main__':
@@ -216,11 +221,7 @@ if __name__=='__main__':
 		cov = coverage.coverage()
 		cov.start()
 
-	test_like_queries()
-	test_like_queries2()
-	test_tagstr()
-	test_date()
-	test_any_or_none()
+	run()
 
 	if COVERAGE:
 		cov.stop()

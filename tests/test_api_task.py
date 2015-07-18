@@ -146,7 +146,8 @@ class test_Api_Task(unittest.TestCase):
 			assert anim_frank[0] is self.tasks['s1_anim']
 
 
-	def test_1_link_type(self):
+	def test_link_type(self):
+		# also tested in test_sql_model__task
 		for t in self.tasks.values():
 			assert t.link_type=='Shot'
 		asset_task = api_task.create(self.assets['ass1'], step='DingDong', commit=True)
@@ -276,8 +277,8 @@ def run(coverage=False):
 	#doctest.testmod(m=qpath, verbose=False)
 
 	run_test(test_Api_Task)
-	RAW_QUERIES = False
-	run_test(test_Api_Task)
+	#RAW_QUERIES = False
+	#run_test(test_Api_Task)
 	run_test(test_Api_Shots_filtered_by_tasks)
 
 	if coverage:

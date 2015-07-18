@@ -18,12 +18,12 @@ class test_Api_Note(unittest.TestCase):
 
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
-		task = api_task.create(ass, 'anim')
+		task = api_task.create(ass, 'anim', commit=False)
 
 		note1 = api_note.create(subject='N1',
 		                        assets=ass,
 		                        commit=False)
-		
+
 		# raises "Neither asset or shot passed, and task hasnt been committed, so
 		# I'm just gonna give up here"
 		err = assert_raises(qshot.UserError, api_note.create, 'x', tasks=task)
@@ -38,7 +38,7 @@ class test_Api_Note(unittest.TestCase):
 		assert ass.notes == [note1]
 
 		# try again
-		note2 = api_note.create('N2', tasks=task) 
+		note2 = api_note.create('N2', tasks=task)
 
 		assert note2.assets == [ass], 'note2.assets == [ass]'
 		assert note2.linked_entity_type == 'Asset', "note2.linked_entity_type == 'Asset'"
@@ -53,35 +53,35 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.project            == note2.project            == project, "note.project == project"
 
 	def test_add_multiple_linked(self):
-		project = m.Project('p')	
+		project = m.Project('p')
 		shot1 = m.Shot('s1', project=project)
 		shot2 = m.Shot('s2', project=project)
-		
+
 		#api_note.create('x', 'y', shots=[shot1, shot2])
-		err = assert_raises(NotImplementedError, 
+		err = assert_raises(NotImplementedError,
 		              api_note.create, 'x', 'y', shots=[shot1, shot2])
 		assert 'Notes can be linked to one shot only' in str(err)
 
-	def test_missing_arguments(self):	
+	def test_missing_arguments(self):
 		p = m.Project('p')
 		s = m.Shot('s1', project=p)
 		#api_note.create('x')
-		
-		assert_raises(ValueError, api_note.create, 
+
+		assert_raises(ValueError, api_note.create,
 		              error_message='Subject and content fields are empty')
 		assert_raises(ValueError,  api_note.create, 'x',
 		              error_message='Note must be linked to an asset or a shot')
-		
+
 	def test_add_note_to_entitity_without_project(self):
 
-		project = m.Project('p')	
+		project = m.Project('p')
 		shot1 = m.Shot('s1')
 		shot2 = m.Shot('s2')
 
 		# linked shot has no project - should raise error
 		err = assert_raises(qshot.UserError, api_note.create, 'x', shots=[shot1])
 		assert 'does not belong to a project' in err.message
-		
+
 		# Should work if shot has no project, BUT we're passing project
 		api_note.create('x', project=project, shots=[shot1])
 
