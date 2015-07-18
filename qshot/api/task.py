@@ -122,6 +122,8 @@ def create(entity,
 	task.add_to_session()
 	if artist not in (None,-1) or status not in (None,-1) or kwargs:
 		update(task, artist=artist, status=status, commit=commit, **kwargs)
+	elif commit:
+		task.commit()
 	return task
 
 
