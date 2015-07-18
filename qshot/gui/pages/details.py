@@ -50,6 +50,8 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
 	             standalone=False, junior=False):
 		self.__debug('')
+		if qshot.__version__.startswith('2.3'):
+			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.page_type = page_type
@@ -99,7 +101,7 @@ class Details(QtGui.QWidget):
 		                                         slot=self._delayed_resizeEvent)
 
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
-		                     self.DADDY.GRID._current_filters)
+		                     self.DADDY.GRID.LOADER._current_filters)
 
 
 	def __build():pass
@@ -214,7 +216,8 @@ class Details(QtGui.QWidget):
 	            app_id         = self.config_page['app_id'],
 	            config_global  = self.config_page['config_global'],
 	            config_page    = config_page,
-		        parentPage     = self.DADDY
+		        parentPage     = self.DADDY,
+		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
 		self.entity_page = shot_page.Page(self, **args)
@@ -410,7 +413,10 @@ class Details(QtGui.QWidget):
 	# this needs major refactor
 	def _load_shot_grid(self, currentRows, daddyGrid_currentFilters,
 	                    caller='', force=True):
-		self.__debug('')
+		"""Called from EntityPage._onDataLoaded (when Controller emits
+		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
+		entityForm's grid"""
+		self.__critical('LOAD ENTITYFORM\'S GRID')
 		main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
 		this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
 		if not force and main_grid_data == this_grid_data:
@@ -423,11 +429,8 @@ class Details(QtGui.QWidget):
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
 		self.GRID._on_data_loaded(sourcedata)
-		self.GRID._current_filters = daddyGrid_currentFilters
+		self.GRID.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
-
-		#views = self.GRID.views()
-
 		# scroll to row
 		"""
 		view = self.GRID.views().boxView
@@ -438,7 +441,7 @@ class Details(QtGui.QWidget):
 				#view.selectRows([index], blockSignals=True)
 				view.setCurrentIndex(index)
 				view.visualRect(index).y()
-				#if index not in view.getVisibleRows():
+				#if index not in view.visibleIndexes():
 				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 				view.setAutoScroll(True)
 				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
