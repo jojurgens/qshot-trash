@@ -232,13 +232,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			super(Page, self).cmd_create()
 
 
-	def set_task_value(self, entities, step, key, value):
-		kwargs = {str(key): value}
-		if self.page_type=='Shot' and step=='shoot'\
-		   and value in ('apr','fin'):
-			self._set_shoot_finished(value)
+	def set_task_value(self, args):
+		if self.page_type=='Shot' and args['step']=='shoot'\
+		   and args['value'] in ('apr','fin'):
+			self._set_shoot_finished(args['value'])
 			return
-		super(Page, self).set_task_value(entities, step, key, value)
+		super(Page, self).set_task_value(args)
 
 	def __commands(): pass
 
