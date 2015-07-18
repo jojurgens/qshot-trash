@@ -1271,14 +1271,12 @@ class Task(_b.EntityBase,  DeclarativeBase,
 ##			return ''
 ##		return value
 
-	def get_linked(self, link_type=''):
-		raise Exception('Task.get_linked()')
-		if link_type:
-			print 'Task.get_linked got link_type'
-		link_type = link_type = link_type or self.link_type
-		if link_type in ('asset','sequence'):
-			print 'DEBUG: Task.link_type is lowercase'
-		return getattr(self, link_type.lower())
+	def get_linked(self):
+		if not self.link_type:
+			if self.shot_id or self.asset_id:
+				raise Exception('link type not set')
+			return None
+		return getattr(self, self.link_type.lower())
 
 	"""hakke_date_hack #w181: Auto update custom date when str1 is changed"""
 	@sq.orm.validates('str1','str2','str3','str4','str5')
