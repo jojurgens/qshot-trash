@@ -10,10 +10,12 @@ SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
             print_query=False, print_timing=False, session=None,
-            caller='', inject = None, precommit = True):
+            caller='', inject = None, precommit = None):
 	#print 'EXECUTE',locals()
 	if precommit and (scoped_session or session):
 		raise qshot.ArgumentError('Cannot use precommit with pre-existing or scoped session')
+	if scoped_session and session:
+		raise qshot.ArgumentError('Cannot use pre-existing session and scoped session simultaneously')
 	if inject:
 		if not isinstance(inject[0], (list,tuple)):
 			raise TypeError('inject must be a list of lists')
@@ -22,19 +24,17 @@ def execute(query_str, as_dict=True, scoped_session=False,
 	global SESSION_COUNT
 	if session and precommit:
 		raise exception('session and precommit')
+
 	if scoped_session:
 		tm = time.time()
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
 		#session.execute('show processlist')
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
-<<<<<<< HEAD
 	elif not session:
-=======
-	else:
->>>>>>> 2_3_3
 		session = SESSION
-		if precommit:
+
+		if precommit is not False:
 			# ALWAYS commit before any transaction (unless you're certain you don't
 			# want to). Otherwise, SqlAlchemy won't know about changes made in the
 			# database to already loaded records
