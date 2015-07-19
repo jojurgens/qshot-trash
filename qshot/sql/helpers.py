@@ -3,21 +3,25 @@
 # FAEN
 
 import time
-from qshot.sql import whore
+import qshot
+from qshot.sql import cap
 
 SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
             print_query=False, print_timing=False, session=None,
-            caller='', inject = None):
+            caller='', inject = None, precommit = True):
 	#print 'EXECUTE',locals()
+	if precommit and (scoped_session or session):
+		raise qshot.ArgumentError('Cannot use precommit with pre-existing or scoped session')
 	if inject:
 		if not isinstance(inject[0], (list,tuple)):
 			raise TypeError('inject must be a list of lists')
 	tm = time.time()
 	from qshot.sql.session import SESSION, init
 	global SESSION_COUNT
-
+	if session and precommit:
+		raise exception('session and precommit')
 	if scoped_session:
 		tm = time.time()
 		session = init(event_logging=False)
@@ -25,10 +29,12 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		#session.execute('show processlist')
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	elif not session:
-		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
-		# know about changes made in the database to already loaded records
 		session = SESSION
-		SESSION.commit()
+		if precommit:
+			# ALWAYS commit before any transaction (unless you're certain you don't
+			# want to). Otherwise, SqlAlchemy won't know about changes made in the
+			# database to already loaded records
+			SESSION.commit()
 
 	result = session.execute(query_str)
 
@@ -149,8 +155,8 @@ def setup_many_to_many(First, Second,
 	                     doc = doc))
 	if not join_table:
 		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
-		                   Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
-		                   Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id")))
+		                   Column(cap(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
+		                   Column(cap(second_name)+"_id", Integer, ForeignKey(second_name+".id")))
 
 	TABLES_JOIN[(first_name, second_name)] = join_table
 	TABLES_JOIN[(second_name, first_name)] = join_table
@@ -199,7 +205,7 @@ def setup_one_to_many(one, many):
 	getattr(Shot, one_lower).__doc__ = doc
 '''
 
-def setup_one_to_many(One, Many, print_=False):
+def setup_one_to_many(One, Many, print_=False, backref=''):
 	"""Set up a one to many relationship.
 
 	For example: ::
@@ -243,15 +249,15 @@ def setup_one_to_many(One, Many, print_=False):
 		many_plural  = '%sies' % many_lower[:-1]
 	else:
 		many_plural  = '%ss' % many_lower
+	backref = backref or many_plural
 
 	x = locals()
-
 	if print_:
 		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
 		x['space'] = ' '*len(prent)
-		prent += """{one_lower}_id', Integer,
-{space}ForeignKey('{one_name}.id', use_alter=True,
-{space}            name='{many_name}_{one_name}'))""".format(**x)
+		prent += ("{one_lower}_id', Integer,"
+		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
+		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
 		print prent
 
 	# --------------------------------------------------------------------------
@@ -263,11 +269,11 @@ def setup_one_to_many(One, Many, print_=False):
 	if print_:
 		prent = '{many_name}.{one_lower} = relationship('.format(**x)
 		x['space'] = ' '*len(prent)
-		prent += """{one_name},
-{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',
-{space}extension = _events.ChildrenAttributeExtension(),
-{space}post_update = True, uselist = False,
-{space}backref = '{many_plural}'))""".format(**x)
+		prent += ("{one_name},"
+		          "\n{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',"
+		          "\n{space}extension = _events.ChildrenAttributeExtension(),"
+		          "\n{space}post_update = True, uselist = False,"
+		          "\n{space}backref = '{many_plural}'))").format(**x)
 		print prent
 	# --------------------------------------------------------------------------
 	setattr(Many, one_lower,
