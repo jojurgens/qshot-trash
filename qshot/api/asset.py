@@ -128,8 +128,9 @@ class AssetCache(object):
 		if not self._projects_with_descriptions or refresh:
 			tm = time.time()
 			result = sqh.execute(
-			    ('SELECT projectname FROM Asset WHERE description IS NOT NULL AND projectname!="knutsen" '
-			     'GROUP BY projectname'''))
+			    ('SELECT projectname FROM Asset'
+			     ' WHERE description IS NOT NULL AND description != "" AND projectname!="knutsen"'
+			     ' GROUP BY projectname'''))
 			self._projects_with_descriptions = [x['projectname'] for x in result]
 			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
@@ -140,8 +141,9 @@ class AssetCache(object):
 		if not self._subtypes or refresh:
 			tm = time.time()
 			result = sqh.execute('''SELECT subtype FROM Asset
-			        WHERE subtype NOT IN ('Background Characters', 'LAUSUNGER',
+			        WHERE subtype NOT IN ('', 'Background Characters', 'LAUSUNGER',
 			           'Object Characters', 'Old School Characters', 'Character', 'Stationary')
+			           AND subtype IS NOT NULL
 			        GROUP BY subtype ORDER BY subtype''')
 			self.subtypes = [x['subtype'] for x in result]
 			print 'AssetCache - get_subtypes', round(time.time()-tm, 3)
