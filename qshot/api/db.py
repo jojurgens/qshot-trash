@@ -14,7 +14,6 @@ def batch_update(entity_type,
                  declarative = True,
                  events = None,
                  callback = None):
-##	import qshot.sql.model as m
 	if not changes:
 		print 'batch_update %s: No changes to save' % entity_type
 		return
@@ -22,13 +21,7 @@ def batch_update(entity_type,
 		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
 	if declarative:
-##		if events is False:
-##			import qshot.sql.events
-##			events_now = qshot.sql.events.NO_EVENTS2
-##			qshot.sql.events.NO_EVENTS2 = False
 		result = _update_declarative(entity_type, changes, events, True)
-##		if events is False:
-##			qshot.sql.events.NO_EVENTS2 = events_now
 	else:
 		result = _update_raw(entity_type, changes)
 
@@ -43,21 +36,6 @@ def batch_update(entity_type,
 		callback(entity_type=entity_type,  changes=changes,
                  declarative=declarative, events=events, result=result)
 	return result
-
-# sqlalchemy.core
-##		for change in changes:
-##			for k, value in change.items():
-##				if k == 'id' or k.startswith('__'):# not in columns:
-##					continue
-##				if k in columns:
-##					update = table.__table__.update()\
-##				        .where(table.id==change['id'])\
-##				        .values({'_thumbnail': 'asdasd'})#k: value,
-##						#.values(_thumbnail='asssdd23d')#k: value,
-##						#.values({'_thumbnail': 'asdasd'})#k: value,
-##					print update
-##				else:
-##					print 'Not a column:', k
 
 
 ##	if return_records:
@@ -148,6 +126,22 @@ def _update_declarative(entity_type, changes, events, commit):
 		table.commit()
 		qshot.sql.events.NO_EVENTS2 = current_events_setting
 	return result
+
+
+# sqlalchemy.core
+##		for change in changes:
+##			for k, value in change.items():
+##				if k == 'id' or k.startswith('__'):# not in columns:
+##					continue
+##				if k in columns:
+##					update = table.__table__.update()\
+##				        .where(table.id==change['id'])\
+##				        .values({'_thumbnail': 'asdasd'})#k: value,
+##						#.values(_thumbnail='asssdd23d')#k: value,
+##						#.values({'_thumbnail': 'asdasd'})#k: value,
+##					print update
+##				else:
+##					print 'Not a column:', k
 
 
 ##	def activity(changes=None, result=None, **kwargs):
@@ -257,7 +251,9 @@ class ConnectionWrapper(object): # waste of time
 		else:
 			querystring = self.querystring
 
-		if self.session or _UNITTEST_SQLITE_SESSION:
+		if _UNITTEST_SQLITE_SESSION: # _UNITTEST_SQLITE_SESSION._ENGINE > Engine(sqlite:///:memory:)
+			self.result = _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
+		elif self.session:
 			self.result = _execute_sqlalchemy_session(self.session, querystring)
 		else:
 			if not self.connection:
@@ -395,39 +391,6 @@ def execute(querystring, connection=None,
 def _execute_sqlalchemy_session(session, querystring):
 	import qshot.sql.helpers as sqh
 	return sqh.execute(querystring, session=session)
-
-##	def _debug__execute(self, whats_this):
-##		if CONFIG.FANCY_EXECUTE_COMPARE:
-##			import database_config
-##			if 'query' not in self._timing:
-##				self.data
-##			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-##				print whats_this+': connect', round(self._timing['connect'], 4)
-##
-##			if CONFIG.FANCY_PRINT:
-##				print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
-##				print whats_this+': extract', round(self._timing['extract'], 4)
-##				both = self._timing['query']+self._timing['extract']
-##				print whats_this+': both   ', round(both, 4)
-##				print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-##
-##			old_dict = dict((v.id, v)    for v in self._records)
-##			new_dict = dict((v['id'], v) for v in self._raw)
-##			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-##			if CONFIG.FANCY_PRINT:
-##				print 'fucking great, man'
-##		elif CONFIG.FANCY_PRINT:
-##			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-##				print whats_this+': connect', round(self._timing['connect'], 4)
-##				print whats_this+': raw    ', round(self._timing['raw'], 4)
-##				print whats_this+': total  ', round(self._timing['raw']+self._timing['connect'], 4)
-##			else:
-##				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
-##
-##		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
-##			print '-'*80
 
 
 if __name__=='__main__':

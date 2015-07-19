@@ -68,7 +68,7 @@ def do_rename_shots(seq_id, new_seqname, screenplay, daddy):
 		s.code = '%s_s%03d.0' % (new_seqname, i+1)
 	Shot.commit()
 	daddy.get_sequences('solan2')
-	daddy.GRID.reload()
+	daddy.reloadGrid('do_rename_shots')
 
 
 class RenameShots(QtGui.QDialog):
@@ -606,7 +606,7 @@ def Form_copy_solan_data(self, entities=None):
 			self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.reloadGrid('ShotForm.copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
@@ -642,7 +642,7 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 		self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.reloadGrid('ShotForm.drag_drop_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
@@ -677,7 +677,7 @@ def Form__clear_data(self):
 
 	self.clear()
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.reloadGrid('ShotForm.clear_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
@@ -730,7 +730,7 @@ def Form__show_shot_group_dialog(self):
 def Form__on_shot_added_to_collection(self, *x):
 	"""Reload grid and force set *same* entity so that shotgroup shows in form
 	and details grid. This is clumsy - should just inject"""
-	self.DADDY.GRID.reload()
+	self.DADDY.reloadGrid('ShotForm.on_shot_added_to_collection')
 	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
 	          if e['id'] == self.DADDY.current_entity['id']]
 	if entity:

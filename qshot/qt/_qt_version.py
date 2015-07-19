@@ -15,11 +15,16 @@ if 'Maya2014' in sys.executable:
 
 #QT_VERSION = getattr(__main__,'QT_VERSION', DEFAULT)
 QT_VERSION = 'PyQt4'
+##if 'ython27' in sys.executable:
+##	QT_VERSION = 'PyQt5'
 setattr(__main__, 'QT_VERSION', QT_VERSION)
 
-#if _maya_version > 2013 or is_maya_nuke_hiero:
-#	QT_VERSION = 'PyQt4'
-#else:
+if 'hiero' in sys.executable:
+	#sys.path.append(r'C:\qvisten_pipeline\python\py26-x64\PyQt-maya2013')
+	QT_VERSION = 'PySide'
+if is_maya_nuke_hiero:
+	sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+
 if QT_VERSION == 'PyQt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 else:

@@ -263,10 +263,10 @@ class PageLayout(qWidget):
 
 							if WITH(self.centerSplitter):
 								import qshot
-								if 'rv' in qshot.EXECUTABLE:
-									self.centerSplitter.setOrientation(Qt.Horizontal)
-								else:
-									self.centerSplitter.setOrientation(Qt.Vertical)
+##								if 'rv' in qshot.EXECUTABLE:
+##									self.centerSplitter.setOrientation(Qt.Horizontal)
+##								else:
+								self.centerSplitter.setOrientation(Qt.Vertical)
 
 								self.mainSplitter_leftLayout.addWidget(self.centerSplitter)
 

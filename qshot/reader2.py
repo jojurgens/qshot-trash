@@ -21,12 +21,12 @@ NO_VALUE = qshot.NO_VALUE
 COUNT_CALLS = 0
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
-	                 joinedload = None,
 	                 step = '',
 	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
-	                 reader_call_balooba  =  ''):
+	                 reader_call_balooba  =  '',
+	                 loadObject=None):
 		global COUNT_CALLS
 		COUNT_CALLS += 1
 		if reader_call_balooba:
@@ -37,24 +37,7 @@ if 1:
 		caller += 'reader.GET_FUCKSHIT > '
 
 		if entity_type == 'Config':
-			from qshot.api.db import execute
-			query = 'SELECT * FROM Config WHERE retired=0'
-			predicates = ''
-			if filters and filters.get('text'):
-				if filters['column']:
-					predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
-				else:
-					predicates = []
-					for k in ('projectname','category','code','description','value'):
-						predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
-					#query += ' OR '.join(predicates)
-			if predicates:
-				query += ' AND ' +  ' OR '.join(predicates)
-
-			data = execute(query)
-			for d in data:
-				d['entity_type'] = 'Config'
-			return data
+			return get_dbconfig(filters, loadObject)
 
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
@@ -80,31 +63,28 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
-			                               joinedload = joinedload,
-			                               step = step,
-			                               caller = caller,
-			                               #LOAD_ID = LOAD_ID,
-			                               **filters)
+			                          step = step,
+			                          caller = caller,
+			                          #LOAD_ID = LOAD_ID,
+			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api_find.fancyfind('Sequence', filters,
 			                            projectname=projectname)
-			result._SHITFUCK_ITER_HACK = True
 			result.execute(True, caller)
-			_fetch_linked_tasks('Sequence', result, inject=True,
-			                    caller='GET_FUCKSHIT (Sequence)')
+
 		# TAKE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
 
 		# VERSION
 		elif entity_type=='Version':
-			result = read3.find_versions(project=projectname, **filters)
+			result = read3.READ_find_versions(project=projectname, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
-			import qshot.entities.project.find as ents_project
-			result = ents_project.find(filters)
+			import qshot.entities.project.find as project_find
+			result = project_find.find(filters)
 
 		# TASK
 		elif entity_type=='Task':
@@ -113,8 +93,7 @@ if 1:
 		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
-			result_api = api_gallery.find(**filters)
-			return result_api
+			result = api_gallery.find(**filters)
 
 		# ASSETFILE
 		elif entity_type=='Movie':
@@ -124,11 +103,8 @@ if 1:
 		else:
 			if isinstance(filters, int):
 				raise TypeError('filters is int')
-			if entity_type=='Scene':
-				joinedload = ['tasks']
 			queryset = api_query.QuerySet(entity_type,
 		                                  project = projectname,
-		                                  joinedload = joinedload,
 		                                  **filters)
 
 			records = queryset.query.all()
@@ -142,20 +118,28 @@ if 1:
 						e[k] = v.replace('\\','/')
 		return result
 
+def get_dbconfig(filters, loadObject):
+	from qshot.api.db import execute
+	query = 'SELECT * FROM Config WHERE retired=0'
+	predicates = ''
+	if filters and filters.get('text'):
+		if filters['column']:
+			predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
+		else:
+			predicates = []
+			for k in ('projectname','category','code','description','value'):
+				predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
+			#query += ' OR '.join(predicates)
+	if predicates:
+		query += ' AND ' +  ' OR '.join(predicates)
 
-"""
-def get_seqnames_OLD(projectname, title=False, status=False, caller=''):
-	# onl used by EntityPage.get_sequences()
-	Q = m.Sequence
-	fields = [Q.id, Q.code]
-	if title:
-		fields.append(Q.title)
-	if status:
-		fields.append(Q.status)
-	if projectname=='solan2':
-		fields.append(Q.old_name)
-	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
-"""
+	data = execute(query)
+	for d in data:
+		d['entity_type'] = 'Config'
+	if loadObject:
+		loadObject.did_query_ding_dong('reader2.GET_FUCKSHIT config',
+		                               query=query, data=data)
+	return data
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller=''):
@@ -297,15 +281,9 @@ def count_notes(task_ids): # not in use
 	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
 
-##def find_versions(project=None, sequences=None, linked=None, text_search='',
-##                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
-##	return read3.find_versions(**locals())
-
-
-def find_takes(fancyfilters=None,
-               text_search='', joinedload=-1):
+def find_takes(fancyfilters=None, text_search=''):
 	import qshot.scratch as scratch
-	return scratch.find_takes(fancyfilters, joinedload)
+	return scratch.find_takes(fancyfilters)
 
 
 def find_tasks_new(filters, limit=None):

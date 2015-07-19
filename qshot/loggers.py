@@ -155,15 +155,15 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		return
 
 # test if we need this:
-##	if logging._srcfile:
-##		#IronPython doesn't track Python frames, so findCaller throws an
-##		#exception. We trap it here so that IronPython can use logging.
-##		try:
-##			fn, lno, func = self.findCaller()
-##		except ValueError:
-##			fn, lno, func = "(unknown file)", 0, "(unknown function)"
-##	else:
-	fn, lno, func = "(unknown file)", 0, "(unknown function)"
+	if logging._srcfile:
+		#IronPython doesn't track Python frames, so findCaller throws an
+		#exception. We trap it here so that IronPython can use logging.
+		try:
+			fn, lno, func = self.findCaller()
+		except ValueError:
+			fn, lno, func = "(unknown file)", 0, "(unknown function)"
+	else:
+		fn, lno, func = "(unknown file)", 0, "(unknown function)"
 
 	if exc_info:
 		if type(exc_info) != types.TupleType:
@@ -192,6 +192,8 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 			return
 	self.handle(record)
 	return 123
+
+
 
 class FakeLogger(object):
 	def debug(self, x):

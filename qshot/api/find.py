@@ -70,7 +70,7 @@ def find(entity_type,
          *expressions,
          **kwargs
          ):
-
+	tm = time.time()
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
 	          'return2', 'return_query', 'extract_results'):
 		if k in kwargs:
@@ -84,6 +84,14 @@ def find(entity_type,
 	elif magic is not None:
 		fancyfilters, conditions, text_search = \
 			_resolve_magic_argument(magic, fancyfilters, conditions, text_search)
+
+	if conditions and conditions.keys() == ['conditions']:
+		conditions['operator'] = 'all'
+	if project != _NO_VALUE:
+		if not conditions:
+			conditions = {'conditions':[]}
+		_inject_project_condition(project, conditions)
+		project = _NO_VALUE
 
 	expressions = list(expressions)
 	initial_args = locals().copy()
@@ -110,7 +118,7 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'fancyfilters', 'text_search', 'sequences',
-		      'columns', 'column_names', 'group_by', 'order_by',
+		      'columns', 'column_names', 'group_by', 'order_by', 'caller',
 		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
@@ -121,20 +129,11 @@ def find(entity_type,
 
 	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
+	print ' -- TIME find()', round(time.time()-tm, 3)
+	tm = time.time()
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
-
-	import qshot.api as _api_init
-	if _api_init.RETURN_TYPE == 2:
-		import qshot.api.entitylist as ent
-		queryresult_class = ent._get_class(entity_type)
-	else:
-		if entity_type == 'Shot':
-			import qshot.api.shot as api_shot
-			queryresult_class = api_shot.ShotQueryResult
-		else:
-			queryresult_class = QueryResult2
-
-	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
+	print ' -- TIME queryset', round(time.time()-tm, 3)
+	return _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
@@ -149,6 +148,21 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	del(magic)
 	return fancyfilters, conditions, text_search
 
+def _inject_project_condition(project, conditions):
+	project = PROJECTCACHE.get(project)
+	if not project:
+		raise qshot.FilterError('project')
+	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
+	                     'conditions': [['project_id', 'is', project['id']]]}
+	#project_condition = [['project_id', 'is', project['id']]]
+	if conditions.get('operator', 'all') == 'all':
+		conditions['conditions'].append(project_condition)
+	else:
+		conditions = {'operator': 'all',
+		              'conditions': [project_condition,
+		                             conditions]}
+	return project_condition
+
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
 	# move/merge to api.query
@@ -160,9 +174,10 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 			raise ArgumentError('-1')
 		if v != _NO_VALUE:
 			if k == 'project':
-				import qshot.api.query_helpers as _qh
-				project_id = _qh.resolve_project_argument(v)
-				QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
+				raise DeprecationWarning('project')
+				#import qshot.api.query_helpers as _qh
+				#project_id = _qh.resolve_project_argument(v)
+				#QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
 			elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 				if isinstance(ARGS[k], (list,tuple,set)):
 					# what the hell is this then
@@ -213,7 +228,8 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 	import qshot.api.query as _api_query
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
-	# -------------------------------------------------------------------------- # import qshot.sql.helpers as _sqh;_sqh.print_query(q)
+	# --------------------------------------------------------------------------
+##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
 		date_query = _api_query.DateQuery(q, ARGS['dates'])
@@ -224,16 +240,27 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 
 	if entity_type=='Take':# and ARGS.get('master_versions'):
 		import qshot.api
-		if qshot.api.RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes haha
+		if qshot.api.RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
 			from sqlalchemy.orm import joinedload
-			try:
-				queryset.query = q.options(joinedload('shots').joinedload('tasks')) # queryset.query = queryset.query.group_by(m.Take.id)
-			except:
-				print 'SQLALCHEMY ERROR',
-				import sqlalchemy
-				print sqlalchemy.__version__
+			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
 	return queryset
 
+
+def _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails):
+	tm = time.time()
+	import qshot.api as _api_init
+	if _api_init.RETURN_TYPE == 2:
+		import qshot.api.entitylist as ent
+		queryresult_class = ent._get_class(entity_type)
+	else:
+		if entity_type == 'Shot':
+			import qshot.api.shot as api_shot
+			queryresult_class = api_shot.ShotQueryResult
+		else:
+			queryresult_class = QueryResult2
+
+	print ' -- TIME queryresult', round(time.time()-tm, 3)
+	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 from UserList import UserList
 import qshot
@@ -369,12 +396,15 @@ class QueryResult2(object):
 			self._timing['query']	= time.time()-tm
 		return self._records
 
-	def print_query(self):
-		self._queryset.print_()
+	def format_query(self, pretty=True):
+		return self._queryset.format_query(pretty=pretty)
 
-	def print_(self, *keys):
-		for d in self.data:
-			print d[keys[0]]
+	def print_query(self, pretty=True, separator=''):
+		self._queryset.print_query(pretty, separator)
+
+##	def print_(self, *keys):
+##		for d in self.data:
+##			print d[keys[0]]
 
 
 	def execute(self, expire=_DEFAULT_EXPIRE, whats_this='',
@@ -623,11 +653,6 @@ def _connect():
 	DB['cursor'].execute('SELECT 1')
 	#print '--CONNECT--',round(time.time()-tm, 3)
 	#return connection, cursor
-##	if not DB['cursor'] and _CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##		cursor.execute('SELECT 1')
-##		cursor.fetchall()
-##		timing['connect']	= time.time()-tm
-##		print 'CONNECT',timing['connect']
 
 """
 queries:

@@ -52,7 +52,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	             underCursor = None,
 	             colors = None,
 	             dark = None,
-	             gradiated = None):
+	             gradiated = None,
+	             **swallow):
 		if TIMING:
 			tm = time.time()
 		if TIMING:

@@ -1,18 +1,13 @@
 import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
+import qshot.api.query_condition as query_condition
 if 1:
 
 	def getSidebarFilters(self, caller):
 		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		     % (self.config_page['page_type'], caller))
 		self._info(m)
-		print m
-
-##		ID = int(time.time())
-##		self.LOAD_IDS.append(time.time())
-##		filters = {'uid': ID,
-##		           'custom_search_filter': False}
 
 		if self.customSearch.checkBox.isChecked():
 			key, value = self.customSearch.lineEdit.text().split(':')
@@ -63,24 +58,13 @@ if 1:
 				print 'skip quickfilters'
 				continue
 			#if hasattr._boxType in ('entityList',):
-			conditions = box.getCondition('SideBar.getFiltersNEW')
+			conditions = box.getCondition('SideBar.getSidebarFilters')
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
 
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
-		if filters['conditions'] == {'conditions': []}:
-			del(filters['conditions'])
-
-		def clean_condition(fliters):
-			if 'conditions' in fliters:
-				cleaned = []
-				if 'conditions' in fliters['conditions']:
-					for i, c2 in enumerate(fliters['conditions']['conditions']):
-						if c2['conditions']:
-							cleaned.append(c2)#['conditions']#fliters['conditions']['conditions'].pop(i)
-					fliters['conditions']['conditions']	= cleaned
-		clean_condition(filters)
+		#query_condition.clean_condition(filters['conditions'])
 
 		qshot._pprintTooltip(self, filters, 'k920')
 
@@ -98,20 +82,49 @@ if 1:
 		values = self.getGuiValues()
 		entries = []
 		ignore = ignore or []
+
+		special_wildcard_condition_hack = False
 		for k, entry in values.items():
 			if entry.get('isFilter', None) is False:
 				continue
-			if entry['value'] not in ('',None)\
+			if isinstance(entry['value'], dict):
+				raise Exception('and then THAT happened')
+			if entry['value'] not in ('',None, [])\
 			   and k not in ignore:
-				entries.append([k, entry['operator'], entry['value']])
+				# special Version hack - use wildcards for fx, fix, custom layers
+				# move this to version_sidebar.Layer box
+				if self.__dict__.get('what') == 'layer':
+					value = entry['value']
+					values = [x for x in entry['value'] if not x.endswith('*')]
+					values_wc = [x.replace('*','') for x in entry['value']
+					             if x.endswith('*')]
+					if values and values_wc:
+						condition = {
+						    'operator': 'any',
+						    '_hello': 'layer wildcard 38930',
+						    'conditions': [['layer','is',values],
+						                   ['layer','startswith',values_wc]]}
+						special_wildcard_condition_hack = True
+					elif values_wc:
+						entries.append([k, 'startswith', values_wc])
+					else:
+						entries.append([k, entry['operator'], entry['value']])
+				else:
+					if entry['value'] == '- Any':
+						entries.append([k, 'is_not', '$NULL'])
+					elif entry['value'] == '- None':
+						entries.append([k, 'is', '$NULL'])
+					else:
+						entries.append([k, entry['operator'], entry['value']])
 
-		condition = {
-	        'operator': 'all',
-	        'conditions': entries,
-		    '_hello': self.objectName()+'/e789'
-	    }
+		if not special_wildcard_condition_hack:
+			condition = {
+			    'operator': 'all',
+			    'conditions': entries,
+			    '_hello': self.objectName()+'/e789'
+			}
 
-		if entries or returnEmpty:
+		if (entries or special_wildcard_condition_hack) or returnEmpty:
 			return condition
 		else:
 			return {}
@@ -145,11 +158,13 @@ if 1:
 		entries = []
 		import qshot.gui.pages.details_config as dconfig
 
-		if textSearch:
+		if textSearch['value']:
 			name = qth.getValue(self.textSearchColumns)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 			if textSearch['value']=='/':
-				entries.append([code, 'is', '$NULL'])
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif textSearch['value']=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
 			elif textSearch['value']:
 				entries.append([code, 'contains', textSearch['value']])
 
@@ -160,7 +175,7 @@ if 1:
 		condition['_hello'] = self.objectName()+'/e271'
 		condition['conditions'].extend(entries)
 
-		if entries:
+		if condition['conditions']:
 			return condition
 		else:
 			return {}
@@ -195,7 +210,9 @@ if 1:
 				entries.append(([name, comparision, True]))
 
 		if searchText == '/':
-			entries.append(['sm_vfx', 'is_null', None])
+			entries.append(['sm_vfx', 'is', '$NULL']) # i3ww-a21
+		elif searchText == '*':
+			entries.append(['sm_vfx', 'is_not', '$NULL']) # i3ww-a21
 		elif searchText:
 			entries.append(['sm_vfx', 'contains', searchText])
 

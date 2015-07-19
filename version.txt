@@ -12,6 +12,12 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 
 2.3.9 beta 1
+* Tags
+* Svn bug fixes
+* Asset Type completer bug fixes
+
+
+2.3.9 alpha 1
 * Rv overlay - switch size/color
 * apps/sm_nuke/submit_pushcrop_to_qube.py
 * Shot crop columns - sm_crop, lut, sm_anim2, sm_exposures, sm_take_count

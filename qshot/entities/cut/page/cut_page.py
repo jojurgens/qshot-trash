@@ -12,6 +12,7 @@ from qshot import Path
 
 import time
 TM_TOTAL = time.time()
+import qshot._config as CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
@@ -324,14 +325,18 @@ class CutListWindow(QtGui.QMainWindow):
 
 		tm = TM = time.time()
 		self.page = Page(None, projectname='knutsen',
-		                 project=main_config._DEFAULT_PROJECTS['knutsen'],
+		                 project=CONFIG.default_projects['knutsen'],
 		                 **ARGS)
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
 		self.setCentralWidget(self.page.widget)
 
 		self._setupHotkeys()
-		self.page.notePanel().setDisabled(True)
+		notePanel = self.page.notePanel()
+		if notePanel:
+			notePanel.setDisabled(True)
+
+
 
 	def show(self):
 		try:
@@ -339,9 +344,11 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
-		tabWidget = self.page.notePanel().parent().parent()
-		widget    = self.page.notePanel().parent().parent().parent().parent()
-		splitter  = self.page.notePanel().parent().parent().parent().parent().parent()
+		notePanel = self.page.notePanel()
+		if notePanel:
+			tabWidget = notePanel.parent().parent()
+			widget    = notePanel.parent().parent().parent().parent()
+			splitter  = notePanel.parent().parent().parent().parent().parent()
 		super(CutListWindow, self).show()
 		self.restoreSettings()
 
@@ -362,7 +369,7 @@ class CutListWindow(QtGui.QMainWindow):
 		#super(CutListWindow, self).closeEvent(event)
 		sys.exit(0)
 
-	#@qshot.catch_errors
+	@qshot.catch_errors2
 	def restoreSettings(self):
 		#self.config_global.restore()
 		splitter = self.page.notePanel().parent().parent().parent().parent().parent()

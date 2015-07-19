@@ -10,40 +10,6 @@ import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'hakkebakke': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Hakkebakkeskogen',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': 'dad3w2dwqd',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '2534weq222',
-        'status': 'Test'}
-}
 
 
 class Config(DictMixin):
@@ -165,12 +131,12 @@ class Config(DictMixin):
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']
 		self._saved_settings = settings
-		
+
 		# 239
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
-		
+
 		if isinstance(prj, dict):
 			prj = prj['code']
 
@@ -297,11 +263,11 @@ class Config(DictMixin):
 
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
-		task_page = self._parent.pages.pages['MyTasks']
-		if task_page:
-			page_settings['Task']['filters'] \
-			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
-			page_settings['Task']['filters']['saved_by_main'] = True
+##		task_page = self._parent.pages.pages['MyTasks']
+##		if task_page:
+##			page_settings['Task']['filters'] \
+##			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
+##			page_settings['Task']['filters']['saved_by_main'] = True
 		qsettings.setValue('pages', page_settings)
 
 

@@ -35,7 +35,9 @@ class FilmStrip(object):
 		                               'Shot',
 		                               self._thumbnail,
 		                               self._filmstrip,
-		                               showQuicktimeIcon = self._showQuicktimeIcon)
+		                               parentIsWidget = True,
+		                               showQuicktimeIcon = self._showQuicktimeIcon,
+		)
 		painter.end()
 ##		painter.begin(self)
 ##

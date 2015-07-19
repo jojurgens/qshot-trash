@@ -38,7 +38,6 @@ import qshot.entities.version.version as version
 import qshot._config as CONFIG
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
-FLUSH = False
 
 
 LOAD_COLUMNS = {
@@ -53,7 +52,15 @@ LOAD_COLUMNS = {
                  'Version._thumbnail',
                  'Version.missing_frameranges',
                  'Version.size',
-                 'Version.length']
+                 'Version.length',
+
+                 # some more, to make Shots work and all. Fix later
+
+                 'Version.project_id', # could inject it, but fuckit
+                 'Version.path_root',
+                 'Version.path_base',
+                 'Version._filetypes'
+                 ]
     }
 }
 if CONFIG.VERSIONS_IN_SHOTLIST:
@@ -96,13 +103,9 @@ def add_master_version_to_shot(entities, step,
 
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
-	result = find('Version',
-	              column_names = columns,
-	              **fancyfind_args)
-	versions = result.execute(True, caller)
 
-	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
-		_assert_add_master_version(ids, entities, step, versions)
+	elist = find('Version', column_names = columns, **fancyfind_args)
+	versions = elist.execute(True, caller)
 
 ##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
 ##	more_than_one_version_for_shot = {}
@@ -149,9 +152,6 @@ def add_master_version_to_shot(entities, step,
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
 	# ho ho hum; make sure we only got ONE version per entity
-
-	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
-		versions = [v.extract(extract_thumbnails=False) for v in versions]
 
 	import qshot.entities.version.summary as summary
 	versions = map(summary.get_version_summary2, versions)
@@ -232,123 +232,63 @@ def __speedtest_debug_version_query(fancyfind_args):
              round(tm_all1, 4), round(tm_all2, 4))
 
 
-def _assert_add_master_version(ids, entities, step, versions_new):
-	# old way
-	oldquery = m.Version.query(precommit=False)\
-	    .filter(m.Version.shot_id.in_(ids))
-
-	if entities[0]['projectname'] != 'kongsberg_uae':
-		oldquery = oldquery.filter(m.Version.master==True)
-
-	if step not in ('date','status','step'):
-		oldquery = oldquery.filter(m.Version.step==step)
-
-	# assert old/new same
-	tm = time.time()
-	versions_old = oldquery.all()
-	tm_old = time.time()-tm
-
-	#print 'VERSIONS old/new, diff:', round(tm_old, 3), round(tm_fancy, 3),'>', round(tm_old-tm_fancy, 3)
-	versions_old_dict = dict((v.id, v) for v in versions_old)
-	versions_new_dict = dict((v['id'], v) for v in versions_new)
-	assert sorted(versions_old_dict.keys()) == sorted(versions_new_dict.keys())
-
-
-def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  layer = '', status='',  step='',
-                  joinedload=qshot.NO_VALUE_WHY, conditions=None, uid=None):
+def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
+                       layer = '', status='',  step='', conditions=None, uid=None):
 	import qshot.api.version as api_version
+	import qshot.api.find as api_find
 	import qshot.entities.version.summary as summary
+	if linked:
+		raise Exception('linked')
 
-	if 1:# CONFIG.FANCY_VERSIONS:
-		tm = time.time()
-		versions_new = api_version.find(extract=True, fancy_execute=True, **locals())
-		versions_new = versions_new.execute(True)
-		tm_new = round(time.time()-tm, 3)
+	tm = time.time()
+	versions = api_find.find('Version',
+	                         conditions = conditions,
+	                         project = project,
+	                         linked = linked,
+	                         text_search = text_search)
+	#versions.execute(True)
+	#tm_new = round(time.time()-tm, 3)
 
-		versions = versions_new
-
-		# add some shot data
-		# if we're filtering by shot related data, this could be optimized even
-		# more, since we'll be asking for the same shots twice
-		if versions:
-			shot_ids = [v['shot_id'] for v in versions]
-			if shot_ids:
-				shot_ids = ','.join(map(str, set(shot_ids)))
-				tm = time.time()
-				shots_on_versions = api_find.execute_query(
-					'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
-				print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
-				shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
-				for v in versions:
-					#if v['shot_id'] in shots_on_versions:
-					v['shot'] = shots_on_versions.get(v['shot_id'])
-					v['shot']['entity_type'] = 'Shot'
-			else:
-				for v in versions:
-					v['shot'] = None
-
-		if CONFIG.FANCY_VERSIONS_DEBUG:
+	# add some shot data
+	# if we're filtering by shot related data, this could be optimized even
+	# more, since we'll be asking for the same shots twice
+	if versions:
+		shot_ids = [v['shot_id'] for v in versions]
+		if shot_ids:
+			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
-			versions_old = api_version.find(extract=True, **locals())
-			tm_old = time.time()-tm
-			old_dict = dict((v['id'], v)    for v in versions_old)
-			new_dict = dict((v['id'], v) for v in versions_new)
-			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-
-			print 'Version page old', round(tm_old, 3)
-			print 'Version page new', round(tm_new, 3), 'diff',round(tm_old-tm_new, 3)
+			shots_on_versions = api_find.execute_query(
+		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
+			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
+			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
+			for v in versions:
+				#if v['shot_id'] in shots_on_versions:
+				v['shot'] = shots_on_versions.get(v['shot_id'])
+				v['shot']['entity_type'] = 'Shot'
 		else:
-			print 'Version page query:', round(tm_new, 3)
-		print '-'*90
+			for v in versions:
+				v['shot'] = None
 
-##	tm = time.time()
-##
-##	# OH MY GOD WHAT THE FUCK
-##	#versions = version.find(extract=True, **locals())
-##	#print 'VERSION QUERY',round(time.time()-tm, 4)
-
-	if CONFIG.IS_DEV:
-		versions = map(summary.get_version_summary2, versions)
-	else:
-		try:
-			versions = map(summary.get_version_summary2, versions)
-		except:
-			pass
+	for v in versions:
+		summary.get_version_summary2(v)
 	return versions
 
 
-# todo: why joinedload, fancyfilters NO_VALUE
+# todo: why fancyfilters NO_VALUE
 def find_shots(conditions = None,
                project = None,
                #sequences = None,
                linked = None,
                text_search = '',
-               joinedload = qshot.NO_VALUE_WHY,
                fancyfilters = qshot.NO_VALUE_WHY,
                include_ids = None,
                caller = '',
-               #LOAD_ID = None,
-               **kwargs):
+               loadObject = None,
+               **swallow):
 	tm = time.time()
-	if FLUSH:
-		SESSION.flush()
-	import qshot.api.query as api_query
-	if joinedload != qshot.NO_VALUE_WHY:
-		joinedload # breakpoint!
-	if not joinedload or joinedload==qshot.NO_VALUE:
-		joinedload = []
+	#import qshot.api.query as api_query
 
-	assert 'seqnames' not in kwargs
-	assert 'sequences' not in kwargs
-##	if sequences:
-##		if len(sequences)==3 and isinstance(sequences[0], basestring) \
-##		   and isinstance(sequences[1], basestring)\
-##		   and isinstance(sequences[2], list):
-##			sequences = sequences[2]
-##		assert isinstance(sequences, list)
-##		assert 'id' in sequences[0]
-
+	# bug 2015-07-06: conditions are emptied during query execution
 	args = dict(conditions = conditions,
 	            fancyfilters = fancyfilters,
 	            include_ids = include_ids,
@@ -356,20 +296,18 @@ def find_shots(conditions = None,
 	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            caller = caller,
-	            joinedload = joinedload)
+	            caller = caller)
+
+	if loadObject:
+		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
 
 	# do query
-	shots_query = find('Shot', **args)
-	shots_query.execute(True, 'reader_new.find_shots')
-	shotdata = shots_query.raw
+	shotlist = find('Shot', **args)
 
-	if CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:
-		_assert_find_shots(args, api_query, shotdata) # debug
-
-	for data in shotdata:
+	for data in shotlist:
 		data.update({
 		    'hello':     'reader_new.find_shots(92921)',
+		    'hello-defer':     'reader_new.find_shots(98989899)',
 		    'tasks':     'deferred_load',
 		    'versions':  'deferred_load',
 		    'thumbnail': 'deferred',
@@ -378,10 +316,10 @@ def find_shots(conditions = None,
 
 		try:
 			if sequences:
-				# huh?
+				# what's this good for?
 				if ('solan' not in project or project=='solan2')\
 			       or sequences[0]['code']=='q349.8':
-					data['_thumbnail'] = 'deferred'
+					data['_thumbnail'] = 'deferred' # b
 			elif ('solan' not in project or project=='solan2'):
 				data['_thumbnail'] = 'deferred'
 		except:
@@ -394,19 +332,16 @@ def find_shots(conditions = None,
 		else:
 			data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
 
-	shots_query._SHITFUCK_ITER_HACK = True
-	return shots_query
+	return shotlist
 
-
-def _assert_find_shots(args, api_query, shotdata_new):
-	# new style assert that Using Query and fancyfind are the same
-	query2 = api_query.QuerySet('Shot', **args)
-	shots = query2.all()
-	shotdata_old = [s.extract(extract_thumbnails=False) for s in shots]
-
-	new_dict   = dict((s['id'],s) for s in shotdata_new)
-	old_dict  = dict((s['id'],s) for s in shotdata_old)
-	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
+if __name__=='__main__':
+	find_shots({'conditions': [{'_hello': u'Shot/knutsen/seqlist/e891',
+	                            'conditions': ['id', 'is',
+	                                           [{'code': u'q010.0',
+	                                             'entity_type': 'Sequence',
+	                                             'id': 1679}]],
+	                            'join_path': 'sequence.Sequence',
+	                            'operator': 'all'}]})
 
 
 def find_tasks(filters, limit=None):
@@ -417,48 +352,15 @@ def find_tasks(filters, limit=None):
 	filters = {'conditions': filters['conditions'],
 	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
-##	T = m.Task
-##	tm_col = time.time()
-##	result = find('Task',
-##	                            columns=[T.id, T.code, T.step, T.status,  T.link_type],
-##	                            caller='Main Grid.load',
-##	                            **filters)
-##	#result._queryset.query = result._queryset.query.limit(limit)
-##	result.execute()
-##	tm_col = round(time.time()-tm_col, 3)
-##
-##	tm_all = time.time()
+
 	result = find('Task',
-	                            caller='Main Grid.load',
-	                            **filters)
-##	#result2._queryset.query = result._queryset.query.limit(limit)
-##	result2.execute()
-##	tm_all = round(time.time()-tm_all, 3)
-##
-##	print '\nTASK all/cols: %s/%s' % (tm_all,tm_col)
+	              caller='Main Grid.load',
+	              **filters)
 
-	#total_count = result.count
-	if limit and result.count > limit: # ugly
-		result.limit(limit)
-
-
-	#for d in result.
-
-##	tm = time.time()
-##	#if CONFIG.TASK_TOTAL:
-##	#count = query.query.count()
-##	limit = 0
-##	#print 'COUNT %i %s' % (count, round(time.time()-tm, 3))
-##	if limit and query.count > CONFIG.TASK_TOTAL:
-##		limit = CONFIG.TASK_TOTAL
-##	#if limit:
-##	if limit:
-##		query.query = query.query.limit(limit)
-
-##	statement = query.format_query()
-##
-##	import qshot.sql.helpers as sqh
-	#print 'RAW QUERY', round(time.time()-tm, 3)
+	if CONFIG.TASK_LIMIT_BANG:
+		if limit and result.count > limit: # ugly
+			result.limit(limit) # gonna fail, fix later
+			result._queryset.query.count()
 
 	tm = time.time()
 
@@ -469,20 +371,7 @@ def find_tasks(filters, limit=None):
 	tm = time.time()
 	for record in tasks:
 		record['entity_type'] = 'Task'
-####		if not record['project_id'] or \
-####		   (not record['shot_id'] and not not record['shot_id']):
-####			# Orphan task! These are old leftovers from Shotgun
-####			print 'Error: Task %s has no project and/or shot/asset' % record
-####			continue
-####		else:
-##		projects = api_project.Proje ctCache().get_project(record['project_id'])
-##		record['project'] = projects
-##
-####		if record['link_type'] == 'Shot':
-####			record['linked_entity'] = {'entity_type': 'Shot', 'id': record['shot_id']}
-####		else:
-####			record['linked_entity'] = {'entity_type': 'Asset', 'id': record['asset_id']}
-##
+
 		for k,v in record.items():
 			kk = k[1:]
 			if kk == 'thumbnail':
@@ -492,19 +381,6 @@ def find_tasks(filters, limit=None):
 					record[kk] = 'deferred'
 				else:
 					record[kk] = base.extract_thumbnail(v)
-##			else:
-##				if k.startswith('_'):
-##					if v:
-##						try:
-##							record[kk] = eval(v)
-##						except:
-##							try:
-##								record[kk] = v.split(',')
-##							except:
-##								record[kk] = None
-##					else:
-##						record[kk] = None
 	print 'find_tasks: extract', round(time.time()-tm, 3)
 
-##	result.total_count = total_count
 	return result

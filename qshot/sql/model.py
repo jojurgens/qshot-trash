@@ -20,7 +20,7 @@ from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
 import sqlalchemy
-from qshot.sql import capitalize as _cap
+from qshot.sql import cap as _cap
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, or_, and_
 _not = not_
@@ -165,17 +165,20 @@ class User(_b.EntityBase, DeclarativeBase):
 	firstname     = sq.Column(sq.String(64), nullable=True)
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
-	login         = sq.deferred(sq.Column(sq.String(256), nullable=True))
+	#login         = sq.deferred(sq.Column(sq.String(256), nullable=True))
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
 	email         = sq.Column(sq.String(64), nullable=True)
 	email_private = sq.Column(sq.String(64), nullable=True)
-	shotgun_status= sq.deferred(sq.Column(sq.String(16), nullable=True))
+	#shotgun_status= sq.deferred(sq.Column(sq.String(16), nullable=True))
 	retired       = sq.Column(sq.Boolean, default=0)
 	info          = sq.Column(sq.String(256), nullable=True)
 	location      = sq.Column(sq.String(64), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
+	intern        = sq.Column(sq.Boolean, default=0)
+	superuser     = sq.deferred(sq.Column(sq.Boolean, default=0))
+	poweruser     = sq.deferred(sq.Column(sq.Boolean, default=0))
 	#timetracker_id = sq.deferred(sq.Column(sq.Integer))
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
@@ -202,6 +205,28 @@ class User(_b.EntityBase, DeclarativeBase):
 			self.code = _str_safe(value)
 		return value
 
+
+class Computer(_b.EntityBase, DeclarativeBase):
+	__tablename__ = _cap('Computer')
+	device_type        = sq.Column(sq.String(24), default='')
+	production         = sq.Column(sq.Boolean, default=False)
+	qshot              = sq.Column(sq.String(24), default='')
+	qshot_beta         = sq.Column(sq.String(24), default='')
+	qshot_alpha        = sq.Column(sq.String(24), default='')
+	rv                 = sq.Column(sq.String(24), default='')
+	primary_owner_name = sq.Column(sq.VARCHAR(128), default='')
+	ip_address         = sq.Column(sq.String(64), default='')
+	last_boot_up_time  = sq.Column(sq.DateTime)
+	location           = sq.Column(sq.String(128), default='')
+	manufacturer       = sq.Column(sq.String(128), default='')
+	number_of_processors=sq.Column(sq.Integer, default=0)
+	processor_type     = sq.Column(sq.String(128), default='')
+	raw_model          = sq.Column(sq.String(128), default='')
+	human_readable_memory = sq.Column(sq.String(16), default='')
+	spiceworks_id      = sq.Column(sq.String(16), default='')
+	spiceworks_sync    = sq.Column(sq.String(16), default='')
+	comment            = sq.Column(sq.VARCHAR(2048), default='')
+
 # ==============================================================================
 
 
@@ -227,39 +252,39 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 	#shots2 = association_proxy('shot_links', 'shot')
 
-	shortname   = sq.Column(sq.String(16), nullable=True)
-	type        = sq.Column(sq.Unicode(256), nullable=True,
+	shortname   = sq.Column(sq.String(16), default='')
+	type        = sq.Column(sq.Unicode(256), default=u'',
 		                    doc=('Distinguish between different asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
-	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
+	subtype     = sq.Column(sq.Unicode(2000), nullable=True, default=u'',
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 
-	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 
-	projectname = sq.Column(sq.Unicode(64), nullable=True,
+	projectname = sq.Column(sq.Unicode(64), default=u'',
 		                    doc = 'Same as project.code')
-	technique   = sq.Column(sq.String(32), nullable=True,
+	technique   = sq.Column(sq.String(32), default='',
 		                    doc='3d, 3d rig, stop motion, etc')
 
-	status      = sq.Column(sq.String(16), nullable=True,
+	status      = sq.Column(sq.String(16), default='',
 		                    doc = ('Takes a standard list of ``status``es '
 		                           '(in Progress, To Approval, etc). Not in use in gui'))
 	#tag_str     = sq.Column(sq.Unicode(512), nullable=True)
 ##	int_ext     = sq.Column(sq.Unicode(16), nullable=True,
 ##	                        doc = "Used on sets to denote if it's an interior or exterior set")
-	description = sq.Column(sq.Unicode(4000), nullable=True)
+	description = sq.Column(sq.Unicode(4000), default=u'')
 	#parents     = sq.Column(sq.Unicode(64), nullable=True)
 	#sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
 
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	path_root      = sq.Column(sq.Unicode(256), nullable=True,
+	path_root      = sq.Column(sq.Unicode(256), default=u'',
 		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
+	path_ref       = sq.Column(sq.Unicode(256), default=u'',
 		                       doc =('The path to the main Maya scene that is '
 		                             'referenced into animation scenes')) # defer
-	url            = sq.Column(sq.String(256), nullable=True,
-		                       doc=('Link to web page.')) # defer
+	url            = sq.Column(sq.String(256), default='',
+		                       doc=(u'Link to web page.')) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 ##	set_reuse      = sq.Column(sq.VARCHAR(512))
@@ -342,6 +367,11 @@ such as *char, prop,set, vehicle* and *setdress*.
 		self._path_meta = str(meta)
 		return meta
 
+	@sq.orm.validates('type')
+	def _validate_type(self, key, value):
+		return value.lower().capitalize()
+
+
 	@sq.orm.validates('path_root')
 	def _validate_path_root(self, key, value):
 		if not value:
@@ -367,6 +397,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		self.set_path_meta(path_ref=value)
 
 		return value
+
 
 
 # ==============================================================================
@@ -546,7 +577,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
-	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 	#status      = sq.Column(sq.String(64), nullable=True)
 	#priority    = sq.Column(sq.Integer, nullable=True)
 
@@ -1075,7 +1106,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
 	_overrides    = sq.Column(sq.String(256), info={'join': ','})
-	tagstr        = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 ##	@property
@@ -1162,8 +1193,8 @@ class Task(_b.EntityBase,  DeclarativeBase,
 		super(Task, self).__init__(*args, **kwargs)
 
 	step        = sq.Column(sq.String(32), nullable=False)
-	parent_step = sq.Column(sq.String(32), nullable=False)
-	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
+	parent_step = sq.Column(sq.String(32), nullable=True)
+	status      = sq.Column(sq.String(10), nullable=True) # need to count empty, so not nul
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), nullable=False)
 	#comment    = sq.Column(sq.Unicode(2560), nullable=True)
@@ -1193,34 +1224,15 @@ class Task(_b.EntityBase,  DeclarativeBase,
 			return {}
 
 	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
-	def _set_linktype(self, key, value):
-		entity_type = key.split('_')[0].capitalize()
-		if not value and self.link_type==entity_type:
+	@sq.orm.validates('asset', 'sequence', 'scene', 'shot',
+	                  'asset_id', 'sequence_id', 'scene_id', 'shot_id')
+	def _validate_set_linktype__entity_id(self, key, value):
+		link_type = key.split('_')[0].capitalize()
+		if not value and self.link_type==link_type:
 			self.link_type = ''
 		elif value:
-			self.link_type = entity_type
+			self.link_type = link_type
 		return value
-
-
-##	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-##	@sq.orm.validates('asset','asset_id')
-##	def _validate_asset(self, key, value):
-##		self.link_type = ('','Asset')[value not in (None,'')]
-##		return value
-##
-##	@sq.orm.validates('shot','shot_id')
-##	def _validate_shot(self, key, value):
-##		self.link_type = ('','Shot')[value not in (None,'')]
-##		return value
-##
-##	@sq.orm.validates('sequence','sequence_id')
-##	def _validate_sequence(self, key, value):
-##		if not value and self.link_type=='Sequence':
-##			self.link_type = ''
-##		elif value:
-##			self.link_type = 'Sequence'
-##		return value
 
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
@@ -1259,13 +1271,12 @@ class Task(_b.EntityBase,  DeclarativeBase,
 ##			return ''
 ##		return value
 
-	def get_linked(self, link_type=''):
-		if link_type:
-			print 'Task.get_linked got link_type'
-		link_type = link_type = link_type or self.link_type
-		if link_type in ('asset','sequence'):
-			print 'DEBUG: Task.link_type is lowercase'
-		return getattr(self, link_type.lower())
+	def get_linked(self):
+		if not self.link_type:
+			if self.shot_id or self.asset_id:
+				raise Exception('link type not set')
+			return None
+		return getattr(self, self.link_type.lower())
 
 	"""hakke_date_hack #w181: Auto update custom date when str1 is changed"""
 	@sq.orm.validates('str1','str2','str3','str4','str5')
@@ -1412,6 +1423,36 @@ Media.version = sq.orm.relationship(_cap('Version'), back_populates='media', laz
 Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Version.id')))
 
 
+
+class Versionfiles(DeclarativeBase):
+	"""
+	CREATE TABLE `Versionfiles` (
+	    id INTEGER NOT NULL AUTO_INCREMENT,
+		path_root VARCHAR(128),
+		path_base VARCHAR(256),
+		code VARCHAR(128),
+		created DATETIME,
+		modified DATETIME,
+		filetype VARCHAR(16),
+		size INTEGER,
+		size_mb FLOAT,
+		last_seen DATETIME,
+		version_id INTEGER,
+		PRIMARY KEY (id)
+	)
+	"""
+	__tablename__ = 'Versionfiles'
+	id = sq.Column(sq.Integer, primary_key=True)
+	path_root = sq.Column(sq.String(128), default='')
+	path_base = sq.Column(sq.String(256), default='')
+	code      = sq.Column(sq.String(128), default='')
+	created   = sq.Column(sq.DateTime)
+	modified  = sq.Column(sq.DateTime)
+	filetype  = sq.Column(sq.String(16), default='')
+	size      = sq.Column(sq.Integer)
+	size_mb   = sq.Column(sq.Float)
+	last_seen = sq.Column(sq.DateTime)
+sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
 
 
 class Retired(_b.EntityBase, DeclarativeBase):
@@ -1662,6 +1703,7 @@ TABLES.update({
     'Config': Config,
     'Project': Project,
     'User': User,
+    'Computer': Computer,
     'Asset': Asset,
     'Assetfile': Assetfile,
     'Element': Element,
@@ -1729,7 +1771,7 @@ def unicode_hell():
 	X = Project
 
 	entities = X.query()
-	x = X(u'Ã¦Ã¸Ã¥Ã†Ã˜Ã…Ã¼', name=u'Ã¦Ã¸Ã¥Ã†Ã˜Ã…Ã¼')
+	x = X(u'ÃƒÂ¦ÃƒÂ¸ÃƒÂ¥Ãƒâ€ ÃƒËœÃƒâ€¦ÃƒÂ¼', name=u'ÃƒÂ¦ÃƒÂ¸ÃƒÂ¥Ãƒâ€ ÃƒËœÃƒâ€¦ÃƒÂ¼')
 	x.session.add(x)
 	x.session.commit()
 

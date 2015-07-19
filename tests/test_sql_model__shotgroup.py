@@ -1,9 +1,10 @@
 """Why the fuck doesnt this work w sqlite"""
 
 
-SQLITE = False
+SQLITE = True
 if SQLITE:
 	import qshot.sql.model_sqlite as m
+	#m.set_sqlite_session()
 else:
 	import qshot.sql.model as m
 from qshot.sql.helpers import print_query

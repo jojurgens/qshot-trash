@@ -3,7 +3,7 @@ import qshot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.configg.gui as CONFIG2
-
+import qshot.api.db as db
 ##tm = time.time()
 ##NOTE_SESSION = session.init(event_logging=False)
 ##print 'INIT NOTE SESSION:', round(time.time()-tm, 4)
@@ -157,9 +157,21 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
 
-def _do_query(widget, query, scoped_session):
-	result = sqh.execute(query, scoped_session=scoped_session)
+"""
+SELECT COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`._thumbnail AS `Note__thumbnail`, `Note`.code AS `Note_code`, `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`, `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`, `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`, `Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`, `Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`, `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`  FROM `Task`
+INNER JOIN `x_Note_Task` AS `x_Note_Task_1` ON `Task`.id = `x_Note_Task_1`.`Task_id`
+INNER JOIN `Note` ON `Note`.id = `x_Note_Task_1`.`Note_id`
+LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
+LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
+WHERE (`Note`.retired = 0  OR `Note`.retired IS NULL)
+	AND `task`.usernames='alvaro' AND Task.status NOT IN ('fin','omt','wtg')
+	AND (Note.closed = 0 OR Note.closed IS NULL)
+	AND Project_1.status = 'active'
+GROUP BY Note.id"""
 
+def _do_query(widget, query, scoped_session):
+	#result = sqh.execute(query, scoped_session=scoped_session)
+	result = db.execute(query)
 ##	print '-'*80
 ##	print query
 ##	print 'filters:', filters
@@ -174,12 +186,6 @@ def _do_query(widget, query, scoped_session):
 		widget.GRID._on_data_loaded(result, caller='NooNONONONON.load')
 	return result
 
-##	def __init__(self, *args, **kwargs):
-##		super(Page, self).__init__(*args, **kwargs)
-##	def load(self, *args, **kwargs):
-##		super(Page, self).load(*args, **kwargs)
-##	def build(self, *args, **kwargs):
-##		super(Page, self).build(*args, **kwargs)
 
 
 

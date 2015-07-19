@@ -290,7 +290,7 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	parent.addAction(action)
 
 
-def find_takes(fancyfilters, text_search='', joinedload=None):
+def find_takes(fancyfilters, text_search=''):
 	import qshot.api.query as api_query
 	query = api_query.QuerySet('Take',
 		                       fancyfilters = fancyfilters,

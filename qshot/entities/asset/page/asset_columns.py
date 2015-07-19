@@ -11,20 +11,38 @@ import qshot.entities.qgrid as qgrid
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
-IS_DEV = False
 EDIT = True
 
 
 
-def get_types(parent, option, index):
-	projectname = index.internalPointer()._sourceData_['projectname']
-	return ProjectConfig.get(projectname, 'asset_types')
+def get_types(parent, option, index, projectname=None):
+	# 2.4: return ProjectConfig.get(projectname, 'asset_types')
+	projectname = projectname or index.internalPointer()._sourceData_['projectname']
+	if projectname == 'knutsen':
+		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
+		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
+	elif projectname == 'kongsberg_uae':
+		return ['Char', 'Prop', 'Set', 'Kit', 'Setdress', 'Vehicle']
+	else:
+		types = sqh.execute('SELECT type FROM Asset WHERE type!="" AND retired=0 AND projectname="%s"' % projectname)
+	types = [x['type'].capitalize() for x in types]
+	for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
+		if x not in types:
+			types.append(x)
+	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
 	return api_asset.AssetCache().get_subtypes()
 
 def get_techniques(parent, option, index):
 	return api_asset.AssetCache().get_techniques()
+
+def invalidate_assetType_cache(view, value):
+	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(
+	    get_types(None,None,None,view.topLevelWidget().current_page().projectname))
+	cc = api_asset.AssetCache()
+	if cc._subtypes and value not in cc._subtypes:
+		api_asset.AssetCache()._subtypes = None
 
 def invalidate_asset_subtypes_cache(value):
 	cc = api_asset.AssetCache()
@@ -35,6 +53,10 @@ def invalidate_asset_techniques_cache(value):
 	cc = api_asset.AssetCache()
 	if cc._techniques and value not in cc._techniques:
 		api_asset.AssetCache()._techniques = None
+
+def afterTagsChanged(view, value):
+	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
+
 
 def fitteflesk(self):
 	code = self._columnConfig.code
@@ -74,7 +96,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
+			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True,  {}),
@@ -88,9 +110,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
 		        'cellDelegateArgs': {
 		            'listGetter': get_types,
-		            'allow_custom': False,
+		            'allow_custom': True,
 		            'whatsThisThing': 'Asset Type',
-		            'after_delegate_setvalue': invalidate_asset_subtypes_cache,
+		            'after_delegate_setvalue': invalidate_assetType_cache,
 		            'listWidth': 80
 		        }
 		    }),
@@ -122,9 +144,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    }),
 			# todo: make config for description column
 			('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
-##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
-##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
+##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
+##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
@@ -136,7 +158,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                           'html':True,
 		                                                           'hidden':True}),
 
-			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
+		    #('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': True}),
 		]
 
 		self.args = {

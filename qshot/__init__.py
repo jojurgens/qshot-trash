@@ -14,17 +14,16 @@ NEW_FILTERS = True
 HIDE_OFFLINE = True # 2.4 compatibility hack
 import os as _os
 import sys as _sys
-import socket as _socket
 
-HOSTNAME = _socket.gethostname().lower()
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
-from qshot.startup import (EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION,
-                           get_environment, _set_session_data, _save_session_info,
-                           _update_session_info)
+from qshot.startup import (USERNAME, HOSTNAME, EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION,
+                           get_environment, _set_session_data, _save_session_info, _update_session_info)
+
+DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
 
 if EXECUTABLE == 'maya':
 	_startup.maya_startup()
@@ -109,7 +108,8 @@ def catch_errors(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-			if 'qshot-dev' in __file__:
+			if DEV:
+				# re-raise the original exception
 				raise type(e), e, _sys.exc_info()[2]
 			print 'CAUGHT ERROR: '+repr(e)
 			return

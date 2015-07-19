@@ -11,7 +11,7 @@ class Grid(grid.Grid):
     __signal = loggers.register_logger(_LOGNAME+'.Grid.signals').warn
     __error = loggers.register_logger(_LOGNAME+'.Grid').error
 
-    def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL,
+    def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
                      caller='', reader_call_balooba=''):
         import qshot.entities.hakketasks.page.hakketasks_read as read
         reload(read)

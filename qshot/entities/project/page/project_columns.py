@@ -3,12 +3,10 @@ import qshot.qgrid.columns
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-import qshot.entities.project.page.project_cell as project_cell 
+import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
-
-IS_DEV = False
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
@@ -19,8 +17,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			# code                name           type         editable  hidden   html   config
 			('hack',              '  .',           'str',    False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig, width=30),
-			('id',                'Database id',  'id',      False,  {'hidden': not IS_DEV}),
-##			('sg',                'Shotgun id',   'int',     False,  {'hidden': not IS_DEV, 'private':not IS_DEV}),
+			('id',                'Database id',  'id',      False,  {'hidden': True}),
+##			('sg',                'Shotgun id',   'int',     False,  {'hidden': True, 'private':qshot.DEV}),
 ##			('project_id',        'Project id',   'int',     True,   None),
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
@@ -32,9 +30,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			ProjectStatusColumn(gridConfig=gridConfig),    # status
 			('year',              '',            'int',      True,   None),
 
-			('pitch',             '',            'bool',     False, {'hidden': True, 'private':not IS_DEV}),
+			('pitch',             '',            'bool',     False, {'hidden': True, 'private':True}),
 
-			#('resolution',       '',            'str',      True,  {'hidden': not IS_DEV}),
+			#('resolution',       '',            'str',      True,  {'hidden': True}),
 			('fps',               '',            'int',      True,  {'hidden': True, 'hidden': True}),
 
 
@@ -71,7 +69,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 ##			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 ##			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 ##			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
 ##			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
@@ -79,7 +76,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count',     'int',      False,    {'width': 30}),
 			#('count_user',     'User Count', 'int',      False,    {'hidden':True, 'width': 30}),
-##			('path_thumbnail_source', 'Thumbnail Source', 'str', False, {'hidden': True, 'private':not IS_DEV, }),
 
 			('hack2',          ' ',           'str',      False,   {'width':1})
 		]
@@ -168,8 +164,8 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	    'width':             98,
 	    'cellClass':         project_cell.ProjectTypeCell,
 	    'cellDelegateClass': project_cell.ProjectDelegate,
-	    'listValues':       ('Commercial','Design','Feature Film','Illustration', 
-	                         'Misc', 'Music Video', 'Short Film', 'Promotion', 
+	    'listValues':       ('Commercial','Design','Feature Film','Illustration',
+	                         'Misc', 'Music Video', 'Short Film', 'Promotion',
 	                         'Reversioning', 'Stills', 'Tv Series', 'Web/App')
 	}
 

@@ -392,7 +392,6 @@ class _TaskSummaryMenu_base(object):
 			self.parent_menu.signal_set_task_multiple_values.emit(args)
 		else:
 			self.parent_menu.signal_set_task_value.emit(args)
-			#self.parent_menu.signal_set_task_multiple_values.emit(args)
 
 
 	def _add_statuses(self, show_clear=True):

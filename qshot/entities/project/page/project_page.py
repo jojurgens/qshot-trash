@@ -6,6 +6,7 @@ import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
+from qshot._config import no_project
 #import qshot.entities.project.page.project_toolbar as project_toolbar
 
 from qshot.loggers import register_logger
@@ -325,11 +326,12 @@ class ProjectWindow(QtGui.QMainWindow):
 		super(ProjectWindow, self).__init__(parent)
 		from qshot.gui.main_config import Config
 		self.config_global = Config(self)
-		from qshot.gui.main_pages import _NO_PROJECT_HACK
+		self.config_global.mainwindow_instance = self
+
 		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = _NO_PROJECT_HACK,
-		                 projectname = 'HACK SHIT',
+		                 project = no_project,
+		                 projectname = no_project['code'],
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)
 		self.page.build()
@@ -337,7 +339,7 @@ class ProjectWindow(QtGui.QMainWindow):
 	def showEvent(self, event):
 		super(ProjectWindow, self).showEvent(event)
 		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
-		self.page.load()
+		self.page.loadManager.megaLoad()
 
 	@classmethod
 	def launch(cls):

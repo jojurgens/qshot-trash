@@ -58,6 +58,7 @@ else:
 		pass
 
 class LazyWidget(_lazyWidgetBase):
+	built = QtCore.Signal(object, object)
 	def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._built = False
@@ -86,6 +87,7 @@ class LazyWidget(_lazyWidgetBase):
 			#self.setStyleSheet('background-color:yellow')
 			#self.child_widget.setStyleSheet('background-color:green')
 			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+		self.built.emit(self, self.child_widget)
 		return self.child_widget
 
 
@@ -619,7 +621,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		    app_id      = parent_page_config['app_id'],
 		    config_global = parent_page_config['config_global'],
 		    initialView = initialView,
-		    widget_name = self._WIDGETNAMEX + '/page',
+		    pageObjectName = self._WIDGETNAMEX + '/page',
 		    config_page = config_page,
 		    is_subtab = True
 		)
@@ -662,7 +664,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			filters = {'conditions': {
 			    'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
 			    'operator': 'and'}}
-			if 'LinkedVersionsTab' in self._WIDGETNAMEX:
+			if 'SubTabs/Version' in self._WIDGETNAMEX:
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
 				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
 				if steps:
@@ -681,7 +683,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			    'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 			    'operator': 'and'}}
 
-		self.content.loadManager.load(filters, clear=False, caller='EntityTabWidget')
+		self.content.loadManager.megaLoad(filters, clear=False, caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def setGrouping(self, colName, parentEntityIds):
@@ -996,8 +998,8 @@ class NoteTab(EntityTab):
 
 			def request_reload(ids, caller):
 				print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
-				self.GRID.reload(caller=caller, force_load=ids,
-					             emit_selection_changed=True)
+				self.reloadGrid(caller, force_load=ids,
+				                emit_selection_changed=True)
 
 			#def request_reload(ids, caller):
 			#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
@@ -1205,8 +1207,10 @@ class LinkedVersionsTab(EntityTab):
 		    self._on_steps_changed)
 
 	def _on_steps_changed(self, steps):
-		if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
-			self.load(self.content.SUBTAB_PARENT_ENTITIES_HACK)
+		#if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
+		parentPageSelected = self.HACKSHIT_EntityTabWidget_Page.page.selectedEntities()
+		if parentPageSelected:
+			self.load(parentPageSelected)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):

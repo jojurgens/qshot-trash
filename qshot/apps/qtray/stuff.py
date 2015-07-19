@@ -187,15 +187,23 @@ PATHS = {
     'app_beyond_compare': PROG + 'applications/Beyond Compare 3/BCompare.exe',
     'app_blender':        PROG + 'applications/Blender2.62/blender.exe',
     'app_wingIDE':        PROG + 'applications/Wing IDE 5.0/bin/wing.exe',
-    'app_qube_artistView':r"C:\Program Files\pfx\qube\bin\qubeArtistView.exe",
-    'app_qube_locker':    r"C:\Program Files\pfx\qube\bin\qubeLocker.exe",
-    'app_qube_wrangler':  _QUBE,
+    'qube_artistview':    r"C:\Program Files\pfx\qube\bin\qubeArtistView.exe",
+    'qubelocker':         r"C:\Program Files\pfx\qube\bin\qubeLocker.exe",
+    'qube_wranglerview':  _QUBE,
     'app_lupas_rename':   PROG + 'util/rename/LupasRename/LupasRename.exe',
     'app_ReNamer':        PROG + 'util/rename/Renamer/ReNamer.exe',
     'maya2012':           HERE + '/maya2012_mtoa_0.22.0_2013_25_02.bat',
     'maya2014_current':   HERE + '/maya2014_current.bat',
     'maya2014_beta':      HERE + '/maya2014_beta.bat',
     'maya2014_jj':        HERE + '/maya2014_jj.bat',
+
+    'dragonframe':        r"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe",
+    'rv':                 r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe",
+    'qtake':              qshot.rootdir+'/programs/dragon/create_take_gui.pyw',
+    'taskstatus':         qshot.rootdir+'/apps/task_status.pyw',
+    'moviedrop':          qshot.rootdir+'/apps/export_movie/gui.pyw',
+    'conform':            r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw",
+    'create_project':     'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw'
 }
 class __APP_ICONS: # ide navigation hack
 	pass
@@ -224,9 +232,9 @@ QVISTEN_TOOLS =  {
                  'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw'
                 },
                 '-',
-                {'label': 'QubeLocker',            'icon': ICONS2+'lock.png',     'start': PATHS['app_qube_locker']},
-                {'label': 'Qube Artist View',      'icon': qicons.apps.qube_grey, 'start': PATHS['app_qube_artistView']},
-                {'label': 'Qube WranglerView',     'icon': qicons.apps.qube,      'start': PATHS['app_qube_wrangler']},
+                {'label': 'QubeLocker',            'icon': ICONS2+'lock.png',     'start': PATHS['qubelocker']},
+                {'label': 'Qube Artist View',      'icon': qicons.apps.qube_grey, 'start': PATHS['qube_artistview']},
+                {'label': 'Qube WranglerView',     'icon': qicons.apps.qube,      'start': PATHS['qube_wranglerview']},
 
                 '-',
                 {'label': 'qWiki', 'icon': qicons.apps.wiki, 'func': qwiki},
@@ -399,45 +407,45 @@ PROGRAM_FILES = {
 
 
 
-class __SWITCH_RESTART: # ide navigation hack
-	pass
-VERSION = {
-        'group': 'Programs',
-        'children':[{
-            'submenu': True,
-            'label': 'Restart/Switch',
-            'icon': qicons.actions.refresh,
-            'children':[
-
-##                {'label': 'qScripts Release',  'icon': qicons.qvistenIcons.qvistenGreen,  'func': lambda x: set_qscripts_version(x, 'current')},
-##                {'label': 'qScripts Beta',     'icon': qicons.qvistenIcons.qvistenYellow, 'func': lambda x: set_qscripts_version(x, 'beta')},
-####                {'label': 'qScripts Alpha',    'icon': qicons.qvistenIcons.qvistenRed,    'func': lambda x: set_qscripts_version(x, 'jj2')},
-##                {'label': 'qScripts Local',    'icon': qicons.qvistenIcons.qvistenBlue,   'func': lambda x: set_qscripts_version(x, 'jj_local'), 'visible': USERNAME=='jo'},
-                '-',
-                {'label': 'Restore qShot Defaults',
-                 'icon': qicons.film.clapper_red,
-                 'func': 'qshot_restore'},
-
-##                {'label': 'qShot release',
-##                 'icon': qicons.film.clapper_blue,
-##                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/')
-##                },
-##                {'label': 'qShot beta',
-##                 'icon': qicons.film.clapper_green,
-##                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_beta/qscripts/packages/')
-##                },
-##                {'label': 'qShot alpha',
+##class __SWITCH_RESTART: # ide navigation hack
+##	pass
+##VERSION = {
+##        'group': 'Programs',
+##        'children':[{
+##            'submenu': True,
+##            'label': 'Restart/Switch',
+##            'icon': qicons.actions.refresh,
+##            'children':[
+##
+####                {'label': 'qScripts Release',  'icon': qicons.qvistenIcons.qvistenGreen,  'func': lambda x: set_qscripts_version(x, 'current')},
+####                {'label': 'qScripts Beta',     'icon': qicons.qvistenIcons.qvistenYellow, 'func': lambda x: set_qscripts_version(x, 'beta')},
+######                {'label': 'qScripts Alpha',    'icon': qicons.qvistenIcons.qvistenRed,    'func': lambda x: set_qscripts_version(x, 'jj2')},
+####                {'label': 'qScripts Local',    'icon': qicons.qvistenIcons.qvistenBlue,   'func': lambda x: set_qscripts_version(x, 'jj_local'), 'visible': USERNAME=='jo'},
+##                '-',
+##                {'label': 'Restore qShot Defaults',
 ##                 'icon': qicons.film.clapper_red,
-##                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/')
-##                },
-                '-',
-
-                {'label': 'Kill all running Pythons',  'icon': ICONDIR + 'logos/python-32.png',
-                 'func': lambda x: kill_pythons()},
-
-                {'label': 'Refresh Python Paths',  'icon': ICONDIR + 'logos/python-32.png',
-                 'func': lambda x: refresh_pth_file()}
-            ]}]}
+##                 'func': 'qshot_restore'},
+##
+####                {'label': 'qShot release',
+####                 'icon': qicons.film.clapper_blue,
+####                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/')
+####                },
+####                {'label': 'qShot beta',
+####                 'icon': qicons.film.clapper_green,
+####                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_beta/qscripts/packages/')
+####                },
+####                {'label': 'qShot alpha',
+####                 'icon': qicons.film.clapper_red,
+####                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/')
+####                },
+##                '-',
+##
+##                {'label': 'Kill all running Pythons',  'icon': ICONDIR + 'logos/python-32.png',
+##                 'func': lambda x: kill_pythons()},
+##
+##                {'label': 'Refresh Python Paths',  'icon': ICONDIR + 'logos/python-32.png',
+##                 'func': lambda x: refresh_pth_file()}
+##            ]}]}
 
 
 class __CONTENTS: # ide navigation hack

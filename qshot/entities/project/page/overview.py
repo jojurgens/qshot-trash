@@ -166,7 +166,7 @@ class Page(EntityPage):
 		#self.content.widget.setContentsMargins(0,0,0,0)
 
 	def reload(self, *args, **kwargs):
-		self.content.loadManager.reload(*args, **kwargs)
+		self.content.reloadGrid(*args, **kwargs)
 
 	def set_picture(self):
 		filename = QtGui.QFileDialog.getOpenFileName(self.widget,

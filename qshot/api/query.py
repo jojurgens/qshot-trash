@@ -22,6 +22,7 @@ import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
+from qshot._config import default_projects as _default_projects
 
 # see bottom of file: count notes fail, subclassing query
 
@@ -86,6 +87,7 @@ class QuerySet(object):
 	             text_search = None,
 	             project = None,
 	             all_seqs = False, # SHOT ONLY
+	             caller = None,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs
@@ -94,12 +96,18 @@ class QuerySet(object):
 		for x in ('exclude_omitted', 'comments', 'sequences'):
 			if x in kwargs:
 				raise qshot.ArgumentError('Deprecated argument: '+x)
-		if not kwargs.get('caller'):
-			kwargs # 2.x unimportant
+		if caller:
+			caller # 2.x unimportant
 		columns = columns or []
 		if column_names:
 			for col in column_names:
 				columns.append(COLUMNS[col])
+
+		if conditions:
+			# the conditions list may be emptied somewhere deep down,
+			# so deepcopy it to preserve the original
+			import copy
+			conditions = copy.deepcopy(conditions)
 
 		if text_search:
 			# Dirt cheap hack to execute SQL queries directly from find lineEdit
@@ -138,17 +146,16 @@ class QuerySet(object):
 			raise TypeError('conditions (expected list or dict)')
 
 		if fancyfilters == qshot.NO_VALUE:
-			fancyfilters = None
+			fancyfilters = None # no value break
+		if fancyfilters == -1:
+			fancyfilters = None # no value break
 		if fancyfilters and conditions:
 			raise ArgumentError('Cannot pass both types of conditions')
+		if fancyfilters:
+			fancyfilters
 
 		joins, joins2 = [], []
-		if fancyfilters==-1:
-			fancyfilters = None
-			'no_value break'
-		elif fancyfilters==qshot.NO_VALUE:
-			fancyfilters = None
-		elif isinstance(fancyfilters, list) and fancyfilters:
+		if isinstance(fancyfilters, list) and fancyfilters:
 			from copy import deepcopy
 			fancyfilters = deepcopy(fancyfilters)
 			if not isinstance(fancyfilters[0], list):
@@ -183,25 +190,8 @@ class QuerySet(object):
 		if expressions:
 			self.add_expressions(*expressions)
 
-		if project and entity_type!='Assetfile' \
-		   and project not in ('Qvisten Assets','Qvisten Characters', 'All'):
+		if project and entity_type!='Assetfile':
 			self.add_project(project)
-
-		if project=='Qvisten Assets':
-			self.query = self.query\
-			    .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
-			            m.Asset.tagstr!='char',
-			            m.Asset.tagstr.notlike('char#%'),
-			            m.Asset.tagstr.notlike('%#char#%'),
-			            m.Asset.tagstr.notlike('%#char'))
-		elif project=='Qvisten Characters':
-			self.query = self.query\
-			    .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-			            m.or_(m.Asset.tagstr=='char',
-			                  m.Asset.tagstr.like('char#%'),
-			                  m.Asset.tagstr.like('%#char#%'),
-			                  m.Asset.tagstr.like('%#char')))
-
 
 		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
@@ -211,15 +201,7 @@ class QuerySet(object):
 
 		if all_seqs:
 			raise Exception('deprecated')
-
-		if entity_type=='Shot' and conditions:
-			sequences = None
-			for i, cond in enumerate(conditions['conditions']):
-				if cond.get('join_path') == 'sequence.Sequence':
-					sequences = cond['conditions'][2]
-					del(conditions['conditions'][i])
-			if all_seqs or sequences:
-				self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
+		self._cheap_seqLink_HACK(conditions, entity_type)
 
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
@@ -236,7 +218,7 @@ class QuerySet(object):
 			self.include_ids(include_ids)
 
 		if conditions == -1:
-			'no_value break'
+			raise Exception('no_value break')
 
 		# SOLAN TASK HACK
 		if entity_type=='Shot' and conditions and conditions['conditions']:
@@ -251,8 +233,10 @@ class QuerySet(object):
 
 		if conditions not in (None, qshot.NO_VALUE, {}, -1,
 		                      {'conditions': [], 'operator': 'and'}):
+			tm = time.time()
 			self.query = self.query.filter(
 			    self.do_condition(self.table, conditions))
+			print " -- TIME  conditions", round(time.time()-tm, 3)
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
@@ -267,10 +251,10 @@ class QuerySet(object):
 			self.order_by(CLS.code)
 
 
-		if 1:#PRINT or print_query:
+		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
-			sqh.print_query(self.query)
+			self.print_query(self.query)
 			print '-'*80
 
 
@@ -279,6 +263,7 @@ class QuerySet(object):
 			yield record
 
 	def __len__(self):
+		print 'LENGTH'
 		return self.query.count()
 
 	def group_by(self, *columns):
@@ -298,8 +283,25 @@ class QuerySet(object):
 		return self
 
 	def add_project(self, project):
-		if project == 'HACK SHIT':
+		if project == _default_projects['no_project']['code']:
 			return self
+		elif project==_default_projects['qvisten_assets']['code']:
+			expression = m.and_(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			                    m.Asset.tagstr!='char',
+			                    m.Asset.tagstr.notlike('char#%'),
+			                    m.Asset.tagstr.notlike('%#char#%'),
+			                    m.Asset.tagstr.notlike('%#char'))
+			self.query = self.query.filter(expression)
+			return self
+		elif project==_default_projects['qvisten_characters']['code']:
+			expression = m.and_(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+			                    m.or_(m.Asset.tagstr=='char',
+			                          m.Asset.tagstr.like('char#%'),
+			                          m.Asset.tagstr.like('%#char#%'),
+			                          m.Asset.tagstr.like('%#char')))
+			self.query = self.query.filter(expression)
+			return self
+
 		clause = qh.make_project_clause(self.table, project)
 		self.query = self.query.filter(clause)
 		return self
@@ -327,7 +329,29 @@ class QuerySet(object):
 		return self
 
 
-	def shot_add_sequences(self, all_seqs, sequences):
+	def _cheap_seqLink_HACK(self, conditions, entity_type):
+		# cheap hacking - figure out a way to know if we should do a join or just filter by id
+		# Doing this with Version is unstable
+		# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
+		has_sequence_cond = False
+		try:
+			for x in conditions['conditions']:
+				if x.get('join_path')=='sequence.Sequence':
+					has_sequence_cond = True
+					break
+		except:
+			pass
+		if has_sequence_cond or (entity_type=='Shot' and conditions):
+			sequences = None
+			for i, cond in enumerate(conditions['conditions']):
+				if isinstance(cond, dict)\
+			       and cond.get('join_path') == 'sequence.Sequence':
+					sequences = cond['conditions'][2]
+					del(conditions['conditions'][i])
+			if sequences:
+				self.shot_add_sequences(sequences) # SHOT ONLY
+
+	def shot_add_sequences(self, sequences): # filter by seqname or sequence_id - this is NOT a join query
 		sequences = sequences or []
 		seqnames, seq_ids = [], []
 		if sequences:
@@ -344,9 +368,8 @@ class QuerySet(object):
 			else:
 				raise TypeError('sequences must be list of strings, ints or dicts')
 			sequences = None
-		if all_seqs:
-			all_seqs # breakpoint 2015-05-30
-		if not all_seqs:
+
+		if 1:
 			CLS = self.table
 			if seq_ids:
 				if len(seq_ids)==1:
@@ -446,18 +469,16 @@ class QuerySet(object):
 ##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
-	def print_(self, separator='', print_=True):
-		formatted = sqh.format_query(self.query)
-		if print_:
-			if separator:
-				print ('-'*80) + '# 23452'
-			print formatted
-	print_query = print_
+	def print_query(self, pretty=True, separator=''):
+		if isinstance(pretty, basestring) or isinstance(separator, bool):
+			raise TypeError('separator argument goes last')
+		formatted = self.format_query(self.query)
+		if separator:
+			print ('-'*80) + '# 23452'
+		print formatted
 
-
-	def format_query(self):
-		return sqh.format_query(self.query)
-
+	def format_query(self, pretty=True):
+		return sqh.format_query(self.query, pretty=pretty)
 
 	#def all(self):
 	#	return self.query.all()
@@ -863,7 +884,3 @@ deprecated from __init__
 if __name__=='__main__':
 	api_query = QuerySet('Shot',
 	            fancyfilters=['shots>Shot.id', 'is', [19011]])
-
-
-
-

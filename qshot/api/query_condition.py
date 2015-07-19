@@ -1,72 +1,11 @@
 # -*- coding: utf-8-*-
-
+import qshot
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
 from qshot.sql.model import _not, _or, _and
 from qshot.api import Keywords as kw
 
-"""
-api suggestions
-find(['a','is','x'],['b','is','y'], operator='or')
-find(a=x, b=y, operator='or')
-find(a__lt=1, b__lt=2)
-find({'a': {'lt': 1}})
-find(tasks__status='ip')
-
-find(tasks__users__firstname='jo')
-find(['tasks.users.firstname','is','jo'])
-
-clause:
-   x=1, y=2
-predicate:
-   x=1
-   column  comparison  value
-   COLUMN   =     x
-   COLUMN   LIKE  x
-   COLUMN   IN    x
-
-clause_operator
-predicate_operator
-
-CLAUSE
-    SELECT UPDATE INSERT
-
-
-PREDICATES: (binary expressions)
-    https://mariadb.com/kb/en/sql-99/predicates/
-	= > >= < <= <>
-	BETWEEN IN LIKE, IS NULL etc
-
-	{
-	'operator':'all',
-	   'conditions': [{
-			'operator': 'and',
-			'conditions': [
-				['status', 'is', 'ip'],
-				['step', 'is', 'shoot'],
-				['projectname', 'is', u'solan2'],
-				['link_type', 'is', 'Shot']]}]}}
-
-	{'all': [
-	   ['status', 'is', 'ip'],
-	   ['step', 'is', 'shoot'],
-	   ['projectname', 'is', u'solan2'],
-	   ['link_type', 'is', 'Shot']]}]}}
-	{'all': [
-	   'status=ip',
-	   'step!=shoot,
-	   'frame==2',
-	   'length>1']
-	# oh you shit, just accept list of list
-
-	# grouped into one AND condition
-	[['status', 'is', 'ip'],
-	 ['step', 'is', 'shoot'],
-	 ['projectname', 'is', u'solan2'],
-	 ['link_type', 'is', 'Shot']]
-
-"""
 
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or
@@ -78,13 +17,11 @@ def _get_and_or(condition):
 		condition['operator'] = kw.all_
 	elif condition['operator'] in ('any','or'):
 		condition['operator'] = kw.any_
-
 	elif condition['operator'] not in (kw.all_,kw.any_):
 		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
 	and_or = (_or, _and)[condition['operator'] == kw.all_]
 	return and_or
 
-#def _get_comparision(predicate )
 
 def do_condition(E, condition):
 	"""
@@ -100,6 +37,11 @@ def do_condition(E, condition):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
+	clean_cond = print_clean(condition, False)
+
+	if isinstance(condition, dict):
+		condition.pop('hello', None)
+	#print '-----', condition
 	if isinstance(condition, dict):
 		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
@@ -142,20 +84,9 @@ def do_condition(E, condition):
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
 			return date(field, comparison, value)
-##			date = date_predicate(field, comparison, value)
-##			def date_predicate(field, comparison, value)
-##			# temp Assetfile: only search by full date
-##			date = str(value) # for printing
-##			a = ' 00:00:00'
-##			b = ' 23:59:99'
-##			if comparison in ('>=', 'larger_or_equal'):
-##				clause =  field >= (date+a)
-##				return clause
-##			elif comparison == 'is':
-##				return field == date # breakpoint; wasnt returning before
-##			else:
-##				raise NotImplementedError('fancy date find')
 
+		if isinstance(value, (list,tuple)) and len(value) == 1:
+			value = value[0]
 		if isinstance(value, (list,tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
 # no, dont die yet
@@ -184,14 +115,15 @@ def do_condition(E, condition):
 						values.append(v)
 
 			if len(values)==1:
-				if isinstance(values[0], BooleanClauseList):
-					clause = values[0]
-				elif comparison =='is':
-					clause = field==values[0]
-				elif comparison =='is_not':
-					clause = _not(field==values[0])
-				else:
-					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
+				raise DeprecationWarning('list with one member')
+##				if isinstance(values[0], BooleanClauseList):
+##					clause = values[0]
+##				elif comparison =='is':
+##					clause = field==values[0]
+##				elif comparison =='is_not':
+##					clause = _not(field==values[0])
+##				else:
+##					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':
@@ -210,16 +142,13 @@ def do_condition(E, condition):
 			if comparison=='is':
 				clause = field==value
 
-			elif comparison=='is_null':
-				clause = _or(field=='', field==None)
-
 			elif comparison == 'is_not':
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
 				# only used by 	Box_SmVfx (I think)
-				clause = _and(field!='', field!=None)
+				raise Exception("clause = _and(field!='', field!=None)")
 
 			elif comparison in kw.like_operators:
 				clause = like(field, comparison, value)
@@ -283,48 +212,68 @@ def like(field, operator, value): # contains, startswith, endswith
 
 
 def any_or_none(field, comparison, value):
-	if value in (None,''):
-		print "WARNING: Use '$NULL'"
+	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
+	                "Only 'is' and 'is_not' are supported.") % comparison
+	if value in (None,'','- None','None','NONE','NULL','- All','- Any'):
+		raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 	if isinstance(value, tuple):
 		raise TypeError('tuple')
+
+	if isinstance(value, list) and len(value)==1:
+		value = value[0]
+
 	if isinstance(value, list):
+		if any([x in (None,'','- None','- All') for x in value]):
+			raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+
 		if '$NULL' in value:
 			value = value[:]
 			del(value[value.index('$NULL')])
+			value.append('')
 			if comparison=='is':
 				return _or(field.in_(value), field == None)
 			elif comparison=='is_not':
 				return _and(field.notin_(value), field != None)
-			raise ArithmeticError('askdjkasjdkajsdkjaskdjaksdj')
+			else:
+				raise qshot.FilterError(errormessage)
 		return
 
-	if value in (None,'','$NULL'):
+	elif value == '$NULL':
 		if comparison=='is':
 			return _or(field==None, field=='')
 		elif comparison=='is_not':
-			return _and(field==None, field=='')
+			return _and(field != None, field != '')
 		else:
-			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
+			raise FilterError(errormessage)
 
-	if value in ('- Any', ['- Any']):
-		if comparison in ('is','contains'):
-			return _and(field != '',  field != None) #1
-		elif comparison in ('is_not', 'not_contains'):
-			return _or(field == '',  field == None) #2
-		else:
-			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
+##	if value in ('- Any', ['- Any']):
+##		if comparison in ('is','contains'):
+##			return _and(field != '',  field != None) #1
+##		elif comparison in ('is_not', 'not_contains'):
+##			return _or(field == '',  field == None) #2
+##		else:
+##			raise FilterError(errormessage)
 
-	elif value in ('- None', ['- None']):
-		if comparison in ('is','contains'):
-			return _or(field == '',  field == None) #2
-		elif comparison in ('is_not', 'not_contains'):
-			return _and(field != '',  field != None) #1
-		else:
-			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
-
-	elif value in ('- All', ['- All']):
-		raise FilterError("Use 'Any', not 'All'")
+##	elif value in ('- None', ['- None']):
+##		if comparison in ('is','contains'):
+##			return _or(field == '',  field == None) #2
+##		elif comparison in ('is_not', 'not_contains'):
+##			return _and(field != '',  field != None) #1
+##		else:
+##			raise FilterError(errormessage)
+##
+##	elif value in ('- All', ['- All']):
+##		raise FilterError("Use 'Any', not 'All'")
 	return
+
+
+
+##	format_query(q._queryset.query, pretty=False)
+##
+##	ka3 = any_or_none(m.Shot.code, 'is', ['gaga', '$NULL'])
+##	#ka3.clauses[0].right.element.clauses[0].value
+
+	1
 
 
 def date(field, comparison, value):
@@ -332,15 +281,33 @@ def date(field, comparison, value):
 	date = str(value) # for printing
 	a = ' 00:00:00'
 	b = ' 23:59:99'
-	if comparison in ('>=', 'larger_or_equal'):
+	if comparison in ('>=', 'larger_or_equal', 'before_or_on'):
+		raise Exception('this is goddamn shit')
 		return field >= (date+a)
 	elif comparison == 'is':
-		return field == date # breakpoint; wasnt returning before
+		# todo? fuzzy dates - only deal with full dates, not time
+		# maybe syntax: is, is_not, on, not_on, before, before_day
+		# maybe just make it default and be done with it
+		# or expect user to pass dates only?
+		return field == date # breakpoint; wasn't returning before
 	else:
 		raise NotImplementedError('fancy date find')
 
+if __name__=='__main__':
+	import datetime
+	field = m.Shot.created_at
+	d = datetime.date(2015, 6, 12)
+	dt= datetime.datetime(2015, 6, 12, 12, 22, 31)
+	d1 = date(field, 'is', d)
+	d2 = date(field, 'is', dt)
+	assert str(d1), d1.right.value == ('"Shot".created_at = :created_at_1', '2015-06-12')
+	assert str(d2), d2.right.value == ('"Shot".created_at = :created_at_1','2015-06-12 12:22:31')
+	d2 = date(field, 'is', dt)
+	d
 
 def tag_hack(field, comparison, value):
+	if not isinstance(value, (list,tuple)):
+		value = [value]
 	x = '%'
 	if len(value)==1:
 		v = value[0]
@@ -356,6 +323,50 @@ def tag_hack(field, comparison, value):
 			               field.like('%#{0}'.format(v)),
 			               field.like('{0}#%'.format(v))])
 	return m.or_(*clauses)
+
+##def clean_condition(conditions):
+##	if not conditions:
+##		return conditions
+##	if conditions == {'conditions': []}:
+##		return conditions
+##	if conditions == {'conditions': []}:
+##		return conditions # dont empty yet - we might want to add more later
+##	if conditions.keys() == ['conditions']:
+##		conditions['operator'] = 'all'
+##	#if 'conditions' in fliters:
+##	cleaned = []
+##	#if 'conditions' in conditions['conditions']:
+##	for i, c2 in enumerate(conditions['conditions']):
+##		if c2['conditions']:
+##			cleaned.append(c2)
+##	conditions['conditions'] = cleaned
+##	return conditions
+##
+##if __name__=='__main__':
+##	print id(clean_condition({'conditions': []}))
+##	x = {'conditions': {'conditions': []}}
+##	print id(clean_condition(x))
+##	print id(x)
+
+
+def print_clean(cond, prettyprint=True):
+	def clean(c):
+		if isinstance(c, dict):
+			c.pop('_hello',None)
+			if c.get('operator')=='all':
+				c.pop('operator')
+			clean(c['conditions'])
+		elif isinstance(c, list) and c and isinstance(c[0], dict):
+			for cc in c:
+				clean(cc)
+	import copy, pprint
+	cond = copy.deepcopy(cond)
+	clean(cond)
+	if prettyprint:
+		print pprint.pformat(cond)
+	return cond
+
+
 
 
 

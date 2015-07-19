@@ -256,7 +256,7 @@ class SideBar(sidebar.SideBar):
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
-
+	what = 'Knutsen TAGS'
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
@@ -304,6 +304,10 @@ class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Sm_Shoot')
 
+	def __init__(self, parent, name, config_page, **kwargs):
+		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
+		super(Box_Sm_Shoot, self).__init__(parent, name, config_page, **kwargs)
+
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
@@ -312,7 +316,7 @@ class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):
 			return hlp.COLUMNS.get(key, '')
 
 		entries = [
-		    self._addRow('sched_anim',  'Animator',    dconfig.ANIMATORS),
+		    self._addRow('sched_anim',  'Animator',    self.dconfig.ANIMATORS),
 		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
 		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
 		    self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),
@@ -347,10 +351,12 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Sm_ShotData')
 
+	def __init__(self, parent, name, config_page, **kwargs):
+		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
+		super(Box_Sm_ShotData, self).__init__(parent, name, config_page, **kwargs)
 
 	def build(self):
 		self._debug2('')
-
 		# TEXT SEARCH
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
@@ -368,7 +374,7 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 	def _buildTextSearchWidget(self):
 		self.textSearchColumns = q.QComboBox()
 		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
-		for name, code in dconfig.TEXTSEARCH_COLUMNS:
+		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchColumns.addItem(name)
 		self.textSearchColumns.setCurrentIndex(1)
 		self._add_label_widget_pair('Search Text', self.textSearchColumns)
@@ -410,11 +416,11 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 
 	def _setRows(self):
 		return [
-		    self._addRow('location',        'Set',        dconfig.SETS),
-		    self._addRow('sm_puppet',       'Puppet',     dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
+		    self._addRow('location',        'Set',        self.dconfig.SETS),
+		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
 		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
-		    self._addRow('sm_prop_anim',    'Prop',       dconfig.PROP,          ['contains','not_contains']),
-		    self._addRow('time_of_day',     'Time of Day', dconfig.TIME_OF_DAY),
+		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS,          ['contains','not_contains']),
+		    self._addRow('time_of_day',     'Time of Day', self.dconfig.TIME_OF_DAY),
 		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
 
 	def getGuiValues(self):
@@ -438,6 +444,10 @@ class Box_SmVfx(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmVfx')
 
+	def __init__(self, parent, name, config_page, **kwargs):
+		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
+		super(Box_SmVfx, self).__init__(parent, name, config_page, **kwargs)
+
 	def build(self):
 		self._debug2('')
 		super(Box_SmVfx, self).build()
@@ -455,8 +465,7 @@ class Box_SmVfx(sidebar_box2.Box2):
 		}
 		self.widgets = []
 
-		import qshot.gui.pages.details_config as cnf
-		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+		self.gui.f_sm_mattepaint.fill(self.dconfig.MATTEPAINT, firstEmpty=True)
 
 		# todo: either override all widgets, or make a single
 		# setValueSignalFactoryThingamaboob function for all widget types

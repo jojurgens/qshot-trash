@@ -61,7 +61,7 @@ def move_thumbnail(entity, commit=False):
 
 		if moved:
 			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
-			thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
+			thumb['thumbnail_path'] = str(thumb_dest).replace('//','/')
 			thumb['moved'] = True
 	else:
 		thumb_source
@@ -75,6 +75,8 @@ def move_thumbnail(entity, commit=False):
 
 			if '%' in strip_source:
 				sizes = []
+				if thumb['filmstrip_path'] and 'filmstrip_sizes' not in thumb:
+					thumb['filmstrip_sizes'] = [320]
 				if isinstance(thumb['filmstrip_sizes'], basestring):
 					sizes = [int(thumb['filmstrip_sizes'])]
 				elif thumb['filmstrip_sizes']:
@@ -111,7 +113,7 @@ def move_thumbnail(entity, commit=False):
 
 
 
-def _do_move(source, dest):
+def _do_move(source, dest): # print '%s\n%s' % (source, dest)
 	if not Path(source).exists():
 		print 'Source file does not exist',source
 	try:
@@ -132,7 +134,7 @@ def _do_move(source, dest):
 
 def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
-	if projectname: # find entities wher thumbnail dict string does not contain qshot_storage2
+	if projectname: # find entities where thumbnail dict string does not contain qshot_storage2
 		entities = table.find(table.projectname==projectname,
 		                      m.not_(table._thumbnail.like('%qshot_storage2%')))
 	else:
@@ -152,8 +154,26 @@ def move_thumbnails(entity_type, projectname=''):
 
 	table.commit()
 
-#ATTACH = "[[{'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'N:/knutsen/dailies/2014-01-29/grevling_sculptTeeth_018.jpg', 'thumbnail_source_date': '2014-01-29 14:28:27', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/Note/2939/grevling_sculptTeeth_018.jpg', 'thumbnail_source_filesize': 338.79000000000002, 'thumbnail_fit': 'none', 'thumbnail_path': Path(u'S:/pipeline/qshot_storage/thumbnails/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42.png'), 'thumbnail_source_dimensions': (1724, 996), 'filmstrip': {}, 'thumbnail_date': '2014-01-29 14:57:42', 'thumbnail': {'origin': 'N:/knutsen/dailies/2014-01-29/grevling_sculptTeeth_018.jpg', 'source': 'N:/knutsen/dailies/2014-01-29/grevling_sculptTeeth_018.jpg', 'source_date': '2014-01-29 14:28:27', 'fit': 'none', 'sizes': [(320, 320)], 'date': '2014-01-29 14:57:42', 'path': 'S:/pipeline/qshot_storage/thumbnails/Note/2939/thumbnail_320.png', 'source_dimensions': (1724, 996), 'source_filesize': 338.79000000000002}}, {'thumbnail_sizes': [(320, 320)], 'annotated': True, 'thumbnail_origin': 'C:/qvisten_pipeline/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'thumbnail_source_date': '2014-01-29 14:58:14', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'filmstrip': {}, 'thumbnail_source_filesize': 467.98000000000002, 'thumbnail_fit': 'none', 'thumbnail_path': Path(u'S:/pipeline/qshot_storage/thumbnails/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated_2014_01_29_14_58_15.png'), 'thumbnail_date': '2014-01-29 14:58:15', 'thumbnail': {'origin': 'C:/qvisten_pipeline/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'fit': 'none', 'sizes': [(320, 320)], 'source_dimensions': (1523, 880), 'source': 'C:/qvisten_pipeline/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'source_date': '2014-01-29 14:58:14', 'date': '2014-01-29 14:58:15', 'path': 'S:/pipeline/qshot_storage/thumbnails/Note/2939/thumbnail_320.png', 'source_filesize': 467.98000000000002}, 'thumbnail_source_dimensions': (1523, 880)}]]"
+
 if __name__=='__main__':
+	QUERYSTR = ("SELECT projectname FROM {table} "
+	            "WHERE _thumbnail IS NOT NULL AND _thumbnail!='' AND _thumbnail NOT LIKE '%storage2%' "
+	            "AND projectname NOT IN ('kongsberg','kongsberg_uae') AND retired=0 "
+	            "GROUP BY projectname")
+	from qshot.api.db import execute
+
+	def do_move_entitytype(entity_type):
+		querystr = QUERYSTR.format(table=entity_type)
+		projects = [x['projectname'] for x in execute(querystr)]
+		for prj in projects:
+			move_thumbnails(entity_type, prj)
+
+
+	do_move_entitytype('Assetfile')
+
+
+#ATTACH = "[[{'thumbnail_sizes': [(320, 320)], 'thumbnail_origin': 'N:/knutsen/dailies/2014-01-29/grevling_sculptTeeth_018.jpg', 'thumbnail_source_date': '2014-01-29 14:28:27', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/Note/2939/grevling_sculptTeeth_018.jpg', 'thumbnail_source_filesize': 338.79000000000002, 'thumbnail_fit': 'none', 'thumbnail_path': Path(u'S:/pipeline/qshot_storage/thumbnails/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42.png'), 'thumbnail_source_dimensions': (1724, 996), 'filmstrip': {}, 'thumbnail_date': '2014-01-29 14:57:42', 'thumbnail': {'origin': 'N:/knutsen/dailies/2014-01-29/grevling_sculptTeeth_018.jpg', 'source': 'N:/knutsen/dailies/2014-01-29/grevling_sculptTeeth_018.jpg', 'source_date': '2014-01-29 14:28:27', 'fit': 'none', 'sizes': [(320, 320)], 'date': '2014-01-29 14:57:42', 'path': 'S:/pipeline/qshot_storage/thumbnails/Note/2939/thumbnail_320.png', 'source_dimensions': (1724, 996), 'source_filesize': 338.79000000000002}}, {'thumbnail_sizes': [(320, 320)], 'annotated': True, 'thumbnail_origin': 'C:/qvisten_pipeline/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'thumbnail_source_date': '2014-01-29 14:58:14', 'thumbnail_source': 'S:/pipeline/qshot_storage/thumbnail_source/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'filmstrip': {}, 'thumbnail_source_filesize': 467.98000000000002, 'thumbnail_fit': 'none', 'thumbnail_path': Path(u'S:/pipeline/qshot_storage/thumbnails/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated_2014_01_29_14_58_15.png'), 'thumbnail_date': '2014-01-29 14:58:15', 'thumbnail': {'origin': 'C:/qvisten_pipeline/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'fit': 'none', 'sizes': [(320, 320)], 'source_dimensions': (1523, 880), 'source': 'C:/qvisten_pipeline/Note/2939/grevling_sculptTeeth_018_2014_01_29_14_57_42_annotated.png', 'source_date': '2014-01-29 14:58:14', 'date': '2014-01-29 14:58:15', 'path': 'S:/pipeline/qshot_storage/thumbnails/Note/2939/thumbnail_320.png', 'source_filesize': 467.98000000000002}, 'thumbnail_source_dimensions': (1523, 880)}]]"
+##if __name__=='__main__':
 ##	for prj in ('knutsen','solan2'):
 ##		move_thumbnails('Asset', prj)
 
@@ -172,9 +192,9 @@ if __name__=='__main__':
 ##	          'hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,'
 ##	          'idun_mindre_sukker,jotun,knutsen,knutsen_animatic,kongsberg_uae,kurt,kutoppen,pelle2,'
 ##	          'rema_1000,rulletrappen,sintel,solan2,solan2_animatic').split(',')
-
-	for prj in ['solan2','knutsen']:
-		move_thumbnails('Version', prj)
+##
+##	for prj in ['solan2','knutsen']:
+##		move_thumbnails('Sequence', prj)
 
 
 

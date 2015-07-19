@@ -1,6 +1,7 @@
 import time
 from UserList import UserList
 import qshot as _qshot
+import qshot.api as _api_init
 import qshot.api.db as _db
 from qshot.api.find import find as _find
 import qshot.sql.helpers as _sqh
@@ -165,26 +166,39 @@ class _List_BaseClass(object):
 	def __cmp__(self, other):
 		return cmp(self.data, self.__cast(other))
 	__hash__ = None # Mutable sequence, so not hashable
-	def __contains__(self, item): return item in self.data
+	def __contains__(self, item):
+		return item in self.data
 ##	def __len__(self): return len(self.data)
 	def __getitem__(self, i): return self.data[i]
 ##	def __setitem__(self, i, item): self.data[i] = item
 ##	def __delitem__(self, i): del self.data[i]
-	def __getslice__(self, i, j):
-		i = max(i, 0); j = max(j, 0)
-		return self.__class__(self.data[i:j])
-	def __setslice__(self, i, j, other):
-		i = max(i, 0); j = max(j, 0)
-		if isinstance(other, UserList):
-			self.data[i:j] = other.data
-		elif isinstance(other, type(self.data)):
-			self.data[i:j] = other
-		else:
-			self.data[i:j] = list(other)
-	def __delslice__(self, i, j):
-		i = max(i, 0); j = max(j, 0)
-		del self.data[i:j]
-##	def __add__(self, other):
+
+
+##	def __getslice__(self, i, j):
+##		i = max(i, 0)
+##		j = max(j, 0)
+##		new = self.__class__(None, None, None, None, None)
+##		new._raw = self._DATA()[i:j]
+##		return new
+
+#	def __getslice__(self, i, j):
+#		i = max(i, 0); j = max(j, 0)
+#		return self.__class__(self.data[i:j])
+
+#	def __setslice__(self, i, j, other):
+#		i = max(i, 0); j = max(j, 0)
+#		if isinstance(other, UserList):
+#			self.data[i:j] = other.data
+#		elif isinstance(other, type(self.data)):
+#			self.data[i:j] = other
+#		else:
+#			self.data[i:j] = list(other)
+
+#	def __delslice__(self, i, j):
+#		i = max(i, 0); j = max(j, 0)
+#		del self.data[i:j]
+
+###	def __add__(self, other):
 ##		if isinstance(other, UserList):
 ##			return self.__class__(self.data + other.data)
 ##		elif isinstance(other, type(self.data)):
@@ -271,7 +285,7 @@ class EntityList(_List_BaseClass, _basebase):
 ##				return
 
 		self._queryset = queryset
-		if queryset:
+		if queryset is not None: # bug: using 'if queryset' calls __len__
 			self.entity_type = self._queryset.entity_type
 		else:
 			self.entity_type = self.__class__.__name__.replace('List','')
@@ -303,47 +317,59 @@ class EntityList(_List_BaseClass, _basebase):
 		return wrapper
 
 	def __getitem__(self, key):
-		if isinstance(key, (int,long)):
-			if self._raw is None:
-				if not self._config['auto_execute']:
-					raise Exception('Query has not been executed') # wing silly
-				else:
-					self.execute()
-			return self._raw[key]
-		raise AttributeError(key)
+		if isinstance(key, int):
+			return self._iter_or_len_or_fuck(True)[key]
+		else:
+			raise AttributeError(key)
 
+	def __slice__(self, key):
+		if isinstance(key, int):
+			return self._iter_or_len_or_fuck(True)[key]
+		else:
+			raise AttributeError(key)
+
+
+	def __len__(self):
+		"""
+		The best thing would be to simply execute the query automatically when
+		__len__ is called, but this results in queries *always* executing
+		immediately when script is running inside WingIde (and probably other IDEs
+		as well.
+		"""
+		if self._raw is None and not self._config['auto_execute']:
+			raise Exception('Query has not been executed')
+		return len(self._iter_or_len_or_fuck())
+
+	def __iter__(self):
+		# executes lazy queries automatically when called
+		raw = self._iter_or_len_or_fuck(True)
+		return iter(raw)
+
+##	def length(self):
+##		raw = self._iter_or_len_or_fuck(True)
+##		return len(raw)
+##
+##	def iter(self):
+##		raw = self._iter_or_len_or_fuck(True)
+##		return len(raw)
 
 	@property
 	def data(self):
 		if self._raw is None:
-			if getattr(self, '_expired', None):
-				raise QueryError('Query has expired')
-			if self._config['auto_execute']:
-				self.execute()
-			else:
-				raise QueryError('Query has not been executed')
+			raw = self._iter_or_len_or_fuck()
 		return self._raw
 
-	def __len__(self):
-		"""
-		I have a class that contains a database query result, which inherits from UserList.
-		The actual query is is executed when the user
-		calls len(instance), instance[n] or iterates it
-		"""
-		#if self._raw is None and not self._config['auto_execute']:
-		#	raise Exception('Query has not been executed')
-		return len(self.data)
-
-##	def __iter__(self):
-##		return iter(self._DATA())
-
-##	def __getslice__(self, i, j):
-##		i = max(i, 0)
-##		j = max(j, 0)
-##		new = self.__class__(None, None, None, None, None)
-##		new._raw = self._DATA()[i:j]
-##		return new
-
+	def _iter_or_len_or_fuck(self, force=False):
+		if self._raw is None:
+			if not force and not self._config['auto_execute']:
+				raise QueryError('Query has not been executed (api.LAZY_EXECUTE)')
+			if getattr(self, '_expired', None):
+				raise QueryError('Query has expired')
+			#if self._config['auto_execute']:
+			self.execute()
+			#else:
+			#	raise QueryError('Query has not been executed')
+		return self._raw
 
 	def __limit(self, limit):
 		self.total_count = int(self._queryset.query.count())
@@ -364,16 +390,17 @@ class EntityList(_List_BaseClass, _basebase):
 			self._timing['query']	= time.time()-tm
 		return self._records
 
-	def print_query(self):
-		self._queryset.print_()
+	def print_query(self, pretty=True, separator=''):
+		self._queryset.print_query(pretty, separator)
 
-	def print_(self, *keys):
-		for d in self._raw:
-			print d[keys[0]]
+##	def print_(self, *keys):
+##		for d in self._raw:
+##			print d[keys[0]]
 
+	def __execute(): pass
 
 	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
-	            session=None, connection=None):
+	            session=None, connection=None, map_to_entity=True):
 		"""
 		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
 		This is significantly faster than using SqlAlchemy.
@@ -388,6 +415,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
+		print 'EXECUTE'
 		self._errorcheck(expire, whats_this)
 		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
 
@@ -399,10 +427,11 @@ class EntityList(_List_BaseClass, _basebase):
 
 		self._raw = self._connection.result
 
-		self._add_some_shit_and_make_nice()
+		self._add_some_shit_and_make_nice(map_to_entity)
 		if expire:
 			self.expire()
 		return self
+
 
 	def execute2(self, connection_or_expire=True):
 		print 'EXECUTE2'
@@ -413,7 +442,7 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 
-	def _add_some_shit_and_make_nice(self):
+	def _add_some_shit_and_make_nice(self, map_to_entity=True):
 		#for row in self._raw:
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
@@ -440,16 +469,23 @@ class EntityList(_List_BaseClass, _basebase):
 ##			except:# _qshot.FilterError:
 ##				pass
 
-		if self.__entity_class__:
+		if self.__entity_class__ and map_to_entity:
 			for i, x in enumerate(self._raw):
 				if not isinstance(x, self.__entity_class__):
 					self._raw[i] = self.__entity_class__(x)
 
 		self.by_id = {}
 		self.by_code = {}
+		# if we're doing none standard queries, like counting results for use in
+		# filter boxes, id and code may not be included
+		has_code = all(['code' in x for x in self._raw])
+		has_id   = all(['id'   in x for x in self._raw])
+
 		for i, x in enumerate(self._raw):
-			self.by_id[x['id']] = x
-			self.by_code[x['code']] = x
+			if has_id:
+				self.by_id[x['id']] = x
+			if has_code:
+				self.by_id[x['code']] = x
 
 
 
@@ -479,6 +515,7 @@ class EntityList(_List_BaseClass, _basebase):
 		self._count = len(self._raw)
 		self._expired = True
 
+	def __queryset_methods(): pass
 
 	@_cleanup_
 	def group_by(self, *columns):

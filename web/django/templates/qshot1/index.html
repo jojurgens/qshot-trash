@@ -1,0 +1,76 @@
+<html>
+    <head>
+        <title>My funky example</title>
+        <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.3.2/jquery.min.js"></script>
+
+        <script>
+        $(document).ready(function(){
+          $('.trigger').click(function(e){
+              e.preventDefault();
+              var link = $(this).attr("href");
+
+              $('#target').load(link);
+
+          });
+        });
+        </script>
+
+    </head>
+<body>
+
+<h2>{{ x.name}}</h2>
+{% load staticfiles %}
+
+
+<table>
+    <tr>
+        <td valign=top width=300>
+            <img src="/static/{{thumbnail}}">
+
+            <table>
+                {% for k, v in values.items %}
+                    <tr>
+                        <td><b>{{ k }}</td><td> {{ v }} </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </td>
+        <td valign=top>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
+            <div id="target" style="overflow:scroll; height:600px; width:400px"></div>
+        </td>
+        <td valign=top>
+            <a href="http://127.0.0.1:8000/qshot/project/knutsen">Knutsen</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/solan">Solan</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/solan2">Solan 2</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/pelle2">Pelle 2</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/big_buck_bunny">Big Buck Bunny</a><br>
+        </td>
+    </tr>
+</table>
+
+
+<!--
+<table>
+    <tr>
+        <td><b>Name</td>
+        <td><b>Project Type</td>
+        <td><b>Technique</td>
+        <td><b>Status</td>
+        <td><b>Code</td>
+        <td><b>Id</td>
+    </tr>
+    {% for prj in projects %}
+        <tr>
+            <td><a href="http://127.0.0.1:8000/qshot/project/{{prj.code}}">{{ prj.name }}</a></td>
+            <td> {{ prj.project_type }} </td>
+            <td> {{ prj.technique }} </td>
+            <td> {{ prj.status }} </td>
+            <td> {{ prj.code }} </td>
+            <td> {{ prj.id }} </td>
+        </tr>
+    {% endfor %}
+</table>
+-->
+</body>

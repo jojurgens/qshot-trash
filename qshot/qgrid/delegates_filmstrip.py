@@ -142,7 +142,7 @@ if 1:
 	                    entity_type='',
 	                    thumbnail=None,
 	                    filmstrip=None,
-	                    isLabel=False,
+	                    parentIsWidget=False,
 	                    showQuicktimeIcon=False):
 		if ___t:
 			tm_total = time.time()
@@ -154,9 +154,12 @@ if 1:
 			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
 			                    RECT.width()-20, RECT.height()-20)
 
-		if 1:#index:
-			# eval lazy cells. This is not the aame as getData in this module. Clean up later
-			self.getData(index)
+		if parentIsWidget:
+			VIEW_TYPE = None
+			rowSourceData = {'entity_type': entity_type}
+		else:
+			if entity_type:
+				raise Exception('oh, so it is passed')
 			"""Get item and cell from index, and the thumbnail entry from the
 			original sourcedata. If no thumbnail specified, or deferred load,
 			return transparent.png"""
@@ -203,7 +206,10 @@ if 1:
 		# Decide border (how much space around thumbnail in cell). This varies
 		# depending on whether this is grid, box or card view
 		rectWidth = RECT.width()
-		borderX2, borderY, borderX1 = _getBorders(self, VIEW_TYPE, rectWidth)
+		if parentIsWidget:
+			borderX2, borderY, borderX1 = 0,0,0
+		else:
+			borderX2, borderY, borderX1 = _getBorders(self, VIEW_TYPE, rectWidth)
 		rectWidth = rectWidth - borderX1##-borderX2
 
 		if VIEW_TYPE=='cardView':
@@ -709,7 +715,7 @@ if 1:
 		painter.drawRect(rect)
 		painter.restore()
 
-		if QCONFIG.IS_DEV:
+		if qshot.DEV:
 			self.count_calls += 1
 			data['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
 		        % (self.count_calls, option.rect.left(), option.rect.top(),

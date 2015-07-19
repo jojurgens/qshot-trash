@@ -7,7 +7,7 @@ mysql_test_database = False
 TEST_DB = False
 TEST_CARL = False
 
-USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = True
+USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = False
 
 if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
@@ -39,9 +39,9 @@ elif USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED\
 	mysql_test_database = True
 else:
 	mysql_hostname = 'qman.qvisten.no'
-	mysql_user = 'root'
+	mysql_user = 'Qshot_root'
 	mysql_password = ''
-	mysql_port = 3307
+	mysql_port = 3306
 
 mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()

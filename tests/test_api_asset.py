@@ -36,7 +36,7 @@ class test_Api_Asset(unittest.TestCase):
 		"""Silly test, just test that it doesn't fail"""
 		from qshot.api.asset import AssetCache
 		c = AssetCache()
-		projectA, projectB = m.Project('prjA'),m.Project('prjB')
+		projectA, projectB = m.Project('prjA'), m.Project('prjB')
 		def ass(project, code, subtype=None, description=None):
 			a = m.Asset(code,
 			            project=project,

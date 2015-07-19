@@ -119,9 +119,12 @@ class SideBar(sidebar.SideBar):
 	def _addItems(self):
 		self._debug2('')
 		self.loading = False
-
-		settings = self.get_saved_settings()
-		collapse = settings.get('collapse',{})
+		try:
+			settings = self.get_saved_settings()
+			collapse = settings.get('collapse',{})
+		except:
+			print 'task_sidebar.get_settings() FAIL'
+			settings, collapse = {}, {}
 
 		boxes = odict()
 		boxes.project2   = ('project2',  'Projects',     None, collapse.get('project2'))
@@ -134,8 +137,8 @@ class SideBar(sidebar.SideBar):
 		box_order = settings.get('box_order', boxes.keys())
 
 		for code in box_order:
-			code, title, height, collapse  = boxes[code]
-			self._addBox(code, title, height, collapse)
+			code, title, height, boxCollapse  = boxes[code]
+			self._addBox(code, title, height, boxCollapse)
 
 		self._addCheckBoxes()
 		self.accordions['date'].setCollapsed(True)
@@ -263,7 +266,7 @@ class SideBar(sidebar.SideBar):
 		QtCore.QTimer.singleShot(1000, self_loading_false)
 
 		gui_values = self.get_gui_values(True)
-		filters = self.get_filters('TaskSideBar.FILTERS_CHANGED')
+		filters = self.getSidebarFilters('TaskSideBar.FILTERS_CHANGED')
 
 		self._setClearButtonVisibility(filters)
 
@@ -282,18 +285,17 @@ class SideBar(sidebar.SideBar):
 			self._set_box_height()
 
 
-	def get_filters(self, caller='?', **gui_values):
+	def getSidebarFilters(self, caller='?', **gui_values):
 		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
+		if filters:
+			# okay, so this has filters and the we get completely different way below
+			file
 		if not isinstance(caller, basestring):
 			raise TypeError('caller')
 		self._info('%s-SideBar.get_filters() - called from: %s' \
 		             % (self.config_page['page_type'], caller))
-
-		filters = self.get_standard_filters()
-		if filters.pop('custom_search_filter', None):
-			return filters
 
 		filth = tbox.get_filters(self, caller, **gui_values)
 		return filth
@@ -355,14 +357,14 @@ class SideBar(sidebar.SideBar):
 		    lambda text: self._on_searchField_textChanged(text))
 
 
-	def _save_gui_settings_on_close_balooba_haha(self):
-		self._debug('')
-		gui_values = self.get_gui_values(self)
-
-		# Only save selected projects; get_gui_values() will return *all* projects
-		# in list if nothing is selected
-		gui_values['project'] = self.boxes['project2'].get_selected_text()
-		return gui_values
+##	def _save_gui_settings_on_close_balooba_haha(self):
+##		self._debug('')
+##		gui_values = self.get_gui_values(self)
+##
+##		# Only save selected projects; get_gui_values() will return *all* projects
+##		# in list if nothing is selected
+##		gui_values['project'] = self.boxes['project2'].get_selected_text()
+##		return gui_values
 
 	def _getSavedGuiSettings(self):
 		self._debug('')

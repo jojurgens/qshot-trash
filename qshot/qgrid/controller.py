@@ -235,10 +235,6 @@ class Controller(QtCore.QObject):
 		if not lazy:
 			self.build(columnConfig, data)
 
-	@property
-	def _app_id(self):
-		raise Exception('Controller._app_id has beeen deprecated')
-
 
 	def build(self, columnConfig, data):
 		self.__debug('')
@@ -328,14 +324,9 @@ class Controller(QtCore.QObject):
 		model.DATA_SORTED.connect(lambda *x:
 		                          self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
 		                                          self.signal_modelSorted, *x)) # does nothing
-##		if QCONFIG.IS_DEV:
-##			print 'Install ModelTest'
-##			tm = time.time()
-##			import qshot.qgrid._ModelTest as m
-##			model._running_modelTest = True
-##			m.ModelTest(model)
-##			model._running_modelTest = False
-##			print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)
+		if QCONFIG.debugging.modelTest:
+			import _ModelTest
+			_ModelTest.installModelTest(model)
 		return model
 
 
@@ -607,6 +598,7 @@ class Controller(QtCore.QObject):
 				    'sortRows': [['a','asc'], ['b','desc']]
 				}
 			self._grouping = grouping
+		return self._grouping
 
 	def grouping2015(self):
 		# 2014-08-16 grouping

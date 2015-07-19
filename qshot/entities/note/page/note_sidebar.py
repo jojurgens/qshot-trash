@@ -43,7 +43,7 @@ import os
 MYTASKS_ONLY = True
 kPROJECTS = 'project'
 kUSERS = 'users'
-INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunny')[CONFIG.IS_DEV]
+INCLUDE_BUNNY=("no_bunny_for_you",'big_buck_bunny')[CONFIG.debugging.showBunny]
 ROW_HEIGHT = 17
 
 PEKKA = False

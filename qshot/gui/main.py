@@ -1,5 +1,5 @@
 # -*- coding: utf-
-
+# 2.4
 """
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
@@ -14,6 +14,11 @@ trying to debug also cause Wing to fail. So maybe if you could limit this
 feature to, for example, only occur with exceptions in files that belong to
 the current project, or omit everything in Python's standad library, or
 something like that.
+
+
+Sometimes I have a whole lot of breakpoints, but I need to execute
+something else before I actually want to use them. For example, I have a Qt gui with breakpoints in a lot of pages
+
 
 """
 
@@ -163,7 +168,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = None
 		self.projectname = ''
 		if loadEntity: # 2014-08-21 not finished
-			self.setProject(main_config._DEFAULT_PROJECTS['solan2'], setPage=False)
+			self.setProject(CONFIG.default_projects['solan2'], setPage=False)
 			self.pages.setPage(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
@@ -172,6 +177,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+
+		self.wrapper = Wrapper(self)
 		#self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
 
 
@@ -197,6 +204,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
 
+		self.gui.pageLink_Home.setChecked(True) # hack to avoid head text moving when clicked first time
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
 		# ----------------------------------------------------------------------+
@@ -248,7 +256,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __build(self): pass
 
-
+	@qshot.catch_errors2
 	def show(self):
 		self.__debug('')
 		if hasattr(self, 'DATABASE_ERROR'):
@@ -256,6 +264,12 @@ class QshotWindow(qtwindow.MainWindow):
 		self._beforeShow()
 		self.showNormal()
 		self._afterShow()
+##		try:
+##			self._afterShow()
+##		except Exception as e:
+##			# Calling _afterShow() will initiate loading of pages. This may fail, but
+##			# we still want to actually show the window, so raise afterwards
+
 
 	def _beforeShow(self):
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
@@ -926,7 +940,7 @@ class PageLoader(object):
 			self.w.gui.setCheckedLink(pageType, True)
 		project = project or self.w.project
 		if isinstance(project, basestring):
-			project = main_config._DEFAULT_PROJECTS[project]
+			project = CONFIG.default_projects[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.setProject(project, setPage=False)
 
@@ -998,7 +1012,7 @@ class PageLoader(object):
 		better way"""
 		page = self.w.pages[page_type].get(projectname)
 		if page:
-			page.reload('setDirtyPage', busyCursor=False)
+			page.reloadGrid('setDirtyPage', busyCursor=False)
 
 
 	def _setInitialPage(self):
@@ -1090,6 +1104,22 @@ def _run_with_rollbar(exec_=True):
 
 	gui = main(exec_=exec_)
 	return gui
+
+class Wrapper(object):
+	def __init__(self, window):
+		w = self.window = window
+		self.globalConfig = w.config_global
+		self.pageManager = w.pages
+		self.header = w.gui
+		self.headerWidget = w.gui.widget
+
+	@property
+	def project(self):
+		return self.window.project
+
+	@property
+	def page(self):
+		return self.window.currentPage().wrapper
 
 ROLLBAR = False
 if __name__=='__main__':

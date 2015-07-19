@@ -27,7 +27,7 @@ def _too_bool(x):
 	if x in ('1','True'):
 		return True
 	return x
-	
+
 # 2.3.7
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,
@@ -103,7 +103,7 @@ def create_xsheets(projectname, seqname, callback=None,
 		return created
 	else:
 		return paths['xsheet']
-		
+
 
 # 2.3.7
 def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
@@ -159,7 +159,7 @@ def _export_audio_command(projectname, seqname, callback=None, bat=False):
 	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
 	    .format(pyfile=dragondir+'/commands.py',
 	            projectname='solan2',
-	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+	            overwrite = ['','-overwrite True'][qshot.DEV],
 	            seqname=seqname)
 	print command
 	if bat:

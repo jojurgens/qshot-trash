@@ -4,7 +4,7 @@ import qshot._config as CONFIG
 from qshot.loggers import TIMING_QUERY
 import qshot.api as api
 import qshot.api.db as db
-
+import qshot.sql.helpers as sqh
 
 class Sequence(object):
 	_projects = {}
@@ -190,10 +190,7 @@ class ProjectCache(object):
 			raise qshot.ArgumentError('No project code or id specified')
 		if code_or_id == 'Qvisten':
 			# cheap hack: This project is used for displaying *all* assets that exist in Qshot
-			return {'code':'Qvisten',
-			        'id': 0,
-			        'project_type': None,
-			        'name':'Qvisten'}
+			return CONFIG.default_projects['qvisten_assets']
 
 		id, code = (code_or_id, None) \
 		    if isinstance(code_or_id, (int,long)) else (None, code_or_id)
@@ -210,6 +207,10 @@ class ProjectCache(object):
 			return cls.projects_by_id[id]
 
 		elif code:
+			if code in (CONFIG.default_projects['qvisten_assets']['code'],
+			            CONFIG.default_projects['qvisten_characters']['code']):
+				return CONFIG.default_projects[code]
+
 			if code not in cls.projects:
 				result = db.execute("SELECT %s FROM Project WHERE code='%s'"\
 				                    % (', '.join(cls._columns), code))

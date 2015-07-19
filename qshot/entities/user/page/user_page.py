@@ -11,8 +11,47 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _debug = register_logger(_LOGNAME).debug
 
+
+
+class LoadManager(qshot.gui.pages.entity_page.LoadManager):
+	def load(self, filters=None, clear=True, force=False, inject=None,
+	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
+		self._loadlog2("User>LoadManager.load() - caller: %s" % caller)
+		import qshot.api.find as api_find
+		import qshot.sql.model as m
+		query = api_find.fancyfind('User')
+		# todo 2015-07-05: make sure this is lazy executed
+
+		filters = filters or self.page.getUserFilters()
+		if filters.get('conditions'):
+			# HACKY SCHMACKY
+			query.add_filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
+			#query = query.filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
+
+		else:
+			if filters.get('search_text'):# and len(filters['search_text'])>2:
+				clauses, text = [], filters['search_text'].replace('*', '%')
+				if len(text)<3:
+					for k in ('firstname', 'lastname'):
+						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
+				else:
+					clauses.append(m.User.name.like('%{0}%'.format(text)))
+				query.add_filter(m.or_(*clauses))
+
+			if filters.get('active'):
+				query.add_filter(m.User.active==True)
+			if filters.get('location'):
+				query.add_filter(m.User.location==filters['location'])
+			if not filters.get('long_gone'):
+				query.add_filter(m.User.long_gone==False)
+
+		result = query.execute(True)
+
+		self.page.GRID.LOADER._afterLoad(result._raw)
+
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
+	_loadManagerClass = LoadManager
 	_config_overrides = {
 	    'config': {
 	        'auto_load': True,
@@ -27,24 +66,32 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# todo: mega clean where filters from ToolBar, Left and Right panels are set up
 		# yeah man, only do here?
 		super(Page, self)._init_slots_after_build()
+		load = self.loadManager.megaLoad
 		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: self.load(caller='toolBar.flt_search_text'))
+		    lambda x: load(caller='toolBar.flt_search_text'))
 		self.toolBar.flt_search_text.textEditedUndelayed.connect(
-		    lambda x: self.load(caller='toolBar.flt_search_text'))
+		    lambda x: load(caller='toolBar.flt_search_text'))
 
 		self.toolBar.flt_active_only.clicked[bool].connect(
-		    lambda x: self.load(caller='toolBar.flt_active_only'))
+		    lambda x: load(caller='toolBar.flt_active_only'))
 
 		self.toolBar.flt_long_gone.clicked[bool].connect(
-		    lambda x: self.load(caller='toolBar.flt_long_gone'))
+		    lambda x: load(caller='toolBar.flt_long_gone'))
 
 		for rb in (self.toolBar.location_all,self.toolBar.location_grini,self.toolBar.location_oslo):
 			rb.clicked.connect(
-		    lambda x: self.load(caller='toolBar.location'))
+		    lambda x: load(caller='toolBar.location'))
+
+	def _initialLoad(self, force=False):
+		# ugly, make this whole loadManager subclassing better
+		return self.megaload('_initialLoad')
+
+	def megaload(self, caller=''):
+		filters = self.getUserFilters()
+		self.loadManager.megaLoad(filters, caller=caller)
 
 
-
-	def get_filters(self, caller='?'):
+	def getUserFilters(self, caller='?'):
 		filters = {
 		    'search_text': self.toolBar.flt_search_text.text(),
 		    'active': self.toolBar.flt_active_only.isChecked(),

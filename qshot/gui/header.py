@@ -41,6 +41,7 @@ extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = 1
 SHOW_RESTARTBUTT = True
+SHOW_DUPE_BUTTON = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = True
 NOTE_COUNT_THREAD = True
@@ -135,7 +136,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-		if CONFIG.SHOW_DUPE_BUTTON:
+		if SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			self.horizontalLayout_3.insertWidget(1, newButtn)
 
@@ -160,6 +161,13 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_RELOADBUTT:
 			reloadButtn = misc.setup_reload_button(__file__)
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
+		if extra_header_shit:
+			wingButton = QtGui.QPushButton()
+			wingButton.setIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").getQIcon())
+			wingButton.setFlat(True)
+			wingButton.resize(30, 16)
+			self.horizontalLayout_3.insertWidget(1, wingButton)
+			wingButton.clicked.connect(misc.wingDebug)
 
 		helpButton.clicked[bool].connect(lambda x: self._parent.pages.setPage(None, 'Help'))
 
@@ -370,7 +378,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 
-		if qshot.EXECUTABLE in ('hiero', 'rv', 'nuke'):
+		if qshot.EXECUTABLE in ('hiero', 'nuke'):
 			self.top_navBar_scrollArea.hide()
 			for k in ('Overview','Asset','Assetfile'):
 				if hasattr(self, 'pageLinkSep_'+k):
@@ -389,7 +397,6 @@ class Header(qshot_ui.Ui_MainWindow):
 				                                         background-color: transparent;}
 				                             QPushButton:hover{color:orange;}""")
 
-		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
@@ -787,19 +794,19 @@ class _PagesMenu(QtGui.QMenu):
 		super(_PagesMenu, self).__init__(parent)
 		import qshot.qt.qthelpers as qth
 		self._header = header
-		projects = {'Qvisten': {'code':'Qvisten',
-		                        'id': 0,
-		                        'project_type': None,
-		                        'name':'Qvisten'},
-		            'assetlib_demo': {'code':'assetlib_demo',
-		                              'id': 834,
-		                              'project_type': None,
-		                              'name':'Blender Assets'}}
 
 		qth.makeAction(self, 'Qvisten Assets',
-		               lambda: self.setPage('Asset', projects['Qvisten']))
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['qvisten_assets']))
+		qth.makeAction(self, 'Qvisten Characters',
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['qvisten_characters']))
+		qth.makeAction(self, 'Maya Rigs',
+		               lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['mayarigs']))
 		qth.makeAction(self, 'Blender Assets',
-                       lambda: self.setPage('Asset', projects['assetlib_demo']))
+                       lambda: self.setPage('Asset',
+		                                    CONFIG.default_projects['assetlib_demo']))
 		self.addSeparator()
 
 		qth.makeAction(self, 'Bug Reports',

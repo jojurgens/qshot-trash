@@ -1,6 +1,10 @@
 import os, sys
 import socket as _socket
 
+
+HOSTNAME = _socket.gethostname().lower()
+USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+
 EXECUTABLE = 'python26-32'
 NO_SPLASHSCREEN = False
 for k in ('maya','hiero','nuke','rv'):
@@ -41,7 +45,7 @@ def startup():
 	#print '-'*80
 	#print '\n'.join(sys.path)
 	#print '-'*80
-	#sys	
+	#sys
 	if EXECUTABLE == 'maya':
 		maya_startup()
 
@@ -123,7 +127,7 @@ def _set_session_data():
 	UUID = str(_uuid.uuid1())
 	_SESSION['id'] = None
 
-	_SESSION['hostname'] = _socket.gethostname()
+	_SESSION['hostname'] = HOSTNAME
 
 	# Qvisten specific - are we in Oslo or at the stop motion studio
 	if _socket.gethostbyname(_SESSION['hostname']).split('.')[1] == '2'\
@@ -188,7 +192,7 @@ def get_environment():
 	            connection_id         = SESSION._CONNECTION_ID,
 	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
-	            username              = os.getenv('USERNAME', os.getenv('USER')))
+	            username              = USERNAME)
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'

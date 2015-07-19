@@ -39,7 +39,6 @@ class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, gridConfig=None, **swallow):
@@ -68,30 +67,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('offset',        '',         'int',   False,   {'headerName': 'Offset'}),
 			('audio_shot_name', '',       'str',   False,   {'headerName': 'Audio\nName'}),
 		]
-##		_columns_config = [
-##				    ('hack',          '.',        'str',   False,    {'width':15, 'hidden':True, 'private':True}),
-##				    ('shotname',      'Shot',     'str',   False,   {'headerName': '\nshotname'}),
-##				    ('seq_in',        '',         'int',   False,   {'headerName': '\nseq_in'}),
-##				    ('seq_out',       '',         'int',   False,   {'headerName': '\nseq_out'}),
-##				    ('take_in',       '',         'int',   False,   {'headerName': '\ntake_in'}),
-##				    ('pre_silence',   '',         'int',   False,   {'headerName': 'pre_\nsilence'}),
-##				    ('head',          '',         'int',   False,   {'headerName': '\nhead'}),
-##				    ('seq_audio_in',  '',         'int',   False,   {'headerName': 'seq_audio_\nin'}),
-##				    ('seq_audio_out', '',         'int',   False,   {'headerName': 'seq_audio_\nout'}),
-##				    ('shot_audio_in', '',         'int',   False,   {'headerName': 'shot_audio_\nin'}),
-##				    ('shot_audio_out','',         'int',   False,   {'headerName': 'shot_audio_\nout'}),
-##				    ('shot_in',       '',         'int',   False,   {'headerName': 'shot_\nin'}),
-##				    ('shot_out',      '',         'int',   False,   {'headerName': 'shot_\nout'}),
-##				    ('tail',          '',         'int',   False,   {'headerName': '\ntail'}),
-##				    ('post_silence',  '',         'int',   False,   {'headerName': 'post_\nsilence'}),
-##				    ('take_out',      '',         'int',   False,   {'headerName': 'take_\nout'}),
-##				    ('length_shot',   '',         'int',   False,   {'headerName': 'length_\nshot'}),
-##				    ('length_take',   '',         'int',   False,   {'headerName': 'length_\ntake'}),
-##				    ('length_audio',  '',         'int',   False,   {'headerName': 'length_\naudio'}),
-##				    ('offset_sec_str','',         'int',   False,   {'headerName': 'offset_\nsec'}),
-##				    ('offset',        '',         'int',   False,   {'headerName': 'offset'}),
-##				    ('audio_shot_name', '',       'str',   False,   {'headerName': 'audio_shot_name'}),
-##				]
 
 		columns_width = {'seq_audio_in': 39,
 		                 'seq_audio_out': 40,

@@ -75,7 +75,7 @@ class Box2(q.QFrame):
 		return condition
 
 	def hasFilters(self): # Box2
-		return self.getCondition() != {}
+		return self.getCondition('hasFilters') != {}
 
 	def join_path(self):
 		return ''
@@ -223,7 +223,7 @@ class Box_FilterRows(Box2):
 
 		if widgetType == 'combo':
 			values = values or []
-			#values = ['- None','- Any'] + values
+			#values = ['$NULL','$ALL'] + values
 			import sidebar
 			return sidebar.RowConfig('combo', code, label, operator, values)
 

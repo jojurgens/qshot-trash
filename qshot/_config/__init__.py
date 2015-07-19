@@ -1,6 +1,9 @@
 import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look, NO_CHROME
+import debugging
+from _default_projects import DEFAULT_PROJECTS as default_projects
+no_project = default_projects['no_project']
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -27,18 +30,17 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 # ------------------------------------------------------------------------------
 
 # debug KeyValue when setting data
-PRINT_SETTING_DATA = False
-
-
 LAZY_CELLS = True
+PRINT_SETTING_DATA = False
+TASK_LIMIT_BANG = False
+# 2.3.7
 SPLITTABWIDGET = True
 QUICKFILTERS = False
 HIDE_OFFLINE = False
 VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
 MENU_TOP_LEVEL_SELECTION_ACTIONS = True
 MENU_SHOW_RV_ACTIONS = True
-TAB_NAVIGATION = True
-SHOW_DUPE_BUTTON = True
+TAB_NAVIGATION = False
 CRASH_BANG_BOOM = True #_socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
 SHOW_GRID_FOCUS = False
 
@@ -46,7 +48,6 @@ SHOW_GRID_FOCUS = False
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = 'qshot-dev' in __file__
-IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
 
 # debug stuff
@@ -81,36 +82,8 @@ THUMBNAIL_THREAD = True
 THUMBNAIL_PROXY = False
 THUMBNAIL_QIMAGE = True
 
-FANCY_EXECUTE = True
-FANCY_EXECUTE_LINKED_VERSIONS = True
-FANCY_VERSIONS = True
-
-OLD_SCHOOL = False # # NOTHING NEW SHIT
-
-if OLD_SCHOOL:
-	FANCY_EXECUTE = False
-	FANCY_EXECUTE_LINKED_VERSIONS = False
-	FANCY_VERSIONS = False
-
-FANCY_VERSIONS = True
-FANCY_DEBUG = False
 FANCY_PRINT = False
 FANCY_FASTLOAD_VERSIONS = 100
-if not FANCY_DEBUG or OLD_SCHOOL:
-	FANCY_EXECUTE_COMPARE = False
-	FANCY_FIND_SHOT__COMPARE_TO_OLD = False
-	FANCY_EXECUTE_LINKED_VERSIONS_DEBUG = False
-	FANCY_VERSIONS_DEBUG = False
-	FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD = False
-	FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB = False
-else:
-	FANCY_EXECUTE_COMPARE = True
-	FANCY_FIND_SHOT__COMPARE_TO_OLD = True
-	FANCY_EXECUTE_LINKED_VERSIONS_DEBUG = True
-	FANCY_VERSIONS_DEBUG = True
-	FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB = False
-	FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD = True
-
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
 NOTE_REDESIGN = True
@@ -194,21 +167,7 @@ if not IS_DEV:
 # ------------------------------------------------------------------------------
 
 
-
-##default_project =  {'type': 'Project',
-##                    'name': 'Knutsen & Ludvigsen',
-##                    'code': 'knutsen',
-##                    'project_type': 'Feature',
-##                    'status': 'ip',
-##                    'id': 408}
-default_project =  {'type': 'Feature Film',
-                    'name': 'Solan og Ludvig 2',
-                    'code': 'solan2',
-                    'project_type': 'Feature',
-                    'technique': 'Stop Motion',
-                    'hello238': 938983,
-                    'status': 'ip',
-                    'id': 409}
+default_project =  default_projects['solan2']
 default_page = 'Help'
 
 fps = 24

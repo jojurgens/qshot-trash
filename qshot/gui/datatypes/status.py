@@ -50,8 +50,10 @@ class StatusCell(Cell):
 
 		self._cellTime = time.time()-tm
 
+	def getStatusIcon(self, status):
+		return self._icons.get(status, self._icons['deflickered'])
 
-	def get_icon(self, status):
+	def get_icon_html(self, status):
 		if not status:
 			self.url = ''
 			return '',''

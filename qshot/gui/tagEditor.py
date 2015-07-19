@@ -132,6 +132,7 @@ def tagEditorCallback(menu, operation, tags, entities):
 	tags = [t.strip() for t in tags]
 
 	entities = api.resolve(entities[0]['entity_type'], entities)
+	taglist = []
 	for e in entities:
 		tagstr = e.tagstr or ''
 		if operation == 'replace':
@@ -153,7 +154,8 @@ def tagEditorCallback(menu, operation, tags, entities):
 		                          'key':'tagstr',
 		                          'value': e['tagstr']})
 
-	entities
+	import qshot.entities.qgrid as qgrid
+	qgrid.afterDelegateChangeTags(menu.parent(), taglist)
 
 
 

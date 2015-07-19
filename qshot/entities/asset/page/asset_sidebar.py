@@ -62,7 +62,7 @@ class SideBar(sidebar.SideBar):
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
 				                    objectName=self.objectName())
 
-		acc = self.accordion_items
+		acc = self.accordions
 		box = self.boxes
 		ADD = self.accordion_widget.addItem
 
@@ -163,9 +163,12 @@ class SideBar(sidebar.SideBar):
 			if subtype:
 				conditions['conditions'].append(['subtype', 'is', subtype])
 
-		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
-		if linked_tasks:
-			linked = {'Task': linked_tasks}
+		try:
+			linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
+			if linked_tasks:
+				linked = {'Task': linked_tasks}
+		except:
+			print 'Asset linked tasks fail'
 
 		if conditions:
 			filters['conditions'] = conditions
@@ -316,11 +319,12 @@ def _get_things_from_db(column, projectname, asset_types=None):
 		tagstrs = sqh.execute(query)
 		tags = {}
 		for entry in tagstrs:
-			tgs = entry['tagstr'].split('#')
-			#if tgs:
-			for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
-				tags.setdefault(t, [])
-				tags[t].append(entry['id'])
+			if entry['tagstr']:
+				tgs = entry['tagstr'].split('#')
+				#if tgs:
+				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+					tags.setdefault(t, [])
+					tags[t].append(entry['id'])
 		values = []
 		for t, ids in tags.items():
 			values.append({'count': len(ids), 'value': t})

@@ -58,6 +58,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.entityButtonMenu = EntityButtonMenu(self)
 		self.entityButton.setMenu(self.entityButtonMenu)
 
+		qth.makeAction(self, 'Create Shots',
+	                   lambda *x: self.signal_create.emit(),
+	                   qicons.actions.new.getQIcon())
+
 
 	def add_items(self):
 		self.__debug('')
