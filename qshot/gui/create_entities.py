@@ -196,7 +196,6 @@ class CreateEntity(qtwindow.MainWindow):
 
 		self.setCursor(Qt.ArrowCursor)
 		self.gui.saveButton.setDisabled(False)
-		print entities
 
 
 	def _create_entities(self, **kwargs):
