@@ -87,7 +87,9 @@ def find(entity_type,
 
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all'
-	if conditions and project != _NO_VALUE:
+	if project != _NO_VALUE:
+		if not conditions:
+			conditions = {'conditions':[]}
 		_inject_project_condition(project, conditions)
 		project = _NO_VALUE
 
@@ -153,7 +155,7 @@ def _inject_project_condition(project, conditions):
 	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
 	                     'conditions': [['project_id', 'is', project['id']]]}
 	#project_condition = [['project_id', 'is', project['id']]]
-	if conditions['operator'] == 'all':
+	if conditions.get('operator', 'all') == 'all':
 		conditions['conditions'].append(project_condition)
 	else:
 		conditions = {'operator': 'all',
