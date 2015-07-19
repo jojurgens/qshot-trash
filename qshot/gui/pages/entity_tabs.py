@@ -621,7 +621,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		    app_id      = parent_page_config['app_id'],
 		    config_global = parent_page_config['config_global'],
 		    initialView = initialView,
-		    widget_name = self._WIDGETNAMEX + '/page',
+		    pageObjectName = self._WIDGETNAMEX + '/page',
 		    config_page = config_page,
 		    is_subtab = True
 		)
@@ -998,8 +998,8 @@ class NoteTab(EntityTab):
 
 			def request_reload(ids, caller):
 				print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
-				self.GRID.reload(caller=caller, force_load=ids,
-					             emit_selection_changed=True)
+				self.reloadGrid(caller, force_load=ids,
+				                emit_selection_changed=True)
 
 			#def request_reload(ids, caller):
 			#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)

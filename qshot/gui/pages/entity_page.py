@@ -24,6 +24,7 @@ import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
+import qshot.gui.pages.entity_grid_load as entity_grid_load
 import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 LABELS = False
@@ -57,8 +58,6 @@ class LoadObject(object):
 
 
 
-
-
 class LoadManager(object):
 	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
 	_loadlog = _loggers.LOADLOG
@@ -77,7 +76,6 @@ class LoadManager(object):
 
 	@property
 	def gridLoader(self):
-		import entity_grid_load
 		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
 		return self.page.GRID.LOADER
 
@@ -131,7 +129,7 @@ class LoadManager(object):
 		            limit = self.pageConfig.loadRowLimit)
 
 		import qshot.gui.pages.entity_grid_load as egl
-		isinstance(self.page.GRID.LOADER, egl.GridLoader)
+		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
 
 		self.page.GRID.LOADER.load(filters,
 		                           loadObject = LoadObject(args),
@@ -146,15 +144,24 @@ class LoadManager(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 
 
-	def reload(self, caller='', busyCursor=True, loadRowLimit=None):
+	def reloadGrid(self, caller='',
+	           loadRowLimit = None,
+	           clear = False,
+	           filters = None,
+	           force_load = None, # decrepating
+	           include_ids = None,
+	           select_rows = None,
+	           busyCursor = True,
+	           emit_selection_changed = False,
+	           SECRET_ARGUMENT = ''):
+		args = locals().copy(); del(args['self'],args['loadRowLimit'])
 		if loadRowLimit is not None:
 			self.pageConfig.loadRowLimit = loadRowLimit
+			args['limit'] = self.pageConfig.loadRowLimit
 
 		self.page.widget.setCursor(Qt.BusyCursor)
-		self.gridLoader.reload(caller=caller,
-		                       busyCursor=False,
-		                       SECRET_ARGUMENT = 'LoadManager.reload()',
-		                       limit=self.pageConfig.loadRowLimit)
+		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
+		self.page.GRID.LOADER.reload(**args)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	#def loadWithLimits(self, *args, **kwargs)
@@ -269,11 +276,12 @@ class EntityPage(object):
 	             config_page = None,
 	             config_global = None,
 	             initialView = '',
-	             widget_name = '',
+	             pageObjectName = '',
 	             parentPage = None, # PARENT GRID HACK
 	             select_initial_entity = None,
 	             is_subtab = False,
 	             gridConfig = None,
+	             objectName = '',
 	             **swallow):
 		tm = ttm()
 		self.__log.critical('%s.__init__()' % self.__class__.__name__)
@@ -281,24 +289,12 @@ class EntityPage(object):
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._initialLoadDone = False
-
-		# merge june conflict
-		"""
-		if CONFIG.NEW_WIDGETNAME_HACKS:
-			if project:
-				self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
-				self._NAME = '%s-%s' % (projectname, self.page_type)
-			else:
-				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
-				self._NAME = 'x-%s' % (self.page_type)
-		if widget_name:
-			print('widget_name passed: %s' % widget_name)
-		"""
-		if widget_name:
-			print('widget_name passed: %s' % widget_name)
-			self._NAME = widget_name
+		if 'widget_name' in swallow:
+			raise qshot.ArgumentError('widget_name')
+		if pageObjectName:
+			self._NAME = pageObjectName
 			if self._NAME in self._PAGES_BY_NAMES:
-				raise Exception('widget name %s already registered') # breakpoint 2015-06-18
+				raise Exception('pageObjectName %s already registered') # breakpoint 2015-06-18
 		elif project:
 			#self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
 			self._NAME = '%s-%s' % (projectname, self.page_type)
@@ -425,8 +421,8 @@ class EntityPage(object):
 			    lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-			    lambda *x: self.loadManager.reload(caller='Controller.signal_reload_no_limit_for_fucks_sake',
-			                                       loadRowLimit=0))
+			    lambda *x: self.reloadGrid('Controller.signal_reload_no_limit_for_fucks_sake',
+			                               loadRowLimit=0))
 
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
@@ -557,9 +553,8 @@ class EntityPage(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 		"""
 
-	def reload(self, *args, **kwargs):
-		self.loadManager.reload(*args, **kwargs)
-		#self.GRID.reload(*args, **kwargs)
+	def reloadGrid (self, *args, **kwargs):
+		self.loadManager.reloadGrid(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
@@ -716,7 +711,7 @@ class EntityPage(object):
 		import qshot.api.task as api_task
 		api_task.create_or_update(column, step, entities, **values)
 
-		self.GRID.reload('after task saved', busyCursor=False)
+		self.reloadGrid('set_task_multiple_values', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass
@@ -931,7 +926,7 @@ class EntityPage(object):
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(
-			    lambda: self.gridLoader.reload(clear=True))
+			    lambda: self.reloadGrid('on_show_contextmenu(signal__reload_data)', clear=True))
 
 		if hasattr(menu, 'signal_show_message'):
 			menu.signal_show_message.connect(
@@ -1029,7 +1024,7 @@ class EntityPage(object):
 			reload(scan)
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
 			                                      dropped):
-				self.gridLoader.reload('Version _on_received_drop')
+				self.reloadGrid('Version _on_received_drop')
 			return
 
 		self.__log.debug('')
@@ -1056,14 +1051,14 @@ class EntityPage(object):
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.gridLoader.reload(caller='_on_received_drop')
+				self.reloadGrid('_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.gridLoader.reload(caller='_on_received_drop')
+				self.reloadGrid('_on_received_drop')
 				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
@@ -1078,7 +1073,7 @@ class EntityPage(object):
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 				                                           sourcedata['code']), 3000)
-				self.gridLoader.reload(caller='_on_received_drop')
+				self.reloadGrid('_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -1103,7 +1098,7 @@ class EntityPage(object):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
-		self.gridLoader.reload(caller='_on_received_drop')
+		self.reloadGrid('_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
@@ -1333,9 +1328,10 @@ class EntityPage(object):
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
 				# hack, if this is called from SHotForm grid
-				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs[args['tab']].reload()
+				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs\
+				    .tabs[args['tab']].reloadGrid('reload_subtab')
 			else:
-				self.GUI.sub_tabs.tabs[args['tab']].reload()
+				self.GUI.sub_tabs.tabs[args['tab']].reloadGrid('reload_subtab')
 
 		elif what == 'play':
 			self.cmd_play(**args)
@@ -1464,7 +1460,7 @@ class EntityPage(object):
 		print 'RELOAD api_thumbnail2'
 		reload(api_thumbnail2)
 		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-		self.gridLoader.reload('cmd_refresh_thumbnails')
+		self.reloadGrid('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):
@@ -1572,7 +1568,8 @@ class EntityPage(object):
 	def cmd_create(self):
 		def after_save(records):
 			ids = [r['id'] for r in records]
-			self.gridLoader.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			self.reloadGrid('cmd_create', filters=qshot.NO_VALUE,
+			                force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)

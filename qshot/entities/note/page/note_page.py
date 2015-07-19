@@ -69,8 +69,8 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
-			self.GRID.reload(caller=caller, force_load=ids,
-			                 emit_selection_changed=True)
+			self.reloadGrid(caller, force_load=ids,
+			                emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
@@ -105,7 +105,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		#-----------------------------------------------------------------------
 		# only difference w original method. Call load on page instead of reload on grid
 		#-----------------------------------------------------------------------
-		toolbar.signal_reload_grid.connect(self.page.reload)
+		toolbar.signal_reload_grid.connect(self.page.reloadGrid)
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
 		toolbar.signal_create.connect(lambda *x: self.page.cmd_create(*x))
 		return toolbar

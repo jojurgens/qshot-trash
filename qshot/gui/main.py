@@ -1012,7 +1012,7 @@ class PageLoader(object):
 		better way"""
 		page = self.w.pages[page_type].get(projectname)
 		if page:
-			page.reload('setDirtyPage', busyCursor=False)
+			page.reloadGrid('setDirtyPage', busyCursor=False)
 
 
 	def _setInitialPage(self):
