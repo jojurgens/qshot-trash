@@ -50,6 +50,8 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
 	             standalone=False, junior=False):
 		self.__debug('')
+		if qshot.__version__.startswith('2.3'):
+			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.page_type = page_type
@@ -195,6 +197,7 @@ class Details(QtGui.QWidget):
 		config_page.update({
 		    'gridConfig': {
 		        'columnWidth_overrideShitbang': {'thumbnail': 30},
+		        'thisIsGoddamnFormGrid': True,
 		        'alwaysHideColumns': ['task:layout','task:block', 'screenplay', 'movie_date',
 		                              'task:anim', 'task:cleanup',
 		                              'task:comp', 'task:light', 'frames',
@@ -214,10 +217,11 @@ class Details(QtGui.QWidget):
 	            app_id         = self.config_page['app_id'],
 	            config_global  = self.config_page['config_global'],
 	            config_page    = config_page,
-		        parentPage     = self.DADDY
+		        parentPage     = self.DADDY,
+		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
-		self.entity_page = shot_page.Page(self, **args)
+		self.entity_page = shot_page.EmbeddedPage(self, **args)
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
@@ -243,6 +247,11 @@ class Details(QtGui.QWidget):
 			self.DADDY.sidebar.accordion_widget.hide()
 			self.entity_page.GRID.CONTROLLER.VIEW.header().hide()
 
+		self.entity_page.widget.hide() # 2.4
+##		dialog = QtGui.QDialog(self)
+##		lay = QtGui.QVBoxLayout(dialog)
+##		lay.addWidget(self.entity_page.widget)
+##		dialog.show()
 		tb = self.entity_page.toolBar
 		tb.playback_menu_button.setText('Rv Settings')
 

@@ -217,7 +217,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.page_type == 'Shot': # also used by Sequence page etc
 			def after_save(records):
 				ids = [r.id for r in records]
-				self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+				self.reloadGrid('cmd_create', filters=qshot.NO_VALUE,
+				                force_load=ids, select_rows=ids)
 			import qshot.gui.create_entities as cr
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
@@ -245,7 +246,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if what == 'ROTATE:180':
 			import qshot.entities.shot.shot_commands as shtcmd
 			shtcmd.rotate_shots(self.get_selected_entities())
-			self.GRID.reload(emit_selection_changed=True)
+			self.reloadGrid('ROTATE:180', emit_selection_changed=True)
 		elif what=='finish_shoot_command':
 			self._set_shoot_finished('fin')
 		elif what=='approve_shoot_command':
@@ -275,7 +276,45 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##				self.sub_tabs.tabs['Take'].content.GRID._curr ent_filters = None
 ##			except:
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
-##			self.GRID.reload('after shoot fin',
+##			self.reloadGrid('after shoot fin',
 ##		                     busyCursor=False,
 ##		                     include_ids = [slected[0]['id']],
 ##		                     emit_selection_changed=True)
+
+
+class EmbeddedPage_LoadManager(qshot.gui.pages.entity_page.LoadManager):
+	def megaLoad(self, *args, **kwargs):
+		super(EmbeddedPage_LoadManager, self).megaLoad(*args, **kwargs)
+	def load(self, *args, **kwargs):
+		super(EmbeddedPage_LoadManager, self).load(*args, **kwargs)
+
+class EmbeddedPage(Page):
+	"""Special page for embedding in other guis, or showing in a popup.
+	Only has main grid and toolbar, while sidebar, navbar and subtabs aren't built"""
+
+	_loadManagerClass = EmbeddedPage_LoadManager
+
+	def get_info(self, length_key=''):
+		return ''
+
+	def build(self):
+		self.GUI = self._guiClass(self)
+		self.GUI.build()
+		self.GRID = self.GUI.GRID
+		self.CONTROLLER = self.GUI.CONTROLLER
+		self.toolBar = self.GUI.toolBar
+		self.sub_tabs = None#self.GUI.sub_tabs
+		self.sidePanel = None#self.GUI.sidePanel
+		self.sidebar = None#self.GUI.sidebar
+		self.details = None#self.GUI.details
+		self.panels = None#self.GUI.panels
+		self._init_slots_after_build()
+		self._afterBuild()
+		self._built = True
+		self.wrapper = None#Wrapper(self)
+
+	def _after_grid_selection_changed_DATA(self, view, rows):
+		#if self.config_page['main_area_tabs_for_fucks_sake']:
+		#	raise Exception('main_area_tabs_for_fucks_sake')
+		import qshot.gui.pages.details_scratch as details_scratch
+		details_scratch._after_grid_selection_changed(self, view, rows)
