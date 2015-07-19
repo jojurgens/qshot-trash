@@ -664,7 +664,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			filters = {'conditions': {
 			    'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
 			    'operator': 'and'}}
-			if 'LinkedVersionsTab' in self._WIDGETNAMEX:
+			if 'SubTabs/Version' in self._WIDGETNAMEX:
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
 				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
 				if steps:
@@ -683,7 +683,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			    'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 			    'operator': 'and'}}
 
-		self.content.loadManager.load(filters, clear=False, caller='EntityTabWidget')
+		self.content.loadManager.megaLoad(filters, clear=False, caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def setGrouping(self, colName, parentEntityIds):
@@ -1207,8 +1207,10 @@ class LinkedVersionsTab(EntityTab):
 		    self._on_steps_changed)
 
 	def _on_steps_changed(self, steps):
-		if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
-			self.load(self.content.SUBTAB_PARENT_ENTITIES_HACK)
+		#if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
+		parentPageSelected = self.HACKSHIT_EntityTabWidget_Page.page.selectedEntities()
+		if parentPageSelected:
+			self.load(parentPageSelected)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
