@@ -26,7 +26,7 @@ if 'sqlalchemy' not in sys.path[0]:
 
 def whore(x):
 	return x.capitalize()
-def capitalize(x):
+def cap(x):
 	return x.capitalize()
 
 

@@ -28,7 +28,11 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		SESSION_COUNT += 1
 		#session.execute('show processlist')
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
+<<<<<<< HEAD
 	elif not session:
+=======
+	else:
+>>>>>>> 2_3_3
 		session = SESSION
 		if precommit:
 			# ALWAYS commit before any transaction (unless you're certain you don't
