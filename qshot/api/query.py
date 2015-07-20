@@ -236,7 +236,7 @@ class QuerySet(object):
 			tm = time.time()
 			self.query = self.query.filter(
 			    self.do_condition(self.table, conditions))
-			print " -- TIME  conditions", round(time.time()-tm, 3)
+			#print " -- TIME  conditions", round(time.time()-tm, 3)
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
