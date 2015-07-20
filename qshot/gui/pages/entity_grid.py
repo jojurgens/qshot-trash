@@ -327,6 +327,7 @@ class Grid(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
+		"""Updates task cells after saving"""
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':
@@ -430,9 +431,9 @@ class Grid(object):
 		except:
 			pass
 
-	@qshot.catch_errors2
-	def inject_column(self, key, data, load_id=None):
-		'''Applies updated data on specific columns, for example task and version
+##	@qshot.catch_errors2
+	def inject_column(self, key, injectData, load_id=None):
+		'''Applies updated injectData on specific columns, for example task and version
 		columns in shotlist.
 
 		Used all the time by
@@ -443,53 +444,74 @@ class Grid(object):
 		if key not in ('version_latest','tasks'):
 			key # breakpoint
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-		#id = entities_by_id.keys()[0]
-		#assert entities_by_id[id]
-		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
-		#print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
+##		id = entities_by_id.keys()[0]
+##		assert entities_by_id[id]
+		rows_by_id = {}
+		sourceData = self.data()
+		SO_FAR = []
+		for i, e in enumerate(sourceData):
+			rows_by_id[e['id']['value']] = e
+		__lengths = len(self.ENTITY_LIST2), len(rows_by_id), len(entities_by_id), len(injectData)
+
+##= dict((int(e['id']['value']),e) for e in self.data())
+##		print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
 		for e in self.ENTITY_LIST2:
-			e[key] = data.get(e['id'], [])
+			# inject into sourcedata
+			e[key] = injectData.get(e['id'], [])
+			# get corresponding qgrid sourcedata row
 			row = rows_by_id[e['id']]
+
+			# get cell in qgrid row (may not exist yet, if lazy loading rows)
 			cell = rows_by_id[e['id']].get(key)
 
-			row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
-			if not row.values()[0] or isinstance(row.values()[0], basestring):
-				# todo 2.4 - why is row.values()[0] suddenly None on Asset page
-				print 'Asset 2.4 fuck'
-			if row_values[0]._rowSourceData is not e:
-				print 'data mismatch 3930'
+			# Not sure why this is here
+			if 0:
+				row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
+				if not row.values()[0] or isinstance(row.values()[0], basestring):
+					# todo 2.4 - why is row.values()[0] suddenly None on Asset page
+					print 'Asset 2.4 fuck'
+				if row_values[0]._rowSourceData is not e:
+					print 'injectData mismatch 3930'
 
-			if load_id and load_id != self.LOAD_ID:
-				print 'load_id mismatch 3930'
+				if load_id and load_id != self.LOAD_ID:
+					print 'load_id mismatch 3930'
 
-			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
+			if CONFIG.VIEW_GROUPING and key=='version_latest' \
+			   and e['entity_type'] != 'Take':
 				# grouping trouble #4934
-				version = data.get(e['id'], [])
+				version = injectData.get(e['id'], [])
 				cell.inject(version)
 				if CONFIG.VERSIONS_IN_SHOTLIST:
 					self._inject_versiondata(row, version)
 			elif e['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(e['id'], []))
+				cell.inject_take_shitbang(injectData.get(e['id'], []))
 			else:
 				__current_value = row.get(key)
-				value = data.get(e['id'], [])
+				value = injectData.get(e['id'], [])
 				row[key] = value
 
 			if key=='tasks':
-				# inject the task values into each task cell. The display_value
+				# With tasks is shot/seq/asset lists, the injectData is added to
+				# LALALAL
+				# Inject the task values into each task cell. The display_value
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
 				for task in row['tasks']:
+					row['inject_column>task'] = 1203023
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
+						import qshot.lib.helpers as h
+						print h.address(taskcell), task['code']
+						row['inject_column>task>setCellData'] = 1203023
+						taskcell.__dict__['inject_column>task>setCellData'] = 1203023
 						taskcell.setCellData(task)
 
 		self._emit_layoutChanged()
-		if data == []:
-			data = {}
+		if injectData == []:
+			injectData = {} # breakpoint 2015-07-20
 			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
-		self.CONTROLLER.signal_injectedColumn.emit(key, data)
+		self.CONTROLLER.signal_injectedColumn.emit(key, injectData)
 
 
 	def __qgrid(): pass
