@@ -392,10 +392,21 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		painter.restore()
 	'''
-	def paintEmptyCell(self, painter, option, index):
-		fontColor, backgroundColor = self.getColors(painter, option, index)
+	def paintEmptyCell(self, painter, option, index,
+	                   rowNum, colNum, item, cell, displayValue):
+		fontColor, backgroundColor = self.getColors(painter, option, index,
+	                                                data=cell)
 		painter.fillRect(option.rect, backgroundColor)
-		self.drawGrid(painter, option, index)
+##		except
+##		import qshot.lib.helpers as h
+##		self.drawGrid(painter, option, index)
+##		painter.setPen(QtGui.QColor(111,111,111).toRgb())
+##		painter.drawText(r.x() + 5,
+##                         r.y() + 2,
+##                         r.width(),
+##                         r.height(),
+##                         Qt.AlignLeft | Qt.AlignTop,
+##                         h.address(cell))
 
 
 	def paintText(self, painter, option, index,
@@ -499,7 +510,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if 'yet_another_color_config' in data._columnConfig:
 			# how many ways is this done now?
 			color = data._columnConfig['yet_another_color_config']
-			if columnCode not in self._CACHED_COLORS:
+			if color and columnCode not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
 				    columnCode: True,
 					'rowLightRefactor':        color,

@@ -129,10 +129,10 @@ def find(entity_type,
 
 	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
-	print ' -- TIME find()', round(time.time()-tm, 3)
+	#print ' -- TIME find()', round(time.time()-tm, 3)
 	tm = time.time()
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
-	print ' -- TIME queryset', round(time.time()-tm, 3)
+	#print ' -- TIME queryset', round(time.time()-tm, 3)
 	return _do_return(entity_type, queryset, initial_args, columns, load_id, extract_thumbnails)
 
 

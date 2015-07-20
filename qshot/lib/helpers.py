@@ -771,8 +771,10 @@ def extract_sys_argv(lst, dct=None):
 			y = y+2
 	return dct
 
-def address(obj):
+def address(obj, address_only=True):
 	"""Return object address as a string: '<classname @ address>'"""
+	if address_only:
+		return hex(id(obj)).upper().replace('X', 'x')
 	return "<%s @ %s>" % (obj.__class__.__name__,
 		                  hex(id(obj)).upper().replace('X', 'x'))
 

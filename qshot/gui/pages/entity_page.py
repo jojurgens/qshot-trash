@@ -94,15 +94,20 @@ class LoadManager(object):
 
 
 	def megaLoad(self, *args, **kwargs):
+		h = self.page.CONTROLLER.VIEW.header()
+		h.setStyleSheet('color:grey')
 		self.setLoadId('main')
+		self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
 			import qshot.entities.note.page.note_page_scratch as skratsj
 			skratsj.load(self.page, *args, **kwargs)
+			h.setStyleSheet('')
 			return
 
 		self.load(MEGALOAD=self.loadId, *args, **kwargs)
+		h.setStyleSheet('')
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):

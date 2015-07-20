@@ -149,13 +149,14 @@ class GridLoader(object):
 		if self._instaLoadTasks():
 			self.__debug('fetch tasks right away; sorting by '+\
 		                  self.parent.model().modelSortConfig['name'].split(':')[-1])
-			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
+			tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+			                                 caller='_loadProgressively (instaLoadTasks)')
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
 
-				tm, time_load, message = self._printTiming(
-			        'fetched %i tasks (none-deferred)' % len(tasks), tm, time_load=time_load)
-				self._loadlog(message)
+			tm, time_load, message = self._printTiming(
+		        'fetched %i tasks (none-deferred)' % len(tasks), tm, time_load=time_load)
+			self._loadlog(message)
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
@@ -182,8 +183,6 @@ class GridLoader(object):
 				self._loadProgressively__versions(entity_list, inject=True,
 				                                  time_load=time_load)
 				tm = time.time()
-
-			#if not INSTALOAD_TASKS:
 
 			if not self._instaLoadTasks():
 				tm = time.time()
