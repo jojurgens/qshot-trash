@@ -408,7 +408,7 @@ class GridLoader(object):
 		This most likely will fail somewhere, hoho"""
 		entitylist = extract_entitylist(entitylist)
 
-		parent.view().setEnabled(True)
+		#parent.view().setEnabled(True)
 
 		if not entitylist:
 			if inject:
@@ -451,6 +451,9 @@ class GridLoader(object):
 
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView')
 		self.__debug2014__ID_DATA___afterLoad = id(entitylist)
+
+		h = parent.CONTROLLER.VIEW.header()
+		h.setStyleSheet('')
 		parent.CONTROLLER.updateView(entitylist,
 		                             emit_layout_changed = True,
 		                             inject = inject)
