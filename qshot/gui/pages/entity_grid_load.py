@@ -138,8 +138,8 @@ class GridLoader(object):
 		# INSTA-LOAD VERSIONS - if number of entities are less than whatever
 		# (default 100). If it's more, we'll load the main entity data into the
 		# grid first
-		if entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
-		   and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
+		if entity_type=='Shot' \
+		   and len(entity_list) <= CONFIG.LAZY_LOAD_VERSIONS:
 			INSTALOAD_VERSIONS = True
 			self._loadProgressively__versions(entity_list, False, time_load)
 			tm = time.time()
