@@ -53,10 +53,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      STOPMOTION,  {'wordwrap': WORDWRAP,
-		                                                         'cellDelegateClass': qgrid.EntityCodeDelegate,
-		                                                         'multiEdit': False,
-		                                                         'columnGroup': 'Main'}),
+			('code',          'Name',      'str',      STOPMOTION,  {'wordwrap': False,
+		                                                             #'cellDelegateClass': qgrid.EntityCodeDelegate,
+		                                                             'multiEdit': False,
+		                                                             'font': {'bold': True},
+		                                                             'columnGroup': 'Main'}),
 
 			('old_name',     '',           'str',     True,    {'hidden': True,
 		                                                        'private': not STOPMOTION,

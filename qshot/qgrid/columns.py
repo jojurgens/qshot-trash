@@ -127,7 +127,7 @@ class Column(DictMixin):
 	**grouping**               bool       True       Grouping enabled for this column.
 	**hidden**                 bool       False      Column is hidden by default.
 	**private**                bool       False      Column is invisible.
-	**width**                  int        50         Column width.
+	#**width**                 int        50         Column width.
 	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
 	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
 	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
@@ -144,6 +144,9 @@ class Column(DictMixin):
 	**cellContextMenu**        class                 Class to use for context menu.
 	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
 	**draggable**              bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
+
+	# new
+	**font** - only bold
 	=====================      =======    =======    ============================================================
 
 	More things only used in a few places (silly names to make them easier to find)
@@ -160,7 +163,7 @@ class Column(DictMixin):
 	    'columnGroup': None,
 	    'hidden': False,
 	    'private': False,
-	    'width': 50,
+	    #'width': 50,
 	    'datatype': 'text',
 	    'icon': '',
 	    'tooltip': '',
@@ -185,7 +188,9 @@ class Column(DictMixin):
 
 	    # let's get everything in here at some point
 	    'showMenuOnDoubleClick': False,
-	    'draggable': False
+	    'draggable': False,
+
+	    'font': {}
 	}
 	"""
 	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"
