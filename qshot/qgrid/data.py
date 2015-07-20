@@ -454,8 +454,17 @@ class DisplayData(QtCore.QObject):
 		return rows[0]
 
 class PlaceHolderCell(Cell):
+	from qshot import sdict
+	class ColumnConfig(sdict):
+		def __init__(self):
+			self.__dict__ = {'yet_another_color_config': None,
+			                 'code': 'PLACEHOLDER',
+			                 'columnGroup': 'PLACEHOLDER',
+			                 'datatype': 'PLACEHOLDER'}
+
 	def __init__(self):
-		pass
+		self._columnConfig = self.ColumnConfig()
+
 	def setCellData(self, *x):
 		self
 
@@ -466,8 +475,6 @@ PLACEHOLDER.__dict__.update({'class': None,
                              'key': 'cn',
                              'rowSourceData': {},
                              '_rowSourceData': {},
-                             '_columnConfig': {},
-                             'columnConfig': {},
                              'requestRefreshCallback': None,
                              'gridConfig': {},
                              'sourceData':  [],
