@@ -139,19 +139,18 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def setCellData(self):
 		tm = time.time()
-
 		self.value_edit = self.value
-		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
-			values = []
-			# VERY TEMP HACK!!! asset page sequence field
-			for seq in self.value:
-				code = seq['code']
-				if code.endswith('.0'):
-					seq['name'] = 'q'+str(int(code[1:4]))
-				else:
-					seq['name'] = 'q'+str(float(code[1:]))
-
-			#names = [q['code'] for q in self.value]
+##		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
+##			values = []
+##			# VERY TEMP HACK!!! asset page sequence field
+##			for seq in self.value:
+##				code = seq['code']
+##				if code.endswith('.0'):
+##					seq['name'] = 'q'+str(int(code[1:4]))
+##				else:
+##					seq['name'] = 'q'+str(float(code[1:]))
+##
+##			#names = [q['code'] for q in self.value]
 
 		if isinstance(self.value,basestring):
 			self.value_display = self.value
