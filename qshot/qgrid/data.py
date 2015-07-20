@@ -294,6 +294,7 @@ class DisplayData(QtCore.QObject):
 
 	@property
 	def data(self):
+		print 'DEPRECTAED: DisplayData.data'
 		return self.rows
 
 	@property
@@ -355,12 +356,12 @@ class DisplayData(QtCore.QObject):
 				row[cn] = None
 
 		#self._data_orig.append(row)
-		rowdata = self.setRowData(len(self.data), row)
+		rowdata = self.setRowData(len(self.rows), row)
 ##		if highlight:
 ##			for cn in self.columnNames:
 ##				if isinstance(rowdata[cn], Cell):
 ##					rowdata[cn].highlight(highlight)
-		self.data.append(rowdata)
+		self.rows.append(rowdata)
 		return rowdata
 
 	ROW_TIME = 0
@@ -419,17 +420,17 @@ class DisplayData(QtCore.QObject):
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
-		return len(self.data)
+		return len(self.rows)
 
 	def __iter__(self):
-		# keys = [k for k in self.data if k not in ('_ROWNUM','_SOURCE_DATA')]:
-		for row in self.data:
+		# keys = [k for k in self.rows if k not in ('_ROWNUM','_SOURCE_DATA')]:
+		for row in self.rows:
 			yield row
 
 
 	def find(self, key, value):
 		rows = []
-		for row in self.data:
+		for row in self.rows:
 			# TEMP HACKS
 			if key == 'code' and not isinstance(row['code'], dict) and 'shotname' in row:
 				if row['code']==value:
