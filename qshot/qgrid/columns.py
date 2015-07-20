@@ -127,7 +127,7 @@ class Column(DictMixin):
 	**grouping**               bool       True       Grouping enabled for this column.
 	**hidden**                 bool       False      Column is hidden by default.
 	**private**                bool       False      Column is invisible.
-	**width**                  int        50         Column width.
+	#**width**                 int        50         Column width.
 	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
 	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
 	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
@@ -163,7 +163,7 @@ class Column(DictMixin):
 	    'columnGroup': None,
 	    'hidden': False,
 	    'private': False,
-	    'width': 50,
+	    #'width': 50,
 	    'datatype': 'text',
 	    'icon': '',
 	    'tooltip': '',

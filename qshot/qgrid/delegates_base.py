@@ -11,7 +11,7 @@ are not returning the editor to the view.
 import qshot._config as qsconfig
 import qshot.configg.gui as guiConfig
 from qshot.qgrid._import_modules import *
-from qshot.qgrid.data import PlaceHolderCell
+#from qshot.qgrid.data import PlaceHolderCell
 import time
 
 from qshot.qt import QtCore, QtGui, Qt

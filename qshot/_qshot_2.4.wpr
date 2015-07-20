@@ -2043,6 +2043,15 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\api\\find.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-1r6CQ1NUr2Ra661I',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot_beta\\qshot\\gui\\main.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'excludes': [u'_dependencies'],
@@ -2200,6 +2209,10 @@ proj.file-type = 'shared'
 proj.launch-config = {loc('api/movie.py'): ('project',
         (u'solan2',
          '')),
+                      loc('apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
+        'roject',
+        (u'solan2 comp 309 1',
+         '')),
                       loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
         'roject',
         (u'knutsen',
@@ -2211,8 +2224,4 @@ proj.launch-config = {loc('api/movie.py'): ('project',
                       loc('entities/version/scan_folders_command_4.py'): ('p'\
         'roject',
         (u'knutsen layout,block,anim,sim,render,comp q087.0_s029.0',
-         '')),
-                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
-        'roject',
-        (u'solan2 comp 309 1',
          ''))}

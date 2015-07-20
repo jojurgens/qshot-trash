@@ -16,6 +16,7 @@ _LOGNAME = get_logname(__file__)
 class Row(DictMixin):
 	def __init__(self, data):
 		self.__dict__ = data
+		self._sourceData = data.copy()
 		self._lazyColumns = {}
 		self.LAZY = []
 
@@ -39,18 +40,25 @@ class Row(DictMixin):
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
 
+##	def getCellXXX(self, key, default=-666):
+##		if key in ('',' '):
+##			raise Exception(PLACEHOLDER)
+##		#if key not in self.__dict__ and default==-666:
+##		#	raise KeyError(key)
+##		value = self.__dict__.get(key, default)
+##		if isinstance(value, PlaceHolderCell):
+##			value = self._lazyColumns[key]
+##		return value
 
-DEV = 'qshot-dev' in __file__
 
-#class agagga(object)
 
 TIMING = qshot.loggers.TIMING['qgrid.data']
 
-class Cell(DictMixin): # TODO: base dict; not sdict
+class Cell(DictMixin):
 	_lazySetData = False
 	_inherit_from_columnConfig = (
 		'textColor', 'cellContextMenu', 'isGroupingRow')
-	#
+
 	_required_keys = ('backgroundColor','foregroundColor')
 	_pixmaps = {}
 
@@ -247,7 +255,7 @@ class DisplayData(QtCore.QObject):
 	_required_keys2 = ('isGroupingRow',)
 
 	# cache all QColor instances, to avoid creating the same colors over and over again
-	colors = {}
+	__colorsXXX = {}
 
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
@@ -369,7 +377,7 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-		SPEEDY_GONZALES = self._dataLength > 200 and qshotConfig.LAZY_CELLS
+		SPEEDY_GONZALES = self._dataLength > qshotConfig.LAZY_CELLS_minimum and qshotConfig.LAZY_CELLS
 
 		row = rowdata.copy()
 		if SPEEDY_GONZALES:
@@ -418,6 +426,10 @@ class DisplayData(QtCore.QObject):
 		TIMING['row total'] += time.time()-TM
 		return row
 
+##	def getCell(self, rowNum, colName):
+##		row = self.rows[rowNum]
+##		cell =
+
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
 		return len(self.rows)
@@ -460,6 +472,7 @@ class PlaceHolderCell(Cell):
 			self.__dict__ = {'yet_another_color_config': None,
 			                 'code': 'PLACEHOLDER',
 			                 'columnGroup': 'PLACEHOLDER',
+                             'draggable': False,
 			                 'datatype': 'PLACEHOLDER'}
 
 	def __init__(self):
@@ -481,4 +494,4 @@ PLACEHOLDER.__dict__.update({'class': None,
                              'isGroupingRow': False,
                              'controller': None,
                              'value': None,
-                             'value_display': '[placeholder]'})
+                             'value_display': '[e413-x2]'})

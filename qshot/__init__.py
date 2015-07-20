@@ -44,7 +44,7 @@ except:
 	__api_version__  = 24001
 del(_version)
 
-__packagename__ = 'qShot'
+__packagename__ = 'Qshot'
 __previous_version__ = '2.4'
 __version_string__ = '%s' % __version__
 
