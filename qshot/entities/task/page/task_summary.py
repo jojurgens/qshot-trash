@@ -142,7 +142,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 				self.value = None
 				return
 		self.value = task
-		if not task:
+		if 	task:
+			self.__dict__['value_display'] = task['code']
+		else:
+			self.__dict__['value_display'] = 'no shitfuck'
+
 			return
 
 		if task['projectname'] == 'solan2' and task['status'] == 'wtg':
