@@ -433,6 +433,10 @@ class Grid(object):
 
 ##	@qshot.catch_errors2
 	def inject_column(self, key, injectData, load_id=None):
+		import entity_grid__inject
+		reload(entity_grid__inject)
+		entity_grid__inject.inject_column(self, key, injectData, load_id)
+		"""
 		'''Applies updated injectData on specific columns, for example task and version
 		columns in shotlist.
 
@@ -451,7 +455,10 @@ class Grid(object):
 		SO_FAR = []
 		for i, e in enumerate(sourceData):
 			rows_by_id[e['id']['value']] = e
-		__lengths = len(self.ENTITY_LIST2), len(rows_by_id), len(entities_by_id), len(injectData)
+		__lengths = {'ENTITY_LIST2': len(self.ENTITY_LIST2),
+		             'rows_by_id': len(rows_by_id),
+		             'entities_by_id': len(entities_by_id),
+		             'injectData': len(injectData)}
 
 ##= dict((int(e['id']['value']),e) for e in self.data())
 ##		print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
@@ -512,6 +519,7 @@ class Grid(object):
 			injectData = {} # breakpoint 2015-07-20
 			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
 		self.CONTROLLER.signal_injectedColumn.emit(key, injectData)
+	"""
 
 
 	def __qgrid(): pass
