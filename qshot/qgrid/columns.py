@@ -144,6 +144,9 @@ class Column(DictMixin):
 	**cellContextMenu**        class                 Class to use for context menu.
 	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
 	**draggable**              bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
+
+	# new
+	**font** - only bold
 	=====================      =======    =======    ============================================================
 
 	More things only used in a few places (silly names to make them easier to find)
@@ -185,7 +188,9 @@ class Column(DictMixin):
 
 	    # let's get everything in here at some point
 	    'showMenuOnDoubleClick': False,
-	    'draggable': False
+	    'draggable': False,
+
+	    'font': {}
 	}
 	"""
 	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"

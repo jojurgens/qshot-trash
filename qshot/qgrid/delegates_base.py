@@ -423,11 +423,14 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		painter.save()
 		painter.setPen(self._CACHED_COLORS['fontQColor'])
 
-		if data._rowSourceData.get('entity_type')=='Note'\
-		   and data._columnConfig['code']=='subject':
-			font = painter.font()
-			font.setBold(True)
-			painter.setFont(font)
+		#if data._rowSourceData.get('entity_type')=='Note'\
+		#   and data._columnConfig['code']=='subject':
+		if self.columnSingle['font']:
+			font = self.columnSingle['font']
+			qfont = painter.font()
+			if font.get('bold'):
+				qfont.setBold(True)
+			painter.setFont(qfont)
 
 		if vertical_align==Qt.AlignVCenter and not (height > 2 * self._height):
 			vertical_align = Qt.AlignTop
