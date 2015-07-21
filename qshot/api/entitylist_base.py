@@ -126,19 +126,27 @@ class Entity(_basebase):
 	def __contains__(self, key):
 		return key in self.__dict__
 
+	def __iter__(self):
+		for k in self._columns:
+			yield (k, self.__dict__[k])
+
+	def items(self):
+		"""Dict-like method. Yields key and value"""
+		for k,v in self:
+			yield (k, v)
+
 	def copy(self):
 		data = self.__dict__.copy()
 		entity = self.__class__(data)
 		return entity
 
-	def update(self, data):
+	def update_data(self, data):
 		"""Similar to ``dict.update``"""
-		# NOOOO, whatabout _db update
 		self.__dict__.update(data)
 
-	def get(self, key, default=9393820129):
+	def get(self, key, default=666.666):
 		if key not in self.__dict__:
-			if default != 9393820129:
+			if default != 666.666:
 				return default
 			raise KeyError(key)
 		else:
