@@ -46,9 +46,9 @@ class SideBar(sidebar.SideBar):
 				                                     assetTypes, 140)
 
 		tags = _get_things_from_db('tags', self._projectname)
-		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
-				                               self._WIDGETNAMEX+'/box/tags',
-				                               tags, 140)
+		self.boxes['tags'] = sidebar.TagFilterBox(self, 'tagstr',
+		                                          self._WIDGETNAMEX+'/box/tags',
+		                                          tags, 140)
 
 		subtypes = _get_things_from_db('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]

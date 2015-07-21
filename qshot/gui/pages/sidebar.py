@@ -552,7 +552,6 @@ class ListWidget(QtGui.QListWidget):
 				icon = QtGui.QIcon()
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
-			#self.list
 
 	def selectionChanged(self, selected, deselected):
 		"""
@@ -602,6 +601,28 @@ class ListWidget(QtGui.QListWidget):
 				indexes.append(index)
 
 		qshot.qgrid.methods.selectRows(self, indexes, blockSignals)
+
+
+class TagFilterBox(FilterBox):
+	def build(self):
+		super(TagFilterBox, self).build()
+		self.listWidget.setViewMode(QtGui.QListView.IconMode)
+
+		from qshot.qt.qtwidgets import FlatHoverButt2
+		import qshot.icons2 as qicons
+		iconLay = QtGui.QHBoxLayout()
+		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_1.QIcon,
+		                    parentLayout=iconLay)
+		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_2.QIcon,
+		                    parentLayout=iconLay)
+		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_3.QIcon,
+		                    parentLayout=iconLay)
+		self.mainLayout.addLayout(iconLay)
+
 
 
 class CustomSearchWidget(QtGui.QWidget):
