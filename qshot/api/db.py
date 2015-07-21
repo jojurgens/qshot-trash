@@ -217,7 +217,7 @@ class ConnectionWrapper(object): # waste of time
 	Result is a list of dicts.
 
 	**expire** (bool): If True, immediately delete session and do not store
-	any SqlAlchemy objects in QueryResult2 object.
+	any SqlAlchemy objects in Entity object.
 
 	**whats_this**: Used for debug and logging
 

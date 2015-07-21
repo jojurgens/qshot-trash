@@ -164,7 +164,7 @@ def add_master_version_to_shot(entities, step,
 		if latest_version:
 			# Add project data, since that will always be the same as the shot and
 			# we're not fetching that by default
-			latest_version.update({
+			latest_version.update_data({
 				'project': s['project'],
 				'projectname': s['projectname'],
 				'project_id': s['project_id']})
@@ -304,8 +304,8 @@ def find_shots(conditions = None,
 	# do query
 	shotlist = find('Shot', **args)
 
-	for data in shotlist:
-		data.update({
+	for entity in shotlist:
+		entity.update_data({
 		    'hello':     'reader_new.find_shots(92921)',
 		    'hello-defer':     'reader_new.find_shots(98989899)',
 		    'tasks':     'deferred_load',
@@ -319,18 +319,18 @@ def find_shots(conditions = None,
 				# what's this good for?
 				if ('solan' not in project or project=='solan2')\
 			       or sequences[0]['code']=='q349.8':
-					data['_thumbnail'] = 'deferred' # b
+					entity['_thumbnail'] = 'deferred' # b
 			elif ('solan' not in project or project=='solan2'):
-				data['_thumbnail'] = 'deferred'
+				entity['_thumbnail'] = 'deferred'
 		except:
 			pass
 
-		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
+		entity['audio_offset_frames'] = entity['audio_offset'] # do we neeed this?
 
-		if data['cut_duration'] in (None, ''):
-			data['seconds'] = ''
+		if entity['cut_duration'] in (None, ''):
+			entity['seconds'] = ''
 		else:
-			data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
+			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
 	return shotlist
 
