@@ -214,7 +214,7 @@ if __name__=='__main__':
 ##	          'rema_1000,rulletrappen,sintel,solan2,solan2_animatic').split(',')
 
 	for v in ['solan2','knutsen']:
-		move_thumbnails('Note', v)
+		move_thumbnails('Version', v)
 
 
 

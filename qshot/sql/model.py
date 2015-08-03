@@ -196,7 +196,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 	#shots2 = association_proxy('shot_links', 'shot')
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
-	type        = sq.Column(sq.Unicode(256), default='',
+	type        = sq.Column(sq.Unicode(256), default=u'',
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
