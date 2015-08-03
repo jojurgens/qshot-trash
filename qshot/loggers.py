@@ -38,7 +38,7 @@ TIMING = {
     'startup': [],
     'build': [],
     'query': [],
-    'load': [],
+    'load': {},
     'FilmStripCell': {
         'count': 0,
         'calls': 0,
@@ -91,6 +91,36 @@ def timing(what, text, tm): # 2.4 only
 	print message
 	_log_time(message)
 	return time.time()
+
+def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_load=None):
+	if bugfix:
+		bugfix
+
+	time_passed = time.time()-tm
+	TIMING['load'].setdefault(what, [])
+	TIMING['load'][what].append([page_type, text, time_passed])
+
+	time_passed = round(time_passed, 3)
+	if time_build is not None:
+		time_build += time_passed
+	if time_load is not None:
+		time_load += time_passed
+
+	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+	timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+	#self.__info('%s / %s - %s' % (timed1, timed2, text))
+	message = page_type+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
+	if CONFIG.debug['print_query_timing']:
+		print message
+	TIMING_LOAD.append(message)
+
+
+	if time_build:
+		return time.time(), time_build, message
+	elif time_load:
+		return time.time(), time_load, message
+	else:
+		return time.time(), 0, message
 
 DEFAULT = False
 THREADS = True
