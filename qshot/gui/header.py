@@ -39,11 +39,11 @@ from qshot import Path
 
 extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = 1
+SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = True
 SHOW_DUPE_BUTTON = True
 SHOW_SAVEBUTT = extra_header_shit
-SHOW_DB_WARNING = True
+SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
 NO_CHROME = False
 NO_CHROME_HOTSPOTS = False
@@ -199,11 +199,12 @@ class Header(qshot_ui.Ui_MainWindow):
 			import qshot.apps.qtray.launcher as launcher
 			launcher.buildParentedLauncher(parent, button)
 
-		qtrayIcon = qicons.qvistenIcons.qvistenGreen
-		if 'qshot-dev' in __file__.lower():
-			qtrayIcon = qicons.qvistenIcons.qvistenRed
-		elif '/qshot/' not in __file__:
-			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+##		qtrayIcon = qicons.qvistenIcons.qvistenGreen
+##		if 'qshot-dev' in __file__.lower():
+##			qtrayIcon = qicons.qvistenIcons.qvistenRed
+##		elif '/qshot/' not in __file__:
+##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())

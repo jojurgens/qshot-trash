@@ -23,8 +23,8 @@ _no_chrome_combo = False
 look = sdict(**{
     'documentMode': not NOISY,
     'colors': {
-        'window': 67, # main background of window, where there are no widgets
-        'base':   67, # default color of widgets *combos, views, etc)
+        'window': 1111, # main background of window, where there are no widgets
+        'base':   1111, # default color of widgets *combos, views, etc)
         'text': TEXT,
         'text_grid': 220,
         'view_background': 57, # QTreeView, part with no rows
@@ -206,9 +206,9 @@ look['colors']['grid']['text'] = look['colors']['text']
 
 # slightly darker
 ##look['colors']['text'] = 230
-look['colors']['window'] = 65
-look['colors']['base']   = 70 # scollbars, combos etc
-look['colors']['button'] = 75
+look['colors']['window'] = 63
+look['colors']['base']   = 73 # scollbars, combos etc
+look['colors']['button'] = 77
 
 
 
@@ -385,6 +385,7 @@ _TABWIDGET_STYLESHIT = """
              border-bottom: 2px solid grey;
         }
 """
+_TABWIDGET_STYLESHIT = ''
 APPLICATION_STYLESHEET = """
          QStatusBar::item {
              border: 0px solid black; }

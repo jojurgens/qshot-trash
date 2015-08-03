@@ -489,8 +489,10 @@ class FilterBox(Box):
 		super(FilterBox, self).destroy()
 
 	@qshot.catch_errors2
-	def saveBoxSettings(self, settings=None): # FilterBox
+	def saveBoxSettings(self, caller=None, settings=None): # FilterBox
 		self._debug('')
+		if caller and not isinstance(caller, basestring):
+			raise TypeError('caller')
 		import time
 		tm = time.time()
 		settings = settings or {}
@@ -500,7 +502,7 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings)
 
-	def get_saved_settings(self):
+	def boxSettings(self):
 		self._debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})

@@ -423,7 +423,6 @@ class EntityList(_List_BaseClass, _basebase):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
-		print 'EXECUTE'
 		self._errorcheck(expire, whats_this)
 		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
 

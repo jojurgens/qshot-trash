@@ -974,17 +974,18 @@ class NoteTab(EntityTab):
 ##		self.tabs['Note']  = noteWidget
 ##		self.noteTab = noteWidget
 
-		# parent the note label to the top of the sidePanel, above the tabWidget
-		try:
-			self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
-			noteWidget.noteHeaderWidget.setMinimumHeight(40)
-			noteWidget.noteHeaderWidget.setMaximumHeight(40)
-			noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-			noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		except:
-			pass
-		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
-		#return noteWidget
+# removed old parent title_label above tabs
+##		# parent the note label to the top of the sidePanel, above the tabWidget
+##		try:
+##			self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
+##			noteWidget.noteHeaderWidget.setMinimumHeight(40)
+##			noteWidget.noteHeaderWidget.setMaximumHeight(40)
+##			noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+##			noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+##		except:
+##			pass
+##		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
+##		#return noteWidget
 		self.content = noteWidget
 
 		if self.parent_page_config.page_type == 'Note':

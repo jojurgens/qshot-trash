@@ -295,7 +295,7 @@ class DisplayData(QtCore.QObject):
 				return
 			self.rows.append(self.setRowData(i, row))
 
-		if qshotConfig.debug['print_query_timing']:
+		if qshotConfig.debug['print_load_time']:
 			print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
 				                                          self.CELL_COUNT,
 				                                          round(self.ROW_TIME,3))

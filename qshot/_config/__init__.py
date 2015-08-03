@@ -47,13 +47,14 @@ SHOW_GRID_FOCUS = False
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = 'qshot-dev' in __file__
+IS_BETA = 'qshot_beta' in __file__
 IS_MAYA = False
 
 # debug stuff
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-PRINT_TIMING = False
+PRINT_TIMING = True
 LOCATE = False
 
 # database
@@ -159,7 +160,7 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not IS_DEV:
+if not IS_DEV and not IS_BETA:
 	for k in debug.keys():
 		debug[k] = False
 
