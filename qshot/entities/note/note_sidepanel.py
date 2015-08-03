@@ -34,6 +34,10 @@ class Splitarooni(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 
+def qvBoxLayout(parent, objectName):
+	lay = QtGui.QVBoxLayout(parent)
+	lay.setObjectName(objectName)
+	return lay
 class NoteWidget(QtGui.QWidget):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
 	__signal = register_logger(_LOGNAME+'.NoteWidget').warn
@@ -54,17 +58,16 @@ class NoteWidget(QtGui.QWidget):
 		self.DEMO = DEMO
 		self.config_page = config_page
 
-		self.noteWidgetLayout = QtGui.QVBoxLayout()
+		self.noteWidgetLayout = qvBoxLayout(self, 'noteWidgetLayout')
 		if CONFIG2.note_space:
 			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.noteWidgetLayout)
 
 		self.note_edit_0_frame = QtGui.QWidget(self)
-		self.editAreaLayout = QtGui.QVBoxLayout()
+		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
 		self.editAreaLayout.setContentsMargins(6, 0, 0, 0)# ltrb
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
-		self._build_header()
 		self.build()
 
 		if _DEBUG:
@@ -85,6 +88,8 @@ class NoteWidget(QtGui.QWidget):
 			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
 			self.edit_area.gui.replySaveButtonsWidget.setStyleSheet('background-color: rgb(98, 123, 156);')
 			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
+			self.noteHeaderWidget.setStyleSheet('background-color:yellow')
+			self.noteHeaderWidget.setToolTip('noteHeaderWidget')
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
 
@@ -205,6 +210,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def build(self):
 		self.__debug('')
+		self._build_header()
 		self._build_grid()
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
@@ -257,28 +263,31 @@ class NoteWidget(QtGui.QWidget):
 		self.__debug('')
 		"""This is attached to the parent window"""
 		self.noteHeaderWidget = QtGui.QWidget(self)
+		self.noteWidgetLayout.insertWidget(0, self.noteHeaderWidget)
 		#self.noteHeaderWidget.setStyleSheet('background-color:pink')
 		layout = QtGui.QHBoxLayout(self.noteHeaderWidget)
-		self.noteHeaderWidget.setContentsMargins(0,0,0,0)
+		self.noteHeaderWidget.setContentsMargins(0,0,10,0)
 		layout.setContentsMargins(0,0,0,0)
 
 		self.title_label = note_widgets.EllideLabel(self)
 		self.title_label.setText(' ')
 		self.title_label.setFixedHeight(30)
 		self.title_label.setAlignment(Qt.AlignCenter)
+		CONFIG._set_tooltip(self.title_label, 'title_label #238920')
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		font.setBold(True)
 		self.title_label.setFont(font)
 
-		self.tearoffButton = QtGui.QPushButton('')
-		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
-		self.tearoffButton.setFlat(True)
-		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
+##		self.tearoffButton = QtGui.QPushButton('')
+##		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
+##		self.tearoffButton.setFlat(True)
+##		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
 
 		layout.addWidget(self.title_label)
-		layout.addWidget(self.tearoffButton)
-		self.editAreaLayout.addWidget(self.noteHeaderWidget)
+##		layout.addWidget(self.tearoffButton)
+##		self.tearoffButton.hide()
+##		self.editAreaLayout.addWidget(self.noteHeaderWidget)
 
 
 	def _build_grid(self):
