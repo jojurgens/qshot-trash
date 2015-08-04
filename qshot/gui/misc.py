@@ -561,7 +561,7 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
-		qth.makeAction(submenu, 'Wing Debug', wingDebug,
+		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug,
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
