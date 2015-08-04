@@ -1,77 +1,228 @@
+"""
+(u'q010.0_s001.5', '547 days', u'q010.0_s001.5_comp_v001'),
+(u'q020.0_s008.0', '11 minutes', u'q020.0_s008.0_comp_v001'),
+        (u'q027.0_s019.0', '38 minutes', u'q027.0_s019.0_comp_v001'),
+        (u'q027.0_s022.0', '18 minutes', u'q027.0_s022.0_comp_v001'),
+        (u'q040.0_s006.0', '2 minutes', u'q040.0_s006'),
+
+
+"""
+
+SHAT = [(u'q004.0_s031.0', '43 days', u'q004.0_s031.0_comp_v001'),
+        (u'q009.0_s001.0', '1 minutes', u'q009.0_s001.0_comp_v001'),
+        (u'q009.0_s007.0', '210 days', u'q009.0_s007'),
+        (u'q009.0_s008.0', '139 days', u'q009.0_s008.0_comp_v001'),
+        (u'q009.0_s028.0', '6 minutes', u'q009.0_s028'),
+        (u'q010.0_s001.6', '543 days', u'q010.0_s001.6_comp_v001'),
+        (u'q011.0_s005.0', '2 minutes', u'q011.0_s005.0_comp_v001'),
+        (u'q011.0_s006.5', '2 minutes', u'q011.0_s006.5_comp_v001'),
+        (u'q012.0_s010.0', '151 days', u'q012.0_s010.0_comp_v001'),
+        (u'q013.0_s006.1', '1 hours', u'q013.0_s006.1_comp_v001'),
+        (u'q017.0_s005.0', '1 hours', u'q017.0_s005.0_comp_v001'),
+        (u'q022.0_s001.0', '3 minutes', u'q022.0_s001.0_comp_v001'),
+        (u'q022.0_s005.0', '118 days', u'q022.0_s005.0_comp_v001'),
+        (u'q027.0_s001.0', '2 minutes', u'q027.0_s001.0_comp_v001'),
+        (u'q027.0_s008.5', '180 days', u'q027.0_s008.5_comp_v001'),
+        (u'q027.0_s014.0', '47 days', u'q027.0_s014.0_comp_v002'),
+        (u'q033.0_s001.0', '1 minutes', u'q033.0_s001.0_comp_v001'),
+        (u'q040.0_s009.0', '1 hours', u'q040.0_s009.0_comp_v001'),
+        (u'q042.0_s013.0', '22 minutes', u'q042.0_s013.0_comp_v001'),
+        (u'q045.0_s003.0', '7 minutes', u'q045.0_s003'),
+        (u'q048.0_s004.0', '21 minutes', u'q048.0_s004.0_comp_v001'),
+        (u'q050.0_s000.5', '22 minutes', u'q050.0_s000.5_comp_v001'),
+        (u'q064.0_s001.0', '69 days', u'q064.0_s001.0_comp_v001'),
+        (u'q066.0_s001.5', '18 hours', u'q066.0_s001.5_comp_v001'),
+        (u'q067.0_s009.0', '1 minutes', u'q067.0_s009.0_comp_v002'),
+        (u'q080.0_s005.2', '4 minutes', u'q080.0_s005.2_comp_v001'),
+        (u'q084.0_s011.0', '28 days', u'q084.0_s011.0_comp_v001'),
+        (u'q103.0_s002.0', '27 minutes', u'q103.0_s002.0_comp_v001'),
+        (u'q106.0_s002.0', '92 days', u'q106.0_s002.0_comp_v001'),
+        (u'q106.0_s009.0', '85 days', u'q106.0_s009.0_comp_v001'),
+        (u'q106.0_s011.0', '89 days', u'q106.0_s011.0_comp_v001'),
+        (u'q106.0_s013.0', '89 days', u'q106.0_s013.0_comp_v001'),
+        (u'q111.0_s001.0', '46 minutes', u'q111.0_s001.0_comp_v001'),
+        (u'q119.0_s001.0', '8 minutes', u'q119.0_s001.0_comp_v001'),
+        (u'q120.0_s001.0', '13 minutes', u'q120.0_s001.0_comp_v001'),
+        (u'q122.0_s005.0', '15 minutes', u'q122.0_s005.0_comp_v002'),
+        (u'q126.0_s011.0', '3 minutes', u'q126.0_s011.0_comp_v001'),
+        (u'q126.0_s019.0', '28 days', u'q126.0_s019.0_comp_v001'),
+        (u'q127.0_s017.0', '5 minutes', u'q127.0_s017.0_comp_v001')]
+
+def set_tags_descr():
+	give_fuck = {}
+	for shot,diff,version in SHAT:
+		if shot in give_fuck:
+			shot
+		give_fuck[shot] = [diff, version]
+
+	from qshot.api._base import resolve
+	shots = resolve('Shot', [x[0] for x in SHAT], 'solan2')
+	shots = dict((x['code'],x) for x in shots)
+	shots
+	for c,s in shots.items():
+		#s.add_tag('Deiff time')
+		if s.tagstr:
+			s.tagstr = 'Diff Time#'+s.tagstr
+		else:
+			s.tagstr = 'Diff Time'
+		fuck = give_fuck[c]
+
+		if s.description and s.description.strip():
+			s.description = 'Diff %s (%s)\n\n%s' % (fuck[0],fuck[1],s.description)
+		else:
+			s.description = 'Diff %s (%s)' % (fuck[0],fuck[1])
+		print s.code, s.tagstr, '---', s.description.replace('\n',' ')
+
+	import qshot.sql.model as m
+	m.commit()
+	s
+
+#set_tags_descr()
+
 import os, time
-from qshot.reader2 import find_versions
-import qshot.sql.helpers as sqh
-from qshot.sql.model import Version
-import datetime as dt
-dt.timedelta
-from qshot.lib.qpath.fastwalk import fastwalk
-ROOT = 'C:/qvisten/solan2'
-versiondir = r'footage/q002.0/shots/q002.0_s001.0/output_comp/v001'
-frames = {}
-all_files = []
 
-#sqh.execute("SELECT id,code,path_base,path_Root from Version WHERE step='comp' and projectname='solan2' and retired=0
-STATEMENT = ("INSERT INTO `qshot3`.`versionfiles` (`path_root`, `path_base`, `code`, "
-             "`created`, `modified`, `filetype`, `size`, `size_mb`, `last_seen`, `version_id`, `seqname`) "
-             "VALUES "
-             "('{path_root}', '{path_base}', '{code}', '{created}', '{modified}', "
-             "'{filetype}', '{size}', '{size_mb}', '{last_seen}', {version_id}, '{seqname}')")
+def get_shitboing():
+	import qshot.api.db as db
+	def get_shit():
+		data = db.execute("SELECT * FROM Versionfiles")
+		vfiles = dict((x['version_id'],[]) for x in data)
+		for x in data:
+			vfiles[x['version_id']].append(x)
 
-TIME_TOTAL = time.time()
-TOTAL_FILES = 0
+		result = {}
+		for v_id, filelist in vfiles.items():
+			files = {}
+			for f in filelist:
+				stem = os.path.splitext(f['code'])[0]
+				files.setdefault(stem, [])
+				files[stem].append(f)
+			result[v_id] = files
+		return result
 
-def do_version(seq, version):
-	global TOTAL_FILES, TIME_TOTAL
-	import time
-	tm = time.time()
-	frames = []
-	path_base = os.path.dirname(version['path_base'])
-	path = version['path_root'] +'/'+ path_base
-	for root, dirs, files in fastwalk(path, False):
-		root, dirs, files
-		for f, stat in files:
-			if f=='Thumbs.db':
+	vfiles = get_shit()
+
+	TOO_MANY = {}
+	TOO_FEW = {}
+	for vid, files in vfiles.items():
+		for stem, frames in files.items():
+			if len(frames)==1:
+				TOO_FEW.setdefault(vid, {})
+				TOO_FEW[vid][stem] = frames
+			elif len(frames)>2:
+				TOO_MANY.setdefault(vid, {})
+				TOO_MANY[vid][stem] = frames
+	for vid, files in TOO_FEW.items():
+		print files.keys()[0]
+
+	DIFF_DATE = {}
+	for vid, files in vfiles.items():
+		for stem, frames in files.items():
+			if len(frames)==2:
+				if frames[0]['modified'] > frames[1]['modified']:
+					delta = frames[0]['modified'] - frames[1]['modified']
+				else:
+					delta = frames[1]['modified'] - frames[0]['modified']
+				seconds = delta.seconds
+				#if seconds < 0:
+				#	seconds = seconds * -1
+				if delta.seconds > 60:
+					DIFF_DATE.setdefault(vid, {})
+					tx_1 = '%s: %s' % (frames[0]['filetype'], frames[0]['modified'])
+					tx_2 = '%s: %s' % (frames[1]['filetype'], frames[1]['modified'])
+					DIFF_DATE[vid][stem] = (seconds, tx_1, tx_2, delta, frames)
+
+	from qshot.lib.helpers import time_pretty
+	entries = []
+	FISFTUCK = []
+	for vid, data in DIFF_DATE.items():
+		diffs = [x[3] for x in data.values()]
+		diffs = sorted(diffs)
+		#print diffs[0],diffs[-1]
+		#continue
+		entry = data.values()[0]
+		seconds, a,b, delta, frames = entry
+		#daff = sorted([str(diffs[0]).split(',')[0], str(diffs[-1]).split(',')[0]])
+		pretty = time_pretty(diffs[-1], False).split(',')[0]
+		stem = os.path.splitext(os.path.splitext(frames[0]['code'])[0])[0]
+		FISFTUCK.append((frames[0]['code'][:13], pretty, stem))
+		entries.append(frames[0]['code'].ljust(40,'.')+ ' '+str(diffs[-1]).split(',')[0] + '  -- '+pretty + ' difference')
+	print '\n'.join(sorted(entries))
+	DIFF_DATE
+
+
+
+def create_versiondir_db():
+	import qshot.sql.helpers as sqh
+	from qshot.sql.model import Version
+	import datetime as dt
+	dt.timedelta
+	from qshot.lib.qpath.fastwalk import fastwalk
+	ROOT = 'C:/qvisten/solan2'
+	versiondir = r'footage/q002.0/shots/q002.0_s001.0/output_comp/v001'
+	frames = {}
+	all_files = []
+
+	#sqh.execute("SELECT id,code,path_base,path_Root from Version WHERE step='comp' and projectname='solan2' and retired=0
+	STATEMENT = ("INSERT INTO `qshot3`.`versionfiles` (`path_root`, `path_base`, `code`, "
+	             "`created`, `modified`, `filetype`, `size`, `size_mb`, `last_seen`, `version_id`, `seqname`) "
+	             "VALUES "
+	             "('{path_root}', '{path_base}', '{code}', '{created}', '{modified}', "
+	             "'{filetype}', '{size}', '{size_mb}', '{last_seen}', {version_id}, '{seqname}')")
+
+	TIME_TOTAL = time.time()
+	TOTAL_FILES = 0
+
+	def do_version(seq, version):
+		global TOTAL_FILES, TIME_TOTAL
+		import time
+		tm = time.time()
+		frames = []
+		path_base = os.path.dirname(version['path_base'])
+		path = version['path_root'] +'/'+ path_base
+		for root, dirs, files in fastwalk(path, False):
+			root, dirs, files
+			for f, stat in files:
+				if f=='Thumbs.db':
+					continue
+				data = {
+				    'path_root': version['path_root'],
+				    'path_base': path_base,
+				    #'filename ': f,
+				    'code':     f,
+				    'filetype': f.split('.')[-1],
+				    'created':  dt.datetime.fromtimestamp(stat.st_ctime),
+				    'modified': dt.datetime.fromtimestamp(stat.st_mtime),
+				    'size':     stat.st_size,
+				    'size_mb':  (stat.st_size / 1024.0) / 1024.0,
+				    'last_seen': dt.datetime.now(),
+				    'version_id': version['id'],
+				    'seqname': seq['code']
+				}
+				frames.append(STATEMENT.format(**data))
+		tm_scan = round(time.time()-tm, 3)
+
+		if not frames:
+			return
+
+		tm = time.time()
+		for f in frames:
+			sqh.execute(f, precommit=False)
+		tm_insert = round(time.time()-tm, 3)
+		TOTAL_FILES += len(frames)
+		print version['code'], '%i files - scan: %s, insert: %s, total: %s - shitbang: %s f, %s min'\
+		      % (len(frames), tm_scan, tm_insert, tm_scan+tm_insert,
+		         TOTAL_FILES, round((time.time()-TIME_TOTAL)/60, 1), )
+
+
+	def do_sequence(sequence):
+		versions = find_versions(project='solan2',
+		                         sequences =  [sequence],
+		                         step = ['comp'])
+		for version in versions:
+			if not version['path_root']:
 				continue
-			data = {
-				'path_root': version['path_root'],
-				'path_base': path_base,
-				#'filename ': f,
-				'code':     f,
-				'filetype': f.split('.')[-1],
-				'created':  dt.datetime.fromtimestamp(stat.st_ctime),
-				'modified': dt.datetime.fromtimestamp(stat.st_mtime),
-				'size':     stat.st_size,
-				'size_mb':  (stat.st_size / 1024.0) / 1024.0,
-			    'last_seen': dt.datetime.now(),
-			    'version_id': version['id'],
-			    'seqname': seq['code']
-			}
-			frames.append(STATEMENT.format(**data))
-	tm_scan = round(time.time()-tm, 3)
+			do_version(sequence, version)
 
-	if not frames:
-		return
-
-	tm = time.time()
-	for f in frames:
-		sqh.execute(f, precommit=False)
-	tm_insert = round(time.time()-tm, 3)
-	TOTAL_FILES += len(frames)
-	print version['code'], '%i files - scan: %s, insert: %s, total: %s - shitbang: %s f, %s min'\
-	      % (len(frames), tm_scan, tm_insert, tm_scan+tm_insert,
-	         TOTAL_FILES, round((time.time()-TIME_TOTAL)/60, 1), )
-
-
-def do_sequence(sequence):
-	versions = find_versions(project='solan2',
-		                     sequences =  [sequence],
-		                     step = ['comp'])
-	for version in versions:
-		if not version['path_root']:
-			continue
-		do_version(sequence, version)
-
-if __name__=='__main__':
 	sequences = sqh.execute(("SELECT id,code from Sequence WHERE projectname='solan2' "
 	                         " AND retired=0 AND code NOT IN ('q200.0', 'q201.0', 'q202.0', 'q203.0', 'q204.0', 'q205.0', 'q666.6') "
 	                         " ORDER BY code"))
@@ -130,7 +281,6 @@ for k in tablekeys:
 for row in TIMES.values():
 	x.add_row([row[k] for k in tablekeys])
 """
-
 
 ##JUST_ONE = {}
 ##MORE_THAN_TWO = {}
