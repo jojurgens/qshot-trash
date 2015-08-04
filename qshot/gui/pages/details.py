@@ -50,8 +50,6 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
 	             standalone=False, junior=False):
 		self.__debug('')
-		if qshot.__version__.startswith('2.3'):
-			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.page_type = page_type
@@ -100,6 +98,9 @@ class Details(QtGui.QWidget):
 		                                         delay=0.2,
 		                                         slot=self._delayed_resizeEvent)
 
+		if qshot.__version__.startswith('2.3'):
+			self.GRID.LOADER = self.GRID # compatibility hack
+			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
 
