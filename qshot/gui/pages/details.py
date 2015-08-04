@@ -704,7 +704,8 @@ class _FormBase(object):
 		# 98989
 		# 3938938
 
-		widget.setStyleSheet('')
+		if details_widgets.SET_STYLESHEET:
+			widget.setStyleSheet('')
 
 		if isinstance(widget, QtGui.QComboBox):
 			if value is None:
@@ -753,7 +754,8 @@ class _FormBase(object):
 		except UnicodeDecodeError:
 			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
 
-		widget.setStyleSheet('')
+		if details_widgets.SET_STYLESHEET:
+			widget.setStyleSheet('')
 
 		if hasattr(widget, 'setValue') \
 		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
@@ -989,10 +991,8 @@ class Form(_FormBase):
 
 		self.gui.layers_to_shoot.build(self.DADDY)
 		self.gui.layers_to_shoot.setMaximumHeight(90)
-		if hasattr(self.gui, 'solan_2_warning'):
-			self.gui.solan_2_warning.hide()
-		if 'qshot-dev' not in __file__:
-			self.gui.f_sm_passes.hide()
+##		if 'qshot-dev' not in __file__:
+		self.gui.f_sm_passes.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
@@ -1242,8 +1242,6 @@ class Form(_FormBase):
 		brk = sourcedata[0]['sm_breakdown_status']
 		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
-		if hasattr(self.gui, 'solan_2_warning'):
-			self.gui.solan_2_warning.setVisible('x' in ent['seqname'])
 
 
 	def _set_shortname_label(self, ent):
