@@ -269,7 +269,8 @@ class SearchShotFolder(object):
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions = find_versions_on_disk(self.step, metadata=self.metadata, **args)
+		self.versions, self.files = find_versions_on_disk(
+		    self.step, metadata=self.metadata, **args)
 		return self.versions
 
 def	find_versions_on_disk(step,
@@ -285,7 +286,7 @@ def	find_versions_on_disk(step,
                             **swallow):
 
 	if not render_subdirs:
-		return []
+		return [], []
 
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
@@ -341,7 +342,7 @@ def	find_versions_on_disk(step,
 ####			for v in versions:
 ####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
 
-	return versions
+	return versions, files
 
 
 def extract_filesystem_version(imseqs, step='',
@@ -779,7 +780,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-
+MORE_THAN_ONE = []
 def scan_shot(project,
               shot,
               step,
@@ -807,9 +808,14 @@ def scan_shot(project,
 	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
 
+
 	if not versions_on_disk:
 		print 'No versions on', shot
 		return []
+
+	if len(versions_on_disk)>1:
+		MORE_THAN_ONE.append((shot, versions_on_disk))
+		print 'MORE THAN ONE', shot
 
 	##	for v in versions_on_disk:
 	##		v._SHOT_OBJ = shot
