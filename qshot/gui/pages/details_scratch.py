@@ -452,6 +452,11 @@ def set_webviewBABY(self, rows):
 			change_movie = True
 			movie_path = None
 
+##	if not movie_path:
+##		self._current_quicktime = ''
+##		movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
+##		change_movie = True
+
 	if self._current_quicktime != movie_path and self.CONFIG['has_webview']:
 		set_webview(self, self, movie_path)
 
@@ -482,6 +487,7 @@ def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None
 		args['starttime'] = ''
 		if not 'solan' in movie_path and 'solan2' not in movie_path:
 			args['starttime'] = 'STARTTIME=00:00:00:02'
+		# #444444
 		html = """
 	        <body bgcolor="#444444" padding=0 border=0 margin=0>
 		    <embed src="file:///{movie_path}"

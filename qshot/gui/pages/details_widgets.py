@@ -615,6 +615,8 @@ class LayersToShoot(Qg.QWidget):
 		self.GRID.CONTROLLER.VIEW.header().hide()
 
 
+
+
 if __name__ == "__main__":
 	app = Qg.QApplication([])
 	te = CompletionTextEdit()

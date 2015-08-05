@@ -119,6 +119,9 @@ class Details(QtGui.QWidget):
 		                                               self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
+		if self.projectname=='hakkebakke':
+			self.gui.webView.linkToFormHack(self)
+
 		def change_size_bababa(size):
 			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
@@ -126,7 +129,8 @@ class Details(QtGui.QWidget):
 
 		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
-		if hasattr(self.gui, 'webView'):
+		if hasattr(self.gui, 'webView')\
+		   and not self.projectname=='hakkebakke':
 			self.gui.webView.setUrl(QtCore.QUrl(''))
 			self.gui.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
@@ -149,7 +153,7 @@ class Details(QtGui.QWidget):
 			self.gui.button_revert.hide()
 
 		if hasattr(self.gui, 'thumbSucker23'):
-			self.gui.thumbSucker23.clicked.connect(self.show_webview)
+			self.gui.thumbSucker23.clicked.connect(lambda *x: self.show_webview())
 			self.gui.thumbSucker23.config_page = self.config_page
 
 		self._build_entity_subpage()
@@ -324,7 +328,7 @@ class Details(QtGui.QWidget):
 			self.gui.gridCombo.setValue(entity['code'])
 
 
-	def show_webview(self, rows):
+	def show_webview(self, rows=None):
 		if UI2:
 			self.__debug('DetailsTab.show_webview')
 	##		w = self.gui.webView.width()
@@ -337,9 +341,14 @@ class Details(QtGui.QWidget):
 	##		self.gui.webView.show()
 	##		QtGui.QApplication.processEvents()
 
-			import qshot.gui.pages.details_scratch as scratch
-			if RELOAD: reload(scratch)
-			scratch.set_webviewBABY(self, rows or self.initial_values)
+			rows = rows or self.initial_values
+
+			if self.projectname=='hakkebakke':
+				self.gui.webView.load(rows)
+			else:
+				import qshot.gui.pages.details_scratch as scratch
+				if RELOAD: reload(scratch)
+				scratch.set_webviewBABY(self, rows)
 
 
 ##	def _set_title(self, rows):

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1011</width>
-    <height>876</height>
+    <width>1021</width>
+    <height>827</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -48,8 +48,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>1000</width>
-        <height>874</height>
+        <width>1010</width>
+        <height>825</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -862,7 +862,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>599</width>
-               <height>790</height>
+               <height>1012</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -2558,7 +2558,173 @@ p, li { white-space: pre-wrap; }
                    </layout>
                    <zorder>box_post</zorder>
                    <zorder>box_camera</zorder>
-                   <zorder>box_camera</zorder>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="box_puppets_rig_4">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>251</height>
+                    </size>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">background-color: rgb(80, 80, 80);</string>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_33">
+                    <property name="leftMargin">
+                     <number>9</number>
+                    </property>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_34">
+                      <item>
+                       <widget class="QLabel" name="label_20">
+                        <property name="font">
+                         <font>
+                          <pointsize>12</pointsize>
+                          <weight>75</weight>
+                          <bold>true</bold>
+                         </font>
+                        </property>
+                        <property name="styleSheet">
+                         <string notr="true">color: rgb(0, 170, 255);</string>
+                        </property>
+                        <property name="text">
+                         <string>Personal Notes</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <spacer name="horizontalSpacer_13">
+                        <property name="orientation">
+                         <enum>Qt::Horizontal</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                         <size>
+                          <width>40</width>
+                          <height>20</height>
+                         </size>
+                        </property>
+                       </spacer>
+                      </item>
+                      <item>
+                       <widget class="QFrame" name="frame_6">
+                        <property name="frameShape">
+                         <enum>QFrame::NoFrame</enum>
+                        </property>
+                        <property name="frameShadow">
+                         <enum>QFrame::Raised</enum>
+                        </property>
+                        <layout class="QHBoxLayout" name="horizontalLayout_35">
+                         <property name="spacing">
+                          <number>0</number>
+                         </property>
+                         <property name="margin">
+                          <number>0</number>
+                         </property>
+                         <item>
+                          <widget class="QComboBox" name="xxx">
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="editable">
+                            <bool>false</bool>
+                           </property>
+                           <property name="currentIndex">
+                            <number>0</number>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>20</number>
+                           </property>
+                           <property name="insertPolicy">
+                            <enum>QComboBox::InsertAtTop</enum>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string>Alvaro</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Carl</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Morten</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Hugo</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Anim Supe</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Janne</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Jo</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Rasmus</string>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                        </layout>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <widget class="CompletionTextEdit" name="xxxx">
+                      <property name="font">
+                       <font>
+                        <family>MS Shell Dlg 2</family>
+                        <pointsize>9</pointsize>
+                       </font>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::StrongFocus</enum>
+                      </property>
+                      <property name="toolTip">
+                       <string/>
+                      </property>
+                      <property name="statusTip">
+                       <string>Alt+P - List of puppets and puppet properties. - This will be converted into a proper list of Assets.</string>
+                      </property>
+                      <property name="styleSheet">
+                       <string notr="true">background-color: rgb(57, 57, 57);</string>
+                      </property>
+                      <property name="tabChangesFocus">
+                       <bool>false</bool>
+                      </property>
+                      <property name="html">
+                       <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_puppet (Alt+P)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
+                      <property name="acceptRichText">
+                       <bool>false</bool>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
                   </widget>
                  </item>
                 </layout>
@@ -2674,7 +2840,7 @@ p, li { white-space: pre-wrap; }
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string>  </string>
+                  <string/>
                  </property>
                  <property name="icon">
                   <iconset>
@@ -2791,8 +2957,8 @@ p, li { white-space: pre-wrap; }
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>368</width>
-               <height>753</height>
+               <width>378</width>
+               <height>704</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -2809,6 +2975,9 @@ p, li { white-space: pre-wrap; }
                <widget class="QFrame" name="thumbnailContainer">
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="toolTip">
+                 <string>thumbnailContainer</string>
                 </property>
                 <property name="statusTip">
                  <string>Filmstrip thumbnail. Drag mouse horizontally to &quot;scrub&quot; the shot. Click to see the Quicktime</string>
@@ -2837,6 +3006,12 @@ p, li { white-space: pre-wrap; }
                    <property name="focusPolicy">
                     <enum>Qt::NoFocus</enum>
                    </property>
+                   <property name="toolTip">
+                    <string>filmStripButton</string>
+                   </property>
+                   <property name="statusTip">
+                    <string>filmStripButton</string>
+                   </property>
                    <property name="text">
                     <string/>
                    </property>
@@ -2852,7 +3027,20 @@ p, li { white-space: pre-wrap; }
                </widget>
               </item>
               <item>
-               <widget class="QWebView" name="webView">
+               <widget class="WebView" name="webView" native="true">
+                <property name="toolTip">
+                 <string>webView</string>
+                </property>
+                <property name="statusTip">
+                 <string>webView</string>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: rgb(0, 255, 0);</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWebView" name="webViewXXX">
                 <property name="minimumSize">
                  <size>
                   <width>300</width>
@@ -2867,6 +3055,12 @@ p, li { white-space: pre-wrap; }
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="toolTip">
+                 <string>old QWebView</string>
+                </property>
+                <property name="statusTip">
+                 <string>old QWebView</string>
                 </property>
                 <property name="styleSheet">
                  <string/>
@@ -3392,6 +3586,12 @@ QPushButton::pressed {
    <class>TagWidget</class>
    <extends>QListWidget</extends>
    <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>WebView</class>
+   <extends>QWidget</extends>
+   <header>qshot.gui.pages.details_moviepanel</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <tabstops>
