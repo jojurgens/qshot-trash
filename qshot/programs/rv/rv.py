@@ -537,7 +537,7 @@ class PlayList(sdict):
 
 	def rvio_command(self, output=None, tempname=True, head=0, tail=0, **kwargs):
 		self.__debug('')
-		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'))
+		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
 		dest = self.get_output(output, tempname, head=head, tail=tail)
 
 		args = self.rv_options.copy()
@@ -647,7 +647,7 @@ class PlayList(sdict):
 ##		return result
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
-	              unc=False, rvpush=False):
+	              unc=False, rvpush=False, rvio=False):
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
@@ -684,7 +684,7 @@ class PlayList(sdict):
 			for shot in INPUT:
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
-			sessionfile = session.session(self.cuts, options=self.rv_options)
+			sessionfile = session.session(self.cuts, options=self.rv_options, rvio=rvio)
 			return sessionfile
 		else:
 			self.shot_strings = []
