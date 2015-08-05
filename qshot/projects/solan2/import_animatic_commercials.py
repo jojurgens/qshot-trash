@@ -34,7 +34,7 @@ def expand_paths(paths):
 
 def get_paths(projectname,
               seqname,
-              animatic_name = '',
+              animatic_name = '1',
               version_number = 1,
               get_template = False):
 
@@ -45,11 +45,10 @@ def get_paths(projectname,
 	paths['root']      = 'C:/QVISTEN/solan2'
 	paths['seq']       = '{root}/editorial/sequences/{seqname}'
 
-	# edl - eg C:/QVISTEN/solan2/editorial/publish/edl/q082.0_v001.edl
 	paths['edl']       = "{seq}/publish/{seqname}_{version_name}.edl"
-
-	# audio - eg C:/QVISTEN/solan2/editorial/sequences/q082.0/audio/q082.0_v002.wav
 	paths['audio']     = "{seq}/audio/{seqname}_{version_name}.wav"
+	paths['movie_seq'] = "{seq}/animatic/{seqname}_animatic1_{version_name}.mov"
+	paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
 
 	# imseq_path - C:/QVISTEN/solan2/editorial/animatic/q082.0/q082.0_%04d.%s
 	#paths['imseq_path'] = paths['root']+"editorial/animatic/{0}/{0}_%04d.%s".format(seqname)
@@ -120,62 +119,38 @@ class ImportSequence(object):
 
 
 	def main(self,
-	         move_to_shotfolders=True,
-	         overwrite_data = False,
+	         move_to_shotfolders = True,
+	         overwrite_data = True,
 	         auto_name_shots = False,
+	         #create_versions = Fa
 	         ):
 		if auto_name_shots:
+			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
 			self.set_shotnames()
 		else:
+			# Broken
 			self._fix_existing_names()
 
 		if move_to_shotfolders:
+			# Copy each shot chunk of whole sequence imseq into corresponding shot folders
 			self.move_to_shotfolders()
 
 		for i, cut in enumerate(self.cuts):
-			self.create_or_update_shot(cut)
+			# Create shots in db if they dont exist; update existing ones with data from edl
+			self.create_or_update_shot(cut, overwrite_data)
 
 		#if self.new_shots or overwrite_data:
 		if not TESTRUN:
 			Project.commit()
-		import qshot.gui.thumbnail.filmstrip as filmstrip
 
-		submit_shots = []
-		for s in self.all_shots:
-			if not s._thumbnail :
-				filmstrip.do_filmstrip_lalala('solan2', True, s.versions, True)
-##			mov = Path('N:/solan2_animatic4/editorial/sequences/%s/shots/animatic/%s_animatic4.mov' % (seqname,s.code))
-##			if not mov.exists() or OVERWRITE_MOV:
-##				submit_shots.append({
-##					'audio_offset_frames': s.audio_offset,
-##					'audio':          s.audio,
-##					'cut_in':         s.cut_in,
-##					'cut_out':        s.cut_out,
-##					'edit_out':       s.edit_out,
-##					'cut_out':        s.cut_out,
-##					'image_sequence': s.versions[0].pathXX(),
-##					'output_dir':     'N:/solan2_animatic4/editorial/sequences/%s/shots/animatic' % seqname,
-##					'output_name':    '%s_animatic4.mov' % s.code})
-##
-##		if submit_shots:
-##			EXPORT_ARGS = {
-##				'individual_files': True,
-##				'rv_max_height':    720,
-##				'rv_max_width':     1280,
-##				'rv_outfps':        24,
-##				'rv_outgamma':      0.8,
-##				'rv_quality':       0.9,
-##				'rv_rthreads':      6,
-##				'sequence_filename':'',
-##				'sequence_path':    '',
-##				'shots':            submit_shots}
-##
-##			from qshot.apps.export_movie.export import ExportMovies
-##
-##			ex = ExportMovies(**EXPORT_ARGS)
-##			ex.submit()
+		# Make thumbnails
+		self.do_imseq_thumbnails()
+		self.export_shot_movies()
+
 
 	def set_shotnames(self):
+		"""Auto rename shots in cut list according to Qvisten standard - {seqname}_s001.0 etc"""
+		# TODO: Check if names are correct already
 		names = []
 		for i, cut in enumerate(self.cuts):
 			num = i + 1
@@ -202,19 +177,16 @@ class ImportSequence(object):
 						letters = None
 			existing_names[cut.CODE] = cut
 
-	def move_to_shotfolders(self):
-		for i, cut in enumerate(self.cuts):
-			for framenum in range(cut.edit_in.frame, cut.edit_out.frame):
-				dest = _copy_footage(self.paths, cut.CODE, framenum)
 
-	def create_or_update_shot(self, cut):
+	def create_or_update_shot(self, cut, overwrite_data):
+		"""Create shots in db if they dont exist; update existing ones with data from edl"""
 		code = cut.CODE#clip_name[:13]
 		print code, cut.edit_in.frame, cut.edit_out.frame
 
 		SHOT = self.shots.get(code)
 		if SHOT:
-			#if overwrite_data:
-			apply_cutdata_to_shot(SHOT, cut, self.paths['audio'])
+			if overwrite_data:
+				apply_cutdata_to_shot(SHOT, cut, self.paths['audio'])
 			self.all_shots.append(SHOT)
 		else:
 			SHOT = create_shot(self.project, self.sequence, cut, self.paths['audio'])
@@ -222,6 +194,58 @@ class ImportSequence(object):
 			self.all_shots.append(SHOT)
 
 		version = create_version(SHOT, cut, self.paths)
+
+
+	def move_to_shotfolders(self):
+		"""Copy each shot chunk of whole sequence imseq into corresponding shot folders"""
+		for i, cut in enumerate(self.cuts):
+			for framenum in range(cut.edit_in.frame, cut.edit_out.frame):
+				dest = _copy_footage(self.paths, cut.CODE, framenum)
+
+	def do_imseq_thumbnails(self):
+		import qshot.gui.thumbnail.filmstrip as filmstrip
+		for s in self.all_shots:
+			if not s._thumbnail :
+				filmstrip.do_filmstrip_lalala('solan2', True, s.versions, True)
+
+
+	def export_shot_movies(self):
+		USE_MOVIE_BANG = True
+		submit_shots = []
+
+		for s in self.all_shots:
+			source = Path(self.paths['movie_seq'])
+			dest = Path(self.paths['movie_shot'].replace('SHOT', s.code))
+			if not dest.exists() or OVERWRITE_MOV:
+				submit_shots.append({
+			        'audio_offset_frames': s.audio_offset,
+			        'audio':          s.audio,
+			        'cut_in':         s.cut_in,
+			        'cut_out':        s.cut_out,
+			        'edit_out':       s.edit_out,
+			        'cut_out':        s.cut_out,
+			        'image_sequence': s.versions[0].pathXX(),
+			        'output_dir':     dest.parent.str,
+			        'output_name':    dest.name})
+
+		if submit_shots:
+			EXPORT_ARGS = {
+		        'individual_files': True,
+		        'rv_max_height':    720,
+		        'rv_max_width':     1280,
+		        'rv_outfps':        24,
+		        'rv_outgamma':      0.8,
+		        'rv_quality':       0.9,
+		        'rv_rthreads':      8,
+		        'sequence_filename':'',
+		        'sequence_path':    '',
+		        'shots':            submit_shots}
+
+			from qshot.apps.export_movie.export import ExportMovies
+
+			ex = ExportMovies(**EXPORT_ARGS)
+			ex.submit()
+
 
 ##			if 'animatic35' in cut.clip_name:
 ##				# matching shot in 35
@@ -314,9 +338,9 @@ def _copy_footage(paths, shotname, framenum):
 
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='solan2')
-	importer = ImportSequence(project, 'q303.0',
+	importer = ImportSequence(project, 'q302.0',
 	                          animatic_name = '',
 	                          version_number = 1)
-	importer.main(move_to_shotfolders=True,
+	importer.main(move_to_shotfolders=False,
 	              auto_name_shots=True)
 	importer
