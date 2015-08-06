@@ -1,6 +1,6 @@
 import datetime as dt
 
-WEEKS = range(1,45)
+WEEKS = range(1,51)
 UNITS = range(1,13)
 WEEKS_DAYS = {}
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday') # projectconfig
@@ -11,7 +11,7 @@ def get_weeks(key_by_date=True):
 	now = dt.datetime.now()
 
 	monday = dt.datetime(2014, 9, 1, 0, 0)
-	for i in range(44):
+	for i in range(51):
 		weeknum = monday.isocalendar()[1]
 		days_in_week = [monday + dt.timedelta(days=y) for y in range(7)]
 		if days_in_week[0] in [dt.datetime(2014, 12, 22, 0, 0),
