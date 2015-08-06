@@ -164,7 +164,7 @@ class Grid(object):
 			if self.page_type == 'Sequence':
 				# @project_config.has_tasks
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-				                        'knutsen',  'solan2',
+				                        'knutsen', 'solan2',
 				                        'solan2_animatic3', 'kutoppen', 'pelle2',
 				                        'pelle2_animatic1', 'slipphaminn'):
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
@@ -318,7 +318,9 @@ class Grid(object):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
-			projectname = 'All'
+			projectname = 'Qvisten Assets'
+		#if projectname == 'Qvisten':
+		#	projectname = 'All'
 		if self.page_type=='Take':
 			import qshot.scratch as scratch
 			if CONFIG.debug['reload_take_find']:
@@ -795,7 +797,7 @@ class Grid(object):
 
 		for record in records:
 			entity = [e for e in sourceData if e['id']==record['id']][0]
-			row = self.data().find_one('id', record['id'])
+			row = self.data().find_one('id', record['id']) # WHAT THE FUCK - NOOOOOO
 
 			# Inject the actual cell that was changed
 			entity[colname] = record[colname]

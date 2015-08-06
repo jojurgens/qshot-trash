@@ -30,10 +30,10 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
+	bat.startfile()
 	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
-	bat.startfile()
 
 ##	if project == 'solan2':
 ##		shots = [row.sourcedata for row in rows]

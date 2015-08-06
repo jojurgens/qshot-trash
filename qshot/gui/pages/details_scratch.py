@@ -7,7 +7,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
-import qshot.gui.pages.details_config as cnf
+#import qshot.gui.pages.details_config as cnf
 import qshot.gui.pages.details_widgets as details_widgets
 #from copy import deepcopy
 import pprint
@@ -276,6 +276,7 @@ def save(self, widget, key, value):
 	if self.setting_initial_values:
 		return
 	LOG(key)
+	cnf = self.pconfig
 	#self.GRID.ENTITY_LIST2 = self.initial_values
 	self.setCursor(Qt.BusyCursor)
 	self.GRID._on_data_edited(column = {'code':key},

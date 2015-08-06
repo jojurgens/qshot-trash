@@ -36,7 +36,7 @@ else:
 		def showMessage(self, message, really_show=False):
 
 			if really_show:
-				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.gray)
+				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.white)
 
 			# add time passed since LAST record was added
 			tm = time.time()
@@ -53,15 +53,17 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(252,252,252))
+			pen = QtGui.QPen(QtGui.QColor(255,255,255))
 			painter.setPen(pen)
 			font = QtGui.QFont('Arial')
+			font.setBold(True)
+			font.setPixelSize(11)
 			painter.setFont(font)
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 70, y + h -15,  65, 15,
-		                     Qt.AlignRight | Qt.AlignTop, qshot.__version__)
+		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			painter.end()
 
 		def hideEvent(self, event):
@@ -82,7 +84,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.3.8.jpg'
+		f = 'qshot_2.3.9.jpg'
 ##		if qshot.LOCATION == 'grini' \
 ##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
 ##			f = 'wagner.jpg'

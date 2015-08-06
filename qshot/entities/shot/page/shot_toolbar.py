@@ -154,9 +154,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.addWidget(QtGui.QLabel('    '))
 
 		if projectname=='knutsen':
-			self.status_gui_button = actions._show_task_status_action(
-			    self.topLevelWidget(), 'button', 'Shot', projectname)
-			self.addWidget(self.status_gui_button)
+			if not QtGui.qt5:
+				self.status_gui_button = actions._show_task_status_action(
+					self.topLevelWidget(), 'button', 'Shot', projectname)
+				self.addWidget(self.status_gui_button)
 
 		super(ToolBar, self).add_items()
 

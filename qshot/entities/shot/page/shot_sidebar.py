@@ -53,11 +53,15 @@ class SideBar(sidebar.SideBar):
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
-		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
+		# self.config_page['project']['technique'] == 'Stop Motion'
+		if self.config_page['projectname'] in ('hakkebakke', 'solan','solan2','solan2_animatic2',
 		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+			if self.config_page['projectname'] == 'solan2':
+				boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+			if self.config_page['projectname'] == 'solan2':
+				boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -124,6 +128,8 @@ class SideBar(sidebar.SideBar):
 			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
+		elif code == 'sm_offline':
+			box = Box_SolanOffline(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
 			box = Box_SolanShoot(self, self.page_type, self._projectname)
 		elif code == 'sm_vfx':
@@ -284,11 +290,16 @@ class SideBar(sidebar.SideBar):
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
+		if 'sm_shoot_more' in self.boxes:
 			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
-		elif 'knutsen_box' in self.boxes:
+			shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
+			if shoot_conditions:
+				filters['conditions']['conditions'].append(shoot_conditions)
+
+		if 'knutsen_box' in self.boxes:
 			knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
 			if knut_conditions:
 				filters['conditions']['conditions'].append(knut_conditions)
@@ -504,12 +515,39 @@ class Box_Knutsen(Box_FilterRows):
 		return self._add_any_none_to_entries(entries)
 
 
+class Box_SolanOffline(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	_settings_name = 'sm_offline'
+
+	def build(self):
+		self.__debug('')
+		super(Box_SolanOffline, self).build()
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		isIsNot = ['is','is_not']
+		entries = [
+		    ['sm_crop',   'Offline',      isIsNot, ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']],
+		    ['lut',       'Lut',          isIsNot, ['Exterior','Interior','Night']],
+		    ['sm_anim2',  'Anim 2',       isIsNot, ['yes','no']],
+		    ['sm_take_count',  'Take Count',  isIsNot, ['1','2','3','4']],
+		    ['sm_exposures','Exposures',  isIsNot, ['1','2','3','4']],
+		]
+		return self._add_any_none_to_entries(entries)
+
+
 class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 	_settings_name = 'solan_shoot'
 
 	def build(self):
 		self.__debug('')
+		import qshot.gui.pages.details_config as dconfig
+		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
+
 		super(Box_SolanShoot, self).build()
 
 		# Misc search combos
@@ -520,7 +558,7 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-		    ['sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS],
+		    ['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS],
 		    #['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
 		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
 		    ['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
@@ -537,6 +575,9 @@ class Box_SolanMisc(Box_FilterRows):
 
 	def build(self):
 		self.__debug('')
+		import qshot.gui.pages.details_config as dconfig
+		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
+
 		super(Box_SolanMisc, self).build()
 
 		# TEXT SEARCH
@@ -556,22 +597,20 @@ class Box_SolanMisc(Box_FilterRows):
 
 	def entries(self):
 		entries =  [
-		    ['location',       'Set',         ['is','is_not'],             dconfig.SETS],
-		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY],
+		    ['location',       'Set',         ['is','is_not'],             self.dconfig.SETS],
+		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS_ONLY],
 		    ['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
-		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP],
-		    ['time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY],
+		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS],
+		    ['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY],
 		    ['splitscreen',    'Splitscreen', ['is','is_not'],             ['Tv Split','Extra Shot']]]
 		return self._add_any_none_to_entries(entries)
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()
-
-		import qshot.gui.pages.details_config as dconfig
 		searchText = self.textSearch.text()
 		if searchText:
 			name = qth.getValue(self.textSearchCombo)
-			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':
 				entries.append([code, 'is_null', None])
@@ -595,7 +634,7 @@ class Box_SolanMisc(Box_FilterRows):
 	def _build_textSearchj_field(self):
 		self.textSearchCombo = QtGui.QComboBox()
 		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
-		for name, code in dconfig.TEXTSEARCH_COLUMNS:
+		for name, code in self.dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchCombo.addItem(name)
 		self.textSearchCombo.setCurrentIndex(1)
 		self._add_label_widget_pair('Search Text', self.textSearchCombo)
@@ -673,8 +712,12 @@ class Box_SolanMisc(Box_FilterRows):
 class Box_SolanVfx(sidebar_box2.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
 	_settings_name = 'shot_solan_vfx'
+
 	def build(self):
 		self.__debug('')
+		import qshot.gui.pages.details_config as dconfig
+		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
+
 		super(Box_SolanVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
@@ -690,8 +733,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		    'sm_vfx': [self.gui.f_sm_vfx, '']
 		}
 
-		import qshot.gui.pages.details_config as cnf
-		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+		self.gui.f_sm_mattepaint.fill(self.dconfig.MATTEPAINT, firstEmpty=True)
 
 		# todo: either override all widgets, or make a single
 		# setValueSignalFactoryThingamaboob function for all widget types

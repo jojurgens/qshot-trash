@@ -115,7 +115,7 @@ def create_action(parent, text, shortcut=None, icon=None, tip=None,
     """Create a QAction"""
     action = QAction(text, parent)
     if triggered is not None:
-        parent.connect(action, SIGNAL("triggered()"), triggered)
+        action.triggered.connect(triggered)
     if toggled is not None:
         parent.connect(action, SIGNAL("toggled(bool)"), toggled)
         action.setCheckable(True)

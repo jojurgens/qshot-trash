@@ -108,9 +108,12 @@ class Tags(object):
 		#global TAGS
 		#TAGS = TAGS[:]
 		tm = time.time()
-		_tags_query = sqh.execute(("SELECT tagstr FROM Shot "
-	                               "WHERE project_id='%s' AND retired!=1 "
-	                               "GROUP BY tagstr") % project_id)
+		projectId = ''
+		if project_id:
+			projectId = 'project_id=%s AND ' % project_id
+		_tags_query = sqh.execute(("SELECT tagstr FROM %s "
+	                               "WHERE %s retired!=1 "
+	                               "GROUP BY tagstr") % (entity_type, projectId))
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
@@ -120,6 +123,7 @@ class Tags(object):
 		class_._tags[entity_type][project_id] = sorted(set(tags))
 
 		TIMING_QUERY.append('20ak3 Tags %s' % round(time.time()-tm, 3))
+		print 'tag query: %s sec' % round(time.time()-tm, 3)
 		return class_._tags[entity_type][project_id]
 
 	@classmethod

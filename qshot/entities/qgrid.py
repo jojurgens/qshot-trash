@@ -226,8 +226,12 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
-		                                           self.data['projectname'])
+		if self.first.columnConfig.code == 'sm_crop':
+			statuses = qshot.config_tasks.get_statuses('sm_crop',
+	                                           self.data['projectname'])
+		else:
+			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+			                                           self.data['projectname'])
 
 		for status in statuses:
 			icon = status.icon
@@ -247,7 +251,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
 
-		self.signal_command.emit('save_multiple', {'colname': 'status',
+		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
 		                                           'ids': ids,
 		                                           'value':status_code})
 
@@ -274,3 +278,55 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
+
+class TagCell(qshot.qgrid.data.Cell):
+	"""Dont't display anything if value is zero or less"""
+	_lazy = False
+
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		self.value_display = ', '.join(self.value.split('#'))
+
+
+def afterDelegateChangeTags(view, tags):
+	boxes = view.topLevelWidget().current_page().sidebar.boxes
+	if 'tags' not in boxes:
+		return
+	box = boxes['tags']
+	currentTags = box.listWidget.values
+	currentTagsLen = len(currentTags)
+	#if any([t not in currentTags for t in tags]):
+	for t in tags:
+		currentTags.append(t)
+	currentTags = sorted(set(currentTags))
+	if len(currentTags) != currentTagsLen:
+		# this won't remove tags
+		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
+
+
+class TagColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'tags',
+	    'name': 'tagstr',
+	    'nicename': 'Tags',
+	    'cellClass': TagCell, # defined below
+	    'cellDelegateClass': qshot.qgrid.delegates.TagDelegate,
+	    'editable': True,
+	    'singleClick': False, # aaaahhhrrrgggghhh
+	    #'cellContextMenu': 123, # defined below,
+	    #'showMenuOnDoubleClick': None,
+	    'width': 80,
+	    'cellDelegateArgs': {
+		            'listGetter': None,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Tags',
+		            'after_delegate_setvalue': afterDelegateChangeTags,
+		            'listWidth': 80
+		        }
+	    #'copyable': False,
+	    #'progressBar': None
+	}
+	def __init__(self, *args, **kwargs):
+		super(TagColumn, self).__init__(*args, **kwargs)
+

@@ -272,7 +272,7 @@ def show_multi_edit_gui(parent_menu):
 				self.inputField.setMaximum(999999999)
 			elif columnConfig.datatype=='float':
 				self.inputField = QtGui.QDoubleSpinBox()
-			elif columnConfig.datatype=='str':
+			elif columnConfig.datatype in ('str','tags'):
 				if columnConfig.lineBreaks:
 					self.inputField = QtGui.QPlainTextEdit()
 					self.inputField.setMaximumHeight(50)
@@ -280,7 +280,6 @@ def show_multi_edit_gui(parent_menu):
 					self.inputField = QtGui.QLineEdit()
 			elif columnConfig.datatype == 'date':
 				self.inputField = QtGui.QDateEdit()
-
 
 			self.butt = QtGui.QPushButton('Save')
 			self.butt.clicked.connect(self.save)
@@ -645,8 +644,21 @@ def StatusCell_set_data(self):
 
 	entity_type = self._rowSourceData['entity_type']
 	projectname = self._rowSourceData['projectname']
-	project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
+	# oh cockfuck
+	#self._columnConfig.code == 'sm_crop'
+	project_statuses = qshot.config_tasks.get_statuses(
+	    entity_type, projectname, 'StatusCell.set_data')
+	if not project_statuses:
+		project_statuses = qshot.config_tasks.get_statuses(
+			self._columnConfig.code, projectname, 'StatusCell.set_data')
+
+	# 2.3.9: quick ugly hack for solan custom status columns
 	status = [st for st in project_statuses if st.code==status_code]
+	if not status:
+		project_statuses = qshot.config_tasks.get_statuses(
+		    self._columnConfig.code, projectname, 'StatusCell.set_data')
+		status = [st for st in project_statuses if st.code==status_code]
+
 	if not status:
 		self.value, self.value_display, self.value_sort = status_code,status_code,status_code
 		self.pixmap = ''

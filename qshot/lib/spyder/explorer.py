@@ -383,8 +383,7 @@ class DirView(QTreeView):
 	def setup_view(self):
 		"""Setup view"""
 		self.install_model()
-		self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-				     lambda: self.resizeColumnToContents(0))
+		self.fsmodel.directoryLoaded.connect(lambda: self.resizeColumnToContents(0))
 		self.setAnimated(False)
 		self.setSortingEnabled(True)
 		self.sortByColumn(0, Qt.AscendingOrder)
@@ -853,8 +852,7 @@ Do you really want to delete <b>%s</b>?'''
 					return
 			try:
 				misc.rename_file(fname, path)
-				self.parent_widget.emit( \
-					SIGNAL("renamed(QString,QString)"), fname, path)
+				self.parent_widget.renamed.emit(fname, path)
 				return path
 			except EnvironmentError as error:
 				QMessageBox.critical(self, _("Rename"),
@@ -877,9 +875,9 @@ Do you really want to delete <b>%s</b>?'''
 			fnames = self.get_selected_filenames()
 		orig = fixpath(osp.dirname(fnames[0]))
 		while True:
-			self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), False)
+			self.parent_widget.redirect_stdio.emit(False)
 			folder = getexistingdirectory(self, _("Select directory"), orig)
-			self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), True)
+			self.parent_widget.redirect_stdio.emit(True)
 			if folder:
 				folder = fixpath(folder)
 				if folder != orig:
@@ -947,9 +945,9 @@ Do you really want to delete <b>%s</b>?'''
 			current_path = ''
 		if osp.isfile(current_path):
 			current_path = osp.dirname(current_path)
-		self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), False)
+		self.parent_widget.redirect_stdio.emit(False)
 		fname, _selfilter = getsavefilename(self, title, current_path, filters)
-		self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), True)
+		self.parent_widget.redirect_stdio.emit(True)
 		if fname:
 			try:
 				create_func(fname)
@@ -978,8 +976,7 @@ Do you really want to delete <b>%s</b>?'''
 		"""New module"""
 		title = _("New module")
 		filters = _("Python scripts")+" (*.py *.pyw *.ipy)"
-		create_func = lambda fname: self.parent_widget.emit( \
-			SIGNAL("create_module(QString)"), fname)
+		create_func = lambda fname: self.parent_widget.create_module.emit(fname)
 		self.create_new_file(basedir, title, filters, create_func)
 
 	#----- VCS actions
@@ -1051,8 +1048,7 @@ Do you really want to delete <b>%s</b>?'''
 				self._to_be_loaded.append(path)
 				self.setExpanded(self.get_index(path), True)
 		if not self.__expanded_state:
-			self.disconnect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-						    self.restore_directory_state)
+			self.fsmodel.directoryLoaded.disconnect(self.restore_directory_state)
 
 	def follow_directories_loaded(self, fname):
 		"""Follow directories loaded during startup"""
@@ -1062,8 +1058,8 @@ Do you really want to delete <b>%s</b>?'''
 		if path in self._to_be_loaded:
 			self._to_be_loaded.remove(path)
 		if self._to_be_loaded is not None and len(self._to_be_loaded) == 0:
-			self.disconnect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-						    self.follow_directories_loaded)
+			self.fsmodel.directoryLoaded.disconnect(
+				self.follow_directories_loaded)
 			if self._scrollbar_positions is not None:
 				# The tree view need some time to render branches:
 				QTimer.singleShot(50, self.restore_scrollbar_positions)
@@ -1073,10 +1069,10 @@ Do you really want to delete <b>%s</b>?'''
 		if self.__expanded_state is not None:
 			# In the old project explorer, the expanded state was a dictionnary:
 			if isinstance(self.__expanded_state, list):
-				self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-							 self.restore_directory_state)
-				self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-							 self.follow_directories_loaded)
+				self.fsmodel.directoryLoaded.connect(
+					self.restore_directory_state)
+				self.fsmodel.directoryLoaded.connect(
+					self.follow_directories_loaded)
 
 
 class ProxyModel(QSortFilterProxyModel):
@@ -1169,6 +1165,8 @@ class ExplorerTreeWidget(DirView):
 
 	dir_changed = QtCore.Signal(to_text_string) # jj
 	on_selection_changed = QtCore.Signal(list) # jj
+	set_previous_enabled = QtCore.Signal(bool) # 2014
+	set_next_enabled = QtCore.Signal(bool) # 2014
 
 	def __init__(self, parent=None, show_cd_only=None):
 		DirView.__init__(self, parent)
@@ -1275,11 +1273,10 @@ class ExplorerTreeWidget(DirView):
 			index = self.set_current_folder(new_path)
 			self.expand(index)
 			self.setCurrentIndex(index)
-		self.emit(SIGNAL("set_previous_enabled(bool)"),
-				  self.histindex is not None and self.histindex > 0)
-		self.emit(SIGNAL("set_next_enabled(bool)"),
-				  self.histindex is not None and \
-				  self.histindex < len(self.history)-1)
+		self.set_previous_enabled.emit(
+			self.histindex is not None and self.histindex > 0)
+		self.set_next_enabled.emit(self.histindex is not None and \
+				                   self.histindex < len(self.history)-1)
 
 	#---- Events
 	def directory_clicked(self, dirname):

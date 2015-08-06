@@ -21,7 +21,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
 		SOLAN  = 'solan' in projectname
-		SOLAN2 = 'solan2' in projectname
+		SOLAN2 = 'solan2' in projectname or 'hakkebakke' in projectname
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
@@ -76,6 +76,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
+		    qgrid.TagColumn(),
+
+
+##		    ('tagstr',        'Tags',     'tags',      True,   {'hidden': True,
+##		                                                        'private': not SOLAN2,
+##		                                                        'cellClass': qshot.qgrid.columns.TAGGY_CELL,
+##		                                                        #'lineBreaks': True,
+##		                                                        'width':100,
+##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+##		                                                        'showTooltip': True}),
+
 ##		    qgrid.StatusColumn(gridConfig = gridConfig,
 ##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
 ##		                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
@@ -116,9 +127,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('lut',           '',              'str',  True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
-		                                                         'columnGroup': 'Editorial'}),
 ##			('fps',           '',          'int',      False,   {'align': 'right',
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Editorial'}),
@@ -152,16 +160,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'lineBreaks': True,
 ##		                                                         'showTooltip': True}),
 
-		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': True,
-		                                                        'private': not SOLAN2,
-		                                                        'cellDelegateClass': shot_cell.TagDelegate,
-		                                                        'lineBreaks': True,
-		                                                        'width':100,
-		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-		                                                        'showTooltip': True}),
-
-
-
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
@@ -177,6 +175,28 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
+
+		    qgrid.StatusColumn(code='sm_crop',
+		                       nicename='Offline',
+		                       gridConfig=gridConfig,
+		                       columnGroup='Offline',
+		                       hidden = not SOLAN,
+		                       progressBar=False),
+
+		    ('lut',           '',              'str',   True,   {'hidden':  not SOLAN2,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Offline'}),
+		    ('sm_anim2',     'Anim 2',         'bool',  True,   {'hidden':  True,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Offline'}),
+		    ('sm_take_count','Take Count',     'int',   True,   {'hidden':  True,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Offline'}),
+		    ('sm_exposures',  'Exposures',     'int',  True,    {'hidden':  True,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Offline'}),
+
+
 			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
 		    #                                                   'columnGroup': 'Ver data'}),
 
@@ -188,6 +208,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			xversion_columns = [
+			    ('Version>name',           'Ver Name',              'int',    False,    {}),
 			    ('Version>source_in',      'Ver In',              'int',    False,    {}),
 			    ('Version>source_out',     'Ver Out',             'int',    False,    {}),
 			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
@@ -252,7 +273,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'location':        det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
-			    'sm_cheese':       det.AssetContextMenu ,
 			    'sm_breakdown_status': det.AssetContextMenu,
 			    'lut':             det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
@@ -283,7 +303,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
 	                 'vfx_deflicker vfx_5k vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				# sm_prop_special sm_passes sm_cheese
+
 				datatype = ['str','bool'][code.startswith('vfx_')]
 				if code=='sm_puppet_count':
 					datatype = 'int'
