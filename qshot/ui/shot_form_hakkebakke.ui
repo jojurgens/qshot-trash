@@ -1299,7 +1299,7 @@ p, li { white-space: pre-wrap; }
                              <widget class="QPushButton" name="add_puppet_claus">
                               <property name="maximumSize">
                                <size>
-                                <width>29</width>
+                                <width>31</width>
                                 <height>20</height>
                                </size>
                               </property>
@@ -1307,13 +1307,13 @@ p, li { white-space: pre-wrap; }
                                <enum>Qt::NoFocus</enum>
                               </property>
                               <property name="toolTip">
-                               <string>Reodor Felgen</string>
+                               <string>Claus</string>
                               </property>
                               <property name="statusTip">
-                               <string>Reodor Felgen</string>
+                               <string>Claus</string>
                               </property>
                               <property name="whatsThis">
-                               <string>Reodor Felgen</string>
+                               <string>Claus</string>
                               </property>
                               <property name="styleSheet">
                                <string notr="true">background-color: rgb(170, 170, 255);</string>
@@ -1338,13 +1338,13 @@ p, li { white-space: pre-wrap; }
                                <enum>Qt::NoFocus</enum>
                               </property>
                               <property name="toolTip">
-                               <string>Solan</string>
+                               <string>Fox</string>
                               </property>
                               <property name="statusTip">
-                               <string>Solan</string>
+                               <string>Fox</string>
                               </property>
                               <property name="whatsThis">
-                               <string>Solan</string>
+                               <string>Fox</string>
                               </property>
                               <property name="styleSheet">
                                <string notr="true">background-color: rgb(170, 170, 255);</string>
@@ -1361,7 +1361,7 @@ p, li { white-space: pre-wrap; }
                              <widget class="QPushButton" name="add_puppet_morten">
                               <property name="maximumSize">
                                <size>
-                                <width>30</width>
+                                <width>40</width>
                                 <height>20</height>
                                </size>
                               </property>
@@ -1369,19 +1369,19 @@ p, li { white-space: pre-wrap; }
                                <enum>Qt::NoFocus</enum>
                               </property>
                               <property name="toolTip">
-                               <string>Ludvig</string>
+                               <string>MouseMorten</string>
                               </property>
                               <property name="statusTip">
-                               <string>Ludvig</string>
+                               <string>MouseMorten</string>
                               </property>
                               <property name="whatsThis">
-                               <string>Ludvig</string>
+                               <string>MouseMorten</string>
                               </property>
                               <property name="styleSheet">
                                <string notr="true">background-color: rgb(170, 170, 255);</string>
                               </property>
                               <property name="text">
-                               <string>Mort</string>
+                               <string>Morten</string>
                               </property>
                               <property name="flat">
                                <bool>true</bool>
@@ -1410,101 +1410,6 @@ p, li { white-space: pre-wrap; }
                               <item>
                                <property name="text">
                                 <string/>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Claus Climbermouse</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Marvin Fox</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Bla bla bla</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string/>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Emanuel Desperados</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Frimand Plosen</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Melvind Snerken</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Olvar Kleppvold</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Olram Slaapen</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string/>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Builder</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>coffeseller/shop lady</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>cow</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Goat</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Lumberjack</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Old Man</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Oliana</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Postmann</string>
-                               </property>
-                              </item>
-                              <item>
-                               <property name="text">
-                                <string>Vusvol</string>
                                </property>
                               </item>
                              </widget>

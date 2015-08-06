@@ -161,6 +161,7 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.setVisible(CONFIG.IS_DEV)
 		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
+		self.gui.puppet_combo.view().setMinimumWidth(120)
 
 
 		# why this not workie
@@ -1008,12 +1009,16 @@ class Form(_FormBase):
 
 
 	def _fill_combos(self):
-		self.gui.f_location.blockSignals(True)
-		self.gui.f_location.clear()
-		self.gui.f_location.addItem('')
-		for st in sorted(self.pconfig.SETS):
-			self.gui.f_location.addItem(st)
-		self.gui.f_location.blockSignals(False)
+		def fillCombo(combo, data):
+			combo.blockSignals(True)
+			combo.clear()
+			combo.addItem('')
+			for x in data:
+				combo.addItem(x)
+			combo.blockSignals(False)
+
+		fillCombo(self.gui.f_location, self.pconfig.SETS)
+		fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
 
 		self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
