@@ -542,7 +542,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	rotate       = sq.Column(sq.Integer)
-	#scale        = sq.Column(sq.Float, nullable=True)
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(128), nullable=True)
 	audio_offset = sq.Column(sq.Integer, nullable=True)

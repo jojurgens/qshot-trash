@@ -92,9 +92,9 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 					qth.makeAction(self, 'Weekly Output...',
 						           self.show_weekly_output,
 						           qicons.view.bar_chart_grey.getQIcon())
-				qth.makeAction(self, 'Qshot Conform...',
-			                   self.show_cutpage,
-			                   qicons.launcher.conform.QIcon)
+##				qth.makeAction(self, 'Qshot Conform...',
+##			                   self.show_cutpage,
+##			                   qicons.launcher.conform.QIcon)
 
 			def show_schedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule

@@ -27,8 +27,8 @@ _DEFAULT_PROJECTS = {
         'hello238': '2534weq222',
         'status': 'Active'},
     'hakkebakke': {
-        'code': 'solan2',
-        'id': 409,
+        'code': 'hakkebakke',
+        'id': 958,
         'name': 'Hakkebakkeskogen',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
