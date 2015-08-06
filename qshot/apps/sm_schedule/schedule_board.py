@@ -802,7 +802,8 @@ def main(parent=None, standalone=False, showImmediately=False):
 
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
-	widget.setWeek('Week %i' % chedule_weeks.CURRENT_WEEK)
+	if chedule_weeks.CURRENT_WEEK:
+		widget.setWeek('Week %i' % chedule_weeks.CURRENT_WEEK)
 	#widget.setWindowIcon(qicons2.launcher.calendar.getQIcon())
 	widget.show()
 	if standalone:

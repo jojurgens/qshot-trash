@@ -790,22 +790,6 @@ QPushButton::pressed {
            </layout>
           </item>
           <item>
-           <widget class="QLabel" name="solan_2_warning">
-            <property name="font">
-             <font>
-              <weight>75</weight>
-              <bold>true</bold>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color:yellow</string>
-            </property>
-            <property name="text">
-             <string>This sequence has been added to Solan2. Do not edit here!</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QScrollArea" name="left_scrollArea">
             <property name="minimumSize">
              <size>
@@ -840,7 +824,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>718</height>
+               <height>733</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -2479,7 +2463,7 @@ p, li { white-space: pre-wrap; }
                         <x>0</x>
                         <y>0</y>
                         <width>364</width>
-                        <height>251</height>
+                        <height>259</height>
                        </rect>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout">

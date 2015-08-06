@@ -41,7 +41,9 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 	def add_items_first(self):
 		if self.config_page['projectname'] != 'solan2'\
-		   and self.config_page['page_type'] != 'Shot':
+		   or self.config_page['page_type'] != 'Shot':
+			# this is used by seq page etc as well, fix later
+			# actually, the below code is sm only
 			super(ToolBar, self).add_items_first()
 			return
 		if self.config_page['name'] == 'MovieDrop':

@@ -50,8 +50,6 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
 	             standalone=False, junior=False):
 		self.__debug('')
-		if qshot.__version__.startswith('2.3'):
-			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.page_type = page_type
@@ -100,6 +98,9 @@ class Details(QtGui.QWidget):
 		                                         delay=0.2,
 		                                         slot=self._delayed_resizeEvent)
 
+		if qshot.__version__.startswith('2.3'):
+			self.GRID.LOADER = self.GRID # compatibility hack
+			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
 
@@ -118,6 +119,9 @@ class Details(QtGui.QWidget):
 		                                               self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
+		if self.projectname=='hakkebakke':
+			self.gui.webView.linkToFormHack(self)
+
 		def change_size_bababa(size):
 			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
@@ -125,7 +129,8 @@ class Details(QtGui.QWidget):
 
 		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
-		if hasattr(self.gui, 'webView'):
+		if hasattr(self.gui, 'webView')\
+		   and not self.projectname=='hakkebakke':
 			self.gui.webView.setUrl(QtCore.QUrl(''))
 			self.gui.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
@@ -148,7 +153,7 @@ class Details(QtGui.QWidget):
 			self.gui.button_revert.hide()
 
 		if hasattr(self.gui, 'thumbSucker23'):
-			self.gui.thumbSucker23.clicked.connect(self.show_webview)
+			self.gui.thumbSucker23.clicked.connect(lambda *x: self.show_webview())
 			self.gui.thumbSucker23.config_page = self.config_page
 
 		self._build_entity_subpage()
@@ -156,6 +161,7 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.setVisible(CONFIG.IS_DEV)
 		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
+		self.gui.puppet_combo.view().setMinimumWidth(120)
 
 
 		# why this not workie
@@ -329,7 +335,7 @@ class Details(QtGui.QWidget):
 			self.gui.gridCombo.setValue(entity['code'])
 
 
-	def show_webview(self, rows):
+	def show_webview(self, rows=None):
 		if UI2:
 			self.__debug('DetailsTab.show_webview')
 	##		w = self.gui.webView.width()
@@ -342,9 +348,14 @@ class Details(QtGui.QWidget):
 	##		self.gui.webView.show()
 	##		QtGui.QApplication.processEvents()
 
-			import qshot.gui.pages.details_scratch as scratch
-			if RELOAD: reload(scratch)
-			scratch.set_webviewBABY(self, rows or self.initial_values)
+			rows = rows or self.initial_values
+
+			if self.projectname=='hakkebakke':
+				self.gui.webView.load(rows)
+			else:
+				import qshot.gui.pages.details_scratch as scratch
+				if RELOAD: reload(scratch)
+				scratch.set_webviewBABY(self, rows)
 
 
 ##	def _set_title(self, rows):
@@ -709,7 +720,8 @@ class _FormBase(object):
 		# 98989
 		# 3938938
 
-		widget.setStyleSheet('')
+		if details_widgets.SET_STYLESHEET:
+			widget.setStyleSheet('')
 
 		if isinstance(widget, QtGui.QComboBox):
 			if value is None:
@@ -758,7 +770,8 @@ class _FormBase(object):
 		except UnicodeDecodeError:
 			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
 
-		widget.setStyleSheet('')
+		if details_widgets.SET_STYLESHEET:
+			widget.setStyleSheet('')
 
 		if hasattr(widget, 'setValue') \
 		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
@@ -994,22 +1007,24 @@ class Form(_FormBase):
 
 		self.gui.layers_to_shoot.build(self.DADDY)
 		self.gui.layers_to_shoot.setMaximumHeight(90)
-		if hasattr(self.gui, 'solan_2_warning'):
-			self.gui.solan_2_warning.hide()
-		if 'qshot-dev' not in __file__:
-			self.gui.f_sm_passes.hide()
+##		if 'qshot-dev' not in __file__:
+		self.gui.f_sm_passes.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
 
 
 	def _fill_combos(self):
-		self.gui.f_location.blockSignals(True)
-		self.gui.f_location.clear()
-		self.gui.f_location.addItem('')
-		for st in sorted(self.pconfig.SETS):
-			self.gui.f_location.addItem(st)
-		self.gui.f_location.blockSignals(False)
+		def fillCombo(combo, data):
+			combo.blockSignals(True)
+			combo.clear()
+			combo.addItem('')
+			for x in data:
+				combo.addItem(x)
+			combo.blockSignals(False)
+
+		fillCombo(self.gui.f_location, self.pconfig.SETS)
+		fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
 
 		self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
@@ -1247,8 +1262,6 @@ class Form(_FormBase):
 		brk = sourcedata[0]['sm_breakdown_status']
 		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
-		if hasattr(self.gui, 'solan_2_warning'):
-			self.gui.solan_2_warning.setVisible('x' in ent['seqname'])
 
 
 	def _set_shortname_label(self, ent):

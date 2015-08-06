@@ -58,6 +58,7 @@ def set_tags_descr():
 	from qshot.api._base import resolve
 	shots = resolve('Shot', [x[0] for x in SHAT], 'solan2')
 	shots = dict((x['code'],x) for x in shots)
+	shots
 	for c,s in shots.items():
 		#s.add_tag('Deiff time')
 		if s.tagstr:
@@ -75,6 +76,8 @@ def set_tags_descr():
 	import qshot.sql.model as m
 	m.commit()
 	s
+
+#set_tags_descr()
 
 import os, time
 

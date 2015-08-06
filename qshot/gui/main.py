@@ -870,8 +870,18 @@ def main(exec_=True, show=None, args=None):
 		                         clear_settings='clear_settings' in args)
 	return gui
 
-
-
+"""
+		def _toggle_project(*x):
+			self.__debug('')
+			default = _DEFAULT_PROJECTS['hakkebakke']
+			alternate = _DEFAULT_PROJECTS['solan2']
+			if self.project['code'] not in (default['code'],alternate['code']):
+				self.set_project(default)
+			elif self.projectname==alternate['code']:
+				self.set_project(default)
+			else:
+				self.set_project(alternate)
+"""
 class PageLoader(object):
 	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
 	def __init__(self, window):

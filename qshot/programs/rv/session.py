@@ -148,7 +148,7 @@ sourceGroup{i:>06d}_format : RVFormat (1)
 # proxy_cut_out + 1
 
 CROP_SHIT = True
-def session(cutlist, write=True, path='', options=None, matte=None):
+def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	options = options or {}
 	session_cuts = []
 
@@ -156,10 +156,11 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 		if cut.get('format') == 'movie':
 			session_cuts.append(CUT_TEMPLATE__MOVIE.format(i=i, **cut))
 		else:
-			cut_text = _do_cut(cut, options, i)
-
-		if cut_text:
-			session_cuts.append(cut_text)
+			cut_text = _do_cut(cut, options, i, rvio)
+			if cut_text:
+				session_cuts.append(cut_text)
+			else:
+				print 'no cut' # breakpoint 2015-08-05
 
 	path = path or _session_path()
 
@@ -216,7 +217,7 @@ def _session_path(parentdir_name='', filename=''):
 """
 
 
-def _do_cut(cut, options, i):
+def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
 	for k in ('audio_offset_seconds', 'audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
@@ -250,6 +251,7 @@ def _do_cut(cut, options, i):
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
 
+<<<<<<< HEAD
 	if 'qshot-dev' in __file__:
 		reload(overlay_hud)
 	if '_entity' in cut or '_version' in cut:
@@ -258,6 +260,15 @@ def _do_cut(cut, options, i):
 	else:
 		# probably from MovieDrop
 		cut.update({'metadata':'', 'hud_bottom_left':'','hud_bottom_right':''})
+=======
+	if rvio:
+		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
+	else:
+		if 'qshot-dev' in __file__:
+			reload(overlay_hud)
+		huds = overlay_hud.Huds(cut, options)
+		cut.update(huds.text)
+>>>>>>> 2_3_3
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
@@ -269,5 +280,7 @@ def _do_cut(cut, options, i):
 		cut_text += crop
 	#session_cuts.append(cut_text)
 	return cut_text
+
+
 if __name__=='__main__':
 	session(cutlist).startfile()

@@ -11,7 +11,7 @@ Qg.QKeySequence("Ctrl+E").toString(Qg.QKeySequence.NativeText)))
 STARTTEXT = ''
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
-
+SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 
@@ -43,7 +43,8 @@ class LineEdit(Qg.QLineEdit):
 	def __init__(self, parent):
 		super(LineEdit, self).__init__(parent)
 		self._defaultValue = None
-		self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
+		if SET_STYLESHEET:
+			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
 	def setText(self, *x):
 		raise Exception('dont call setText, use setValue')
@@ -62,12 +63,12 @@ class LineEdit(Qg.QLineEdit):
 		self.looseFocus.emit(self, self.text())
 
 	def setDirty(self, state):
-		if state:
+		if state and SET_STYLESHEET:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
-		else:
+		elif SET_STYLESHEET:
 			self.setStyleSheet('border: 2px solid transparent')
 		self.dirty = state
-		if not self._defaultValue:
+		if not self._defaultValue and SET_STYLESHEET:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
 	def afterSave(self, value):
@@ -227,9 +228,9 @@ class CompletionTextEdit(Qg.QTextEdit):
 				state = False
 			else:
 				state = currentText != self._defaultValue
-		if state and self._highlightDirty:
+		if state and self._highlightDirty and SET_STYLESHEET:
 			self.setStyleSheet('border: 2px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
-		else:
+		elif SET_STYLESHEET:
 			self.setStyleSheet('')
 		self.dirty = state
 
@@ -618,6 +619,8 @@ class LayersToShoot(Qg.QWidget):
 		self.entity_page.toolBar.hide()
 		layout.addLayout(grid_layout)
 		self.GRID.CONTROLLER.VIEW.header().hide()
+
+
 
 
 if __name__ == "__main__":
