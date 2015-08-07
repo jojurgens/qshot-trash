@@ -571,7 +571,7 @@ class DragDropMixin(QtCore.QObject):
 		message = ("Couldn't figure out image url.\n\n"
                    "Try to right click the image in the browser\n"
                    "and select 'Open image in new tab', then\n"
-                   "drag that image into qShot. If that doesn't\n"
+                   "drag that image into Qshot. If that doesn't\n"
                    "work, save it to disk first")
 
 		ext = url.lower().split('.')[-1]

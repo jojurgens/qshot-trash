@@ -236,7 +236,7 @@ class EnvironmentGui(MainWindow):
 		if go_baby:
 			QtGui.QMessageBox.information(self, 'Happy Monkey',
 		                                  ('Set %i environment values.\n\n'
-		                                   '1. Close all qShot windows, Maya, Nuke and Hiero.\n'
+		                                   '1. Close all Qshot windows, Maya, Nuke and Hiero.\n'
 		                                   '2. QUIT (not just restart) qTray.\n'
 		                                   '3. Start qTray again from the Windows StartMenu (or run S:/qtray.pyw)') % go_baby,
 		                                  QtGui.QMessageBox.Ok)

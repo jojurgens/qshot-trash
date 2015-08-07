@@ -241,7 +241,7 @@ class TaskList(object):
 		db_tasks = dict((t.code, t) for t in db_tasks)
 		db_tasks = sdict(db_tasks)
 		db_users = dict((usr.name, usr) for usr in User.find(precommit=False))
-		message = 'Found %i qShot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
+		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
 		self.log(1, message)
 		return db_users, db_tasks
 
@@ -456,7 +456,7 @@ class MsToQshot(TaskList):
 			db_task.users
 			user = self.db_users.get(ms_value)
 			if not user:
-				raise Exception("qShot has no user named '%s'"%ms_value)
+				raise Exception("Qshot has no user named '%s'"%ms_value)
 
 		self.changes.append(change)
 

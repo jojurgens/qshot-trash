@@ -810,7 +810,7 @@ def scan_shot(project,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
 	for v in db_versions_new + db_versions_updated:
 		print v, '%s, %s files' % (v.newest, v.length)
-	print 'Updated qShot versions on %s %s in %s seconds' \
+	print 'Updated Qshot versions on %s %s in %s seconds' \
 	      % (shot.code, step, round(time.time()-tm,1))
 
 	if callable(callback_after):

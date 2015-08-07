@@ -132,7 +132,7 @@ class CachedShots(object):
 
 class MayaPublish(object):
 	'''Saves shot data from Maya to a cache file. This file is then submitted to
-	the database through qShot. We do it this way, rather than submitting directly
+	the database through Qshot. We do it this way, rather than submitting directly
 	from Maya to the database, in case MySQLdb doesnt work inside Maya.
 	'''
 	__debug = register_logger(_LOGNAME+'.MayaPublish').debug
@@ -259,7 +259,7 @@ class MayaPublish(object):
 			else:
 				ask = p.confirmDialog(
 			    t = 'Naming Error',
-			    m = 'Are you really sure you want to submit incorrectly named shots to qShot?',
+			    m = 'Are you really sure you want to submit incorrectly named shots to Qshot?',
 			    b = ['Yes, damnit', 'Cancel'],
 			    defaultButton = 'Ok',
 			    cancelButton = 'Ok')
@@ -341,12 +341,12 @@ class MayaPublish(object):
 
 				self.sceneChangeMessage.append(
 					("{shots}\n\ncould not be found in the current Maya scene and will be "
-				    "hidden in qShot.\n"
+				    "hidden in Qshot.\n"
 				     "\n"
 				     "If {it_they} {has_have} been moved to a different Maya scene, please publish "
 				     "that scene's shotlist immediately.\n"
 				     "\n"
-				     "If {it_they} {has_have} been deleted, you must remove {it_them} from qShot imediately.")\
+				     "If {it_they} {has_have} been deleted, you must remove {it_them} from Qshot imediately.")\
 				    .format(
 					     it_they = ['it','they'][len(self.deleted)>1],
 					     it_them = ['it','them'][len(self.deleted)>1],
@@ -792,7 +792,7 @@ def mayaPublish():
 		project = 'solan2_animatic3'
 	else:
 		p.confirmDialog(t = 'Not Implemented',
-		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
+		                m = 'Automatic publishing to Qshot only works with Knutsen and Solan animatic 3')
 		return
 
 	if publish.published:
@@ -811,7 +811,7 @@ def mayaPublish():
 				cmd = r'c:\python26\python.exe "{pyfile}" {project} {seqName} "{cachefile}"'\
 					.format(**locals())
 				bat = Path().tempfile(suffix='.bat').write(cmd)
-				print 'qShot database connection failed, or something.'
+				print 'Qshot database connection failed, or something.'
 				print 'Wrote command to',bat
 				bat.startfile()
 
@@ -840,6 +840,6 @@ if __name__=='__main__':
 	except Exception as err:
 		ERROR(err, 'warn', mail=True, title='PublishShots error', message='%s, %s\n%s' % (project, seqname, cachefile))
 		print '\n', '#'*80, '\n\nERROR\n'
-		raw_input('An error has ocurred.\nqShot has not been updated.\n'
+		raw_input('An error has ocurred.\nQshot has not been updated.\n'
 		          'Please tell Jo immediately.\n'
 		          'You can close this window now.\n\n')

@@ -75,7 +75,7 @@ def qt_set_required_variables(parent):
 		message = ('We need to set %i required environment value%s.\n'
 		           'This may take a few seconds.\n\n'
                    'When done, please do the following:\n\n'
-                    '1. Close ALL qShot windows - as well as Nuke.\n'
+                    '1. Close ALL Qshot windows - as well as Nuke.\n'
                     '2. QUIT (not just restart) qTray.\n'
                     '3. Start qTray again from the Windows StartMenu (or run S:/qtray.pyw)')\
                    % (len(missing), ('','s')[len(missing)>1])

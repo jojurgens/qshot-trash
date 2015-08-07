@@ -28,6 +28,7 @@ class Config(DictMixin):
 	        'state': None
 	        },
 	    'playback': {
+	        'play_with':       'rv',
 	        'fullscreen':      False,
 	        'quicktime_in_rv': True,
 	        'session_beta':    True,
