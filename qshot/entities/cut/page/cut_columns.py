@@ -167,7 +167,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 		for k in 'qshot_in qshot_out qshot_length'.split(' '):
-			named[k]['tooltip'] = 'qShot frame numbers'
+			named[k]['tooltip'] = 'Qshot frame numbers'
 
 		for k in 'version_in version_out length_version'.split(' '):
 			named[k]['tooltip'] = 'Rendered image sequence frame numbers'

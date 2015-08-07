@@ -12,14 +12,14 @@ SELECT * FROM Task WHERE _metadata IS  NULL AND step!='design' AND  projectname=
 """
 import time
 import sys
-
+import qshot
 from qshot import Path
 from qshot import odict
 from qshot.loggers import register_logger
 __debug = register_logger('qshot.sql.save').debug
 __critical = register_logger('qshot.sql.save').critical
 from qshot import LoggedInUser
-LoggedInUser.set_user('qShot 2.2')
+LoggedInUser.set_user(qshot.__version__)
 import qshot.api.task as api_task
 #sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
 

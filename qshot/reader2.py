@@ -1,5 +1,5 @@
 """
-Manages communication between the qShot gui and the api.
+Manages communication between the Qshot gui and the api.
 All requests should go through here
 """
 

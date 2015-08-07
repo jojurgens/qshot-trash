@@ -734,7 +734,7 @@ class Controller(QtCore.QObject):
 
 		QtGui.QMessageBox.information(self.views.centralwidget,
 		                              'Restored grid defaults',
-		                              'Restart qShot to see changes',
+		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 ##		if hasattr(self, 'MODEL'):
 ##			return self.MODEL.modelGroupBy

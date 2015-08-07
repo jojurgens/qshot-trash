@@ -336,7 +336,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.showNormal()
 		self._shown = True # deprecate?
 
-		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
+		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
 		if self.gui._note_count[1]:

@@ -648,7 +648,7 @@ class QreadGui(QtGui.QMainWindow):
 						self._submit_errors.append(message)
 						return False
 					else:
-						message += "\nPlease make sure qShot's list of Versions is up to date."
+						message += "\nPlease make sure Qshot's list of Versions is up to date."
 						print message
 						QtGui.QMessageBox.warning(self, "Nope, sorry", message,
 						                          QtGui.QMessageBox.Ok)

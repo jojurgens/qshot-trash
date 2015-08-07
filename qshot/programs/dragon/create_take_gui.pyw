@@ -1226,7 +1226,7 @@ class AngryBobby(QtGui.QDialog):
 
 
 def show_cuts(parent, shotname):
-	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
+	page_config = {'app_id': ('qScripts', 'Qshot_2.2.3'),
 		           'config_global': {},
 		           'project': {u'code': u'solan2',
 		                       u'id': 409,

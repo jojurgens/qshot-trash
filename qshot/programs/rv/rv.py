@@ -166,7 +166,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
-	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
+	"""Extracts Rv playlist data from a list of Qshot Shot or Version entities"""
 	if self is not None:
 		if OPTIONS or PAGE_TYPE:
 			raise qshot.ArgumentError('Cannot pass both self and page_type/options')

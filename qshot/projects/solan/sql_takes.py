@@ -184,7 +184,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
 	"""Only create thumbnail on first frame shot, and NOT filmstrip
 	Dragon hangs while this is done, so better to let the animator decide
-	when to do it inside qShot."""
+	when to do it inside Qshot."""
 	if not db_versions[0]._thumbnail or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')

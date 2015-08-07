@@ -74,7 +74,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Add to Main Project Gallery",
 		                lambda x: add_to_project_gallery(self))
-		self.makeAction("Remove from qShot", lambda x: remove_entry(self))
+		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
 		self.addSeparator()
 
 		if CONFIG.debug['show_menu_labels']:
@@ -202,7 +202,7 @@ def remove_entry(self):
 	sss = ('','s')[len(ids)>1]
 	reply = QtGui.QMessageBox.question(view,
 	                                   'Remove %i file%s' % (len(ids), sss),
-		                        ('Do you want to remove the selected file%s from qShot?\n'
+		                        ('Do you want to remove the selected file%s from Qshot?\n'
 	                             'The original file%s will not be affected' % (sss, sss)),
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.Yes)

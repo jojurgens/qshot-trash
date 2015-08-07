@@ -1,4 +1,4 @@
-"""Manages communication between the qShot gui and the api.
+"""Manages communication between the Qshot gui and the api.
 All requests shhould go through here"""
 import time
 import qshot.sql.model as m

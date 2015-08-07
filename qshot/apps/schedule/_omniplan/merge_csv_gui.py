@@ -279,7 +279,7 @@ class ChangeList(QtGui.QMainWindow):
 		if self.omni.orphan_records_by_step:
 			text = []
 			for step, tasks in self.omni.orphan_records_by_step.items():
-				text.append('\nFound %i qShot %s tasks with no match in csv:' % (len(tasks), step))
+				text.append('\nFound %i Qshot %s tasks with no match in csv:' % (len(tasks), step))
 				for t in tasks:
 					text.append('\t{code:<30}{usernames:<12}{status}'.format(**t.extract()))
 			self.orphans.setPlainText('\n'.join(text))
