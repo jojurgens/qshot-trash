@@ -312,7 +312,7 @@ class GridLoader(object):
 				reload(scratch)#
 			scratch.load_takes(self, self.projectname, filters,
 			                   step = parent.__dict__.get('STEPSTEPSTEP'),
-			                   load_id = self.LOAD_ID)
+			                   load_id = None)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,

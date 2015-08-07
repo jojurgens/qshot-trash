@@ -90,6 +90,6 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 	queryset_hackbang = api_query.QuerySet('Project', expressions=expressions)
 
 	#projects = query.all()
-	projects = api_find._do_return('Proect', queryset_hackbang, initial_args,
-	                                 columns=None, load_id=None, extract_thumbnails=None)
+	projects = api_find._do_return('Proejct', queryset_hackbang, initial_args,
+	                               columns=None, load_id=None, extract_thumbnails=None)
 	return projects

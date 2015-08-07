@@ -30,6 +30,7 @@ import time
 import qshot
 from qshot.api.find import find
 import qshot.api.find as api_find
+import qshot.api.db as db
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -257,7 +258,7 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 		if shot_ids:
 			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
-			shots_on_versions = api_find.execute_query(
+			shots_on_versions = db.execute(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)

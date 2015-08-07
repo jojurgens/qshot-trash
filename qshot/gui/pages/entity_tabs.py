@@ -59,13 +59,15 @@ else:
 
 class LazyWidget(_lazyWidgetBase):
 	built = QtCore.Signal(object, object)
-	def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
+	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._built = False
 		self._build_method = build_method
+		self._whatsThisShit = whatsThisShit
 
 	def showEvent(self, event):
 		super(LazyWidget, self).showEvent(event)
+		return
 		if not self._built and self.height() > 0:
 			self.build()
 
@@ -383,7 +385,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs[tabname].fuckName = tabname
 			#self.lazyTabs[tabname].tabBar().DADDY_HACK = self
 			return self.tabs[tabname]
-		lazyWidget = LazyWidget(self, build_method)
+		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget

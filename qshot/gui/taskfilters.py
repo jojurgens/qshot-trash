@@ -182,7 +182,6 @@ class TaskFilters(QtGui.QWidget):
 	    }
 		if SHOW_COMBO_COMPARISION:
 			guishit['clause_operator'] = clause_operator,
-		shit = guishit['clauses']
 
 		conditions = []
 		for step, row in self.rows.items():
@@ -190,11 +189,11 @@ class TaskFilters(QtGui.QWidget):
 			ass = row.artist_combo.get_value()
 			status = row.status_combo.getCheckedData(key='code')
 			status_operator = [clause_operator, 'is_not'][row.is_not is True]
-			shit.append({'step': step,
-		                 'user': ass,
-		                 'status': status,
-		                 'operator': status_operator,
-		                 'enabled': True})
+			guishit['clauses'].append({'step': str(step),
+			                           'user': ass,
+			                           'status': status,
+			                           'operator': status_operator,
+			                           'enabled': True})
 			if ass:
 				condition.append(['task_assignees', 'is', [ass]])
 
@@ -242,13 +241,7 @@ class TaskFilters(QtGui.QWidget):
 	def saveSettings(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		try:
-			qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
-		except:
-			# this fails if Qt StanardItem something is set on step object
-			bang = self.getCondition(newStyleBitch=True)['gui']['clauses'][0]['step'].__dict__
-			sidebar = self.parent()
-			xsettings = self.getCondition(newStyleBitch=True)
+		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
 	@qshot.catch_errors2
 	def applySettings(self, settings=None): # TaskFilters

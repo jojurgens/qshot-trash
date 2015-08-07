@@ -123,7 +123,7 @@ def catch_errors2(func):
 			res = func(*args, **kw)
 		except Exception as e:
 			print 'CAUGHT ERROR: '+repr(e)
-			raise type(e), e, _sys.exc_info()[2]
+			#raise type(e), e, _sys.exc_info()[2]
 			return
 		return res
 	return wrapper

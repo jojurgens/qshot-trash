@@ -870,18 +870,8 @@ def main(exec_=True, show=None, args=None):
 		                         clear_settings='clear_settings' in args)
 	return gui
 
-"""
-		def _toggle_project(*x):
-			self.__debug('')
-			default = _DEFAULT_PROJECTS['hakkebakke']
-			alternate = _DEFAULT_PROJECTS['solan2']
-			if self.project['code'] not in (default['code'],alternate['code']):
-				self.set_project(default)
-			elif self.projectname==alternate['code']:
-				self.set_project(default)
-			else:
-				self.set_project(alternate)
-"""
+
+
 class PageLoader(object):
 	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
 	def __init__(self, window):
@@ -1055,12 +1045,15 @@ class PageLoader(object):
 
 
 	def toggleProject(self, *x):
-		if self.w.project['code'] not in ('solan2','knutsen'):
-			self.setProject('knutsen')
-		elif self.w.projectname=='solan2':
-			self.setProject('knutsen')
+		self.__debug('')
+		default = CONFIG.default_projects['hakkebakke']
+		alternate = CONFIG.default_projects['solan2']
+		if self.w.projectname not in (default['code'],alternate['code']):
+			self.setProject(default)
+		elif self.w.projectname==alternate['code']:
+			self.setProject(default)
 		else:
-			self.setProject('solan2')
+			self.setProject(alternate)
 
 
 	def __historyMenu__showMenu(self, pos):
@@ -1137,6 +1130,24 @@ if __name__=='__main__':
 		_run_with_rollbar()
 	else:
 		gui = main()
-#gui.setPage('Cut', 'knutsen')
-#exec_=False gui.show()
-#sys.exit(QtGui.QApplication.instance().exec_())
+
+##if __name__=='__main__':
+##	COVERAGE = 1
+##	if COVERAGE:
+##		import coverage
+##		from qshot import Path
+##		cov_dir = Path(__file__).parent.parent / 'coverage'
+##		cov_dir.mkdir()
+##		cov_dir = str(cov_dir)
+##		cov = coverage.coverage()
+##		cov.start()
+##	app = QtGui.QApplication([])
+##	gui = QshotWindow()
+##	gui.show()
+##	app.exec_()
+##
+##	if COVERAGE:
+##		cov.stop()
+##		cov.html_report(directory=cov_dir,
+##		                omit=r'C:\qvisten_pipeline\qshot-dev\external*')
+##		Path(cov_dir, 'index.html').startfile()

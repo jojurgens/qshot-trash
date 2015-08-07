@@ -6,6 +6,7 @@ import qshot.api.db as _db
 from qshot.api.find import find as _find
 import qshot.sql.helpers as _sqh
 import qshot.sql.model as m
+import qshot.config_tasks as config_tasks
 
 import qshot.api as _api
 _api.RETURN_TYPE  = 2
@@ -603,7 +604,6 @@ class EntityList(_List_BaseClass, _basebase):
 								continue
 						else:
 							raise QueryError('link')
-
 
 						step = config_tasks.STEPS3[link_type].get(x['step'])
 

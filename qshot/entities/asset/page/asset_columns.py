@@ -144,7 +144,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        'hidden': True
 		    }),
 			# todo: make config for description column
-			('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
+			#('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
 ##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 ##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 ##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
