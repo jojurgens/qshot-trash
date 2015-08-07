@@ -1,7 +1,7 @@
 """Why the fuck doesnt this work w sqlite"""
 
 
-SQLITE = False
+SQLITE = 1
 if SQLITE:
 	import qshot.sql.model_sqlite as m
 else:

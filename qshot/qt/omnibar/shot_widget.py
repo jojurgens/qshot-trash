@@ -4,7 +4,7 @@ from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
 import qshot.qgrid.delegates
-import qshot.api.shot_collection as api_sgroup
+import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 
 class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
