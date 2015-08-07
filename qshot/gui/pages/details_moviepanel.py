@@ -26,13 +26,13 @@ class WebView(QtWebKit.QWebView):
 		self.WEBVIEW = self
 
 
-	def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None):#, width=720, height=405):
+	def set_webview(self, movie_path='', resize_only=False, size=None):#, width=720, height=405):
 		#LOG('')
-		parent_widget.setStyleSheet('')
+		#parent_widget.setStyleSheet('')
 		if size is None:
 			size = self.PANEL.get_preview_area_size()
 
-		width, height, resized = self.PANEL._resize_thumb_webview(parent_widget, size)
+		width, height, resized = _resize_thumb_webview(self.PANEL, size)
 		self.WEBVIEW.show()
 
 		if movie_path or resize_only:
@@ -117,12 +117,59 @@ class WebView(QtWebKit.QWebView):
 			change_movie = True
 
 		if self._currentMovie != movie_path and self.PANEL.CONFIG['has_webview']:
-			self.set_webview(self, movie_path)
+			self.set_webview(movie_path)
 
 
 
 # FilmStrip/Thumbnail methods. Thios needs some refactor real bad
 
+class ThumbnailController(object):
+	def __init__(self, panel):
+		self.panel = panel
+
+	def show(self):
+		panel = self.panel
+		#self.__debug('DetailsTab.show_webview')
+		panel.gui.webView.hide()
+		#panel.gui.thumbSucker23.resize(QtCore.QSize(panel.gui.thumbSucker23.width(),
+		#                                           panel.gui.webView.height()))
+		#panel.gui.thumbSucker23.setMinimumHeight(h)
+		#if panel.initial_values:
+		#	panel._set_filmstrip(panel.initial_values[0])
+		#if hasattr(panel.gui, 'thumbSucker23'):
+		panel.gui.thumbnailContainer.show()
+		if hasattr(panel.gui.thumbSucker23, 'initialShowHack'):
+			panel.gui.thumbSucker23.fitHeight()
+		else:
+			QtGui.QApplication.processEvents()
+			panel.gui.thumbSucker23.fitHeight()
+
+		panel.gui.thumbSucker23.initialShowHack = True
+##		if panel.initial_values:
+##			panel._set_filmstrip(panel.initial_values[0])
+##		else:
+##			print 'no filmstrip'
+		panel.gui.webView.setHtml('')
+
+	def setThumbnail(self, entity):
+		#self.__debug('')
+		panel = self.panel
+		entity = entity or panel.current_entity
+		#if hasattr(panel.gui, 'thumbSucker'):
+		if entity['_thumbnail']:
+			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
+			#                               entity['thumbnail']['filmstrip'])
+			if entity['thumbnail'] in ('deferred',{},None):
+				# this shouldnt happen here, thats a bug, sir
+				import qshot.sql.base as sql
+				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+
+			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+				panel.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
+			                                     entity['thumbnail']['filmstrip'],
+			                                     entity['thumbnail'].get('movie'))
+		else:
+			panel.gui.thumbSucker23.setSource(None,None,None)
 
 
 # ------------------------------------------------------------------------------

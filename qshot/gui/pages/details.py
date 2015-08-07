@@ -155,6 +155,8 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.setMinimumWidth(80)
 		self.gui.puppet_combo.view().setMinimumWidth(120)
 
+		self.thumbController = details_moviepanel.ThumbnailController(self)
+
 
 		# why this not workie
 		def editWidgetPalette(w):
@@ -310,7 +312,7 @@ class Details(QtGui.QWidget):
 
 		# Todo: Some loads go directly to self.form.load, not through here
 		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self._set_filmstrip(entity)
+			self.setThumbnail(entity)
 			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
 			                        self.get_preview_area_size())
@@ -345,57 +347,58 @@ class Details(QtGui.QWidget):
 ##			self.gui.title_label.setText(self.code)
 
 
-	def _show_filmstrip(self):
-		if UI2:
-			self.__debug('DetailsTab.show_webview')
-			#h = self.gui.webView.height()
-			self.gui.webView.hide()
-			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
-			#                                           self.gui.webView.height()))
-			#self.gui.thumbSucker23.setMinimumHeight(h)
-			#if self.initial_values:
-			#	self._set_filmstrip(self.initial_values[0])
-			#if hasattr(self.gui, 'thumbSucker23'):
-			self.gui.thumbnailContainer.show()
-			if hasattr(self.gui.thumbSucker23, 'initialShowHack'):
-				self.gui.thumbSucker23.fitHeight()
-			else:
-				QtGui.QApplication.processEvents()
-				self.gui.thumbSucker23.fitHeight()
-
-			self.gui.thumbSucker23.initialShowHack = True
-	##		if self.initial_values:
-	##			self._set_filmstrip(self.initial_values[0])
-	##		else:
-	##			print 'no filmstrip'
-			self.gui.webView.setHtml('')
-
-
-
-	def _set_filmstrip(self, entity):
-		if UI2:
-			self.__debug('')
-			entity = entity or self.current_entity
-			#if hasattr(self.gui, 'thumbSucker'):
-			if entity['_thumbnail']:
-				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
-				#                               entity['thumbnail']['filmstrip'])
-				if entity['thumbnail'] in ('deferred',{},None):
-					# this shouldnt happen here, thats a bug, sir
-					import qshot.sql.base as sql
-					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
-
-				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
-					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-					                                 entity['thumbnail']['filmstrip'],
-					                                 entity['thumbnail'].get('movie'))
-			else:
-				self.gui.thumbSucker23.setSource(None,None,None)
+	def showThumbnail(self):
+		self.thumbController.show()
+##			self.__debug('DetailsTab.show_webview')
+##			#h = self.gui.webView.height()
+##			self.gui.webView.hide()
+##			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
+##			#                                           self.gui.webView.height()))
+##			#self.gui.thumbSucker23.setMinimumHeight(h)
+##			#if self.initial_values:
+##			#	self.setThumbnail(self.initial_values[0])
+##			#if hasattr(self.gui, 'thumbSucker23'):
+##			self.gui.thumbnailContainer.show()
+##			if hasattr(self.gui.thumbSucker23, 'initialShowHack'):
+##				self.gui.thumbSucker23.fitHeight()
+##			else:
+##				QtGui.QApplication.processEvents()
+##				self.gui.thumbSucker23.fitHeight()
+##
+##			self.gui.thumbSucker23.initialShowHack = True
+##	##		if self.initial_values:
+##	##			self.setThumbnail(self.initial_values[0])
+##	##		else:
+##	##			print 'no showThumbnail'
+##			self.gui.webView.setHtml('')
 
 
-	def load_shotgroup(self):
-		if RELOAD: reload(scratch)
-		scratch.Form__load_shotgroup(self)
+
+	def setThumbnail(self, entity):
+		self.thumbController.setThumbnail(entity)
+##		if UI2:
+##			self.__debug('')
+##			entity = entity or self.current_entity
+##			#if hasattr(self.gui, 'thumbSucker'):
+##			if entity['_thumbnail']:
+##				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
+##				#                               entity['thumbnail']['filmstrip'])
+##				if entity['thumbnail'] in ('deferred',{},None):
+##					# this shouldnt happen here, thats a bug, sir
+##					import qshot.sql.base as sql
+##					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+##
+##				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+##					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
+##					                                 entity['thumbnail']['filmstrip'],
+##					                                 entity['thumbnail'].get('movie'))
+##			else:
+##				self.gui.thumbSucker23.setSource(None,None,None)
+
+
+##	def load_shotgroup(self):
+##		if RELOAD: reload(scratch)
+##		scratch.Form__load_shotgroup(self)
 
 
 	def clear(self): # from messy home version. test this!
@@ -573,8 +576,8 @@ class Details(QtGui.QWidget):
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
-				self.gui.webView.set_webview(self, resize_only=True,
-				                 size=self.get_preview_area_size())
+				self.gui.webView.set_webview(resize_only=True,
+				                             size=self.get_preview_area_size())
 			#self.gui.webView.show()
 
 	def _command_delegator(self, what, args):
@@ -668,7 +671,7 @@ class _FormBase(object):
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)
 		else:
-			self.DADDY._show_filmstrip() # always hide webview when loading new entity
+			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
 		self.DADDY.multi_selected = len(sourcedata)>1 # deprecate
 		self.DADDY.initial_values = sourcedata
@@ -1218,7 +1221,7 @@ class Form(_FormBase):
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)
 		else:
-			self.DADDY._show_filmstrip() # always hide webview when loading new entity
+			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
 		# sdialogue radioButtons
 		dialogue = sourcedata[0]['has_dialogue']
