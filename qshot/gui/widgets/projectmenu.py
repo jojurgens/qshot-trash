@@ -181,6 +181,7 @@ class ProjectMenu(QtGui.QMenu):
 
 class ProjectMenuButton(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(dict)
+	useGetValue = True
 	def __init__(self, parent=None):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
@@ -197,7 +198,7 @@ class ProjectMenuButton(QtGui.QPushButton):
 		return self.menu.findProject()
 
 	def getValue(self):
-		return self.project
+		return self.menu.project()
 
 
 def _demo():
