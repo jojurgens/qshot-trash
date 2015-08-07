@@ -170,38 +170,38 @@ def load_shitbang(self, data):
 		self.page.clear()
 
 
-def set_webviewBABY(self, rows):
-	LOG('')
-	change_movie = False
-	if self.CONFIG['has_webview']:
-		# this is same codeas in set+webview. Clean up after schema refactor
-		movie_path = ''
-		if rows == qshot.NO_VALUE:
-			#if not self._current_quicktime:
-			#	return
-			#movie_path = self._current_quicktime
-			pass
-		elif rows and self.projectname=='solan':
-			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
-			if movie_path != self._current_quicktime:
-				change_movie = True
-		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
-			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
-			if movie_path != self._current_quicktime:
-				change_movie = True
-			#self._current_quicktime = movie_path
-		else:
-			#self._current_quicktime = None
-			change_movie = True
-
-		if change_movie:
-			self.gui.webView.setHtml("""
-			<body bgcolor="#444444" padding=0 border=0 margin=0>
-			</body></html>""")
-
-	# a/s tab
-	if change_movie and self.CONFIG['has_webview']:
-		set_webview(self, rows, self)
+##def set_webviewBABY(self, rows):
+##	LOG('')
+##	change_movie = False
+##	if self.CONFIG['has_webview']:
+##		# this is same codeas in set+webview. Clean up after schema refactor
+##		movie_path = ''
+##		if rows == qshot.NO_VALUE:
+##			#if not self._current_quicktime:
+##			#	return
+##			#movie_path = self._current_quicktime
+##			pass
+##		elif rows and self.projectname=='solan':
+##			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+##			if movie_path != self._current_quicktime:
+##				change_movie = True
+##		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
+##			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
+##			if movie_path != self._current_quicktime:
+##				change_movie = True
+##			#self._current_quicktime = movie_path
+##		else:
+##			#self._current_quicktime = None
+##			change_movie = True
+##
+##		if change_movie:
+##			self.gui.webView.setHtml("""
+##			<body bgcolor="#444444" padding=0 border=0 margin=0>
+##			</body></html>""")
+##
+##	# a/s tab
+##	if change_movie and self.CONFIG['has_webview']:
+##		set_webview(self, rows, self)
 
 def set_artist_value(combo, code):
 	LOG(code)
@@ -226,50 +226,50 @@ def set_taskcombo_value(combo, key, code):
 			print 'task error!',code
 
 
-def __is_enabled(widget):
-	LOG('')
-	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
-		return widget.isEnabled()
-	return widget.isEnabled()
-
-def ___get_values(self):
-	LOG('')
-	values = {}
-	fields = self.widgets()
-##	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-##                  if name.startswith('f_'))
-##	radiobuttons = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-##                  if name.startswith('rb_'))
-
-	for name, widget in fields.items():
-		if is_enabled(widget):
-			values[name] = qth.getValue(widget)
-# 23093939
-
-	cleaned = {}
-	for k, v in values.items():
-		if v=='multiple values':
-			continue
-
-		if isinstance(fields[k], QtGui.QCheckBox)\
-			and 'multiple values' in fields[k].text():
-			continue
-
-		if self.initial_values and self.initial_values[0].get(k) == v:
-			continue
-
-		if v==-1: # no_value break
-			'no_value break'
-		if v in (-1, '', qshot.NO_VALUE):
-			v = None
-
-		cleaned[k] = v
-
-	if self.page_type=='Project' and 'fps' in cleaned:
-		cleaned['fps'] = int(cleaned['fps'])
-
-	cleaned['id'] = qth.getValue(self.gui.f_id) # use current entity
-	return cleaned
+##def __is_enabled(widget):
+##	LOG('')
+##	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
+##		return widget.isEnabled()
+##	return widget.isEnabled()
+##
+##def ___get_values(self):
+##	LOG('')
+##	values = {}
+##	fields = self.widgets()
+####	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+####                  if name.startswith('f_'))
+####	radiobuttons = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+####                  if name.startswith('rb_'))
+##
+##	for name, widget in fields.items():
+##		if is_enabled(widget):
+##			values[name] = qth.getValue(widget)
+### 23093939
+##
+##	cleaned = {}
+##	for k, v in values.items():
+##		if v=='multiple values':
+##			continue
+##
+##		if isinstance(fields[k], QtGui.QCheckBox)\
+##			and 'multiple values' in fields[k].text():
+##			continue
+##
+##		if self.initial_values and self.initial_values[0].get(k) == v:
+##			continue
+##
+##		if v==-1: # no_value break
+##			'no_value break'
+##		if v in (-1, '', qshot.NO_VALUE):
+##			v = None
+##
+##		cleaned[k] = v
+##
+##	if self.page_type=='Project' and 'fps' in cleaned:
+##		cleaned['fps'] = int(cleaned['fps'])
+##
+##	cleaned['id'] = qth.getValue(self.gui.f_id) # use current entity
+##	return cleaned
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
@@ -417,115 +417,99 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 		print err
 
 
-def set_webviewBABY(self, rows):
-	LOG('')
-	change_movie = False
-	if self.CONFIG['has_webview']:
-		# this is same codeas in set+webview. Clean up after schema refactor
-		movie_path = ''
-		if rows == qshot.NO_VALUE:
-			pass
+##def set_webviewBABY(self, rows):
+##	LOG('')
+##	change_movie = False
+##	if self.CONFIG['has_webview']:
+##		# this is same codeas in set+webview. Clean up after schema refactor
+##		movie_path = ''
+##		if rows == qshot.NO_VALUE:
+##			pass
+##
+##		elif rows and self.projectname=='solan':
+##			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+##
+##		elif rows and self.projectname=='solan2':
+##			movie_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (rows[0]['seqname'], rows[0]['code'])
+##			comp_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
+##			if Path(comp_path).exists():
+##				movie_path = comp_path
+##
+##		elif rows and self.projectname=='solan2_animatic35':
+##			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
+##			movie_path = (FEATURE+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
+##			              '%s_animatic35.mov') % (rows[0]['seqname'], rows[0]['code'])
+##
+##		elif rows and self.projectname=='solan2_animatic4':
+##			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
+##			movie_path = (FEATURE+'solan2_animatic4/editorial/sequences/%s/shots/animatic/'
+##			              '%s_animatic4.mov') % (rows[0]['seqname'], rows[0]['code'])
+##
+##		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
+##			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
+##
+##		else:
+##			change_movie = True
+##			movie_path = None
+##
+####	if not movie_path:
+####		self._current_quicktime = ''
+####		movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
+####		change_movie = True
+##
+##	if self._current_quicktime != movie_path and self.CONFIG['has_webview']:
+##		set_webview(self, self, movie_path)
+##
+##
+##def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None):#, width=720, height=405):
+##	LOG('')
+##	parent_widget.setStyleSheet('')
+##	if size is None:
+##		size = self.get_preview_area_size()
+##
+##	width, height, resized = self._resize_thumb_webview(parent_widget, size)
+##	self.gui.webView.show()
+##
+##	if movie_path or resize_only:
+##		if resize_only:
+##			movie_path = self._current_quicktime
+##		else:
+##			if not Path(movie_path).exists():
+##				self.gui.webView.setHtml(movie_path)
+##				self.gui.webView.show()
+##				print 'Missin file:',movie_path
+##				return
+##			parent_widget.gui.thumbnailContainer.hide()
+##
+##		args = locals().copy()
+##		args.update(self.DADDY.config_global['playback']['quicktime'])
+##		args['volume'] = [0,100][self.DADDY.config_global['playback']['quicktime']['play_audio']]
+##		args['starttime'] = ''
+##		if not 'solan' in movie_path and 'solan2' not in movie_path:
+##			args['starttime'] = 'STARTTIME=00:00:00:02'
+##		# #444444
+##		html = """
+##	        <body bgcolor="#444444" padding=0 border=0 margin=0>
+##		    <embed src="file:///{movie_path}"
+##	               width="{width}" height="{height}"
+##	               scale=tofit
+##	               controller=true
+##	               loop={loop}
+##		           {starttime}
+##		           volume={volume}
+##	               showlogo=false
+##		           margin=0
+##		           padding=0
+##	               BGCOLOR = #444444
+##	               autoplay={auto_play}></embed><br> {width} {height}
+##	        </body></html>""".format(**args)
+##		self._current_quicktime = movie_path # wheres this supposed to be set?
+##		self.gui.webView.setHtml(html)
+##		self.gui.webView.show()
+##	else:
+##		self.gui.webView.setHtml('')
+##		self.gui.webView.hide()
 
-		elif rows and self.projectname=='solan':
-			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
-
-		elif rows and self.projectname=='solan2':
-			movie_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (rows[0]['seqname'], rows[0]['code'])
-			comp_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
-			if Path(comp_path).exists():
-				movie_path = comp_path
-
-		elif rows and self.projectname=='solan2_animatic35':
-			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
-			movie_path = (FEATURE+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
-			              '%s_animatic35.mov') % (rows[0]['seqname'], rows[0]['code'])
-
-		elif rows and self.projectname=='solan2_animatic4':
-			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
-			movie_path = (FEATURE+'solan2_animatic4/editorial/sequences/%s/shots/animatic/'
-			              '%s_animatic4.mov') % (rows[0]['seqname'], rows[0]['code'])
-
-		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
-			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
-
-		else:
-			change_movie = True
-			movie_path = None
-
-##	if not movie_path:
-##		self._current_quicktime = ''
-##		movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
-##		change_movie = True
-
-	if self._current_quicktime != movie_path and self.CONFIG['has_webview']:
-		set_webview(self, self, movie_path)
-
-
-def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None):#, width=720, height=405):
-	LOG('')
-	parent_widget.setStyleSheet('')
-	if size is None:
-		size = self.get_preview_area_size()
-
-	width, height, resized = self._resize_thumb_webview(parent_widget, size)
-	self.gui.webView.show()
-
-	if movie_path or resize_only:
-		if resize_only:
-			movie_path = self._current_quicktime
-		else:
-			if not Path(movie_path).exists():
-				self.gui.webView.setHtml(movie_path)
-				self.gui.webView.show()
-				print 'Missin file:',movie_path
-				return
-			parent_widget.gui.thumbnailContainer.hide()
-
-		args = locals().copy()
-		args.update(self.DADDY.config_global['playback']['quicktime'])
-		args['volume'] = [0,100][self.DADDY.config_global['playback']['quicktime']['play_audio']]
-		args['starttime'] = ''
-		if not 'solan' in movie_path and 'solan2' not in movie_path:
-			args['starttime'] = 'STARTTIME=00:00:00:02'
-		# #444444
-		html = """
-	        <body bgcolor="#444444" padding=0 border=0 margin=0>
-		    <embed src="file:///{movie_path}"
-	               width="{width}" height="{height}"
-	               scale=tofit
-	               controller=true
-	               loop={loop}
-		           {starttime}
-		           volume={volume}
-	               showlogo=false
-		           margin=0
-		           padding=0
-	               BGCOLOR = #444444
-	               autoplay={auto_play}></embed><br> {width} {height}
-	        </body></html>""".format(**args)
-		self._current_quicktime = movie_path # wheres this supposed to be set?
-		self.gui.webView.setHtml(html)
-		self.gui.webView.show()
-	else:
-		self.gui.webView.setHtml('')
-		self.gui.webView.hide()
-
-def ssetTHumbHEigHt(self, scrollArea, size='auto'):
-	LOG('')
-	#if not self.isVisible():
-	#	return
-	w,h = self.width(), self.height()
-	h = int(w / 1.777777)
-	if size=='tiny':
-		w,h = 240, int(240/1.777777)
-	self.resize(QtCore.QSize(w,h))
-	#self.setMinimumWidth(w)
-	#self.setMaximumWidth(w)
-	self.setMinimumHeight(h)
-	self.setMaximumHeight(h)
-	scrollArea.setMinimumHeight(h+0)
-	scrollArea.setMaximumHeight(h+0)
-	#print 'thumb', w,h
 
 ##def get_thumbsize_setting(self):
 ##	size = 'auto'
@@ -537,41 +521,6 @@ def ssetTHumbHEigHt(self, scrollArea, size='auto'):
 ##		pass
 ##	return size
 
-
-def _resize_thumb_webview(self, parent_widget, size='auto'):
-	LOG('')
-
-	if size=='tiny':
-		width,height = 240, int(240/1.777777)
-	else:
-		container_widget = self.gui.mainFrame_right
-		#container_widget = self.gui.scrollArea
-		rect = container_widget.visibleRegion().boundingRect()
-		parent_w, parent_h = rect.width(), rect.height()
-		if parent_w == 0 or parent_w == 0:
-			print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-			return None, None, None
-
-		width = parent_w - 20 # is scrollbar visible
-		if width > 720:
-			width = 720
-		height = int(width/1.7777)
-##		self.gui.debugLabel.setText('%s %s / %s %s - %s' \
-##		                            % (width, height, parent_w, parent_h, resized ))
-
-	w,h = 12,12
-
-	resized = False
-	if (width, height) != self._webView_current_size:
-		self.gui.scrollArea.setMinimumHeight(height+20)
-		self.gui.scrollArea.setMaximumHeight(height+20)
-		self.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-		self.gui.webView.setMaximumSize(QtCore.QSize(height, height+h))
-		resized = True
-		self._webView_current_size = (width, height)
-
-	#print 'web ',width, height
-	return width, height, resized
 
 
 def wheelEvent(self, event):

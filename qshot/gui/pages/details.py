@@ -12,6 +12,7 @@ import qshot.qt.delayedSignalProxy
 #import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
 
@@ -119,24 +120,15 @@ class Details(QtGui.QWidget):
 		                                               self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
-		if self.projectname=='hakkebakke':
-			self.gui.webView.linkToFormHack(self)
+		self.gui.webView.linkToFormHack(self)
 
 		def change_size_bababa(size):
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
 			                        size)
 
 		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
-		if hasattr(self.gui, 'webView')\
-		   and not self.projectname=='hakkebakke':
-			self.gui.webView.setUrl(QtCore.QUrl(''))
-			self.gui.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
-			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
-			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-			self.gui.webView.setMinimumSize(QtCore.QSize(615, 400))
-			self.gui.webView.hide()
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
 ##				from qshot.gui.widgetss import qt5_videowidget
@@ -284,11 +276,13 @@ class Details(QtGui.QWidget):
 		super(Details, self).showEvent(event)
 		if UI2:
 			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-				self._resize_thumb_webview(self,
-					                       self.get_preview_area_size())
+				details_moviepanel._resize_thumb_webview(self,
+				                                         self.get_preview_area_size())
 			else:
-				scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea,
+				details_moviepanel.setThumbHeight(self.gui.thumbSucker23, self.gui.scrollArea,
 					                    self.get_preview_area_size())
+		#QtGui.QApplication.processEvents()
+		#self.resizeEvent()
 
 	def __load(): pass
 
@@ -317,7 +311,7 @@ class Details(QtGui.QWidget):
 		# Todo: Some loads go directly to self.form.load, not through here
 		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
 			self._set_filmstrip(entity)
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
 			                        self.get_preview_area_size())
 
@@ -332,6 +326,8 @@ class Details(QtGui.QWidget):
 	def show_webview(self, rows=None):
 		if UI2:
 			self.__debug('DetailsTab.show_webview')
+			rows = rows or self.initial_values
+			self.gui.webView.load(rows)
 	##		w = self.gui.webView.width()
 	##		h = self.gui.thumbSucker23.height()
 	##		self.gui.webView.resize(QtCore.QSize(w,h))
@@ -341,16 +337,6 @@ class Details(QtGui.QWidget):
 	##		self.gui.webView.setHtml('')
 	##		self.gui.webView.show()
 	##		QtGui.QApplication.processEvents()
-
-			rows = rows or self.initial_values
-
-			if self.projectname=='hakkebakke':
-				self.gui.webView.load(rows)
-			else:
-				import qshot.gui.pages.details_scratch as scratch
-				if RELOAD: reload(scratch)
-				scratch.set_webviewBABY(self, rows)
-
 
 ##	def _set_title(self, rows):
 ##		#if self.multi_selected:self.gui.title_label.setText('%i Items selected'%len(rows))
@@ -362,7 +348,7 @@ class Details(QtGui.QWidget):
 	def _show_filmstrip(self):
 		if UI2:
 			self.__debug('DetailsTab.show_webview')
-			h = self.gui.webView.height()
+			#h = self.gui.webView.height()
 			self.gui.webView.hide()
 			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
 			#                                           self.gui.webView.height()))
@@ -371,7 +357,13 @@ class Details(QtGui.QWidget):
 			#	self._set_filmstrip(self.initial_values[0])
 			#if hasattr(self.gui, 'thumbSucker23'):
 			self.gui.thumbnailContainer.show()
-			self.gui.thumbSucker23.fitHeight()
+			if hasattr(self.gui.thumbSucker23, 'initialShowHack'):
+				self.gui.thumbSucker23.fitHeight()
+			else:
+				QtGui.QApplication.processEvents()
+				self.gui.thumbSucker23.fitHeight()
+
+			self.gui.thumbSucker23.initialShowHack = True
 	##		if self.initial_values:
 	##			self._set_filmstrip(self.initial_values[0])
 	##		else:
@@ -569,32 +561,21 @@ class Details(QtGui.QWidget):
 			return 'tiny'
 		return 'auto'
 
-
-
 	def resizeEvent(self, event):
 		super(Details, self).resizeEvent(event)
 		if UI2:
 			self._resized.emit()
-			#self._is_showing_webview = self.gui.webView.isVisible()
-			#self.gui.webView.hide()
 			if hasattr(self.gui, 'thumbSucker23'):
-				#if RELOAD: relo ad(scratch)
-				scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 					                    self.gui.scrollArea,
 					                    self.get_preview_area_size())
-				#self.gui.thumbSucker23.fitHeight()
 
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
-				#if RELOAD: relo ad(scratch)
-				scratch.set_webview(self, self, resize_only=True,
-			                        size=self.get_preview_area_size())
+				self.gui.webView.set_webview(self, resize_only=True,
+				                 size=self.get_preview_area_size())
 			#self.gui.webView.show()
-
-	def _resize_thumb_webview(self, parent_widget, size=None):
-		if RELOAD: reload(scratch)
-		return scratch._resize_thumb_webview(self, parent_widget, size)
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
