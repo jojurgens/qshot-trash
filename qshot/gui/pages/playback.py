@@ -333,8 +333,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
-			if PLAYBACK.get('play_with') is None:
-				PLAYBACK['play_with'] = 'quicktime'
+			if not PLAYBACK.get('play_with'):
+				PLAYBACK['play_with'] = 'rv' # probly dont need
 			if parent.project['code']=="solan2":
 				quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
 		               actionGroup_proxy_quicktime_rv,

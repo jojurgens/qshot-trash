@@ -107,6 +107,7 @@ class ToolBar(QtGui.QToolBar):
 ##		self.playback_menu_button = butt = widgets.FlatHoverButt(self, 'Playback',
 ##		                                                   tip='Rv playback settings')
 		b = self.playback_menu_button = QtGui.QPushButton(self)
+		CONFIG._set_tooltip(b, 'playback_menu_button 38920')
 		b.setText('Playback')
 		b.setToolTip('Rv playback settings')
 		b.setStatusTip('Rv playback settings')
@@ -114,21 +115,20 @@ class ToolBar(QtGui.QToolBar):
 		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
 ##		#butt.setFlat(True)
-		def set_solanhack_icon(*x):
-			#if self.config_page['page_type'] in ('Shot','Sequence')\
-			#   and self.config_page['projectname']=='solan2':
-			if 'djv' in self.config_global['playback'].get('play_with'):
-				b.setIcon(qicons2.apps.djv.getQIcon()) # 2.2.8 djv
-			elif self.config_global['playback'].get('play_with') != 'rv':
-				b.setIcon(qicons2.apps.quicktime.getQIcon())
-			else:
-				b.setIcon(qicons2.apps.rv.getQIcon())
 		b.setMinimumWidth(90)
-		set_solanhack_icon()
-		self.playbackMenu.playbackMenuChanged.connect(set_solanhack_icon)
+		self.setPlayerIcon()
+		self.playbackMenu.playbackMenuChanged.connect(self.setPlayerIcon)
 
 		return self.playback_menu_button
 
+	def setPlayerIcon(self, *x):
+		b = self.playback_menu_button
+		if 'djv' in self.config_global['playback'].get('play_with'):
+			b.setIcon(qicons2.apps.djv.getQIcon())
+		elif self.config_global['playback'].get('play_with') != 'rv':
+			b.setIcon(qicons2.apps.quicktime.getQIcon())
+		else:
+			b.setIcon(qicons2.apps.rv.getQIcon())
 
 	def add_view_buttons(self):
 		if not self.view_controller:
