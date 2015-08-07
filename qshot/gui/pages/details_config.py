@@ -13,7 +13,7 @@ def getPageConfig(projectname):
 CONFIG = {
     'shot_group': {
         'hotkey': 'Alt+G',
-        'name': 'Layers to shoot',
+        'name': 'Shot Group',
         'help': u'Collection of shots with the same setup.',
     },
     'tagstr': {

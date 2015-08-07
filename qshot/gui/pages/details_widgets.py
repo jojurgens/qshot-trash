@@ -616,6 +616,97 @@ class LayersToShoot(Qg.QWidget):
 
 
 
+import qshot.icons2 as qicons2
+from qshot.sql.helpers import execute
+
+class ShotGroup(object):
+	def __init__(self, form):
+		self.form = form
+		self.gui = form.gui
+		self.lineEdit = form.gui.shot_group
+		self.button_loadShotGroup = self.gui.button_loadShotGroup
+		self.button_showShotGroup = self.gui.button_showShotGroup
+		self.dialog = None
+
+	def setText(self, shot):
+		"""Put this in a thread
+		Set the text in the shotgroup field"""
+		if shot['shotgroup_id']:
+			collection = execute(
+		        ("SELECT id, code, name FROM Shotgroup "
+		         "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
+		        scoped_session = True)
+			if collection:
+				self.lineEdit.setText(collection[0]['name'])
+				return
+		self.lineEdit.setText('')
+
+	def loadGroupInGrid(self):
+		form = self.form
+##		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
+##		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
+##
+##			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
+##
+##			sidebar = form.DADDY.DADDY.sidebar
+##			sidebar.custom_search_checkbox.setVisible(False)
+##			sidebar.custom_search.setText('')
+##			sidebar.custom_search_checkbox.setChecked(False)
+##			sidebar.accordion_widget.setEnabled(True)
+##			sidebar._emit_filters_changed()
+
+		if 1:
+			form.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
+##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
+
+			current_entity__shotgroup_id = form.DADDY.current_entity['shotgroup_id']
+			if current_entity__shotgroup_id:
+				sidebar = form.DADDY.DADDY.sidebar
+				sidebar.custom_search_checkbox.setVisible(True)
+				sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+				sidebar.custom_search_checkbox.setChecked(True)
+				sidebar.accordion_widget.setEnabled(False)
+				sidebar._emit_filters_changed()
+			else:
+				#form.show_message(['Selected shot dfoes not belong to any groups'])
+				form.DADDY.DADDY.widget.signal_command.emit('popupMessage',
+					                {'message':  'Current shot does not belong to any ShotGroup',
+					                 'timeout': 800,
+					                 'underMouse':True})
+
+
+	def showDialog(self):
+		form = self.form
+		if self.dialog:
+			if self.dialog.isVisible():
+				return
+
+		import qshot.qt.omnibar.shot_widget as shotcol
+		if RELOAD: reload(shotcol)
+
+		self.dialog = shotcol.main(form.gui.widget, CHEAP_UGLY_HACK=form)
+	##	if form.DADDY.current_entity['shotgroup_id']:
+	##		self.dialog.controller.
+	####	                 preSelectCollection = form.DADDY.current_entity['shotgroup_id'],
+	####	                 preSelectShot = form.DADDY.current_entity['code'])
+	##	#self.dialog.
+		self.dialog.signal_shot_added_to_collection.connect(
+	        lambda: self._on_shot_added_to_collection())
+
+		self.dialog.signal_shot_removed.connect(
+	        lambda: self._on_shot_added_to_collection())
+
+	def _on_shot_added_to_collection(self):
+		"""Reload grid and force set *same* entity so that shotgroup shows in form
+		and details grid. This is clumsy - should just inject"""
+		form = self.form
+		form.DADDY.GRID.reload()
+		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
+			      if e['id'] == form.DADDY.current_entity['id']]
+		if entity:
+			form.DADDY.set_entity(entity[0], force=True)
+
 
 if __name__ == "__main__":
 	app = Qg.QApplication([])

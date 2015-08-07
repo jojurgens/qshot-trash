@@ -618,9 +618,7 @@ class _FormBase(object):
 		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
-		self.shot_group_dialog = None
 		self.pconfig = pconfig
-
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
@@ -941,7 +939,6 @@ class Form(_FormBase):
 
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
-
 		#self.gui.button_copy_anm2.setVisible(False)
 		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
 			for thing in ('clear','same','reject','missing','copy'):
@@ -1007,6 +1004,8 @@ class Form(_FormBase):
 		if UI3:
 			self.gui.shitScroll.hide()
 
+		self.shotGroup = details_widgets.ShotGroup(self)
+
 
 	def _fill_combos(self):
 		def fillCombo(combo, data):
@@ -1053,10 +1052,10 @@ class Form(_FormBase):
 		self._connect_puppet_widgets()
 
 		self.gui.button_showShotGroup.clicked.connect(
-		    self.show_shot_group_dialog)
+		    lambda: self.shotGroup.showDialog())
 
 		self.gui.button_loadShotGroup.clicked.connect(
-		    self.load_shotgroup)
+		    lambda: self.shotGroup.loadGroupInGrid())
 
 
 	def _connect_help(self, DADDY):
@@ -1250,7 +1249,7 @@ class Form(_FormBase):
 			self.gui.rb_dialogueNo.setChecked(True)
 		# 545454231
 
-		self._load_shotgroup(sourcedata[0], self.gui.shot_group)
+		self.shotGroup.setText(sourcedata[0])
 		self.gui.layers_to_shoot.load(ent['id'])
 
 		brk = sourcedata[0]['sm_breakdown_status']
@@ -1276,26 +1275,6 @@ class Form(_FormBase):
 			if rgb==(1,1,1):
 				rgb = COLORS[color][1]
 			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
-
-
-	def _load_shotgroup(self, shot, widget):
-		"""Put this in a thread
-		Set the text in the shotgroup field"""
-		from qshot.sql.helpers import execute
-		if shot['shotgroup_id']:
-			collection = execute(
-		        ("SELECT id, code, name FROM Shotgroup "
-		         "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
-		        scoped_session = True)
-			if collection:
-				widget.setText(collection[0]['name'])
-				return
-		widget.setText('')
-
-
-	def load_shotgroup(self):
-		if RELOAD: reload(scratch)
-		scratch.Form__load_shotgroup(self)
 
 
 	def clear(self, save=False):
@@ -1353,10 +1332,6 @@ class Form(_FormBase):
 			field.setTextCursor(tc)
 
 		field.setFocus()
-
-	def	show_shot_group_dialog(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.Form__show_shot_group_dialog(self)
 
 	if COPY_SOLAN_DATA_BUTTON:
 		def _copy_solan_data(self, *x):
