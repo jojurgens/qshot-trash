@@ -20,23 +20,6 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
-##def tagsstr_setValue(self, text, blockSignals):
-##	if not text:
-##		self._defaultValue = ''
-##		return ''
-##	tags = [t.strip() for t in text.split(',') if t]
-##	return ', '.join(tags)
-##	self._defaultValue_raw = text
-##	img = '<img src=":/icons/transparent.png" width=5>'
-##	span1 = ('<span style="background-color: lightBlue; '
-##	         'color:black;"><img src=":/icons/transparent.png" width=3>')
-##	span2 = '<img src=":/icons/transparent.png" width=3></span>'
-##	text = img.join(['%s%s%s' % (span1, tag, span2) for tag in tags])
-##	text += '<img src=":/icons/transparent.png" width=5>'
-##	self._defaultValue = text
-##	return text
-
-
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
@@ -191,51 +174,6 @@ def set_taskcombo_value(combo, key, code):
 		else:
 			print 'task error!',code
 
-
-##def __is_enabled(widget):
-##	LOG('')
-##	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
-##		return widget.isEnabled()
-##	return widget.isEnabled()
-##
-##def ___get_values(self):
-##	LOG('')
-##	values = {}
-##	fields = self.widgets()
-####	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-####                  if name.startswith('f_'))
-####	radiobuttons = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-####                  if name.startswith('rb_'))
-##
-##	for name, widget in fields.items():
-##		if is_enabled(widget):
-##			values[name] = qth.getValue(widget)
-### 23093939
-##
-##	cleaned = {}
-##	for k, v in values.items():
-##		if v=='multiple values':
-##			continue
-##
-##		if isinstance(fields[k], QtGui.QCheckBox)\
-##			and 'multiple values' in fields[k].text():
-##			continue
-##
-##		if self.initial_values and self.initial_values[0].get(k) == v:
-##			continue
-##
-##		if v==-1: # no_value break
-##			'no_value break'
-##		if v in (-1, '', qshot.NO_VALUE):
-##			v = None
-##
-##		cleaned[k] = v
-##
-##	if self.page_type=='Project' and 'fps' in cleaned:
-##		cleaned['fps'] = int(cleaned['fps'])
-##
-##	cleaned['id'] = qth.getValue(self.gui.f_id) # use current entity
-##	return cleaned
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):

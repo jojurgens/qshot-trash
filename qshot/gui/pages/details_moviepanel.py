@@ -1,14 +1,19 @@
 import qshot
 from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
 from qshot.qt import QtWebKit
+import qshot.qt.qthelpers as qth
 from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 class WebView(QtWebKit.QWebView):
+	__debug = register_logger(_LOGNAME+'.WebView').debug
 
 	def __init__(self, parent):
 		super(WebView, self).__init__(parent)
+		self.__debug('')
 		self.DICT = self.__dict__
 		self.setUrl(Qc.QUrl(''))
 		self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
@@ -19,6 +24,7 @@ class WebView(QtWebKit.QWebView):
 
 
 	def linkToFormHack(self, detailsPanel):
+		self.__debug('')
 		self.PANEL = detailsPanel
 		self.gui = detailsPanel.gui
 		self.projectname = detailsPanel.projectname
@@ -27,8 +33,7 @@ class WebView(QtWebKit.QWebView):
 
 
 	def set_webview(self, movie_path='', resize_only=False, size=None):#, width=720, height=405):
-		#LOG('')
-		#parent_widget.setStyleSheet('')
+		self.__debug('')
 		if size is None:
 			size = self.PANEL.get_preview_area_size()
 
@@ -52,9 +57,9 @@ class WebView(QtWebKit.QWebView):
 			args['starttime'] = ''
 			if not 'solan' in movie_path and 'solan2' not in movie_path:
 				args['starttime'] = 'STARTTIME=00:00:00:02'
-			# #444444
+
 			html = """
-		    <body bgcolor="green" padding=0 border=0 margin=0>
+		    <body bgcolor="#444444" padding=0 border=0 margin=0>
 		    <embed src="file:///{movie_path}"
 		           width="{width}" height="{height}"
 		           scale=tofit
@@ -65,7 +70,7 @@ class WebView(QtWebKit.QWebView):
 		           showlogo=false
 		           margin=0
 		           padding=0
-		           BGCOLOR = green
+		           BGCOLOR = #444444
 		           autoplay={auto_play}></embed><br> {width} {height}
 		    </body></html>""".format(**args)
 			self._currentMovie = movie_path # wheres this supposed to be set?
@@ -77,7 +82,7 @@ class WebView(QtWebKit.QWebView):
 
 
 	def load(self, rows):
-		#LOG('')
+		self.__debug('')
 		change_movie = False
 		if self.PANEL.CONFIG['has_webview']:
 			# this is same codeas in set+webview. Clean up after schema refactor
@@ -124,19 +129,16 @@ class WebView(QtWebKit.QWebView):
 # FilmStrip/Thumbnail methods. Thios needs some refactor real bad
 
 class ThumbnailController(object):
+	__debug = register_logger(_LOGNAME+'.ThumbnailController').debug
+
 	def __init__(self, panel):
+		self.__debug('')
 		self.panel = panel
 
 	def show(self):
+		self.__debug('')
 		panel = self.panel
-		#self.__debug('DetailsTab.show_webview')
 		panel.gui.webView.hide()
-		#panel.gui.thumbSucker23.resize(QtCore.QSize(panel.gui.thumbSucker23.width(),
-		#                                           panel.gui.webView.height()))
-		#panel.gui.thumbSucker23.setMinimumHeight(h)
-		#if panel.initial_values:
-		#	panel._set_filmstrip(panel.initial_values[0])
-		#if hasattr(panel.gui, 'thumbSucker23'):
 		panel.gui.thumbnailContainer.show()
 		if hasattr(panel.gui.thumbSucker23, 'initialShowHack'):
 			panel.gui.thumbSucker23.fitHeight()
@@ -145,14 +147,10 @@ class ThumbnailController(object):
 			panel.gui.thumbSucker23.fitHeight()
 
 		panel.gui.thumbSucker23.initialShowHack = True
-##		if panel.initial_values:
-##			panel._set_filmstrip(panel.initial_values[0])
-##		else:
-##			print 'no filmstrip'
 		panel.gui.webView.setHtml('')
 
 	def setThumbnail(self, entity):
-		#self.__debug('')
+		self.__debug('')
 		panel = self.panel
 		entity = entity or panel.current_entity
 		#if hasattr(panel.gui, 'thumbSucker'):
@@ -228,3 +226,66 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 
 	#print 'web ',width, height
 	return width, height, resized
+
+
+
+
+
+
+
+class QuicktimeSettingsMenu(QtGui.QMenu):
+	change_preview_size = QtCore.pyqtSignal(str)
+
+	def __init__(self, parent, config_global):
+		super(QuicktimeSettingsMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self._config = config_global['playback'].get('quicktime', {})
+		actionGroup = QtGui.QActionGroup(self)
+		actionGroup.setExclusive(True)
+
+		self._add_action('Play in Rv',            'play_with_rv', actionGroup)
+		self._add_action('Play Quicktime movies', 'play_with_quicktime', actionGroup)
+		self.addSeparator()
+		self._add_action('Auto Load Quicktimes',  'auto_load')
+		self._add_action('Auto Play Quicktimes',  'auto_play')
+		self._add_action('Loop Playback',         'loop')
+		self._add_action('Play Audio',            'play_audio')
+		self.addSeparator()
+
+		size_actionGroup = QtGui.QActionGroup(self)
+		size_actionGroup.setExclusive(True)
+##		print 'size_tiny', self._config['size_tiny']
+##		print 'size_small', self._config['size_small']
+##		print 'size_auto', self._config['size_auto']
+		self._config.setdefault('size_tiny', False)
+		self._config.setdefault('size_small', False)
+		self._config.setdefault('size_auto', True)
+		if (self._config['size_tiny'] + self._config['size_small']
+		    + self._config['size_auto']) > 1:
+			self._config['size_tiny'] = False
+			self._config['size_small'] = False
+			self._config['size_auto'] = True
+
+
+		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
+		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
+		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
+
+		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
+		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
+		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
+
+	def _add_action(self, label, key, action_group=None):
+		def set_value(key, value):
+			self._config[key] = value
+			print self._config
+
+		action = qth.makeAction(self, label,
+		                        lambda x: set_value(key, x),
+		                        checkable=True,
+		                        checked=self._config.get(key, False))
+		#self.actions[rv_options_key] = action
+		if action_group:
+			action_group.addAction(action)
+		self.addAction(action)
+		return action

@@ -116,8 +116,8 @@ class Details(QtGui.QWidget):
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(self)
 
-		self.gui.quicktimeMenu = QuicktimeSettingsMenu(self,
-		                                               self.DADDY.config_global)
+		self.gui.quicktimeMenu = \
+		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
 		self.gui.webView.linkToFormHack(self)
@@ -607,38 +607,6 @@ class _FormBase(object):
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
 
-##	def show_shot_completer(self, parent):
-##		if not self.shotCompleter:
-##			import qshot.qt.omnibar.omnibar_shots as omshots
-##
-##			loader = omshots.DataLoader()
-##			sm = self.shotCompleter = omshots.ShotOmnibar(None, loader)
-##
-##			sm.setMaximumSize(QtCore.QSize(200,25))
-##			sm.setMinimumSize(QtCore.QSize(200,25))
-##			sm._view.setMinimumWidth(250)
-##			sm._view.setMaximumHeight(250)
-##			print 'Built shotCompleter', sm
-##		self.shotCompleter.show()
-##		self.shotCompleter.setFocus()
-##		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-##		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-##		#self.shotCompleter.move(10,10)
-##		point = QtGui.QCursor.pos()
-##		self.shotCompleter.move(point.x()-10, point.y()+10)
-##
-##		def onSomethingSelected(x):
-##			if not x:
-##				return
-##			text = parent.text().split(' ')
-##			text.append(x['code'])
-##			text = ' '.join(sorted(set(text)))
-##			parent.setText(text)
-##		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
-##		#print 'sm move', self.shotCompleter.pos()
-##		#self.shotCompleter.raise_()
-
-
 	def widgets(self):
 		return dict((name[2:], widget) \
 		            for name, widget in self.gui.__dict__.items() \
@@ -1032,7 +1000,6 @@ class Form(_FormBase):
 		self._connect_help(DADDY)
 		self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(DADDY)
-		self._set_widget_stylesheets()
 		self._connect_puppet_widgets()
 
 		self.gui.button_showShotGroup.clicked.connect(
@@ -1114,31 +1081,6 @@ class Form(_FormBase):
 		                           scratch.save(DADDY, w, 'has_dialogue', v))
 
 
-	def _set_widget_stylesheets(self):
-		return
-##		for name, widget in self.widgets().items():
-##			try:
-##				widget.setFrame(QtGui.QFrame.NoFrame)
-##			except:
-##				pass
-##			if isinstance(widget, (QtGui.QComboBox,
-##			                       QtGui.QTextEdit,
-##			                       QtGui.QLineEdit,
-##			                       QtGui.QListWidget)):
-##				palette = widget.palette()
-##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-##				brush.setStyle(QtCore.Qt.SolidPattern)
-##				palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
-##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-##				brush.setStyle(QtCore.Qt.SolidPattern)
-##				palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
-##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-##				brush.setStyle(QtCore.Qt.SolidPattern)
-##				palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
-##				widget.setPalette(palette)
-##				print 'PALETTE',name
-
-
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
 			if name.startswith('add_puppet_'):
@@ -1213,10 +1155,6 @@ class Form(_FormBase):
 		# Refresh gui and end busyCursor before loading webView.
 		# It feels faster
 		self.DADDY.setCursor(Qt.ArrowCursor)
-
-	##	if hasattr(self.DADDY, 'GRID') and not self.DADDY._standalone:
-	##		LOG('call _load_shot_grid')
-	##		self.DADDY._load_shot_grid(sourcedata)
 
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)
@@ -1326,64 +1264,6 @@ class Form(_FormBase):
 	def clear_data(self, *x):
 		if RELOAD: reload(scratch)
 		scratch.Form__clear_data(self)
-
-
-
-class QuicktimeSettingsMenu(QtGui.QMenu):
-	change_preview_size = QtCore.pyqtSignal(str)
-	def __init__(self, parent, config_global):
-		super(QuicktimeSettingsMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self._config = config_global['playback'].get('quicktime', {})
-		actionGroup = QtGui.QActionGroup(self)
-		actionGroup.setExclusive(True)
-
-		self._add_action('Play in Rv',            'play_with_rv', actionGroup)
-		self._add_action('Play Quicktime movies', 'play_with_quicktime', actionGroup)
-		self.addSeparator()
-		self._add_action('Auto Load Quicktimes',  'auto_load')
-		self._add_action('Auto Play Quicktimes',  'auto_play')
-		self._add_action('Loop Playback',         'loop')
-		self._add_action('Play Audio',            'play_audio')
-		self.addSeparator()
-
-		size_actionGroup = QtGui.QActionGroup(self)
-		size_actionGroup.setExclusive(True)
-##		print 'size_tiny', self._config['size_tiny']
-##		print 'size_small', self._config['size_small']
-##		print 'size_auto', self._config['size_auto']
-		self._config.setdefault('size_tiny', False)
-		self._config.setdefault('size_small', False)
-		self._config.setdefault('size_auto', True)
-		if (self._config['size_tiny'] + self._config['size_small']
-		    + self._config['size_auto']) > 1:
-			self._config['size_tiny'] = False
-			self._config['size_small'] = False
-			self._config['size_auto'] = True
-
-
-		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
-		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
-		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
-
-		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
-		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
-		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
-
-	def _add_action(self, label, key, action_group=None):
-		def set_value(key, value):
-			self._config[key] = value
-			print self._config
-
-		action = qth.makeAction(self, label,
-		                        lambda x: set_value(key, x),
-		                        checkable=True,
-		                        checked=self._config.get(key, False))
-		#self.actions[rv_options_key] = action
-		if action_group:
-			action_group.addAction(action)
-		self.addAction(action)
-		return action
 
 
 
