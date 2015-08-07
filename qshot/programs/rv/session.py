@@ -251,24 +251,11 @@ def _do_cut(cut, options, i, rvio=False):
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
 
-<<<<<<< HEAD
-	if 'qshot-dev' in __file__:
-		reload(overlay_hud)
-	if '_entity' in cut or '_version' in cut:
-		huds = overlay_hud.Huds(cut, options)
-		cut.update(huds.text)
-	else:
-		# probably from MovieDrop
-		cut.update({'metadata':'', 'hud_bottom_left':'','hud_bottom_right':''})
-=======
-	if rvio:
+	if rvio or ('_entity' in cut and '_version' in cut):
 		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
 	else:
-		if 'qshot-dev' in __file__:
-			reload(overlay_hud)
 		huds = overlay_hud.Huds(cut, options)
 		cut.update(huds.text)
->>>>>>> 2_3_3
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
