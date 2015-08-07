@@ -2745,7 +2745,7 @@ p, li { white-space: pre-wrap; }
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string/>
+                  <string>  </string>
                  </property>
                  <property name="icon">
                   <iconset>
@@ -2941,39 +2941,6 @@ p, li { white-space: pre-wrap; }
                 </property>
                 <property name="styleSheet">
                  <string notr="true">background-color: rgb(0, 255, 0);</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QWebView" name="webViewXXX">
-                <property name="minimumSize">
-                 <size>
-                  <width>300</width>
-                  <height>200</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>720</width>
-                  <height>405</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="toolTip">
-                 <string>old QWebView</string>
-                </property>
-                <property name="statusTip">
-                 <string>old QWebView</string>
-                </property>
-                <property name="styleSheet">
-                 <string/>
-                </property>
-                <property name="url">
-                 <url>
-                  <string>file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/ui/images/q013.0_s009.0_thumbnail_720.jpg</string>
-                 </url>
                 </property>
                </widget>
               </item>
@@ -3452,11 +3419,6 @@ QPushButton::pressed {
   </action>
  </widget>
  <customwidgets>
-  <customwidget>
-   <class>QWebView</class>
-   <extends>QWidget</extends>
-   <header>QtWebKit/QWebView</header>
-  </customwidget>
   <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>

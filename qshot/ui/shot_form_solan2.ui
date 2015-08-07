@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1164</width>
-    <height>845</height>
+    <height>842</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -49,7 +49,7 @@
         <x>0</x>
         <y>0</y>
         <width>1153</width>
-        <height>825</height>
+        <height>822</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -824,7 +824,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>733</height>
+               <height>730</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -1054,7 +1054,7 @@ p, li { white-space: pre-wrap; }
                           <item>
                            <widget class="QLabel" name="label_6">
                             <property name="text">
-                             <string>Dialogue</string>
+                             <string>Dialogue: </string>
                             </property>
                            </widget>
                           </item>
@@ -2463,7 +2463,7 @@ p, li { white-space: pre-wrap; }
                         <x>0</x>
                         <y>0</y>
                         <width>364</width>
-                        <height>259</height>
+                        <height>257</height>
                        </rect>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout">
@@ -3658,7 +3658,7 @@ p, li { white-space: pre-wrap; }
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string/>
+                  <string>  </string>
                  </property>
                  <property name="icon">
                   <iconset>
@@ -3776,7 +3776,7 @@ p, li { white-space: pre-wrap; }
                <x>0</x>
                <y>0</y>
                <width>544</width>
-               <height>692</height>
+               <height>689</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -3857,29 +3857,15 @@ p, li { white-space: pre-wrap; }
                </widget>
               </item>
               <item>
-               <widget class="QWebView" name="webView">
-                <property name="minimumSize">
-                 <size>
-                  <width>300</width>
-                  <height>200</height>
-                 </size>
+               <widget class="WebView" name="webView" native="true">
+                <property name="toolTip">
+                 <string>webView</string>
                 </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>720</width>
-                  <height>405</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
+                <property name="statusTip">
+                 <string>webView</string>
                 </property>
                 <property name="styleSheet">
-                 <string/>
-                </property>
-                <property name="url">
-                 <url>
-                  <string>file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/ui/images/q013.0_s009.0_thumbnail_720.jpg</string>
-                 </url>
+                 <string notr="true">background-color: rgb(0, 255, 0);</string>
                 </property>
                </widget>
               </item>
@@ -4104,11 +4090,6 @@ QPushButton::pressed {
  </widget>
  <customwidgets>
   <customwidget>
-   <class>QWebView</class>
-   <extends>QWidget</extends>
-   <header>QtWebKit/QWebView</header>
-  </customwidget>
-  <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
    <header>qshot.qt.widgets.filmstrip</header>
@@ -4142,6 +4123,12 @@ QPushButton::pressed {
    <class>TagWidget</class>
    <extends>QListWidget</extends>
    <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>WebView</class>
+   <extends>QWidget</extends>
+   <header>qshot.gui.pages.details_moviepanel</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <tabstops>
