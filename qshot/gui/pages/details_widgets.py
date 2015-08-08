@@ -1,8 +1,10 @@
 """
 http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 """
-from qshot.qt import Qg, Qc, Qt
+from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
+import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -708,6 +710,93 @@ class ShotGroup(object):
 			form.DADDY.set_entity(entity[0], force=True)
 
 
+import qshot.gui.menus
+class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
+
+	def add_items(self):
+		self.add_items()
+		self.addSeparator()
+		super(AssetContextMenu, self).add_items_first()
+		super(AssetContextMenu, self).add_items_last()
+
+	def add_items(self):
+		code = self.first.columnConfig.code
+	##	if code=='sm_puppet':
+	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
+	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
+
+		if code=='location':
+			#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
+			for entry in self.pconfig.SETS:
+				callback = lambda x, value=entry:\
+			        self.save_MULTI_SHITBANG('location', value)
+				self.makeAction(entry, callback)
+
+	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
+	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
+	##			self.makeAction(x['code'], self.save_multi_shit)
+
+		if code =='time_of_day':
+			for entry in self.pconfig.TIME_OF_DAY:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('time_of_day', value)
+				self.makeAction(entry, callback)
+
+		if code =='lut':# 2.37 pushCrop
+			LUT = ['Interior', 'Exterior', 'Night']
+			for entry in LUT:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('lut', value)
+				self.makeAction(entry, callback)
+
+		if code =='sm_breakdown_status':
+			for value in qshot.KNUTSEN_FIX_SHOT:
+				callback = lambda x, value=value: \
+			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+				self.makeAction(value, callback)
+
+		if code =='sm_mattepaint':
+			for entry in self.pconfig.MATTEPAINT:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
+				self.makeAction(entry, callback)
+
+		self.addSeparator()
+		self.makeAction('Clear', callback = \
+	                    lambda *x: self.save_MULTI_SHITBANG(code, None))
+		self.addSeparator()
+
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
+
+	def save_MULTI_SHITBANG(self, colname, value):
+		ids = [x.sourcedata['id'] for x in self.selected]
+		self.signal_command.emit('save_multiple', {'colname':colname,
+		                                           'ids':ids,
+		                                           'value':value})
+
+
+
+class EditMenu(QtGui.QMenu):
+	command = QtCore.pyqtSignal(str)
+
+	def __init__(self, parent):
+		super(EditMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+
+		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
+		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
+		qth.makeAction(self, 'Clear Form',     lambda x: self.command.emit('clear'))
+		self.addSeparator()
+		qth.makeAction(self, 'Create Shot',    lambda x: self.command.emit('delete'))
+		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
+		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
+		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
+
+
+
 if __name__ == "__main__":
 	app = Qg.QApplication([])
 	te = CompletionTextEdit()
@@ -717,3 +806,4 @@ if __name__ == "__main__":
 	              'Any tags that don\'t exist will be added automatically.')
 	te.show()
 	app.exec_()
+

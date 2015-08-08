@@ -115,7 +115,7 @@
                   <number>0</number>
                  </property>
                  <property name="bottomMargin">
-                  <number>7</number>
+                  <number>10</number>
                  </property>
                  <item>
                   <widget class="QLabel" name="f_code">
@@ -212,50 +212,6 @@
                   </spacer>
                  </item>
                  <item>
-                  <widget class="QPushButton" name="button_create_take_2">
-                   <property name="minimumSize">
-                    <size>
-                     <width>80</width>
-                     <height>30</height>
-                    </size>
-                   </property>
-                   <property name="maximumSize">
-                    <size>
-                     <width>80</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="styleSheet">
-                    <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: #4479BA;
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::pressed {
-    background: yellow;
-	color: black;
- }</string>
-                   </property>
-                   <property name="text">
-                    <string>Shot</string>
-                   </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>../../icons/icons/actions/config.png</normaloff>../../icons/icons/actions/config.png</iconset>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
                   <widget class="QPushButton" name="button_create_take">
                    <property name="minimumSize">
                     <size>
@@ -276,19 +232,23 @@ QPushButton::pressed {
                     <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: #4479BA;
+    background: rgb(69,121,186);	/*#4479BA*/
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
-	color: black;
+    background:  rgb(90,158,242); /*5a9ef2*/
  }
 QPushButton::pressed {
-    background: yellow;
-	color: black;
- }</string>
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
                    </property>
                    <property name="text">
                     <string> QTake</string>
@@ -296,6 +256,102 @@ QPushButton::pressed {
                    <property name="icon">
                     <iconset>
                      <normaloff>../../icons/icons/film/camera_negative.png</normaloff>../../icons/icons/film/camera_negative.png</iconset>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="button_shot">
+                   <property name="minimumSize">
+                    <size>
+                     <width>80</width>
+                     <height>30</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>80</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(69,121,186);	/*#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background:  rgb(90,158,242); /*5a9ef2*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Shot  </string>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>../../icons/shotgun/entities/icon_Shot.png</normaloff>../../icons/shotgun/entities/icon_Shot.png</iconset>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="button_edit">
+                   <property name="minimumSize">
+                    <size>
+                     <width>80</width>
+                     <height>30</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>65</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(69,121,186);	/*#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background:  rgb(90,158,242); /*5a9ef2*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Edit  </string>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>../../icons/icons/actions/config.png</normaloff>../../icons/icons/actions/config.png</iconset>
                    </property>
                   </widget>
                  </item>
@@ -1081,7 +1137,7 @@ p, li { white-space: pre-wrap; }
                            <item>
                             <widget class="QLabel" name="label_6">
                              <property name="text">
-                              <string>Dialogue</string>
+                              <string>Dialogue: </string>
                              </property>
                             </widget>
                            </item>
@@ -1992,6 +2048,13 @@ p, li { white-space: pre-wrap; }
                         </layout>
                        </item>
                        <item>
+                        <widget class="Line" name="line">
+                         <property name="orientation">
+                          <enum>Qt::Horizontal</enum>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
                         <layout class="QHBoxLayout" name="horizontalLayout_12">
                          <item>
                           <layout class="QVBoxLayout" name="verticalLayout_8">
@@ -2745,7 +2808,7 @@ p, li { white-space: pre-wrap; }
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string>  </string>
+                  <string/>
                  </property>
                  <property name="icon">
                   <iconset>
@@ -2986,6 +3049,247 @@ p, li { white-space: pre-wrap; }
            </widget>
           </item>
           <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_13">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="placeholder_shot_tab">
+              <property name="text">
+               <string>tab_shot</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="debugLabel">
+              <property name="text">
+               <string>debugLabel</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="f_id">
+              <property name="maximumSize">
+               <size>
+                <width>66</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="palette">
+               <palette>
+                <active>
+                 <colorrole role="Button">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Base">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Window">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                </active>
+                <inactive>
+                 <colorrole role="Button">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Base">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Window">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                </inactive>
+                <disabled>
+                 <colorrole role="Button">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Base">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Window">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                </disabled>
+               </palette>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
+              <property name="locale">
+               <locale language="English" country="UnitedStates"/>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+              <property name="readOnly">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="LineEdit" name="f_sm_breakdown_status">
+              <property name="maximumSize">
+               <size>
+                <width>60</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="palette">
+               <palette>
+                <active>
+                 <colorrole role="Button">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Base">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Window">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                </active>
+                <inactive>
+                 <colorrole role="Button">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Base">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Window">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                </inactive>
+                <disabled>
+                 <colorrole role="Button">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Base">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                 <colorrole role="Window">
+                  <brush brushstyle="SolidPattern">
+                   <color alpha="255">
+                    <red>80</red>
+                    <green>80</green>
+                    <blue>80</blue>
+                   </color>
+                  </brush>
+                 </colorrole>
+                </disabled>
+               </palette>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
            <widget class="QWidget" name="widget_3" native="true">
             <layout class="QVBoxLayout" name="verticalLayout_15">
              <property name="margin">
@@ -3154,247 +3458,6 @@ QPushButton::pressed {
                   </size>
                  </property>
                 </spacer>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_13">
-               <property name="spacing">
-                <number>0</number>
-               </property>
-               <item>
-                <widget class="QLabel" name="placeholder_shot_tab">
-                 <property name="text">
-                  <string>tab_shot</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QLabel" name="debugLabel">
-                 <property name="text">
-                  <string>debugLabel</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QLineEdit" name="f_id">
-                 <property name="maximumSize">
-                  <size>
-                   <width>66</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="palette">
-                  <palette>
-                   <active>
-                    <colorrole role="Button">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Base">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Window">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                   </active>
-                   <inactive>
-                    <colorrole role="Button">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Base">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Window">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                   </inactive>
-                   <disabled>
-                    <colorrole role="Button">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Base">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Window">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                   </disabled>
-                  </palette>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="locale">
-                  <locale language="English" country="UnitedStates"/>
-                 </property>
-                 <property name="frame">
-                  <bool>false</bool>
-                 </property>
-                 <property name="readOnly">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="LineEdit" name="f_sm_breakdown_status">
-                 <property name="maximumSize">
-                  <size>
-                   <width>60</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="palette">
-                  <palette>
-                   <active>
-                    <colorrole role="Button">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Base">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Window">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                   </active>
-                   <inactive>
-                    <colorrole role="Button">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Base">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Window">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                   </inactive>
-                   <disabled>
-                    <colorrole role="Button">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Base">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                    <colorrole role="Window">
-                     <brush brushstyle="SolidPattern">
-                      <color alpha="255">
-                       <red>80</red>
-                       <green>80</green>
-                       <blue>80</blue>
-                      </color>
-                     </brush>
-                    </colorrole>
-                   </disabled>
-                  </palette>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="frame">
-                  <bool>false</bool>
-                 </property>
-                </widget>
                </item>
               </layout>
              </item>

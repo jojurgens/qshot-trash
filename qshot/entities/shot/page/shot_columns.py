@@ -268,7 +268,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.setToolTip()
 
 		if SOLAN:# and 'jj' in __file__:
-			import qshot.gui.pages.details as det
+			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'location':        det.AssetContextMenu ,
@@ -285,7 +285,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
 
 		elif 'knutsen' in projectname:
-			import qshot.gui.pages.details as det
+			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 			    'sm_breakdown_status': det.AssetContextMenu
 	        }

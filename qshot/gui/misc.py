@@ -608,12 +608,12 @@ class DebugMenu(QtGui.QMenu):
 		submenu.addSeparator()
 
 
-		qth.makeAction(submenu, 'Resize 1280x1024',
-	                lambda x: parent.resize_window(1280,1024))
-		qth.makeAction(submenu, 'Resize 1366x768',
-	                lambda x: parent.resize_window(1366,768))
-		qth.makeAction(submenu, 'Resize 1680x1050',
-	                lambda x: parent.resize_window(1680,1050))
+		qth.makeAction(submenu, 'Resize 1280x994',
+	                lambda x: parent.resize_window(1280,994))
+		qth.makeAction(submenu, 'Resize 1366x738',
+	                lambda x: parent.resize_window(1366,738))
+		qth.makeAction(submenu, 'Resize 1680x1000',
+	                lambda x: parent.resize_window(1680,1000))
 
 def wingDebug():
 	if not any(['Wing IDE' in p for p in sys.path]):

@@ -228,11 +228,6 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 	return width, height, resized
 
 
-
-
-
-
-
 class QuicktimeSettingsMenu(QtGui.QMenu):
 	change_preview_size = QtCore.pyqtSignal(str)
 
@@ -289,3 +284,18 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 			action_group.addAction(action)
 		self.addAction(action)
 		return action
+
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	butt = QtGui.QPushButton('pikk')
+##	menu = QuicktimeSettingsMenu(None, {'playback':{'quicktime': {
+##			    'play_with_rv': False,
+##			    'play_with_quicktime': True,
+##			    'auto_load': False,
+##			    'auto_play': False,
+##			    'loop': False
+##		}}})
+##	butt.setMenu(menu)
+##	butt.show()
+##	app.exec_()
+##

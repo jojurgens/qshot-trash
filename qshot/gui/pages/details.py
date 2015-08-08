@@ -240,7 +240,7 @@ class Details(QtGui.QWidget):
 			layout.addLayout(self.gui.grid_mainLayout)
 		else:
 			#self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
-			self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
+			self.DADDY.sidebar.mainLayout.insertWidget(2, self.entity_page.GRID.CONTROLLER.VIEW)
 			self.DADDY.sidebar.mainLayout.setContentsMargins(20,10,0,0)# ltrb
 			self.DADDY.sidebar.mainLayout.setSpacing(10)
 			self.DADDY.sidebar.accordion_widget.hide()
@@ -898,7 +898,7 @@ class Form(_FormBase):
 			if COPY_SOLAN_DATA_BUTTON:
 				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
 			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
-			self.gui.breakdown_clear.clicked[bool].connect(self.clear_data)
+			self.gui.breakdown_clear.clicked[bool].connect(self.clearForm)
 			self.gui.button_create_take.setVisible(False)
 
 			for thing in ('same','reject','missing'):
@@ -909,7 +909,6 @@ class Form(_FormBase):
 			for thing in ('clear','same','reject','missing','copy'):
 				getattr(self.gui, 'breakdown_'+thing).setVisible(False)
 			self.gui.button_create_take.setVisible(True)
-			self.gui.button_create_take.setMinimumWidth(100)
 			self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
 		self.gui.f_title.setFocus()
@@ -957,6 +956,12 @@ class Form(_FormBase):
 			self.gui.shitScroll.hide()
 
 		self.shotGroup = details_widgets.ShotGroup(self)
+
+		self.editMenu = details_widgets.EditMenu(self.DADDY)
+		self.gui.button_edit.setMenu(self.editMenu)
+
+		self.shotMenu = details_widgets.EditMenu(self.DADDY)
+		self.gui.button_shot.setMenu(self.editMenu)
 
 
 	def _fill_combos(self):
@@ -1261,91 +1266,38 @@ class Form(_FormBase):
 			scratch.Form_copy_solan_data(self)
 
 
-	def clear_data(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.Form__clear_data(self)
+	def clearForm(self, *x): # carl only
+		for ent in self.DADDY.GRID.views().getSelected():
+			ent = ent.sourcedata
+			id   = ent['id']
+			code = ent['code']
+			from qshot.sql.model import Shot
+			this = Shot.find_one(Shot.id==id)
+			#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
 
+			for key in this.columns():
+				if key in ('sm_match', 'sm_anm_cuts'):
+					continue
+				if key.startswith('sm_'):
+					this[key] = ''
+				elif key.startswith('vfx_'):
+					this[key] = False
 
+			this.title = ''
+			this.time_of_day = ''
+			this.location = ''
+			this.has_dialogue = None
 
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	butt = QtGui.QPushButton('pikk')
-##	menu = QuicktimeSettingsMenu(None, {'playback':{'quicktime': {
-##			    'play_with_rv': False,
-##			    'play_with_quicktime': True,
-##			    'auto_load': False,
-##			    'auto_play': False,
-##			    'loop': False
-##		}}})
-##	butt.setMenu(menu)
-##	butt.show()
-##	app.exec_()
+		Shot.commit()
 
+		self.clear()
+		self.DADDY.current_entity = None
+		self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+		self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+			                                          emit_selection_changed=True)
+		current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+			              if e['id']==this.id][0]
+		self.DADDY.set_entity(current_entity, force=True)
+		self.gui.f_title.setFocus()
 
-
-import qshot.gui.menus
-class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	def add_items(self):
-		self.add_items()
-		self.addSeparator()
-		super(AssetContextMenu, self).add_items_first()
-		super(AssetContextMenu, self).add_items_last()
-
-	def add_items(self):
-		code = self.first.columnConfig.code
-	##	if code=='sm_puppet':
-	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
-	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
-
-		if code=='location':
-			#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
-			for entry in self.pconfig.SETS:
-				callback = lambda x, value=entry:\
-			        self.save_MULTI_SHITBANG('location', value)
-				self.makeAction(entry, callback)
-
-	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
-	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
-	##			self.makeAction(x['code'], self.save_multi_shit)
-
-		if code =='time_of_day':
-			for entry in self.pconfig.TIME_OF_DAY:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('time_of_day', value)
-				self.makeAction(entry, callback)
-
-		if code =='lut':# 2.37 pushCrop
-			LUT = ['Interior', 'Exterior', 'Night']
-			for entry in LUT:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('lut', value)
-				self.makeAction(entry, callback)
-
-		if code =='sm_breakdown_status':
-			for value in qshot.KNUTSEN_FIX_SHOT:
-				callback = lambda x, value=value: \
-			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
-				self.makeAction(value, callback)
-
-		if code =='sm_mattepaint':
-			for entry in self.pconfig.MATTEPAINT:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
-				self.makeAction(entry, callback)
-
-		self.addSeparator()
-		self.makeAction('Clear', callback = \
-	                    lambda *x: self.save_MULTI_SHITBANG(code, None))
-		self.addSeparator()
-
-	def add_items_first(self):
-		pass
-	def add_items_last(self):
-		pass
-
-	def save_MULTI_SHITBANG(self, colname, value):
-		ids = [x.sourcedata['id'] for x in self.selected]
-		self.signal_command.emit('save_multiple', {'colname':colname,
-		                                           'ids':ids,
-		                                           'value':value})
+		self.form._set_breakdown_status_buttons(False, False, False)

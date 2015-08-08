@@ -404,45 +404,6 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 	self.gui.f_title.setFocus()
 
 
-def Form__clear_data(self):
-	for ent in self.DADDY.GRID.views().getSelected():
-		ent = ent.sourcedata
-		id   = ent['id']
-		code = ent['code']
-		from qshot.sql.model import Shot
-		this = Shot.find_one(Shot.id==id)
-		#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
-
-		for key in this.columns():
-			if key in ('sm_match', 'sm_anm_cuts'):
-				continue
-			if key.startswith('sm_'):
-				this[key] = ''
-			elif key.startswith('vfx_'):
-				this[key] = False
-
-		this.title = ''
-		this.time_of_day = ''
-		this.location = ''
-		this.has_dialogue = None
-
-	Shot.commit()
-
-	self.clear()
-	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
-	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
-                                                  emit_selection_changed=True)
-	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
-                      if e['id']==this.id][0]
-	self.DADDY.set_entity(current_entity, force=True)
-	self.gui.f_title.setFocus()
-
-	self.form._set_breakdown_status_buttons(False, False, False)
-
-
-
-
 
 
 def Form__set_shotgroup_field(self):
