@@ -229,11 +229,11 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self.__debug('_set_box_height end')
 
-	@qshot.catch_errors
 	def set_accordion_clearButton(self):
 		for code, box in self.boxes.items():
-			state = box.has_filters() # use dirty
-			self.accordions[code].setShowClearButton(state, repaint=True)
+			if hasattr(box, 'has_filters'):
+				state = box.has_filters() # use dirty
+				self.accordions[code].setShowClearButton(state, repaint=True)
 
 	@qshot.catch_errors
 	def apply_sidebar_settings(self):
