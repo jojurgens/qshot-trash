@@ -1611,7 +1611,7 @@ class Ui_Form(object):
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_notes (Alt+N)</span></p></body></html>", None))
 		self.label_2.setText(_translate("Form", "Animation", None))
-		self.label_6.setText(_translate("Form", "Dialogue", None))
+		self.label_6.setText(_translate("Form", "Dialogue: ", None))
 		self.rb_dialogueUnknown.setText(_translate("Form", "?", None))
 		self.rb_dialogueYes.setText(_translate("Form", "Yes", None))
 		self.rb_dialogueNo.setText(_translate("Form", "No", None))

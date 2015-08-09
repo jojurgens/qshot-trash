@@ -31,28 +31,22 @@ look = sdict(**{
 
         'header_subBar': 'background-color: rgb(43,43,43);', # 185
 
-        'header_buttons': ['''
+        'header_buttons': '''
                 QPushButton{color: rgb(66,66,66);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color: orange}
-                QPushButton:checked{color: rgb(255,255,255);
-                                    font-weight: bold}''',
-               '''
-                QPushButton{color: rgb(66,66,66);
-                            background-color: transparent;
-                            border-color: transparent;}
-                QPushButton:hover{color: orange}
-                QPushButton:checked{color: rgb(255,255,255);
-                                    font-weight: bold}'''][NO_CHROME],
+                QPushButton:checked{color: white;}''',
 
         'subheader_buttons': '''
-                QPushButton{color: rgb(180,180,180);
-                            background-color: transparent;
-                            border-color: transparent;}
-                QPushButton:hover{color:orange}
-                QPushButton:checked{color: rgb(230,230,230);
-                                    font-weight: bold}''',
+            QPushButton{color: rgb(180,180,180);
+                        background-color: transparent;
+                        padding-bottom: 0px;
+                        border-color: transparent;}
+            QPushButton:hover{color:orange}
+            QPushButton:checked{color: rgb(230,230,230);
+                        padding-bottom: 1px;
+                        font-weight: bold}''',
 
 ##        #'header':'background-color: rgb(62,62,62);',
 ##        'header_subBar':'background-color: rgb(40,40,40);',
