@@ -372,7 +372,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
 		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take', 'Movie'):
+		            'Cut', 'Take', 'Movie', 'Playlist'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
 ##			def set_page_w_project_fix(t):
 ##				project = self.project or self.config_global['initial_project']
