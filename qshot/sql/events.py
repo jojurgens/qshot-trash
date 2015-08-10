@@ -67,7 +67,7 @@ class EventLog(DeclarativeBase):
 	created_at     = sq.Column(sq.DateTime, nullable=True)
 	created_by     = sq.Column(sq.String(128), nullable=True)
 	meta           = sq.Column(sq.VARCHAR(2048))
-	entity_id      = sq.Column(sq.Integer, nullable=True)
+	entity_id      = sq.Column(sq.Integer, nullable=True, index=True)
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	from_shotgun   = sq.Column(sq.Boolean)
 

@@ -85,10 +85,10 @@ class Project(_b.EntityBase, DeclarativeBase):
 	#timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
 	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
 
-	path_root      = sq.Column(sq.Unicode(256), nullable=True) #uc
-	path_movie     = sq.Column(sq.Unicode(256), nullable=True) #uc
-	path_online    = sq.Column(sq.Unicode(256), nullable=True) #uc
-	path_offline   = sq.Column(sq.Unicode(256), nullable=True) #uc
+	path_root      = sq.Column(sq.Unicode(256), default='') #uc - nonull
+	path_movie     = sq.Column(sq.Unicode(256), default='') #uc - nonull
+	path_online    = sq.Column(sq.Unicode(256), default='') #uc - nonull
+	path_offline   = sq.Column(sq.Unicode(256), default='') #uc - nonull
 
 	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
 	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
@@ -352,7 +352,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	step           = sq.Column(sq.Unicode(16), nullable=True)
 	status         = sq.Column(sq.Unicode(16), nullable=True)
 	link_type      = sq.Column(sq.Unicode(32), nullable=True)
-	format         = sq.Column(sq.Unicode(8), nullable=True)
+	format         = sq.Column(sq.Unicode(16), nullable=True)
 	path           = sq.Column(sq.Unicode(256), nullable=True)
 	path_origin    = sq.Column(sq.Unicode(256), nullable=True)
 	file_created   = sq.Column(sq.DateTime, nullable=True)
@@ -514,19 +514,19 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256), nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
-	old_name    = sq.Column(sq.String(32), nullable=True)
+	#old_name    = sq.Column(sq.String(32), nullable=True)
 	_color      = sq.Column(sq.String(16), nullable=True)
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
-	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
+	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 	#status      = sq.Column(sq.String(64), nullable=True)
 	#priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	int_ext      = sq.Column(sq.String(64), nullable=True)
+	#int_ext      = sq.Column(sq.String(64), nullable=True)
 	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 	#movie_date  = sq.Column(sq.Date, nullable=True)
 	has_dialogue = sq.Column(sq.Boolean, nullable=True)
@@ -543,14 +543,14 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	rotate       = sq.Column(sq.Integer)
 	#published    = sq.Column(sq.String(128), nullable=True)
-	audio        = sq.Column(sq.String(128), nullable=True)
+	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	#rv_strings = sq.Column(sq.PickleType)
-	path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer
-	_thumbnail = sq.Column(sq.VARCHAR(2048))
+	# path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer - knerten onlyh
+	_thumbnail = sq.Column(sq.VARCHAR(1500))
 
 ##	sm_unit           = sq.Column(sq.Unicode(1111), nullable=True)
 ##	sm_shoot_date     = sq.Column(sq.Unicode(1111), nullable=True)
@@ -560,18 +560,18 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_exposures      = sq.Column(sq.Integer, nullable=True)
 	sm_take_count     = sq.Column(sq.Integer, nullable=True)
 
-	sm_passes         = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_notes          = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_anim           = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_set            = sq.Column(sq.Unicode(256),  nullable=True)
+	sm_passes         = sq.Column(sq.Unicode(800), nullable=True)
+	sm_notes          = sq.Column(sq.Unicode(1000), nullable=True)
+	sm_anim           = sq.Column(sq.Unicode(1000), nullable=True)
+	sm_set            = sq.Column(sq.Unicode(512),  nullable=True)
 	sm_prop_anim      = sq.Column(sq.Unicode(256),  default=u'')
 	sm_prop_special   = sq.Column(sq.Unicode(256), nullable=True)
 	sm_puppet         = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet_count   = sq.Column(sq.Integer,       default=0)
-	sm_rig            = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_camera         = sq.Column(sq.Unicode(256),  nullable=True)
-	sm_moco           = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_vfx            = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_rig            = sq.Column(sq.Unicode(1600), nullable=True)
+	sm_camera         = sq.Column(sq.Unicode(1000),  nullable=True)
+	sm_moco           = sq.Column(sq.Unicode(512), nullable=True)
+	sm_vfx            = sq.Column(sq.Unicode(1000), nullable=True)
 	#sm_cheese         = sq.Column(sq.Unicode(256),  nullable=True)
 	sm_mattepaint     = sq.Column(sq.Unicode(256),  nullable=True)
 	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
@@ -607,11 +607,11 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	shoot_week         = sq.Column(sq.Integer)
 	comp_week          = sq.Column(sq.Integer  )
 
-	dialogue           = sq.Column(sq.Unicode(512), nullable=True)
-	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
+	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
+	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
 	splitscreen        = sq.Column(sq.String(64), default='')
-	_metadata          = sq.Column(sq.VARCHAR(6666), nullable=True, info={'no_events': True})
+	#_metadata          = sq.Column(sq.VARCHAR(2048), nullable=True, info={'no_events': True})
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -1292,7 +1292,7 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	age        = sq.Column(sq.Integer, info={'no_events': True})
 	path_root  = sq.Column(sq.String(64))
 	path_base  = sq.Column(sq.String(256))
-	size_bytes = sq.Column(sq.Integer) # long enough?
+	size_bytes = sq.Column(sq.BigInteger) # long enough?
 	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
 	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
