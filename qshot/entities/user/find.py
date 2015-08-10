@@ -53,7 +53,7 @@ def get_step_users(entity_type='', projectname='', step='', count=False,
 SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
 User.active AS "active", {count}{thumbnail}User.sg AS "sg"
 FROM (SELECT Task.id AS `Task_id`  FROM Task
-    WHERE (Task.retired != 1 OR Task.retired IS NULL)'''.format(**locals())]
+    WHERE Task.retired != 1'''.format(**locals())]
 	if entity_type:
 		query.append("\t\tAND Task.link_type='%s'"%entity_type)
 	if projectname:
@@ -84,7 +84,7 @@ SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
     User.active AS "active", COUNT(User.id) AS "task_count",
 	User.sg AS "sg", User.active AS "active", User.path_thumbnail AS "path_thumbnail"
 FROM (SELECT Task.id AS `Task_id`  FROM Task
-	WHERE (Task.retired != 1 OR Task.retired IS NULL)''']
+	WHERE Task.retired != 1''']
 	if entity_type:
 		query.append("\t\tAND Task.link_type='%s'"%entity_type)
 	if projectname:
@@ -122,7 +122,7 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 ##	SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname", COUNT(User.id) AS "task_count",
 ##		User.code AS  "code", User.sg AS "sg", User.active AS "active", User.path_thumbnail AS "path_thumbnail"
 ##	FROM (SELECT Task.id AS `Task_id`  FROM Task
-##		WHERE (Task.retired != 1 OR Task.retired IS NULL)''']
+##		WHERE Task.retired != 1''']
 ##		if entity_type:
 ##			query.append("\t\tAND Task.link_type='%s'"%entity_type)
 ##		if projectname:

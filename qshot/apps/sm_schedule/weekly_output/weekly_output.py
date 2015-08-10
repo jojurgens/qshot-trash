@@ -23,7 +23,7 @@ def query(final):
 SELECT Shot.shoot_week AS "Week", FLOOR(SUM(Shot.cut_duration)/24) AS Seconds, COUNT(Shot.id) AS "Shot Count"
 FROM `Shot`
 INNER JOIN `Task` ON `Shot`.id = `Task`.shot_id
-WHERE (`Shot`.retired != 1 OR `Shot`.retired IS NULL)
+WHERE `Shot`.retired != 1
 	AND `Shot`.project_id = 409
 	AND `Task`.status IN %s
 	AND Shot.shoot_week IS NOT NULL

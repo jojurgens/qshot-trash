@@ -268,7 +268,7 @@ class BuildBoxQuery(object):
 		"""
 		SELECT count(`Task`.projectname) AS count_1, `Task`.projectname
 		FROM `Task`
-		WHERE (`Task`.retired != 1 OR `Task`.retired IS NULL)
+		WHERE `Task`.retired != 1
 			AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '', '-1', `Task`.status != ''
 !				AND `Task`.status IS NOT NULL)
 			AND `Task`.link_type IN ('Asset', 'Shot')

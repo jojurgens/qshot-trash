@@ -873,7 +873,7 @@ class Linked_Asset_to_Shots_Tab(EntityTab):
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
-WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
+WHERE `Asset`.retired != 1
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
 		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
 		filters = {'conditions': {

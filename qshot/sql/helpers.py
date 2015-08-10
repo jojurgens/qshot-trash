@@ -316,12 +316,12 @@ def format_query(statement, bind=None):
 		>>> query = Project.query().filter(Project.code=='big_buck_bunny')
 		>>> print query
 		SELECT "Project".id AS "Project_id", "Project".code AS "Project_code",  (...)
-		FROM "Project"  WHERE ("Project".retired != :retired_1 OR "Project".retired IS NULL) AND "Project".code = :code_1
+		FROM "Project"  WHERE "Project".retired != :retired_1 AND "Project".code = :code_1
 		...
 		>>> print format_query(query)
 		SELECT `Project`.id, `Project`.code, `Project`.created_by_str,  (...)
 		FROM `Project`
-		WHERE (`Project`.retired != 1 OR `Project`.retired IS NULL)
+		WHERE `Project`.retired != 1
 			AND `Project`.code = 'big_buck_bunny'
 
 
