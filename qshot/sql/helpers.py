@@ -321,7 +321,7 @@ def format_query(statement, bind=None):
 		>>> print format_query(query)
 		SELECT `Project`.id, `Project`.code, `Project`.created_by_str,  (...)
 		FROM `Project`
-		WHERE `Project`.retired != 1
+		WHERE `Project`.retired = 0
 			AND `Project`.code = 'big_buck_bunny'
 
 
@@ -388,7 +388,7 @@ def format_query(statement, bind=None):
 	text = text.replace(' INNER JOIN ', '\n\tINNER JOIN ').replace(' ORDER BY ', '\n\tORDER BY ')
 	text = text.replace(' GROUP BY ', '\n\tGROUP BY ')
 
-	text = text.replace('retired != 1\n\tOR', 'retired != 1 OR')
+	text = text.replace('retired = 0\n\tOR', 'retired = 0 OR')
 	text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")
 
 	lines = text.split('\n')

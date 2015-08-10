@@ -165,7 +165,7 @@ def get_animators(projectname):
 
 def get_assets(projectname):
 	assets = sqh.execute(("SELECT code, type FROM Asset "
-		                   "WHERE projectname='%s' AND retired!=1 "
+		                   "WHERE projectname='%s' AND retired=0 "
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 

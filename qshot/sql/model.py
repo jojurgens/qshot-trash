@@ -625,9 +625,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##	def _validate_shortname(self, key, value):
 ##		tm = time.time()
 ##		s2_names = [x[0] for x in
-##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2', Shot.retired!=1).all()]
+##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2', Shot.retired=0).all()]
 ##		s3_names = [x[0] for x in
-##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2_animatic35', Shot.retired!=1).all()]
+##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2_animatic35', Shot.retired=0).all()]
 ##		names = s2_names + s3_names
 ##		print 'validate', round(time.time()-tm, 3)
 ##		if value in names:

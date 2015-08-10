@@ -290,12 +290,12 @@ class DataLoader(loader.LoaderThread):
 		from qshot.sql.helpers import execute
 		if self._additional_columns:
 			shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
-				             "FROM Shot WHERE projectname='solan2' and retired!=1 "
+				             "FROM Shot WHERE projectname='solan2' and retired=0 "
 				             "ORDER BY code") % (', '.join(self._additional_columns)),
 			                scoped_session=True)
 		else:
 			shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
-		                     "FROM Shot WHERE projectname='solan2' and retired!=1 "
+		                     "FROM Shot WHERE projectname='solan2' and retired=0 "
 		                     "ORDER BY code"),
 		                    scoped_session=True)
 

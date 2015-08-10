@@ -30,7 +30,7 @@ def get_cameras():
 	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
 	from qshot.sql.helpers import execute
 	cameras2 = execute(("SELECT camera FROM take where projectname='solan2' "
-	                    "and camera is not NULL and retired!=1 "
+	                    "and camera is not NULL and retired=0 "
 	                    "GROUP BY camera"), as_dict=False)
 	cameras = sorted(set(cameras + [c[0] for c in cameras2]))
 	return cameras
@@ -72,7 +72,7 @@ def get_lenses():
 135 CM""".strip().split('\n')
 	from qshot.sql.helpers import execute
 	lenses2= execute(("SELECT lens FROM take where projectname='solan2' "
-	                  "and lens is not NULL and retired!=1 "
+	                  "and lens is not NULL and retired=0 "
 	                  "GROUP BY lens"), as_dict=False)
 	cameras = sorted(set(lenses + [c[0] for c in lenses2]))
 	return cameras
