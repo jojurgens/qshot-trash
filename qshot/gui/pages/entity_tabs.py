@@ -1088,7 +1088,7 @@ class SeqList_on_AssPage(EntityTab):
 			    FROM `Asset`
 			    LEFT OUTER JOIN `x_Sequence_Asset` AS `x_Sequence_Asset_1` ON `Asset`.id = `x_Sequence_Asset_1`.`Asset_id`
 			    LEFT OUTER JOIN `Sequence` AS `Sequence_1` ON `Sequence_1`.id = `x_Sequence_Asset_1`.`Sequence_id`
-			    WHERE `Asset`.retired != 1
+			    WHERE `Asset`.retired = 0
 			      AND `Asset`.id IN (%s)""" % ', '.join(ids)
 		else:
 			SHITTY_HACK	= """
@@ -1099,7 +1099,7 @@ class SeqList_on_AssPage(EntityTab):
 				FROM `Asset`
 				LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 				LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
-				WHERE `Asset`.retired != 1
+				WHERE `Asset`.retired = 0
 				  AND `Asset`.project_id = %s
 				  AND `Asset`.id IN (%s)
 				GROUP BY Shot_1.sequence_id, `Asset`.id""" % (data[0]['project_id'], ', '.join(ids))
@@ -1139,7 +1139,7 @@ class SeqTab_Linked_Assets(EntityTab):
 	        FROM Asset
 	        LEFT OUTER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Asset.id = x_Shot_Asset_1.Asset_id
 	        LEFT OUTER JOIN Shot AS Shot_1 ON Shot_1.id = x_Shot_Asset_1.Shot_id
-	        WHERE Asset.retired != 1
+	        WHERE Asset.retired = 0
 	          AND Asset.project_id = %s
 	          AND Shot_1.sequence_id IN (%s)
 	        GROUP BY Shot_1.sequence_id, Asset.id""" % (data[0]['project_id'], ', '.join(ids))
@@ -1167,7 +1167,7 @@ class ShotList_on_AssPage(EntityTab):
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
-WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
+WHERE `Asset`.retired = 0
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
 		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
 		if not SHITTY_HACK_result \

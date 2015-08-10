@@ -136,7 +136,7 @@ class MediaTab(QtGui.QFrame):
 ##		FROM `Media`
 ##			INNER JOIN `x_Version_Media` AS `x_Version_Media_1` ON `Media`.id = `x_Version_Media_1`.`Media_id`
 ##			INNER JOIN `Version` ON `Version`.id = `x_Version_Media_1`.`Version_id`
-##		WHERE (`Media`.retired != 1 OR `Media`.retired IS NULL)
+##		WHERE `Media`.retired = 0
 ##			AND `Version`.id IN (54)
 ##		"""
 ##
@@ -147,7 +147,7 @@ class MediaTab(QtGui.QFrame):
 ##		# sql:
 ##		SELECT `Media`.id, `Media`.sg, `Media`.code, `Media`.created_at, `Media`.updated_at, `Media`.retired, `Media`.path_root, `Media`.path_base, `Media`.type, `Media`.start, `Media`.end, `Media`.length, `Media`.padding, `Media`.status, `Media`.oldest, `Media`.newest, `Media`.days, `Media`.age_difference, `Media`.size, `Media`.path_full, `Media`.missing_frameranges, `Media`._errors, `Media`.updated_by_id, `Media`.created_by_id, `Media`.project_id
 ##		FROM `Media`
-##		WHERE (`Media`.retired != 1 OR `Media`.retired IS NULL)
+##		WHERE `Media`.retired = 0
 ##			AND (EXISTS (SELECT 1 FROM `x_Version_Media`, `Version`
 ##			WHERE `Media`.id = `x_Version_Media`.`Media_id`
 ##				AND `Version`.id = `x_Version_Media`.`Version_id`

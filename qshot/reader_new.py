@@ -11,7 +11,7 @@ SELECT Shot.id AS shot_id,
 FROM Shot
 LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
                  JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
-WHERE Shot.retired != 1
+WHERE Shot.retired = 0
   AND Shot.id IN (22003, 22002)
   AND Asset_1.type = 'char'
 GROUP BY Shot.id
