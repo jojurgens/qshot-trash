@@ -64,6 +64,9 @@ if 1:
 			reload(load_edl)
 			return load_edl.load(project, filters)
 
+		if entity_type == 'Playlist': # 2.3.7 CutPage
+			#import qshot.api.playlist as api_playlist
+			return find_playlist(filters)
 
 		# SHOT
 		if entity_type=='Shot':
@@ -771,3 +774,17 @@ if __name__=='__main__':
 	                      joinedload=['versions'])
 	print p2_shots[0]['audio'], p2_shots[0]['audio'].exists(), '\n', rt_shots[0]['audio'], rt_shots[0]['audio'].exists()
 	p2_shots
+
+
+def find_playlist(filters):
+	#print 'FITTEFJERT'
+	entries = m.Playlistentry.find(
+	    m.Playlistentry.playlist_id==filters['HACK-playlist_id'],
+	    joinedload=['shot','version'])
+	for i, ent in enumerate(entries):
+		ent = ent.extract()
+		ent['shot'] = ent['shot'].extract()
+		ent['version'] = ent['version'].extract()
+		entries[i] = ent
+
+	return entries

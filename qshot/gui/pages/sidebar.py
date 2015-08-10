@@ -568,17 +568,24 @@ class ListWidget(QtGui.QListWidget):
 			if isinstance(entry,basestring):
 				name = entry
 				iconpath = None
+			elif isinstance(entry,dict):
+				name = entry['name']
+				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry
 
 			item = QtGui.QListWidgetItem(self)
 			item.setText(name)
+			if isinstance(entry,dict):
+				item.DADADATA = entry
 			if iconpath:
 				icon = QtGui.QIcon()
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
 			#self.list
 
+	def selectedShitBang(self):
+		return [x.DADADATA for x in self.selectedItems()]
 	def selectionChanged(self, selected, deselected):
 		"""
 		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,
