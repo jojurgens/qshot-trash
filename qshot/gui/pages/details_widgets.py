@@ -535,7 +535,7 @@ def setup_shot_completer(widget):
 
 		def run(self):
 			from qshot.sql.helpers import execute
-			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired!=1"))
+			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired=0"))
 			self.found_shit.emit([s['code'] for s in shots])
 
 	def on_found_shit(names):
@@ -636,7 +636,7 @@ class ShotGroup(object):
 		if shot['shotgroup_id']:
 			collection = execute(
 		        ("SELECT id, code, name FROM Shotgroup "
-		         "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
+		         "WHERE retired=0 and id=%i") % shot['shotgroup_id'],
 		        scoped_session = True)
 			if collection:
 				self.lineEdit.setText(collection[0]['name'])

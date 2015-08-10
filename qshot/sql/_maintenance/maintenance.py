@@ -745,7 +745,7 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 @timing
 def solan_puppet_count():
 	print 'solan_puppet_count'
-	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired!=1')
+	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired=0')
 	all_shots = [x['id'] for x in all_shots]
 	puppet_count = sqh.execute(
 	    """SELECT Shot.id AS shot_id, COUNT(Asset_1.id) AS puppet_count
@@ -753,8 +753,8 @@ def solan_puppet_count():
 	       LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
 	                        JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
 	       WHERE Shot.project_id = 409
-	         AND Shot.retired != 1
-	         AND Asset_1.retired != 1
+	         AND Shot.retired = 0
+	         AND Asset_1.retired = 0
 	         AND Asset_1.type = 'char'
 	       GROUP BY Shot.id""")
 	shots_w_puppets = {}

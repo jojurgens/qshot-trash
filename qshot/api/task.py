@@ -344,7 +344,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	    SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
 		      User.active AS "active", COUNT(User.id) AS "task_count", User.sg AS "sg"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
-		    WHERE (Task.retired != 1 OR Task.retired IS NULL)
+		    WHERE Task.retired = 0
 		        AND Task.link_type='Asset'
 		        AND Task.projectname='knutsen'
 		        AND Task.step='model'
@@ -378,7 +378,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
 		User.active AS "active", {count}{thumbnail}User.sg AS "sg"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
-	    	WHERE (Task.retired != 1 OR Task.retired IS NULL)'''.format(**locals())]
+	    	WHERE Task.retired = 0'''.format(**locals())]
 
 	if entity_type:
 		query.append("\t\tAND Task.link_type='%s'"%entity_type)

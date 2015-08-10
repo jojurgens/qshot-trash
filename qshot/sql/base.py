@@ -398,7 +398,7 @@ class Base(object):
 ##			return
 
 		if not kwargs.get('retired') is True:
-			query = query.filter(cls.retired==False)
+			query = query.filter(cls.retired==0)
 
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			if wrong in kwargs:

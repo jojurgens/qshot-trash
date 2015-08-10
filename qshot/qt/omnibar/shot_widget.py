@@ -97,7 +97,7 @@ class ShotGroupController(object):
 	def load_collections(self, slect_collection=None):
 		project_id = self.CHEAP_UGLY_HACK.DADDY.current_entity['project_id']
 		self.collections = execute(("SELECT id,code,name FROM Shotgroup "
-		                            "WHERE project_id='%i' AND retired != 1 "
+		                            "WHERE project_id='%i' AND retired = 0 "
 		                            "ORDER BY name")%project_id,
 		                           scoped_session=True,
 		                           inject = [['entity_type', 'Shotgroup']])
@@ -333,7 +333,7 @@ if __name__=='__main__':
 ##
 ##	def run(self):
 ##		collections = execute(("SELECT id, code, name FROM Shotgroup "
-##		                       "WHERE retired!=1 and id=%i") % self.shot['shotgroup_id'])
+##		                       "WHERE retired=0 and id=%i") % self.shot['shotgroup_id'])
 ##		if collections:
 ##			self.signal_got_result.emit(collections[0]['name'])
 ##		else:
