@@ -52,6 +52,7 @@ class PageManager(QtGui.QWidget):
 	         'Take':{},
 	         'Version':{},
 	         'Movie':{},
+	         'Playlist': {},
 	         'Assetfile':{}}
 
 

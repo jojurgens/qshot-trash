@@ -137,6 +137,8 @@ class SideBar(stateful.StatefulScrollArea):
 			    'conditions': {'operator': 'all',
 			                   'conditions': [[key, 'is', value.split(',')]]}
 			})
+			return filters
+
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
@@ -545,16 +547,23 @@ class ListWidget(QtGui.QListWidget):
 			if isinstance(entry,basestring):
 				name = entry
 				iconpath = None
+			elif isinstance(entry,dict):
+				name = entry['name']
+				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry
 
 			item = QtGui.QListWidgetItem(self)
 			item.setText(name)
+			if isinstance(entry,dict):
+				item.DADADATA = entry
 			if iconpath:
 				icon = QtGui.QIcon()
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
 
+	def selectedShitBang(self):
+		return [x.DADADATA for x in self.selectedItems()]
 	def selectionChanged(self, selected, deselected):
 		"""
 		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,

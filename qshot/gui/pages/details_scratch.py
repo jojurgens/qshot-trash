@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 import qshot
-import qshot._config as CONFIG
-from qshot._config import FEATURE, COMMERCIAL
+import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 import qshot.icons2 as qicons2
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -16,27 +16,10 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME).debug
 
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
-##def tagsstr_setValue(self, text, blockSignals):
-##	if not text:
-##		self._defaultValue = ''
-##		return ''
-##	tags = [t.strip() for t in text.split(',') if t]
-##	return ', '.join(tags)
-##	self._defaultValue_raw = text
-##	img = '<img src=":/icons/transparent.png" width=5>'
-##	span1 = ('<span style="background-color: lightBlue; '
-##	         'color:black;"><img src=":/icons/transparent.png" width=3>')
-##	span2 = '<img src=":/icons/transparent.png" width=3></span>'
-##	text = img.join(['%s%s%s' % (span1, tag, span2) for tag in tags])
-##	text += '<img src=":/icons/transparent.png" width=5>'
-##	self._defaultValue = text
-##	return text
-
-
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
@@ -68,7 +51,7 @@ def do_rename_shots(seq_id, new_seqname, screenplay, daddy):
 		s.code = '%s_s%03d.0' % (new_seqname, i+1)
 	Shot.commit()
 	daddy.get_sequences('solan2')
-	daddy.reloadGrid('do_rename_shots')
+	daddy.GRID.reload()
 
 
 class RenameShots(QtGui.QDialog):
@@ -169,40 +152,6 @@ def load_shitbang(self, data):
 	else:
 		self.page.clear()
 
-
-def set_webviewBABY(self, rows):
-	LOG('')
-	change_movie = False
-	if self.CONFIG['has_webview']:
-		# this is same codeas in set+webview. Clean up after schema refactor
-		movie_path = ''
-		if rows == qshot.NO_VALUE:
-			#if not self._current_quicktime:
-			#	return
-			#movie_path = self._current_quicktime
-			pass
-		elif rows and self.projectname=='solan':
-			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
-			if movie_path != self._current_quicktime:
-				change_movie = True
-		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
-			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
-			if movie_path != self._current_quicktime:
-				change_movie = True
-			#self._current_quicktime = movie_path
-		else:
-			#self._current_quicktime = None
-			change_movie = True
-
-		if change_movie:
-			self.gui.webView.setHtml("""
-			<body bgcolor="#444444" padding=0 border=0 margin=0>
-			</body></html>""")
-
-	# a/s tab
-	if change_movie and self.CONFIG['has_webview']:
-		set_webview(self, rows, self)
-
 def set_artist_value(combo, code):
 	LOG(code)
 	if not code:
@@ -225,51 +174,6 @@ def set_taskcombo_value(combo, key, code):
 		else:
 			print 'task error!',code
 
-
-def __is_enabled(widget):
-	LOG('')
-	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
-		return widget.isEnabled()
-	return widget.isEnabled()
-
-def ___get_values(self):
-	LOG('')
-	values = {}
-	fields = self.widgets()
-##	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-##                  if name.startswith('f_'))
-##	radiobuttons = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-##                  if name.startswith('rb_'))
-
-	for name, widget in fields.items():
-		if is_enabled(widget):
-			values[name] = qth.getValue(widget)
-# 23093939
-
-	cleaned = {}
-	for k, v in values.items():
-		if v=='multiple values':
-			continue
-
-		if isinstance(fields[k], QtGui.QCheckBox)\
-			and 'multiple values' in fields[k].text():
-			continue
-
-		if self.initial_values and self.initial_values[0].get(k) == v:
-			continue
-
-		if v==-1: # no_value break
-			'no_value break'
-		if v in (-1, '', qshot.NO_VALUE):
-			v = None
-
-		cleaned[k] = v
-
-	if self.page_type=='Project' and 'fps' in cleaned:
-		cleaned['fps'] = int(cleaned['fps'])
-
-	cleaned['id'] = qth.getValue(self.gui.f_id) # use current entity
-	return cleaned
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
@@ -417,163 +321,6 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 		print err
 
 
-def set_webviewBABY(self, rows):
-	LOG('')
-	change_movie = False
-	if self.CONFIG['has_webview']:
-		# this is same codeas in set+webview. Clean up after schema refactor
-		movie_path = ''
-		if rows == qshot.NO_VALUE:
-			pass
-
-		elif rows and self.projectname=='solan':
-			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
-
-		elif rows and self.projectname=='solan2':
-			movie_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (rows[0]['seqname'], rows[0]['code'])
-			comp_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
-			if Path(comp_path).exists():
-				movie_path = comp_path
-
-		elif rows and self.projectname=='solan2_animatic35':
-			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
-			movie_path = (FEATURE+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
-			              '%s_animatic35.mov') % (rows[0]['seqname'], rows[0]['code'])
-
-		elif rows and self.projectname=='solan2_animatic4':
-			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
-			movie_path = (FEATURE+'solan2_animatic4/editorial/sequences/%s/shots/animatic/'
-			              '%s_animatic4.mov') % (rows[0]['seqname'], rows[0]['code'])
-
-		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
-			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
-
-		else:
-			change_movie = True
-			movie_path = None
-
-##	if not movie_path:
-##		self._current_quicktime = ''
-##		movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
-##		change_movie = True
-
-	if self._current_quicktime != movie_path and self.CONFIG['has_webview']:
-		set_webview(self, self, movie_path)
-
-
-def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None):#, width=720, height=405):
-	LOG('')
-	parent_widget.setStyleSheet('')
-	if size is None:
-		size = self.get_preview_area_size()
-
-	width, height, resized = self._resize_thumb_webview(parent_widget, size)
-	self.gui.webView.show()
-
-	if movie_path or resize_only:
-		if resize_only:
-			movie_path = self._current_quicktime
-		else:
-			if not Path(movie_path).exists():
-				self.gui.webView.setHtml(movie_path)
-				self.gui.webView.show()
-				print 'Missin file:',movie_path
-				return
-			parent_widget.gui.thumbnailContainer.hide()
-
-		args = locals().copy()
-		args.update(self.DADDY.config_global['playback']['quicktime'])
-		args['volume'] = [0,100][self.DADDY.config_global['playback']['quicktime']['play_audio']]
-		args['starttime'] = ''
-		if not 'solan' in movie_path and 'solan2' not in movie_path:
-			args['starttime'] = 'STARTTIME=00:00:00:02'
-		# #444444
-		html = """
-	        <body bgcolor="#444444" padding=0 border=0 margin=0>
-		    <embed src="file:///{movie_path}"
-	               width="{width}" height="{height}"
-	               scale=tofit
-	               controller=true
-	               loop={loop}
-		           {starttime}
-		           volume={volume}
-	               showlogo=false
-		           margin=0
-		           padding=0
-	               BGCOLOR = #444444
-	               autoplay={auto_play}></embed><br> {width} {height}
-	        </body></html>""".format(**args)
-		self._current_quicktime = movie_path # wheres this supposed to be set?
-		self.gui.webView.setHtml(html)
-		self.gui.webView.show()
-	else:
-		self.gui.webView.setHtml('')
-		self.gui.webView.hide()
-
-def ssetTHumbHEigHt(self, scrollArea, size='auto'):
-	LOG('')
-	#if not self.isVisible():
-	#	return
-	w,h = self.width(), self.height()
-	h = int(w / 1.777777)
-	if size=='tiny':
-		w,h = 240, int(240/1.777777)
-	self.resize(QtCore.QSize(w,h))
-	#self.setMinimumWidth(w)
-	#self.setMaximumWidth(w)
-	self.setMinimumHeight(h)
-	self.setMaximumHeight(h)
-	scrollArea.setMinimumHeight(h+0)
-	scrollArea.setMaximumHeight(h+0)
-	#print 'thumb', w,h
-
-##def get_thumbsize_setting(self):
-##	size = 'auto'
-##	try:
-##		tiny = self.config_page['config_global']['playback']['quicktime'].get('size_tiny')
-##		if tiny:
-##			size = 'tiny'
-##	except:
-##		pass
-##	return size
-
-
-def _resize_thumb_webview(self, parent_widget, size='auto'):
-	LOG('')
-
-	if size=='tiny':
-		width,height = 240, int(240/1.777777)
-	else:
-		container_widget = self.gui.mainFrame_right
-		#container_widget = self.gui.scrollArea
-		rect = container_widget.visibleRegion().boundingRect()
-		parent_w, parent_h = rect.width(), rect.height()
-		if parent_w == 0 or parent_w == 0:
-			print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-			return None, None, None
-
-		width = parent_w - 20 # is scrollbar visible
-		if width > 720:
-			width = 720
-		height = int(width/1.7777)
-##		self.gui.debugLabel.setText('%s %s / %s %s - %s' \
-##		                            % (width, height, parent_w, parent_h, resized ))
-
-	w,h = 12,12
-
-	resized = False
-	if (width, height) != self._webView_current_size:
-		self.gui.scrollArea.setMinimumHeight(height+20)
-		self.gui.scrollArea.setMaximumHeight(height+20)
-		self.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-		self.gui.webView.setMaximumSize(QtCore.QSize(height, height+h))
-		resized = True
-		self._webView_current_size = (width, height)
-
-	#print 'web ',width, height
-	return width, height, resized
-
-
 def wheelEvent(self, event):
 	LOG('')
 	if event.modifiers() == Qt.ControlModifier:
@@ -612,7 +359,7 @@ def Form_copy_solan_data(self, entities=None):
 			self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.reloadGrid('ShotForm.copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
@@ -648,172 +395,13 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 		self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.reloadGrid('ShotForm.drag_drop_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
                       if e['id']==this.id][0]
 	self.DADDY.set_entity(current_entity, force=True)
 	self.gui.f_title.setFocus()
-
-
-def Form__clear_data(self):
-	for ent in self.DADDY.GRID.views().getSelected():
-		ent = ent.sourcedata
-		id   = ent['id']
-		code = ent['code']
-		from qshot.sql.model import Shot
-		this = Shot.find_one(Shot.id==id)
-		#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
-
-		for key in this.columns():
-			if key in ('sm_match', 'sm_anm_cuts'):
-				continue
-			if key.startswith('sm_'):
-				this[key] = ''
-			elif key.startswith('vfx_'):
-				this[key] = False
-
-		this.title = ''
-		this.time_of_day = ''
-		this.location = ''
-		this.has_dialogue = None
-
-	Shot.commit()
-
-	self.clear()
-	self.DADDY.current_entity = None
-	self.DADDY.entity_page.reloadGrid('ShotForm.clear_data', busyCursor=True)
-	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
-                                                  emit_selection_changed=True)
-	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
-                      if e['id']==this.id][0]
-	self.DADDY.set_entity(current_entity, force=True)
-	self.gui.f_title.setFocus()
-
-	self.form._set_breakdown_status_buttons(False, False, False)
-
-def Form__show_shot_group_dialog(self):
-	if self.shot_group_dialog:
-		if self.shot_group_dialog.isVisible():
-			return
-
-	import qshot.qt.omnibar.shot_widget as shotcol
-	if RELOAD: reload(shotcol)
-
-	self.shot_group_dialog = shotcol.main(self.gui.widget, CHEAP_UGLY_HACK=self)
-##	if self.DADDY.current_entity['shotgroup_id']:
-##		self.shot_group_dialog.controller.
-####	                 preSelectCollection = self.DADDY.current_entity['shotgroup_id'],
-####	                 preSelectShot = self.DADDY.current_entity['code'])
-##	#self.shot_group_dialog.
-	self.shot_group_dialog.signal_shot_added_to_collection.connect(
-        lambda col, sht: Form__on_shot_added_to_collection(self, col, sht))
-
-	self.shot_group_dialog.signal_shot_removed.connect(
-        lambda *x: Form__on_shot_added_to_collection(self))
-
-
-##def Form__on_shot_added_to_collection(self, shotgroup, shot):
-##	"""Reset entity so that shotgroup shiows in form. This is buggy"""
-##	print 'current entity', self.DADDY.current_entity['code']
-##	print 'asdded shot   ', shot['code']
-##	print 'shots', ', '.join([e['code'] for e in self.DADDY.GRID.ENTITY_LIST2])
-##	print 'shots', ', '.join([str(e['id']) for e in self.DADDY.GRID.ENTITY_LIST2])
-##	self.DADDY.GRID.re load()
-##	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
-##	          if e['id'] == self.DADDY.current_entity['id']]
-##	if not entity:
-##		print 'current entity', self.DADDY.current_entity['code']
-##		print 'asdded shot   ', shot['code']
-##		print 'shots', ', '.join([e['code'] for e in self.DADDY.GRID.ENTITY_LIST2])
-##		entity
-##	self.DADDY.GRID.reload()
-##	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
-##	          if e['id'] == self.DADDY.current_entity['id']]
-##	self.DADDY.set_entity(entity[0], force=True)
-
-def Form__on_shot_added_to_collection(self, *x):
-	"""Reload grid and force set *same* entity so that shotgroup shows in form
-	and details grid. This is clumsy - should just inject"""
-	self.DADDY.reloadGrid('ShotForm.on_shot_added_to_collection')
-	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
-	          if e['id'] == self.DADDY.current_entity['id']]
-	if entity:
-		self.DADDY.set_entity(entity[0], force=True)
-
-# ---------------------------------
-##def Form__load_shotgroup(self):
-##	current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
-##	if current_entity__shotgroup_id:
-##		sidebar = self.DADDY.DADDY.sidebar
-##		sidebar.customSearch.checkBox.setVisible(True)
-##		sidebar.customSearch.lineEdit.setText('shotgroup_id:%i' % current_entity__shotgroup_id)
-##		sidebar.customSearch.checkBox.setChecked(True)
-##		sidebar.accordion_widget.setEnabled(False)
-##		sidebar._emit_filters_changed()
-##	else:
-##		#self.show_message(['Selected shot dfoes not belong to any groups'])
-##		self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
-##		                    {'message': 'Current shot does not belong to any ShotGroup',
-##		                     'timeout': 800,
-##		                     'underMouse':True})
-
-
-def Form__load_shotgroup(self):
-	if hasattr(self.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
-	   and self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
-
-		self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
-		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
-
-		sidebar = self.DADDY.DADDY.sidebar
-		sidebar.customSearch.checkBox.setVisible(False)
-		sidebar.customSearch.lineEdit.setText('')
-		sidebar.customSearch.checkBox.setChecked(False)
-		sidebar.accordion_widget.setEnabled(True)
-		sidebar._emit_filters_changed()
-
-	else:
-		self.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
-		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
-
-		current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
-		if current_entity__shotgroup_id:
-			sidebar = self.DADDY.DADDY.sidebar
-			sidebar.customSearch.checkBox.setVisible(True)
-			sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-			sidebar.customSearch.checkBox.setChecked(True)
-			sidebar.accordion_widget.setEnabled(False)
-			sidebar._emit_filters_changed()
-		else:
-			#self.show_message(['Selected shot dfoes not belong to any groups'])
-			self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
-				                {'message':  'Current shot does not belong to any ShotGroup',
-				                 'timeout': 800,
-				                 'underMouse':True})
-
-
-
-
-
-# ---------------------------------
-
-
-##	current_group = self.gui.shot_group.text()
-##	if not current_group:
-##		return
-##	# hack hck hack
-	#sidebar.customSearch.setVisible(True)
-
-	# UGLY BUGY HACK RIGHT HERE
-	#import qshot.sql.helpers as sqh
-	#collection = execute(
-	#	            ("SELECT id, code, name FROM Shotgroup "
-	#	             "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
-	#	            scoped_session = True)
-
-##	sidebar.customSearch.lineEdit.setText('shotgroup_id:'+current_group)
 
 
 

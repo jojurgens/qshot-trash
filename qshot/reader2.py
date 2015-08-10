@@ -314,3 +314,17 @@ class QueryResult(UserList):
 				result['total_count'] = result['count']
 
 		self.__dict__ = result
+
+
+def find_playlist(filters):
+	#print 'FITTEFJERT'
+	entries = m.Playlistentry.find(
+	    m.Playlistentry.playlist_id==filters['HACK-playlist_id'],
+	    joinedload=['shot','version'])
+	for i, ent in enumerate(entries):
+		ent = ent.extract()
+		ent['shot'] = ent['shot'].extract()
+		ent['version'] = ent['version'].extract()
+		entries[i] = ent
+
+	return entries

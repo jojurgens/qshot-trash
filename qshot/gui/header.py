@@ -40,7 +40,7 @@ from qshot import Path
 extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = True
+SHOW_RESTARTBUTT = extra_header_shit
 SHOW_DUPE_BUTTON = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
@@ -388,7 +388,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.pageLinkSep_Movie.hide()
 			self.widget.setMaximumHeight(30)
 			self.previousButton.hide()
-			self.nextButton.hide()
+			self.linkButton.hide()
 			self.menu_frame.hide()
 
 			#self.horizontalLayout_4.addWidget(self.loginButton)
@@ -431,20 +431,25 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_buttons_stylesheet(self):
-		for k, v in self.__dict__.items():
-			if k.startswith('pageLink_'):
-				button = getattr(self, k)
-				if isinstance(button.parent(), QtGui.QFrame):
-					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
-				else:
-					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
-		if not getattr(QtGui.QApplication.instance(), 'dark', True):
-			for k, v in self.__dict__.items():
-				if k.startswith('pageLink_'):
-					button = getattr(self, k)
-					#button.setPalette(palette)
-					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+		self.subTopBar_scrollArea.setStyleSheet(
+		    CONFIG.look['stylesheets']['subheader_buttons'])
+		for k, widget in self.__dict__.items():
+			if isinstance(widget, QtGui.QPushButton)\
+			   and widget.whatsThis() == 'top':
+				widget.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+##			if k.startswith('pageLink_'):
+##				button = getattr(self, k)
+##				if isinstance(button.parent(), QtGui.QFrame):
+##					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
+##				else:
+##					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+##
+##		if not getattr(QtGui.QApplication.instance(), 'dark', True):
+##			for k, v in self.__dict__.items():
+##				if k.startswith('pageLink_'):
+##					button = getattr(self, k)
+##					#button.setPalette(palette)
+##					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
 
 
 	def _adjust_button_widths(self):

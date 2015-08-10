@@ -273,7 +273,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.setToolTip()
 
 		if STOPMOTION:# and 'jj' in __file__:
-			import qshot.gui.pages.details as det
+			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'location':        det.AssetContextMenu ,
@@ -298,7 +298,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
 
 		elif 'knutsen' in projectname:
-			import qshot.gui.pages.details as det
+			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 			    'sm_breakdown_status': det.AssetContextMenu
 	        }

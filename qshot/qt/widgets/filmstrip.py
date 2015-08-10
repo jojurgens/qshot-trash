@@ -68,10 +68,11 @@ class FilmStrip(object):
 
 	def fitHeight(self, *x):
 		w,h = self.width(), self.height()
-		h = int(w / 1.777777)
-		self.resize(QtCore.QSize(w,h))
-		self.setMinimumHeight(h)
-		self.setMaximumHeight(h)
+		h2 = int(w / 1.777777)
+		#print 'FILMSTRIP',w,h,h2
+		self.resize(QtCore.QSize(w,h2))
+		self.setMinimumHeight(h2)
+		self.setMaximumHeight(h2)
 
 ##	def resizeEvent(self, event):
 ##		super(self.__class__, self).resizeEvent(event)

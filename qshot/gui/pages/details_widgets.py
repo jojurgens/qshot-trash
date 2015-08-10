@@ -1,8 +1,10 @@
 """
 http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 """
-from qshot.qt import Qg, Qc, Qt
-import qshot._config as CONFIG
+from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
+import qshot.qt.qthelpers as qth
+import qshot.config as CONFIG
+
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -145,10 +147,10 @@ class ComboBox(Qg.QComboBox):
 	def getValue(self):
 		return self.lineEdit().text()
 
-##	def getCondition(self, key='sm_mattepaint'):
-##		# todo: use contains if this is partial value; is if its same as original values
-##		value = self.getValue()
-##		return ([key, 'contains', value])
+	def getCondition(self, key='sm_mattepaint'):
+		# todo: use contains if this is partial value; is if its same as original values
+		value = self.getValue()
+		return ([key, 'contains', value])
 
 	def fill(self, data, displayKey=None, firstEmpty=None):
 		self._data = data
@@ -549,21 +551,15 @@ def setup_shot_completer(widget):
 
 class LayersToShoot(Qg.QWidget):
 	def load(self, shot_ids):
-		return
 		if not isinstance(shot_ids, (list, tuple)):
 			shot_ids = [shot_ids]
 		self.entity_page.current_shots = shot_ids
 
 		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
-		try:
-			self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
-		except:
-			pass
+		self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
 
 	def build(self, DADDY):
 		layout = Qg.QVBoxLayout(self)
-		layout.addWidget(Qg.QLabel('Take page build failwhale'))
-		return
 		self.setContentsMargins(0,0,0,0)
 		layout.setMargin(0)
 		self.DADDY = DADDY
@@ -622,6 +618,184 @@ class LayersToShoot(Qg.QWidget):
 
 
 
+import qshot.icons2 as qicons2
+from qshot.sql.helpers import execute
+
+class ShotGroup(object):
+	def __init__(self, form):
+		self.form = form
+		self.gui = form.gui
+		self.lineEdit = form.gui.shot_group
+		self.button_loadShotGroup = self.gui.button_loadShotGroup
+		self.button_showShotGroup = self.gui.button_showShotGroup
+		self.dialog = None
+
+	def setText(self, shot):
+		"""Put this in a thread
+		Set the text in the shotgroup field"""
+		if shot['shotgroup_id']:
+			collection = execute(
+		        ("SELECT id, code, name FROM Shotgroup "
+		         "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
+		        scoped_session = True)
+			if collection:
+				self.lineEdit.setText(collection[0]['name'])
+				return
+		self.lineEdit.setText('')
+
+	def loadGroupInGrid(self):
+		form = self.form
+##		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
+##		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
+##
+##			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
+##
+##			sidebar = form.DADDY.DADDY.sidebar
+##			sidebar.custom_search_checkbox.setVisible(False)
+##			sidebar.custom_search.setText('')
+##			sidebar.custom_search_checkbox.setChecked(False)
+##			sidebar.accordion_widget.setEnabled(True)
+##			sidebar._emit_filters_changed()
+
+		if 1:
+			form.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
+##			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
+
+			current_entity__shotgroup_id = form.DADDY.current_entity['shotgroup_id']
+			if current_entity__shotgroup_id:
+				sidebar = form.DADDY.DADDY.sidebar
+				sidebar.custom_search_checkbox.setVisible(True)
+				sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+				sidebar.custom_search_checkbox.setChecked(True)
+				sidebar.accordion_widget.setEnabled(False)
+				sidebar._emit_filters_changed()
+			else:
+				#form.show_message(['Selected shot dfoes not belong to any groups'])
+				form.DADDY.DADDY.widget.signal_command.emit('popupMessage',
+					                {'message':  'Current shot does not belong to any ShotGroup',
+					                 'timeout': 800,
+					                 'underMouse':True})
+
+
+	def showDialog(self):
+		form = self.form
+		if self.dialog:
+			if self.dialog.isVisible():
+				return
+
+		import qshot.qt.omnibar.shot_widget as shotcol
+		if RELOAD: reload(shotcol)
+
+		self.dialog = shotcol.main(form.gui.widget, CHEAP_UGLY_HACK=form)
+	##	if form.DADDY.current_entity['shotgroup_id']:
+	##		self.dialog.controller.
+	####	                 preSelectCollection = form.DADDY.current_entity['shotgroup_id'],
+	####	                 preSelectShot = form.DADDY.current_entity['code'])
+	##	#self.dialog.
+		self.dialog.signal_shot_added_to_collection.connect(
+	        lambda: self._on_shot_added_to_collection())
+
+		self.dialog.signal_shot_removed.connect(
+	        lambda: self._on_shot_added_to_collection())
+
+	def _on_shot_added_to_collection(self):
+		"""Reload grid and force set *same* entity so that shotgroup shows in form
+		and details grid. This is clumsy - should just inject"""
+		form = self.form
+		form.DADDY.GRID.reload()
+		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
+			      if e['id'] == form.DADDY.current_entity['id']]
+		if entity:
+			form.DADDY.set_entity(entity[0], force=True)
+
+
+import qshot.gui.menus
+class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
+
+	def add_items(self):
+		self.add_items()
+		self.addSeparator()
+		super(AssetContextMenu, self).add_items_first()
+		super(AssetContextMenu, self).add_items_last()
+
+	def add_items(self):
+		code = self.first.columnConfig.code
+	##	if code=='sm_puppet':
+	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
+	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
+
+		if code=='location':
+			#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
+			for entry in self.pconfig.SETS:
+				callback = lambda x, value=entry:\
+			        self.save_MULTI_SHITBANG('location', value)
+				self.makeAction(entry, callback)
+
+	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
+	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
+	##			self.makeAction(x['code'], self.save_multi_shit)
+
+		if code =='time_of_day':
+			for entry in self.pconfig.TIME_OF_DAY:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('time_of_day', value)
+				self.makeAction(entry, callback)
+
+		if code =='lut':# 2.37 pushCrop
+			LUT = ['Interior', 'Exterior', 'Night']
+			for entry in LUT:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('lut', value)
+				self.makeAction(entry, callback)
+
+		if code =='sm_breakdown_status':
+			for value in qshot.KNUTSEN_FIX_SHOT:
+				callback = lambda x, value=value: \
+			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+				self.makeAction(value, callback)
+
+		if code =='sm_mattepaint':
+			for entry in self.pconfig.MATTEPAINT:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
+				self.makeAction(entry, callback)
+
+		self.addSeparator()
+		self.makeAction('Clear', callback = \
+	                    lambda *x: self.save_MULTI_SHITBANG(code, None))
+		self.addSeparator()
+
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
+
+	def save_MULTI_SHITBANG(self, colname, value):
+		ids = [x.sourcedata['id'] for x in self.selected]
+		self.signal_command.emit('save_multiple', {'colname':colname,
+		                                           'ids':ids,
+		                                           'value':value})
+
+
+
+class EditMenu(QtGui.QMenu):
+	command = QtCore.pyqtSignal(str)
+
+	def __init__(self, parent):
+		super(EditMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+
+		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
+		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
+		qth.makeAction(self, 'Clear Form',     lambda x: self.command.emit('clear'))
+		self.addSeparator()
+		qth.makeAction(self, 'Create Shot',    lambda x: self.command.emit('delete'))
+		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
+		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
+		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
+
+
 
 if __name__ == "__main__":
 	app = Qg.QApplication([])
@@ -632,3 +806,4 @@ if __name__ == "__main__":
 	              'Any tags that don\'t exist will be added automatically.')
 	te.show()
 	app.exec_()
+

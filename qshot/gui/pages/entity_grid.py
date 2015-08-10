@@ -323,7 +323,7 @@ class Grid(object):
 		if hasattr(self.DADDY, 'tab_details') \
 		   and hasattr(self.DADDY.tab_details, 'GRID'):
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			self.DADDY.tab_details._set_filmstrip(None)
+			self.DADDY.tab_details.setThumbnail(None)
 
 
 	def inject_task(self, saved_tasks, step, key, value):
