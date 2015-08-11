@@ -29,17 +29,17 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			if x.get('version_latest'):
 				versions.append(x['version_latest'])
 			else:
-				shots_wo_versions.append(x)	
+				shots_wo_versions.append(x)
 
 	if versions:
 		# haha, incompetent shithack - dont know why
 		versions = api.resolve('Version', versions)
-		filmstrip.do_filmstrip_lalala('Version',
-		                              refresh = True,
-		                              rotate = rotate,
-		                              create_thumbnail=refresh_thumbnail,
-		                              create_filmstrip=refresh_filmstrip,
-		                              versions = versions)
+		for v in versions:
+			filmstrip.Version__create_thumbnail_and_filmstrip(v,
+			                                                  refresh = True,
+			                                                  rotate = rotate,
+			                                                  create_thumbnail=refresh_thumbnail,
+			                                                  create_filmstrip=refresh_filmstrip)
 
 		if shots_wo_versions:
 			# continue with the shots that have no versions
