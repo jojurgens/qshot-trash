@@ -85,10 +85,10 @@ class Project(_b.EntityBase, DeclarativeBase):
 	#timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
 	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
 
-	path_root      = sq.Column(sq.Unicode(256), default='') #uc - nonull
-	path_movie     = sq.Column(sq.Unicode(256), default='') #uc - nonull
-	path_online    = sq.Column(sq.Unicode(256), default='') #uc - nonull
-	path_offline   = sq.Column(sq.Unicode(256), default='') #uc - nonull
+	path_root      = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_movie     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_online    = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_offline   = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 
 	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
 	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
