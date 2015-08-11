@@ -368,25 +368,68 @@ def connect(dictcursor=True):
 	connection = MySQLdb.connect(**kwargs)
 	return connection
 
-def execute(querystring, connection=None,
-            print_query=False, print_timing=False, caller='', **inject):
-	if _UNITTEST_SQLITE_SESSION:
-		return _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
+def execute(statement,
+            connection = None,
+            print_query = False,
+            print_timing = False,
+            caller = '',
+            commit = None,
+            close = None, **inject):
+	"""Executes SELECT, INSERT, or UPDATE statements.
 
+	Returns:
+
+	 * SELECT: List of dicts
+	 * INSERT: Last row id
+	 * UPDATE: Number of rows affected
+	 """
+	if _UNITTEST_SQLITE_SESSION:
+		return _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, statement)
+
+	existing_connection = connection is not None
 	connection = connection or connect()
-	tm = time.time()
+
+	operation = 'select'
+	if isinstance(statement, (list,tuple)):
+		operation = statement[0][:30].lower().strip().split(' ')[0]
+	else:
+		operation = statement[:30].lower().strip().split(' ')[0]
+
+	if operation not in ('select','update','insert'):
+		raise Exception('whatcha doin')
+
 	cursor = connection.cursor()
 	cursor.execute("SET NAMES 'utf8'")
-	cursor.execute(querystring)
-	result = cursor.fetchall()
-	for k,v in inject.items():
-		for res in result:
-			res[k] = v
 
-	if 'maya' in sys.executable.lower():
+	if isinstance(statement, (list,tuple)):
+		for x in statement:
+			cursor.execute(x)
+		#cursor.executemany(';'.join(statement))
+	else:
+		cursor.execute(statement)
+
+	if commit or (operation != 'select' and commit is not False):
+		connection.commit()
+
+	if not existing_connection:#close or 'maya' in sys.executable.lower():
 		connection.close()
-	return list(result)
 
+	if operation=='select':
+		result = cursor.fetchall()
+
+		for k,v in inject.items():
+			for res in result:
+				res[k] = v
+		return list(result)
+
+	elif operation == 'insert':
+		return cursor.lastrowid
+
+	else:
+		return cursor.rowcount
+
+
+#x = execute("UPDATE `qshot3`.`versionfiles` SET `path_root` = 'wasdasd' WHERE `id` = '2969'")
 
 def _execute_sqlalchemy_session(session, querystring):
 	import qshot.sql.helpers as sqh
