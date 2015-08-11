@@ -89,8 +89,10 @@ class ImportSequence(object):
 			Project.commit()
 
 		# Make thumbnails
+		self.do_imseq_thumbnails()
+
+		# and movie
 		if not USE_MOVIE:
-			self.do_imseq_thumbnails()
 			self.export_shot_movies()
 
 	def get_paths(self, *args, **kwargs):
@@ -158,12 +160,14 @@ class ImportSequence(object):
 
 
 	def do_imseq_thumbnails(self):
-		if USE_MOVIE:
-			raise Exception('using movie, bitch')
+		#if USE_MOVIE:
+		#	raise Exception('using movie, bitch')
 		import qshot.gui.thumbnail.filmstrip as filmstrip
 		for s in self.all_shots:
 			if not s._thumbnail :
-				filmstrip.do_filmstrip_lalala('solan2', True, s.versions, True)
+				#filmstrip.do_filmstrip_lalala('hakkebakke', True, s.versions, True)
+				version = s.versions[-1]
+				filmstrip.Version__create_thumbnail_and_filmstrip(version)
 
 
 	def export_shot_movies(self):
@@ -279,7 +283,7 @@ def create_version_IMSEQ(shot, cut, paths):
 
 def create_version_MOVIE(shot, cut, paths):
 	# todo: Check if version exists
-	version_code = '%s_' % paths['animatic_name']
+	version_code = '%s_%s' % (shot['code'], paths['animatic_name'])
 	movie = Path(paths['movie_seq'])
 	movie_date = movie.modified().datetime
 	if shot.versions:
@@ -301,12 +305,12 @@ def create_version_MOVIE(shot, cut, paths):
 	                    length        = cut.edit_length,
 	                    _filetypes    = 'mov',
 	                    path_root     = paths['root'],
-	                    path_base     = (paths['movie_seq']+'/').replace(paths['root'], ''),
-	                    #size          = v.size,
+	                    path_base     = (paths['movie_seq']).replace(paths['root']+'/', '').replace('.mov', '.%s'),
+	                    size          = movie.size_bytes(),
 	                    step          = 'animatic',
 	                    _metadata = str({'import_animatic': IMPORT_ANIMATIC_VERSION,
 	                                     'user': qshot.LoggedInUser.name,
-	                                     'qshot_version': qshot.__version__})
+	                                     'qshot_version': qshot.__detailed_version__})
 	                    )
 	for k, v in version_args.items():
 		if getattr(version, k) != v:
@@ -379,7 +383,7 @@ def get_paths(projectname,
 		if k != 'imseq_dest':
 			v = paths[k]
 			if k not in ('edit_version', 'seqname', 'edit_version_name'):
-				path = paths[k] = Path(v.format(**paths))
+				path = Path(v.format(**paths))
 				print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
 					                                             path=path,
 					                                             exists=(path.exists() if k in ('root','edl','audio')\
