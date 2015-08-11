@@ -154,19 +154,29 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	# GONNA REFACTOR FILENAME AND FOLDER
 	if v.shot_id:
-		path_filmstrip = targetdir.str + '/' + v.shot.code + '_filmstrip_%i.jpg'
-		path_thumbnail = targetdir.str + '/' + v.shot.code + '_thumbnail_%i.jpg'
+		path_filmstrip = targetdir.str + v.shot.code + '_filmstrip_%i.jpg'
+		path_thumbnail = targetdir.str + v.shot.code + '_thumbnail_%i.jpg'
 	else:
-		path_filmstrip = targetdir.str + '/' + v.take.code + '_filmstrip_%i.jpg'
-		path_thumbnail = targetdir.str + '/' + v.take.code + '_thumbnail_%i.jpg'
+		path_filmstrip = targetdir.str + v.take.code + '_filmstrip_%i.jpg'
+		path_thumbnail = targetdir.str + v.take.code + '_thumbnail_%i.jpg'
 
 	if gapsize:
 		# oh lord, that old bug
 		# Extract this to function
-		frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
+		if IS_MOVIE:
+			frames = range(v.source_in, v.source_out+1)[0::gapsize]
+			framenums = frames
+			#for i in range(v.source_in, v.source_out+1)[0::gapsize]:
+			#	frames.append((i, (path % ('%04d' % i))))
+			#frames = [path % (i,'%s') for i in range(v.source_in, v.source_out+1)[0::gapsize]]
+		else:
+			frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
+			framenums = range(v.source_in, v.source_out+1)[0::gapsize]
 	else:
 		# dont make filmstrip; not enough frames
 		frames = []
+		framenums = []
+
 
 	#prinxt v, length, len(frames)#, '-', length / 15, length / 15
 	entry = {
@@ -185,6 +195,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	    'filmstrip_frames':  len(frames),
 	    'filmstrip_sizes':   '320',
 	    'filmstrip_gapsize': gapsize,
+	    'filmstrip_framenums': framenums,
 
 	    #'shot_id': v.shot.id,
 	    #'version_id': v.shot.id,
@@ -199,14 +210,19 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 # MAKE FILMSTRIP - MONTAGE COMMAND
 # ------------------------------------------------------------------------------
 		if create_filmstrip and len(frames) > 1:
-			if not IS_MOVIE:
-				for w,h in ((320,180),):#(512,288),):#, (720,480)):
-					montageSHIT = _filmstrip_montage(entry, w,h, frames,
-						                             path_filmstrip, rotate=rotate)
-					if not Path(montageSHIT).exists():
-						time.sleep(1)
-						LOG('filmstrip - try again')
-						montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
+			if IS_MOVIE:
+				frames = extract_movie_frames(path % 'mov', frames, '320:-1')
+				frames = [f[0] for f in frames]
+			for w,h in ((320,180),):#(512,288),):#, (720,480)):
+				montageSHIT = _filmstrip_montage(entry, w,h, frames,
+			                                     path_filmstrip, rotate=rotate)
+				if not Path(montageSHIT).exists():
+					time.sleep(1)
+					LOG('filmstrip - try again')
+					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
+			if IS_MOVIE:
+				for f in frames:
+					Path(f).remove()
 
 # ------------------------------------------------------------------------------
 # MAKE THUMBNAILS - IMAGEMAGICK
@@ -215,7 +231,13 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 # ------------------------------------------------------------------------------
 		if create_thumbnail and frames:
 			if REFACTOR_BANG_BANG_BANG:
-				source = get_thumbnail_sourceframe(frames)
+				if IS_MOVIE:
+					source = frames[int(len(frames)/2)]
+					num = int(Path(source).splitnum()[1])
+					extract = extract_movie_frames(path % 'mov', [num], '720:-1')
+					source = extract[0][0]
+				else:
+					source = get_thumbnail_sourceframe(frames)
 
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				if not REFACTOR_BANG_BANG_BANG:
@@ -227,7 +249,10 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				if result is not True:
 					# frame probably didnt exist. Strip existing thumbnail
 					# todo: maybe convert the old ones to bw?
-					_add_error_message('filmstrip', entry, result)
+					_add_error_message('thumbnail', entry, result)
+
+			if IS_MOVIE:
+				Path(source).remove()
 
 	# --------------------------------------------------------------------------
 
@@ -275,16 +300,16 @@ def get_thumbnail_sourceframe(frames): # 2/4; backported to 2.3.9
 
 
 def _do_create_thumbnail(version, entry, source, path_thumbnail, w, h, rotate):
-	try:
-		thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-			                            source_width=1280, source_height=720,
-			                            target_width=w, target_height=h,
-			                            rotate=rotate)
-		entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
-		return True
-	except Exception as err:
-		version.comment = repr(err)
-		return err
+	#try:
+	thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
+                                    source_width=1280, source_height=720,
+                                    target_width=w, target_height=h,
+                                    rotate=rotate)
+	entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
+	return True
+##	except Exception as err:
+##		version.comment = repr(err)
+##		return err
 
 def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	"""
@@ -350,15 +375,47 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	                           stderr=subprocess.STDOUT)
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
-	#result = process.communicate()
+	result = process.communicate()
+	if result[0] or result[1]:
+		result
 	process.stdin.close()
-	LOG(str(process.communicate()))
+
+	if not Path(path_filmstrip).exists():
+		Path
+	LOG(result)
 	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
 	LOG('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
 	LOG('.'*100)
 	return path_filmstrip
 
 
+def extract_movie_frames(movie, frames, scale=''):
+	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg_2012-02-23_git-b6ff81d-64bit\bin\ffmpeg.exe"
+	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
+	name = Path(movie).stem
+	fname = str(time.time())
+	out = Path('c:/qvisten_pipeline/thumbnail_temp').mkdir()
+	result = []
+
+	TM = time.time()
+	times = []
+	imformat = 'png'
+
+	if scale:
+		vfilters = '-vf scale=%s' % scale
+	else:
+		vfilters = ''
+
+	# png: 2.54, jpg: 4.743, bmp: 6.636
+	for num in frames:
+		tm = time.time() # -accurate_seek
+		timefloat = num / 24.0
+		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
+		command = '{FFMPEG}  -i {movie}  -ss {timefloat}  -vframes 1  {vfilters} {outfile}'.format(**locals())
+		os.system(command)
+		result.append([outfile, command, round(time.time()-tm, 3)])
+	print 'Did doodah', round(time.time()-TM, 3)
+	return result
 
 def do_filmstrip_lalala(projectname,
                         refresh = False,
