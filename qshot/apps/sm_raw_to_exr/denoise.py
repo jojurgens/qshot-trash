@@ -75,13 +75,19 @@ def get_framerage(take, paths):
 	framerages = h.group_ranges(framenums)
 	return framerages
 
+
+FIVE_K = False
 def submit_denoise(take, paths, exposure=1):
 	framerages = get_framerage(take, paths)
 	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
-
+	if FIVE_K:
+			# HACK HACK HACK
+			output = output.replace('/plate/', '/plate_5k/')
+			if 'plate_5k' not in output:
+				raise Exception('5k')
 	output.parent.mkdir()
 
 	jobs = []
@@ -136,7 +142,7 @@ def submit_denoise(take, paths, exposure=1):
             'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
             'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
             'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
-            'NUKE_DISABLE_NODES': '',
+            'NUKE_DISABLE_NODES': ['','Reformat1'][FIVE_K],
             'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic'}
 		package.update(env)
 		args['package'] = package
