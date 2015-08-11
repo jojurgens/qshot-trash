@@ -549,7 +549,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	#rv_strings = sq.Column(sq.PickleType)
-	# path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer - knerten onlyh
+	path_root  = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
 	_thumbnail = sq.Column(sq.VARCHAR(1500))
 
 ##	sm_unit           = sq.Column(sq.Unicode(1111), nullable=True)
