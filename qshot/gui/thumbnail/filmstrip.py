@@ -48,6 +48,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
+#@qshot.catch_errors
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
@@ -62,20 +63,25 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	v = resolve_entity('Version', version)
 
 	# if rotate is None, use same value as has previosly been set on the Version (if any)
-	if rotate is None:
-		rotate = v.rotate
-	else:
-		v.rotate = rotate
+	v.rotate if rotate is None else rotate
 
-	# a little bit of refactor here; gonna make this independent of Version records
-	ext = ext or Path(v.pathXX()).ext[1:]
-	if path: # REFACTOR
-		path = Path(path)
-	else:
-		path = Path(v.path_root, v.path_base)
+	# A little bit of refactor here; gonna make this independent of Version records
+	# 2015-08-11: what's actually happening here?
+	if 1:
+		if 1:
+			if ext:
+				ext # breakpoint 2015-08-11
+			if path:
+				path # breakpoint 2015-08-11
+			if length:
+				length # breakpoint 2015-08-11
+			ext = ext or Path(v.pathXX()).ext[1:]
+			if path: # REFACTOR
+				path = Path(path)
+			else:
+				path = Path(v.path_root, v.path_base)
 
 	# Dirty DragonFrame take hack - use hq frames (usually smaller, so quicker conversion)
-##	if v.take_id and v.step=='shoot':
 	if any([x in v.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
 		name = '_'.join(path.parent.name.split('_')[:-1])
 		hq_path = Path(path.up(2), name+'_feed/hq/', path.name)
@@ -83,6 +89,10 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			path = hq_path
 
 	length = length or v.length
+	if not length:
+		print 'Version %s has no length' % v
+		return
+
 	"""
 	if v.thumbnail:
 		thumbnail_created_date = v.thumbnail.get('created_at')
@@ -135,6 +145,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		gapsize
 
 	# todooodelidoo: Reuse whatever path is set on thumbnail
+	# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
 	targetdir = thumb.thumbnail_path2('Version', v.id)
 	targetdir.mkdir()
 
@@ -148,6 +159,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	if gapsize:
 		# oh lord, that old bug
+		# Extract this to function
 		frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
 	else:
 		# dont make filmstrip; not enough frames
@@ -203,12 +215,10 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				if not REFACTOR_BANG_BANG_BANG:
-				if len(frames)<3:
-					source = Path(frames[0])
-				else:
-					source = Path(frames[int(len(frames)/2)])
-				#print 'FIRST FRAME GAGA'
-				#source = Path(frames[0])
+					if len(frames)<3:
+						source = Path(frames[0])
+					else:
+						source = Path(frames[int(len(frames)/2)])
 				result = _do_create_thumbnail(v, entry, source, path_thumbnail, w, h, rotate)
 				if result is not True:
 					# frame probably didnt exist. Strip existing thumbnail
@@ -302,6 +312,17 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 					frames[i] = f+'[1056x594+0+55]'
 		# knerten2: '[1920x1080+64+28]'
 
+	if REFACTOR_BANG_BANG_BANG:
+		existing_frames = []
+		for i, f in enumerate(frames):
+			if Path(f.split('[')[0]).exists():
+				existing_frames.append(f)
+		if len(existing_frames) < 2:
+			print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
+			return
+	else:
+		existing_frames = frames
+
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	               '-background rgb(57,57,57) '
 	               '-tile x1 '
@@ -310,9 +331,9 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
 	            w=w, h=h,
-	            rotate=['','-rotate %s '%rotate][rotate>0],
-	            frame_string = ' '.join(frames),
-	            out_path = path_filmstrip)
+	            rotate       =  ['','-rotate %s '%rotate][rotate>0],
+	            frame_string = ' '.join(existing_frames),
+	            out_path     = path_filmstrip)
 
 	LOG('.'*100)
 	LOG(montage_cmd.strip())
@@ -325,6 +346,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	                           stderr=subprocess.STDOUT)
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
+	#result = process.communicate()
 	process.stdin.close()
 	LOG(str(process.communicate()))
 	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
@@ -357,22 +379,13 @@ def do_filmstrip_lalala(projectname,
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
-		if CONFIG.IS_DEV2 == 2978398348738783: # monkey brain, use catch errors
-			Version__create_thumbnail_and_filmstrip(v,
-			                                        refresh=refresh,
-			                                        print_=print_,
-			                                        create_thumbnail=create_thumbnail,
-			                                        create_filmstrip=create_filmstrip,
-			                                        rotate=rotate)
-		else:
-			try:
-				Version__create_thumbnail_and_filmstrip(v,
-				                                        refresh=refresh,
-				                                        print_=print_,
-				                                        rotate=rotate)
-##				                                        force=force)
-			except Exception as err:
-				print 'THUMBNAIL ERROR', type(err), err
+		Version__create_thumbnail_and_filmstrip(v,
+	                                            refresh=refresh,
+	                                            print_=print_,
+	                                            rotate=rotate,
+	                                            ##create_thumbnail=create_thumbnail,
+	                                            ##create_filmstrip=create_filmstrip,
+	                                            )
 
 	TM = time.time()-TM
 
