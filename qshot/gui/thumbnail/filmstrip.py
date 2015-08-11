@@ -1,5 +1,5 @@
 import os, sys, subprocess, time, datetime
-
+REFACTOR_BANG_BANG_BANG = 'qshot-dev' in __file__
 if __name__=='__main__':
 	import imp
 	x = os.path.dirname(__file__)
@@ -195,8 +195,14 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 # ------------------------------------------------------------------------------
 # MAKE THUMBNAILS - IMAGEMAGICK
+# TODO 2015-04-21: We have another thumbnail functions as well that isnt baked
+# into the filmstrip command. Dear lord what a mess
 		if create_thumbnail and frames:
+			if REFACTOR_BANG_BANG_BANG:
+				source = get_thumbnail_sourceframe(frames)
+
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
+				if not REFACTOR_BANG_BANG_BANG:
 				if len(frames)<3:
 					source = Path(frames[0])
 				else:
@@ -234,6 +240,24 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 			#RESULT.append(entry)
 	return entry
+
+def get_thumbnail_sourceframe(frames): # 2/4; backported to 2.3.9
+	if len(frames)<3:
+		source = Path(frames[0])
+	else:
+		source = Path(frames[int(len(frames)/2)])
+
+	if not source.exists():
+		source = None
+		# use first existing frame for thumbnail (nevermind middle frame)
+		for f in frames:
+			if Path(f).exists():
+				source = f
+				break
+	if not source:
+		print 'NO IMAGE FOR THUMBNAIL SHITBAG', frames[0]
+		return
+	return Path(source)
 
 
 def _do_create_thumbnail(version, entry, source, path_thumbnail, w, h, rotate):
