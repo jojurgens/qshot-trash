@@ -140,6 +140,12 @@ def submit_rvio_to_qube(projectname, cmd):
 	#if '\\solan2\\' in cmd or '/solan2/' in cmd:
 	#	omitgroups = 'hq'
 
+	command = str(cmd)
+##	if '.dpx' in cmd:
+##		# solan dpx hack
+##		command = command.replace('\\','/')
+##		command = command.replace('.mov', '-dpx.mov')
+##		#command = command.replace('/sequences/','/dpx/')
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
 	    'cpus': 1, # ?
@@ -163,7 +169,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	                '-outgamma':  cmd.outgamma,
 	                #'-outres':    cmd.outres,
 	                '-v': 1,  # verbose
-	                'cmdline': str(cmd),
+	                'cmdline': command,
 	                'executable':        cmd.executable,
 	                'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
 	                'rangeExecution':    'individual',
