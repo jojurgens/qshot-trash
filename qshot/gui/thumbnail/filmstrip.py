@@ -49,7 +49,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-@qshot.catch_errors
+#@qshot.catch_errors
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
@@ -64,20 +64,25 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	v = resolve_entity('Version', version)
 
 	# if rotate is None, use same value as has previosly been set on the Version (if any)
-	if rotate is None:
-		rotate = v.rotate
-	else:
-		v.rotate = rotate
+	v.rotate if rotate is None else rotate
 
-	# a little bit of refactor here; gonna make this independent of Version records
-	ext = ext or Path(v.pathXX()).ext[1:]
-	if path: # REFACTOR
-		path = Path(path)
-	else:
-		path = Path(v.path_root, v.path_base)
+	# A little bit of refactor here; gonna make this independent of Version records
+	# 2015-08-11: what's actually happening here?
+	if 1:
+		if 1:
+			if ext:
+				ext # breakpoint 2015-08-11
+			if path:
+				path # breakpoint 2015-08-11
+			if length:
+				length # breakpoint 2015-08-11
+			ext = ext or Path(v.pathXX()).ext[1:]
+			if path: # REFACTOR
+				path = Path(path)
+			else:
+				path = Path(v.path_root, v.path_base)
 
 	# Dirty DragonFrame take hack - use hq frames (usually smaller, so quicker conversion)
-##	if v.take_id and v.step=='shoot':
 	if any([x in v.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
 		name = '_'.join(path.parent.name.split('_')[:-1])
 		hq_path = Path(path.up(2), name+'_feed/hq/', path.name)
@@ -206,14 +211,21 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 # TODO 2015-04-21: We have another thumbnail functions as well that isnt baked
 # into the filmstrip command. Dear lord what a mess
 		if create_thumbnail and frames:
-			source = get_thumbnail_sourceframe(frames)
+			if REFACTOR_BANG_BANG_BANG:
+				source = get_thumbnail_sourceframe(frames)
 
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
+				if not REFACTOR_BANG_BANG_BANG:
+					if len(frames)<3:
+						source = Path(frames[0])
+					else:
+						source = Path(frames[int(len(frames)/2)])
 				result = _do_create_thumbnail(v, entry, source, path_thumbnail, w, h, rotate)
 				if result is not True:
 					# frame probably didnt exist. Strip existing thumbnail
 					# todo: maybe convert the old ones to bw?
 					_add_error_message('filmstrip', entry, result)
+
 	# --------------------------------------------------------------------------
 
 	if not entry['thumbnail_path'] and not entry['filmstrip_path']:
@@ -240,7 +252,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			#RESULT.append(entry)
 	return entry
 
-def get_thumbnail_sourceframe(frames):
+def get_thumbnail_sourceframe(frames): # 2/4; backported to 2.3.9
 	if len(frames)<3:
 		source = Path(frames[0])
 	else:
@@ -255,6 +267,7 @@ def get_thumbnail_sourceframe(frames):
 				break
 	if not source:
 		print 'NO IMAGE FOR THUMBNAIL SHITBAG', frames[0]
+		return
 	return Path(source)
 
 
@@ -300,13 +313,16 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 					frames[i] = f+'[1056x594+0+55]'
 		# knerten2: '[1920x1080+64+28]'
 
-	existing_frames = []
-	for i, f in enumerate(frames):
-		if Path(f.split('[')[0]).exists():
-			existing_frames.append(f)
-	if len(existing_frames) < 2:
-		print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
-		return
+	if REFACTOR_BANG_BANG_BANG:
+		existing_frames = []
+		for i, f in enumerate(frames):
+			if Path(f.split('[')[0]).exists():
+				existing_frames.append(f)
+		if len(existing_frames) < 2:
+			print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
+			return
+	else:
+		existing_frames = frames
 
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	               '-background rgb(57,57,57) '
@@ -316,9 +332,9 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
 	            w=w, h=h,
-	            rotate=['','-rotate %s '%rotate][rotate>0],
+	            rotate       =  ['','-rotate %s '%rotate][rotate>0],
 	            frame_string = ' '.join(existing_frames),
-	            out_path = path_filmstrip)
+	            out_path     = path_filmstrip)
 
 	LOG('.'*100)
 	LOG(montage_cmd.strip())
@@ -338,7 +354,6 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	LOG('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
 	LOG('.'*100)
 	return path_filmstrip
-
 
 
 
