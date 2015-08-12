@@ -39,10 +39,9 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
-
-
 	def add_items_first(self):
-		if self.config_page['projectname'] != 'solan2'\
+		STOP_MOTION = self.config_page['project'].get('technique') == 'Stop Motion'
+		if not STOP_MOTION \
 		   or self.config_page['page_type'] != 'Shot':
 			# this is used by seq page etc as well, fix later
 			# actually, the below code is sm only
@@ -61,7 +60,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
 
-		STOP_MOTION = self.config_page['project'].get('technique') == 'Stop Motion'
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
 				super(Menu, self).__init__(parent)
@@ -77,10 +75,15 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				qth.makeAction(self, 'Create Shots',
 				               lambda *x: parent.signal_create.emit(),
 				               qicons.actions.new.getQIcon())
-##				if os.getenv('USERNAME') in ('jo','joju'):
-##					qth.makeAction(self, 'Rename Shots',
-##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
-##							       qicons.view.stack_123.getQIcon())
+
+				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
+				qth.makeAction(self, 'Move Shots',
+			                   lambda *x: parent.signal_command.emit('move_shots', {}),
+			                   qicons.view.stack_123.getQIcon())
+				qth.makeAction(self, 'Rename Shots',
+			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
+			                   qicons.view.stack_123.getQIcon())
+
 				if STOP_MOTION:
 					self.addSeparator()
 ##					qth.makeAction(self, 'Schedule Editor...',
