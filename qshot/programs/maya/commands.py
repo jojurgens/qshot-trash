@@ -141,12 +141,15 @@ class NodeList(UserList.UserList):
 ##			print pprint.pformat(x)
 
 
-def getShots():
+def getAllShotData(skipMuted=False):
 	shots = p.sequenceManager(listShots=True)
 	if not shots:
 		return []
-	return [getShotData(s) for s in shots]
-getAllShotData = getShots
+	data = [getShotData(s) for s in shots]
+	if skipMuted:
+		return [x for x in data if not x['mute']]
+	return data
+getShots = getAllShotData
 
 
 def getShotNodes():
@@ -167,6 +170,7 @@ def getShotData(shot):
 				     u'isHistoricallyInteresting',
 				     u'nodeState']:
 			data[k] = p.getAttr(shot+'.'+k)
+	data['mute'] = p.shot(shot, q=True, mute=True)
 	return data
 
 

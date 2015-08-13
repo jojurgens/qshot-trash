@@ -1,10 +1,17 @@
 2.4
-2.4-beta-10+
+2.4-beta-11+
 api:0
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
+
+2.4 beta 11 - 2015-06-16 - 2015-08-10
+  Switched to qshot_64 folder for Maya/Nuke
+  Fixed some Maya import issues - Qload works w 2014/2016
+  Qshot more or less works in Maya
+  Quicktime export: Dont skip 'v000' Versions
+  Updated MySql user/passw
 
 2.4 beta 10/ - 2015-06-16
   Sync w 2.3.8-v9

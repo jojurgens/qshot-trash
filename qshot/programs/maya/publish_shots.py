@@ -132,7 +132,7 @@ class CachedShots(object):
 
 class MayaPublish(object):
 	'''Saves shot data from Maya to a cache file. This file is then submitted to
-	the database through Qshot. We do it this way, rather than submitting directly
+	the database through qShot. We do it this way, rather than submitting directly
 	from Maya to the database, in case MySQLdb doesnt work inside Maya.
 	'''
 	__debug = register_logger(_LOGNAME+'.MayaPublish').debug
@@ -208,7 +208,6 @@ class MayaPublish(object):
 				     '\n'.join(self.cutChanges) +\
 					 '\n\nIf any of this is wrong, press cancel and fix it before publishing'))
 
-
 			if self.reject:
 				print 'Cancelled by user'
 				return
@@ -225,6 +224,7 @@ class MayaPublish(object):
 		"""Get list of shots in current scene and merge with cached list, so that
 		Maya shots replace cache shots. For shots that have been deleted or exist
 		in other scenes, we'll use the cached shot entries."""
+		# TODO 2015-08-13: DONT use deleted shots from cache!
 		self.__debug('MayaPublish.getShots()')
 		if self.config['replaceCache']:
 			cached_shots = sdict()
@@ -232,39 +232,12 @@ class MayaPublish(object):
 			cached_shots = self.cache.read()
 
 		# get shots in current maya scene
-		shots_in_scene = commands.getShots()
+		reload(commands)
+		shots_in_scene = commands.getAllShotData(skipMuted=True)
 		shotNames = [s['shotName'] for s in shots_in_scene]
-		dupes = set([x for x in shotNames if shotNames.count(x) > 1])
-		if dupes:
-			#s = ['','s'][len(dupes)>1]
-			p.confirmDialog(t='Error',
-			                m=("Multiple shots named %s exist in the scene. "
-			                   "Can't continue.\nPlease change the shotName "
-			                   "attribute in the Attribute Editor") % ', '.join(dupes))
-			raise Exception('Duplicate shot names')
 
-		from qconfig.naming import is_shotname
-		wrong  = [s for s in shotNames if not is_shotname(s)]
-		if wrong:
-			ask = p.confirmDialog(
-			    t = 'Naming Error',
-			    m = ('Some shots do not follow the Qvisten naming convention. '
-			         'Please fix this in the Attribute Editor'),
-			    b = ['Ok', 'I don\'t care'],
-			    defaultButton = 'Ok',
-			    cancelButton = 'Ok'
-			)
-			if ask == 'Ok':
-				raise Exception('Wrong shot names')
-			else:
-				ask = p.confirmDialog(
-			    t = 'Naming Error',
-			    m = 'Are you really sure you want to submit incorrectly named shots to Qshot?',
-			    b = ['Yes, damnit', 'Cancel'],
-			    defaultButton = 'Ok',
-			    cancelButton = 'Ok')
-				if ask == 'Cancel':
-					raise Exception('Wrong shot names')
+		validateUniqueNames(shotNames)
+		validateShotNames(shotNames)
 
 		shots_in_scene = sdict(dict([(s['shotName'],s) for s in shots_in_scene]))
 
@@ -341,12 +314,12 @@ class MayaPublish(object):
 
 				self.sceneChangeMessage.append(
 					("{shots}\n\ncould not be found in the current Maya scene and will be "
-				    "hidden in Qshot.\n"
+				    "hidden in qShot.\n"
 				     "\n"
 				     "If {it_they} {has_have} been moved to a different Maya scene, please publish "
 				     "that scene's shotlist immediately.\n"
 				     "\n"
-				     "If {it_they} {has_have} been deleted, you must remove {it_them} from Qshot imediately.")\
+				     "If {it_they} {has_have} been deleted, you must remove {it_them} from qShot imediately.")\
 				    .format(
 					     it_they = ['it','they'][len(self.deleted)>1],
 					     it_them = ['it','them'][len(self.deleted)>1],
@@ -433,6 +406,44 @@ class MayaPublish(object):
 	def onContinue(self, *x):
 		self.__debug('MayaPublish.onContinue()')
 		p.layoutDialog(dismiss=True)
+
+def validateUniqueNames(shotNames):
+	dupes = set([x for x in shotNames if shotNames.count(x) > 1])
+	if dupes:
+		#s = ['','s'][len(dupes)>1]
+		p.confirmDialog(t='Error',
+		                m=("Multiple shots named %s exist in the scene. "
+		                   "Can't continue.\nPlease change the shotName "
+		                   "attribute in the Attribute Editor") % ', '.join(dupes))
+		p.waitCursor(state=False)
+		raise Exception('Duplicate shot names')
+
+def validateShotNames(shotNames):
+	from qconfig.naming import is_shotname
+	wrong  = [s for s in shotNames if not is_shotname(s)]
+	if wrong:
+		ask = p.confirmDialog(
+		    t = 'Naming Error',
+		    m = ('Some shots do not follow the Qvisten naming convention:\n' +\
+		         ', '.join(wrong) +\
+		          '\nPlease fix this in the Attribute Editor.\n'),
+		    b = ['Ok', 'I don\'t care'],
+		    defaultButton = 'Ok',
+		    cancelButton = 'Cancel',
+		    dismissString = 'Cancel'
+		)
+		if ask == 'Ok':
+			p.waitCursor(state=False)
+			raise Exception('Wrong shot names')
+		else:
+			ask = p.confirmDialog(
+		    t = 'Naming Error',
+		    m = 'Are you really sure you want to submit incorrectly named shots to qShot?',
+		    b = ['Yes, damnit', 'Cancel'],
+		    defaultButton = 'Ok',
+		    cancelButton = 'Ok')
+			if ask == 'Cancel':
+				raise Exception('Wrong shot names')
 
 ##	def qshot_cockSuck(self):
 ##		p.confirmDialog(t='Go team, go',
@@ -790,9 +801,11 @@ def mayaPublish():
 		project = 'knutsen'
 	elif 'solan2_animatic3' in pth:
 		project = 'solan2_animatic3'
+	elif 'p:/kongsberg_ics' in pth:
+		project = 'kongsberg_ics'
 	else:
 		p.confirmDialog(t = 'Not Implemented',
-		                m = 'Automatic publishing to Qshot only works with Knutsen and Solan animatic 3')
+		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
 		return
 
 	if publish.published:
@@ -811,7 +824,7 @@ def mayaPublish():
 				cmd = r'c:\python26\python.exe "{pyfile}" {project} {seqName} "{cachefile}"'\
 					.format(**locals())
 				bat = Path().tempfile(suffix='.bat').write(cmd)
-				print 'Qshot database connection failed, or something.'
+				print 'qShot database connection failed, or something.'
 				print 'Wrote command to',bat
 				bat.startfile()
 
@@ -840,6 +853,6 @@ if __name__=='__main__':
 	except Exception as err:
 		ERROR(err, 'warn', mail=True, title='PublishShots error', message='%s, %s\n%s' % (project, seqname, cachefile))
 		print '\n', '#'*80, '\n\nERROR\n'
-		raw_input('An error has ocurred.\nQshot has not been updated.\n'
+		raw_input('An error has ocurred.\nqShot has not been updated.\n'
 		          'Please tell Jo immediately.\n'
 		          'You can close this window now.\n\n')

@@ -28,9 +28,10 @@ import qshot.programs.rv.rv as rv
 from qshot import Path
 
 DECLARATIVE = True
+FORMAT = 'fullres'
 
 _OPTIONS = {'audio_offset': 0,
-            'format': 'proxy',
+            'format': FORMAT,
 ##            'fullscreen': False,
             'play_audio': True,
             'playback_range': {},
@@ -169,7 +170,7 @@ def export_quicktime(entity_type,
 
 def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, prpaths):
 	version = entity['version_latest']
-
+# oh but whyyyyyyyy
 ##	if 'v000' in version['code']:
 ##		print 'Skip',version['code']
 ##		return
@@ -304,8 +305,8 @@ def export_shot(project, steps, seq=None, shots=None,
 
 	shotrecords = get_shots(project, steps, seq, shots)
 	return export_quicktime('Shot', shotrecords,
-	                 create_new, update_existing, update_same,
-	                 batch=len(shots)>1, qube = qube)
+	                        create_new, update_existing, update_same,
+	                        batch=len(shots)>1, qube = qube)
 
 if __name__=='__main__':
 	try:

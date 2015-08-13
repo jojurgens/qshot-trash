@@ -201,32 +201,28 @@ def prettykey(edits):
 		    (e.edit_in.frame, e.edit_out.frame),(e.source_in.frame, e.source_out.frame)] = e
 	return dct
 
-
-
-
-class __MovedFromMainClass:
-
-	def get_duration(self, cut_in, cut_out):
-		if cut_in in ('',None) or cut_out in ('',None):
-			return None
-		return (cut_out - cut_in + 1)
-
-
-	def get_seconds(self, duration):
-		if duration in (None, ''):
-			return ''
-
-		seconds = h.sec2str(float(duration) / 24, shortname=True) # 24 fps!
-
-		if 'min' not in seconds:# hack
-			seconds = seconds.split(' ')[0]
-			if '.' in seconds:
-				seconds = '%s.%s' % (seconds.split('.')[0], seconds.split('.')[1][0])
-			else:
-				seconds += '.0'
-			#if seconds.endswith('0'):
-			#	seconds = seconds[:-1] # double hack: use decimal
-		return seconds + ' s'
+##
+##def get_duration(cut_in, cut_out):
+##	if cut_in in ('',None) or cut_out in ('',None):
+##		return None
+##	return (cut_out - cut_in + 1)
+##
+##
+##def get_seconds(duration):
+##	if duration in (None, ''):
+##		return ''
+##
+##	seconds = h.sec2str(float(duration) / 24, shortname=True) # 24 fps!
+##
+##	if 'min' not in seconds:# hack
+##		seconds = seconds.split(' ')[0]
+##		if '.' in seconds:
+##			seconds = '%s.%s' % (seconds.split('.')[0], seconds.split('.')[1][0])
+##		else:
+##			seconds += '.0'
+##		#if seconds.endswith('0'):
+##		#	seconds = seconds[:-1] # double hack: use decimal
+##	return seconds + ' s'
 
 
 class __MovedFromMainClass:
