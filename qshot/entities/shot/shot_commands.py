@@ -1,13 +1,13 @@
 
 def exportMovieWindow(shots, widget):
-	"""Launch the ExportMov window with given list of shots. If ``widget`` is given, 
+	"""Launch the ExportMov window with given list of shots. If ``widget`` is given,
 	show error messages in gui instead of raising exceptions"""
 	def onError(text):
 		if widget:
 			widget.show_error.emit('Error', text)
 		else:
-			raise Exception(text)			
-	
+			raise Exception(text)
+
 	from copy import deepcopy
 	import qshot.apps.export_movie.gui as export
 	cutlist = []
@@ -78,3 +78,10 @@ def exportMovieWindow(shots, widget):
 	gui = export.ExportMovieWindow(**ARGS)
 	gui.show()
 	return gui
+
+
+def move_to_sequence():
+	pass
+
+def renumber_shots():
+	pass

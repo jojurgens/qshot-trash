@@ -6,6 +6,22 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
 
+
+
+
+def makeActionShit(parent, what, *callbackArgs):
+	ac = ACTION_JACKSONS[what]
+	kwargs = {}
+	for k in ('icon', 'enabled', 'checkable', 'checked', 'visible', 'actionGroup'):
+		if k in ac:
+			kwargs[k] = ac[k]
+	action = qth.makeAction(parent, ac['label'],
+	                        callback = lambda *x: ac['callback'](*callbackArgs),
+	                        **kwargs)
+	return action
+
+
+
 def open_takefolder(menu):
 	# equivalent action in take_menu
 	def get_paths():
@@ -223,26 +239,16 @@ def _create_take_action(menu):
 	menu.addSeparator()
 
 def solan_search_for_comp_versions(menu):
-	def scan_versions(menu):
-		import qshot.gui.misc
-		qshot.gui.misc.scan_versions(menu.selected, 'comp')
-		menu.signal_show_message.emit('info', 'Searching',
-	                    ('Searching for renders. \n'
-	                     'Refresh the shotlist when the command window closes'))
-
 	import qshot.entities.task.page.task_menu as task_menu
 	nukeMenu = QtGui.QMenu(menu)
 	if nukeMenu:
 		nukeMenu.setTitle('Comp')
 		nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
 		menu.addMenu(nukeMenu)
-	task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
-	qth.makeAction(nukeMenu, 'Search for Comp Versions',
-	                lambda *x: scan_versions(menu),
-	                qicons.actions.search)
-	qth.makeAction(nukeMenu, 'Submit Pushin/Crop Jobs',
-	                lambda *x: submit_pushcrop(menu),
-	                qicons.actions.crop_darkbg)# 2.37 pushCrop
+		task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
+		makeActionShit(nukeMenu, 'sm_search_for_comp_versions', menu)
+
+		makeActionShit(nukeMenu, 'submit_pushin_crop', menu)
 
 ##	qth.makeAction(menu, 'Copy Shit',
 ##	               lambda *x: copy_shit(menu),
@@ -252,6 +258,16 @@ def copy_shit(menu):
 	import qshot.scratch
 	reload(qshot.scratch)
 	qshot.scratch.copy_shit(menu)
+
+
+def showExportMovieWindow(parent, *x):
+	import qshot.entities.shot.shot_commands_branch_fail as sc
+	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
+
+def batchExportMovies(parent, step):
+	import qshot.entities.shot.shot_commands_branch_fail as sc
+	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
+
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
@@ -333,8 +349,20 @@ def _action_open_version_folders(parent, versions):
 
 def scan_versions(parent):
 	import qshot.gui.misc
-	qshot.gui.misc.scan_versions(self.selected)
+	qshot.gui.misc.scan_versions(parent.selected)
 	parent.signal_show_message.emit('info', 'Searching',
 	                                ('Searching for renders. \n'
 	                                 'Refresh the shotlist when the command window closes'))
 
+
+
+ACTION_JACKSONS = {
+    'submit_pushin_crop': {
+        'label':    'Submit Pushin/Crop Jobs',
+        'callback': submit_pushcrop,
+        'icon':     qicons.actions.crop_darkbg},
+    'sm_search_for_comp_versions': {
+        'label':    'Search for Comp Versions',
+        'callback': scan_versions,
+        'icon':     qicons.actions.search},
+}
