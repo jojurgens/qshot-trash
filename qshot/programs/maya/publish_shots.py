@@ -208,7 +208,6 @@ class MayaPublish(object):
 				     '\n'.join(self.cutChanges) +\
 					 '\n\nIf any of this is wrong, press cancel and fix it before publishing'))
 
-
 			if self.reject:
 				print 'Cancelled by user'
 				return
@@ -225,6 +224,7 @@ class MayaPublish(object):
 		"""Get list of shots in current scene and merge with cached list, so that
 		Maya shots replace cache shots. For shots that have been deleted or exist
 		in other scenes, we'll use the cached shot entries."""
+		# TODO 2015-08-13: DONT use deleted shots from cache!
 		self.__debug('MayaPublish.getShots()')
 		if self.config['replaceCache']:
 			cached_shots = sdict()
@@ -235,37 +235,9 @@ class MayaPublish(object):
 		reload(commands)
 		shots_in_scene = commands.getAllShotData(skipMuted=True)
 		shotNames = [s['shotName'] for s in shots_in_scene]
-		dupes = set([x for x in shotNames if shotNames.count(x) > 1])
-		if dupes:
-			#s = ['','s'][len(dupes)>1]
-			p.confirmDialog(t='Error',
-			                m=("Multiple shots named %s exist in the scene. "
-			                   "Can't continue.\nPlease change the shotName "
-			                   "attribute in the Attribute Editor") % ', '.join(dupes))
-			raise Exception('Duplicate shot names')
 
-		from qconfig.naming import is_shotname
-		wrong  = [s for s in shotNames if not is_shotname(s)]
-		if wrong:
-			ask = p.confirmDialog(
-			    t = 'Naming Error',
-			    m = ('Some shots do not follow the Qvisten naming convention. '
-			         'Please fix this in the Attribute Editor'),
-			    b = ['Ok', 'I don\'t care'],
-			    defaultButton = 'Ok',
-			    cancelButton = 'Ok'
-			)
-			if ask == 'Ok':
-				raise Exception('Wrong shot names')
-			else:
-				ask = p.confirmDialog(
-			    t = 'Naming Error',
-			    m = 'Are you really sure you want to submit incorrectly named shots to qShot?',
-			    b = ['Yes, damnit', 'Cancel'],
-			    defaultButton = 'Ok',
-			    cancelButton = 'Ok')
-				if ask == 'Cancel':
-					raise Exception('Wrong shot names')
+		validateUniqueNames(shotNames)
+		validateShotNames(shotNames)
 
 		shots_in_scene = sdict(dict([(s['shotName'],s) for s in shots_in_scene]))
 
@@ -434,6 +406,44 @@ class MayaPublish(object):
 	def onContinue(self, *x):
 		self.__debug('MayaPublish.onContinue()')
 		p.layoutDialog(dismiss=True)
+
+def validateUniqueNames(shotNames):
+	dupes = set([x for x in shotNames if shotNames.count(x) > 1])
+	if dupes:
+		#s = ['','s'][len(dupes)>1]
+		p.confirmDialog(t='Error',
+		                m=("Multiple shots named %s exist in the scene. "
+		                   "Can't continue.\nPlease change the shotName "
+		                   "attribute in the Attribute Editor") % ', '.join(dupes))
+		p.waitCursor(state=False)
+		raise Exception('Duplicate shot names')
+
+def validateShotNames(shotNames):
+	from qconfig.naming import is_shotname
+	wrong  = [s for s in shotNames if not is_shotname(s)]
+	if wrong:
+		ask = p.confirmDialog(
+		    t = 'Naming Error',
+		    m = ('Some shots do not follow the Qvisten naming convention:\n' +\
+		         ', '.join(wrong) +\
+		          '\nPlease fix this in the Attribute Editor.\n'),
+		    b = ['Ok', 'I don\'t care'],
+		    defaultButton = 'Ok',
+		    cancelButton = 'Cancel',
+		    dismissString = 'Cancel'
+		)
+		if ask == 'Ok':
+			p.waitCursor(state=False)
+			raise Exception('Wrong shot names')
+		else:
+			ask = p.confirmDialog(
+		    t = 'Naming Error',
+		    m = 'Are you really sure you want to submit incorrectly named shots to qShot?',
+		    b = ['Yes, damnit', 'Cancel'],
+		    defaultButton = 'Ok',
+		    cancelButton = 'Ok')
+			if ask == 'Cancel':
+				raise Exception('Wrong shot names')
 
 ##	def qshot_cockSuck(self):
 ##		p.confirmDialog(t='Go team, go',
@@ -791,6 +801,8 @@ def mayaPublish():
 		project = 'knutsen'
 	elif 'solan2_animatic3' in pth:
 		project = 'solan2_animatic3'
+	elif 'p:/kongsberg_ics' in pth:
+		project = 'kongsberg_ics'
 	else:
 		p.confirmDialog(t = 'Not Implemented',
 		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')

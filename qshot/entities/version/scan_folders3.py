@@ -127,9 +127,9 @@ class SearchShotFolder(object):
 					                               self.shotname,
 					                               self.step,
 					                               projectdir=self.project.path_root)
-				renderdir = self.path_template.split('/VERSION/')[0]
-				if self.step == 'light':
-					renderdir = renderdir.replace('output_render','output_light')
+				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
+				#if self.step == 'light':
+				#	renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		if not renderdir.exists():
