@@ -544,6 +544,14 @@ class ViewContextMenu(QtGui.QMenu):
 		signal.emit(*args)
 
 
+	def selectedEntities(self):
+		return self.selected
+
+	def entities(self):
+		return self.parent().CONTROLLER.sourceData()
+
+
+
 class SelectionMenu(QtGui.QMenu):
 	def __init__(self, parent, config_page):
 		super(SelectionMenu, self).__init__(parent)
@@ -857,6 +865,3 @@ class CopyMenu(QtGui.QMenu):
 		view.showPopupMessage(message,
 		                      showWhileMouseDown = False,
 		                      timeout = 2000)
-
-
-

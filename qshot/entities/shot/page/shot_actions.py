@@ -356,6 +356,69 @@ def scan_versions(parent):
 
 
 
+def move_to_sequence(daddy, daddyWidget=None):
+	from qshot.sql.model import Shot, Sequence
+
+	daddyWidget = daddyWidget or daddy
+	slected = daddy.selectedEntities()
+	if not slected:
+		QtGui.QMessageBox.critical(daddy.widget, 'Error',
+				                   "No shots selected",
+				                   QtGui.QMessageBox.Ok)
+		return
+
+	project_id = set([x['project_id'] for x in slected])
+	if len(project_id)>1:
+		QtGui.QMessageBox.critical(daddy.widget, 'Error',
+				                   "Selected shots belong to more than one project",
+				                   QtGui.QMessageBox.Ok)
+		return
+
+	text, ok = QtGui.QInputDialog.getText(daddy,
+	                                      'Move to Sequence',
+	                                      'Sequence Name:',
+	                                      QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+	                                      QtGui.QMessageBox.Ok)
+
+##	s = ['','s'][len(slected)>1]
+##		message = ('Are you sure you want to move the %i selected shot%s to %s?\n'
+##		           'Please note that you will need to rename/renumber the shots afterwards') \
+##		    % (len(slected),s,seq[0].code)
+##		reply = QtGui.QMessageBox.question(daddy.widget, "You sure?", message,
+##		                                   QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+##			QtGui.QMessageBox.Ok)
+##		if reply==QtGui.QMessageBox.No:
+##			return
+
+	def error_callback(error):
+		QtGui.QMessageBox.critical(daddy.widget, error.__class__.__name__,
+				                   repr(error),
+				                   QtGui.QMessageBox.Ok)
+
+	def success_callback(result):
+		QtGui.QMessageBox.information(daddy.widget, 'Happy sucker',
+				                      ('Moved shots.\nPlease rename/renumber them now.'),
+				                      QtGui.QMessageBox.Ok)
+
+
+
+##		seq = Sequence.find(Sequence.project_id==project_id[0],
+##			                Sequence.code==text)
+##		if not seq:
+##			QtGui.QMessageBox.critical(daddy.widget, 'Error',
+##			                           "No sequence named '%s' exists" % text,
+##			                           QtGui.QMessageBox.Ok)
+##			return
+
+
+
+import qshot.api.shot as shot_api
+shot_api
+
+def rename_shots(parent):
+	pass
+
+
 ACTION_JACKSONS = {
     'submit_pushin_crop': {
         'label':    'Submit Pushin/Crop Jobs',
