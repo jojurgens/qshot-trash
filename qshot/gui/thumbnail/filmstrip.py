@@ -389,15 +389,14 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	return path_filmstrip
 
 
-def extract_movie_frames(movie, frames, scale=''):
-	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg_2012-02-23_git-b6ff81d-64bit\bin\ffmpeg.exe"
+def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
+	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
 	name = Path(movie).stem
 	fname = str(time.time())
 	out = Path('c:/qvisten_pipeline/thumbnail_temp').mkdir()
 	result = []
 
-	TM = time.time()
 	times = []
 	imformat = 'png'
 
@@ -407,14 +406,28 @@ def extract_movie_frames(movie, frames, scale=''):
 		vfilters = ''
 
 	# png: 2.54, jpg: 4.743, bmp: 6.636
-	for num in frames:
+	from qshot.lib.edl import f2t
+	TM = time.time()
+
+	for i, num in enumerate(frames):
 		tm = time.time() # -accurate_seek
 		timefloat = num / 24.0
+		if not whole_shitbang:
+			timecode = '-ss ' + f2t(num)
 		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
-		command = '{FFMPEG}  -i {movie}  -ss {timefloat}  -vframes 1  {vfilters} {outfile}'.format(**locals())
-		os.system(command)
+		command = '{FFMPEG}  -ss {timefloat}   -i {movie}  -vframes 1  {vfilters} {outfile}'.format(**locals())
+
+		process = subprocess.Popen(command,
+		                           stdin=subprocess.PIPE,
+		                           stdout=subprocess.PIPE,
+		                           stderr=subprocess.STDOUT,
+		                           creationflags=0x08000000)
+		communicate = process.communicate()
 		result.append([outfile, command, round(time.time()-tm, 3)])
-	print 'Did doodah', round(time.time()-TM, 3)
+		if not whole_shitbang:
+			print '    Frame %i (%i/%i) - %s sec (%s)' % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem)
+
+	print '    Exctracted movie frames: %s sec', round(time.time()-TM, 3)
 	return result
 
 def do_filmstrip_lalala(projectname,
