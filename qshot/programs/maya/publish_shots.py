@@ -232,7 +232,8 @@ class MayaPublish(object):
 			cached_shots = self.cache.read()
 
 		# get shots in current maya scene
-		shots_in_scene = commands.getShots()
+		reload(commands)
+		shots_in_scene = commands.getAllShotData(skipMuted=True)
 		shotNames = [s['shotName'] for s in shots_in_scene]
 		dupes = set([x for x in shotNames if shotNames.count(x) > 1])
 		if dupes:
