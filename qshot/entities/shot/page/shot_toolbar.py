@@ -76,13 +76,13 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				               lambda *x: parent.signal_create.emit(),
 				               qicons.actions.new.getQIcon())
 
-				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
-				qth.makeAction(self, 'Move Shots',
-			                   lambda *x: parent.signal_command.emit('move_shots', {}),
-			                   qicons.view.stack_123.getQIcon())
-				qth.makeAction(self, 'Rename Shots',
-			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
-			                   qicons.view.stack_123.getQIcon())
+##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
+##				qth.makeAction(self, 'Move Shots',
+##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
+##			                   qicons.view.stack_123.getQIcon())
+##				qth.makeAction(self, 'Rename Shots',
+##			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
+##			                   qicons.view.stack_123.getQIcon())
 
 				if STOP_MOTION:
 					self.addSeparator()

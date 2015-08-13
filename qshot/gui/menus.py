@@ -225,6 +225,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('Load Web Page',
 			                lambda x, url=url: self.load_url(url),
 			                qicons.icons.publish)
+		self.addSeparator()
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
 		columnName = self.first.columnConfig.niceName
@@ -320,6 +321,8 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def setup_rv_actions(self):
 		self.__debug('')
+		if not CONFIG.MENU_SHOW_RV_COMMANDS:
+			return
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.columnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
@@ -548,10 +551,10 @@ class SelectionMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
 		self.actions = {
-		    'showSelectedOnly': makeAction(self, 'Show Selected Only',
+		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
 		                                   self.showSelectedOnly,
 		                                   qicons2.actions.select_row_plus.getQIcon()),
-		    'hideSelected': makeAction(self, 'Hide Selected',
+		    'hideSelected': makeAction(self, 'Hide Selected (Backspace)',
 		                               self.hideSelected,
 		                                   qicons2.actions.select_row_x.getQIcon())}
 		self.addSeparator()

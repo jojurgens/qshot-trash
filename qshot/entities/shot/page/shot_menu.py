@@ -45,12 +45,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			shot_actions._create_take_action(self)
 			self.addSeparator()
 
-
 		self.setup_version_actions()
 		self.addSeparator()
 
 		self.setup_path_actions()
 		self.addSeparator()
+
+		editMenu = QtGui.QMenu(self)
+		editMenu.setTitle('Edit Shot')
+		self.addAction(editMenu.menuAction())
+		makeAction(editMenu, 'Move to sequence...')
+		makeAction(editMenu, 'Renumber Shots')
+
+##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
+##				qth.makeAction(self, 'Move Shots',
+##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
+##			                   qicons.view.stack_123.getQIcon())
+##				qth.makeAction(self, 'Rename Shots',
+##			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
+##			                   qicons.view.stack_123.getQIcon())
+
 
 
 	def setup_version_actions(self):

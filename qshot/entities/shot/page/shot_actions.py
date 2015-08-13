@@ -155,9 +155,8 @@ def _create_take_action(menu):
 	def emit_command(what):
 		menu.signal_command.emit(what, {})
 
-
-	qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
-	menu.addSeparator()
+	versions = [row['sourcedata']['version_latest'] \
+	            for row in menu.selected if row['sourcedata']['version_latest']]
 
 	qth.makeAction(menu, 'Open Shot Folder',
 	               lambda *x: emit_command('open_dir'),
@@ -167,11 +166,14 @@ def _create_take_action(menu):
 	                lambda *x: open_takefolder(menu),
 	                qicons.apps.dragon_framefolder_16)
 
-##	qth.makeAction(menu, 'Search for Takes on Disk',
-##	                menu.search_for_takes_hacky,
-##	                qicons.actions.search)
+	qth.makeAction(menu, 'Open Current Version Folder',
+	               lambda: self.open_version_folders(versions),
+	               qicons2.filetype_folder_open,
+	               enabled=len(versions))
 	menu.addSeparator()
 
+
+	qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
 
 	dragonMenu = QtGui.QMenu(menu)
 	if dragonMenu:
@@ -196,20 +198,25 @@ def _create_take_action(menu):
 			           lambda *x: launch_xsheet(menu, None, True),
 			           qicons.qshot.xsheet)
 		menu.addMenu(dragonMenu)
-	#menu.addSeparator()
 
-	menu.makeAction("Rotate",
-                lambda *x: menu.signal_command.emit('ROTATE:180', {}),
-                icon = qicons.actions.undo_grey_16)
-	menu.addSeparator()
 
-	qth.makeAction(menu, 'Approve Shoot',
-	               lambda *x: emit_command('approve_shoot_command'),
-	               qicons.shotgun.apr)
+	shootMenu = QtGui.QMenu(menu)
+	if shootMenu:
+		shootMenu.setTitle('Shoot')
+		menu.addMenu(shootMenu)
 
-	qth.makeAction(menu, 'Finish Shoot',
-	               lambda *x: emit_command('finish_shoot_command'),
-	               qicons.qshot.sg_task)
+		qth.makeAction(shootMenu, "Rotate",
+		               lambda *x: menu.signal_command.emit('ROTATE:180', {}),
+		               icon = qicons.actions.undo_grey_16)
+		shootMenu.addSeparator()
+
+		qth.makeAction(shootMenu, 'Approve Shoot',
+		               lambda *x: emit_command('approve_shoot_command'),
+		               qicons.shotgun.apr)
+
+		qth.makeAction(shootMenu, 'Finish Shoot',
+		                     lambda *x: emit_command('finish_shoot_command'),
+		                     qicons.qshot.sg_task)
 	menu.addSeparator()
 
 	solan_search_for_comp_versions(menu)
@@ -224,17 +231,22 @@ def solan_search_for_comp_versions(menu):
 	                     'Refresh the shotlist when the command window closes'))
 
 	import qshot.entities.task.page.task_menu as task_menu
-	task_menu.sm_comp_actions('Shot', menu, menu.first.sourcedata)
-	qth.makeAction(menu, 'Search for Comp Versions',
+	nukeMenu = QtGui.QMenu(menu)
+	if nukeMenu:
+		nukeMenu.setTitle('Comp')
+		nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
+		menu.addMenu(nukeMenu)
+	task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
+	qth.makeAction(nukeMenu, 'Search for Comp Versions',
 	                lambda *x: scan_versions(menu),
 	                qicons.actions.search)
-	qth.makeAction(menu, 'Submit Pushin/Crop Jobs',
+	qth.makeAction(nukeMenu, 'Submit Pushin/Crop Jobs',
 	                lambda *x: submit_pushcrop(menu),
 	                qicons.actions.crop_darkbg)# 2.37 pushCrop
 
-	qth.makeAction(menu, 'Copy Shit',
-	               lambda *x: copy_shit(menu),
-	               qicons.actions.move_files)# 2.37 pushCrop
+##	qth.makeAction(menu, 'Copy Shit',
+##	               lambda *x: copy_shit(menu),
+##	               qicons.actions.move_files)# 2.37 pushCrop
 
 def copy_shit(menu):
 	import qshot.scratch
