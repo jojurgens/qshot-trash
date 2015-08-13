@@ -29,19 +29,56 @@ if __name__=='__main__':
 	layout.addWidget(widget)
 	app.exec_()
 
+
 def rename_shots(page):
 	seq_id = page.ENTITY_LIST2[0]['sequence_id']
 	dialog = RenameShots(page.widget, page, seq_id)
 	dialog.show()
 
+def move_shots(page):
+	slected = page.get_selected_entities()
+	if not slected:
+		QtGui.QMessageBox.critical(page.widget, 'Error',
+		                           "No shots selected",
+		                           QtGui.QMessageBox.Ok)
+		return
 
-def do_rename_shots(seq_id, new_seqname, screenplay, daddy):
+	text, ok = QtGui.QInputDialog.getText(page.widget,
+	                                      'Move to Sequence',
+	                                      'Sequence Name:')
+	if ok:
+		entity = page.ENTITY_LIST2[0]#['sequence_id']
+		from qshot.sql.model import Shot, Sequence
+		seq = Sequence.find(Sequence.project_id==entity['project_id'],
+			                Sequence.code==text)
+		if not seq:
+			QtGui.QMessageBox.critical(page.widget, 'Error',
+			                           "No sequence named '%s' exists" % text,
+			                           QtGui.QMessageBox.Ok)
+			return
+
+		s = ['','s'][len(slected)>1]
+		message = ('Are you sure you want to move the %i selected shot%s to %s?\n'
+		           'Please note that you will need to rename/renumber the shots afterwards') \
+		    % (len(slected),s,seq[0].code)
+		reply = QtGui.QMessageBox.question(page.widget, "You sure?", message,
+		                                   QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+		                                   QtGui.QMessageBox.Ok)
+		if reply==QtGui.QMessageBox.No:
+			return
+
+
+	#dialog = RenameShots(page.widget, page, seq_id)
+	#dialog.show()
+
+def do_rename_shots(seq_id, new_seqname,
+                    rename_shots, renumber_shots, selected_only, daddy):
 	from qshot.sql.model import Shot
 	shots = Shot.query(joinedload=['sequence']).order_by(Shot.edit_in)\
 	                                           .filter(Shot.sequence_id==seq_id)
 	shots = shots.all()
-	if screenplay:
-		shots[0].sequence.screenplay = screenplay
+	#if screenplay:
+	#	shots[0].sequence.screenplay = screenplay
 
 	if shots[0].sequence.code != new_seqname:
 		shots[0].sequence.code = new_seqname
@@ -85,6 +122,59 @@ class RenameShots(QtGui.QDialog):
 			self.close()
 		butt.clicked.connect(go_baby)
 		layout.addWidget(butt)
+
+"""
+class RenameShots(QtGui.QDialog):
+	def __init__(self, parent, daddy, seq_id):
+		super(RenameShots, self).__init__(parent)
+		layout = QtGui.QVBoxLayout(self)
+		#from qshot.sql.model import Sequence
+		#seq = Sequence.find_one(Sequence.id==seq_id)
+
+		f_seqname = QtGui.QLineEdit(self)
+		#f_seqname.setText(seq.code)
+		f_seqname.setDisabled(True)
+
+		f_rename_shots = QtGui.QCheckBox('Rename shots')
+		f_rename_shots.setChecked(True)
+		f_rename_shots.setDisabled(True)
+
+		f_renumber_shots = QtGui.QCheckBox('Renumber shots')
+		f_selected_only = QtGui.QCheckBox('Selected Only')
+
+		f_change_sequence = QtGui.QCheckBox('Move to Sequence:')
+		f_change_sequence.clicked[bool].connect(f_seqname.setEnabled)
+		f_change_sequence.clicked[bool].connect(f_rename_shots.setEnabled)
+
+##		f_screenplay = QtGui.QLineEdit(self)
+		#layout.addWidget(QtGui.QLabel('Move to sequence:'))
+		#layout.addWidget(QtGui.QLabel('Sequence:'))
+		for w in (f_change_sequence, f_seqname, f_rename_shots,
+		          f_renumber_shots, f_selected_only):
+			layout.addWidget(w)
+
+		butt = QtGui.QPushButton('Ok')
+
+		def go_baby(*x):
+			new_seqname = ''
+			if f_change_sequence.isChecked():
+				new_seqname = f_seqname.text()
+				from qconfig.naming import is_seqname
+				if not is_seqname(new_seqname):
+					QtGui.QMessageBox.critical(self, 'Nope, sorry',
+						                       "The sequence name does not follow Qvisten's naming conventions",
+						          QtGui.QMessageBox.Ok)
+					return
+			do_rename_shots(new_seqname,
+			                f_rename_shots.isChecked(),
+			                f_renumber_shots.isChecked(),
+			                f_selected_only.isChecked(),
+			                daddy)
+			self.close()
+		butt.clicked.connect(go_baby)
+		layout.addWidget(butt)
+"""
+
 
 def _after_grid_selection_changed(self, view, rows):
 	if not rows:

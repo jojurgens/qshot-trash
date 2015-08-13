@@ -1321,8 +1321,10 @@ class EntityPage(object):
 
 		elif what=='rename_shots':
 			import qshot.gui.pages.details_scratch as details_scratch
-			reload(details_scratch)
 			details_scratch.rename_shots(self)
+		elif what=='move_shots':
+			import qshot.gui.pages.details_scratch as details_scratch
+			details_scratch.move_shots(self)
 
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)

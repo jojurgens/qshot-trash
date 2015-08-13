@@ -35,7 +35,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
-	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
 	#thm        = sq.Column(sq.Integer, default=0)
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 	#path_thumbnail = sq.Column(sq.VARCHAR(256))
@@ -56,7 +56,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 ##	movie        = sq.Column(sq.VARCHAR(256))
 ##	movie_date   = sq.Column(sq.DateTime)
 
-	comment    = sq.Column(sq.VARCHAR(6666))
+	comment    = sq.Column(sq.VARCHAR(2048))
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
 
@@ -64,12 +64,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
 	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
-	_errors         = sq.Column(sq.VARCHAR(2048), info={'join': ';;',
+	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;',
 	                                                    'no_events': True})
-	_metadata = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
+	_metadata = sq.Column(sq.VARCHAR(1000), info={'no_events': True, 'eval': 'dict'})
 
 	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
-	missing_frameranges = sq.Column(sq.String(2048))
+	missing_frameranges = sq.Column(sq.String(1000))
 
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):

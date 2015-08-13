@@ -43,12 +43,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			shot_actions._create_take_action(self)
 			self.addSeparator()
 
-
 		self.setup_version_actions()
 		self.addSeparator()
 
 		self.setup_path_actions()
 		self.addSeparator()
+
+		editMenu = QtGui.QMenu(self)
+		editMenu.setTitle('Edit Shot')
+		self.addAction(editMenu.menuAction())
+		makeAction(editMenu, 'Move to sequence...',
+		           lambda: shot_actions.move_to_sequence(self),
+		           qicons.view.stack_123.getQIcon())
+		makeAction(editMenu, 'Renumber Shots...',
+		           lambda: shot_actions.rename_shots(self),
+		           qicons.view.stack_123.getQIcon())
+
+##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
+##				qth.makeAction(self, 'Move Shots',
+##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
+##			                   qicons.view.stack_123.getQIcon())
+##				qth.makeAction(self, 'Rename Shots',
+##			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
+##			                   qicons.view.stack_123.getQIcon())
+
 
 
 	def setup_version_actions(self):
@@ -76,13 +94,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
 		makeAction(xmenu, "Export Quicktime...",
-		           lambda: self.showExportMovieWindow(),
+		           lambda: shot_actions.showExportMovieWindow(self),
 		           icon = qicons2.apps.quicktime)
 		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
-		           lambda: self.batchExportMovies('comp'),
+		           lambda: shot_actions.batchExportMovies(self, 'comp'),
 		           icon = qicons2.apps.qube)
 		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
-		           lambda: self.batchExportMovies('render'),
+		           lambda: shot_actions.batchExportMovies('render'),
 		           icon = qicons2.apps.qube)
 
 	def load_siblings(self, *x):
@@ -116,16 +134,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#QtGui.QApplication.processEvents()
 		#scan.find_takes([x.sourcedata for x in self.selected])
 		self.parent().setCursor(Qt.ArrowCursor)
-
-
-	def showExportMovieWindow(self, *x):
-		import qshot.entities.shot.shot_commands_branch_fail as sc
-		sc.exportMovieWindow([x.sourcedata for x in self.selected], self)
-
-	def batchExportMovies(self, step):
-		import qshot.entities.shot.shot_commands_branch_fail as sc
-		sc.batch_export_quicktime([x.sourcedata for x in self.selected], step)
-
 
 
 	def scan_versions(self):
