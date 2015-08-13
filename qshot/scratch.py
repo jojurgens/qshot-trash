@@ -176,7 +176,8 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	                        load_id = load_id,
 ##	                        return_new = True)
 
-	result_takes = api_find.fancyfind('Take', filters, load_id = load_id)
+	result_takes = api_find.fancyfind('Take', filters,
+	                                  load_id=load_id, caller='load_takes')
 
 	for take in result_takes.data:
 		#for s in t['shots']:

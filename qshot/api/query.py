@@ -207,6 +207,7 @@ class QuerySet(object):
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
 
 		if joins:
+			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
 			self.add_joins(joins) # breakpoint 2015-04-27
 		if joins2:
 			self.add_joins2(joins2)

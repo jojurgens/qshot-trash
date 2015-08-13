@@ -68,7 +68,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		if self.config_page['name'] == 'MovieDrop':
 			return
 
-		self.toolbutton = butt = qwidgets.FlatHoverButt(self,
+		self.toolbutton = butt = FlatHoverButt(self,
 		                        text = 'Shots ',
 		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons.shotgun.Shot.getQIcon())

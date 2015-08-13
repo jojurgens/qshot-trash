@@ -135,29 +135,29 @@ def linked_master_versions(shots, step='date',
                                            inject_thumbnail, columns, caller)
 
 
-class ShotQueryResult(api_find.QueryResult2):
-	def __init__(self, *args, **kwargs):
-		super(ShotQueryResult, self).__init__(*args, **kwargs)
-
-	def fetch_versions(self):
-		versions = api_find.find('Version',
-		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
-		versions_by_shot = {}
-		for v in versions.shit:
-			versions_by_shot.setdefault(v['shot_id'], [])
-			versions_by_shot[v['shot_id']].append(v)
-		for s in self.shit:
-			s['versions'] = versions_by_shot.get(s['id'], [])
-
-	def fetch_master_versions(self, step='date',
-	                          columns = None,
-	                          inject = True,
-	                          inject_thumbnail = None,
-	                          caller = ''):
-		caller += 'ShotQueryResult.fetch_master_versions > '
-		import qshot.reader_new as read
-		return read.add_master_version_to_shot(self.raw, step, inject,
-		                                       inject_thumbnail, columns, caller)
+##class ShotQueryResult(api_find.QueryResult2):
+##	def __init__(self, *args, **kwargs):
+##		super(ShotQueryResult, self).__init__(*args, **kwargs)
+##
+##	def fetch_versions(self):
+##		versions = api_find.find('Version',
+##		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
+##		versions_by_shot = {}
+##		for v in versions.shit:
+##			versions_by_shot.setdefault(v['shot_id'], [])
+##			versions_by_shot[v['shot_id']].append(v)
+##		for s in self.shit:
+##			s['versions'] = versions_by_shot.get(s['id'], [])
+##
+##	def fetch_master_versions(self, step='date',
+##	                          columns = None,
+##	                          inject = True,
+##	                          inject_thumbnail = None,
+##	                          caller = ''):
+##		caller += 'ShotQueryResult.fetch_master_versions > '
+##		import qshot.reader_new as read
+##		return read.add_master_version_to_shot(self.raw, step, inject,
+##		                                       inject_thumbnail, columns, caller)
 
 
 

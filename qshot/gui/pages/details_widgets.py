@@ -556,7 +556,7 @@ class LayersToShoot(Qg.QWidget):
 		self.entity_page.current_shots = shot_ids
 
 		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
-		self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
+		self.GRID.LOADER.load(fancyfilters)
 
 	def build(self, DADDY):
 		layout = Qg.QVBoxLayout(self)
@@ -709,73 +709,75 @@ class ShotGroup(object):
 		if entity:
 			form.DADDY.set_entity(entity[0], force=True)
 
+def AssetContextMenu(*args, **kwargs):
+	# circular import issue 2015-08-13
+	import qshot.gui.menus
+	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
 
-import qshot.gui.menus
-class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
+		def add_items(self):
+			self.add_items()
+			self.addSeparator()
+			super(AssetContextMenu, self).add_items_first()
+			super(AssetContextMenu, self).add_items_last()
 
-	def add_items(self):
-		self.add_items()
-		self.addSeparator()
-		super(AssetContextMenu, self).add_items_first()
-		super(AssetContextMenu, self).add_items_last()
+		def add_items(self):
+			code = self.first.columnConfig.code
+		##	if code=='sm_puppet':
+		##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
+		##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
 
-	def add_items(self):
-		code = self.first.columnConfig.code
-	##	if code=='sm_puppet':
-	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
-	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
+			if code=='location':
+				#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
+				for entry in self.pconfig.SETS:
+					callback = lambda x, value=entry:\
+						self.save_MULTI_SHITBANG('location', value)
+					self.makeAction(entry, callback)
 
-		if code=='location':
-			#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
-			for entry in self.pconfig.SETS:
-				callback = lambda x, value=entry:\
-			        self.save_MULTI_SHITBANG('location', value)
-				self.makeAction(entry, callback)
+		##	elif code in ('sm_prop_anim', 'sm_prop_special'):
+		##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
+		##			self.makeAction(x['code'], self.save_multi_shit)
 
-	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
-	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
-	##			self.makeAction(x['code'], self.save_multi_shit)
+			if code =='time_of_day':
+				for entry in self.pconfig.TIME_OF_DAY:
+					callback = lambda x, value=entry: \
+						self.save_MULTI_SHITBANG('time_of_day', value)
+					self.makeAction(entry, callback)
 
-		if code =='time_of_day':
-			for entry in self.pconfig.TIME_OF_DAY:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('time_of_day', value)
-				self.makeAction(entry, callback)
+			if code =='lut':# 2.37 pushCrop
+				LUT = ['Interior', 'Exterior', 'Night']
+				for entry in LUT:
+					callback = lambda x, value=entry: \
+						self.save_MULTI_SHITBANG('lut', value)
+					self.makeAction(entry, callback)
 
-		if code =='lut':# 2.37 pushCrop
-			LUT = ['Interior', 'Exterior', 'Night']
-			for entry in LUT:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('lut', value)
-				self.makeAction(entry, callback)
+			if code =='sm_breakdown_status':
+				for value in qshot.KNUTSEN_FIX_SHOT:
+					callback = lambda x, value=value: \
+						self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+					self.makeAction(value, callback)
 
-		if code =='sm_breakdown_status':
-			for value in qshot.KNUTSEN_FIX_SHOT:
-				callback = lambda x, value=value: \
-			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
-				self.makeAction(value, callback)
+			if code =='sm_mattepaint':
+				for entry in self.pconfig.MATTEPAINT:
+					callback = lambda x, value=entry: \
+						self.save_MULTI_SHITBANG('sm_mattepaint', value)
+					self.makeAction(entry, callback)
 
-		if code =='sm_mattepaint':
-			for entry in self.pconfig.MATTEPAINT:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
-				self.makeAction(entry, callback)
+			self.addSeparator()
+			self.makeAction('Clear', callback = \
+				            lambda *x: self.save_MULTI_SHITBANG(code, None))
+			self.addSeparator()
 
-		self.addSeparator()
-		self.makeAction('Clear', callback = \
-	                    lambda *x: self.save_MULTI_SHITBANG(code, None))
-		self.addSeparator()
+		def add_items_first(self):
+			pass
+		def add_items_last(self):
+			pass
 
-	def add_items_first(self):
-		pass
-	def add_items_last(self):
-		pass
-
-	def save_MULTI_SHITBANG(self, colname, value):
-		ids = [x.sourcedata['id'] for x in self.selected]
-		self.signal_command.emit('save_multiple', {'colname':colname,
-		                                           'ids':ids,
-		                                           'value':value})
+		def save_MULTI_SHITBANG(self, colname, value):
+			ids = [x.sourcedata['id'] for x in self.selected]
+			self.signal_command.emit('save_multiple', {'colname':colname,
+				                                       'ids':ids,
+				                                       'value':value})
+	return AssetContextMenuClass(*args, **kwargs)
 
 
 

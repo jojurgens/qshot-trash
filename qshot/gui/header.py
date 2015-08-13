@@ -95,20 +95,23 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_DB_WARNING:
 			self._add_test_db_warning()
 
-		self.loginButton.setup(self._parent) # hacky, should use signals
-		self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
-
+		try:
+			self.loginButton.setup(self._parent) # hacky, should use signals
+			self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
+		except:
+			pass
 		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
-
-
 		self._whatev.fistfuck()
 
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
-		self.noteCountLabel.setup(self._parent)
-		if NOTE_COUNT_THREAD:
-			self.noteCountLabel.noteCountThread.start()
+		try:
+			self.noteCountLabel.setup(self._parent)
+			if NOTE_COUNT_THREAD:
+				self.noteCountLabel.noteCountThread.start()
+		except:
+			self.noteCountLabel.setText('?')
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -186,10 +189,10 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
 
-			self.horizontalLayout_3.insertWidget(7, self.loginButton)
+			self.horizontalLayout_3.insertWidget(7, self.login_button)
 			self.horizontalLayout_3.insertWidget(8, self.toolButton)
 			#self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
-			self.button_open_projectdir_2.setMenu(linksMenu(self))
+			self.button_open_projectdir.setMenu(linksMenu(self))
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
@@ -401,8 +404,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
-		self._whatev.leftLinkButton(self.qshotButton)
-		self.pushButton.hide()
+		#self._whatev.leftLinkButton(self.qshotButton)
+		#self.linkButton.hide()
 
 		#else:
 		#	self.qshotButton.hide()
