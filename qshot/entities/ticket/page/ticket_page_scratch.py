@@ -24,7 +24,8 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.co
 def load(self, filters=None, columns=COLUMNS, scoped_session=False,
          print_=False, force=None, **swallow):
 	LOG('LOAD VERSIONS (vanilla sql)')
-	filters = filters or self.get_filters('load')
+	filters = filters or self.PAGEDADDY.sidebar.getSidebarFilters('load')
+	#filters = {'author':None, 'all':False, 'closed':False, 'text_search':''}
 	user = qshot.LoggedInUser.name
 
 	if filters['author'] or filters['all']:
@@ -99,8 +100,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 		rec['_thumbnail'] = None
-	if self:
-		self.GRID._on_data_loaded(result)
+	self.PAGEDADDY.GRID._on_data_loaded(result)
 	return result
 ##	def __init__(self, *args, **kwargs):
 ##		super(Page, self).__init__(*args, **kwargs)

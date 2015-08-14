@@ -129,13 +129,14 @@ class NoteWidget(QtGui.QWidget):
 	def closeNote(self):
 		#if RELOAD:reload(sidepanel_scratch);sidepanel_scratch.PANEL_close_note(self)
 		LOG('')
+		from qshot.sql.model import Note
 		note = Note.find_one(Note.id==self.box._note_values['id'])
 		note.closed = True
 		note.commit()
 		self.reloadNotes(qshot.NO_VALUE)
 		if self.box._note_values:
 			if self.config_page.get('page_type') == 'Ticket':
-				self.topLevelWidget().currentPage().reload()
+				self.topLevelWidget().currentPage().reloadGrid()
 			else:
 				self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
 		else:

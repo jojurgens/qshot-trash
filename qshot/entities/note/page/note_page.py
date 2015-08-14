@@ -141,16 +141,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
-	def reload(self):
-		raise Exception('reload')
-		filters = self.sidebar.get_filters('reload')
-		#ids = [x['id'] for x in
-		self.load(filters=filters)
+	#def reloadGrid(self, *args, **kwargs):
+	#	self.loadManager.reloadGrid(*args, **kwargs)
 
-	def load(self, *args, **kwargs):
-		raise Exception('load')
-		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self, *args, **kwargs)
+	#def loadGrid(self, *args, **kwargs):
+	#	import qshot.entities.note.page.note_page_scratch as scratch
+	#	scratch.load(self, *args, **kwargs)
+
+	def loadGrid(self, *args, **kwargs):
+		self.loadManager.megaLoad(*args, **kwargs)
+
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')
