@@ -1,3 +1,4 @@
+import time
 import subprocess
 import warnings
 import qshot
@@ -12,7 +13,7 @@ import qshot.api.thumbnail as api_thumbnail
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True):
 	# get entities from database
-
+	tm = time.time()
 	# Update versions when calling from shotlist.
 	versions = None
 	#if entity_type in ('Shot','Version'):
@@ -45,6 +46,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			# continue with the shots that have no versions
 			entities = shots_wo_versions
 		else:
+			print 'refresh_thumbnails2: %s sec' % round(time.time()-tm, 3)
 			return
 	entities = api.resolve(entity_type, entities)
 
@@ -111,7 +113,9 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		                        fit = fit,
 		                        rotate = rotate,
 		                        thumbnail_data = thumb_db)
-		return thumbnail_data
+
+		# breakpoint 2015-08-14
+		return thumbnail_data # INDENTATION BUG BUG BUG
 ##		except OSError as err:
 ##			prinxt err
 

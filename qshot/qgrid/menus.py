@@ -4,12 +4,8 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
-from qshot.lib.qpath import Path # blehrrrgggh
 import qshot.config as QCONFIG
-#from _import_modules import *
-#import _import_modules as fitte
 
-	#def _view_IcOnS(self):
 icondir = qshot.rootdir + '/qgrid/icons/10/'
 _view_IcOnS = {
     'sidebar': icondir+'sidebar.png',
