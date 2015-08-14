@@ -52,10 +52,11 @@ pages = {
     'has_tabs': ['Shot'],
     'has_details_tabXXX': ['Shot'],
     #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
-    'has_retire': ['Asset', 'Shot','Version','Task']
+    'has_retire': ['Asset', 'Shot', 'Version', 'Task','Take'],
+    'has_editMenu': ['Shot'],
 }
 if 'qshot-dev' in __file__:
-	pages['has_retire'].append('Take')
+	pages['has_retire'].append('Sequence')
 
 projects = {
     'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'solan2_animatic35',
