@@ -52,14 +52,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		editMenu = QtGui.QMenu(self)
-		editMenu.setTitle('Edit Shot')
+		editMenu.setTitle('Edit Shots')
 		self.addAction(editMenu.menuAction())
-		makeAction(editMenu, 'Move to sequence...',
+		makeAction(editMenu, 'Move Selected to Sequence...',
 		           lambda: shot_actions.move_to_sequence(self),
+		           qicons.view.stack_123.getQIcon())
+		makeAction(editMenu, 'Set Sequence Prefix...',
+		           lambda: shot_actions.set_sequence_prefix(self),
 		           qicons.view.stack_123.getQIcon())
 		makeAction(editMenu, 'Renumber Shots...',
 		           lambda: shot_actions.rename_shots(self),
 		           qicons.view.stack_123.getQIcon())
+		editMenu.addSeparator()
+		makeAction(editMenu, "Delete Shot", self.retire, qicons2.actions.kill)
 
 ##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
 ##				qth.makeAction(self, 'Move Shots',

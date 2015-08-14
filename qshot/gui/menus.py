@@ -197,8 +197,10 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def add_items_last(self):
 		self.__debug('')
-		if self.first.sourcedata['entity_type'] in CONFIG2.pages['has_retire']:
-			entity_type = self.first.sourcedata['entity_type']
+		entity_type = self.first.sourcedata['entity_type']
+		if entity_type in CONFIG2.pages['has_retire']\
+		   and entity_type not in CONFIG2.pages['has_editMenu']:
+			self.addSeparator()
 			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
 
 		if isinstance(self.parent(), QtGui.QListView):
@@ -545,11 +547,15 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def selectedEntities(self):
-		return self.selected
+		return [x.sourcedata for x in self.selected]
 
 	def entities(self):
 		return self.parent().CONTROLLER.sourceData()
-
+##		# this cocksucker doesnt work when things are grouped
+##		v = self.parent()
+##		entities = [x._sourceData_ for x in v.getItems()]
+##		print '\n'.join([e['code'] for e in entities])
+##		return entities
 
 
 class SelectionMenu(QtGui.QMenu):
