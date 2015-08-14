@@ -180,10 +180,9 @@ def load_takes(self, projectname, filters, step, load_id):
 	                                  load_id=load_id, caller='load_takes')
 
 	for take in result_takes.data:
-		#for s in t['shots']:
 		take['_thumbnail'] = 'deferred'
-		#take['version_latest'] = 'deferred_load'
-		if take.get('shots'):
+		if 'shots' in take:
+			# todo: EntityList doesnt load linked shots and such yet
 			shoot_task = [t for t in take['shots'][0]['tasks'] \
 						  if t['step'] == 'shoot']
 			if shoot_task:
@@ -223,7 +222,7 @@ def load_takes(self, projectname, filters, step, load_id):
 		take_versions = sorted(take_versions, key=lambda x: x['newest'])
 		versions[take_id] = take_versions[-1]
 
-	self.inject_column('version_latest', versions, load_id=load_id)
+	self.parent.inject_column('version_latest', versions, load_id=load_id)
 
 	# inject version thumbnails
 	__tm_inject = time.time()
@@ -231,7 +230,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	for take_id, v in versions.items():
 		if v and v['_thumbnail']:
 			thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
-	self.inject2(thumbnails, load_id=load_id)
+	self.parent.inject2(thumbnails, load_id=load_id)
 	__tm_inject = time.time()-__tm_inject
 
 ##	__tm_processEvents = time.time()

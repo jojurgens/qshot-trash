@@ -538,28 +538,13 @@ class EntityPage(object):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         caller='', LOAD_ID=None):
-		raise Exception('DONT CALL THIS METHOD, YOU WHORE')
-		"""
-				self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		caller += 'EntityPage.load > '
-
-		if hasattr(self, 'step'):
-			self.GRID.STEPSTEPSTEP = self.step
-		if not filters:
-			filters = filters or self.getPageFilters('load')
-
-		self.GUI.gridLoader.load(filters,
-		                     clear=clear,
-		                     force=force,
-		                     inject=inject,
-		                     LOAD_ID=LOAD_ID,
-		                     caller=caller)
-		self.widget.setCursor(Qt.ArrowCursor)
-		self._loadlog(self.__class__.__name__+".load() done")
-		"""
+		raise Exception('DONT CALL THIS METHOD')
 
 	def reloadGrid (self, *args, **kwargs):
 		self.loadManager.reloadGrid(*args, **kwargs)
+
+	def loadGrid (self, *args, **kwargs):
+		self.loadManager.megaLoad(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""

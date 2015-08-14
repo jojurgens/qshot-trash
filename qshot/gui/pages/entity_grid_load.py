@@ -79,7 +79,8 @@ class GridLoader(object):
 			entity_list = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
 			entity_list2 = extract_entitylist(entity_list)
 			if entity_list2 == 'FUCK OFF': # take hack
-				raise Exception('breakpoint 2015-07-06')
+				print Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				return
 
 			if loadObject:
 				loadObject.grid_got_thing('gridLoader.load',
@@ -535,6 +536,10 @@ class GridLoader(object):
 	def entityList(self):
 		return self.parent.ENTITY_LIST2
 
+##	@property
+##	def grid(self):
+##		return self.parent.ENTITY_LIST2
+
 
 	def length(self, entity_list=None):
 		raise DeprecationWarning('sdjskjskjd')
@@ -543,6 +548,12 @@ class GridLoader(object):
 			return len(entity_list)
 		else:
 			return len(entity_list._raw) # query iter
+
+	def inject_column(self, *x, **xx):
+		raise Exception('self.parent.inject_column;')
+
+	def inject2(self, *x, **xx):
+		raise Exception('self.parent.inject2;')
 
 def extract_entitylist(entitylist):
 	if 'entitylist' in str(type(entitylist)):
