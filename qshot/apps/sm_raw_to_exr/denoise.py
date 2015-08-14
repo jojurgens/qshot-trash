@@ -89,10 +89,10 @@ def submit_denoise(take, paths, exposure=1):
 	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if FIVE_K:
-			# HACK HACK HACK
-			output = output.replace('/plate/', '/plate_5k/')
-			if 'plate_5k' not in output:
-				raise Exception('5k')
+		# HACK HACK HACK
+		output = output.replace('/plate/', '/plate_5k/')
+		if 'plate_5k' not in output:
+			raise Exception('5k')
 	output.parent.mkdir()
 
 	jobs = []

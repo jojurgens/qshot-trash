@@ -39,6 +39,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
 		    ('id',            'id',           'id',         False,    {'hidden': True}),
+		    ('shot_id',        '',            'id',         False,    {'hidden': True, 'private': not DEV}),
+		    ('sequence_id',    '',            'id',         False,    {'hidden': True, 'private': not DEV}),
 
 
 		    ('master',        '',             'bool',       True,     {

@@ -156,7 +156,10 @@ def _extract_node(node, data, NOTES):
 
 def _cleanup(item):
     for k, v in item.items():
-        k = str(k)
+        try:
+            k = str(k)
+        except:
+            k = 'GODDAMN UNICODE ERROR'
         if v=='true':
             item[k] = True
         elif v=='false':

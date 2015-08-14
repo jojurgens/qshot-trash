@@ -64,17 +64,17 @@ class ImportSequence(object):
 
 
 	def main(self,
-	         move_to_shotfolders = True,
+	         move_to_shotfolders = False,
 	         overwrite_data = True,
-	         auto_name_shots = False,
+	         auto_name_shots = True,
 	         #create_versions = Fa
 	         ):
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
 			self.set_shotnames()
-		else:
-			# Broken
-			self._fix_existing_names()
+##		else:
+##			# Broken
+##			self._fix_existing_names()
 
 		if not USE_MOVIE and move_to_shotfolders:
 			# Copy each shot chunk of whole sequence imseq into corresponding shot folders
@@ -183,7 +183,7 @@ class ImportSequence(object):
 			        'cut_in':         s.cut_in,
 			        'cut_out':        s.cut_out,
 			        'edit_out':       s.edit_out,
-			        'cut_out':        s.cut_out,
+			        'edit_out':        s.cut_out,
 			        'image_sequence': s.versions[0].pathXX(),
 			        'output_dir':     dest.parent.str,
 			        'output_name':    dest.name})
@@ -229,12 +229,12 @@ def create_shot(project, sequence, cut, audio_path):
 
 
 def apply_cutdata_to_shot(shot, cut, audio_path):
-	shot.cut_in =   cut.edit_in.frame
-	shot.cut_out =  cut.edit_out.frame-1
+	shot.cut_in =   cut.source_in.frame
+	shot.cut_out =  cut.source_out.frame-1
 	shot.edit_in =  cut.edit_in.frame
 	shot.edit_out = cut.edit_out.frame-1
-	shot.audio =    audio_path
-	shot.audio_offset = cut.edit_in.frame
+	#shot.audio =    audio_path
+	#shot.audio_offset = cut.edit_in.frame
 
 
 def create_version_IMSEQ(shot, cut, paths):
@@ -256,8 +256,8 @@ def create_version_IMSEQ(shot, cut, paths):
 ##	files = Path(paths['root'], path_base).parent.files('*jpg')
 	version_args = dict(code = '%s_animatic_v001' % shot.code,
 	                    name = 'animatic_v001',
-	                    source_in     = cut.edit_in.frame,
-	                    source_out    = cut.edit_out.frame-1,
+	                    source_in     = cut.source_in.frame,
+	                    source_out    = cut.source_out.frame-1,
 	                    length        = cut.edit_length,
 	                    #equal_length  = None,
 	                    #_errors       = v.errors,
@@ -268,8 +268,8 @@ def create_version_IMSEQ(shot, cut, paths):
 	                    #size          = v.size,
 	                    step          = 'animatic',
 	                    #type          = v.type
-	                    audio         = paths['audio'],
-	                    audio_offset = cut.edit_in.frame
+	                    #audio         = paths['audio'],
+	                    #audio_offset = cut.edit_in.frame
 	                    )
 	for k, v in version_args.items():
 		if getattr(version, k) != v:
@@ -289,7 +289,7 @@ def create_version_MOVIE(shot, cut, paths):
 	if shot.versions:
 		version = shot.versions[0] # hack hack hack - todo: Check if version exists
 	else:
-		version = Version(version_code,
+		version = Version(movie.stem,
 		                  project = shot.project,
 		                  sequence = shot.sequence,
 		                  shot = shot,
@@ -298,10 +298,10 @@ def create_version_MOVIE(shot, cut, paths):
 		                  newest = movie_date, # cheap whore
 		                  master = True)
 
-	version_args = dict(code = version_code,
-	                    name = paths['animatic_name'],
-	                    source_in     = cut.edit_in.frame,
-	                    source_out    = cut.edit_out.frame-1,
+	version_args = dict(code = movie.stem,
+	                    name = 'animatic' + movie.stem.split('animatic')[1],
+	                    source_in     = cut.source_in.frame,
+	                    source_out    = cut.source_out.frame-1,
 	                    length        = cut.edit_length,
 	                    _filetypes    = 'mov',
 	                    path_root     = paths['root'],
@@ -367,7 +367,7 @@ def get_paths(projectname,
 
 	paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
 	paths['audio']     = "{seq}/audio/{seqname}_{edit_version_name}.wav"
-	paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
+	#paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
 	paths['movie_seq'] = "{seq}/animatic/{seqname}_{animatic_name}.mov"
 	paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
 
@@ -379,6 +379,9 @@ def get_paths(projectname,
 
 	path_template = paths
 	paths = expand_paths(paths)
+
+	paths['movie_seq'] =_find_movie(paths['movie_seq'])
+
 	for k in sorted(paths.keys()):
 		if k != 'imseq_dest':
 			v = paths[k]
@@ -392,11 +395,18 @@ def get_paths(projectname,
 		return path_template
 	return paths
 
+def _find_movie(moviepath):
+	moviepath = Path(moviepath)
+	name = moviepath.stem
+	for f in Path(moviepath).parent.movies():
+		if f.stem.startswith(name):
+			return f
+
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
-	importer = ImportSequence(project, 'q008.0',
+	importer = ImportSequence(project, 'q006.0',
 	                          animatic_version = 1,
-	                          edit_version = 1)
+	                          edit_version = 2)
 	importer.main(move_to_shotfolders=False,
 	              auto_name_shots=True)
 	importer

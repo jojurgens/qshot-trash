@@ -33,7 +33,11 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 			data['shotname'] = data['code'][:13]
 			data['seqname'] = data['code'][:6]
 
-			paths = take_paths.get_paths(**data)
+			try:
+				paths = take_paths.get_paths(**data)
+			except Exception as err:
+				qth.makeAction(menu, "Error 38382: "+repr(err), enabled=False)
+				return
 
 			comp_files, cleanup_files = [],[]
 			comp_dir_exists = paths['comp_dir'].exists()
