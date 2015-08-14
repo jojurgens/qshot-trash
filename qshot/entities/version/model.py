@@ -272,18 +272,21 @@ def pathXX(version, fullres=False):
 		raise KeyError('Version.project')
 	project_root = version['project']['path_root']
 
-	if version['path_root'] and version['project']['code']=='solan2' \
-       and 'animatic' in version['path_root']:
-		#2014-08-20 solan hack
-		project_root = version['path_root']
-
-	if version['path_root'] and version['project']['code']=='solan2' \
-       and version['path_base'].startswith('//') or version['path_base'].startswith('\\\\'):
-		# local_shooting HACK - oh man, how ugly
-		project_root = ''
-	#from qshot.sql.model import _local_paths_hack
-	#project_root = _local_paths_hack('x', {'x': project_root})['x']
-	#project_root = ''
+##	project_root = version['project']['path_root']
+##	if 'path_root' in version\
+##	and version['path_root']\
+##	and version['project']['code']=='solan2' \
+##       and 'animatic' in version['path_root']:
+##		#2014-08-20 solan hack
+##		project_root = version['path_root']
+##
+##	if version['path_root'] and version['project']['code']=='solan2' \
+##       and version['path_base'].startswith('//') or version['path_base'].startswith('\\\\'):
+##		# local_shooting HACK - oh man, how ugly
+##		project_root = ''
+##	#from qshot.sql.model import _local_paths_hack
+##	#project_root = _local_paths_hack('x', {'x': project_root})['x']
+##	#project_root = ''
 
 	if not version['path_base']:
 		return ''

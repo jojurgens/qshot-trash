@@ -203,9 +203,9 @@ look['colors']['grid']['text'] = look['colors']['text']
 
 # slightly darker
 ##look['colors']['text'] = 230
-look['colors']['window'] = 63
-look['colors']['base']   = 73 # scollbars, combos etc
-look['colors']['button'] = 77
+look['colors']['window'] = 65
+look['colors']['base']   = 70 # scollbars, combos etc
+look['colors']['button'] = 75
 
 
 
@@ -382,7 +382,7 @@ _TABWIDGET_STYLESHIT = """
              border-bottom: 2px solid grey;
         }
 """
-_TABWIDGET_STYLESHIT = ''
+#_TABWIDGET_STYLESHIT = ''
 APPLICATION_STYLESHEET = """
          QStatusBar::item {
              border: 0px solid black; }

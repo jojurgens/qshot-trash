@@ -574,7 +574,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(DebugMenu, self).__init__(parent)
-
+		return
 		from qshot._config import THUMBNAIL_CONFIG as TCNF
 
 		qth.makeAction(self, 'Thumbnail Threading',
