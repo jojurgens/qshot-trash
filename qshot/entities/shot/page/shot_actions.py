@@ -331,7 +331,7 @@ def batchExportMovies(parent, step):
 
 def open_version_folders(parent, versions):
 	if len(versions)>10 and parent:
-		self.signal_show_message.emit('warn', 'Too many folders selected',
+		parent.signal_show_message.emit('warn', 'Too many folders selected',
 	                                  'Can\'t open more than 10 folders at a time')
 		return
 
@@ -342,10 +342,15 @@ def open_version_folders(parent, versions):
 			pth.startfile()
 
 def _action_open_version_folders(parent, versions, label='Open Version Folder'):
+	exist = False
+	for v in versions:
+		if Path(v['path_root'], v['path_base']).parent.exists():
+			exist = True
+			break
 	qth.makeAction(parent, 'Open Version Folder',
-	               lambda: open_version_folders(versions),
+	               lambda: open_version_folders(parent, versions),
 	               qicons.filetype_folder_open,
-	               enabled=len(versions))
+	               enabled=exist)
 
 def scan_versions(parent):
 	import qshot.gui.misc
