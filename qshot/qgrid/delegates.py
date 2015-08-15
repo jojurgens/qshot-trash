@@ -43,6 +43,8 @@ REUSE = True
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
+##	def __init__(self, *args, **kwargs):
+##		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
 	if REUSE:
 		def __init__(self, *args, **kwargs):

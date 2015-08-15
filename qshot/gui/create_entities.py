@@ -23,6 +23,7 @@ import qshot.ui.create.create_user_ui as create_user_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
+from qshot.api._base import resolve
 
 import qshot._config as CONFIG
 from qshot._config import FEATURE, COMMERCIAL
@@ -55,8 +56,9 @@ class CreateEntity(qtwindow.MainWindow):
 		return qtwindow.MainWindow.__new__(cls)
 
 	def __init__(self, parent, project=None, standalone=False):
+		self.project = resolve('Project', project) if project else None
 		super(CreateEntity, self).__init__(parent)
-		self.project = project
+
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
@@ -119,6 +121,7 @@ class CreateEntity(qtwindow.MainWindow):
 	def clear(self, *x):
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
 			self.setValue(lineEdit, '')
+
 
 	def test(self):
 		from random import randint
@@ -256,9 +259,8 @@ class CreateAsset(CreateEntity):
 	ui_file = create_asset_ui
 
 	def __init__(self, parent, project, standalone=False):
-		from qshot.api._base import resolve
-		self.project = resolve('Project', project) if project else None
 		super(CreateAsset, self).__init__(parent, project)
+
 
 		#self.resize(370,250)
 
@@ -270,6 +272,7 @@ class CreateAsset(CreateEntity):
 		# it may be none-default
 		self.something_dropped = False
 
+
 	def setupUi(self, parent=None):
 		super(CreateAsset, self).setupUi(parent)
 		if hasattr(self.gui, 'f_project') and self.project:
@@ -280,6 +283,7 @@ class CreateAsset(CreateEntity):
 		if hasattr(self.gui, 'f_thumbnail'):
 			self.gui.f_thumbnail.setImageOnDrop = False
 			self.gui.f_thumbnail.signal_receivedDrop.connect(self.handleDrop)
+
 
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
@@ -299,7 +303,7 @@ class CreateAsset(CreateEntity):
 			except UnicodeEncodeError:
 				self.show_error(u'Ærrrør', u'Æsset næmes cæn\'t use Æ Ø Å ør øther silly lætters')
 				return
-		try:
+		if 1:
 			shit = asspath.AssetPath(
 			    #projectname=self.project.code,
 			    #project_type=self.project.project_type,
@@ -312,12 +316,12 @@ class CreateAsset(CreateEntity):
 				self.gui.f_path_root.setText(shit)
 
 			if self.something_dropped != 'file':
-				self.gui.f_path_ref.setText(shit.published().name)
+				self.gui.f_path_ref.setText(shit.published.name)
 
-		except Exception as err:
-			if not self.something_dropped:
-				self.gui.f_path_root.setText(repr(err))
-				self.gui.f_path_ref.setText('')
+##		except Exception as err:
+##			if not self.something_dropped:
+##				self.gui.f_path_root.setText(repr(err))
+##				self.gui.f_path_ref.setText('')
 
 
 	def _create_entities(self, **kwargs):
@@ -327,7 +331,7 @@ class CreateAsset(CreateEntity):
 		import qshot.api._base as api_base
 		import qshot.api.asset as api_asset
 
-		self.project = api_base.resolve_entity('Project', self.project)
+		#self.project = api_base.resolve_entity('Project', self.project)
 
 		subassets = kwargs.pop('subassets', None)
 		code = kwargs.pop('code')
@@ -494,8 +498,6 @@ class CreateSequence(CreateEntity):
 		import qshot.api._base as api_base
 		import qshot.api.sequence as api_seq
 
-		self.project = api_base.resolve_entity('Project', self.project)
-
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
 
@@ -544,10 +546,7 @@ class CreateShots(CreateEntity):
 	ui_file = create_shots_ui
 	def __init__(self, parent, project, sequence):
 		super(CreateShots, self).__init__(parent, project)
-		from qshot.sql.model import Project
-		from qshot.api._base import resolve
 
-		self.project = resolve('Project', project)
 		self.sequence = resolve('Sequence', sequence, self.project,
 		                        joinedload=['shots'])
 		self.shots = self.sequence.shots
@@ -697,7 +696,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 if __name__=='__main__':
 	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
-	CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0', sysexit=False)
+##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 	CreateUsers.launch(dark=True, sysexit=False)
 	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
 	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)

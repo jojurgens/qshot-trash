@@ -71,7 +71,11 @@ str_lower = to_text_string.lower
 if FONTAWESOME:
 	print 'main imports', round(time.time()-_tm, 3)
 	_tm = time.time()
+<<<<<<< HEAD
 	import qshot.lib.spyder.icon_manager as ima
+=======
+	import qshot.lib.spyder._qtawesome_hack.icon_manager as ima
+>>>>>>> 2_3_3
 	print 'Import icon_manager', round(time.time()-_tm, 3)
 else:
 	class _ImageManagerHack(object):

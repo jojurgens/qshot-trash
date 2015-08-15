@@ -508,7 +508,7 @@ class ToolBar(QtGui.QToolBar):
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(
-					lambda: switch_dir('Asset', self.selected_buttons['Asset']))
+					lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
 				#self.dev_checkBox.hide()
 				self.addWidget(self.dev_checkBox)
 				X = True

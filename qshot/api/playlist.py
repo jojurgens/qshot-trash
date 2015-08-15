@@ -1,7 +1,7 @@
 from qshot.sql.model import sq, Shot,Playlist,Playlistentry
 
 
-def create(name, entries):
+def create(name, entries, commit=True):
 ##	shotcodes = [s.code for s in shots]
 ##	if not name:
 ##		name = shotcodes[0]
@@ -22,7 +22,8 @@ def create(name, entries):
 
 	playlist.add_to_session()
 	#playlist._thumbnail = shots[0]._thumbnail
-	playlist.commit()
+	if commit:
+		playlist.commit()
 	return playlist
 
 
@@ -77,8 +78,6 @@ if __name__=='__main__':
 	                  Shot.seqname=='q005.0',
 	                  joinedload=['versions'])
 	shots = dict((s.code,s) for s in shots)
-	playlistshots = [shots['q005.0_s002.5'],
-	                 shots['q005.0_s007.0']]
 
 	entries = {'anim':[],'render':[],'comp':[]}
 	for step in entries.keys():
