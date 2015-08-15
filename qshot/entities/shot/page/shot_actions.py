@@ -341,11 +341,11 @@ def open_version_folders(parent, versions):
 		if pth.exists():
 			pth.startfile()
 
-def _action_open_version_folders(parent, versions):
-	self.makeAction('Open Version Folder',
-	                lambda: open_version_folders(versions),
-	                qicons.filetype_folder_open,
-	                enabled=len(versions))
+def _action_open_version_folders(parent, versions, label='Open Version Folder'):
+	qth.makeAction(parent, 'Open Version Folder',
+	               lambda: open_version_folders(versions),
+	               qicons.filetype_folder_open,
+	               enabled=len(versions))
 
 def scan_versions(parent):
 	import qshot.gui.misc

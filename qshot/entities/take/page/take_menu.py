@@ -137,19 +137,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def setup_folder_actions(self):
 		self.__debug('')
-		ff = self.make_folder_action3
-		d = self.first['sourcedata']
-		try:
-			paths = self.get_paths()
-		except:
-			ff(self, 'Path error', None, None, icon=qicons.firebug, enabled=False)
-			return
-		#shotfolder = d['path_root'] or self.get_paths()['take']
-		takedir = Path(d['path_base'] or self.get_paths()['take_dir'])
+		paths = self.get_paths()
 
-		ff(self, 'Open Main Take Folder', takedir,
-		   single_selection_only = False,
-		   icon = qicons2.apps.dragon_framefolder_16)
+		makeAction(self, 'Open Shot Folder',
+		           lambda: Path(paths['shot_dir']).startfile(),
+		           #self.signal_command.emit('open_dir_signalBanana', {}),
+		           #single_selection_only = False,
+		           icon = qicons.filetype_folder_open)
+		makeAction(self, 'Open Take Folder',
+		           self.signal_command.emit('open_dir_signalBanana', {}),
+		           #single_selection_only = False,
+		           icon = qicons2.apps.dragon_framefolder_16)
 
 
 	if TAKE_RESIZE:

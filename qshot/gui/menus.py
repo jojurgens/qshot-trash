@@ -72,21 +72,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.data = {}
 			self.entity_type = ''
 
-		def open_version_folder(*x):
-			# whats this doing here? Appearantly, this is called from Version menu.
-			# Same command in shotmemnu calls something else
-			for s in self.selected:
-				data = self.first.sourcedata
-				#if data['entity_type'] == 'Version':
-				path = Path(data['path_root'], data['path_base']).parent
-				#else:
-				# what the hell is this good for
-				#path = self.first.sourcedata['parent']
-				if path and path.exists():
-					path.startfile()
-		if self.first.sourcedata['entity_type']=='Version':
-			self.makeAction('Open Version Folder', open_version_folder,
-			                qicons.folder_open)
 
 		self.add_items_first()
 		self.add_items()
@@ -469,77 +454,40 @@ class ViewContextMenu(QtGui.QMenu):
 		                            'projectname': data['projectname']})
 		self.setCursor(Qt.ArrowCursor)
 
-	def make_folder_action2(self, parent, name, key,
-	                        path = '',
-		                    open_parent = False,
-		                    suffix = ' Folder',
-		                    single_selection_only = True,
-	                        missing = False,
-		                    icon = qicons.filetype_folder_open):
-		self.__debug('')
-		if name == '':
-			return parent.addSeparator()
+##	def make_folder_action2(self, parent, name, key,
+##	                        path = '',
+##		                    open_parent = False,
+##		                    suffix = ' Folder',
+##		                    single_selection_only = True,
+##	                        missing = False,
+##		                    icon = qicons.filetype_folder_open):
+##		self.__debug('')
+##		if name == '':
+##			return parent.addSeparator()
+##
+##		elif single_selection_only and not self.single:
+##			path = ''
+##			enabled = False
+##
+##		elif not missing:
+##			path = path or self.projectpaths.get(key)
+##			enabled = path.exists()
+##		else:
+##			enabled = True
+##
+##		return makeAction(parent, '%s Folder' % name,
+##		                  callback = lambda: self.open_dir(path),
+##		                  icon = icon,
+##		                  enabled = enabled)
 
-		elif single_selection_only and not self.single:
-			path = ''
-			enabled = False
-
-		elif not missing:
-			path = path or self.projectpaths.get(key)
-			enabled = path.exists()
-		else:
-			enabled = True
-
-		return makeAction(parent, '%s Folder' % name,
-		                  callback = lambda: self.open_dir(path),
-		                  icon = icon,
-		                  enabled = enabled)
 
 
-	def make_folder_action3(self, parent, label, path,
-		                    single_selection_only = True,
-		                    icon = qicons.filetype_folder_open,
-	                        enabled=True):
-		self.__debug('')
-		if label == '':
-			return parent.addSeparator()
-
-		if single_selection_only and not self.single:
-			enabled = False
-
-		action = makeAction(parent, label,
-		                    callback = lambda: self.open_dir(path),
-		                    icon = icon,
-		                    enabled = enabled)
-		action.setStatusTip(unicode(path))
-		return action
 
 
 	def makeAction(self, *args, **kwargs):
 		self.__debug('')
 		return makeAction(self, *args, **kwargs)
 
-
-	def open_dir(self, pth):
-		# this will be deprecated. Just emit signal, which will be picked up
-		# somwhere upstairs and passed on to EntityPage
-		self.__debug('')
-		if self.entity_type == 'Take':
-			self.signal_command.emit('open_dir_signalBanana', {})
-##			                         [r.treeItemx._sourceData_ for r in self.selected])
-			return
-		self.__signal('open_dir: '+pth)
-
-		while not os.path.exists(pth):
-			self.__debug('dir not found; trying parent - '+pth)
-			if pth == os.path.dirname(unicode(pth)):
-				break
-			pth = os.path.dirname(unicode(pth))
-
-		if os.path.exists(pth):
-			os.startfile(unicode(pth))
-		else:
-			self.show_error.emit('Oh darn', 'File/folder not found')
 
 	def _emit_signal(self, what, signal, *args):
 		self.__signal('GridContextMenu emit '+what)
@@ -871,3 +819,67 @@ class CopyMenu(QtGui.QMenu):
 		view.showPopupMessage(message,
 		                      showWhileMouseDown = False,
 		                      timeout = 2000)
+
+
+class FolderMenu(QtGui.QMenu):
+
+	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	from qshot.projectpaths.projectpaths import ProjectPaths as _ProjectPaths
+
+	def __init__(self, parent):
+		super(FolderMenu, self).__init__(parent)
+		self.setTitle('Folders')
+		self.setIcon(qicons2.filetype_folder_open.getQIcon())
+
+	def make_folder_action3(self, parent, label, path,
+		                    single_selection_only = True,
+		                    icon = qicons.filetype_folder_open,
+	                        enabled=True):
+		#self.__debug('')
+		if label == '':
+			return parent.addSeparator()
+
+		if single_selection_only and not self.parent().single:
+			enabled = False
+
+		action = makeAction(parent, label,
+		                    callback = lambda: self.open_dir(path),
+		                    icon = icon,
+		                    enabled = enabled)
+		action.setStatusTip(unicode(path))
+		return action
+
+	def open_dir(self, pth):
+		# this will be deprecated. Just emit signal, which will be picked up
+		# somwhere upstairs and passed on to EntityPage
+		self.__debug(pth)
+		daddy =  self.parent()
+		if daddy.entity_type == 'Take':
+			daddy.signal_command.emit('open_dir_signalBanana', {})
+##			                         [r.treeItemx._sourceData_ for r in self.selected])
+			return
+
+		while not os.path.exists(pth):
+			#self.__debug('dir not found; trying parent - '+pth)
+			if pth == os.path.dirname(unicode(pth)):
+				break
+			pth = os.path.dirname(unicode(pth))
+
+		if os.path.exists(pth):
+			os.startfile(unicode(pth))
+		else:
+			daddy.show_error.emit('Oh darn', 'File/folder not found')
+
+
+##		def open_version_folder(*x):
+##			# whats this doing here? Appearantly, this is called from Version menu.
+##			# Same command in shotmemnu calls something else
+##			for s in self.selected:
+##				data = self.first.sourcedata
+##				#if data['entity_type'] == 'Version':
+##				path = Path(data['path_root'], data['path_base']).parent
+##				#else:
+##				# what the hell is this good for
+##				#path = self.first.sourcedata['parent']
+##				if path and path.exists():
+##					path.startfile()
