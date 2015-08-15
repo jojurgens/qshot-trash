@@ -1,28 +1,12 @@
 from qshot import Path
-import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
+import qshot._config as CONFIG
+from qshot._config import FEATURE, COMMERCIAL
 import qshot.projectpaths
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-DEBUG = register_logger(_LOGNAME).debug
+DEBUG = register_logger('qshot.gui.explorer_widget').debug
 
 if 1:
-	def fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
-##		if 'Task' in daddy._WIDGETNAMEX:
-##			# hack hack hack 2014-11-11
-##			if what:
-##				self.WHAT_HACK_2 = what
-##			else:
-##				what = self.WHAT_HACK_2
-		if not what:
-			what = self.what
-			if not what:
-				what='shot_dir'
-		if what=='shot_dir' and what not in self.toolbar.buttons and 'shotdir' in self.toolbar.buttons:
-			what = 'shotdir'
-		self.toolbar.buttons[what].setChecked(True)
-
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		#prinxt 'set_shitfucker', (entity_type, what, len(data), kwargs)
 		DEBUG (str([entity_type, what]))
@@ -60,6 +44,7 @@ if 1:
 ##				self.spacer.show()
 			return
 
+		set_thing = False
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
@@ -88,57 +73,61 @@ if 1:
 
 
 	def set_project(self, what, data):
+		DEBUG(what)
 		what = what or 'root'
 		if not data[0]['path_root']:
-			self.show_message(u'Project root folder not defined', timeout=2000)
-			self.hide_widgets()
-##			self.treewidget.hide()
-##			self.spacer.show()
-			return
-		set_dir = self.chdir(data[0]['path_root'])
-		return (False, True)[set_dir]
+			self.show_message('Project root folder not defined', timeout=2000)
+		else:
+			return self.chdir(data[0]['path_root'], False)
 
 
 	def set_asset(self, what, dev, data, step=''):
+		DEBUG(what)
 		import qshot.projectpaths.commands as cmd
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
-		return self.chdir(path)
+		return self.chdir(path, False)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
-	                 projectpaths=None, change_shot=True, step='', called_from=''):
+	                 projectpaths=None, change_shot=True, step='', caller=''):
+		DEBUG(what)
 		d = data[0]
 		if d['path_root']:
-			return self.chdir(d['path_root'])
+			return self.chdir(d['path_root'], False)
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
-		return self.chdir(path)
+		return self.chdir(path, False)
 
 	def set_take(self, what, data, step=''):
+		DEBUG(what)
 		import qshot.programs.dragon.paths as take_paths
 		paths = take_paths.get_paths(**data[0])
-		return self.chdir(paths['take_dir'])
+		return self.chdir(paths['take_dir'], False)
 
 	def set_assetfile(self, what, data, step=''):
+		DEBUG(what)
 		path = Path(data[0]['path_origin']).parent
-		return self.chdir(path)
+		return self.chdir(path, False)
 
 	def set_version(self, what, data):
+		DEBUG(what)
 		path = data[0]['path_base']
 		if ':' not in path:
 			path = '%s/%s' % (data[0]['path_root'], data[0]['path_base'])
 			path = Path(path).parent
 			#if path.exists():
-			return self.chdir(path)
+			return self.chdir(path, False)
 
 	def set_movie(self, what, data):# 2.4 only
+		DEBUG(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
 		#self.s
-		return self.chdir(Path(path).parent)
+		return self.chdir(Path(path).parent, False)
 
 		#index = self.treewidget.get_index(path) # fix this later, gater
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
-	             projectpaths=None, change_shot=True, step='', called_from=''):
+	             projectpaths=None, change_shot=True, step='', caller=''):
+		DEBUG(what)
 		if not projectname:
 			projectname = data[0]['projectname']
 		if not seqname:
@@ -153,13 +142,13 @@ if 1:
 ##				if not what or what=='shotdir':
 ##					what = 'shot_dir'
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
-			                       projectpaths, change_shot, step, called_from)
+			                       projectpaths, change_shot, step, caller)
 		len_data = len(data)
-		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
+		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, caller]))
 
 		debug_message = (
 		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
-		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', called_from='{called_from}')\n").format(**locals())
+		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', caller='{caller}')\n").format(**locals())
 		debug_message += "self.what/projectname/seqname/shotname = '{what}'/'{projectname}'/'{seqname}'/'{shotname}'".format(**self.__dict__)
 
 		#if projectname=='
@@ -217,7 +206,7 @@ if 1:
 						what = 'seqdir'
 				else:
 					raise ValueError('what')
-			setCheckState(self.toolbar, self.toolbar.buttons[what], True)
+			self.toolbar.setCheckState(self.toolbar.buttons[what], True)
 
 		else:
 			self.what = what
@@ -275,7 +264,7 @@ if 1:
 		tm = time.time()
 
 		#self.__debug('Set folder: '+ path)
-		set_dir = self.chdir(path)
+		set_dir = self.chdir(path, False)
 		if not set_dir:
 			return False
 
@@ -293,12 +282,13 @@ if 1:
 			# if project.sequence_based
 			self.toolbar.buttons['animdir'].setEnabled(True)
 
-		#self.show_message(u'%s/%s' % (what, self.what))
+		#self.show_message('%s/%s' % (what, self.what))
 		return True
 
 
 	def set_shot_solan2(self, what, data, projectname='', seqname='', shotname='',
-	                    projectpaths=None, change_shot=True, step='', called_from=''):
+	                    projectpaths=None, change_shot=True, step='', caller=''):
+		DEBUG(what)
 		import qshot.programs.dragon.paths
 		reload(qshot.programs.dragon.paths)
 		what = what or self.what
@@ -333,43 +323,29 @@ if 1:
 			if what=='output_comp':
 				path  = Path(path).parent
 		if path:
-			return self.chdir(path)
+			return self.chdir(path, False)
 
 
-def set_button_visibility(self, entity_type):
-	for k, thing in self.buttons.items():
-		thing.setVisible(thing.entity_type==entity_type)
-
-	if entity_type == 'Asset':
-		self.dev_checkBox.setEnabled(True)
-		self.dev_checkBox.setText('dev')
-		self.dev_checkBox.setMaximumHeight(22)
-		self.dev_checkBox.setMaximumWidth(222)
-	elif entity_type=='Shot':
-		self.dev_checkBox.setEnabled(False)
-		self.dev_checkBox.setText('')
-		self.dev_checkBox.setMaximumHeight(1)
-		self.dev_checkBox.setMaximumWidth(1)
-	else:
-		return
-
-	select = self.selected_buttons[entity_type]
-	try:
-		setCheckState(self, self.buttons2[entity_type][select], True)
-	except Exception as err:
-		print 'Failed to set button checkState:',err
-
-def setCheckState(self, checked_button, True):
-	# set check state on all buttons (we have buttons for all entity_types, with
-	# the ones for the active type currently visible, so we need to make sure
-	# that none of the none-visible ones is selected)
-	self
-	for butt in self.buttons.values():
-		if butt is not checked_button:
-			butt.blockSignals(True)
-			butt.setChecked(False)
-			butt.blockSignals(False)
-
-		checked_button.blockSignals(True)
-		checked_button.setChecked(True)
-		checked_button.blockSignals(False)
+##def set_button_visibility(self, entity_type):
+##	DEBUG(entity_type)
+##	for k, thing in self.buttons.items():
+##		thing.setVisible(thing.entity_type==entity_type)
+##
+##	if entity_type == 'Asset':
+##		self.dev_checkBox.setEnabled(True)
+##		self.dev_checkBox.setText('dev')
+##		self.dev_checkBox.setMaximumHeight(22)
+##		self.dev_checkBox.setMaximumWidth(222)
+##	elif entity_type=='Shot':
+##		self.dev_checkBox.setEnabled(False)
+##		self.dev_checkBox.setText('')
+##		self.dev_checkBox.setMaximumHeight(1)
+##		self.dev_checkBox.setMaximumWidth(1)
+##	else:
+##		return
+##
+##	select = self.selected_buttons[entity_type]
+##	try:
+##		self.setCheckState(self.buttons2[entity_type][select], True)
+##	except Exception as err:
+##		print 'Failed to set button checkState:',err

@@ -15,27 +15,15 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.projectpaths
 import qshot.gui.explorer_widget_scratch as scratch
+import qshot.gui.fileinfo_widget as fileinfo_widget
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+_log = loggers.register_logger(_LOGNAME).debug
 ADRESSBAR = False
-
-class Svn(object):
-	_client = None
-
-	@property
-	def client(self):
-		if not self._client:
-			import qshot.programs.subversion.svn as svn
-			self._client = svn.Client()
-		return self._client
-
-	def get_log(limit):
-		import qsvn.svnLog as log
-		log
 
 
 ##class PathCompleterLineEdit(QtGui.QLineEdit):
@@ -57,6 +45,22 @@ class Svn(object):
 ##		self.completer.popup().setRootIndex(index)
 ##		#self.dirModel.setRootPath(path)
 PathCompleterLineEdit = QtGui.QLineEdit
+
+
+
+class Svn(object):
+	_client = None
+
+	@property
+	def client(self):
+		if not self._client:
+			import qshot.programs.subversion.svn as svn
+			self._client = svn.Client()
+		return self._client
+
+	def get_log(limit):
+		import qsvn.svnLog as log
+		log
 
 class AdressBar(QtGui.QToolBar):
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
@@ -86,8 +90,8 @@ class AdressBar(QtGui.QToolBar):
 		def open_dir():
 			os.startfile(self.adress_field.text())
 		self.open_folder_action = ex.create_action(self, '',
-                                 icon=qicons.folder_open.getQIcon(),
-                                 triggered=open_dir)
+				                                   icon=qicons.folder_open.getQIcon(),
+				                                   triggered=open_dir)
 		self.addAction(self.open_folder_action)
 
 
@@ -109,35 +113,35 @@ class AdressBar(QtGui.QToolBar):
 				self.parent().spacer.show()
 
 		self.previous_action =\
-		    ex.create_action(self, text='',
-		                     icon=ex.get_icon('previous.png'),
-		                     triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
+			ex.create_action(self, text='',
+				             icon=ex.get_icon('previous.png'),
+				             triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
 		self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
-	                 self.previous_action.setEnabled)
+				     self.previous_action.setEnabled)
 
 		self.next_action = ex.create_action(self, '',
-		                    icon=ex.get_icon('next.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_next_directory))
+				                            icon=ex.get_icon('next.png'),
+				                            triggered = lambda: go_to(self.treewidget.go_to_next_directory))
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 
 		set_next_enabled = QtCore.pyqtSlot(bool)
 
 		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
-	                 self.next_action.setEnabled)
+				     self.next_action.setEnabled)
 
 		parent_action = ex.create_action(self, text='',
-		                    icon=ex.get_icon('up.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
+				                         icon=ex.get_icon('up.png'),
+				                         triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
 		self.addAction(parent_action)
 
 
 class ExplorerWidget(QtGui.QWidget):
 
-	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
+	__debug = loggers.register_logger(_LOGNAME+'.ExplorerWidget').debug
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
@@ -146,15 +150,15 @@ class ExplorerWidget(QtGui.QWidget):
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,
-	             rootdir = '',
-	             name_filters = None,
+		         rootdir = '',
+		         name_filters = None,
 		         valid_types = None,
-	             show_all = False,
+		         show_all = False,
 		         show_cd_only = None,
-	             show_toolbar = True,
-	             show_icontext = True,
-	             projectname_HACK = '',
-	             SUBTAB_ARGS=None):
+		         show_toolbar = True,
+		         show_icontext = True,
+		         projectname_HACK = '',
+		         SUBTAB_ARGS=None):
 		QtGui.QWidget.__init__(self, parent)
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -175,14 +179,14 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.on_selection_changed.connect(self.on_selection_changed)
 		self.treewidget.setup(name_filters=name_filters,
 				              valid_types=valid_types,
-		                      show_all=show_all)
+				              show_all=show_all)
 
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
 		# override standard menu
 		self.treewidget.create_context_menu_actions = \
-		    lambda: _override__create_context_menu_actions(self.treewidget)
+			lambda: _override__create_context_menu_actions(self.treewidget)
 
 		# Setup toolbar
 		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
@@ -207,9 +211,9 @@ class ExplorerWidget(QtGui.QWidget):
 		hlayout.addWidget(self.spacer)
 
 		self.sub_panel = QtGui.QTabWidget(self)
-		self.tab_fileinfo = FileInfoTab(self.sub_panel,
-		                                SUBTAB_ARGS['app_id'])
-		self.tab_svn = SvnTab(self.sub_panel)
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
+				                                           SUBTAB_ARGS['app_id'])
+		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
 ##		self.tab_debug = DebugTab(self.sub_panel)
 ##		self.tab_debug.hide()
 		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
@@ -217,9 +221,7 @@ class ExplorerWidget(QtGui.QWidget):
 ##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
 		hlayout.addWidget(self.sub_panel)
-
-
-		self.show_widgets
+##		self.show_widgets
 		self.spacer.show()
 
 		self.treewidget.dir_changed.connect(self.set_url_field)
@@ -228,6 +230,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
 
 	def on_selection_changed(self, paths):
+		self.__debug('')
 		#prinxt paths[0]
 		if paths:
 			if self.sub_panel.currentIndex() == 0:
@@ -276,48 +279,41 @@ class ExplorerWidget(QtGui.QWidget):
 					self.__debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
-##				else:
-##					step =  kwargs.get('step')
-##					if step == 'light':
-##						self.__debug('setChecked light step button')
-##						self.toolbar.buttons['lightdir'].setChecked(True)
-##						self.what = 'light'
-##					if step == 'sim':
-##						self.__debug('setChecked sim step button')
-##						self.toolbar.buttons['animdir'].setChecked(True)
-##						self.what = 'animdir'
-##						what = 'animdir'
-
-		if CONFIG.debug['reload_exploretab']:
-			reload(scratch)#
-		# let's try to fix this button stuff
-		if data[0].get('projectname')=='solan2':
-			scratch.fix_stupid_buttons(self, entity_type, what, data, set_button, **kwargs)
 
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
+		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
-	def hide_widgets(self):
+	def hide_widgets(self, yes_really_do_it_hack=True):
+		if not yes_really_do_it_hack:
+			return
+		self.__debug('')
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
 
-	def show_widgets(self):
+	def show_widgets(self, yes_really_do_it_hack=True):
+		if not yes_really_do_it_hack:
+			return
+		self.__debug('')
 		self.treewidget.show()
 		self.sub_panel.show()
 		self.spacer.hide()
 
-	def chdir(self, path):
+	def chdir(self, path, showHideWidgets=True):
 		if not path:
+			self.__debug('CHDIR abort - no path')
 			return False
+		self.__debug('CHDIR '+path)
+		# qvisten specific
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
-			self.show_message(u'Qvisten only', timeout=500)
-			self.hide_widgets()
+			self.show_message('Qvisten only', timeout=500)
+			self.hide_widgets(showHideWidgets)
 			return False
 
 		if not os.path.exists(path):
-			self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
-			self.hide_widgets()
+			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+			self.hide_widgets(showHideWidgets)
 			self.set_url_field(path)
 			return False
 		elif self.popup:
@@ -325,10 +321,9 @@ class ExplorerWidget(QtGui.QWidget):
 
 		try:
 			self.treewidget.chdir(path)
-			self.show_widgets()
+			self.show_widgets(showHideWidgets)
 			return True
 		except Exception as err:
-			#self.hide_widgets()
 			self.show_message(u'OS Error: %s'%err)
 
 			# find nearest existing parent
@@ -341,12 +336,13 @@ class ExplorerWidget(QtGui.QWidget):
 			try:
 				self.treewidget.chdir(parent)
 			except Exception as err:
-				self.hide_widgets()
-				self.show_message(u'Python error:\n'+unicode(err))
+				self.hide_widgets(showHideWidgets)
+				self.show_message('Python error:\n'+unicode(err))
 			return False
 
 
 	def show_message(self, text='Folder not found - showing nearest existing parent', timeout=1000):
+		self.__debug(text)
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if self.popup:
 			self.popup.hide()
@@ -358,6 +354,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.popup.linkClicked.connect(self._on_link_clicked)
 
 	def _on_link_clicked(self, link):
+		self.__debug(link)
 		Path(link).mkdir()
 		self.popup.hide()
 		args = self._shitfuck_args
@@ -368,14 +365,33 @@ class ExplorerWidget(QtGui.QWidget):
 		if 'solan' in link and 'xsheet' in link:
 			# we could use lots of warnings likethis
 			QtGui.QMessageBox.information(self, 'Creating X-Sheets',
-			        ('The X-Sheet folder has been created. To set up the actual '
-			         'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
-			        QtGui.QMessageBox.Ok)
+						                  ('The X-Sheet folder has been created. To set up the actual '
+						                   'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
+						                  QtGui.QMessageBox.Ok)
+
+	def _fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
+		self.__debug('%s %s' % (entity_type, what))
+##		if 'Task' in daddy._WIDGETNAMEX:
+##			# hack hack hack 2014-11-11
+##			if what:
+##				self.WHAT_HACK_2 = what
+##			else:
+##				what = self.WHAT_HACK_2
+		if not what:
+			what = self.what
+			if not what:
+				what='shot_dir'
+		if what=='shot_dir' and what not in self.toolbar.buttons and 'shotdir' in self.toolbar.buttons:
+			what = 'shotdir'
+		self.toolbar.buttons[what].setChecked(True)
 
 
 class ToolBar(QtGui.QToolBar):
+	__debug = loggers.register_logger(_LOGNAME+'.ToolBar').debug
+
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
 		super(ToolBar, self).__init__(parent)
+		self.__debug('')
 		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
 		self.SUBTAB_ARGS = SUBTAB_ARGS
@@ -383,8 +399,8 @@ class ToolBar(QtGui.QToolBar):
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
 		self.selected_buttons = {
-		    'Shot': 'shotdir',
-		    'Asset': 'assetdir'
+			'Shot': 'shotdir',
+			'Asset': 'assetdir'
 		}
 
 		if not ADRESSBAR:
@@ -404,8 +420,8 @@ class ToolBar(QtGui.QToolBar):
 					path.startfile()
 
 			self.open_folder_action = ex.create_action(self, '',
-				                     icon=qicons2.folder_open.getQIcon(),
-				                     triggered=open_dir)
+						                               icon=qicons2.folder_open.getQIcon(),
+						                               triggered=open_dir)
 			self.addAction(self.open_folder_action)
 
 
@@ -423,10 +439,11 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_navigation_actions(self):
 		def go_to(slot):
-			# threewidget is hidden when trying to go to folders that dont exist
+			# treewidget is hidden when trying to go to folders that dont exist
 			# this is a cheap hack to ensure that the widget becomes visible again
 			# when pressing the navigation buttons
 			# actually, we may not need this
+			self.__debug('go to %s'%slot)
 			changed_dir = slot()
 			if changed_dir:
 				self.parent().treewidget.show()
@@ -477,21 +494,21 @@ class ToolBar(QtGui.QToolBar):
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
 			self.parent().set_shitfucker(entity_type, what, data=None,
-			                             change_shot=False, called_from='ToolBar')
+						                 change_shot=False, caller='ToolBar')
 
 		X = False
 		self.buttonGroup= QtGui.QActionGroup(self)
 
 		for entity_type, category in (('Asset',self._get_buttons__asset()),
-		                              ('Sequence', self._get_buttons__sequence()),
-		                              ('Shot', self._get_buttons__shot())):
+				                      ('Sequence', self._get_buttons__sequence()),
+				                      ('Shot', self._get_buttons__shot())):
 			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
 
 			if not X:
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(
-				    lambda: switch_dir('Asset', self.selected_buttons['Asset']))
+					lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
 				#self.dev_checkBox.hide()
 				self.addWidget(self.dev_checkBox)
 				X = True
@@ -514,26 +531,26 @@ class ToolBar(QtGui.QToolBar):
 		names_codes = []
 		if projectname=='solan':
 			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
-			               ('Comp','compdir'),('Comp Output','output_comp'),
-			               ('Plate','plate'), ('grShots','grShots'))
+						   ('Comp','compdir'),('Comp Output','output_comp'),
+						   ('Plate','plate'), ('grShots','grShots'))
 		elif projectname=='solan2':
 			names_codes = (('Editorial','editorial_dir'),
-			               ('X-Sheet','xsheet_dir'),
-			               ('Sequence','seq_dir'),
-			               ('Shot','shot_dir'),
-			               ('Takes','scene_dir'),
-			               ('Plates','plate_root'),
-			               ('Comp','comp_dir'),
-			               ('Comp Output','output_comp'))
+						   ('X-Sheet','xsheet_dir'),
+						   ('Sequence','seq_dir'),
+						   ('Shot','shot_dir'),
+						   ('Takes','scene_dir'),
+						   ('Plates','plate_root'),
+						   ('Comp','comp_dir'),
+						   ('Comp Output','output_comp'))
 		else:
 			names_codes = [('Editorial','editorial_sequence'),
-			               ('Sequence','seqdir'),
-			               ('Shot','shotdir'),
-			               ('Anim','animdir'),
-			               ('Light','lightdir'),
-			               ('Comp','compdir'),
-			               ('Render','output_render'),
-			               ('Comp Output','output_comp')]
+						   ('Sequence','seqdir'),
+						   ('Shot','shotdir'),
+						   ('Anim','animdir'),
+						   ('Light','lightdir'),
+						   ('Comp','compdir'),
+						   ('Render','output_render'),
+						   ('Comp Output','output_comp')]
 
 		return names_codes
 
@@ -544,9 +561,9 @@ class ToolBar(QtGui.QToolBar):
 		names_codes = []
 		if projectname=='solan2':
 			names_codes = (('Sequence','seqdir'),
-			               ('X-Sheets','xsheet'),
-			               ('Editorial','editorial'),
-			               ('Audio','audio'))
+						   ('X-Sheets','xsheet'),
+						   ('Editorial','editorial'),
+						   ('Audio','audio'))
 
 		return names_codes
 
@@ -560,14 +577,47 @@ class ToolBar(QtGui.QToolBar):
 		return names_codes#, switch_dir
 
 	def set_shot_enabled(self, on_off):
+		self.__debug('set_shot_enabled %s'%on_off)
 		for widget in self.buttons.values():
 			widget.setEnabled(on_off)
 
 	def set_button_visibility(self, entity_type):
-		if CONFIG.debug['reload_exploretab']:
-			reload(scratch)#
-		scratch.set_button_visibility(self, entity_type)
+		self.__debug('set_button_visibility %s'%entity_type)
+		for k, thing in self.buttons.items():
+			thing.setVisible(thing.entity_type==entity_type)
 
+		if entity_type == 'Asset':
+			self.dev_checkBox.setEnabled(True)
+			self.dev_checkBox.setText('dev')
+			self.dev_checkBox.setMaximumHeight(22)
+			self.dev_checkBox.setMaximumWidth(222)
+		elif entity_type=='Shot':
+			self.dev_checkBox.setEnabled(False)
+			self.dev_checkBox.setText('')
+			self.dev_checkBox.setMaximumHeight(1)
+			self.dev_checkBox.setMaximumWidth(1)
+		else:
+			return
+
+		select = self.selected_buttons[entity_type]
+		try:
+			self.setCheckState(self.buttons2[entity_type][select], True)
+		except Exception as err:
+			print 'Failed to set button checkState:',repr(err)
+
+	def setCheckState(self, checked_button, True):
+		"""Set check state on all buttons (we have buttons for all entity_types, with
+		the ones for the active type currently visible, so we need to make sure
+		that none of the none-visible ones is selected)"""
+		self.__debug('')
+		for butt in self.buttons.values():
+			if butt is not checked_button:
+				butt.blockSignals(True)
+				butt.setChecked(False)
+				butt.blockSignals(False)
+			checked_button.blockSignals(True)
+			checked_button.setChecked(True)
+			checked_button.blockSignals(False)
 
 
 
@@ -598,6 +648,7 @@ class SideBar(QtGui.QFrame):
 
 def _override__create_context_menu_actions(self):
 	"""Create context menu actions"""
+	_log('')
 	actions = []
 	fnames = self.get_selected_filenames()
 	new_actions = self.create_file_new_actions(fnames)
@@ -612,6 +663,7 @@ def _override__create_context_menu_actions(self):
 
 def _override_create_file_manage_actions(self, fnames):
 	"""Return file management actions"""
+	_log('')
 
 	actions = []
 
@@ -620,17 +672,17 @@ def _override_create_file_manage_actions(self, fnames):
 		#maya_overrides.explorer_contextMenu(self, names)
 		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 		maya_open = ex.create_action(self,'Open',
-		                             enabled = is_mayafile,
-		                             icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-		                             triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
+				                     enabled = is_mayafile,
+				                     icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                     triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
 		maya_reference = ex.create_action(self,'Create Reference',
-		                                  enabled = is_mayafile,
-		                                  icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-		                                  triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
+				                          enabled = is_mayafile,
+				                          icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                          triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
 		maya_launch = ex.create_action(self,'Open in New Maya',
-		                                  enabled = is_mayafile,
-		                                  icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-		                                  triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
+				                       enabled = is_mayafile,
+				                       icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                       triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
 
@@ -644,29 +696,30 @@ def _override_create_file_manage_actions(self, fnames):
 
 			is_added = svn.client.is_added(fnames[0])
 			commit = ex.create_action(self, "Svn Commit",
-				                      icon=qicons.subversion.comitted12.getQIcon(),
-				                      enabled = is_svn,
-				                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
+						              icon=qicons.subversion.comitted12.getQIcon(),
+						              enabled = is_svn,
+						              triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
 
 			add = ex.create_action(self, "Svn Add",
-				                      icon=qicons.subversion.added12.getQIcon(),
-				                      enabled = not is_svn,
-				                      triggered=lambda f=fnames[0]: tortoise_svn('add', f))
+						           icon=qicons.subversion.added12.getQIcon(),
+						           enabled = not is_svn,
+						           triggered=lambda f=fnames[0]: tortoise_svn('add', f))
 
 			log = ex.create_action(self, "Svn - Show Log",
-				                      icon=qicons.subversion.log.getQIcon(),
-				                      enabled = is_svn,
-				                      triggered=lambda f=fnames[0]: tortoise_svn('log', f))
+						           icon=qicons.subversion.log.getQIcon(),
+						           enabled = is_svn,
+						           triggered=lambda f=fnames[0]: tortoise_svn('log', f))
 
 			actions += [None, commit, add, log]
 
 	actions += [
-	    None,
-	    ex.create_action(self, "Copy Path to Clipboard", triggered=copy_path(fnames))
+		None,
+		ex.create_action(self, "Copy Path to Clipboard", triggered=copy_path(fnames))
 	]
 	return actions
 
 def tortoise_svn(operation, path):
+	_log('%s %s' % (operation, path))
 	exe = r"C:\Program Files\TortoiseSVN\bin\TortoiseProc.exe"
 	if not Path(exe).exists():
 		exe = r"C:\Program Files (x86)\TortoiseSVN\bin\TortoiseProc.exe"
@@ -679,13 +732,13 @@ def tortoise_svn(operation, path):
 	#print 1
 
 
-
-
 def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
+	_log(unicode(filenames))
 
 def maya_filecommand(action, path, save=True):
+	_log('%s %s'  %(action, path))
 	from qshot.programs.maya import MayaConnection
 	maya = MayaConnection()
 	maya.send(action, path=path, save=save)
@@ -700,365 +753,12 @@ def demo(rootdir):
 			self.resize(800, 600)
 
 			ex = ExplorerWidget(rootdir=rootdir,
-	                      SUBTAB_ARGS={'page_type':'Shot',
-	                                   'projectname':'pelle2'})
+						        SUBTAB_ARGS={'page_type':'Shot',
+						                     'projectname':'pelle2'})
 			self.setCentralWidget(ex)
 
 	Demo.launch(dark=True)
 
-
-class SvnTab(QtGui.QWidget):
-	def __init__(self, parent):
-		super(SvnTab, self).__init__(parent)
-		self.main_layout = QtGui.QVBoxLayout(self)
-		self.setLayout(self.main_layout)
-
-		#self.treewidget = QtGui.QPlainTextEdit(self)
-
-		self.text = QtGui.QTextEdit(self)
-		self.text.setFont(QtGui.QFont('courier'))
-		self.text.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		self.text.setTabStopWidth(30)
-
-		self.main_layout.addWidget(self.text)
-
-	def load(self, path):
-		import qsvn.svnlog2 as svnlog
-		log = svnlog.SvnLog()
-		log.read(path, 50)
-		text = log.html()
-		self.text.setHtml(text)
-
-
-IMGFILES = '.jpg .jpeg .png .gif .tif .tiff .tga .exr .dpx'.split(' ')
-TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml'.split(' ')
-MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
-SHOW_MOV = True
-class FileInfoTab(QtGui.QWidget):
-	def __init__(self, parent, app_id):
-		super(FileInfoTab, self).__init__(parent)
-		self.main_layout = QtGui.QVBoxLayout(self)
-		self.setLayout(self.main_layout)
-
-		self.treewidget = FishList(self)
-
-		self.text = QtGui.QTextEdit(self)
-		self.text.setFont(QtGui.QFont('courier'))
-		self.text.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		self.text.setTabStopWidth(30)
-
-		tm = time.time()
-		import qshot.qt.imageviewer as imageviewer
-		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
-		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
-
-		if QtGui.qt5:
-			self.image = QtGui.QPushButton('qt 5 nada')
-		else:
-			self.image = imageviewer.MainWindow(self, images, app_id=app_id)
-			self.image.setContentsMargins(0,0,0,0)
-			self.image.toolbar.hide()
-			self.image.layout().setContentsMargins(0,0,0,0)
-
-		#self.image.setFixedSize(320, 240)
-
-		self.setMaximumWidth(700)
-		self.movie = None#VideoPlayer(self, '')
-
-
-		self.main_layout.addWidget(self.image)
-		self.main_layout.addWidget(self.text)
-		self.main_layout.addWidget(self.treewidget)
-
-		self.showWidget('nada')
-		#print 'IMAGEVIEWER', round(time.time()-tm, 3)
-
-
-	def showWidget(self, which):
-		self.text.setVisible(which=='text')
-		if self.movie:
-			self.movie.setVisible(which=='movie')
-		self.image.setVisible(which=='image')
-		self.treewidget.setVisible(which=='treewidget')
-
-	def load(self, path):
-		if os.path.isdir(path):
-			return True
-		if path.endswith('take.xml'):
-			import qshot.programs.dragon.xml_read as xml_read
-			data = xml_read.read(path)
-			import pprint
-			text = pprint.pformat(data)
-			self.text.setText(text)
-			self.showWidget('text')
-
-		elif any([path.lower().endswith(x) for x in TEXTFILES]):
-			self.text.setText(Path(path).read())
-			self.showWidget('text')
-
-		elif any ([path.lower().endswith(x) for x in IMGFILES]):
-			self.showWidget('image')
-			self.image._imageViewer.pixmap = QtGui.QPixmap(path)
-
-		elif path.endswith('.ma'):
-			self.set_maya_info(path)
-			self.showWidget('treewidget')
-
-		elif path.endswith('.nk') or path.endswith('.nk~'):
-			self.showWidget('treewidget')
-			self.set_nuke_info(path)
-
-		elif any ([path.lower().endswith(x) for x in MOVIES]):
-			#self.showWidget('movie')
-			self.set_movie_info(path)
-
-		elif path.split('/')[-2] == 'output_render':
-			files = Path(path).files('*beauty*', fast=True, guess=True)
-			files = [f for f in files \
-			         if '.exr' not in f and '.dpx' not in f \
-			         and f.split('.')[-2].isdigit()]
-			if len(files)>24:
-				previewframe = files[24]
-			elif files:
-				previewframe = files[0]
-			else:
-				previewframe = ''
-			if previewframe:
-				self.showWidget('image')
-				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
-			else:
-				self.showWidget('nada')
-				return False
-
-		elif path.split('/')[-2] == 'output_comp':
-			files = Path(path).files(fast=True, guess=True)
-			files = [f for f in files \
-			         if '.exr' not in f and '.dpx' not in f \
-			         and f.split('.')[-2].isdigit()]
-			if len(files)>24:
-				previewframe = files[24]
-			elif files:
-				previewframe = files[0]
-			else:
-				previewframe = ''
-			if previewframe:
-				self.showWidget('image')
-				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
-			else:
-				self.showWidget('nada')
-				return False
-
-		else:
-			# cheap solan hack
-			pth = Path(path)
-			if '/takes/' in path:
-				if Path(pth, 'take.xml').exists():
-					return self.load(pth/'take.xml')
-				elif Path(pth.parent, 'take.xml').exists():
-					return self.load(pth.parent/'take.xml')
-			self.showWidget('nada')
-			return False
-
-		return True
-
-
-	def set_maya_info(self, path):
-		from qshot.programs.maya import scene
-		mscene = scene.MayaScene(path)
-		tm = time.time()
-		cameras = mscene.getCameras()
-		#shots = mscene.readShots()
-		references = mscene.getReferences()
-		framerange = mscene.getRange()
-		fileinfo = mscene.getFileInfo()
-		print 'READ MAYA SCENE', time.time()-tm
-
-		self.treewidget.fill_maya(fileinfo, framerange, cameras, references)
-
-		self.treewidget.show()
-		self.text.hide()
-
-	def set_nuke_info(self, path):
-		from qshot.programs.nuke import nukefile
-		nf = nukefile.NukeFile(path)
-		writenodes = nf.get_writenodes()
-		readnodes = nf.get_readnodes()
-		root = nf.get_root()
-		plugins = nf.get_plugins()
-
-		self.treewidget.fill_nuke(root, readnodes, writenodes, plugins)
-
-		self.treewidget.show()
-		self.text.hide()
-
-	def set_movie_info(self, path):
-
-		self.text.hide()
-		self.image.hide()
-		self.treewidget.hide()
-
-		if path.lower().endswith('.mov') and not SHOW_MOV:
-			from qshot.lib.video import MediaInfo
-			info = MediaInfo(path)
-			self.treewidget.clear()
-			self.treewidget.fill([(None,info)])
-			self.treewidget.show()
-		else:
-			if not self.movie:
-				from qshot.qt.phonon_player import VideoPlayer
-				#self.movie.deleteLater()
-				self.movie = VideoPlayer(self, '')
-				self.main_layout.insertWidget(0, self.movie)
-			self.movie.show()
-			self.movie.setMovie(path)
-			self.movie.player.play()
-
-
-##class DebugTab(QtGui.QWidget):
-##	def __init__(self, parent):
-##		super(DebugTab, self).__init__(parent)
-##		layout = QtGui.QVBoxLayout(self)
-##		self.label = QtGui.QPlainTextEdit('Hi there, Martin')
-##		self.label.setReadOnly(True)
-##		layout.addWidget(self.label)
-##
-##	def load(self, text):
-##		self.label.setPlainText(text)
-
-
-ROTFYLLING = 0
-from qshot.lib.dicts import sdict
-class FishList(QtGui.QTreeWidget):
-	def __init__(self, *args, **kwargs):
-		super(FishList, self).__init__(*args, **kwargs)
-		#self.header().setHidden(True)
-		self.setSelectionMode(QtGui.QTreeWidget.SingleSelection)
-		self.header().setHorizontalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
-		#self.header().setResizeMode(0, QHeaderView.ResizeToContents)
-		self.header().setStretchLastSection(True)
-		#self.setFirstColumnSpanned(True)
-		self.setColumnCount([2,3][ROTFYLLING])
-
-		self.headerItem().setText(0, "")
-		self.headerItem().setText(1, "")
-		self.headerItem().setSizeHint(0, QtCore.QSize(200, 15))
-
-		if ROTFYLLING:
-			self.headerItem().setText(2, "")
-			#self.header().hide()
-			self.setColumnHidden(0, True)
-		self.setRootIsDecorated(True)
-		self.setAlternatingRowColors(True)
-		self.setMouseTracking(True)
-		#self.setSortingEnabled(True)
-
-	def fill_maya(self, fileinfo, framerange, cameras, references):
-		self.clear()
-		fileinfo = sdict(dict((k, v) for k,v in fileinfo.items() \
-		                if k not in ('osv', 'application', '_file', '_initing', 'cutIdentifier')))
-		fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
-		fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
-		references = sdict(dict((k, v['path']) for k,v in references.items()))
-		cameras = sdict(dict((x[0], x[1]) for x in cameras))
-
-		if ROTFYLLING:
-			rootitem = QtGui.QTreeWidgetItem (self);
-			rootitem.setText(0, 'kuken')
-			rootitem.setText(1, 'basjen')
-			rootitem.setText(2, 'basjen')
-			rootitem.setExpanded(True)
-			self.addTopLevelItem(rootitem)
-
-		items = [('File Info', fileinfo),
-		         ('References', references),
-		         ('Cameras', cameras),]
-		self.fill(items)
-
-	def fill_nuke(self, root, readnodes, writenodes, plugins):
-		self.clear()
-
-		root.pop('userKnobs','')
-		d_writenodes, d_readnodes = {}, {}
-		for entries, killkeys in [
-		    (writenodes, ('xpos', 'ypos', 'version', 'checkHashOnRead')),
-		    (readnodes, ('gl_color', 'label', 'xpos', 'ypos'))]:
-			for node in entries:
-				for k in killkeys:
-					node.pop(k,'')
-
-		allnodes = [root] + readnodes + writenodes
-		for n in allnodes:
-			for k, v in n.items():
-				if isinstance(v, float):
-					n[k] = int(v)
-
-
-		self.fill([('Project Settings', root)])
-		self.fill([('Plugins', plugins)])
-
-		entries = [('Read Nodes', readnodes),
-		           ('Write Nodes', writenodes)]
-
-
-		for category, nodes in entries:
-			groupitem = QtGui.QTreeWidgetItem();
-			groupitem.setText(0, category)
-			self.addTopLevelItem(groupitem)
-			groupitem.setExpanded(True)
-			for node in nodes:
-				nodeitem = QtGui.QTreeWidgetItem();
-				nodeitem.setText(0, node['name'])
-				nodeitem.setText(1, node['file'])
-				groupitem.addChild(nodeitem)
-
-				node = node.items()
-				node.reverse()
-				for k, v in node:
-					if k=='file':
-						continue
-					item = QtGui.QTreeWidgetItem();
-					item.setText(0, k)
-					item.setText(1, str(v))
-					nodeitem.addChild(item)
-
-
-	def fill(self, entries):
-		for category, data in entries:
-			if category:
-				groupitem = QtGui.QTreeWidgetItem();
-				groupitem.setText(0+ROTFYLLING, category)
-				self.addTopLevelItem(groupitem)
-				if category!='Cameras':
-					groupitem.setExpanded(True)
-
-			for k,v in data.items():
-				item = QtGui.QTreeWidgetItem();
-				item.setText(0+ROTFYLLING, k)
-				item.setText(1+ROTFYLLING, str(v))
-				if category:
-					groupitem.addChild(item)
-				else:
-					self.addTopLevelItem(item)
-
-	def selected_entities(self):
-		return [x.DATA for x in self.selectedItems()]
-
-
-	def select_items(self, seqnames, blockSignals=True):
-		if blockSignals:
-			self.blockSignals(True)
-		seqnames = map(unicode, seqnames)
-		items = []
-		for item in self.items:
-			text = unicode(item.text()).split(' ')[0]
-			item.setSelected(text in seqnames)
-			if text in seqnames:
-				items.append(item)
-		if not seqnames or seqnames==['']:
-			self.clear_selection()
-		else:
-			self.scrollToItem(items[0])
-		self.blockSignals(False)
 
 
 class ArtLabel(QtGui.QLabel):
@@ -1120,9 +820,9 @@ if __name__ == "__main__":
 	tm = time.time()
 	app = qapplication()
 	test = ExplorerWidget(rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
-	                      SUBTAB_ARGS={'page_type':'Shot',
-	                                   'app_id': 's;ldkslk',
-	                                   'projectname':'pelle2'})
+		                  SUBTAB_ARGS={'page_type':'Shot',
+		                               'app_id': 's;ldkslk',
+		                               'projectname':'pelle2'})
 	test.resize(900, 900)
 	test.show()
 
