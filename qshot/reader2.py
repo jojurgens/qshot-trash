@@ -778,6 +778,8 @@ if __name__=='__main__':
 
 def find_playlist(filters):
 	#print 'FITTEFJERT'
+	if not filters:
+		return []
 	entries = m.Playlistentry.find(
 	    m.Playlistentry.playlist_id==filters['HACK-playlist_id'],
 	    joinedload=['shot','version'])
@@ -785,6 +787,7 @@ def find_playlist(filters):
 		ent = ent.extract()
 		ent['shot'] = ent['shot'].extract()
 		ent['version'] = ent['version'].extract()
+		ent['_thumbnail'] = ent['version']['_thumbnail']
 		entries[i] = ent
 
 	return entries

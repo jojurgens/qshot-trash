@@ -16,10 +16,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
 		    ('name',          '',           'str',         True, {}),
+		    ('code',          '',           'str',         True, {}),
 
-		    qgrid.StatusColumn(gridConfig=gridConfig),
+		    #qgrid.StatusColumn(gridConfig=gridConfig),
 		    qgrid.TagColumn(),
-		    version_column.VersionColumn('version_latest',  'Latest Version',
+		    version_column.VersionColumn('version',  'Version',
 		                                 gridConfig=gridConfig, hidden=False)
 		    ]
 

@@ -46,7 +46,8 @@ class SideBar(sidebar.SideBar):
 			    ['project_id','is',[_project_id]],
 			    ['playlist_id', 'is', playlist_ids]])
 			filters['HACK-playlist_id'] = playlist_ids[0]
-
+		else:
+			return []
 		return filters
 
 	def _emit_filters_changed(self, *x, **xx):

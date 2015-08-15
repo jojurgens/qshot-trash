@@ -119,11 +119,11 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		tm = time.time()
-
-		if 'version_latest' not in self._rowSourceData:
+		key = self._columnConfig.code
+		if key not in self._rowSourceData:
 			self.value_display = 'no version'
 			return self.value_display
-		VERSION = self._rowSourceData['version_latest']
+		VERSION = self._rowSourceData[key]
 		if VERSION=='deferred_load':
 			return ''
 
@@ -151,14 +151,9 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 	def get_version_summary(self):
 		text = ''
-		if 'versions' in self._rowSourceData:
-			all_versions = self._rowSourceData['versions']
-		else:
-			all_versions = self._rowSourceData['version_latest']
-
-		text = summary.get_version_summary(self.value, all_versions)
-		if NAG:
-			self.__debug('Summary length: %i' % len(text))
+		version = self._rowSourceData[self._columnConfig.code]
+		if version:
+			text = summary.get_version_summary(self.value, version)
 		return text
 
 
