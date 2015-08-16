@@ -53,12 +53,12 @@ try:
 	__version__	 = _text[0]
 	__detailed_version__  = _text[1]
 	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = '2.3.9'#_text[3].split(':')[-1]
+	__doc_version__  = _text[3].split(':')[-1]
 except:
-	__version__ = '2.3.9'
-	__detailed_version__  = '2.3.9'
-	__doc_version__ = '2.3.9'
-	__api_version__  = 23800
+	__version__ = '2.5'
+	__detailed_version__  = '2.5'
+	__doc_version__ = '2.5'
+	__api_version__  = 25000
 del(_version)
 
 __packagename__ = 'Qshot'
@@ -66,7 +66,7 @@ __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.3.1b')
+__id__ = ('qshot', '2.5')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)

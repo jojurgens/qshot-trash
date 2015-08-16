@@ -84,7 +84,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.3.9.jpg'
+		f = 'qshot_2.5.jpg'
 ##		if qshot.LOCATION == 'grini' \
 ##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
 ##			f = 'wagner.jpg'
