@@ -265,19 +265,16 @@ def _do_cut(cut, options, i, rvio=False):
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
 
-<<<<<<< HEAD
-	if rvio or ('_entity' in cut and '_version' in cut):
-=======
+
 	if IS_HAKKE_MOVIE:
 		cut['audio_group'] = ''
 	else:
 		cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
 
 
-	if rvio:
->>>>>>> 2_3_3
+	if rvio or ('_entity' in cut and '_version' in cut):
 		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
-	else:
+	elif not cut.get('entity_type')=='Playlistentry':
 		huds = overlay_hud.Huds(cut, options)
 		cut.update(huds.text)
 

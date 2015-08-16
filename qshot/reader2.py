@@ -56,6 +56,10 @@ if 1:
 		if entity_type == 'Cut':
 			raise qshot.ArgumentError('Cut')
 
+		# PLAYLIST
+		if entity_type == 'Playlist':
+			return find_playlist(filters)
+
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
@@ -91,7 +95,7 @@ if 1:
 			import qshot.api.gallery as api_gallery
 			result = api_gallery.find(**filters)
 
-		# ASSETFILE
+		# MOVIE
 		elif entity_type=='Movie':
 			result = api_find.find('Movie', filters)
 

@@ -4,7 +4,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.entities.version.column as version_column
+import qshot.entities.version.page.version_cell as version_cell
 import qshot.qgrid.delegates
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
@@ -20,7 +20,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    #qgrid.StatusColumn(gridConfig=gridConfig),
 		    qgrid.TagColumn(),
-		    version_column.VersionColumn('version',  'Version',
+		    version_cell.VersionColumn('version',  'Version',
 		                                 gridConfig=gridConfig, hidden=False)
 		    ]
 

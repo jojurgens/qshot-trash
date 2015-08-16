@@ -7,11 +7,9 @@ import qshot.gui.pages.sidebar as sidebar
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Playlist'
-	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayList)')
 
-	def add_items(self):
+	def _addItems(self):
 		self.boxes['playlist'] = PlayListBox(self, 'playlist',
 		                                 objectName = self._WIDGETNAMEX+'/box/playlist',
 		                                 values = ['a','b','c'],
@@ -25,7 +23,7 @@ class SideBar(sidebar.SideBar):
 		                             {'code': 'e', 'name': 'E', 'id': 3}])
 
 
-	def get_filters(self, called_from='?'):
+	def getSidebarFilters(self, called_from='?'):
 		filters = self.get_standard_filters(called_from)
 		if filters.pop('custom_search_filter', None):
 			return filters
@@ -51,8 +49,8 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 	def _emit_filters_changed(self, *x, **xx):
-		self.__debug('')
-		self.set_accordion_clearButton()
+		self._debug('')
+		#self.set_accordion_clearButton()
 		self.sidebar_filters_changed.emit()
 
 

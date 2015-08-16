@@ -387,6 +387,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			playback_shots.append({
 			    '_entity': e['shot'],
 			    '_version':e['version'],
+			    'entity_type': 'Playlistentry',
 				'code':    e['shot']['code'],
 				'cut_in':  e['shot']['cut_in'],
 				'cut_out': e['shot']['cut_out'],

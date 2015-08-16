@@ -740,9 +740,9 @@ class _HeaderButtons(object):
 		self._mainWindow = header._parent
 
 		self._buttons = {}
-		for pageType in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
-		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take', 'Movie'):
+		import qshot.gui.main_pages as mp
+		mp.PageManager.pages.keys()
+		for pageType in mp.PageManager.pages.keys():
 			button = getattr(header, 'pageLink_'+pageType, None)
 			if button:
 				self._buttons[pageType] = button
