@@ -241,7 +241,7 @@ else:
             _closedir(dir_p)
 
 
-def fastwalk(top):
+def fastwalk(top, subdirs=True):
     try:
         names_stats = list(listdir_stat(top))
     except OSError:
@@ -256,10 +256,11 @@ def fastwalk(top):
 
     yield top, dirs, nondirs
 
-    for name, st in dirs:
-        new_path = os.path.join(top, name)
-        for x in fastwalk(new_path):
-            yield x
+    if subdirs:
+        for name, st in dirs:
+            new_path = os.path.join(top, name)
+            for x in fastwalk(new_path):
+                yield x
 
 
 import time

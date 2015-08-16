@@ -232,6 +232,8 @@ def date(field, comparison, value):
 
 def tag_hack(field, comparison, value):
 	x = '%'
+	if isinstance(value, basestring):
+		value = [value]
 	if len(value)==1:
 		v = value[0]
 		return m.or_(field==v,

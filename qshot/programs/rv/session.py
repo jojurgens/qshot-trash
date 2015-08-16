@@ -84,11 +84,7 @@ if OVERLAY:
 
 CUT_TEMPLATE += """
     {cut_in_out}
-    group
-    {{
-        float fps = {fps}
-        float audioOffset = {audio_offset_seconds}
-    }}
+    {audio_group}
 }}
 
 
@@ -130,6 +126,13 @@ sourceGroup{i:>06d}_format : RVFormat (1)
     }}
 }}
 """
+
+AUDIO_TEMPLATE = """
+group
+    {{
+        float fps = {fps}
+        float audioOffset = {audio_offset_seconds}
+    }}"""
 
 ##    proxy
 ##    {
@@ -216,18 +219,29 @@ def _session_path(parentdir_name='', filename=''):
 """
 
 
-def _do_cut(cut, options, i):
+def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
+	IS_HAKKE_MOVIE = False
+	# SHITTY HAKKE HACKFIX
+	if cut.get('_entity',{}).get('projectname') == 'hakkebakke':
+		IS_HAKKE_MOVIE = True
+		if cut['source'].startswith('\\editorial'):
+			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
+			cut['audio'] = ''
+			cut['audio_offset_seconds'] = 'FUCK NO'
+
 	for k in ('audio_offset_seconds', 'audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
 			cut[k] = ''
 
-	if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
-		cut['audio_offset_seconds'] = 0
+	if not IS_HAKKE_MOVIE:
+		if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
+			cut['audio_offset_seconds'] = 0
 
-	if cut.get('audio') in ('',None, '-1',-1)\
-	   or options.get('play_audio') is False:
-		cut['audio'] = ''
+		if cut.get('audio') in ('',None, '-1',-1)\
+		   or options.get('play_audio') is False:
+			cut['audio'] = ''
+
 
 	if not cut['source']:
 		return
@@ -250,6 +264,10 @@ def _do_cut(cut, options, i):
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
 
+	if IS_HAKKE_MOVIE:
+		cut['audio_group'] = ''
+	else:
+		cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
 	if 'qshot-dev' in __file__:
 		reload(overlay_hud)
 	huds = overlay_hud.Huds(cut, options)

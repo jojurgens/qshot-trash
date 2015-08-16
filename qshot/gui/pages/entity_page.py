@@ -541,7 +541,7 @@ class EntityPage(object):
 
 		return layout, TAB
 
-
+	@qshot.catch_errors
 	def build(self):
 		tm = time.time()
 		self.__critical('Build %sPage' % self.page_type)

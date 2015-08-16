@@ -39,7 +39,7 @@ class ProjectCache(object):
 			    FROM project
 			    INNER JOIN Task
 			    ON Task.status NOT IN ('omt', 'fin')
-			       AND Task.retired!=1
+			       AND Task.retired=0
 			       AND  Task.project_id=Project.id
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
@@ -85,7 +85,7 @@ class ProjectCache(object):
 			    FROM project
 			    INNER JOIN Task
 			    ON Task.status NOT IN ('omt', 'fin')
-			       AND Task.retired!=1
+			       AND Task.retired=0
 			       AND  Task.project_id=Project.id
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id

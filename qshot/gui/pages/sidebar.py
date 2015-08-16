@@ -185,6 +185,8 @@ class SideBar(stateful.StatefulScrollArea):
 			    'conditions': {'operator': 'all',
 			                     'conditions': [[key, 'is', value.split(',')]]}
 			               })
+			return filters
+
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()

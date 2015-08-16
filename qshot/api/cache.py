@@ -15,7 +15,7 @@ class Sequence(object):
 		tm = time.time()
 		if project_id not in class_._projects:
 			query_str = ('SELECT code, title, _thumbnail, status from Sequence '
-			             'WHERE project_id=%i AND retired!=1 ORDER BY code' % project_id)
+			             'WHERE project_id=%i AND retired=0 ORDER BY code' % project_id)
 			seqs = sqh.execute(query_str, scoped_session=scoped_session)
 			for q in seqs:
 				q['entity_type'] = 'Sequence'
@@ -38,7 +38,7 @@ class Shot(object):
 		if project_id not in class_._projects:
 			tm = time.time()
 			query_str = ('SELECT code, title, seqname, sequence_id, status from Shot '
-			             'WHERE project_id=%i AND retired!=1 '
+			             'WHERE project_id=%i AND retired=0 '
 			             'ORDER BY code') % project_id
 			shots = sqh.execute(query_str, scoped_session=scoped_session)
 			#print 'SHOT CACHE: %s sec (%i shots)' % (round(time.time()-tm, 3), len(shots))
@@ -112,7 +112,7 @@ class Tags(object):
 		if project_id:
 			projectId = 'project_id=%s AND ' % project_id
 		_tags_query = sqh.execute(("SELECT tagstr FROM %s "
-	                               "WHERE %s retired!=1 "
+	                               "WHERE %s retired=0 "
 	                               "GROUP BY tagstr") % (entity_type, projectId))
 		tags = []
 		for t in _tags_query:

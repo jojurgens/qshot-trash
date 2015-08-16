@@ -8,7 +8,7 @@ from qshot.gui.main import *
 extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = True
+SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
@@ -286,6 +286,13 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_RELOADBUTT:
 			reloadButtn = misc.setup_reload_button(__file__)
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
+		if extra_header_shit:
+			wingButton = QtGui.QPushButton()
+			wingButton.setIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").getQIcon())
+			wingButton.setFlat(True)
+			wingButton.resize(30, 16)
+			self.horizontalLayout_3.insertWidget(1, wingButton)
+			wingButton.clicked.connect(misc.wingDebug)
 
 		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 

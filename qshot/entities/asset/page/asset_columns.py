@@ -124,8 +124,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',      'str',      True,  {}),
-			('shortname',     'Short Name',      'str',      True,  {'hidden':True}),
+			('code',          'Name',       'str',      True,  {}),
+			('shortname',     'Short Name', 'str',      True,  {'hidden':True}),
+			('description',   '',           'str',      True,  {'hidden': projectname!='hakkebakke'}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
 ##		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2',

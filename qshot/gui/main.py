@@ -336,7 +336,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.showNormal()
 		self._shown = True # deprecate?
 
-		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
+		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
 		if self.gui._note_count[1]:
@@ -387,14 +387,15 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 		def _toggle_project(*x):
-			knutsen = _DEFAULT_PROJECTS['knutsen']
-			solan2 = _DEFAULT_PROJECTS['solan2']
-			if self.project['code'] not in ('solan2','knutsen'):
-				self.set_project(knutsen)
-			elif self.projectname=='solan2':
-				self.set_project(knutsen)
+			self.__debug('')
+			default = _DEFAULT_PROJECTS['hakkebakke']
+			alternate = _DEFAULT_PROJECTS['solan2']
+			if self.project['code'] not in (default['code'],alternate['code']):
+				self.set_project(default)
+			elif self.projectname==alternate['code']:
+				self.set_project(default)
 			else:
-				self.set_project(solan2)
+				self.set_project(alternate)
 		self.gui.logoButton.clicked[bool].connect(_toggle_project)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
 

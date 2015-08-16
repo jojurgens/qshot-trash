@@ -27,8 +27,8 @@ _DEFAULT_PROJECTS = {
         'hello238': '2534weq222',
         'status': 'Active'},
     'hakkebakke': {
-        'code': 'solan2',
-        'id': 409,
+        'code': 'hakkebakke',
+        'id': 958,
         'name': 'Hakkebakkeskogen',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
@@ -60,6 +60,7 @@ class Config(DictMixin):
             'state': None
         },
         'playback': {
+	        'play_with':       'rv',
             'fullscreen':      False,
 	        'quicktime_in_rv': True,
 	        'session_beta':    True,
@@ -165,6 +166,9 @@ class Config(DictMixin):
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
+
+		if settings.get('initial_page') == 'Playlist':
+			settings['initial_page'] = 'Shot'
 
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
