@@ -11,6 +11,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Tags
 * Svn bug fixes
 * Asset Type completer bug fixes
+* Improved
 
 
 2.3.9 alpha 1

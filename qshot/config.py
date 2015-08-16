@@ -41,7 +41,7 @@ class DatabaseError(BaseException):
 PRINT_SETTING_DATA = True
 
 # 2.3.7
-VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
+VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
