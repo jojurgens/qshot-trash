@@ -64,7 +64,6 @@ sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
         int sRGB2linear = 1
     }}
 }}
-
 """
 
 CUT_TEMPLATE = """
@@ -84,7 +83,12 @@ if OVERLAY:
 
 CUT_TEMPLATE += """
     {cut_in_out}
-    {audio_group}
+
+group
+    {{
+        float fps = {fps}
+        float audioOffset = {audio_offset_seconds}
+    }}
 }}
 
 
@@ -127,12 +131,12 @@ sourceGroup{i:>06d}_format : RVFormat (1)
 }}
 """
 
-AUDIO_TEMPLATE = """
-group
-    {{
-        float fps = {fps}
-        float audioOffset = {audio_offset_seconds}
-    }}"""
+##AUDIO_TEMPLATE = """
+##group
+##    {{
+##        float fps = {fps}
+##        float audioOffset = {audio_offset_seconds}
+##    }}"""
 
 ##    proxy
 ##    {
@@ -179,6 +183,7 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 						header += MATTE.format(aspect='1.85', opacity='1')
 		except:
 			pass
+
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
 	#if CONFIG.IS_DEV:
@@ -230,17 +235,16 @@ def _do_cut(cut, options, i, rvio=False):
 			cut['audio'] = ''
 			cut['audio_offset_seconds'] = 'FUCK NO'
 
-	for k in ('audio_offset_seconds', 'audio', 'cut_in', 'cut_out', 'cut_in_out'):
+	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
 			cut[k] = ''
 
-	if not IS_HAKKE_MOVIE:
-		if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
-			cut['audio_offset_seconds'] = 0
+	if cut.get('audio_offset_seconds') in ('', None, '-1',-1):
+		cut['audio_offset_seconds'] = 0
 
-		if cut.get('audio') in ('',None, '-1',-1)\
-		   or options.get('play_audio') is False:
-			cut['audio'] = ''
+##		if cut.get('audio') in ('',None, '-1',-1)\
+##		   or options.get('play_audio') is False:
+##			cut['audio'] = ''
 
 
 	if not cut['source']:
@@ -264,12 +268,25 @@ def _do_cut(cut, options, i, rvio=False):
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
 
-	if IS_HAKKE_MOVIE:
-		cut['audio_group'] = ''
-	else:
-		cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
-	if 'qshot-dev' in __file__:
-		reload(overlay_hud)
+
+	if 'kongsberg' in cut['source'].lower():
+		cut['fps'] = 25
+
+##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
+##		cut['audio'] = ''
+##	else:
+##		try:
+##			audio = Path(cut['audio'])
+##			if not audio.exists():
+##				cut['audio'] = ''
+##			#else:
+##			#	cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
+##		except:
+##			pass
+##	#cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
+
+##	if 'qshot-dev' in __file__:
+##		reload(overlay_hud)
 	huds = overlay_hud.Huds(cut, options)
 	cut.update(huds.text)
 
