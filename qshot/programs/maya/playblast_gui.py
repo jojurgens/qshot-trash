@@ -243,7 +243,6 @@ def getBlastShots(shots=None, selectedOnly=False): # getShots() # merge this wit
 		return [qcm.getShotData(s) for s in qcm.getSelectedShots()]
 	else:
 		return qcm.getAllShotData(skipMuted=True)
-		return [qcm.getShotData(s) for s in p.sequenceManager(listShots=1)]
 
 def main():
 	PlayblastGui()
