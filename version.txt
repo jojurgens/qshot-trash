@@ -1,7 +1,7 @@
-2.3.9
-2.3.9
+2.5
+2.5-beta-1
 api:xxx
-doc:2.3.9
+doc:2.5
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
@@ -22,158 +22,59 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Versions in ShotList was off by default
 * Replaced Table.retired != 1 with = 0; removed Table.retired IS NULL clauses
 * Toggle project: Hakke and Solan2
-* LOAD: Only return custom search filter when it's active (not sequence, text search, etc)
+* Load: Only return custom search filter when it's active (not sequence, text search, etc)
 * Use Rv as default playback app (was Quicktime, how lame)
 * Wing debug button/menu
 * Hakkebakke play Version movies w audio in Rv
 
 --------------------------------------------------------------------------------
 
+  2.5
 
-
-
-
-  PLAYLIST - Very basic page works
-  Fixed 'open selected version' action
-  2.4 > 2.3.9 BACKPORT create_entities
-  2.4 > 2.3.9 BACKPORT explorer, shot_columns
-  Shot menu folder actions refactor - new FolderMenu class
-  * query.filter(cls.retired==0)
-
-
-  rename/move shot commands - optionally put Delete command inside Edit menu
-  FINAL ADD q006 q007 q008 to Hakke!
-  FILMSTRIP: Much faster ffmpeg extract thumbs
-  Dont fail when renderdir path given with backslash
-  Added selectedEntities(), enities() to menu class
-  Shot menu:
+  PlayLists (basic version)
+  Hakke Animatic: Lots of import animatic stuff (added q006 q007 q008)
+  Hakke Shot Form:
+    Cleaning gui and prettier stylesheet
+    Refactor; extract widgets to classes (webView etc)
+    Hakke assets
+  Improved Rv Quicktime playback
+  Avoid Rv crash when missing audio
+  Improved Create Asset dialog
+  Rename/move shot commands
+  Thumbnails/filmstrip
+    A lot of refactor, cleaning, extract filmstrip from movie
+  Cleanup Shot right click menu
     Refactor and cleaning - move stuff into submenus, define actions better
     Show Delete in Take/Sequence contextmenu
-
-  thumbnails/filmstrip - A lot of refactor, cleaning, extract filmstrip from movie
-  FIX scan_scene - find_versions_on_disk returns list of versions, files
-  Hacky submit 5k denoise (Cappelen book)
-
-  model cleaning - column lengths
-  HAKKE: Doing import animatic - USE MOVIE
-
-  SQL: Cleaning model/tables a little - getting ready to deprecate stupid columns
-  HAKKE EDITORIAL  - starting for real
-  HAKKE RV: animatic mov playback
-  PLAYLIST: Doing sidebar/load
-  PLAYLIST PAGE
-  API: Starting playlists
-  SIDEBAR: Dont fail when no has_filters() method
-  2.3.9 Put page link buttons in scrollArea, some header ui/stylesheet cleaning; improve width of buttons
-  2.3.9
-  2.3.9
-  SHOT FORM: Moved QuicktimeSettingsMenu; taking out the trash
-  SHOT FORM: Moved thumbnail methods to details_moviepanel.ThumbnailController
-  SHOT FORM: Moved all webview functionality to details_moviepanel - and resize
-  Renamed api.shot_collection to shotgroup; unittest
-  2.3.9: SHOT FORM: Moved ShotGroup functionality into details_widgets.ShotGroup
-  .
-  2.3.9
-  Solan submitt ALL cleanup nocomp jobs AGAIN
-  SHOT FORM: Hakke sets & puppets
-  More Solan weeks
-  2.3.9: import_animatic_commercials refactor & clean
-  2.3.9 - SHOT FORM: Doing WebView separate class
-  2.3.3: rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
-  hakke gui - less boxes
-  hakke gui - still with many boxes
-  Hakke Form GUI
-  Use a lambda, you eeeeddiot
-  Set self.versions, self.files on SearchShotFolder class
-  Various search for Solan mismatch comp dates
-  self.GRID.LOADER compatibility fixes
-  Imported solan commercials
-  Doing Solan commercials animatic import
-  .
+  Fixed 'open selected version' action
+  Backport create_entities
+  Backport explorer, shot_columns
+  query.filter(cls.retired==0)
   Fix showing Add Sequence button in Seq page
-  SHOTFORM 2.3.9 <> 2.4 compatibility fixes
+  Scan versions: Dont fail when renderdir path given with backslash
+  Added selectedEntities(), enities() to menu class
+  Search for Versions:
+    Set self.versions, self.files on SearchShotFolder class
+    Fix scan_scene - find_versions_on_disk returns list of versions, files
+    Various search for Solan mismatch comp dates
+    Added Versionfiles
+  Hacky submit 5k denoise (Cappelen book)
+  model cleaning - column lengths - getting ready to deprecate stupid columns
+  Put page link buttons in scrollArea, some header ui/stylesheet cleaning; improve width of buttons
+  rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
+  Use a lambda, you eeeeddiot
   fastwalk() subdirs argument
-  Added Versionfiles
   sql.execute takes precommit argument. precommit is bad
-  .
-  solan_scan_comp_folders - (forgot to add)
-  2.2.3 QTRAY gigaclean - added laucnher2 ui, movd most program launch methods to separate functions, general refactor and organise
-  2.3.3 Wing debug
-  2.3.3 - Fixed building ui with Python 2.7
-  BUGFIX #226 TypeError: get_animators() takes exactly 1 argument (0 given)
-  2.2.3 QGRUD GROUPING: Dont show grouping menu when its ListView
-  2.2.3 QGRUD GROUPING: Show checkBox on grouped item in grouping menu
+  QTray gigaclean:
+    added laucnher2 ui, moved most program launch methods to separate functions, general refactor and organise
+  QGrid:
+    Dont show grouping menu when its ListView
+    Show checkBox on grouped item in grouping menu
+  Fixed building ui with Python 2.7
+  logging w line numbers
 
 
-
-
-
-* Merge tag '2.3.9_beta-1'
-logging w line numbers
-* tag '2.3.9_beta-1':
-  PUBLISH 2.3.9 beta 1 to Kongsberg team
-  Dont singleClick edit tag column (no workie with drag select) Fix bug https://rollbar.com/flipthefrog/Qshot/items/218/
-  Fix BUG https://rollbar.com/flipthefrog/Qshot/items/214/ - indexAt.isValid()
-  Fix BUG https://rollbar.com/flipthefrog/Qshot/items/215/ import qshot.programs.subversion.svn as svn
-  Publish to RaFroMaMo etc
-  svn bug fixes
-  fixing svn
-  PUBLISH 2.3.9 TO MARTINA
-  STUFF: Bugfixing asset type completer; fixed adding unknown; refresh assetType box list - alos Tag callback; F2 to edit, boom boom; tagstr default ''
-  qt5 videoPlayer
-  oh come on you, fuckdaddy
-  push this to carl
-  2.3.9 - QT 5 fixes
-  PyQt5
-  .
-  Submitting cleanup crop jobs
-  FAEN
-  .
-  Shot form - removed QSplitter, cheese
-  Removed cheese
-  Separate config files for Solan and Hakke details page - mega cleaning. Should make it class
-  SHOTFORM: Get project specific pageConfig and set on classes, instead of just importing details_config.py
-  Added MayaRigs to Pages menu
-  TAGLIST filters
-  STARTING HAKKEBAKKE
-  Asset sidebar listWidget type filterbox
-  TAG EDITOR works fairly well
-  Added Qvisten Characters page
-  .
-  doing multiTagEditor
-  QGRID TAGS!!!
-  EDL: Merge to 2_3_3 - skip_black option, removed old trash
-  Solan Offline: Renamed Crop/Pushin column to Offline; modified statuses
-  SM CROP: Added Deflickered status
-  PURGE VERSION: Improve registering purged files *in cases where RoboCopy finished but db failed)
-  QGRID: Drag drop fixes
-  i THINK Push'n Crop works
-  DRAG N DROP - doing thumbnails, imseq
-  Solan push/crop - added exposures, take_count - Sidebar Offline box
-  QSHOT 2.3.9 - dpoing various Solan offline stuff. Added Crop column with custom statuses and some other things
-  2.3.8 - Backported text size from Rv branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+--------------------------------------------------------------------------------
 
 2.3.8
 * v14 - 2015-06-18 - Sync with 2.4-beta-10
