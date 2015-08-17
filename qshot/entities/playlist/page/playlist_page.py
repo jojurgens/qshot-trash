@@ -17,7 +17,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'GridContextMenuX_module': playlist_menu
 	    },
 	    'config': {
-	        'auto_load123': True,
 	        'viewLayout_box': True,
 	        'viewLayout_card': True,
 	        'has_toolbar': True,
@@ -36,3 +35,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__critical = register_logger(_LOGNAME+'.Page').critical
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)

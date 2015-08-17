@@ -857,7 +857,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
 			    .value('widgets///'+self._settings_name, {})
-		clauses = dict((x[0], x[2]) for x in settings['clauses'])
+		clauses = dict((x[0], x[2]) for x in settings.get('clauses', []))
 
 		self.setOperator(settings.get('operator'), True)
 		self.setComparision(settings.get('comparision'), True)

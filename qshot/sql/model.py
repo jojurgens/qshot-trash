@@ -540,7 +540,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	fps          = sq.Column(sq.Integer, nullable=True)
 
 
-	aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
+	#aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	rotate       = sq.Column(sq.Integer)
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(256), nullable=True)
@@ -554,11 +554,11 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 ##	sm_unit           = sq.Column(sq.Unicode(1111), nullable=True)
 ##	sm_shoot_date     = sq.Column(sq.Unicode(1111), nullable=True)
-	sm_crop           = sq.Column(sq.String(16), default='')
-	lut               = sq.Column(sq.String(16), default='')
-	sm_anim2          = sq.Column(sq.Boolean, nullable=True)
-	sm_exposures      = sq.Column(sq.Integer, nullable=True)
-	sm_take_count     = sq.Column(sq.Integer, nullable=True)
+	#sm_crop           = sq.Column(sq.String(16), default='')
+	#lut               = sq.Column(sq.String(16), default='')
+	#sm_anim2          = sq.Column(sq.Boolean, nullable=True)
+	#sm_exposures      = sq.Column(sq.Integer, nullable=True)
+	#sm_take_count     = sq.Column(sq.Integer, nullable=True)
 
 	sm_passes         = sq.Column(sq.Unicode(800), nullable=True)
 	sm_notes          = sq.Column(sq.Unicode(1000), nullable=True)
@@ -586,10 +586,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_deflicker     = sq.Column(sq.Boolean, nullable=True)
 	vfx_5k            = sq.Column(sq.Boolean, nullable=True)
 
-	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
-	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
-	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
-	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
+	#sm_match          = sq.Column(sq.Unicode(256), nullable=True)
+	#sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
+	#sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
+	#sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
 
 	sched_unit        = sq.Column(sq.Integer)
 	sched_date        = sq.Column(sq.Integer)
@@ -610,7 +610,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
-	splitscreen        = sq.Column(sq.String(64), default='')
+	#splitscreen        = sq.Column(sq.String(64), default='')
 	#_metadata          = sq.Column(sq.VARCHAR(2048), nullable=True, info={'no_events': True})
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
@@ -961,18 +961,35 @@ class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#seqname      = sq.Column(sq.String(32))
 	type         = sq.Column(sq.String(32))
 	link_type    = sq.Column(sq.String(16))
+	status       = sq.Column(sq.String(16))
 	description  = sq.Column(sq.VARCHAR(2048))
 	length       = sq.Column(sq.Integer, default=0)
 	count        = sq.Column(sq.Integer, default=0)
+	edl          = sq.Column(sq.VARCHAR(256))
 	_thumbnail   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Playlistentry')
-	order  = sq.Column(sq.Integer)
+	#order  = sq.Column(sq.Integer)
 	length = sq.Column(sq.Integer)
 	link_type    = sq.Column(sq.String(16))
 	link_code    = sq.Column(sq.String(256))
+	length       = sq.Column(sq.Integer, default=0)
+	cut_in       = sq.Column(sq.Integer, default=0)
+	cut_order    = sq.Column(sq.Integer, default=0)
+	cut_out      = sq.Column(sq.Integer, default=0)
+	edit_in      = sq.Column(sq.Integer, default=0)
+	edit_out     = sq.Column(sq.Integer, default=0)
+	#source_in    = sq.Column(sq.Integer, default=0)
+	#source_out   = sq.Column(sq.Integer, default=0)
+	#fps          = sq.Column(sq.Integer, default=0)
+
+	#aspect_ratio = sq.deferred(sq.Column(sq.Float, default=''))
+	#rotate       = sq.Column(sq.Integer)
+	#published    = sq.Column(sq.String(128), nullable=True)
+	audio        = sq.Column(sq.String(256), default='')
+	audio_offset = sq.Column(sq.Integer, nullable=0)
 
 sqh.setup_one_to_many(Playlist, Playlistentry)
 sqh.setup_one_to_many(Shot,     Playlistentry)

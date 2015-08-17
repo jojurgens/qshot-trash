@@ -271,15 +271,14 @@ class EntityPage(object):
 		    'page_type':    self.page_type,
 		    'app_id':       app_id,
 		    'name':         self._NAME,
-##		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-##		                                    if projectname else self.page_type),
-'project':      project,
-'projectname':  projectname,
-'config_global':config_global,
-'initialView': initialView,
-'is_subtab':   is_subtab,
-'select_initial_entity': select_initial_entity
+		    'project':      project,
+		    'projectname':  projectname,
+		    'config_global':config_global,
+		    'initialView': initialView,
+		    'is_subtab':   is_subtab,
+		    'select_initial_entity': select_initial_entity
 		})
+
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			self.config_page['widget_name__aug2014'] = self.config_page['name'] # huh?
 			if self.config_page['name'] in self._PAGES_BY_NAMES:
@@ -323,6 +322,7 @@ class EntityPage(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
+
 
 	def sourceDataX(self, grid=None):
 		"""Used by 2.4 only"""
