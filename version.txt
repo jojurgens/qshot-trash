@@ -1,7 +1,7 @@
-2.5
-2.5-beta-1
+2.3.9
+2.3.9
 api:xxx
-doc:2.5
+doc:2.3.9
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
