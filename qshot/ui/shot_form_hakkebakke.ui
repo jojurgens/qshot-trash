@@ -1482,7 +1482,7 @@ p, li { white-space: pre-wrap; }
                         </layout>
                        </item>
                        <item>
-                        <widget class="CompletionTextEdit" name="f_sm_puppet">
+                        <widget class="AssetTextWidget" name="f_sm_puppet">
                          <property name="font">
                           <font>
                            <family>MS Shell Dlg 2</family>
@@ -1763,7 +1763,7 @@ p, li { white-space: pre-wrap; }
                             </widget>
                            </item>
                            <item>
-                            <widget class="CompletionTextEdit" name="f_sm_prop_anim">
+                            <widget class="AssetTextWidget" name="f_sm_prop_anim">
                              <property name="font">
                               <font>
                                <family>MS Shell Dlg 2</family>
@@ -3336,6 +3336,15 @@ QPushButton::pressed {
    <extends>QTextEdit</extends>
    <header location="global">qshot.gui.pages.details_widgets</header>
   </customwidget>
+
+
+  <customwidget>
+   <class>AssetTextWidget</class>
+   <extends>QTextEdit</extends>
+   <header location="global">qshot.gui.pages.details_widgets</header>
+  </customwidget>
+
+
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>

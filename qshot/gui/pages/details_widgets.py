@@ -377,6 +377,9 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.completer.complete(cr) ## popup it up!
 
 
+class AssetTextWidget(CompletionTextEdit):
+	pass
+
 import qshot.qt.projexui.xmultitagedit as _tagedit
 class TagWidget(_tagedit.XMultiTagEdit):
 	valueChanged = Qc.pyqtSignal(object, unicode)

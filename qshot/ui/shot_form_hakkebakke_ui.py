@@ -642,7 +642,7 @@ class Ui_Form(object):
 		self.horizontalLayout_10.addWidget(self.puppet_combo)
 		self.horizontalLayout_24.addWidget(self.frame_3)
 		self.verticalLayout_30.addLayout(self.horizontalLayout_24)
-		self.f_sm_puppet = CompletionTextEdit(self.box_puppets_rig)
+		self.f_sm_puppet = AssetTextWidget(self.box_puppets_rig)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("MS Shell Dlg 2"))
 		font.setPointSize(9)
@@ -767,7 +767,7 @@ class Ui_Form(object):
 		self.label_5.setObjectName(_fromUtf8("label_5"))
 
 		self.verticalLayout_3.addWidget(self.label_5)
-		self.f_sm_prop_anim = CompletionTextEdit(self.box_sets_props)
+		self.f_sm_prop_anim = AssetTextWidget(self.box_sets_props)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("MS Shell Dlg 2"))
 		font.setPointSize(9)
@@ -1646,7 +1646,7 @@ class Ui_Form(object):
 
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
-from qshot.gui.pages.details_widgets import ComboBox, LayersToShoot, CompletionTextEdit, LineEdit, TagWidget
+from qshot.gui.pages.details_widgets import ComboBox, LayersToShoot, TagWidget, CompletionTextEdit, LineEdit, AssetTextWidget
 from qshot.gui.pages.details_moviepanel import WebView
 
 if __name__ == "__main__":
