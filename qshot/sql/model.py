@@ -666,6 +666,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.scenename = value and value.code or None
 		return value
 
+	@sq.orm.validates('audio')
+	def _validate_cut_in(self, key, value):
+		if value in (-1,'-1', None):
+			value = '' # stupid bug
+		return value
+
 	@sq.orm.validates('cut_in')
 	def _validate_cut_in(self, key, value):
 		self._set_duration(cut_in=value)
