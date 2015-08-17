@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(1021, 827)
+		Form.resize(1021, 747)
 		Form.setStyleSheet(_fromUtf8(""))
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setContentsMargins(0, 0, -1, 0)
@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1010, 825))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1010, 745))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -384,7 +384,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 599, 1012))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, -8, 599, 746))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -1108,73 +1108,6 @@ class Ui_Form(object):
 		self.verticalLayout_16.addWidget(self.f_sm_vfx)
 		self.horizontalLayout_9.addWidget(self.box_post)
 		self.verticalLayout_26.addWidget(self.frame_3_set_prop_camera_puppet_vfx)
-		self.box_puppets_rig_4 = QtGui.QFrame(self.widget)
-		self.box_puppets_rig_4.setMinimumSize(QtCore.QSize(0, 251))
-		self.box_puppets_rig_4.setStyleSheet(_fromUtf8("background-color: rgb(80, 80, 80);"))
-		self.box_puppets_rig_4.setFrameShape(QtGui.QFrame.StyledPanel)
-		self.box_puppets_rig_4.setObjectName(_fromUtf8("box_puppets_rig_4"))
-
-		self.verticalLayout_33 = QtGui.QVBoxLayout(self.box_puppets_rig_4)
-		self.verticalLayout_33.setContentsMargins(9, -1, -1, -1)
-		self.verticalLayout_33.setObjectName(_fromUtf8("verticalLayout_33"))
-
-		self.horizontalLayout_34 = QtGui.QHBoxLayout()
-		self.horizontalLayout_34.setObjectName(_fromUtf8("horizontalLayout_34"))
-
-		self.label_20 = QtGui.QLabel(self.box_puppets_rig_4)
-		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setWeight(75)
-		font.setBold(True)
-		self.label_20.setFont(font)
-		self.label_20.setStyleSheet(_fromUtf8("color: rgb(0, 170, 255);"))
-		self.label_20.setObjectName(_fromUtf8("label_20"))
-
-		self.horizontalLayout_34.addWidget(self.label_20)
-		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_34.addItem(spacerItem12)
-		self.frame_6 = QtGui.QFrame(self.box_puppets_rig_4)
-		self.frame_6.setFrameShape(QtGui.QFrame.NoFrame)
-		self.frame_6.setFrameShadow(QtGui.QFrame.Raised)
-		self.frame_6.setObjectName(_fromUtf8("frame_6"))
-
-		self.horizontalLayout_35 = QtGui.QHBoxLayout(self.frame_6)
-		self.horizontalLayout_35.setSpacing(0)
-		self.horizontalLayout_35.setMargin(0)
-		self.horizontalLayout_35.setObjectName(_fromUtf8("horizontalLayout_35"))
-
-		self.xxx = QtGui.QComboBox(self.frame_6)
-		self.xxx.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.xxx.setEditable(False)
-		self.xxx.setMaxVisibleItems(20)
-		self.xxx.setInsertPolicy(QtGui.QComboBox.InsertAtTop)
-		self.xxx.setObjectName(_fromUtf8("xxx"))
-
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.xxx.addItem(_fromUtf8(""))
-		self.horizontalLayout_35.addWidget(self.xxx)
-		self.horizontalLayout_34.addWidget(self.frame_6)
-		self.verticalLayout_33.addLayout(self.horizontalLayout_34)
-		self.xxxx = CompletionTextEdit(self.box_puppets_rig_4)
-		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("MS Shell Dlg 2"))
-		font.setPointSize(9)
-		self.xxxx.setFont(font)
-		self.xxxx.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.xxxx.setToolTip(_fromUtf8(""))
-		self.xxxx.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);"))
-		self.xxxx.setTabChangesFocus(False)
-		self.xxxx.setAcceptRichText(False)
-		self.xxxx.setObjectName(_fromUtf8("xxxx"))
-
-		self.verticalLayout_33.addWidget(self.xxxx)
-		self.verticalLayout_26.addWidget(self.box_puppets_rig_4)
 		self.verticalLayout_12.addWidget(self.widget)
 		self.left_scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_24.addWidget(self.left_scrollArea)
@@ -1241,8 +1174,8 @@ class Ui_Form(object):
 
 		self.horizontalLayout_23.addWidget(self.quicktimeSettingsButton)
 		self.horizontalLayout.addLayout(self.horizontalLayout_23)
-		spacerItem13 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem13)
+		spacerItem12 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem12)
 		self.label_11 = QtGui.QLabel(self.widget_2)
 		self.label_11.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.label_11.setObjectName(_fromUtf8("label_11"))
@@ -1276,7 +1209,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 378, 704))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 378, 624))
 		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -1531,8 +1464,8 @@ class Ui_Form(object):
 		self.breakdown_clear.setObjectName(_fromUtf8("breakdown_clear"))
 
 		self.horizontalLayout_11.addWidget(self.breakdown_clear)
-		spacerItem14 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_11.addItem(spacerItem14)
+		spacerItem13 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_11.addItem(spacerItem13)
 		self.verticalLayout_15.addLayout(self.horizontalLayout_11)
 		self.verticalLayout_5.addWidget(self.widget_3)
 		self.horizontalLayout_8.addWidget(self.mainFrame_right)
@@ -1545,7 +1478,6 @@ class Ui_Form(object):
 		self.retranslateUi(Form)
 		self.f_location.setCurrentIndex(-1)
 		self.f_time_of_day.setCurrentIndex(7)
-		self.xxx.setCurrentIndex(0)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.f_title, self.f_sm_notes)
 		Form.setTabOrder(self.f_sm_notes, self.f_sm_anim)
@@ -1689,21 +1621,6 @@ class Ui_Form(object):
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_vfx (Alt+V)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_20.setText(QtGui.QApplication.translate("Form", "Personal Notes", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(0, QtGui.QApplication.translate("Form", "Alvaro", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(1, QtGui.QApplication.translate("Form", "Carl", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(2, QtGui.QApplication.translate("Form", "Morten", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(3, QtGui.QApplication.translate("Form", "Hugo", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(4, QtGui.QApplication.translate("Form", "Anim Supe", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(5, QtGui.QApplication.translate("Form", "Janne", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(6, QtGui.QApplication.translate("Form", "Jo", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxx.setItemText(7, QtGui.QApplication.translate("Form", "Rasmus", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxxx.setStatusTip(QtGui.QApplication.translate("Form", "Alt+P - List of puppets and puppet properties. - This will be converted into a proper list of Assets.", None, QtGui.QApplication.UnicodeUTF8))
-		self.xxxx.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_puppet (Alt+P)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_11.setText(QtGui.QApplication.translate("Form", "Shot:", None, QtGui.QApplication.UnicodeUTF8))
 		self.gridCombo.setStatusTip(QtGui.QApplication.translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None, QtGui.QApplication.UnicodeUTF8))
 		self.thumbnailContainer.setToolTip(QtGui.QApplication.translate("Form", "thumbnailContainer", None, QtGui.QApplication.UnicodeUTF8))
