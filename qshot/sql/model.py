@@ -636,6 +636,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##			return None
 ##		return value
 
+	@sq.orm.validates('audio')
+	def _validate_audio(self, key, value):
+		if value in (-1,'-1',None):
+			value = ''
+		return value
+
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
