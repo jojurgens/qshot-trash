@@ -232,13 +232,15 @@
                     <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(69,121,186);	/*#4479BA*/
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background:  rgb(90,158,242); /*5a9ef2*/
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
  }
 QPushButton::pressed {
     background:  rgb(47,109,186); /*2f6dba*/
@@ -280,13 +282,15 @@ QPushButton::menu-indicator {
                     <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(69,121,186);	/*#4479BA*/
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background:  rgb(90,158,242); /*5a9ef2*/
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
  }
 QPushButton::pressed {
     background:  rgb(47,109,186); /*2f6dba*/
@@ -328,13 +332,15 @@ QPushButton::menu-indicator {
                     <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(69,121,186);	/*#4479BA*/
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background:  rgb(90,158,242); /*5a9ef2*/
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
  }
 QPushButton::pressed {
     background:  rgb(47,109,186); /*2f6dba*/

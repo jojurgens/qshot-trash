@@ -99,7 +99,7 @@ class Details(QtGui.QWidget):
 		                                         delay=0.2,
 		                                         slot=self._delayed_resizeEvent)
 
-		if qshot.__version__.startswith('2.3'):
+		if qshot.__version__.startswith('2'):
 			self.GRID.LOADER = self.GRID # compatibility hack
 			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,

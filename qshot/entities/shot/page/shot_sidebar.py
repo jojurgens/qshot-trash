@@ -860,7 +860,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		clauses = dict((x[0], x[2]) for x in settings.get('clauses', []))
 
 		self.setOperator(settings.get('operator'), True)
-		self.setComparision(settings.get('comparision'), True)
+		self.setComparision(settings.get('comparision', 'is'), True)
 
 		for name, (widget, default) in self.statefulWidgets.items():
 			if name in clauses:
