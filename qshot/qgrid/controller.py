@@ -703,7 +703,8 @@ class Controller(QtCore.QObject):
 		if HEADER_STATE:
 			qsettings.setValue('headerState', self.gridView.header().saveState())
 		else:
-			columnsWidth_current = dict((k,v) for k,v in self.gridView.getColumnWidths().items() if v>0)
+			columnsWidth_current = self.gridView.getColumnWidths().items()
+			columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
 			columnsWidth_saved.update(columnsWidth_current)
 
