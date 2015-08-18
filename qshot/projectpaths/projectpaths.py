@@ -51,6 +51,13 @@ class ProjectPaths(sdict):
 	             shotdir = '',
 	             **kwargs):
 		#self.__debug('')
+		# Such a goddamn hack
+		if not projectdir:
+			projectdirs = {
+			    'knutsen': 'N:/knutsen',
+			    'kongsberg_ics': 'P:/kongsberg_ics'
+			}
+			projectdir = projectdirs.get(projectname)
 		self._time_get = 0
 		if not projectname:
 			#raise ValueError('projectname missing')

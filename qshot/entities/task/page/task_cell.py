@@ -60,7 +60,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 	def set_data(self, task=None):
 		if not task:
-			if not self._rowSourceData['tasks']:
+			if not self._rowSourceData.get('tasks'):
 				self.value = None
 				return
 		self.value = task
