@@ -646,41 +646,55 @@ class _FormBase(object):
 
 
 	def set_widget_value(self, name, widget, rows):
-		if name=='task_shoot_start':
+		if name in ('task_shoot_start','_dialogueYes', '_dialogueNo',
+		            '_dialogueUnknown','sm_breakdown_status'):
 			return
-		try:
-			self.__debug('set_widget_value %s %s' % (name, widget))
-		except:
-			self.__debug('set_widget_value UNICODE')
 
-		if isinstance(widget, QtGui.QLabel):
-			if name=='code':
-				widget.setText(rows[0]['code'])
-			return
-		if isinstance(widget, QtGui.QRadioButton):
-			return
 		value = rows[0][name]
 		multiple_values = False
 		# 98989
 		# 3938938
 
+		if isinstance(widget, basestring):
+			widget = getattr(self.gui, 'f_'+widget)
+
+		if isinstance(widget, QtGui.QLabel):
+			if name=='code':
+				prent2('w0', rows[0]['code'], widget)
+				widget.setText(rows[0]['code'])
+			return
+		if isinstance(widget, QtGui.QRadioButton):
+			return
+		try:
+			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
+		except UnicodeDecodeError:
+			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
+
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
 
-		if isinstance(widget, QtGui.QComboBox):
+		if hasattr(widget, 'setValue'):# \
+##		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			prent2('w1', value, widget)
+			widget.setValue(value)
+		elif isinstance(widget, QtGui.QComboBox):
 			if value is None:
 				value = '' # set to empty (first) combo item
+			prent2('w1', value, widget)
 			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
 
 		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
 	         and value is None:
+			prent2('w2', value, widget)
 			qth.setValue(widget, -1, True)
 
 		elif isinstance(widget, QtGui.QDateEdit)\
 	         and value is None:
+			prent2('w4', value, widget)
 			widget.setDate(QtCore.QDate.currentDate())
 
 		elif isinstance(widget, QtGui.QCheckBox):
+			prent2('w5', value, widget)
 			widget.setTristate(False)
 			#widget.setText(widget.text().split(' (multiple values)')[0])
 			#widget.setStyleSheet('')
@@ -688,12 +702,8 @@ class _FormBase(object):
 			widget.setEnabled(True)
 
 		else:
-			if name=='id':
-				widget.setText(str(value))
-			else:
-			#elif name == 'year' and isinstance(value, (int,long)):
-			#	value = str(value)
-				widget.setValue(value, True)
+			prent2('w6', value, widget)
+			qth.setValue(widget, value, True)
 
 
 	def set_widget_value2(self, widget, value, prnt=False):
@@ -1179,8 +1189,8 @@ class Form(_FormBase):
 		self.shotGroup.setText(sourcedata[0])
 		self.gui.layers_to_shoot.load(ent['id'])
 
-		brk = sourcedata[0]['sm_breakdown_status']
-		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
+##		brk = sourcedata[0]['sm_breakdown_status']
+##		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
 
 
@@ -1301,3 +1311,9 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 
 		self.form._set_breakdown_status_buttons(False, False, False)
+
+PRINT_SET_VALUE = False
+def prent2(x, value, widget):
+	if PRINT_SET_VALUE:
+		print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
+	                                str(widget).split('.')[-1].split(' ')[0])
