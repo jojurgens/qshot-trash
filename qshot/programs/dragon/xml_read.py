@@ -156,8 +156,8 @@ def _cleanup(item):
     for k, v in item.items():
         try:
             k = str(k)
-        except:
-            k = 'GODDAMN UNICODE ERROR'
+        except UnicodeEncodeError:
+            k = 'UNICODE ERROR'
         if v=='true':
             item[k] = True
         elif v=='false':

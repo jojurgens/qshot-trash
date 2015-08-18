@@ -133,7 +133,7 @@ def swallow(func):
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-2dev' in __file__:
+		if 'qshot-dev' in __file__:
 			res = func(*args, **kw)
 		else:
 			try:

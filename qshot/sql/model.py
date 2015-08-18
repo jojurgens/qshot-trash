@@ -230,7 +230,8 @@ such as *char, prop,set, vehicle* and *setdress*.
 		                       doc=('Link to web page.')) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
-##	set_reuse      = sq.Column(sq.VARCHAR(512))
+	animatable     = sq.Column(sq.String(256), default=False)
+	#qvisten        = sq.Column(sq.VARCHAR(512))
 
 	def ppaths(self):
 		from qshot import Path
@@ -640,7 +641,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if value in (-1,'-1',None):
 			value = ''
 		return value
-
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None

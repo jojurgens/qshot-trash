@@ -458,6 +458,7 @@ class TaskFilterRow(QtGui.QWidget):
 		# step icon
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
+		#if self.step.lower() not in ('pedri_build','qvisten_build'):
 
 		img = qshot.config_tasks.get_step_icon(self.step).getQPixmap()
 		self.icon.setPixmap(img)
@@ -465,7 +466,12 @@ class TaskFilterRow(QtGui.QWidget):
 
 		# step label
 		self.label = SecretClickLabel(self)
-		self.label.setText('%s  '% self.step.capitalize())
+		if self.step.lower()=='qvisten_build':
+			self.label.setText('Q Build')
+		elif self.step.lower()=='pedri_build':
+			self.label.setText('P Build')
+		else:			
+			self.label.setText('%s  '% self.step.capitalize().replace('_',' '))
 
 		self.label.setFixedSize(48, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)

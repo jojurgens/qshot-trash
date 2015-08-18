@@ -988,7 +988,8 @@ def _run_with_rollbar():
 	try:
 		sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
-		version = qshot.__version_string__
+		version = qshot.__detailed_version__
+		version = '2.3.9-b'
 		if 'qshot-dev' in __file__:
 			version += ' dev'
 		import rollbar

@@ -90,6 +90,12 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.focus
 		elif code == 'autocrop':
 			self.icon = _qicons2.actions.crop_darkbg
+		elif code.lower() == 'design':
+			self.icon = _qicons2.qshot.design
+		elif code.lower() == 'build':
+			self.icon = _qicons2.actions.hammer_wrench_20x16
+		elif code.lower() == 'fix':
+			self.icon = _qicons2.qshot.stop
 		else:
 			self.icon = icon or _status_icons(code)
 
