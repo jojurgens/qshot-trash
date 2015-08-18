@@ -21,6 +21,10 @@ class TagEdit(_tagedit.XMultiTagEdit):
 		super(TagEdit, self).__init__(parent)
 		self._defaultValue = None
 
+		self._highlightColor = qg.QColor(181, 209, 244, 30)
+		self._tagColor       = qg.QColor(181, 209, 244, 50)
+		self._borderColor    = qg.QColor(150, 178, 213)
+
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 

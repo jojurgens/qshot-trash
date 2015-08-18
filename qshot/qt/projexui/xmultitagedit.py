@@ -14,6 +14,11 @@ __email__           = 'team@projexsoftware.com'
 ROUNDED_RECT = 5
 PAINT_UGLY_BORDER = False
 
+SIZEHINT = 12
+TEXT_OFFSET_LEFT = 4
+TEXT_BORDER_RIGHT = (3,11)
+X_OFFSET_RIGHT = 11 # originally 14
+X_COLOR = (181, 209, 244)
 #import projexui
 #from projex.text import nativestring
 nativestring = unicode
@@ -63,7 +68,7 @@ class XMultiTagItem(QListWidgetItem):
 
         metrics = QFontMetrics(self.font())
 
-        hint = QSize(metrics.width(text) + 24, 18)
+        hint = QSize(metrics.width(text) + SIZEHINT, 18)
         self.setSizeHint(hint)
 
 #------------------------------------------------------------------------------
@@ -113,9 +118,15 @@ class XMultiTagDelegate(QItemDelegate):
                     text    | <str>
         """
         painter.setBrush(Qt.NoBrush)
-        painter.drawText(rect.left() + 3,
+
+        if (option.state & QtGui.QStyle.State_MouseOver):
+            borderRight = TEXT_BORDER_RIGHT[1]
+        else:
+            borderRight = TEXT_BORDER_RIGHT[0]
+
+        painter.drawText(rect.left() + TEXT_OFFSET_LEFT,
                          rect.top(),
-                         rect.width() - 3,
+                         rect.width() - borderRight,
                          rect.height(),
                          option.displayAlignment,
                          text)
@@ -153,6 +164,7 @@ class XMultiTagDelegate(QItemDelegate):
         # draw the border
         item = self.parent().item(index.row())
         if ( not isinstance(item, XMultiTagCreateItem) ):
+
             painter.setPen(edit.borderColor())
             painter.setBrush(Qt.NoBrush)
             if ROUNDED_RECT:
@@ -160,12 +172,14 @@ class XMultiTagDelegate(QItemDelegate):
             else:
                 painter.drawRect(option.rect) # jj
 
-            painter.drawText(option.rect.right() - 14,
-                             option.rect.top() + 1,
-                             16,
-                             16,
-                             Qt.AlignCenter,
-                             'x')
+            if (option.state & QtGui.QStyle.State_MouseOver):
+                painter.setPen(QColor(*X_COLOR))
+                painter.drawText(option.rect.right() - X_OFFSET_RIGHT,
+                                 option.rect.top() + 1,
+                                 16,
+                                 16,
+                                 Qt.AlignCenter,
+                                 'x')
 
     def setModelData(self, editor, model, index):
         super(XMultiTagDelegate, self).setModelData(editor, model, index)
@@ -190,11 +204,20 @@ class XMultiTagEdit(XListWidget):
         self._completer      = None
         self._itemsRemovable = True
         self._unique         = True
-        self._highlightColor = QColor(181, 209, 244)
-        self._tagColor       = QColor(181, 209, 244, 50)
-        self._borderColor    = QColor(150, 178, 213)
+##        self._highlightColor = QColor(181, 209, 244)
+##        self._tagColor       = QColor(181, 209, 244, 50)
+##        self._borderColor    = QColor(150, 178, 213)
+
+##        self._highlightColor = QColor(255, 0, 0)
+##        self._tagColor       = QColor(0, 255, 0, 50)
+##        self._borderColor    = QColor(0, 0, 255)
+
+        self._highlightColor = QColor(150, 150, 150)
+        self._tagColor       = QColor(145, 145, 145, 50)
+        self._borderColor    = QColor(80, 80, 80)
+
         self._options        = None
-        self._insertAllowed  = False
+        self._insertAllowed  = True
         self._editable       = True
 
         # make sure the highlighting works
@@ -205,6 +228,7 @@ class XMultiTagEdit(XListWidget):
         # setup default options
         self.setItemDelegate(XMultiTagDelegate(self))
         self.setMinimumHeight(28)
+        self.setMouseTracking(True)
         self.setMovement(XListWidget.Static)
         self.setResizeMode(XListWidget.Adjust)
         self.setDragDropMode(XListWidget.DragOnly) # handling drops internally
@@ -296,6 +320,17 @@ class XMultiTagEdit(XListWidget):
             self.blockSignals(False)
 
         return self._createItem
+
+##    def enterEvent(self, event):
+##        super(XMultiTagEdit, self).enterEvent(event)
+##        self._underMouse = True
+##        self.repaint()
+##
+##    def leaveEvent(self, event):
+##        super(XMultiTagEdit, self).leaveEvent(event)
+##        self._underMouse = False
+##        self.repaint()
+
 
     def dragEnterEvent( self, event ):
         """
