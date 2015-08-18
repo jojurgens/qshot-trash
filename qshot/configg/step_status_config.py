@@ -123,7 +123,9 @@ CONFIG = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
                     'Converted', 'Argentina', 'Cleaned', 'Comp',
                     'fin', 'omt', 'hld']
-        )
+        ),
+        hakkebakke = _(
+            Asset = ['Design', 'Build', 'Fix', 'Final'],)
     ),
 
     # TASKS
@@ -182,6 +184,22 @@ CONFIG = _(
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor'),
+                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+                ),
+
+            status = _(
+                Shot = ['rdy', 'Shooting', 'Shoot Done',
+                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+                        'fin', 'omt', 'hld'],
+                Task = _TASK_STATUS_SOLAN
+            ),
+        ),
+        
+        hakkebakke = _(
+            steps = _(
+                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
+                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Asset = ('design', 'qvisten_build', 'pedri_build'),
                 Cut = ('light','render', CLEAN, 'comp', 'offline'),
                 ),
 
@@ -393,6 +411,9 @@ def get_step_icon(step): # deprecate this
 	    'pedri':         qicons2.qshot.pedri,
 	    'semafor':       qicons2.qshot.semafor,
 	    'breakdown':     qicons2.qshot.breakdown,
+
+	    'pedri_build':   qicons2.qshot.pedri,
+	    'qvisten_build': qicons2.qvisten.qvisten_white,
 
 	}
 	if not step:

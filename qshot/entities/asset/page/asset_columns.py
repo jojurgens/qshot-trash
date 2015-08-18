@@ -117,6 +117,7 @@ class PathCell(qshot.qgrid.data.Cell):
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
+		HAKKE = projectname=='hakkebakke'
 
 		_columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
@@ -125,12 +126,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',       'str',      True,  {}),
-			('shortname',     'Short Name', 'str',      True,  {'hidden':True}),
-			('description',   '',           'str',      True,  {'hidden': projectname!='hakkebakke'}),
+			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
+			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
+			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    #('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
-##		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2',
-##		                                                        'private': projectname!='solan2'}),
+		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
+##		    qgrid.StatusColumn(gridConfig=gridConfig,
+##		                       progressBar=False,
+##		                       hidden=not HAKKE),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -142,7 +145,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		            'listWidth': 80
 		        }
 		    }),
-		    ('subtype',  'SubType',  'str', True,  {}),
+		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
 
 		    qgrid.TagColumn(),
 
