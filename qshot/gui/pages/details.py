@@ -1129,9 +1129,9 @@ class Form(_FormBase):
 		project_id = self.DADDY.config_page['project']['id']
 		tags = api_cache.Tags.get('Shot', project_id)
 
-		self.gui.f_tagstr.setCompleter(
-	                  details_widgets.DictionaryCompleter(tags, self.DADDY))
-		self.gui.f_tagstr.minimumCompletionLength = 1
+##		self.gui.f_tagstr.setCompleter(
+##	                  details_widgets.DictionaryCompleter(tags, self.DADDY))
+##		self.gui.f_tagstr.minimumCompletionLength = 1
 
 
 
