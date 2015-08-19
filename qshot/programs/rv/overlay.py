@@ -139,7 +139,11 @@ class Huds(object):
 		elif self.projectname == 'solan2':
 			return self.get_bottom_right_stopmotion()
 
-		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
+		tasks = self.entity.get('tasks', [])
+		if tasks == 'deferred_load':
+			tasks = []
+		tasks = dict((t['step'],t) for t in tasks)
+		
 		if self.step in ('layout','block','anim'):
 			d['pos'] = POSITION['maya-right'] # compensate for text in maya hud
 

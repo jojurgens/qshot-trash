@@ -13,12 +13,12 @@ def create(name, entries, commit=True):
 		                name = name,
 		                length = 0,
 		                count = 0,
-		                #project = shots[0].project,
+		                project = entries[0][0].project,
 		                #shots = [e[0] for e in entries],
 	                    #versions = versions)
 	                    )
 	for entry in entries:
-		add_entry(playlist, entry)
+		add_entry(playlist, entry[0], entry[1])
 
 	playlist.add_to_session()
 	#playlist._thumbnail = shots[0]._thumbnail
@@ -27,18 +27,22 @@ def create(name, entries, commit=True):
 	return playlist
 
 
-def add_entry(playlist, entry):
+def add_entry(playlist, shot, version, cut=None, link_type='Version'):
 	playlist.count += 1
 
-	shot, version = entry
 	entry = Playlistentry(code      = '%s/%04d/%s' % (shot.projectname, playlist.count, version.code),
-	                      #project   = shots[0].project,
-	                      #link_type = 'Shot',
+	                      project   = shot.project,
+	                      link_type = link_type,
 	                      link_code = version.code,
-	                      length    = version.length or 0,
 	                      shot      = shot,
 	                      version   = version,
-	                      order     = playlist.count)
+	                      order     = playlist.count,
+	                      cut_in    = shot.cut_in,
+	                      cut_out   = shot.cut_out,
+	                      edit_in   = shot.edit_in,
+	                      edit_out  = shot.edit_out,
+	                      length    = shot.cut_duration or 0,)
+
 	#playlist.shots.append(shot)
 	playlist.playlistentries.append(entry)
 	playlist.length += entry.length

@@ -242,7 +242,6 @@ class CompletionTextEdit(Qg.QTextEdit):
 			return False
 		return self.getValue() != self._defaultValue
 
-
 	def afterSave(self, value):
 		self._defaultValue = value
 		self.setDirty(False)
@@ -253,6 +252,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 	def setText(self, *x):
 		raise Exception('dont call setText, use setValue')
+
 	def setPlainText(self, *x):
 		raise Exception('dont call setPlainText, use setValue')
 
@@ -379,6 +379,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 import qshot.qt.projexui.xmultitagedit as _tagedit
 class TagWidget(_tagedit.XMultiTagEdit):
+	"""Used by Shot form"""
 	valueChanged = Qc.pyqtSignal(object, unicode)
 
 	def __init__(self, parent=None):
@@ -402,6 +403,7 @@ class TagWidget(_tagedit.XMultiTagEdit):
 
 
 class TagTextEdit(CompletionTextEdit):
+	"""Used by Qgrid"""
 	def setValue(self, text, blockSignals=True):
 		self.blockSignals(blockSignals)
 		self._defaultValue = text
@@ -433,11 +435,22 @@ class TagTextEdit(CompletionTextEdit):
 
 ##	def textChanged(self, *x):
 ##		print 'textChanged', x
-##		super(TagTextEdit, self).textChanged(*x)
+##		super(TagTe xtEdit, self).textChanged(*x)
 ##	def textEdited(self, *x):
 ##		print 'textEdited', x
-##		super(TagTextEdit, self).textEdited(*x)
+##		super(TagTe xtEdit, self).textEdited(*x)
 
+
+
+class AssetTextWidget(TagWidget):
+	focusPrevious = QtCore.Signal()
+	focusNext = QtCore.Signal()
+	def setTabChangesFocus(self, *x):
+		pass
+	def setAcceptRichText(self, *x):
+		pass
+	def setHtml(self, *x):
+		pass
 
 
 class DragDataBitch(Qg.QPushButton):

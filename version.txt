@@ -1,7 +1,7 @@
 3.0
-3.0-beta-11+
+3.0-beta
 api:0
-doc:2.4
+doc:3.0
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
@@ -18,13 +18,10 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
   Couple of Submit batch Quicktime fixes
 
 
-2.3.9 beta 1
+2.3.9
 * Tags
 * Svn bug fixes
 * Asset Type completer bug fixes
-
-
-2.3.9 alpha 1
 * Rv overlay - switch size/color
 * apps/sm_nuke/submit_pushcrop_to_qube.py
 * Shot crop columns - sm_crop, lut, sm_anim2, sm_exposures, sm_take_count
@@ -32,6 +29,58 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Drag drop thumbnails
 * Qshot wrapper
 * projects/solan2/solan_scan_comp_folders
+* Versions in ShotList was off by default
+* Replaced Table.retired != 1 with = 0; removed Table.retired IS NULL clauses
+* Toggle project: Hakke and Solan2
+* Load: Only return custom search filter when it's active (not sequence, text search, etc)
+* Use Rv as default playback app (was Quicktime, how lame)
+* Wing debug button/menu
+* Hakkebakke play Version movies w audio in Rv
+--------------------------------------------------------------------------------
+
+  2.5
+
+  PlayLists (basic version)
+  Hakke Animatic: Lots of import animatic stuff (added q006 q007 q008)
+  Hakke Shot Form:
+    Cleaning gui and prettier stylesheet
+    Refactor; extract widgets to classes (webView etc)
+    Hakke assets
+  Improved Rv Quicktime playback
+  Avoid Rv crash when missing audio
+  Improved Create Asset dialog
+  Rename/move shot commands
+  Thumbnails/filmstrip
+    A lot of refactor, cleaning, extract filmstrip from movie
+  Cleanup Shot right click menu
+    Refactor and cleaning - move stuff into submenus, define actions better
+    Show Delete in Take/Sequence contextmenu
+  Fixed 'open selected version' action
+  Backport create_entities
+  Backport explorer, shot_columns
+  query.filter(cls.retired==0)
+  Fix showing Add Sequence button in Seq page
+  Scan versions: Dont fail when renderdir path given with backslash
+  Added selectedEntities(), enities() to menu class
+  Search for Versions:
+    Set self.versions, self.files on SearchShotFolder class
+    Fix scan_scene - find_versions_on_disk returns list of versions, files
+    Various search for Solan mismatch comp dates
+    Added Versionfiles
+  Hacky submit 5k denoise (Cappelen book)
+  model cleaning - column lengths - getting ready to deprecate stupid columns
+  Put page link buttons in scrollArea, some header ui/stylesheet cleaning; improve width of buttons
+  rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
+  Use a lambda, you eeeeddiot
+  fastwalk() subdirs argument
+  sql.execute takes precommit argument. precommit is bad
+  QTray gigaclean:
+    added laucnher2 ui, moved most program launch methods to separate functions, general refactor and organise
+  QGrid:
+    Dont show grouping menu when its ListView
+    Show checkBox on grouped item in grouping menu
+  Fixed building ui with Python 2.7
+  logging w line numbers
 
 
 --------------------------------------------------------------------------------

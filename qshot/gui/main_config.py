@@ -120,6 +120,7 @@ class Config(DictMixin):
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
+
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)

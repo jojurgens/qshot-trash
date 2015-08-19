@@ -23,6 +23,7 @@ import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
+			if not self._rowSourceData['tasks']:
 class StatusCell(qshot.qgrid.data.Cell):
 	_setDataForSorting = False
 
