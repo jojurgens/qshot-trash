@@ -1104,7 +1104,11 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self):
+	def _setup_completers(self, refresh=False):
+		if refresh:
+			# hack diddle diddle
+			self.pconfig = getPageConfig(self.DADDY.projectname, True)
+			self.DADDY.pconfig = self.pconfig
 		puppet_names = []
 		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))

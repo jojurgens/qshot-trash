@@ -922,9 +922,9 @@ QPushButton::menu-indicator {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>0</y>
+               <y>-61</y>
                <width>599</width>
-               <height>746</height>
+               <height>719</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -1064,7 +1064,7 @@ p, li { white-space: pre-wrap; }
                            <property name="minimumSize">
                             <size>
                              <width>0</width>
-                             <height>87</height>
+                             <height>71</height>
                             </size>
                            </property>
                            <property name="maximumSize">
@@ -1343,6 +1343,19 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
+                          <spacer name="horizontalSpacer">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
                           <widget class="QFrame" name="frame_3">
                            <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
@@ -1357,99 +1370,6 @@ p, li { white-space: pre-wrap; }
                             <property name="margin">
                              <number>0</number>
                             </property>
-                            <item>
-                             <widget class="QPushButton" name="add_puppet_claus">
-                              <property name="maximumSize">
-                               <size>
-                                <width>31</width>
-                                <height>20</height>
-                               </size>
-                              </property>
-                              <property name="focusPolicy">
-                               <enum>Qt::NoFocus</enum>
-                              </property>
-                              <property name="toolTip">
-                               <string>Claus</string>
-                              </property>
-                              <property name="statusTip">
-                               <string>Claus</string>
-                              </property>
-                              <property name="whatsThis">
-                               <string>Claus</string>
-                              </property>
-                              <property name="styleSheet">
-                               <string notr="true">background-color: rgb(170, 170, 255);</string>
-                              </property>
-                              <property name="text">
-                               <string>Claus</string>
-                              </property>
-                              <property name="flat">
-                               <bool>true</bool>
-                              </property>
-                             </widget>
-                            </item>
-                            <item>
-                             <widget class="QPushButton" name="add_puppet_8">
-                              <property name="maximumSize">
-                               <size>
-                                <width>25</width>
-                                <height>20</height>
-                               </size>
-                              </property>
-                              <property name="focusPolicy">
-                               <enum>Qt::NoFocus</enum>
-                              </property>
-                              <property name="toolTip">
-                               <string>Fox</string>
-                              </property>
-                              <property name="statusTip">
-                               <string>Fox</string>
-                              </property>
-                              <property name="whatsThis">
-                               <string>Fox</string>
-                              </property>
-                              <property name="styleSheet">
-                               <string notr="true">background-color: rgb(170, 170, 255);</string>
-                              </property>
-                              <property name="text">
-                               <string>Fox</string>
-                              </property>
-                              <property name="flat">
-                               <bool>true</bool>
-                              </property>
-                             </widget>
-                            </item>
-                            <item>
-                             <widget class="QPushButton" name="add_puppet_morten">
-                              <property name="maximumSize">
-                               <size>
-                                <width>40</width>
-                                <height>20</height>
-                               </size>
-                              </property>
-                              <property name="focusPolicy">
-                               <enum>Qt::NoFocus</enum>
-                              </property>
-                              <property name="toolTip">
-                               <string>MouseMorten</string>
-                              </property>
-                              <property name="statusTip">
-                               <string>MouseMorten</string>
-                              </property>
-                              <property name="whatsThis">
-                               <string>MouseMorten</string>
-                              </property>
-                              <property name="styleSheet">
-                               <string notr="true">background-color: rgb(170, 170, 255);</string>
-                              </property>
-                              <property name="text">
-                               <string>Morten</string>
-                              </property>
-                              <property name="flat">
-                               <bool>true</bool>
-                              </property>
-                             </widget>
-                            </item>
                             <item>
                              <widget class="QComboBox" name="puppet_combo">
                               <property name="maximumSize">
@@ -1483,6 +1403,12 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <widget class="AssetTextWidget" name="f_sm_puppet">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>71</height>
+                          </size>
+                         </property>
                          <property name="font">
                           <font>
                            <family>MS Shell Dlg 2</family>
@@ -1806,7 +1732,7 @@ p, li { white-space: pre-wrap; }
                    <property name="minimumSize">
                     <size>
                      <width>0</width>
-                     <height>267</height>
+                     <height>240</height>
                     </size>
                    </property>
                    <property name="styleSheet">
@@ -2337,16 +2263,6 @@ p, li { white-space: pre-wrap; }
                              </property>
                             </widget>
                            </item>
-                           <item>
-                            <widget class="QCheckBox" name="f_vfx_cg">
-                             <property name="focusPolicy">
-                              <enum>Qt::NoFocus</enum>
-                             </property>
-                             <property name="text">
-                              <string>CG</string>
-                             </property>
-                            </widget>
-                           </item>
                           </layout>
                          </item>
                          <item>
@@ -2378,16 +2294,6 @@ p, li { white-space: pre-wrap; }
                              </property>
                              <property name="text">
                               <string>Prep</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QCheckBox" name="f_vfx_comp">
-                             <property name="focusPolicy">
-                              <enum>Qt::NoFocus</enum>
-                             </property>
-                             <property name="text">
-                              <string>Comp</string>
                              </property>
                             </widget>
                            </item>
@@ -2429,7 +2335,44 @@ p, li { white-space: pre-wrap; }
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="f_vfx_cg">
+                             <property name="focusPolicy">
+                              <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="text">
+                              <string>CG</string>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="verticalSpacer_4">
+                             <property name="orientation">
+                              <enum>Qt::Vertical</enum>
+                             </property>
+                             <property name="sizeHint" stdset="0">
+                              <size>
+                               <width>20</width>
+                               <height>40</height>
+                              </size>
+                             </property>
+                            </spacer>
+                           </item>
+                          </layout>
+                         </item>
+                         <item>
+                          <layout class="QVBoxLayout" name="verticalLayout_29">
+                           <item>
+                            <widget class="QCheckBox" name="f_vfx_comp">
+                             <property name="focusPolicy">
+                              <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="text">
+                              <string>Comp</string>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <spacer name="verticalSpacer_5">
                              <property name="orientation">
                               <enum>Qt::Vertical</enum>
                              </property>

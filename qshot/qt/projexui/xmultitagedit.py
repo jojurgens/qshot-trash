@@ -217,7 +217,7 @@ class XMultiTagEdit(XListWidget):
         self._borderColor    = QColor(80, 80, 80)
 
         self._options        = None
-        self._insertAllowed  = True
+        self._insertAllowed  = False
         self._editable       = True
 
         # make sure the highlighting works

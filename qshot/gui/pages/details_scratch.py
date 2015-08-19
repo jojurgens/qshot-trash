@@ -265,11 +265,49 @@ def set_taskcombo_value(combo, key, code):
 			print 'task error!',code
 
 
+def validate_asset(self, widget, key, value):
+	from qshot.sql.helpers import execute
+	assets = value.split('#')
+	asset_str = "'%s'" % ("','".join(assets))
+
+	query = ("SELECT id,code FROM Asset WHERE project_id=%s AND code IN (%s)" \
+	         % (self.config_page['project']['id'], asset_str))
+	db_assets = [x['code'] for x in execute(query)]
+	missing = [x for x in assets if x not in db_assets]
+	exists = [x for x in assets if x in db_assets]
+
+	if missing:
+		message = ("No %s named '%s' exists. Do you want to create it now?"
+		           % (['Puppet','Prop'][key=='sm_prop_anim'], "' or '".join(missing)))
+		reply = QtGui.QMessageBox.question(self, "Unkown Asset", message,
+		                                   QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+		                                   QtGui.QMessageBox.Ok)
+		if reply == QtGui.QMessageBox.Ok:
+			asstype = ['Char','Prop'][key=='sm_prop_anim']
+			from qshot.sql.model import Asset, Project
+			project = Project.find_one(Project.id==self.config_page['project']['id'])
+			for code in missing:
+				ass = Asset(code=code, project=project, type=asstype)
+				ass.add_to_session()
+			Asset.commit()
+			self.form._setup_completers(refresh=True)
+			return True, value
+		else:
+			return False, '#'.join(exists)
+	return True, value
+
+
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
 	if self.setting_initial_values:
 		return
 	LOG(key)
+	if key in ('sm_puppet', 'sm_prop_anim') and value:
+		validate, value = validate_asset(self, widget, key, value)
+		if not validate:
+			widget = getattr(self.form.gui, 'f_'+key)
+			widget.setValue(value)
+			return
 	cnf = self.pconfig
 	#self.GRID.ENTITY_LIST2 = self.initial_values
 	self.setCursor(Qt.BusyCursor)

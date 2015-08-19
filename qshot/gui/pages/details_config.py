@@ -2,11 +2,13 @@ import time
 import qshot.sql.helpers as sqh
 
 
-def getPageConfig(projectname):
+def getPageConfig(projectname, refresh=False):
 	if 'solan' in projectname:
 		import qshot.gui.pages.details_config_solan2 as pageConfig
 	else:
 		import qshot.gui.pages.details_config_hakke as pageConfig
+	if refresh:
+		reload(pageConfig)
 	return pageConfig
 
 
