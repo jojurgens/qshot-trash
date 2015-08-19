@@ -195,21 +195,21 @@ CONFIG = _(
             ),
         ),
         
-        hakkebakke = _(
-            steps = _(
-                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
-                Asset = ('design', 'qvisten_build', 'pedri_build'),
-                Cut = ('light','render', CLEAN, 'comp', 'offline'),
-                ),
-
-            status = _(
-                Shot = ['rdy', 'Shooting', 'Shoot Done',
-                        'Converted', 'Argentina', 'Cleaned', 'Comp',
-                        'fin', 'omt', 'hld'],
-                Task = _TASK_STATUS_SOLAN
-            ),
-        ),
+##        hakkebakke = _(
+##            steps = _(
+##                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
+##                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+##                Asset = ('design', 'qvisten_build', 'pedri_build'),
+##                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+##                ),
+##
+##            status = _(
+##                Shot = ['rdy', 'Shooting', 'Shoot Done',
+##                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+##                        'fin', 'omt', 'hld'],
+##                Task = _TASK_STATUS_SOLAN
+##            ),
+##        ),
 
 
         hakkebakke = _(
