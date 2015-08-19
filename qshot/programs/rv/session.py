@@ -155,7 +155,7 @@ sourceGroup{i:>06d}_format : RVFormat (1)
 # proxy_cut_out + 1
 
 CROP_SHIT = True
-def session(cutlist, write=True, path='', options=None, matte=None):
+def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	options = options or {}
 	session_cuts = []
 
@@ -163,10 +163,12 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 		if cut.get('format') == 'movie':
 			session_cuts.append(CUT_TEMPLATE__MOVIE.format(i=i, **cut))
 		else:
-			cut_text = _do_cut(cut, options, i)
+			cut_text = _do_cut(cut, options, i, rvio)
 
 		if cut_text:
 			session_cuts.append(cut_text)
+			else:
+				print 'no cut' # breakpoint 2015-08-05
 
 	path = path or _session_path()
 
@@ -283,12 +285,11 @@ def _do_cut(cut, options, i, rvio=False):
 ##			#	cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
 ##		except:
 ##			pass
-##	#cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
-
-##	if 'qshot-dev' in __file__:
-##		reload(overlay_hud)
-	huds = overlay_hud.Huds(cut, options)
-	cut.update(huds.text)
+	if rvio or ('_entity' in cut and '_version' in cut):
+		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
+	elif not cut.get('entity_type')=='Playlistentry':
+		huds = overlay_hud.Huds(cut, options)
+		cut.update(huds.text)
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
