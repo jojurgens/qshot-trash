@@ -1,11 +1,19 @@
 2.3.9
-2.3.9-c
+2.3.9-d
 api:xxx
 doc:2.3.8
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.9-d
+* Refactoring Nuke qRead to work with Kongsberg
+* Refactoring config/layers.py
+* Qtake wasnt loading
+* Rv check if audio exists
+* Added Hakkebakke Bakery props
+
 
 2.3.9
 * Tags
