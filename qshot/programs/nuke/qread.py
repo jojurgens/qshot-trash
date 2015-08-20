@@ -18,6 +18,10 @@ def wing():
 			wing.Ensure()
 		except Exception as err:
 			print err
+import qshot.loggers as qlog
+reload(qlog)
+debug = qlog.register_logger('qread').debug
+
 
 PROJECTNAME = 'knutsen'
 SET_RENDER_INFO = False
@@ -57,7 +61,7 @@ VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
 LOWRES_OUTPUT_PATH  = ''
 
-class Qread(object):
+class Qread(object):	
 	def __init__(self,
 	             projectname='',
 	             seqname='',
@@ -71,6 +75,7 @@ class Qread(object):
 		         lowres_output_path = '',
 		         prnt = True,
 		         lazy=True):
+		debug('')	
 		args = locals().copy()
 		del(args['self'])
 		print '\n%s\nQread(**%s)' % ('.'*80, args)
@@ -120,6 +125,7 @@ class Qread(object):
 	def _get_args(self, args):
 		"""Set various arguments. These are passed to the class constructor, or
 		set with environment varaibles"""
+		debug('')	
 
 		defaults = (
 			('highres_format', HIGHRES_FORMAT),
@@ -149,10 +155,8 @@ class Qread(object):
 
 
 	def apply(self, quiet=False): # do the magic
+		debug('APPLY')	
 		print '3922: apply()'
-		import wing
-		wing.Ensure()
-		print 'go FUCK yourself'
 		all_versions = get_versions(self.projectname, self.shotname)
 		self.set_all_reader_paths(all_versions, quiet=quiet)
 		self.set_root_framerange()
@@ -170,10 +174,8 @@ class Qread(object):
 
 
 	def set_all_reader_paths(self, versions, quiet=False):
-		print '7416: set_all_reader_paths()'
+		debug('set_all_reader_paths')	
 		# match layers to readNodes
-		import wing
-		wing.Ensure()
 
 		# dict of readNodes, keyed by layer/renderpass
 		readnodes = get_readnodes(by_layer=False, 
@@ -197,6 +199,10 @@ class Qread(object):
 		for layer, layerVersions in versions.items():
 			layer = layer.lower()
 			passes =  layerVersions[-1].passes or ['beauty']
+			if 'beauty' not in passes:
+				passes = passes[:]
+				passes.append('beauty')
+
 			for rpass in passes:
 				read = readnodes.get((layer, rpass))
 				if read:
@@ -235,6 +241,7 @@ class Qread(object):
 	   'fx': []}
 
 	def create_orphan_readnode(self, layername, versions):
+		debug('create_orphan_readnode '+layername)	
 		customLayer = layername.split('_')[0]
 		#tplReads = [node[0] for xy, node in get_readnodes().items() if xy[0]==customLayer]
 		templateReadNode = [n for n in nuke.allNodes('DeepRead')\
@@ -271,6 +278,7 @@ class Qread(object):
 
 
 	def set_reader_paths(self, node, versions, rpass):#, passname):
+		debug('set_reader_paths %s %s %s' % (node.name(), versions[0].code, rpass))
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
@@ -315,13 +323,13 @@ class Qread(object):
 
 
 	def set_focus_locator(self):
-		seq = self.seqname
-		shot = self.shotname.replace('.','_')
-		set_focus_locator(seq, shot)
+		debug('')
+		set_focus_locator(self.seqname, self.shotname)
 
 
 	def set_postage_stamp(self):
 		'''Disable postage_stamp on all readNodes with no footage'''
+		debug('')
 		readnodes = nuke.allNodes('qRead')
 		readnodes.extend(nuke.allNodes('Read'))
 		for node in readnodes:
@@ -329,6 +337,7 @@ class Qread(object):
 
 
 	def set_root_framerange(self):
+		debug('')
 		master = self.get_master()
 		if not master:
 			print Exception('Master not found')
@@ -340,6 +349,7 @@ class Qread(object):
 
 	if SET_RENDER_INFO:
 		def set_render_info(self):
+			debug('')
 			if self.render_info_node:
 				#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
 				self.render_info_node.knob('label').setValue(self.version.summary)
@@ -350,10 +360,12 @@ class Qread(object):
 	def get_master(self):
 		'''Returns the master qReadNode - the *main* render layer.
 		(beauty pass for Pelle, animation layer for Solan)'''
+		debug('')
 		return self.readnodes.get(('main', 'beauty'))
 
 
 	def get_output_paths(self):
+		debug('')
 		print '9230: get_output_paths()'
 		path_highres = self.highres_output_path \
 			or self.projectpaths.get('image_sequence_comp',
@@ -370,6 +382,7 @@ class Qread(object):
 
 
 	def set_writer_paths(self):
+		debug('')
 		path_highres, path_lowres = self.get_output_paths()
 
 		writenodes = dict((n.name(), n) for n in nuke.allNodes('Write'))
@@ -406,6 +419,7 @@ class Qread(object):
 
 
 	def reset(self):
+		debug('')
 		for node in get_readnodes(as_list=True):
 			node['file'].setValue('')
 			node['proxy'].setValue('')
@@ -431,6 +445,7 @@ class Qread(object):
 
 
 	def _get_projectpaths_class(self):
+		debug('')
 		if self.projectname=='solan':
 			raise ValueError('Cannot use this class with Solan shots')
 		else:
@@ -439,6 +454,7 @@ class Qread(object):
 
 
 	def print_all(self):
+		debug('')
 		print 'root.first_frame', nuke.root().knob('first_frame').value()
 		print 'root.last_frame', nuke.root().knob('first_frame').value()
 
@@ -457,7 +473,7 @@ class Qread(object):
 
 def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
-	#import wing;wing.Ensure()
+	debug('')
 	warnings = warnings or []
 	errors = errors or []
 	nodes = {}
@@ -487,6 +503,7 @@ def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # 
 
 
 def get_writenodes():
+	debug('')
 	nodes = nuke.allNodes('Write')
 	nodes = dict([(n['name'].value().lower(), n) for n in nodes])
 	print '3921: get_writenodes() - readNodes:',nodes.keys()
@@ -494,6 +511,7 @@ def get_writenodes():
 
 
 def get_versions(projectname, shotname, as_list=False):
+	debug('')
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
 	query = m.Version.query()\
@@ -521,33 +539,39 @@ def get_versions(projectname, shotname, as_list=False):
 def set_focus_locator(seq, shot, warnings=None, errors=None):
 	"""Import the camera focus locator/camera data.
 	Possibly project specific - this one works with Knutsen"""
-	print 'FOKKING NUKE WHORE'
+	debug('')
 	warnings = warnings or []
 	errors = errors or []
-	path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
-                  'focus_loc/l_focus_{shot}.abc').format(**locals())
 
-	path_camera = 'N:/knutsen/footage/{seq}/anim/cache/{seq}_anim/camera_{seq}_anim.fbx'.format(**locals())
+##	path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
+##                  'focus_loc/l_focus_{shot}.abc').format(**locals())
+##
+##	path_camera = 'N:/knutsen/footage/{seq}/anim/cache/{seq}_anim/camera_{seq}_anim.fbx'.format(**locals())
 
+	# KONGSBERG HACK
+	path_axis = ''
+	path_camera = 'P:/kongsberg_ics/footage/{seq}/anim/cache/camera_{shot}_anim.fbx'.format(**locals())
+
+	
 	def nodeCheck(nodeType, nodes):
 		if not nodes:
 			nuke.message('No '+nodeType)
 		elif len(nodes)>1:
-			wing()
 			nuke.message('Too many '+nodeType)
 		else:
 			return True
 
-	axisNodes = nuke.allNodes('Axis2')
-	if nodeCheck('Axis2', axisNodes):
-		axisNodes[0]['file'].setValue(path_axis)
+	if path_axis:
+		axisNodes = [n for n in nuke.allNodes('Axis2') if not n['disable'].value()]
+		#if nodeCheck('Axis2', axisNodes):
+		axisNodes[-1]['file'].setValue(path_axis)
 
-	cameraNodes = nuke.allNodes('Camera2')
+	cameraNodes = [n for n in nuke.allNodes('Camera2') if not n['disable'].value()]
 	if nodeCheck('Camera2', cameraNodes):
 		cameraNodes[0]['file'].setValue(path_camera)
-		#try:
-		cameraName = shot[7:].replace('_0','')
-		cameraNodes[0]['fbx_node_name'].setValue(str(cameraName)+'_cam')
+		fbx_node_name = shot[7:].replace('_0','')
+		print 'SET FBX CAMERA', fbx_node_name
+		cameraNodes[0]['fbx_node_name'].setValue(str(fbx_node_name))
 		#except Exception as err
 
 
@@ -617,7 +641,8 @@ def duplicate_node(node, to_file = None):
 	to_file can be set to a string, and the node will be written to a
 	file instead of duplicated in the tree
 	"""
-
+	debug('')
+	
 	# Store selection
 	orig_selection = nuke.selectedNodes()
 
