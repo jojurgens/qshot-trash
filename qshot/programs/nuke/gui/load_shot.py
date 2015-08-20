@@ -51,8 +51,11 @@ DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
 
 def wing():
 	if DEV:
-		import wing
-		wing.Ensure()
+		try:
+			import wing
+			wing.Ensure()
+		except Exception as err:
+			print err
 
 # import PySide, with fallback to PyQt in standalone
 if IS_NUKE:

@@ -8,6 +8,16 @@
   reload(qload)
   qload.QreadGui()
 """
+import os
+DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
+
+def wing():
+	if DEV:
+		try:
+			import wing
+			wing.Ensure()
+		except Exception as err:
+			print err
 
 PROJECTNAME = 'knutsen'
 SET_RENDER_INFO = False
@@ -140,7 +150,10 @@ class Qread(object):
 
 	def apply(self, quiet=False): # do the magic
 		print '3922: apply()'
-		all_versions = get_versions(PROJECTNAME, self.shotname)
+		import wing
+		wing.Ensure()
+		print 'go FUCK yourself'
+		all_versions = get_versions(self.projectname, self.shotname)
 		self.set_all_reader_paths(all_versions, quiet=quiet)
 		self.set_root_framerange()
 		self.set_writer_paths()
@@ -159,34 +172,62 @@ class Qread(object):
 	def set_all_reader_paths(self, versions, quiet=False):
 		print '7416: set_all_reader_paths()'
 		# match layers to readNodes
-		readnodes_by_layer = get_readnodes(by_layer=True,
-		                          warnings=self.warnings, errors=self.errors)
-		readnodes = {}
+		import wing
+		wing.Ensure()
+
+		# dict of readNodes, keyed by layer/renderpass
+		readnodes = get_readnodes(by_layer=False, 
+		                          warnings=self.warnings, 
+		                          errors=self.errors)
+		custom_readnodes = {}
+
+		# versions are lists, keyed by layer
+		# Just use the last one in each list - todo: use Master attr
+		#layerVersions = []
+		
+		# for version, look for corresponding read nodes and try to load them
+		#each layer, try to load any existing layer node with each pass
 		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
 			# fix for stupid Knutsen layer/pass system. fix on next movie
 			if layer in ('fx','fix','custom'):
 				readnodes[rpass] = nodes
 
 		layers_w_read = {}
-		layers_no_read = {}
+		layers_no_read = []
 		for layer, layerVersions in versions.items():
-			if layer in readnodes:
-				layers_w_read[layer] = [layerVersions, readnodes[layer]]
-			elif layer in readnodes_by_layer.keys():
-				layers_w_read[layer] = [layerVersions, readnodes_by_layer[layer]]
-			else:
-				customRead = self.create_orphan_readnode(layer, layerVersions)
-				if customRead:
-					layers_w_read[layer] = [layerVersions, [customRead]]
+			layer = layer.lower()
+			passes =  layerVersions[-1].passes or ['beauty']
+			for rpass in passes:
+				read = readnodes.get((layer, rpass))
+				if read:
+					layers_w_read[(layer, rpass)] = [layerVersions, read]
 				else:
-					self.warnings.append("Found no matching read node for layer '%s'" % layer)
+					layers_no_read.append(layerVersions)
+					self.warnings.append("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 
-		for layer, (versions,readnodes_by_layer) in layers_w_read.items():
-			if len(versions)>1:
-				versions
-			self.set_reader_paths(readnodes_by_layer[0], versions, '')
-
-		#self.create_orphan_readnode(layers_no_read)
+		for (layer, rpass), (layerVersions, reads) in layers_w_read.items():
+			for read in reads:
+				self.set_reader_paths(read, layerVersions, rpass)
+			
+##			
+##			if layer in readnodes:
+##				layers_w_read[layer] = [layerVersions, readnodes[layer]]
+##			elif layer in readnodes_by_layer.keys():
+##				layers_w_read[layer] = [layerVersions, readnodes_by_layer[layer]]
+##			else:
+##				customRead = self.create_orphan_readnode(layer, layerVersions)
+##				if customRead:
+##					layers_w_read[layer] = [layerVersions, [customRead]]
+##				else:
+##					self.warnings.append("Found no matching read node for layer '%s'" % layer)
+##
+##		for layer, (versions,readnodes_by_layer) in layers_w_read.items():
+##			if len(versions)>1:
+##				versions
+##			#for readNode in readnodes_by_layer
+##			self.set_reader_paths(readnodes_by_layer[0], versions, '')
+##
+##		#self.create_orphan_readnode(layers_no_read)
 
 	customNodesPositions = {
 	   'custom': [],
@@ -229,7 +270,7 @@ class Qread(object):
 ##		nukescripts.dropData('text/plain', '''# Result: ''')
 
 
-	def set_reader_paths(self, node, versions, passname):
+	def set_reader_paths(self, node, versions, rpass):#, passname):
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
@@ -239,6 +280,9 @@ class Qread(object):
 
 		# let's just assume these fuckers are exr
 		path = version.pathXX('exr').replace('\\','/')
+		
+		# kongsberg hack hack hack
+		path = path.replace('-beauty', '-'+rpass)
 
 		print '    node:    ', node.name()
 		print '    path:    ', path
@@ -489,6 +533,7 @@ def set_focus_locator(seq, shot, warnings=None, errors=None):
 		if not nodes:
 			nuke.message('No '+nodeType)
 		elif len(nodes)>1:
+			wing()
 			nuke.message('Too many '+nodeType)
 		else:
 			return True
