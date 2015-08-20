@@ -28,6 +28,7 @@ wingdbstub.Ensure()
 wingdbstub.debugger.ConnectToClient()
 
 
+# print '\n'.join([n.name() for n in nuke.allNodes() if n.Class()=='Read'])
 
 """
 
@@ -46,6 +47,12 @@ TODO: traceback decorator
 import sys,os,time
 IS_NUKE = 'nuke' in sys.executable.lower()
 IS_NUKE2 = IS_NUKE
+DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
+
+def wing():
+	if DEV:
+		import wing
+		wing.Ensure()
 
 # import PySide, with fallback to PyQt in standalone
 if IS_NUKE:
@@ -70,7 +77,6 @@ import qshot
 from qshot.lib.qpath import Path
 import qshot.icons2 as qicons
 import qshot.projectpaths.projectpaths as prp
-#import qshot.shotlist
 import qshot.programs.nuke.qread as qread
 import qshot.programs.nuke.main as qnuke
 import qshot.qt.qthelpers as qth
@@ -78,13 +84,10 @@ from qshot.qt.widgets.separator import Separator
 
 import qshot.sql.model as m
 
-try:
-	if 'jj' in __file__:
-		reload(qread)
-		reload(qth)
-		reload(prp)
-except:
-	pass
+if DEV:
+	reload(qread)
+	reload(qth)
+	reload(prp)
 
 PROJECTNAME = 'kongsberg_ics'
 class LoadShot(object):
@@ -330,7 +333,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_open_shotdir.setEnabled(False)
 
 			#self.button_open_nukefile.setEnabled(compfile_exists)
-
+			wing()
 			self.button_load_footage.setEnabled(shot_set and IS_NUKE2 and self.assert_comp(False))
 ##        if 'template' in nuke.root().knob('name').value().lower():
 ##            self.button_clear.setEnabled(True)
@@ -452,7 +455,8 @@ class QreadGui(QtGui.QMainWindow):
 
 	def get_master_template(self):
 		self.__debug('')
-		return self.projectpaths.get_comp_template(what='comp_template_project')
+		prpaths = prp.ProjectPaths(self.projectname())
+		return prpaths.get_comp_template(what='comp_template_project')
 
 
 	def get_seq_template(self):
