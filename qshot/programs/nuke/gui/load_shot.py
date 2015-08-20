@@ -57,6 +57,8 @@ def wing():
 		except Exception as err:
 			print err
 
+sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+
 # import PySide, with fallback to PyQt in standalone
 if IS_NUKE:
 	from PySide import QtCore, QtGui
@@ -69,7 +71,6 @@ if IS_NUKE:
 else:
 	from qshot.qt import QtCore, QtGui
 	QtCore.PYSIDE = False
-
 try:
 	import nuke
 except:
