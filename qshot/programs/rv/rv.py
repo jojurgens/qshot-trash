@@ -947,6 +947,15 @@ class PlayList(sdict):
 ##			return ''
 
 		if cut.get('audio'):
+			if cut['audio'].endswith('-1'):
+				cut['audio'] = ''
+				cut['audio_string'] = ''
+				return ''
+			if not Path(cut['audio']).exists():
+				cut['audio'] = ''
+				cut['audio_string'] = ''
+				return ''
+				
 			if cut.get('audio_offset_frames'):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:

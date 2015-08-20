@@ -6,6 +6,16 @@ doc:2.5
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.9-e
+Nuke QRead for Kongsberg probably works
+
+2.3.9-d
+* Refactoring Nuke qRead to work with Kongsberg
+* Refactoring config/layers.py
+* Qtake wasnt loading
+* Rv check if audio exists
+* Added Hakkebakke Bakery props
+
 
 2.3.9
 * Tags
@@ -752,3 +762,84 @@ Fixed single frame audio bug in Rv
   * Better deploy system (version based)
   * Totally disable desktop.ini/system folder
   * Fixed goddamn statusbar info delay bug.
+
+
+
+BACK IN THE DAY (svn):
+6626 - 2012-02-01 - qCut first beta release
+6716 - 2012-02-17 - publish to beta (filmtracker qCut)
+6791 - 2012-02-27 - publish, fix svn url
+6878 - 2012-03-14 - qCut 1.1
+6886 - 2012-03-15 - Misc qCut tools
+7139 - 2012-04-23 - qShot 1.2
+7230 - 2012-05-24 - qShot 1.25/1.3 - publish to beta
+7316 - 2012-05-29 - publish to beta
+7327 - 2012-06-04 - qShot 1.25/1.3
+7338 - 2012-06-07 - publish to beta (qShot syncing)
+7396 - 2012-06-12 - publish to beta (qShot bugfixes)
+7458 - 2012-06-20 - publish to beta (qShot 1.3.1 w beta quicktime export)
+7468 - 2012-06-21 - publish whole darn thing
+7531 - 2012-06-26 - publish to beta (sdict, lots of rvio fixes)
+7568 - 2012-06-29 - publish to beta (qShot 1.3.1 final, solan qTake)
+7586 - 2012-07-01 - (qShot 1.3.1 final, 1.3.2 dev, solan qTake)
+8081 - 2012-09-03 - publish to beta - giga update - qshot 1.5 etc.
+8168 - 2012-09-19 - publish to beta. qShot 1.5 solan alpha release, quicktime export fixes
+8172 - 2012-09-24 - publish to beta. qShot 1.5 nuke template, exportGui settings, misc
+8176 - 2012-09-26 - publish to beta. bugfixes, moved qbrain, comp playback
+8220 - 2012-09-28 - publish to beta. bugfixes, right click to open footage folders, get rendered footage correctly
+8223 - 2012-09-28 - publish to beta. nuke writeNode hack
+8233 - 2012-10-01 - publish to beta - qshot 1.5.1a - seq page, comp thumbnails
+8251 - 2012-10-03 - publish to beta - qshot 1.5.1b - rv export kinda works
+8260 - 2012-10-03 - publish to beta - qshot 1.5.c
+8282 - 2012-10-03 - publish to beta - qshot 1.5.d (threading, shotgun omit)
+8300 - 2012-10-03 - publish to beta - qshot 1.5.e - fixed solan Shot rvio export
+8346 - 2012-10-10 - publish to beta - qshot 1.5.2 beta
+8359 - 2012-10-10 - publish to beta - made a mess, solan nuke back in action
+8421 - 2012-10-17 - publish to beta - pelle nuke glory
+8476 - 2012-10-23 - publish to beta - qCut/qShot aspect ratio
+8482 - 2012-10-23 - publish to beta - overscan, playblast, playlist fixes
+8520 - 2012-10-29 - publish to beta - qshot 1.5.3 golden master
+8547 - 2012-10-30 - publish to beta - qshot 1.5.3 final (?) - morten testing
+8563 - 2012-10-31 - publish to beta - qshot 1.5.3 final
+8760 - 2012-11-23 - publish to beta - qshot 1.6.0 beta - qRead 1.1
+8789 - 2012-11-28 - publish to beta - qshot 1.6.0c
+8817 - 2012-11-30 - publish to beta - qshot 1.6.0e
+8870 - 2012-12-03 - sync beta and release
+8906 - 2012-12-13 - Synced beta and release. Publish 1.6.1a to beta.
+8945 - 2012-12-20 - Publish 1.6.1c to beta (task columns).
+8945 - 2012-12-20 - Publish 1.6.1c to beta (task columns).
+9078 - 2013-01-10 - Publish 1.6.2 to beta
+9111 - 2013-01-17 - Publish 1.6.2c to beta, nuke bugfix stuff
+9156 - 2013-01-23 - Publish 1.6.2d to beta, and rest of shit
+9165 - 2013-01-24 - Publish 1.6.2d to Release AND Beta
+9243 - 2013-02-04 - Publish 1.6.2f to beta
+9262 - 2013-02-04 - Publish 1.6.4a to beta (slightly older)
+9302 - 2013-02-12 - Publish 1.6.4-b3 to beta; reverted 162 to release version
+9320 - 2013-02-15 - Publish 1.6.4 for real
+9440 - 2013-03-04 - Publish 1.6.4 b2 to beta (playback options)
+9589 - 2013-03-19 - Publish 1.6.5 to beta
+9610 - 2013-03-22 - Publish 1.6.5
+9740 - 2013-04-24 - Publish to beta, minor updates
+10230 - 2013-08-14 - Publish to all. qShot 2.0 and stuff.
+                     qShot 165 repaired. Better Maya startup.
+                     Havent maintained this log for a while,
+                     sorry.
+10305 - 2013-08-15 - MovieDrop, qShot Projects work - 2.0 is default
+10365 - 2013-08-22 - qRender PySide, qshot 2.0 in maya
+10406 - 2013-08-27 - qRender maybe fixed
+10612 - 2013-09-20 - publish to beta;
+                     qrender Arnold version, mega nice qShot
+10831 - 2013-10-21 - Published qShot 2.0 to current. First real beta release
+10921 - 2013-11-12
+11340 - 2014-01-15 - PUBLISH qshot 2.0.1
+11403 - 2014-01-22 - PUBLISH qshot 2.0.2
+11455 - 2014-01-27 - PUBLISH qshot 2.0.4 to beta
+11477 - 2014-01-29 - PUBLISH qshot 2.0.4
+11689 - 2014-02-19 - PUBLISH qshot 2.0.7/2.1 to beta
+11767 - 2014-02-24 - PUBLISH 2.1
+11953 - 2014-03-19 - PUBLISH 2.1.1
+12090 - 2014-04-02 - PUBLISH 2.1.2
+12218 - 2014-04-14 - PUBLISH 2.2 to beta (Maya only)
+12340 - 2014-04-24 - PUBLISH 2.2 to beta
+12143 - 2014-04-07 - PUBLISH 2.1.2c, a few things unsynced above
+12436 - 2014-05-02 - PUBLISH 2.2.1
