@@ -19,34 +19,84 @@ q001.0_s001.0_render-fix_ludvigsen-v002
 """
 import os
 
+IGNORE_CASE = False
+LAYER_NAMES_ALLOW_CAPS = False
+
+# Defaults for 3d renders
 LAYER_NAMES    = ['main', 'bg', 'volume','fog', 'rain', 'cloud', 'smoke', 'fix', 'fx']
 LAYER_PREFIXES = ['bg_', 'fix_', 'fx_', 'custom_']
 
+# Defaults for stop motion renders
 SM_LAYER_NAMES    = ['anim1','anim2','clean1','fg1','bg1']
 SM_LAYER_PREFIXES = ['anim','clean','fg','bg','moco']
 
 
-def get_layer_names(projectdir, technique):
-	config_dir = projectdir + '/.config'
-	if os.path.exists(config_dir + '/layers.py'):
-		import imp
-		layers = imp.load_module('layers',
-		                         *imp.find_module('layers', [config_dir]))
-		return layers.LAYER_NAMES
+def get_projectconfig_module(projectdir, name):
+	import imp
+	if not isinstance(projectdir, basestring):
+		projectdir = projectdir['path_root']
+
+	project_config_dir = '%s/.config' % projectdir
+	project_config = '%s/%s.py' % (project_config_dir, name)
+	if os.path.exists(project_config):
+		module = imp.load_module(name, *imp.find_module(name, [project_config_dir]))
 	else:
-		import qshot.configg.layers
-		if technique == 'Stop Motion':
-			return qshot.configg.layers.SM_LAYER_NAMES
-		return qshot.configg.layers.LAYER_NAMES
+		import qshot.configg.layers as module # return this module
+	return module
+
+def get_layer_names(projectdir, technique):
+	module = get_projectconfig_module(projectdir, 'layers')
+	config_dir = projectdir + '/.config'
+	if hasattr(module, 'LAYER_NAMES'):
+		return module.LAYER_NAMES
+	
+	if technique == 'Stop Motion':
+		return SM_LAYER_NAMES
+
+	return LAYER_NAMES
+##	if os.path.exists(config_dir + '/layers.py'):
+##		import imp
+##		layers = imp.load_module('layers',
+##		                         *imp.find_module('layers', [config_dir]))
+##		return layers.LAYER_NAMES
+##	else:
+##		import qshot.configg.layers
+##		if technique == 'Stop Motion':
+##			return qshot.configg.layers.SM_LAYER_NAMES
+##		return qshot.configg.layers.LAYER_NAMES
+
+def get(project, key):
+	module = get_projectconfig_module(project, 'layers')
+	if hasattr(module, key):
+		return module, getattr(module, key)
+
+	import qshot.configg.layers as module
+	return None, getattr(module, key, None)#LAYER_NAMES_ALLOW_CAPS
 
 
-def validate_layer_name(name):
-	if name in LAYER_NAMES:
+def validate_layer_name(project, name):
+	import qshot.configg.layers as this
+	module = get_projectconfig_module(project, 'layers')
+	if module is not this\
+	   and hasattr(module, 'validate_layer_name'):
+		return module.validate_layer_name(name)
+	return _validate_layer_name(project, name)
+
+
+
+def _validate_layer_name(project, name):
+	# todo: This needs project argument
+	x, allow_caps = get(project, 'LAYER_NAMES_ALLOW_CAPS')
+	x, ignore_case = get(project, 'IGNORE_CASE')
+	x, layer_names = get(project, 'LAYER_NAMES')
+
+	if name in layer_names:
 		# name is main, bg, volume etc
 		return (True, '')
 
-	if any([x in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ') \
-	        for x in list(name)]):
+	if not (allow_caps or ignore_case) \
+	   and any([x in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ') \
+	            for x in list(name)]):
 		return (False, 'Name contains uppercase characters')
 
 	for x in ('.','-'):
@@ -54,7 +104,12 @@ def validate_layer_name(name):
 			return (False, "Name contains '%s'" % x)
 
 	for x in list(name):
-		if x not in list('abcdefghijklmnopqrstuvwxyz_0123456789'):
+		if (allow_caps or ignore_case):
+			legal_chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_0123456789'
+		else:
+			legal_chars = 'abcdefghijklmnopqrstuvwxyz_0123456789'
+			
+		if x not in list(legal_chars):
 			return (False, 'Name contains illegal character: %s' % x)
 
 	for i in range(100):

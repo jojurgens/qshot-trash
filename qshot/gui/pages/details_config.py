@@ -2,7 +2,7 @@ import time
 import qshot.sql.helpers as sqh
 
 
-def getPageConfig(projectname, refresh=False):
+def getPageConfig(projectname='solan2', refresh=False):
 	if 'solan' in projectname:
 		import qshot.gui.pages.details_config_solan2 as pageConfig
 	else:
@@ -149,13 +149,13 @@ CONFIG = {
 ##               'Evening',
 ##               'Night']
 
-def time_of_day(projectname):
+def time_of_day(projectname='solan2'):
 	_tits_of_day = sqh.execute(("SELECT time_of_day FROM shot "
 	                           "WHERE projectname='%s' "
 	                           "GROUP BY time_of_day") % projectname)
 	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
-def get_animators(projectname):
+def get_animators(projectname='solan2'):
 	ANIMATORS = sqh.execute((
 	    "SELECT animator FROM Take "
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
@@ -165,14 +165,14 @@ def get_animators(projectname):
 
 # ------------------------------------------------------------------------------
 
-def get_assets(projectname):
+def get_assets(projectname='solan2'):
 	assets = sqh.execute(("SELECT code, type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 
 
-def get_sets(projectname='', assets=None):
+def get_sets(projectname='solan2', assets=None):
 	if projectname:
 		assets = get_assets(projectname)
 	return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
@@ -203,7 +203,7 @@ Type: Question
 
 LUT = ['Interior', 'Exterior', 'Night']
 
-def get_mattepaints(projectname):
+def get_mattepaints(projectname='solan2'):
 	query = ("SELECT sm_mattepaint FROM shot WHERE projectname = '%s'"
 	         "GROUP BY sm_mattepaint ORDER BY sm_mattepaint" \
 		                      % projectname)
