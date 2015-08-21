@@ -44,10 +44,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('project_id',     '',          'int',      DEV,     {'hidden': True,
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
-			('assapassa',      '',          'str',      DEV,     {'hidden': not DEV,
-		                                                          'private':  not DEV,
-		                                                          'cellClass': Assapassa,
-		                                                          'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
@@ -83,6 +79,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 		    qgrid.TagColumn(),
+			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
+		                                                          'private':  not DEV,
+		                                                          'cellClass': Assapassa,
+		                                                          'wordwrap': True,
+		                                                          'columnGroup': 'Main'}),
 
 
 ##		    ('tagstr',        'Tags',     'tags',      True,   {'hidden': True,
@@ -658,9 +659,10 @@ class Assapassa(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
-		self.value = rowdata.get(self.colName)
-		self.value_display = self.value or ''
-		self.value_sort = self.value or 'zzzzzzz'
+		self.value = rowdata.get(self.colName) or []
+		names = [(x['shortname'] or x['code']) for x in self.value]
+		self.value_display = ', '.join(names)
+		self.value_sort = self.value_display
 		self._cellTime = time.time()-tm
 
 

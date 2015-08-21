@@ -314,12 +314,11 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
 
-		# LOAD EVEN ORE SHIT, OH MY GOD
-		#assets = read.shot_fetch_assets(entity_list)
-		assa = {}
-		for x in entity_list:
-			assa[x['id']] = '%s %s' % (x['code'],x['id'])
-		self.inject_column('assapassa', assa)
+		if entity_type=='Shot' and self.projectname != 'knutsen':
+			def callback(data):
+				self.inject_column('assets', data)
+			assets = read.shot_fetch_assets(entity_list, callback)
+			#self.inject_column('assets', assets)
 
 		"""
 		SELECT id, CODE, TYPE
