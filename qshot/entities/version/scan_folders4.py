@@ -60,7 +60,8 @@ def CODE(projectname, step, shotname, path):
 		layer = '_'.join(versiondir.split('_')[1:])
 	llayer = layer
 
-	if projectname=='knutsen':
+	# projectconfig NEW LAYER HNAME STYLE 
+	if projectname in ('knutsen', 'kongsberg_ics'):
 		layer = extract_layer_name(versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
@@ -103,6 +104,14 @@ def extract_layer_name(versiondir):
 		layer = 'test'
 	elif 'part' in versiondir.lower():
 		layer = 'test'
+	elif 'xray' in versiondir.lower():
+		layer = 'xRay'
+	elif 'rgb_lights' in versiondir.lower():
+		layer = 'RGB_lights'
+	elif 'info_graphics_2' in versiondir.lower():
+		layer = 'Info_graphics_2'
+	elif 'info_graphics' in versiondir.lower():
+		layer = 'Info_graphics'
 	elif versiondir.startswith('fx_'):
 		layer = versiondir.split('-v')[0]
 	elif versiondir.startswith('fix_'):
