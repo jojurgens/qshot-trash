@@ -404,9 +404,9 @@ def _find_movie(moviepath):
 
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
-	importer = ImportSequence(project, 'q006.0',
+	importer = ImportSequence(project, 'q010.0',
 	                          animatic_version = 1,
-	                          edit_version = 2)
+	                          edit_version = 1)
 	importer.main(move_to_shotfolders=False,
 	              auto_name_shots=True)
 	importer
