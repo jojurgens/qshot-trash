@@ -313,6 +313,20 @@ class Grid(object):
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
 
+		# LOAD EVEN ORE SHIT, OH MY GOD
+		#assets = read.shot_fetch_assets(entity_list)
+		assa = {}
+		for x in entity_list:
+			assa[x['id']] = '%s %s' % (x['code'],x['id'])
+		self.inject_column('assapassa', assa)
+
+		"""
+		SELECT id, CODE, TYPE
+		FROM Asset, x_Shot_Asset
+		WHERE x_Shot_Asset.Shot_id IN (21995, 22080) AND Asset.id = x_Shot_Asset.Asset_id"""
+
+
+
 
 	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, called_from=''):
 		import qshot.reader2
