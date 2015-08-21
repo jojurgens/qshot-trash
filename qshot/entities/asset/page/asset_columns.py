@@ -7,6 +7,7 @@ import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
 import qshot.entities.qgrid as qgrid
+import qshot.gui.tagEditor as tagEditor
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
@@ -147,7 +148,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
 
-		    qgrid.TagColumn(),
+		    tagEditor.TagColumn(),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

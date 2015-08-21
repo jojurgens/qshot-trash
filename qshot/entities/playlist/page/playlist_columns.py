@@ -7,6 +7,7 @@ from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.version.column as version_column
 from qshot.entities.shot.page.shot_columns import Seconds
 import qshot.qgrid.delegates
+import qshot.gui.tagEditor as tagEditor
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
@@ -19,7 +20,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('name',          '',           'str',         True, {'wordwrap': True}),
 		    ('code',          '',           'str',         True, {'hidden':True, 'wordwrap': True}),
 		    #('description',   '',           'str',         True, {'wordwrap': True}),
-		    qgrid.TagColumn(),
+		    tagEditor.TagColumn(),
 		    ('link_type',     '',           'str',         True, {}),
 
 		    ('length',        'Frames',    'int',      False,   {'align': 'right',
