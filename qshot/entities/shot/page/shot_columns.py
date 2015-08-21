@@ -45,8 +45,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
 			('assapassa',      '',          'str',      DEV,     {'hidden': not DEV,
-		                                                         'private':  not DEV,
-		                                                         'columnGroup': 'Main'}),
+		                                                          'private':  not DEV,
+		                                                          'cellClass': Assapassa,
+		                                                          'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
@@ -649,6 +650,17 @@ class Seconds(qshot.qgrid.data.Cell):
 			self.value_sort = '%05d' % rowdata['cut_duration']
 		else:
 			self.value_sort = 'zzzz'
+		self._cellTime = time.time()-tm
+
+
+class Assapassa(qshot.qgrid.data.Cell):
+
+	def set_data(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = rowdata.get(self.colName)
+		self.value_display = self.value or ''
+		self.value_sort = self.value or 'zzzzzzz'
 		self._cellTime = time.time()-tm
 
 
