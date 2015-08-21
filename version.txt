@@ -1,12 +1,18 @@
 2.3.9
-2.3.9-e
+2.3.9-f
 api:xxx
 doc:2.3.8
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
-2.3.9-e
+
+2.3.9-f - 2015-08-21
+* Qtray write temp bat for Nuke, use args, not a million bats
+* Set Kongsberg layers correctly
+* Some sys.path issue with PyQt. Gotta fix
+
+2.3.9-e - 2015-08-20
 Nuke QRead for Kongsberg probably works
 
 2.3.9-d
@@ -17,7 +23,7 @@ Nuke QRead for Kongsberg probably works
 * Added Hakkebakke Bakery props
 
 
-2.3.9
+2.3.9 - 2015-08-18
 * Tags
 * Svn bug fixes
 * Asset Type completer bug fixes
