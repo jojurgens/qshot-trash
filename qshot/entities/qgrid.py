@@ -296,32 +296,3 @@ class SecondsCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_sort = 'zzzz'
 		self._cellTime = time.time()-tm
-
-
-class LinkedEntitiesCell(qshot.qgrid.data.Cell):
-
-	def set_data(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = rowdata.get(self.colName) or []
-		names = [(x['shortname'] or x['code']) for x in self.value]
-		self.value_display = ', '.join(names)
-		self.value_sort = self.value_display
-		self._cellTime = time.time()-tm
-
-class LinkedEntitiesDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def createEditor(self, parent, option, index):
-		import qshot.qgrid.editors
-		self.eeditor = qshot.qgrid.editors.AssetEditor(parent, index.internalPointer())
-		return self.eeditor
-
-	def setModelData(self, editor, model, index):
-		return
-		#super(TagDelegate, self).setModelData(editor, model, index)
-		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
-		import qshot.api.cache as api_cache
-		item = index.internalPointer()
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'],
-		                          refresh=True)
-		print tags

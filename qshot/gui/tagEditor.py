@@ -1,5 +1,5 @@
 """
-This uses projexui.xmultitagedit, and is used by TagDelegate
+This uses projexui.xmultitagedit, and is used by Delegate
 """
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 
@@ -10,18 +10,18 @@ import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.qgrid.delegates
 TAG_SEPARATOR = '#'
+import qshot.qt.projexui.xmultitagedit as xmultitagedit
 
 class DictionaryCompleter(qg.QCompleter):
 	def __init__(self, words, parent):
 		qg.QCompleter.__init__(self, words, parent)
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 
-import qshot.qt.projexui.xmultitagedit as _tagedit
-class TagEdit(_tagedit.XMultiTagEdit):
+class Editor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
 
 	def __init__(self, parent=None, finishOnFocusOut=None):
-		super(TagEdit, self).__init__(parent)
+		super(Editor, self).__init__(parent)
 		self._defaultValue = None
 		self._finishOnFocusOut = finishOnFocusOut
 
@@ -54,15 +54,17 @@ class TagEdit(_tagedit.XMultiTagEdit):
 			print 'CANCEL FOCUS OUT'
 		else:
 			print 'FOCUS OUT'
-			super(TagEdit, self).focusOutEvent(event)
+			super(Editor, self).focusOutEvent(event)
 
 
 
 
-class MultiTagEditor(qg.QDialog):
+class Dialog(qg.QDialog):
+	"""Dialog for editing tags (usually on multiple selected grid rows),
+	with Add, remove and Replace radioButtons"""
 	valueChanged = qc.Signal(str, list)
 	def __init__(self, parent=None, entity_type=None, project_id=None):
-		super(MultiTagEditor, self).__init__(parent)
+		super(Dialog, self).__init__(parent)
 		self._entity_type = entity_type
 		self._project_id = project_id
 		self.resize(197, 143)
@@ -81,7 +83,7 @@ class MultiTagEditor(qg.QDialog):
 
 		self.verticalLayout.addLayout(self.horizontalLayout)
 
-		self.tagEdit = TagEdit(self)
+		self.tagEdit = Editor(self)
 		self.verticalLayout.addWidget(self.tagEdit)
 
 		self.buttonBox = qg.QDialogButtonBox(self)
@@ -104,11 +106,11 @@ class MultiTagEditor(qg.QDialog):
 		self.setCompleter()
 
 	def setCompleter(self):
-		completer = DictionaryCompleter(self.cachedTags(), self)
+		completer = DictionaryCompleter(self.cachedData(), self)
 		self.tagEdit.setCompleter(completer)
 		#self.tagEdit.minimumCompletionLength = 1
 
-	def cachedTags(self):
+	def cachedData(self):
 		if self._entity_type=='Asset':
 			return api_cache.Tags.get('Asset', None, refresh=True)
 		else:
@@ -120,15 +122,16 @@ class MultiTagEditor(qg.QDialog):
 			if getattr(self, k).isChecked():
 				operation = k[2:]
 		self.valueChanged.emit(operation, self.tagEdit.tags())
-		super(MultiTagEditor, self).accept(*x)
+		super(Dialog, self).accept(*x)
 
-def dotagEditDoodleDoddle(menu):
+
+def showDialog(menu):
 	entities = [x.sourcedata for x in menu.selected]
-	widget = menu.tagEditor = MultiTagEditor(menu, entities[0]['entity_type'],
+	widget = menu.tagEditor = Dialog(menu, entities[0]['entity_type'],
 	                                         entities[0]['project_id'])
 
 	widget.valueChanged.connect(
-	    lambda operation, tags:  tagEditorCallback(menu, operation, tags, entities))
+	    lambda operation, tags:  editorCallback(menu, operation, tags, entities))
 	widget.show()
 	#menu.tagEditor.tagEdit.setFocus()
 
@@ -142,7 +145,7 @@ def dotagEditDoodleDoddle(menu):
 ##	palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
 ##	widget.tagEdit.setPalette(palette)
 
-def tagEditorCallback(menu, operation, tags, entities):
+def editorCallback(menu, operation, tags, entities):
 	print operation, tags, len(entities)
 	import qshot.api._base as api
 	tags = [t.strip() for t in tags]
@@ -170,21 +173,21 @@ def tagEditorCallback(menu, operation, tags, entities):
 		                          'key':'tagstr',
 		                          'value': e['tagstr']})
 
-	import qshot.entities.qgrid as qgrid
-	qgrid.afterDelegateChangeTags(menu.parent(), taglist)
+	#import qshot.entities.qgrid as qgrid
+	afterDelegateSetValue(menu.parent(), taglist)
 
 
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class TagColumn(qshot.qgrid.columns.Column):
+class Column(qshot.qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 		    'datatype': 'tags',
 		    'code': 'tagstr',
 		    'nicename': 'Tags',
-		    'cellClass': TagCell, # defined below
-		    'cellDelegateClass': TagDelegate,
+		    'cellClass': Cell, # defined below
+		    'cellDelegateClass': Delegate,
 		    'editable': True,
 		    'singleClick': False, # aaaahhhrrrgggghhh
 		    #'cellContextMenu': 123, # defined below,
@@ -194,16 +197,16 @@ class TagColumn(qshot.qgrid.columns.Column):
 		                'listGetter': None,
 		                'allow_custom': True,
 		                'whatsThisThing': 'Tags',
-		                'after_delegate_setvalue': afterDelegateChangeTags,
+		                'after_delegate_setvalue': afterDelegateSetValue,
 		                'listWidth': 80
 		            }
 		    #'copyable': False,
 		    #'progressBar': None
 		}
-		super(TagColumn, self).__init__(*args, **kwargs)
+		super(Column, self).__init__(*args, **kwargs)
 
 
-class TagCell(qshot.qgrid.data.Cell):
+class Cell(qshot.qgrid.data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
@@ -213,27 +216,27 @@ class TagCell(qshot.qgrid.data.Cell):
 
 
 
-class TagDelegateEdit(TagEdit):
-	def __init__(self, parent):
-		super(TagDelegateEdit, self).__init__(parent)
-		self._editing = False
-		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-		self.minimumCompletionLength = 1
+##class DelegateEdit(Editor):
+##	def __init__(self, parent):
+##		super(DelegateEdit, self).__init__(parent)
+##		self._editing = False
+##		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+##		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+##		self.minimumCompletionLength = 1
 
 
 
-class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
+class Delegate(qshot.qgrid.delegates.BaseDelegate):
 	_cachedTags = {}
 	_completerClass = DictionaryCompleter
-	_editorClass = TagEdit
+	_editorClass = Editor
 
 	def __init__(self, parent, *args, **kwargs):
-		super(TagDelegate, self).__init__(parent, *args, **kwargs)
+		super(Delegate, self).__init__(parent, *args, **kwargs)
 		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
 		self.fitteBANG = None
 
-	def cachedTags(self, rowSourceData):
+	def cachedData(self, rowSourceData):
 		import qshot.api.cache as api_cache
 		if rowSourceData['entity_type']=='Asset':
 			return api_cache.Tags.get(rowSourceData['entity_type'], None, refresh=True)
@@ -259,7 +262,7 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		# tags completer
 		import qshot.api.cache as api_cache
-		tags = self.cachedTags(item._sourceData_)
+		tags = self.cachedData(item._sourceData_)
 
 ##		editItem = self.eeditor.createItem()
 ##		if editItem:
@@ -299,10 +302,8 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 			self.after_delegate_setvalue(self.parent(), tags)
 
 
-class TagDelegateEditor(TagEdit):
-	pass
 
-def afterDelegateChangeTags(view, tags):
+def afterDelegateSetValue(view, tags):
 	boxes = view.topLevelWidget().current_page().sidebar.boxes
 	if 'tags' not in boxes:
 		return
@@ -317,82 +318,11 @@ def afterDelegateChangeTags(view, tags):
 		# this won't remove tags
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
-
-
-# ------------------------------------------------------------------------------
-# QGRID ENTITIES CELL (uses tagEditor)
-
-class LinkedEntitiesColumn(qshot.qgrid.columns.Column):
-	def __init__(self, *args, **kwargs):
-		self._defaults = {
-		    'datatype': 'tags',
-		    'nicename': '',
-		    'cellClass': LinkedEntitiesCell, # defined below
-		    'cellDelegateClass': LinkedEntitiesDelegate,
-		    'editable': True,
-		    'singleClick': False, # aaaahhhrrrgggghhh
-		    #'cellContextMenu': 123, # defined below,
-		    #'showMenuOnDoubleClick': None,
-		    'width': 80,
-		    'cellDelegateArgs': {
-		                'listGetter': None,
-		                'allow_custom': True,
-		                'whatsThisThing': 'Tags',
-		                'after_delegate_setvalue': LinkedEntities_afterDelegateChange,
-		                'listWidth': 80
-		            }
-		    #'copyable': False,
-		    #'progressBar': None
-		}
-		super(LinkedEntitiesColumn, self).__init__(*args, **kwargs)
-
-
-class LinkedEntitiesCell(qshot.qgrid.data.Cell):
-	"""Dont't display anything if value is zero or less"""
-	_lazy = False
-
-	def set_data(self):
-		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
-		names = [x.get('shortname') or x['code'] for x in self.value]
-		self.value_display = ', '.join(names)
-
-
-def LinkedEntities_afterDelegateChange(view, tags):
-	boxes = view.topLevelWidget().current_page().sidebar.boxes
-	if 'tags' not in boxes:
-		return
-	box = boxes['tags']
-	currentTags = box.listWidget.values
-	currentTagsLen = len(currentTags)
-	#if any([t not in currentTags for t in tags]):
-	for t in tags:
-		currentTags.append(t)
-	currentTags = sorted(set(currentTags))
-	if len(currentTags) != currentTagsLen:
-		# this won't remove tags
-		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
-
-
-class LinkedEntitiesDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def createEditor(self, parent, option, index):
-		import qshot.qgrid.editors
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
-		return self.eeditor
-
-	def setModelData(self, editor, model, index):
-		#super(TagDelegate, self).setModelData(editor, model, index)
-		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
-		import qshot.api.cache as api_cache
-		item = index.internalPointer()
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'],
-		                          refresh=True)
-		print tags
 
 
 if __name__=='__main__':
 	app = qg.QApplication([])
-	widget = MultiTagEditor(None, 'Asset')
+	widget = Dialog(None, 'Asset')
 	widget.show()
 	def cb(*x):
 		print x
