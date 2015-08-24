@@ -3,6 +3,23 @@ Manages communication between the Qshot gui and the api.
 All requests should go through here
 """
 
+
+# fetch assets on shots:
+SELECT Asset_1.id AS "Asset.id",
+       Asset_1.code AS "Asset.code",
+       Asset_1.type AS "Asset.type",
+       Shot.id AS "Shot.id",
+       Shot.code AS "Shot.code"
+FROM Shot
+LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+                 INNER JOIN Asset AS Asset_1 
+                 ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+	 ON Shot.id = x_Shot_Asset_1.Shot_id
+WHERE Shot.retired = 0
+  AND Asset_1.retired = 0
+  AND Shot.id IN (22506, 22507, 22508, 22509, 24449, 22511, 22512, 22513, 22514, 22515, 24462, 22516, 22517, 22518, 22519, 22520, 22521, 22522, 22523, 22524, 22525, 22526, 22527, 22528, 22529, 22530, 22531, 22532, 22533, 22534, 22535, 22536, 22537, 22538, 22539, 23785, 23786, 22544, 22545, 22546, 22547, 22548, 22549, 22550, 22551, 22552, 22553, 22554, 22555, 22556, 22557, 22558, 24444, 22559, 22560, 22561, 22562) 
+
+
 import time
 import qshot
 import qshot._config as CONFIG
@@ -335,3 +352,55 @@ def find_playlist(filters):
 		entries[i] = ent
 
 	return entries
+
+
+def shot_fetch_assets(shots, callback):
+	shot_ids = ','.join([str(x['id']) for x in shots])
+	tm = time.time() 
+##	query = """
+##SELECT Asset_1.id AS "Asset.id",
+##       Asset_1.code AS "Asset.code",
+##       Asset_1.type AS "Asset.type",
+##       Shot.id AS "Shot.id",
+##       Shot.code AS "Shot.code"
+##FROM Shot
+##LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+##                 INNER JOIN Asset AS Asset_1 
+##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+##	        ON Shot.id = x_Shot_Asset_1.Shot_id
+##WHERE Shot.retired = 0
+##  AND Asset_1.retired = 0
+##  AND Shot.id IN (%s) """ % shot_ids
+
+	query = """
+SELECT Asset_1.id AS "Asset.id",
+       Asset_1.code AS "Asset.code",
+       Asset_1.shortname AS "Asset.shortname",
+       Asset_1.type AS "Asset.type",
+       Shot.id AS "Shot.id"
+FROM Shot
+LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+                 INNER JOIN Asset AS Asset_1 
+                     ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+	        ON Shot.id = x_Shot_Asset_1.Shot_id
+WHERE Shot.retired = 0
+  AND Asset_1.retired = 0
+  AND Shot.id IN (%s) 
+  ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
+
+	result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+
+	assets = {}
+	for x in result:
+		assets.setdefault(x['Shot.id'], [])
+		assets[x['Shot.id']].append({
+		    'entity_type': 'Asset',
+		    'hello': 'w30ejke309',
+		    'id': x['Asset.id'],
+		    'code': x['Asset.code'],
+		    'shortname': x['Asset.shortname'],
+		    'type': x['Asset.type']})
+	print './----/-/-/-/-   ASSET QUERY', round(time.time()-tm, 3)
+	
+	callback(assets)
+

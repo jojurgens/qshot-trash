@@ -415,55 +415,21 @@ class DateCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-
-class TagCell(qshot.qgrid.data.Cell):
-	"""Dont't display anything if value is zero or less"""
-	_lazy = False
-
-	def set_data(self):
-		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
-		self.value_display = ', '.join(self.value.split('#'))
+# ------------------------------------------------------------------------------
 
 
 
-def afterDelegateChangeTags(view, tags):
-	boxes = view.topLevelWidget().current_page().sidebar.boxes
-	if 'tags' not in boxes:
-		return
-	box = boxes['tags']
-	currentTags = box.listWidget.values
-	currentTagsLen = len(currentTags)
-	#if any([t not in currentTags for t in tags]):
-	for t in tags:
-		currentTags.append(t)
-	currentTags = sorted(set(currentTags))
-	if len(currentTags) != currentTagsLen:
-		# this won't remove tags
-		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
+class SecondsCell(qshot.qgrid.data.Cell):
 
+	def setCellData(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = rowdata['seconds']
+		self.value_display = rowdata['seconds']
+		if rowdata['cut_duration']:
+			self.value_sort = '%05d' % rowdata['cut_duration']
+		else:
+			self.value_sort = 'zzzz'
+		self._cellTime = time.time()-tm
 
-class TagColumn(qshot.qgrid.columns.Column):
-	_defaults = {
-	    'datatype': 'tags',
-	    'name': 'tagstr',
-	    'nicename': 'Tags',
-	    'cellClass': TagCell, # defined below
-	    'cellDelegateClass': qshot.qgrid.delegates.TagDelegate,
-	    'editable': True,
-	    'singleClick': False, # aaaahhhrrrgggghhh
-	    #'cellContextMenu': 123, # defined below,
-	    #'showMenuOnDoubleClick': None,
-	    'width': 80,
-	    'cellDelegateArgs': {
-		            'listGetter': None,
-		            'allow_custom': True,
-		            'whatsThisThing': 'Tags',
-		            'after_delegate_setvalue': afterDelegateChangeTags,
-		            'listWidth': 80
-		        }
-	    #'copyable': False,
-	    #'progressBar': None
-	}
-	def __init__(self, *args, **kwargs):
-		super(TagColumn, self).__init__(*args, **kwargs)
 

@@ -36,7 +36,8 @@ _FILE.close()
 __version__	 = _text[0]
 __detailed_version__  = _text[1]
 __version_number__  = _text[2].split(':')[-1]
-__doc_version__  = _text[3].split(':')[-1]
+__doc_version__  = _text[2].split(':')[-1]
+__release_date__  = _text[3].split(':')[-1]
 ##except:
 ##	__version__ = '3.0'
 ##	__detailed_version__  = '3.0'

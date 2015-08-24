@@ -1124,7 +1124,15 @@ class ViewBase(DragDropMixin):
 			menu = self._setupViewContextMenu(self, 'thumbnail', itemAt=itemAt)
 			menu.exec_(globalPosition)
 			return
+
 		first = selected[0]
+		# debug use only:
+		try:
+			_first_data = selected[0]['sourcedata']['ID']
+			_first_ID = _first_data.get('ID')
+			_controller_name = self.CONTROLLER._name
+		except:
+			pass		
 
 		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
@@ -1161,8 +1169,14 @@ class ViewBase(DragDropMixin):
 					try:
 						menu = first.columnConfig.cellContextMenu(self, position,
 							                    selected, columnConfig=first.columnConfig)
-					except TypeError:
+					except TypeError as err:
 						# dont think this ever happens, actually
+						# 2015-08-24 oh yeas it does!
+						# https://rollbar.com/flipthefrog/Qshot/items/327/
+						# set some dbug vars so we can know where we are in Rollbar
+						errmess = repr(err)
+						selected_ID = selected[0]['sourcedata']['ID']
+						selected_data = selected[0]['sourcedata']['ID']
 						menu = first.columnConfig.cellContextMenu(self)
 
 

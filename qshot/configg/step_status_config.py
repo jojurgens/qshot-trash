@@ -249,6 +249,13 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
+        stratos_melky = _(
+            steps = _(
+                Asset = ('model', 'texture', 'shading', 'rig'),
+                Shot = ('anim', 'light', 'comp')),
+            status = _TASK_STATUS_KNUTSEN
+        ),
+
         odd = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),

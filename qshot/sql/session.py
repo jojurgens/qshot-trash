@@ -90,7 +90,7 @@ Yes, yes, I'm sure there's a better way
 
 """
 
-if 'qshot-dev' in __file__:
+if 0 and 'qshot-dev' in __file__:
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany

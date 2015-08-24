@@ -10,6 +10,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
+import qshot.gui.tagEditor as tagEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
@@ -45,9 +46,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('project_id',     '',          'int',      DEV,     {'hidden': True,
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
-			('assapassa',      '',          'str',      DEV,     {'hidden': not DEV,
-		                                                         'private':  not DEV,
-		                                                         'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
@@ -57,15 +55,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 			('code',          'Name',      'str',      SM,  {'wordwrap': False,
-		                                                             #'cellDelegateClass': qgrid.EntityCodeDelegate,
-		                                                             'multiEdit': False,
-		                                                             'font': {'bold': True},
-		                                                             'columnGroup': 'Main'}),
+		                                                     #'cellDelegateClass': qgrid.EntityCodeDelegate,
+		                                                     'multiEdit': False,
+		                                                     'font': {'bold': True},
+		                                                     'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     True,    {'hidden': True,
-		                                                        'private': not SM,
-		                                                        'multiEdit': False,
-		                                                        'columnGroup': 'Main'}),
+##			('old_name',     '',           'str',     True,    {'hidden': True,
+##		                                                        'private': not SM,
+##		                                                        'multiEdit': False,
+##		                                                        'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,
@@ -82,7 +80,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid.TagColumn(),
+		    tagEditor.TagColumn(),
+		    tagEditor.LinkedEntitiesColumn('assets'),
+##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
+##		                                                          'private':  not DEV,
+##		                                                          'cellClass': Assapassa,
+##		                                                          'wordwrap': True,
+##		                                                          'columnGroup': 'Main'}),
 
 
 ##		    ('tagstr',        'Tags',     'tags',      True,   {'hidden': True,
@@ -113,7 +117,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': Seconds,
+		                                                         'cellClass': qgrid.SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
@@ -633,18 +637,6 @@ class ListOfThings(qshot.qgrid.data.Cell):
 
 
 
-class Seconds(qshot.qgrid.data.Cell):
-
-	def setCellData(self):
-		tm = time.time()
-		rowdata = self._rowSourceData
-		self.value = rowdata['seconds']
-		self.value_display = rowdata['seconds']
-		if rowdata['cut_duration']:
-			self.value_sort = '%05d' % rowdata['cut_duration']
-		else:
-			self.value_sort = 'zzzz'
-		self._cellTime = time.time()-tm
 
 
 if __name__=='__main__':

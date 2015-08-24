@@ -134,17 +134,20 @@ class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 	def __init__(self, parent, item, readOnly=False):
 		super(TagEditor, self).__init__(parent, highlightDirty=False)
 		self._editing = False
+		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.minimumCompletionLength = 1
+		
+		self._fetch_bananas()
 
+	def _fetch_bananas(self):
 		# cheap shit hack
 		import qshot.api.cache as api_cache
 		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
 		                          item.sourceData_JUST_ONE()['project_id'])
 
 		self.setCompleter(DictionaryCompleter(tags, self))
-
-		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.minimumCompletionLength = 1
+		
 
 	def _onTextChanged(self, *x):
 		super(TagEditor, self)._onTextChanged(*x)
@@ -153,6 +156,9 @@ class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 	def afterSetModelData(self, index, value):
 		item = index.internalPointer() # huh?
 
+
+class AssetEditor(TagEditor):
+	pass
 
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
