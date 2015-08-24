@@ -1,6 +1,6 @@
 2.5
 2.5
-doc:2.3.9
+doc:2.5
 released:1975-01-03
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git

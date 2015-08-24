@@ -352,10 +352,10 @@ class CreateAsset(CreateEntity):
 		entities = []
 		for c in codes:
 			entities.append(
-			    api_asset.create(code=c,
-			                     #project=self.project,
-			                     #thumbnail_path = kwargs.pop('thumbnail'),
-			                     **kwargs))
+			    api_asset.create(code=c, **kwargs))
+##			                     #project=self.project,
+##			                     #thumbnail_path = kwargs.pop('thumbnail'),
+##			                     **kwargs))
 
 		self.something_dropped = False
 
@@ -695,7 +695,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 if __name__=='__main__':
 	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
-	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
-	CreateUsers.launch(dark=True, sysexit=False)
-	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
-	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
+####	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
+####	CreateUsers.launch(dark=True, sysexit=False)
+####	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
+####	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
