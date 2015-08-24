@@ -50,7 +50,7 @@ class TagEdit(_tagedit.XMultiTagEdit):
 		self.valueChanged.emit(self, TAG_SEPARATOR.join(self.tags()))
 
 	def focusOutEvent(self, event):
-		if not self._finishOnFocusOut:	
+		if not self._finishOnFocusOut:
 			print 'CANCEL FOCUS OUT'
 		else:
 			print 'FOCUS OUT'
@@ -220,8 +220,8 @@ class TagDelegateEdit(TagEdit):
 		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.minimumCompletionLength = 1
-	
-	
+
+
 
 class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 	_cachedTags = {}
@@ -231,6 +231,7 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(TagDelegate, self).__init__(parent, *args, **kwargs)
 		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
+		self.fitteBANG = None
 
 	def cachedTags(self, rowSourceData):
 		import qshot.api.cache as api_cache
@@ -255,13 +256,9 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 		#self.eeditor.setGeometry(self.rect())
 		self.eeditor.resize(r.width(),r.height())
 		self.eeditor.move(r.x(),r.y())
-##
 
 		# tags completer
 		import qshot.api.cache as api_cache
-		#project_id = self.DADDY.config_page['project']['id']
-		project_id = 409
-
 		tags = self.cachedTags(item._sourceData_)
 
 ##		editItem = self.eeditor.createItem()
@@ -272,16 +269,20 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 		completer = self._completerClass(tags, self.eeditor)
 		self.eeditor.setCompleter(completer)
 		self.eeditor.minimumCompletionLength = 1
-		print completer
 
 		self.eeditor.show()
-
-		e = self.eeditor
 		return self.eeditor
 
+
 	def setEditorData(self, editor, index):
+		item = index.internalPointer()
+
 		value = index.model().data(index, Qt.EditRole)
 		if value:
+##			print 'setEditorData', value
+##			if self.fitteBANG and self.fitteBANG == value:
+##				self.fitteBANG
+##			self.fitteBANG = value
 			self.eeditor.clear()
 			self.eeditor.setTags(value.split('#'))
 			# Always create an item so we dont type into the first tag, and typing works right away
