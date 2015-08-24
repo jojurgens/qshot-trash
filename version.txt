@@ -7,6 +7,19 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+2.3.9-g - 2015-08-24
+* Rv bugfix: Was failing when playing shots with no Versions AND cut_in/out not set
+* Added Statos Melky
+* Removed 'In Production' submenu
+* BugFix: QGrid is failing with default contextmenu. Added some debug data to see when it's called
+* BugFix: Shot.load dont fail when filters is None
+* Nuke QRead defaults to png for proxy
+* Redesigned About Qshot dialog (two tabs)
+* Avoid error when refreshing thumbnails on shot without latest_version
+* Set qshot.__release_date__ (from versions.txt)
+
+
+
 2.3.9-e - 2015-08-24
 * Nuke Qread proxy default png
 
