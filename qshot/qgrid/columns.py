@@ -151,6 +151,7 @@ class Column(DictMixin):
     """
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
+	    'code': '',
 	    'name': '',
 	    'nicename': '',
 	    'datatype': 'text',
@@ -190,35 +191,39 @@ class Column(DictMixin):
 	_defaults = {}
 
 	def __init__(self,
-	             code=None,
-	             nicename=-1,
-	             datatype=-1,
-	             editable=-1,
-	             gridConfig=None,
+	             code = None,
+	             nicename = None,
+	             datatype = None,
+	             editable = None,
+	             gridConfig = None,
 	             **kwargs):
-		args = dict((k,v) for k,v in locals().items() \
-		            if v!=-1 and k in ('code', 'nicename', 'datatype',
-		                               'editable', 'gridConfig'))
+		args =  dict((k,v) for k,v in locals().items() \
+		            if v and k in ('code', 'nicename', 'datatype',
+		                           'editable', 'gridConfig'))
 		kwargs.update(args)
 		self.gridConfig = gridConfig
 
-		if not nicename:
-			kwargs['nicename'] = self._get_nicename(code)
-
-		self.__dict__ = self._global_defaults.copy()
-		self.__dict__.update(self._defaults.copy())
-		self._CODE = code
+		slef = self.__dict__
 		for k, v in kwargs.items():
 			# cant do self.__dict__.update(kwargs), because passed callables
 			# aren't included for some reason
-			setattr(self, k, v)
+			slef[k] = v
 
-		if not self.code:
-			self.code = self.name
-		else:
-			self.name = self.code
+		for k,v in self._defaults.items():
+			if k not in slef or slef[k] is None:
+				slef[k] = v
 
-		self.niceName = kwargs.get('nicename', kwargs.get('niceName', self._get_nicename(self.code)))
+		for k,v in self._global_defaults.items():
+			if k not in slef or slef[k] is None:
+				slef[k] = v
+
+		self._CODE = self.code
+
+		self.code = self.code or self.name
+		self.name = self.code # idiot
+
+		if not self.nicename:
+			self.nicename = self._get_nicename(self.code)
 
 
 	def _get_nicename(self, name): # not touched

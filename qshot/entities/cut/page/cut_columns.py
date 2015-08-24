@@ -157,7 +157,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.do_that_thing(auditing=False)
 		named = self.columns_by_name
 
-		#named['version_latest'].niceName =
+		#named['version_latest'].nicename =
 
 		for k in 'edit_in_tc edit_out_tc edit_in edit_out'.split(' '):
 			named[k]['tooltip'] = 'Reel edit position (from Premiere)'
@@ -192,6 +192,5 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                          columnGroup = 'Tasks',
 			                                          step = step,
 			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-			task_column.niceName = ''
 			task_column.nicename = ''
 			self._columns_config.insert(i, task_column)

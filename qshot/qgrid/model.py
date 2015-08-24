@@ -1091,7 +1091,7 @@ if __name__=='__main__':
 		              lazy = False,
 		              name = 'asdfasf',
 		              app_id = ['asdfasd', 'asdfasdf'],
-		              columnConfig = [{'code': 'a', 'niceName':'A'},
+		              columnConfig = [{'code': 'a', 'nicename':'A'},
 	                                  {'code': 'b', 'nicename':'B'}],
 		              data = [{'a': 'a1', 'b': 'b1'},
 		                      {'a': 'a2', 'b': 'b2'},

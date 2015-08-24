@@ -8,6 +8,7 @@ import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+import qshot.gui.tagEditor as tagEditor
 
 import qshot.entities.version.column as version_column
 import qshot.entities.task.page.task_cell as task_cell
@@ -115,7 +116,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('takenum',       'Take num',   'int',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
 
-		    qgrid.TagColumn(),
+		    tagEditor.TagColumn(),
 		    ('exposures',      '',          'int',         False, {'hidden': False}),
 
 		    ('length_xsheet',   'Xsheet Length',   'int',  DEV, {'columnGroup': 'Editorial'}),
