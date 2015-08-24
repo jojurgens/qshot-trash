@@ -79,6 +79,7 @@ class XMultiTagItem(QListWidgetItem):
 #------------------------------------------------------------------------------
 
 class XMultiTagCreateItem(QListWidgetItem):
+    """An empty QListWidgetItem for typing into. instanced by XMultiTagEdit.createItem()"""
     def __eq__(self, other):
         return id(self) == id(other)
 
@@ -87,7 +88,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.setSizeHint(QSize(100, 18))
+        self.setSizeHint(QSize(1, 18))
 
 #------------------------------------------------------------------------------
 
@@ -245,7 +246,7 @@ class XMultiTagEdit(XListWidget):
                              XListWidget.AnyKeyPressed )
         self.setSpacing(3)
         self.setAcceptDrops(True)
-        self.clear()
+        self.clear('init')
 
         # track changes to items
         self.itemChanged.connect(self.handleTagChange)
@@ -285,11 +286,11 @@ class XMultiTagEdit(XListWidget):
         """
         return self._borderColor
 
-    def clear( self ):
+    def clear( self, called_by='' ):
         """
         Clears the items for this edit.
         """
-        self._debug('')
+        self._debug('clear - called by %s' % called_by)
         super(XMultiTagEdit, self).clear()
         self._createItem = None
 

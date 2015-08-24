@@ -20,7 +20,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('name',          '',           'str',         True, {'wordwrap': True}),
 		    ('code',          '',           'str',         True, {'hidden':True, 'wordwrap': True}),
 		    #('description',   '',           'str',         True, {'wordwrap': True}),
-		    tagEditor.TagColumn(),
+		    tagEditor.Column(),
 		    ('link_type',     '',           'str',         True, {}),
 
 		    ('length',        'Frames',    'int',      False,   {'align': 'right',

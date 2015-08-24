@@ -244,7 +244,7 @@ class ViewContextMenu(QtGui.QMenu):
 		if dataType=='tags':
 			import qshot.gui.tagEditor
 			#reload(qshot.gui.tagEditor)
-			qshot.gui.tagEditor.dotagEditDoodleDoddle(self)
+			qshot.gui.tagEditor.showDialog(self)
 		else:
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)

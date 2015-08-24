@@ -148,7 +148,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
 
-		    tagEditor.TagColumn(),
+		    tagEditor.Column(),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
