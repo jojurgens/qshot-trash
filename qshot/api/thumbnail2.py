@@ -41,11 +41,12 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		                              create_filmstrip=refresh_filmstrip,
 		                              versions = versions)
 
-		if shots_wo_versions:
-			# continue with the shots that have no versions
-			entities = shots_wo_versions
-		else:
-			return
+	if shots_wo_versions:
+		# 2015-08-24 - i THINK this was an identation error, it was under 'if versions'
+		# continue with the shots that have no versions
+		entities = shots_wo_versions
+	else:
+		return
 	entities = api.resolve(entity_type, entities)
 
 	for i, ent in enumerate(entities):
@@ -75,6 +76,9 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		# source origin is the original file; souce_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
+		if not thumb_db.get('thumbnail_origin') and not thumb_db.get('thumbnail_source'):
+			# 2015-08-24 This was failing on shots with no versions
+			continue
 		source_origin = Path(thumb_db['thumbnail_origin'])
 		source_path   = Path(thumb_db['thumbnail_source'])
 
