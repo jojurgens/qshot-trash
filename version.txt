@@ -1,11 +1,14 @@
 2.3.9
-2.3.9-f
-api:xxx
-doc:2.3.8
+2.3.9-g
+doc:2.3.9
+released:2015-08-24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.9-e - 2015-08-24
+* Nuke Qread proxy default png
 
 2.3.9-f - 2015-08-21
 * Qtray write temp bat for Nuke, use args, not a million bats

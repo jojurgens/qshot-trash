@@ -270,10 +270,10 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					        'format':  'imseq',
 						    'cut_in':  cut_in,
 					        'cut_out': cut_in + 10,
-					        #'rotate':  0,
+					        'rotate':  0,
 						    'source':  e['code'],
-					        #'audio':'',
-					        #'audio_offset_frames': 0,
+					        'audio':'',
+					        'audio_offset_frames': 0,
 						    'hello-get_playlist_from_shotlist': '34e34'
 						})
 					continue
