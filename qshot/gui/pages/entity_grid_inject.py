@@ -151,7 +151,8 @@ class GridInject(object):
 			entity[colname] = record[colname]
 			cell = row.get(colname) # cell data
 			if cell:
-				cell.inject(record[colname], self.model(), highlight=False)
+				cell.inject(record[colname], self.model(),
+				            highlight=colname in ('tagstr','assets'))
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
@@ -168,6 +169,11 @@ class GridInject(object):
 								continue
 						cell.inject(record[c], self.model(), False)
 						entity[c] = record[c]
+
+##		if colname == 'tagstr':
+##			txt = [x[colname] for x in records]
+##			text = u', '.join(txt)
+##			self.show_info_popup(text, closable=True)
 
 	def _inject_versiondata(self, row, version):
 		#import qshot.scratch
