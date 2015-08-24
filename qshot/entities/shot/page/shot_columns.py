@@ -10,6 +10,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor as tagEditor
+import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
@@ -79,8 +80,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    tagEditor.TagColumn(),
-		    tagEditor.LinkedEntitiesColumn('assets'),
+		    tagEditor.Column(),
+		    titsEditor.Column('assets'),
 ##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
 ##		                                                          'private':  not DEV,
 ##		                                                          'cellClass': Assapassa,

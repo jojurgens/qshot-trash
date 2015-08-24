@@ -116,7 +116,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('takenum',       'Take num',   'int',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
 
-		    tagEditor.TagColumn(),
+		    tagEditor.Column(),
 		    ('exposures',      '',          'int',         False, {'hidden': False}),
 
 		    ('length_xsheet',   'Xsheet Length',   'int',  DEV, {'columnGroup': 'Editorial'}),

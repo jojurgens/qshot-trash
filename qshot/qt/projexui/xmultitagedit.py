@@ -245,7 +245,7 @@ class XMultiTagEdit(XListWidget):
                              XListWidget.AnyKeyPressed )
         self.setSpacing(3)
         self.setAcceptDrops(True)
-        self.clear()
+        self.clear('init')
 
         # track changes to items
         self.itemChanged.connect(self.handleTagChange)
@@ -285,11 +285,11 @@ class XMultiTagEdit(XListWidget):
         """
         return self._borderColor
 
-    def clear( self ):
+    def clear( self, called_by='' ):
         """
         Clears the items for this edit.
         """
-        self._debug('')
+        self._debug('clear - called by %s' % called_by)
         super(XMultiTagEdit, self).clear()
         self._createItem = None
 
