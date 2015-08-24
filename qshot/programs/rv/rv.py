@@ -232,6 +232,11 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	# end take specific hack
 	playback_shots = []
 	for e in entities:
+		# debug vars
+		_entity_id = e.get('ID', e.get('id'))
+		_entity_code = e.get('code')
+		_entity_type = e['entity_type']
+		
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
 			if quicktime_TEMP_HACK:
@@ -254,22 +259,21 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 
 				if not version:
-					# 2014-09-30 - empty cuts when no version
-					# GODDAMNIT BREAKPOINT HERE
-					# breakpoint
-					# we're actually setting cut_out to cut_in+2 - what does that mean?
-					# is this ever reached?
+					# 2014-09-30 - Add empty cuts when no version - this is godamn failing
+					# 2015-08-24 - Goddamn fail
+					if cut_in is None:
+						cut_in = 0
 					playback_shots.append({
 						    '_entity': e,
 					        '_version': '',
 						    'code':    e['code'],
 					        'format':  'imseq',
 						    'cut_in':  cut_in,
-					        'cut_out': cut_in+2,
-					        'rotate':  0,
+					        'cut_out': cut_in + 10,
+					        #'rotate':  0,
 						    'source':  e['code'],
-					        'audio':'',
-					        'audio_offset_frames': 0,
+					        #'audio':'',
+					        #'audio_offset_frames': 0,
 						    'hello-get_playlist_from_shotlist': '34e34'
 						})
 					continue
