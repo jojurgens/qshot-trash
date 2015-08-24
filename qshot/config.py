@@ -181,6 +181,12 @@ default_project =  {'type': 'Feature Film',
                     'hello238': 938983,
                     'status': 'ip',
                     'id': 409}
+no_project = {'code': 'HACK SHIT',
+              'id': -1,
+              'technique': 'HACK SHIT',
+              'config': {},
+              'hello238': 'qshot.config.default_projects'}
+
 default_page = 'Help'
 
 fps = 24

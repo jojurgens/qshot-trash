@@ -971,6 +971,7 @@ class EntityPage(object):
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
+	@qshot.swallow
 	def set_url(self, filters):
 		cnf_page = self.config_page
 		if not cnf_page['is_subtab']:
