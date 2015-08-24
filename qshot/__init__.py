@@ -53,12 +53,14 @@ try:
 	__version__	 = _text[0]
 	__detailed_version__  = _text[1]
 	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = _text[3].split(':')[-1]
+	__doc_version__  = _text[2].split(':')[-1]
+	__release_date__  = _text[3].split(':')[-1]
 except:
 	__version__ = '2.3.9'
 	__detailed_version__  = '2.3.9'
 	__doc_version__ = '2.3.9'
-	__api_version__  = 25000
+	__api_version__  = 23800
+	__release_date__ = '?'
 del(_version)
 
 __packagename__ = 'Qshot'
@@ -282,6 +284,7 @@ def get_environment():
 
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = __qscripts_version__,
+	            released              = __release_date__,
 	            started               = STARTED,
 	            uptime                = (_datetime.datetime.now() - STARTED).seconds,
 	            uptime_pretty         = time_ago(STARTED, suffix=''),
@@ -308,6 +311,7 @@ def get_environment():
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
+	           'Released: {released}\n'
 	           '\n'
 	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'

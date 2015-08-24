@@ -150,7 +150,8 @@ class Grid(entity_grid_inject.GridInject):
 			CONFIG.debug['load_time_total'] = time.time()
 
 		if self.page_type == 'Shot':
-			if sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search']\
+			if not filters\
+			   or (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search'])\
 			   or filters.keys() == ['uid']:
 				#self.CONTROLLER.clear()
 				return
