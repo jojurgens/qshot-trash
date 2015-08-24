@@ -119,19 +119,19 @@ class ProjectButtonMenu(QtGui.QMenu):
 		projects1 = project_cache.active_projects
 		projects2 = project_cache.more_projects_hack
 
-		main_projects = []
+		main_projects = projects1
 		more_projects = []
 		show_last = []
-		for p in projects1:
-			if p['code'] in ('knutsen',
-			                 'amnesty_international',
-			                 'kongsberg_ics',
-			                 'odd',
-			                 'hakkebakke',
-			                 'solan2'):
-				main_projects.append(p)
-			else:
-				more_projects.append(p)
+##		for p in projects1:
+##			if p['code'] in ('knutsen',
+##			                 'amnesty_international',
+##			                 'kongsberg_ics',
+##			                 'odd',
+##			                 'hakkebakke',
+##			                 'solan2'):
+##				main_projects.append(p)
+##			else:
+##				more_projects.append(p)
 
 ##		for p in projects2:
 ##			if p['code'] in ('rulletrappen',
@@ -144,11 +144,12 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.add_project_actions(self, main_projects)
 		self.addSeparator()
 
-		submenu_in_production = QtGui.QMenu(self)
-		submenu_in_production.setTearOffEnabled(True)
-		submenu_in_production.setTitle('In Production')
-		self.addMenu(submenu_in_production)
-		self.add_project_actions(submenu_in_production, more_projects)
+		if more_projects:
+			submenu_in_production = QtGui.QMenu(self)
+			submenu_in_production.setTearOffEnabled(True)
+			submenu_in_production.setTitle('In Production')
+			self.addMenu(submenu_in_production)
+			self.add_project_actions(submenu_in_production, more_projects)
 
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
