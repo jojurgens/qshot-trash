@@ -178,7 +178,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 ##			return 'tooltip error:' + str(err)
 
 
-	def inject(self, value):
+	def inject(self, value, *swallow):
 		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
 ##		try:
 ##			self.__debug('inject version: %s %s' % (value['code'], value['id']))

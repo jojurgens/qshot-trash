@@ -49,6 +49,38 @@ class GridInject(object):
 		self.view2().selectRows(new_rows)
 
 
+	def insertRows(self, rows):
+		# This really belongs to Controller, but various issues with grid having to
+		# have loaded first and so on
+		self.__debug('')
+
+		import copy
+		rows = copy.deepcopy(rows)
+
+		if not isinstance(rows, (list,tuple)):
+			raise TypeError('39238: Expected list')
+		self._on_data_loaded(rows, inject=True,
+		                     caller='Grid.insertRows')
+		self._emit_layoutChanged()
+
+##		new_row_ids = [x['id'] for x in rows]
+##		new_row_indexes = []
+##		view = self.view2()
+##		for modelIndex in view.getIndexes():
+##			item = modelIndex.internalPointer()
+##			#print "   item.get('id')['value']", item.get('id')['value'], item
+##			if isinstance(item.get('id').get('value'), basestring):
+##				print 'Warning: id is string'
+##			itemId = item.get('id')
+##			print item.get('id').get('value')
+##			if item.get('id').get('value') in new_row_ids:
+##				new_row_indexes.append(modelIndex)
+##
+##		if new_row_indexes:
+##			view.selectRows(new_row_indexes)
+##			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+
+
 	def inject2(self, changed, load_id=None):
 		'''load_progressively inject thumbnail - ONLY INJECTS THUMBNAIL'''
 		self.__debug('inject2; %i rows' % len(changed))
@@ -91,7 +123,7 @@ class GridInject(object):
 
 	def inject_task(self, saved_tasks, step, key, value):
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(changed)))
-		task_records = []
+		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':
 				key = 'usernames'
@@ -104,7 +136,6 @@ class GridInject(object):
 				# if updating more than one row, color highlight the cells
 				for t in e['tasks']:
 					if t['id'] in saved_tasks:
-						#task_records.append([e['id'], t])
 						if key=='artist':
 							t['usernames'] = saved_tasks[t['id']]['usernames']
 						else:
@@ -130,6 +161,13 @@ class GridInject(object):
 					cell = row['task:'+step]
 					cell.inject(t, self.model())
 
+		# hakke hack - also update date column
+		if key.startswith('str'):
+			#date = 'datetime'+key[-1]
+			#hakke_date_hack.append(t[date]
+			self.inject_update_records('datetime'+key[-1], saved_tasks)
+
+
 	def inject_update_records(self, colname, records, update_others=True):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
@@ -144,30 +182,36 @@ class GridInject(object):
 			print 'WARNING 8751: Controller data mismatch'
 
 		for record in records:
-			entity = [e for e in sourceData if e['id']==record['id']][0]
-			row = self.data().find_one('id', record['id']) # WHAT THE FUCK - NOOOOOO
+			if isinstance(sourceData, list):
+				entity = [e for e in sourceData if e['id']==record['id']][0]
+			else:
+				# 2.4 refactor - sourceData is QueryResult
+				entity = [e for e in sourceData._raw if e['id']==record['id']][0]
 
-			# Inject the actual cell that was changed
-			entity[colname] = record[colname]
-			cell = row.get(colname) # cell data
-			if cell:
-				cell.inject(record[colname], self.model(), highlight=False)
+			# find row with matching id. In pivotGrid, this may actually be multiple rows
+			rows = self.data().find('id', record['id'])
+			for row in rows:
+				# Inject the actual cell that was changed
+				entity[colname] = record[colname]
+				cell = row.get(colname) # cell data
+				if cell:
+					cell.inject(record[colname], self.model(), highlight=False)
 
-			if update_others:
-				# Look for any other cells that may have changed and update those.
-				# This may happen if the record has changed in the database since
-				# it was loaded in current grid, or with auto calculated fields (eg
-				# cut_in/out>cut_length)
-				# Note that we're only highlighting the cell that was explictely
-				# altered; not those that may be updated automatically.
-				for c in self.columns().getColumnNames():
-					if c in entity and c in record\
-					   and entity[c] != record[c]:
-						cell = row.get(c) # cell data
-						if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+				if update_others:
+					# Look for any other cells that may have changed and update those.
+					# This may happen if the record has changed in the database since
+					# it was loaded in current grid, or with auto calculated fields (eg
+					# cut_in/out>cut_length)
+					# Note that we're only highlighting the cell that was explictely
+					# altered; not those that may be updated automatically.
+					for c in self.columns().getColumnNames():
+						if c in entity and c in record\
+						   and entity[c] != record[c]:
+							cell = row.get(c) # cell data
+							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
 								continue
-						cell.inject(record[c], self.model(), False)
-						entity[c] = record[c]
+							cell.inject(record[c], self.model(), False)
+							entity[c] = record[c]
 
 	def _inject_versiondata(self, row, version):
 		#import qshot.scratch
@@ -182,7 +226,8 @@ class GridInject(object):
 						cell.inject(version[k])
 		except:
 			pass
-
+			
+			
 	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
@@ -232,9 +277,70 @@ class GridInject(object):
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
-						taskcell.set_data(task)
+						taskcell.setCellData(task)
 			else:
 				cell.inject(value, self.model(), None)
 
 		self._emit_layoutChanged()
+		self.CONTROLLER.signal_injectedColumn.emit(key, data)
+		
+		
+	def inject_column_BETA_BITCH(self, key, data, load_id=None):
+		'''Applies updated data on specific columns, for example task and version
+		columns in shotlist.
+
+		Used all the time by
+		  * Shot.version_latest
+		  * Task.version_latest
+		  tasks
+		'''
+		if key not in ('version_latest','tasks'):
+			key # breakpoint
+		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
+		#id = entities_by_id.keys()[0]
+		#assert entities_by_id[id]
+		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+		#print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
+		for e in self.ENTITY_LIST2:
+			e[key] = data.get(e['id'], [])
+			row = rows_by_id[e['id']]
+			cell = rows_by_id[e['id']].get(key)
+
+			row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
+			if not row.values()[0] or isinstance(row.values()[0], basestring):
+				# todo 2.4 - why is row.values()[0] suddenly None on Asset page
+				print 'Asset 2.4 fuck'
+			if row_values[0]._rowSourceData is not e:
+				print 'data mismatch 3930'
+
+			if load_id and load_id != self.LOAD_ID:
+				print 'load_id mismatch 3930'
+
+			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
+				# grouping trouble #4934
+				version = data.get(e['id'], [])
+				cell.inject(version)
+				if CONFIG.VERSIONS_IN_SHOTLIST:
+					self._inject_versiondata(row, version)
+			elif e['entity_type'] == 'Take':
+				# THIS IS BROKEN - or is it?
+				cell.inject_take_shitbang(data.get(e['id'], []))
+			else:
+				__current_value = row.get(key)
+				value = data.get(e['id'], [])
+				row[key] = value
+
+			if key=='tasks':
+				# inject the task values into each task cell. The display_value
+				# will only be set when requested by a delegate, but we need to
+				# set the value, in order for the sorting and grouping to work
+				for task in row['tasks']:
+					taskcell = row.get('task:'+task['step'])
+					if taskcell:
+						taskcell.setCellData(task)
+
+		self._emit_layoutChanged()
+		if data == []:
+			data = {}
+			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)

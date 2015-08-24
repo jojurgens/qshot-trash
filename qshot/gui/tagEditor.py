@@ -172,8 +172,9 @@ class TagColumn(qshot.qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 		    'datatype': 'tags',
-		    'name': 'tagstr',
-		    'nicename': 'Tags',
+		    #'code': 'tagstr',
+		    #'name': 'tagstr',
+		    #'nicename': 'Tags',
 		    'cellClass': TagCell, # defined below
 		    'cellDelegateClass': TagDelegate,
 		    'editable': True,

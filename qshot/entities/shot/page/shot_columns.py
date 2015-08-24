@@ -80,8 +80,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    tagEditor.TagColumn(),
-		    tagEditor.LinkedEntitiesColumn('assets'),
+		    tagEditor.TagColumn('tagstr', 'Tags'),
+		    #tagEditor.LinkedEntitiesColumn('assets'),
 ##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
 ##		                                                          'private':  not DEV,
 ##		                                                          'cellClass': Assapassa,

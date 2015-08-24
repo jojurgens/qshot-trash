@@ -186,7 +186,7 @@ class GridLoader(object):
 		if entity_list: # redundant
 			if entity_type=='Shot' and not INSTALOAD_VERSIONS:
 				self._loadProgressively__versions(entity_list, inject=True,
-				                                  time_load=time_load)
+				                                  time_load=time_load, time_build=time_build)
 				tm = time.time()
 
 			#if not INSTALOAD_TASKS:
