@@ -20,9 +20,10 @@ import qshot.qt.projexui.xmultitagedit as _tagedit
 class TagEdit(_tagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
 
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, finishOnFocusOut=None):
 		super(TagEdit, self).__init__(parent)
 		self._defaultValue = None
+		self._finishOnFocusOut = finishOnFocusOut
 
 		self._highlightColor = qg.QColor(181, 209, 244, 30)
 		self._tagColor       = qg.QColor(181, 209, 244, 50)
@@ -47,6 +48,14 @@ class TagEdit(_tagedit.XMultiTagEdit):
 
 	def _emitValueChanged(self, *x):
 		self.valueChanged.emit(self, TAG_SEPARATOR.join(self.tags()))
+
+	def focusOutEvent(self, event):
+		if not self._finishOnFocusOut:	
+			print 'CANCEL FOCUS OUT'
+		else:
+			print 'FOCUS OUT'
+			super(TagEdit, self).focusOutEvent(event)
+
 
 
 
@@ -172,7 +181,7 @@ class TagColumn(qshot.qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 		    'datatype': 'tags',
-		    'name': 'tagstr',
+		    'code': 'tagstr',
 		    'nicename': 'Tags',
 		    'cellClass': TagCell, # defined below
 		    'cellDelegateClass': TagDelegate,
@@ -203,6 +212,95 @@ class TagCell(qshot.qgrid.data.Cell):
 		self.value_display = ', '.join(self.value.split('#'))
 
 
+
+class TagDelegateEdit(TagEdit):
+	def __init__(self, parent):
+		super(TagDelegateEdit, self).__init__(parent)
+		self._editing = False
+		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.minimumCompletionLength = 1
+	
+	
+
+class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
+	_cachedTags = {}
+	_completerClass = DictionaryCompleter
+	_editorClass = TagEdit
+
+	def __init__(self, parent, *args, **kwargs):
+		super(TagDelegate, self).__init__(parent, *args, **kwargs)
+		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
+
+	def cachedTags(self, rowSourceData):
+		import qshot.api.cache as api_cache
+		if rowSourceData['entity_type']=='Asset':
+			return api_cache.Tags.get(rowSourceData['entity_type'], None, refresh=True)
+		else:
+			return api_cache.Tags.get(rowSourceData['entity_type'],
+			                          rowSourceData['project_id'], refresh=True)
+
+
+	def createEditor(self, parent, option, index):
+		self.model = self.parent().model()
+		self.index = index
+		item = index.internalPointer()
+
+		self.eeditor = self._editorClass(parent, finishOnFocusOut=False)
+		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+#		#get, cell_coordinates relative to viewport, move widget
+		r = option.rect#.getCoords()
+		#self.eeditor.setGeometry(self.rect())
+		self.eeditor.resize(r.width(),r.height())
+		self.eeditor.move(r.x(),r.y())
+##
+
+		# tags completer
+		import qshot.api.cache as api_cache
+		#project_id = self.DADDY.config_page['project']['id']
+		project_id = 409
+
+		tags = self.cachedTags(item._sourceData_)
+
+##		editItem = self.eeditor.createItem()
+##		if editItem:
+##			self.eeditor.setCurrentItem(editItem)
+##			self.eeditor.editItem(editItem)
+
+		completer = self._completerClass(tags, self.eeditor)
+		self.eeditor.setCompleter(completer)
+		self.eeditor.minimumCompletionLength = 1
+		print completer
+
+		self.eeditor.show()
+
+		e = self.eeditor
+		return self.eeditor
+
+	def setEditorData(self, editor, index):
+		value = index.model().data(index, Qt.EditRole)
+		if value:
+			self.eeditor.clear()
+			self.eeditor.setTags(value.split('#'))
+			# Always create an item so we dont type into the first tag, and typing works right away
+		self.editItem = self.eeditor.createItem()
+		self.eeditor.setCurrentItem(self.editItem)
+		self.eeditor.editItem(self.editItem)
+		#self.eeditor.setFocus(True)
+
+	def setModelData(self, editor, model, index):
+		tags = self.eeditor.tags()
+		tagstr = u'#'.join(tags)
+		model.setData(index, tagstr, Qt.EditRole)
+		if self.after_delegate_setvalue is not None:
+			self.after_delegate_setvalue(self.parent(), tags)
+
+
+class TagDelegateEditor(TagEdit):
+	pass
+
 def afterDelegateChangeTags(view, tags):
 	boxes = view.topLevelWidget().current_page().sidebar.boxes
 	if 'tags' not in boxes:
@@ -219,7 +317,62 @@ def afterDelegateChangeTags(view, tags):
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
 
-class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
+
+# ------------------------------------------------------------------------------
+# QGRID ENTITIES CELL (uses tagEditor)
+
+class LinkedEntitiesColumn(qshot.qgrid.columns.Column):
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+		    'datatype': 'tags',
+		    'nicename': '',
+		    'cellClass': LinkedEntitiesCell, # defined below
+		    'cellDelegateClass': LinkedEntitiesDelegate,
+		    'editable': True,
+		    'singleClick': False, # aaaahhhrrrgggghhh
+		    #'cellContextMenu': 123, # defined below,
+		    #'showMenuOnDoubleClick': None,
+		    'width': 80,
+		    'cellDelegateArgs': {
+		                'listGetter': None,
+		                'allow_custom': True,
+		                'whatsThisThing': 'Tags',
+		                'after_delegate_setvalue': LinkedEntities_afterDelegateChange,
+		                'listWidth': 80
+		            }
+		    #'copyable': False,
+		    #'progressBar': None
+		}
+		super(LinkedEntitiesColumn, self).__init__(*args, **kwargs)
+
+
+class LinkedEntitiesCell(qshot.qgrid.data.Cell):
+	"""Dont't display anything if value is zero or less"""
+	_lazy = False
+
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		names = [x.get('shortname') or x['code'] for x in self.value]
+		self.value_display = ', '.join(names)
+
+
+def LinkedEntities_afterDelegateChange(view, tags):
+	boxes = view.topLevelWidget().current_page().sidebar.boxes
+	if 'tags' not in boxes:
+		return
+	box = boxes['tags']
+	currentTags = box.listWidget.values
+	currentTagsLen = len(currentTags)
+	#if any([t not in currentTags for t in tags]):
+	for t in tags:
+		currentTags.append(t)
+	currentTags = sorted(set(currentTags))
+	if len(currentTags) != currentTagsLen:
+		# this won't remove tags
+		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
+
+
+class LinkedEntitiesDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
 		import qshot.qgrid.editors
 		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
@@ -234,9 +387,6 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 		                          item.sourceData_JUST_ONE()['project_id'],
 		                          refresh=True)
 		print tags
-
-# ------------------------------------------------------------------------------
-# QGRID ENTITIES CELL (uses tagEditor)
 
 
 if __name__=='__main__':
