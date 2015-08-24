@@ -109,6 +109,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
 
+##		for c, w in self.__dict__.items():
+##			if 'pageLinkSep' in c:
+##				w.hide()
+
 	def _setup_header_contextmenus(self):
 		#self.pageLink_menus = {}
 		class ProjectMenuHackbang(misc.ProjectButtonMenu):
@@ -485,12 +489,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _hide_stuff(self):
-		self.pageLink_Home.hide()
-		self.pageLinkSep_Home.hide()
-		self.pageLink_Take.hide()
-		self.pageLinkSep_Take.hide()
-		self.pageLink_Task.hide()
-		self.pageLinkSep_Task.hide()
+		for c in ('pageLink_Home', 'pageLinkSep_Home', 'pageLink_Take', 'pageLinkSep_Take',
+		          'pageLink_Task', 'pageLinkSep_Task'):
+			if c in self.__dict__:
+				self.__dict__[c].hide()
 
 ##		if self.confing_page['projectname'] not in ('knutsen','solan2'):
 ##			self.pageLink_Cut.hide() # 2.37 CutPage
