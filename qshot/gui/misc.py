@@ -909,12 +909,60 @@ def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 
 
 def show_about_qshot(parent):
+
+	class AboutDialog(QtGui.QDialog):
+		def __init__(self, parent):
+			super(AboutDialog, self).__init__(parent)
+			self.setWindowTitle("Message")
+			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
+			self.horizontalLayout_2 = QtGui.QHBoxLayout()
+	
+			self.tabWidget = QtGui.QTabWidget(self)
+			self.tab1 = QtGui.QWidget()
+			self.horizontalLayout_3 = QtGui.QHBoxLayout(self.tab1)
+	
+			self.plainTextEdit1 = QtGui.QPlainTextEdit(self.tab1)
+			self.plainTextEdit1.setFrameShape(QtGui.QFrame.NoFrame)
+			self.plainTextEdit1.setReadOnly(True)
+	
+			self.horizontalLayout_3.addWidget(self.plainTextEdit1)
+			self.tabWidget.addTab(self.tab1, 'Environment')
+	
+			self.tab2 = QtGui.QWidget()
+			self.horizontalLayout_4 = QtGui.QHBoxLayout(self.tab2)
+			self.plainTextEdit2 = QtGui.QPlainTextEdit(self.tab2)
+			self.plainTextEdit2.setFrameShape(QtGui.QFrame.NoFrame)
+	
+			self.horizontalLayout_4.addWidget(self.plainTextEdit2)
+			self.tabWidget.addTab(self.tab2, 'Release Log')
+			self.horizontalLayout_2.addWidget(self.tabWidget)
+			self.verticalLayout_2.addLayout(self.horizontalLayout_2)
+			self.horizontalLayout = QtGui.QHBoxLayout()
+	
+			spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+			self.horizontalLayout.addItem(spacerItem)
+			self.okButton = QtGui.QPushButton(self)
+	
+			self.horizontalLayout.addWidget(self.okButton)
+			self.verticalLayout_2.addLayout(self.horizontalLayout)
+			self.okButton.setText('ok')
+			self.okButton.clicked.connect(self.close)
+	
+		def resizeEvent(self, event):
+			super(AboutDialog, self).resizeEvent(event)
+			print self.width(), self.height()
+
 	message = qshot.get_environment()['text']
 	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
-	message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
-	dialog = Message(parent, 'Environment', message)
+	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
+	dialog = AboutDialog(parent)
+	dialog.plainTextEdit1.setPlainText(message)
+	dialog.plainTextEdit1.setStyleSheet('font: 9pt "courier";')
+	dialog.plainTextEdit2.setPlainText(release_log)
+	dialog.plainTextEdit2.setStyleSheet('font: 9pt "courier";')
 	dialog.resize(1000, 646)
-	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
+	dialog.plainTextEdit1.setStyleSheet('font: 9pt "courier";')
 	dialog.show()
 
 
