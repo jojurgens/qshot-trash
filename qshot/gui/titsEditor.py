@@ -55,7 +55,10 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 	SHOT.assets = ASSETS
 	m.Shot.commit()
 	print 'SAVE ASSETS', round(time.time()-tm, 3)
-	after_save(shot_id, assets)
+	#after_save(shot_id, assets)
+	parent.GRID.inject_column('assets', 
+	                          {shot_id: [x.extract() for x in SHOT.assets]},
+	                          highlight = True)
 	return created_assets, SHOT.assets
 
 def after_save(shot_id, assets):

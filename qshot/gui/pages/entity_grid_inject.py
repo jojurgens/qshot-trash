@@ -140,7 +140,7 @@ class GridInject(object):
 		self.__debug('inject_update_records: %s %s' % (colname, len(records)))
 		sourceData = self.CONTROLLER.sourceData()
 		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
-			fuck_this = self.ENTITY_LIST2, sourceData
+			_debug = self.ENTITY_LIST2, sourceData
 			print 'WARNING 8751: Controller data mismatch'
 
 		for record in records:
@@ -189,7 +189,7 @@ class GridInject(object):
 		except:
 			pass
 
-	def inject_column(self, key, data, load_id=None):
+	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
 
@@ -202,7 +202,6 @@ class GridInject(object):
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
 		if key not in ('version_latest','tasks'):
 			key # breakpoint
-
 		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
 		for ent in self.ENTITY_LIST2:
@@ -240,7 +239,7 @@ class GridInject(object):
 					if taskcell:
 						taskcell.set_data(task)
 			else:
-				cell.inject(value, self.model(), None)
+				cell.inject(value, self.model(), highlight)
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
