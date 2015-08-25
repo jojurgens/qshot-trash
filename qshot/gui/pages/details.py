@@ -19,6 +19,7 @@ import qshot.gui.pages.details_scratch as scratch
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
+LAYERS_TO_SHOOT = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 DETAILS_CONFIG_DEFAULTS = {
@@ -1188,7 +1189,8 @@ class Form(_FormBase):
 		# 545454231
 
 		self.shotGroup.setText(sourcedata[0])
-		self.gui.layers_to_shoot.load(ent['id'])
+		if LAYERS_TO_SHOOT:
+			self.gui.layers_to_shoot.load(ent['id'])
 
 ##		brk = sourcedata[0]['sm_breakdown_status']
 ##		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')

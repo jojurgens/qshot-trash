@@ -804,6 +804,14 @@ class EntityPage(object):
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self._command_delegator(*x))
+		if qshot.USERNAME=='jo':	
+			try:	
+				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>' 
+				                   % (str(self).split(' ')[-1][:-1], 
+				                      str(self.GRID).split(' ')[-1][:-1], 
+				                      str(self.CONTROLLER.VIEW).split(' ')[-1][:-1]))
+			except:
+				pass
 		return toolbar
 
 
