@@ -195,7 +195,9 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	raise TypeError('qthelpers.getValue(): Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 
-
+def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
+	setValue(widget, value, blockSignals, useSetValueMethod)
+	
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
 	if hasattr(widget, 'setValue') \
