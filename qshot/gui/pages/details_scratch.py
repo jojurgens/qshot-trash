@@ -132,6 +132,14 @@ def save_assets(self, widget, key, value):
 		# Add assets that were created to completers
 		self.form._setup_completers(refresh=True)
 
+	if hasattr(widget, 'createItem'):
+		editItem = widget.createItem()
+		if editItem:
+			widget.setFocus(True)
+			widget.setCurrentItem(editItem)
+			widget.editItem(editItem)
+			print 'TAGED focus'
+
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
 	if self.setting_initial_values:
@@ -139,7 +147,7 @@ def save(self, widget, key, value):
 	LOG(key)
 	self.setCursor(Qt.BusyCursor)
 
-	if key in ('sm_puppet', 'sm_prop_anim', 'f_location') and value:
+	if key in ('sm_puppet', 'sm_prop_anim', 'f_location'):# and value:
 		save_assets(self, widget, key, value)
 		self.setCursor(Qt.ArrowCursor)
 		return

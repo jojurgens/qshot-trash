@@ -633,7 +633,7 @@ class _FormBase(object):
 
 		for name, widget in editWidgets.items():
 			self.set_widget_value(name, widget, sourcedata)
-			
+
 		scratch.setValue_assetBoxes(self, sourcedata)
 
 		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
@@ -1125,8 +1125,10 @@ class Form(_FormBase):
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS, self.DADDY)
-		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS, self.DADDY)
+		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
+			                                     self.DADDY, minimumWidth=200)
+		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
+		                                  self.DADDY, minimumWidth=70)
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
@@ -1257,21 +1259,7 @@ class Form(_FormBase):
 		else:
 			name = widget.whatsThis()
 
-		text = self.gui.f_sm_puppet.toPlainText()
-		field = self.gui.f_sm_puppet
-
-		tc = field.textCursor()
-		if name in ('no hat', 'no backpack'):
-			tc.insertText(' '+name)
-		else:
-			tc.movePosition(QtGui.QTextCursor.End)
-			if text:
-				tc.insertText('\n' + name)
-			else:
-				tc.insertText(name)
-			field.setTextCursor(tc)
-
-		field.setFocus()
+		self.gui.f_sm_puppet.addTag(name)
 
 	if COPY_SOLAN_DATA_BUTTON:
 		def _copy_solan_data(self, *x):

@@ -19,7 +19,7 @@ dingdoing
 PROPS = [w for w in PROPS if w]
 
 for a in ASSETS:
-	if a['code'] not in PROPS and a['type'].lower()=='prop':
+	if a['code'] not in PROPS and 'prop' in a['type'].lower()=='prop':
 		PROPS.append(a['code'])
 
 NOTE = '''Dept: Anim

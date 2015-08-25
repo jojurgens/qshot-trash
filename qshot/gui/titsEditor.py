@@ -44,9 +44,6 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 			ass.add_to_session()
 		Asset.commit()
 		created_assets = True
-		# after save
-
-		#return False, False
 
 	#shot_id = int(self.gui.f_id.text())
 	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
@@ -59,7 +56,7 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 	parent.GRID.inject_column('assets',
 	                          {shot_id: [x.extract() for x in SHOT.assets]},
 	                          highlight = True)
-	return created_assets, SHOT.assets
+	return True, created_assets
 
 def after_save(shot_id, assets):
 	shot_id

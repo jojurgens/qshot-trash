@@ -8,17 +8,28 @@ import qshot.qt.projexui.xmultitagedit as xmultitagedit
 #CONFIG.tag_separator = '#'
 
 class DictionaryCompleter(qg.QCompleter):
-	def __init__(self, words, parent, entity_type=None, project_id=None):
+	def __init__(self, words, parent, entity_type=None, project_id=None, minimumWidth=None):
 		self._entity_type = entity_type
 		self._project_id = project_id
 		words = words or self.cachedData()
 		qg.QCompleter.__init__(self, words, parent)
 		self.setCaseSensitivity(Qt.CaseInsensitive)
-		self.popup().setMinimumWidth(100)
+		if minimumWidth:
+			self.popup().setMinimumWidth(minimumWidth)
 
 	def cachedData(self):
 		return api_cache.Tags.get(self._entity_type,
 	                              self._project_id, refresh=True)
+
+	def complete(self, *args):
+		print 'COMPLETE', args
+		super(DictionaryCompleter, self).complete(*args)
+
+##	def popup(self):
+##		pip = super(DictionaryCompleter, self).popup()
+##		return pip
+
+
 ##	def cachedData(self, rowSourceData):
 ##		import qshot.api.cache as api_cache
 ##		if rowSourceData['entity_type']=='Asset':
@@ -51,9 +62,10 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
 		self.setPalette(palette)
 
-	def setCompleter(self, words, entity_type='', completerclass=None):
+	def setCompleter(self, words, entity_type='',
+	                 completerclass=None, minimumWidth=None):
 		completerclass = completerclass or DictionaryCompleter
-		completer = completerclass(words, self, entity_type)
+		completer = completerclass(words, self, entity_type, minimumWidth=minimumWidth)
 		super(Editor, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):
