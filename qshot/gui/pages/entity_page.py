@@ -1693,13 +1693,6 @@ class EntityPage(object):
 			reload(build_reel)
 			build_reel.build_reel(self.ENTITY_LIST2)
 
-		elif what=='rename_shots':
-			import qshot.gui.pages.details_scratch as details_scratch
-			details_scratch.rename_shots(self)
-		elif what=='move_shots':
-			import qshot.gui.pages.details_scratch as details_scratch
-			details_scratch.move_shots(self)
-
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
 

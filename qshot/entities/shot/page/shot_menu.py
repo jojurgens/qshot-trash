@@ -66,15 +66,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		editMenu.addSeparator()
 		makeAction(editMenu, "Delete Shot", self.retire, qicons2.actions.kill)
 
-##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
-##				qth.makeAction(self, 'Move Shots',
-##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
-##			                   qicons.view.stack_123.getQIcon())
-##				qth.makeAction(self, 'Rename Shots',
-##			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
-##			                   qicons.view.stack_123.getQIcon())
-
-
 
 	def setup_version_actions(self):
 		xmenu = QtGui.QMenu(self)
