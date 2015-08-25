@@ -922,7 +922,7 @@ QPushButton::menu-indicator {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-61</y>
+               <y>0</y>
                <width>599</width>
                <height>719</height>
               </rect>
@@ -1222,6 +1222,9 @@ p, li { white-space: pre-wrap; }
                       </item>
                       <item>
                        <widget class="QFrame" name="box_layers">
+                        <property name="enabled">
+                         <bool>false</bool>
+                        </property>
                         <property name="styleSheet">
                          <string notr="true">background-color: rgb(70, 70, 70);</string>
                         </property>
@@ -1402,11 +1405,17 @@ p, li { white-space: pre-wrap; }
                         </layout>
                        </item>
                        <item>
-                        <widget class="AssetTextWidget" name="f_sm_puppet">
+                        <widget class="TagWidget" name="f_sm_puppet">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
                            <height>71</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>87</height>
                           </size>
                          </property>
                          <property name="font">
@@ -1415,30 +1424,8 @@ p, li { white-space: pre-wrap; }
                            <pointsize>8</pointsize>
                           </font>
                          </property>
-                         <property name="focusPolicy">
-                          <enum>Qt::StrongFocus</enum>
-                         </property>
-                         <property name="toolTip">
-                          <string/>
-                         </property>
-                         <property name="statusTip">
-                          <string>Alt+P - List of puppets and puppet properties. - This will be converted into a proper list of Assets.</string>
-                         </property>
                          <property name="styleSheet">
                           <string notr="true">background-color: rgb(57, 57, 57);</string>
-                         </property>
-                         <property name="tabChangesFocus">
-                          <bool>false</bool>
-                         </property>
-                         <property name="html">
-                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_puppet (Alt+P)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                         </property>
-                         <property name="acceptRichText">
-                          <bool>false</bool>
                          </property>
                         </widget>
                        </item>
@@ -1689,31 +1676,30 @@ p, li { white-space: pre-wrap; }
                             </widget>
                            </item>
                            <item>
-                            <widget class="AssetTextWidget" name="f_sm_prop_anim">
+                            <widget class="TagWidget" name="f_sm_prop_anim">
+                             <property name="minimumSize">
+                              <size>
+                               <width>110</width>
+                               <height>71</height>
+                              </size>
+                             </property>
+                             <property name="maximumSize">
+                              <size>
+                               <width>16777215</width>
+                               <height>16777215</height>
+                              </size>
+                             </property>
                              <property name="font">
                               <font>
                                <family>MS Shell Dlg 2</family>
                                <pointsize>8</pointsize>
                               </font>
                              </property>
-                             <property name="focusPolicy">
-                              <enum>Qt::StrongFocus</enum>
-                             </property>
-                             <property name="statusTip">
-                              <string>Alt+O - General props</string>
-                             </property>
                              <property name="styleSheet">
                               <string notr="true">background-color: rgb(57, 57, 57);</string>
                              </property>
-                             <property name="tabChangesFocus">
-                              <bool>false</bool>
-                             </property>
-                             <property name="html">
-                              <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_prop_anim (Alt+O)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                             <property name="horizontalScrollBarPolicy">
+                              <enum>Qt::ScrollBarAlwaysOff</enum>
                              </property>
                             </widget>
                            </item>
@@ -3280,11 +3266,6 @@ QPushButton::pressed {
    <header location="global">qshot.gui.pages.details_widgets</header>
   </customwidget>
   <customwidget>
-   <class>AssetTextWidget</class>
-   <extends>QTextEdit</extends>
-   <header location="global">qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
    <header>qshot.gui.pages.details_widgets</header>
@@ -3316,10 +3297,8 @@ QPushButton::pressed {
   <tabstop>f_sm_notes</tabstop>
   <tabstop>f_sm_anim</tabstop>
   <tabstop>layers_to_shoot</tabstop>
-  <tabstop>f_sm_puppet</tabstop>
   <tabstop>f_sm_rig</tabstop>
   <tabstop>f_sm_set</tabstop>
-  <tabstop>f_sm_prop_anim</tabstop>
   <tabstop>f_sm_camera</tabstop>
   <tabstop>f_time_of_day</tabstop>
   <tabstop>f_sm_moco</tabstop>

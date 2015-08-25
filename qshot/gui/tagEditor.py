@@ -30,19 +30,20 @@ class DictionaryCompleter(qg.QCompleter):
 class Editor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
 
-	def __init__(self, parent=None, finishOnFocusOut=None):
+	def __init__(self, parent, entity_type=''):
 		super(Editor, self).__init__(parent)
 		self._defaultValue = None
-		self._finishOnFocusOut = finishOnFocusOut
+		self.entity_type = entity_type
 
-		self._highlightColor = qg.QColor(181, 209, 244, 30)
-		self._tagColor       = qg.QColor(181, 209, 244, 50)
-		self._borderColor    = qg.QColor(150, 178, 213)
+##		self._highlightColor = qg.QColor(181, 209, 244, 30)
+##		self._tagColor       = qg.QColor(181, 209, 244, 50)
+##		self._borderColor    = qg.QColor(150, 178, 213)
 
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 
-		self.setCompleter()
+		if entity_type:
+			self.setCompleter(None, entity_type)
 		self.minimumCompletionLength = 1
 
 		from qshot.qt.QtGui import QBrush, QPalette, QColor
@@ -50,9 +51,9 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
 		self.setPalette(palette)
 
-	def setCompleter(self, completer=None):
-		completer = completer or DictionaryCompleter
-		completer = completer(None, self)
+	def setCompleter(self, words, entity_type='', completerclass=None):
+		completerclass = completerclass or DictionaryCompleter
+		completer = completerclass(words, self, entity_type)
 		super(Editor, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):

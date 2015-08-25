@@ -632,6 +632,8 @@ class _FormBase(object):
 
 		for name, widget in editWidgets.items():
 			self.set_widget_value(name, widget, sourcedata)
+			
+		scratch.setValue_assetBoxes(self, sourcedata)
 
 		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
 		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
@@ -647,7 +649,8 @@ class _FormBase(object):
 
 	def set_widget_value(self, name, widget, rows):
 		if name in ('task_shoot_start','_dialogueYes', '_dialogueNo',
-		            '_dialogueUnknown','sm_breakdown_status'):
+		            '_dialogueUnknown','sm_breakdown_status',
+		            'sm_puppet', 'sm_prop_anim', 'location'):
 			return
 
 		value = rows[0][name]
@@ -1113,18 +1116,21 @@ class Form(_FormBase):
 		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
-		self.gui.f_sm_notes.setCompleter(
-		              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
-		self.gui.f_sm_passes.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
-		self.gui.f_sm_prop_anim.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-		self.gui.f_sm_puppet.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
-		self.gui.f_sm_moco.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
-		self.gui.f_sm_rig.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
+##		self.gui.f_sm_notes.setCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY)
+##		#              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
+##		self.gui.f_sm_passes.setCompleter(self.pconfig.PASSES
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
+##		self.gui.f_sm_prop_anim.setCompleter(
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
+		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS, self.DADDY)
+		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS, self.DADDY)
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
+##		self.gui.f_sm_moco.setCompleter(
+##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
+##		self.gui.f_sm_rig.setCompleter(
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
+
+		self.gui.f_tagstr.setCompleter(None,  'Shot')
 
 
 

@@ -218,10 +218,21 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
+def setValue_assetBoxes(self, sourcedata):	
+	assets = sourcedata[0].get('assets', [])
+	assets = dict((typ, [x['code'] for x in assets if x['type'].lower()==typ])
+	              for typ in ('char','prop','set'))
+	self.gui.f_sm_puppet.setValue(assets['char'])
+	self.gui.f_sm_prop_anim.setValue(assets['prop'])
+	if assets['set']:
+		qth.setValue2(self.gui.f_location, assets['set'][0])
+	else:
+		qth.setValue2(self.gui.f_location, '')
 
 
 
-def load_shitbang(self, data):
+def load_shitbang(self, data):	
+	raise Exception('load_shitbang')
 	if not self.isVisible():
 		return
 	daddy_filters = self.parent_page.get_filters('load_shitbang')
