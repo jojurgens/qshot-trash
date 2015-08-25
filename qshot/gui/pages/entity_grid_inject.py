@@ -130,7 +130,7 @@ class GridInject(object):
 					cell = row['task:'+step]
 					cell.inject(t, self.model())
 
-	def inject_update_records(self, colname, records, update_others=True):
+	def inject_update_records(self, colname, records, update_others=True, highlight=False):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
@@ -152,7 +152,7 @@ class GridInject(object):
 			cell = row.get(colname) # cell data
 			if cell:
 				cell.inject(record[colname], self.model(),
-				            highlight=colname in ('tagstr','assets'))
+				            highlight=highlight)
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
@@ -189,6 +189,16 @@ class GridInject(object):
 		except:
 			pass
 
+##	def get_shackalalcka(self, id):
+##		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
+##		if id not in data.keys():
+##			return None, None, None, None
+##			value = data.get(ent['id'], [])
+##			#ent[key]= data.get(ent['id'], [])
+##			row     = rows_by_id[ent['id']]
+##			cell    = row.get(key)
+
+
 	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
@@ -205,10 +215,13 @@ class GridInject(object):
 		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
 		for ent in self.ENTITY_LIST2:
-			value = data.get(ent['id'], [])
-			ent[key]= data.get(ent['id'], [])
-			row     = rows_by_id[ent['id']]
-			cell    = rows_by_id[ent['id']].get(key)
+			ID = ent['id']
+			if ID not in data.keys():
+				continue
+			value = data.get(ID, [])
+			row     = rows_by_id[ID]
+			cell    = row.get(key)
+			ent[key]= data.get(ID)
 
 			if row.values()[0]._rowSourceData is not ent:
 				print 'data mismatch 3930' # breakpoint 2015-08-21
@@ -218,22 +231,24 @@ class GridInject(object):
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
-				version = data.get(ent['id'], [])
+				version = data.get(ID, [])
 				cell.inject(version)
 				if CONFIG.VERSIONS_IN_SHOTLIST:
 					self._inject_versiondata(row, version)
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(ent['id'], []))
-			else:
-				__current_value = row.get(key)
-				value = data.get(ent['id'], [])
-				row[key] = value
+				cell.inject_take_shitbang(data.get(ID, []))
+# should we just disable this? it cocks up assets
+##			else:
+##				__current_value = row.get(key)
+##				value = data.get(ID, [])
+##				row[key] = value
 
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
+				row['tasks'] = value
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:

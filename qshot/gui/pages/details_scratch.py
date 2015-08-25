@@ -66,7 +66,7 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
-def setValue_assetBoxes(self, sourcedata):	
+def setValue_assetBoxes(self, sourcedata):
 	assets = sourcedata[0].get('assets', [])
 	assets = dict((typ, [x['code'] for x in assets if x['type'].lower()==typ])
 	              for typ in ('char','prop','set'))
@@ -79,7 +79,7 @@ def setValue_assetBoxes(self, sourcedata):
 
 
 
-def load_shitbang(self, data):	
+def load_shitbang(self, data):
 	raise Exception('load_shitbang')
 	if not self.isVisible():
 		return
@@ -104,8 +104,8 @@ def load_shitbang(self, data):
 
 def save_assets(self, widget, key, value):
 	import qshot.gui.titsEditor as tits
-	
-	# Need to pass all assets to save function, so gather\em up
+
+	# Need to pass all assets to save function, so gather'em up
 	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
 	assets.append(self.gui.f_location.currentText())
 	assets = [x for x in assets if x]
@@ -113,22 +113,22 @@ def save_assets(self, widget, key, value):
 	# if user entered a NEW name into the box, we need to create an asset of
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
-	              'sm_prop_anim': 'Prop', 
+	              'sm_prop_anim': 'Prop',
 	              'f_location': 'Set'}[key]
 
 	# Do save (and create new assest if user wants to)
-	saved, created_new = tits.save(self, 
+	saved, created_new = tits.save(self,
 	                               project_id = self.config_page['project']['id'],
-	                               shot_id = int(self.gui.f_id.text()), 
+	                               shot_id = int(self.gui.f_id.text()),
 	                               assets = assets,
 	                               asset_type=asset_type)
 	if not saved:
-		# Restore value 
+		# Restore value
 		self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
 		return
 
-	if created_new:	
+	if created_new:
 		# Add assets that were created to completers
 		self.form._setup_completers(refresh=True)
 
@@ -151,7 +151,7 @@ def save(self, widget, key, value):
 	                              'entity_type': 'Shot',
 	                              'id': int(self.gui.f_id.text())},
 	                          value = value,
-	                          bugfixwhore = None)
+	                          highlight = True)
 	name = ''
 	cnf = self.pconfig
 	config = cnf.CONFIG.get('f_'+key, cnf.CONFIG.get('vfx_'+key))

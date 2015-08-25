@@ -1,6 +1,6 @@
 import time
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
-import qshot.sql.model as m	
+import qshot.sql.model as m
 import qshot.api.cache as api_cache
 import qshot.qgrid.data
 import qshot.qgrid.columns
@@ -25,7 +25,7 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 	if missing:
 		if not auto_create:
 			raise qshot.DatabaseError('Unknown asset(s): %s'+missing)
-		
+
 		if parent:
 			misssing_strs = ["'%s'" % x for x in missing]
 			message = ("No asset named %s exists. Do you want to create %s now?"
@@ -36,7 +36,7 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 		if reply == qg.QMessageBox.Cancel:
 			return None, False
 
-		#from qshot.gui.create_entities import CreateAsset			
+		#from qshot.gui.create_entities import CreateAsset
 		from qshot.sql.model import Asset, Project
 		project = Project.find_one(Project.id==project_id)
 		for code in missing:
@@ -46,7 +46,7 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 		created_assets = True
 		# after save
 
-		return False, False
+		#return False, False
 
 	#shot_id = int(self.gui.f_id.text())
 	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
@@ -56,7 +56,7 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 	m.Shot.commit()
 	print 'SAVE ASSETS', round(time.time()-tm, 3)
 	#after_save(shot_id, assets)
-	parent.GRID.inject_column('assets', 
+	parent.GRID.inject_column('assets',
 	                          {shot_id: [x.extract() for x in SHOT.assets]},
 	                          highlight = True)
 	return created_assets, SHOT.assets
