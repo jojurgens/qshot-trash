@@ -1114,9 +1114,7 @@ class Form(_FormBase):
 			puppet_names.extend(pu.split(' '))
 
 		self.gui.f_sm_notes.setCompleter(
-		        details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS,
-		                                            self.DADDY))
-
+		              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_passes.setCompleter(
 	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(
@@ -1127,15 +1125,6 @@ class Form(_FormBase):
 	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
 		self.gui.f_sm_rig.setCompleter(
 	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
-
-		# tags completer
-		import qshot.api.cache as api_cache
-		project_id = self.DADDY.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
-
-##		self.gui.f_tagstr.setCompleter(
-##	                  details_widgets.DictionaryCompleter(tags, self.DADDY))
-##		self.gui.f_tagstr.minimumCompletionLength = 1
 
 
 

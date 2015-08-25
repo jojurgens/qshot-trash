@@ -1,21 +1,31 @@
-"""
-This uses projexui.xmultitagedit, and is used by Delegate
-"""
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
-
-import qshot.icons2 as qicons
-import qshot.gui.pages.details_widgets as details_widgets
+import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.qgrid.delegates
-TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
+#CONFIG.tag_separator = '#'
 
 class DictionaryCompleter(qg.QCompleter):
-	def __init__(self, words, parent):
+	def __init__(self, words, parent, entity_type=None, project_id=None):
+		self._entity_type = entity_type
+		self._project_id = project_id
+		words = words or self.cachedData()
 		qg.QCompleter.__init__(self, words, parent)
 		self.setCaseSensitivity(Qt.CaseInsensitive)
+		self.popup().setMinimumWidth(100)
+
+	def cachedData(self):
+		return api_cache.Tags.get(self._entity_type,
+	                              self._project_id, refresh=True)
+##	def cachedData(self, rowSourceData):
+##		import qshot.api.cache as api_cache
+##		if rowSourceData['entity_type']=='Asset':
+##			return api_cache.Tags.get(rowSourceData['entity_type'], None)
+##		else:
+##			return api_cache.Tags.get(rowSourceData['entity_type'],
+##			                          rowSourceData['project_id'])
 
 class Editor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
@@ -32,10 +42,18 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 
+		self.setCompleter()
+		self.minimumCompletionLength = 1
+
 		from qshot.qt.QtGui import QBrush, QPalette, QColor
 		palette = self.palette()
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
 		self.setPalette(palette)
+
+	def setCompleter(self, completer=None):
+		completer = completer or DictionaryCompleter
+		completer = completer(None, self)
+		super(Editor, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):
 		self._defaultValue = value
@@ -43,19 +61,21 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		if not value:
 			return
 		if isinstance(value, basestring):
-			value = value.split(TAG_SEPARATOR)
+			value = value.split(CONFIG.tag_separator)
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
-		self.valueChanged.emit(self, TAG_SEPARATOR.join(self.tags()))
+		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
+	"""
 	def focusOutEvent(self, event):
 		if not self._finishOnFocusOut:
 			print 'CANCEL FOCUS OUT'
 		else:
 			print 'FOCUS OUT'
 			super(Editor, self).focusOutEvent(event)
-
+	"""
+TagEditor = Editor
 
 
 
@@ -103,19 +123,13 @@ class Dialog(qg.QDialog):
 		self.f_replace.setText("Replace")
 		self.f_remove.setText("Remove")
 
-		self.setCompleter()
+		self.tagEdit.setCompleter()
 
-	def setCompleter(self):
-		completer = DictionaryCompleter(self.cachedData(), self)
-		self.tagEdit.setCompleter(completer)
-		#self.tagEdit.minimumCompletionLength = 1
+##	def setCompleter(self):
+##		completer = DictionaryCompleter(self.cachedData(), self)
+##		self.tagEdit.setCompleter(completer)
+##		#self.tagEdit.minimumCompletionLength = 1
 
-	def cachedData(self):
-		if self._entity_type=='Asset':
-			return api_cache.Tags.get('Asset', None, refresh=True)
-		else:
-			return api_cache.Tags.get(self._entity_type,
-			                          self._project_id, refresh=True)
 
 	def accept(self, *x):
 		for k in ('f_add', 'f_replace', 'f_remove'):
@@ -197,7 +211,7 @@ class Column(qshot.qgrid.columns.Column):
 		                'listGetter': None,
 		                'allow_custom': True,
 		                'whatsThisThing': 'Tags',
-		                'after_delegate_setvalue': afterDelegateSetValue,
+		                'after_delegate_setvalue': AfterSave,
 		                'listWidth': 80
 		            }
 		    #'copyable': False,
@@ -228,7 +242,7 @@ class Cell(qshot.qgrid.data.Cell):
 
 class Delegate(qshot.qgrid.delegates.BaseDelegate):
 	_cachedTags = {}
-	_completerClass = DictionaryCompleter
+	#_completerClass = DictionaryCompleter
 	_editorClass = Editor
 
 	def __init__(self, parent, *args, **kwargs):
@@ -236,21 +250,13 @@ class Delegate(qshot.qgrid.delegates.BaseDelegate):
 		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
 		self.fitteBANG = None
 
-	def cachedData(self, rowSourceData):
-		import qshot.api.cache as api_cache
-		if rowSourceData['entity_type']=='Asset':
-			return api_cache.Tags.get(rowSourceData['entity_type'], None, refresh=True)
-		else:
-			return api_cache.Tags.get(rowSourceData['entity_type'],
-			                          rowSourceData['project_id'], refresh=True)
-
 
 	def createEditor(self, parent, option, index):
 		self.model = self.parent().model()
 		self.index = index
 		item = index.internalPointer()
 
-		self.eeditor = self._editorClass(parent, finishOnFocusOut=False)
+		self.eeditor = self._editorClass(parent)
 		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
@@ -260,18 +266,14 @@ class Delegate(qshot.qgrid.delegates.BaseDelegate):
 		self.eeditor.resize(r.width(),r.height())
 		self.eeditor.move(r.x(),r.y())
 
-		# tags completer
-		import qshot.api.cache as api_cache
-		tags = self.cachedData(item._sourceData_)
+##		# tags completer
+##		import qshot.api.cache as api_cache
+##		tags = self.cachedData(item._sourceData_)
 
 ##		editItem = self.eeditor.createItem()
 ##		if editItem:
 ##			self.eeditor.setCurrentItem(editItem)
 ##			self.eeditor.editItem(editItem)
-
-		completer = self._completerClass(tags, self.eeditor)
-		self.eeditor.setCompleter(completer)
-		self.eeditor.minimumCompletionLength = 1
 
 		self.eeditor.show()
 		return self.eeditor
@@ -302,22 +304,44 @@ class Delegate(qshot.qgrid.delegates.BaseDelegate):
 			self.after_delegate_setvalue(self.parent(), tags)
 
 
+class AfterSave(object):
+	def __init__(self, view, tags):
+		self.view = view
+		self.tags = tags
+		self.refreshFilterBox()
+		self.refreshCache()
 
-def afterDelegateSetValue(view, tags):
-	boxes = view.topLevelWidget().current_page().sidebar.boxes
-	if 'tags' not in boxes:
-		return
-	box = boxes['tags']
-	currentTags = box.listWidget.values
-	currentTagsLen = len(currentTags)
-	#if any([t not in currentTags for t in tags]):
-	for t in tags:
-		currentTags.append(t)
-	currentTags = sorted(set(currentTags))
-	if len(currentTags) != currentTagsLen:
-		# this won't remove tags
-		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
+	def refreshFilterBox(self):
+		boxes = self.view.topLevelWidget().current_page().sidebar.boxes
+		if 'tags' not in boxes:
+			return
+		box = boxes['tags']
+		currentTags = box.listWidget.values
+		currentTagsLen = len(currentTags)
+		#if any([t not in currentTags for t in tags]):
+		for t in self.tags:
+			currentTags.append(t)
+		currentTags = sorted(set(currentTags))
+		if len(currentTags) != currentTagsLen:
+			# this won't remove tags
+			self.view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
+	def refreshCache(self):
+		api_cache.Tags.clear()
+
+##def refresh_tags():
+##	import qshot.sql.helpers as sqh
+##	global SHOT_TAGS
+##	tm = time.time()
+##	_tags_query = sqh.execute(("SELECT tagstr FROM Shot "
+##	                           "WHERE projectname!='solan2' AND retired=0 "
+##	                           "GROUP BY tagstr"))
+##	tags = []
+##	for t in _tags_query:
+##		if t['tagstr']:
+##			tags.extend(t['tagstr'].split(' '))
+##	SHOT_TAGS = sorted(set(tags))
+##	print 'tag query', round(time.time()-tm, 3)
 
 
 if __name__=='__main__':

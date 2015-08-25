@@ -377,72 +377,72 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.completer.complete(cr) ## popup it up!
 
 
-import qshot.qt.projexui.xmultitagedit as _tagedit
-class TagWidget(_tagedit.XMultiTagEdit):
-	"""Used by Shot form"""
-	valueChanged = Qc.pyqtSignal(object, unicode)
-
-	def __init__(self, parent=None):
-		super(TagWidget, self).__init__(parent)
-		self._defaultValue = None
-
-		self.tagCreated.connect(self._emitValueChanged)
-		self.tagRemoved.connect(self._emitValueChanged)
-
-	def setValue(self, value, blockSignals=True):
-		self._defaultValue = value
-		self.clear()
-		if not value:
-			return
-		if isinstance(value, basestring):
-			value = value.split(CONFIG.tag_separator)
-		self.setTags(value)
-
-	def _emitValueChanged(self, *x):
-		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
-
-
-class TagTextEdit(CompletionTextEdit):
-	"""Used by Qgrid"""
-	def setValue(self, text, blockSignals=True):
-		self.blockSignals(blockSignals)
-		self._defaultValue = text
-##		import qshot.gui.pages.details_scratch as scratch
-##		reload(scratch)
-##		text = scratch.tagsstr_setValue(self, text, blockSignals)
-		super(CompletionTextEdit, self).setText(text)
-		self.blockSignals(False)
-
-	def _onTextChanged(self, *x):
-		text = self.toPlainText()
-		if ',' in self.toPlainText():
-			Qg.QMessageBox.warning(self, 'Error',
-			                          'Commas not allowed', Qg.QMessageBox.Ok)
-		super(TagTextEdit, self)._onTextChanged(*x)
-
-	def focusOutEvent(self, event):
-		super(TagTextEdit, self).focusOutEvent(event)
-		print 'focusOutEvent', self.objectName()
-		tags = self.tags()
-		self.looseFocus.emit(self, ','.join(tags))
-
-##			#self.blockSignals(True)
-##			text = text.replace(',',' ').replace('  ',' ')
-##			self.setValue(text)
-##		text = text.replace('  ',' ')
-##		self.valueChanged.emit(self, text)
-##		self.setDirty()
-
-##	def textChanged(self, *x):
-##		print 'textChanged', x
-##		super(TagTe xtEdit, self).textChanged(*x)
-##	def textEdited(self, *x):
-##		print 'textEdited', x
-##		super(TagTe xtEdit, self).textEdited(*x)
+		##import qshot.qt.projexui.xmultitagedit as _tagedit
+		##class TagWidget(_tagedit.XMultiTagEdit):
+		##	"""Used by Shot form"""
+		##	valueChanged = Qc.pyqtSignal(object, unicode)
+		##
+		##	def __init__(self, parent=None):
+		##		super(TagWidget, self).__init__(parent)
+		##		self._defaultValue = None
+		##
+		##		self.tagCreated.connect(self._emitValueChanged)
+		##		self.tagRemoved.connect(self._emitValueChanged)
+		##
+		##	def setValue(self, value, blockSignals=True):
+		##		self._defaultValue = value
+		##		self.clear()
+		##		if not value:
+		##			return
+		##		if isinstance(value, basestring):
+		##			value = value.split(CONFIG.tag_separator)
+		##		self.setTags(value)
+		##
+		##	def _emitValueChanged(self, *x):
+		##		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
 
-
-class AssetTextWidget(TagWidget):
+##class TagTextEdit(CompletionTextEdit):
+##	"""Used by Qgrid"""
+##	def setValue(self, text, blockSignals=True):
+##		self.blockSignals(blockSignals)
+##		self._defaultValue = text
+####		import qshot.gui.pages.details_scratch as scratch
+####		reload(scratch)
+####		text = scratch.tagsstr_setValue(self, text, blockSignals)
+##		super(CompletionTextEdit, self).setText(text)
+##		self.blockSignals(False)
+##
+##	def _onTextChanged(self, *x):
+##		text = self.toPlainText()
+##		if ',' in self.toPlainText():
+##			Qg.QMessageBox.warning(self, 'Error',
+##			                          'Commas not allowed', Qg.QMessageBox.Ok)
+##		super(TagTextEdit, self)._onTextChanged(*x)
+##
+##	def focusOutEvent(self, event):
+##		super(TagTextEdit, self).focusOutEvent(event)
+##		print 'focusOutEvent', self.objectName()
+##		tags = self.tags()
+##		self.looseFocus.emit(self, ','.join(tags))
+##
+####			#self.blockSignals(True)
+####			text = text.replace(',',' ').replace('  ',' ')
+####			self.setValue(text)
+####		text = text.replace('  ',' ')
+####		self.valueChanged.emit(self, text)
+####		self.setDirty()
+##
+####	def textChanged(self, *x):
+####		print 'textChanged', x
+####		super(TagTe xtEdit, self).textChanged(*x)
+####	def textEdited(self, *x):
+####		print 'textEdited', x
+####		super(TagTe xtEdit, self).textEdited(*x)
+##
+##
+##
+class AssetTextWidget(QtGui.QWidget):
 	focusPrevious = QtCore.Signal()
 	focusNext = QtCore.Signal()
 	def setTabChangesFocus(self, *x):

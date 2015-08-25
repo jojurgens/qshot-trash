@@ -9,6 +9,7 @@ import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
 #import qshot.gui.pages.details_config as cnf
 import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.tagEditor as tagEditor
 #from copy import deepcopy
 import pprint
 
@@ -362,9 +363,9 @@ def save(self, widget, key, value):
 			for tag in tags:
 				combo.addItem(tag)
 			combo.blockSignals(False)
-			#try:
-			completer = details_widgets.DictionaryCompleter(tags, self.DADDY.widget)
-			self.form.gui.f_tagstr.setCompleter(completer)
+##			#try:
+##			completer = tagEditor.DictionaryCompleter(tags, self.DADDY.widget)
+##			self.form.gui.f_tagstr.setCompleter(completer)
 
 	if key=='sm_puppet':
 		try:

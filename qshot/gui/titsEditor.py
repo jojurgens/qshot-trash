@@ -1,4 +1,12 @@
-from tagEditor import *
+from qshot.qt import Qt, QtGui as qg, QtCore as qc
+
+import qshot.api.cache as api_cache
+import qshot.qgrid.data
+import qshot.qgrid.columns
+import qshot.qgrid.delegates
+import qshot.qt.projexui.xmultitagedit as xmultitagedit
+TAG_SEPARATOR = '#'
+import qshot.qt.projexui.xmultitagedit as xmultitagedit
 
 # ------------------------------------------------------------------------------
 # QGRID ENTITIES CELL (uses tagEditor)
