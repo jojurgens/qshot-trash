@@ -582,7 +582,8 @@ class Grid(entity_grid_inject.GridInject):
 
 	def __save(): pass
 
-	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
+	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
+	                    MULTI_SAVE=False, highlight=False):
 		import qshot.sql.save
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 1'
@@ -607,6 +608,8 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 2'
 
+		if bugfixwhore is not None:
+			bugfixwhore
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?
 			self.__signal('already received, abort')
@@ -665,7 +668,8 @@ class Grid(entity_grid_inject.GridInject):
 			print '$edit: _on_data_edited 6'
 
 		if CONFIG.INJECT:
-			self._after_data_changed(column['code'], value, changed_records)
+			self._after_data_changed(column['code'], value, changed_records,
+			                         highlight=highlight)
 		else:
 			self.reload('_on_data_edited')
 
@@ -682,7 +686,7 @@ class Grid(entity_grid_inject.GridInject):
 
 
 
-	def _after_data_changed(self, colname, value, changed_records):
+	def _after_data_changed(self, colname, value, changed_records, highlight=False):
 		'''Called by _on_data_edited, set_task_value,
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
@@ -694,7 +698,7 @@ class Grid(entity_grid_inject.GridInject):
 		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
-			self.inject_update_records(colname, changed_records)
+			self.inject_update_records(colname, changed_records, highlight=highlight)
 		self._emit_layoutChanged()
 
 
