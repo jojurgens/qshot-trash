@@ -1,5 +1,6 @@
+import time
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
-
+import qshot.sql.model as m	
 import qshot.api.cache as api_cache
 import qshot.qgrid.data
 import qshot.qgrid.columns
@@ -7,6 +8,58 @@ import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
+
+def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
+	tm = time.time()
+	from qshot.sql.helpers import execute
+	#assets = value.split('#')
+	asset_str = "'%s'" % ("','".join(assets))
+
+	query = ("SELECT id,code FROM Asset WHERE project_id=%s AND code IN (%s)" \
+	         % (project_id, asset_str))
+	db_assets = [x['code'].lower() for x in execute(query)]
+	missing = [x for x in assets if x.lower() not in db_assets]
+	exists = [x for x in assets if x.lower() in db_assets]
+
+	created_assets = False
+	if missing:
+		if not auto_create:
+			raise qshot.DatabaseError('Unknown asset(s): %s'+missing)
+		
+		if parent:
+			misssing_strs = ["'%s'" % x for x in missing]
+			message = ("No asset named %s exists. Do you want to create %s now?"
+			           % (" or ".join(misssing_strs), ['it','them'][len(missing)>1]))
+			reply = qg.QMessageBox.question(parent, "Unkown Asset", message,
+			                                   qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+			                                   qg.QMessageBox.Ok)
+		if reply == qg.QMessageBox.Cancel:
+			return None, False
+
+		#from qshot.gui.create_entities import CreateAsset			
+		from qshot.sql.model import Asset, Project
+		project = Project.find_one(Project.id==project_id)
+		for code in missing:
+			ass = Asset(code=code, project=project, type=asset_type)
+			ass.add_to_session()
+		Asset.commit()
+		created_assets = True
+		# after save
+
+		return False, False
+
+	#shot_id = int(self.gui.f_id.text())
+	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
+	ASSETS = m.Asset.find(m.Asset.project_id==project_id,
+	                      m.Asset.code.in_(assets))
+	SHOT.assets = ASSETS
+	m.Shot.commit()
+	print 'SAVE ASSETS', round(time.time()-tm, 3)
+	after_save(shot_id, assets)
+	return created_assets, SHOT.assets
+
+def after_save(shot_id, assets):
+	shot_id
 
 # ------------------------------------------------------------------------------
 # QGRID ENTITIES CELL (uses tagEditor)
