@@ -401,8 +401,9 @@ class CompletionTextEdit(Qg.QTextEdit):
 		##	def _emitValueChanged(self, *x):
 		##		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
-
-##class TagTextEdit(CompletionTextEdit):
+import qshot.gui.tagEditor 
+class TagWidget(qshot.gui.tagEditor.Editor):
+	pass
 ##	"""Used by Qgrid"""
 ##	def setValue(self, text, blockSignals=True):
 ##		self.blockSignals(blockSignals)

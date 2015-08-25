@@ -88,7 +88,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.setSizeHint(QSize(1, 18))
+        self.setSizeHint(QSize(100, 18))
 
 #------------------------------------------------------------------------------
 

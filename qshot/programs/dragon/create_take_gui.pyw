@@ -925,11 +925,11 @@ class Form(QtCore.QObject, details._FormBase):
 				  'camera_assistant', 'lens', 'camera', 'aperture',
 				  'shutter', 'iso', 'comment'):
 			print k,
-			self.set_widget_value2(k, take[k], True)
-		self.set_widget_value2('take_id', take['id'])
+			self.set_widget_value_qtake(k, take[k], True)
+		self.set_widget_value_qtake('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
-##		self.set_widget_value2('length', longest_length)
+##		self.set_widget_value_qtake('length', longest_length)
 ##		self.gui.f_status.setValue(take['status'])
 
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],

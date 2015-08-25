@@ -669,9 +669,9 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
+			self.__debug('set_widget_value %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
+			self.__debug('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -709,7 +709,8 @@ class _FormBase(object):
 			qth.setValue(widget, value, True)
 
 
-	def set_widget_value2(self, widget, value, prnt=False):
+	def set_widget_value_qtake(self, widget, value, prnt=False):
+		"""Used by Qtake"""
 		def prent(x):
 			if prnt:
 				print x
@@ -723,9 +724,9 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
+			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
+			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -1039,6 +1040,7 @@ class Form(_FormBase):
 
 
 	def _connect_tabbing(self):
+		return
 		for previous, current, next in [
 	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
 	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
