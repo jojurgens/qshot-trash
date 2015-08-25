@@ -102,28 +102,35 @@ def load_shitbang(self, data):
 	else:
 		self.page.clear()
 
-def set_artist_value(combo, code):
-	LOG(code)
-	if not code:
-		qth.setValue(combo, '', blockSignals=True)
-	else:
-		data_by_code = dict((d['shortname'], d) for d in combo.data)
-		if code in data_by_shortname:
-			qth.setValue(combo, code, blockSignals=True)
-		else:
-			print ValueError(value)
+def save_assets(self, widget, key, value):
+	import qshot.gui.titsEditor as tits
+	
+	# Need to pass all assets to save function, so gather\em up
+	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
+	assets.append(self.gui.f_location.currentText())
+	assets = [x for x in assets if x]
 
-def set_taskcombo_value(combo, key, code):
-	LOG(code)
-	if not code:
-		qth.setValue(combo, '', blockSignals=True)
-	else:
-		data_by_code = dict((d[key], d) for d in combo.data)
-		if code in data_by_code:
-			qth.setValue(combo, code, blockSignals=True)#, errors='warn')
-		else:
-			print 'task error!',code
-"""
+	# if user entered a NEW name into the box, we need to create an asset of
+	# that type, so figure out the type based on which box user typed into
+	asset_type = {'sm_puppet': 'Char',
+	              'sm_prop_anim': 'Prop', 
+	              'f_location': 'Set'}[key]
+
+	# Do save (and create new assest if user wants to)
+	saved, created_new = tits.save(self, 
+	                               project_id = self.config_page['project']['id'],
+	                               shot_id = int(self.gui.f_id.text()), 
+	                               assets = assets,
+	                               asset_type=asset_type)
+	if not saved:
+		# Restore value 
+		self.set_entity(self.current_entity, force=True)
+		self.setCursor(Qt.ArrowCursor)
+		return
+
+	if created_new:	
+		# Add assets that were created to completers
+		self.form._setup_completers(refresh=True)
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
@@ -133,47 +140,20 @@ def save(self, widget, key, value):
 	self.setCursor(Qt.BusyCursor)
 
 	if key in ('sm_puppet', 'sm_prop_anim', 'f_location') and value:
-		import qshot.gui.titsEditor as tits
-
-		# Need to pass all assets to save function, so gather\em up
-		assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
-		assets.append(self.gui.f_location.currentText())
-		assets = [x for x in assets if x]
-
-		# if user entered a NEW name into the box, we need to create an asset of
-		# that type, so figure out the type based on which box user typed into
-		asset_type = {'sm_puppet': 'Char',
-		              'sm_prop_anim': 'Prop', 
-		              'f_location': 'Set'}[key]
-
-		# Do save (and create new assest if user wants to)
-		saved, created_new = tits.save(self, 
-		                               project_id=self.config_page['project']['id'],
-		                               shot_id=int(self.gui.f_id.text()), 
-		                               assets = assets,
-		                               asset_type=asset_type)
-		if not saved:
-			# Restore value 
-			self.set_entity(self.current_entity, force=True)
-			self.setCursor(Qt.ArrowCursor)
-			return
-
-		if created_new:	
-			# Add assets that were created to completers
-			self.form._setup_completers(refresh=True)
-
+		save_assets(self, widget, key, value)
 		self.setCursor(Qt.ArrowCursor)
 		return
-	cnf = self.pconfig
-	#self.GRID.ENTITY_LIST2 = self.initial_values
+
+	# Call GRID._on_data_edited()
+	# This performs the actual saving and injects the updated data in the grid
 	self.GRID._on_data_edited(column = {'code':key},
 	                          rowdata = {
 	                              'entity_type': 'Shot',
 	                              'id': int(self.gui.f_id.text())},
 	                          value = value,
-	                          bugfixwhore = None
-	                          )
+	                          bugfixwhore = None)
 	name = ''
+	cnf = self.pconfig
 	config = cnf.CONFIG.get('f_'+key, cnf.CONFIG.get('vfx_'+key))
 	if config:
 		name = config.get('name')
@@ -217,70 +197,6 @@ def save(self, widget, key, value):
 			for tag in tags:
 				combo.addItem(tag)
 			combo.blockSignals(False)
-##			#try:
-##			completer = tagEditor.DictionaryCompleter(tags, self.DADDY.widget)
-##			self.form.gui.f_tagstr.setCompleter(completer)
-
-	if key=='sm_puppet':
-		try:
-			add_puppet_assets(int(self.gui.f_id.text()), value)
-			self.DADDY.sub_tabs.tabs['Asset'].load([self.current_entity])
-		except Exception as err:
-			print repr(err)
-##			except Exception as err:
-##				print repr(err)
-##				self.form.gui.f_tagstr.setCompleter(
-##				    details_widgets.DictionaryCompleter(tags, self.DADDY))
-
-
-def add_puppet_assets(shot_id, asset_text):
-	import qshot.sql.model as m
-	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
-	if not asset_text:
-		SHOT.assets = []
-		SHOT.commit()
-		return
-	assert asset_text == SHOT.sm_puppet
-
-	ASSETS = m.Asset.find(m.Asset.projectname=='solan2',
-	                      m.Asset.type=='char',
-	                      precommit=False)
-
-	ASSETS = dict((a.code.lower(), a) for a in ASSETS)
-	ASSETS['shop lady']   = ASSETS['coffeseller/shop lady']
-	ASSETS['slappen']     = ASSETS['olram slaapen']
-	ASSETS['plosen']      = ASSETS['frimand plosen']
-	ASSETS['postman']     = ASSETS['postmann']
-	ASSETS['extra man']   = ASSETS['felleskjop mann']
-	ASSETS['extra man 1'] = ASSETS['felleskjop mann']
-	ASSETS['extra man 2'] = ASSETS['junkie']
-	ASSETS['felleskjop man'] = ASSETS['felleskjop mann']
-	ASSETS['reodor']      = ASSETS['reodor felgen']
-	ASSETS['post man']    = ASSETS['postmann']
-	ASSETS['melvin']      = ASSETS['melvind snerken']
-
-
-	pupp1 = asset_text.split('\n')
-	pupp2 = [p.split(' - ')[0]\
-                        .split(' no ')[0]\
-                        .split(' on ')[0]\
-                        .split('?')[0]\
-                        .split(' (')[0]\
-                        .split(' not')[0]\
-                        .split(' scarf')[0]\
-                        .split('backpack')[0]\
-                        .split('bouncingboots')[0]\
-                        .split('cheeseharness')[0]\
-                        .split(' skates')[0]\
-                        .strip() for p in pupp1 if p]
-	shot_assets = []
-	for p in sorted(pupp2):
-		if p.lower() not in ASSETS:
-			print 'missing:', SHOT.code, p
-		else:
-			shot_assets.append(ASSETS[p.lower()])
-	SHOT.assets = shot_assets
-	SHOT.commit()
 
 
 
