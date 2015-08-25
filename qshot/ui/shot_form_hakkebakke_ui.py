@@ -451,7 +451,7 @@ class Ui_Form(object):
 		self.horizontalLayout_21.setContentsMargins(-1, 0, -1, -1)
 		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
 
-		self.f_tagstr = TagEditor(self.box_notes)
+		self.f_tagstr = TagWidget(self.box_notes)
 		self.f_tagstr.setMinimumSize(QtCore.QSize(0, 71))
 		self.f_tagstr.setMaximumSize(QtCore.QSize(16777215, 87))
 		font = QtGui.QFont()
@@ -1612,10 +1612,9 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setText(_translate("Form", "setFocus_anim", None))
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
-from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.qt.widgets.filmstrip import FilmStripButton
-from qshot.gui.tagEditor import TagEditor
-from qshot.gui.pages.details_widgets import ComboBox, LayersToShoot, CompletionTextEdit, LineEdit, AssetTextWidget
+from qshot.qgrid.gridCombo import GridSelectCombo
+from qshot.gui.pages.details_widgets import ComboBox, LayersToShoot, TagWidget, CompletionTextEdit, LineEdit, AssetTextWidget
 from qshot.gui.pages.details_moviepanel import WebView
 
 if __name__ == "__main__":
