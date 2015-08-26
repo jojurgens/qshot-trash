@@ -68,7 +68,7 @@ __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.3.9')
+__id__ = ('qshot', '2.5-b1')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)

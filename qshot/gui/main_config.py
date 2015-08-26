@@ -137,23 +137,11 @@ class Config(DictMixin):
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
-			elif k in  ('views:solan2-Sequence/solan2/columnOrder', 'views:solan2-Sequence/solan2/columnsHidden',
-			            'views:solan2-Sequence/solan2/columnsVisible', 'views:solan2-Sequence/solan2/columnsWidth',
-			            'views:knutsen-Sequence/knutsen/columnOrder', 'views:knutsen-Sequence/knutsen/columnsHidden',
-			            'views:knutsen-Sequence/knutsen/columnsVisible', 'views:knutsen-Sequence/knutsen/columnsWidth'):
-				if 'solan_seqCol_hack' not in qsettings.allKeys():
-					qsettings.remove(k)
-##			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
-##				print 'POP',k
-##				qsettings.remove(k)
 			else:
 				settings[k] = qsettings.value(k)
 
-
-		# GODAMN gui crashes in WingIde, and NOT standalone.
+				# gui crashes in WingIde, and NOT standalone.
 		# bunch of code existed here for fixing; look in the git history 2014-10-05
-##		if not settings:
-##			settings = self._copy_settings_from_previous(settings)
 
 		try:
 			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
