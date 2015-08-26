@@ -114,7 +114,7 @@ def save_assets(self, widget, key, value):
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
-	              'f_location': 'Set'}[key]
+	              'location': 'Set'}[key]
 
 	# Do save (and create new assest if user wants to)
 	saved, created_new = tits.save(self,
@@ -152,7 +152,7 @@ def save(self, widget, key, value):
 	LOG(key)
 	self.setCursor(Qt.BusyCursor)
 
-	if key in ('sm_puppet', 'sm_prop_anim', 'f_location'):# and value:
+	if key in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
 		save_assets(self, widget, key, value)
 		self.setCursor(Qt.ArrowCursor)
 		return
