@@ -38,7 +38,7 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 
 # debug KeyValue when setting data
-PRINT_SETTING_DATA = True
+PRINT_SETTING_DATA = False
 
 # 2.3.7
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!

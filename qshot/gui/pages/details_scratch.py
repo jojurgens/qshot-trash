@@ -126,12 +126,15 @@ def save_assets(self, widget, key, value):
 		# Restore value
 		self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
+		_tagEditor_setFocus(widget)
 		return
 
 	if created_new:
 		# Add assets that were created to completers
 		self.form._setup_completers(refresh=True)
+	_tagEditor_setFocus(widget)
 
+def _tagEditor_setFocus(widget):
 	if hasattr(widget, 'createItem'):
 		editItem = widget.createItem()
 		if editItem:
@@ -139,6 +142,8 @@ def save_assets(self, widget, key, value):
 			widget.setCurrentItem(editItem)
 			widget.editItem(editItem)
 			print 'TAGED focus'
+		else:
+			'TAGED wtf focus'
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
