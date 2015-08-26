@@ -233,7 +233,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    air""") }
 		self._clean_tooltips(tooltips)
 
-		no_grouping = ['code', 'thumbnail','id','hack','path_ref']
+		no_grouping = ['thumbnail','id','hack']
 		columns_width = {'code': 126,
 				         'description': 196,
 				         'hack': 0,

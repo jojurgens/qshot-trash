@@ -175,9 +175,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
 
-			('location',       '',         'str',      True,    {'hidden': not SM,
-		                                                         'wordwrap': WORDWRAP and SM,
-		                                                         'multiEdit': False}),
+##			('location',       '',         'str',      True,    {'hidden': not SM,
+##		                                                         'wordwrap': WORDWRAP and SM,
+##		                                                         'multiEdit': False}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM,
 		                                                         'wordwrap':  WORDWRAP and SM,
@@ -253,14 +253,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 ##				                                                             'columnGroup': 'Solan Breakdown'})])
 
-
+		# 'sm_puppet', 	'sm_prop_anim', 'sm_prop_special',
 		self.args = {
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id','project_id', 'sequence_id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
 		                'screenplay', 'shortname',
-		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
-		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
+		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 
+		                 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
 
 	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
