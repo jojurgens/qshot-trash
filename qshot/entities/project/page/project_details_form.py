@@ -24,13 +24,13 @@ class DetailsForm(details.Details):
 		super(DetailsForm, self).__init__(parent, ui)
 
 		for k in ('root', 'online', 'offline', 'movie', 'archive', 'tape'):
-			lineEdit     = getattr(self.gui, 'f_path_'+k)
-			openButton   = getattr(self.gui, 'b_open_'+k)
-			selectButton = getattr(self.gui, 'b_select_'+k)
-			selectButton.hide()
-			if lineEdit is None:
-				raise ValueError('f_path_'+k)
+			lineEdit     = getattr(self.gui, 'f_path_'+k, None)
+			openButton   = getattr(self.gui, 'b_open_'+k, None)
+			selectButton = getattr(self.gui, 'b_select_'+k, None)
+			if not lineEdit:
+				continue
 			makeDroppable(lineEdit)
+			selectButton.hide()
 
 			openButton.clicked[bool].connect(
 			    lambda x, w=lineEdit, kk=k: self.cmd_startfile(w, parent=(kk=='movie')))

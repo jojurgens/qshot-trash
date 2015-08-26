@@ -165,22 +165,14 @@ if not IS_DEV:
 
 # ------------------------------------------------------------------------------
 
-
-
-##default_project =  {'type': 'Project',
-##                    'name': 'Knutsen & Ludvigsen',
-##                    'code': 'knutsen',
-##                    'project_type': 'Feature',
-##                    'status': 'ip',
-##                    'id': 408}
 default_project =  {'type': 'Feature Film',
-                    'name': 'Solan og Ludvig 2',
-                    'code': 'solan2',
+                    'name': 'Hakkebakkeskogen',
+                    'code': 'hakkebakke',
                     'project_type': 'Feature',
                     'technique': 'Stop Motion',
                     'hello238': 938983,
                     'status': 'ip',
-                    'id': 409}
+                    'id': 958}
 no_project = {'code': 'HACK SHIT',
               'id': -1,
               'technique': 'HACK SHIT',
