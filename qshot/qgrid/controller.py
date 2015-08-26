@@ -81,6 +81,7 @@ class Controller(QtCore.QObject):
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
 	signal_injectedColumn = QtCore.pyqtSignal(str, dict)
+	signal_delayedLoad    = QtCore.pyqtSignal(str, dict)
 
 	def __init__(self,
 		         parent=None,

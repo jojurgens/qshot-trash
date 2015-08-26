@@ -224,7 +224,12 @@ class Details(QtGui.QWidget):
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
 		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
-		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(self._on_parent_grid_injected_column)
+
+		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(
+		    self._on_parent_grid_injected_column)
+		self.DADDY.GRID.CONTROLLER.signal_delayedLoad.connect(
+		    self._on_parentGrid_delayedLoad)
+
 		views = self.GRID.CONTROLLER.views
 
 		self.GRID.STEPSTEPSTEP = 'animatic2'
@@ -492,6 +497,10 @@ class Details(QtGui.QWidget):
 	def _on_parent_grid_injected_column(self, colname, data):
 		self.GRID.inject_column(colname, data)
 
+	def _on_parentGrid_delayedLoad(self, colname, data):
+		currentEntityAssets = data.get(self.current_entity['id'], [])
+		scratch.setValue_assetBoxes(self, currentEntityAssets)
+
 
 	def __save():pass
 
@@ -632,7 +641,7 @@ class _FormBase(object):
 		for name, widget in editWidgets.items():
 			self.set_widget_value(name, widget, sourcedata)
 
-		scratch.setValue_assetBoxes(self, sourcedata)
+		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
 		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
 		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?

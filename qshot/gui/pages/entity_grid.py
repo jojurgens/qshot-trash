@@ -315,9 +315,10 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
 
-		if entity_type=='Shot' and self.projectname != 'knutsen':
+		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def callback(data):
 				self.inject_column('assets', data)
+				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 			#self.inject_column('assets', assets)
 

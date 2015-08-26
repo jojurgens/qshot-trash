@@ -66,8 +66,11 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
-def setValue_assetBoxes(self, sourcedata):
-	assets = sourcedata[0].get('assets', [])
+def setValue_assetBoxes(self, assets):
+	#if not assets:
+	#	return None
+	#if isinstance(assets, dict):
+	#	assets = sourcedata[0].get('assets', [])
 	assets = dict((typ, [x['code'] for x in assets if x['type'].lower()==typ])
 	              for typ in ('char','prop','set'))
 	self.gui.f_sm_puppet.setValue(assets['char'])
