@@ -13,6 +13,8 @@ _LOGNAME = 'qshot.entities.project.page.project_details'
 import qshot.loggers
 # ------------------------------------------------------------------------------
 
+
+
 class DetailsForm(details.Details):
 	page_type = 'Project'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
@@ -21,10 +23,11 @@ class DetailsForm(details.Details):
 		self.__debug('')
 		super(DetailsForm, self).__init__(parent, ui)
 
-		for k in ('root', 'online', 'movie'):
+		for k in ('root', 'online', 'offline', 'movie', 'archive', 'tape'):
 			lineEdit     = getattr(self.gui, 'f_path_'+k)
 			openButton   = getattr(self.gui, 'b_open_'+k)
 			selectButton = getattr(self.gui, 'b_select_'+k)
+			selectButton.hide()
 			if lineEdit is None:
 				raise ValueError('f_path_'+k)
 			makeDroppable(lineEdit)
@@ -46,11 +49,6 @@ class DetailsForm(details.Details):
 		self.gui.b_vimeo.setIcon(icon)
 		self.gui.b_vimeo.clicked[bool].connect(
 			    lambda x: self.cmd_open_url(self.gui.f_vimeo))
-
-		self.gui.b_select_root.hide()
-		self.gui.b_select_online.hide()
-		self.gui.b_select_offline.hide()
-		self.gui.b_select_movie.hide()
 
 
 	def cmd_open_url(self, lineEdit):

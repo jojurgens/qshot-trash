@@ -35,9 +35,9 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-364</y>
+        <y>-83</y>
         <width>305</width>
-        <height>1241</height>
+        <height>1297</height>
        </rect>
       </property>
       <property name="maximumSize">
@@ -145,7 +145,7 @@
          </property>
          <property name="icon">
           <iconset>
-           <normaloff>../../../../../../../../../../../qshot_storage/placeholders/IndianHeadTestPattern16x9.png</normaloff>../../../../../../../../../../../qshot_storage/placeholders/IndianHeadTestPattern16x9.png</iconset>
+           <normaloff>../../../../../../../qshot_storage/placeholders/IndianHeadTestPattern16x9.png</normaloff>../../../../../../../qshot_storage/placeholders/IndianHeadTestPattern16x9.png</iconset>
          </property>
          <property name="iconSize">
           <size>
@@ -306,6 +306,11 @@
               <item>
                <property name="text">
                 <string/>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2015</string>
                </property>
               </item>
               <item>
@@ -1666,6 +1671,170 @@
             </item>
             <item>
              <widget class="QPushButton" name="b_select_online">
+              <property name="maximumSize">
+               <size>
+                <width>16</width>
+                <height>16</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Select Folder</string>
+              </property>
+              <property name="statusTip">
+               <string>Select Folder</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset>
+                <normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_21">
+            <item>
+             <widget class="QLabel" name="archiveLabel">
+              <property name="minimumSize">
+               <size>
+                <width>68</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="whatsThis">
+               <string>single_entity_save</string>
+              </property>
+              <property name="text">
+               <string>Archive</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="f_path_archive">
+              <property name="whatsThis">
+               <string>single_entity_save</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="b_open_archive">
+              <property name="maximumSize">
+               <size>
+                <width>16</width>
+                <height>16</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Open Folder</string>
+              </property>
+              <property name="statusTip">
+               <string>Open Folder</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset>
+                <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="b_select_archive">
+              <property name="maximumSize">
+               <size>
+                <width>16</width>
+                <height>16</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Select Folder</string>
+              </property>
+              <property name="statusTip">
+               <string>Select Folder</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset>
+                <normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_22">
+            <item>
+             <widget class="QLabel" name="archiveLabel_2">
+              <property name="minimumSize">
+               <size>
+                <width>68</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="whatsThis">
+               <string>single_entity_save</string>
+              </property>
+              <property name="text">
+               <string>Tape</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="f_path_tape">
+              <property name="whatsThis">
+               <string>single_entity_save</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="b_open_tape">
+              <property name="maximumSize">
+               <size>
+                <width>16</width>
+                <height>16</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Open Folder</string>
+              </property>
+              <property name="statusTip">
+               <string>Open Folder</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset>
+                <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="b_select_tape">
               <property name="maximumSize">
                <size>
                 <width>16</width>

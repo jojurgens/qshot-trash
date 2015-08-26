@@ -90,6 +90,9 @@ class Project(_b.EntityBase, DeclarativeBase):
 	path_online    = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline   = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 
+	path_archive = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_tape     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+
 	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
 	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
 	path_online_exists  = sq.Column(sq.Boolean, nullable=True)

@@ -67,6 +67,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+
+			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+
 			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
