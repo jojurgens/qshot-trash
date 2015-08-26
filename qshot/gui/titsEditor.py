@@ -9,7 +9,7 @@ import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 
-def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
+def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True):
 	tm = time.time()
 	from qshot.sql.helpers import execute
 	#assets = value.split('#')
@@ -23,11 +23,20 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 
 	created_assets = False
 	if missing:
+		misssing_strs = ["'%s'" % x for x in missing]
 		if not auto_create:
+			if parent:
+				try:
+					widget = parent.widget  # hack
+				except:
+					widget = parent
+				qg.QMessageBox.critical(widget, 'Error', 
+				                        "No asset named %s exists." % " or ".join(misssing_strs),
+				                        qg.QMessageBox.Ok)
+				return
 			raise qshot.DatabaseError('Unknown asset(s): %s'+missing)
 
 		if parent:
-			misssing_strs = ["'%s'" % x for x in missing]
 			message = ("No asset named %s exists. Do you want to create %s now?"
 			           % (" or ".join(misssing_strs), ['it','them'][len(missing)>1]))
 			reply = qg.QMessageBox.question(parent, "Unkown Asset", message,
@@ -60,6 +69,18 @@ def save(parent, project_id, shot_id, assets, asset_type, auto_create=True):
 
 def after_save(shot_id, assets):
 	shot_id
+
+def menu_copy_assets(menu):
+	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
+	qg.QApplication.clipboard().setText(','.join(assetcodes))
+def menu_paste_assets(menu):
+	assets = qg.QApplication.clipboard().text().split(',')
+	save(menu.parent().topLevelWidget().current_page(), 
+	     project_id = menu.first.sourcedata['project_id'], 
+	     shot_id = menu.first.sourcedata['id'],
+	     assets = assets,
+	     auto_create = False)
+
 
 # ------------------------------------------------------------------------------
 # QGRID ENTITIES CELL (uses tagEditor)
