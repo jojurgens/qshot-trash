@@ -79,7 +79,7 @@ def menu_copy_assets(menu):
 def menu_paste_assets(menu):
 	assets = qg.QApplication.clipboard().text().split(',')
 	for shot in menu.selectedEntities():
-		assets_on_shot = [x['code'] for x in shot['assets']]
+		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
 		assets_on_shot.extend(assets)
 		assets_on_shot = list(sorted(assets_on_shot))
 		save(menu.parent().topLevelWidget().current_page(), 
