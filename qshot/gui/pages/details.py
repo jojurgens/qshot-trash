@@ -1020,6 +1020,7 @@ class Form(_FormBase):
 		self._connect_help(DADDY)
 		self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(DADDY)
+		self._connect_copyPasteButtons()
 		self._connect_puppet_widgets()
 
 		self.gui.button_showShotGroup.clicked.connect(
@@ -1053,6 +1054,10 @@ class Form(_FormBase):
 			current.focusPrevious.connect(previous.setFocus)
 			current.focusNext.connect(next.setFocus)
 
+
+	def _connect_copyPasteButtons(self):
+		self.gui.f_sm_prop_anim.setupCopyPaste(self.gui.prop_copy,self.gui.prop_paste)
+		self.gui.f_sm_puppet.setupCopyPaste(self.gui.puppet_copy,self.gui.puppet_paste)
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')

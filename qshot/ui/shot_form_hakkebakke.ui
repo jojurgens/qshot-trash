@@ -1310,6 +1310,14 @@ p, li { white-space: pre-wrap; }
                         <height>16777215</height>
                        </size>
                       </property>
+                      <property name="font">
+                       <font>
+                        <kerning>true</kerning>
+                       </font>
+                      </property>
+                      <property name="mouseTracking">
+                       <bool>true</bool>
+                      </property>
                       <property name="styleSheet">
                        <string notr="true">background-color: rgb(70, 70, 70);</string>
                       </property>
@@ -1328,6 +1336,9 @@ p, li { white-space: pre-wrap; }
                        </property>
                        <item>
                         <layout class="QHBoxLayout" name="horizontalLayout_24">
+                         <property name="spacing">
+                          <number>0</number>
+                         </property>
                          <item>
                           <widget class="QLabel" name="label_17">
                            <property name="font">
@@ -1359,6 +1370,46 @@ p, li { white-space: pre-wrap; }
                           </spacer>
                          </item>
                          <item>
+                          <widget class="QPushButton" name="puppet_copy">
+                           <property name="minimumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="puppet_paste">
+                           <property name="minimumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
                           <widget class="QFrame" name="frame_3">
                            <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
@@ -1375,6 +1426,12 @@ p, li { white-space: pre-wrap; }
                             </property>
                             <item>
                              <widget class="QComboBox" name="puppet_combo">
+                              <property name="minimumSize">
+                               <size>
+                                <width>68</width>
+                                <height>0</height>
+                               </size>
+                              </property>
                               <property name="maximumSize">
                                <size>
                                 <width>69</width>
@@ -1499,6 +1556,9 @@ p, li { white-space: pre-wrap; }
                         <height>0</height>
                        </size>
                       </property>
+                      <property name="mouseTracking">
+                       <bool>true</bool>
+                      </property>
                       <property name="styleSheet">
                        <string notr="true">background-color: rgb(70, 70, 70);</string>
                       </property>
@@ -1560,6 +1620,12 @@ p, li { white-space: pre-wrap; }
                              </property>
                              <item>
                               <widget class="QLabel" name="label_4">
+                               <property name="minimumSize">
+                                <size>
+                                 <width>0</width>
+                                 <height>20</height>
+                                </size>
+                               </property>
                                <property name="font">
                                 <font>
                                  <weight>75</weight>
@@ -1660,20 +1726,80 @@ p, li { white-space: pre-wrap; }
                          <item>
                           <layout class="QVBoxLayout" name="verticalLayout_3">
                            <item>
-                            <widget class="QLabel" name="label_5">
-                             <property name="font">
-                              <font>
-                               <weight>75</weight>
-                               <bold>true</bold>
-                              </font>
+                            <layout class="QHBoxLayout" name="horizontalLayout_25">
+                             <property name="spacing">
+                              <number>6</number>
                              </property>
-                             <property name="text">
-                              <string>Props</string>
-                             </property>
-                             <property name="alignment">
-                              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                             </property>
-                            </widget>
+                             <item>
+                              <widget class="QLabel" name="label_9">
+                               <property name="font">
+                                <font>
+                                 <weight>75</weight>
+                                 <bold>true</bold>
+                                </font>
+                               </property>
+                               <property name="text">
+                                <string>Props</string>
+                               </property>
+                               <property name="alignment">
+                                <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                               </property>
+                              </widget>
+                             </item>
+                             <item>
+                              <spacer name="horizontalSpacer_11">
+                               <property name="orientation">
+                                <enum>Qt::Horizontal</enum>
+                               </property>
+                               <property name="sizeHint" stdset="0">
+                                <size>
+                                 <width>40</width>
+                                 <height>20</height>
+                                </size>
+                               </property>
+                              </spacer>
+                             </item>
+                             <item>
+                              <widget class="QPushButton" name="prop_copy">
+                               <property name="maximumSize">
+                                <size>
+                                 <width>14</width>
+                                 <height>14</height>
+                                </size>
+                               </property>
+                               <property name="text">
+                                <string/>
+                               </property>
+                               <property name="icon">
+                                <iconset resource="icons_gui/gui.qrc">
+                                 <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
+                               </property>
+                               <property name="flat">
+                                <bool>true</bool>
+                               </property>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QPushButton" name="prop_paste">
+                               <property name="maximumSize">
+                                <size>
+                                 <width>14</width>
+                                 <height>14</height>
+                                </size>
+                               </property>
+                               <property name="text">
+                                <string/>
+                               </property>
+                               <property name="icon">
+                                <iconset resource="icons_gui/gui.qrc">
+                                 <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                               </property>
+                               <property name="flat">
+                                <bool>true</bool>
+                               </property>
+                              </widget>
+                             </item>
+                            </layout>
                            </item>
                            <item>
                             <widget class="TagWidget" name="f_sm_prop_anim">
@@ -3309,6 +3435,9 @@ QPushButton::pressed {
   <tabstop>f_tagstr</tabstop>
   <tabstop>shot_group</tabstop>
  </tabstops>
- <resources/>
+ <resources>
+  <include location="icons/qrc.qrc"/>
+  <include location="icons_gui/gui.qrc"/>
+ </resources>
  <connections/>
 </ui>

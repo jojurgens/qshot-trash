@@ -1,5 +1,7 @@
 <RCC>
   <qresource prefix="icons">
+    <file>actions/copy.png</file>
+    <file>actions/paste.png</file>
     <file>close.png</file>
     <file>checkBox/checked.png</file>
     <file>transparent.png</file>

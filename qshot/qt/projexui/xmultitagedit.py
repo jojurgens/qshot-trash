@@ -393,9 +393,11 @@ class XMultiTagEdit(XListWidget):
         """
         self._debug('')
         text = []
-        for item in self.selectedItems():
-            text.append(nativestring(item.text()))
-
+        if self.selectedItems():
+            for item in self.selectedItems():
+                text.append(nativestring(item.text()))
+        else:
+            text = self.tags()
         QApplication.clipboard().setText(','.join(text))
 
     def createItem( self ):
