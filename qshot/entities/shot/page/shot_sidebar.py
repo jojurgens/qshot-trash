@@ -719,7 +719,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
 		super(Box_SolanVfx, self).build()
-		import qshot.ui.shot_form_sm_search_vfx_ui as ui
+		import qshot.ui.sm.search_vfx_box_ui as ui
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)

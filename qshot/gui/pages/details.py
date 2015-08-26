@@ -9,12 +9,15 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 #import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
+
 #import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
+import qshot.ui.sm.shot_form_ui as shot_form_ui
+
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -81,13 +84,8 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = True
 
 		# build gui stuff on form. This all should  probably be moved down to form class
-		if self.projectname=='solan2':
-			import qshot.ui.shot_form_solan2_ui as ui
-		else:
-			import qshot.ui.shot_form_hakkebakke_ui as ui
-
 		# Note: Details.gui and Form.gui are the same (hacky)
-		self.gui = self._setupUi(ui)
+		self.gui = self._setupUi()
 		self.form.gui = self.gui
 
 		self.setting_initial_values = False
@@ -110,11 +108,11 @@ class Details(QtGui.QWidget):
 	def __build():pass
 
 
-	def _setupUi(self, ui):
+	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 
-		self.gui = ui.Ui_Form()
+		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 
 		self.gui.quicktimeMenu = \
@@ -972,11 +970,13 @@ class Form(_FormBase):
 
 		self.shotGroup = details_widgets.ShotGroup(self)
 
-		self.editMenu = details_widgets.EditMenu(self.DADDY)
-		self.gui.button_edit.setMenu(self.editMenu)
+		if hasattr(self.gui, 'button_edit'):
+			self.editMenu = details_widgets.EditMenu(self.DADDY)
+			self.gui.button_edit.setMenu(self.editMenu)
 
-		self.shotMenu = details_widgets.EditMenu(self.DADDY)
-		self.gui.button_shot.setMenu(self.editMenu)
+		if hasattr(self.gui, 'button_edit'):
+			self.shotMenu = details_widgets.EditMenu(self.DADDY)
+			self.gui.button_shot.setMenu(self.editMenu)
 
 
 	def _fill_combos(self):

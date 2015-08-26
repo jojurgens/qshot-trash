@@ -71,7 +71,7 @@ CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
 import qshot.config_tasks as config_tasks
-from qshot.ui.create_take_ui import Ui_MainWindow
+from qshot.ui.sm.create_take_ui import Ui_MainWindow
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
