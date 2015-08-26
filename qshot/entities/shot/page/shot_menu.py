@@ -44,6 +44,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Paste Assets",
 				            lambda: tits.menu_paste_assets(self),
 				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
+			self.makeAction("Clear Assets",
+				            lambda: tits.menu_clear_assets(self),
+				            icon = qicons.actions.clear_small)
+			self.addSeparator()
 			
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,

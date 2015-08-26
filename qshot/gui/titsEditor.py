@@ -9,7 +9,7 @@ import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 
-def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True):
+def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True, commit=True):
 	tm = time.time()
 	from qshot.sql.helpers import execute
 	#assets = value.split('#')
@@ -51,7 +51,8 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True):
 		for code in missing:
 			ass = Asset(code=code, project=project, type=asset_type)
 			ass.add_to_session()
-		Asset.commit()
+		if commit:
+			Asset.commit()
 		created_assets = True
 
 	#shot_id = int(self.gui.f_id.text())
@@ -73,13 +74,36 @@ def after_save(shot_id, assets):
 def menu_copy_assets(menu):
 	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
 	qg.QApplication.clipboard().setText(','.join(assetcodes))
+
+
 def menu_paste_assets(menu):
 	assets = qg.QApplication.clipboard().text().split(',')
-	save(menu.parent().topLevelWidget().current_page(), 
-	     project_id = menu.first.sourcedata['project_id'], 
-	     shot_id = menu.first.sourcedata['id'],
-	     assets = assets,
-	     auto_create = False)
+	for shot in menu.selectedEntities():
+		assets_on_shot = [x['code'] for x in shot['assets']]
+		assets_on_shot.extend(assets)
+		assets_on_shot = list(sorted(assets_on_shot))
+		save(menu.parent().topLevelWidget().current_page(), 
+			project_id = shot['project_id'], 
+			shot_id = shot['id'],
+			assets = assets_on_shot,
+			auto_create = False,
+		    commit = False)
+	from qshot.sql.model import Asset 
+	Asset.commit()
+
+def menu_clear_assets(menu):	
+	reply = qg.QMessageBox.question(menu, "Remove assets from shot", 
+	                                'Do you want to remove puppets, set and prop from the selected shots?',
+	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+	                                qg.QMessageBox.Ok)
+	if reply==qg.QMessageBox.Ok:
+		shot_ids = [x['id'] for x in menu.selectedEntities()]
+		shots = m.Shot.find(m.Shot.id.in_(shot_ids))	
+		for s in shots:
+			s.assets = []
+		m.Shot.commit()
+		menu.parent().topLevelWidget().current_page().GRID.reload()
+
 
 
 # ------------------------------------------------------------------------------
