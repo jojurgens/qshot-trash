@@ -99,6 +99,12 @@ class WebView(QtWebKit.QWebView):
 				if Path(comp_path).exists():
 					movie_path = comp_path
 
+			elif rows and self.projectname=='hakkebakke':
+				movie_path = 'N:/hakkebakke/editorial/sequences/%s/shots/animatic/%s_animatic.mov' % (rows[0]['seqname'], rows[0]['code'])
+				comp_path = 'N:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
+				#if Path(comp_path).exists():
+				#	movie_path = comp_path
+
 			elif rows and self.projectname=='solan2_animatic35':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
 				movie_path = (FEATURE+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
