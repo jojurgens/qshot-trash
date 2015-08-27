@@ -134,6 +134,14 @@ def find(entity_type,
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
 	#print ' -- TIME queryset', round(time.time()-tm, 3)
 
+	return _return_entitylist(entity_type, queryset, initial_args, columns,
+	                          load_id, extract_thumbnails)
+
+
+def _return_entitylist(entity_type, queryset,
+                       initial_args, columns,
+                       load_id, extract_thumbnails):
+
 	import qshot.api.entitylist as entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	if load_id:
