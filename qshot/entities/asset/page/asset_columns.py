@@ -130,6 +130,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
 			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
 			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
+			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
 ##		    qgrid.StatusColumn(gridConfig=gridConfig,
