@@ -204,7 +204,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
 
-		self.gui.pageLink_Home.setChecked(True) # hack to avoid head text moving when clicked first time
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
 		# ----------------------------------------------------------------------+
@@ -384,7 +383,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def clear_grid_selection():
 			page = self.current_page()
-			if hasattr(page, 'GRID'):				
+			if hasattr(page, 'GRID'):
 				page.GRID.CONTROLLER.clearSelection(True)
 
 

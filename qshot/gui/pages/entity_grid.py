@@ -96,7 +96,6 @@ class Grid(entity_grid_inject.GridInject):
 ##		if CONFIG.TASK_TOTAL:
 ##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
 ##			    lambda *x: self.reload())
-				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
 	def __save(): pass
 
@@ -128,7 +127,8 @@ class Grid(entity_grid_inject.GridInject):
 			print '$edit: _on_data_edited 2'
 		print '\n',('-'*80),'Grid._on_data_edited()\n'
 
-			bugfixwhore
+		if isinstance(rowdata, dict):
+			# Appearently, this is called with list when saving multiple rows, and
 			# just single row otherwise. Clean up later
 			rowdata = [rowdata]
 		if bugfixwhore and bugfixwhore in self.RECEIVED:

@@ -784,7 +784,7 @@ class EntityPage(object):
 
 
 
-	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
+	def get_selected_entities(self, quiet=True): # refactored version, ugly one in Page
 		self.__log.debug('')
 		#tm = ttm()
 		if not self.ENTITY_LIST2:
@@ -792,10 +792,7 @@ class EntityPage(object):
 				return []
 			err = qshot.UserError('No %ss loaded' % self.page_type.lower())
 			self.show_error(err)
-			if 'qshot-dev' in __file__:
-				raise err # dangerous to raise this
-			else:
-				print err
+			return []
 
 		rows = self.view2().getSelected() # something selected signal
 		#self.__log.debug('GOT SELECTED: %s sec' % round(ttm()-tm, 3))

@@ -231,7 +231,7 @@ class GridInject(object):
 						cell.inject(version[k])
 		except:
 			pass
-			
+
 ##	def get_shackalalcka(self, id):
 ##		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 ##		if id not in data.keys():
@@ -265,12 +265,6 @@ class GridInject(object):
 			cell    = row.get(key)
 			ent[key]= data.get(ID)
 
-			if row.values()[0]._rowSourceData is not ent:
-				print 'data mismatch 3930' # breakpoint 2015-08-21
-
-			if load_id and load_id != self.LOAD_ID:
-				print 'load_id mismatch 3930'
-
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
 				version = data.get(ID, [])
@@ -300,8 +294,8 @@ class GridInject(object):
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
-		
-		
+
+
 	def inject_column_BETA_BITCH(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.

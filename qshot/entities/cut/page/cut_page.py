@@ -71,7 +71,6 @@ class Page(shot_page.Page):
 		    'GridContextMenuX_module': cut_menu
 		    },
 		'config': {
-		    'auto_load123': True,
 		    'viewLayout_box': True,
 		    'viewLayout_card': True,
 		    'has_toolbar': True,
@@ -269,18 +268,18 @@ class TagEditPanel(QtGui.QWidget):
 			lay.addWidget(self.label)
 ##		self.setTitle('Shot Tags')
 
-		tagWidget = self._TagWidget()
-		lay.addWidget(tagWidget)
-
-		# tags completer
-		import qshot.api.cache as api_cache
-		project_id = 409 # self.DADDY.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
-
-		tagWidget.setCompleter(
-			self._DictionaryCompleter(tags, self))
-		tagWidget.minimumCompletionLength = 1
-		self.widget = tagWidget
+##		tagWidget = self._TagWidget()
+##		lay.addWidget(tagWidget)
+##
+##		# tags completer
+##		import qshot.api.cache as api_cache
+##		project_id = 409 # self.DADDY.config_page['project']['id']
+##		tags = api_cache.Tags.get('Shot', project_id)
+##
+##		tagWidget.setCompleter(
+##			self._DictionaryCompleter(tags, self))
+##		tagWidget.minimumCompletionLength = 1
+##		self.widget = tagWidget
 
 # not in use
 def injectWidget_rightSidebar(page, widget, tab=None, insert=None, separator=True):
