@@ -13,10 +13,12 @@ SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = True
 NOTE_COUNT_THREAD = True
 
-class Header(qshot_ui.Ui_MainWindow):
+class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
+	signal_command = QtCore.Signal(str, object)
 ##	signal_set_page = QtCore.pyqtSignal(str)
 	# gonna move ui stuff here
 	def __init__(self, parent, no_chrome):
+		super(Header, self).__init__(parent)
 		self._parent = parent
 		self = self
 		self.no_chrome = no_chrome
@@ -411,6 +413,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.toolMenu = misc.ConfigMenu(self._parent,
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
+		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
 		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
 

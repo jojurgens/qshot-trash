@@ -53,6 +53,7 @@ class Config(DictMixin):
         'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
 	    'fontSize': None,
+	    'panelFontSize': {},
 	    #'fast_load': True,
 	    'widgets': {},
         'main_window': {

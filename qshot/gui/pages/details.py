@@ -156,6 +156,11 @@ class Details(QtGui.QWidget):
 
 		self.thumbController = details_moviepanel.ThumbnailController(self)
 
+		import qshot.gui.misc
+		fontMenu = qshot.gui.misc.FontSizeMenu(self)
+		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
+		self.gui.fontSizeButton.setMenu(fontMenu)
+
 
 		# why this not workie
 		def editWidgetPalette(w):
@@ -965,7 +970,6 @@ class Form(_FormBase):
 			self.gui.f_title.setPalette(palette)
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
-		self.gui.autoLoadButton.hide()
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 

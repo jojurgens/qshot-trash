@@ -230,6 +230,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Execute ui file')
 		import qshot.gui.header as header
 		self.gui = header.Header(self, self.no_chrome)
+		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.setupUi(self)
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
@@ -422,14 +423,20 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setFontSize(self, x=''):
 		cnf = self.config_global
-		if x==-1:
+		DEFAULT_SIZE = 11
+		if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
+		   or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
+			x = 'restore'
+
+		if x in (-1, '', 'restore'):
 			styleSheet = self.pages.styleSheet()
-			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
-			self.pages.setStyleSheet(styleSheet)
+			if styleSheet:
+				styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+				self.pages.setStyleSheet(styleSheet)
 			cnf.fontSize = None
 		else:
 			if x and not cnf.fontSize:
-				cnf.fontSize = 12
+				cnf.fontSize = DEFAULT_SIZE
 			if x=='+':
 				cnf.fontSize += 1
 			elif x=='-':
@@ -465,7 +472,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def clear_grid_selection():
 			page = self.current_page()
-			if hasattr(page, 'GRID'):				
+			if hasattr(page, 'GRID'):
 				page.GRID.CONTROLLER.clearSelection(True)
 
 
@@ -948,6 +955,9 @@ class QshotWindow(qtwindow.MainWindow):
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
+
+		elif what == 'setFontSize':
+			self.setFontSize(args)
 
 
 	def _setup_database_error_callbacks(self):
