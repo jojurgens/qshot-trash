@@ -6,7 +6,7 @@ TIME_OF_DAY = time_of_day('hakkebakke')
 
 ANIMATORS = get_animators('hakkebakke')
 ASSETS = get_assets('hakkebakke')
-SETS = get_sets(assets=ASSETS)
+SETS = get_sets('hakkebakke', assets=ASSETS)
 
 # ------------------------------------------------------------------------------
 PUPPETS = [a['code'] for a in ASSETS if a['type'].lower()=='char']
@@ -19,7 +19,7 @@ dingdoing
 PROPS = [w for w in PROPS if w]
 
 for a in ASSETS:
-	if a['code'] not in PROPS and a['type'].lower()=='prop':
+	if a['code'] not in PROPS and 'prop' in a['type'].lower()=='prop':
 		PROPS.append(a['code'])
 
 NOTE = '''Dept: Anim

@@ -451,7 +451,7 @@ class Box_SmVfx(sidebar_box2.Box2):
 	def build(self):
 		self._debug2('')
 		super(Box_SmVfx, self).build()
-		import qshot.ui.shot_form_sm_search_vfx_ui as ui
+		import qshot.ui.sm.search_vfx_box_ui as ui
 
 		Frame = q.QWidget()
 		self.mainLayout.addWidget(Frame)

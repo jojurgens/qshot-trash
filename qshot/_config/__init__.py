@@ -172,7 +172,7 @@ if not IS_DEV and not IS_BETA:
 # ------------------------------------------------------------------------------
 
 
-default_project =  default_projects['solan2']
+default_project =  default_projects['hakkebakke']
 default_page = 'Help'
 
 fps = 24

@@ -72,7 +72,10 @@ class PopupMessageWidget(QtGui.QLabel):
         self.animationOut.setEndValue(0)
         self.animationOut.finished.connect(self.hide)
 
+        def timedOut(*x):
+            print 'TIMED OUT', x
         self.timeoutTimer.timeout.connect(self.animationOut.start)
+        self.timeoutTimer.timeout.connect(timedOut)
         self.hide()
 
     def showMessage(self, message, timeout = 2000, icon = None,
@@ -89,25 +92,21 @@ class PopupMessageWidget(QtGui.QLabel):
         self.adjustSize()
         self.updatePosition(point)
         self.linkMap = linkMap
-        self.timeoutTimer.setInterval(timeout)
+        if timeout:
+            self.timeoutTimer.setInterval(timeout)
+            self.timeoutTimer.start()
+        else:
+            self.timeoutTimer.setInterval(9999999)
+            #self.timeoutTimer.stop()
         self.show()
         if self.animationIn:
             self.animationIn.start()
 
     def linkHandler(self, link):
-        self.linkClicked.emit(link)
-##        from qshot import Path
-##        Path(link).mkdir()
-##        callback = self.linkMap.get(link, None)
-##        if callback is None:
-##            self.logger.warn("No callback for %s" % link)
-##            return
-##        if not callable(callback):
-##            self.logger.warn("Callback for %s is not callable: %s" % (link, callback))
-##            return
-##
-##        self.logger.debug( "Running callback: %s %s" % (link, callback))
-##        callback()
+        if link == 'X':
+            self.hide()
+        else:
+            self.linkClicked.emit(link)
 
     def updatePosition(self, point=None, underMouse=False):
         if underMouse:

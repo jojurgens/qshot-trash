@@ -167,8 +167,8 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 
 		if cut_text:
 			session_cuts.append(cut_text)
-			else:
-				print 'no cut' # breakpoint 2015-08-05
+		else:
+			print 'no cut' # breakpoint 2015-08-05
 
 	path = path or _session_path()
 

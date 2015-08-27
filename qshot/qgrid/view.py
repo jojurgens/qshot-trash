@@ -201,7 +201,8 @@ class DragDropMixin(QtCore.QObject):
 			self._underCursor['index'] = indexAt
 			self._underCursor['data'] = dataAt
 
-			self.model().dataChanged.emit(indexAt, indexAt)
+			# why the fuck? 2015-08-24
+			#self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -1132,7 +1133,7 @@ class ViewBase(DragDropMixin):
 			_first_ID = _first_data.get('ID')
 			_controller_name = self.CONTROLLER._name
 		except:
-			pass		
+			pass
 
 		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
@@ -1601,7 +1602,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				delegate = delegates.ImageDelegate(**args)
 
 			elif col['datatype']=='tags':
-				delegate = delegates.TagDelegate(**args)
+				raise Exception('delegate = delegates.TagDelegate(**args)')
 
 ##			elif col['datatype']=='link':
 ##				delegate = delegates.LinkItemDelegate(**args)

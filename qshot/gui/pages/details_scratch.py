@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import time
 import qshot
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
@@ -7,8 +8,10 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
+import qshot.sql.model as m
 #import qshot.gui.pages.details_config as cnf
 import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.tagEditor as tagEditor
 #from copy import deepcopy
 import pprint
 
@@ -20,160 +23,6 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	mainWidget = QtGui.QWidget()
-	layout = QtGui.QVBoxLayout(mainWidget)
-	widget = WIDGET
-	layout.addWidget(widget)
-	app.exec_()
-
-
-def rename_shots(page):
-	seq_id = page.ENTITY_LIST2[0]['sequence_id']
-	dialog = RenameShots(page.widget, page, seq_id)
-	dialog.show()
-
-def move_shots(page):
-	slected = page.get_selected_entities()
-	if not slected:
-		QtGui.QMessageBox.critical(page.widget, 'Error',
-		                           "No shots selected",
-		                           QtGui.QMessageBox.Ok)
-		return
-
-	text, ok = QtGui.QInputDialog.getText(page.widget,
-	                                      'Move to Sequence',
-	                                      'Sequence Name:')
-	if ok:
-		entity = page.ENTITY_LIST2[0]#['sequence_id']
-		from qshot.sql.model import Shot, Sequence
-		seq = Sequence.find(Sequence.project_id==entity['project_id'],
-			                Sequence.code==text)
-		if not seq:
-			QtGui.QMessageBox.critical(page.widget, 'Error',
-			                           "No sequence named '%s' exists" % text,
-			                           QtGui.QMessageBox.Ok)
-			return
-
-		s = ['','s'][len(slected)>1]
-		message = ('Are you sure you want to move the %i selected shot%s to %s?\n'
-		           'Please note that you will need to rename/renumber the shots afterwards') \
-		    % (len(slected),s,seq[0].code)
-		reply = QtGui.QMessageBox.question(page.widget, "You sure?", message,
-		                                   QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-		                                   QtGui.QMessageBox.Ok)
-		if reply==QtGui.QMessageBox.No:
-			return
-
-
-	#dialog = RenameShots(page.widget, page, seq_id)
-	#dialog.show()
-
-def do_rename_shots(seq_id, new_seqname,
-                    rename_shots, renumber_shots, selected_only, daddy):
-	from qshot.sql.model import Shot
-	shots = Shot.query(joinedload=['sequence']).order_by(Shot.edit_in)\
-	                                           .filter(Shot.sequence_id==seq_id)
-	shots = shots.all()
-	#if screenplay:
-	#	shots[0].sequence.screenplay = screenplay
-
-	if shots[0].sequence.code != new_seqname:
-		shots[0].sequence.code = new_seqname
-		for s in shots:
-			s.seqname = new_seqname
-	for i, s in enumerate(shots):
-		s.code = '%s_s%03d.0' % (new_seqname, i+1)
-	Shot.commit()
-	daddy.get_sequences('solan2')
-	daddy.GRID.reload()
-
-
-class RenameShots(QtGui.QDialog):
-	def __init__(self, parent, daddy, seq_id):
-		super(RenameShots, self).__init__(parent)
-		layout = QtGui.QVBoxLayout(self)
-		from qshot.sql.model import Sequence
-		seq = Sequence.find_one(Sequence.id==seq_id)
-
-		f_seqname = QtGui.QLineEdit(self)
-		f_seqname.setText(seq.code)
-
-		f_screenplay = QtGui.QLineEdit(self)
-
-		layout.addWidget(QtGui.QLabel('Sequence:'))
-		layout.addWidget(f_seqname)
-
-		layout.addWidget(QtGui.QLabel('Screenplay Seq Number(s):'))
-		layout.addWidget(f_screenplay)
-
-		butt = QtGui.QPushButton('Oh YEAH!')
-		def go_baby(*x):
-			new_seqname = f_seqname.text()
-			from qconfig.naming import is_seqname
-			if not is_seqname(new_seqname):
-				QtGui.QMessageBox.critical(self, 'Nope, sorry',
-				                           "The sequence name does not follow Qvisten's naming conventions",
-							  QtGui.QMessageBox.Ok)
-				return
-			do_rename_shots(seq_id, new_seqname, f_screenplay.text(), daddy)
-			self.close()
-		butt.clicked.connect(go_baby)
-		layout.addWidget(butt)
-
-"""
-class RenameShots(QtGui.QDialog):
-	def __init__(self, parent, daddy, seq_id):
-		super(RenameShots, self).__init__(parent)
-		layout = QtGui.QVBoxLayout(self)
-		#from qshot.sql.model import Sequence
-		#seq = Sequence.find_one(Sequence.id==seq_id)
-
-		f_seqname = QtGui.QLineEdit(self)
-		#f_seqname.setText(seq.code)
-		f_seqname.setDisabled(True)
-
-		f_rename_shots = QtGui.QCheckBox('Rename shots')
-		f_rename_shots.setChecked(True)
-		f_rename_shots.setDisabled(True)
-
-		f_renumber_shots = QtGui.QCheckBox('Renumber shots')
-		f_selected_only = QtGui.QCheckBox('Selected Only')
-
-		f_change_sequence = QtGui.QCheckBox('Move to Sequence:')
-		f_change_sequence.clicked[bool].connect(f_seqname.setEnabled)
-		f_change_sequence.clicked[bool].connect(f_rename_shots.setEnabled)
-
-##		f_screenplay = QtGui.QLineEdit(self)
-		#layout.addWidget(QtGui.QLabel('Move to sequence:'))
-		#layout.addWidget(QtGui.QLabel('Sequence:'))
-		for w in (f_change_sequence, f_seqname, f_rename_shots,
-		          f_renumber_shots, f_selected_only):
-			layout.addWidget(w)
-
-		butt = QtGui.QPushButton('Ok')
-
-		def go_baby(*x):
-			new_seqname = ''
-			if f_change_sequence.isChecked():
-				new_seqname = f_seqname.text()
-				from qconfig.naming import is_seqname
-				if not is_seqname(new_seqname):
-					QtGui.QMessageBox.critical(self, 'Nope, sorry',
-						                       "The sequence name does not follow Qvisten's naming conventions",
-						          QtGui.QMessageBox.Ok)
-					return
-			do_rename_shots(new_seqname,
-			                f_rename_shots.isChecked(),
-			                f_renumber_shots.isChecked(),
-			                f_selected_only.isChecked(),
-			                daddy)
-			self.close()
-		butt.clicked.connect(go_baby)
-		layout.addWidget(butt)
-"""
 
 
 def _after_grid_selection_changed(self, view, rows):
@@ -217,10 +66,24 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
+def setValue_assetBoxes(self, assets):
+	#if not assets:
+	#	return None
+	#if isinstance(assets, dict):
+	#	assets = sourcedata[0].get('assets', [])
+	assets = dict((typ, [x['code'] for x in assets if x['type'].lower()==typ])
+	              for typ in ('char','prop','set'))
+	self.gui.f_sm_puppet.setValue(assets['char'])
+	self.gui.f_sm_prop_anim.setValue(assets['prop'])
+	if assets['set']:
+		qth.setValue2(self.gui.f_location, assets['set'][0])
+	else:
+		qth.setValue2(self.gui.f_location, '')
 
 
 
 def load_shitbang(self, data):
+	raise Exception('load_shitbang')
 	if not self.isVisible():
 		return
 	daddy_filters = self.parent_page.get_filters('load_shitbang')
@@ -242,83 +105,71 @@ def load_shitbang(self, data):
 	else:
 		self.page.clear()
 
-def set_artist_value(combo, code):
-	LOG(code)
-	if not code:
-		qth.setValue(combo, '', blockSignals=True)
-	else:
-		data_by_code = dict((d['shortname'], d) for d in combo.data)
-		if code in data_by_shortname:
-			qth.setValue(combo, code, blockSignals=True)
+def save_assets(self, widget, key, value):
+	import qshot.gui.titsEditor as tits
+
+	# Need to pass all assets to save function, so gather'em up
+	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
+	assets.append(self.gui.f_location.currentText())
+	assets = [x for x in assets if x]
+
+	# if user entered a NEW name into the box, we need to create an asset of
+	# that type, so figure out the type based on which box user typed into
+	asset_type = {'sm_puppet': 'Char',
+	              'sm_prop_anim': 'Prop',
+	              'location': 'Set'}[key]
+
+	# Do save (and create new assest if user wants to)
+	saved, created_new = tits.save(self,
+	                               project_id = self.config_page['project']['id'],
+	                               shot_id = int(self.gui.f_id.text()),
+	                               assets = assets,
+	                               asset_type=asset_type)
+	if not saved:
+		# Restore value
+		self.set_entity(self.current_entity, force=True)
+		self.setCursor(Qt.ArrowCursor)
+		_tagEditor_setFocus(widget)
+		return
+
+	if created_new:
+		# Add assets that were created to completers
+		self.form._setup_completers(refresh=True)
+	_tagEditor_setFocus(widget)
+
+def _tagEditor_setFocus(widget):
+	if hasattr(widget, 'createItem'):
+		editItem = widget.createItem()
+		if editItem:
+			widget.setFocus(True)
+			widget.setCurrentItem(editItem)
+			widget.editItem(editItem)
+			print 'TAGED focus'
 		else:
-			print ValueError(value)
-
-def set_taskcombo_value(combo, key, code):
-	LOG(code)
-	if not code:
-		qth.setValue(combo, '', blockSignals=True)
-	else:
-		data_by_code = dict((d[key], d) for d in combo.data)
-		if code in data_by_code:
-			qth.setValue(combo, code, blockSignals=True)#, errors='warn')
-		else:
-			print 'task error!',code
-
-
-def validate_asset(self, widget, key, value):
-	from qshot.sql.helpers import execute
-	assets = value.split('#')
-	asset_str = "'%s'" % ("','".join(assets))
-
-	query = ("SELECT id,code FROM Asset WHERE project_id=%s AND code IN (%s)" \
-	         % (self.config_page['project']['id'], asset_str))
-	db_assets = [x['code'] for x in execute(query)]
-	missing = [x for x in assets if x not in db_assets]
-	exists = [x for x in assets if x in db_assets]
-
-	if missing:
-		message = ("No %s named '%s' exists. Do you want to create it now?"
-		           % (['Puppet','Prop'][key=='sm_prop_anim'], "' or '".join(missing)))
-		reply = QtGui.QMessageBox.question(self, "Unkown Asset", message,
-		                                   QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-		                                   QtGui.QMessageBox.Ok)
-		if reply == QtGui.QMessageBox.Ok:
-			asstype = ['Char','Prop'][key=='sm_prop_anim']
-			from qshot.sql.model import Asset, Project
-			project = Project.find_one(Project.id==self.config_page['project']['id'])
-			for code in missing:
-				ass = Asset(code=code, project=project, type=asstype)
-				ass.add_to_session()
-			Asset.commit()
-			self.form._setup_completers(refresh=True)
-			return True, value
-		else:
-			return False, '#'.join(exists)
-	return True, value
-
+			'TAGED wtf focus'
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
 	if self.setting_initial_values:
 		return
 	LOG(key)
-	if key in ('sm_puppet', 'sm_prop_anim') and value:
-		validate, value = validate_asset(self, widget, key, value)
-		if not validate:
-			widget = getattr(self.form.gui, 'f_'+key)
-			widget.setValue(value)
-			return
-	cnf = self.pconfig
-	#self.GRID.ENTITY_LIST2 = self.initial_values
 	self.setCursor(Qt.BusyCursor)
+
+	if key in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
+		save_assets(self, widget, key, value)
+		self.setCursor(Qt.ArrowCursor)
+		return
+
+	# Call GRID._on_data_edited()
+	# This performs the actual saving and injects the updated data in the grid
 	self.GRID._on_data_edited(column = {'code':key},
 	                          rowdata = {
 	                              'entity_type': 'Shot',
 	                              'id': int(self.gui.f_id.text())},
 	                          value = value,
-	                          bugfixwhore = None
-	                          )
+	                          highlight = True)
 	name = ''
+	cnf = self.pconfig
 	config = cnf.CONFIG.get('f_'+key, cnf.CONFIG.get('vfx_'+key))
 	if config:
 		name = config.get('name')
@@ -362,70 +213,6 @@ def save(self, widget, key, value):
 			for tag in tags:
 				combo.addItem(tag)
 			combo.blockSignals(False)
-			#try:
-			completer = details_widgets.DictionaryCompleter(tags, self.DADDY.widget)
-			self.form.gui.f_tagstr.setCompleter(completer)
-
-	if key=='sm_puppet':
-		try:
-			add_puppet_assets(int(self.gui.f_id.text()), value)
-			self.DADDY.sub_tabs.tabs['Asset'].load([self.current_entity])
-		except Exception as err:
-			print repr(err)
-##			except Exception as err:
-##				print repr(err)
-##				self.form.gui.f_tagstr.setCompleter(
-##				    details_widgets.DictionaryCompleter(tags, self.DADDY))
-
-
-def add_puppet_assets(shot_id, asset_text):
-	import qshot.sql.model as m
-	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
-	if not asset_text:
-		SHOT.assets = []
-		SHOT.commit()
-		return
-	assert asset_text == SHOT.sm_puppet
-
-	ASSETS = m.Asset.find(m.Asset.projectname=='solan2',
-	                      m.Asset.type=='char',
-	                      precommit=False)
-
-	ASSETS = dict((a.code.lower(), a) for a in ASSETS)
-	ASSETS['shop lady']   = ASSETS['coffeseller/shop lady']
-	ASSETS['slappen']     = ASSETS['olram slaapen']
-	ASSETS['plosen']      = ASSETS['frimand plosen']
-	ASSETS['postman']     = ASSETS['postmann']
-	ASSETS['extra man']   = ASSETS['felleskjop mann']
-	ASSETS['extra man 1'] = ASSETS['felleskjop mann']
-	ASSETS['extra man 2'] = ASSETS['junkie']
-	ASSETS['felleskjop man'] = ASSETS['felleskjop mann']
-	ASSETS['reodor']      = ASSETS['reodor felgen']
-	ASSETS['post man']    = ASSETS['postmann']
-	ASSETS['melvin']      = ASSETS['melvind snerken']
-
-
-	pupp1 = asset_text.split('\n')
-	pupp2 = [p.split(' - ')[0]\
-                        .split(' no ')[0]\
-                        .split(' on ')[0]\
-                        .split('?')[0]\
-                        .split(' (')[0]\
-                        .split(' not')[0]\
-                        .split(' scarf')[0]\
-                        .split('backpack')[0]\
-                        .split('bouncingboots')[0]\
-                        .split('cheeseharness')[0]\
-                        .split(' skates')[0]\
-                        .strip() for p in pupp1 if p]
-	shot_assets = []
-	for p in sorted(pupp2):
-		if p.lower() not in ASSETS:
-			print 'missing:', SHOT.code, p
-		else:
-			shot_assets.append(ASSETS[p.lower()])
-	SHOT.assets = shot_assets
-	SHOT.commit()
 
 
 

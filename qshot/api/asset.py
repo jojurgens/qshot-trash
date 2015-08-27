@@ -63,6 +63,9 @@ def create(
 
 	if commit:
 		ENTITY.commit()
+		AssetCache.clear()
+	else:
+		raise qshot.ArgumentError('commit is False')
 
 	return ENTITY
 
@@ -89,9 +92,10 @@ class AssetCache(object):
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 
-	def clear(self):
-		for k in self.__dict__.keys():
-			self.__dict__[k] = None
+	@classmethod
+	def clear(cls):
+		for k in cls.__shared_state__.keys():
+			cls.__shared_state__[k] = None
 ##		self._assets = {}
 
 	def get_assets_in_project(self, projectname):  # unittest 237239

@@ -34,6 +34,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		self.addSeparator()
+		if self.first.columnConfig.code == 'assets':
+			import qshot.gui.titsEditor as tits
+			self.makeAction("Copy Assets",
+				            lambda: tits.menu_copy_assets(self),
+				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))
+			self.makeAction("Paste Assets",
+				            lambda: tits.menu_paste_assets(self),
+				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
+			self.makeAction("Clear Assets",
+				            lambda: tits.menu_clear_assets(self),
+				            icon = qicons.actions.clear_small)
+			self.addSeparator()
+			
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,
 	                    icon = qicons2.arrow.thin_right_12)
@@ -63,15 +76,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		           qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
 		makeAction(editMenu, "Delete Shot", self.retire, qicons2.actions.kill)
-
-##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
-##				qth.makeAction(self, 'Move Shots',
-##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
-##			                   qicons.view.stack_123.getQIcon())
-##				qth.makeAction(self, 'Rename Shots',
-##			                   lambda *x: parent.signal_command.emit('rename_shots', {}),
-##			                   qicons.view.stack_123.getQIcon())
-
 
 
 	def setup_version_actions(self):

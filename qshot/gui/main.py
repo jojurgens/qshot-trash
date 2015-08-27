@@ -362,16 +362,19 @@ class QshotWindow(qtwindow.MainWindow):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
 			page = self.currentPage()
-			page.set_focus_searchfield()
+			if hasattr(page, 'set_focus_searchfield'):
+				page.set_focus_searchfield()
 
 		def open_dir(*x):
 			page = self.currentPage()
-			page.cmd_open_dir()
+			if hasattr(page, 'cmd_open_dir'):
+				page.cmd_open_dir()
 
 		def hotkey_pressed(key):
 			# pass on to current page
-			if hasattr(self.currentPage(), '_on_hotkey_pressed'):
-				self.currentPage()._on_hotkey_pressed(key)
+			page = self.currentPage()
+			if hasattr(page, '_on_hotkey_pressed'):
+				page._on_hotkey_pressed(key)
 
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
@@ -380,7 +383,9 @@ class QshotWindow(qtwindow.MainWindow):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
-			self.currentPage().GRID.CONTROLLER.clearSelection(True)
+			page = self.current_page()
+			if hasattr(page, 'GRID'):				
+				page.GRID.CONTROLLER.clearSelection(True)
 
 
 		self._hotkeyActions = [

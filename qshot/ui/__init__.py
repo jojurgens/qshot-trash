@@ -10,16 +10,17 @@ if __name__=='__main__':
 
 	import qshot.qt._build_ui
 	qshot.qt._build_ui.build(__file__)
+	qshot.qt._build_ui.build(Path(__file__).parent / 'sm')
 
 
 	import subprocess
 	print 'Build qrc...'
 	pr1 = subprocess.Popen(
-	    (r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
+	    (r'"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe" '
 	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
 	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.qrc"'))
 	pr2 = subprocess.Popen(
-	    (r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
+	    (r'"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe" '
 	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui_qrc.py" '
 	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui.qrc"'))
 	# wait for the processes to finish before replacing text in them

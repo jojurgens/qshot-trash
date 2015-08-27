@@ -246,7 +246,7 @@ class ViewContextMenu(QtGui.QMenu):
 		if dataType=='tags':
 			import qshot.gui.tagEditor
 			#reload(qshot.gui.tagEditor)
-			qshot.gui.tagEditor.dotagEditDoodleDoddle(self)
+			qshot.gui.tagEditor.showDialog(self)
 		else:
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)
@@ -255,9 +255,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def retire(self, *x):
 		self.__debug('')
 		entity_type = self.first.sourcedata['entity_type']
+		slected = self.selectedEntities()
 		import qshot.api.retire as retire
 		message = retire.retire_message(entity_type,
-		                        [s.sourcedata['code'] for s in self.selected])
+		                        [x['code'] for x in slected])
 		title =  '<h1>Danger!</h1>'
 		if len(self.selected)==1:
 			title += '<b>This is your only warning:</b><br>'
@@ -265,11 +266,11 @@ class ViewContextMenu(QtGui.QMenu):
 		                'Delete '+entity_type,
 		                 title+'<br>'+message,
 		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                 QtGui.QMessageBox.No)
+		                 QtGui.QMessageBox.Yes)
 
 		if reply==QtGui.QMessageBox.Yes:
 			if len(self.selected)>1:
-				message2 = ('Are you really absolutely goddamn sure that<br>'
+				message2 = ('Are you really absolutely sure that<br>'
 				            'you want to delete <b><font size=5>%i</font></b> items?') % len(self.selected)
 
 				if self.first.sourcedata['entity_type']=='Sequence':
@@ -277,14 +278,13 @@ class ViewContextMenu(QtGui.QMenu):
 						         "sequence, and all tasks, notes and versions that are linked "
 						         "to those shots.")
 				reply = QtGui.QMessageBox.warning(self,
-					            'You will be punished if you fuck up!',
+					            'Careful, young Skywalker',
 					             message2,
 					             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-					             QtGui.QMessageBox.No)
+					             QtGui.QMessageBox.Yes)
 
 			if reply==QtGui.QMessageBox.Yes:
-				for row in self.selected:
-					retire.retire(entity_type, row.sourcedata)
+				retire.retire(entity_type, slected)
 				self.signal__reload_data.emit()
 
 		if reply==QtGui.QMessageBox.Yes:
@@ -712,7 +712,7 @@ class CopyMenu(QtGui.QMenu):
 			columnConfigs = columnList.getColumns(hidden=True)
 
 ##		for c in columnConfigs:
-##			print c.datatype.ljust(10), c.niceName.ljust(10), c.code
+##			print c.datatype.ljust(10), c.nicename.ljust(10), c.code
 		columns = []
 		for c in columnConfigs:
 			if c.datatype in ('filmstrip','task')\
@@ -720,7 +720,7 @@ class CopyMenu(QtGui.QMenu):
 				continue
 			else:
 				columns.append(c)
-		headers = [c.niceName for c in columns]
+		headers = [c.nicename for c in columns]
 		codes = [c.code for c in columns]
 
 		sourceData = self.getData()

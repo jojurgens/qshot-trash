@@ -431,5 +431,3 @@ class SecondsCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_sort = 'zzzz'
 		self._cellTime = time.time()-tm
-
-

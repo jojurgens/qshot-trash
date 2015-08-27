@@ -106,10 +106,13 @@ class Tags(object):
 		return class_._tags[project_id]
 
 	@classmethod
+	def clear(class_):#, entity_type=Nonproject_id):
+		#if project_id and project_id in class_:
+		class_._tags.clear()
+
+	@classmethod
 	def get_tags(class_, entity_type, project_id):
 		tm = time.time()
-		#global TAGS
-		#TAGS = TAGS[:]
 		tm = time.time()
 		projectId = ''
 		if project_id:

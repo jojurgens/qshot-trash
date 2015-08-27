@@ -168,7 +168,7 @@ class GridInject(object):
 			self.inject_update_records('datetime'+key[-1], saved_tasks)
 
 
-	def inject_update_records(self, colname, records, update_others=True):
+	def inject_update_records(self, colname, records, update_others=True, highlight=False):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
@@ -178,7 +178,7 @@ class GridInject(object):
 		self.__debug('inject_update_records: %s %s' % (colname, len(records)))
 		sourceData = self.CONTROLLER.sourceData()
 		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
-			fuck_this = self.ENTITY_LIST2, sourceData
+			_debug = self.ENTITY_LIST2, sourceData
 			print 'WARNING 8751: Controller data mismatch'
 
 		for record in records:
@@ -195,7 +195,7 @@ class GridInject(object):
 				entity[colname] = record[colname]
 				cell = row.get(colname) # cell data
 				if cell:
-					cell.inject(record[colname], self.model(), highlight=False)
+					cell.inject(record[colname], self.model(), highlight=highlight)
 
 				if update_others:
 					# Look for any other cells that may have changed and update those.
@@ -213,6 +213,11 @@ class GridInject(object):
 							cell.inject(record[c], self.model(), False)
 							entity[c] = record[c]
 
+##		if colname == 'tagstr':
+##			txt = [x[colname] for x in records]
+##			text = u', '.join(txt)
+##			self.show_info_popup(text, closable=True)
+
 	def _inject_versiondata(self, row, version):
 		#import qshot.scratch
 		#reload(qshot.scratch)
@@ -227,8 +232,16 @@ class GridInject(object):
 		except:
 			pass
 			
-			
-	def inject_column(self, key, data, load_id=None):
+##	def get_shackalalcka(self, id):
+##		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
+##		if id not in data.keys():
+##			return None, None, None, None
+##			value = data.get(ent['id'], [])
+##			#ent[key]= data.get(ent['id'], [])
+##			row     = rows_by_id[ent['id']]
+##			cell    = row.get(key)
+
+	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
 
@@ -241,14 +254,16 @@ class GridInject(object):
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
 		if key not in ('version_latest','tasks'):
 			key # breakpoint
-
 		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
 		for ent in self.ENTITY_LIST2:
-			value = data.get(ent['id'], [])
-			ent[key]= data.get(ent['id'], [])
-			row     = rows_by_id[ent['id']]
-			cell    = rows_by_id[ent['id']].get(key)
+			ID = ent['id']
+			if ID not in data.keys():
+				continue
+			value = data.get(ID, [])
+			row     = rows_by_id[ID]
+			cell    = row.get(key)
+			ent[key]= data.get(ID)
 
 			if row.values()[0]._rowSourceData is not ent:
 				print 'data mismatch 3930' # breakpoint 2015-08-21
@@ -258,28 +273,30 @@ class GridInject(object):
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
-				version = data.get(ent['id'], [])
+				version = data.get(ID, [])
 				cell.inject(version)
 				if CONFIG.VERSIONS_IN_SHOTLIST:
 					self._inject_versiondata(row, version)
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(ent['id'], []))
-			else:
-				__current_value = row.get(key)
-				value = data.get(ent['id'], [])
-				row[key] = value
+				cell.inject_take_shitbang(data.get(ID, []))
+# should we just disable this? it cocks up assets
+##			else:
+##				__current_value = row.get(key)
+##				value = data.get(ID, [])
+##				row[key] = value
 
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
+				row['tasks'] = value
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
 						taskcell.setCellData(task)
 			else:
-				cell.inject(value, self.model(), None)
+				cell.inject(value, self.model(), highlight)
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)

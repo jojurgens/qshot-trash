@@ -107,6 +107,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
 		try:
+##		for c, w in self.__dict__.items():
+##			if 'pageLinkSep' in c:
+##				w.hide()
+
 			self.noteCountLabel.setup(self._parent)
 			if NOTE_COUNT_THREAD:
 				self.noteCountLabel.noteCountThread.start()
@@ -375,12 +379,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _hide_stuff(self):
-		self.pageLink_Home.hide()
-		self.pageLinkSep_Home.hide()
-		self.pageLink_Take.hide()
-		self.pageLinkSep_Take.hide()
-		self.pageLink_Task.hide()
-		self.pageLinkSep_Task.hide()
+		for c in ('pageLink_Home', 'pageLinkSep_Home', 'pageLink_Take', 'pageLinkSep_Take',
+		          'pageLink_Task', 'pageLinkSep_Task'):
+			if c in self.__dict__:
+				self.__dict__[c].hide()
 
 		if qshot.EXECUTABLE in ('hiero', 'nuke'):
 			self.top_navBar_scrollArea.hide()

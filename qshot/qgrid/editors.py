@@ -110,56 +110,6 @@ class EditorMixin(object):
 
 import time
 tm = time.time()
-from qshot.gui.pages.details_widgets import TagTextEdit, DictionaryCompleter
-
-SHOT_TAGS = []
-
-def refresh_tags():
-	import qshot.sql.helpers as sqh
-	global SHOT_TAGS
-	tm = time.time()
-	_tags_query = sqh.execute(("SELECT tagstr FROM Shot "
-	                           "WHERE projectname!='solan2' AND retired=0 "
-	                           "GROUP BY tagstr"))
-	tags = []
-	for t in _tags_query:
-		if t['tagstr']:
-			tags.extend(t['tagstr'].split(' '))
-	SHOT_TAGS = sorted(set(tags))
-	print 'tag query', round(time.time()-tm, 3)
-
-
-
-class TagEditor(TagTextEdit):#, AbstractCustomEditor):
-	def __init__(self, parent, item, readOnly=False):
-		super(TagEditor, self).__init__(parent, highlightDirty=False)
-		self._editing = False
-		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.minimumCompletionLength = 1
-		
-		self._fetch_bananas()
-
-	def _fetch_bananas(self):
-		# cheap shit hack
-		import qshot.api.cache as api_cache
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'])
-
-		self.setCompleter(DictionaryCompleter(tags, self))
-		
-
-	def _onTextChanged(self, *x):
-		super(TagEditor, self)._onTextChanged(*x)
-		self._editing = True
-
-	def afterSetModelData(self, index, value):
-		item = index.internalPointer() # huh?
-
-
-class AssetEditor(TagEditor):
-	pass
-
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 	def __init__(self, parent, readOnly=False):

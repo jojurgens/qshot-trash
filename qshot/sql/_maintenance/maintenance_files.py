@@ -43,13 +43,12 @@ def cleanup_project_files():
 ##		pr.path_online_exists = None
 ##		continue
 
-		for key in ('movie', 'offline', 'online', 'root'):
-			if key=='offline':
-				continue
+		for key in ('movie', 'online', 'root'):
 			path = pr['path_'+key]
 			if path and path.startswith('//'):
 				pr['path_'+key] = path.replace('/','\\')
 			path = Path(path)
+
 			if path in (None, '', '.'):
 				#_print('nada',key,pr, path)
 				if pr['path_'+key+'_exists'] is not None:

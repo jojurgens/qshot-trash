@@ -66,7 +66,9 @@ class ''' + script[1]
 			if 'IndianHeadTestPattern16x9' in line:
 				line = '\t\ticon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/IndianHeadTestPattern16x9.png"))'
 
-			if 'gui/resources' in line:
+			if line=='import gui_rc':
+				line = 'import qshot.ui.icons_gui.gui_qrc'
+			elif 'gui/resources' in line:
 				a,b = line.split('_fromUtf8(')
 				b = b.split('resources/')[1]
 				#b = b.split(')), QtGui.QIcon.Normal')[0]

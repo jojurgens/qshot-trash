@@ -71,20 +71,39 @@ Nuke QRead for Kongsberg probably works
   2.5
 
   PlayLists (basic version)
-  Hakke Animatic: Lots of import animatic stuff (added q006 q007 q008)
+  Hakke Animatic:
+     Much improved system for importing animatics.
+     Uses Quicktime only - no image sequences
   Hakke Shot Form:
-    Cleaning gui and prettier stylesheet
+    Big redesign and refactor
+    Assigning assets rewritten - used Asset records/TaEditor gui
     Refactor; extract widgets to classes (webView etc)
     Hakke assets
-  Improved Rv Quicktime playback
-  Avoid Rv crash when missing audio
+  TagEditor - lots of cleanup and refactor. Used with assets
+  Nuke QRead updated for use with Kongsberg
+  Shot page show assets
   Improved Create Asset dialog
-  Rename/move shot commands
+  Rv:
+    Improved Rv Quicktime playback
+    Avoid Rv crash when missing audio
+    rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
+  Search for Versions:
+    Set self.versions, self.files on SearchShotFolder class
+    Fix scan_scene - find_versions_on_disk returns list of versions, files
+    Various search for Solan mismatch comp dates
+    Added Versionfiles
+  QTray gigaclean:
+    added launcher2 ui, moved most program launch methods to separate functions, general refactor and organise
+  QGrid:
+    Dont show grouping menu when its ListView
+    Show checkBox on grouped item in grouping menu
+    Pass highlight arg to _on_data_edited(), _after_data_changed()
   Thumbnails/filmstrip
     A lot of refactor, cleaning, extract filmstrip from movie
   Cleanup Shot right click menu
     Refactor and cleaning - move stuff into submenus, define actions better
     Show Delete in Take/Sequence contextmenu
+  Rename/move shot commands
   Fixed 'open selected version' action
   Backport create_entities
   Backport explorer, shot_columns
@@ -92,25 +111,19 @@ Nuke QRead for Kongsberg probably works
   Fix showing Add Sequence button in Seq page
   Scan versions: Dont fail when renderdir path given with backslash
   Added selectedEntities(), enities() to menu class
-  Search for Versions:
-    Set self.versions, self.files on SearchShotFolder class
-    Fix scan_scene - find_versions_on_disk returns list of versions, files
-    Various search for Solan mismatch comp dates
-    Added Versionfiles
   Hacky submit 5k denoise (Cappelen book)
   model cleaning - column lengths - getting ready to deprecate stupid columns
   Put page link buttons in scrollArea, some header ui/stylesheet cleaning; improve width of buttons
-  rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
   Use a lambda, you eeeeddiot
   fastwalk() subdirs argument
   sql.execute takes precommit argument. precommit is bad
-  QTray gigaclean:
-    added laucnher2 ui, moved most program launch methods to separate functions, general refactor and organise
-  QGrid:
-    Dont show grouping menu when its ListView
-    Show checkBox on grouped item in grouping menu
   Fixed building ui with Python 2.7
   logging w line numbers
+
+  Project Page: Added path_archive, path_tape
+  QT: Added setValue2 function - defaults blockSignals=True, useSetValueMethod=True
+  Backport boring stuff from Qshot 3
+  ui: Hide separator lines in MainWindow top header
 
 
 --------------------------------------------------------------------------------

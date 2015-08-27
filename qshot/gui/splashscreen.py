@@ -91,8 +91,14 @@ else:
 		def showMessage(self, message, really_show=False):
 
 			if really_show:
+<<<<<<< HEAD
 				super(Splash, self).showMessage(message, X['messageAlign'],
 				                                QtGui.QColor(*X['messageColor']))
+=======
+				super(Splash, self).showMessage(message, 
+								                QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, 
+								                QtCore.Qt.gray)
+>>>>>>> 2_3_3
 
 			# add time passed since LAST record was added
 			tm = time.time()
@@ -109,7 +115,11 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
+<<<<<<< HEAD
 			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
+=======
+			pen = QtGui.QPen(QtGui.QColor(239,228,200))
+>>>>>>> 2_3_3
 			painter.setPen(pen)
 			font = QtGui.QFont()#'Arial')
 			font.setPixelSize(X['fontSize'])
@@ -117,6 +127,7 @@ else:
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+<<<<<<< HEAD
 
 			# paint qshot version
 			painter.drawText(x + w - 70, y + h -15,  65, 15,
@@ -129,6 +140,13 @@ else:
 				painter.setFont(font)
 				painter.drawText(x + X['titleOffsetX'], y + X['titleOffsetY'],  222, 222,
 					             Qt.AlignLeft | Qt.AlignTop, 'Qshot')
+=======
+			#painter.drawText(x + w - 80, y + h -15,  75, 15,
+		    #                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+			painter.drawText(x + w - 80, y + 5,  75, 15,
+		                     Qt.AlignRight | Qt.AlignTop,
+						     qshot.__detailed_version__.replace('_',' '))
+>>>>>>> 2_3_3
 			painter.end()
 
 
@@ -150,6 +168,7 @@ else:
 			pass
 
 	if not _splash_pix:
+<<<<<<< HEAD
 		_splash_pix = QtGui.QPixmap(X['path'])
 ##		f = 'qshot_2.4.jpg'
 ##		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
@@ -158,6 +177,18 @@ else:
 ##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
 ##		else:
 ##			_splash_pix = QtGui.QPixmap()
+=======
+		f = 'qshot_2.5.jpg'
+##		if qshot.LOCATION == 'grini' \
+##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
+##			f = 'wagner.jpg'
+		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
+		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
+		else:
+			_splash_pix = QtGui.QPixmap()
+>>>>>>> 2_3_3
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

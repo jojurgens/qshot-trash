@@ -96,10 +96,12 @@ class Grid(entity_grid_inject.GridInject):
 ##		if CONFIG.TASK_TOTAL:
 ##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
 ##			    lambda *x: self.reload())
+				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 
 	def __save(): pass
 
-	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
+	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
+	                    MULTI_SAVE=False, highlight=False):
 		import qshot.sql.save
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 1'
@@ -126,8 +128,7 @@ class Grid(entity_grid_inject.GridInject):
 			print '$edit: _on_data_edited 2'
 		print '\n',('-'*80),'Grid._on_data_edited()\n'
 
-		if isinstance(rowdata, dict):
-			# Appearently, this is called with list when saving multiple rows, and
+			bugfixwhore
 			# just single row otherwise. Clean up later
 			rowdata = [rowdata]
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
@@ -187,7 +188,8 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
 
-		self._after_data_changed(column['code'], value, changed_records)
+		self._after_data_changed(column['code'], value, changed_records,
+			                     highlight=highlight)
 
 		#try:
 		self.DADDY.widget.setCursor(Qt.ArrowCursor)
@@ -238,15 +240,28 @@ class Grid(entity_grid_inject.GridInject):
 
 	def __misc(): pass
 
-	def show_info_popup(self, lines, timeout=2000):
+	def show_info_popup(self, lines, timeout=2000, closable=False):
 		self.__debug('')
 		from qshot.qt.gpl.message import PopupMessageWidget
+		import qshot.ui.icons_gui.gui_qrc
 
 		parent = self.DADDY
+		if isinstance(lines, basestring):
+			lines = [lines]
 
-		if not hasattr(self, 'popup') or self.popup:
+		if not hasattr(self, 'popup') or self.popup is None:
 			self.popup = PopupMessageWidget(self.view2())
-		self.popup.showMessage('<br>'.join(lines), timeout=timeout)
+
+		if closable:
+			timeout = None
+			message = lines[0] + (' <img src=":/icons/transparent.png"> '
+			                      '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
+			                      '<a href="X"><img src=":/icons/close.png"></a>')
+			if len(lines)>1:
+				message += '<br>' + '<br>'.join(lines)
+		else:
+			message = '<br>'.join(lines)
+		self.popup.showMessage(message, timeout=timeout)
 
 		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
