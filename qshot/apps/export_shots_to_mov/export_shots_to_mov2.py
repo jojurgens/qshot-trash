@@ -4,10 +4,6 @@ import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
-
-
-
-
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -33,6 +29,8 @@ from qshot import Path
 
 DECLARATIVE = True
 FORMAT = 'proxy'
+QUBE = False
+BATCH = True
 
 _OPTIONS = {'audio_offset': 0,
             'format': FORMAT,
@@ -156,7 +154,7 @@ def export_quicktime(entity_type,
 			movs.extend(UPDATE)
 		if SAME and kwargs['update_same']:
 			movs.extend(UPDATE)
-		do_submit('batch', projectname, project_id, movs, batch=True, qube=False)
+		do_submit('batch', projectname, project_id, movs)
 	else:
 		if NEW and kwargs['create_new']:
 			do_submit('create', projectname, project_id, NEW,
@@ -251,7 +249,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 			SAME.append(entry)
 
 
-def do_submit(what, projectname, project_id, entries, batch, qube):
+def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 	TEXT = []
 	PATHS = []
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
@@ -315,7 +313,7 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 
 def export_shot(project, steps, seqs=None, shots=None,
                 create_new=True, update_existing=True, update_same=True, 
-                qube=True):
+                qube=QUBE):
 	if isinstance(shots, basestring):
 		shots = [shots]
 ##	if not seq:

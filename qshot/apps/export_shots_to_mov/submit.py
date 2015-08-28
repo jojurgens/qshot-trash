@@ -92,39 +92,40 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 
 	if projectname:
 		projectname += ': '
-	ARGS = {
-	    'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
-	             % (projectname, qshot.LoggedInUser.name, what, len(entries))),
-	    'agenda':    qb.genchunks(1, range_str),
-	    'agenda_timeout': 60,
-	    ##	    'retrysubjob':    5,
-	    ##	    'retrywork':      5,
-	    'cpus':           instances,
-	    'prototype':     'cmdrange',
-	    'priority':      20,
-	    'prod_show':     projectname,
-	    #'prod_shot':     entry['shot_code'],
-	    #'prod_dept':     'comp',
-	    #'label':         UUID,	    
-	    'groups':        'rvio', 
-	    'omitgroups':    ['sm','hq'][projectname=='solan2'],# yeah yeah watev
-	    'kind':          'rvio',
-	    'notes':         '\n'.join([x['movie'] for x in entries]),
-	    #'hosts': 'rb25,Stasjon78',
-	    'reservations':  'host.processors=1+,global.rvio=1',
-	    'package' : {
-	'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
-	'prototype':       'cmdrange',
-	#'instances':        instances,
-	'priority':         30,
-	'padding':          0,
-	'range':            range_str,
-	'regex_errors':     rconfig.get_regex_errors('rvio'),
-	'regex_highlights': rconfig.regex_highlights['rvio'],
-	'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-}
-	}
+
 	if qube:
+		ARGS = {
+			'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
+			         % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+			'agenda':    qb.genchunks(1, range_str),
+			'agenda_timeout': 60,
+			##	    'retrysubjob':    5,
+			##	    'retrywork':      5,
+			'cpus':           instances,
+			'prototype':     'cmdrange',
+			'priority':      20,
+			'prod_show':     projectname,
+			#'prod_shot':     entry['shot_code'],
+			#'prod_dept':     'comp',
+			#'label':         UUID,	    
+			'groups':        'rvio', 
+			'omitgroups':    ['sm','hq'][projectname=='solan2'],# yeah yeah watev
+			'kind':          'rvio',
+			'notes':         '\n'.join([x['movie'] for x in entries]),
+			#'hosts': 'rb25,Stasjon78',
+			'reservations':  'host.processors=1+,global.rvio=1',
+			'package' : {
+			    'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
+			    'prototype':       'cmdrange',
+			    #'instances':        instances,
+			    'priority':         30,
+			    'padding':          0,
+			    'range':            range_str,
+			    'regex_errors':     rconfig.get_regex_errors('rvio'),
+			    'regex_highlights': rconfig.regex_highlights['rvio'],
+			    'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+			    }
+		}
 		job = qb.submit(ARGS)[0]
 		return entries, batchfile, job
 	else:
