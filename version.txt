@@ -1,11 +1,16 @@
 2.3.9
-2.3.9-g
+2.3.9-h
 doc:2.3.9
 released:2015-08-24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.9-h - 2015-08-28
+* Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
+* Rv Session dont die on HUD fail
+* Copuple of bigfixes (grid selectedRows, shotcard when no cut_duration, @swallow)
 
 2.3.9-g - 2015-08-24
 * Rv bugfix: Was failing when playing shots with no Versions AND cut_in/out not set
