@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1021</width>
-    <height>747</height>
+    <width>1199</width>
+    <height>824</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -48,8 +48,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>1010</width>
-        <height>745</height>
+        <width>1188</width>
+        <height>822</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -72,7 +72,7 @@
         <widget class="QWidget" name="mainFrame_left" native="true">
          <property name="minimumSize">
           <size>
-           <width>625</width>
+           <width>650</width>
            <height>0</height>
           </size>
          </property>
@@ -133,7 +133,7 @@
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">color: rgb(250, 250, 250);</string>
+                    <string notr="true">color: rgb(250, 250, 250);font-size:20pt;font-weight:bold</string>
                    </property>
                    <property name="text">
                     <string>q001.0_s001.0</string>
@@ -160,40 +160,80 @@
                   </spacer>
                  </item>
                  <item>
-                  <widget class="QLabel" name="f_shortname">
-                   <property name="minimumSize">
-                    <size>
-                     <width>39</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="maximumSize">
-                    <size>
-                     <width>50</width>
-                     <height>16</height>
-                    </size>
-                   </property>
-                   <property name="font">
-                    <font>
-                     <family>Trebuchet MS</family>
-                     <pointsize>11</pointsize>
-                     <weight>50</weight>
-                     <bold>false</bold>
-                    </font>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="styleSheet">
-                    <string notr="true">color: orange;</string>
-                   </property>
-                   <property name="text">
-                    <string>m88</string>
-                   </property>
-                   <property name="alignment">
-                    <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-                   </property>
-                  </widget>
+                  <layout class="QVBoxLayout" name="verticalLayout_7">
+                   <item>
+                    <spacer name="verticalSpacer">
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Fixed</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>0</width>
+                       <height>7</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="GridSelectCombo" name="gridCombo">
+                     <property name="minimumSize">
+                      <size>
+                       <width>165</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="palette">
+                      <palette>
+                       <active>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>65</red>
+                           <green>65</green>
+                           <blue>65</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </active>
+                       <inactive>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>65</red>
+                           <green>65</green>
+                           <blue>65</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </inactive>
+                       <disabled>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>240</red>
+                           <green>240</green>
+                           <blue>240</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </disabled>
+                      </palette>
+                     </property>
+                     <property name="focusPolicy">
+                      <enum>Qt::NoFocus</enum>
+                     </property>
+                     <property name="statusTip">
+                      <string>Select shot to display, out of the list of shots that match the current filters.</string>
+                     </property>
+                     <property name="styleSheet">
+                      <string notr="true">font-size: 8pt</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
                  </item>
                  <item>
                   <spacer name="horizontalSpacer_14">
@@ -210,6 +250,63 @@
                     </size>
                    </property>
                   </spacer>
+                 </item>
+                 <item>
+                  <layout class="QVBoxLayout" name="verticalLayout_17">
+                   <item>
+                    <spacer name="verticalSpacer_6">
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Fixed</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>13</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="fontSizeButton">
+                     <property name="minimumSize">
+                      <size>
+                       <width>16</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>20</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                     <property name="focusPolicy">
+                      <enum>Qt::NoFocus</enum>
+                     </property>
+                     <property name="styleSheet">
+                      <string notr="true">QPushButton::menu-indicator {
+    right:97px;
+}</string>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                     <property name="icon">
+                      <iconset resource="../icons_gui/gui.qrc">
+                       <normaloff>:/icons/view/fontsize.png</normaloff>:/icons/view/fontsize.png</iconset>
+                     </property>
+                     <property name="checkable">
+                      <bool>false</bool>
+                     </property>
+                     <property name="flat">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
                  </item>
                  <item>
                   <widget class="QPushButton" name="button_create_take">
@@ -232,6 +329,7 @@
                     <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
+	font-size: 8pt;
     background: rgb(100,100,100);
    /* background: rgb(69,121,186);	#4479BA*/
     color: #FFF;
@@ -258,6 +356,53 @@ QPushButton::menu-indicator {
                    <property name="icon">
                     <iconset>
                      <normaloff>../../icons/icons/film/camera_negative.png</normaloff>../../icons/icons/film/camera_negative.png</iconset>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="button_edit">
+                   <property name="minimumSize">
+                    <size>
+                     <width>60</width>
+                     <height>30</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>80</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+	font-size: 8pt;
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Edit</string>
                    </property>
                   </widget>
                  </item>
@@ -296,9 +441,9 @@ QPushButton::menu-indicator {
                       <colorrole role="WindowText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -350,9 +495,9 @@ QPushButton::menu-indicator {
                       <colorrole role="Text">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>240</red>
-                         <green>240</green>
-                         <blue>240</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -368,9 +513,9 @@ QPushButton::menu-indicator {
                       <colorrole role="ButtonText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -433,9 +578,9 @@ QPushButton::menu-indicator {
                       <colorrole role="WindowText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -487,9 +632,9 @@ QPushButton::menu-indicator {
                       <colorrole role="Text">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>240</red>
-                         <green>240</green>
-                         <blue>240</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -505,9 +650,9 @@ QPushButton::menu-indicator {
                       <colorrole role="ButtonText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -570,9 +715,9 @@ QPushButton::menu-indicator {
                       <colorrole role="WindowText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -624,9 +769,9 @@ QPushButton::menu-indicator {
                       <colorrole role="Text">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -642,9 +787,9 @@ QPushButton::menu-indicator {
                       <colorrole role="ButtonText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
+                         <red>230</red>
+                         <green>230</green>
+                         <blue>230</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -705,13 +850,6 @@ QPushButton::menu-indicator {
                      </disabled>
                     </palette>
                    </property>
-                   <property name="font">
-                    <font>
-                     <pointsize>11</pointsize>
-                     <weight>75</weight>
-                     <bold>true</bold>
-                    </font>
-                   </property>
                    <property name="statusTip">
                     <string>Alt+I</string>
                    </property>
@@ -719,7 +857,10 @@ QPushButton::menu-indicator {
                     <string>Ql</string>
                    </property>
                    <property name="autoFillBackground">
-                    <bool>true</bool>
+                    <bool>false</bool>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">font-size:12pt; color:rgb(230,230,230)</string>
                    </property>
                    <property name="frame">
                     <bool>false</bool>
@@ -744,10 +885,8 @@ QPushButton::menu-indicator {
                  </item>
                  <item>
                   <widget class="QLabel" name="label_length">
-                   <property name="font">
-                    <font>
-                     <pointsize>11</pointsize>
-                    </font>
+                   <property name="styleSheet">
+                    <string notr="true">font-size:11pt; color:rgb(230,230,230)</string>
                    </property>
                    <property name="text">
                     <string/>
@@ -791,7 +930,7 @@ QPushButton::menu-indicator {
                  <property name="sizeHint" stdset="0">
                   <size>
                    <width>20</width>
-                   <height>19</height>
+                   <height>40</height>
                   </size>
                  </property>
                 </spacer>
@@ -823,8 +962,8 @@ QPushButton::menu-indicator {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>599</width>
-               <height>719</height>
+               <width>624</width>
+               <height>727</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -907,9 +1046,13 @@ QPushButton::menu-indicator {
                         <widget class="QLabel" name="label_8">
                          <property name="font">
                           <font>
+                           <pointsize>9</pointsize>
                            <weight>75</weight>
                            <bold>true</bold>
                           </font>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">font-size:9pt; font-weight:bold</string>
                          </property>
                          <property name="text">
                           <string>Notes/Tags</string>
@@ -921,7 +1064,6 @@ QPushButton::menu-indicator {
                          <property name="font">
                           <font>
                            <family>MS Shell Dlg 2</family>
-                           <pointsize>9</pointsize>
                           </font>
                          </property>
                          <property name="focusPolicy">
@@ -943,7 +1085,7 @@ QPushButton::menu-indicator {
                           <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_notes (Alt+N)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                          <property name="acceptRichText">
@@ -997,7 +1139,7 @@ p, li { white-space: pre-wrap; }
                       <item>
                        <widget class="QFrame" name="box_animation">
                         <property name="styleSheet">
-                         <string notr="true">background-color: rgb(70, 70, 70);</string>
+                         <string notr="true">background-color: rgb(70, 70, 70)</string>
                         </property>
                         <property name="frameShape">
                          <enum>QFrame::StyledPanel</enum>
@@ -1018,9 +1160,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="label_2">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Animation</string>
@@ -1042,6 +1188,16 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="QLabel" name="label_6">
+                             <property name="font">
+                              <font>
+                               <pointsize>8</pointsize>
+                               <weight>50</weight>
+                               <bold>false</bold>
+                              </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>Dialogue: </string>
                              </property>
@@ -1049,8 +1205,16 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="QRadioButton" name="rb_dialogueUnknown">
+                             <property name="font">
+                              <font>
+                               <pointsize>8</pointsize>
+                              </font>
+                             </property>
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>?</string>
@@ -1062,8 +1226,16 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="QRadioButton" name="rb_dialogueYes">
+                             <property name="font">
+                              <font>
+                               <pointsize>8</pointsize>
+                              </font>
+                             </property>
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>Yes</string>
@@ -1072,8 +1244,16 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="QRadioButton" name="rb_dialogueNo">
+                             <property name="font">
+                              <font>
+                               <pointsize>8</pointsize>
+                              </font>
+                             </property>
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>No</string>
@@ -1093,7 +1273,6 @@ p, li { white-space: pre-wrap; }
                            <property name="font">
                             <font>
                              <family>MS Shell Dlg 2</family>
-                             <pointsize>9</pointsize>
                             </font>
                            </property>
                            <property name="focusPolicy">
@@ -1112,7 +1291,7 @@ p, li { white-space: pre-wrap; }
                             <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_anim (Alt+A)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                            </property>
                           </widget>
@@ -1159,7 +1338,6 @@ p, li { white-space: pre-wrap; }
                            <property name="font">
                             <font>
                              <family>MS Shell Dlg 2</family>
-                             <pointsize>9</pointsize>
                             </font>
                            </property>
                            <property name="styleSheet">
@@ -1237,19 +1415,12 @@ p, li { white-space: pre-wrap; }
                        <item>
                         <layout class="QHBoxLayout" name="horizontalLayout_24">
                          <property name="spacing">
-                          <number>0</number>
+                          <number>4</number>
                          </property>
                          <item>
                           <widget class="QLabel" name="label_17">
-                           <property name="font">
-                            <font>
-                             <pointsize>12</pointsize>
-                             <weight>75</weight>
-                             <bold>true</bold>
-                            </font>
-                           </property>
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255);</string>
+                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>Puppets</string>
@@ -1277,6 +1448,12 @@ p, li { white-space: pre-wrap; }
                              <height>14</height>
                             </size>
                            </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
                            <property name="text">
                             <string/>
                            </property>
@@ -1293,8 +1470,14 @@ p, li { white-space: pre-wrap; }
                           <widget class="QPushButton" name="puppet_paste">
                            <property name="minimumSize">
                             <size>
-                             <width>14</width>
+                             <width>16</width>
                              <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
                             </size>
                            </property>
                            <property name="text">
@@ -1337,11 +1520,6 @@ p, li { white-space: pre-wrap; }
                                 <width>69</width>
                                 <height>16777215</height>
                                </size>
-                              </property>
-                              <property name="font">
-                               <font>
-                                <pointsize>9</pointsize>
-                               </font>
                               </property>
                               <property name="focusPolicy">
                                <enum>Qt::NoFocus</enum>
@@ -1392,9 +1570,13 @@ p, li { white-space: pre-wrap; }
                           <widget class="QLabel" name="focalLengthLabel_36">
                            <property name="font">
                             <font>
+                             <pointsize>9</pointsize>
                              <weight>75</weight>
                              <bold>true</bold>
                             </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
                            </property>
                            <property name="text">
                             <string>Rig</string>
@@ -1421,7 +1603,6 @@ p, li { white-space: pre-wrap; }
                          <property name="font">
                           <font>
                            <family>MS Shell Dlg 2</family>
-                           <pointsize>9</pointsize>
                           </font>
                          </property>
                          <property name="focusPolicy">
@@ -1440,7 +1621,7 @@ p, li { white-space: pre-wrap; }
                           <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_rig (Alt+R)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                         </widget>
@@ -1487,7 +1668,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255);</string>
+                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>Sets/Props</string>
@@ -1528,9 +1709,13 @@ p, li { white-space: pre-wrap; }
                                </property>
                                <property name="font">
                                 <font>
+                                 <pointsize>9</pointsize>
                                  <weight>75</weight>
                                  <bold>true</bold>
                                 </font>
+                               </property>
+                               <property name="styleSheet">
+                                <string notr="true">font-size:9pt; font-weight:bold</string>
                                </property>
                                <property name="text">
                                 <string>Set</string>
@@ -1594,7 +1779,6 @@ p, li { white-space: pre-wrap; }
                              <property name="font">
                               <font>
                                <family>MS Shell Dlg 2</family>
-                               <pointsize>9</pointsize>
                               </font>
                              </property>
                              <property name="focusPolicy">
@@ -1616,7 +1800,7 @@ p, li { white-space: pre-wrap; }
                               <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_set (Alt+E)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                              </property>
                             </widget>
@@ -1634,9 +1818,13 @@ p, li { white-space: pre-wrap; }
                               <widget class="QLabel" name="label_9">
                                <property name="font">
                                 <font>
+                                 <pointsize>9</pointsize>
                                  <weight>75</weight>
                                  <bold>true</bold>
                                 </font>
+                               </property>
+                               <property name="styleSheet">
+                                <string notr="true">font-size:9pt; font-weight:bold</string>
                                </property>
                                <property name="text">
                                 <string>Props</string>
@@ -1718,7 +1906,6 @@ p, li { white-space: pre-wrap; }
                              <property name="font">
                               <font>
                                <family>MS Shell Dlg 2</family>
-                               <pointsize>8</pointsize>
                               </font>
                              </property>
                              <property name="styleSheet">
@@ -1805,7 +1992,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255);</string>
+                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>Camera</string>
@@ -1865,9 +2052,13 @@ p, li { white-space: pre-wrap; }
                            </property>
                            <property name="font">
                             <font>
+                             <pointsize>9</pointsize>
                              <weight>75</weight>
                              <bold>true</bold>
                             </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
                            </property>
                            <property name="text">
                             <string>Same</string>
@@ -1891,7 +2082,6 @@ p, li { white-space: pre-wrap; }
                            <property name="font">
                             <font>
                              <family>MS Shell Dlg 2</family>
-                             <pointsize>9</pointsize>
                             </font>
                            </property>
                            <property name="focusPolicy">
@@ -2006,9 +2196,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="label_15">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Camera/Light</string>
@@ -2020,12 +2214,6 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="CompletionTextEdit" name="f_sm_camera">
-                             <property name="font">
-                              <font>
-                               <family>MS Shell Dlg 2</family>
-                               <pointsize>9</pointsize>
-                              </font>
-                             </property>
                              <property name="focusPolicy">
                               <enum>Qt::StrongFocus</enum>
                              </property>
@@ -2042,7 +2230,7 @@ p, li { white-space: pre-wrap; }
                               <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_camera (Alt+C)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                              </property>
                             </widget>
@@ -2055,9 +2243,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="focalLengthLabel_4">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Time of day</string>
@@ -2069,12 +2261,6 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="ComboBox" name="f_time_of_day">
-                             <property name="font">
-                              <font>
-                               <family>MS Shell Dlg 2</family>
-                               <pointsize>9</pointsize>
-                              </font>
-                             </property>
                              <property name="focusPolicy">
                               <enum>Qt::StrongFocus</enum>
                              </property>
@@ -2144,9 +2330,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="label_10">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Camera Move</string>
@@ -2158,12 +2348,6 @@ p, li { white-space: pre-wrap; }
                            </item>
                            <item>
                             <widget class="CompletionTextEdit" name="f_sm_moco">
-                             <property name="font">
-                              <font>
-                               <family>MS Shell Dlg 2</family>
-                               <pointsize>9</pointsize>
-                              </font>
-                             </property>
                              <property name="focusPolicy">
                               <enum>Qt::StrongFocus</enum>
                              </property>
@@ -2180,7 +2364,7 @@ p, li { white-space: pre-wrap; }
                               <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_moco (Alt+M)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                              </property>
                             </widget>
@@ -2219,7 +2403,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255);</string>
+                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>Post</string>
@@ -2250,6 +2434,9 @@ p, li { white-space: pre-wrap; }
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
                              </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>Chroma</string>
                              </property>
@@ -2260,6 +2447,9 @@ p, li { white-space: pre-wrap; }
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
                              </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>Set Ext</string>
                              </property>
@@ -2269,6 +2459,9 @@ p, li { white-space: pre-wrap; }
                             <widget class="QCheckBox" name="f_vfx_rigremoval">
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>Rig Rem</string>
@@ -2284,6 +2477,9 @@ p, li { white-space: pre-wrap; }
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
                              </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>Roto</string>
                              </property>
@@ -2294,6 +2490,9 @@ p, li { white-space: pre-wrap; }
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
                              </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>Tracking</string>
                              </property>
@@ -2303,6 +2502,9 @@ p, li { white-space: pre-wrap; }
                             <widget class="QCheckBox" name="f_vfx_prep">
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>Prep</string>
@@ -2331,6 +2533,9 @@ p, li { white-space: pre-wrap; }
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
                              </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>Deflick</string>
                              </property>
@@ -2341,6 +2546,9 @@ p, li { white-space: pre-wrap; }
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
                              </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
+                             </property>
                              <property name="text">
                               <string>5k</string>
                              </property>
@@ -2350,6 +2558,9 @@ p, li { white-space: pre-wrap; }
                             <widget class="QCheckBox" name="f_vfx_cg">
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>CG</string>
@@ -2377,6 +2588,9 @@ p, li { white-space: pre-wrap; }
                             <widget class="QCheckBox" name="f_vfx_comp">
                              <property name="focusPolicy">
                               <enum>Qt::NoFocus</enum>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size: 8pt</string>
                              </property>
                              <property name="text">
                               <string>Comp</string>
@@ -2415,12 +2629,6 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <widget class="ComboBox" name="f_sm_mattepaint">
-                         <property name="font">
-                          <font>
-                           <family>MS Shell Dlg 2</family>
-                           <pointsize>9</pointsize>
-                          </font>
-                         </property>
                          <property name="styleSheet">
                           <string notr="true">background-color: rgb(57, 57, 57);</string>
                          </property>
@@ -2454,12 +2662,6 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <widget class="CompletionTextEdit" name="f_sm_vfx">
-                         <property name="font">
-                          <font>
-                           <family>MS Shell Dlg 2</family>
-                           <pointsize>9</pointsize>
-                          </font>
-                         </property>
                          <property name="focusPolicy">
                           <enum>Qt::StrongFocus</enum>
                          </property>
@@ -2476,7 +2678,7 @@ p, li { white-space: pre-wrap; }
                           <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_vfx (Alt+V)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                         </widget>
@@ -2529,90 +2731,8 @@ p, li { white-space: pre-wrap; }
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_23">
                <property name="spacing">
-                <number>7</number>
+                <number>4</number>
                </property>
-               <item>
-                <widget class="QPushButton" name="autoLoadButton">
-                 <property name="maximumSize">
-                  <size>
-                   <width>28</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../icons/icons/actions/unlock.png</normaloff>
-                   <normalon>../../icons/icons/actions/lock.png</normalon>../../icons/icons/actions/unlock.png</iconset>
-                 </property>
-                 <property name="checkable">
-                  <bool>true</bool>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QPushButton" name="helpButton">
-                 <property name="maximumSize">
-                  <size>
-                   <width>28</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../icons/icons/kukmerke.png</normaloff>../../icons/icons/kukmerke.png</iconset>
-                 </property>
-                 <property name="checkable">
-                  <bool>true</bool>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QPushButton" name="quicktimeSettingsButton">
-                 <property name="minimumSize">
-                  <size>
-                   <width>35</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>35</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../icons/applications/quicktime_grey.png</normaloff>../../icons/applications/quicktime_grey.png</iconset>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
               </layout>
              </item>
              <item>
@@ -2629,65 +2749,64 @@ p, li { white-space: pre-wrap; }
               </spacer>
              </item>
              <item>
-              <widget class="QLabel" name="label_11">
+              <widget class="QPushButton" name="quicktimeSettingsButton">
+               <property name="minimumSize">
+                <size>
+                 <width>130</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>35</width>
+                 <height>16777215</height>
+                </size>
+               </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
-                <string>Shot:</string>
+                <string>Quicktime Settings</string>
+               </property>
+               <property name="icon">
+                <iconset>
+                 <normaloff>../../../icons/applications/quicktime_grey.png</normaloff>../../../icons/applications/quicktime_grey.png</iconset>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="GridSelectCombo" name="gridCombo">
+              <widget class="QPushButton" name="helpButton">
                <property name="minimumSize">
                 <size>
-                 <width>202</width>
+                 <width>16</width>
                  <height>0</height>
                 </size>
                </property>
-               <property name="palette">
-                <palette>
-                 <active>
-                  <colorrole role="Base">
-                   <brush brushstyle="SolidPattern">
-                    <color alpha="255">
-                     <red>65</red>
-                     <green>65</green>
-                     <blue>65</blue>
-                    </color>
-                   </brush>
-                  </colorrole>
-                 </active>
-                 <inactive>
-                  <colorrole role="Base">
-                   <brush brushstyle="SolidPattern">
-                    <color alpha="255">
-                     <red>65</red>
-                     <green>65</green>
-                     <blue>65</blue>
-                    </color>
-                   </brush>
-                  </colorrole>
-                 </inactive>
-                 <disabled>
-                  <colorrole role="Base">
-                   <brush brushstyle="SolidPattern">
-                    <color alpha="255">
-                     <red>240</red>
-                     <green>240</green>
-                     <blue>240</blue>
-                    </color>
-                   </brush>
-                  </colorrole>
-                 </disabled>
-                </palette>
+               <property name="maximumSize">
+                <size>
+                 <width>28</width>
+                 <height>20</height>
+                </size>
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
-               <property name="statusTip">
-                <string>Select shot to display, out of the list of shots that match the current filters.</string>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="icon">
+                <iconset>
+                 <normaloff>:/icons/help.png</normaloff>
+                 <normalon>../../../icons/icons/kukmerke.png</normalon>:/icons/help.png</iconset>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
                </property>
               </widget>
              </item>
@@ -2719,8 +2838,8 @@ p, li { white-space: pre-wrap; }
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>378</width>
-               <height>624</height>
+               <width>531</width>
+               <height>701</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -2813,11 +2932,6 @@ p, li { white-space: pre-wrap; }
               <height>10</height>
              </size>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>9</pointsize>
-             </font>
-            </property>
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
             </property>
@@ -2837,7 +2951,7 @@ p, li { white-space: pre-wrap; }
              <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_passes&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
            </widget>
@@ -3119,6 +3233,42 @@ QPushButton::checked {
                  </property>
                  <property name="checkable">
                   <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="f_shortname">
+                 <property name="minimumSize">
+                  <size>
+                   <width>39</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>50</width>
+                   <height>16</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <family>Trebuchet MS</family>
+                   <pointsize>11</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">color: orange;</string>
+                 </property>
+                 <property name="text">
+                  <string>m88</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
                  </property>
                 </widget>
                </item>

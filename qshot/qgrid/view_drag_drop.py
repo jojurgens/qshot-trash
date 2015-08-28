@@ -2,6 +2,8 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 	i = 0
 	nuke_readNode_text = []
 	passes = []
+	if isinstance(sourcedata, list):
+		sourcedata = sourcedata[0] # TODO 2015-08-28: should be able to drag more than one
 	if entity_type=='Shot':
 		sourcedata = sourcedata['version_latest']
 		if not sourcedata:
@@ -83,33 +85,36 @@ def dragFile(entity_type, what, entities, mimeData):
 	if isinstance(entities, dict):
 		entities = [entities]
 	passes = []
-	for sourcedata in entities:
-		if entity_type=='Shot':
-			version = sourcedata['version_latest']
-			if not version:
-				return
-			if what == 'imageSequence_firstFrame':
-				if version['path_proxy']:
-					thumbnails.append(version['path_proxy'] % version['source_in'])
-			elif what == 'imageSequence_parentFolder':
-				if version['path_proxy']:
-					parent = Path(version['path_proxy']).parent
-					if parent.exists():
-						thumbnails.append(parent.str)
-			elif what.startswith('thumbnail'):
-				version = sourcedata['version_latest']
-				if 'thumbnail' not in version:
-					try:
-						version['thumbnail'] = eval(version['_thumbnail'])
-					except:
-						return
-				if not version['thumbnail']:
-					return
-				thm = version['thumbnail']
-				size = int(what.split('_')[1])
-				thumbnails.append(thm['thumbnail_path'] % size)
+	for entity in entities:
+		if entity_type in ('Shot', 'Version', 'Take'):
+			if entity_type in ('Shot', 'Take'):
+				version = entity['version_latest']
 			else:
-				raise Exception('sdksdjksjjskdjskdjs')
+				version = entity
+		if not version:
+			return
+		if what == 'imageSequence_firstFrame':
+			if version['path_proxy']:
+				thumbnails.append(version['path_proxy'] % version['source_in'])
+		elif what == 'imageSequence_parentFolder':
+			if version['path_proxy']:
+				parent = Path(version['path_proxy']).parent
+				if parent.exists():
+					thumbnails.append(parent.str)
+		elif what.startswith('thumbnail'):
+			#version = entity['version_latest']
+			if 'thumbnail' not in version:
+				try:
+					version['thumbnail'] = eval(version['_thumbnail'])
+				except:
+					return
+			if not version['thumbnail']:
+				return
+			thm = version['thumbnail']
+			size = int(what.split('_')[1])
+			thumbnails.append(thm['thumbnail_path'] % size)
+		else:
+			raise Exception('sdksdjksjjskdjskdjs')
 
 
 

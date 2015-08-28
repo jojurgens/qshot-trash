@@ -323,3 +323,32 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 
 def Form__set_shotgroup_field(self):
 	self
+
+def setFontSize(self, x=''):
+	cnf = self.DADDY.config_global
+	cnf['panelFontSize'].setdefault(self.projectname, None)
+
+	size = cnf['panelFontSize'][self.projectname]
+	DEFAULT_SIZE = 11
+
+	if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
+       or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
+		x = 'restore'
+
+	if x in (-1, '', 'restore'):
+		styleSheet = self.gui.mainFrame_left.styleSheet()
+		if styleSheet:
+			styleSheet = styleSheet.replace('font-size:%ipx' % size, '')
+			self.gui.mainFrame_left.setStyleSheet(styleSheet)
+		cnf['panelFontSize'][self.projectname] = None
+	else:
+		if x and not cnf['panelFontSize'][self.projectname]:
+			size = DEFAULT_SIZE
+		if x=='+':
+			size += 1
+		elif x=='-':
+			size -= 1
+
+		if size:
+			self.gui.mainFrame_left.setStyleSheet('font-size:%ipx' % size)
+		cnf['panelFontSize'][self.projectname] = size

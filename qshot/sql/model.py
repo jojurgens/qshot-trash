@@ -291,6 +291,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
+	track_shots    = sq.Column(sq.Boolean, default=True)
 	#qvisten        = sq.Column(sq.VARCHAR(512))
 
 	def ppaths(self):

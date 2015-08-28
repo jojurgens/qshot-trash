@@ -49,8 +49,10 @@ NO_CHROME = False
 NO_CHROME_HOTSPOTS = False
 
 
-class Header(qshot_ui.Ui_MainWindow):
+class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
+	signal_command = QtCore.Signal(str, object)
 	def __init__(self, parent, no_chrome):
+		super(Header, self).__init__(parent)
 		self._parent = parent
 		self = self
 		self.no_chrome = no_chrome
@@ -286,6 +288,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.toolMenu = misc.ConfigMenu(self._parent,
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
+		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
 		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
 
@@ -417,15 +420,14 @@ class Header(qshot_ui.Ui_MainWindow):
 ##			self.top_navBar_scrollArea.hide()
 ##			self.widget.setMaximumHeight(29)
 
-		if qshot._SESSION['location'] == 'grini':
-			self.pageLink_Overview.hide()
-			self.pageLinkSep_Overview.hide()
-			self.pageLink_MyTasks.hide()
-			self.pageLinkSep_Task_2.hide()
-			self.pageLinkSep_Pages.hide()
-			self.pageLink_Pages.hide()
-			self.pageLink_Version.hide()
-			self.pageLinkSep_Version.hide()
+##		if qshot.LOCATION == 'grini':
+##			self.pageLink_Overview.hide()
+##			self.pageLinkSep_Overview.hide()
+##			self.pageLink_MyTasks.hide()
+##			self.pageLinkSep_Pages.hide()
+##			self.pageLink_Pages.hide()
+##			self.pageLink_Version.hide()
+##			self.pageLinkSep_Version.hide()
 
 
 	def _set_stylesheet(self):

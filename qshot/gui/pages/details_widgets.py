@@ -4,7 +4,7 @@ http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-
+import qshot.icons2 as qicons
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -796,20 +796,35 @@ def AssetContextMenu(*args, **kwargs):
 
 
 class EditMenu(QtGui.QMenu):
-	command = QtCore.pyqtSignal(str)
+	signal_command = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
+		
+		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
+		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
-		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
-		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
-		qth.makeAction(self, 'Clear Form',     lambda x: self.command.emit('clear'))
+		qth.makeAction(self, 'Copy Assets',   lambda x: self.command.emit('copy_assets'), copyIcon)
+		qth.makeAction(self, 'Paste Assets',  lambda x: self.command.emit('paste_assets'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Create Shot',    lambda x: self.command.emit('delete'))
-		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
-		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
-		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
+		qth.makeAction(self, 'Paste Puppets', lambda x: self.command.emit('paste_char'), pasteIcon)
+		qth.makeAction(self, 'Paste Set',     lambda x: self.command.emit('paste_set'), pasteIcon)
+		qth.makeAction(self, 'Paste Props',   lambda x: self.command.emit('paste_prop'), pasteIcon)
+		self.addSeparator()
+		qth.makeAction(self, 'Clear Assets',  lambda x: self.command.emit('clear_assets'), qicons.actions.clear_small)
+
+	def command(self, what):
+		self
+
+##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
+##		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
+##		qth.makeAction(self, 'Clear Form',     lambda x: self.command.emit('clear'))
+##		self.addSeparator()
+##		qth.makeAction(self, 'Create Shot',    lambda x: self.command.emit('delete'))
+##		qth.makeAction(self, 'Duplicate Shot', lambda x: self.command.emit('duplicate'))
+##		qth.makeAction(self, 'Delete Shot',    lambda x: self.command.emit('delete'))
+##		qth.makeAction(self, 'Split Shot',     lambda x: self.command.emit('delete'))
 
 
 

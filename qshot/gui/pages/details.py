@@ -72,6 +72,7 @@ class Details(QtGui.QWidget):
 		self._junior = junior
 		self._junior = False # was a stupid idea
 		self.pconfig = getPageConfig(projectname)
+		self._pasteBuffer = {'assets':[]}
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
@@ -155,6 +156,11 @@ class Details(QtGui.QWidget):
 		self.gui.puppet_combo.view().setMinimumWidth(120)
 
 		self.thumbController = details_moviepanel.ThumbnailController(self)
+
+		import qshot.gui.misc
+		fontMenu = qshot.gui.misc.FontSizeMenu(self)
+		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
+		self.gui.fontSizeButton.setMenu(fontMenu)
 
 
 		# why this not workie
@@ -914,24 +920,23 @@ class Form(_FormBase):
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		#self.gui.button_copy_anm2.setVisible(False)
-		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
-			for thing in ('clear','same','reject','missing','copy'):
-				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
-			if COPY_SOLAN_DATA_BUTTON:
-				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
-			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
-			self.gui.breakdown_clear.clicked[bool].connect(self.clearForm)
-			self.gui.button_create_take.setVisible(False)
-
-			for thing in ('same','reject','missing'):
-				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
-				    lambda x, xx=thing: self._save_breakdown_status(xx))
-
-		else:
-			for thing in ('clear','same','reject','missing','copy'):
-				getattr(self.gui, 'breakdown_'+thing).setVisible(False)
-			self.gui.button_create_take.setVisible(True)
-			self.gui.button_create_take.clicked[bool].connect(self.create_take)
+##		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
+##			for thing in ('clear','same','reject','missing','copy'):
+##				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
+##			if COPY_SOLAN_DATA_BUTTON:
+##				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
+##			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
+##			self.gui.breakdown_clear.clicked[bool].connect(self.clearForm)
+##			self.gui.button_create_take.setVisible(False)
+##
+##			for thing in ('same','reject','missing'):
+##				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
+##				    lambda x, xx=thing: self._save_breakdown_status(xx))
+##
+##		else:
+		for thing in ('clear','same','reject','missing','copy'):
+			getattr(self.gui, 'breakdown_'+thing).setVisible(False)
+			#self.gui.button_create_take.setVisible(True)
 
 		self.gui.f_title.setFocus()
 		self.clear()
@@ -965,7 +970,6 @@ class Form(_FormBase):
 			self.gui.f_title.setPalette(palette)
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
-		self.gui.autoLoadButton.hide()
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
@@ -979,11 +983,14 @@ class Form(_FormBase):
 
 		self.shotGroup = details_widgets.ShotGroup(self)
 
-		if hasattr(self.gui, 'button_edit'):
-			self.editMenu = details_widgets.EditMenu(self.DADDY)
-			self.gui.button_edit.setMenu(self.editMenu)
+
+		self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
 		if hasattr(self.gui, 'button_edit'):
+			self.editMenu = details_widgets.EditMenu(self.DADDY) 	
+			self.gui.button_edit.setMenu(self.editMenu)
+
+		if hasattr(self.gui, 'button_shot'):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
 

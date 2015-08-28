@@ -1,6 +1,16 @@
+
+import os,sys,imp, time
+# ------------------------------------------------------------------------------
+# set sys.path
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+from qshot import Path
+
 if __name__=='__main__':
-	import os,sys,time,imp
-	from qshot import Path
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)

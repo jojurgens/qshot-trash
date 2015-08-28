@@ -236,6 +236,7 @@ class ConfigMenu(QtGui.QMenu):
 	signal_show_editorial_history = QtCore.pyqtSignal()
 	show_about_qshot = QtCore.pyqtSignal()
 	_tearOff = False # stylesheet issue
+	signal_command = QtCore.Signal(str, object)
 
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
@@ -397,13 +398,9 @@ class ConfigMenu(QtGui.QMenu):
 		self.add_debug_menu()
 		self.addSeparator()
 
-		fontMenu = QtGui.QMenu(self)
-		if fontMenu:
-			fontMenu.setTearOffEnabled(True)
-			fontMenu.setTitle('Font Size')
-			qth.makeAction(fontMenu, 'Increase (Control +)', lambda *x: self.parent.setFontSize('+'))
-			qth.makeAction(fontMenu, 'Decrease (Control -)', lambda *x: self.parent.setFontSize('-'))
-			qth.makeAction(fontMenu, 'Restore', lambda *x: self.parent.setFontSize(-1))
+		fontMenu = FontSizeMenu(self)
+		fontMenu.signal_setFontSize.connect(
+		    lambda x: self.signal_command.emit('setFontSize', x))
 		self.addMenu(fontMenu)
 
 		qth.makeAction(self,
@@ -505,12 +502,13 @@ class DebugMenu(QtGui.QMenu):
 		               qshot.shitdir + '/external/spyderlib-dictedit.png')
 
 		qth.makeAction(submenu, 'Api Docs...',
-	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-	                   qicons.icons.kukmerke)
+	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
+	                   qicons2.icons.kukmerke)
 
 		shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
 		shitACtion.setShortcut('F2')
+
 
 
 		submenu.addSeparator()
@@ -899,38 +897,38 @@ def show_about_qshot(parent):
 			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
-	
+
 			self.tabWidget = QtGui.QTabWidget(self)
 			self.tab1 = QtGui.QWidget()
 			self.horizontalLayout_3 = QtGui.QHBoxLayout(self.tab1)
-	
+
 			self.plainTextEdit1 = QtGui.QPlainTextEdit(self.tab1)
 			self.plainTextEdit1.setFrameShape(QtGui.QFrame.NoFrame)
 			self.plainTextEdit1.setReadOnly(True)
-	
+
 			self.horizontalLayout_3.addWidget(self.plainTextEdit1)
 			self.tabWidget.addTab(self.tab1, 'Environment')
-	
+
 			self.tab2 = QtGui.QWidget()
 			self.horizontalLayout_4 = QtGui.QHBoxLayout(self.tab2)
 			self.plainTextEdit2 = QtGui.QPlainTextEdit(self.tab2)
 			self.plainTextEdit2.setFrameShape(QtGui.QFrame.NoFrame)
-	
+
 			self.horizontalLayout_4.addWidget(self.plainTextEdit2)
 			self.tabWidget.addTab(self.tab2, 'Release Log')
 			self.horizontalLayout_2.addWidget(self.tabWidget)
 			self.verticalLayout_2.addLayout(self.horizontalLayout_2)
 			self.horizontalLayout = QtGui.QHBoxLayout()
-	
+
 			spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 			self.horizontalLayout.addItem(spacerItem)
 			self.okButton = QtGui.QPushButton(self)
-	
+
 			self.horizontalLayout.addWidget(self.okButton)
 			self.verticalLayout_2.addLayout(self.horizontalLayout)
 			self.okButton.setText('ok')
 			self.okButton.clicked.connect(self.close)
-	
+
 		def resizeEvent(self, event):
 			super(AboutDialog, self).resizeEvent(event)
 			print self.width(), self.height()
@@ -1183,6 +1181,15 @@ class NoteCountThread(QtCore.QThread):
 ##	def onClicked(self):
 ##		self
 
+class FontSizeMenu(QtGui.QMenu):
+	signal_setFontSize = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(FontSizeMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.setTitle('Font Size')
+		qth.makeAction(self, 'Increase (Control +)', lambda *x: self.signal_setFontSize.emit('+'))
+		qth.makeAction(self, 'Decrease (Control -)', lambda *x: self.signal_setFontSize.emit('-'))
+		qth.makeAction(self, 'Restore',              lambda *x: self.signal_setFontSize.emit('restore'))
 
 """
 ##class __HistoryMenu(QtGui.QMenu):

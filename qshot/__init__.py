@@ -129,6 +129,17 @@ def catch_errors2(func):
 		return res
 	return wrapper
 
+def swallow(func):
+##	if 'qshot-dev' in __file__:
+##		res = func(*args, **kw)
+	def wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
+			return
+		return res
+	return wrapper
+
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
