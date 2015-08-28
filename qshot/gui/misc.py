@@ -503,7 +503,7 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
-	                   qicons2.icons.kukmerke)
+	                   qicons.icons.kukmerke)
 
 		shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
@@ -894,7 +894,7 @@ def show_about_qshot(parent):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
 			self.setWindowTitle("Message")
-			self.setWindowIcon(qicons2.qvisten.rails_unicorn.getQIcon())
+			self.setWindowIcon(qicons.qvisten.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 

@@ -206,13 +206,14 @@ def save(self, widget, key, value):
 			tags = api_cache.Tags.get('Shot', project_id, refresh=True)
 			#cnf.TAGS.append(value)
 			#cnf.TAGS = sorted(set(cnf.TAGS))
-			combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
-			combo.blockSignals(True)
-			combo.clear()
-			combo.addItem('')
-			for tag in tags:
-				combo.addItem(tag)
-			combo.blockSignals(False)
+			if 'sm_misc' in self.DADDY.sidebar.boxes:
+				combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+				combo.blockSignals(True)
+				combo.clear()
+				combo.addItem('')
+				for tag in tags:
+					combo.addItem(tag)
+				combo.blockSignals(False)
 
 
 

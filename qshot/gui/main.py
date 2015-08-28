@@ -849,11 +849,7 @@ def main(exec_=True, show=None, args=None):
 	if len(sys.argv)>1:
 		args.extend(list(sys.argv[1:]))
 	args.append('load:Shot/21716')
-	loadEntity = []
-##	for a in args:
-##		if a.startswith('load:'):
-##			loadEntity = a.split('load:')[1].split('/')
-##			loadEntity = loadEntity[0], int(loadEntity[1])
+
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:
@@ -877,8 +873,7 @@ def main(exec_=True, show=None, args=None):
 		gui.show()
 		app.exec_()
 		"""
-		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
-		                         loadEntity = loadEntity,
+		gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = SYS_EXIT,
@@ -1099,7 +1094,6 @@ def _run_with_rollbar(exec_=True):
 			sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
 		version = qshot.__detailed_version__
-		version = '2.3.9-b'
 		if 'qshot-dev' in __file__:
 			version += ' dev'
 		import rollbar
