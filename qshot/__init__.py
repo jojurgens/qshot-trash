@@ -123,7 +123,7 @@ class FindOneError(BaseException):
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-d2ev' in __file__:
+		if 'qshot-dev' in __file__:
 			res = func(*args, **kw)
 		else:
 			try:

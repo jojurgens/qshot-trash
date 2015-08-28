@@ -226,12 +226,23 @@ def _session_path(parentdir_name='', filename=''):
 
 def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
+
+	cut_entity = cut.get('_entity',{})
+	# local vars for debugging tracebacks
+	_debug_cut_source = cut['source']
+	_debug_cut_in_out = (cut.get('cut_in'),  cut.get('cut_out'))
+	if cut_entity: 
+		_debug_entity = [cut_entity.get('entity_type'),
+		                 cut_entity.get('code'),cut_entity.get('id')]
+		_debug_projectname = cut_entity.get('projectname')
+
 	IS_HAKKE_MOVIE = False
 	# SHITTY HAKKE HACKFIX
-	if cut.get('_entity',{}).get('projectname') == 'hakkebakke':
+	if cut_entity.get('projectname') == 'hakkebakke':
 		IS_HAKKE_MOVIE = True
 		if cut['source'].startswith('\\editorial'):
 			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
+			_debug_cut_source2 = cut['source']
 			cut['audio'] = ''
 			cut['audio_offset_seconds'] = 'FUCK NO'
 
@@ -253,6 +264,7 @@ def _do_cut(cut, options, i, rvio=False):
 	if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
 	   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
 		cut['source'] = cut['source'].replace('X1','X2')
+		_debug_cut_source3 = cut['source']
 
 	if cut.get('rotate') is None:
 		cut['rotate'] = 0
@@ -260,6 +272,7 @@ def _do_cut(cut, options, i, rvio=False):
 	if cut['source'].startswith('\\\\'):
 		# session files handle double backward slashes incorrectly
 		cut['source'] = str(cut['source'].replace('\\','/'))
+		_debug_cut_source4 = cut['source']
 
 	if cut['cut_in'] not in (None,'') and cut['cut_out'] not in (None,''):
 		cut['cut_in_out'] = CUT_IN_OUT_TEMPLATE.format(**cut)
@@ -267,6 +280,7 @@ def _do_cut(cut, options, i, rvio=False):
 	cut['source'] = cut['source'].replace('\\','/')
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
+	_debug_cut_source5 = cut['source']
 
 
 	if 'kongsberg' in cut['source'].lower():
@@ -285,10 +299,8 @@ def _do_cut(cut, options, i, rvio=False):
 ##			pass
 ##	#cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
 
-##	if 'qshot-dev' in __file__:
-##		reload(overlay_hud)
-	huds = overlay_hud.Huds(cut, options)
-	cut.update(huds.text)
+	# Add heads up display
+	_do_hud(cut, options)
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
@@ -300,5 +312,13 @@ def _do_cut(cut, options, i, rvio=False):
 		cut_text += crop
 	#session_cuts.append(cut_text)
 	return cut_text
+
+
+@qshot.catch_errors
+def _do_hud(cut, options):
+	huds = overlay_hud.Huds(cut, options)
+	cut.update(huds.text)
+
+
 if __name__=='__main__':
 	session(cutlist).startfile()
