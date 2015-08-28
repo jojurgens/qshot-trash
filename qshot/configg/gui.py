@@ -78,7 +78,7 @@ def get_gui_config(page_type, project, what, **kwargs):
 	return False
 
 grids = {
-    'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie'],
+    'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
     'acceptDropXXX': ['Asset','Assetfile','Sequence','Shot', 'Movie'],
 ##    'dropFileTypes': {
 ##        'Assetfile': ['image'],

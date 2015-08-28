@@ -278,11 +278,13 @@ class DragDropMixin(QtCore.QObject):
 					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
-			elif sourcedata['entity_type'] == 'Version':
+			elif sourcedata['entity_type'] in ('Take', 'Version'):
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
+					                            sourcedata, mimeData)
 				else:
-					view_drag_drop.dragFile('Version', sourcedata, mimeData)
+					view_drag_drop.dragFile(sourcedata['entity_type'], 
+					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -1008,6 +1010,7 @@ class ViewBase(DragDropMixin):
 
 		# use first visible column, or we won't be able to get the visualRect
 		columns = self.columns()
+		visible = []
 		if not columns:
 			return []
 		visibleRows = columns.getVisible()
@@ -1017,7 +1020,6 @@ class ViewBase(DragDropMixin):
 		for rowNum in range(self.model().rowCount()):
 			index = self.model().index(rowNum, colNum)
 			visualRect = self.visualRect(index)
-			visible = []
 
 			if visualRect.y() >= 0: # y is below 0 if it's above visible area
 				# check if row is inside
