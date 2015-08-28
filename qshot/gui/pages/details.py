@@ -16,7 +16,11 @@ import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
-import qshot.ui.sm.shot_form_ui as shot_form_ui
+import qshot.configg.gui
+if qshot.configg.gui.SCHEME == 'light':
+	import qshot.ui.sm.shot_form_light_ui as shot_form_ui
+else:
+	import qshot.ui.sm.shot_form_ui as shot_form_ui
 
 
 from qshot.loggers import register_logger, get_logname
@@ -987,7 +991,7 @@ class Form(_FormBase):
 		self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
 		if hasattr(self.gui, 'button_edit'):
-			self.editMenu = details_widgets.EditMenu(self.DADDY) 	
+			self.editMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_edit.setMenu(self.editMenu)
 
 		if hasattr(self.gui, 'button_shot'):
