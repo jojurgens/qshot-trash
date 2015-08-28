@@ -31,7 +31,7 @@ SELECT Shot.code AS Name, Sequence.code AS seqname, Sequence.title as seqtitle,
 FROM Shot
 LEFT OUTER JOIN `Version` ON Shot.id=Version.shot_id
 LEFT OUTER JOIN `Sequence` ON Sequence.id=Shot.sequence_id
-WHERE Shot.projectname='knutsen' AND Shot.retired!=1
+WHERE Shot.projectname='knutsen' AND Shot.retired=0
 GROUP BY Shot.sequence_id, Shot.code
 ORDER BY Shot.code""")
 	print 'SHOTS', round(time.time()-tm, 3)

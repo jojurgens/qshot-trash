@@ -44,6 +44,7 @@ if 1:
 ##				self.spacer.show()
 			return
 
+		set_thing = False
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':

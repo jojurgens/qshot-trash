@@ -8,6 +8,7 @@ import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
 import qshot.entities.qgrid as qgrid
+import qshot.gui.tagEditor as tagEditor
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
@@ -92,6 +93,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
+		HAKKE = projectname=='hakkebakke'
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
@@ -99,12 +101,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',      'str',      True,  {}),
-			('shortname',     'Short Name',      'str',      True,  {'hidden':True}),
+			('code',          'Name',       'str',      True,  {}),
+			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
+			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
+			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
+			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    #('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
-##		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2',
-##		                                                        'private': projectname!='solan2'}),
+		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
+##		    qgrid.StatusColumn(gridConfig=gridConfig,
+##		                       progressBar=False,
+##		                       hidden=not HAKKE),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -116,9 +122,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		            'listWidth': 80
 		        }
 		    }),
-		    ('subtype',  'SubType',  'str', True,  {}),
+		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
 
-		    qgrid.TagColumn(),
+		    tagEditor.Column(),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -143,7 +149,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        'hidden': True
 		    }),
 			# todo: make config for description column
-			('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
+			#('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
 ##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 ##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 ##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),

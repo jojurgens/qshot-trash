@@ -376,7 +376,7 @@ def knutsen_shots_w_gallery(project_id):
 	LEFT OUTER JOIN `Sequence` ON Sequence.id=Shot.sequence_id
 	WHERE Assetfile.shot_id IS NOT NULL
 	  AND Shot.project_id=%i
-	  AND Shot.retired!=1 AND Assetfile.retired!=1
+	  AND Shot.retired=0 AND Assetfile.retired=0
 	GROUP BY Shot.id
 	ORDER BY Sequence.code""" % project_id
 	result = execute(query)

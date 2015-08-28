@@ -25,8 +25,8 @@ DEFAULT_PROJECTS = {
         'hello238': 'qshot.config.default_projects'},
 
     'hakkebakke': {
-        'code': 'solan2',
-        'id': 409,
+        'code': 'hakkebakke',
+        'id': 958,
         'name': 'Hakkebakkeskogen',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',

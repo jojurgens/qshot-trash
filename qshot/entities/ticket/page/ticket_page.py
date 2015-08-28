@@ -1,5 +1,18 @@
 import qshot.entities.note.page.note_page as note_page
+import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
+
+
+class ThisIsSuchShit(entity_page.LoadManager):
+
+	def load(self, *args, **kwargs):
+		import qshot.entities.ticket.page.ticket_page_scratch as scratch
+		#reload(scratch)
+		scratch.load(self, **kwargs)
+
+		if kwargs.get('force'):
+			self.GRID.select_rows_by_id(kwargs['force'],
+			                            emit_selection_changed=True)
 
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	def _set_toolbar(self):
@@ -23,14 +36,15 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
 			                                  blockSignals=True)
 		toolbar.signal_reload_grid.connect(lambda: \
-		                    self.load(caller='button'))
-		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
+		                    self.DADDY.loadManager.load(caller='button'))
+		#toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(self.page.cmd_create)
 		return toolbar
 
 class Page(note_page.Page):
 	page_type = 'Ticket'
 	_guiClass = EntityPage_Gui
+	_loadManagerClass = ThisIsSuchShit
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.ticket.page.ticket_page_scratch as scratch
@@ -40,8 +54,6 @@ class Page(note_page.Page):
 		if kwargs.get('force'):
 			self.GRID.select_rows_by_id(kwargs['force'],
 			                            emit_selection_changed=True)
-
-
 
 	def add_notes(self):
 		import qshot.entities.ticket.ticket_sidepanel as ticket_sidepanel

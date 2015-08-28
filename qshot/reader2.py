@@ -1,20 +1,46 @@
 """
-Manages communication between the qShot gui and the api.
+Manages communication between the Qshot gui and the api.
 All requests should go through here
 """
 
+"""
+SELECT Shot.id AS shot_id,
+       COUNT(Asset_1.id) AS asset_count,
+       Asset_1.id AS Asset_1_id,
+       Asset_1.code AS Asset_1_code
+FROM Shot
+LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+                 JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
+WHERE Shot.retired = 0
+  AND Shot.id IN (22003, 22002)
+  AND Asset_1.type = 'char'
+GROUP BY Shot.id
+
+# fetch assets on shots:
+SELECT Asset_1.id AS "Asset.id",
+       Asset_1.code AS "Asset.code",
+       Asset_1.type AS "Asset.type",
+       Shot.id AS "Shot.id",
+       Shot.code AS "Shot.code"
+FROM Shot
+LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+                 INNER JOIN Asset AS Asset_1 
+                 ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+	 ON Shot.id = x_Shot_Asset_1.Shot_id
+WHERE Shot.retired = 0
+  AND Asset_1.retired = 0
+  AND Shot.id IN (22506, 22507, 22508, 22509, 24449, 22511, 22512, 22513, 22514, 22515, 24462, 22516, 22517, 22518, 22519, 22520, 22521, 22522, 22523, 22524, 22525, 22526, 22527, 22528, 22529, 22530, 22531, 22532, 22533, 22534, 22535, 22536, 22537, 22538, 22539, 23785, 23786, 22544, 22545, 22546, 22547, 22548, 22549, 22550, 22551, 22552, 22553, 22554, 22555, 22556, 22557, 22558, 24444, 22559, 22560, 22561, 22562) 
+
+
+"""
 import time
 import qshot
 import qshot._config as CONFIG
 import qshot.api.query as api_query
 import qshot.api.find as api_find
-import qshot.api.project as api_project
-import qshot.lib.helpers as h
-import qshot.lib.qpath.pathstr as pathstr
+import qshot.api.db as db
 import qshot.sql.model as m
-from qshot.sql.session import SESSION
 import qshot.config_tasks as cnft
-import qshot.sql.helpers as sqh
 import qshot.reader_new as read3
 
 NO_VALUE = qshot.NO_VALUE
@@ -60,6 +86,10 @@ if 1:
 		if entity_type == 'Cut':
 			raise qshot.ArgumentError('Cut')
 
+		# PLAYLIST
+		if entity_type == 'Playlist':
+			return find_playlist(filters)
+
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
@@ -95,7 +125,7 @@ if 1:
 			import qshot.api.gallery as api_gallery
 			result = api_gallery.find(**filters)
 
-		# ASSETFILE
+		# MOVIE
 		elif entity_type=='Movie':
 			result = api_find.find('Movie', filters)
 
@@ -228,8 +258,8 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	             link_id_column = link_id_column,
 	             ids = ','.join(map(str, ids)))
 	tm = time.time()
-	tasks = api_find.execute_query(query,
-	                               caller='reader._fetch_linked_tasks #348239')
+	tasks = db.execute(query,
+	                   caller='reader._fetch_linked_tasks #348239')
 	if CONFIG.debug['print_query_timing']:
 		print '    LINKED TASK QUERY', round(time.time()-tm, 3)
 
@@ -266,13 +296,13 @@ def _fetch_more_taskdata(task_id):
 	query = ('SELECT code, _metadata, '
 	         'start_date, due_date, duration_str, duration, worked, remaining '
 	         'FROM `Task` WHERE id = %i ' % task_id)
-	return sqh.execute(query)[0]
+	return db.execute(query)[0]
 
 
 
 
 def count_notes(task_ids): # not in use
-	sqh.execute('''
+	db.execute('''
 	SELECT Note.id, Note.type, Note.closed
 	    FROM Note
 	    INNER JOIN x_note_task
@@ -318,3 +348,72 @@ class QueryResult(UserList):
 				result['total_count'] = result['count']
 
 		self.__dict__ = result
+
+
+def find_playlist(filters):
+	#print 'FITTEFJERT'
+	if not filters:
+		return []
+	entries = m.Playlistentry.find(
+	    m.Playlistentry.playlist_id==filters['HACK-playlist_id'],
+	    joinedload=['shot','version'])
+	for i, ent in enumerate(entries):
+		ent = ent.extract()
+		ent['shot'] = ent['shot'].extract()
+		ent['version'] = ent['version'].extract()
+		ent['_thumbnail'] = ent['version']['_thumbnail']
+		entries[i] = ent
+
+	return entries
+
+
+def shot_fetch_assets(shots, callback):
+	shot_ids = ','.join([str(x['id']) for x in shots])
+	tm = time.time() 
+##	query = """
+##SELECT Asset_1.id AS "Asset.id",
+##       Asset_1.code AS "Asset.code",
+##       Asset_1.type AS "Asset.type",
+##       Shot.id AS "Shot.id",
+##       Shot.code AS "Shot.code"
+##FROM Shot
+##LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+##                 INNER JOIN Asset AS Asset_1 
+##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+##	        ON Shot.id = x_Shot_Asset_1.Shot_id
+##WHERE Shot.retired = 0
+##  AND Asset_1.retired = 0
+##  AND Shot.id IN (%s) """ % shot_ids
+
+	query = """
+SELECT Asset_1.id AS "Asset.id",
+       Asset_1.code AS "Asset.code",
+       Asset_1.shortname AS "Asset.shortname",
+       Asset_1.type AS "Asset.type",
+       Shot.id AS "Shot.id"
+FROM Shot
+LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+                 INNER JOIN Asset AS Asset_1 
+                     ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+	        ON Shot.id = x_Shot_Asset_1.Shot_id
+WHERE Shot.retired = 0
+  AND Asset_1.retired = 0
+  AND Shot.id IN (%s) 
+  ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
+
+	result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+
+	assets = {}
+	for x in result:
+		assets.setdefault(x['Shot.id'], [])
+		assets[x['Shot.id']].append({
+		    'entity_type': 'Asset',
+		    'hello': 'w30ejke309',
+		    'id': x['Asset.id'],
+		    'code': x['Asset.code'],
+		    'shortname': x['Asset.shortname'],
+		    'type': x['Asset.type']})
+	print './----/-/-/-/-   ASSET QUERY', round(time.time()-tm, 3)
+	
+	callback(assets)
+

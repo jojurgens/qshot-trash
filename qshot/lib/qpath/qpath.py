@@ -1914,6 +1914,7 @@ class Stat(object):
 
 
 	def size(self, kb=True, mb=False, gb=False):
+		print 'warning: size() deprecated'
 		return _pathstr.size(self, kb, mb, gb)
 
 	def size_pretty(self, size=None):

@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -89,7 +90,11 @@ class Ui_Dialog(object):
 		Dialog.setWindowTitle(QtGui.QApplication.translate("Dialog", "Dialog", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("Dialog", "Group", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_create.setText(QtGui.QApplication.translate("Dialog", "New", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_find_group.setToolTip(QtGui.QApplication.translate("Dialog", "Load the group that contains the shots selected in the main shotlist", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_find_group.setStatusTip(QtGui.QApplication.translate("Dialog", "Load the group that contains the shots selected in the main shotlist", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_find_group.setText(QtGui.QApplication.translate("Dialog", "Find Group", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_add_current_shot.setStatusTip(QtGui.QApplication.translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_add_current_shot.setWhatsThis(QtGui.QApplication.translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_add_current_shot.setText(QtGui.QApplication.translate("Dialog", "Add Current Shot ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_3.setText(QtGui.QApplication.translate("Dialog", "Add Shot", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_search_placeholder.setToolTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))

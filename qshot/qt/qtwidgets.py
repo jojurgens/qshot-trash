@@ -43,7 +43,7 @@ class _Base(object):
 		if styleSheet:
 			self.setStyleSheet(styleSheet)
 
-		if parentLayout:
+		if parentLayout is not None:
 			parentLayout.addWidget(self)
 
 		for key, function in (['text', 'setText'], ['value', 'setValue'],
@@ -270,17 +270,17 @@ class FlatHoverButt2(PushButton):
 	             parentLayout = None,
 	             debugColor = 'green',):
 		kwargs = locals().copy();del(kwargs['self'], kwargs['flat'])
-		super(FlatHoverButt, self).__init__(flat=True, **kwargs)
+		super(FlatHoverButt2, self).__init__(flat=True, **kwargs)
 		self.setFlat(True)
 		self.setMouseTracking(True)
 		self.setFocusPolicy(Qt.NoFocus)
 
 	def enterEvent(self, e):
-		super(FlatHoverButt, self).enterEvent(e)
+		super(FlatHoverButt2, self).enterEvent(e)
 		self.setFlat(False)
 
 	def leaveEvent(self, e):
-		super(FlatHoverButt, self).leaveEvent(e)
+		super(FlatHoverButt2, self).leaveEvent(e)
 		self.setFlat(True)
 
 if __name__=='__main__':

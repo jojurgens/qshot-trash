@@ -1,3 +1,4 @@
+import time
 import subprocess
 import warnings
 import qshot
@@ -12,7 +13,7 @@ import qshot.api.thumbnail as api_thumbnail
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True):
 	# get entities from database
-
+	tm = time.time()
 	# Update versions when calling from shotlist.
 	versions = None
 	#if entity_type in ('Shot','Version'):
@@ -29,22 +30,23 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			if x.get('version_latest'):
 				versions.append(x['version_latest'])
 			else:
-				shots_wo_versions.append(x)	
+				shots_wo_versions.append(x)
 
 	if versions:
 		# haha, incompetent shithack - dont know why
 		versions = api.resolve('Version', versions)
-		filmstrip.do_filmstrip_lalala('Version',
-		                              refresh = True,
-		                              rotate = rotate,
-		                              create_thumbnail=refresh_thumbnail,
-		                              create_filmstrip=refresh_filmstrip,
-		                              versions = versions)
+		for v in versions:
+			filmstrip.Version__create_thumbnail_and_filmstrip(v,
+			                                                  refresh = True,
+			                                                  rotate = rotate,
+			                                                  create_thumbnail=refresh_thumbnail,
+			                                                  create_filmstrip=refresh_filmstrip)
 
 		if shots_wo_versions:
 			# continue with the shots that have no versions
 			entities = shots_wo_versions
 		else:
+			print 'refresh_thumbnails2: %s sec' % round(time.time()-tm, 3)
 			return
 	entities = api.resolve(entity_type, entities)
 
@@ -75,6 +77,9 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		# source origin is the original file; souce_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
+		if not thumb_db.get('thumbnail_origin') and not thumb_db.get('thumbnail_source'):
+			# 2015-08-24 This was failing on shots with no versions
+			continue
 		source_origin = Path(thumb_db['thumbnail_origin'])
 		source_path   = Path(thumb_db['thumbnail_source'])
 
@@ -111,7 +116,9 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		                        fit = fit,
 		                        rotate = rotate,
 		                        thumbnail_data = thumb_db)
-		return thumbnail_data
+
+		# breakpoint 2015-08-14
+		return thumbnail_data # INDENTATION BUG BUG BUG
 ##		except OSError as err:
 ##			prinxt err
 

@@ -156,8 +156,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         inject=None,
 		     maintain_selection=True,
 	         caller='Assetfile-page',
-	         step='',
-	         LOAD_ID = 'not implemented'):
+	         step=''):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 		entities = self.loadManager.load(**args)
@@ -256,7 +255,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			assetfile_types.AssetFileTypes.add_item(
 			    entity['projectname'], self.step.capitalize())
 
-		self.load(self.current_entities, force=True, clear=False)
+		#self.load(self.current_entities, force=True, clear=False)
+		self.loadManager.megaLoad(force=True, clear=False)
 		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 

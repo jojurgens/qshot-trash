@@ -201,7 +201,8 @@ class DragDropMixin(QtCore.QObject):
 			self._underCursor['index'] = indexAt
 			self._underCursor['data'] = dataAt
 
-			self.model().dataChanged.emit(indexAt, indexAt)
+			# why the fuck? 2015-08-24
+			#self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -268,11 +269,13 @@ class DragDropMixin(QtCore.QObject):
 					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
-			elif sourcedata['entity_type'] == 'Version':
+			elif sourcedata['entity_type'] in ('Take', 'Version'):
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
+					                            sourcedata, mimeData)
 				else:
-					view_drag_drop.dragFile('Version', sourcedata, mimeData)
+					view_drag_drop.dragFile(sourcedata['entity_type'], 
+					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -571,7 +574,7 @@ class DragDropMixin(QtCore.QObject):
 		message = ("Couldn't figure out image url.\n\n"
                    "Try to right click the image in the browser\n"
                    "and select 'Open image in new tab', then\n"
-                   "drag that image into qShot. If that doesn't\n"
+                   "drag that image into Qshot. If that doesn't\n"
                    "work, save it to disk first")
 
 		ext = url.lower().split('.')[-1]
@@ -1124,7 +1127,15 @@ class ViewBase(DragDropMixin):
 			menu = self._setupViewContextMenu(self, 'thumbnail', itemAt=itemAt)
 			menu.exec_(globalPosition)
 			return
+
 		first = selected[0]
+		# debug use only:
+		try:
+			_first_data = selected[0]['sourcedata']['ID']
+			_first_ID = _first_data.get('ID')
+			_controller_name = self.CONTROLLER._name
+		except:
+			pass
 
 		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
@@ -1161,8 +1172,14 @@ class ViewBase(DragDropMixin):
 					try:
 						menu = first.columnConfig.cellContextMenu(self, position,
 							                    selected, columnConfig=first.columnConfig)
-					except TypeError:
+					except TypeError as err:
 						# dont think this ever happens, actually
+						# 2015-08-24 oh yeas it does!
+						# https://rollbar.com/flipthefrog/Qshot/items/327/
+						# set some dbug vars so we can know where we are in Rollbar
+						errmess = repr(err)
+						selected_ID = selected[0]['sourcedata']['ID']
+						selected_data = selected[0]['sourcedata']['ID']
 						menu = first.columnConfig.cellContextMenu(self)
 
 
@@ -1587,7 +1604,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				delegate = delegates.ImageDelegate(**args)
 
 			elif col['datatype']=='tags':
-				delegate = delegates.TagDelegate(**args)
+				raise Exception('delegate = delegates.TagDelegate(**args)')
 
 ##			elif col['datatype']=='link':
 ##				delegate = delegates.LinkItemDelegate(**args)

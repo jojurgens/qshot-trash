@@ -5,12 +5,9 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
-from qshot.lib.qpath import Path # blehrrrgggh
 import qshot._config as QCONFIG
 #from _import_modules import *
-#import _import_modules as fitte
 
-	#def _view_IcOnS(self):
 icondir = qshot.rootdir + '/qgrid/icons/10/'
 _view_IcOnS = {
     'sidebar': icondir+'sidebar.png',
@@ -577,7 +574,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(DebugMenu, self).__init__(parent)
-
+		return
 		from qshot._config import THUMBNAIL_CONFIG as TCNF
 
 		qth.makeAction(self, 'Thumbnail Threading',

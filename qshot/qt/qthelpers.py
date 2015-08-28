@@ -60,7 +60,7 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 ##		print '   -- makeAction', label
 ##	except:
 ##		print '   -- makeAction - unicode error'
-		
+
 	action.setText(label)
 
 	if callback:
@@ -156,19 +156,15 @@ def getComboValue(combo):
 
 def getValue(widget, combo2=False):#, setGetHack=False):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit.'''
-	#combobox->itemData(combobox->currentIndex())
-	try:
-		QSTRING = QtCore.QString
-	except:
-		QSTRING = basestring # pyside
 
+	if hasattr(widget, 'getValue') \
+	   and hasattr(widget, 'useGetValue') and widget.useGetValue:
+		return widget.getValue()
 
 	if hasattr(widget, 'getValue') and not isinstance(widget, QtGui.QSpinBox):
 		if 'details_widgets.CompletionTextEdit' in str(widget):
 			return widget.getValue()
 		print 'WARNING - qthelpers.getValue(): Widget %s already has a getValue method' % (str(widget))
-##		if setGetHack:
-##			return widget.getValue()
 
 	if isinstance(widget, QtGui.QLineEdit):
 		return unicode(widget.text())
@@ -198,12 +194,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		# 2.4: if widget.lineEdit() is None:
 		if widget.lineEdit() is None:
 			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
-		value = widget.currentText()
-		if isinstance(value, QSTRING):
-			return unicode(value)
-		else:
-			# can ComboBox values be in float?
-			return value
+		return widget.currentText()
 	elif isinstance(widget, (QtGui.QRadioButton, QtGui.QCheckBox)):
 		return widget.isChecked()
 	elif widget.__class__.__name__ == 'PathWidget': # qshot widgets
@@ -213,7 +204,9 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	raise TypeError('qthelpers.getValue(): Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 
-
+def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
+	setValue(widget, value, blockSignals, useSetValueMethod)
+	
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
 	if hasattr(widget, 'setValue') \
@@ -346,10 +339,10 @@ def findTopParent(widget):
 
 def showMessageBox(widget, level, title='', message=''):
 	if not title and not message:
-		message = level 
+		message = level
 		level = 'error'
-		title = 'Error' 
-		
+		title = 'Error'
+
 	if level.lower() in ('critical','error'):
 		box = QtGui.QMessageBox.critical
 	elif 'warn' in level.lower():

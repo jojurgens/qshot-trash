@@ -67,13 +67,13 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 			filters['text_search'] = filters.pop('search_text')
 		if filters.get('text_search'):# and len(filters['search_text'])>2:
 			clauses, text = [], filters['text_search'].replace('*', '%')
-			columns = ('name', 'client', 'agency',  'description', 'tag_str',
+			searchcolumns = ('name', 'client', 'agency',  'description', 'tag_str',
 		              'crew_director', 'crew_art_director',
 		              'path_root', 'path_online', 'path_movie')
 			if len(text)<3:
 				clauses.append(m.Project.name.like('{0}%'.format(text)))
 			else:
-				for k in columns:
+				for k in searchcolumns:
 					clauses.append(getattr(m.Project, k).like('%{0}%'.format(text)))
 			expressions.append(m.or_(*clauses))
 			'''Search the database. Searches for given text in the following fields:
@@ -87,9 +87,9 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		raise Exception('return_query')
 		return query
 
-	queryset_hackbang = api_query.QuerySet('Project', expressions=expressions)
+	queryset = api_query.QuerySet('Project', expressions=expressions)
 
 	#projects = query.all()
-	projects = api_find._do_return('Proect', queryset_hackbang, initial_args,
-	                                 columns=None, load_id=None, extract_thumbnails=None)
+	projects = api_find._return_entitylist('Project', queryset,
+	                                       initial_args, [], None, False)
 	return projects

@@ -111,93 +111,8 @@ class ColumnConfig(object):
 
 
 
-class Column(DictMixin):
-	"""
-	=====================      =======    =======    ============================================================
-	Key                        Type       Default    Help
-	=====================      =======    =======    ============================================================
-	**code**                   str                   The column's internal name.
-	**nicename**               str                   The column's display name.
-	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
-	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
-	**cellClass**              class                 The cell class to use. Default is ``qshot.qgrid.data.cell``.
-	**wordwrap**               bool       False      Draw the text as html with wordwrap.
-	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
-	**editable**               bool       False      Make column editable.
-	**grouping**               bool       True       Grouping enabled for this column.
-	**hidden**                 bool       False      Column is hidden by default.
-	**private**                bool       False      Column is invisible.
-	#**width**                 int        50         Column width.
-	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
-	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
-	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
-	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
-	**singleClick**            bool       False      Edit on single mouse click
-	**multiEdit**              bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
-	**align**                  str        left       Horizontal text alignment.
-	**html**                   bool       False      Use a html delegate for painting the cells.
-	**image_ratio**            float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
-	**hoverImage**             str                   Path to image o display when mouse is over cell.
-	**headerIcon**             str                   Path to icon to show in the column header
-	**isGroupingRow**          bool       False      Internal use only.
-	**showTooltip**            bool       False      Show cells's text in tooltip when mouse is over it
-	**cellContextMenu**        class                 Class to use for context menu.
-	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
-	**draggable**              bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
-
-	# new
-	**font** - only bold
-	=====================      =======    =======    ============================================================
-
-	More things only used in a few places (silly names to make them easier to find)
-	* columnIsDraggable
-    """
-	_IS_COLUMN_CLASS = True
-	_global_defaults = {
-	    'name': '',
-	    'nicename': '',
-	    'datatype': 'text',
-	    'cellClass': None,
-	    'editable': False,
-	    'grouping': True,
-	    'columnGroup': None,
-	    'hidden': False,
-	    'private': False,
-	    #'width': 50,
-	    'datatype': 'text',
-	    'icon': '',
-	    'tooltip': '',
-	    'backgroundColor': None,
-	    'textColor': None,
-	    'singleClick': False,
-	    'multiEdit': True,
-	    'align': 'left',
-	    'html': False,
-
-	    'wordwrap': False,
-	    'lineBreaks': False,
-
-	    'image_ratio': None,
-	    #'image_getter': None,
-	    'hoverImage': None,
-	    #'headerImage': None, # todo: clean up headerImage, headerIcon
-	    'headerIcon': None,
-	    'isGroupingRow': False,
-	    'showTooltip': False,
-	    'cellContextMenu': None,
-
-	    # let's get everything in here at some point
-	    'showMenuOnDoubleClick': False,
-	    'draggable': False,
-
-	    'font': {}
-	}
-	"""
-	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"
-	"""
-	_defaults = {}
-
-	def __init__(self,
+"""
+		def __init__(self,
 	             code=None,
 	             nicename=qshot.NO_VALUE,
 	             datatype=qshot.NO_VALUE,
@@ -248,16 +163,129 @@ class Column(DictMixin):
 			# cant do self.__dict__.update(kwargs), because passed callables
 			# aren't included for some reason
 			setattr(self, k, v)
+"""
+	
+	
+class Column(DictMixin):
+	"""
+	=====================      =======    =======    ============================================================
+	Key                        Type       Default    Help
+	=====================      =======    =======    ============================================================
+	**code**                   str                   The column's internal name.
+	**nicename**               str                   The column's display name.
+	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
+	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
+	**cellClass**              class                 The cell class to use. Default is ``qshot.qgrid.data.cell``.
+	**wordwrap**               bool       False      Draw the text as html with wordwrap.
+	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
+	**editable**               bool       False      Make column editable.
+	**grouping**               bool       True       Grouping enabled for this column.
+	**hidden**                 bool       False      Column is hidden by default.
+	**private**                bool       False      Column is invisible.
+	#**width**                 int        50         Column width.
+	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
+	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
+	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
+	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
+	**singleClick**            bool       False      Edit on single mouse click
+	**multiEdit**              bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
+	**align**                  str        left       Horizontal text alignment.
+	**html**                   bool       False      Use a html delegate for painting the cells.
+	**image_ratio**            float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
+	**hoverImage**             str                   Path to image o display when mouse is over cell.
+	**headerIcon**             str                   Path to icon to show in the column header
+	**isGroupingRow**          bool       False      Internal use only.
+	**showTooltip**            bool       False      Show cells's text in tooltip when mouse is over it
+	**cellContextMenu**        class                 Class to use for context menu.
+	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
+	**draggable**              bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 
-##		if not self.code:
-##			raise Exception('faen heller')
-##		if not self.nicename:
-##			raise Exception('faen heller')
-####			self.code = self.name
-####		else:
-####			self.name = self.code
-####
-####		self.niceName = kwargs.get('nicename', kwargs.get('niceName', self._get_nicename(self.code)))
+	# new
+	**font** - only bold
+	=====================      =======    =======    ============================================================
+
+	More things only used in a few places (silly names to make them easier to find)
+	* columnIsDraggable
+    """
+	_IS_COLUMN_CLASS = True
+	_global_defaults = {
+	    'code': '',
+	    'name': '',
+	    'nicename': '',
+	    'datatype': 'text',
+	    'cellClass': None,
+	    'editable': False,
+	    'grouping': True,
+	    'columnGroup': None,
+	    'hidden': False,
+	    'private': False,
+	    #'width': 50,
+	    'datatype': 'text',
+	    'icon': '',
+	    'tooltip': '',
+	    'backgroundColor': None,
+	    'textColor': None,
+	    'singleClick': False,
+	    'multiEdit': True,
+	    'align': 'left',
+	    'html': False,
+
+	    'wordwrap': False,
+	    'lineBreaks': False,
+
+	    'image_ratio': None,
+	    #'image_getter': None,
+	    'hoverImage': None,
+	    #'headerImage': None, # todo: clean up headerImage, headerIcon
+	    'headerIcon': None,
+	    'isGroupingRow': False,
+	    'showTooltip': False,
+	    'cellContextMenu': None,
+
+	    # let's get everything in here at some point
+	    'showMenuOnDoubleClick': False,
+	    'draggable': False,
+
+	    'font': {}
+	}
+	"""
+	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"
+	"""
+	_defaults = {}
+	def __init__(self,
+	             code = None,
+	             nicename = None,
+	             datatype = None,
+	             editable = None,
+	             gridConfig = None,
+	             **kwargs):
+		args =  dict((k,v) for k,v in locals().items() \
+		            if v and k in ('code', 'nicename', 'datatype',
+		                           'editable', 'gridConfig'))
+		kwargs.update(args)
+		self.gridConfig = gridConfig
+
+		slef = self.__dict__
+		for k, v in kwargs.items():
+			# cant do self.__dict__.update(kwargs), because passed callables
+			# aren't included for some reason
+			slef[k] = v
+
+		for k,v in self._defaults.items():
+			if k not in slef or slef[k] is None:
+				slef[k] = v
+
+		for k,v in self._global_defaults.items():
+			if k not in slef or slef[k] is None:
+				slef[k] = v
+
+		self._CODE = self.code
+
+		self.code = self.code or self.name
+		self.name = self.code # idiot
+
+		if not self.nicename:
+			self.nicename = self._get_nicename(self.code)
 
 
 	def _get_nicename(self, name): # not touched

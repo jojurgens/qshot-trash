@@ -28,6 +28,7 @@ wingdbstub.Ensure()
 wingdbstub.debugger.ConnectToClient()
 
 
+# print '\n'.join([n.name() for n in nuke.allNodes() if n.Class()=='Read'])
 
 """
 
@@ -46,6 +47,17 @@ TODO: traceback decorator
 import sys,os,time
 IS_NUKE = 'nuke' in sys.executable.lower()
 IS_NUKE2 = IS_NUKE
+DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
+
+def wing():
+	if DEV:
+		try:
+			import wing
+			wing.Ensure()
+		except Exception as err:
+			print err
+
+sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
 # import PySide, with fallback to PyQt in standalone
 if IS_NUKE:
@@ -59,7 +71,6 @@ if IS_NUKE:
 else:
 	from qshot.qt import QtCore, QtGui
 	QtCore.PYSIDE = False
-
 try:
 	import nuke
 except:
@@ -70,7 +81,6 @@ import qshot
 from qshot.lib.qpath import Path
 import qshot.icons2 as qicons
 import qshot.projectpaths.projectpaths as prp
-#import qshot.shotlist
 import qshot.programs.nuke.qread as qread
 import qshot.programs.nuke.main as qnuke
 import qshot.qt.qthelpers as qth
@@ -78,20 +88,18 @@ from qshot.qt.widgets.separator import Separator
 
 import qshot.sql.model as m
 
-try:
-	if 'jj' in __file__:
-		reload(qread)
-		reload(qth)
-		reload(prp)
-except:
-	pass
+if DEV:
+	reload(qread)
+	reload(qth)
+	reload(prp)
 
-PROJECTNAME = 'knutsen'
+PROJECTNAME = 'kongsberg_ics'
 class LoadShot(object):
-	def __init__(self, seqname, shotname):
+	def __init__(self, projectname, seqname, shotname):
+		self.projectname = projectname
 		self.seqname = seqname
 		self.shotname = shotname
-		self.projectpaths = prp.ProjectPaths(PROJECTNAME, seqname=seqname, shotname=shotname)
+		self.projectpaths = prp.ProjectPaths(projectname, seqname=seqname, shotname=shotname)
 
 	def get_shot_compfile(self):
 		return self.projectpaths.get_compfile(self.seqname, self.shotname)
@@ -99,9 +107,9 @@ class LoadShot(object):
 
 class QreadGui(QtGui.QMainWindow):
 	window_width = 199
-	window_height = ((520, 490)[IS_NUKE], (570, 530)[IS_NUKE])['current' not in __file__]
+	window_height = ((540, 510)[IS_NUKE], (590, 550)[IS_NUKE])['current' not in __file__]
 	if 'nuke9' in sys.executable.lower():
-		window_height = 570
+		window_height = 590
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
 	__info     = qshot.loggers.register_logger('LoadShotGui').info
@@ -116,7 +124,7 @@ class QreadGui(QtGui.QMainWindow):
 			parent = QtGui.QApplication.activeWindow()
 		super(QreadGui, self).__init__(parent)
 
-		self.setWindowTitle('qRead %s' % qshot.__detailed_version__)
+		self.setWindowTitle('QRead %s' % qshot.__detailed_version__)
 
 		self.centralwidget = QtGui.QWidget(self)
 		self.setupUi()
@@ -127,7 +135,7 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.SHAT = None
 
-		self.projectpaths = prp.ProjectPaths(PROJECTNAME)
+		#self.projectpaths = prp.ProjectPaths(PROJECTNAME)
 
 		if show:
 			#self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
@@ -181,20 +189,33 @@ class QreadGui(QtGui.QMainWindow):
 		self.formLayout = QtGui.QFormLayout()
 		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 
+		pos = 0
+		self.projectLabel = QtGui.QLabel(self.centralwidget)
+		self.projectLabel.setText('Project')
+		self.formLayout.setWidget(pos, QtGui.QFormLayout.LabelRole, self.projectLabel)
+
+		self.projectComboBox = QtGui.QComboBox(self.centralwidget)
+		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.projectComboBox)
+		self.projectComboBox.addItem('kongsberg_ics')
+		self.projectComboBox.addItem('knutsen')
+
+
+		pos += 1
 		self.sequencesLabel = QtGui.QLabel(self.centralwidget)
 		self.sequencesLabel.setText('Sequences')
 
-		self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.sequencesLabel)
+		self.formLayout.setWidget(pos, QtGui.QFormLayout.LabelRole, self.sequencesLabel)
 		self.sequencesComboBox = QtGui.QComboBox(self.centralwidget)
+		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.sequencesComboBox)
 
-		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.sequencesComboBox)
+		pos += 1
 		self.shotsLabel = QtGui.QLabel(self.centralwidget)
 		self.shotsLabel.setText('Shots')
 
-		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.shotsLabel)
+		self.formLayout.setWidget(pos, QtGui.QFormLayout.LabelRole, self.shotsLabel)
 		self.shotsComboBox = QtGui.QComboBox(self.centralwidget)
 
-		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.shotsComboBox)
+		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.shotsComboBox)
 		self.verticalLayout.addLayout(self.formLayout)
 
 
@@ -316,7 +337,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_open_shotdir.setEnabled(False)
 
 			#self.button_open_nukefile.setEnabled(compfile_exists)
-
+			wing()
 			self.button_load_footage.setEnabled(shot_set and IS_NUKE2 and self.assert_comp(False))
 ##        if 'template' in nuke.root().knob('name').value().lower():
 ##            self.button_clear.setEnabled(True)
@@ -359,8 +380,8 @@ class QreadGui(QtGui.QMainWindow):
 
 	def set_sequences(self):
 		self.__debug('')
-		#self._sequences = qshot.shotlist.get_sequences(PROJECTNAME)
-		self._sequences = m.Sequence.find(m.Sequence.projectname==PROJECTNAME)
+		self._sequences = m.Sequence.find(
+		    m.Sequence.projectname==self.projectname())
 		self.sequencesComboBox.addItem('')
 		for seq in self._sequences:
 			"""
@@ -383,11 +404,11 @@ class QreadGui(QtGui.QMainWindow):
 			1
 		self.setCursor(QtCore.Qt.BusyCursor)
 		self.shotsComboBox.blockSignals(True)
-		self.projectpaths = prp.ProjectPaths(PROJECTNAME, seqname)
+		self.projectpaths = prp.ProjectPaths(self.projectname(), seqname)
 
 		#self.FUCK_MY_BANANA(True)
-		self._shotlist = m.Shot.find(m.Shot.projectname==PROJECTNAME,
-		                    m.Shot.seqname==seqname)
+		self._shotlist = m.Shot.find(m.Shot.projectname==self.projectname(),
+		                             m.Shot.seqname==seqname)
 		##self._shotlist = qshot.shotlist.ShotList(
 		#	projectname=PROJECTNAME, seqname=seqname, datasource='maya')
 		self.shotsComboBox.clear()
@@ -432,14 +453,14 @@ class QreadGui(QtGui.QMainWindow):
 
 	def __getters():pass
 
+	def projectname(self):
+		return self.projectComboBox.currentText()
+
+
 	def get_master_template(self):
 		self.__debug('')
-		return self.projectpaths.get_comp_template(what='comp_template_project')
-
-
-	def get_seq_template(self):
-		self.__debug('')
-		return self.projectpaths.get_comp_template(what='comp_template_seq')
+		prpaths = prp.ProjectPaths(self.projectname())
+		return prpaths.get_comp_template(what='comp_template_project')
 
 
 	def get_seq_template(self):
@@ -648,7 +669,7 @@ class QreadGui(QtGui.QMainWindow):
 						self._submit_errors.append(message)
 						return False
 					else:
-						message += "\nPlease make sure qShot's list of Versions is up to date."
+						message += "\nPlease make sure Qshot's list of Versions is up to date."
 						print message
 						QtGui.QMessageBox.warning(self, "Nope, sorry", message,
 						                          QtGui.QMessageBox.Ok)

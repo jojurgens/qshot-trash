@@ -297,7 +297,7 @@ class ChangeList(QtGui.QMainWindow):
 		if self.directionCombo.currentText()=='Project > Qshot':
 			reply = QtGui.QMessageBox.question(self,
 		                        'You sure about this',
-		                        ('This will overwrite data in the qShot database.\n'
+		                        ('This will overwrite data in the Qshot database.\n'
 			                    'Are you absolutely sure that this is what you want to do?'),
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.Yes)

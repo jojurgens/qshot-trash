@@ -474,20 +474,23 @@ class CompleterCombo(QtGui.QComboBox):
 		self.valueChanged.emit(self.ITEMS[num])
 
 	def onClicked(self, index):
-		text = str(self.lineEdit().text())
+		pass
+		#text = str(self.lineEdit().text())
 		#prinxt 'onTextChanged', str(text), index
 ##		str(self.model().index(index.row(), 0).data().toString())
 
 
 	def setModel(self, model):
 		self.blockSignals(True)
-		self.lineEdit().blockSignals(True)
+		if self.lineEdit():
+			self.lineEdit().blockSignals(True)
 		super(CompleterCombo, self).setModel(model)
 		self.pFilterModel.setSourceModel(model)
 		self.completer.setModel(self.pFilterModel)
 		if VIEWFUCK:
 			self.view().setModel(self.pFilterModel)
-		self.lineEdit().blockSignals(False)
+		if self.lineEdit():
+			self.lineEdit().blockSignals(False)
 		self.blockSignals(False)
 
 	def setModelColumn(self, column):
@@ -532,7 +535,8 @@ class CompleterCombo(QtGui.QComboBox):
 		self.completer.popup().hide()
 
 	def focusInEvent(self, *args):
-		self.lineEdit().selectAll()
+		if self.lineEdit():
+			self.lineEdit().selectAll()
 
 ##	def keyPressarooni(self, event):
 ##		if event.key() == Qt.Key_Down:

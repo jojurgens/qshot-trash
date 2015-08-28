@@ -84,6 +84,7 @@ class Controller(QtCore.QObject):
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
 	signal_injectedColumn = QtCore.pyqtSignal(str, dict)
+	signal_delayedLoad    = QtCore.pyqtSignal(str, dict)
 
 	def __init__(self,
 		         parent=None,
@@ -727,7 +728,8 @@ class Controller(QtCore.QObject):
 		if HEADER_STATE:
 			qsettings.setValue('headerState', self.gridView.header().saveState())
 		else:
-			columnsWidth_current = dict((k,v) for k,v in self.gridView.getColumnWidths().items() if v>0)
+			columnsWidth_current = self.gridView.getColumnWidths().items()
+			columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
 			columnsWidth_saved.update(columnsWidth_current)
 
@@ -758,7 +760,7 @@ class Controller(QtCore.QObject):
 
 		QtGui.QMessageBox.information(self.views.centralwidget,
 		                              'Restored grid defaults',
-		                              'Restart qShot to see changes',
+		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 ##		if hasattr(self, 'MODEL'):
 ##			return self.MODEL.modelGroupBy

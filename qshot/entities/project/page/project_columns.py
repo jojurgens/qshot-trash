@@ -65,13 +65,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-##			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-##			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-##			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-##			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+
+			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+
+			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
-##			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
+			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
 			('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count',     'int',      False,    {'width': 30}),

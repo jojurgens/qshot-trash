@@ -2,18 +2,20 @@ import time
 import qshot.sql.helpers as sqh
 
 
-def getPageConfig(projectname):
+def getPageConfig(projectname, refresh=False):
 	if 'solan' in projectname:
 		import qshot.gui.pages.details_config_solan2 as pageConfig
 	else:
 		import qshot.gui.pages.details_config_hakke as pageConfig
+	if refresh:
+		reload(pageConfig)
 	return pageConfig
 
 
 CONFIG = {
     'shot_group': {
         'hotkey': 'Alt+G',
-        'name': 'Layers to shoot',
+        'name': 'Shot Group',
         'help': u'Collection of shots with the same setup.',
     },
     'tagstr': {
@@ -153,6 +155,7 @@ def time_of_day(projectname):
 	                           "GROUP BY time_of_day") % projectname)
 	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
+
 def get_animators(projectname):
 	ANIMATORS = sqh.execute((
 	    "SELECT animator FROM Take "
@@ -165,12 +168,13 @@ def get_animators(projectname):
 
 def get_assets(projectname):
 	assets = sqh.execute(("SELECT code, type FROM Asset "
-		                   "WHERE projectname='%s' AND retired!=1 "
+		                   "WHERE projectname='%s' AND retired=0 "
+		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 
 
-def get_sets(projectname='', assets=None):
+def get_sets(projectname, assets=None):
 	if projectname:
 		assets = get_assets(projectname)
 	return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']

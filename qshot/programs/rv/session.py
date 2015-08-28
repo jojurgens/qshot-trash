@@ -1,7 +1,7 @@
 import qshot
 BETA = qshot.__version__.startswith('2.4')
 OVERLAY = True
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot import Path
 from random import randint
 import qshot.programs.rv.overlay as overlay_hud
@@ -64,7 +64,6 @@ sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
         int sRGB2linear = 1
     }}
 }}
-
 """
 
 CUT_TEMPLATE = """
@@ -84,7 +83,8 @@ if OVERLAY:
 
 CUT_TEMPLATE += """
     {cut_in_out}
-    group
+
+group
     {{
         float fps = {fps}
         float audioOffset = {audio_offset_seconds}
@@ -131,6 +131,13 @@ sourceGroup{i:>06d}_format : RVFormat (1)
 }}
 """
 
+##AUDIO_TEMPLATE = """
+##group
+##    {{
+##        float fps = {fps}
+##        float audioOffset = {audio_offset_seconds}
+##    }}"""
+
 ##    proxy
 ##    {
 ##        int[2] range = [ [ {cut_in} {proxy_cut_out} ] ]
@@ -148,7 +155,7 @@ sourceGroup{i:>06d}_format : RVFormat (1)
 # proxy_cut_out + 1
 
 CROP_SHIT = True
-def session(cutlist, write=True, path='', options=None, matte=None):
+def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	options = options or {}
 	session_cuts = []
 
@@ -156,10 +163,12 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 		if cut.get('format') == 'movie':
 			session_cuts.append(CUT_TEMPLATE__MOVIE.format(i=i, **cut))
 		else:
-			cut_text = _do_cut(cut, options, i)
+			cut_text = _do_cut(cut, options, i, rvio)
 
 		if cut_text:
 			session_cuts.append(cut_text)
+		else:
+			print 'no cut' # breakpoint 2015-08-05
 
 	path = path or _session_path()
 
@@ -176,6 +185,7 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 						header += MATTE.format(aspect='1.85', opacity='1')
 		except:
 			pass
+
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
 	#if CONFIG.IS_DEV:
@@ -216,18 +226,39 @@ def _session_path(parentdir_name='', filename=''):
 """
 
 
-def _do_cut(cut, options, i):
+def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
-	for k in ('audio_offset_seconds', 'audio', 'cut_in', 'cut_out', 'cut_in_out'):
+
+	cut_entity = cut.get('_entity',{})
+	# local vars for debugging tracebacks
+	_debug_cut_source = cut['source']
+	_debug_cut_in_out = (cut.get('cut_in'),  cut.get('cut_out'))
+	if cut_entity: 
+		_debug_entity = [cut_entity.get('entity_type'),
+		                 cut_entity.get('code'),cut_entity.get('id')]
+		_debug_projectname = cut_entity.get('projectname')
+
+	IS_HAKKE_MOVIE = False
+	# SHITTY HAKKE HACKFIX
+	if cut_entity.get('projectname') == 'hakkebakke':
+		IS_HAKKE_MOVIE = True
+		if cut['source'].startswith('\\editorial'):
+			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
+			_debug_cut_source2 = cut['source']
+			cut['audio'] = ''
+			cut['audio_offset_seconds'] = 'FUCK NO'
+
+	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
 			cut[k] = ''
 
-	if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
+	if cut.get('audio_offset_seconds') in ('', None, '-1',-1):
 		cut['audio_offset_seconds'] = 0
 
-	if cut.get('audio') in ('',None, '-1',-1)\
-	   or options.get('play_audio') is False:
-		cut['audio'] = ''
+##		if cut.get('audio') in ('',None, '-1',-1)\
+##		   or options.get('play_audio') is False:
+##			cut['audio'] = ''
+
 
 	if not cut['source']:
 		return
@@ -235,6 +266,7 @@ def _do_cut(cut, options, i):
 	if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
 	   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
 		cut['source'] = cut['source'].replace('X1','X2')
+		_debug_cut_source3 = cut['source']
 
 	if cut.get('rotate') is None:
 		cut['rotate'] = 0
@@ -242,6 +274,7 @@ def _do_cut(cut, options, i):
 	if cut['source'].startswith('\\\\'):
 		# session files handle double backward slashes incorrectly
 		cut['source'] = str(cut['source'].replace('\\','/'))
+		_debug_cut_source4 = cut['source']
 
 	if cut['cut_in'] not in (None,'') and cut['cut_out'] not in (None,''):
 		cut['cut_in_out'] = CUT_IN_OUT_TEMPLATE.format(**cut)
@@ -249,15 +282,27 @@ def _do_cut(cut, options, i):
 	cut['source'] = cut['source'].replace('\\','/')
 	cut['source'] = cut['source'].replace('%06d','%05d')
 	cut['audio']  = cut['audio'].replace('\\','/')
+	_debug_cut_source5 = cut['source']
 
-	if 'qshot-dev' in __file__:
-		reload(overlay_hud)
-	if '_entity' in cut or '_version' in cut:
-		huds = overlay_hud.Huds(cut, options)
-		cut.update(huds.text)
-	else:
-		# probably from MovieDrop
-		cut.update({'metadata':'', 'hud_bottom_left':'','hud_bottom_right':''})
+
+	if 'kongsberg' in cut['source'].lower():
+		cut['fps'] = 25
+
+##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
+##		cut['audio'] = ''
+##	else:
+##		try:
+##			audio = Path(cut['audio'])
+##			if not audio.exists():
+##				cut['audio'] = ''
+##			#else:
+##			#	cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
+##		except:
+##			pass
+	if rvio or ('_entity' in cut and '_version' in cut):
+		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
+	elif not cut.get('entity_type')=='Playlistentry':
+		_do_hud(cut, options)
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
@@ -269,5 +314,13 @@ def _do_cut(cut, options, i):
 		cut_text += crop
 	#session_cuts.append(cut_text)
 	return cut_text
+
+
+@qshot.catch_errors
+def _do_hud(cut, options):
+	huds = overlay_hud.Huds(cut, options)
+	cut.update(huds.text)
+
+
 if __name__=='__main__':
 	session(cutlist).startfile()

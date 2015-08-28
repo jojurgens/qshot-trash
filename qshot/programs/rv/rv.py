@@ -232,6 +232,11 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	# end take specific hack
 	playback_shots = []
 	for e in entities:
+		# debug vars
+		_entity_id = e.get('ID', e.get('id'))
+		_entity_code = e.get('code')
+		_entity_type = e['entity_type']
+		
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
 			if quicktime_TEMP_HACK:
@@ -270,18 +275,17 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					cut_in, cut_out = version['source_in'], version['source_out']
 
 				if not version:
-					# 2014-09-30 - empty cuts when no version
-					# GODDAMNIT BREAKPOINT HERE
-					# breakpoint
-					# we're actually setting cut_out to cut_in+2 - what does that mean?
-					# is this ever reached?
+					# 2014-09-30 - Add empty cuts when no version - this is godamn failing
+					# 2015-08-24 - Goddamn fail
+					if cut_in is None:
+						cut_in = 0
 					playback_shots.append({
 						    '_entity': e,
 					        '_version': '',
 						    'code':    e['code'],
 					        'format':  'imseq',
 						    'cut_in':  cut_in,
-					        'cut_out': cut_in+2,
+					        'cut_out': cut_in + 10,
 					        'rotate':  0,
 						    'source':  e['code'],
 					        'audio':'',
@@ -310,7 +314,11 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				elif OPTIONS['format']=='fullres':
 					source = version['path_fullres']
 				else:
-					source = version['path_proxy']
+					if version['step'] == 'animatic' and version['project']['code'] == 'hakkebakke':
+						print 'hakkebakke rvio hack'
+						source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
+					else:
+						source = version['path_proxy']
 # 2014-10-13 - haha, this was all wrong, which is probably a good thing
 ##				# audio data *may* be stored on Version. Use that if so, otherwise,
 ##				# use audio on Shot (if available)
@@ -382,6 +390,22 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				'audio_offset_frames': 0,#e['audio_offset'],
 				'hello-2sd2': '7879872'
 			})
+
+		elif PAGE_TYPE == 'Playlist':
+			playback_shots.append({
+			    '_entity': e['shot'],
+			    '_version':e['version'],
+			    'entity_type': 'Playlistentry',
+				'code':    e['shot']['code'],
+				'cut_in':  e['shot']['cut_in'],
+				'cut_out': e['shot']['cut_out'],
+				'source':  e['version']['path_proxy'],
+				'audio':   e['version']['audio'] or e['shot']['audio'],
+				'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
+				'hello-2sd2': '898989'
+			})
+
+
 		else:
 			raise NotImplementedError(PAGE_TYPE)
 
@@ -550,7 +574,7 @@ class PlayList(sdict):
 
 	def rvio_command(self, output=None, tempname=True, head=0, tail=0, **kwargs):
 		self.__debug('')
-		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'))
+		source = self.get_input(head=head, tail=tail, unc=output.endswith('.mov'), rvio=True)
 		dest = self.get_output(output, tempname, head=head, tail=tail)
 
 		args = self.rv_options.copy()
@@ -670,7 +694,7 @@ class PlayList(sdict):
 ##		return result
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
-	              unc=False, rvpush=False):
+	              unc=False, rvpush=False, rvio=False):
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
@@ -710,7 +734,7 @@ class PlayList(sdict):
 			for shot in INPUT:
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
-			sessionfile = session.session(self.cuts, options=self.rv_options)
+			sessionfile = session.session(self.cuts, options=self.rv_options, rvio=rvio)
 			return sessionfile
 		else:
 			self.shot_strings = []
@@ -1039,6 +1063,15 @@ class PlayList(sdict):
 ##			return ''
 
 		if cut.get('audio'):
+			if cut['audio'].endswith('-1'):
+				cut['audio'] = ''
+				cut['audio_string'] = ''
+				return ''
+			if not Path(cut['audio']).exists():
+				cut['audio'] = ''
+				cut['audio_string'] = ''
+				return ''
+				
 			if cut.get('audio_offset_frames'):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:

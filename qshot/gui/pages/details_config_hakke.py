@@ -6,41 +6,10 @@ TIME_OF_DAY = time_of_day('hakkebakke')
 
 ANIMATORS = get_animators('hakkebakke')
 ASSETS = get_assets('hakkebakke')
-SETS = get_sets(assets=ASSETS)
+SETS = get_sets('hakkebakke', assets=ASSETS)
 
 # ------------------------------------------------------------------------------
-
-
-
-_PUPPETS_ONLY = '''
-Bear_Bruin
-Bear_Father
-Bear_Mother
-Claus_Climbermouse
-elgen
-Farm_animals
-Farmer
-Farmers_Wife
-hannibal
-Hare_Bobo
-Hare_Mr
-Horace_Hedgehog
-krake_per
-Marvin_Fox
-Mouse_Grandma
-Mouse_Morten
-Mouse_Storehouse
-Owl
-Squirrel_Kids
-Squirrel_Ma
-Squirrel_Pa
-'''
-PUPPETS_ONLY = _PUPPETS_ONLY.strip().split('\n')
-PUPPETS = PUPPETS_ONLY
-
-for a in ASSETS:
-	if a['code'] not in PUPPETS_ONLY and a['type'].lower()=='char':
-		PUPPETS_ONLY.append(a['code'])
+PUPPETS = [a['code'] for a in ASSETS if a['type'].lower()=='char']
 
 
 PROPS = '''
@@ -50,7 +19,7 @@ dingdoing
 PROPS = [w for w in PROPS if w]
 
 for a in ASSETS:
-	if a['code'] not in PROPS and a['type'].lower()=='prop':
+	if a['code'] not in PROPS and 'prop' in a['type'].lower()=='prop':
 		PROPS.append(a['code'])
 
 NOTE = '''Dept: Anim

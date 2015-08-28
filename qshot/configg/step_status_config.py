@@ -123,7 +123,9 @@ CONFIG = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
                     'Converted', 'Argentina', 'Cleaned', 'Comp',
                     'fin', 'omt', 'hld']
-        )
+        ),
+        hakkebakke = _(
+            Asset = ['Design', 'Build', 'Fix', 'Final'],)
     ),
 
     # TASKS
@@ -192,6 +194,22 @@ CONFIG = _(
                 Task = _TASK_STATUS_SOLAN
             ),
         ),
+        
+##        hakkebakke = _(
+##            steps = _(
+##                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
+##                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+##                Asset = ('design', 'qvisten_build', 'pedri_build'),
+##                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+##                ),
+##
+##            status = _(
+##                Shot = ['rdy', 'Shooting', 'Shoot Done',
+##                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+##                        'fin', 'omt', 'hld'],
+##                Task = _TASK_STATUS_SOLAN
+##            ),
+##        ),
 
 
         hakkebakke = _(
@@ -230,6 +248,13 @@ CONFIG = _(
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
+
+        stratos_melky = _(
+            steps = _(
+                Asset = ('model', 'texture', 'shading', 'rig'),
+                Shot = ('anim', 'light', 'comp')),
+            status = _TASK_STATUS_KNUTSEN
+        ),
 
         odd = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
@@ -421,6 +446,9 @@ def get_step_icon(step): # deprecate this
 	    'pedri':         qicons2.qshot.pedri,
 	    'semafor':       qicons2.qshot.semafor,
 	    'breakdown':     qicons2.qshot.breakdown,
+
+	    'pedri_build':   qicons2.qshot.pedri,
+	    'qvisten_build': qicons2.qvisten.qvisten_white,
 
 	}
 	if not step:

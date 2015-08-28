@@ -7,7 +7,7 @@ TIME_OF_DAY = time_of_day('solan2')
 
 ANIMATORS = get_animators('solan2')
 ASSETS = get_assets('solan2')
-SETS = get_sets(assets=ASSETS)
+SETS = get_sets('solan2', assets=ASSETS)
 
 _PUPPETS_ONLY = '''
 Solan

@@ -42,8 +42,9 @@ TASK_LIMIT_BANG = False
 SPLITTABWIDGET = True
 QUICKFILTERS = False
 HIDE_OFFLINE = False
-VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
-MENU_TOP_LEVEL_SELECTION_ACTIONS = True
+VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
+MENU_SHOW_RV_COMMANDS = False
+MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
 TAB_NAVIGATION = False
 CRASH_BANG_BOOM = True #_socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
@@ -53,13 +54,14 @@ SHOW_GRID_FOCUS = False
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = 'qshot-dev' in __file__
+IS_BETA = 'qshot_beta' in __file__
 IS_MAYA = False
 
 # debug stuff
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-PRINT_TIMING = False
+PRINT_TIMING = True
 LOCATE = False
 
 # database
@@ -68,26 +70,31 @@ CONNECTION_POOLING = True
 SESSION_EVENTS = True
 
 # refactor 2.4
-from qshot.qt import Qt # temp
-THUMBNAIL_CONFIG = {
-    'thread':      True,
-    'mouseDown':   True,
-    'scrollWheel': True,
-    'threadMinimum': 100,
-    'scale':       True,
-    'quality':     [Qt.IgnoreAspectRatio,
-                    Qt.SmoothTransformation],
-    'single':      True,
-    'testScaling': False,
-    'testImage':   False,
-    'tooltip':     False
-}
+
+def qt_thumbnail_config():
+	# This script is imported while initing Qshot. THUMBNAIL_CONFIG needs to
+	# import Qt, and we dont want to do that this early
+	from qshot.qt import Qt # temp
+	return {
+		'thread':      True,
+		'mouseDown':   True,
+		'scrollWheel': True,
+		'threadMinimum': 100,
+		'scale':       True,
+		'quality':     [Qt.IgnoreAspectRatio,
+		                Qt.SmoothTransformation],
+		'single':      True,
+		'testScaling': False,
+		'testImage':   False,
+		'tooltip':     False
+	}
 
 THUMBNAIL_THREAD = True
 THUMBNAIL_PROXY = False
 THUMBNAIL_QIMAGE = True
 
 FANCY_PRINT = False
+FANCY_FASTLOAD_VERSIONS = 100
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
 NOTE_REDESIGN = True
@@ -164,14 +171,14 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not IS_DEV:
+if not IS_DEV and not IS_BETA:
 	for k in debug.keys():
 		debug[k] = False
 
 # ------------------------------------------------------------------------------
 
 
-default_project =  default_projects['solan2']
+default_project =  default_projects['hakkebakke']
 default_page = 'Help'
 
 fps = 24

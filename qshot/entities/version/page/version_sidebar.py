@@ -148,7 +148,8 @@ class StatusBox(sidebar.FilterBox):
 
 	def saveBoxSettings(self, caller=''): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveBoxSettings(settings)
+		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
+		                                       settings=settings)
 
 	@qshot.catch_errors2
 	def applyBoxSettings(self): # version.Status

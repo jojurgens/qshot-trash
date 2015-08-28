@@ -34,6 +34,7 @@ tm = loggers._time_load('entity_page', tm)
 import qshot._config as CONFIG
 
 class PageManager(QtGui.QWidget):
+
 	pages = {'Help': None,
 
 	         'Note':{},
@@ -52,6 +53,7 @@ class PageManager(QtGui.QWidget):
 	         'Take':{},
 	         'Version':{},
 	         'Movie':{},
+	         'Playlist': {},
 	         'Assetfile':{}}
 
 

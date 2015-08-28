@@ -1,8 +1,10 @@
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 #_LOGNAME = 'qshot.gui.pages.details.Details.gridCombo'
+
+HAKKE_REFACTOR = True
 
 class GridSelectCombo(QtGui.QWidget):
 	__debug = register_logger(_LOGNAME+'.GridSelectCombo').debug
@@ -21,6 +23,7 @@ class GridSelectCombo(QtGui.QWidget):
 		self.currentSelection = None
 		self.setContentsMargins(0,0,0,0)
 		layout.setMargin(0)
+		layout.setSpacing(4)
 		if not lazy:
 			self.build()
 
@@ -61,6 +64,10 @@ class GridSelectCombo(QtGui.QWidget):
 	def build(self):
 		self.__debug('')
 		self.combo = CompleterCombo()
+		if HAKKE_REFACTOR==1:
+			linnnn = mYHappyCOmboLineedit(self)
+			self.combo.setLineEdit(linnnn)
+
 		self.combo.setMinimumContentsLength(8)
 		self.combo.setMaxVisibleItems(50)
 		self.combo.setToolTip('Select sequence')
@@ -109,7 +116,8 @@ class GridSelectCombo(QtGui.QWidget):
 
 		self.combo.blockSignals(False)
 		self.combo.currentIndexChanged.connect(self.onChanged)
-		self.combo.completed.connect(self.onChanged)
+		if not HAKKE_REFACTOR:
+			self.combo.completed.connect(self.onChanged)
 
 		return self
 
@@ -165,6 +173,61 @@ class GridSelectCombo(QtGui.QWidget):
 		return  qth.getValue(self.combo)
 
 
+class mYHappyCOmboLineedit(QtGui.QLineEdit):
+	def __init__(self, parent):
+		super(mYHappyCOmboLineedit, self).__init__(parent)
+		self.setReadOnly(True)
+
+	def paintEvent(self, event):
+		painter = QtGui.QPainter()
+		painter.begin( self )
+		r = self.rect()
+		painter.drawText(QtCore.QRect(r.x()+5, r.y()+2, 80, 20),
+		                 Qt.AlignLeft | Qt.AlignTop, 'Select Shot')
+		painter.end()
+
+##class MyHappyCombo(CompleterCombo):
+##	def __init__(self, *args, **kwargs):
+##		super(MyHappyCombo, self).__init__(*args, **kwargs)
+##		self.setEditable(False)
+##
+##	def onClicked(self, index):
+##		pass
+##
+##	def setModel(self, model):
+##		self.blockSignals(True)
+##		super(MyHappyCombo, self).setModel(model)
+##		self.pFilterModel.setSourceModel(model)
+##		self.completer.setModel(self.pFilterModel)
+##		self.blockSignals(False)
+##
+##	def paintEvent(self, event):
+##		#super(MyHappyCombo, self).paintEvent(event)
+##
+##			QStylePainter painter(this);
+##
+##						# draw the combobox frame, focusrect and selected etc.
+##	QStyleOptionComboBox opt;
+##	initStyleOption(&opt);
+##	painter.drawComplexControl(QStyle::CC_ComboBox, opt);
+##
+##	// draw something in the edit
+##	QRect rect = painter.style()->subControlRect(QStyle::CC_ComboBox, &opt, QStyle::SC_ComboBoxEditField, this);
+##       // now you have the rect of the lineEdit and a painter and you can paint wathever you want.
+##
+##		painter = QtGui.QPainter()
+##		painter.begin( self )
+##		rect = self.rect()
+##		w,y = rect.width(), rect.y()
+##		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, 'paskks')
+##		painter.end()
+##
+####	def setItems(self, items):
+####		'''Fill the combo, using given list of strings. Sets the model.'''
+####		for i, word in enumerate(items):
+####			item = QStandardItem(word)
+####			self.addItem(item)
+
 log = register_logger(_LOGNAME+'.connectComboToGrid').debug
 def connectComboToGrid(grid, combo, key='code'):
 	log('connectComboToGrid %s' % key)
@@ -202,33 +265,10 @@ def connectComboToGrid(grid, combo, key='code'):
 	data = grid.DATA.sourceData
 	items = [row[key] for row in grid.DATA.sourceData]
 	combo.fill(None, items)
+	# huh?
 	"""
 
-
-
-
-
-
-
-
-
-
-
-
-
-grid.signal_selectionChanged_INDEXES.connect(onGridSelectionChanged)
-
-
-
-
-
-
-
-
-
-
-
-
+	grid.signal_selectionChanged_INDEXES.connect(onGridSelectionChanged)
 
 	"""
 	grid.signal_dataLoaded.connect(onGridDataLoaded)

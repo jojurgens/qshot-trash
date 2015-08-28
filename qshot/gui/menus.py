@@ -74,21 +74,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.data = {}
 			self.entity_type = ''
 
-		def open_version_folder(*x):
-			# whats this doing here? Appearantly, this is called from Version menu.
-			# Same command in shotmemnu calls something else
-			for s in self.selected:
-				data = self.first.sourcedata
-				#if data['entity_type'] == 'Version':
-				path = Path(data['path_root'], data['path_base']).parent
-				#else:
-				# what the hell is this good for
-				#path = self.first.sourcedata['parent']
-				if path and path.exists():
-					path.startfile()
-		if self.first.sourcedata['entity_type']=='Version':
-			self.makeAction('Open Version Folder', open_version_folder,
-			                qicons.folder_open)
 
 		self.add_items_first()
 		self.add_items()
@@ -199,8 +184,10 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def add_items_last(self):
 		self.__debug('')
-		if self.first.sourcedata['entity_type'] in CONFIG2.pages['has_retire']:
-			entity_type = self.first.sourcedata['entity_type']
+		entity_type = self.first.sourcedata['entity_type']
+		if entity_type in CONFIG2.pages['has_retire']\
+		   and entity_type not in CONFIG2.pages['has_editMenu']:
+			self.addSeparator()
 			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
 
 		if isinstance(self.parent(), QtGui.QListView):
@@ -227,6 +214,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('Load Web Page',
 			                lambda x, url=url: self.load_url(url),
 			                qicons.icons.publish)
+		self.addSeparator()
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
 		columnName = self.first.columnConfig.nicename
@@ -258,7 +246,7 @@ class ViewContextMenu(QtGui.QMenu):
 		if dataType=='tags':
 			import qshot.gui.tagEditor
 			#reload(qshot.gui.tagEditor)
-			qshot.gui.tagEditor.dotagEditDoodleDoddle(self)
+			qshot.gui.tagEditor.showDialog(self)
 		else:
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)
@@ -267,9 +255,10 @@ class ViewContextMenu(QtGui.QMenu):
 	def retire(self, *x):
 		self.__debug('')
 		entity_type = self.first.sourcedata['entity_type']
+		slected = self.selectedEntities()
 		import qshot.api.retire as retire
 		message = retire.retire_message(entity_type,
-		                        [s.sourcedata['code'] for s in self.selected])
+		                        [x['code'] for x in slected])
 		title =  '<h1>Danger!</h1>'
 		if len(self.selected)==1:
 			title += '<b>This is your only warning:</b><br>'
@@ -277,11 +266,11 @@ class ViewContextMenu(QtGui.QMenu):
 		                'Delete '+entity_type,
 		                 title+'<br>'+message,
 		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                 QtGui.QMessageBox.No)
+		                 QtGui.QMessageBox.Yes)
 
 		if reply==QtGui.QMessageBox.Yes:
 			if len(self.selected)>1:
-				message2 = ('Are you really absolutely goddamn sure that<br>'
+				message2 = ('Are you really absolutely sure that<br>'
 				            'you want to delete <b><font size=5>%i</font></b> items?') % len(self.selected)
 
 				if self.first.sourcedata['entity_type']=='Sequence':
@@ -289,14 +278,13 @@ class ViewContextMenu(QtGui.QMenu):
 						         "sequence, and all tasks, notes and versions that are linked "
 						         "to those shots.")
 				reply = QtGui.QMessageBox.warning(self,
-					            'You will be punished if you fuck up!',
+					            'Careful, young Skywalker',
 					             message2,
 					             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-					             QtGui.QMessageBox.No)
+					             QtGui.QMessageBox.Yes)
 
 			if reply==QtGui.QMessageBox.Yes:
-				for row in self.selected:
-					retire.retire(entity_type, row.sourcedata)
+				retire.retire(entity_type, slected)
 				self.signal__reload_data.emit()
 
 		if reply==QtGui.QMessageBox.Yes:
@@ -322,6 +310,8 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def setup_rv_actions(self):
 		self.__debug('')
+		if not CONFIG.MENU_SHOW_RV_COMMANDS:
+			return
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.columnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
@@ -338,78 +328,62 @@ class ViewContextMenu(QtGui.QMenu):
 		self.thumbnailMenu.setTitle('Thumbnails')
 		self.addMenu(self.thumbnailMenu)
 
-
-	def make_folder_action2(self, parent, name, key,
-	                        path = '',
-		                    open_parent = False,
-		                    suffix = ' Folder',
-		                    single_selection_only = True,
-	                        missing = False,
-		                    icon = qicons.filetype_folder_open):
+	"""
+	def use_as_seqthumb(self, treeItem):
 		self.__debug('')
-		if name == '':
-			return parent.addSeparator()
-
-		elif single_selection_only and not self.single:
-			path = ''
-			enabled = False
-
-		elif not missing:
-			path = path or self.projectpaths.get(key)
-			enabled = path.exists()
-		else:
-			enabled = True
-
-		return makeAction(parent, '%s Folder' % name,
-		                  callback = lambda: self.open_dir(path),
-		                  icon = icon,
-		                  enabled = enabled)
+		# MOVE THIS DAMN SHIT SOMEWEHERE!
+		self.setCursor(Qt.BusyCursor)
+		data = treeItem.sourcedata
+		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
+		#del(thumb[
 
 
-	def make_folder_action3(self, parent, label, path,
-		                    single_selection_only = True,
-		                    icon = qicons.filetype_folder_open,
-	                        enabled=True):
-		self.__debug('')
-		if label == '':
-			return parent.addSeparator()
+		import qshot.sql.model as m
+		shot = m.Shot.find_one(m.Shot.id==data['id'])
+		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
+		import qshot.reader2
+		latest_version = qshot.reader2.add_master_version_to_shot([shot])
+		seq._thumbnail = latest_version.values()[0]['_thumbnail']
+		seq.session.commit()
 
-		if single_selection_only and not self.single:
-			enabled = False
+		self.signal_set_dirty.emit({'page_type': 'Sequence',
+		                            'projectname': data['projectname']})
+		self.setCursor(Qt.ArrowCursor)
+	"""
+##	def make_folder_action2(self, parent, name, key,
+##	                        path = '',
+##		                    open_parent = False,
+##		                    suffix = ' Folder',
+##		                    single_selection_only = True,
+##	                        missing = False,
+##		                    icon = qicons.filetype_folder_open):
+##		self.__debug('')
+##		if name == '':
+##			return parent.addSeparator()
+##
+##		elif single_selection_only and not self.single:
+##			path = ''
+##			enabled = False
+##
+##		elif not missing:
+##			path = path or self.projectpaths.get(key)
+##			enabled = path.exists()
+##		else:
+##			enabled = True
+##
+##		return makeAction(parent, '%s Folder' % name,
+##		                  callback = lambda: self.open_dir(path),
+##		                  icon = icon,
+##		                  enabled = enabled)
 
-		action = makeAction(parent, label,
-		                    callback = lambda: self.open_dir(path),
-		                    icon = icon,
-		                    enabled = enabled)
-		action.setStatusTip(unicode(path))
-		return action
+
+
 
 
 	def makeAction(self, *args, **kwargs):
 		self.__debug('')
 		return makeAction(self, *args, **kwargs)
 
-
-	def open_dir(self, pth):
-		# this will be deprecated. Just emit signal, which will be picked up
-		# somwhere upstairs and passed on to EntityPage
-		self.__debug('')
-		if self.entity_type == 'Take':
-			self.signal_command.emit('open_dir_signalBanana', {})
-##			                         [r.treeItemx._sourceData_ for r in self.selected])
-			return
-		self.__signal('open_dir: '+pth)
-
-		while not os.path.exists(pth):
-			self.__debug('dir not found; trying parent - '+pth)
-			if pth == os.path.dirname(unicode(pth)):
-				break
-			pth = os.path.dirname(unicode(pth))
-
-		if os.path.exists(pth):
-			os.startfile(unicode(pth))
-		else:
-			self.show_error.emit('Oh darn', 'File/folder not found')
 
 	def _emit_signal(self, what, signal, *args):
 		self.__signal('GridContextMenu emit '+what)
@@ -579,6 +553,18 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.setCursor(Qt.ArrowCursor)
 
 
+	def selectedEntities(self):
+		return [x.sourcedata for x in self.selected]
+
+	def entities(self):
+		return self.parent().CONTROLLER.sourceData()
+##		# this cocksucker doesnt work when things are grouped
+##		v = self.parent()
+##		entities = [x._sourceData_ for x in v.getItems()]
+##		print '\n'.join([e['code'] for e in entities])
+##		return entities
+
+
 class SelectionMenu(QtGui.QMenu):
 	def __init__(self, parent, config_page):
 		super(SelectionMenu, self).__init__(parent)
@@ -586,10 +572,10 @@ class SelectionMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
 		self.actions = {
-		    'showSelectedOnly': makeAction(self, 'Show Selected Only',
+		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
 		                                   self.showSelectedOnly,
 		                                   qicons2.actions.select_row_plus.getQIcon()),
-		    'hideSelected': makeAction(self, 'Hide Selected',
+		    'hideSelected': makeAction(self, 'Hide Selected (Backspace)',
 		                               self.hideSelected,
 		                                   qicons2.actions.select_row_x.getQIcon())}
 		self.addSeparator()
@@ -726,7 +712,7 @@ class CopyMenu(QtGui.QMenu):
 			columnConfigs = columnList.getColumns(hidden=True)
 
 ##		for c in columnConfigs:
-##			print c.datatype.ljust(10), c.niceName.ljust(10), c.code
+##			print c.datatype.ljust(10), c.nicename.ljust(10), c.code
 		columns = []
 		for c in columnConfigs:
 			if c.datatype in ('filmstrip','task')\
@@ -734,7 +720,7 @@ class CopyMenu(QtGui.QMenu):
 				continue
 			else:
 				columns.append(c)
-		headers = [c.niceName for c in columns]
+		headers = [c.nicename for c in columns]
 		codes = [c.code for c in columns]
 
 		sourceData = self.getData()
@@ -887,4 +873,65 @@ class CopyMenu(QtGui.QMenu):
 		                      timeout = 2000)
 
 
+class FolderMenu(QtGui.QMenu):
 
+	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	from qshot.projectpaths.projectpaths import ProjectPaths as _ProjectPaths
+
+	def __init__(self, parent):
+		super(FolderMenu, self).__init__(parent)
+		self.setTitle('Folders')
+		self.setIcon(qicons2.filetype_folder_open.getQIcon())
+
+	def make_folder_action3(self, parent, label, path,
+		                    single_selection_only = True,
+		                    icon = qicons.filetype_folder_open,
+	                        enabled=True):
+		#self.__debug('')
+		if label == '':
+			return parent.addSeparator()
+
+		if single_selection_only and not self.parent().single:
+			enabled = False
+
+		action = makeAction(parent, label,
+		                    callback = lambda: self.open_dir(path),
+		                    icon = icon,
+		                    enabled = enabled)
+		action.setStatusTip(unicode(path))
+		return action
+
+	def open_dir(self, pth):
+		# this will be deprecated. Just emit signal, which will be picked up
+		# somwhere upstairs and passed on to EntityPage
+		self.__debug(pth)
+		daddy =  self.parent()
+		if daddy.entity_type == 'Take':
+			daddy.signal_command.emit('open_dir_signalBanana', {})
+##			                         [r.treeItemx._sourceData_ for r in self.selected])
+			return
+
+		while not os.path.exists(pth):
+			#self.__debug('dir not found; trying parent - '+pth)
+			if pth == os.path.dirname(unicode(pth)):
+				break
+			pth = os.path.dirname(unicode(pth))
+
+		if os.path.exists(pth):
+			os.startfile(unicode(pth))
+		else:
+			daddy.show_error.emit('Oh darn', 'File/folder not found')
+
+
+##		def open_version_folder(*x):
+##			# whats this doing here? Appearantly, this is called from Version menu.
+##			# Same command in shotmemnu calls something else
+##			for s in self.selected:
+##				data = self.first.sourcedata
+##				#if data['entity_type'] == 'Version':
+##				path = Path(data['path_root'], data['path_base']).parent
+##				#else:
+##				# what the hell is this good for
+##				#path = self.first.sourcedata['parent']
+##				if path and path.exists():
+##					path.startfile()

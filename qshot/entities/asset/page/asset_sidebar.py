@@ -46,9 +46,9 @@ class SideBar(sidebar.SideBar):
 				                                     assetTypes, 140)
 
 		tags = _get_things_from_db('tags', self._projectname)
-		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
-				                               self._WIDGETNAMEX+'/box/tags',
-				                               tags, 140)
+		self.boxes['tags'] = sidebar.TagFilterBox(self, 'tagstr',
+		                                          self._WIDGETNAMEX+'/box/tags',
+		                                          tags, 140)
 
 		subtypes = _get_things_from_db('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
@@ -231,7 +231,7 @@ class Box_FilterColumn(sidebar.Box):
 			predicate = ''
 
 		query = ('SELECT `{column}` AS value, COUNT(`{column}`) AS count FROM Asset '
-				 'WHERE projectname="{prj}" {predicate} and retired != 1 GROUP BY `{c}`')\
+				 'WHERE projectname="{prj}" {predicate} and retired = 0 GROUP BY `{c}`')\
 			.format(column=self._column, prj=self._projectname, predicate=predicate)
 		shit = sqh.execute(query)
 		return shit

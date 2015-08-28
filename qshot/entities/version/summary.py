@@ -159,10 +159,10 @@ def get_tooltip(version):
 	if not version or version=='deferred_load':
 		return ''
 	if 'filetypes' not in version:
-		from qshot.api.find import execute_query
-		more_data = execute_query('SELECT _filetypes, _render_passes, path_root, path_base, '
-		                          'source_in, source_out '
-		                          'FROM Version WHERE id=%i' % version['id'])
+		from qshot.api.db import execute
+		more_data = execute('SELECT _filetypes, _render_passes, path_root, path_base, '
+		                    'source_in, source_out '
+		                    'FROM Version WHERE id=%i' % version['id'])
 		version.update(more_data[0])
 	data = version.copy()
 

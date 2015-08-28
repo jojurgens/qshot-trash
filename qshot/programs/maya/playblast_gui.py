@@ -57,7 +57,7 @@ class PlayblastGui():
 		if p.window('qPlayBlastOptions', ex=1):
 			p.deleteUI('qPlayBlastOptions')
 
-		with p.window('qPlayBlastOptions', title='Submit qShot Blast', toolbox=True) as self.window:
+		with p.window('qPlayBlastOptions', title='Submit Qshot Blast', toolbox=True) as self.window:
 			with p.columnLayout(columnOffset=('left',5)) as col:
 				p.separator(st='none', h=5)
 				self.opmn_step = wdg.Field2('optionMenu',
@@ -126,7 +126,7 @@ class PlayblastGui():
 				self.cb_test    = p.checkBox(l='Test Mode', v=0, ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 
 				p.separator(st='none', h=5)
-				self.cb_qshot      = p.checkBox(l='Update qShot', v=1, vis=QSHOT)
+				self.cb_qshot      = p.checkBox(l='Update Qshot', v=1, vis=QSHOT)
 				self.cb_thumbnails = p.checkBox(l='Update thumbnails', v=1, vis=QSHOT)
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
@@ -242,6 +242,7 @@ def getBlastShots(shots=None, selectedOnly=False): # getShots() # merge this wit
 	if selectedOnly:
 		return [qcm.getShotData(s) for s in qcm.getSelectedShots()]
 	else:
+		return qcm.getAllShotData(skipMuted=True)
 		return [qcm.getShotData(s) for s in p.sequenceManager(listShots=1)]
 
 def main():

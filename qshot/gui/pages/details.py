@@ -9,15 +9,24 @@ from qshot.lib.qpath import Path
 import qshot._config as CONFIG
 #import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
+
 #import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
+import qshot.configg.gui
+if qshot.configg.gui.SCHEME == 'light':
+	import qshot.ui.sm.shot_form_light_ui as shot_form_ui
+else:
+	import qshot.ui.sm.shot_form_ui as shot_form_ui
+
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
+LAYERS_TO_SHOOT = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 DETAILS_CONFIG_DEFAULTS = {
@@ -50,8 +59,6 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
 	             standalone=False, junior=False):
 		self.__debug('')
-		if qshot.__version__.startswith('2.3'):
-			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.page_type = page_type
@@ -69,6 +76,7 @@ class Details(QtGui.QWidget):
 		self._junior = junior
 		self._junior = False # was a stupid idea
 		self.pconfig = getPageConfig(projectname)
+		self._pasteBuffer = {'assets':[]}
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
@@ -81,13 +89,8 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = True
 
 		# build gui stuff on form. This all should  probably be moved down to form class
-		if self.projectname=='solan2':
-			import qshot.ui.shot_form_solan2_ui as ui
-		else:
-			import qshot.ui.shot_form_hakkebakke_ui as ui
-
 		# Note: Details.gui and Form.gui are the same (hacky)
-		self.gui = self._setupUi(ui)
+		self.gui = self._setupUi()
 		self.form.gui = self.gui
 
 		self.setting_initial_values = False
@@ -100,6 +103,9 @@ class Details(QtGui.QWidget):
 		                                         delay=0.2,
 		                                         slot=self._delayed_resizeEvent)
 
+		if qshot.__version__.startswith('2'):
+			self.GRID.LOADER = self.GRID # compatibility hack
+			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
 
@@ -107,31 +113,26 @@ class Details(QtGui.QWidget):
 	def __build():pass
 
 
-	def _setupUi(self, ui):
+	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 
-		self.gui = ui.Ui_Form()
+		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 
-		self.gui.quicktimeMenu = QuicktimeSettingsMenu(self,
-		                                               self.DADDY.config_global)
+		self.gui.quicktimeMenu = \
+		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
+		self.gui.webView.linkToFormHack(self)
+
 		def change_size_bababa(size):
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
 			                        size)
 
 		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
-		if hasattr(self.gui, 'webView'):
-			self.gui.webView.setUrl(QtCore.QUrl(''))
-			self.gui.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
-			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
-			self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-			self.gui.webView.setMinimumSize(QtCore.QSize(615, 400))
-			self.gui.webView.hide()
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
 ##				from qshot.gui.widgetss import qt5_videowidget
@@ -148,7 +149,7 @@ class Details(QtGui.QWidget):
 			self.gui.button_revert.hide()
 
 		if hasattr(self.gui, 'thumbSucker23'):
-			self.gui.thumbSucker23.clicked.connect(self.show_webview)
+			self.gui.thumbSucker23.clicked.connect(lambda *x: self.show_webview())
 			self.gui.thumbSucker23.config_page = self.config_page
 
 		self._build_entity_subpage()
@@ -156,6 +157,14 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.setVisible(CONFIG.IS_DEV)
 		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
+		self.gui.puppet_combo.view().setMinimumWidth(120)
+
+		self.thumbController = details_moviepanel.ThumbnailController(self)
+
+		import qshot.gui.misc
+		fontMenu = qshot.gui.misc.FontSizeMenu(self)
+		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
+		self.gui.fontSizeButton.setMenu(fontMenu)
 
 
 		# why this not workie
@@ -197,7 +206,6 @@ class Details(QtGui.QWidget):
 		config_page.update({
 		    'gridConfig': {
 		        'columnWidth_overrideShitbang': {'thumbnail': 30},
-		        'thisIsGoddamnFormGrid': True,
 		        'alwaysHideColumns': ['task:layout','task:block', 'screenplay', 'movie_date',
 		                              'task:anim', 'task:cleanup',
 		                              'task:comp', 'task:light', 'frames',
@@ -221,12 +229,17 @@ class Details(QtGui.QWidget):
 		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
-		self.entity_page = shot_page.EmbeddedPage(self, **args)
+		self.entity_page = shot_page.Page(self, **args)
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
 		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
-		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(self._on_parent_grid_injected_column)
+
+		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(
+		    self._on_parent_grid_injected_column)
+		self.DADDY.GRID.CONTROLLER.signal_delayedLoad.connect(
+		    self._on_parentGrid_delayedLoad)
+
 		views = self.GRID.CONTROLLER.views
 
 		self.GRID.STEPSTEPSTEP = 'animatic2'
@@ -241,17 +254,12 @@ class Details(QtGui.QWidget):
 			layout.addLayout(self.gui.grid_mainLayout)
 		else:
 			#self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
-			self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
+			self.DADDY.sidebar.mainLayout.insertWidget(2, self.entity_page.GRID.CONTROLLER.VIEW)
 			self.DADDY.sidebar.mainLayout.setContentsMargins(20,10,0,0)# ltrb
 			self.DADDY.sidebar.mainLayout.setSpacing(10)
 			self.DADDY.sidebar.accordion_widget.hide()
 			self.entity_page.GRID.CONTROLLER.VIEW.header().hide()
 
-		self.entity_page.widget.hide() # 2.4
-##		dialog = QtGui.QDialog(self)
-##		lay = QtGui.QVBoxLayout(dialog)
-##		lay.addWidget(self.entity_page.widget)
-##		dialog.show()
 		tb = self.entity_page.toolBar
 		tb.playback_menu_button.setText('Rv Settings')
 
@@ -284,11 +292,13 @@ class Details(QtGui.QWidget):
 		super(Details, self).showEvent(event)
 		if UI2:
 			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-				self._resize_thumb_webview(self,
-					                       self.get_preview_area_size())
+				details_moviepanel._resize_thumb_webview(self,
+				                                         self.get_preview_area_size())
 			else:
-				scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea,
+				details_moviepanel.setThumbHeight(self.gui.thumbSucker23, self.gui.scrollArea,
 					                    self.get_preview_area_size())
+		#QtGui.QApplication.processEvents()
+		#self.resizeEvent()
 
 	def __load(): pass
 
@@ -316,8 +326,8 @@ class Details(QtGui.QWidget):
 
 		# Todo: Some loads go directly to self.form.load, not through here
 		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self._set_filmstrip(entity)
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			self.setThumbnail(entity)
+			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
 			                        self.get_preview_area_size())
 
@@ -329,9 +339,11 @@ class Details(QtGui.QWidget):
 			self.gui.gridCombo.setValue(entity['code'])
 
 
-	def show_webview(self, rows):
+	def show_webview(self, rows=None):
 		if UI2:
 			self.__debug('DetailsTab.show_webview')
+			rows = rows or self.initial_values
+			self.gui.webView.load(rows)
 	##		w = self.gui.webView.width()
 	##		h = self.gui.thumbSucker23.height()
 	##		self.gui.webView.resize(QtCore.QSize(w,h))
@@ -342,11 +354,6 @@ class Details(QtGui.QWidget):
 	##		self.gui.webView.show()
 	##		QtGui.QApplication.processEvents()
 
-			import qshot.gui.pages.details_scratch as scratch
-			if RELOAD: reload(scratch)
-			scratch.set_webviewBABY(self, rows or self.initial_values)
-
-
 ##	def _set_title(self, rows):
 ##		#if self.multi_selected:self.gui.title_label.setText('%i Items selected'%len(rows))
 ##		if hasattr(self, 'title_label'):
@@ -354,51 +361,58 @@ class Details(QtGui.QWidget):
 ##			self.gui.title_label.setText(self.code)
 
 
-	def _show_filmstrip(self):
-		if UI2:
-			self.__debug('DetailsTab.show_webview')
-			h = self.gui.webView.height()
-			self.gui.webView.hide()
-			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
-			#                                           self.gui.webView.height()))
-			#self.gui.thumbSucker23.setMinimumHeight(h)
-			#if self.initial_values:
-			#	self._set_filmstrip(self.initial_values[0])
-			#if hasattr(self.gui, 'thumbSucker23'):
-			self.gui.thumbnailContainer.show()
-			self.gui.thumbSucker23.fitHeight()
-	##		if self.initial_values:
-	##			self._set_filmstrip(self.initial_values[0])
-	##		else:
-	##			print 'no filmstrip'
-			self.gui.webView.setHtml('')
+	def showThumbnail(self):
+		self.thumbController.show()
+##			self.__debug('DetailsTab.show_webview')
+##			#h = self.gui.webView.height()
+##			self.gui.webView.hide()
+##			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
+##			#                                           self.gui.webView.height()))
+##			#self.gui.thumbSucker23.setMinimumHeight(h)
+##			#if self.initial_values:
+##			#	self.setThumbnail(self.initial_values[0])
+##			#if hasattr(self.gui, 'thumbSucker23'):
+##			self.gui.thumbnailContainer.show()
+##			if hasattr(self.gui.thumbSucker23, 'initialShowHack'):
+##				self.gui.thumbSucker23.fitHeight()
+##			else:
+##				QtGui.QApplication.processEvents()
+##				self.gui.thumbSucker23.fitHeight()
+##
+##			self.gui.thumbSucker23.initialShowHack = True
+##	##		if self.initial_values:
+##	##			self.setThumbnail(self.initial_values[0])
+##	##		else:
+##	##			print 'no showThumbnail'
+##			self.gui.webView.setHtml('')
 
 
 
-	def _set_filmstrip(self, entity):
-		if UI2:
-			self.__debug('')
-			entity = entity or self.current_entity
-			#if hasattr(self.gui, 'thumbSucker'):
-			if entity['_thumbnail']:
-				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
-				#                               entity['thumbnail']['filmstrip'])
-				if entity['thumbnail'] in ('deferred',{},None):
-					# this shouldnt happen here, thats a bug, sir
-					import qshot.sql.base as sql
-					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+	def setThumbnail(self, entity):
+		self.thumbController.setThumbnail(entity)
+##		if UI2:
+##			self.__debug('')
+##			entity = entity or self.current_entity
+##			#if hasattr(self.gui, 'thumbSucker'):
+##			if entity['_thumbnail']:
+##				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
+##				#                               entity['thumbnail']['filmstrip'])
+##				if entity['thumbnail'] in ('deferred',{},None):
+##					# this shouldnt happen here, thats a bug, sir
+##					import qshot.sql.base as sql
+##					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+##
+##				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+##					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
+##					                                 entity['thumbnail']['filmstrip'],
+##					                                 entity['thumbnail'].get('movie'))
+##			else:
+##				self.gui.thumbSucker23.setSource(None,None,None)
 
-				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
-					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-					                                 entity['thumbnail']['filmstrip'],
-					                                 entity['thumbnail'].get('movie'))
-			else:
-				self.gui.thumbSucker23.setSource(None,None,None)
 
-
-	def load_shotgroup(self):
-		if RELOAD: reload(scratch)
-		scratch.Form__load_shotgroup(self)
+##	def load_shotgroup(self):
+##		if RELOAD: reload(scratch)
+##		scratch.Form__load_shotgroup(self)
 
 
 	def clear(self): # from messy home version. test this!
@@ -458,7 +472,7 @@ class Details(QtGui.QWidget):
 
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.DADDY.page.get_selected_entities(quiet=True)
+		selected_in_daddy_grid = self.DADDY.DADDY.selectedEntities()
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])
@@ -492,6 +506,10 @@ class Details(QtGui.QWidget):
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		self.GRID.inject_column(colname, data)
+
+	def _on_parentGrid_delayedLoad(self, colname, data):
+		currentEntityAssets = data.get(self.current_entity['id'], [])
+		scratch.setValue_assetBoxes(self, currentEntityAssets)
 
 
 	def __save():pass
@@ -564,32 +582,21 @@ class Details(QtGui.QWidget):
 			return 'tiny'
 		return 'auto'
 
-
-
 	def resizeEvent(self, event):
 		super(Details, self).resizeEvent(event)
 		if UI2:
 			self._resized.emit()
-			#self._is_showing_webview = self.gui.webView.isVisible()
-			#self.gui.webView.hide()
 			if hasattr(self.gui, 'thumbSucker23'):
-				#if RELOAD: relo ad(scratch)
-				scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 					                    self.gui.scrollArea,
 					                    self.get_preview_area_size())
-				#self.gui.thumbSucker23.fitHeight()
 
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
-				#if RELOAD: relo ad(scratch)
-				scratch.set_webview(self, self, resize_only=True,
-			                        size=self.get_preview_area_size())
+				self.gui.webView.set_webview(resize_only=True,
+				                             size=self.get_preview_area_size())
 			#self.gui.webView.show()
-
-	def _resize_thumb_webview(self, parent_widget, size=None):
-		if RELOAD: reload(scratch)
-		return scratch._resize_thumb_webview(self, parent_widget, size)
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
@@ -613,44 +620,10 @@ class _FormBase(object):
 		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
-		self.shot_group_dialog = None
 		self.pconfig = pconfig
-
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
-
-##	def show_shot_completer(self, parent):
-##		if not self.shotCompleter:
-##			import qshot.qt.omnibar.omnibar_shots as omshots
-##
-##			loader = omshots.DataLoader()
-##			sm = self.shotCompleter = omshots.ShotOmnibar(None, loader)
-##
-##			sm.setMaximumSize(QtCore.QSize(200,25))
-##			sm.setMinimumSize(QtCore.QSize(200,25))
-##			sm._view.setMinimumWidth(250)
-##			sm._view.setMaximumHeight(250)
-##			print 'Built shotCompleter', sm
-##		self.shotCompleter.show()
-##		self.shotCompleter.setFocus()
-##		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-##		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-##		#self.shotCompleter.move(10,10)
-##		point = QtGui.QCursor.pos()
-##		self.shotCompleter.move(point.x()-10, point.y()+10)
-##
-##		def onSomethingSelected(x):
-##			if not x:
-##				return
-##			text = parent.text().split(' ')
-##			text.append(x['code'])
-##			text = ' '.join(sorted(set(text)))
-##			parent.setText(text)
-##		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
-##		#print 'sm move', self.shotCompleter.pos()
-##		#self.shotCompleter.raise_()
-
 
 	def widgets(self):
 		return dict((name[2:], widget) \
@@ -678,53 +651,71 @@ class _FormBase(object):
 		for name, widget in editWidgets.items():
 			self.set_widget_value(name, widget, sourcedata)
 
+		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
+
 		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
 		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
 
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)
 		else:
-			self.DADDY._show_filmstrip() # always hide webview when loading new entity
+			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
 		self.DADDY.multi_selected = len(sourcedata)>1 # deprecate
 		self.DADDY.initial_values = sourcedata
 
 
 	def set_widget_value(self, name, widget, rows):
-		if name=='task_shoot_start':
+		if name in ('task_shoot_start','_dialogueYes', '_dialogueNo',
+		            '_dialogueUnknown','sm_breakdown_status',
+		            'sm_puppet', 'sm_prop_anim', 'location'):
 			return
-		try:
-			self.__debug('set_widget_value %s %s' % (name, widget))
-		except:
-			self.__debug('set_widget_value UNICODE')
 
-		if isinstance(widget, QtGui.QLabel):
-			if name=='code':
-				widget.setText(rows[0]['code'])
-			return
-		if isinstance(widget, QtGui.QRadioButton):
-			return
 		value = rows[0][name]
 		multiple_values = False
 		# 98989
 		# 3938938
 
-		widget.setStyleSheet('')
+		if isinstance(widget, basestring):
+			widget = getattr(self.gui, 'f_'+widget)
 
-		if isinstance(widget, QtGui.QComboBox):
+		if isinstance(widget, QtGui.QLabel):
+			if name=='code':
+				prent2('w0', rows[0]['code'], widget)
+				widget.setText(rows[0]['code'])
+			return
+		if isinstance(widget, QtGui.QRadioButton):
+			return
+		try:
+			self.__debug('set_widget_value %s %s' % (widget.objectName(), value))
+		except UnicodeDecodeError:
+			self.__debug('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
+
+		if details_widgets.SET_STYLESHEET:
+			widget.setStyleSheet('')
+
+		if hasattr(widget, 'setValue'):# \
+##		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			prent2('w1', value, widget)
+			widget.setValue(value)
+		elif isinstance(widget, QtGui.QComboBox):
 			if value is None:
 				value = '' # set to empty (first) combo item
+			prent2('w1', value, widget)
 			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
 
 		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
 	         and value is None:
+			prent2('w2', value, widget)
 			qth.setValue(widget, -1, True)
 
 		elif isinstance(widget, QtGui.QDateEdit)\
 	         and value is None:
+			prent2('w4', value, widget)
 			widget.setDate(QtCore.QDate.currentDate())
 
 		elif isinstance(widget, QtGui.QCheckBox):
+			prent2('w5', value, widget)
 			widget.setTristate(False)
 			#widget.setText(widget.text().split(' (multiple values)')[0])
 			#widget.setStyleSheet('')
@@ -732,15 +723,12 @@ class _FormBase(object):
 			widget.setEnabled(True)
 
 		else:
-			if name=='id':
-				widget.setText(str(value))
-			else:
-			#elif name == 'year' and isinstance(value, (int,long)):
-			#	value = str(value)
-				widget.setValue(value, True)
+			prent2('w6', value, widget)
+			qth.setValue(widget, value, True)
 
 
-	def set_widget_value2(self, widget, value, prnt=False):
+	def set_widget_value_qtake(self, widget, value, prnt=False):
+		"""Used by Qtake"""
 		def prent(x):
 			if prnt:
 				print x
@@ -754,11 +742,12 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
+			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
+			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
 
-		widget.setStyleSheet('')
+		if details_widgets.SET_STYLESHEET:
+			widget.setStyleSheet('')
 
 		if hasattr(widget, 'setValue') \
 		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
@@ -934,27 +923,24 @@ class Form(_FormBase):
 
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
-
 		#self.gui.button_copy_anm2.setVisible(False)
-		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
-			for thing in ('clear','same','reject','missing','copy'):
-				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
-			if COPY_SOLAN_DATA_BUTTON:
-				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
-			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
-			self.gui.breakdown_clear.clicked[bool].connect(self.clear_data)
-			self.gui.button_create_take.setVisible(False)
-
-			for thing in ('same','reject','missing'):
-				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
-				    lambda x, xx=thing: self._save_breakdown_status(xx))
-
-		else:
-			for thing in ('clear','same','reject','missing','copy'):
-				getattr(self.gui, 'breakdown_'+thing).setVisible(False)
-			self.gui.button_create_take.setVisible(True)
-			self.gui.button_create_take.setMinimumWidth(100)
-			self.gui.button_create_take.clicked[bool].connect(self.create_take)
+##		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
+##			for thing in ('clear','same','reject','missing','copy'):
+##				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
+##			if COPY_SOLAN_DATA_BUTTON:
+##				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
+##			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
+##			self.gui.breakdown_clear.clicked[bool].connect(self.clearForm)
+##			self.gui.button_create_take.setVisible(False)
+##
+##			for thing in ('same','reject','missing'):
+##				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
+##				    lambda x, xx=thing: self._save_breakdown_status(xx))
+##
+##		else:
+		for thing in ('clear','same','reject','missing','copy'):
+			getattr(self.gui, 'breakdown_'+thing).setVisible(False)
+			#self.gui.button_create_take.setVisible(True)
 
 		self.gui.f_title.setFocus()
 		self.clear()
@@ -988,28 +974,42 @@ class Form(_FormBase):
 			self.gui.f_title.setPalette(palette)
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
-		self.gui.autoLoadButton.hide()
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 		self.gui.layers_to_shoot.build(self.DADDY)
 		self.gui.layers_to_shoot.setMaximumHeight(90)
-		if hasattr(self.gui, 'solan_2_warning'):
-			self.gui.solan_2_warning.hide()
-		if 'qshot-dev' not in __file__:
-			self.gui.f_sm_passes.hide()
+##		if 'qshot-dev' not in __file__:
+		self.gui.f_sm_passes.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
 
+		self.shotGroup = details_widgets.ShotGroup(self)
+
+
+		self.gui.button_create_take.clicked[bool].connect(self.create_take)
+
+		if hasattr(self.gui, 'button_edit'):
+			self.editMenu = details_widgets.EditMenu(self.DADDY)
+			self.gui.button_edit.setMenu(self.editMenu)
+
+		if hasattr(self.gui, 'button_shot'):
+			self.shotMenu = details_widgets.EditMenu(self.DADDY)
+			self.gui.button_shot.setMenu(self.editMenu)
+
 
 	def _fill_combos(self):
-		self.gui.f_location.blockSignals(True)
-		self.gui.f_location.clear()
-		self.gui.f_location.addItem('')
-		for st in sorted(self.pconfig.SETS):
-			self.gui.f_location.addItem(st)
-		self.gui.f_location.blockSignals(False)
+		def fillCombo(combo, data):
+			combo.blockSignals(True)
+			combo.clear()
+			combo.addItem('')
+			for x in data:
+				combo.addItem(x)
+			combo.blockSignals(False)
+
+		fillCombo(self.gui.f_location, self.pconfig.SETS)
+		fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
 
 		self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
@@ -1024,7 +1024,7 @@ class Form(_FormBase):
 		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
 		                            {'shot_record': self.DADDY.current_entity,
 		                             'hello': '2303je309',
-		                             'caller': 'details.Form'})
+		                             'called_from': 'details.Form'})
 
 	def __events(): pass
 
@@ -1040,14 +1040,14 @@ class Form(_FormBase):
 		self._connect_help(DADDY)
 		self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(DADDY)
-		self._set_widget_stylesheets()
+		self._connect_copyPasteButtons()
 		self._connect_puppet_widgets()
 
 		self.gui.button_showShotGroup.clicked.connect(
-		    self.show_shot_group_dialog)
+		    lambda: self.shotGroup.showDialog())
 
 		self.gui.button_loadShotGroup.clicked.connect(
-		    self.load_shotgroup)
+		    lambda: self.shotGroup.loadGroupInGrid())
 
 
 	def _connect_help(self, DADDY):
@@ -1062,6 +1062,7 @@ class Form(_FormBase):
 
 
 	def _connect_tabbing(self):
+		return
 		for previous, current, next in [
 	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
 	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
@@ -1073,6 +1074,10 @@ class Form(_FormBase):
 			current.focusPrevious.connect(previous.setFocus)
 			current.focusNext.connect(next.setFocus)
 
+
+	def _connect_copyPasteButtons(self):
+		self.gui.f_sm_prop_anim.setupCopyPaste(self.gui.prop_copy,self.gui.prop_paste)
+		self.gui.f_sm_puppet.setupCopyPaste(self.gui.puppet_copy,self.gui.puppet_paste)
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
@@ -1122,31 +1127,6 @@ class Form(_FormBase):
 		                           scratch.save(DADDY, w, 'has_dialogue', v))
 
 
-	def _set_widget_stylesheets(self):
-		return
-##		for name, widget in self.widgets().items():
-##			try:
-##				widget.setFrame(QtGui.QFrame.NoFrame)
-##			except:
-##				pass
-##			if isinstance(widget, (QtGui.QComboBox,
-##			                       QtGui.QTextEdit,
-##			                       QtGui.QLineEdit,
-##			                       QtGui.QListWidget)):
-##				palette = widget.palette()
-##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-##				brush.setStyle(QtCore.Qt.SolidPattern)
-##				palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
-##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-##				brush.setStyle(QtCore.Qt.SolidPattern)
-##				palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
-##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-##				brush.setStyle(QtCore.Qt.SolidPattern)
-##				palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
-##				widget.setPalette(palette)
-##				print 'PALETTE',name
-
-
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
 			if name.startswith('add_puppet_'):
@@ -1155,34 +1135,32 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self):
+	def _setup_completers(self, refresh=False):
+		if refresh:
+			# hack diddle diddle
+			self.pconfig = getPageConfig(self.DADDY.projectname, True)
+			self.DADDY.pconfig = self.pconfig
 		puppet_names = []
 		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
-		self.gui.f_sm_notes.setCompleter(
-		        details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS,
-		                                            self.DADDY))
+##		self.gui.f_sm_notes.setCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY)
+##		#              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
+##		self.gui.f_sm_passes.setCompleter(self.pconfig.PASSES
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
+##		self.gui.f_sm_prop_anim.setCompleter(
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
+		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
+			                                     self.DADDY, minimumWidth=200)
+		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
+		                                  self.DADDY, minimumWidth=70)
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
+##		self.gui.f_sm_moco.setCompleter(
+##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
+##		self.gui.f_sm_rig.setCompleter(
+##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
-		self.gui.f_sm_passes.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
-		self.gui.f_sm_prop_anim.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-		self.gui.f_sm_puppet.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
-		self.gui.f_sm_moco.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
-		self.gui.f_sm_rig.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
-
-		# tags completer
-		import qshot.api.cache as api_cache
-		project_id = self.DADDY.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
-
-		self.gui.f_tagstr.setCompleter(
-	                  details_widgets.DictionaryCompleter(tags, self.DADDY))
-		self.gui.f_tagstr.minimumCompletionLength = 1
+		self.gui.f_tagstr.setCompleter(None,  'Shot')
 
 
 
@@ -1222,14 +1200,10 @@ class Form(_FormBase):
 		# It feels faster
 		self.DADDY.setCursor(Qt.ArrowCursor)
 
-	##	if hasattr(self.DADDY, 'GRID') and not self.DADDY._standalone:
-	##		LOG('call _load_shot_grid')
-	##		self.DADDY._load_shot_grid(sourcedata)
-
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)
 		else:
-			self.DADDY._show_filmstrip() # always hide webview when loading new entity
+			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
 		# sdialogue radioButtons
 		dialogue = sourcedata[0]['has_dialogue']
@@ -1241,14 +1215,13 @@ class Form(_FormBase):
 			self.gui.rb_dialogueNo.setChecked(True)
 		# 545454231
 
-		self._load_shotgroup(sourcedata[0], self.gui.shot_group)
-		self.gui.layers_to_shoot.load(ent['id'])
+		self.shotGroup.setText(sourcedata[0])
+		if LAYERS_TO_SHOOT:
+			self.gui.layers_to_shoot.load(ent['id'])
 
-		brk = sourcedata[0]['sm_breakdown_status']
-		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
+##		brk = sourcedata[0]['sm_breakdown_status']
+##		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
-		if hasattr(self.gui, 'solan_2_warning'):
-			self.gui.solan_2_warning.setVisible('x' in ent['seqname'])
 
 
 	def _set_shortname_label(self, ent):
@@ -1269,26 +1242,6 @@ class Form(_FormBase):
 			if rgb==(1,1,1):
 				rgb = COLORS[color][1]
 			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
-
-
-	def _load_shotgroup(self, shot, widget):
-		"""Put this in a thread
-		Set the text in the shotgroup field"""
-		from qshot.sql.helpers import execute
-		if shot['shotgroup_id']:
-			collection = execute(
-		        ("SELECT id, code, name FROM Shotgroup "
-		         "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
-		        scoped_session = True)
-			if collection:
-				widget.setText(collection[0]['name'])
-				return
-		widget.setText('')
-
-
-	def load_shotgroup(self):
-		if RELOAD: reload(scratch)
-		scratch.Form__load_shotgroup(self)
 
 
 	def clear(self, save=False):
@@ -1331,25 +1284,7 @@ class Form(_FormBase):
 		else:
 			name = widget.whatsThis()
 
-		text = self.gui.f_sm_puppet.toPlainText()
-		field = self.gui.f_sm_puppet
-
-		tc = field.textCursor()
-		if name in ('no hat', 'no backpack'):
-			tc.insertText(' '+name)
-		else:
-			tc.movePosition(QtGui.QTextCursor.End)
-			if text:
-				tc.insertText('\n' + name)
-			else:
-				tc.insertText(name)
-			field.setTextCursor(tc)
-
-		field.setFocus()
-
-	def	show_shot_group_dialog(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.Form__show_shot_group_dialog(self)
+		self.gui.f_sm_puppet.addTag(name)
 
 	if COPY_SOLAN_DATA_BUTTON:
 		def _copy_solan_data(self, *x):
@@ -1357,149 +1292,44 @@ class Form(_FormBase):
 			scratch.Form_copy_solan_data(self)
 
 
-	def clear_data(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.Form__clear_data(self)
+	def clearForm(self, *x): # carl only
+		for ent in self.DADDY.GRID.views().getSelected():
+			ent = ent.sourcedata
+			id   = ent['id']
+			code = ent['code']
+			from qshot.sql.model import Shot
+			this = Shot.find_one(Shot.id==id)
+			#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
 
+			for key in this.columns():
+				if key in ('sm_match', 'sm_anm_cuts'):
+					continue
+				if key.startswith('sm_'):
+					this[key] = ''
+				elif key.startswith('vfx_'):
+					this[key] = False
 
+			this.title = ''
+			this.time_of_day = ''
+			this.location = ''
+			this.has_dialogue = None
 
-class QuicktimeSettingsMenu(QtGui.QMenu):
-	change_preview_size = QtCore.pyqtSignal(str)
-	def __init__(self, parent, config_global):
-		super(QuicktimeSettingsMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self._config = config_global['playback'].get('quicktime', {})
-		actionGroup = QtGui.QActionGroup(self)
-		actionGroup.setExclusive(True)
+		Shot.commit()
 
-		self._add_action('Play in Rv',            'play_with_rv', actionGroup)
-		self._add_action('Play Quicktime movies', 'play_with_quicktime', actionGroup)
-		self.addSeparator()
-		self._add_action('Auto Load Quicktimes',  'auto_load')
-		self._add_action('Auto Play Quicktimes',  'auto_play')
-		self._add_action('Loop Playback',         'loop')
-		self._add_action('Play Audio',            'play_audio')
-		self.addSeparator()
+		self.clear()
+		self.DADDY.current_entity = None
+		self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+		self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+			                                          emit_selection_changed=True)
+		current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+			              if e['id']==this.id][0]
+		self.DADDY.set_entity(current_entity, force=True)
+		self.gui.f_title.setFocus()
 
-		size_actionGroup = QtGui.QActionGroup(self)
-		size_actionGroup.setExclusive(True)
-##		print 'size_tiny', self._config['size_tiny']
-##		print 'size_small', self._config['size_small']
-##		print 'size_auto', self._config['size_auto']
-		self._config.setdefault('size_tiny', False)
-		self._config.setdefault('size_small', False)
-		self._config.setdefault('size_auto', True)
-		if (self._config['size_tiny'] + self._config['size_small']
-		    + self._config['size_auto']) > 1:
-			self._config['size_tiny'] = False
-			self._config['size_small'] = False
-			self._config['size_auto'] = True
+		self.form._set_breakdown_status_buttons(False, False, False)
 
-
-		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
-		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
-		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
-
-		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
-		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
-		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
-
-	def _add_action(self, label, key, action_group=None):
-		def set_value(key, value):
-			self._config[key] = value
-			print self._config
-
-		action = qth.makeAction(self, label,
-		                        lambda x: set_value(key, x),
-		                        checkable=True,
-		                        checked=self._config.get(key, False))
-		#self.actions[rv_options_key] = action
-		if action_group:
-			action_group.addAction(action)
-		self.addAction(action)
-		return action
-
-
-
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	butt = QtGui.QPushButton('pikk')
-##	menu = QuicktimeSettingsMenu(None, {'playback':{'quicktime': {
-##			    'play_with_rv': False,
-##			    'play_with_quicktime': True,
-##			    'auto_load': False,
-##			    'auto_play': False,
-##			    'loop': False
-##		}}})
-##	butt.setMenu(menu)
-##	butt.show()
-##	app.exec_()
-
-
-
-import qshot.gui.menus
-class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	def add_items(self):
-		self.add_items()
-		self.addSeparator()
-		super(AssetContextMenu, self).add_items_first()
-		super(AssetContextMenu, self).add_items_last()
-
-	def add_items(self):
-		code = self.first.columnConfig.code
-	##	if code=='sm_puppet':
-	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
-	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
-
-		if code=='location':
-			#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
-			for entry in self.pconfig.SETS:
-				callback = lambda x, value=entry:\
-			        self.save_MULTI_SHITBANG('location', value)
-				self.makeAction(entry, callback)
-
-	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
-	##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
-	##			self.makeAction(x['code'], self.save_multi_shit)
-
-		if code =='time_of_day':
-			for entry in self.pconfig.TIME_OF_DAY:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('time_of_day', value)
-				self.makeAction(entry, callback)
-
-		if code =='lut':# 2.37 pushCrop
-			LUT = ['Interior', 'Exterior', 'Night']
-			for entry in LUT:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('lut', value)
-				self.makeAction(entry, callback)
-
-		if code =='sm_breakdown_status':
-			for value in qshot.KNUTSEN_FIX_SHOT:
-				callback = lambda x, value=value: \
-			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
-				self.makeAction(value, callback)
-
-		if code =='sm_mattepaint':
-			for entry in self.pconfig.MATTEPAINT:
-				callback = lambda x, value=entry: \
-			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
-				self.makeAction(entry, callback)
-
-		self.addSeparator()
-		self.makeAction('Clear', callback = \
-	                    lambda *x: self.save_MULTI_SHITBANG(code, None))
-		self.addSeparator()
-
-	def add_items_first(self):
-		pass
-	def add_items_last(self):
-		pass
-
-	def save_MULTI_SHITBANG(self, colname, value):
-		ids = [x.sourcedata['id'] for x in self.selected]
-		self.signal_command.emit('save_multiple', {'colname':colname,
-		                                           'ids':ids,
-		                                           'value':value})
+PRINT_SET_VALUE = False
+def prent2(x, value, widget):
+	if PRINT_SET_VALUE:
+		print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
+	                                str(widget).split('.')[-1].split(' ')[0])

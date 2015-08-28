@@ -137,6 +137,8 @@ class SideBar(stateful.StatefulScrollArea):
 			    'conditions': {'operator': 'all',
 			                   'conditions': [[key, 'is', value.split(',')]]}
 			})
+			return filters
+
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
@@ -489,8 +491,10 @@ class FilterBox(Box):
 		super(FilterBox, self).destroy()
 
 	@qshot.catch_errors2
-	def saveBoxSettings(self, settings=None): # FilterBox
+	def saveBoxSettings(self, caller=None, settings=None): # FilterBox
 		self._debug('')
+		if caller and not isinstance(caller, basestring):
+			raise TypeError('caller')
 		import time
 		tm = time.time()
 		settings = settings or {}
@@ -500,7 +504,7 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings)
 
-	def get_saved_settings(self):
+	def boxSettings(self):
 		self._debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
@@ -543,17 +547,23 @@ class ListWidget(QtGui.QListWidget):
 			if isinstance(entry,basestring):
 				name = entry
 				iconpath = None
+			elif isinstance(entry,dict):
+				name = entry['name']
+				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry
 
 			item = QtGui.QListWidgetItem(self)
 			item.setText(name)
+			if isinstance(entry,dict):
+				item.DADADATA = entry
 			if iconpath:
 				icon = QtGui.QIcon()
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
-			#self.list
 
+	def selectedShitBang(self):
+		return [x.DADADATA for x in self.selectedItems()]
 	def selectionChanged(self, selected, deselected):
 		"""
 		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,
@@ -602,6 +612,28 @@ class ListWidget(QtGui.QListWidget):
 				indexes.append(index)
 
 		qshot.qgrid.methods.selectRows(self, indexes, blockSignals)
+
+
+class TagFilterBox(FilterBox):
+	def build(self):
+		super(TagFilterBox, self).build()
+		self.listWidget.setViewMode(QtGui.QListView.IconMode)
+
+		from qshot.qt.qtwidgets import FlatHoverButt2
+		import qshot.icons2 as qicons
+		iconLay = QtGui.QHBoxLayout()
+		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_1.QIcon,
+		                    parentLayout=iconLay)
+		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_2.QIcon,
+		                    parentLayout=iconLay)
+		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+		                    icon=qicons.gui.listWidget_3.QIcon,
+		                    parentLayout=iconLay)
+		self.mainLayout.addLayout(iconLay)
+
 
 
 class CustomSearchWidget(QtGui.QWidget):

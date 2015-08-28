@@ -20,7 +20,7 @@ from qshot import Path
 SELECT `Shot`.id, `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.sg, `Shot`.projectname, `Shot`.seqname, `Shot`.scenename, `Shot`.title, `Shot`.description, `Shot`.status, `Shot`.priority, `Shot`.time_of_day, `Shot`.location, `Shot`.int_ext, `Shot`.has_dialogue, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.fps, `Shot`.audio, `Shot`.audio_offset, `Shot`.path_root, `Shot`._thumbnail, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_prop_anim, `Shot`.sm_prop_special, `Shot`.sm_puppet, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_vfx, `Shot`.sm_cheese, `Shot`.sm_mattepaint, `Shot`.vfx_chromakey, `Shot`.vfx_mattepainting, `Shot`.vfx_setextension, `Shot`.vfx_rigremoval, `Shot`.vfx_cg, `Shot`.vfx_tracking, `Shot`.vfx_roto, `Shot`.vfx_prep, `Shot`.vfx_comp, `Shot`.sm_match, `Shot`.sm_anm_cuts, `Shot`.sm_anm_source, `Shot`.sm_breakdown_status, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.sequence_id, `Shot`.scene_id,
 `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.sg, `Version_1`.projectname, `Version_1`.name, `Version_1`.step, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.current, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.length, `Version_1`.path_root, `Version_1`.path_base, `Version_1`._thumbnail, `Version_1`.path_thumbnail, `Version_1`.path_thumbnail_source, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.days, `Version_1`.age_difference, `Version_1`.size, `Version_1`.equal_length, `Version_1`.overshoot, `Version_1`.comment, `Version_1`._filetypes, `Version_1`._id_passes, `Version_1`._render_passes, `Version_1`._errors, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id
 FROM `Shot` LEFT OUTER JOIN `Version` AS `Version_1` ON `Shot`.id = `Version_1`.shot_id
-WHERE (`Shot`.retired != 1 OR `Shot`.retired IS NULL)
+WHERE `Shot`.retired = 0
 	AND `Shot`.projectname = 'solan'
 
 SELECT `Shot`.id, `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.sg, `Shot`.projectname, `Shot`.seqname, `Shot`.scenename, `Shot`.title, `Shot`.description, `Shot`.status, `Shot`.priority, `Shot`.time_of_day, `Shot`.location, `Shot`.int_ext, `Shot`.has_dialogue, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.fps, `Shot`.audio, `Shot`.audio_offset, `Shot`.path_root, `Shot`._thumbnail, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_prop_anim, `Shot`.sm_prop_special, `Shot`.sm_puppet, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_vfx, `Shot`.sm_cheese, `Shot`.sm_mattepaint, `Shot`.vfx_chromakey, `Shot`.vfx_mattepainting, `Shot`.vfx_setextension, `Shot`.vfx_rigremoval, `Shot`.vfx_cg, `Shot`.vfx_tracking, `Shot`.vfx_roto, `Shot`.vfx_prep, `Shot`.vfx_comp, `Shot`.sm_match, `Shot`.sm_anm_cuts, `Shot`.sm_anm_source, `Shot`.sm_breakdown_status, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.sequence_id, `Shot`.scene_id,
@@ -30,7 +30,7 @@ FROM `Shot`
 LEFT OUTER JOIN `Version` AS `Version_1` ON `Shot`.id = `Version_1`.shot_id
 LEFT OUTER JOIN `x_Shot_Take` AS `x_Shot_Take_1` ON `Shot`.id = `x_Shot_Take_1`.`Shot_id`
 LEFT OUTER JOIN `Take` AS `Take_1` ON `Take_1`.id = `x_Shot_Take_1`.`Take_id`
-WHERE (`Shot`.retired != 1 OR `Shot`.retired IS NULL)
+WHERE `Shot`.retired = 0
 	AND `Shot`.projectname = 'solan'
 """
 tm = time.time()
@@ -42,7 +42,7 @@ print 'Shots', round(time.time()-tm, 3)
 """
 SELECT `Version`.id, `Version`.code, `Version`.created_by_str, `Version`.updated_by_str, `Version`.created_at, `Version`.updated_at, `Version`.retired, `Version`.sg, `Version`.projectname, `Version`.name, `Version`.step, `Version`.master, `Version`.layer, `Version`.status, `Version`.current, `Version`.source_in, `Version`.source_out, `Version`.length, `Version`.path_root, `Version`.path_base, `Version`._thumbnail, `Version`.path_thumbnail, `Version`.path_thumbnail_source, `Version`.audio, `Version`.audio_offset, `Version`.oldest, `Version`.newest, `Version`.days, `Version`.age_difference, `Version`.size, `Version`.equal_length, `Version`.overshoot, `Version`.comment, `Version`._filetypes, `Version`._id_passes, `Version`._render_passes, `Version`._errors, `Version`.missing_frameranges, `Version`.updated_by_id, `Version`.created_by_id, `Version`.project_id, `Version`.shot_id, `Version`.sequence_id, `Version`.take_id, `Take_1`.id, `Take_1`.created_by_str, `Take_1`.updated_by_str, `Take_1`.created_at, `Take_1`.updated_at, `Take_1`.retired, `Take_1`.sg, `Take_1`.projectname, `Take_1`.code, `Take_1`.name, `Take_1`.finished, `Take_1`.seqname, `Take_1`.shotname, `Take_1`.layer, `Take_1`.takenum, `Take_1`.exposure_num, `Take_1`.image_quality, `Take_1`.status, `Take_1`.length_full, `Take_1`.length_real, `Take_1`.head, `Take_1`.tail, `Take_1`.animator, `Take_1`.lighting_camera, `Take_1`.camera_assistant, `Take_1`.camera, `Take_1`.lens, `Take_1`.iso, `Take_1`.aperture, `Take_1`.shutter, `Take_1`.camera_motion, `Take_1`.aspect, `Take_1`.comment, `Take_1`.path_root, `Take_1`.audio, `Take_1`.audio_offset, `Take_1`._thumbnail, `Take_1`.xml, `Take_1`.updated_by_id, `Take_1`.created_by_id, `Take_1`.project_id, `Take_1`.sequence_id
 FROM `Version` LEFT OUTER JOIN `Take` AS `Take_1` ON `Take_1`.id = `Version`.take_id
-WHERE (`Version`.retired != 1 OR `Version`.retired IS NULL)
+WHERE `Version`.retired = 0
 	AND `Version`.projectname = 'solan'
 	AND `Version`.take_id IS NOT NULL
 """
@@ -57,13 +57,13 @@ SELECT `Take`.id, `Take`.created_by_str, `Take`.updated_by_str, `Take`.created_a
 `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.sg, `Version_1`.projectname, `Version_1`.name, `Version_1`.step, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.current, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.length, `Version_1`.path_root, `Version_1`.path_base, `Version_1`._thumbnail, `Version_1`.path_thumbnail, `Version_1`.path_thumbnail_source, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.days, `Version_1`.age_difference, `Version_1`.size, `Version_1`.equal_length, `Version_1`.overshoot, `Version_1`.comment, `Version_1`._filetypes, `Version_1`._id_passes, `Version_1`._render_passes, `Version_1`._errors, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id
 FROM `Take`
 LEFT OUTER JOIN `Version` AS `Version_1` ON `Take`.id = `Version_1`.take_id
-WHERE (`Take`.retired != 1 OR `Take`.retired IS NULL)
+WHERE `Take`.retired = 0
 	AND `Take`.projectname = 'solan'
 
 SELECT `Take`.id, `Take`.created_by_str, `Take`.updated_by_str, `Take`.created_at, `Take`.updated_at, `Take`.retired, `Take`.sg, `Take`.projectname, `Take`.code, `Take`.name, `Take`.finished, `Take`.seqname, `Take`.shotname, `Take`.layer, `Take`.takenum, `Take`.exposure_num, `Take`.image_quality, `Take`.status, `Take`.length_full, `Take`.length_real, `Take`.head, `Take`.tail, `Take`.animator, `Take`.lighting_camera, `Take`.camera_assistant, `Take`.camera, `Take`.lens, `Take`.iso, `Take`.aperture, `Take`.shutter, `Take`.camera_motion, `Take`.aspect, `Take`.comment, `Take`.path_root, `Take`.audio, `Take`.audio_offset, `Take`._thumbnail, `Take`.xml, `Take`.updated_by_id, `Take`.created_by_id, `Take`.project_id, `Take`.sequence_id, `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.sg, `Version_1`.projectname, `Version_1`.name, `Version_1`.step, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.current, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.length, `Version_1`.path_root, `Version_1`.path_base, `Version_1`._thumbnail, `Version_1`.path_thumbnail, `Version_1`.path_thumbnail_source, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.days, `Version_1`.age_difference, `Version_1`.size, `Version_1`.equal_length, `Version_1`.overshoot, `Version_1`.comment, `Version_1`._filetypes, `Version_1`._id_passes, `Version_1`._render_passes, `Version_1`._errors, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id
 FROM `Take`
 LEFT OUTER JOIN `Version` AS `Version_1` ON `Version_1`.take_id = `Take`.id
-WHERE (`Take`.retired != 1 OR `Take`.retired IS NULL)
+WHERE `Take`.retired = 0
 	AND `Take`.projectname = 'solan'
 """
 tm = time.time()
@@ -184,7 +184,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
 	"""Only create thumbnail on first frame shot, and NOT filmstrip
 	Dragon hangs while this is done, so better to let the animator decide
-	when to do it inside qShot."""
+	when to do it inside Qshot."""
 	if not db_versions[0]._thumbnail or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')

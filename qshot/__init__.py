@@ -11,7 +11,7 @@ UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2
 
 """
 NEW_FILTERS = True
-HIDE_OFFLINE = True # 2.4 compatibility hack
+HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
 import sys as _sys
 
@@ -29,33 +29,34 @@ if EXECUTABLE == 'maya':
 	_startup.maya_startup()
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
-try:
-	_FILE = open(_version, 'r')
-	_text = _FILE.read().split('\n')
-	_FILE.close()
-	__version__	 = _text[0]
-	__detailed_version__  = _text[1]
-	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = _text[3].split(':')[-1]
-except:
-	__version__ = '2.4'
-	__detailed_version__  = '2.4'
-	__doc_version__ = '2.4'
-	__api_version__  = 24001
-del(_version)
+#try:
+_FILE = open(_version, 'r')
+_text = _FILE.read().split('\n')
+_FILE.close()
+__version__	 = _text[0]
+__detailed_version__  = _text[1]
+__version_number__  = _text[2].split(':')[-1]
+__doc_version__  = _text[2].split(':')[-1]
+__release_date__  = _text[3].split(':')[-1]
+##except:
+##	__version__ = '3.0'
+##	__detailed_version__  = '3.0'
+##	__doc_version__ = '3.0'
+##	__api_version__  = 30001
+##del(_version)
 
 __packagename__ = 'Qshot'
-__previous_version__ = '2.4'
+__previous_version__ = '3.0'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ['qshot', '2.4']
+__id__ = ['qshot', '3.0']
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ['qshot', __previous_version__]
 
 if 'python' not in EXECUTABLE:
-	__id__ = ['qshot-'+EXECUTABLE, '2.4']
+	__id__ = ['qshot-'+EXECUTABLE, '3.0']
 	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
 
 __author__ = 'Jo Jurgens'
@@ -112,6 +113,7 @@ def catch_errors(func):
 				# re-raise the original exception
 				raise type(e), e, _sys.exc_info()[2]
 			print 'CAUGHT ERROR: '+repr(e)
+			raise type(e), e, _sys.exc_info()[2]
 			return
 		return res
 	return wrapper
@@ -122,6 +124,18 @@ def catch_errors2(func):
 			res = func(*args, **kw)
 		except Exception as e:
 			print 'CAUGHT ERROR: '+repr(e)
+			#raise type(e), e, _sys.exc_info()[2]
+			return
+		return res
+	return wrapper
+
+def swallow(func):
+##	if 'qshot-dev' in __file__:
+##		res = func(*args, **kw)
+	def wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
 			return
 		return res
 	return wrapper

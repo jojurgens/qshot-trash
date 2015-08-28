@@ -7,6 +7,7 @@ import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
 import qshot.qgrid.delegates
+import qshot.configg.layers as cnf_layers
 from qshot import Path
 
 import qshot.loggers
@@ -17,15 +18,14 @@ LAYERS_CACHE = {}
 
 def get_layers(parent, option, index):
 	project = index.internalPointer()._sourceData_['project']
-	import qshot.configg.layers
-	return qshot.configg.layers.get_layer_names(project['path_root'],
-	                                            project['technique'])
+	return cnf_layers.get_layer_names(project['path_root'],
+	                                  project['technique'])
 
 class LayerCell(qshot.qgrid.data.Cell):
 	def validate(self, value):
-		#projectname = self._rowSourceData['project']['code']
-		import qshot.configg.layers
-		valid, message = qshot.configg.layers.validate_layer_name(value)
+		#module = cnf.get_projectconfig_module(self.sourceData[0]['project'])
+		valid, message = cnf_layers.validate_layer_name(
+		                                self.sourceData[0]['project'], value)
 		return valid, value, message
 
 
@@ -39,6 +39,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
 		    ('id',            'id',           'id',         False,    {'hidden': True}),
+		    ('shot_id',        '',            'id',         False,    {'hidden': True, 'private': not DEV}),
+		    ('sequence_id',    '',            'id',         False,    {'hidden': True, 'private': not DEV}),
 
 
 		    ('master',        '',             'bool',       True,     {

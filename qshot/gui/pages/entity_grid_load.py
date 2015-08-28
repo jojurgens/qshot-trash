@@ -8,6 +8,7 @@ import qshot.reader_new as read3
 from qshot.gui.splashscreen import SPLASH
 
 import qshot.loggers as loggers
+PRTIME= loggers.print_timing
 _LOGNAME = loggers.get_logname(__file__)
 
 LOAD_LOGGING = True
@@ -78,13 +79,15 @@ class GridLoader(object):
 			entity_list = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
 			entity_list2 = extract_entitylist(entity_list)
 			if entity_list2 == 'FUCK OFF': # take hack
-				raise Exception('breakpoint 2015-07-06')
+				print Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				return
 
 			if loadObject:
 				loadObject.grid_got_thing('gridLoader.load',
 				                          gridLoader=self, entity_list2=entity_list2)
 
-			tm, xx, msg = self._printTiming('Grid.load: fetched %i %ss'
+			tm, xx, msg = PRTIME('load 1', self.pageType,
+			                     'Grid.load: fetched %i %ss'
 			            % (len(entity_list2), self.pageType.lower()), tm)
 			self._loadlog(msg)
 
@@ -93,7 +96,8 @@ class GridLoader(object):
 			                caller='Grid.load',
 			                emit_selection_changed=emit_selection_changed)
 
-			tm, xx, msg = self._printTiming('Grid.load: loaded %i %ss'
+			tm, xx, msg = PRTIME('load 2', self.pageType,
+			                     'Grid.load: loaded %i %ss'
 			            % (len(entity_list2), self.pageType.lower()), tm)
 			self._loadlog(msg)
 
@@ -125,9 +129,9 @@ class GridLoader(object):
 										reader_call_balooba=reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
 
-		tm, time_load, message = self._printTiming(
-	                          '202: fetched %i {0}s'.format(entity_type.lower())
-		                      % len(entity_list), tm, time_load=time_load)
+		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
+		                                '202: fetched %i {0}s'.format(entity_type.lower())
+		                                % len(entity_list), tm, time_load=time_load)
 		self._loadlog(message)
 
 		if not entity_list:
@@ -138,10 +142,10 @@ class GridLoader(object):
 		# INSTA-LOAD VERSIONS - if number of entities are less than whatever
 		# (default 100). If it's more, we'll load the main entity data into the
 		# grid first
-		if entity_type=='Shot' \
-		   and len(entity_list) <= CONFIG.LAZY_LOAD_VERSIONS:
+		if entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
+		   and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
 			INSTALOAD_VERSIONS = True
-			self._loadProgressively__versions(entity_list, False, time_load)
+			self._loadProgressively__versions(entity_list, False, time_load, time_build)
 			tm = time.time()
 
 		#-----------------------------------------------------------------------
@@ -154,8 +158,9 @@ class GridLoader(object):
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
 
-			tm, time_load, message = self._printTiming(
-		        'fetched %i tasks (none-deferred)' % len(tasks), tm, time_load=time_load)
+				tm, time_load, message = PRTIME('loadProgressive instaTasks', self.pageType,
+				                                'fetched %i tasks (none-deferred)' \
+				                                % len(tasks), tm, time_load=time_load)
 			self._loadlog(message)
 		else:
 			for e in entity_list:
@@ -169,8 +174,9 @@ class GridLoader(object):
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
 
-		tm, time_build, message = self._printTiming('build %i rows'
-		                    % len(entity_list), tm, time_build=time_build)
+		tm, time_build, message = PRTIME('loadProgressive build',
+		                                 self.pageType, 'build %i rows'
+		                                % len(entity_list), tm, time_build=time_build)
 		self._loadlog(message)
 
 		#-----------------------------------------------------------------------
@@ -181,22 +187,24 @@ class GridLoader(object):
 		if entity_list: # redundant
 			if entity_type=='Shot' and not INSTALOAD_VERSIONS:
 				self._loadProgressively__versions(entity_list, inject=True,
-				                                  time_load=time_load)
+				                                  time_load=time_load, time_build=time_build)
 				tm = time.time()
+
+			#if not INSTALOAD_TASKS:
 
 			if not self._instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
 				                                 caller='Grid._loadProgressively')
 
-				tm, time_load, msg = self._printTiming('fetch %i tasks'
-				                                         % len(tasks), tm, time_load=time_load)
+				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
+				                            'fetch %i tasks'  % len(tasks), tm, time_load=time_load)
 
 				# inject tasks
 				parent.inject_column('tasks', tasks)
 
-				tm, time_build, message = self._printTiming(
-			        'inject %i tasks' % len(tasks), tm, time_build=time_build)
+				tm, time_build, message = PRTIME('loadProgressive injected tasks', self.pageType,
+				                                 'inject %i tasks' % len(tasks), tm, time_build=time_build)
 				self._loadlog(message)
 
 			if CONFIG.debug['print_query_timing']:
@@ -226,7 +234,7 @@ class GridLoader(object):
 				return any([c.startswith('task') for c in grouping['columns']])
 		return False
 
-	def _loadProgressively__versions(self, entity_list, inject, time_load):
+	def _loadProgressively__versions(self, entity_list, inject, time_load, time_build):
 		parent = self.parent
 		self._loadlog('')
 		tm = time.time()
@@ -242,7 +250,7 @@ class GridLoader(object):
 			return
 
 		if LOAD_LOGGING:
-			tm, time_load, message = self._printTiming(
+			tm, time_load, message = PRTIME('loadProgressive versions', self.pageType,
 		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
 			self._loadlog(message)
 			#parent.__info(message)
@@ -262,6 +270,8 @@ class GridLoader(object):
 ##			QtGui.QApplication.processEvents()
 ##			print 'thumbnails processEvents', round(time.time()-tm, 3)
 			parent.inject_column('version_latest', versions)
+			PRTIME('loadProgressive versions inject 1', self.pageType,
+			       'inject %i versions'  % len(versions), tm, time_build=time_build)
 		else:
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
@@ -285,10 +295,9 @@ class GridLoader(object):
 				else:
 					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
 
-##		if LOAD_LOGGING:
-##			tm, time_build, message = self._printTiming(
-##		        'inject %i versions'  % len(versions), tm, time_build=time_build)
-##			self.__info(message)
+				PRTIME('loadProgressive versions inject 2', self.pageType,
+				       'inject %i versions'  % len(versions), tm, time_build=time_build)
+			self.__info(message)
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
@@ -305,7 +314,7 @@ class GridLoader(object):
 				reload(scratch)#
 			scratch.load_takes(self, self.projectname, filters,
 			                   step = parent.__dict__.get('STEPSTEPSTEP'),
-			                   load_id = self.LOAD_ID)
+			                   load_id = None)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
@@ -442,7 +451,8 @@ class GridLoader(object):
 			self.entityList.extend(entitylist)
 		else:
 			self.parent.ENTITY_LIST2 = entitylist
-		tm, xx, message = self._printTiming('Grid._afterLoad - update entity_list', tm)
+		tm, xx, message = PRTIME('update entList', self.pageType,
+		                         'Grid._afterLoad - update entity_list', tm)
 		self._loadlog(message)
 
 		# ======================================================================
@@ -461,20 +471,21 @@ class GridLoader(object):
 		if self.entityList is not parent.CONTROLLER.sourceData():
 			print 'WARNING 9856: Controller data mismatch'
 
-##		tm, xx = parent._print_timing('2 - Grid._afterLoad - called controller.updateView', tm)
+##		tm, xx = parent._PRTIME('2 - Grid._afterLoad - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.entityList)
-####		#tm, xx = parent._print_timing('3 - Grid._afterLoad - called controller.updateView', tm)
+####		#tm, xx = parent._PRTIME('3 - Grid._afterLoad - called controller.updateView', tm)
 
 
 		if parent._selected_rows and not inject:
 			parent.select_rows_by_id(parent._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
-			tm,xx,message = self._printTiming('4 - Grid._afterLoad - select_rows_by_id', tm)
+			tm,xx,message = PRTIME('select rows', self.pageType,
+			                       '4 - Grid._afterLoad - select_rows_by_id', tm)
 			self._loadlog(message)
 
 		parent.view2().setCursor(Qt.ArrowCursor)
@@ -488,8 +499,9 @@ class GridLoader(object):
 		#if CONFIG.FANCY_PRINT:
 		print 'data_loaded processEvents', round(time.time()-tm, 3)
 
-		tm,xx,message = self._printTiming('5 - Grid._afterLoad - LOADED %s %s'\
-		                                    %(len(entitylist), self.pageType.lower()), tm)
+		tm,xx,message = PRTIME('afterLoad', self.pageType,
+		                       '5 - Grid._afterLoad - LOADED %s %s'\
+		                       %(len(entitylist), self.pageType.lower()), tm)
 		self._loadlog(message)
 
 		if SPLASH.VISIBLE:
@@ -525,6 +537,10 @@ class GridLoader(object):
 	def entityList(self):
 		return self.parent.ENTITY_LIST2
 
+##	@property
+##	def grid(self):
+##		return self.parent.ENTITY_LIST2
+
 
 	def length(self, entity_list=None):
 		raise DeprecationWarning('sdjskjskjd')
@@ -533,6 +549,12 @@ class GridLoader(object):
 			return len(entity_list)
 		else:
 			return len(entity_list._raw) # query iter
+
+	def inject_column(self, *x, **xx):
+		raise Exception('self.parent.inject_column;')
+
+	def inject2(self, *x, **xx):
+		raise Exception('self.parent.inject2;')
 
 def extract_entitylist(entitylist):
 	if 'entitylist' in str(type(entitylist)):

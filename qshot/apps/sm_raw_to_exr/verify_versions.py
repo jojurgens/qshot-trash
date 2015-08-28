@@ -128,5 +128,5 @@ if __name__=='__main__':
 ##LEFT OUTER JOIN (x_Shot_Take AS x_Shot_Take_1
 ##INNER JOIN Take AS Take_1 ON Take_1.id = x_Shot_Take_1.Take_id) ON Shot.id = x_Shot_Take_1.Shot_id
 ##LEFT OUTER JOIN VERSION AS Version_1 ON Take_1.id = Version_1.take_id
-##WHERE (Shot.retired != 1 OR Shot.retired IS NULL) AND Task.step = 'shoot' AND Task.status IN ('apr', 'hld', 'fin') AND Task.projectname = 'solan2' AND Task.link_type = 'Shot' GROUP BY Shot.id ORDER BY Shot.code
+##WHERE Shot.retired = 0 AND Task.step = 'shoot' AND Task.status IN ('apr', 'hld', 'fin') AND Task.projectname = 'solan2' AND Task.link_type = 'Shot' GROUP BY Shot.id ORDER BY Shot.code
 ##"""

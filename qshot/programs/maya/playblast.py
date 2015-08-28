@@ -1,3 +1,9 @@
+""" TODO 2015-08-13:
+
+Should warn if wrong shotname
+Warn if shot doesnt exist in Qshot
+
+"""
 IMAGEFORMAT = 'jpeg'
 TEMPSHIT = False
 IMFORMAT = (32, 'png')
@@ -67,12 +73,16 @@ class PlayBlast(object):
 		self.TEST = test
 		self.step = step
 
+		sceneNameLower = p.sceneName().lower().replace('\\','')
 		if 'rulletrappen' in p.sceneName():
 			self.projectname = 'rulletrappen'
 		elif 'knutsen' in p.sceneName():
 			self.projectname = 'knutsen'
 		elif 'solan2_animatic3' in p.sceneName():
 			self.projectname = 'solan2_animatic3'
+			self.step = 'anim'
+		elif 'kongsberg_ics' in p.sceneName().lower():
+			self.projectname = 'kongsberg_ics'
 			self.step = 'anim'
 		elif 'amnesty_international' in p.sceneName().lower():
 			self.projectname = 'amnesty_international'
@@ -87,7 +97,10 @@ class PlayBlast(object):
 		if self.projectname == 'amnesty_international':
 			projectdir = 'P:/Amnesty_international'
 		else:
-			projectdir = FEATURE+self.projectname
+			if sceneNameLower.startswith(COMMERCIAL.lower()):
+				projectdir = COMMERCIAL+self.projectname
+			else:
+				projectdir = FEATURE+self.projectname
 
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
 	                               projectdir=projectdir)

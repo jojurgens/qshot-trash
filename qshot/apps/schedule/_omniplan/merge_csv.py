@@ -267,7 +267,7 @@ class OmniToQshot(OmniDump):
 				#user = resolve_entity('User', omni_value, records=self.user_records)
 				user = self.user_records.get(omni_value)
 				if not user:
-					raise Exception("qShot has never heard about anyone named '%s'"%omni_value)
+					raise Exception("Qshot has never heard about anyone named '%s'"%omni_value)
 				if not qshot_value or user != qshot_value[0]:
 					change.update({'old_value': qshot_value,
 				                   'new_value': [user]})

@@ -33,23 +33,33 @@ QSHOT = qshot.ROOT
 OMNIBAR = False
 
 PROGRAMS  = {
-		    'nuke': {
-		        'Nuke 7':  [qicons.logos.nuke7,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
-		        'NukeX 7': [qicons.logos.nuke7,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
-		        'Nuke 8':  [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
-		        'NukeX 8': [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
-		        'Nuke 9':  [qicons.logos.nuke9,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
-		        'NukeX 9': [qicons.logos.nukeX9,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat'],
-		        'Nuke 9 (no scripts/plugins)': [qicons.logos.nuke9grey,
-                                                r'\\qfile01\pipeline\pipeline\programfiles\run_nuke9_no_plugins_or_scripts.bat'],
-		        'Nuke Studio': [qicons.logos.nukeStudio,
-                                r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_STUDIO.bat']
+		    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist', 'Nuke 9 (no scripts/plugins)', '-', 'Nuke Studio'],
+		    'nuke_default': 'Nuke 9',
+            'nuke': {
+##		        'Nuke 7':  [qicons.logos.nuke7,
+##		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
+##		        'NukeX 7': [qicons.logos.nuke7,
+##		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
+##		        'Nuke 8':  [qicons.logos.nuke8,
+##		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
+##		        'NukeX 8': [
+##                    qicons.logos.nuke8,
+##                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
+		        'Nuke 9':  [
+                    qicons.logos.nuke9,
+                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
+		        'NukeX 9': [
+                    qicons.logos.nukeX9,
+                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukex'],
+		        'NukeX 9 Assist': [
+                    qicons.logos.nuke9,
+                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukeassist'],
+		        'Nuke 9 (no scripts/plugins)': [
+                    qicons.logos.nuke9grey,
+                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --safe -V'],
+		        'Nuke Studio': [
+                    qicons.logos.nukeStudio,
+                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --studio'],
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -234,8 +244,10 @@ class QLaunch(_base):
 
 	def _setup_nuke_menu(self):
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9',
-	                    'NukeX 9', 'Nuke 9 (no scripts/plugins)', 'Nuke Studio']:
+		for version in self.config['nuke_versions']:
+			if version == '-':
+				self.menu_nuke.addSeparator()
+				continue
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -256,6 +268,8 @@ class QLaunch(_base):
 
 	def set_app_version(self, what, version=None):
 		if what == 'nuke':
+			if version not in self.config['nuke']:
+				version = self.config['nuke_default']
 			self.versions['nuke'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('nuke', version)
@@ -295,7 +309,7 @@ class QLaunch(_base):
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
-		self.startfile(puke[1])
+		self.startfile(puke[1], write_bat=True)
 		if POPUPWIDGET:
 			self.hide()
 
@@ -367,8 +381,8 @@ class QLaunch(_base):
 		else:
 			super(QLaunch, self).keyPressEvent(event)
 
-	def startfile(self, path):
-		startfile(path, self)
+	def startfile(self, path, write_bat=False):
+		startfile(path, self, write_bat=write_bat)
 
 	def launch_something(self, what):
 		version = self.versions.get(what)
@@ -435,12 +449,16 @@ class QLaunch(_base):
 		if POPUPWIDGET: self.hide()
 
 
-def startfile(path, widget=None):
+def startfile(path, widget=None, write_bat=False):
 	path = path.replace('"','')
-	if not os.path.exists(path):
+	if write_bat:
+		bat = Path(__file__).parent / 'temp.bat'
+		bat.write(path)
+		bat.startfile()
+	elif not os.path.exists(path):
 		if widget:
 			QtGui.QMessageBox.critical(widget, 'Missing',
-				                       'Can\'t find '+path,
+			                           'Can\'t find '+path,
 				                       QtGui.QMessageBox.Ok)
 		else:
 			raise OSError('Can\'t find '+path)

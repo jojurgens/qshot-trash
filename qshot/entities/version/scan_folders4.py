@@ -60,7 +60,8 @@ def CODE(projectname, step, shotname, path):
 		layer = '_'.join(versiondir.split('_')[1:])
 	llayer = layer
 
-	if projectname=='knutsen':
+	# projectconfig NEW LAYER HNAME STYLE 
+	if projectname in ('knutsen', 'kongsberg_ics'):
 		layer = extract_layer_name(versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
@@ -103,6 +104,14 @@ def extract_layer_name(versiondir):
 		layer = 'test'
 	elif 'part' in versiondir.lower():
 		layer = 'test'
+	elif 'xray' in versiondir.lower():
+		layer = 'xRay'
+	elif 'rgb_lights' in versiondir.lower():
+		layer = 'RGB_lights'
+	elif 'info_graphics_2' in versiondir.lower():
+		layer = 'Info_graphics_2'
+	elif 'info_graphics' in versiondir.lower():
+		layer = 'Info_graphics'
 	elif versiondir.startswith('fx_'):
 		layer = versiondir.split('-v')[0]
 	elif versiondir.startswith('fix_'):
@@ -214,9 +223,9 @@ class SearchShotFolder(object):
 					                               self.shotname,
 					                               self.step,
 					                               projectdir=self.project.path_root)
-				renderdir = self.path_template.split('/VERSION/')[0]
-				if self.step == 'light':
-					renderdir = renderdir.replace('output_render','output_light')
+				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
+				#if self.step == 'light':
+				#	renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		if not renderdir.exists():
@@ -269,7 +278,8 @@ class SearchShotFolder(object):
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions = find_versions_on_disk(self.step, metadata=self.metadata, **args)
+		self.versions, self.files = find_versions_on_disk(
+		    self.step, metadata=self.metadata, **args)
 		return self.versions
 
 def	find_versions_on_disk(step,
@@ -285,7 +295,7 @@ def	find_versions_on_disk(step,
                             **swallow):
 
 	if not render_subdirs:
-		return []
+		return [], []
 
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
@@ -341,7 +351,7 @@ def	find_versions_on_disk(step,
 ####			for v in versions:
 ####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
 
-	return versions
+	return versions, files
 
 
 def extract_filesystem_version(imseqs, step='',
@@ -751,7 +761,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-
+MORE_THAN_ONE = []
 def scan_shot(project,
               shot,
               step,
@@ -779,9 +789,14 @@ def scan_shot(project,
 	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
 
+
 	if not versions_on_disk:
 		print 'No versions on', shot
 		return []
+
+	if len(versions_on_disk)>1:
+		MORE_THAN_ONE.append((shot, versions_on_disk))
+		print 'MORE THAN ONE', shot
 
 	##	for v in versions_on_disk:
 	##		v._SHOT_OBJ = shot
@@ -804,7 +819,7 @@ def scan_shot(project,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
 	for v in db_versions_new + db_versions_updated:
 		print v, '%s, %s files' % (v.newest, v.length)
-	print 'Updated qShot versions on %s %s in %s seconds' \
+	print 'Updated Qshot versions on %s %s in %s seconds' \
 	      % (shot.code, step, round(time.time()-tm,1))
 
 	if callable(callback_after):

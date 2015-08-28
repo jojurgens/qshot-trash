@@ -502,7 +502,7 @@ class StatusWidget(QtGui.QWidget):
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
 		       'calculating how many percent of work are done. '
-		       'Use this when not all shots exist in qShot yet.')
+		       'Use this when not all shots exist in Qshot yet.')
 		fc_layout = QtGui.QHBoxLayout(self)
 		self.assume_length_checkBox = QtGui.QCheckBox("Assume length:")
 		self.assume_length_checkBox.setToolTip(tip)

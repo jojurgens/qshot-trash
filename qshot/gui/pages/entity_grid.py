@@ -6,10 +6,11 @@ import qshot._config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
 import qshot.gui.pages.entity_grid_load
+import entity_grid_inject
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-class Grid(object):
+class Grid(entity_grid_inject.GridInject):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
 	__info = loggers.register_logger(_LOGNAME+'.Grid').info
 	__critical = loggers.register_logger(_LOGNAME+'.Grid').critical
@@ -98,7 +99,8 @@ class Grid(object):
 
 	def __save(): pass
 
-	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
+	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
+	                    MULTI_SAVE=False, highlight=False):
 		import qshot.sql.save
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 1'
@@ -186,7 +188,8 @@ class Grid(object):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
 
-		self._after_data_changed(column['code'], value, changed_records)
+		self._after_data_changed(column['code'], value, changed_records,
+			                     highlight=highlight)
 
 		#try:
 		self.DADDY.widget.setCursor(Qt.ArrowCursor)
@@ -197,7 +200,7 @@ class Grid(object):
 			print '$edit: _on_data_edited 8'
 
 
-	def _after_data_changed(self, colname, value, changed_records):
+	def _after_data_changed(self, colname, value, changed_records, highlight=False):
 		'''Called by _on_data_edited, set_task_value,
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
@@ -209,82 +212,11 @@ class Grid(object):
 		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
-			self.inject_update_records(colname, changed_records)
+			self.inject_update_records(colname, changed_records, highlight=highlight)
 		self._emit_layoutChanged()
 
 
 	def __inject(): pass
-
-	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
-		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
-
-		for ID, key, value in changed:
-			data = entities_by_id[ID['id']]
-			data[key] = value
-			if key=='path_thumbnail':
-				key = 'thumbnail'
-			row  = rows_by_id[int(ID['id'])]
-			cell = row.get(key)
-			if cell:
-				cell.inject(value, self.model())
-
-
-	def INJECT_NEW_PROJECT_LALALA(self, new):
-		self.__debug('')
-		if not isinstance(new, (list,tuple)):
-			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True,
-		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
-		self._emit_layoutChanged()
-
-		rows = self.view().getRows()
-		new_rows = []
-
-		for row_index in rows:
-			item = row_index.internalPointer()
-			#print "   item.get('id')['value']", item.get('id')['value'], item
-			if isinstance(item.get('id')['value'], basestring):
-				print 'Warning: id is string'
-			if int(item.get('id')['value']) == int(new[0]['id']):
-				new_rows.append(row_index)
-		try:
-			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
-		except Exception as err:
-			print err
-		self.view2().selectRows(new_rows)
-
-
-	def insertRows(self, rows):
-		# This really belongs to Controller, but various issues with grid having to
-		# have loaded first and so on
-		self.__debug('')
-
-		import copy
-		rows = copy.deepcopy(rows)
-
-		if not isinstance(rows, (list,tuple)):
-			raise TypeError('39238: Expected list')
-		self._on_data_loaded(rows, inject=True,
-		                     caller='Grid.insertRows')
-		self._emit_layoutChanged()
-
-##		new_row_ids = [x['id'] for x in rows]
-##		new_row_indexes = []
-##		view = self.view2()
-##		for modelIndex in view.getIndexes():
-##			item = modelIndex.internalPointer()
-##			#print "   item.get('id')['value']", item.get('id')['value'], item
-##			if isinstance(item.get('id').get('value'), basestring):
-##				print 'Warning: id is string'
-##			itemId = item.get('id')
-##			print item.get('id').get('value')
-##			if item.get('id').get('value') in new_row_ids:
-##				new_row_indexes.append(modelIndex)
-##
-##		if new_row_indexes:
-##			view.selectRows(new_row_indexes)
-##			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
 	@qshot.catch_errors2
 	def inject2(self, changed, load_id=None):
@@ -521,7 +453,6 @@ class Grid(object):
 		self.CONTROLLER.signal_injectedColumn.emit(key, injectData)
 	"""
 
-
 	def __qgrid(): pass
 
 	def _emit_layoutChanged(self):
@@ -544,15 +475,28 @@ class Grid(object):
 
 	def __misc(): pass
 
-	def show_info_popup(self, lines, timeout=2000):
+	def show_info_popup(self, lines, timeout=2000, closable=False):
 		self.__debug('')
 		from qshot.qt.gpl.message import PopupMessageWidget
+		import qshot.ui.icons_gui.gui_qrc
 
 		parent = self.DADDY
+		if isinstance(lines, basestring):
+			lines = [lines]
 
-		if not hasattr(self, 'popup') or self.popup:
+		if not hasattr(self, 'popup') or self.popup is None:
 			self.popup = PopupMessageWidget(self.view2())
-		self.popup.showMessage('<br>'.join(lines), timeout=timeout)
+
+		if closable:
+			timeout = None
+			message = lines[0] + (' <img src=":/icons/transparent.png"> '
+			                      '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
+			                      '<a href="X"><img src=":/icons/close.png"></a>')
+			if len(lines)>1:
+				message += '<br>' + '<br>'.join(lines)
+		else:
+			message = '<br>'.join(lines)
+		self.popup.showMessage(message, timeout=timeout)
 
 		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))

@@ -59,13 +59,15 @@ else:
 
 class LazyWidget(_lazyWidgetBase):
 	built = QtCore.Signal(object, object)
-	def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
+	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._built = False
 		self._build_method = build_method
+		self._whatsThisShit = whatsThisShit
 
 	def showEvent(self, event):
 		super(LazyWidget, self).showEvent(event)
+		return
 		if not self._built and self.height() > 0:
 			self.build()
 
@@ -363,7 +365,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
 	                  u'pombar_2010_watermonster', u'solan', u'solan2',
-	                  u'solan2_animatic35', u'test_project']
+                      u'solan2_animatic35', u'test_project', 'hakkebakke']
 
 
 	def _buidLazyTabs(self):
@@ -383,7 +385,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs[tabname].fuckName = tabname
 			#self.lazyTabs[tabname].tabBar().DADDY_HACK = self
 			return self.tabs[tabname]
-		lazyWidget = LazyWidget(self, build_method)
+		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
@@ -974,17 +976,18 @@ class NoteTab(EntityTab):
 ##		self.tabs['Note']  = noteWidget
 ##		self.noteTab = noteWidget
 
-		# parent the note label to the top of the sidePanel, above the tabWidget
-		try:
-			self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
-			noteWidget.noteHeaderWidget.setMinimumHeight(40)
-			noteWidget.noteHeaderWidget.setMaximumHeight(40)
-			noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-			noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		except:
-			pass
-		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
-		#return noteWidget
+# removed old parent title_label above tabs
+##		# parent the note label to the top of the sidePanel, above the tabWidget
+##		try:
+##			self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
+##			noteWidget.noteHeaderWidget.setMinimumHeight(40)
+##			noteWidget.noteHeaderWidget.setMaximumHeight(40)
+##			noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+##			noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+##		except:
+##			pass
+##		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
+##		#return noteWidget
 		self.content = noteWidget
 
 		if self.parent_page_config.page_type == 'Note':
@@ -1085,7 +1088,7 @@ class SeqList_on_AssPage(EntityTab):
 			    FROM `Asset`
 			    LEFT OUTER JOIN `x_Sequence_Asset` AS `x_Sequence_Asset_1` ON `Asset`.id = `x_Sequence_Asset_1`.`Asset_id`
 			    LEFT OUTER JOIN `Sequence` AS `Sequence_1` ON `Sequence_1`.id = `x_Sequence_Asset_1`.`Sequence_id`
-			    WHERE `Asset`.retired != 1
+			    WHERE `Asset`.retired = 0
 			      AND `Asset`.id IN (%s)""" % ', '.join(ids)
 		else:
 			SHITTY_HACK	= """
@@ -1096,7 +1099,7 @@ class SeqList_on_AssPage(EntityTab):
 				FROM `Asset`
 				LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 				LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
-				WHERE `Asset`.retired != 1
+				WHERE `Asset`.retired = 0
 				  AND `Asset`.project_id = %s
 				  AND `Asset`.id IN (%s)
 				GROUP BY Shot_1.sequence_id, `Asset`.id""" % (data[0]['project_id'], ', '.join(ids))
@@ -1136,7 +1139,7 @@ class SeqTab_Linked_Assets(EntityTab):
 	        FROM Asset
 	        LEFT OUTER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Asset.id = x_Shot_Asset_1.Asset_id
 	        LEFT OUTER JOIN Shot AS Shot_1 ON Shot_1.id = x_Shot_Asset_1.Shot_id
-	        WHERE Asset.retired != 1
+	        WHERE Asset.retired = 0
 	          AND Asset.project_id = %s
 	          AND Shot_1.sequence_id IN (%s)
 	        GROUP BY Shot_1.sequence_id, Asset.id""" % (data[0]['project_id'], ', '.join(ids))
@@ -1164,7 +1167,7 @@ class ShotList_on_AssPage(EntityTab):
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
-WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
+WHERE `Asset`.retired = 0
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
 		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
 		if not SHITTY_HACK_result \

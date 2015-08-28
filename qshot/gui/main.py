@@ -198,13 +198,13 @@ class QshotWindow(qtwindow.MainWindow):
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
 		self.gui = header.Header(self, self.no_chrome)
+		self.gui.signal_command.connect(self._command_delegator)
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
 
-		self.gui.pageLink_Home.setChecked(True) # hack to avoid head text moving when clicked first time
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
 		# ----------------------------------------------------------------------+
@@ -341,14 +341,20 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setFontSize(self, x=''):
 		cnf = self.config_global
-		if x==-1:
+		DEFAULT_SIZE = 11
+		if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
+		   or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
+			x = 'restore'
+
+		if x in (-1, '', 'restore'):
 			styleSheet = self.pages.styleSheet()
-			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
-			self.pages.setStyleSheet(styleSheet)
+			if styleSheet:
+				styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+				self.pages.setStyleSheet(styleSheet)
 			cnf.fontSize = None
 		else:
 			if x and not cnf.fontSize:
-				cnf.fontSize = 12
+				cnf.fontSize = DEFAULT_SIZE
 			if x=='+':
 				cnf.fontSize += 1
 			elif x=='-':
@@ -362,16 +368,19 @@ class QshotWindow(qtwindow.MainWindow):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
 			page = self.currentPage()
-			page.set_focus_searchfield()
+			if hasattr(page, 'set_focus_searchfield'):
+				page.set_focus_searchfield()
 
 		def open_dir(*x):
 			page = self.currentPage()
-			page.cmd_open_dir()
+			if hasattr(page, 'cmd_open_dir'):
+				page.cmd_open_dir()
 
 		def hotkey_pressed(key):
 			# pass on to current page
-			if hasattr(self.currentPage(), '_on_hotkey_pressed'):
-				self.currentPage()._on_hotkey_pressed(key)
+			page = self.currentPage()
+			if hasattr(page, '_on_hotkey_pressed'):
+				page._on_hotkey_pressed(key)
 
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
@@ -380,7 +389,9 @@ class QshotWindow(qtwindow.MainWindow):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
-			self.currentPage().GRID.CONTROLLER.clearSelection(True)
+			page = self.current_page()
+			if hasattr(page, 'GRID'):
+				page.GRID.CONTROLLER.clearSelection(True)
 
 
 		self._hotkeyActions = [
@@ -765,8 +776,12 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'pasteLink':
 			self.pasteLink()
 
+
 		elif what == 'setDirtyPage':
 			self.pageLoader.setDirtyPage(**args)
+
+		elif what == 'setFontSize':
+			self.setFontSize(args)
 
 
 	def _setup_database_error_callbacks(self):
@@ -834,11 +849,7 @@ def main(exec_=True, show=None, args=None):
 	if len(sys.argv)>1:
 		args.extend(list(sys.argv[1:]))
 	args.append('load:Shot/21716')
-	loadEntity = []
-##	for a in args:
-##		if a.startswith('load:'):
-##			loadEntity = a.split('load:')[1].split('/')
-##			loadEntity = loadEntity[0], int(loadEntity[1])
+
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:
@@ -862,8 +873,7 @@ def main(exec_=True, show=None, args=None):
 		gui.show()
 		app.exec_()
 		"""
-		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
-		                         loadEntity = loadEntity,
+		gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = SYS_EXIT,
@@ -1045,12 +1055,15 @@ class PageLoader(object):
 
 
 	def toggleProject(self, *x):
-		if self.w.project['code'] not in ('solan2','knutsen'):
-			self.setProject('knutsen')
-		elif self.w.projectname=='solan2':
-			self.setProject('knutsen')
+		self.__debug('')
+		default = CONFIG.default_projects['hakkebakke']
+		alternate = CONFIG.default_projects['solan2']
+		if self.w.projectname not in (default['code'],alternate['code']):
+			self.setProject(default)
+		elif self.w.projectname==alternate['code']:
+			self.setProject(default)
 		else:
-			self.setProject('solan2')
+			self.setProject(alternate)
 
 
 	def __historyMenu__showMenu(self, pos):
@@ -1080,7 +1093,7 @@ def _run_with_rollbar(exec_=True):
 		else:
 			sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
-		version = qshot.__version_string__
+		version = qshot.__detailed_version__
 		if 'qshot-dev' in __file__:
 			version += ' dev'
 		import rollbar
@@ -1127,6 +1140,24 @@ if __name__=='__main__':
 		_run_with_rollbar()
 	else:
 		gui = main()
-#gui.setPage('Cut', 'knutsen')
-#exec_=False gui.show()
-#sys.exit(QtGui.QApplication.instance().exec_())
+
+##if __name__=='__main__':
+##	COVERAGE = 1
+##	if COVERAGE:
+##		import coverage
+##		from qshot import Path
+##		cov_dir = Path(__file__).parent.parent / 'coverage'
+##		cov_dir.mkdir()
+##		cov_dir = str(cov_dir)
+##		cov = coverage.coverage()
+##		cov.start()
+##	app = QtGui.QApplication([])
+##	gui = QshotWindow()
+##	gui.show()
+##	app.exec_()
+##
+##	if COVERAGE:
+##		cov.stop()
+##		cov.html_report(directory=cov_dir,
+##		                omit=r'C:\qvisten_pipeline\qshot-dev\external*')
+##		Path(cov_dir, 'index.html').startfile()

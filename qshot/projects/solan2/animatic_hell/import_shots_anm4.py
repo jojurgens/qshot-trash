@@ -283,7 +283,7 @@ if __name__=='__main__':
 	                        "WHERE projectname = 'solan2_animatic4' AND seqname IS NOT NULL "
 	                        "GROUP BY seqname ORDER BY seqname")
 	existing_seqs2 = execute("SELECT * FROM Sequence WHERE projectname = 'solan2' "
-	                         " AND old_name IS NOT NULL AND retired!=1 ORDER BY old_name ")
+	                         " AND old_name IS NOT NULL AND retired=0 ORDER BY old_name ")
 
 	existing_seqs = [q['seqname'] for q in existing_seqs] +  [q['old_name'] for q in existing_seqs2]
 	edls = Path('N:/solan2_animatic4/editorial/publish/edl/').files('*.edl')

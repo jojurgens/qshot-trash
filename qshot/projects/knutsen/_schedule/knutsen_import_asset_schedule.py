@@ -20,7 +20,7 @@ import qshot.api.task as api_task
 __debug = register_logger('qshot.sql.save').debug
 __critical = register_logger('qshot.sql.save').critical
 from qshot import LoggedInUser
-LoggedInUser.set_user('qShot 2.4')
+LoggedInUser.set_user(qshot.__version__)
 #sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
 
 

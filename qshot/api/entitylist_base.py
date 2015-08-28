@@ -6,6 +6,7 @@ import qshot.api.db as _db
 from qshot.api.find import find as _find
 import qshot.sql.helpers as _sqh
 import qshot.sql.model as m
+import qshot.config_tasks as config_tasks
 
 import qshot.api as _api
 _api.RETURN_TYPE  = 2
@@ -126,19 +127,27 @@ class Entity(_basebase):
 	def __contains__(self, key):
 		return key in self.__dict__
 
+	def __iter__(self):
+		for k in self._columns:
+			yield (k, self.__dict__[k])
+
+	def items(self):
+		"""Dict-like method. Yields key and value"""
+		for k,v in self:
+			yield (k, v)
+
 	def copy(self):
 		data = self.__dict__.copy()
 		entity = self.__class__(data)
 		return entity
 
-	def update(self, data):
+	def update_data(self, data):
 		"""Similar to ``dict.update``"""
-		# NOOOO, whatabout _db update
 		self.__dict__.update(data)
 
-	def get(self, key, default=9393820129):
+	def get(self, key, default=666.666):
 		if key not in self.__dict__:
-			if default != 9393820129:
+			if default != 666.666:
 				return default
 			raise KeyError(key)
 		else:
@@ -415,7 +424,6 @@ class EntityList(_List_BaseClass, _basebase):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
-		print 'EXECUTE'
 		self._errorcheck(expire, whats_this)
 		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
 
@@ -596,7 +604,6 @@ class EntityList(_List_BaseClass, _basebase):
 								continue
 						else:
 							raise QueryError('link')
-
 
 						step = config_tasks.STEPS3[link_type].get(x['step'])
 

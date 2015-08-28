@@ -68,14 +68,11 @@ TEXT = 40
 
 look['colors'].update({
     'window': 255,
-    'base': 250,
+    'base': 245,
     'text': TEXT,
     'button': 230,
-    'view_background': 240, 
+    'view_background': 240,
     'view_window_button': 40, # QHeader?
-
-    'window': 245,
-    'base': 230,
 
     'grid': {
         'text':   (22,22,22),

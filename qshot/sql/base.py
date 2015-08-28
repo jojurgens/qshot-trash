@@ -398,7 +398,7 @@ class Base(object):
 ##			return
 
 		if not kwargs.get('retired') is True:
-			query = query.filter(cls.retired==False)
+			query = query.filter(cls.retired==0)
 
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			if wrong in kwargs:
@@ -560,7 +560,7 @@ class Base(object):
 	def __bah(): pass
 
 	@classmethod
-	def columns(class_):
+	def columns(class_, relationships=True, columns=True):
 		'''Return dict of column names and ColumnProperty instances.
 		::
 
@@ -572,8 +572,19 @@ class Base(object):
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
-		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
-		return columns
+		
+		result = {}
+		for prop in class_mapper(class_).iterate_properties:
+			if prop.strategy_wildcard_key == 'relationship':
+				if relationships:
+					result[prop.key] = prop
+			elif prop.strategy_wildcard_key == 'column':
+				if columns:
+					result[prop.key] = prop
+			else:
+				raise TypeError(prop.strategy_wildcard_key)
+
+		return result
 
 
 	@classmethod

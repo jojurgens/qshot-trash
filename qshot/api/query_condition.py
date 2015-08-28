@@ -72,6 +72,8 @@ def do_condition(E, condition):
 		comparison = _check_comparision_argument(comparison)
 		if field == 'tagstr':
 			return tag_hack(getattr(E, field), comparison, value)
+		if field == 'playlist_id':
+			field = 'id' # hack
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)

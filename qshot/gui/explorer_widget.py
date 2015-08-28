@@ -15,7 +15,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.projectpaths
 import qshot.gui.explorer_widget_scratch as scratch
 import qshot.gui.fileinfo_widget as fileinfo_widget
@@ -508,7 +508,7 @@ class ToolBar(QtGui.QToolBar):
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(
-					lambda: switch_dir('Asset', self.selected_buttons['Asset']))
+					lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
 				#self.dev_checkBox.hide()
 				self.addWidget(self.dev_checkBox)
 				X = True

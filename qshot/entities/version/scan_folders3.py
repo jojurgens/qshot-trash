@@ -127,9 +127,9 @@ class SearchShotFolder(object):
 					                               self.shotname,
 					                               self.step,
 					                               projectdir=self.project.path_root)
-				renderdir = self.path_template.split('/VERSION/')[0]
-				if self.step == 'light':
-					renderdir = renderdir.replace('output_render','output_light')
+				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
+				#if self.step == 'light':
+				#	renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		if not renderdir.exists():
@@ -544,7 +544,7 @@ def scan_shot(project,
 	db_versions = save_versions(project.path_root, scanner.versions, db_versions)
 	for v in db_versions:
 		print v, '%s, %s files' % (v.newest, v.length)
-	print 'Updated qShot versions on %s %s in %s seconds' \
+	print 'Updated Qshot versions on %s %s in %s seconds' \
 	      % (shot.code, step, round(time.time()-tm,1))
 
 	if callable(callback_after):

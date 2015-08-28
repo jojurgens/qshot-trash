@@ -11,7 +11,7 @@ SELECT Shot.id AS shot_id,
 FROM Shot
 LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
                  JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
-WHERE Shot.retired != 1
+WHERE Shot.retired = 0
   AND Shot.id IN (22003, 22002)
   AND Asset_1.type = 'char'
 GROUP BY Shot.id
@@ -30,6 +30,7 @@ import time
 import qshot
 from qshot.api.find import find
 import qshot.api.find as api_find
+import qshot.api.db as db
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -164,7 +165,7 @@ def add_master_version_to_shot(entities, step,
 		if latest_version:
 			# Add project data, since that will always be the same as the shot and
 			# we're not fetching that by default
-			latest_version.update({
+			latest_version.update_data({
 				'project': s['project'],
 				'projectname': s['projectname'],
 				'project_id': s['project_id']})
@@ -257,7 +258,7 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 		if shot_ids:
 			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
-			shots_on_versions = api_find.execute_query(
+			shots_on_versions = db.execute(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
@@ -304,8 +305,8 @@ def find_shots(conditions = None,
 	# do query
 	shotlist = find('Shot', **args)
 
-	for data in shotlist:
-		data.update({
+	for entity in shotlist:
+		entity.update_data({
 		    'hello':     'reader_new.find_shots(92921)',
 		    'hello-defer':     'reader_new.find_shots(98989899)',
 		    'tasks':     'deferred_load',
@@ -319,18 +320,18 @@ def find_shots(conditions = None,
 				# what's this good for?
 				if ('solan' not in project or project=='solan2')\
 			       or sequences[0]['code']=='q349.8':
-					data['_thumbnail'] = 'deferred' # b
+					entity['_thumbnail'] = 'deferred' # b
 			elif ('solan' not in project or project=='solan2'):
-				data['_thumbnail'] = 'deferred'
+				entity['_thumbnail'] = 'deferred'
 		except:
 			pass
 
-		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
+		entity['audio_offset_frames'] = entity['audio_offset'] # do we neeed this?
 
-		if data['cut_duration'] in (None, ''):
-			data['seconds'] = ''
+		if entity['cut_duration'] in (None, ''):
+			entity['seconds'] = ''
 		else:
-			data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
+			entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24, shortname=True, decimals=1)
 
 	return shotlist
 

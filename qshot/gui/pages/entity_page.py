@@ -538,28 +538,13 @@ class EntityPage(object):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         caller='', LOAD_ID=None):
-		raise Exception('DONT CALL THIS METHOD, YOU WHORE')
-		"""
-				self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		caller += 'EntityPage.load > '
-
-		if hasattr(self, 'step'):
-			self.GRID.STEPSTEPSTEP = self.step
-		if not filters:
-			filters = filters or self.getPageFilters('load')
-
-		self.GUI.gridLoader.load(filters,
-		                     clear=clear,
-		                     force=force,
-		                     inject=inject,
-		                     LOAD_ID=LOAD_ID,
-		                     caller=caller)
-		self.widget.setCursor(Qt.ArrowCursor)
-		self._loadlog(self.__class__.__name__+".load() done")
-		"""
+		raise Exception('DONT CALL THIS METHOD')
 
 	def reloadGrid (self, *args, **kwargs):
 		self.loadManager.reloadGrid(*args, **kwargs)
+
+	def loadGrid (self, *args, **kwargs):
+		self.loadManager.megaLoad(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
@@ -799,7 +784,7 @@ class EntityPage(object):
 
 
 
-	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
+	def get_selected_entities(self, quiet=True): # refactored version, ugly one in Page
 		self.__log.debug('')
 		#tm = ttm()
 		if not self.ENTITY_LIST2:
@@ -807,10 +792,7 @@ class EntityPage(object):
 				return []
 			err = qshot.UserError('No %ss loaded' % self.page_type.lower())
 			self.show_error(err)
-			if 'qshot-dev' in __file__:
-				raise err # dangerous to raise this
-			else:
-				print err
+			return []
 
 		rows = self.view2().getSelected() # something selected signal
 		#self.__log.debug('GOT SELECTED: %s sec' % round(ttm()-tm, 3))
@@ -1321,8 +1303,10 @@ class EntityPage(object):
 
 		elif what=='rename_shots':
 			import qshot.gui.pages.details_scratch as details_scratch
-			reload(details_scratch)
 			details_scratch.rename_shots(self)
+		elif what=='move_shots':
+			import qshot.gui.pages.details_scratch as details_scratch
+			details_scratch.move_shots(self)
 
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)

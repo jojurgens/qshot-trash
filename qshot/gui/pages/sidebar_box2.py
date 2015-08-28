@@ -3,6 +3,7 @@ from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
 import qshot.loggers as loggers
+import qshot._config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
@@ -53,6 +54,8 @@ class Box2(q.QFrame):
 		pass
 
 	def _buildDebugBar(self):
+		if not CONFIG.debugging.show_box_saveRestoreButtons:
+			return
 		self.debugWidget = sbwidgets.DebugWidget(self)
 		self.mainLayout.addWidget(self.debugWidget)
 
@@ -209,7 +212,8 @@ class Box_FilterRows(Box2):
 				self._buildComboWidget(entry)
 		self._debug2('Box_FilterRows.build DONE')
 
-		self._buildDebugBar()
+		if CONFIG.debugging.show_box_saveRestoreButtons:
+			self._buildDebugBar()
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',

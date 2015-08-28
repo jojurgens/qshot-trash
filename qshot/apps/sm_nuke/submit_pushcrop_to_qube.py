@@ -37,7 +37,7 @@ def submit(shots, projectname=None):
         shots = [shots]
     for s in shots: # s = shots[0]
         # assert that no comp version exists
-        if [v for v in s.versions if v.step=='comp']:
+        if [v for v in s.versions if v.step=='comp' and not v.retired]:
             messages.append('%s already has a comp version.' % s.code)
             continue
 
@@ -101,18 +101,16 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
         'NUKE_INPUT':       version.pathXX(True),
         'NUKE_STARTFRAME':  str(version.source_in),
         'NUKE_ENDFRAME':    str(version.source_out),
-        'NUKE_OUTPUT_EXR':  output+'exr',
+        'NUKE_OUTPUT_EXR':  output+'dpx',
         'NUKE_OUTPUT_JPEG': output+'jpeg',
         'NUKE_LUT':         s.lut or '',
-        'QUBE':             1,
+        'QUBE':             '1',
 
         'NUKE_PATH': os.getenv('NUKE_PATH'),
-        'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
-        'hello': 'p9thigklut7ip9u',
-
-        'hostname': socket.gethostname(),
-        'qshot': 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
-        'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__)}
+        'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic"}
+    for k,v in env.items():
+        if '\\' in v and not v.startswith('\\\\'): # replace slashes in none-unc paths
+            env[k] = v.replace('\\','/')
 
     print '-'*80
     print s
@@ -144,9 +142,9 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
 
 
         'priority':  1,
-        #'groups':    'sm',
-        #'omitgroups':'hq',
-        'hosts':'sm01,sm02,sm03,sm04,sm05,sm06',
+        'groups':    'sm',
+        'omitgroups':'hq',
+        'omithosts':'sm01',
 
 
         'reservations':'global.nuke=1,host.processors=1+',
@@ -155,6 +153,10 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
         'hostorder':      '+host.cores.avail1',
         #'kind':        'nuke_crop',
         'package' : {
+            '--hello': 'p9thigklut7ip9u',
+            '--hostname': socket.gethostname(),
+            '--qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
+
             'executable':     nuke_exe,
             'cmdline':        cmd,
             'simpleCmdType':  'Nuke (cmdline)',
@@ -168,38 +170,14 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
             'frameCount': int(version.source_out)
         }
     }
+    for k,v in env.items():
+        qube_args['package']['-'+k] = v
 
     Path(output).parent.mkdir()
 
-    for k,v in qube_args.items():
-        if isinstance(v, unicode):
-            qube_args[k] = str(v)
-
-    #def string_list(
-
-    def string_dict(data):
-        """Recursively replaces all ocurrences of unicode with string in a dict"""
-        for k, v in data.items():
-            if isinstance(v, long):
-                print 'long value', k,v
-                v = int(v)
-                data[k] = v
-            if isinstance(v, unicode):
-                print 'unicode key', k
-                data[str(k)] = data.pop(k)
-                k = str(v)
-            if isinstance(v, unicode):
-                print 'unicode value', k, v
-                data[k] = str(v)
-##            elif isinstance(v, list):
-##                for i, vv in enumerate(v):
-##                    if isinstance(vv, unicode):
-##                        v[i] = str(vv)
-##                    if isinstance(vv, dict):
-##                        v[i] = string_dict(vv)
-            elif isinstance(v, dict):
-                data[k] = string_dict(v)
-        return data
+##    for k,v in qube_args.items():
+##        if isinstance(v, unicode):
+##            qube_args[k] = str(v)
 
     qube_args = string_dict(qube_args)
     try:
@@ -248,5 +226,30 @@ def submit_shot(s, version, take, SUBMITTING_CLEANUP_HACK_COCKSUCKER=False):
 
         # s.add_tag('billy_bob_boom')
 
+
+def string_dict(data):
+    """Recursively replaces all ocurrences of unicode with string in a dict"""
+    for k, v in data.items():
+        if isinstance(v, long):
+            #print 'long value', k,v
+            v = int(v)
+            data[k] = v
+        if isinstance(k, unicode):
+            print 'unicode key', k
+            data[str(k)] = data.pop(k)
+            k = str(k)
+        if isinstance(v, unicode):
+            print 'unicode value', k, v
+            data[k] = str(v)
+#         elif isinstance(v, list):
+#             for i, vv in enumerate(v):
+#                 if isinstance(vv, unicode):
+#                     v[i] = str(vv)
+#                 if isinstance(vv, dict):
+#                     v[i] = string_dict(vv)
+        elif isinstance(v, dict):
+            data[k] = string_dict(v)
+    return data
+
 if __name__=='__main__':
-    submit('q004.0_s008.0', 'solan2')
+    submit('q004.0_s013.0', 'solan2')

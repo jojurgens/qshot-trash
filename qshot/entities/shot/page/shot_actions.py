@@ -6,6 +6,22 @@ import qshot.qt.qthelpers as qth
 import qshot._config as CONFIG
 from qshot import Path
 
+
+
+
+def makeActionShit(parent, what, *callbackArgs):
+	ac = ACTION_JACKSONS[what]
+	kwargs = {}
+	for k in ('icon', 'enabled', 'checkable', 'checked', 'visible', 'actionGroup'):
+		if k in ac:
+			kwargs[k] = ac[k]
+	action = qth.makeAction(parent, ac['label'],
+	                        callback = lambda *x: ac['callback'](*callbackArgs),
+	                        **kwargs)
+	return action
+
+
+
 def open_takefolder(menu):
 	# equivalent action in take_menu
 	def get_paths():
@@ -155,9 +171,8 @@ def _create_take_action(menu):
 	def emit_command(what):
 		menu.signal_command.emit(what, {})
 
-
-	qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
-	menu.addSeparator()
+	versions = [row['sourcedata']['version_latest'] \
+	            for row in menu.selected if row['sourcedata']['version_latest']]
 
 	qth.makeAction(menu, 'Open Shot Folder',
 	               lambda *x: emit_command('open_dir'),
@@ -167,11 +182,14 @@ def _create_take_action(menu):
 	                lambda *x: open_takefolder(menu),
 	                qicons.apps.dragon_framefolder_16)
 
-##	qth.makeAction(menu, 'Search for Takes on Disk',
-##	                menu.search_for_takes_hacky,
-##	                qicons.actions.search)
+	qth.makeAction(menu, 'Open Current Version Folder',
+	               lambda: self.open_version_folders(versions),
+	               qicons2.filetype_folder_open,
+	               enabled=len(versions))
 	menu.addSeparator()
 
+
+	qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
 
 	dragonMenu = QtGui.QMenu(menu)
 	if dragonMenu:
@@ -196,50 +214,60 @@ def _create_take_action(menu):
 			           lambda *x: launch_xsheet(menu, None, True),
 			           qicons.qshot.xsheet)
 		menu.addMenu(dragonMenu)
-	#menu.addSeparator()
 
-	menu.makeAction("Rotate",
-                lambda *x: menu.signal_command.emit('ROTATE:180', {}),
-                icon = qicons.actions.undo_grey_16)
-	menu.addSeparator()
 
-	qth.makeAction(menu, 'Approve Shoot',
-	               lambda *x: emit_command('approve_shoot_command'),
-	               qicons.shotgun.apr)
+	shootMenu = QtGui.QMenu(menu)
+	if shootMenu:
+		shootMenu.setTitle('Shoot')
+		menu.addMenu(shootMenu)
 
-	qth.makeAction(menu, 'Finish Shoot',
-	               lambda *x: emit_command('finish_shoot_command'),
-	               qicons.qshot.sg_task)
+		qth.makeAction(shootMenu, "Rotate",
+		               lambda *x: menu.signal_command.emit('ROTATE:180', {}),
+		               icon = qicons.actions.undo_grey_16)
+		shootMenu.addSeparator()
+
+		qth.makeAction(shootMenu, 'Approve Shoot',
+		               lambda *x: emit_command('approve_shoot_command'),
+		               qicons.shotgun.apr)
+
+		qth.makeAction(shootMenu, 'Finish Shoot',
+		                     lambda *x: emit_command('finish_shoot_command'),
+		                     qicons.qshot.sg_task)
 	menu.addSeparator()
 
 	solan_search_for_comp_versions(menu)
 	menu.addSeparator()
 
 def solan_search_for_comp_versions(menu):
-	def scan_versions(menu):
-		import qshot.gui.misc
-		qshot.gui.misc.scan_versions(menu.selected, 'comp')
-		menu.signal_show_message.emit('info', 'Searching',
-	                    ('Searching for renders. \n'
-	                     'Refresh the shotlist when the command window closes'))
-
 	import qshot.entities.task.page.task_menu as task_menu
-	task_menu.sm_comp_actions('Shot', menu, menu.first.sourcedata)
-	qth.makeAction(menu, 'Search for Comp Versions',
-	                lambda *x: scan_versions(menu),
-	                qicons.actions.search)
-	qth.makeAction(menu, 'Submit Pushin/Crop Jobs',
-	                lambda *x: submit_pushcrop(menu),
-	                qicons.actions.crop_darkbg)# 2.37 pushCrop
+	nukeMenu = QtGui.QMenu(menu)
+	if nukeMenu:
+		nukeMenu.setTitle('Comp')
+		nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
+		menu.addMenu(nukeMenu)
+		task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
+		makeActionShit(nukeMenu, 'sm_search_for_comp_versions', menu)
 
-	qth.makeAction(menu, 'Copy Shit',
-	               lambda *x: copy_shit(menu),
-	               qicons.actions.move_files)# 2.37 pushCrop
+		makeActionShit(nukeMenu, 'submit_pushin_crop', menu)
+
+##	qth.makeAction(menu, 'Copy Shit',
+##	               lambda *x: copy_shit(menu),
+##	               qicons.actions.move_files)# 2.37 pushCrop
 
 def copy_shit(menu):
 	import qshot.scratch
 	reload(qshot.scratch)
 	qshot.scratch.copy_shit(menu)
+
+
+def showExportMovieWindow(parent, *x):
+	import qshot.entities.shot.shot_commands_branch_fail as sc
+	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
+
+def batchExportMovies(parent, step):
+	import qshot.entities.shot.shot_commands_branch_fail as sc
+	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
+
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
@@ -303,7 +331,7 @@ def copy_shit(menu):
 
 def open_version_folders(parent, versions):
 	if len(versions)>10 and parent:
-		self.signal_show_message.emit('warn', 'Too many folders selected',
+		parent.signal_show_message.emit('warn', 'Too many folders selected',
 	                                  'Can\'t open more than 10 folders at a time')
 		return
 
@@ -313,15 +341,20 @@ def open_version_folders(parent, versions):
 		if pth.exists():
 			pth.startfile()
 
-def _action_open_version_folders(parent, versions):
-	self.makeAction('Open Version Folder',
-	                lambda: open_version_folders(versions),
-	                qicons.filetype_folder_open,
-	                enabled=len(versions))
+def _action_open_version_folders(parent, versions, label='Open Version Folder'):
+	exist = False
+	for v in versions:
+		if Path(v['path_root'], v['path_base']).parent.exists():
+			exist = True
+			break
+	qth.makeAction(parent, 'Open Version Folder',
+	               lambda: open_version_folders(parent, versions),
+	               qicons.filetype_folder_open,
+	               enabled=exist)
 
 def scan_versions(parent):
 	import qshot.gui.misc
-	qshot.gui.misc.scan_versions(self.selected)
+	qshot.gui.misc.scan_versions(parent.selected)
 	parent.signal_show_message.emit('info', 'Searching',
 	                                ('Searching for renders. \n'
 	                                 'Refresh the shotlist when the command window closes'))
@@ -340,3 +373,138 @@ def after_shoot_finished(parent):
 ##	# need to clear saved filters on Take tab in order to force reload to happen
 ##	take_subtab_grid._current_filters = None
 	take_subtab_grid.reload()
+
+
+def errorMessage(parent, error):
+	if isinstance(error, Exception):
+		error = repr(error)
+	if isinstance(error, (list,tuple)):
+		error = '\n'.join(error)
+	QtGui.QMessageBox.critical(parent, 'Error', error)
+
+def validateSelection(daddy, daddyWidget=None):
+	daddyWidget = daddyWidget or daddy
+	slected = daddy.selectedEntities()
+	if not slected:
+		errorMessage(daddyWidget, "Nothing selected")
+		return False
+	return True
+
+
+def move_to_sequence(daddy, daddyWidget=None):
+	#from qshot.sql.model import Shot, Sequence
+	import qshot.entities.shot.shot_commands as shot_commands
+	reload(shot_commands)
+
+	daddyWidget = daddyWidget or daddy
+	slected = daddy.selectedEntities()
+	if not validateSelection:
+		return
+
+	project_id = set([x['project_id'] for x in slected])
+	if len(project_id)>1:
+		errorMessage(daddyWidget, "Selected shots belong to more than one project")
+		return
+
+	text, ok = QtGui.QInputDialog.getText(daddy, 'Move to Sequence', 'Sequence Name:')
+	if not ok:
+		return
+
+	happy = shot_commands.move_to_sequence(list(project_id)[0], text, slected,
+	                                       error_callback = lambda x: errorMessage(daddyWidget, x))
+	if happy:
+		QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
+		                              ('Moved shots.\nPlease rename/renumber them now.'))
+		daddy.signal__reload_data.emit()
+
+
+def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
+	import qshot.entities.shot.shot_commands as shot_commands
+	reload(shot_commands)
+
+	daddyWidget = daddyWidget or daddy
+	entities = daddy.entities()
+
+	seq_id = set([x['sequence_id'] for x in entities])
+	if len(seq_id)>1:
+		errorMessage(daddyWidget, "Currently displayed shots belong to more than one sequence")
+		return
+
+	message = ('Are you sure you want to set the sequence prefix on each shot '
+	           'name to match the parent sequence?')#Please make sure that this does '
+	#           'not result in any duplicate shot names!')
+	reply = QtGui.QMessageBox.question(daddyWidget, "Careful!", message,
+                                       QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+	                                   QtGui.QMessageBox.Ok)
+	if reply==QtGui.QMessageBox.Cancel:
+		return
+
+	result = shot_commands.set_sequence_prefix(entities)
+	if isinstance(result, basestring):
+		errorMessage(daddyWidget, result)
+	else:
+		daddy.signal__reload_data.emit()
+
+
+def rename_shots(daddy, daddyWidget=None):
+	import qshot.entities.shot.shot_commands as shot_commands
+	reload(shot_commands)
+
+	daddyWidget = daddyWidget or daddy
+
+	view = daddy.parent()
+	#if view.CONTROLLER.grouping():
+	#	errorMessage(daddyWidget, "Please turn off grouping in the shot list first")
+	#	return
+	#try:
+	try:
+		entities = [x._sourceData_ for x in view.getItems()]
+		print '\n'.join([e['code'] for e in entities])
+	except KeyError:
+		# hack bang: lots of things can probably cause this
+		errorMessage(daddyWidget, "Please turn off grouping in the shot list first")
+
+	print '-'*80
+	#entities = daddy.entities()
+	#print '\n'.join([e['code'] for e in entities])
+	#return
+
+	seq_id = set([x['sequence_id'] for x in entities])
+	if len(seq_id)>1:
+		errorMessage(daddyWidget, "Currently displayed shots belong to more than one sequence")
+		return
+
+	#num = ['','%i '%len(slected)][len(slected)>1]
+	#s   = ['','s'][len(slected)>1]
+	message = ('<h3>DANGER!</h3>'
+	           'Are you sure you want to rename the shots in sequence %s?<br><br>'
+	           'All shots wil be renumbered and prefixed with the '
+	           'sequence name according to the order they are <i>currently</i>. '
+	           'shown - so make sure you sort correctly them by name, cut point, '
+	           'or any other column first.<br><br>'
+	           'Please, only do this if you fully understand how this works '
+	          ' and know how to fix it if something goes wrong!') % (entities[0]['seqname'])
+	reply = QtGui.QMessageBox.question(daddyWidget, "Careful!", message,
+                                       QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+	                                   QtGui.QMessageBox.Ok)
+	if reply==QtGui.QMessageBox.Cancel:
+		return
+
+	happy = shot_commands.rename_shots(entities, daddyWidget)
+
+	if happy:
+		#QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
+		#                              ('Renamed/renumbered shots.'))
+		daddy.signal__reload_data.emit()
+
+
+ACTION_JACKSONS = {
+    'submit_pushin_crop': {
+        'label':    'Submit Pushin/Crop Jobs',
+        'callback': submit_pushcrop,
+        'icon':     qicons.actions.crop_darkbg},
+    'sm_search_for_comp_versions': {
+        'label':    'Search for Comp Versions',
+        'callback': scan_versions,
+        'icon':     qicons.actions.search},
+}

@@ -33,7 +33,11 @@ del(imp, startup)
 from qshot import Path
 from qshot import sdict
 import qshot.lib.helpers as h
-import pysvn
+try:
+	import pysvn
+except:
+	sys.path.append(r's:\pipeline\external\python\site-packages')
+	import pysvn
 
 class SvnError(BaseException):
 	pass

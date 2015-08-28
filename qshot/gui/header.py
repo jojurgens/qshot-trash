@@ -39,8 +39,8 @@ from qshot import Path
 
 extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = 1
-SHOW_RESTARTBUTT = True
+SHOW_RELOADBUTT = extra_header_shit
+SHOW_RESTARTBUTT = extra_header_shit
 SHOW_DUPE_BUTTON = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = True
@@ -49,8 +49,10 @@ NO_CHROME = False
 NO_CHROME_HOTSPOTS = False
 
 
-class Header(qshot_ui.Ui_MainWindow):
+class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
+	signal_command = QtCore.Signal(str, object)
 	def __init__(self, parent, no_chrome):
+		super(Header, self).__init__(parent)
 		self._parent = parent
 		self = self
 		self.no_chrome = no_chrome
@@ -95,20 +97,27 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_DB_WARNING:
 			self._add_test_db_warning()
 
-		self.loginButton.setup(self._parent) # hacky, should use signals
-		self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
-
+		try:
+			self.loginButton.setup(self._parent) # hacky, should use signals
+			self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
+		except:
+			pass
 		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
-
-
 		self._whatev.fistfuck()
 
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
-		self.noteCountLabel.setup(self._parent)
-		if NOTE_COUNT_THREAD:
-			self.noteCountLabel.noteCountThread.start()
+		try:
+##		for c, w in self.__dict__.items():
+##			if 'pageLinkSep' in c:
+##				w.hide()
+
+			self.noteCountLabel.setup(self._parent)
+			if NOTE_COUNT_THREAD:
+				self.noteCountLabel.noteCountThread.start()
+		except:
+			self.noteCountLabel.setText('?')
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -186,10 +195,10 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
 
-			self.horizontalLayout_3.insertWidget(7, self.loginButton)
+			self.horizontalLayout_3.insertWidget(7, self.login_button)
 			self.horizontalLayout_3.insertWidget(8, self.toolButton)
 			#self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
-			self.button_open_projectdir_2.setMenu(linksMenu(self))
+			self.button_open_projectdir.setMenu(linksMenu(self))
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
@@ -199,11 +208,12 @@ class Header(qshot_ui.Ui_MainWindow):
 			import qshot.apps.qtray.launcher as launcher
 			launcher.buildParentedLauncher(parent, button)
 
-		qtrayIcon = qicons.qvistenIcons.qvistenGreen
-		if 'qshot-dev' in __file__.lower():
-			qtrayIcon = qicons.qvistenIcons.qvistenRed
-		elif '/qshot/' not in __file__:
-			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+##		qtrayIcon = qicons.qvistenIcons.qvistenGreen
+##		if 'qshot-dev' in __file__.lower():
+##			qtrayIcon = qicons.qvistenIcons.qvistenRed
+##		elif '/qshot/' not in __file__:
+##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
@@ -278,6 +288,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.toolMenu = misc.ConfigMenu(self._parent,
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
+		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
 		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
 
@@ -371,12 +382,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _hide_stuff(self):
-		self.pageLink_Home.hide()
-		self.pageLinkSep_Home.hide()
-		self.pageLink_Take.hide()
-		self.pageLinkSep_Take.hide()
-		self.pageLink_Task.hide()
-		self.pageLinkSep_Task.hide()
+		for c in ('pageLink_Home', 'pageLinkSep_Home', 'pageLink_Take', 'pageLinkSep_Take',
+		          'pageLink_Task', 'pageLinkSep_Task'):
+			if c in self.__dict__:
+				self.__dict__[c].hide()
 
 		if qshot.EXECUTABLE in ('hiero', 'nuke'):
 			self.top_navBar_scrollArea.hide()
@@ -387,7 +396,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.pageLinkSep_Movie.hide()
 			self.widget.setMaximumHeight(30)
 			self.previousButton.hide()
-			self.nextButton.hide()
+			self.linkButton.hide()
 			self.menu_frame.hide()
 
 			#self.horizontalLayout_4.addWidget(self.loginButton)
@@ -400,8 +409,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
-		self._whatev.leftLinkButton(self.qshotButton)
-		self.pushButton.hide()
+		#self._whatev.leftLinkButton(self.qshotButton)
+		#self.linkButton.hide()
 
 		#else:
 		#	self.qshotButton.hide()
@@ -411,15 +420,14 @@ class Header(qshot_ui.Ui_MainWindow):
 ##			self.top_navBar_scrollArea.hide()
 ##			self.widget.setMaximumHeight(29)
 
-		if qshot._SESSION['location'] == 'grini':
-			self.pageLink_Overview.hide()
-			self.pageLinkSep_Overview.hide()
-			self.pageLink_MyTasks.hide()
-			self.pageLinkSep_Task_2.hide()
-			self.pageLinkSep_Pages.hide()
-			self.pageLink_Pages.hide()
-			self.pageLink_Version.hide()
-			self.pageLinkSep_Version.hide()
+##		if qshot.LOCATION == 'grini':
+##			self.pageLink_Overview.hide()
+##			self.pageLinkSep_Overview.hide()
+##			self.pageLink_MyTasks.hide()
+##			self.pageLinkSep_Pages.hide()
+##			self.pageLink_Pages.hide()
+##			self.pageLink_Version.hide()
+##			self.pageLinkSep_Version.hide()
 
 
 	def _set_stylesheet(self):
@@ -430,20 +438,25 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_buttons_stylesheet(self):
-		for k, v in self.__dict__.items():
-			if k.startswith('pageLink_'):
-				button = getattr(self, k)
-				if isinstance(button.parent(), QtGui.QFrame):
-					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
-				else:
-					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
-		if not getattr(QtGui.QApplication.instance(), 'dark', True):
-			for k, v in self.__dict__.items():
-				if k.startswith('pageLink_'):
-					button = getattr(self, k)
-					#button.setPalette(palette)
-					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+		self.subTopBar_scrollArea.setStyleSheet(
+		    CONFIG.look['stylesheets']['subheader_buttons'])
+		for k, widget in self.__dict__.items():
+			if isinstance(widget, QtGui.QPushButton)\
+			   and widget.whatsThis() == 'top':
+				widget.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+##			if k.startswith('pageLink_'):
+##				button = getattr(self, k)
+##				if isinstance(button.parent(), QtGui.QFrame):
+##					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
+##				else:
+##					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+##
+##		if not getattr(QtGui.QApplication.instance(), 'dark', True):
+##			for k, v in self.__dict__.items():
+##				if k.startswith('pageLink_'):
+##					button = getattr(self, k)
+##					#button.setPalette(palette)
+##					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
 
 
 	def _adjust_button_widths(self):
@@ -731,9 +744,9 @@ class _HeaderButtons(object):
 		self._mainWindow = header._parent
 
 		self._buttons = {}
-		for pageType in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
-		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take', 'Movie'):
+		import qshot.gui.main_pages as mp
+		mp.PageManager.pages.keys()
+		for pageType in mp.PageManager.pages.keys():
 			button = getattr(header, 'pageLink_'+pageType, None)
 			if button:
 				self._buttons[pageType] = button

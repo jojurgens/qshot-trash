@@ -21,6 +21,7 @@ class Config(DictMixin):
 	    'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
 	    'fontSize': None,
+	    'panelFontSize': {},
 	    #'fast_load': True,
 	    'widgets': {},
 	    'main_window': {
@@ -28,6 +29,7 @@ class Config(DictMixin):
 	        'state': None
 	        },
 	    'playback': {
+	        'play_with':       'rv',
 	        'fullscreen':      False,
 	        'quicktime_in_rv': True,
 	        'session_beta':    True,
@@ -108,7 +110,7 @@ class Config(DictMixin):
 				settings[k] = qsettings.value(k)
 			except:
 				pass # Hiero fail
-
+		# GODAMN gui crashes in WingIde, and NOT standalone.
 		# Gui crash in WingIde - bunch of code existed here for fixing; look in the
 		# git history 2014-10-05
 
@@ -118,6 +120,7 @@ class Config(DictMixin):
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
+
 
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine

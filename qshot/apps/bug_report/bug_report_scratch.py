@@ -78,7 +78,7 @@ if 1:
 
 		self.setCursor(QtCore.Qt.BusyCursor)
 		note = api_note.create(
-		                subject = 'qShot: ' + what,
+		                subject = 'Qshot: ' + what,
 		                content = '\n'.join(text),
 		                data = '\n'.join(data),
 		                author = qshot.LoggedInUser.name.capitalize(),

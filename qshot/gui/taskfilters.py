@@ -182,7 +182,6 @@ class TaskFilters(QtGui.QWidget):
 	    }
 		if SHOW_COMBO_COMPARISION:
 			guishit['clause_operator'] = clause_operator,
-		shit = guishit['clauses']
 
 		conditions = []
 		for step, row in self.rows.items():
@@ -190,11 +189,11 @@ class TaskFilters(QtGui.QWidget):
 			ass = row.artist_combo.get_value()
 			status = row.status_combo.getCheckedData(key='code')
 			status_operator = [clause_operator, 'is_not'][row.is_not is True]
-			shit.append({'step': step,
-		                 'user': ass,
-		                 'status': status,
-		                 'operator': status_operator,
-		                 'enabled': True})
+			guishit['clauses'].append({'step': str(step),
+			                           'user': ass,
+			                           'status': status,
+			                           'operator': status_operator,
+			                           'enabled': True})
 			if ass:
 				condition.append(['task_assignees', 'is', [ass]])
 
@@ -242,13 +241,7 @@ class TaskFilters(QtGui.QWidget):
 	def saveSettings(self): # TaskFilters
 		settings = self.getCondition(newStyleBitch=True)
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		try:
-			qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
-		except:
-			# this fails if Qt StanardItem something is set on step object
-			bang = self.getCondition(newStyleBitch=True)['gui']['clauses'][0]['step'].__dict__
-			sidebar = self.parent()
-			xsettings = self.getCondition(newStyleBitch=True)
+		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
 	@qshot.catch_errors2
 	def applySettings(self, settings=None): # TaskFilters
@@ -324,6 +317,7 @@ class TaskFilterRow(QtGui.QWidget):
 		# step icon
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
+		#if self.step.lower() not in ('pedri_build','qvisten_build'):
 
 		img = qshot.config_tasks.get_step_icon(self.step).getQPixmap()
 		self.icon.setPixmap(self.step.icon.QPixmap)
@@ -334,7 +328,13 @@ class TaskFilterRow(QtGui.QWidget):
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:
-			self.label.setText('%s  '% self.step.name)
+			if self.step.lower()=='qvisten_build':
+				self.label.setText('Q Build')
+			elif self.step.lower()=='pedri_build':
+				self.label.setText('P Build')
+			else:			
+				#self.label.setText('%s  '% self.step.capitalize().replace('_',' '))
+				self.label.setText('%s  '% self.step.name)
 
 		self.label.setFixedSize(48, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)

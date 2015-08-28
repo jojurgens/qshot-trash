@@ -16,10 +16,10 @@ from qshot.qt import QtGui as QtGui
 from qshot.apps.qtray.stuff import *
 import qshot.icons2 as qicons
 
-if qshot._SESSION['location'] == 'grini':
-	import qshot.apps.qtray.launcher_solan as launcher
-else:
-	import qshot.apps.qtray.launcher as launcher
+if qshot.LOCATION == 'grini':
+##	import qshot.apps.qtray.launcher_solan as launcher
+##else:
+import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
 
@@ -247,12 +247,12 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 	def loadLauncher(self, show=True):
 		if not self.launcher:
-			if qshot._SESSION['location'] == 'grini':
-				import qshot.apps.qtray.launcher_solan as launcher
-				self.launcher = launcher.QLaunch()
-			else:
-				import qshot.apps.qtray.launcher as launcher
-				self.launcher = launcher.QLaunch()
+			if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
+##				import qshot.apps.qtray.launcher_solan as launcher
+##				self.launcher = launcher.QLaunch()
+##			else:
+			import qshot.apps.qtray.launcher as launcher
+			self.launcher = launcher.QLaunch()
 		if show:
 			if self.launcher.isVisible():
 				self.launcher.hide()

@@ -76,7 +76,7 @@ def qshotDrop(mimedata):
 	if 1:
 		if mimedata.startswith('qshot'):
 			print '\n', '-'*80
-			print 'Received drop from qShot:'
+			print 'Received drop from Qshot:'
 			print mimedata
 			x, entity_type, operation, args, entries = mimedata.split('|')
 			entries = eval(entries)
@@ -128,13 +128,13 @@ def qshotDrop(mimedata):
 				message = '%i error%s ocurred:\n%s'\
 				 % (len(errors), ('','s')[len(errors)>1],
 				 '\n'.join(errors))
-				p.confirmDialog(t='qShot Drag Drop Errors', m=message)
+				p.confirmDialog(t='Qshot Drag Drop Errors', m=message)
 			return 1
 	"""except Exception as err:
 		try:
-			print 'qShot drop error: %s - %s' % (err._class__.__name__, err)
+			print 'Qshot drop error: %s - %s' % (err._class__.__name__, err)
 		except:
-			print 'qShot drop error' # in case of unicode shit
+			print 'Qshot drop error' # in case of unicode shit
 	"""
 	return 0
 
@@ -166,6 +166,6 @@ if __name__=='__main__':
 		qshotDrop(testdata)
 
 		testdata2 = ("qshot_drag|Asset|reference|"
-		             "[{'path': u'xxx', 'error': 'No master file has been registered in qShot for asset bobby_banana',"
+		             "[{'path': u'xxx', 'error': 'No master file has been registered in Qshot for asset bobby_banana',"
 		             "'namespace': u'xxx', 'entity_type': 'Asset'}]")
 		qshotDrop(testdata2)

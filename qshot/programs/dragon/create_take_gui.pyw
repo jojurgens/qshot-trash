@@ -71,7 +71,7 @@ CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
 import qshot.config_tasks as config_tasks
-from qshot.ui.create_take_ui import Ui_MainWindow
+from qshot.ui.sm.create_take_ui import Ui_MainWindow
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
@@ -925,11 +925,11 @@ class Form(QtCore.QObject, details._FormBase):
 				  'camera_assistant', 'lens', 'camera', 'aperture',
 				  'shutter', 'iso', 'comment'):
 			print k,
-			self.set_widget_value2(k, take[k], True)
-		self.set_widget_value2('take_id', take['id'])
+			self.set_widget_value_qtake(k, take[k], True)
+		self.set_widget_value_qtake('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
-##		self.set_widget_value2('length', longest_length)
+##		self.set_widget_value_qtake('length', longest_length)
 ##		self.gui.f_status.setValue(take['status'])
 
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
@@ -1216,7 +1216,7 @@ class AngryBobby(QtGui.QDialog):
 
 
 def show_cuts(parent, shotname):
-	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
+	page_config = {'app_id': ('qScripts', 'Qshot_2.2.3'),
 		           'config_global': {},
 		           'project': {u'code': u'solan2',
 		                       u'id': 409,
