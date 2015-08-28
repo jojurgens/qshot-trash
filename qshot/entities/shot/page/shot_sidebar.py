@@ -456,6 +456,11 @@ class Box_FilterRows(sidebar_box2.Box):
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+code, comboWidget)
 
+		pname = self.parent().config_page['projectname']
+		if pname=='hakkebakke' and code != 'time_of_day':
+			comboWidget.setDisabled(True)
+
+
 
 	@qshot.catch_errors
 	def save_settings(self):
@@ -593,7 +598,7 @@ class Box_SolanMisc(Box_FilterRows):
 
 		# Misc search combos
 		for entry in self.entries():
-			self._buildComboWidget(*entry)
+			self._buildComboWidget(*entry)	
 
 	def entries(self):
 		entries =  [
@@ -601,8 +606,7 @@ class Box_SolanMisc(Box_FilterRows):
 		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS_ONLY],
 		    ['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
 		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS],
-		    ['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY],
-		    ['splitscreen',    'Splitscreen', ['is','is_not'],             ['Tv Split','Extra Shot']]]
+		    ['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return self._add_any_none_to_entries(entries)
 
 	def get_filters(self, called_from='?'):

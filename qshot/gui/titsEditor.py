@@ -106,6 +106,42 @@ def menu_clear_assets(menu):
 
 
 
+
+def shotPanel_copy_assets(shotPanel):
+	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
+	qg.QApplication.clipboard().setText(','.join(assetcodes))
+
+
+def shotPanel_paste_assets(shotPanel):
+	assets = qg.QApplication.clipboard().text().split(',')
+	for shot in menu.selectedEntities():
+		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
+		assets_on_shot.extend(assets)
+		assets_on_shot = list(sorted(assets_on_shot))
+		save(menu.parent().topLevelWidget().current_page(), 
+			project_id = shot['project_id'], 
+			shot_id = shot['id'],
+			assets = assets_on_shot,
+			auto_create = False,
+		    commit = False)
+	from qshot.sql.model import Asset 
+	Asset.commit()
+
+def shotPanel_clear_assets(shotPanel):	
+	reply = qg.QMessageBox.question(menu, "Remove assets from shot", 
+	                                'Do you want to remove puppets, set and prop from the selected shots?',
+	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+	                                qg.QMessageBox.Ok)
+	if reply==qg.QMessageBox.Ok:
+		shot_ids = [x['id'] for x in menu.selectedEntities()]
+		shots = m.Shot.find(m.Shot.id.in_(shot_ids))	
+		for s in shots:
+			s.assets = []
+		m.Shot.commit()
+		menu.parent().topLevelWidget().current_page().GRID.reload()
+
+
+
 # ------------------------------------------------------------------------------
 # QGRID ENTITIES CELL (uses tagEditor)
 

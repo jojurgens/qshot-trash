@@ -396,15 +396,19 @@ def get_paths(projectname,
 	return paths
 
 def _find_movie(moviepath):
+	#if retry > 10:
+	#	raise Exception('goddamn')
 	moviepath = Path(moviepath)
 	name = moviepath.stem
+	movies = Path(moviepath).parent.movies()
 	for f in Path(moviepath).parent.movies():
 		if f.stem.startswith(name):
 			return f
+	#return _find_movie(moviepath.replace('animatic1','amimatic'), retry+1)
 
 if __name__=='__main__':
-	project = Project.find_one(Project.code=='hakkebakke')
-	importer = ImportSequence(project, 'q017.0',
+	project = Project.find_one(Project.code=='solan2')
+	importer = ImportSequence(project, 'q304.0',
 	                          animatic_version = 1,
 	                          edit_version = 1)
 	importer.main(move_to_shotfolders=False,
