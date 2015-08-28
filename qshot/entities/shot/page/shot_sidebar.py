@@ -598,12 +598,16 @@ class Box_SolanMisc(Box_FilterRows):
 
 		# Misc search combos
 		for entry in self.entries():
-			self._buildComboWidget(*entry)	
+			self._buildComboWidget(*entry)
 
 	def entries(self):
+		if hasattr(self.dconfig, 'PUPPETS_ONLY'):
+			puppets = self.dconfig.PUPPETS_ONLY
+		else:
+			puppets = self.dconfig.PUPPETS
 		entries =  [
 		    ['location',       'Set',         ['is','is_not'],             self.dconfig.SETS],
-		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS_ONLY],
+		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], puppets],
 		    ['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
 		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS],
 		    ['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]

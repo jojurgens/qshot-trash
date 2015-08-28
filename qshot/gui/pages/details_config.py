@@ -173,37 +173,21 @@ def get_assets(projectname):
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 
+def get_puppets(projectname, assets=None):
+	if projectname and not assets:
+		assets = get_assets(projectname)
+	return [x['code'] for x in assets if x['type'].lower()=='char']
+
+def get_props(projectname, assets=None):
+	if projectname and not assets:
+		assets = get_assets(projectname)
+	return [x['code'] for x in assets if 'prop' in x['type'].lower()]
 
 def get_sets(projectname, assets=None):
-	if projectname:
+	if projectname and not assets:
 		assets = get_assets(projectname)
 	return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
 
-
-
-PUPPETS = []
-PUPPETS_ONLY = []
-CHEESE = []
-PROPS = []
-
-NOTE = '''Dept: Anim
-Dept: Art
-Dept: Cam
-Dept: Director
-Dept: Editorial
-Dept: Puppet
-Type: Anim test
-Type: Other test
-Type: Build
-Type: Redesign
-Type: Redraw
-Type: Edit
-Type: Meeting
-Type: Question
-'''.split('\n')
-
-
-LUT = ['Interior', 'Exterior', 'Night']
 
 def get_mattepaints(projectname):
 	query = ("SELECT sm_mattepaint FROM shot WHERE projectname = '%s'"
@@ -211,6 +195,7 @@ def get_mattepaints(projectname):
 		                      % projectname)
 	return [x['sm_mattepaint'] for x in sqh.execute(query) if x['sm_mattepaint']]
 
+LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''
 crane
 dolly
