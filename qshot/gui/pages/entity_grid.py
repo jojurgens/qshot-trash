@@ -200,7 +200,7 @@ class Grid(entity_grid_inject.GridInject):
 			print '$edit: _on_data_edited 8'
 
 
-	def _after_data_changed(self, colname, value, changed_records):
+	def _after_data_changed(self, colname, value, changed_records, highlight=False):
 		'''Called by _on_data_edited, set_task_value,
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
@@ -212,7 +212,7 @@ class Grid(entity_grid_inject.GridInject):
 		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
-			self.inject_update_records(colname, changed_records)
+			self.inject_update_records(colname, changed_records, highlight=highlight)
 		self._emit_layoutChanged()
 
 

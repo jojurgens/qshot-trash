@@ -401,7 +401,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		##	def _emitValueChanged(self, *x):
 		##		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
-import qshot.gui.tagEditor 
+import qshot.gui.tagEditor
 class TagWidget(qshot.gui.tagEditor.Editor):
 	pass
 ##	"""Used by Qgrid"""
@@ -679,10 +679,16 @@ class ShotGroup(object):
 			current_entity__shotgroup_id = form.DADDY.current_entity['shotgroup_id']
 			if current_entity__shotgroup_id:
 				sidebar = form.DADDY.DADDY.sidebar
-				sidebar.custom_search_checkbox.setVisible(True)
-				sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-				sidebar.custom_search_checkbox.setChecked(True)
-				sidebar.accordion_widget.setEnabled(False)
+				try:
+					sidebar.customSearch.checkBox.setVisible(True)
+					sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+					sidebar.customSearch.checkBox.setChecked(True)
+					sidebar.accordion_widget.setEnabled(False)
+				except:
+					# 2.5/3.0 difference
+					sidebar.custom_search_checkbox.setVisible(True)
+					sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+					sidebar.custom_search_checkbox.setChecked(True)
 				sidebar._emit_filters_changed()
 			else:
 				#form.show_message(['Selected shot dfoes not belong to any groups'])
@@ -717,14 +723,14 @@ class ShotGroup(object):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
 		and details grid. This is clumsy - should just inject"""
 		form = self.form
-		form.DADDY.GRID.reload()
+		form.DADDY.GRID.LOADER.reload()
 		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
 			      if e['id'] == form.DADDY.current_entity['id']]
 		if entity:
 			form.DADDY.set_entity(entity[0], force=True)
 
 def AssetContextMenu(*args, **kwargs):
-	# circular import issue 2015-08-13
+	# circular import issue 2015-08-13 - Qshot 3.0 only
 	import qshot.gui.menus
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
 
@@ -744,7 +750,7 @@ def AssetContextMenu(*args, **kwargs):
 				#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
 				for entry in self.pconfig.SETS:
 					callback = lambda x, value=entry:\
-						self.save_MULTI_SHITBANG('location', value)
+				        self.save_MULTI_SHITBANG('location', value)
 					self.makeAction(entry, callback)
 
 		##	elif code in ('sm_prop_anim', 'sm_prop_special'):
@@ -754,31 +760,31 @@ def AssetContextMenu(*args, **kwargs):
 			if code =='time_of_day':
 				for entry in self.pconfig.TIME_OF_DAY:
 					callback = lambda x, value=entry: \
-						self.save_MULTI_SHITBANG('time_of_day', value)
+				        self.save_MULTI_SHITBANG('time_of_day', value)
 					self.makeAction(entry, callback)
 
 			if code =='lut':# 2.37 pushCrop
 				LUT = ['Interior', 'Exterior', 'Night']
 				for entry in LUT:
 					callback = lambda x, value=entry: \
-						self.save_MULTI_SHITBANG('lut', value)
+				        self.save_MULTI_SHITBANG('lut', value)
 					self.makeAction(entry, callback)
 
 			if code =='sm_breakdown_status':
 				for value in qshot.KNUTSEN_FIX_SHOT:
 					callback = lambda x, value=value: \
-						self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+				        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
 					self.makeAction(value, callback)
 
 			if code =='sm_mattepaint':
 				for entry in self.pconfig.MATTEPAINT:
 					callback = lambda x, value=entry: \
-						self.save_MULTI_SHITBANG('sm_mattepaint', value)
+				        self.save_MULTI_SHITBANG('sm_mattepaint', value)
 					self.makeAction(entry, callback)
 
 			self.addSeparator()
 			self.makeAction('Clear', callback = \
-				            lambda *x: self.save_MULTI_SHITBANG(code, None))
+		                    lambda *x: self.save_MULTI_SHITBANG(code, None))
 			self.addSeparator()
 
 		def add_items_first(self):
@@ -789,8 +795,8 @@ def AssetContextMenu(*args, **kwargs):
 		def save_MULTI_SHITBANG(self, colname, value):
 			ids = [x.sourcedata['id'] for x in self.selected]
 			self.signal_command.emit('save_multiple', {'colname':colname,
-				                                       'ids':ids,
-				                                       'value':value})
+			                                           'ids':ids,
+			                                           'value':value})
 	return AssetContextMenuClass(*args, **kwargs)
 
 
@@ -801,7 +807,7 @@ class EditMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
-		
+
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
