@@ -359,6 +359,53 @@ QPushButton::menu-indicator {
                    </property>
                   </widget>
                  </item>
+                 <item>
+                  <widget class="QPushButton" name="button_edit">
+                   <property name="minimumSize">
+                    <size>
+                     <width>60</width>
+                     <height>30</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>80</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+	font-size: 8pt;
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Edit</string>
+                   </property>
+                  </widget>
+                 </item>
                 </layout>
                </widget>
               </item>
@@ -999,12 +1046,13 @@ QPushButton::menu-indicator {
                         <widget class="QLabel" name="label_8">
                          <property name="font">
                           <font>
+                           <pointsize>9</pointsize>
                            <weight>75</weight>
                            <bold>true</bold>
                           </font>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">font-size=8</string>
+                          <string notr="true">font-size:9pt; font-weight:bold</string>
                          </property>
                          <property name="text">
                           <string>Notes/Tags</string>
@@ -1112,10 +1160,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="label_2">
                              <property name="font">
                               <font>
-                               <pointsize>8</pointsize>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Animation</string>
@@ -1519,9 +1570,13 @@ p, li { white-space: pre-wrap; }
                           <widget class="QLabel" name="focalLengthLabel_36">
                            <property name="font">
                             <font>
+                             <pointsize>9</pointsize>
                              <weight>75</weight>
                              <bold>true</bold>
                             </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
                            </property>
                            <property name="text">
                             <string>Rig</string>
@@ -1654,9 +1709,13 @@ p, li { white-space: pre-wrap; }
                                </property>
                                <property name="font">
                                 <font>
+                                 <pointsize>9</pointsize>
                                  <weight>75</weight>
                                  <bold>true</bold>
                                 </font>
+                               </property>
+                               <property name="styleSheet">
+                                <string notr="true">font-size:9pt; font-weight:bold</string>
                                </property>
                                <property name="text">
                                 <string>Set</string>
@@ -1759,9 +1818,13 @@ p, li { white-space: pre-wrap; }
                               <widget class="QLabel" name="label_9">
                                <property name="font">
                                 <font>
+                                 <pointsize>9</pointsize>
                                  <weight>75</weight>
                                  <bold>true</bold>
                                 </font>
+                               </property>
+                               <property name="styleSheet">
+                                <string notr="true">font-size:9pt; font-weight:bold</string>
                                </property>
                                <property name="text">
                                 <string>Props</string>
@@ -1989,9 +2052,13 @@ p, li { white-space: pre-wrap; }
                            </property>
                            <property name="font">
                             <font>
+                             <pointsize>9</pointsize>
                              <weight>75</weight>
                              <bold>true</bold>
                             </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
                            </property>
                            <property name="text">
                             <string>Same</string>
@@ -2129,9 +2196,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="label_15">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Camera/Light</string>
@@ -2172,9 +2243,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="focalLengthLabel_4">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Time of day</string>
@@ -2255,9 +2330,13 @@ p, li { white-space: pre-wrap; }
                             <widget class="QLabel" name="label_10">
                              <property name="font">
                               <font>
+                               <pointsize>9</pointsize>
                                <weight>75</weight>
                                <bold>true</bold>
                               </font>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">font-size:9pt; font-weight:bold</string>
                              </property>
                              <property name="text">
                               <string>Camera Move</string>
