@@ -1007,6 +1007,7 @@ class ViewBase(DragDropMixin):
 
 		# use first visible column, or we won't be able to get the visualRect
 		columns = self.columns()
+		visible = []
 		if not columns:
 			return []
 		visibleRows = columns.getVisible()
@@ -1016,7 +1017,6 @@ class ViewBase(DragDropMixin):
 		for rowNum in range(self.model().rowCount()):
 			index = self.model().index(rowNum, colNum)
 			visualRect = self.visualRect(index)
-			visible = []
 
 			if visualRect.y() >= 0: # y is below 0 if it's above visible area
 				# check if row is inside

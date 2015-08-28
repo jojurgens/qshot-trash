@@ -106,8 +106,12 @@ def do_shot(s):
 	               for x in s.keys() if x.startswith('vfx')])
 	takes = [t['description'].strip() for t in s['takes'] if t['description']]
 
-	length = '%s fr - %s sec' % (s['cut_duration'],
-	                             round(s['cut_duration']/24.0, 1))
+	if s['cut_duration']:
+		length = '%s fr - %s sec' % (s['cut_duration'],
+		                             round(s['cut_duration']/24.0, 1))
+	else:
+		length = '? fr - ? sec'
+
 	if s['_thumbnail']=='deferred':
 		thumb = ''
 	else:
@@ -130,31 +134,60 @@ def do_shot(s):
 			s[k] = ''
 	if not s['code'][-1].isdigit():
 		s['code'] = s['code'][0:-3]+s['code'][-1]
+	
 	shot = {
-	    'code':    s['code'].replace('_',' '),
-	    'title':   s['title'],
-	    'length':  length,
-	    'puppets': _puppets(s['assets']),
-	    'props':   s['sm_prop_anim'],
-	    'take_lines':'<br>'.join(takes),
-	    'takes':   s['takes'],
-	    'rig':     s['sm_rig'].replace('\n','<br>'),
-	    'set':     s['location'] or '&nbsp',
-	    's':       s['shortname'] or '&nbsp',
-	    'shortname': s['shortname'],
-	    'tod':     s['time_of_day'] or '&nbsp',
-	    'moco':    s['sm_moco'] or '&nbsp',
-	    'dl': ('','Dlg')[has_dialogue],
-	    'fx': ('','Vfx')[has_vfx],
-	    'group':   '&nbsp',#s['shotgroup_name'],
+        'code':    s['code'].replace('_',' '),
+        'title':   s['title'],
+        'length':  length,
+        'puppets': _puppets(s['assets']),
+        'props':   s['sm_prop_anim'],
+        'take_lines':'<br>'.join(takes),
+        'takes':   s['takes'],
+        'rig':     s['sm_rig'].replace('\n','<br>'),
+        'set':     s['location'] or '&nbsp',
+        's':       s['shortname'] or '&nbsp',
+        'shortname': s['shortname'],
+        'tod':     s['time_of_day'] or '&nbsp',
+        'moco':    s['sm_moco'] or '&nbsp',
+        'dl': ('','Dlg')[has_dialogue],
+        'fx': ('','Vfx')[has_vfx],
+        'group':   '&nbsp',#s['shotgroup_name'],
 
-	    'thumbnail': thumb,
-	    'printed':  datetime.datetime.now().strftime('%b %d'),
+        'thumbnail': thumb,
+        'printed':  datetime.datetime.now().strftime('%b %d'),
 
-	    'set_color': SET_COLORS.get(s['location'], ''),
-	    'shortname_color': shortname_color,
-	    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
-	}
+        'set_color': SET_COLORS.get(s['location'], ''),
+        'shortname_color': shortname_color,
+        'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
+    }
+
+	if s['code'] == 'q666.6_s667.0':
+		shot = {
+		    'code':    'shot name',
+		    'title':   'title',
+		    'length':  'length',
+		    'puppets': 'puppets',
+		    'props':   'props_anim',
+		    'take_lines':'extra layers',
+		    'takes':   s['takes'],
+		    'rig':     'rig',
+		    'set':     'set',
+		    's':       '',
+		    'shortname': '',
+		    'tod':     'time_of_day',
+		    'moco':    'moco',
+		    'dl': 'dialogue',
+		    'fx': 'Vfx',
+		    'group':   '&nbsp',#s['shotgroup_name'],
+	
+		    'thumbnail': thumb,
+		    'printed':  datetime.datetime.now().strftime('%b %d'),
+	
+		    'set_color': SET_COLORS.get(s['location'], ''),
+		    'shortname_color': shortname_color,
+		    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
+		}
+
 	for k,v in shot.items():
 		if v is None:
 			shot[k] = '&nbsp'
