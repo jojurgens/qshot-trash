@@ -275,11 +275,13 @@ class DragDropMixin(QtCore.QObject):
 					view_drag_drop.dragFile('Shot', dragOptions['Shot'], slected, mimeData)
 					DRAG_ACTION = Qt.CopyAction
 
-			elif sourcedata['entity_type'] == 'Version':
+			elif sourcedata['entity_type'] in ('Take', 'Version'):
 				if dragOptions['Shot']=='nukeReadNode':
-					view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
+					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
+					                            sourcedata, mimeData)
 				else:
-					view_drag_drop.dragFile('Version', sourcedata, mimeData)
+					view_drag_drop.dragFile(sourcedata['entity_type'], 
+					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
