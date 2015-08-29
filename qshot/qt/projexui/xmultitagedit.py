@@ -56,6 +56,8 @@ class XMultiTagItem(QListWidgetItem):
 
     def __init__( self, text, parent ):
         super(XMultiTagItem, self).__init__(text)
+        self._parent = parent
+        self._globalConfig = parent.topLevelWidget().config_global
 
         # set default properties
         self.setText(text)
@@ -73,8 +75,12 @@ class XMultiTagItem(QListWidgetItem):
         :param      text | <str>
         """
         super(XMultiTagItem, self).setText(text)
+        font = self.font()
+        # cheap hack to compensate for global fontSize. Doesnt work too well
+        if self._globalConfig.fontSize:
+            font.setPointSize(self._globalConfig.fontSize)
 
-        metrics = QFontMetrics(self.font())
+        metrics = QFontMetrics(font)
 
         hint = QSize(metrics.width(text) + SIZEHINT, 18)
         self.setSizeHint(hint)
