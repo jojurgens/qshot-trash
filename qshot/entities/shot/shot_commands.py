@@ -161,3 +161,4 @@ def set_sequence_prefix(shots):
 		newname = s.sequence.code + s.code[6:]
 		s.code = newname
 	s.commit()
+

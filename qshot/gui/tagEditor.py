@@ -81,8 +81,10 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
 	def setupCopyPaste(self, copyButton, pasteButton):
-		copyButton.clicked.connect(lambda *x: self.copy())
-		pasteButton.clicked.connect(lambda *x: self.paste())
+		if copyButton:
+			copyButton.clicked.connect(lambda *x: self.copy())
+		if pasteButton:
+			pasteButton.clicked.connect(lambda *x: self.paste())
 
 	"""
 	def focusOutEvent(self, event):
