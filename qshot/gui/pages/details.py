@@ -16,6 +16,7 @@ import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
+import qshot.entities.shot.page.shot_actions as shat
 import qshot.ui.sm.shot_form_ui as shot_form_ui
 
 
@@ -421,6 +422,15 @@ class Details(QtGui.QWidget):
 			self._current_quicktime = None
 		self.current_entity = None
 		self.form.clear()
+
+	def reloadPanels(self):
+		# Clear current_entity, so that when set_entity() is called, it will
+		# reload the gui for current entity
+		self.current_entity = None
+
+		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
+		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
+		
 	# --------------------------------------------------------------------------
 
 	def __set_values(): pass
@@ -564,6 +574,8 @@ class Details(QtGui.QWidget):
 		else:
 			self
 
+	def controller(self):
+		return self.GRID.CONTROLLER
 
 	def wheelEvent(self, event):
 		import qshot.gui.pages.details_scratch as scratch
@@ -1072,8 +1084,18 @@ class Form(_FormBase):
 
 
 	def _connect_copyPasteButtons(self):
-		self.gui.f_sm_prop_anim.setupCopyPaste(self.gui.prop_copy,self.gui.prop_paste)
-		self.gui.f_sm_puppet.setupCopyPaste(self.gui.puppet_copy,self.gui.puppet_paste)
+		contr = self.DADDY.controller()
+		self.gui.prop_copy.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
+		self.gui.prop_paste.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_prop'))
+
+		self.gui.puppet_copy.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
+		self.gui.puppet_paste.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_char'))
+
+
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
