@@ -401,7 +401,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		##	def _emitValueChanged(self, *x):
 		##		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
-import qshot.gui.tagEditor 
+import qshot.gui.tagEditor
 class TagWidget(qshot.gui.tagEditor.Editor):
 	pass
 ##	"""Used by Qgrid"""
@@ -807,21 +807,61 @@ class EditMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
-		
+
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
-		qth.makeAction(self, 'Copy Assets',   lambda x: self.command.emit('copy_assets'), copyIcon)
-		qth.makeAction(self, 'Paste Assets',  lambda x: self.command.emit('paste_assets'), pasteIcon)
+		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
+		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Paste Puppets', lambda x: self.command.emit('paste_char'), pasteIcon)
-		qth.makeAction(self, 'Paste Set',     lambda x: self.command.emit('paste_set'), pasteIcon)
-		qth.makeAction(self, 'Paste Props',   lambda x: self.command.emit('paste_prop'), pasteIcon)
+		qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
+		qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
+		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Clear Assets',  lambda x: self.command.emit('clear_assets'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 
 	def command(self, what):
-		self
+		import qshot.gui.titsEditor as tits
+		slected = self.parent().GRID.CONTROLLER.selectedData()
+		projectname = self.parent().projectname
+		window = self.parent().topLevelWidget()
+		pasteBuffer = window.pasteBuffer
+		pasteBuffer.setdefault(projectname, {})
+		pasteBuffer[projectname].setdefault('Shot', {})
+		pasteBuffer = pasteBuffer[projectname]['Shot']
+
+		if what == 'copy_assets':
+			assets = []
+			if 'assets' not in slected[0]:
+				QtGui.QMessageBox.information(self, 'Error',
+				                              'No assets have been assigned to selected shot',
+				                              QtGui.QMessageBox.Ok)
+				return
+			for x in slected[0]['assets']:
+				assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
+			pasteBuffer['assets'] = assets
+			print window.pasteBuffer
+
+		elif what == 'paste_assets':
+			paste_assets = dict((x['id'],x) for x in pasteBuffer[projectname]['Shot'].get('assets')]
+
+			for shot in menu.selectedEntities():
+				assets_on_shot = [x for x in shot.get('assets', [])
+				                  if x['id'] not in paste_assets]
+				assets_on_shot.extend(paste_assets.values())
+
+				save(menu.parent().topLevelWidget().current_page(),
+				     project_id = shot['project_id'],
+				     shot_id = shot['id'],
+				     assets = assets_on_shot,
+				     auto_create = False,
+				     commit = False)
+			from qshot.sql.model import Asset
+			Asset.commit()
+
+
+
+
 
 ##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
 ##		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))
