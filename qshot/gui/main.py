@@ -521,7 +521,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
 		    #('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
+		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
 		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
