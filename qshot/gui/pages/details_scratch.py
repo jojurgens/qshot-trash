@@ -26,6 +26,7 @@ import qshot.ui.icons_gui.gui_qrc
 
 
 def _after_grid_selection_changed(self, view, rows):
+	LOG('')
 	if not rows:
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
@@ -67,9 +68,10 @@ def _after_grid_selection_changed(self, view, rows):
 		self.tab_details.set_entity(rows[0].sourcedata)
 
 def setValue_assetBoxes(self, assets):
+	LOG('')
 	piise = assets
 	assets_by_type = {'char':[], 'prop': [], 'set':[]}
-	for x in assets:	
+	for x in assets:
 		asstype = x['type'].lower()
 		if 'prop' in asstype:
 			asstype = 'prop'
@@ -85,6 +87,7 @@ def setValue_assetBoxes(self, assets):
 
 
 def load_shitbang(self, data):
+	LOG('')
 	raise Exception('load_shitbang')
 	if not self.isVisible():
 		return
@@ -108,6 +111,7 @@ def load_shitbang(self, data):
 		self.page.clear()
 
 def save_assets(self, widget, key, value):
+	LOG('')
 	import qshot.gui.titsEditor as tits
 
 	# Need to pass all assets to save function, so gather'em up
@@ -140,6 +144,7 @@ def save_assets(self, widget, key, value):
 	_tagEditor_setFocus(widget)
 
 def _tagEditor_setFocus(widget):
+	LOG('')
 	if hasattr(widget, 'createItem'):
 		editItem = widget.createItem()
 		if editItem:
@@ -196,29 +201,39 @@ def save(self, widget, key, value):
 	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
 		cnf.MATTEPAINT.append(value)
 
-
 	# update sidebar filters tag combo
 	if key=='tagstr':
-		import qshot.api.cache as api_cache
-		project_id = self.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
-		new_tags = [x for x in value.split(' ') if x]
+		_refresh_tags_after_save(self, value)
 
-		if any([x not in tags for x in new_tags]) or not new_tags:
-			tags = api_cache.Tags.get('Shot', project_id, refresh=True)
-			#cnf.TAGS.append(value)
-			#cnf.TAGS = sorted(set(cnf.TAGS))
-			combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
-			combo.blockSignals(True)
-			combo.clear()
-			combo.addItem('')
-			for tag in tags:
-				combo.addItem(tag)
-			combo.blockSignals(False)
+def _refresh_tags_after_save(self, value):
+	LOG('')
+	import qshot.api.cache as api_cache
+	project_id = self.config_page['project']['id']
+	tags = api_cache.Tags.get('Shot', project_id)
+	saved_tags = [x for x in value.split('#') if x]
+
+	if any([x not in tags for x in saved_tags]) or not saved_tags:
+		# fetch tags from database
+		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
+
+		# add tags to filterBox combo
+		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+		combo.blockSignals(True)
+		combo.clear()
+		combo.addItem('')
+		for tag in tags:
+			combo.addItem(tag)
+		combo.blockSignals(False)
+
+		# reset completer
+		self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+
+
 
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):
+	LOG('')
 	data = []
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
@@ -327,6 +342,7 @@ def Form__set_shotgroup_field(self):
 	self
 
 def setFontSize(self, x=''):
+	LOG('')
 	cnf = self.DADDY.config_global
 	cnf['panelFontSize'].setdefault(self.projectname, None)
 

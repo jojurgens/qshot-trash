@@ -430,7 +430,7 @@ class Details(QtGui.QWidget):
 
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
-		
+
 	# --------------------------------------------------------------------------
 
 	def __set_values(): pass
@@ -999,7 +999,7 @@ class Form(_FormBase):
 		self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
 		if hasattr(self.gui, 'button_edit'):
-			self.editMenu = details_widgets.EditMenu(self.DADDY) 	
+			self.editMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_edit.setMenu(self.editMenu)
 
 		if hasattr(self.gui, 'button_shot'):
@@ -1153,7 +1153,7 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self, refresh=False):
+	def _setup_completers(self, refresh=False, caller='Details._setup_completers'):
 		if refresh:
 			# hack diddle diddle
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
@@ -1169,16 +1169,18 @@ class Form(_FormBase):
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
-			                                     self.DADDY, minimumWidth=200)
+		                                     self.DADDY, minimumWidth=200,
+		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  self.DADDY, minimumWidth=70)
+		                                  self.DADDY, minimumWidth=70,
+		                                  caller=caller)
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
 ##		self.gui.f_sm_rig.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
-		self.gui.f_tagstr.setCompleter(None,  'Shot')
+		self.gui.f_tagstr.setCompleter(None,  'Shot', caller=caller)
 
 
 

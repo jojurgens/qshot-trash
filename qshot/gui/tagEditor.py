@@ -5,7 +5,11 @@ import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-#CONFIG.tag_separator = '#'
+#CONFIG.tag_separator = '#'):
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME).debug
 
 class DictionaryCompleter(qg.QCompleter):
 	def __init__(self, words, parent, entity_type=None, project_id=None, minimumWidth=None):
@@ -19,7 +23,8 @@ class DictionaryCompleter(qg.QCompleter):
 
 	def cachedData(self):
 		return api_cache.Tags.get(self._entity_type,
-	                              self._project_id, refresh=True)
+	                              self._project_id,
+		                          refresh=True)
 
 	def complete(self, *args):
 		print 'COMPLETE', args
@@ -40,9 +45,11 @@ class DictionaryCompleter(qg.QCompleter):
 
 class Editor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
+	__debug = register_logger(_LOGNAME+'.Editor').debug
 
 	def __init__(self, parent, entity_type=''):
 		super(Editor, self).__init__(parent)
+		self.__debug('')
 		self._defaultValue = None
 		self.entity_type = entity_type
 
@@ -63,12 +70,18 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		self.setPalette(palette)
 
 	def setCompleter(self, words, entity_type='',
-	                 completerclass=None, minimumWidth=None):
+	                 completerclass=None, minimumWidth=None, caller=''):
+		"""Called by:
+		   Details._setup_completers()
+		"""
+		if caller!='Details._setup_completers':
+			caller
 		completerclass = completerclass or DictionaryCompleter
 		completer = completerclass(words, self, entity_type, minimumWidth=minimumWidth)
 		super(Editor, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):
+		self.__debug('')
 		self._defaultValue = value
 		self.clear()
 		if not value:
@@ -78,6 +91,7 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
+		self.__debug('')
 		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
 	def setupCopyPaste(self, copyButton, pasteButton):
