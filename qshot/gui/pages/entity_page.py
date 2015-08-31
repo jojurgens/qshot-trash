@@ -1213,8 +1213,10 @@ class EntityPage(object):
 		#bar.custom_search.setVisible(False)
 		if selected:
 			bar.custom_search.setText('id:%s' % ','.join(map(str,unselected_ids)))
+			bar.custom_search_checkbox.setText('Selected Hidden')
 		else:
 			bar.custom_search.setText('id:%s' % ','.join(map(str,selected_ids)))
+			bar.custom_search_checkbox.setText('Show Selected Only')
 ##		bar.custom_search.show()
 		bar.custom_search_checkbox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)

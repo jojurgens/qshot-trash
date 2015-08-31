@@ -514,10 +514,10 @@ class SelectionMenu(QtGui.QMenu):
 
 		self.actions = {
 		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
-		                                   self.showSelectedOnly,
+		                                   lambda: self.parentPage().daddy.hide_rows(selected=False),
 		                                   qicons2.actions.select_row_plus.getQIcon()),
-		    'hideSelected': makeAction(self, 'Hide Selected (Backspace)',
-		                               self.hideSelected,
+		    'hideSelected': makeAction(self, 'Hide Selected (Alt+Backspace)',
+		                                   lambda: self.parentPage().daddy.hide_rows(selected=True),
 		                                   qicons2.actions.select_row_x.getQIcon())}
 		self.addSeparator()
 		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
@@ -540,16 +540,17 @@ class SelectionMenu(QtGui.QMenu):
 		else:
 			return [it._sourceData_ for it in self.parent().parent().getItems()]
 
-	def showSelectedOnly(self, *x):
-		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
-		sidebar = self.parentPage().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('id:%s' % ','.join(map(str,shot_ids)))
-		sidebar.custom_search.show()
-		sidebar.custom_search_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
-		sidebar._emit_filters_changed()
+##	def showSelectedOnly(self, *x):
+##		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
+##		sidebar = self.parentPage().daddy.sidebar
+##		sidebar.custom_search_checkbox.setVisible(True)
+##		sidebar.custom_search_checkbox.setText('Show Selected Only')
+##		sidebar.custom_search.setVisible(False)
+##		sidebar.custom_search.setText('id:%s' % ','.join(map(str,shot_ids)))
+##		sidebar.custom_search.show()
+##		sidebar.custom_search_checkbox.setChecked(True)
+##		sidebar.accordion_widget.setEnabled(False)
+##		sidebar._emit_filters_changed()
 
 	def selectAll(self, *x):
 		views = self.parent().parent().CONTROLLER.viewManager
@@ -561,8 +562,8 @@ class SelectionMenu(QtGui.QMenu):
 		indexes = [x for x in views.getIndexes() if x not in slected]
 		views.selectRows(indexes)
 
-	def hideSelected(self, *x):
-		self.parentPage().daddy.hide_rows(selected=True)
+##	def hideSelected(self, *x):
+##		self.parentPage().daddy.hide_rows(selected=True)
 
 
 class CopyMenu(QtGui.QMenu):
