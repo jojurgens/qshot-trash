@@ -842,25 +842,40 @@ class EditMenu(QtGui.QMenu):
 			pasteBuffer['assets'] = assets
 			print window.pasteBuffer
 
-		elif what == 'paste_assets':
-			paste_assets = dict((x['id'],x) for x in pasteBuffer[projectname]['Shot'].get('assets')]
+		elif what.startswith('paste'):
+			if what=='paste_assets':
+				paste_assets = dict((x['id'],x)
+					                for x in pasteBuffer.get('assets'))
+			else:
+				typ = what.split('_')[1]
+				paste_assets = dict((x['id'],x)
+					                for x in pasteBuffer.get('assets')
+				                    if x['type'].lower().startswith(typ))
+				
+			if not paste_assets:
+				QtGui.QMessageBox.warning(self, 'Error', 'Nothing to paste',
+				                          QtGui.QMessageBox.Ok)
+				return
 
-			for shot in menu.selectedEntities():
-				assets_on_shot = [x for x in shot.get('assets', [])
+			for slectedShot in slected:
+				assets_on_shot = [x for x in slectedShot.get('assets', [])
 				                  if x['id'] not in paste_assets]
 				assets_on_shot.extend(paste_assets.values())
 
-				save(menu.parent().topLevelWidget().current_page(),
-				     project_id = shot['project_id'],
-				     shot_id = shot['id'],
-				     assets = assets_on_shot,
-				     auto_create = False,
-				     commit = False)
+				tits.save(window.current_page(),
+				          project_id = slectedShot['project_id'],
+				          shot_id = slectedShot['id'],
+				          assets = assets_on_shot,
+				          auto_create = False,
+				          commit = False, 
+				          refreshGui=False)
+
 			from qshot.sql.model import Asset
 			Asset.commit()
+			tits.afterSave(self.parent())
 
-
-
+		elif what=='clear_assets':
+			tits.clear(self.parent(), [x['id'] for x in slected])
 
 
 ##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))

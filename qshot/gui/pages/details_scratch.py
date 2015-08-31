@@ -67,16 +67,18 @@ def _after_grid_selection_changed(self, view, rows):
 		self.tab_details.set_entity(rows[0].sourcedata)
 
 def setValue_assetBoxes(self, assets):
-	#if not assets:
-	#	return None
-	#if isinstance(assets, dict):
-	#	assets = sourcedata[0].get('assets', [])
-	assets = dict((typ, [x['code'] for x in assets if x['type'].lower()==typ])
-	              for typ in ('char','prop','set'))
-	self.gui.f_sm_puppet.setValue(assets['char'])
-	self.gui.f_sm_prop_anim.setValue(assets['prop'])
-	if assets['set']:
-		qth.setValue2(self.gui.f_location, assets['set'][0])
+	piise = assets
+	assets_by_type = {'char':[], 'prop': [], 'set':[]}
+	for x in assets:	
+		asstype = x['type'].lower()
+		if 'prop' in asstype:
+			asstype = 'prop'
+		assets_by_type[asstype].append(x['code'])
+
+	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+	if assets_by_type['set']:
+		qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
 	else:
 		qth.setValue2(self.gui.f_location, '')
 
