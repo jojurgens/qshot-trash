@@ -36,6 +36,7 @@ class Ui_Form(object):
 
 		self.mainFrame_left = QtGui.QWidget(self.scrollAreaWidgetContents_3)
 		self.mainFrame_left.setMinimumSize(QtCore.QSize(650, 0))
+		self.mainFrame_left.setMaximumSize(QtCore.QSize(650, 16777215))
 		self.mainFrame_left.setObjectName(_fromUtf8("mainFrame_left"))
 
 		self.verticalLayout_24 = QtGui.QVBoxLayout(self.mainFrame_left)

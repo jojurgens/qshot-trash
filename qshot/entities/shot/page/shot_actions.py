@@ -484,6 +484,66 @@ def rename_shots(daddy, daddyWidget=None):
 		daddy.signal__reload_data.emit()
 
 
+
+def copyPasteAssets(widget, controller, what):
+	import qshot.gui.titsEditor as tits
+	mainWindow = widget.topLevelWidget()
+	page =  mainWindow.current_page()
+	slected = controller.selectedData()
+	projectname = page.projectname
+	#window = self.parent().topLevelWidget()
+	pasteBuffer = mainWindow.pasteBuffer
+	pasteBuffer.setdefault(projectname, {})
+	pasteBuffer[projectname].setdefault('Shot', {})
+	pasteBuffer = pasteBuffer[projectname]['Shot']
+
+	if what == 'copy_assets':
+		assets = []
+		if 'assets' not in slected[0]:
+			QtGui.QMessageBox.information(self, 'Error',
+		                                  'No assets have been assigned to selected shot',
+		                                  QtGui.QMessageBox.Ok)
+			return
+		for x in slected[0]['assets']:
+			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
+		pasteBuffer['assets'] = assets
+		print mainWindow.pasteBuffer
+
+	elif what.startswith('paste'):
+		if what=='paste_assets':
+			paste_assets = dict((x['id'],x)
+		                        for x in pasteBuffer.get('assets'))
+		else:
+			typ = what.split('_')[1]
+			paste_assets = dict((x['id'],x)
+		                        for x in pasteBuffer.get('assets')
+		                        if x['type'].lower().startswith(typ))
+			
+		if not paste_assets:
+			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',
+		                              QtGui.QMessageBox.Ok)
+			return
+
+		for slectedShot in slected:
+			assets_on_shot = [x for x in slectedShot.get('assets', [])
+		                      if x['id'] not in paste_assets]
+			assets_on_shot.extend(paste_assets.values())
+
+			tits.save(mainWindow.current_page(),
+		              project_id = slectedShot['project_id'],
+		              shot_id = slectedShot['id'],
+		              assets = assets_on_shot,
+		              auto_create = False,
+		              commit = False, 
+		              refreshGui = False)
+
+		from qshot.sql.model import Asset
+		Asset.commit()
+		widget.reloadPanels()
+
+	elif what=='clear_assets':
+		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
+
 ACTION_JACKSONS = {
     'submit_pushin_crop': {
         'label':    'Submit Pushin/Crop Jobs',

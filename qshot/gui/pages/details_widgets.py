@@ -821,61 +821,65 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 
 	def command(self, what):
-		import qshot.gui.titsEditor as tits
-		slected = self.parent().GRID.CONTROLLER.selectedData()
-		projectname = self.parent().projectname
-		window = self.parent().topLevelWidget()
-		pasteBuffer = window.pasteBuffer
-		pasteBuffer.setdefault(projectname, {})
-		pasteBuffer[projectname].setdefault('Shot', {})
-		pasteBuffer = pasteBuffer[projectname]['Shot']
+		import qshot.entities.shot.page.shot_actions as shat
+		shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
 
-		if what == 'copy_assets':
-			assets = []
-			if 'assets' not in slected[0]:
-				QtGui.QMessageBox.information(self, 'Error',
-				                              'No assets have been assigned to selected shot',
-				                              QtGui.QMessageBox.Ok)
-				return
-			for x in slected[0]['assets']:
-				assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
-			pasteBuffer['assets'] = assets
-			print window.pasteBuffer
-
-		elif what.startswith('paste'):
-			if what=='paste_assets':
-				paste_assets = dict((x['id'],x)
-					                for x in pasteBuffer.get('assets'))
-			else:
-				typ = what.split('_')[1]
-				paste_assets = dict((x['id'],x)
-					                for x in pasteBuffer.get('assets')
-				                    if x['type'].lower().startswith(typ))
-				
-			if not paste_assets:
-				QtGui.QMessageBox.warning(self, 'Error', 'Nothing to paste',
-				                          QtGui.QMessageBox.Ok)
-				return
-
-			for slectedShot in slected:
-				assets_on_shot = [x for x in slectedShot.get('assets', [])
-				                  if x['id'] not in paste_assets]
-				assets_on_shot.extend(paste_assets.values())
-
-				tits.save(window.current_page(),
-				          project_id = slectedShot['project_id'],
-				          shot_id = slectedShot['id'],
-				          assets = assets_on_shot,
-				          auto_create = False,
-				          commit = False, 
-				          refreshGui=False)
-
-			from qshot.sql.model import Asset
-			Asset.commit()
-			tits.afterSave(self.parent())
-
-		elif what=='clear_assets':
-			tits.clear(self.parent(), [x['id'] for x in slected])
+##	def command(self, what):
+##		import qshot.gui.titsEditor as tits
+##		slected = self.parent().GRID.CONTROLLER.selectedData()
+##		projectname = self.parent().projectname
+##		window = self.parent().topLevelWidget()
+##		pasteBuffer = window.pasteBuffer
+##		pasteBuffer.setdefault(projectname, {})
+##		pasteBuffer[projectname].setdefault('Shot', {})
+##		pasteBuffer = pasteBuffer[projectname]['Shot']
+##
+##		if what == 'copy_assets':
+##			assets = []
+##			if 'assets' not in slected[0]:
+##				QtGui.QMessageBox.information(self, 'Error',
+##				                              'No assets have been assigned to selected shot',
+##				                              QtGui.QMessageBox.Ok)
+##				return
+##			for x in slected[0]['assets']:
+##				assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
+##			pasteBuffer['assets'] = assets
+##			print window.pasteBuffer
+##
+##		elif what.startswith('paste'):
+##			if what=='paste_assets':
+##				paste_assets = dict((x['id'],x)
+##					                for x in pasteBuffer.get('assets'))
+##			else:
+##				typ = what.split('_')[1]
+##				paste_assets = dict((x['id'],x)
+##					                for x in pasteBuffer.get('assets')
+##				                    if x['type'].lower().startswith(typ))
+##				
+##			if not paste_assets:
+##				QtGui.QMessageBox.warning(self, 'Error', 'Nothing to paste',
+##				                          QtGui.QMessageBox.Ok)
+##				return
+##
+##			for slectedShot in slected:
+##				assets_on_shot = [x for x in slectedShot.get('assets', [])
+##				                  if x['id'] not in paste_assets]
+##				assets_on_shot.extend(paste_assets.values())
+##
+##				tits.save(window.current_page(),
+##				          project_id = slectedShot['project_id'],
+##				          shot_id = slectedShot['id'],
+##				          assets = assets_on_shot,
+##				          auto_create = False,
+##				          commit = False, 
+##				          refreshGui=False)
+##
+##			from qshot.sql.model import Asset
+##			Asset.commit()
+##			tits.afterSave(self.parent())
+##
+##		elif what=='clear_assets':
+##			tits.clear(self.parent(), [x['id'] for x in slected])
 
 
 ##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))

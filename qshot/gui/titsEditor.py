@@ -35,7 +35,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 
 	parent.GRID.inject_column('assets', refreshData, highlight = True)
 	if refreshGui:
-		afterSave(parent)
+		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
 
 	return True
 
@@ -101,18 +101,18 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	                          {shot_id: [x.extract() for x in SHOT.assets]},
 	                          highlight = True)
 	if refreshGui:
-		afterSave(parent)
+		parent.reloadPanels()
 	return True, created_assets
 
 
-def afterSave(panel):
-	# Clear Details.current_entity, so that when set_entity() is called, it will
-	# reload the gui for current entity
-	panel.current_entity = None
-
-	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
-	G = panel.GRID.view()
-	G._emit_ALL_selectionChanged()
+##def afterSave(widget, controller):
+##	if hasattr(widget, 'current_entity'):
+##		# Clear Details.current_entity, so that when set_entity() is called, it will
+##		# reload the gui for current entity
+##		widget.current_entity = None
+##
+##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
+##	controller.viewManager.currentView._emit_ALL_selectionChanged()
 
 
 ##def menu_copy_assets(menu):

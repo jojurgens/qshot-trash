@@ -76,6 +76,12 @@
            <height>0</height>
           </size>
          </property>
+         <property name="maximumSize">
+          <size>
+           <width>650</width>
+           <height>16777215</height>
+          </size>
+         </property>
          <layout class="QVBoxLayout" name="verticalLayout_24">
           <property name="leftMargin">
            <number>0</number>
@@ -1454,6 +1460,12 @@ p, li { white-space: pre-wrap; }
                              <height>16777215</height>
                             </size>
                            </property>
+                           <property name="toolTip">
+                            <string>Copy ALL assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Copy ALL assets</string>
+                           </property>
                            <property name="text">
                             <string/>
                            </property>
@@ -1479,6 +1491,12 @@ p, li { white-space: pre-wrap; }
                              <width>16</width>
                              <height>16777215</height>
                             </size>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste puppets</string>
                            </property>
                            <property name="text">
                             <string/>
@@ -1855,6 +1873,12 @@ p, li { white-space: pre-wrap; }
                                  <height>14</height>
                                 </size>
                                </property>
+                               <property name="toolTip">
+                                <string>Copy ALL assets</string>
+                               </property>
+                               <property name="statusTip">
+                                <string>Copy ALL assets</string>
+                               </property>
                                <property name="text">
                                 <string/>
                                </property>
@@ -1874,6 +1898,12 @@ p, li { white-space: pre-wrap; }
                                  <width>14</width>
                                  <height>14</height>
                                 </size>
+                               </property>
+                               <property name="toolTip">
+                                <string>Paste props</string>
+                               </property>
+                               <property name="statusTip">
+                                <string>Paste props</string>
                                </property>
                                <property name="text">
                                 <string/>
