@@ -147,6 +147,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.no_chrome = no_chrome
 		self._unMaximisedSize = None
 		self._shown = False
+		self.pasteBuffer = {}
 
 		# DEPRECATED
 		self.classes = classes or {}
