@@ -349,6 +349,16 @@ class Controller(QtCore.QObject):
 
 	def __views(): pass
 
+	def selectedIndexes(self):
+		return self.viewManager.currentView.selectedIndexes()
+
+	def selectedItems(self):
+		return self.viewManager.currentView.getSelectedItems()
+
+	def selectedData(self):
+		return [x._sourceData_
+		        for x in self.viewManager.currentView.getSelectedItems()]
+
 	def _setupViews(self, parent):
 		whichView = self.savedSettings.get('currentView', self.args['initialView'])
 
