@@ -358,9 +358,10 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def reload(self, current_note_id=None, caller_=''):
-		if RELOAD:reload(sidepanel_scratch)
+		if RELOAD:
+			reload(sidepanel_scratch)
 		sidepanel_scratch.reload_all(self, current_note_id)
-
+	reloadGrid = reload
 
 	def _add_bottom_shit(self):
 		self.__debug('')
@@ -414,7 +415,7 @@ class NoteWidget(QtGui.QWidget):
 		self.show_closed_notes_checkBox.setVisible(on_off)
 
 	def _on_reply_saved(self, note_id, reply_id, caller_=''):
-		self.reload(note_id, caller_='signal_reply_saved')
+		self.reloadGrid(note_id, caller_='signal_reply_saved')
 ##		self._after_parent_grid_selection_changed()
 
 	if CONFIG.SET_FOCUS_NOTE_GRID:

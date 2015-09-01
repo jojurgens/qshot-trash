@@ -68,22 +68,27 @@ def PANEL_close_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = True
 	note.commit()
-	reload_all(self, qshot.NO_VALUE)
-	if self.box._note_values:
-		if self.config_page.get('page_type') == 'Ticket':
-			self.topLevelWidget().current_page().reload()
-		else:
-			self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
-	else:
-		# probably last note closed
-		self.signal_note_closed.emit([], 'PANEL_close_note')
+	reload_all(self, note.id, 'PANEL_close_note')
+
+	# emit signal_note_closed. If this is the main Note page, it will be picked
+	# up by note_page.Page. _onNoteOpenCloseSave()
+	self.signal_note_closed.emit([note.id], 'PANEL_close_note')
+# 2015-09-01: This doesnt work
+##	if self.box._note_values:
+##		if self.config_page.get('page_type') == 'Ticket':
+##			self.topLevelWidget().current_page().reload()
+##		else:
+##			self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+##	else:
+##		# probably last note closed
+##		self.signal_note_closed.emit([], 'PANEL_close_note')
 
 def PANEL_open_note(self):
 	LOG('')
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = False
 	note.commit()
-	reload_all(self, note.id)
+	reload_all(self, note.id, 'PANEL_open_note')
 	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
 
 def PANEL_show_hide_closed_notes(self, on_off):
@@ -154,20 +159,40 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 		self.spacerWidgetXXXs.setVisible(True)
 
 
-def reload_all(self, current_note_id=-1):
+def reload_all(self, current_note_id=-1, caller=''):
+	"""Called by
+
+	NoteWidget.reload()
+	note_sidepanel_scratch.PANEL_close_note()
+	note_sidepanel_scratch.PANEL_open_note()
+	note_sidepanel_scratch.PANEL_show_hide_closed_notes()
+	noteEditArea.signal_request_reload signal
+	"""
+	# This reloads entire NoteGrid, which might be overkill - PANEL_close_note,
+	# for example already does a db request for the note that is being saved.
+	# but reloading everything helps us know for sure that everything is
+	# correct, so leave it for now.
+	if caller not in ('PANEL_close_note','PANEL_open_note'):
+		caller
+
 	LOG('')
+	# This is called after saving
 	if self.config_page['page_type']=='Note':
-		# reload Note SidePanel grid and select same same row, after saving Reply
+		# reload hidden Note SidePanel grid and select same same row; just so saved
+		# note is loaded in form, Does that make any sense, or is it pointless?
+		# Original comment here said reload 'after saving Reply' - no idea what that means
 		import qshot.sql.model as m
-		current_note = m.Note.find_one(m.Note.id==current_note_id,
-		                               joinedload=['replies'])
+		current_note = Note.find_one(Note.id==current_note_id,
+		                             joinedload=['replies'])
 		self.GRID.load([current_note.extract()])
-		self.GRID.select_rows_by_id([current_note_id])
+		# removed 2.3.9 2015-09-01:
+		#self.GRID.select_rows_by_id([current_note_id])
 		return
+
 	# just fetch all notes again
 	# tightly coupled hackshit
 	if current_note_id == -1:
-		'no_value break'
+		'no_value break' # breakpoint 2015-09-01
 	if current_note_id in (-1, qshot.NO_VALUE):
 		current_selection = self.GRID.view2().getSelected()
 		if current_selection:
