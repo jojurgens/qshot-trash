@@ -362,15 +362,15 @@ class Base(object):
 		'''By default, retired entities are excluded from all queries. Not here.'''
 		# this is just a shitload of trouble. Should be argument to query
 		if args:
-			args
+			args # breakpoint 2015-09-02
 		if kwargs:
-			kwargs
+			kwargs # breakpoint 2015-09-02
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
-		#if args:
+##		if args:
 		query = cls.query(retired=True, *args, **kwargs)
-		#else:
-		#	query = cls.query(retired=True)
+##		else:
+##			query = cls.query(retired=True)
 		return query
 	_query_include_retired = query_include_retired
 
@@ -405,7 +405,7 @@ class Base(object):
 			session = cls.session
 
 		# create the query
-		#try:
+##		try:
 		if args: # passing columns or whatever
 			query = session.query(*args)
 		else:

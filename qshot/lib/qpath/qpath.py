@@ -1628,7 +1628,7 @@ class FileOperations(object):
 ##		  source and target paths as arguments.
 
 		if prnt and not verbosity:
-			print 'Path.copy(): prnt argument is deprecated'
+			print 'Path.copy(): prnt argument is deprecated' # breakpoint 2015-09-02
 			verbosity = 1
 		if verbosity:
 			print self, '>\n', destination, '\n'
@@ -1998,7 +1998,7 @@ class Stat(object):
 
 
 	def size(self, kb=True, mb=False, gb=False):
-		print 'warning: size() deprecated'
+		print 'warning: size() deprecated' # breakpoint 2015-09-02
 		return _pathstr.size(self, kb, mb, gb)
 
 	def size_pretty(self, size=None):

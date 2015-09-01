@@ -118,10 +118,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		                        thumbnail_data = thumb_db)
 
 		# breakpoint 2015-08-14
-		return thumbnail_data # INDENTATION BUG BUG BUG
-##		except OSError as err:
-##			prinxt err
-
+		return thumbnail_data
 
 
 def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=None):

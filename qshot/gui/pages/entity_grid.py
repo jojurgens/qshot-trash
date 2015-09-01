@@ -36,7 +36,7 @@ class Grid(entity_grid_inject.GridInject):
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
 		if auto_load:
-			print 'auto load argument is deprecated'
+			print 'auto load argument is deprecated' # breakpoint 2015-09-02
 		#self.auto_load = auto_load
 		self.page_type = page_type
 		self.projectname = projectname

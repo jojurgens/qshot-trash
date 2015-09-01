@@ -68,7 +68,7 @@ def PANEL_close_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = True
 	note.commit()
-	reload_all(self, note.id, 'PANEL_close_note')
+	reloadGrid(self, note.id, 'PANEL_close_note')
 
 	# emit signal_note_closed. If this is the main Note page, it will be picked
 	# up by note_page.Page. _onNoteOpenCloseSave()
@@ -88,14 +88,14 @@ def PANEL_open_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = False
 	note.commit()
-	reload_all(self, note.id, 'PANEL_open_note')
+	reloadGrid(self, note.id, 'PANEL_open_note')
 	self.signal_note_opened.emit([self.box._note_values['id']],
 	                             'PANEL_open_note')
 
 def PANEL_show_hide_closed_notes(self, on_off):
 	LOG('')
 	self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
-	reload_all(self)
+	reloadGrid(self, caller='PANEL_show_hide_closed_notes')
 
 
 def PANEL_clear(self, clear_grid=True):
@@ -160,7 +160,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 		self.spacerWidgetXXXs.setVisible(True)
 
 
-def reload_all(self, current_note_id=-1, caller=''):
+def reloadGrid(self, current_note_id=-1, caller=''):
 	"""Called by
 
 	NoteWidget.reload()
@@ -173,21 +173,23 @@ def reload_all(self, current_note_id=-1, caller=''):
 	# for example already does a db request for the note that is being saved.
 	# but reloading everything helps us know for sure that everything is
 	# correct, so leave it for now.
-	if caller not in ('PANEL_close_note','PANEL_open_note'):
-		caller
+	if caller not in ('PANEL_close_note','PANEL_open_note',
+	                  'PANEL_show_hide_closed_notes'):
+		caller # debug
 
 	LOG('')
 	# This is called after saving
 	if self.config_page['page_type']=='Note':
-		# reload hidden Note SidePanel grid and select same same row; just so saved
-		# note is loaded in form, Does that make any sense, or is it pointless?
-		# Original comment here said reload 'after saving Reply' - no idea what that means
+		# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
+		# select same same row; so that saved note is loaded in form.
+		# Original comment here said reload 'after saving Reply' - no idea what
+		# that means
 		import qshot.sql.model as m
 		current_note = Note.find_one(Note.id==current_note_id,
 		                             joinedload=['replies'])
 		self.GRID.load([current_note.extract()])
-		# removed 2.3.9 2015-09-01:
-		#self.GRID.select_rows_by_id([current_note_id])
+# removed 2.3.9 2015-09-01:
+##		self.GRID.select_rows_by_id([current_note_id])
 		return
 
 	# just fetch all notes again
@@ -195,27 +197,17 @@ def reload_all(self, current_note_id=-1, caller=''):
 	if current_note_id == -1:
 		'no_value break' # breakpoint 2015-09-01
 	if current_note_id in (-1, qshot.NO_VALUE):
-		current_selection = self.GRID.view2().getSelected()
+		current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
 		if current_selection:
 			current_note_id = current_selection[0].sourcedata['id']
 		else:
 			current_note_id = None
-
-##	note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
-##	linked_type, linked_id = None, None
-##	if self.linked_entity['entity_type'] in ('Task','Asset');:
-##	if self.config_page['page_type']=='Note':
-##		self.signal _note_closed.emit()
-##		return
 
 	if self.config_page.get('page_type') == 'Ticket':
 		return
 
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
                                         self.linked_entity)
-##	Note.find(Note.task_id2==self.linked_entity['id'])
-##	else:
-##		raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
 	notes = [n.extract() for n in notes]
 
 	self.GRID.load(notes, select_row=False)#, filter_hack=True)
@@ -226,6 +218,7 @@ def reload_all(self, current_note_id=-1, caller=''):
 		if notes:
 			self.box.load_note_in_form(notes[0])
 
+reload_all = reloadGrid
 
 """
 bug report reload is broken

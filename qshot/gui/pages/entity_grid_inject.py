@@ -90,7 +90,7 @@ class GridInject(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
-		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(changed)))
+		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		task_records = []
 		if self.page_type=='Task':
 			if key=='artist':
@@ -129,6 +129,7 @@ class GridInject(object):
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
 					cell.inject(t, self.model())
+
 
 	def inject_update_records(self, colname, records, update_others=True, highlight=False):
 		'''Applies updated data from list of records to corresponding rows.
@@ -210,7 +211,7 @@ class GridInject(object):
 		  tasks
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest','tasks'):
+		if key not in ('version_latest','tasks', 'assets'):
 			key # breakpoint
 		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
