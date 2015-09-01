@@ -415,7 +415,7 @@ class Base(object):
 ##			return
 
 		if not kwargs.get('retired') is True:
-			query = query.filter(cls.retired==0)
+			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
 
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			if wrong in kwargs:
@@ -497,7 +497,12 @@ class Base(object):
             any kind of limit, so that the "unique"-ing of entities does not
             conceal multiple object identities.
 		"""
+		# find_one() dont default include retired? Keep it for now
 		return cls.query_include_retired(**kwargs).filter(*filters).one()
+##		if kwargs.get('include_retired'):
+##			return cls.query_include_retired(**kwargs).filter(*filters).one()
+##		else:
+##			return cls.query(**kwargs).filter(*filters).one()
 
 
 	"""
@@ -564,7 +569,7 @@ class Base(object):
 	def __bah(): pass
 
 	@classmethod
-	def columns(class_, relationships=True, columns=True):
+	def columns(class_):
 		'''Return dict of column names and ColumnProperty instances.
 		::
 
@@ -576,19 +581,8 @@ class Base(object):
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
-		
-		result = {}
-		for prop in class_mapper(class_).iterate_properties:
-			if prop.strategy_wildcard_key == 'relationship':
-				if relationships:
-					result[prop.key] = prop
-			elif prop.strategy_wildcard_key == 'column':
-				if columns:
-					result[prop.key] = prop
-			else:
-				raise TypeError(prop.strategy_wildcard_key)
-
-		return result
+		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
+		return columns
 
 
 	@classmethod
