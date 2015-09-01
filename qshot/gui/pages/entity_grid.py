@@ -835,7 +835,7 @@ class Grid(object):
 		except:
 			pass
 
-	def inject_column(self, key, data, load_id=None):
+	def inject_column(self, key, data, load_id=None, highlight='not in use'):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
 

@@ -89,7 +89,8 @@ def PANEL_open_note(self):
 	note.closed = False
 	note.commit()
 	reload_all(self, note.id, 'PANEL_open_note')
-	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
+	self.signal_note_opened.emit([self.box._note_values['id']],
+	                             'PANEL_open_note')
 
 def PANEL_show_hide_closed_notes(self, on_off):
 	LOG('')
