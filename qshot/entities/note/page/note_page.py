@@ -91,6 +91,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.note_widget.GRID.load_notes([])
 
 
+	def _onNoteOpenClose(self, what, ids, caller):
+		self.GRID.inject_column('closed',
+		                        dict((x, what=='closed') for x in ids),
+		                        highlight=True)
+
 	def _build_note_panel(self):
 		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown
 		in the Note sidebar and rearranges the furniture slightly. This is just a
@@ -108,10 +113,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
 		#	self.GRID.load(_caller=caller)
-		self.note_widget.signal_note_saved.connect(request_reload)
+		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
+		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
 		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
-		self.note_widget.signal_note_closed.connect(request_reload)
-		self.note_widget.signal_note_opened.connect(request_reload)
+		self.note_widget.signal_note_closed.connect(lambda *x: self._onNoteOpenClose('closed', *x))
+		self.note_widget.signal_note_opened.connect(lambda *x: self._onNoteOpenClose('opened', *x))
 		return self.note_widget
 
 	def _set_toolbar(self):#, width=None, height=None):

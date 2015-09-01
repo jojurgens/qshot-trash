@@ -70,12 +70,16 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		d = self._rowSourceData['created_at']
 		if d:
 			try:
-				datestr = '<font color=grey>%s\n%s</font>'\
-				    % (d.strftime('%b %d'), h.time_ago(d))
+				datestr = '%s<br>%s' % (d.strftime('%b %d'), h.time_ago(d))
 			except:
 				pass
 		#self.value = d.strftime('%b %d')
-		self.value_display = '%s<br>%s' % (author, datestr.replace('\n','<br>'))
+
+		if self._rowSourceData['closed']:
+			self.value_display = '<font color=grey>A%s<br>%s</font>' % (author, datestr)
+		else:
+			self.value_display = '%s<br><font color=grey>B%s</font>' % (author, datestr)
+
 		self.value_sort = datestr
 
 		self._time = time.time()-tm
@@ -91,6 +95,28 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
+from qshot.qt.color import Color2
+class ContentCell(qshot.qgrid.data.Cell):
+	grey = Color2('grey')
+	_lazy = True
+	def set_data(self):
+##		super(ContentCell, self).set_data()
+##		if self._rowSourceData['closed']:
+##			self.textColor = self.grey
+		tm = time.time()
+		if self._rowSourceData['content']:
+			if self._rowSourceData['closed']:
+				self.value_display = '<font color=grey>%s</font>' \
+				    % self._rowSourceData['content']
+			else:
+				self.value_display = self._rowSourceData['content']
+		else:
+			self.value_display = ''
+
+		self._time = time.time()-tm
+		return self.value_display
+##	setGridDatax = set_data
 
 
 class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
@@ -241,6 +267,9 @@ class ColumnConfig(object):
 
 			('subject',       '',          'str',    True,    {}),
 			('content',       '',          'str',    True,    {'wordwrap': True,
+		                                                       'html': True,
+		                                                       'cellClass': ContentCell,
+		                                                       #'goddamnColorHack__setColorBasedOnValue': True,
 		                                                       'lineBreaks': True,
 		                                                       'showToolTip': True,
 		                                                       'hidden': showHide('content')}),
@@ -313,87 +342,7 @@ class ColumnConfig(object):
 				#entry.width = _widths.get(code, 50)
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		self.set_colors()
-		self.set_tool_tip()
 
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
-
-
-	def set_colors(self):
-		return
-		# background colors
-		named = self.columns_by_name
-		for cn in 'cut_in cut_out audio audio_offset_frames audio_in audio_out'.split(' '):
-			if cn in named:
-				named[cn]['backgroundColor'] =  (
-						             [(228, 228, 240), (36,42,51)],
-						             # dark row > windows theme / maya theme
-						             [(222, 222, 240), (31,37,44)])
-
-		if 'edit_in' in named:
-			for cn in ('edit_in', 'edit_out'):
-				named[cn]['backgroundColor'] = (
-					                     [(242, 227, 225), (36,50,38)],
-					                     [(237, 219, 216), (33,45,32)])
-
-		for cn in ('cut_duration', 'seconds'):
-			named[cn]['backgroundColor'] = (
-					                 [(228,242,225), (50,36,48)],
-					                 [(219,237,216), (44,32,45)])
-
-		colors = {
-		    'layout': (84, 123, 100),
-		    'block':  (76, 106, 73),
-		    'anim':   (62, 98, 59),
-		    'light':  (110, 80, 107),
-		    'cleanup':(110, 80, 107),
-		    'clean':(110, 80, 107),
-		    'render': (110, 80, 107),
-		    'vfx':    (53, 67, 95),
-		    'fx':     (53, 67, 95),
-		    'comp':   (81, 75, 107)
-		}
-
-		for c in self.columns:
-			if c.get('step') in colors:
-				color = colors[c['step']]
-				c['backgroundColor'] =  ([color,color],[color,color])
-
-
-		# ------------------------------------------------------------------------------
-
-	def set_tool_tip(self):
-		_tip = '''\
-	    The in/out point of the shot in the Maya timeline.
-
-	    The Maya frame numbers will (normally) correspond with
-	    the frame numbering when rendering.
-
-	    source_in | <-------------------------------------------------------------------------------> | source_out
-	      head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
-	              |      <-------edit_in --------------------------------------  edit_out----->|
-	                           |--------------|------------------------------------------------|-------------|
-	                           |--------------|------------------------------------------------|-------------|
-	    '''
-
-		if 'cut_in' in self.columns_by_name:
-			_tip = '''\
-The in/out point of the shot in the Maya timeline. These are usually
-different than the frame numbers in the final edit (Premiere/FinalCut)
-and Maya's Camera Sequencer. They are usually the same as the frame
-numbers that are used when rendering.'''
-			self.columns_by_name['cut_in']['tooltip'] = _tip
-			self.columns_by_name['cut_out']['tooltip'] = _tip
-
-		if 'edit_in' in self.columns_by_name:
-			_tip = '''\
-The shot's in/out in the sequence. These numbers
-are used in the Maya Camera Sequencer.'''
-			self.columns_by_name['edit_in']['tooltip'] = _tip
-			self.columns_by_name['edit_out']['tooltip'] = _tip
-
-		if 'scene' in self.columns_by_name:
-			self.columns_by_name['scene']['tooltip'] = 'The Maya scene file that contains this shot'
-
