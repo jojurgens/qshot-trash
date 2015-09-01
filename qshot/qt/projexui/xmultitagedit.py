@@ -57,7 +57,10 @@ class XMultiTagItem(QListWidgetItem):
     def __init__( self, text, parent ):
         super(XMultiTagItem, self).__init__(text)
         self._parent = parent
-        self._globalConfig = parent.topLevelWidget().config_global
+        try:
+            self._globalConfig = parent.topLevelWidget().config_global
+        except:
+            self._globalConfig = None
 
         # set default properties
         self.setText(text)
@@ -77,7 +80,7 @@ class XMultiTagItem(QListWidgetItem):
         super(XMultiTagItem, self).setText(text)
         font = self.font()
         # cheap hack to compensate for global fontSize. Doesnt work too well
-        if self._globalConfig.fontSize:
+        if self._globalConfig and self._globalConfig.fontSize:
             font.setPointSize(self._globalConfig.fontSize)
 
         metrics = QFontMetrics(font)
@@ -123,7 +126,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.setSizeHint(QSize(100, 18))
+        self.setSizeHint(QSize(30, 18))
 
 ##    def keyPressEvent( self, event ):
 ##        print 'B.keyPressEvent', event.key()

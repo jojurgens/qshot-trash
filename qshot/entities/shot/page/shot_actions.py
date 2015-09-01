@@ -183,7 +183,7 @@ def _create_take_action(menu):
 	                qicons.apps.dragon_framefolder_16)
 
 	qth.makeAction(menu, 'Open Current Version Folder',
-	               lambda: self.open_version_folders(versions),
+	               lambda: menu.open_version_folders(versions),
 	               qicons2.filetype_folder_open,
 	               enabled=len(versions))
 	menu.addSeparator()
