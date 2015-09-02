@@ -1006,9 +1006,8 @@ def _run_with_rollbar():
 		sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
 		version = qshot.__detailed_version__
-		version = '2.3.9-b'
-		if 'qshot-dev' in __file__:
-			version += ' dev'
+		#if 'qshot-dev' in __file__:
+		#	version += ' dev'
 		import rollbar
 		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
 	except:

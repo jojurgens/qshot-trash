@@ -793,7 +793,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def _handle_commands(self, what):
 		self.__debug('')
-		print 'LENGTH IS DEPRECATED' # breakpoint
+		print 'LENGTH IS DEPRECATED' # breakpoint 2015-09-02
 ##		lengths = self.DADDY.lengths
 ##		if what=='set_length_default':
 ##			if 'anim' in self.get('layer'):
