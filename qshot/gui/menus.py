@@ -80,6 +80,21 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.__debug('menu init done: %s s' % round(time.time()-tm, 3))
 
+	def info(self):
+		"""Extracts some basic info anbout the menu. This is added to RollBar error reports."""
+		data = {}
+		try:
+			f = self.first.sourcedata
+			data['first selected entity'] = (f.get('projectname'), f.get('code'), 
+			                                 f.get('id'), f.get('entity_type'))			
+			window = self.parent().topLevelWidget()
+			page = window.current_page()
+			data['page'] = page
+		except:
+			pass
+		return data			
+			
+
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
 			entities = [(self.first.sourcedata['entity_type'],

@@ -1,22 +1,6 @@
 # -*- coding: utf-
 # 2.3.9
-"""
-import qCache.cache_viewer.lighters_tool_boc as l
-test = l.Cache_master()
-MERGE CHECK
-C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 
-
-QT ISSUES
-
-rv official
-NotesDemo
-    self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)
-    TypeError: arguments did not match any overloaded call:
-    QWidget.setSizePolicy(QSizePolicy): argument 1 has unexpected type 'Policy'
-    QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
-
-"""
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
