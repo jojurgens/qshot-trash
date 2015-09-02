@@ -834,8 +834,7 @@ class EntityPage(object):
 		            app_id         = self.config_page['app_id'],
 		            parent_widget  = self.widget,
 		            classes        = self.config_page['classes2'],
-		            gridConfig     = gridConfig,
-		            auto_load      = self.config_page['auto_load']
+		            gridConfig     = gridConfig
 		            )
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()

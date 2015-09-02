@@ -164,7 +164,7 @@ def submit_pushcrop(menu): # 2.37 pushCrop
 
 
 def _create_take_action(menu):
-	"""Called from ShotMenu"""
+	"""Called from ShotMenu"""	
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
