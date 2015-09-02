@@ -20,43 +20,85 @@ def makeActionShit(parent, what, *callbackArgs):
 	                        **kwargs)
 	return action
 
+class Command(object):
+	#command_run = QtCore.Signal(str, object)
+
+	def __init__(self, parent=None, lazy=False):
+		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.parent = parent
+		if not lazy:
+			#self.before()
+			self.main()
+			#self.after()
+			#self.command_run.emit(self.__class__.__name__, self.__dict__)
+			self.report()
+			
+			
+	def warning(self, message):
+		if self.parent:
+			QtGui.QMessageBox.warning(self.parent, 'Warning',
+				                      message,
+			                          QtGui.QMessageBox.Ok)
+		                       
+
+	def report(self, message='', level='info', **extra_data):
+		import sys,pprint
+		#if shitbang:
+		#	message += '\n' + pprint.pformat(shitbang)
+		message = message or self.__class__.__name__+' 22-2'
+		if self._extra_report_data:
+			for k in self._extra_report_data:
+				if hasattr(self, k):
+					extra_data[k] = getattr(self, k)
+		try:
+			import rollbar
+		except:
+			sys.path.append('c:/qvisten_pipeline/qshot/external')
+			import rollbar
+
+		rollbar.report_message(message, level, None, extra_data)
 
 
-def open_takefolder(menu):
-	# equivalent action in take_menu
-	def get_paths():
-		data = menu.first.sourcedata
-		if data['entity_type'] == 'Shot':
+class open_takefolder(Command):
+	_extra_report_data = ['entity_info', 'takefolder']
+
+	def main(self):
+		self.paths = self.get_paths()
+		if self.paths is None:
+			raise Exception('No paths')
+	
+		self.entity_info = self.parent.info()['first selected entity']
+		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
+
+		if not path.exists():
+			self.warning('Cannot find %s' % path)
+		else:
+			path.startfile()
+
+	
+	def get_paths(self):
+		entity = self.parent.first.sourcedata
+		
+		if entity['entity_type'] == 'Shot':
 			from qshot.api.find import fancyfind
-			takequery = fancyfind('Take',
-			                      fancyfilters=[['shots>Shot.id', 'is', [data['id']]],
-			                                    ['status', 'is_not', 'planned']])
-			#take = fancyfind('Shot', id=menu.first.sourcedata['id'], joinedload=['takes'])
+			filters = [['shots>Shot.id', 'is', [entity['id']]],
+			           ['status', 'is_not', 'planned']]
+			takequery = fancyfind('Take', fancyfilters=filters)
+			#take = fancyfind('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
 			if not takequery.records:
-				QtGui.QMessageBox.warning(menu, 'Error',
-				                          'This shot has no takes',
-				                          QtGui.QMessageBox.Ok)
+				self.warning('This shot has no takes')
 				return None
 
 			take = takequery.data[0]
 		else:
-			take = data
+			take = entity
 
 		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
-		return dragpaths.get_paths(**take)
+		paths = dragpaths.get_paths(**take)
 
-	path = get_paths()
-	if path is None:
-		return
+		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
+		return paths2
 
-	path = path['scene_dir'].replace('//','/')
-	if not path.exists():
-		QtGui.QMessageBox.warning(menu, 'Error',
-		                              'Cannot find %s'%path,
-		                              QtGui.QMessageBox.Ok)
-	else:
-		path.startfile()
 
 
 def launch_dragonframe(menu):
