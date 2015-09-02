@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-import time
+import sys, time
 import qshot
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
@@ -23,6 +23,9 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
+
+class SaveError(BaseException):
+	pass
 
 
 def _after_grid_selection_changed(self, view, rows):
@@ -67,6 +70,7 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
+
 def setValue_assetBoxes(self, assets):
 	LOG('')
 	piise = assets
@@ -110,7 +114,8 @@ def load_shitbang(self, data):
 	else:
 		self.page.clear()
 
-def save_assets(self, widget, key, value):
+
+def save_assets(self, widget, colname, value):
 	LOG('')
 	import qshot.gui.titsEditor as tits
 
@@ -123,7 +128,7 @@ def save_assets(self, widget, key, value):
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
-	              'location': 'Set'}[key]
+	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
 	saved, created_new = tits.save(self,
@@ -143,6 +148,7 @@ def save_assets(self, widget, key, value):
 		self.form._setup_completers(refresh=True)
 	_tagEditor_setFocus(widget)
 
+
 def _tagEditor_setFocus(widget):
 	LOG('')
 	if hasattr(widget, 'createItem'):
@@ -155,55 +161,78 @@ def _tagEditor_setFocus(widget):
 		else:
 			'TAGED wtf focus'
 
+
+
 # TODO: look at user_details_save; only setting changed values etc
-def save(self, widget, key, value):
-	if self.setting_initial_values:
-		return
-	LOG(key)
-	self.setCursor(Qt.BusyCursor)
-
-	if key in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
-		save_assets(self, widget, key, value)
-		self.setCursor(Qt.ArrowCursor)
-		return
-
-	# Call GRID._on_data_edited()
-	# This performs the actual saving and injects the updated data in the grid
-	self.GRID._on_data_edited(column = {'code':key},
-	                          rowdata = {
-	                              'entity_type': 'Shot',
-	                              'id': int(self.gui.f_id.text())},
-	                          value = value,
-	                          highlight = True)
-	name = ''
-	cnf = self.pconfig
-	config = cnf.CONFIG.get('f_'+key, cnf.CONFIG.get('vfx_'+key))
-	if config:
-		name = config.get('name')
-	if not name:
-		name = key.split('sm_')[-1].split('_vfx_')[-1]
-		name = name.capitalize().replace('_',' ')
-
-	self.form.show_message(['Saved '+name])
-
-	if hasattr(widget, 'afterSave'):
-		widget.afterSave(value)
-
+def save(self, widget, colname, value):
 	try:
-		print 'Saved '+name, value
-	except:
-		print 'unicode error'
-	self.setCursor(Qt.ArrowCursor)
+		if self.setting_initial_values:
+			return
+		LOG(colname)
+		self.setCursor(Qt.BusyCursor)
+	
+		if colname in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
+			save_assets(self, widget, colname, value)
+			self.setCursor(Qt.ArrowCursor)
+			return
+	
+		# Call GRID._on_data_edited()
+		# This performs the actual saving and injects the updated data in the grid
+		self.GRID._on_data_edited(column = {'code':colname},
+			                      rowdata = {
+			                          'entity_type': 'Shot',
+			                          'id': int(self.gui.f_id.text())},
+			                      value = value,
+			                      highlight = True)
+		name = ''
+		cnf = self.pconfig
+		config = cnf.CONFIG.get('f_'+colname, cnf.CONFIG.get('vfx_'+colname))
+		if config:
+			name = config.get('name')
+		if not name:
+			name = colname.split('sm_')[-1].split('_vfx_')[-1]
+			name = name.capitalize().replace('_',' ')
+	
+		self.form.show_message(['Saved '+name])
+	
+		if hasattr(widget, 'afterSave'):
+			widget.afterSave(value)
+	
+		try:
+			print 'Saved '+name, value
+		except:
+			print 'unicode error'
+		self.setCursor(Qt.ArrowCursor)
+	
+		if colname=='time_of_day' and value not in cnf.TIME_OF_DAY:
+			cnf.TIME_OF_DAY.append(value)
+	
+		if colname=='sm_mattepaint' and value not in cnf.MATTEPAINT:
+			cnf.MATTEPAINT.append(value)
+	
+		# update sidebar filters tag combo
+		if colna2me=='tagstr':
+			_refresh_tags_after_save(self, value)
 
-	if key=='time_of_day' and value not in cnf.TIME_OF_DAY:
-		cnf.TIME_OF_DAY.append(value)
+	except Exception as err:
+		message = ('Failed to save data. A debug report has been sent to Jo.\n'
+		           'If this problem continues, please restart Qshot.'
+		           '\n\nError: %s' % repr(err))
+		QtGui.QMessageBox.critical(self, 'Error', message,
+		                           QtGui.QMessageBox.Ok)
+		self.GRID.reload(select_rows=[self.current_entity['id']])
+		self.reloadPanels()
+		_entity = self.current_entity['ID']
+		vaffel = {}
+		for k,v in self.__dict__.items():
+			if isinstance(v, (basestring, int, long, float, bool)):
+				vaffel[k] = v
+		del(k,v,message)
+		#raise type(err), type(err)('SAVE ERROR: '+err.args[0]), sys.exc_info()[2]
+		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
-	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
-		cnf.MATTEPAINT.append(value)
 
-	# update sidebar filters tag combo
-	if key=='tagstr':
-		_refresh_tags_after_save(self, value)
+
 
 def _refresh_tags_after_save(self, value):
 	LOG('')

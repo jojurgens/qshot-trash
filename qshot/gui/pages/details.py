@@ -106,6 +106,25 @@ class Details(QtGui.QWidget):
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
 
+		print self
+		
+	def __repr__(self):
+		rpr = super(Details, self).__repr__()
+		try:
+			rpr += self._entityStr()
+		except:
+			pass
+		return rpr
+		
+		
+	def _entityStr(self):
+		if self.current_entity:
+			try:
+				return ' (%s/%s)' % (self.current_entity['projectname'],
+				                     self.current_entity['code'])
+			except:
+				pass
+		return ' (%s/None)' % self.projectname
 
 	def __build():pass
 
@@ -632,6 +651,14 @@ class _FormBase(object):
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
+
+	def __repr__(self):
+		rpr = super(_FormBase, self).__repr__()
+		try:
+			rpr += self.DADDY._entityStr()
+		except:
+			pass
+		return rpr
 
 	def widgets(self):
 		return dict((name[2:], widget) \
