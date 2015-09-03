@@ -206,6 +206,10 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.mouseIsOver = False
 		return super(ThumbnailButton, self).enterEvent(event)
 
+	def mouseMoveEvent(self, event):
+		print event.x(), event.y()
+		super(ThumbnailButton, self).mouseMoveEvent(event)
+
 	def mousePressEvent(self, event):
 		"""Launch the Scribble window if mouse press is in upper right corner"""
 ##		if QtGui.QApplication.mouseButtons() == Qt.RightButton:

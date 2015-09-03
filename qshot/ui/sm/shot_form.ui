@@ -1085,7 +1085,7 @@ QPushButton::menu-indicator {
                           <string notr="true">background-color: rgb(57, 57, 57);</string>
                          </property>
                          <property name="tabChangesFocus">
-                          <bool>false</bool>
+                          <bool>true</bool>
                          </property>
                          <property name="html">
                           <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -1123,12 +1123,14 @@ p, li { white-space: pre-wrap; }
                            </property>
                            <property name="font">
                             <font>
-                             <family>MS Shell Dlg 2</family>
-                             <pointsize>8</pointsize>
+                             <pointsize>9</pointsize>
                             </font>
                            </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::StrongFocus</enum>
+                           </property>
                            <property name="styleSheet">
-                            <string notr="true">background-color: rgb(57, 57, 57);</string>
+                            <string notr="true">background-color: rgb(57, 57, 57);font-size:9pt;</string>
                            </property>
                           </widget>
                          </item>
@@ -1492,6 +1494,9 @@ p, li { white-space: pre-wrap; }
                              <height>16777215</height>
                             </size>
                            </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
                            <property name="toolTip">
                             <string>Copy ALL assets</string>
                            </property>
@@ -1523,6 +1528,9 @@ p, li { white-space: pre-wrap; }
                              <width>16</width>
                              <height>16777215</height>
                             </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
                            </property>
                            <property name="toolTip">
                             <string>Paste puppets</string>
@@ -1605,12 +1613,14 @@ p, li { white-space: pre-wrap; }
                          </property>
                          <property name="font">
                           <font>
-                           <family>MS Shell Dlg 2</family>
-                           <pointsize>8</pointsize>
+                           <pointsize>9</pointsize>
                           </font>
                          </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
                          <property name="styleSheet">
-                          <string notr="true">background-color: rgb(57, 57, 57);</string>
+                          <string notr="true">background-color: rgb(57, 57, 57);font-size:9pt;</string>
                          </property>
                         </widget>
                        </item>
@@ -1665,7 +1675,7 @@ p, li { white-space: pre-wrap; }
                           <string notr="true">background-color: rgb(57, 57, 57);</string>
                          </property>
                          <property name="tabChangesFocus">
-                          <bool>false</bool>
+                          <bool>true</bool>
                          </property>
                          <property name="html">
                           <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -1905,6 +1915,9 @@ p, li { white-space: pre-wrap; }
                                  <height>14</height>
                                 </size>
                                </property>
+                               <property name="focusPolicy">
+                                <enum>Qt::NoFocus</enum>
+                               </property>
                                <property name="toolTip">
                                 <string>Copy ALL assets</string>
                                </property>
@@ -1930,6 +1943,9 @@ p, li { white-space: pre-wrap; }
                                  <width>14</width>
                                  <height>14</height>
                                 </size>
+                               </property>
+                               <property name="focusPolicy">
+                                <enum>Qt::NoFocus</enum>
                                </property>
                                <property name="toolTip">
                                 <string>Paste props</string>
@@ -1970,8 +1986,11 @@ p, li { white-space: pre-wrap; }
                                <family>MS Shell Dlg 2</family>
                               </font>
                              </property>
+                             <property name="focusPolicy">
+                              <enum>Qt::StrongFocus</enum>
+                             </property>
                              <property name="styleSheet">
-                              <string notr="true">background-color: rgb(57, 57, 57);</string>
+                              <string notr="true">background-color: rgb(57, 57, 57);font-size:9pt;</string>
                              </property>
                              <property name="horizontalScrollBarPolicy">
                               <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -2324,7 +2343,7 @@ p, li { white-space: pre-wrap; }
                            <item>
                             <widget class="ComboBox" name="f_time_of_day">
                              <property name="focusPolicy">
-                              <enum>Qt::StrongFocus</enum>
+                              <enum>Qt::NoFocus</enum>
                              </property>
                              <property name="statusTip">
                               <string>Alt+D - Time of day</string>
@@ -2420,7 +2439,7 @@ p, li { white-space: pre-wrap; }
                               <string notr="true">background-color: rgb(57, 57, 57);</string>
                              </property>
                              <property name="tabChangesFocus">
-                              <bool>false</bool>
+                              <bool>true</bool>
                              </property>
                              <property name="html">
                               <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -2691,6 +2710,9 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <widget class="ComboBox" name="f_sm_mattepaint">
+                         <property name="focusPolicy">
+                          <enum>Qt::NoFocus</enum>
+                         </property>
                          <property name="styleSheet">
                           <string notr="true">background-color: rgb(57, 57, 57);</string>
                          </property>
@@ -3497,16 +3519,17 @@ QPushButton::pressed {
   <tabstop>f_title</tabstop>
   <tabstop>f_sm_notes</tabstop>
   <tabstop>f_sm_anim</tabstop>
+  <tabstop>f_tagstr</tabstop>
+  <tabstop>f_sm_passes</tabstop>
+  <tabstop>f_sm_puppet</tabstop>
   <tabstop>f_sm_rig</tabstop>
   <tabstop>f_sm_set</tabstop>
+  <tabstop>f_sm_prop_anim</tabstop>
   <tabstop>f_sm_camera</tabstop>
-  <tabstop>f_time_of_day</tabstop>
   <tabstop>f_sm_moco</tabstop>
-  <tabstop>f_sm_mattepaint</tabstop>
   <tabstop>f_sm_vfx</tabstop>
-  <tabstop>f_vfx_5k</tabstop>
-  <tabstop>f_tagstr</tabstop>
-  <tabstop>shot_group</tabstop>
+  <tabstop>f_sm_mattepaint</tabstop>
+  <tabstop>f_time_of_day</tabstop>
  </tabstops>
  <resources>
   <include location="../icons/qrc.qrc"/>

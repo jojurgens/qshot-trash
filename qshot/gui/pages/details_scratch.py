@@ -72,7 +72,10 @@ def _after_grid_selection_changed(self, view, rows):
 
 
 def setValue_assetBoxes(self, assets):
-	LOG('')
+	try:
+		LOG(','.join([x['code'] for x in assets]))
+	except:
+		pass
 	piise = assets
 	assets_by_type = {'char':[], 'prop': [], 'set':[]}
 	for x in assets:
@@ -117,6 +120,9 @@ def load_shitbang(self, data):
 
 def save_assets(self, widget, colname, value):
 	LOG('')
+##	if self.GRID.CONTROLLER.viewManager.currentView.hasFocus():
+##		print 'GONNA CRASH NOW BABY'
+##		return
 	import qshot.gui.titsEditor as tits
 
 	# Need to pass all assets to save function, so gather'em up
@@ -137,15 +143,19 @@ def save_assets(self, widget, colname, value):
 	                               assets = assets,
 	                               asset_type=asset_type)
 	if not saved:
-		# Restore value
-		self.set_entity(self.current_entity, force=True)
+		#self.reloadPanels(reloadGrid=True)
+		#self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
+		#self.gui.f_sm_puppet.takeTag(value)
+		setValue_assetBoxes(self, self.current_entity['assets'])
 		_tagEditor_setFocus(widget)
 		return
 
 	if created_new:
 		# Add assets that were created to completers
 		self.form._setup_completers(refresh=True)
+		# todo: Restore previous, eh, no
+		#self.reloadPanels(reloadGrid=True)
 	_tagEditor_setFocus(widget)
 
 
@@ -165,6 +175,7 @@ def _tagEditor_setFocus(widget):
 
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
+	LOG('')
 	try:
 		if self.setting_initial_values:
 			return
@@ -174,6 +185,7 @@ def save(self, widget, colname, value):
 		if colname in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
 			save_assets(self, widget, colname, value)
 			self.setCursor(Qt.ArrowCursor)
+			LOG('save done')
 			return
 
 		# Call GRID._on_data_edited()
@@ -220,8 +232,9 @@ def save(self, widget, colname, value):
 		           '\n\nError: %s' % repr(err))
 		QtGui.QMessageBox.critical(self, 'Error', message,
 		                           QtGui.QMessageBox.Ok)
-		self.GRID.reload(select_rows=[self.current_entity['id']])
-		self.reloadPanels()
+
+		self.reloadPanels(reloadGrid=True)
+
 		_entity = self.current_entity['ID']
 		vaffel = {}
 		for k,v in self.__dict__.items():
@@ -230,6 +243,11 @@ def save(self, widget, colname, value):
 		del(k,v,message)
 		#raise type(err), type(err)('SAVE ERROR: '+err.args[0]), sys.exc_info()[2]
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
+
+
+def _restorePreviousSelection(self):
+		self.GRID.reload(select_rows=[self.current_entity['id']])
+		self.reloadPanels()
 
 
 
