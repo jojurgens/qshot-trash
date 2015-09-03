@@ -12,7 +12,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.take.page.take_actions as ac
 

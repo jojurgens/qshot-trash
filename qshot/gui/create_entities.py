@@ -25,8 +25,8 @@ import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 from qshot.api._base import resolve
 
-import qshot._config as CONFIG
-from qshot._config import FEATURE, COMMERCIAL
+import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import FILETYPES_IMAGE
 
 

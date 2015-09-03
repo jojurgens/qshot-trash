@@ -4,7 +4,7 @@ import qshot.icons2 as qicons2
 from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks

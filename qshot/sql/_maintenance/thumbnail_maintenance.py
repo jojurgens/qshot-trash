@@ -11,8 +11,8 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 
 from qshot import Path
-import qshot._config
-qshot._config.RAISE_ON_THUMBNAIL_FAIL = True
+import qshot.config
+qshot.config.RAISE_ON_THUMBNAIL_FAIL = True
 from qshot.api.find import fancyfind
 import qshot.api.thumbnail2 as api_thumbnail
 from qshot import Path

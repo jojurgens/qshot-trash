@@ -190,8 +190,8 @@ def init(database = config.DATABASE,
 			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
 		# +'?charset=utf8'
 
-		import qshot._config
-		if qshot._config.CONNECTION_POOLING:
+		import qshot.config
+		if qshot.config.CONNECTION_POOLING:
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
 		else:
@@ -260,8 +260,8 @@ SESSION = init()
 
 
 def _init_events():
-	import qshot._config
-	if qshot._config.SESSION_EVENTS:
+	import qshot.config
+	if qshot.config.SESSION_EVENTS:
 		from distutils.version import LooseVersion
 		if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
 			from sqlalchemy import event

@@ -8,7 +8,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.entities.user.find as user_find
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 

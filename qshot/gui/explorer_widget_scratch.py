@@ -1,6 +1,6 @@
 from qshot import Path
-import qshot._config as CONFIG
-from qshot._config import FEATURE, COMMERCIAL
+import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 import qshot.projectpaths
 
 from qshot.loggers import get_logname, register_logger

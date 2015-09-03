@@ -4,7 +4,7 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.gui.widgets.searchField import SearchField
 from qshot.loggers import get_logname, register_logger

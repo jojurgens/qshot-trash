@@ -6,7 +6,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
-import qshot._config as QCONFIG
+import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 
 import qshot.qgrid

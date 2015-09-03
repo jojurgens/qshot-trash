@@ -6,7 +6,7 @@ import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget

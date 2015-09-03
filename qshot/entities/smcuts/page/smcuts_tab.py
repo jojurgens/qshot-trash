@@ -1,6 +1,6 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.gui.pages.entity_tabs
 
 class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):

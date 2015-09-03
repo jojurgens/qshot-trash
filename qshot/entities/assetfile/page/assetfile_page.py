@@ -237,7 +237,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			entity = self.current_entities[0]
 
 
-		import qshot._config as CONFIG
+		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 		reload(api_gallery)
 		added, exists, message = api_gallery.create(entity, dropped,

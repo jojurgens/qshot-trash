@@ -1,6 +1,6 @@
 import os, datetime, time
 from qshot.qt import QtCore, QtGui
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.qgrid.delegates

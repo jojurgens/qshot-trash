@@ -10,7 +10,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 Note, Reply = m.Note, m.Reply
 

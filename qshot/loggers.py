@@ -2,7 +2,7 @@
 TCP/IP, to be displayed in the LogWindow gui."""
 
 import time, sys, os
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 # Enable/disable logging throught the building, regardless of log level. If
 # False, all logging calls are swallowed. This reduces the number of function

@@ -20,7 +20,7 @@ from qshot import Path
 
 from _import_modules import *
 import _import_modules as CONFIG
-import qshot._config as qshotConfig
+import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import delegates

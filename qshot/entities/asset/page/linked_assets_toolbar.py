@@ -12,7 +12,7 @@ from qshot.lib.qpath import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as qwidgets
 from qshot.qt.widgets.misc import RotatedLabel
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Asset'

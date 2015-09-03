@@ -11,7 +11,7 @@ __critical = register_logger(_LOGNAME).critical
 
 from qshot.sql.model import _or, _and
 
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
@@ -22,7 +22,7 @@ import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
-from qshot._config import default_projects as _default_projects
+from qshot.config import default_projects as _default_projects
 
 # see bottom of file: count notes fail, subclassing query
 

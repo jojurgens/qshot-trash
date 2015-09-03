@@ -1,5 +1,5 @@
 import qshot.icons2 as qicons
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate

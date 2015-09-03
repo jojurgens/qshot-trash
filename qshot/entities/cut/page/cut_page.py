@@ -12,7 +12,7 @@ from qshot import Path
 
 import time
 TM_TOTAL = time.time()
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme

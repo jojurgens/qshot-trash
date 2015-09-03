@@ -1,5 +1,5 @@
 import time
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 """Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""
 def show_gui(parent, **args):
 	tm = time.time()

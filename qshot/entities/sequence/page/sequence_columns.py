@@ -1,6 +1,6 @@
 import sys
 EDIT = True
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.entities.qgrid as qgrid

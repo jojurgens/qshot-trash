@@ -3,7 +3,7 @@
 import time
 import datetime as dt
 import qshot
-import qshot._config
+import qshot.config
 from qshot.sql import whore
 from qshot import ArgumentError
 import qshot.lib.helpers as h
@@ -321,8 +321,8 @@ class Base(object):
 	@classmethod
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
-		import qshot._config
-		if qshot._config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
+		import qshot.config
+		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
 			try:
 				cls.session.commit()
 			except Exception as err:
@@ -711,7 +711,7 @@ class EntityBase(Base):
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
 
-import qshot._config as qconfig
+import qshot.config as qconfig
 def extract_thumbnail(thumbnail_string, force=False):
 	tm = time.time()
 ##	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:

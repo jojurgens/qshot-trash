@@ -7,7 +7,7 @@ from qshot.qt.QtCore import Qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
-import qshot._config
+import qshot.config
 from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
 
 COLORS = look['colors']
@@ -64,9 +64,9 @@ SIDEBAR     = look['colors']['base'] #?
 #SIDEBAR_BOX = (1,159,222) #?
 #SIDEBAR_BOX_CONTENT = (4,154,254) # dark only
 ##BOX_BORDER = True
-##BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot._config.SCHEME == 'white']
-##HEADER_COLOR = [(58,58,58), (136,201,134)][qshot._config.SCHEME == 'white']
-##borderColor = [(40,40,40), (93,174,90)][qshot._config.SCHEME == 'white']
+##BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
+##HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
+##borderColor = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
 
 
 c67 = 77

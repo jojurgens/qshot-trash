@@ -259,7 +259,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
                    thumbnail_data=None, save_to_database=True,
                    fancy_return='DEPRECATED'):
 	LOG('%s, %s, %s' % (entity_type, id, source))
-	import qshot._config as CONFIG
+	import qshot.config as CONFIG
 
 	# Qshot 2.4 thumbnail refactor
 	import qshot.api.thumbnail as api_thumbnail

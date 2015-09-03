@@ -35,7 +35,7 @@ WHERE Shot.retired = 0
 """
 import time
 import qshot
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.api.query as api_query
 import qshot.api.find as api_find
 import qshot.api.db as db

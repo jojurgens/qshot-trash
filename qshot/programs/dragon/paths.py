@@ -1,6 +1,6 @@
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
-from qshot._config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
+from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 if SYMLINK:
 	DRIVE = SYMLINK
 else:

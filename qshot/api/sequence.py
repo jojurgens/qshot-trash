@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.api._base as base

@@ -1,6 +1,6 @@
 import time, os, sys
 from qshot.qt import Qc, Qg, Qt
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data

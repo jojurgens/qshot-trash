@@ -43,7 +43,7 @@ def commit():
 def _local_paths_hack(key, data):
 	return data	 # oh man
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
-		from qshot._config import FEATURE, COMMERCIAL
+		from qshot.config import FEATURE, COMMERCIAL
 		if data[key]:
 			data[key] = data[key].replace('N:/', FEATURE)
 			data[key] = data[key].replace('n:/', FEATURE)

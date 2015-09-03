@@ -3,7 +3,7 @@ import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_notes']
 
 class PlainTextEdit(QtGui.QPlainTextEdit):

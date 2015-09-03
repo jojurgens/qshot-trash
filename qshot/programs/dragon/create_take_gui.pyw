@@ -54,7 +54,7 @@ if __name__=='__main__':
 import time
 tm = time.time()
 
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth

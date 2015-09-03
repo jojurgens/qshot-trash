@@ -30,7 +30,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.gui.misc as misc
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
 from qshot import Path

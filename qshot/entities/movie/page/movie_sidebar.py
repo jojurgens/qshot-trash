@@ -2,7 +2,7 @@ from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
 from qshot.lib.dicts import odict
 
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 # Shot
 class SideBar(SideBar):

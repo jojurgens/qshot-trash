@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.task.page.task_menu as task_menu
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)

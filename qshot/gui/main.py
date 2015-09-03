@@ -52,7 +52,7 @@ import qshot.startup
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.gui.header as header
 import qshot.qt.window as qtwindow

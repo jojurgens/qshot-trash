@@ -6,7 +6,7 @@ from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 #import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
 

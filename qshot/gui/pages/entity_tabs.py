@@ -19,7 +19,7 @@ import qshot.qt.widgets.stateful
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.qt.widgets.misc import FlatHoverButt
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 from qshot.configg.gui import scheme
 

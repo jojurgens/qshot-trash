@@ -10,7 +10,7 @@ import qshot.gui.pages.playback as playback
 from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.qt.widgets.misc import RotatedLabel
 import qshot.gui.actions as actions
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
