@@ -170,12 +170,12 @@ def save(self, widget, colname, value):
 			return
 		LOG(colname)
 		self.setCursor(Qt.BusyCursor)
-	
+
 		if colname in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
 			save_assets(self, widget, colname, value)
 			self.setCursor(Qt.ArrowCursor)
 			return
-	
+
 		# Call GRID._on_data_edited()
 		# This performs the actual saving and injects the updated data in the grid
 		self.GRID._on_data_edited(column = {'code':colname},
@@ -192,26 +192,26 @@ def save(self, widget, colname, value):
 		if not name:
 			name = colname.split('sm_')[-1].split('_vfx_')[-1]
 			name = name.capitalize().replace('_',' ')
-	
+
 		self.form.show_message(['Saved '+name])
-	
+
 		if hasattr(widget, 'afterSave'):
 			widget.afterSave(value)
-	
+
 		try:
 			print 'Saved '+name, value
 		except:
 			print 'unicode error'
 		self.setCursor(Qt.ArrowCursor)
-	
+
 		if colname=='time_of_day' and value not in cnf.TIME_OF_DAY:
 			cnf.TIME_OF_DAY.append(value)
-	
+
 		if colname=='sm_mattepaint' and value not in cnf.MATTEPAINT:
 			cnf.MATTEPAINT.append(value)
-	
+
 		# update sidebar filters tag combo
-		if colna2me=='tagstr':
+		if colname=='tagstr':
 			_refresh_tags_after_save(self, value)
 
 	except Exception as err:

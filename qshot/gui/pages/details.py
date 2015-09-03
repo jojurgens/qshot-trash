@@ -7,11 +7,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-#import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
-
-#import qshot.gui.thumbnail as thumbnail
-
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
@@ -23,7 +19,6 @@ import qshot.ui.sm.shot_form_ui as shot_form_ui
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-LAYERS_TO_SHOOT = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 DETAILS_CONFIG_DEFAULTS = {
@@ -107,7 +102,7 @@ class Details(QtGui.QWidget):
 		                     self.DADDY.GRID.LOADER._current_filters)
 
 		print self
-		
+
 	def __repr__(self):
 		rpr = super(Details, self).__repr__()
 		try:
@@ -115,8 +110,8 @@ class Details(QtGui.QWidget):
 		except:
 			pass
 		return rpr
-		
-		
+
+
 	def _entityStr(self):
 		if self.current_entity:
 			try:
@@ -849,7 +844,6 @@ class _FormBase(object):
 			if hasattr(widget, 'setDirty'):
 				widget.setDirty(False)
 
-
 	def is_dirty(self, widgets=None):
 		self.__debug('')
 		#LOG('')
@@ -864,6 +858,19 @@ class _FormBase(object):
 			if hasattr(w, '_defaultValue'):
 				if w._defaultValue != qth.getValue(w):
 					return True
+		return False
+
+	def isDirty(self, widgets=None):
+		self.__debug('')
+		if self.DADDY.setting_initial_values:
+			return
+
+		for w in self.widgets():
+			if hasattr(w, '_defaultValue'):
+				if w._defaultValue != qth.getValue(w):
+					return True
+			else:
+				print 'no default value:',w
 		return False
 
 
@@ -1012,11 +1019,6 @@ class Form(_FormBase):
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
-		self.gui.layers_to_shoot.build(self.DADDY)
-		self.gui.layers_to_shoot.setMaximumHeight(90)
-##		if 'qshot-dev' not in __file__:
-		self.gui.f_sm_passes.hide()
-
 		if UI3:
 			self.gui.shitScroll.hide()
 
@@ -1140,7 +1142,7 @@ class Form(_FormBase):
 				DADDY.addAction(action)
 
 			if isinstance(widget, details_widgets.ComboBox):
-				# The ComboBo custom widgets emits signals for changes to lineEdit as well.
+				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
 				widget.valueChanged.connect(
@@ -1252,7 +1254,7 @@ class Form(_FormBase):
 		else:
 			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
-		# sdialogue radioButtons
+		# dialogue radioButtons
 		dialogue = sourcedata[0]['has_dialogue']
 		if dialogue is None:
 			self.gui.rb_dialogueUnknown.setChecked(True)
@@ -1260,14 +1262,8 @@ class Form(_FormBase):
 			self.gui.rb_dialogueYes.setChecked(True)
 		else:
 			self.gui.rb_dialogueNo.setChecked(True)
-		# 545454231
 
 		self.shotGroup.setText(sourcedata[0])
-		if LAYERS_TO_SHOOT:
-			self.gui.layers_to_shoot.load(ent['id'])
-
-##		brk = sourcedata[0]['sm_breakdown_status']
-##		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
 
 
