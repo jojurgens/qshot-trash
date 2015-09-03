@@ -284,6 +284,48 @@ def _save_thumbnail(note_id, path):
 ##	return True
 
 
+def find_notes_by_linked_entity(link_type, parent_entity, extract=False,
+                                caller='', return_query=False):
+	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
+	#LOG(str(locals()))
+	if link_type=='Cut':
+		# Cut page displays Shot notes
+		link_type = 'Shot'
+	if link_type=='Note':
+		return
+	if isinstance(parent_entity, (int,long)):
+		raise TypeError('parent_entity is int')
+
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		link_type = parent_entity['linked_entity']['entity_type']
+		linked_id = parent_entity['linked_entity']['id']
+	else:
+		if parent_entity['entity_type'] == 'Cut':
+			# Cut page displays Shot notes
+			linked_id = parent_entity['shot']['id']
+		else:
+			linked_id = parent_entity['id']
+
+	table = m.TABLES[link_type]
+
+##	if CONFIG.debug['joinload_entities_with_notes']:
+##		query = Note.query(joinedload=('assets','shots','tasks'))\
+##		                .join(table.notes)\
+##		                .filter(table.id==linked_id)
+
+	query = Note.query()\
+                    .join(table.notes)\
+                    .filter(table.id==linked_id)
+
+	result = query.all()
+	if return_query:
+		return query
+	elif extract:
+		return [x.extract() for x in query.all()]
+	else:
+		return query.all()
+
 if __name__=='__main__':
 	import imp, sys
 	import qshot

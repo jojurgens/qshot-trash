@@ -629,11 +629,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def current_page(self):
 		return self.pages.current_page()
+	currentPage = current_page
 	def page(self):
 		return self.pages.current_page()
 
 	def reload_page(self):
 		self.current_page().GRID.reload()
+	reloadPage = reload_page
 
 	def set_dirty(self, args):
 		"""This is only used right now to update the sequence page when the user
