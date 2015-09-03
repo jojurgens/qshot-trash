@@ -10,14 +10,14 @@ TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 
 
-		
+
 ##if x == 1:
 ##    return True
 ##if perhaps x == 2:
 ##    return Possible
-		
+
 def clear(parent, shot_ids, commit=True, refreshGui=True):
-	reply = qg.QMessageBox.question(parent, 
+	reply = qg.QMessageBox.question(parent,
 	                                "Remove assets from shot",
 	                                'Do you want to remove the puppets, set and props from the selected shots?',
 	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
@@ -39,12 +39,17 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 
 	return True
 
-	
-def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True, 
+
+def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
          commit=True, refreshGui=True):
 	tm = time.time()
 	from qshot.sql.helpers import execute
 	#assets = value.split('#')
+	if not assets:
+		SHOT = m.Shot.find_one(m.Shot.id==shot_id)
+		SHOT.assets = []
+		return True, None
+
 	if isinstance(assets[0], dict):
 		assets = [x['code'] for x in assets]
 	asset_str = "'%s'" % ("','".join(assets))
