@@ -92,39 +92,40 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 
 	if projectname:
 		projectname += ': '
-	ARGS = {
-	    'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
-	             % (projectname, qshot.LoggedInUser.name, what, len(entries))),
-	    'agenda':    qb.genchunks(1, range_str),
-	    'agenda_timeout': 60,
-	    ##	    'retrysubjob':    5,
-	    ##	    'retrywork':      5,
-	    'cpus':           instances,
-	    'prototype':     'cmdrange',
-	    'priority':      20,
-	    'prod_show':     'solan2',
-	    #'prod_shot':     entry['shot_code'],
-	    'prod_dept':     'comp',
-	    #'label':         UUID,
-	    'group':         'sm',
-	    'kind':          'rvio',
-	    'notes':         '\n'.join([x['movie'] for x in entries]),
-	    #'hosts': 'rb25,Stasjon78',
-	    'reservations':  'host.processors=1+,global.rvio=1',
-	    'omitgroups':   ['sm','hq']['solan2' in projectname],
-	    'package' : {
-	'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
-	'prototype':       'cmdrange',
-	#'instances':        instances,
-	'priority':         30,
-	'padding':          0,
-	'range':            range_str,
-	'regex_errors':     rconfig.get_regex_errors('rvio'),
-	'regex_highlights': rconfig.regex_highlights['rvio'],
-	'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-}
-	}
+
 	if qube:
+		ARGS = {
+			'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
+			         % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+			'agenda':    qb.genchunks(1, range_str),
+			'agenda_timeout': 60,
+			##	    'retrysubjob':    5,
+			##	    'retrywork':      5,
+			'cpus':           instances,
+			'prototype':     'cmdrange',
+			'priority':      20,
+			'prod_show':     projectname,
+			#'prod_shot':     entry['shot_code'],
+			#'prod_dept':     'comp',
+			#'label':         UUID,	    
+			'groups':        'rvio', 
+			'omitgroups':    ['sm','hq'][projectname=='solan2'],# yeah yeah watev
+			'kind':          'rvio',
+			'notes':         '\n'.join([x['movie'] for x in entries]),
+			#'hosts': 'rb25,Stasjon78',
+			'reservations':  'host.processors=1+,global.rvio=1',
+			'package' : {
+			    'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
+			    'prototype':       'cmdrange',
+			    #'instances':        instances,
+			    'priority':         30,
+			    'padding':          0,
+			    'range':            range_str,
+			    'regex_errors':     rconfig.get_regex_errors('rvio'),
+			    'regex_highlights': rconfig.regex_highlights['rvio'],
+			    'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+			    }
+		}
 		job = qb.submit(ARGS)[0]
 		return entries, batchfile, job
 	else:
@@ -136,29 +137,26 @@ def submit_rvio_to_qube(projectname, cmd):
 	name = Path(output).stem
 	Path(output).parent.mkdir()
 
-	#omitgroups = 'sm'
-	#if '\\solan2\\' in cmd or '/solan2/' in cmd:
-	#	omitgroups = 'hq'
-
 	command = str(cmd)
 ##	if '.dpx' in cmd:
 ##		# solan dpx hack
 ##		command = command.replace('\\','/')
 ##		command = command.replace('.mov', '-dpx.mov')
 ##		#command = command.replace('/sequences/','/dpx/')
+
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
-	    'cpus': 1, # ?
-	    'groups': ['rvio','sm'][projectname=='solan2'], # yeah yeah watev
-	    'omitgroups': ['','hq'][projectname=='solan2'],
-	    'prototype': 'cmdline',
-	    'priority': 20,
+	    'cpus':         1, # ?
+	    'groups':       'rvio', 
+	    'omitgroups':   ['sm','hq'][projectname=='solan2'],# yeah yeah watev
+	    'prototype':    'cmdline',
+	    'priority':     20,
 	    'reservations': 'host.processors=1+,global.rvio=1',
-	    'callbacks': [{'language': 'qube',
-	                   'triggers': 'timeout-work-self-*',
-	                   'code': 'fail-work-self'}],
+	    'callbacks':    [{'language': 'qube',
+	                      'triggers': 'timeout-work-self-*',
+	                      'code': 'fail-work-self'}],
 	    'agendatimeout': 1,
-	    'prod_show': 'solan2',
+	    'prod_show': projectname,
 	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
 	    'package': {'-o':         cmd.split('"')[-2],
 	                '-codec':     cmd.codec,
@@ -171,7 +169,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	                '-v': 1,  # verbose
 	                'cmdline': command,
 	                'executable':        cmd.executable,
-	                'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
+	                #'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
 	                'rangeExecution':    'individual',
 	                'simpleCmdType':     'RV (rvio)',
 	                'regex_errors':      rconfig.get_regex_errors('rvio'),
