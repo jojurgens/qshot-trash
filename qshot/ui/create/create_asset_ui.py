@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -107,6 +108,7 @@ class Ui_MainWindow(object):
 
 		self.f_type.addItem(_fromUtf8(""))
 		self.f_type.setItemText(0, _fromUtf8(""))
+		self.f_type.addItem(_fromUtf8(""))
 		self.f_type.addItem(_fromUtf8(""))
 		self.f_type.addItem(_fromUtf8(""))
 		self.f_type.addItem(_fromUtf8(""))
@@ -237,7 +239,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8.addWidget(self.widget)
 		MainWindow.setCentralWidget(self.centralwidget)
 		self.menubar = QtGui.QMenuBar(MainWindow)
-		self.menubar.setGeometry(QtCore.QRect(0, 0, 300, 21))
+		self.menubar.setGeometry(QtCore.QRect(0, 0, 302, 21))
 		self.menubar.setObjectName(_fromUtf8("menubar"))
 
 		MainWindow.setMenuBar(self.menubar)
@@ -263,10 +265,11 @@ class Ui_MainWindow(object):
 		self.label_3.setText(QtGui.QApplication.translate("MainWindow", "Type", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_type.setItemText(1, QtGui.QApplication.translate("MainWindow", "Char", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_type.setItemText(2, QtGui.QApplication.translate("MainWindow", "Prop", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_type.setItemText(3, QtGui.QApplication.translate("MainWindow", "Set", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_type.setItemText(4, QtGui.QApplication.translate("MainWindow", "SetDress", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_type.setItemText(5, QtGui.QApplication.translate("MainWindow", "Vehicle", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_type.setItemText(6, QtGui.QApplication.translate("MainWindow", "Element", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_type.setItemText(3, QtGui.QApplication.translate("MainWindow", "Props bakery", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_type.setItemText(4, QtGui.QApplication.translate("MainWindow", "Set", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_type.setItemText(5, QtGui.QApplication.translate("MainWindow", "SetDress", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_type.setItemText(6, QtGui.QApplication.translate("MainWindow", "Vehicle", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_type.setItemText(7, QtGui.QApplication.translate("MainWindow", "Element", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_4.setText(QtGui.QApplication.translate("MainWindow", "SubType", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_subtype.setItemText(1, QtGui.QApplication.translate("MainWindow", "Accessory", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_subtype.setItemText(2, QtGui.QApplication.translate("MainWindow", "Animal", None, QtGui.QApplication.UnicodeUTF8))
