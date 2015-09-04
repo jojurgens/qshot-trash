@@ -1,11 +1,15 @@
 2.3.9
-2.3.9-h
+2.3.9-i
 doc:2.3.9
 released:2015-08-24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.9-i - 2015-09-04
+* Open/close note cleaning and refactor
+* Fixed showing contextmenu on doubleclick in grid
 
 2.3.9-h - 2015-08-28
 * Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
