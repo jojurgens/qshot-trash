@@ -278,7 +278,7 @@ def NOTEEDIT_load_images(note, self):
 			if i == len(self.picture_boxes):
 				self._add_picturebox()
 			button = self.picture_boxes[i]
-			print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+			#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 			pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
 			button.THUMBNAIL = attached
 			button.THUMBNAILSSSS = note['attachment']
@@ -1028,6 +1028,55 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	self.signal_request_reload.emit(note_id)
 	self.setCursor(Qt.ArrowCursor)
 
+
+def NOTEEDIT_delete_attachment(self, delete_attachment):
+	LOG('')
+	# Each note may have multiple attachments; match the one we've annotated by
+	# filename. Each attachment is a list, starting with the original, followd
+	# by each annotated version. When we find the matching attachment, we
+	# append it to the end of the list
+
+	self.setCursor(Qt.BusyCursor)
+	note_id = self._note_values['id']
+	note = find_note(m.Note.id==note_id)
+
+	edited_attachments = eval(note.attachment)
+	edited_attachments = []
+	delete = delete_attachment[0]['thumbnail_path']
+	for existing_attach in edited_attachments:
+		if existing_attach[0]['thumbnail_path'] != delete:
+			edited_attachments.append(existing_attach)
+	else:
+		edited_attachments
+
+##	attachments = attachments = dict((str(x[0]['thumbnail_path']), x) for x in attachments)
+##	attachments.pop(str(attachment[0]['thumbnail_path']))
+
+##	for attached in attachments:
+##		if which[0]['thumbnail_source'] == attached[0]['thumbnail_source']:
+##			attachment = attached
+##	if not attachment:
+##		self.setCursor(Qt.ArrowCursor)
+##		raise Exception('dkslkdlsdlk')
+##
+##	# save the attachment
+##	path = Path('S:/pipeline/qshot_storage/attachments/Note/%i/%s_annotated.png' \
+##	            % (note_id, Path(attachment[0]['thumbnail_path']).stem))
+##	path = Path('C:/qvisten_pipeline/Note/%i/%s_annotated.png' \
+##	            % (note_id, Path(attachment[0]['thumbnail_path']).stem))
+##	path.parent.mkdir()
+##	scribbleWindow.scribbleArea.saveImage(path, 'png')
+##
+##	thumb = save_thumbnail(note_id, self, path)
+##
+##	thumb['annotated'] = True
+##
+##	attachment.append(thumb)
+	note.attachment = str(edited_attachments)
+	note.commit()
+
+	self.signal_request_reload.emit(note_id)
+	self.setCursor(Qt.ArrowCursor)
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):
 	LOG('')

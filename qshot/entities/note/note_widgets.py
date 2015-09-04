@@ -167,6 +167,7 @@ class ThumbnailButton(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
 ##		self.clicked[bool].connect(self.onClicked)
+		self.DICT = self.__dict__
 		self.imageViewer = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
@@ -226,8 +227,17 @@ class ThumbnailButton(QtGui.QPushButton):
 		if x >= w-20 and y <= h+20:
 			self.show_scribble_window()
 
-		elif x >= w-40 and x < w-20  and y <= h+20:
-			print 'REVERT'
+		elif x >= w-45 and x < w-30  and y <= h+20:
+			reply = QtGui.QMessageBox.question(self.parent().parent(),
+		                        'Delete',
+			                    'Are you sure you want to remove the image from this note?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.Yes)
+			if reply == QtGui.QMessageBox.Yes:
+				self.delete_attachment()
+
+		elif x >= w-60 and x < w-50  and y <= h+20\
+		     and len(self.THUMBNAIL) > 1:
 			reply = QtGui.QMessageBox.question(self.parent().parent(),
 		                        'Restore original',
 			                    'Are you sure you want to remove all annotations?',
@@ -235,15 +245,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		                        QtGui.QMessageBox.Yes)
 			if reply == QtGui.QMessageBox.Yes:
 				self.revert_annotated_image()
-
-		elif x >= w-60 and x < w-40  and y <= h+20:
-			reply = QtGui.QMessageBox.question(self.parent().parent(),
-		                        'Delete',
-			                    'Are you sure you want to remove the image from this note?',
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
-			if reply == QtGui.QMessageBox.Yes:
-				self.delete_annotated_image()
 
 		else:
 			self.onClicked(event)
@@ -269,8 +270,9 @@ class ThumbnailButton(QtGui.QPushButton):
 ##			painter = QtGui.QPainter()
 			painter.begin(self)
 			painter.drawPixmap(w-20, y+5, self.pixmap)
-##			painter.drawPixmap(w-40, y+5, self.pixmap_revert)
-##			painter.drawPixmap(w-60, y+5, self.pixmap_trash)
+			painter.drawPixmap(w-45, y+5, self.pixmap_trash)
+			if len(self.THUMBNAIL)>1:
+				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
 			painter.end()
 		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
 
