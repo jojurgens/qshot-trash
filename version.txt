@@ -90,6 +90,11 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 --------------------------------------------------------------------------------
 
 
+2.3.9-i - 2015-09-04
+* Open/close note cleaning and refactor
+* Fixed showing contextmenu on doubleclick in grid
+* Launch newly created Nuke files in Nuke 9; fixed backslash in license env
+
 2.3.9-h - 2015-08-28
 * Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
 * Rv Session dont die on HUD fail
