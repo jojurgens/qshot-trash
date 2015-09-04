@@ -5,6 +5,7 @@ import qshot.entities.note.note_widgets_scratch as widget_scratch
 
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_notes']
+DELETE_ATTACHMENT_BUTTON = False
 
 class PlainTextEdit(QtGui.QPlainTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
@@ -227,7 +228,8 @@ class ThumbnailButton(QtGui.QPushButton):
 		if x >= w-20 and y <= h+20:
 			self.show_scribble_window()
 
-		elif x >= w-45 and x < w-30  and y <= h+20:
+		elif DELETE_ATTACHMENT_BUTTON\
+		     and x >= w-45 and x < w-30  and y <= h+20:
 			reply = QtGui.QMessageBox.question(self.parent().parent(),
 		                        'Delete',
 			                    'Are you sure you want to remove the image from this note?',
@@ -236,15 +238,15 @@ class ThumbnailButton(QtGui.QPushButton):
 			if reply == QtGui.QMessageBox.Yes:
 				self.delete_attachment()
 
-		elif x >= w-60 and x < w-50  and y <= h+20\
-		     and len(self.THUMBNAIL) > 1:
-			reply = QtGui.QMessageBox.question(self.parent().parent(),
-		                        'Restore original',
-			                    'Are you sure you want to remove all annotations?',
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
-			if reply == QtGui.QMessageBox.Yes:
-				self.revert_annotated_image()
+##		elif x >= w-60 and x < w-50  and y <= h+20\
+##		     and len(self.THUMBNAIL) > 1:
+##			reply = QtGui.QMessageBox.question(self.parent().parent(),
+##		                        'Restore original',
+##			                    'Are you sure you want to remove all annotations?',
+##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                        QtGui.QMessageBox.Yes)
+##			if reply == QtGui.QMessageBox.Yes:
+##				self.revert_annotated_image()
 
 		else:
 			self.onClicked(event)
@@ -270,9 +272,10 @@ class ThumbnailButton(QtGui.QPushButton):
 ##			painter = QtGui.QPainter()
 			painter.begin(self)
 			painter.drawPixmap(w-20, y+5, self.pixmap)
-			painter.drawPixmap(w-45, y+5, self.pixmap_trash)
-			if len(self.THUMBNAIL)>1:
-				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
+			if DELETE_ATTACHMENT_BUTTON:
+				painter.drawPixmap(w-45, y+5, self.pixmap_trash)
+##			if len(self.THUMBNAIL)>1:
+##				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
 			painter.end()
 		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
 
