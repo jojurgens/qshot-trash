@@ -447,47 +447,53 @@ if __name__=='__main__':
 """
 
 
-
-
-
-##################from qshot.sql.model import Shot, Version, Retired, or_
-##################retards = Retired.query().filter(Retired.projectname=='hakkebakke',
-##################                                 Retired.entity_type=='Shot',
-##################                                 Retired.code.in_(['q004.0_s034.0','q004.0_s035.0',
-##################                                                   'q004.0_s036.0','q004.0_s037.0','q004.0_s038.0',
-##################                                                   'q004.0_s039.0','q004.0_s040.0',
-##################                                                   'q004.0_s047.0','q004.0_s048.0','q004.0_s049.0']))
-##################for r in retards:
-##################	print (r.projectname, r.entity_type, r.code)
-##################
-##################for r in retards:
-##################	data = r.data
-##################	shot = Shot.find_one(Shot.id==r.entity_id)
-##################	shot.retired = False
-##################	shot.code = shot.code.replace('(RETIRED)','')
-##################
-##################	if data.get('project_id'):
-##################		project = Project.find_one(Project.id==data['project_id'])
-##################		shot.project = project
-##################	if data.get('sequence_id'):		
-##################		sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
-##################		shot.sequence = sequence
-##################
-####################	for k in ('project_id', 'sequence_id'):
-####################		if k in data:
-####################			print '   ',k,data[k]
-####################			setattr(shot, k, data[k])
-####################			shot.retired = False
-####################			shot.code = shot.code.replace('(RETIRED)','')
-##################	if data.get('versions'):
-##################		version = Version.find_one(Version.id==data['versions'][0])
-##################		version.shot = shot
-##################		version.code = version.code.replace('(RETIRED)','')
-##################		version.retired = False
-##################		print shot.code, version
-##################	Shot.commit()
-##################
-##################Shot
+###SHOTS = 'q004.0_s012.0 q004.0_s017.0 q004.0_s021.0 q004.0_s022.0 q004.0_s025.0 q004.0_s025.0 q004.0_s029.0 q004.0_s033.0 q004.0_s035.0 q004.0_s036.0 q004.0_s037.0 q004.0_s034.0 q004.0_s038.0 q004.0_s039.0 q004.0_s040.0 q004.0_s048.0 q004.0_s047.0 q004.0_s049.0'.split(' ')
+##['q004.0_s034.0','q004.0_s035.0',
+## 'q004.0_s036.0','q004.0_s037.0','q004.0_s038.0',
+## 'q004.0_s039.0','q004.0_s040.0',
+## 'q004.0_s047.0','q004.0_s048.0','q004.0_s049.0']
+##
+##from qshot.sql.model import Shot, Version, Retired, or_
+##retards = Retired.query().filter(Retired.projectname=='hakkebakke',
+##                                 Retired.entity_type=='Shot',
+##                                 Retired.code.in_(['q004.0_s012.0',
+##                                                   'q004.0_s017.0',
+##                                                   'q004.0_s021.0',
+##                                                   'q004.0_s022.0',
+##                                                   'q004.0_s025.0',
+##                                                   'q004.0_s026.0',
+##                                                   'q004.0_s029.0']))
+##for r in retards:
+##	print (r.projectname, r.entity_type, r.code)
+##
+##for r in retards:
+##	data = r.data
+##	shot = Shot.find_one(Shot.id==r.entity_id)
+##	shot.retired = False
+##	shot.code = shot.code.replace('(RETIRED)','')
+##
+##	if data.get('project_id'):
+##		project = Project.find_one(Project.id==data['project_id'])
+##		shot.project = project
+##	if data.get('sequence_id'):		
+##		sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
+##		shot.sequence = sequence
+##
+####	for k in ('project_id', 'sequence_id'):
+####		if k in data:
+####			print '   ',k,data[k]
+####			setattr(shot, k, data[k])
+####			shot.retired = False
+####			shot.code = shot.code.replace('(RETIRED)','')
+##	if data.get('versions'):
+##		version = Version.find_one(Version.id==data['versions'][0])
+##		version.shot = shot
+##		version.code = version.code.replace('(RETIRED)','')
+##		version.retired = False
+##		print shot.code, version
+##	Shot.commit()
+##
+##Shot
 
 ##if __name__=='__main__':
 ##	retireds = m.Version.query_include_retired(m.Version)\
