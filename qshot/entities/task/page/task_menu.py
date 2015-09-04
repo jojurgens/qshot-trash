@@ -140,13 +140,13 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 		_launch_nukecomp(target)
 		target.touch()
 
-	def _launch_nukecomp(filepath, nukeversion=8, nukeX=False, assist=False):
+	def _launch_nukecomp(filepath, nukeversion=9, nukeX=False, assist=False):
 		nukeX = ['', ' --nukex '][nukeX]
 		assist = ['', ' --nukeassist '][assist]
-		cmd = ('set NUKE_PATH=S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke\n'
-		       'set FOUNDRY_LICENSE_FILE=\\qlicense\license\foundry_client.lic\n'
-		       r'C:\qvisten_pipeline\programfiles\Nuke{nukeversion}'
-		       '\Nuke{nukeversion}.0.exe {nukeX}{assist} "{filepath}"').format(**locals())
+		cmd = ('set NUKE_PATH=S:\\pipeline\\qscripts\\qscripts_current\\qscripts\\apps\\nuke\n'
+		       'set FOUNDRY_LICENSE_FILE=\\\\qlicense\\license\\foundry_client.lic\n'
+		       'C:\\qvisten_pipeline\\programfiles\\Nuke{nukeversion}'
+		       '\\Nuke{nukeversion}.0.exe {nukeX}{assist} "{filepath}"').format(**locals())
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		import subprocess
 		subprocess.Popen(bat)
