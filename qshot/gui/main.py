@@ -992,6 +992,7 @@ def _run_with_rollbar():
 		version = qshot.__detailed_version__
 		#if 'qshot-dev' in __file__:
 		#	version += ' dev'
+		version = '2.5_beta_2'
 		import rollbar
 		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
 	except:
