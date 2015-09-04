@@ -227,7 +227,9 @@ def save(self, widget, colname, value):
 			_refresh_tags_after_save(self, value)
 
 	except Exception as err:
-		message = ('Failed to save data. A debug report has been sent to Jo.\n'
+		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
+		           'Please note that you should not switch shots until the latest\n'
+		           'asset assignment has been saved. \n'
 		           'If this problem continues, please restart Qshot.'
 		           '\n\nError: %s' % repr(err))
 		QtGui.QMessageBox.critical(self, 'Error', message,
@@ -301,14 +303,14 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 
 
 def wheelEvent(self, event):
-	LOG('')
+	LOG('')	
+	print 'wheelEvent', self.current_entity['code']
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
-			print 'down'
-			self.gui.gridCombo.selectNext()
+			self.GRID.CONTROLLER.selectNext()
 		else:
-			self.gui.gridCombo.selectPrevious()
+			self.GRID.CONTROLLER.selectPrevious()
 
 
 def Form_copy_solan_data(self, entities=None):

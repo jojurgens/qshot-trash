@@ -595,8 +595,6 @@ class Details(QtGui.QWidget):
 		return self.GRID.CONTROLLER
 
 	def wheelEvent(self, event):
-		import qshot.gui.pages.details_scratch as scratch
-		if RELOAD: reload(scratch)
 		return scratch.wheelEvent(self, event)
 
 	def get_preview_area_size(self):
