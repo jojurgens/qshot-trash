@@ -17,10 +17,10 @@ import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 
-if qshot.USERNAME in ('jo','joju', 'alexander'):
-	import qshot.apps.qtray.ui.launcher2_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher_ui as ui
+##if qshot.USERNAME in ('jo','joju', 'alexander'):
+##	import qshot.apps.qtray.ui.launcher2_ui as ui
+##else:
+import qshot.apps.qtray.ui.launcher_ui as ui
 
 
 PYTHON = 'c:/python26/python.exe'
@@ -493,7 +493,7 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.qt.qthelpers as qth
 		qth.makeAction(self, 'ScreenGrab',
 		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
-		               icon=qicons.film.camera)
+		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
 		acs = self._qtrayMenu.actions
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])
