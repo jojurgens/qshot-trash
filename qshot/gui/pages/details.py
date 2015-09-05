@@ -437,7 +437,10 @@ class Details(QtGui.QWidget):
 		self.current_entity = None
 		self.form.clear()
 
-	def reloadPanels(self):
+	def reloadPanels(self, reloadGrid=False):
+		if reloadGrid and self.current_entity:
+			self.GRID.reload(select_rows=[self.current_entity['id']])
+
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
 		self.current_entity = None
@@ -592,8 +595,6 @@ class Details(QtGui.QWidget):
 		return self.GRID.CONTROLLER
 
 	def wheelEvent(self, event):
-		import qshot.gui.pages.details_scratch as scratch
-		if RELOAD: reload(scratch)
 		return scratch.wheelEvent(self, event)
 
 	def get_preview_area_size(self):
@@ -1218,6 +1219,8 @@ class Form(_FormBase):
 		This fires off ``save``."""
 		key = widget.objectName()[2:]
 		self.__debug(key)
+		if key in ('sm_puppet', 'sm_prop_anim'):
+			print 'FOCUS LOST ON TAG WIDGET'
 
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return

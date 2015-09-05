@@ -1,10 +1,14 @@
+import os
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.entities.note.note_widgets_scratch as widget_scratch
+import qshot.icons2 as qicons
 
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_notes']
+DELETE_ATTACHMENT_BUTTON = True
+REMOVE_ANNOTATION = True
 
 class PlainTextEdit(QtGui.QPlainTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
@@ -157,30 +161,75 @@ class DroppableFrame(QtGui.QFrame):
 			print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed'
 
 
-import qshot.icons2 as qicons2
+class ThumbnailMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ThumbnailMenu, self).__init__(parent)
+		from qshot import Path
+
+		qth.makeAction(self, 'Annotate Image',
+				           lambda *x: parent.show_scribble_window(),			               
+			               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
+
+		if DELETE_ATTACHMENT_BUTTON:
+			qth.makeAction(self, 'Delete Attachment',
+				           lambda *x: parent._deleteAttachment(),			               
+			               qicons.actions.trash_blue)
+
+		if REMOVE_ANNOTATION and len(parent.THUMBNAIL) > 1:
+			qth.makeAction(self, 'Remove Annotations', 
+				           lambda *x: parent._removeAnnotation(),
+				           qicons.actions.undo_blue_16)
+
+		
+		thm = self.parent().THUMBNAIL[0]
+		
+		qth.makeAction(self, 'Show Attachment (original)',
+		               lambda *x: self.showAttachment(),
+		               qicons.folder_open,
+		               enabled = Path(thm['thumbnail_origin']).exists())
+
+		qth.makeAction(self, 'Show Attachments (cached)',
+		               lambda *x: self.showAttachment(False),
+		               qicons.folder_open)
+
+	def showAttachment(self, original=True):
+		thm = self.parent().THUMBNAIL[0]
+		from qshot import Path
+		if original:
+			Path(thm['thumbnail_origin']).selectfile()
+		else:
+			Path(thm['thumbnail_source']).selectfile()
+
+
+
 class ThumbnailButton(QtGui.QPushButton):
 	signal_save_annotated_image = QtCore.pyqtSignal(object, list)
 	signal_delete_attachment = QtCore.pyqtSignal(list)
 	signal_revert_annotations = QtCore.pyqtSignal(list)
 
-
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
 ##		self.clicked[bool].connect(self.onClicked)
+		self.DICT = self.__dict__
 		self.imageViewer = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
-		import os
+		#self.menu = ThumbnailMenu(self)
+		#self.setMenu
 		here = os.path.dirname(__file__)
 		self.pixmap = QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
-		self.pixmap_trash = qicons2.shotgun.purged.QPixmap
-		self.pixmap_revert = qicons2.actions.undo_blue_16.QPixmap
+		self.pixmap_trash = qicons.actions.trash_blue.QPixmap
+		self.pixmap_revert = qicons.actions.undo_blue_16.QPixmap
 		self._dimensions = {
 		    'thumbnail': (0, 0),
 		    'pixmap':  (0, 0),
 		    'button': (0, 0),
 		    'result':  (0, 0),
 		}
+
+	def contextMenuEvent(self, event):
+		self.menu = ThumbnailMenu(self)
+		self.menu.exec_(event.globalPos())
 
 ##		self.contextMenu = QtGui.QMenu(self)
 ##		x = qth.makeAction(self.contextMenu, 'sjsjsjs')
@@ -206,6 +255,10 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.mouseIsOver = False
 		return super(ThumbnailButton, self).enterEvent(event)
 
+	def mouseMoveEvent(self, event):
+		print event.x(), event.y()
+		super(ThumbnailButton, self).mouseMoveEvent(event)
+
 	def mousePressEvent(self, event):
 		"""Launch the Scribble window if mouse press is in upper right corner"""
 ##		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
@@ -222,30 +275,40 @@ class ThumbnailButton(QtGui.QPushButton):
 		if x >= w-20 and y <= h+20:
 			self.show_scribble_window()
 
-		elif x >= w-40 and x < w-20  and y <= h+20:
-			print 'REVERT'
-			reply = QtGui.QMessageBox.question(self.parent().parent(),
-		                        'Restore original',
-			                    'Are you sure you want to remove all annotations?',
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
-			if reply == QtGui.QMessageBox.Yes:
-				self.revert_annotated_image()
+		elif DELETE_ATTACHMENT_BUTTON\
+		     and x >= w-45 and x < w-30  and y <= h+20:
+			self._deleteAttachment()
 
-		elif x >= w-60 and x < w-40  and y <= h+20:
-			reply = QtGui.QMessageBox.question(self.parent().parent(),
-		                        'Delete',
-			                    'Are you sure you want to remove the image from this note?',
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
-			if reply == QtGui.QMessageBox.Yes:
-				self.delete_annotated_image()
-
+		elif REMOVE_ANNOTATION\
+		     and x >= w-72 and x < w-50  and y <= h+20\
+		     and len(self.THUMBNAIL) > 1:
+			self._removeAnnotation()
 		else:
 			self.onClicked(event)
 
+	def _deleteAttachment(self):
+		reply = QtGui.QMessageBox.question(self.parent().parent(),
+	                        'Delete',
+	                        'Are you sure you want to remove the image from this note?',
+	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                        QtGui.QMessageBox.Yes)
+		if reply == QtGui.QMessageBox.Yes:
+			self.signal_delete_attachment.emit(self.THUMBNAIL)
+
+	def _removeAnnotation(self):
+		reply = QtGui.QMessageBox.question(self.parent().parent(),
+	                        'Restore original',
+	                        'Are you sure you want to remove all annotations?',
+	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                        QtGui.QMessageBox.Yes)
+		if reply == QtGui.QMessageBox.Yes:			
+			self.signal_revert_annotations.emit(self.THUMBNAIL)
+
 	def onClicked(self, event):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
+		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
+			return #super(ThumbnailButton, self).onClicked(event)
+
 		images, startAt = [], 0
 		for i, img in enumerate(self.THUMBNAILSSSS):
 			if img == self.THUMBNAIL:
@@ -256,17 +319,42 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.imageViewer = imageviewer.load(None, self, images, startAt,
 			                                closeOnEscapePressed=True)
 
+##	def removeAnnotationRect(self, event, rect):
+##		w,y = rect.width(), rect.y()
+##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
+##		print rect
+##		print xrect
+##		print self.cursor().pos()
+##		print
+##		return xrect, xrect.contains(self.cursor().pos())
+
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
 		painter = QtGui.QPainter()
 		if self.mouseIsOver:
 			rect = self.rect()
 			w,y = rect.width(), rect.y()
-##			painter = QtGui.QPainter()
 			painter.begin(self)
+			
+##			painter.setPen(QtGui.QColor(22,22,22))
+##			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
+##				painter.drawRect(w-75, 0, w, 25)
+##				painter.fillRect(w-75, 0, w, 25, QtGui.QColor(1,1,1, 80))
+##			elif DELETE_ATTACHMENT_BUTTON:
+##				painter.drawRect(w-50, 0, w, 25)
+##				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
+				
+
+##			painter = QtGui.QPainter()
 			painter.drawPixmap(w-20, y+5, self.pixmap)
-##			painter.drawPixmap(w-40, y+5, self.pixmap_revert)
-##			painter.drawPixmap(w-60, y+5, self.pixmap_trash)
+			if DELETE_ATTACHMENT_BUTTON:				
+##				annotationrect, hovering = self.removeAnnotationRect(event, rect)
+##				if hovering:
+##					painter.fillRect(paintRect, QtGui.QColor('yellow'))
+				painter.drawPixmap(w-45, y+5, self.pixmap_trash)
+
+			if REMOVE_ANNOTATION and len(self.THUMBNAIL)>1:
+				painter.drawPixmap(w-70, y+5, self.pixmap_revert)
 			painter.end()
 		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
 
@@ -281,11 +369,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.scribbleWindow.hide()
 		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)
 
-	def revert_annotated_image(self):
-		self.signal_revert_annotations.emit(self.THUMBNAIL)
-
-	def delete_attachment(self):
-		self.signal_delete_attachment.emit(self.THUMBNAIL)
 
 
 

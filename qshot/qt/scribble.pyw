@@ -55,6 +55,8 @@ QSHOT = True
 SHOW_TOOLBAR = True
 SHOW_MENUS = False
 
+FIX_SIZE_TINY_IMAGE = False
+
 COLORS = [
     ('black',  (0, 0, 0), 'red'),
     ('white',  (255, 255, 255), 'red'),
@@ -141,14 +143,22 @@ class ScribbleArea(QtGui.QWidget):
 		#prinxt 'ANAL'
 
 ##		prinxt 'window:',(w, h + chromeHeight)
+		if FIX_SIZE_TINY_IMAGE:
+			#self.resize(w, h + chromeHeight)
+			self.setMinimumWidth(w)
+			self.setMinimumHeight(h + chromeHeight)
+
+		# Hack: resisze the parent window
+##		if w < 500:
+##			w = 500
 		self.ScribbleWindow.resize(w, h + chromeHeight)
 
 		#loadedImage = QtGui.QImage(QtCore.QSize(1280, 720))
 ##		if not loadedImage.load(fileName):
 ##			return False
 
-		w = loadedImage.width()
-		h = loadedImage.height()
+##		w = loadedImage.width()
+##		h = loadedImage.height()
 
 ##		newSize = loadedImage.size().expandedTo(self.size())
 ##		self.resizeImage(loadedImage, newSize)
@@ -349,6 +359,7 @@ class ScribbleWindow(QtGui.QMainWindow):
 		self.doSaveFile = doSaveFile
 
 		widget = QtGui.QWidget(self)
+		widget.setStyleSheet('background-color: rgb(50,50,50)')
 		layout = QtGui.QVBoxLayout(widget)
 		widget.setLayout(layout)
 		self.setCentralWidget(widget)
@@ -362,7 +373,17 @@ class ScribbleWindow(QtGui.QMainWindow):
 		self.scribbleArea = ScribbleArea(self)
 		self.scribbleArea.clearImage()
 		self.scribbleArea.ScribbleWindow = self  # maybe not using this?
-		layout.addWidget(self.scribbleArea)
+
+		if FIX_SIZE_TINY_IMAGE:
+			hlayout = QtGui.QHBoxLayout(widget)
+			hlayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                 QtGui.QSizePolicy.Minimum))
+			hlayout.addWidget(self.scribbleArea)
+			hlayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                  QtGui.QSizePolicy.Minimum))
+			layout.addLayout(hlayout)
+		else:
+			layout.addWidget(self.scribbleArea)
 
 		if SHOW_MENUS:
 			self.createActions()

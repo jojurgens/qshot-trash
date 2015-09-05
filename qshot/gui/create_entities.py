@@ -276,6 +276,7 @@ class CreateAsset(CreateEntity):
 		super(CreateAsset, self).setupUi(parent)
 		if hasattr(self.gui, 'f_project') and self.project:
 			self.gui.f_project.setProject(self.project)
+			self.gui.f_project.setDisabled(True)
 			def setProject(project):
 				self.project = project
 			self.gui.f_project.changed.connect(setProject)
@@ -291,8 +292,14 @@ class CreateAsset(CreateEntity):
 
 
 	def update_paths(self, *x):
+		if self.project.code == 'hakkebakke':
+			return
 		import qshot.projectpaths.assetpath as asspath
 		values = self.get_values()
+		if ',' in values['code']:
+			self.gui.f_path_root.setText('')
+			self.gui.f_path_ref.setText('')
+			return
 		if values['code'] and values['code'][0].isdigit():
 			self.show_error('Error', 'Asset names cannot start with numbers')
 			return
