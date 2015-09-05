@@ -5,9 +5,15 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
-import qshot.gui.thumbnail.filmstrip as filmstrip
+if CONFIG.THUMBNAILS_REFACTOR_2_5:
+	import qshot.gui.thumbnail.thumbnail3 as filmstrip
+else:
+	import qshot.gui.thumbnail.filmstrip as filmstrip
+	
 import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.api.thumbnail as api_thumbnail
+
+FILMSTRIP_REFACTOR = False
 
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
@@ -68,14 +74,22 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			if not thumb_db.exists():
 				thumb_db = Path(ent['path_origin'])
 			api_thumbnail.create(None, 'Assetfile', ent['id'],
-			                   source = thumb_db,
-			                   fit = fit,
-			                   save_to_database = True)
+			                     source = thumb_db,
+			                     fit = fit,
+			                     save_to_database = True)
+
+			if FILMSTRIP_REFACTOR:
+				filmstrip.Version__create_thumbnail_and_filmstrip(ent,
+				                                                  refresh = True,
+				                                                  rotate = rotate,
+				                                                  create_thumbnail = refresh_thumbnail,
+				                                                  create_filmstrip = refresh_filmstrip,
+				                                                  entity_type = 'Assetfile')
 			return
 			#from qshot.sql.model import Assetfile
 			#record = Assetfile.find(Assetfile.id==ent['id'])
 
-		# source origin is the original file; souce_path is Qshot's copy of the
+		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
 		if not thumb_db.get('thumbnail_origin') and not thumb_db.get('thumbnail_source'):
 			# 2015-08-24 This was failing on shots with no versions

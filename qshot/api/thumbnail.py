@@ -89,13 +89,16 @@ def create(entity=None, entity_type='', entity_id=None,
 ##		prinxt 'Photoshop temp hack'
 ##		[p.remove() for p in Path(target).parent.files('*.jpg')]
 
-
-	convert = convert_image(source, target, fit,
-	                        source_width, source_height,
-	                        fill=entity_type=='User',
-	                        rotate=rotate,
-	                        target_width=target_width,
-	                        target_height=target_height)
+	args = dict(source = source, 
+	            target = target, 
+	            fit = fit,
+	            source_width = source_width, 
+	            source_height = source_height,
+	            fill = entity_type=='User',
+	            rotate = rotate,
+	            target_width = target_width,
+	            target_height = target_height)
+	convert = convert_image(**args)
 
 	if not convert:
 		return
