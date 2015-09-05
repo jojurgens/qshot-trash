@@ -21,17 +21,7 @@ import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 #LOG = _logger.debug
-def LOG(x):
-	print x
-def _add_error_message(what, entry, err):
-	try:
-		entry.update({what+'_path':'',
-		              what+'_frames': '',
-		              what+'_error': str(err)})
-	except UnicodeDecodeError:
-		entry.update({what+'_path':'',
-		              what+'_frames': '',
-		              what+'_error': 'UnicodeDecodeError'})
+
 
 V = m.Version
 
@@ -65,6 +55,7 @@ class MakeThumbnail(object):
 	             entity_type='Version',
 
 	             fit = '', # MERGE
+	             lazy = False
 	             ):
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
@@ -72,36 +63,38 @@ class MakeThumbnail(object):
 		if not create_thumbnail and not create_filmstrip:
 			print 'Warning: create_thumbnail and create_filmstrip are both False'
 			return
-		v = resolve_entity(entity_type, entity)
+		self.entity_argument = entity
+		ent = self.entity = resolve_entity(self.entity_type, self.entity)
 	
-		path, ext = self._get_path_ext(entity_type, ext, length, path, v, entity)
-		path = Path(path)
-		self.is_movie = ext in ('mov','avi','mpg','mpeg','mv4','mp4')
+		self.path, self.ext = self._get_path_ext(self.entity_type, self.ext, 
+		                                         self.length, self.path, ent, self.entity)
+		self.path = Path(self.path)
+		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 	
-		if entity_type == 'Assetfile' and not self.is_movie:
-			create_filmstrip = False
+		if self.entity_type == 'Assetfile' and not self.is_movie:
+			self.create_filmstrip = False
 	
-		if entity_type=='Version':
-			# Dirty DragonFrame take hack - use hq frames 
+		if self.entity_type=='Version':
+			# Dirty DragonFrame take hack - use hq self.frames 
 			# (usually smaller, so quicker conversion)
-			path = self._dragonframe_hq_hack(v, path)
+			self._dragonframe_hq_hack(ent, self.path)
 	
-			length = length or v.length
-			if not length:
-				print 'Version %s has no length' % v
+			self.length = self.length or ent.length
+			if not self.length:
+				print 'Version %s has no self.length' % ent
 				return
 	
-			# if rotate is None, use same value as has previosly been set on the Version (if any)
-			v.rotate if rotate is None else rotate
+			# if self.rotate is None, use same value as has previosly been set on the Version (if any)
+			self.rotate = ent.rotate if self.rotate is None else self.rotate
 		elif self.is_movie:
-			length = 40
+			self.length = 40
 		else:
-			length = None
-		# removed if v.thumbnail	
+			self.length = None
+		# removed if ent.thumbnail	
 	
-		if v.thumbnail and not refresh:
+		if ent.thumbnail and not refresh:
 			# todo: Check both filmstrip and thumbnail
-			if check_date(v, print_):
+			if check_date(ent, print_):
 				return
 	
 		# removed ugly fix for inconsistent saving of thumbnail dates
@@ -109,143 +102,139 @@ class MakeThumbnail(object):
 	
 		tmm = time.time()
 	
-		# todooodelidoo: Reuse whatever path is set on thumbnail
+		# todooodelidoo: Reuse whatever self.path is set on thumbnail
 		# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
-		targetdir = thumb.thumbnail_path2(entity_type, v.id)
-		targetdir.mkdir()
+		self.targetdir = thumb.thumbnail_path2(self.entity_type, ent.id)
+		self.targetdir.mkdir()
 	
 		# GONNA REFACTOR FILENAME AND FOLDER
-		if v.shot_id:
-			path_filmstrip = targetdir.str + v.shot.code + '_filmstrip_%i.jpg'
-			path_thumbnail = targetdir.str + v.shot.code + '_thumbnail_%i.jpg'
+		if ent.shot_id:
+			self.path_filmstrip = self.targetdir.str + ent.shot.code + '_filmstrip_%i.jpg'
+			self.path_thumbnail = self.targetdir.str + ent.shot.code + '_thumbnail_%i.jpg'
 		else:
-			path_filmstrip = targetdir.str + v.take.code + '_filmstrip_%i.jpg'
-			path_thumbnail = targetdir.str + v.take.code + '_thumbnail_%i.jpg'
+			self.path_filmstrip = self.targetdir.str + ent.take.code + '_filmstrip_%i.jpg'
+			self.path_thumbnail = self.targetdir.str + ent.take.code + '_thumbnail_%i.jpg'
 	
-		gapsize, frames, framenums = \
-			self._get_frames_framenums(create_filmstrip, length, v, ext, path)
+		self.gapsize, self.frames, self.framenums = \
+			self._get_frames_framenums(self.create_filmstrip, self.length, ent, self.ext, self.path)
 	
 	
-		#prinxt v, length, len(frames)#, '-', length / 15, length / 15
-		entry = {
-			'source': path,
-			'ext': ext,
-			'source_in': v.source_in,
-			'source_out': v.source_out,
+		#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
+		self.entry = {
+			'source': self.path,
+			'self.ext': self.ext,
+			'source_in': ent.source_in,
+			'source_out': ent.source_out,
 	
-			'thumbnail_path':    path_thumbnail,
+			'thumbnail_path':    self.path_thumbnail,
 			'thumbnail_sourceframe':  None,
 			'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
 			#'thumbnail_source_date':
 			#'thumbnail_source_modified': None,
 	
-			'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
-			'filmstrip_frames':  len(frames),
+			'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
+			'filmstrip_frames':  len(self.frames),
 			'filmstrip_sizes':   '320',
-			'filmstrip_gapsize': gapsize,
-			'filmstrip_framenums': framenums,
+			'filmstrip_gapsize': self.gapsize,
+			'filmstrip_framenums': self.framenums,
 	
-			#'shot_id': v.shot.id,
-			#'version_id': v.shot.id,
+			#'shot_id': ent.shot.id,
+			#'version_id': ent.shot.id,
 			#'step': 'comp',
 			'created_at': datetime.datetime.now()
 		}
-		if v.thumbnail and 'movie' in v.thumbnail:
-			entry['movie'] = v.thumbnail['movie']
-	
-		if v._thumbnail is None or refresh:
-			if create_filmstrip and len(frames) > 1:
-				# ------------------------------------------------------------------
-				# MAKE FILMSTRIP - MONTAGE COMMAND
-				# ------------------------------------------------------------------
-				frames = self._do_create_filmstrip(frames, path,
-					                          rotate, entry, path_filmstrip)
-	
-			if create_thumbnail and frames:
-				# ------------------------------------------------------------------
-				# MAKE THUMBNAILS - IMAGEMAGICK
-				# TODO 2015-04-21: We have another thumbnail functions as well that 
-				# isn't baked into the filmstrip command. Dear lord what a mess
-				# ------------------------------------------------------------------
-				self._do_create_thumbnail(frames, path, rotate, path_thumbnail, entry)
-	
-		if not entry['thumbnail_path'] and not entry['filmstrip_path']:
-			entry['MISSING'] = 2
-		elif not entry['thumbnail_path'] or not entry['filmstrip_path']:
-			entry['MISSING'] = 1
-	
-		if commit:
-			v._thumbnail = str(entry)
-			if v.master:
-				if v.shot_id:
-					v.shot._thumbnail = str(entry)
-				else:
-					v.take._thumbnail = str(entry)
-		##	else:
-		##		versions = sorted(versions,
-		##		v
-			tm = time.time()
-			m.Version.commit()
-		##		prinxt 'Converted %i of %i in %s seconds (%s - %s)' \
-		##	          % (y+1, len(versions), round(time.time()-tmm, 1), v.projectname, v.code)
-				#prinxt 'COMMIT:', round(time.time()-tm, 4)
-	
-				#RESULT.append(entry)
-		self.entry = entry
+		if ent.thumbnail and 'movie' in ent.thumbnail:
+			self.entry['movie'] = ent.thumbnail['movie']
 
+		if not lazy:
+			self.main()
+
+	def main(self):	
+		ent = self.entity
+		if self.create_filmstrip and len(self.frames) > 1:
+			# ------------------------------------------------------------------
+			# MAKE FILMSTRIP - MONTAGE COMMAND
+			# ------------------------------------------------------------------
+			self.frames = self._do_create_filmstrip(self.frames, self.path,
+		                                  self.rotate, self.entry, self.path_filmstrip)
+
+		if self.create_thumbnail and self.frames:
+			# ------------------------------------------------------------------
+			# MAKE THUMBNAILS - IMAGEMAGICK
+			# TODO 2015-04-21: We have another thumbnail functions as well that 
+			# isn't baked into the filmstrip command. Dear lord what a mess
+			# ------------------------------------------------------------------
+			self._do_create_thumbnail(self.frames, self.path, self.rotate, self.path_thumbnail, self.entry)
+	
+		if not self.entry['thumbnail_path'] and not self.entry['filmstrip_path']:
+			self.entry['MISSING'] = 2
+		elif not self.entry['thumbnail_path'] or not self.entry['filmstrip_path']:
+			self.entry['MISSING'] = 1
+	
+		ent._thumbnail = str(self.entry)
+		if ent.master:
+			if ent.shot_id:
+				ent.shot._thumbnail = str(self.entry)
+			else:
+				ent.take._thumbnail = str(self.entry)
+		
+		if self.commit:	
+			self.entity.commit()
 
 	def _get_path_ext(self, entity_type, ext, length, path, v, entity):
-		if entity_type=='Version':
-			if ext or path or length:
+		ent = self.entity
+		if self.entity_type=='Version':
+			if ext or path or self.length:
 				ext # breakpoint 2015-08-11
-			ext = ext or Path(v.pathXX()).ext[1:]
+			ext = ext or Path(ent.pathXX()).ext[1:]
 			if path: # REFACTOR
 				path = Path(path)
 			else:
-				path = Path(v.path_root, v.path_base)
-		elif entity_type=='Assetfile':
-			path = Path(entity.path)
+				path = Path(ent.path_root, ent.path_base)
+		elif self.entity_type=='Assetfile':
+			path = Path(self.entity.path)
 			ext = path.ext[1:]
-		return path, ext
+		return path, ext.lower()
 	
 	def _dragonframe_hq_hack(self, v, path):
-		assert isinstance(path, Path)
-		if any([x in v.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-			name = '_'.join(path.parent.name.split('_')[:-1])
-			hq_path = Path(path.up(2), name+'_feed/hq/', path.name)
+		ent = self.entity
+		assert isinstance(self.path, Path)
+		if any([x in ent.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+			name = '_'.join(self.path.parent.name.split('_')[:-1])
+			hq_path = Path(self.path.up(2), name+'_feed/hq/', self.path.name)
 			if hq_path.parent.exists():
-				path = hq_path
-		return path
+				self.path = hq_path
 	
 	
 	def _get_frames_framenums(self, create_filmstrip, length, v, ext, path):
-		if create_filmstrip:
+		ent = self.entity
+		if self.create_filmstrip:
 			#gaps = -1 # EXTRACT THIS
-			gapsize = length / 15
-			if gapsize <= 1 or length <= gapsize:
-				# if total length of shot is LESS THAN 6, use all frames
+			gapsize = self.length / 15
+			if gapsize <= 1 or self.length <= gapsize:
+				# if total self.length of shot is LESS THAN 6, use all frames
 				# if less than gapssize (15), use every other
-				gapsize = length
-				if length < 2:
+				gapsize = self.length
+				if self.length < 2:
 					gapsize = -1
-				if length<5:
+				if self.length<5:
 					gapsize = 1
 				else:
 					gapsize = 2	
 	
-		if create_filmstrip and gapsize:
+		if self.create_filmstrip and gapsize:
 			# oh lord, that old bug
 			# Extract this to function
 			if self.is_movie:
-				frames = range(v.source_in, v.source_out+1)[0::gapsize]
+				frames = range(ent.source_in, ent.source_out+1)[0::gapsize]
 				framenums = frames
-				#for i in range(v.source_in, v.source_out+1)[0::gapsize]:
-				#	frames.append((i, (path % ('%04d' % i))))
-				#frames = [path % (i,'%s') for i in range(v.source_in, v.source_out+1)[0::gapsize]]
+				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
+				#	frames.append((i, (self.path % ('%04d' % i))))
+				#frames = [self.path % (i,'%s') for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
 			else:
-				frames = [path % (i, ext) 
-					      for i in range(v.source_in, v.source_out+1)[0::gapsize]]
-				framenums = range(v.source_in, v.source_out+1)[0::gapsize]
+				frames = [self.path % (i, self.ext) 
+					      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
+				framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
 		else:
 			# dont make filmstrip; not enough frames
 			frames = []
@@ -253,61 +242,70 @@ class MakeThumbnail(object):
 		return gapsize, frames, framenums
 	
 	
+	def _do_create_thumbnail(self, frames, path, rotate, path_thumbnail, entry):
+		if 1:
+			if self.is_movie:
+				source = self.frames[int(len(self.frames)/2)]
+				num = int(Path(source).splitnum()[1])
+				extract = extract_movie_frames(self.path % 'mov', [num], '720:-1')
+				source = extract[0][0]
+			else:
+				source = self.get_thumbnail_sourceframe(self.frames)
+	
+		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
+			thumb_scratch.convert_thumbnail(None,
+			                                source, 
+			                                self.path_thumbnail % w,
+				                            source_width = 1280, 
+			                                source_height = 720,
+				                            target_width = w, 
+			                                target_height = h,
+				                            rotate = self.rotate)
+			self.entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
+	
+		if self.is_movie:
+			Path(source).remove()
+		self.thumbnail_sourceframe = source	
+	
+	
 	def get_thumbnail_sourceframe(self, frames): # 2/4; backported to 2.3.9
-		if len(frames)<3:
-			source = Path(frames[0])
+		if len(self.frames)<3:
+			source = Path(self.frames[0])
 		else:
-			source = Path(frames[int(len(frames)/2)])
+			source = Path(self.frames[int(len(self.frames)/2)])
 	
 		if not source.exists():
 			source = None
 			# use first existing frame for thumbnail (nevermind middle frame)
-			for f in frames:
+			for f in self.frames:
 				if Path(f).exists():
 					source = f
 					break
 		if not source:
-			print 'NO IMAGE FOR THUMBNAIL SHITBAG', frames[0]
+			print 'NO IMAGE FOR THUMBNAIL SHITBAG', self.frames[0]
 			return
 		return Path(source)
 	
 	
-	def _do_create_thumbnail(self, frames, path, rotate, path_thumbnail, entry):
-		if 1:
-			if self.is_movie:
-				source = frames[int(len(frames)/2)]
-				num = int(Path(source).splitnum()[1])
-				extract = extract_movie_frames(path % 'mov', [num], '720:-1')
-				source = extract[0][0]
-			else:
-				source = self.get_thumbnail_sourceframe(frames)
-	
-		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
-			thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-				                            source_width=1280, source_height=720,
-				                            target_width=w, target_height=h,
-				                            rotate=rotate)
-			entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
-	
-		if self.is_movie:
-			Path(source).remove()
-	
-	
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip):
 		if self.is_movie:
-			frames = extract_movie_frames(path % 'mov', frames, '320:-1')
-			frames = [f[0] for f in frames]
-		for w,h in ((320,180),):#(512,288),):#, (720,480)):
-			montageSHIT = _filmstrip_montage(entry, w,h, frames,
-				                             path_filmstrip, rotate=rotate)
-			if not Path(montageSHIT).exists():
+			self.frames = extract_movie_frames(self.path % 'mov', self.frames, '320:-1')
+			self.frames = [f[0] for f in self.frames]
+		for w, h in ((320,180),):#(512,288),):#, (720,480)):
+			self.montage_result = _filmstrip_montage(self.entry, w, h, 
+			                                         self.frames,
+			                                         self.path_filmstrip, 
+			                                         rotate=self.rotate)
+			if not Path(self.montage_result).exists():
 				time.sleep(1)
 				LOG('filmstrip - try again')
-				montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
+				self.montage_result = _filmstrip_montage(self.entry, w,h, 
+				                                         self.frames,
+				                                         self.path_filmstrip)
 		if self.is_movie:
-			for f in frames:
+			for f in self.frames:
 				Path(f).remove()
-		return frames
+		return self.frames
 
 
 def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
@@ -546,18 +544,20 @@ def filmstrip_command(projectname,
 		# long shot, use maximum of 20 frames
 		gapsize
 """
+def LOG(x):
+	print x
+
+def _add_error_message(what, entry, err):
+	try:
+		entry.update({what+'_path':'',
+		              what+'_frames': '',
+		              what+'_error': str(err)})
+	except UnicodeDecodeError:
+		entry.update({what+'_path':'',
+		              what+'_frames': '',
+		              what+'_error': 'UnicodeDecodeError'})
+
 
 if __name__=='__main__':
-	Version__create_thumbnail_and_filmstrip(36962, refresh=True)
-##if __name__=='__main__':
-####	if 'qshot-dev' in __file__:
-####		versions = m.Version.find(m.Version.projectname=='solan',
-####			                      m.Version.step != 'vfx',
-####			                      m.Version.step != 'comp')
-####		for v in versions:
-####			try:
-####				Version__create_thumbnail_and_filmstrip(v, refresh=True)
-####			except Exception as err:
-####				print 'ERRRRRRORO',repr(err)
-##	args = eval(sys.argv[1])
-##	do_filmstrip_lalala(**args)
+	thm = MakeThumbnail(38633, refresh=True)
+	thm
