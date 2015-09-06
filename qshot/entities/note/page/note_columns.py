@@ -53,7 +53,7 @@ class ColumnConfig(object):
 		                                                       'hidden': showHide('type')},
 		     ),
 
-		    ('all_the_shit','All the Shit', 'str', False,     {'cellClass': note_cell.AllShitCell,
+		    ('all_the_shit','Summary', 'str', False,          {'cellClass': note_cell.AllShitCell,
 		                                                       'cellDelegateClass': note_cell.AllShitDelegate,
 		                                                       'hidden': not junior}),
 

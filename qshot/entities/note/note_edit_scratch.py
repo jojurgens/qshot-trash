@@ -279,7 +279,7 @@ def NOTEEDIT_load_images(note, self):
 			if i == len(self.picture_boxes):
 				self._add_picturebox()
 			button = self.picture_boxes[i]
-			print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+			#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 			pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
 			button.THUMBNAIL = attached
 			button.THUMBNAILSSSS = note['attachment']

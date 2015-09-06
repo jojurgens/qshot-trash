@@ -18,7 +18,6 @@ import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
 
-
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
@@ -69,6 +68,7 @@ class NoteWidget(QtGui.QWidget):
 		self.editAreaLayout.setContentsMargins(6, 0, 0, 0)# ltrb
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
+		self._build_header()
 		self.build()
 
 		if _DEBUG:
@@ -158,7 +158,6 @@ class NoteWidget(QtGui.QWidget):
 		self.reloadNotes(self, note.id, 'NoteWidget.openNote')
 		self.signal_note_opened.emit([self.box._note_values['id']],
 			                         'NoteWidget.openNote')
-	open_note = openNote
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -541,7 +540,6 @@ class NoteWidget(QtGui.QWidget):
 		LOG('')
 		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
-
 
 
 	def _set_show_closed_notes_visibility(self, on_off):
