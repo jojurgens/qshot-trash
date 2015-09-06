@@ -841,16 +841,21 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._paintGroupRow(option, painter)
 			return
 
-		imageColumns = [c for c in index.model().COLUMNS
-		                if c['datatype'] in ('image','filmstrip')]
+		imageColumnKey = [c.code for c in index.model().COLUMNS
+		                  if c['datatype'] in ('image','filmstrip')]
+		img = item.getRowCellValue(imageColumnKey[0], eager=True)
+		if not img or img == 'deferred':
+			self.paintBackground(painter, option, index, drawTopGridLine=True,
+				                 alternatingRowColors=False, hover=True)
+			return
 
-		img = item.getCell(imageColumns[0]['name'])['value'] or ''
-		if isinstance(img, dict):
-			# moviedrop bug
-			if 'thumbnail_path' not in img and 'thumbnail' in img:
-				img = img['thumbnail']['path']
-			else:
-				img = img['thumbnail_path']
+		#img = item.getCell(imageColumns[0]['name'])['value'] or ''
+##		if isinstance(img, dict):
+##			# moviedrop bug
+##			if 'thumbnail_path' not in img and 'thumbnail' in img:
+##				img = img['thumbnail']['path']
+##			else:
+		img = img['thumbnail_path']
 		if '%' in img:
 			img = img % self.getThumbnailSize(self.imageWidth)
 
@@ -866,7 +871,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self.paintBackground(painter, option, index, drawTopGridLine=True,
 		                     alternatingRowColors=False, hover=True)
 
-		if imageColumns:
+		if 1:
 			"""
 			FUCK YOU< YOU INCOMPETENT SHIT
 			if img and img not in self.pixmaps:

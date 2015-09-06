@@ -151,6 +151,7 @@ class GridLoader(object):
 		#-----------------------------------------------------------------------
 
 		if self._instaLoadTasks():
+			tm = time.time()
 			self.__debug('fetch tasks right away; sorting by '+\
 		                  self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
@@ -389,9 +390,9 @@ class GridLoader(object):
 		if new_rows:
 			parent._selected_rows = new_rows
 		elif maintain_selection:
-			parent._selected_rows = [x.treeItemx.get('id')['value']\
-			                       for x in parent.view().getSelected()\
-			                       if not x.treeItemx.isGroupingRow]
+			parent._selected_rows = [x.treeItemx.getCell('id')['value']\
+			                         for x in parent.view().getSelected()\
+			                         if not x.treeItemx.isGroupingRow]
 		else:
 			parent._selected_rows = []
 
@@ -498,14 +499,10 @@ class GridLoader(object):
 		                       %(len(entitylist), self.pageType.lower()), tm)
 		if CONFIG.debug['print_query_timing']:
 			print 'data_loaded processEvents <start>'
-			print '\n' * 10
-			#self.__debug('Grid._afterLoad > processEvents start')
-		#tm = time.time()
-		#print 'data_loaded processEvents <start>'
-		print '\n' * 10
+			#print '\n' * 10
+
 		QtGui.QApplication.processEvents()
-		#self.__debug('Grid._afterLoad > processEvents done')
-		#if CONFIG.FANCY_PRINT:
+
 		if CONFIG.debug['print_query_timing']:
 			print 'data_loaded processEvents DONE', round(time.time()-tm, 3)
 

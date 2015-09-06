@@ -26,17 +26,18 @@ TIMING = qshot.loggers.TIMING['FilmStripCell']
 
 class FilmStripCell(qshot.qgrid.data.Cell):
 	#_lazySetData = False
-	def __init__(self, *args, **kwargs):
-		super(FilmStripCell, self).__init__(*args, **kwargs)
-		try:
-			viewType = self.controller.viewManager.currentViewType
-		except:
-			viewType = 'error'
-
-		if self._rowSourceData.get('entity_type')=='Assetfisle':
-			self.setCellData()
-		elif self._rowSourceData['_thumbnail']:
-			del(self.value)
+# huh?
+##	def __init__(self, *args, **kwargs):
+##		super(FilmStripCell, self).__init__(*args, **kwargs)
+##		try:
+##			viewType = self.controller.viewManager.currentViewType
+##		except:
+##			viewType = 'error'
+##
+##		if self._rowSourceData.get('entity_type')=='Assetfisle':
+##			self.setCellData()
+##		elif self._rowSourceData.get('_thumbnail'):
+##			del(self.value)
 
 	def __getattr__(self, key):
 		if key=='value':

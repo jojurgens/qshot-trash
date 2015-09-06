@@ -94,7 +94,7 @@ THUMBNAIL_PROXY = False
 THUMBNAIL_QIMAGE = True
 
 FANCY_PRINT = False
-FANCY_FASTLOAD_VERSIONS = 100
+FANCY_FASTLOAD_VERSIONS = 1
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
 NOTE_REDESIGN = True
@@ -143,9 +143,9 @@ debug = {
     'build_subtabs':      True,
     'hello':              39239309,
 
-    'print_query_timing':  PRINT_TIMING,
-    'print_load_time':     PRINT_TIMING,
-    'print_build_timing':  PRINT_TIMING, # deprecated in 2.4
+    'print_query_timing':  1,
+    'print_load_time':     1,
+    'print_build_timing':  1, # deprecated in 2.4
 
     'reload_details_scratch': False,
     'reload_notes':        False,

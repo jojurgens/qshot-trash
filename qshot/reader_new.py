@@ -183,6 +183,9 @@ def add_master_version_to_shot(entities, step,
 
 	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
 		versions # bug 38721 breakpoint
+
+	if CONFIG.debug['print_query_timing']:
+		print '* Linked versions query', round(time.time()-tm, 3)
 	return versions
 
 def __speedtest_debug_version_query(fancyfind_args):

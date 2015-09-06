@@ -12,16 +12,13 @@ import qshot.loggers
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-# way too much work at this point
+
 class Row(DictMixin):
 	def __init__(self, data):
 		self.__dict__ = data
-		self._sourceData = data.copy()
+		self._sourceData = data.copy() # this will be changed, dont use it
 		self._lazyColumns = {}
 		self.LAZY = []
-
-	def get(self, key):
-		return self._lazyColumns[key]
 
 	#def __setattribute__(self, key, value):
 	#	key
@@ -39,6 +36,21 @@ class Row(DictMixin):
 		if key not in self.__dict__ and default==-666:
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
+
+	def getCell(self, key, eager=False):
+		cell = self.__dict__.get(key)
+		if isinstance(cell, PlaceHolderCell):
+			if eager:
+				cell = self.replacePlaceHolderCell(key)
+			else:
+				return None
+		return cell
+
+	def getCellValue(self, key, eager=False):
+		cell = self.getCell(key, eager)
+		if not cell:
+			return self.LAZY[0]['rowSourceData'][key]
+		return cell.value
 
 	def replacePlaceHolderCell(self, column):
 		tm = time.time()
@@ -401,7 +413,8 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-		SPEEDY_GONZALES = self._dataLength > qshotConfig.LAZY_CELLS_minimum and qshotConfig.LAZY_CELLS
+		SPEEDY_GONZALES = (qshotConfig.LAZY_CELLS
+		                   and self._dataLength > qshotConfig.LAZY_CELLS_minimum)
 
 		row = rowdata.copy()
 		if SPEEDY_GONZALES:

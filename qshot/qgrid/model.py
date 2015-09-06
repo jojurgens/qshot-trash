@@ -142,6 +142,18 @@ class TreeItem(object):
 		This does not work with sourcedata keys that are not defined as a column.'''
 		return self.get(key).get('value')
 
+	def getRowCellValue(self, key, eager=False):
+		# This should work like TreeItem.getCell(), but we get it from the Row class. Misc.'''
+		value = self.itemDataDict.getCellValue(key, eager=eager)
+		#assert self.getValue(key) == value,
+		return value
+
+	def getRowCell(self, key, eager=False):
+		# This should work like TreeItem.getCell(), but we get it from the Row class. Misc.'''
+		value = self.itemDataDict.getCell(key, eager=eager)
+		#assert self.getValue(key) == value,
+		return value
+
 	def getDisplayValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is displayed in the gui.'''
 		if key not in self.toDict():

@@ -95,7 +95,7 @@ class GridInject(object):
 
 		for grid in grids:
 			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
-			rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
+			rows_by_id     = dict((row.getCellValue('id'), row) for row in grid.data())
 
 			for ID, key, value in changed:
 				if not isinstance(ID, (int, long)):
@@ -255,7 +255,7 @@ class GridInject(object):
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
 		if key not in ('version_latest','tasks', 'assets'):
 			key # breakpoint
-		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
+		rows_by_id = dict((row.getCellValue('id'), row) for row in self.data())
 
 		for ent in self.ENTITY_LIST2:
 			ID = ent['id']
