@@ -46,7 +46,6 @@ class NoteWidget(QtGui.QWidget):
 	signal_note_saved = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
-	#signal_noteChanged = QtCore.pyqtSignal(str, list, str)
 
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
@@ -94,7 +93,6 @@ class NoteWidget(QtGui.QWidget):
 			self.noteHeaderWidget.setToolTip('noteHeaderWidget')
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
-
 
 
 	def add_note(self):
@@ -235,6 +233,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def build(self):
 		self.__debug('')
+		self._build_header()
 		self._build_grid()
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
@@ -340,6 +339,11 @@ class NoteWidget(QtGui.QWidget):
 		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
 
 		self.GRID.add_view()
+		if CONFIG.NOTE_REDESIGN:
+			self.GRID.view().header().hide()
+			self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+			#self.GRID.view().setFrameShape(QtGui.QFrame.Panel)
+			#self.GRID.view().parent().setFrameShape(QtGui.QFrame.Panel)
 		#self.GRID.CONTROLLER.gridView.setFixedHeight(250)
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
@@ -350,10 +354,32 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def _build_open_close_buttons(self):
+		class OpenCloseButtons(QtGui.QWidget):
+			def resizeEvent(self, event):
+				super(OpenCloseButtons, self).resizeEvent(event)
+				#print self.width()
+				if self.width() < 260:
+					self.button_reopen_note.setText('Open')
+					self.button_close_note.setText('Close')
+					self.button_add_note.setText('Add')
+					for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
+						b.setMinimumWidth(60)
+						b.setMaximumWidth(60)
+				else:
+					self.button_reopen_note.setText('Open Note')
+					self.button_close_note.setText('Close Note')
+					self.button_add_note.setText('Add Note')
+					for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
+						b.setMinimumWidth(90)
+						b.setMaximumWidth(90)
+
+
 		if 1:
 			if 1:
 				self.__debug('')
-				widget = self.openClose_buttonsWidget = QtGui.QWidget(self)
+				DADDY = self
+				widget = self.openClose_buttonsWidget = OpenCloseButtons(self)
+				widget.setStyleSheet('background-color:orange')
 				widget.setFixedHeight(44)
 				title_layout = QtGui.QHBoxLayout(widget)
 
@@ -364,56 +390,59 @@ class NoteWidget(QtGui.QWidget):
 					                       QtGui.QSizePolicy.Fixed)
 				title_layout.addItem(spacer)
 
-				placeHolderButton = QtGui.QPushButton('')
-				placeHolderButton.setFixedWidth(22)
-				placeHolderButton.setFixedHeight(26)
-				placeHolderButton.setFlat(True)
-				placeHolderButton.setFocusPolicy(Qt.NoFocus)
-				title_layout.addWidget(placeHolderButton)
-				placeHolderButton.setStyleSheet("""
-					QPushButton {
-					    border-radius: 6px;
-					}""")
-
+##				placeHolderButton = QtGui.QPushButton('xx')
+##				placeHolderButton.setFixedWidth(1) # old:22
+##				placeHolderButton.setFixedHeight(26)
+##				placeHolderButton.setFlat(False)
+##				placeHolderButton.setFocusPolicy(Qt.NoFocus)
+##				title_layout.addWidget(placeHolderButton)
+##				placeHolderButton.setStyleSheet("""
+##					QPushButton {
+##					    border-radius: 6px;
+##					}""")
 				for label, name, callback in [
-					('Open Note', 'reopen_note', self.openNote),
-					('Close Note', 'close_note', self.closeNote),
-					('Add Note', 'add_note', self.add_note)]:
+					('Open Note', 'reopen_note', DADDY.openNote),
+					('Close Note', 'close_note', DADDY.closeNote),
+					('Add Note', 'add_note', DADDY.add_note)]:
 					button = QtGui.QPushButton(label)
 					button.setFixedHeight(26)
+					#button.setMinimumWidth(1)
+					#button.setMaximumWidth(1)
 					button.setFocusPolicy(Qt.NoFocus)
 					button.setStyleSheet("""
-					QPushButton {
-						border: 1px solid rgb(54,54,54);
-						border-radius: 6px;
-						background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-						                                  stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
-						min-width: 80px;
-					}
+					    QPushButton {
+						    border: 1px solid rgb(54,54,54);
+					        border-radius: 6px;
+					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+					                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
+					        /*min-width: 80px;*/
+					    }
 
-					QPushButton:pressed {
-						background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-						                                  stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
-					}
-					QPushButton:default {
-						border-color: navy; /* make the default button prominent */
+					    QPushButton:pressed {
+					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+					                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
+					    }
+					    QPushButton:default {
+					        border-color: navy; /* make the default button prominent */
 					}""")
 					if callback:
 						button.clicked[bool].connect(callback)
 					button.hide()
 					title_layout.addWidget(button)
 					setattr(self, 'button_'+name, button)
+					setattr(widget, 'button_'+name, button)
 					CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
-				title_layout.insertWidget(2, self.edit_area.gui.button_tools)
-				self.button_tools = self.edit_area.gui.button_tools
+				title_layout.insertWidget(1, DADDY.edit_area.gui.button_tools)
+				DADDY.button_tools = DADDY.edit_area.gui.button_tools
 
 				if CONFIG.NOTE_HORIZONTAL:
-					self.edit_area.gui.mainWidget1.layout().addWidget(widget)
+					DADDY.edit_area.gui.mainWidget1.layout().addWidget(widget)
 				else:
-					self.editAreaLayout.addWidget(widget)
-				if CONFIG.COLOR_WIDGETS:
+					DADDY.editAreaLayout.addWidget(widget)
+				if _DEBUG:
 					title_layout.insertWidget(0, QtGui.QLabel('title_layout'))
+				if _DEBUG_COLORS:
 					widget.setStyleSheet('background-color:green')
 
 	def _build_editbox(self):
@@ -488,11 +517,21 @@ class NoteWidget(QtGui.QWidget):
 		if RELOAD: reload(sidepanel_scratch)
 		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
 
+
 	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
 		self.__debug('')
 		if RELOAD: reload(sidepanel_scratch)
 		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
 
+
+	def _grid_on_load_callback_hack(self, closed_notes_count):
+		self.show_closed_notes_checkBox.setText(
+	        'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
+
+		# Make sure the Show closed notes checkBox is visible.
+		# It was being hidden by showhide_all() when all notes are closed
+		#self.show_closed_notes_checkBox.setVisible(closed_notes_count>0)
+		self.show_closed_notes_checkBox.setVisible(True)
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
 ##		re load(sidepanel_scratch)
@@ -530,6 +569,7 @@ class NoteGrid(grid.Grid):
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
+
 	def load_notes(self, notes, select_row=True):
 		self.__debug('')
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)

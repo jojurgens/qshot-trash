@@ -40,6 +40,9 @@ class DatabaseError(BaseException):
 # debug KeyValue when setting data
 PRINT_SETTING_DATA = False
 
+2.5
+NOTE_REDESIGN = False
+
 # 2.3.7
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
