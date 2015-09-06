@@ -18,8 +18,27 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
   Couple of Submit batch Quicktime fixes
   
   
-  2.5.0 beta 1b 2015-08-28
+2.5.0 beta 2 2015-09-02
+
+  Create Asset hakke hacks
   ShotForm font size, ui tweaking
+  Delete Note attachment (didn't work - disabled)
+  ShotForm Copy/paste assets commands in Edit button menu
+  Asset/tags bug fixes and such
+  Bunch of open/close Note bugfixes
+  Rollbar error reporting on Shotform save fail
+  Trying very fancy shot actions/open_takefolder(): Implemented as class with logging and much niceness
+  Qgrid - Fixed showing contextmenu on doubleclick
+  backported api.db
+  Change Hide Selected hotkey
+  Hakke breakdown html list
+  Added pasteBuffer dict (used by asset editor)
+  2.5/3.0 compatibility hacks
+  sql: Table.columns() option to return relationships and/or column attributes
+  Split shots script
+  RV SESSION dont die when HUD fails. Added debug vars
+  Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
+
 
 
   2.5.0
@@ -81,6 +100,11 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 --------------------------------------------------------------------------------
 
+
+2.3.9-i - 2015-09-04
+* Open/close note cleaning and refactor
+* Fixed showing contextmenu on doubleclick in grid
+* Launch newly created Nuke files in Nuke 9; fixed backslash in license env
 
 2.3.9-h - 2015-08-28
 * Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes

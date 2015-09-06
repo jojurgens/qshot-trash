@@ -7,26 +7,18 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-#import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
-
-#import qshot.gui.thumbnail as thumbnail
-
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
-import qshot.configg.gui
-if qshot.configg.gui.SCHEME == 'light':
-	import qshot.ui.sm.shot_form_light_ui as shot_form_ui
-else:
-	import qshot.ui.sm.shot_form_ui as shot_form_ui
+import qshot.entities.shot.page.shot_actions as shat
+import qshot.ui.sm.shot_form_ui as shot_form_ui
 
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-LAYERS_TO_SHOOT = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 DETAILS_CONFIG_DEFAULTS = {
@@ -109,6 +101,25 @@ class Details(QtGui.QWidget):
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
 
+		print self
+
+	def __repr__(self):
+		rpr = super(Details, self).__repr__()
+		try:
+			rpr += self._entityStr()
+		except:
+			pass
+		return rpr
+
+
+	def _entityStr(self):
+		if self.current_entity:
+			try:
+				return ' (%s/%s)' % (self.current_entity['projectname'],
+				                     self.current_entity['code'])
+			except:
+				pass
+		return ' (%s/None)' % self.projectname
 
 	def __build():pass
 
@@ -425,6 +436,18 @@ class Details(QtGui.QWidget):
 			self._current_quicktime = None
 		self.current_entity = None
 		self.form.clear()
+
+	def reloadPanels(self, reloadGrid=False):
+		if reloadGrid and self.current_entity:
+			self.GRID.reload(select_rows=[self.current_entity['id']])
+
+		# Clear current_entity, so that when set_entity() is called, it will
+		# reload the gui for current entity
+		self.current_entity = None
+
+		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
+		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
+
 	# --------------------------------------------------------------------------
 
 	def __set_values(): pass
@@ -472,7 +495,7 @@ class Details(QtGui.QWidget):
 
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.DADDY.DADDY.selectedEntities()
+		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])
@@ -568,10 +591,10 @@ class Details(QtGui.QWidget):
 		else:
 			self
 
+	def controller(self):
+		return self.GRID.CONTROLLER
 
 	def wheelEvent(self, event):
-		import qshot.gui.pages.details_scratch as scratch
-		if RELOAD: reload(scratch)
 		return scratch.wheelEvent(self, event)
 
 	def get_preview_area_size(self):
@@ -625,6 +648,14 @@ class _FormBase(object):
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
 
+	def __repr__(self):
+		rpr = super(_FormBase, self).__repr__()
+		try:
+			rpr += self.DADDY._entityStr()
+		except:
+			pass
+		return rpr
+
 	def widgets(self):
 		return dict((name[2:], widget) \
 		            for name, widget in self.gui.__dict__.items() \
@@ -654,7 +685,7 @@ class _FormBase(object):
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
 		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
-		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
+		#self	.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
 
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)
@@ -814,7 +845,6 @@ class _FormBase(object):
 			if hasattr(widget, 'setDirty'):
 				widget.setDirty(False)
 
-
 	def is_dirty(self, widgets=None):
 		self.__debug('')
 		#LOG('')
@@ -829,6 +859,19 @@ class _FormBase(object):
 			if hasattr(w, '_defaultValue'):
 				if w._defaultValue != qth.getValue(w):
 					return True
+		return False
+
+	def isDirty(self, widgets=None):
+		self.__debug('')
+		if self.DADDY.setting_initial_values:
+			return
+
+		for w in self.widgets():
+			if hasattr(w, '_defaultValue'):
+				if w._defaultValue != qth.getValue(w):
+					return True
+			else:
+				print 'no default value:',w
 		return False
 
 
@@ -977,11 +1020,6 @@ class Form(_FormBase):
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
-		self.gui.layers_to_shoot.build(self.DADDY)
-		self.gui.layers_to_shoot.setMaximumHeight(90)
-##		if 'qshot-dev' not in __file__:
-		self.gui.f_sm_passes.hide()
-
 		if UI3:
 			self.gui.shitScroll.hide()
 
@@ -1076,8 +1114,18 @@ class Form(_FormBase):
 
 
 	def _connect_copyPasteButtons(self):
-		self.gui.f_sm_prop_anim.setupCopyPaste(self.gui.prop_copy,self.gui.prop_paste)
-		self.gui.f_sm_puppet.setupCopyPaste(self.gui.puppet_copy,self.gui.puppet_paste)
+		contr = self.DADDY.controller()
+		self.gui.prop_copy.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
+		self.gui.prop_paste.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_prop'))
+
+		self.gui.puppet_copy.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'copy_assets'))
+		self.gui.puppet_paste.clicked.connect(
+		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_char'))
+
+
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
@@ -1095,7 +1143,7 @@ class Form(_FormBase):
 				DADDY.addAction(action)
 
 			if isinstance(widget, details_widgets.ComboBox):
-				# The ComboBo custom widgets emits signals for changes to lineEdit as well.
+				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
 				widget.valueChanged.connect(
@@ -1135,7 +1183,7 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self, refresh=False):
+	def _setup_completers(self, refresh=False, caller='Details._setup_completers'):
 		if refresh:
 			# hack diddle diddle
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
@@ -1151,16 +1199,18 @@ class Form(_FormBase):
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
-			                                     self.DADDY, minimumWidth=200)
+		                                     self.DADDY, minimumWidth=200,
+		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  self.DADDY, minimumWidth=70)
+		                                  self.DADDY, minimumWidth=70,
+		                                  caller=caller)
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
 ##		self.gui.f_sm_rig.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
-		self.gui.f_tagstr.setCompleter(None,  'Shot')
+		self.gui.f_tagstr.setCompleter(None,  'Shot', caller=caller)
 
 
 
@@ -1169,6 +1219,8 @@ class Form(_FormBase):
 		This fires off ``save``."""
 		key = widget.objectName()[2:]
 		self.__debug(key)
+		if key in ('sm_puppet', 'sm_prop_anim'):
+			print 'FOCUS LOST ON TAG WIDGET'
 
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return
@@ -1205,7 +1257,7 @@ class Form(_FormBase):
 		else:
 			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
-		# sdialogue radioButtons
+		# dialogue radioButtons
 		dialogue = sourcedata[0]['has_dialogue']
 		if dialogue is None:
 			self.gui.rb_dialogueUnknown.setChecked(True)
@@ -1213,14 +1265,8 @@ class Form(_FormBase):
 			self.gui.rb_dialogueYes.setChecked(True)
 		else:
 			self.gui.rb_dialogueNo.setChecked(True)
-		# 545454231
 
 		self.shotGroup.setText(sourcedata[0])
-		if LAYERS_TO_SHOOT:
-			self.gui.layers_to_shoot.load(ent['id'])
-
-##		brk = sourcedata[0]['sm_breakdown_status']
-##		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
 
 

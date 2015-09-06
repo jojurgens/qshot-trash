@@ -9,10 +9,49 @@ import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 
-def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True, commit=True):
+
+
+##if x == 1:
+##    return True
+##if perhaps x == 2:
+##    return Possible
+
+def clear(parent, shot_ids, commit=True, refreshGui=True):
+	reply = qg.QMessageBox.question(parent,
+	                                "Remove assets from shot",
+	                                'Do you want to remove the puppets, set and props from the selected shots?',
+	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+	                                qg.QMessageBox.Ok)
+	if reply==qg.QMessageBox.Cancel:
+		return
+
+	shots = m.Shot.find(m.Shot.id.in_(shot_ids))
+	refreshData = {}
+	for s in shots:
+		s.assets = []
+		refreshData[s.id] = []
+	if commit:
+		m.Shot.commit()
+
+	parent.GRID.inject_column('assets', refreshData, highlight = True)
+	if refreshGui:
+		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
+
+	return True
+
+
+def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
+         commit=True, refreshGui=True):
 	tm = time.time()
 	from qshot.sql.helpers import execute
 	#assets = value.split('#')
+	if not assets:
+		SHOT = m.Shot.find_one(m.Shot.id==shot_id)
+		SHOT.assets = []
+		return True, None
+
+	if isinstance(assets[0], dict):
+		assets = [x['code'] for x in assets]
 	asset_str = "'%s'" % ("','".join(assets))
 
 	query = ("SELECT id,code FROM Asset WHERE project_id=%s AND code IN (%s)" \
@@ -30,7 +69,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True, c
 					widget = parent.widget  # hack
 				except:
 					widget = parent
-				qg.QMessageBox.critical(widget, 'Error', 
+				qg.QMessageBox.critical(widget, 'Error',
 				                        "No asset named %s exists." % " or ".join(misssing_strs),
 				                        qg.QMessageBox.Ok)
 				return
@@ -39,11 +78,11 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True, c
 		if parent:
 			message = ("No asset named %s exists. Do you want to create %s now?"
 			           % (" or ".join(misssing_strs), ['it','them'][len(missing)>1]))
-			reply = qg.QMessageBox.question(parent, "Unkown Asset", message,
-			                                   qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
-			                                   qg.QMessageBox.Ok)
-		if reply == qg.QMessageBox.Cancel:
-			return None, False
+			reply = qg.QMessageBox.question(parent, "Unknown Asset", message,
+			                            qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+			                            qg.QMessageBox.Ok)
+			if reply == qg.QMessageBox.Cancel:
+				return None, False
 
 		#from qshot.gui.create_entities import CreateAsset
 		from qshot.sql.model import Asset, Project
@@ -66,47 +105,61 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True, c
 	parent.GRID.inject_column('assets',
 	                          {shot_id: [x.extract() for x in SHOT.assets]},
 	                          highlight = True)
+	if refreshGui:
+		parent.reloadPanels()
 	return True, created_assets
 
-def after_save(shot_id, assets):
-	shot_id
 
-def menu_copy_assets(menu):
-	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
-	qg.QApplication.clipboard().setText(','.join(assetcodes))
-
-
-def menu_paste_assets(menu):
-	assets = qg.QApplication.clipboard().text().split(',')
-	for shot in menu.selectedEntities():
-		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
-		assets_on_shot.extend(assets)
-		assets_on_shot = list(sorted(assets_on_shot))
-		save(menu.parent().topLevelWidget().current_page(), 
-			project_id = shot['project_id'], 
-			shot_id = shot['id'],
-			assets = assets_on_shot,
-			auto_create = False,
-		    commit = False)
-	from qshot.sql.model import Asset 
-	Asset.commit()
-
-def menu_clear_assets(menu):	
-	reply = qg.QMessageBox.question(menu, "Remove assets from shot", 
-	                                'Do you want to remove puppets, set and prop from the selected shots?',
-	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
-	                                qg.QMessageBox.Ok)
-	if reply==qg.QMessageBox.Ok:
-		shot_ids = [x['id'] for x in menu.selectedEntities()]
-		shots = m.Shot.find(m.Shot.id.in_(shot_ids))	
-		for s in shots:
-			s.assets = []
-		m.Shot.commit()
-		menu.parent().topLevelWidget().current_page().GRID.reload()
+##def afterSave(widget, controller):
+##	if hasattr(widget, 'current_entity'):
+##		# Clear Details.current_entity, so that when set_entity() is called, it will
+##		# reload the gui for current entity
+##		widget.current_entity = None
+##
+##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
+##	controller.viewManager.currentView._emit_ALL_selectionChanged()
 
 
-
-
+##def menu_copy_assets(menu):
+##	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
+##	qg.QApplication.clipboard().setText(','.join(assetcodes))
+##
+##def copy_assets(slected):
+##	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
+##	qg.QApplication.clipboard().setText(','.join(assetcodes))
+##
+##
+##def menu_paste_assets(menu):
+##	assets = qg.QApplication.clipboard().text().split(',')
+##	for shot in menu.selectedEntities():
+##		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
+##		assets_on_shot.extend(assets)
+##		assets_on_shot = list(sorted(assets_on_shot))
+##		save(menu.parent().topLevelWidget().current_page(),
+##			project_id = shot['project_id'],
+##			shot_id = shot['id'],
+##			assets = assets_on_shot,
+##			auto_create = False,
+##		    commit = False)
+##	from qshot.sql.model import Asset
+##	Asset.commit()
+##
+##def menu_clear_assets(menu):
+##	reply = qg.QMessageBox.question(menu, "Remove assets from shot",
+##	                                'Do you want to remove puppets, set and prop from the selected shots?',
+##	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+##	                                qg.QMessageBox.Ok)
+##	if reply==qg.QMessageBox.Ok:
+##		shot_ids = [x['id'] for x in menu.selectedEntities()]
+##		shots = m.Shot.find(m.Shot.id.in_(shot_ids))
+##		for s in shots:
+##			s.assets = []
+##		m.Shot.commit()
+##		menu.parent().topLevelWidget().current_page().GRID.reload()
+##
+##
+##
+##
 def shotPanel_copy_assets(shotPanel):
 	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
 	qg.QApplication.clipboard().setText(','.join(assetcodes))
@@ -118,23 +171,23 @@ def shotPanel_paste_assets(shotPanel):
 		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
 		assets_on_shot.extend(assets)
 		assets_on_shot = list(sorted(assets_on_shot))
-		save(menu.parent().topLevelWidget().current_page(), 
-			project_id = shot['project_id'], 
+		save(menu.parent().topLevelWidget().current_page(),
+			project_id = shot['project_id'],
 			shot_id = shot['id'],
 			assets = assets_on_shot,
 			auto_create = False,
 		    commit = False)
-	from qshot.sql.model import Asset 
+	from qshot.sql.model import Asset
 	Asset.commit()
 
-def shotPanel_clear_assets(shotPanel):	
-	reply = qg.QMessageBox.question(menu, "Remove assets from shot", 
+def shotPanel_clear_assets(shotPanel):
+	reply = qg.QMessageBox.question(menu, "Remove assets from shot",
 	                                'Do you want to remove puppets, set and prop from the selected shots?',
 	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
 	                                qg.QMessageBox.Ok)
 	if reply==qg.QMessageBox.Ok:
 		shot_ids = [x['id'] for x in menu.selectedEntities()]
-		shots = m.Shot.find(m.Shot.id.in_(shot_ids))	
+		shots = m.Shot.find(m.Shot.id.in_(shot_ids))
 		for s in shots:
 			s.assets = []
 		m.Shot.commit()

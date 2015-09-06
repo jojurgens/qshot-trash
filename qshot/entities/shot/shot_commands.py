@@ -129,7 +129,7 @@ def rename_shots(shots, parentWidgetFucker):
 	shots = resolve('Shot', shots)
 	preview = []
 	for i, shot in enumerate(shots):
-		name = '%s_%03d.0' % (seq.code, i+1)
+		name = '%s_s%03d.0' % (seq.code, i+1)
 		preview.append('%s > %s' % (shot.code, name))
 
 	message = '%i shots will be renamed like this:\n\n%s' % (len(shots), '\n'.join(preview))
@@ -140,7 +140,7 @@ def rename_shots(shots, parentWidgetFucker):
 		return False
 
 	for i, shot in enumerate(shots):
-		name = '%s_%03d.0' % (seq.code, i+1)
+		name = '%s_s%03d.0' % (seq.code, i+1)
 		shot.code = name
 	shots[0].commit()
 	return True

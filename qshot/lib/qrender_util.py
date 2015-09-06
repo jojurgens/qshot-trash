@@ -7,7 +7,7 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
 	import qrender.config as config
-
+	
 def get_reservations(project='', reservations=None, **args):
 	'''Project specific overrides for Knerten and Jotun. **DEPRECATEd**.'''
 	res = reservations and reservations.copy() or {}
@@ -44,12 +44,6 @@ def to_unc(pth, drivemap=None):
 	  \\server\projects\myProject
 	  '''
 	if not drivemap:
-		# avoid circular imports, for now
-##		try:
-##			import qrender_config as config
-##		except:
-		import qrender.config as config
-
 		drivemap = config.drivemap
 	pth = unicode(pth).replace('/', '\\')
 	for drive, mapping in drivemap.iteritems():
@@ -111,7 +105,6 @@ def splitrange(value):
 def refresh(*modules):
 	'''Reloads ``modules`` and calls the ``refresh`` function on each one.'''
 	for md in modules:
-		# prinxt if set in global config
 		import __main__
 		if __main__.__dict__.get('STARTUP', {}).get('print_reloads'):
 			print 'reload', md

@@ -16,6 +16,7 @@ import datetime, socket
 
 from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id
 from qshot.qt.tank.ui.thumbnail_widget import Ui_ThumbnailWidget
+import qshot.icons2 as qicons
 
 class ThumbnailWidget(QtGui.QWidget):
 	"""
@@ -30,6 +31,7 @@ class ThumbnailWidget(QtGui.QWidget):
 		"""
 		QtGui.QWidget.__init__(self, parent)
 		set_windows_app_id('ThumbnailWidget')
+		
 
 		self._ui = Ui_ThumbnailWidget()
 		self._ui.setupUi(self)
@@ -338,6 +340,7 @@ def main(parent, callback=None,
 	win.setWindowFlags(Qt.WindowStaysOnTopHint)
 	win.setWindowTitle('Screengrab')
 	win.resize(22,22)
+	win.setWindowIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png").getQIcon())
 	thumbWidget = ThumbnailWidget()
 	thumbWidget.setMinimumWidth(320)
 	thumbWidget.setMinimumHeight(320)

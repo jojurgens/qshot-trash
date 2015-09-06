@@ -113,6 +113,23 @@ for a in ASSETS:
 		PROPS.append(a['code'])
 
 
+NOTE = '''Dept: Anim
+Dept: Art
+Dept: Cam
+Dept: Director
+Dept: Editorial
+Dept: Puppet
+Type: Anim test
+Type: Other test
+Type: Build
+Type: Redesign
+Type: Redraw
+Type: Edit
+Type: Meeting
+Type: Question
+'''.split('\n')
+
+
 LUT = ['Interior', 'Exterior', 'Storm', 'Night']# 2.37 pushCrop
 
 MATTEPAINT = get_mattepaints('hakkebakke')

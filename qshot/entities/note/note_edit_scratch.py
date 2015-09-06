@@ -274,6 +274,9 @@ def NOTEEDIT_load_images(note, self):
 	if note['attachment']:
 		if isinstance(note['attachment'], basestring):
 			note['attachment'] = eval(note['attachment'])
+			# temp bugfix, i saved some wrong notes
+			if isinstance(note['attachment'], dict):
+				note['attachment'] = note['attachment'].values()
 
 		for i, attached in enumerate(note['attachment']):
 			if i == len(self.picture_boxes):
@@ -1032,6 +1035,8 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 
 	self.signal_request_reload.emit(note_id)
 	self.setCursor(Qt.ArrowCursor)
+
+
 
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):

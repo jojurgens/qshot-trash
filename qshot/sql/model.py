@@ -1489,6 +1489,9 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	code            = sq.Column(sq.Unicode(256), nullable=False)
 	entity_id       = sq.Column(sq.Integer,      nullable=False)
 	data            = sq.Column(sq.PickleType,   nullable=True)
+	restored        = sq.Column(sq.Boolean, default=False)
+	entity_id       = sq.Column(sq.Integer, nullable=False)
+	data            = sq.Column(sq.PickleType, nullable=True)
 
 
 

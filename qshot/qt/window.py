@@ -391,7 +391,7 @@ class Dialog(QtGui.QMainWindow):
 	             buttons=True, show=True, width=300, height=200, app_id=None,
 	             horizontalLayout = True, wait=None):
 		QtGui.QDialog.__init__(self, parent)
-		print 'windows.Dialog is deprecated'
+		print 'windows.Dialog is deprecated' # breakpoint 2015-09-02
 		self._app_id = app_id
 		self.title = title
 

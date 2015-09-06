@@ -815,8 +815,10 @@ class EntityPage(object):
 		#bar.customSearch.setVisible(False)
 		if selected:
 			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
+			bar.customSearch.checkbox.setText('Selected Hidden')
 		else:
 			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
+			bar.customSearch.checkbox.setText('Show Selected Only')
 ##		bar.customSearch.show()
 		bar.customSearch.checkBox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
@@ -1280,6 +1282,8 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
+		if not hasattr(self, 'sidebar'):
+			return
 		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible when pressing Control-N

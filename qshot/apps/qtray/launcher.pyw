@@ -492,7 +492,7 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.qt.qthelpers as qth
 		qth.makeAction(self, 'ScreenGrab',
 		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
-		               icon=qicons.film.camera)
+		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
 		acs = self._qtrayMenu.actions
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])

@@ -3,7 +3,7 @@ import time
 from qshot.qt import QtCore, QtGui
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
-from qshot.shameful_hacks import is_local
+from qshot._shameful_hacks import is_local
 
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')

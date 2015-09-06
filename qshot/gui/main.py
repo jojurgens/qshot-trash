@@ -127,6 +127,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.no_chrome = no_chrome
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
+		self.pasteBuffer = {}
 
 ##		# DEPRECATED
 ##		self.classes = classes or {}
@@ -438,7 +439,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
 		    #('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
+		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
 		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
@@ -1094,8 +1095,9 @@ def _run_with_rollbar(exec_=True):
 			sys.path.append('c:/qvisten_pipeline/qshot/external/')
 		environment = qshot.get_environment()
 		version = qshot.__detailed_version__
-		if 'qshot-dev' in __file__:
-			version += ' dev'
+		#if 'qshot-dev' in __file__:
+		#	version += ' dev'
+		version = '2.5_beta_2'
 		import rollbar
 		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
 	except:
