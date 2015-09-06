@@ -1675,6 +1675,8 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
+		if not hasattr(self, 'sidebar'):
+			return
 		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):

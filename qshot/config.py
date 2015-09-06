@@ -95,6 +95,7 @@ NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
+THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
