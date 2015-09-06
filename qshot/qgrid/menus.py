@@ -5,7 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
-import qshot._config as QCONFIG
+import qshot.config as QCONFIG
 #from _import_modules import *
 
 icondir = qshot.rootdir + '/qgrid/icons/10/'
@@ -575,7 +575,7 @@ class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(DebugMenu, self).__init__(parent)
 		return
-		from qshot._config import THUMBNAIL_CONFIG as TCNF
+		from qshot.config import THUMBNAIL_CONFIG as TCNF
 
 		qth.makeAction(self, 'Thumbnail Threading',
 		               lambda *x: self.setOption('thread', not TCNF['thread']),

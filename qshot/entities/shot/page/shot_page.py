@@ -5,7 +5,7 @@ import pprint
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback

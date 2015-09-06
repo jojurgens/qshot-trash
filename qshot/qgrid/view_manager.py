@@ -5,7 +5,7 @@ from qshot.qt.QtCore import QSettings, QObject, SIGNAL
 from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
 import qshot.qgrid.view
 import qshot.loggers
-import qshot._config as qsconfig
+import qshot.config as qsconfig
 import qshot.qgrid.config as qgrid_config
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
@@ -364,7 +364,7 @@ class ViewManager(object):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
-			id = item.get('id')['value']
+			id = item.getCell('id')['value']
 			if id in ids:
 				indexes.append(index)
 				items.append(item)

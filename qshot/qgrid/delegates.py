@@ -22,7 +22,7 @@ import qshot.icons2 as qicons2
 # print round(time.time()-tm, 3), 'delegates 5'
 import qshot.qgrid.editors
 # print round(time.time()-tm, 3), 'delegates 6'
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 # print round(time.time()-tm, 3), 'delegates 7'
 import qshot.configg.gui as guiConfig
 # print round(time.time()-tm, 3), 'delegates 8'
@@ -844,7 +844,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		imageColumns = [c for c in index.model().COLUMNS
 		                if c['datatype'] in ('image','filmstrip')]
 
-		img = item.get(imageColumns[0]['name'])['value'] or ''
+		img = item.getCell(imageColumns[0]['name'])['value'] or ''
 		if isinstance(img, dict):
 			# moviedrop bug
 			if 'thumbnail_path' not in img and 'thumbnail' in img:

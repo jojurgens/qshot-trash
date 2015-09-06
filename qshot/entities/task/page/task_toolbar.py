@@ -1,5 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback

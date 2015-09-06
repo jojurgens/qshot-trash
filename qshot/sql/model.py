@@ -43,7 +43,7 @@ def commit():
 def _local_paths_hack(key, data):
 	return data	 # oh man
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
-		from qshot._config import FEATURE, COMMERCIAL
+		from qshot.config import FEATURE, COMMERCIAL
 		if data[key]:
 			data[key] = data[key].replace('N:/', FEATURE)
 			data[key] = data[key].replace('n:/', FEATURE)
@@ -1489,6 +1489,9 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	code            = sq.Column(sq.Unicode(256), nullable=False)
 	entity_id       = sq.Column(sq.Integer,      nullable=False)
 	data            = sq.Column(sq.PickleType,   nullable=True)
+	restored        = sq.Column(sq.Boolean, default=False)
+	entity_id       = sq.Column(sq.Integer, nullable=False)
+	data            = sq.Column(sq.PickleType, nullable=True)
 
 
 

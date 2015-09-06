@@ -8,10 +8,10 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.entities.user.find as user_find
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-
+import qshot.api.note as api_note
 import qshot.entities.note.note_edit_scratch as scratch
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
@@ -437,13 +437,19 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, attachment)
 
-	def delete_attachment(self, attachment):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_delete_attachment(self, attachment)
+	def delete_attachment(self, attachment):	
+		self.setCursor(Qt.BusyCursor)
+		note_id = self._note_values['id']
+		api_note.modify_attachments(note_id, attachment, delete=True)
+		self.signal_request_reload.emit(note_id)
+		self.setCursor(Qt.ArrowCursor)
 
-	def revert_annotations(self, attachment):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_revert_annotations(self, attachment)
+	def revert_annotations(self, attachment):	
+		self.setCursor(Qt.BusyCursor)
+		note_id = self._note_values['id']
+		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
+		self.signal_request_reload.emit(note_id)
+		self.setCursor(Qt.ArrowCursor)
 
 	def revert_note(self):
 		if RELOAD:reload(scratch)
@@ -453,9 +459,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_cancel_create_note(self)
 
-
 	def __misc(): pass
-
 
 	def screenGrab(self, *x):
 		if RELOAD:reload(scratch)

@@ -6,7 +6,7 @@ import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qt.widgets.misc import FlatHoverButt
 
 import qshot.loggers
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 
 class ToolBar(QtGui.QToolBar):

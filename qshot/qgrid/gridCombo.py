@@ -90,8 +90,8 @@ class GridSelectCombo(QtGui.QWidget):
 
 		self.initSlots()
 
-		for thing in (self.butt_next, self.butt_prev):
-			thing.setFocusPolicy(QtCore.Qt.NoFocus)
+		#for thing in (self.butt_next, self.butt_prev):
+		#	thing.setFocusPolicy(QtCore.Qt.NoFocus)
 
 		return self
 
@@ -236,7 +236,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		log('onComboSelectionChanged %s' % value)
 		indexes = grid.VIEW.getIndexes()
 		for index in indexes:
-			if index.internalPointer().get(key)['value']==value:
+			if index.internalPointer().getCell(key)['value']==value:
 				grid.VIEW.setCurrentIndex(index)
 				grid.VIEW._emit_AFTER_selectionChanged()
 				break

@@ -76,8 +76,14 @@ def split_shot(project, shot, start_second=1897):
 
 	Shot.commit()
 
-		
+##shots = Shot.find(Shot.projectname=='hakkebakke',
+##                  Shot.seqname=='q018.0')
+##for s in shots:
+##	if '_s' not in s.code:
+##		s.code = s.code.replace('_','_s')
+##		print s.code
+##Shot.commit()
 
 if __name__=='__main__':
-	split_shot('hakkebakke', 'q018.0_s014.0')
+	split_shot('hakkebakke', 'q018.0_s033.0', 3497)
 	

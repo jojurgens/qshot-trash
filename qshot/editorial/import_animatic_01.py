@@ -407,8 +407,8 @@ def _find_movie(moviepath):
 	#return _find_movie(moviepath.replace('animatic1','amimatic'), retry+1)
 
 if __name__=='__main__':
-	project = Project.find_one(Project.code=='solan2')
-	importer = ImportSequence(project, 'q304.0',
+	project = Project.find_one(Project.code=='hakkebakke')
+	importer = ImportSequence(project, 'q020.0',
 	                          animatic_version = 1,
 	                          edit_version = 1)
 	importer.main(move_to_shotfolders=False,

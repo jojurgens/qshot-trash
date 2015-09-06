@@ -1,10 +1,11 @@
 # -*- coding: utf-8-*-
 import qshot
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.api._base as base
 Note = m.Note
+from qshot import Path
 
 _logger = base.register_logger(base.get_logname(__file__))
 DEBUG = _logger.debug
@@ -231,8 +232,40 @@ def attach_image(note, path):
 	return thumb
 
 
+def modify_attachments(note, attachment, delete=False, remove_annotations=False, commit=True):
+	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
+	# Each Note may have multiple attachments. Each attachment is a list,
+	# starting with the original, followd by each annotated version.
+
+	if delete == remove_annotations:
+		raise qshot.ArgumentError('delete and revert_annotation have the same value')
+
+	note = base.resolve('Note', note)
+
+	all_attachments = eval(note.attachment)
+	delete_filename = Path(attachment[0]['thumbnail_path']).name
+	to_keep = []
+	to_remove = []
+	for entry in all_attachments:
+		if Path(entry[0]['thumbnail_path']).name == delete_filename:
+			if delete:
+				to_remove.append(entry)
+			else:
+				to_keep.append([entry[0]])
+		else:
+			to_keep.append(entry)
+
+	if to_keep:
+		note.attachment = str(to_keep)
+	else:
+		note.attachment = ''
+
+	if commit:
+		note.commit()
+	return note
+
+
 def _save_thumbnail(note_id, path):
-	from qshot import Path
 	import qshot.gui.thumbnail.thumbnail as thumbnail
 	if not note_id:
 		import uuid
@@ -327,11 +360,12 @@ def find_notes_by_linked_entity(link_type, parent_entity,
                                 caller='', return_query=False):
 	import qshot.api.note as api_note
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
-	if link_type=='Note':
-		return
+	#LOG(str(locals()))
 	if link_type=='Cut':
 		# Cut page displays Shot notes
 		link_type = 'Shot'
+	if link_type=='Note':
+		return
 	if isinstance(parent_entity, (int,long)):
 		raise TypeError('parent_entity is int')
 
@@ -379,6 +413,7 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	notes.fetch_replies(connection)
 	connection.close()
 	return notes
+
 
 if __name__=='__main__':
 	import imp, sys

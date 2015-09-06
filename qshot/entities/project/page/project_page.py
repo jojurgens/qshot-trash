@@ -6,7 +6,7 @@ import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
-from qshot._config import no_project
+from qshot.config import no_project
 #import qshot.entities.project.page.project_toolbar as project_toolbar
 
 from qshot.loggers import register_logger

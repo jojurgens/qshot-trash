@@ -30,7 +30,7 @@
 
 import time
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
-import qshot._config as QCONFIG
+import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 

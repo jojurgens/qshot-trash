@@ -10,7 +10,7 @@ import qshot.qt.widgets.stateful as stateful
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
 import qshot.qgrid.methods
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 

@@ -563,72 +563,72 @@ def setup_shot_completer(widget):
 
 
 
-class LayersToShoot(Qg.QWidget):
-	def load(self, shot_ids):
-		if not isinstance(shot_ids, (list, tuple)):
-			shot_ids = [shot_ids]
-		self.entity_page.current_shots = shot_ids
-
-		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
-		self.GRID.LOADER.load(fancyfilters)
-
-	def build(self, DADDY):
-		layout = Qg.QVBoxLayout(self)
-		self.setContentsMargins(0,0,0,0)
-		layout.setMargin(0)
-		self.DADDY = DADDY
-
-		import qshot.entities.take.page.take_page as take_page
-		import qshot.entities.take.page.take_columns as take_columns
-		take_cols = take_columns.ColumnConfig()
-		hide_all = take_cols.columns_by_name.keys()
-		hide_all.pop(hide_all.index('description'))
-
-		config_page = DADDY.config_page.copy()
-		config_page.update({
-		    'gridConfig': {
-		        'prettyBlue': False,
-		        'alternatingRowColors': False, # bg color is after rowColor  ugly; must fix if using this
-		        'columnWidth_overrideShitbang': {'thumbnail': 30},
-		        'alwaysHideColumns': hide_all,
-		    },
-		    'page_type': 'Take',
-		    'has_details': False,
-		    'name':  'Shot/DetailsPage/LayersToShoot',
-		    'has_notes': False,
-		    'has_sidebar': False,
-		    'has_subtabs': False,
-		    'main_area_tabs_for_fucks_sake': False
-		})
-
-		args = dict(
-	            projectname    = config_page['projectname'],
-		        project        = config_page['project'],
-	            app_id         = config_page['app_id'],
-	            config_global  = config_page['config_global'],
-	            config_page    = config_page
-	            )
-
-		self.entity_page = take_page.Page(self, **args)
-		self.entity_page.PARENT_DETAILS_PAGE = self
-		self.entity_page.build()
-		self.GRID = self.entity_page.GRID
-
-##		palette = self.GRID.CONTROLLER.VIEW.palette()
-##		brush = Qg.QBrush(Qg.QColor(111,2,222))
-##		brush.setStyle(Qt.SolidPattern)
-##		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
-##		self.GRID.CONTROLLER.VIEW.setPalette(palette)
-
-		grid_layout = self.GRID.views().setupLayout(self)
-		layout.addWidget(self.entity_page.toolBar.quick_add_take_lineEdit)
-		self.entity_page.toolBar.quick_add_take_lineEdit.setVisible(True)
-		self.entity_page.toolBar.quick_add_take_lineEdit.show()
-		self.entity_page.toolBar.quick_add_take_lineEdit.setPlaceholderText(
-		    'Add Layer to Shoot')
-		self.entity_page.toolBar.hide()
-		layout.addLayout(grid_layout)
-		self.GRID.CONTROLLER.VIEW.header().hide()
+##class LayersToShoot(Qg.QWidget):
+##	def load(self, shot_ids):
+##		if not isinstance(shot_ids, (list, tuple)):
+##			shot_ids = [shot_ids]
+##		self.entity_page.current_shots = shot_ids
+##
+##		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
+##		self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
+##
+##	def build(self, DADDY):
+##		layout = Qg.QVBoxLayout(self)
+##		self.setContentsMargins(0,0,0,0)
+##		layout.setMargin(0)
+##		self.DADDY = DADDY
+##
+##		import qshot.entities.take.page.take_page as take_page
+##		import qshot.entities.take.page.take_columns as take_columns
+##		take_cols = take_columns.ColumnConfig()
+##		hide_all = take_cols.columns_by_name.keys()
+##		hide_all.pop(hide_all.index('description'))
+##
+##		config_page = DADDY.config_page.copy()
+##		config_page.update({
+##		    'gridConfig': {
+##		        'prettyBlue': False,
+##		        'alternatingRowColors': False, # bg color is after rowColor  ugly; must fix if using this
+##		        'columnWidth_overrideShitbang': {'thumbnail': 30},
+##		        'alwaysHideColumns': hide_all,
+##		    },
+##		    'page_type': 'Take',
+##		    'has_details': False,
+##		    'name':  'Shot/DetailsPage/LayersToShoot',
+##		    'has_notes': False,
+##		    'has_sidebar': False,
+##		    'has_subtabs': False,
+##		    'main_area_tabs_for_fucks_sake': False
+##		})
+##
+##		args = dict(
+##	            projectname    = config_page['projectname'],
+##		        project        = config_page['project'],
+##	            app_id         = config_page['app_id'],
+##	            config_global  = config_page['config_global'],
+##	            config_page    = config_page
+##	            )
+##
+##		self.entity_page = take_page.Page(self, **args)
+##		self.entity_page.PARENT_DETAILS_PAGE = self
+##		self.entity_page.build()
+##		self.GRID = self.entity_page.GRID
+##
+####		palette = self.GRID.CONTROLLER.VIEW.palette()
+####		brush = Qg.QBrush(Qg.QColor(111,2,222))
+####		brush.setStyle(Qt.SolidPattern)
+####		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
+####		self.GRID.CONTROLLER.VIEW.setPalette(palette)
+##
+##		grid_layout = self.GRID.views().setupLayout(self)
+##		layout.addWidget(self.entity_page.toolBar.quick_add_take_lineEdit)
+##		self.entity_page.toolBar.quick_add_take_lineEdit.setVisible(True)
+##		self.entity_page.toolBar.quick_add_take_lineEdit.show()
+##		self.entity_page.toolBar.quick_add_take_lineEdit.setPlaceholderText(
+##		    'Add Layer to Shoot')
+##		self.entity_page.toolBar.hide()
+##		layout.addLayout(grid_layout)
+##		self.GRID.CONTROLLER.VIEW.header().hide()
 
 
 
@@ -723,7 +723,7 @@ class ShotGroup(object):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
 		and details grid. This is clumsy - should just inject"""
 		form = self.form
-		form.DADDY.GRID.LOADER.reload()
+		form.DADDY.GRID.reload()
 		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
 			      if e['id'] == form.DADDY.current_entity['id']]
 		if entity:
@@ -811,17 +811,76 @@ class EditMenu(QtGui.QMenu):
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
-		qth.makeAction(self, 'Copy Assets',   lambda x: self.command.emit('copy_assets'), copyIcon)
-		qth.makeAction(self, 'Paste Assets',  lambda x: self.command.emit('paste_assets'), pasteIcon)
+		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
+		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Paste Puppets', lambda x: self.command.emit('paste_char'), pasteIcon)
-		qth.makeAction(self, 'Paste Set',     lambda x: self.command.emit('paste_set'), pasteIcon)
-		qth.makeAction(self, 'Paste Props',   lambda x: self.command.emit('paste_prop'), pasteIcon)
+		qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
+		qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
+		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Clear Assets',  lambda x: self.command.emit('clear_assets'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 
 	def command(self, what):
-		self
+		import qshot.entities.shot.page.shot_actions as shat
+		shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+
+##	def command(self, what):
+##		import qshot.gui.titsEditor as tits
+##		slected = self.parent().GRID.CONTROLLER.selectedData()
+##		projectname = self.parent().projectname
+##		window = self.parent().topLevelWidget()
+##		pasteBuffer = window.pasteBuffer
+##		pasteBuffer.setdefault(projectname, {})
+##		pasteBuffer[projectname].setdefault('Shot', {})
+##		pasteBuffer = pasteBuffer[projectname]['Shot']
+##
+##		if what == 'copy_assets':
+##			assets = []
+##			if 'assets' not in slected[0]:
+##				QtGui.QMessageBox.information(self, 'Error',
+##				                              'No assets have been assigned to selected shot',
+##				                              QtGui.QMessageBox.Ok)
+##				return
+##			for x in slected[0]['assets']:
+##				assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
+##			pasteBuffer['assets'] = assets
+##			print window.pasteBuffer
+##
+##		elif what.startswith('paste'):
+##			if what=='paste_assets':
+##				paste_assets = dict((x['id'],x)
+##					                for x in pasteBuffer.get('assets'))
+##			else:
+##				typ = what.split('_')[1]
+##				paste_assets = dict((x['id'],x)
+##					                for x in pasteBuffer.get('assets')
+##				                    if x['type'].lower().startswith(typ))
+##
+##			if not paste_assets:
+##				QtGui.QMessageBox.warning(self, 'Error', 'Nothing to paste',
+##				                          QtGui.QMessageBox.Ok)
+##				return
+##
+##			for slectedShot in slected:
+##				assets_on_shot = [x for x in slectedShot.get('assets', [])
+##				                  if x['id'] not in paste_assets]
+##				assets_on_shot.extend(paste_assets.values())
+##
+##				tits.save(window.current_page(),
+##				          project_id = slectedShot['project_id'],
+##				          shot_id = slectedShot['id'],
+##				          assets = assets_on_shot,
+##				          auto_create = False,
+##				          commit = False,
+##				          refreshGui=False)
+##
+##			from qshot.sql.model import Asset
+##			Asset.commit()
+##			tits.afterSave(self.parent())
+##
+##		elif what=='clear_assets':
+##			tits.clear(self.parent(), [x['id'] for x in slected])
+
 
 ##		qth.makeAction(self, 'Copy Data',      lambda x: self.command.emit('copy'))
 ##		qth.makeAction(self, 'Paste Data',     lambda x: self.command.emit('paste'))

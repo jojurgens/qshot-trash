@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-import time
+import sys, time
 import qshot
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
@@ -24,8 +24,12 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
 
+class SaveError(BaseException):
+	pass
+
 
 def _after_grid_selection_changed(self, view, rows):
+	LOG('')
 	if not rows:
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			self.PARENT_DETAILS_PAGE.clear()
@@ -66,23 +70,31 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
+
 def setValue_assetBoxes(self, assets):
-	#if not assets:
-	#	return None
-	#if isinstance(assets, dict):
-	#	assets = sourcedata[0].get('assets', [])
-	assets = dict((typ, [x['code'] for x in assets if x['type'].lower()==typ])
-	              for typ in ('char','prop','set'))
-	self.gui.f_sm_puppet.setValue(assets['char'])
-	self.gui.f_sm_prop_anim.setValue(assets['prop'])
-	if assets['set']:
-		qth.setValue2(self.gui.f_location, assets['set'][0])
+	try:
+		LOG(','.join([x['code'] for x in assets]))
+	except:
+		pass
+	piise = assets
+	assets_by_type = {'char':[], 'prop': [], 'set':[]}
+	for x in assets:
+		asstype = x['type'].lower()
+		if 'prop' in asstype:
+			asstype = 'prop'
+		assets_by_type[asstype].append(x['code'])
+
+	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+	if assets_by_type['set']:
+		qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
 	else:
 		qth.setValue2(self.gui.f_location, '')
 
 
 
 def load_shitbang(self, data):
+	LOG('')
 	raise Exception('load_shitbang')
 	if not self.isVisible():
 		return
@@ -105,7 +117,12 @@ def load_shitbang(self, data):
 	else:
 		self.page.clear()
 
-def save_assets(self, widget, key, value):
+
+def save_assets(self, widget, colname, value):
+	LOG('')
+##	if self.GRID.CONTROLLER.viewManager.currentView.hasFocus():
+##		print 'GONNA CRASH NOW BABY'
+##		return
 	import qshot.gui.titsEditor as tits
 
 	# Need to pass all assets to save function, so gather'em up
@@ -117,7 +134,7 @@ def save_assets(self, widget, key, value):
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
-	              'location': 'Set'}[key]
+	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
 	saved, created_new = tits.save(self,
@@ -126,18 +143,24 @@ def save_assets(self, widget, key, value):
 	                               assets = assets,
 	                               asset_type=asset_type)
 	if not saved:
-		# Restore value
-		self.set_entity(self.current_entity, force=True)
+		#self.reloadPanels(reloadGrid=True)
+		#self.set_entity(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
+		#self.gui.f_sm_puppet.takeTag(value)
+		setValue_assetBoxes(self, self.current_entity['assets'])
 		_tagEditor_setFocus(widget)
 		return
 
 	if created_new:
 		# Add assets that were created to completers
 		self.form._setup_completers(refresh=True)
+		# todo: Restore previous, eh, no
+		#self.reloadPanels(reloadGrid=True)
 	_tagEditor_setFocus(widget)
 
+
 def _tagEditor_setFocus(widget):
+	LOG('')
 	if hasattr(widget, 'createItem'):
 		editItem = widget.createItem()
 		if editItem:
@@ -148,76 +171,118 @@ def _tagEditor_setFocus(widget):
 		else:
 			'TAGED wtf focus'
 
+
+
 # TODO: look at user_details_save; only setting changed values etc
-def save(self, widget, key, value):
-	if self.setting_initial_values:
-		return
-	LOG(key)
-	self.setCursor(Qt.BusyCursor)
-
-	if key in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
-		save_assets(self, widget, key, value)
-		self.setCursor(Qt.ArrowCursor)
-		return
-
-	# Call GRID._on_data_edited()
-	# This performs the actual saving and injects the updated data in the grid
-	self.GRID._on_data_edited(column = {'code':key},
-	                          rowdata = {
-	                              'entity_type': 'Shot',
-	                              'id': int(self.gui.f_id.text())},
-	                          value = value,
-	                          highlight = True)
-	name = ''
-	cnf = self.pconfig
-	config = cnf.CONFIG.get('f_'+key, cnf.CONFIG.get('vfx_'+key))
-	if config:
-		name = config.get('name')
-	if not name:
-		name = key.split('sm_')[-1].split('_vfx_')[-1]
-		name = name.capitalize().replace('_',' ')
-
-	self.form.show_message(['Saved '+name])
-
-	if hasattr(widget, 'afterSave'):
-		widget.afterSave(value)
-
+def save(self, widget, colname, value):
+	LOG('')
 	try:
-		print 'Saved '+name, value
-	except:
-		print 'unicode error'
-	self.setCursor(Qt.ArrowCursor)
+		if self.setting_initial_values:
+			return
+		LOG(colname)
+		self.setCursor(Qt.BusyCursor)
 
-	if key=='time_of_day' and value not in cnf.TIME_OF_DAY:
-		cnf.TIME_OF_DAY.append(value)
+		if colname in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
+			save_assets(self, widget, colname, value)
+			self.setCursor(Qt.ArrowCursor)
+			LOG('save done')
+			return
 
-	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
-		cnf.MATTEPAINT.append(value)
+		# Call GRID._on_data_edited()
+		# This performs the actual saving and injects the updated data in the grid
+		self.GRID._on_data_edited(column = {'code':colname},
+			                      rowdata = {
+			                          'entity_type': 'Shot',
+			                          'id': int(self.gui.f_id.text())},
+			                      value = value,
+			                      highlight = True)
+		name = ''
+		cnf = self.pconfig
+		config = cnf.CONFIG.get('f_'+colname, cnf.CONFIG.get('vfx_'+colname))
+		if config:
+			name = config.get('name')
+		if not name:
+			name = colname.split('sm_')[-1].split('_vfx_')[-1]
+			name = name.capitalize().replace('_',' ')
+
+		self.form.show_message(['Saved '+name])
+
+		if hasattr(widget, 'afterSave'):
+			widget.afterSave(value)
+
+		try:
+			print 'Saved '+name, value
+		except:
+			print 'unicode error'
+		self.setCursor(Qt.ArrowCursor)
+
+		if colname=='time_of_day' and value not in cnf.TIME_OF_DAY:
+			cnf.TIME_OF_DAY.append(value)
+
+		if colname=='sm_mattepaint' and value not in cnf.MATTEPAINT:
+			cnf.MATTEPAINT.append(value)
+
+		# update sidebar filters tag combo
+		if colname=='tagstr':
+			_refresh_tags_after_save(self, value)
+
+	except Exception as err:
+		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
+		           'Please note that you should not switch shots until the latest\n'
+		           'asset assignment has been saved. \n'
+		           'If this problem continues, please restart Qshot.'
+		           '\n\nError: %s' % repr(err))
+		QtGui.QMessageBox.critical(self, 'Error', message,
+		                           QtGui.QMessageBox.Ok)
+
+		self.reloadPanels(reloadGrid=True)
+
+		_entity = self.current_entity['ID']
+		vaffel = {}
+		for k,v in self.__dict__.items():
+			if isinstance(v, (basestring, int, long, float, bool)):
+				vaffel[k] = v
+		del(k,v,message)
+		#raise type(err), type(err)('SAVE ERROR: '+err.args[0]), sys.exc_info()[2]
+		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
-	# update sidebar filters tag combo
-	if key=='tagstr':
-		import qshot.api.cache as api_cache
-		project_id = self.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
-		new_tags = [x for x in value.split(' ') if x]
+def _restorePreviousSelection(self):
+		self.GRID.reload(select_rows=[self.current_entity['id']])
+		self.reloadPanels()
 
-		if any([x not in tags for x in new_tags]) or not new_tags:
-			tags = api_cache.Tags.get('Shot', project_id, refresh=True)
-			#cnf.TAGS.append(value)
-			#cnf.TAGS = sorted(set(cnf.TAGS))
-			if 'sm_misc' in self.DADDY.sidebar.boxes:
-				combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
-				combo.blockSignals(True)
-				combo.clear()
-				combo.addItem('')
-				for tag in tags:
-					combo.addItem(tag)
-				combo.blockSignals(False)
+
+
+
+def _refresh_tags_after_save(self, value):
+	LOG('')
+	import qshot.api.cache as api_cache
+	project_id = self.config_page['project']['id']
+	tags = api_cache.Tags.get('Shot', project_id)
+	saved_tags = [x for x in value.split('#') if x]
+
+	if any([x not in tags for x in saved_tags]) or not saved_tags:
+		# fetch tags from database
+		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
+
+		# add tags to filterBox combo
+		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+		combo.blockSignals(True)
+		combo.clear()
+		combo.addItem('')
+		for tag in tags:
+			combo.addItem(tag)
+		combo.blockSignals(False)
+
+		# reset completer
+		self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+
+
 
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):
+	LOG('')
 	data = []
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
@@ -238,14 +303,14 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 
 
 def wheelEvent(self, event):
-	LOG('')
+	LOG('')	
+	print 'wheelEvent', self.current_entity['code']
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
-			print 'down'
-			self.gui.gridCombo.selectNext()
+			self.GRID.CONTROLLER.selectNext()
 		else:
-			self.gui.gridCombo.selectPrevious()
+			self.GRID.CONTROLLER.selectPrevious()
 
 
 def Form_copy_solan_data(self, entities=None):
@@ -326,6 +391,7 @@ def Form__set_shotgroup_field(self):
 	self
 
 def setFontSize(self, x=''):
+	LOG('')
 	cnf = self.DADDY.config_global
 	cnf['panelFontSize'].setdefault(self.projectname, None)
 

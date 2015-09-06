@@ -28,7 +28,7 @@ accordion.AccordionWidget.NoDragDrop = True
 from qshot import odict
 import qshot.icons2 as qicons
 import qshot.loggers as loggers
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m

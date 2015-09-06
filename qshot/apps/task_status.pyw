@@ -31,12 +31,12 @@ import MySQLdb
 import MySQLdb.cursors
 
 import database_config as qsconfig
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 

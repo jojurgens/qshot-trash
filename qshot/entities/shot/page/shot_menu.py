@@ -15,7 +15,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
 if CONFIG.debug['reload_menu']:
@@ -33,19 +33,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		self.addSeparator()
-		if self.first.columnConfig.code == 'assets':
-			import qshot.gui.titsEditor as tits
-			self.makeAction("Copy Assets",
-				            lambda: tits.menu_copy_assets(self),
-				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))
-			self.makeAction("Paste Assets",
-				            lambda: tits.menu_paste_assets(self),
-				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
-			self.makeAction("Clear Assets",
-				            lambda: tits.menu_clear_assets(self),
-				            icon = qicons.actions.clear_small)
-			self.addSeparator()
+##		self.addSeparator()
+##		if self.first.columnConfig.code == 'assets':
+##			import qshot.gui.titsEditor as tits
+##			self.makeAction("Copy Assets",
+##				            lambda: tits.menu_copy_assets(self),
+##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))
+##			self.makeAction("Paste Assets",
+##				            lambda: tits.menu_paste_assets(self),
+##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
+##			self.makeAction("Clear Assets",
+##				            lambda: tits.menu_clear_assets(self),
+##				            icon = qicons.actions.clear_small)
+##			self.addSeparator()
 			
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,

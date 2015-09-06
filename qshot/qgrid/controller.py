@@ -6,7 +6,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
-import qshot._config as QCONFIG
+import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 
 import qshot.qgrid
@@ -349,6 +349,49 @@ class Controller(QtCore.QObject):
 
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
+
+
+	def __selection(): pass
+	def _selectNextPrevRow(self, which):
+		indexes = self.selectedIndexes() # bah, returns all columns
+		indexes = dict((x.row(),x) for x in indexes)
+		rows = []
+		for r in sorted(indexes.keys()):
+			rows.append(indexes[r])
+
+		#for x in rows:
+		#	print x.row(), x.column(), x.internalPointer().getCell('code')['value']
+
+		if which == 'next':
+			newRow = rows[-1].row()+1
+			if newRow >= self.model().rowCount():
+				newRow = 0 # cycle from top
+			newIndex = self.model().index(newRow, 0)
+		else:
+			newRow = rows[0].row()-1
+			if newRow == -1:
+				newRow = self.model().rowCount()-1
+
+			newIndex = self.model().index(newRow, 0)
+		
+		self.viewManager.currentView.clearSelection(blockSignals=True)
+		self.viewManager.selectRows([newIndex])
+		
+	def selectNext(self):	
+		self._selectNextPrevRow('next')
+
+	def selectPrevious(self):
+		self._selectNextPrevRow('previous')
+	
+	def selectedIndexes(self):
+		return self.viewManager.currentView.selectedIndexes()
+
+	def selectedItems(self):
+		return self.viewManager.currentView.getSelectedItems()
+
+	def selectedData(self):
+		return [x._sourceData_
+		        for x in self.viewManager.currentView.getSelectedItems()]
 
 	def __views(): pass
 

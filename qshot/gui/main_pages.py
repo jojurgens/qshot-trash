@@ -24,14 +24,14 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages.entity_page
 tm = loggers._time_load('entity_page', tm)
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 class PageManager(QtGui.QWidget):
 

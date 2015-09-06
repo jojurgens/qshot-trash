@@ -5,8 +5,8 @@ import pprint
 from qshot import Path
 from qshot.lib.dicts import sdict
 import qconfig.environment as qenv
-FFMPEG = qenv.getenv('ffmpeg') + '/bin/ffmpeg.exe'
-
+#FFMPEG = qenv.getenv('ffmpeg') + '/bin/ffmpeg.exe'
+FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 MEDIAINFO = r"S:\pipeline\programfiles\video\MediaInfo_CLI_0.7.67\MediaInfo.exe"
 # Failed to convert time to seconds/frames: 750ms
 
@@ -39,7 +39,7 @@ class MediaInfo(sdict):
 	   'width': 512}
 
 	* The ``bits`` entry represents ``Bits/(Pixel*Frame)``.
-	* The ``path`` entry is a qbrain |Path| object.
+	* The ``path`` entry is a qshot.Path object.
 	* Duration is given in milliseconds.
 	* Frames may not be entirely precise all the time. Not sure.
 	'''
@@ -239,8 +239,8 @@ vals = {
 
 
 def create_video_thumbnail(video, imagePath=None, imageFileName=None,
-				   appendDate_created=False, appendDate_now=False,
-				   overwrite=False, timecode='00:00:01'):
+                           appendDate_created=False, appendDate_now=False,
+                           overwrite=False, timecode='00:00:01'):
 	'''
 	Builds and executes ffmpeg command to make single png file from an avi or mov file.
 
@@ -316,10 +316,15 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 	print command
 	created = os.system(command % timecode)
 
-	if image.size() == 0:
+	if image.size_bytes() == 0:
 		if image.exists():
 			image.remove()
 		created = os.system(command % '00:00:00')
+		if image.size_bytes() == 0:
+			if image.exists():
+				image.remove()
+			return ''
+	
 
 
 

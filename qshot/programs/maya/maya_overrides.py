@@ -1,7 +1,7 @@
 import sys
 import __main__
 import os
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 DONT_CREATE_IF_NO_TASK = False
 """
 sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')

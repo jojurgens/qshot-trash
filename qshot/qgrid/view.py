@@ -20,7 +20,7 @@ from qshot import Path
 
 from _import_modules import *
 import _import_modules as CONFIG
-import qshot._config as qshotConfig
+import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import delegates
@@ -274,7 +274,7 @@ class DragDropMixin(QtCore.QObject):
 					view_drag_drop.drag_to_nuke(sourcedata['entity_type'],
 					                            sourcedata, mimeData)
 				else:
-					view_drag_drop.dragFile(sourcedata['entity_type'], 
+					view_drag_drop.dragFile(sourcedata['entity_type'],
 					                        dragOptions['Shot'], slected, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
@@ -1102,23 +1102,16 @@ class ViewBase(DragDropMixin):
 		self.__debug('')
 
 		if not position:
+			# position isnt passed when double clicking
 			globalPosition = QtGui.QCursor.pos()
+			position = self.viewport().mapFromGlobal(globalPosition)
 		else:
+			# what's the point passing the position anyway
 			globalPosition = self.viewport().mapToGlobal(position)
-
-##		# -----------------------------------------------------
-##		def emit_signal(signal, *args):
-##			name = str(signal).split(' ')[2]
-##			try:
-##				self.__signal(u'emit %s(*%s)' % (name, args))
-##			except:
-##				self.__signal(u'emit %s(...)' % name)
-##
-##			signal.emit(*args)
-##		# -----------------------------------------------------
 
 		selected = self.getSelected()
 		if not selected:
+			# Show default qgrid menu when nothing is selected
 			try:
 				itemAt = self.indexAt(position).internalPointer()
 			except:

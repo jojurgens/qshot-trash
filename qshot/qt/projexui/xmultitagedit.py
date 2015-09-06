@@ -56,6 +56,11 @@ class XMultiTagItem(QListWidgetItem):
 
     def __init__( self, text, parent ):
         super(XMultiTagItem, self).__init__(text)
+        self._parent = parent
+        try:
+            self._globalConfig = parent.topLevelWidget().config_global
+        except:
+            self._globalConfig = None
 
         # set default properties
         self.setText(text)
@@ -73,8 +78,12 @@ class XMultiTagItem(QListWidgetItem):
         :param      text | <str>
         """
         super(XMultiTagItem, self).setText(text)
+        font = self.font()
+        # cheap hack to compensate for global fontSize. Doesnt work too well
+        if self._globalConfig and self._globalConfig.fontSize:
+            font.setPointSize(self._globalConfig.fontSize)
 
-        metrics = QFontMetrics(self.font())
+        metrics = QFontMetrics(font)
 
         hint = QSize(metrics.width(text) + SIZEHINT, 18)
         self.setSizeHint(hint)
@@ -117,7 +126,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.setSizeHint(QSize(100, 18))
+        self.setSizeHint(QSize(30, 18))
 
 ##    def keyPressEvent( self, event ):
 ##        print 'B.keyPressEvent', event.key()
@@ -236,13 +245,21 @@ class XMultiTagDelegate(QItemDelegate):
                 painter.drawRect(option.rect) # jj
 
             if (option.state & QtGui.QStyle.State_MouseOver):
+                xRect = QtCore.QRect(option.rect.right() - X_OFFSET_RIGHT,
+                                     option.rect.top() + 1, 16, 16)
+
+                if option.rect.right() > self.parent().width()-8:
+                    xRect = QtCore.QRect(self.parent().width()-6 - X_OFFSET_RIGHT,
+                                         option.rect.top() + 1, 16, 16)
+
+                paintRect = QtCore.QRect(xRect.x()+4, xRect.y(),
+                                         option.rect.width()-3, option.rect.height()-1)
+
+                color = [edit.tagColor(), edit.highlightColor()][item.isSelected()]
+                painter.fillRect(paintRect, color)#QtGui.QColor('blue'))
+
                 painter.setPen(QColor(*X_COLOR))
-                painter.drawText(option.rect.right() - X_OFFSET_RIGHT,
-                                 option.rect.top() + 1,
-                                 16,
-                                 16,
-                                 Qt.AlignCenter,
-                                 'x')
+                painter.drawText(xRect, Qt.AlignCenter, 'x')
 
     def setModelData(self, editor, model, index):
         super(XMultiTagDelegate, self).setModelData(editor, model, index)
@@ -256,6 +273,7 @@ class XMultiTagEdit(XListWidget):
     tagCreated = Signal(str)
     tagRemoved = Signal(str)
     _debug = register_logger('XMultiTagEdit').debug
+    _debug = lambda *x: x
 
     def focusNextPrevChild(self, next, force=False):
         import qshot.qt.projexui as projexui
@@ -300,7 +318,7 @@ class XMultiTagEdit(XListWidget):
         """
 
         self._highlightColor = QColor(150, 150, 150)
-        self._tagColor       = QColor(145, 145, 145, 50)
+        self._tagColor       = QColor(75, 75, 75)
         self._borderColor    = QColor(80, 80, 80)
 
         self._options        = None
@@ -765,7 +783,9 @@ class XMultiTagEdit(XListWidget):
         # check to see if we're removing a tag
         else:
             rect = self.visualItemRect(item)
-            if ( rect.right() - 14 < event.pos().x()  ):
+            if ( rect.right() - 14 < event.pos().x()  )\
+               or (rect.right() > self.width()-8\
+                   and (self.width()-8 - X_OFFSET_RIGHT) < event.pos().x()):
                 # make sure the item is allowed to be removed via the widget
                 if ( self.itemsRemovable() ):
                     self.takeItem(self.row(item))

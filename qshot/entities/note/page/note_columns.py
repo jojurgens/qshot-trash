@@ -1,6 +1,6 @@
 import time, os, sys
 from qshot.qt import Qc, Qg, Qt
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data
@@ -53,7 +53,7 @@ class ColumnConfig(object):
 		                                                       'hidden': showHide('type')},
 		     ),
 
-		    ('all_the_shit','All the Shit', 'str', False,     {'cellClass': note_cell.AllShitCell,
+		    ('all_the_shit','Summary', 'str', False,          {'cellClass': note_cell.AllShitCell,
 		                                                       'cellDelegateClass': note_cell.AllShitDelegate,
 		                                                       'hidden': not junior}),
 

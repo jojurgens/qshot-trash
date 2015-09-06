@@ -1,6 +1,7 @@
 import qshot.entities.qgrid
 import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.page.note_columns as note_columns
+import qshot.entities.note.page.note_cell as note_cell
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
 class ColumnConfig(note_columns.ColumnConfig):

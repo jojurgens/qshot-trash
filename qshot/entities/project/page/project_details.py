@@ -4,7 +4,7 @@ import datetime as dt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
 import qshot.gui.thumbnail as thumbnail

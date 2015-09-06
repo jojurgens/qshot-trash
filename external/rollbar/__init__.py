@@ -158,16 +158,16 @@ DEFAULT_ENDPOINT = 'https://api.rollbar.com/api/1/'
 DEFAULT_TIMEOUT = 3
 
 DEFAULT_LOCALS_SIZES = {
-    'maxdict': 10,
-    'maxarray': 10,
-    'maxlist': 10,
-    'maxtuple': 10,
-    'maxset': 10,
-    'maxfrozenset': 10,
-    'maxdeque': 10,
-    'maxstring': 100,
+    'maxdict': 20,
+    'maxarray': 20,
+    'maxlist': 20,
+    'maxtuple': 20,
+    'maxset': 20,
+    'maxfrozenset': 20,
+    'maxdeque': 20,
+    'maxstring': 200,
     'maxlong': 40,
-    'maxother': 100,
+    'maxother': 200,
 }
 
 # configuration settings
@@ -747,6 +747,14 @@ def _add_locals_data(data, exc_info):
             cur_frame['kwargs'] = kw
         if _locals:
             cur_frame['locals'] = _locals
+            for k,v in _locals.items():
+                if hasattr(v, 'info'):
+                    try:
+                        _locals.update(v.info())
+                    except:
+                        pass
+                else:
+                    v
 
         frame_num += 1
 

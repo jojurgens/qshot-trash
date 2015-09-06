@@ -3,7 +3,7 @@ import qshot
 import qshot.lib.edl.EDL as edl
 import qconfig.naming as naming
 from qshot.sql.helpers import execute
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 
 def load(projectname, edlpath,

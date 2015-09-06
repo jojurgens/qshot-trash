@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>300</width>
+    <width>302</width>
     <height>547</height>
    </rect>
   </property>
@@ -244,6 +244,11 @@
            <item>
             <property name="text">
              <string>Prop</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Props bakery</string>
             </property>
            </item>
            <item>
@@ -681,7 +686,7 @@ to autofill most fields
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>300</width>
+     <width>302</width>
      <height>21</height>
     </rect>
    </property>

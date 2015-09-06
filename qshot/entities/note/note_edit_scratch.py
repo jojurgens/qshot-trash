@@ -10,7 +10,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 Note, Reply = m.Note, m.Reply
 
@@ -274,12 +274,15 @@ def NOTEEDIT_load_images(note, self):
 	if note['attachment']:
 		if isinstance(note['attachment'], basestring):
 			note['attachment'] = eval(note['attachment'])
+			# temp bugfix, i saved some wrong notes
+			if isinstance(note['attachment'], dict):
+				note['attachment'] = note['attachment'].values()
 
 		for i, attached in enumerate(note['attachment']):
 			if i == len(self.picture_boxes):
 				self._add_picturebox()
 			button = self.picture_boxes[i]
-			print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+			#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 			pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
 			button.THUMBNAIL = attached
 			button.THUMBNAILSSSS = note['attachment']
@@ -1032,6 +1035,8 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 
 	self.signal_request_reload.emit(note_id)
 	self.setCursor(Qt.ArrowCursor)
+
+
 
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):

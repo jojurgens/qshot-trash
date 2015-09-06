@@ -8,7 +8,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 from qshot import Path
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 

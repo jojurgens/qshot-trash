@@ -5,7 +5,7 @@ import datetime as _dt
 import qshot as _qshot
 from qshot import ArgumentError, QueryError, FilterError, FindOneError
 
-import qshot._config as _CONFIG
+import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh

@@ -3,7 +3,7 @@ EDIT = True
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn

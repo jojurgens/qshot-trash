@@ -13,10 +13,10 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import time
-from qshot.shameful_hacks import is_local
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
 import qshot.api.thumbnail as api_thumbnail
+from qshot._shameful_hacks import is_local
 from qshot import Path
 
 def _log(level, text, verbosity, start_time=0):
@@ -29,6 +29,7 @@ def _log(level, text, verbosity, start_time=0):
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
 
+def __qshot_3_0(): pass
 
 def find(conditions, show_latest_version=False):
 	#import qshot.api.query
@@ -49,9 +50,9 @@ def find(conditions, show_latest_version=False):
 	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
 		shots_versions = {}
 		for f in result:
-####			version = f['name'].split('_')[-1].split(' ')[0]
-####			if version.startswith('v') and all([x.isdigit() for x in version[1:]]):
-####				#print splat, f
+##			version = f['name'].split('_')[-1].split(' ')[0]
+##			if version.startswith('v') and all([x.isdigit() for x in version[1:]]):
+##				#print splat, f
 			shots_versions.setdefault(f['shot_id'], {})
 			shots_versions[f['shot_id']].setdefault(f['version'], [])
 			shots_versions[f['shot_id']][f['version']].append(f)
@@ -122,6 +123,7 @@ def create(entity, dropped,
 			if name[-1] in ('.','-','_'):
 				name = name[:-1]
 			name += ' (' + single_frame + ')'
+		# -------------------------------------------------------------------
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -137,8 +139,8 @@ def create(entity, dropped,
 		filetype = Path(f).filetype
 
 		args = dict(
-			code          = code,
-			name          = name,
+		    code          = code,
+		    name          = name,
 		    path          = f.str.replace('\\','/'),
 		    type          = type,
 		    format        = filetype,
@@ -156,6 +158,10 @@ def create(entity, dropped,
 		if entity['entity_type']=='Project':
 			args['show_in_project_gallery'] = True
 		args.update(kwargs)
+
+		if is_local(f):
+			from socket import gethostname
+			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
 		user = None
 		if qube_label:
@@ -195,22 +201,14 @@ def create(entity, dropped,
 			f = Path(record.path)
 			# todo: most of the save_thumbnail() stuff isnt needed here, should use convert_thumbnail()
 			if 1:
-				if filetype == 'movie': # MOVE THIS
-					_log(2, 'extract_video_thumbnail()', verbosity, start_time)
-					thumbnail_source = extract_video_thumbnail(f)
-				else:
-					# Use record['path'] as source for thumbnail - unless it's
-					# a none- image file type (txt, doc, pdf, etc)
-					thumbnail_source = _get_thumbnail_source(f, record, start_time, verbosity)
+				thumbnail_source = _get_thumbnail_source(f, record, filetype, start_time, verbosity)
 
-				_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
-
-				args = dict(entity_type = 'Assetfile',
-			                entity_id = record.id,
-			                source = thumbnail_source,
+				args = dict(entity_type='Assetfile',
+				            entity_id=record.id,
+				            source = thumbnail_source,
 				            fit = 'square',
 				            caller = caller,
-			                save_to_database = False)
+				            save_to_database = False)
 
 				if errors=='strict':
 					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
@@ -238,9 +236,6 @@ def create(entity, dropped,
 				record._thumbnail = str(thumb)
 
 		record.commit()
-	#if not new_files and len(existing_files)==1:
-	#	qube_data = _extract_qube_data(qube_label, start_time, verbosity)
-	#	qube_data
 
 	added_files   = ['file','files'][len(records)>1]
 	skipped_files = ['file','files'][len(existing_files)>1]
@@ -290,7 +285,7 @@ def exclude_existing(entity, files):
 
 		from math import ceil
 		file_modified = f.created().datetime
-		file_size     = int(ceil(f.size()))
+		file_size     = int(ceil(f.size_kb()))
 
 # needs improvements: unretire if retired entity already exists
 ##		if f in assetfiles_retired:
@@ -314,7 +309,8 @@ def _is_unicode(f):
 		print 'UNICODE ERROR' # todo: message
 		return True
 
-def _get_thumbnail_source(f, record, start_time, verbosity):
+
+def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	"""Use record['path'] as source for thumbnail - unless it's a none-image
 	file type (txt, doc, pdf, etc)"""
 	ext = Path(f).ext[1:].lower()
@@ -323,8 +319,15 @@ def _get_thumbnail_source(f, record, start_time, verbosity):
 		# no-thumbnail file type
 		_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
 		thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
+
+	elif filetype == 'movie':
+		_log(2, 'extract_video_thumbnail()', verbosity, start_time)
+		thumbnail_source = extract_video_thumbnail(f)
+
 	else:
 		thumbnail_source = record['path']
+
+	_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
 	return thumbnail_source
 
 
@@ -334,14 +337,14 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 		import qshot.programs.qube.query as qq
 		sys.path.pop(0)
 		jobs = qq.jobinfo(fields=['agenda'],
-			              filters={'label': qube_label, 'kind':'arnold'})
+		                  filters={'label': qube_label, 'kind':'arnold'})
 		if jobs:
 			job = jobs[0]
 			dur = qq.calculate_durations(job)
 			ram = qq.get_memory_info(jobs[0])
 			qube_data = {
-				 'duration': qq.calculate_durations(job),
-				 'memory': qq.get_memory_info(job)}
+			    'duration': qq.calculate_durations(job),
+			    'memory': qq.get_memory_info(job)}
 			for k in ('id','user','label','env','package'):
 				qube_data[k] = job[k]
 			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
@@ -395,11 +398,9 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		if f.size_kb() < 100000:
 			source_copy = _do_copy_source_image('Assetfile', record.id, f)
 			record.path = source_copy
-			if is_local(f):
-				#from socket import gethostname
-				record.path_origin = source_copy#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
-			else:
-				record.path_origin = f
+			#if is_local(f):
+			record.path_origin = f#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
+
 	else:
 		# copy file to cache
 		_log(2, '_do_copy_source_image()', verbosity, start_time)
@@ -526,9 +527,9 @@ if __name__=='__main__':
 	_log(1, 'Qshot party: %s' % path, 1, start_time)
 
 	x = create(entity = entity,
-		       dropped = path,
-		       type = imagetype,
-		       version = version,
+	           dropped = path,
+	           type = imagetype,
+	           version = version,
 	           framenumber = framenumber,
 	           single_frame=single_frame,
 	           qube_label=qube_label,

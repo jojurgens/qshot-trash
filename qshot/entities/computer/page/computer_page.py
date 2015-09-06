@@ -1,7 +1,7 @@
 import time
 TM_TOTAL = TM_IMPORT = time.time()
 from qshot.qt import QtGui,QtCore,Qt
-from qshot._config import no_project
+from qshot.config import no_project
 
 
 

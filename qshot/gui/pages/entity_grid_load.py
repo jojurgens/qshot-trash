@@ -2,7 +2,7 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.reader_new as read3
 from qshot.gui.splashscreen import SPLASH

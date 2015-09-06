@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 from qshot import Path
 
 
@@ -20,43 +20,85 @@ def makeActionShit(parent, what, *callbackArgs):
 	                        **kwargs)
 	return action
 
+class Command(object):
+	#command_run = QtCore.Signal(str, object)
+
+	def __init__(self, parent=None, lazy=False):
+		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.parent = parent
+		if not lazy:
+			#self.before()
+			self.main()
+			#self.after()
+			#self.command_run.emit(self.__class__.__name__, self.__dict__)
+			self.report()
+			
+			
+	def warning(self, message):
+		if self.parent:
+			QtGui.QMessageBox.warning(self.parent, 'Warning',
+				                      message,
+			                          QtGui.QMessageBox.Ok)
+		                       
+
+	def report(self, message='', level='info', **extra_data):
+		import sys,pprint
+		#if shitbang:
+		#	message += '\n' + pprint.pformat(shitbang)
+		message = message or self.__class__.__name__+' 22-2'
+		if self._extra_report_data:
+			for k in self._extra_report_data:
+				if hasattr(self, k):
+					extra_data[k] = getattr(self, k)
+		try:
+			import rollbar
+		except:
+			sys.path.append('c:/qvisten_pipeline/qshot/external')
+			import rollbar
+
+		rollbar.report_message(message, level, None, extra_data)
 
 
-def open_takefolder(menu):
-	# equivalent action in take_menu
-	def get_paths():
-		data = menu.first.sourcedata
-		if data['entity_type'] == 'Shot':
+class open_takefolder(Command):
+	_extra_report_data = ['entity_info', 'takefolder']
+
+	def main(self):
+		self.paths = self.get_paths()
+		if self.paths is None:
+			raise Exception('No paths')
+	
+		self.entity_info = self.parent.info()['first selected entity']
+		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
+
+		if not path.exists():
+			self.warning('Cannot find %s' % path)
+		else:
+			path.startfile()
+
+	
+	def get_paths(self):
+		entity = self.parent.first.sourcedata
+		
+		if entity['entity_type'] == 'Shot':
 			from qshot.api.find import fancyfind
-			takequery = fancyfind('Take',
-			                      fancyfilters=[['shots>Shot.id', 'is', [data['id']]],
-			                                    ['status', 'is_not', 'planned']])
-			#take = fancyfind('Shot', id=menu.first.sourcedata['id'], joinedload=['takes'])
+			filters = [['shots>Shot.id', 'is', [entity['id']]],
+			           ['status', 'is_not', 'planned']]
+			takequery = fancyfind('Take', fancyfilters=filters)
+			#take = fancyfind('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
 			if not takequery.records:
-				QtGui.QMessageBox.warning(menu, 'Error',
-				                          'This shot has no takes',
-				                          QtGui.QMessageBox.Ok)
+				self.warning('This shot has no takes')
 				return None
 
 			take = takequery.data[0]
 		else:
-			take = data
+			take = entity
 
 		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
-		return dragpaths.get_paths(**take)
+		paths = dragpaths.get_paths(**take)
 
-	path = get_paths()
-	if path is None:
-		return
+		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
+		return paths2
 
-	path = path['scene_dir'].replace('//','/')
-	if not path.exists():
-		QtGui.QMessageBox.warning(menu, 'Error',
-		                              'Cannot find %s'%path,
-		                              QtGui.QMessageBox.Ok)
-	else:
-		path.startfile()
 
 
 def launch_dragonframe(menu):
@@ -164,7 +206,7 @@ def submit_pushcrop(menu): # 2.37 pushCrop
 
 
 def _create_take_action(menu):
-	"""Called from ShotMenu"""
+	"""Called from ShotMenu"""	
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
@@ -183,7 +225,7 @@ def _create_take_action(menu):
 	                qicons.apps.dragon_framefolder_16)
 
 	qth.makeAction(menu, 'Open Current Version Folder',
-	               lambda: self.open_version_folders(versions),
+	               lambda: menu.open_version_folders(versions),
 	               qicons2.filetype_folder_open,
 	               enabled=len(versions))
 	menu.addSeparator()
@@ -497,6 +539,66 @@ def rename_shots(daddy, daddyWidget=None):
 		#                              ('Renamed/renumbered shots.'))
 		daddy.signal__reload_data.emit()
 
+
+
+def copyPasteAssets(widget, controller, what):
+	import qshot.gui.titsEditor as tits
+	mainWindow = widget.topLevelWidget()
+	page =  mainWindow.current_page()
+	slected = controller.selectedData()
+	projectname = page.projectname
+	#window = self.parent().topLevelWidget()
+	pasteBuffer = mainWindow.pasteBuffer
+	pasteBuffer.setdefault(projectname, {})
+	pasteBuffer[projectname].setdefault('Shot', {})
+	pasteBuffer = pasteBuffer[projectname]['Shot']
+
+	if what == 'copy_assets':
+		assets = []
+		if 'assets' not in slected[0]:
+			QtGui.QMessageBox.information(self, 'Error',
+		                                  'No assets have been assigned to selected shot',
+		                                  QtGui.QMessageBox.Ok)
+			return
+		for x in slected[0]['assets']:
+			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
+		pasteBuffer['assets'] = assets
+		print mainWindow.pasteBuffer
+
+	elif what.startswith('paste'):
+		if what=='paste_assets':
+			paste_assets = dict((x['id'],x)
+		                        for x in pasteBuffer.get('assets'))
+		else:
+			typ = what.split('_')[1]
+			paste_assets = dict((x['id'],x)
+		                        for x in pasteBuffer.get('assets')
+		                        if x['type'].lower().startswith(typ))
+			
+		if not paste_assets:
+			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',
+		                              QtGui.QMessageBox.Ok)
+			return
+
+		for slectedShot in slected:
+			assets_on_shot = [x for x in slectedShot.get('assets', [])
+		                      if x['id'] not in paste_assets]
+			assets_on_shot.extend(paste_assets.values())
+
+			tits.save(mainWindow.current_page(),
+		              project_id = slectedShot['project_id'],
+		              shot_id = slectedShot['id'],
+		              assets = assets_on_shot,
+		              auto_create = False,
+		              commit = False, 
+		              refreshGui = False)
+
+		from qshot.sql.model import Asset
+		Asset.commit()
+		widget.reloadPanels()
+
+	elif what=='clear_assets':
+		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
 
 ACTION_JACKSONS = {
     'submit_pushin_crop': {

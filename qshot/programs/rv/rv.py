@@ -5,14 +5,14 @@ import qshot
 BETA = qshot.__version__.startswith('2.4')
 
 import qshot.scratch
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 if BETA:
 	import qshot.api.find as api_find
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
-from qshot._config import FEATURE, COMMERCIAL
+from qshot.config import FEATURE, COMMERCIAL
 import qshot.loggers
 
 # blahrggh - move to global

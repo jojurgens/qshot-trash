@@ -1,7 +1,7 @@
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_actions as actions
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
@@ -126,15 +126,35 @@ def open_sourcefile(self, parentdir=False):
 
 	missing_warning = []
 	open_files = []
+	open_folders = []
+	totally_missing = []
+	totally_missing_opening_parent = []
 	for row in self.selected:
-		path = Path(row.sourcedata['path_origin'])
-		if path.exists() and path != '.':
-			open_files.append(path)
+		if not row.sourcedata['path_origin']:
+			# only have original file; no cache
+			path = Path(row.sourcedata['path'])
+			if path != '.' and path.exists():
+				open_files.append(path)
+			else:
+				if path.parent.exists():
+					open_folders.append(path.parent)
+					totally_missing_opening_parent.append(path)
+				else:
+					totally_missing.append(path)
 		else:
-			missing_warning.append(path)
-			path = Path(row.sourcedata['path']) # fail on R:/
-			open_files.append(path)
-
+			# try to use original file, else cache
+			path = Path(row.sourcedata['path_origin'])
+			if path.exists():
+				open_files.append(path)
+			else:
+				if parentdir and path.parent.exists():
+					open_folders.append(path.parent)
+					totally_missing_opening_parent.append(path)
+				else:					
+					path = Path(row.sourcedata['path']) # fail on R:/
+					missing_warning.append(path)
+					open_files.append(path)
+				
 	for f in open_files:
 		if f=='.':
 			continue
@@ -142,12 +162,23 @@ def open_sourcefile(self, parentdir=False):
 			f.selectfile()
 		else:
 			f.startfile()
+	for f in open_folders:
+		f.startfile()
+		
+	missing_message = ''
+	if totally_missing:
+		totally_missing = ', '.join(totally_missing)
+		missing_message = totally_missing+" could not be found.\n"
 
+	if totally_missing_opening_parent:
+		totally_missing_opening_parent = ', '.join(totally_missing_opening_parent)
+		missing_message = totally_missing_opening_parent+" could not be found; opening parent folder.\n"
+ 
 	if missing_warning:
-		missing_warning = ', '.join(missing_warning)
-		self.show_error.emit('Missing files',
-		                     (missing_warning+" could not be found. "
-		                     "Opening Qshot's cache version of the file(s)"))
+		missing_message += ', '.join(missing_warning)
+
+	if missing_message:
+		self.show_error.emit('Missing files', missing_message)
 
 
 

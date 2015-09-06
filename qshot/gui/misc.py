@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.gui.actions as actions
 
 from qshot.loggers import register_logger, get_logname
@@ -672,8 +672,9 @@ def setup_restart_button(window):
 	button.resize(30, 16)
 	button.setToolTip('Restart')
 	button.setStatusTip('Restart')
-	button.clicked[bool].connect(lambda *x:  restart_command(window, True,
-	                                            pyw='qshot-dev' not in __file__))
+	button.clicked[bool].connect(lambda *x:\
+	                             restart_command(window, True,
+	                                             pyw='qshot-dev' not in __file__))
 	return button
 
 def setup_reload_button(what='Qshot'):

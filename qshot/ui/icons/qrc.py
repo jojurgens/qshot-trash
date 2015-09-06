@@ -2,7 +2,7 @@
 
 # Resource object code
 #
-# Created: fr 28. aug 14:42:25 2015
+# Created: ma 31. aug 16:00:08 2015
 #      by: The Resource Compiler for PyQt (Qt v4.8.6)
 #
 # WARNING! All changes made in this file will be lost!

@@ -2,7 +2,7 @@ import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.data
 import qshot.qgrid.delegates
-import qshot._config as qsconfig
+import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus

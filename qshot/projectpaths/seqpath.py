@@ -3,7 +3,7 @@
 from qshot import Path
 from qshot.projectpaths.projectpaths import ProjectPaths
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
-from qshot._config import FEATURE, COMMERCIAL
+from qshot.config import FEATURE, COMMERCIAL
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene

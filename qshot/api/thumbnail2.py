@@ -3,17 +3,24 @@ import subprocess
 import warnings
 import qshot
 from qshot import Path
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.api._base as api
-import qshot.gui.thumbnail.filmstrip as filmstrip
+if CONFIG.THUMBNAILS_REFACTOR_2_5:
+	import qshot.gui.thumbnail.thumbnail3 as filmstrip
+else:
+	import qshot.gui.thumbnail.filmstrip as filmstrip
+	
 import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.api.thumbnail as api_thumbnail
+
+FILMSTRIP_REFACTOR = False
 
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True):
 	# get entities from database
 	tm = time.time()
+	RESULT = []
 	# Update versions when calling from shotlist.
 	versions = None
 	#if entity_type in ('Shot','Version'):
@@ -64,20 +71,29 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		thumb_db = ent['thumbnail']
 		if ent['entity_type'] == 'Assetfile':
-			thumb_db = Path(ent['path'])
-			if not thumb_db.exists():
-				thumb_db = Path(ent['path_origin'])
+			source = Path(ent['path'])
+			if not source.exists():
+				source = Path(ent['path_origin'])
 			api_thumbnail.create(None, 'Assetfile', ent['id'],
-			                   source = thumb_db,
-			                   fit = fit,
-			                   save_to_database = True)
-			return
+			                     source = source,
+			                     fit = fit,
+			                     save_to_database = True)
+
+			if FILMSTRIP_REFACTOR:
+				filmstrip.Version__create_thumbnail_and_filmstrip(ent,
+				                                                  refresh = True,
+				                                                  rotate = rotate,
+				                                                  create_thumbnail = refresh_thumbnail,
+				                                                  create_filmstrip = refresh_filmstrip,
+				                                                  entity_type = 'Assetfile')
 			#from qshot.sql.model import Assetfile
 			#record = Assetfile.find(Assetfile.id==ent['id'])
 
-		# source origin is the original file; souce_path is Qshot's copy of the
+		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
-		if not thumb_db.get('thumbnail_origin') and not thumb_db.get('thumbnail_source'):
+		if not thumb_db \
+		   or( not thumb_db.get('thumbnail_origin') \
+		       and not thumb_db.get('thumbnail_source')):
 			# 2015-08-24 This was failing on shots with no versions
 			continue
 		source_origin = Path(thumb_db['thumbnail_origin'])
@@ -118,10 +134,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		                        thumbnail_data = thumb_db)
 
 		# breakpoint 2015-08-14
-		return thumbnail_data # INDENTATION BUG BUG BUG
-##		except OSError as err:
-##			prinxt err
-
+		RESULT.append(thumbnail_data)
+	return RESULT
 
 
 def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=None):

@@ -1,6 +1,6 @@
 import sys
 from qshot.qt import QtGui, QtCore, Qt
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.entities.asset.asset_actions as assact

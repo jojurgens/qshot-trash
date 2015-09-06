@@ -33,7 +33,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.xml_template as xml_template
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 BREAK = 39389832
 
 def _handle_error(message, error_callback, exception_type=Exception):

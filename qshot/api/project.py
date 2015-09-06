@@ -2,7 +2,7 @@ import qshot
 import qshot.api.db as db
 from qshot.api._base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 
 @_auto_session
 def create(code='', name='', commit=True, **kwargs):

@@ -5,21 +5,25 @@ import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-#CONFIG.tag_separator = '#'
+#CONFIG.tag_separator = '#'):
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME).debug
+COMPLETER_DEFAULT_MINIMUMWIDTH = 100
 
 class DictionaryCompleter(qg.QCompleter):
-	def __init__(self, words, parent, entity_type=None, project_id=None, minimumWidth=None):
+	def __init__(self, words, parent, entity_type=None, project_id=None, 
+	             minimumWidth=None):
 		self._entity_type = entity_type
 		self._project_id = project_id
 		words = words or self.cachedData()
 		qg.QCompleter.__init__(self, words, parent)
 		self.setCaseSensitivity(Qt.CaseInsensitive)
-		if minimumWidth:
-			self.popup().setMinimumWidth(minimumWidth)
+		self.popup().setMinimumWidth(minimumWidth or COMPLETER_DEFAULT_MINIMUMWIDTH)
 
 	def cachedData(self):
-		return api_cache.Tags.get(self._entity_type,
-	                              self._project_id, refresh=True)
+		return api_cache.Tags.get(self._entity_type, self._project_id, refresh=True)
 
 	def complete(self, *args):
 		print 'COMPLETE', args
@@ -30,19 +34,13 @@ class DictionaryCompleter(qg.QCompleter):
 ##		return pip
 
 
-##	def cachedData(self, rowSourceData):
-##		import qshot.api.cache as api_cache
-##		if rowSourceData['entity_type']=='Asset':
-##			return api_cache.Tags.get(rowSourceData['entity_type'], None)
-##		else:
-##			return api_cache.Tags.get(rowSourceData['entity_type'],
-##			                          rowSourceData['project_id'])
-
 class Editor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
+	__debug = register_logger(_LOGNAME+'.Editor').debug
 
 	def __init__(self, parent, entity_type=''):
 		super(Editor, self).__init__(parent)
+		self.__debug('')
 		self._defaultValue = None
 		self.entity_type = entity_type
 
@@ -63,12 +61,18 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		self.setPalette(palette)
 
 	def setCompleter(self, words, entity_type='',
-	                 completerclass=None, minimumWidth=None):
+	                 completerclass=None, minimumWidth=None, caller=''):
+		"""Called by:
+		   Details._setup_completers()
+		"""
+		if caller!='Details._setup_completers':
+			caller
 		completerclass = completerclass or DictionaryCompleter
 		completer = completerclass(words, self, entity_type, minimumWidth=minimumWidth)
 		super(Editor, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):
+		self.__debug('')
 		self._defaultValue = value
 		self.clear()
 		if not value:
@@ -78,11 +82,14 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
+		self.__debug('')
 		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
 	def setupCopyPaste(self, copyButton, pasteButton):
-		copyButton.clicked.connect(lambda *x: self.copy())
-		pasteButton.clicked.connect(lambda *x: self.paste())
+		if copyButton:
+			copyButton.clicked.connect(lambda *x: self.copy())
+		if pasteButton:
+			pasteButton.clicked.connect(lambda *x: self.paste())
 
 	"""
 	def focusOutEvent(self, event):
@@ -140,7 +147,7 @@ class Dialog(qg.QDialog):
 		self.f_replace.setText("Replace")
 		self.f_remove.setText("Remove")
 
-		self.tagEdit.setCompleter()
+		self.tagEdit.setCompleter(None, entity_type)
 
 ##	def setCompleter(self):
 ##		completer = DictionaryCompleter(self.cachedData(), self)

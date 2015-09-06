@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.sql.model as m
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 from qshot.qt.widgets.separator import Separator

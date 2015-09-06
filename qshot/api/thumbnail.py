@@ -45,7 +45,7 @@ def create(entity=None, entity_type='', entity_id=None,
 		entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
-
+	source = Path(source)
 	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
 	target = thumbdir + thumbfile % target_width
 
@@ -64,7 +64,21 @@ def create(entity=None, entity_type='', entity_id=None,
 
 	# get width/height of source image
 	# TODO: Option to use Qt or ImageMagick	identify
-	if not source.lower().endswith('.psd') and not source.lower().endswith('.txt'):
+	
+	is_movie = source.ext[1:] in ('mov','avi','mpg','mpeg','mv4','mp4')
+	if is_movie:
+		import qshot.lib.video as video
+		#movie_info = video.MediaInfo(source)
+		import tempfile
+		#tempdir = 
+		#tempfile = Path().tempfile(
+		frame = video.create_video_thumbnail(source, tempfile.gettempdir(), 
+		                                     source.stem+'.png')
+		if not frame:
+			return
+		source = frame
+		
+	if not source.lower().endswith('.psd'):
 		if not source_width:
 			source_width, source_height = get_dimensions(source)
 	else:
@@ -84,13 +98,16 @@ def create(entity=None, entity_type='', entity_id=None,
 ##		prinxt 'Photoshop temp hack'
 ##		[p.remove() for p in Path(target).parent.files('*.jpg')]
 
-
-	convert = convert_image(source, target, fit,
-	                        source_width, source_height,
-	                        fill=entity_type=='User',
-	                        rotate=rotate,
-	                        target_width=target_width,
-	                        target_height=target_height)
+	args = dict(source = source, 
+	            target = target, 
+	            fit = fit,
+	            source_width = source_width, 
+	            source_height = source_height,
+	            fill = entity_type=='User',
+	            rotate = rotate,
+	            target_width = target_width,
+	            target_height = target_height)
+	convert = convert_image(**args)
 
 	if not convert:
 		return
@@ -338,7 +355,10 @@ FUCK THIS
 def get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
-	info = image.identify(imagepath)
+	try:
+		info = image.identify(imagepath)
+	except:
+		return 0, 0
 	return info['width'], info['height']
 ##	pixmap = QtGui.QPixmap(imagepath)
 ##	width = pixmap.width()

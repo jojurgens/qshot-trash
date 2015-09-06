@@ -6,7 +6,7 @@ from qshot.lib.qpath import Path
 from qshot.lib.qpath import scandir
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.entities.version.scan_folders5 as scan
 import qshot.lib.qpath.imseq as qpath_imseq
 

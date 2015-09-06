@@ -3,7 +3,7 @@ from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
 import qshot.loggers as loggers
-import qshot._config as CONFIG
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline

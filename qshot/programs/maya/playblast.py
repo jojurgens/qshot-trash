@@ -25,8 +25,8 @@ else:
 from qshot.lib.qpath import Path
 
 import qshot
-import qshot._config as CONFIG
-from qshot._config import FEATURE, COMMERCIAL
+import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 import apps.maya.scene.sceneState as sceneState
 import apps.maya.scene.reference as reference
 import qshot.programs.maya.hud as qhud
