@@ -46,7 +46,7 @@ def create(entity=None, entity_type='', entity_id=None,
 		entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
-
+	source = Path(source)
 	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
 ##	try:
 ##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
@@ -69,6 +69,20 @@ def create(entity=None, entity_type='', entity_id=None,
 
 	# get width/height of source image
 	# TODO: Option to use Qt or ImageMagick	identify
+	
+	is_movie = source.ext[1:] in ('mov','avi','mpg','mpeg','mv4','mp4')
+	if is_movie:
+		import qshot.lib.video as video
+		#movie_info = video.MediaInfo(source)
+		import tempfile
+		#tempdir = 
+		#tempfile = Path().tempfile(
+		frame = video.create_video_thumbnail(source, tempfile.gettempdir(), 
+		                                     source.stem+'.png')
+		if not frame:
+			return
+		source = frame
+		
 	if not source.lower().endswith('.psd'):
 		if not source_width:
 			source_width, source_height = get_dimensions(source)
@@ -346,7 +360,10 @@ FUCK THIS
 def get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
-	info = image.identify(imagepath)
+	try:
+		info = image.identify(imagepath)
+	except:
+		return 0, 0
 	return info['width'], info['height']
 ##	pixmap = QtGui.QPixmap(imagepath)
 ##	width = pixmap.width()

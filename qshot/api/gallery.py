@@ -246,11 +246,11 @@ def create(entity, dropped,
 					if f.size_kb() < 100000:
 						source_copy = copy_source_image('Assetfile', record.id, f)
 						record.path = source_copy
-						if is_local(f):
-							#from socket import gethostname
-							record.path_origin = source_copy#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
-						else:
-							record.path_origin = f
+						#if is_local(f):
+						#from socket import gethostname
+						record.path_origin = f#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
+						#else:
+						#	record.path_origin = f
 				else:
 					# copy file to cache
 					_log(2, 'copy_source_image()', verbosity, start_time)
@@ -387,6 +387,10 @@ def _is_unicode(f):
 		return True
 
 def is_local(f):
+	if f.lower().startswith('c:/qvisten/solan')\
+	   or f.lower().startswith('c:/qvisten/hakkebakke'):		
+		# goddamn symlink hack
+		return False
 	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
 
 def copy_source_image(entity_type, entity_id, source):
