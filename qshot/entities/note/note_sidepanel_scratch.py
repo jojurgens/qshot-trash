@@ -12,7 +12,7 @@ import qshot.api.note as api_note
 import qshot.sql.helpers as sqh
 from qshot.sql.model import Note, Reply, Task, Asset, TABLES
 import qshot.qt.qthelpers as qth
-from qshot.entities.note.page.note_columns import _ICONS
+from qshot.entities.note.page.note_cell import _ICONS
 import qshot.entities.note.note_edit_scratch as note_edit_scratch
 import qshot.config as CONFIG
 
@@ -21,7 +21,6 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
-
 
 
 def PANEL_on_hotkey_pressed(self, hotkey):

@@ -685,7 +685,7 @@ class _FormBase(object):
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
 		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
-		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
+		#self	.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
 
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)

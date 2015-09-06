@@ -10,6 +10,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.user.find as user_find
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 import qshot.api.note as api_note
 import qshot.entities.note.note_edit_scratch as scratch
 import qshot.entities.note.note_widgets as note_widgets
@@ -173,11 +174,12 @@ class NoteEditArea(QtGui.QScrollArea):
 ##		self._setup_step_menu()
 		self._setup_user_menu()
 
-		if CONFIG.COLOR_WIDGETS:
-			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
+		if _DEBUG:
 			debugLabel = QtGui.QLabel('NoteEditArea')
-			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
 			self.gui.scrollAreaWidgetContents.layout().insertWidget(0, debugLabel)
+			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
+		if _DEBUG_COLORS:
+			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
 
 
 	def __gui(): pass

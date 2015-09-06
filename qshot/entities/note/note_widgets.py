@@ -69,7 +69,7 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 		super(PlainTextEdit, self).focusInEvent(event)
 
 
-from qshot.entities.note.page.note_columns import _ICONS2
+from qshot.entities.note.page.note_cell import _ICONS2
 class MenuButton(QtGui.QMenu):
 ##	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
@@ -167,22 +167,22 @@ class ThumbnailMenu(QtGui.QMenu):
 		from qshot import Path
 
 		qth.makeAction(self, 'Annotate Image',
-				           lambda *x: parent.show_scribble_window(),			               
+				           lambda *x: parent.show_scribble_window(),
 			               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
 
 		if DELETE_ATTACHMENT_BUTTON:
 			qth.makeAction(self, 'Delete Attachment',
-				           lambda *x: parent._deleteAttachment(),			               
+				           lambda *x: parent._deleteAttachment(),
 			               qicons.actions.trash_blue)
 
 		if REMOVE_ANNOTATION and len(parent.THUMBNAIL) > 1:
-			qth.makeAction(self, 'Remove Annotations', 
+			qth.makeAction(self, 'Remove Annotations',
 				           lambda *x: parent._removeAnnotation(),
 				           qicons.actions.undo_blue_16)
 
-		
+
 		thm = self.parent().THUMBNAIL[0]
-		
+
 		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
 		               qicons.folder_open,
@@ -301,7 +301,7 @@ class ThumbnailButton(QtGui.QPushButton):
 	                        'Are you sure you want to remove all annotations?',
 	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 	                        QtGui.QMessageBox.Yes)
-		if reply == QtGui.QMessageBox.Yes:			
+		if reply == QtGui.QMessageBox.Yes:
 			self.signal_revert_annotations.emit(self.THUMBNAIL)
 
 	def onClicked(self, event):
@@ -335,7 +335,7 @@ class ThumbnailButton(QtGui.QPushButton):
 			rect = self.rect()
 			w,y = rect.width(), rect.y()
 			painter.begin(self)
-			
+
 ##			painter.setPen(QtGui.QColor(22,22,22))
 ##			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
 ##				painter.drawRect(w-75, 0, w, 25)
@@ -343,11 +343,11 @@ class ThumbnailButton(QtGui.QPushButton):
 ##			elif DELETE_ATTACHMENT_BUTTON:
 ##				painter.drawRect(w-50, 0, w, 25)
 ##				painter.fillRect(w-50, 0, w, 25, QtGui.QColor(1,1,1, 80))
-				
+
 
 ##			painter = QtGui.QPainter()
 			painter.drawPixmap(w-20, y+5, self.pixmap)
-			if DELETE_ATTACHMENT_BUTTON:				
+			if DELETE_ATTACHMENT_BUTTON:
 ##				annotationrect, hovering = self.removeAnnotationRect(event, rect)
 ##				if hovering:
 ##					painter.fillRect(paintRect, QtGui.QColor('yellow'))

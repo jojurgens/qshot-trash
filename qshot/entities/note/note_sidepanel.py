@@ -6,6 +6,8 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
+#_DEBUG_COLORS = True
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
@@ -32,6 +34,10 @@ class Splitarooni(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 
+def qvBoxLayout(parent, objectName):
+	lay = QtGui.QVBoxLayout(parent)
+	lay.setObjectName(objectName)
+	return lay
 class NoteWidget(QtGui.QWidget):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
 	__signal = register_logger(_LOGNAME+'.NoteWidget').warn
@@ -53,27 +59,29 @@ class NoteWidget(QtGui.QWidget):
 		self.DEMO = DEMO
 		self.config_page = config_page
 
-		self.noteWidgetLayout = QtGui.QVBoxLayout()
+		self.noteWidgetLayout = qvBoxLayout(self, 'noteWidgetLayout')
 		if CONFIG2.note_space:
 			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.noteWidgetLayout)
 
 		self.note_edit_0_frame = QtGui.QWidget(self)
-		self.editAreaLayout = QtGui.QVBoxLayout()
+		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
 		self.editAreaLayout.setContentsMargins(6, 0, 0, 0)# ltrb
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
 		self._build_header()
 		self.build()
 
-		if CONFIG.COLOR_WIDGETS:
-			self.setStyleSheet('background-color:darkCyan;')
+		if _DEBUG:
 			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
 			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
-			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
-			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
 
+		if _DEBUG_COLORS:
+			# apply various ugly colors to all widgets for debug purposes
+			self.setStyleSheet('background-color:darkCyan;')
+			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
+			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.frame_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
@@ -82,6 +90,8 @@ class NoteWidget(QtGui.QWidget):
 			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
 			self.edit_area.gui.replySaveButtonsWidget.setStyleSheet('background-color: rgb(98, 123, 156);')
 			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
+			self.noteHeaderWidget.setStyleSheet('background-color:yellow')
+			self.noteHeaderWidget.setToolTip('noteHeaderWidget')
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
 
@@ -249,8 +259,9 @@ class NoteWidget(QtGui.QWidget):
 				self.setMinimumHeight(150)
 				layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
-				if CONFIG.COLOR_WIDGETS:
+				if _DEBUG_COLORS:
 					self.setStyleSheet('background-color:yellow')
+				if _DEBUG:
 					layout.addWidget(QtGui.QPushButton('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
 				                               QtGui.QSizePolicy.Expanding,

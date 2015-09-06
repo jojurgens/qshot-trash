@@ -228,3 +228,68 @@ def get_qvisten_icon():
 	return systray_icon
 
 
+class ProjectTypeIcons(_Icons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/project_type'
+
+	def __init__(self):
+		if not self.__dict__:
+			self.__dict__ = self.__shared_state__
+
+		for ic in Path(self._icon_path).files('*.png'):
+			setattr(self, ic.stem, Icon(ic))
+
+class ProjectTechniqueIcons(ProjectTypeIcons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/technique'
+
+class ProjectStatusIcons(ProjectTypeIcons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/status'
+
+
+
+def noteIcons():
+	_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
+	icons = {
+		    'type': {
+		        'bug':     gui.transparent,
+		        'sticky':  Icon(_iconpath+'/sticky.png'),
+		        'comment': Icon(_iconpath+'/info.png'),
+		        'todo':    Icon(_iconpath+'/todo.png')
+		    },
+		    'status': {
+		        'unread': shotgun.rdy,
+		        'read':   shotgun.fin,
+		        'ip':     shotgun.ip,
+		        'rev':    shotgun.rev,
+		        'apr':    shotgun.apr,
+		        'closed': shotgun.omt
+		    },
+	        'entity_types': {
+	            'Asset':    shotgun.Asset,
+	            'Shot':     shotgun.Shot,
+	            'Sequence': qshot.Sequence,
+	            'Version':  qshot.Version
+	        }
+
+		}
+	return icons
+
+def getProjectIcon(type, what):
+	"""Returns project specific icons for type, status and technique"""
+	if what is None:
+		return
+	if type=='project_type' and str(what).lower()=='test':
+		return getProjectIcon('status','test')
+	if type in ('type', 'project_type'):
+		icons = ProjectTypeIcons()
+	elif type=='status':
+		icons = ProjectStatusIcons()
+	elif type=='technique':
+		icons = ProjectTechniqueIcons()
+	else:
+		raise ValueError('Unknown type: '+type)
+
+	name = what.lower().replace(' ','_').replace('/','_')
+	return icons.get(name)
