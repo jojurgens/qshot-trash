@@ -334,7 +334,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index, cell)
 
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)

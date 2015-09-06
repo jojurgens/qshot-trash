@@ -40,6 +40,30 @@ class Row(DictMixin):
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
 
+	def replacePlaceHolderCell(self, column):
+		tm = time.time()
+		c = dict((x['key'], x) for x in self.LAZY)[column]
+		#row = self.DATA.rows[rowNum]
+		#c = row.LAZY[colNum]
+		cellClass = c['class']
+##				cell = cellClass(i, cn, rowdata, columnConfig,
+##				                    gridConfig = self.gridConfig,
+##				                    requestRefreshCallback = self.requestRefreshCallback,
+##				                    sourceData = self.sourceData,
+##				                    controller = self.controller)
+		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+                         c['columnConfig'],
+                         gridConfig = c['gridConfig'],
+                         requestRefreshCallback = c['requestRefreshCallback'],
+                         sourceData = c['sourceData'],
+                         controller = c['controller'])
+		self[c['key']] = cell
+##		data = cell
+##		self.itemData[colNum] = cell
+##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
+##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
+		return cell
+
 ##	def getCellXXX(self, key, default=-666):
 ##		if key in ('',' '):
 ##			raise Exception(PLACEHOLDER)
