@@ -84,7 +84,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self.highlighted = False
 
 		self.value = rowSourceData.get(key,
-		                    CONFIG.missing_celldata_placeholder)
+				                       CONFIG.missing_celldata_placeholder)
 
 		if not self._lazySetData or self._setDataForSorting:
 			self.setCellData()
@@ -140,19 +140,18 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def setCellData(self):
 		tm = time.time()
-
 		self.value_edit = self.value
-		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
-			values = []
-			# VERY TEMP HACK!!! asset page sequence field
-			for seq in self.value:
-				code = seq['code']
-				if code.endswith('.0'):
-					seq['name'] = 'q'+str(int(code[1:4]))
-				else:
-					seq['name'] = 'q'+str(float(code[1:]))
-
-			#names = [q['code'] for q in self.value]
+##		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
+##			values = []
+##			# VERY TEMP HACK!!! asset page sequence field
+##			for seq in self.value:
+##				code = seq['code']
+##				if code.endswith('.0'):
+##					seq['name'] = 'q'+str(int(code[1:4]))
+##				else:
+##					seq['name'] = 'q'+str(float(code[1:]))
+##
+##			#names = [q['code'] for q in self.value]
 
 		if isinstance(self.value,basestring):
 			self.value_display = self.value
@@ -252,18 +251,18 @@ class DisplayData(QtCore.QObject):
 	colors = {}
 
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
-	             gridConfig=None, **kwargs):
+		         gridConfig=None, **kwargs):
 		super(DisplayData, self).__init__(None)
 		self.__debug('DisplayData')
 		self.timing = {
-		    'setText': 0,
-		    'setAlign': 0,
-		    'setIcon': 0,
-		    'checkPath': 0,
-		    'setTextColor': 0,
-		    'setbackgroundColor': 0,
-		    'setTooltip': 0,
-		    'timecodes': []
+			'setText': 0,
+			'setAlign': 0,
+			'setIcon': 0,
+			'checkPath': 0,
+			'setTextColor': 0,
+			'setbackgroundColor': 0,
+			'setTooltip': 0,
+			'timecodes': []
 		}
 		self.DIE = False
 		self.controller = controller
@@ -276,15 +275,8 @@ class DisplayData(QtCore.QObject):
 		self.columnNames = self.columns.getColumnNames()
 
 		self._args = kwargs
-
-##		self._setMissingData(data)
-##		self._typeCheck(data, columns)
-
-##		self.__debug('DisplayData > setRowData')
-##		if qshotConfig.TASK_TOTAL:
 		self.rows = []
 
-		import UserList
 		if isinstance(self.sourceData, list):
 			sourceData = self.sourceData
 		else:
@@ -297,68 +289,9 @@ class DisplayData(QtCore.QObject):
 
 		if qshotConfig.debug['print_load_time']:
 			print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
-				                                          self.CELL_COUNT,
-				                                          round(self.ROW_TIME,3))
-##			self.__debug('DisplayData > setRowData %i' % i)
+						                                  self.CELL_COUNT,
+						                                  round(self.ROW_TIME,3))
 
-##		else:
-##
-##			display_data = []
-##			for i, row in enumerate(data):
-##				if self.DIE:
-##					return
-##				display_data.append(self.setRowData(i, row))
-##				self.__debug('DisplayData > setRowData %i' % i)
-##
-##			self.data = display_data
-##			self.DATA_ROWS = display_data
-
-##		self.__debug('DisplayData > setRowData DONE')
-##		self.___DEBUG__DisplayData__init__ = 398398
-##		for r in self.data:
-##			r.___DEBUG__DisplayData__init__ = 398398
-
-
-##		for d in self.sourceData:
-##			if not isinstance(d, dict):
-##				raise TypeError('sourceData has been changed')
-
-##	def _typeCheck(self, data, columns):
-##		"""Assert that value for int/float cells isn't string (will sort
-##		incorrectly). We don't assert that it's int or float, because
-##		that would just cause problems with things like NumPy"""
-##		return
-##		# basic type checking
-##		for i, row in enumerate(data):
-##			for i, (k, v) in enumerate(row.items()):
-##				if k in columns \
-##			       and columns[k].datatype in ('int', 'float')\
-##			       and v is not None \
-##			       and isinstance(v, basestring):
-##					prinxt TypeError("row[%i]['%s'] is %s; expected number" \
-##				                    % (i, k, str(type(v)).split("'")[1]))
-
-##	def _setMissingData(self, data):
-##		"""If any rows are incomplete; ie not all expected keys are included,
-##		just add them here. Hacky, but why bother"""
-##
-##		for row in data:
-##			for cn in self.columnNames: # blahhhrggh, refactor this, bitch
-##				if cn=='hack':
-##					row[cn] = ''
-##				else:
-##					try:
-##						if cn not in row:
-##							row[cn] = ''#'no data'
-##					except:
-##						# TODO: bugfix hack when entity is SqlAlchemy object
-##						row[cn] = ''
-##
-##		#self.COLS = data
-##		#self.data = data
-
-
-	#if qshotConfig.TASK_TOTAL:
 	@property
 	def data(self):
 		return self.rows

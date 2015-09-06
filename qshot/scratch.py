@@ -351,11 +351,11 @@ def calculate_shot_status(shot):
 
 
 RELOAD_STATUS_PAINT = False
-def StatusDelegate__paint(self, painter, option, index, data):
-	data = data or index.internalPointer().itemData[index.column()]
+def StatusDelegate__paint(self, painter, option, index, cell):
+	cell = cell or index.internalPointer().itemData[index.column()]
 
-	if data['isGroupingRow']:
-		return self.paintGroupRow(painter, option, index, data)
+	if cell['isGroupingRow']:
+		return self.paintGroupRow(painter, option, index, cell)
 
 	self.paintBackground(painter, option, index)
 	r = option.rect
@@ -365,58 +365,58 @@ def StatusDelegate__paint(self, painter, option, index, data):
 
 	# todo; Statuses on  Solan1 takes
 	if QCONFIG.NEW_STYLE_STATUSES\
-	   and data.value \
+	   and cell.value \
 	   and self.columnSingle.progressBar\
-	   and not isinstance(data.value, basestring)\
-	   and data.value.code not in ('rej', 'omt','hld'):
-		draw_progress_bar(painter, data, x, y+16, w, 2)
+	   and not isinstance(cell.value, basestring)\
+	   and cell.value.code not in ('rej', 'omt','hld'):
+		draw_progress_bar(painter, cell, x, y+16, w, 2)
 
 	painter.setPen(self._CACHED_COLORS['fontColor'])
 
-	if data['pixmap']:
+	if cell['pixmap']:
 		if w > 30:
-			painter.drawPixmap(x+3, y+2, data['pixmap'])
+			painter.drawPixmap(x+3, y+2, cell['pixmap'])
 			painter.drawText(x + 20,
 			                 y + 2,
 			                 w - 6,
 			                 h - 2,
 			                 Qt.AlignLeft | Qt.AlignTop,
-			                 data.value_display)
+			                 cell.value_display)
 		elif DRAW_CENTERED:
 			# narrow column; draw icon centered
-			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
+			painter.drawPixmap((w - cell['pixmap'].rect().width()) / 2 + x,
 			                   y + 3,
-			                   data['pixmap'])
+			                   cell['pixmap'])
 		else:
-			painter.drawPixmap(x+2, y+2, data['pixmap'])
+			painter.drawPixmap(x+2, y+2, cell['pixmap'])
 	else:
 		painter.drawText(x + 2,
 		                 y + 2,
 		                 w - 6,
 		                 h - 2,
 		                 Qt.AlignLeft | Qt.AlignTop,
-		                 data.value_display)
+		                 cell.value_display)
 
 
 
 RELOAD_CURRENTSTEP_PAINT = False
-def CurrentStepDelegate__paint(self, painter, option, index, data):
-	data = data or index.internalPointer().itemData[index.column()]
+def CurrentStepDelegate__paint(self, painter, option, index, cell):
+	cell = cell or index.internalPointer().itemData[index.column()]
 
-	if data['isGroupingRow']:
-		return self.paintGroupRow(painter, option, index, data)
+	if cell['isGroupingRow']:
+		return self.paintGroupRow(painter, option, index, cell)
 
-	step, progress, stepStatus = calculate_shot_status(data._rowSourceData)
+	step, progress, stepStatus = calculate_shot_status(cell._rowSourceData)
 	if not step:
 		self.paintBackground(painter, option, index)
 		return
 	if step=='fin':
-		data.value = '666 fin'
-		data.value_display = 'Final'
+		cell.value = '666 fin'
+		cell.value_display = 'Final'
 	else:
-		data.value_display = step.capitalize()
-		data.value = config_tasks.STEPS3['Shot'].get(step).weight
-	data.value_sort = data.value
+		cell.value_display = step.capitalize()
+		cell.value = config_tasks.STEPS3['Shot'].get(step).weight
+	cell.value_sort = cell.value
 
 	self.paintBackground(painter, option, index)
 	r = option.rect
@@ -429,20 +429,20 @@ def CurrentStepDelegate__paint(self, painter, option, index, data):
 
 	# todo; Statuses on  Solan1 takes
 ##	if QCONFIG.NEW_STYLE_STATUSES:
-##		if data.value_display \
+##		if cell.value_display \
 ##		   and self.columnSingle.progressBar\
-##		   and not isinstance(data.value, basestring)\
-##		   and data.value.code not in ('rej', 'omt','hld'):
-##			draw_progress_bar(painter, data, x, y+16, w, 2)
+##		   and not isinstance(cell.value, basestring)\
+##		   and cell.value.code not in ('rej', 'omt','hld'):
+##			draw_progress_bar(painter, cell, x, y+16, w, 2)
 ##		else:
 ##			return
 
 	painter.setPen(self._CACHED_COLORS['fontColor'])
 
 	try:
-		data['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()
+		cell['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()
 	except:
-		data['pixmap'] = None
+		cell['pixmap'] = None
 
 
 	try:
@@ -450,29 +450,29 @@ def CurrentStepDelegate__paint(self, painter, option, index, data):
 	except:
 		statusIcon = None
 
-	if data['pixmap']:
+	if cell['pixmap']:
 		if w > 30:
-			painter.drawPixmap(x+3, y+2, data['pixmap'])
+			painter.drawPixmap(x+3, y+2, cell['pixmap'])
 			painter.drawText(x + 20,
 						     y + 2,
 						     w - 6,
 						     h - 2,
 						     Qt.AlignLeft | Qt.AlignTop,
-						     data.value_display)
+						     cell.value_display)
 		elif DRAW_CENTERED:
 			# narrow column; draw icon centered
-			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
+			painter.drawPixmap((w - cell['pixmap'].rect().width()) / 2 + x,
 						       y + 3,
-						       data['pixmap'])
+						       cell['pixmap'])
 		else:
-			painter.drawPixmap(x+2, y+2, data['pixmap'])
+			painter.drawPixmap(x+2, y+2, cell['pixmap'])
 	else:
 		painter.drawText(x + 2,
 				         y + 2,
 				         w - 6,
 				         h - 2,
 				         Qt.AlignLeft | Qt.AlignTop,
-				         data.value_display)
+				         cell.value_display)
 	if statusIcon:
 		#painter.drawPixmap(x+56, y+2, statusIcon)
 		painter.drawPixmap(x+w-20, y+2, statusIcon)

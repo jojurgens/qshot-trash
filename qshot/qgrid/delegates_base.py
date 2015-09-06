@@ -481,8 +481,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 	def getColors(self, painter, option, index, data=None,
-	                       alternatingRowColors = True,
-	                       hover = True):
+	              alternatingRowColors = True,
+	              hover = True):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered

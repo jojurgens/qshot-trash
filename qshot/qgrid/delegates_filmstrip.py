@@ -790,7 +790,6 @@ if 1:
 
 def paintWhat(self, what, width):
 	MINIMUM_WIDTH = 100
-	print width
 	if what == 'galleryIcon':
 		if self.viewType == 'boxView' and width < MINIMUM_WIDTH:
 			return False

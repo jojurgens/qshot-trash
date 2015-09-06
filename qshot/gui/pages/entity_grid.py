@@ -216,8 +216,6 @@ class Grid(entity_grid_inject.GridInject):
 		self._emit_layoutChanged()
 
 
-	def __inject(): pass
-
 	def __qgrid(): pass
 
 	def _emit_layoutChanged(self):

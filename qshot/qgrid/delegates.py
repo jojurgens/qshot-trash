@@ -462,27 +462,27 @@ class ImageDelegate(BaseDelegate):
 		self.columnWidth = width
 
 
-	def paint(self, painter, option, index, data=None, pth=''):
+	def paint(self, painter, option, index, cell=None, pth=''):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		data = data or index.internalPointer().itemData[index.column()]
+		cell = cell or index.internalPointer().itemData[index.column()]
 
-		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index, data)
+		if cell['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
+			return self.paintGroupRow(painter, option, index, cell)
 
-		pth = pth or data['value']
+		pth = pth or cell['value']
 		if not pth:
 			pth = self._transparent_png
 
 		self.paintBackground(painter, option, index)
 
-		if (data is self.underCursor['data']) and self.columnSingle['hoverImage']:
+		if (cell is self.underCursor['data']) and self.columnSingle['hoverImage']:
 			# alternate image to show when mouse is over row
 			pth = self.columnSingle['hoverImage']
 
-		if data._columnConfig.datatype in ('icon', 'bool'):
+		if cell._columnConfig.datatype in ('icon', 'bool'):
 			self._paintIcon(pth, option, painter)
 		else:
-			self._paintImage(painter, option, index, data, pth)
+			self._paintImage(painter, option, index, cell, pth)
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, data, pth=''):
@@ -706,10 +706,10 @@ class FilmStripDelegate(_FilmStripMixin):
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']:
+		cell = index.internalPointer().itemData[index.column()]
+		if cell['isGroupingRow']:
 			# This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index, data)
+			return self.paintGroupRow(painter, option, index, cell)
 
 		# draw grid
 		self.paintBackground(painter, option, index)
