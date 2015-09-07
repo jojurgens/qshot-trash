@@ -13,8 +13,11 @@ qshot.api
    text/cookbook.rst
    text/model.rst
    text/sql.rst
+   generated/qshot.projectpaths.assetpath
+   generated/qshot.projectpaths.resolve_path
    generated/qshot.api.asset
    generated/qshot.api.cache
+   generated/qshot.api.config
    generated/qshot.api.db
    generated/qshot.api.entitylist
    generated/qshot.api.find
@@ -30,19 +33,30 @@ qshot.api
    generated/qshot.api.scratch
    generated/qshot.api.sequence
    generated/qshot.api.shot
-   generated/qshot.api.shot_collection
+   generated/qshot.api.shotgroup
    generated/qshot.api.take
    generated/qshot.api.task
    generated/qshot.api.thumbnail
    generated/qshot.api.thumbnail2
-   generated/qshot.api.untitled-1
    generated/qshot.api.user
    generated/qshot.api.version
-   generated/qshot.api.web_apiasset
+
+
+asset
 -----
 
 
 .. automodule:: qshot.api.asset
+	:members:
+	:undoc-members:
+	:show-inheritance:
+
+
+config
+-----
+
+
+.. automodule:: qshot.api.cache
 	:members:
 	:undoc-members:
 	:show-inheritance:
@@ -208,11 +222,11 @@ shot
 	:show-inheritance:
 
 
-shot_collection
+shotgroup
 ---------------
 
 
-.. automodule:: qshot.api.shot_collection
+.. automodule:: qshot.api.shotgroup
 	:members:
 	:undoc-members:
 	:show-inheritance:
