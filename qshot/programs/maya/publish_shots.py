@@ -786,8 +786,8 @@ def seq_from_path(path=''):
 ##			code = shot.code
 ##			print
 ##			for i in range(shot.edit_in, shot.edit_out+1):
-##				path = Path(r"N:\knutsen\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
-##				dest = Path(r"N:\knutsen\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
+##				path = Path(r"PROJECT\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
+##				dest = Path(r"PROJECT\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
 ##				print name, path.exists(), path
 ##				print name, dest, '\n'
 ##				path.copy(dest)
@@ -797,16 +797,17 @@ def mayaPublish():
 	project = -666
 	pth = publish.scenePath.lower()
 	#feature = FEATURE.lower()
-	if FEATURE.lower()+'knutsen' in pth:
-		project = 'knutsen'
-	elif 'solan2_animatic3' in pth:
-		project = 'solan2_animatic3'
-	elif 'p:/kongsberg_ics' in pth:
-		project = 'kongsberg_ics'
-	else:
-		p.confirmDialog(t = 'Not Implemented',
-		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
-		return
+	project = os.path.split(pth)[1]
+##	if FEATURE.lower()+'knutsen' in pth:
+##		project = 'knutsen'
+##	elif 'solan2_animatic3' in pth:
+##		project = 'solan2_animatic3'
+##	elif 'p:/kongsberg_ics' in pth:
+##		project = 'kongsberg_ics'
+##	else:
+##		p.confirmDialog(t = 'Not Implemented',
+##		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
+##		return
 
 	if publish.published:
 		cachefile = publish.cachefile
@@ -838,7 +839,7 @@ if __name__=='__main__':
 	DEBUG = False
 	if DEBUG:
 		project, seqname = 'knutsen', 'q002.5'
-		cachefile = r"N:\knutsen\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
+		cachefile = r"PROJECT\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
 		#cutlist = maya_cache_to_cutlist(cachefile)
 		#cutlist2qshot = Cutlist_to_Qshot('knutsen', 'q002.5', cutlist, commit=True)
 	else:
