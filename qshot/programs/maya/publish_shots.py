@@ -797,16 +797,7 @@ def mayaPublish():
 	project = -666
 	pth = publish.scenePath.lower()
 	#feature = FEATURE.lower()
-	if FEATURE.lower()+'knutsen' in pth:
-		project = 'knutsen'
-	elif 'solan2_animatic3' in pth:
-		project = 'solan2_animatic3'
-	elif 'p:/kongsberg_ics' in pth:
-		project = 'kongsberg_ics'
-	else:
-		p.confirmDialog(t = 'Not Implemented',
-		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
-		return
+	project = os.path.split(pth)[1]
 
 	if publish.published:
 		cachefile = publish.cachefile
