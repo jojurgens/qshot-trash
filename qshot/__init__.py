@@ -100,14 +100,14 @@ EXECUTABLE = 'python26-32'
 for k in ('maya','hiero','nuke','rv'):
 	if k in _sys.executable.lower():
 		EXECUTABLE = k
-
-
-del(opd)
+del(opd,k)
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
 
 class ArgumentError(Exception):
+	pass
+class ResolveError(Exception):
 	pass
 class FilterError(Exception):
 	pass
@@ -160,7 +160,7 @@ def attach_rollbar():
 		                              extra_data=environment)
 		print '-'*100
 
-	if rollbar:		
+	if rollbar:
 		class SwallowStdOut:
 			def write(self, string):
 				pass
