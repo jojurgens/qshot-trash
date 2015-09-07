@@ -234,9 +234,9 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Assets are the individual entities that make up a shot; such as characters,
 props and sets.
 
-We consider matte paintings, background plates and so on as elements,
+We refer to matte paintings, background plates as *elements*,
 rather than assets. We do not have any definition or tracking of sub asset
-components, such as individdual Maya files and textures.
+components, such as individual Maya files and textures.
 
 All new assets must be initialized with a :class:`~qshot.sql.model.Project`
 link and a name (code). The name should preferably not have any spaces and
@@ -479,8 +479,8 @@ ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
 class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
-The Sequence table has only a limited number of unique attributes, including
-``screenplay`` and ``title``.
+The Sequence table has only a limited number of unique attributes, such as
+``title`` and ``path_root.
 
 It also has a number of attributes that *can* be set on a sequence basis,
 but where it may be preferable to set them on each individdual shot. These

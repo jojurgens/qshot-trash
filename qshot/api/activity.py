@@ -1,5 +1,21 @@
+"""
+The activity table is used for storing arbitrary log data about thisngs that have happened.
+
+This module isn't used yet, and hasn't been tested. It can be called by ``db.batch_update``.
+
+Sql Activity example, from ``set_bid_days``:
+::
+
+  Activity(code = 'update_bid_days_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
+           name = 'Update task default days',
+           project_id = shots.records[0].project_id,
+           projectname = 'knutsen',
+           text = '\n'.join(text),
+           data = CHANGES)
+"""
 import datetime as dt
 import qshot
+
 ACTIONS = {
     'project_gallery-add': [
         'project_gallery', 'Project Gallery - Add items',
@@ -11,9 +27,7 @@ ACTIONS = {
 
     'gallery-show_as_imseq': [
         'gallery', 'Show as image sequence',
-        "fisk"],
-
-
+        "fisk"]
 }
     
 

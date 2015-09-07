@@ -5,6 +5,7 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
 <head>
   <meta charset="utf-8">
+  
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <title>Database Model Classes &mdash; Qshot 2.3x documentation</title>
@@ -14,7 +15,6 @@
   
 
   
-  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
 
   
   
@@ -28,13 +28,14 @@
   
 
   
+
+  
     <link rel="top" title="Qshot 2.3x documentation" href="../index.html"/>
-        <link rel="up" title="Database &amp; API" href="toc_database_api.html"/>
         <link rel="next" title="Cookbook" href="cookbook.html"/>
         <link rel="prev" title="Database Model" href="sql.html"/> 
 
   
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+  <script src="../_static/js/modernizr.min.js"></script>
 
 </head>
 
@@ -45,92 +46,79 @@
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-nav-search">
-        <a href="../index.html" class="fa fa-home"> Qshot</a>
-        <div role="search">
-  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+        
+
+        
+          <a href="../index.html" class="icon icon-home"> Qshot
+        
+
+        
+        </a>
+
+        
+          
+          
+            <div class="version">
+              2.3x
+            </div>
+          
+        
+
+        
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
 </div>
+
+        
       </div>
 
       <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
         
-        
-            <ul class="current">
-<li class="toctree-l1 current"><a class="reference internal" href="toc_database_api.html">Database &amp; API</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">Database Model Classes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+          
+          
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#audiofile">Audiofile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#computer">Computer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config">Config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#movie">Movie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#playlist">Playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#playlistentry">Playlistentry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#shotgroup">Shotgroup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#take">Take</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version">Version</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qpath.html">qpath</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html#examples">Examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html#unicode">Unicode</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html#rationale">Rationale</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html#design">Design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html#jason-orendorff-path">Jason Orendorff path</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qpath.html#qpath-vs-os-path">qpath vs os.path</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="edl.html">EDL</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="edl.html#introduction">Introduction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="edl.html#api">API</a></li>
-<li class="toctree-l2"><a class="reference internal" href="edl.html#solan-example">Solan example</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="api.html">Cut</a></li>
-<li class="toctree-l1"><a class="reference internal" href="api.html#api">Api</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api.html#creating-records">Creating records</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#searching">Searching</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#filter-syntax">Filter syntax</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="cookbook.html#creating-a-new-project">Creating a new project</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="dragon.html">Tutorial</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#stop-motion-workflow">Stop Motion Workflow</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="dragon.html#api">API</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#workflow">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.config">config</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.create_take">create_take</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.cuts">cuts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.move_takes_qube">move_takes_qube</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.paths">paths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.path_template">path_template</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.scan_scene">scan_scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.scan_scene_denoise">scan_scene_denoise</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.schedule">schedule</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.schedule_weeks">schedule_weeks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.solan_audio">solan_audio</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dragon.html#module-qshot.programs.dragon.xml_read">xml_read</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../external/misc.html">Misc</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html">SQLAlchemy examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#getting-started">Getting Started</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#engines-and-metadata">Engines and MetaData</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#sqlalchemy-type-engines">SQLAlchemy Type Engines</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#running-queries-and-updates">Running Queries and Updates</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#building-an-object-mapper">Building an Object Mapper</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#querying-and-updating-at-the-orm-level">Querying and Updating at the ORM Level</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#inheritance-mapping">Inheritance Mapping</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#elixir-a-declarative-extension-to-sqlalchemy">Elixir: A Declarative Extension to SQLAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#sqlsoup-an-automatic-mapper-for-sqlalchemy">SqlSoup: An Automatic Mapper for SQLAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#other-sqlalchemy-extensions">Other SQLAlchemy Extensions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../external/rst-cheatsheet.html">Rst CheatSheet</a></li>
-</ul>
-</li>
-</ul>
-<ul class="simple">
+<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dragon.html">Stop Motion Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edl.html">EDL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qpath.html">qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../package_qshot.html">Qshot modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../package_qload.html">qLoad</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../package_qrender.html">QRender</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qrender.html">QRender example</a></li>
 </ul>
 
+          
         
       </div>
       &nbsp;
@@ -148,22 +136,29 @@
       
       <div class="wy-nav-content">
         <div class="rst-content">
-          <div role="navigation" aria-label="breadcrumbs navigation">
+          
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
     <li><a href="../index.html">Docs</a> &raquo;</li>
-      
-          <li><a href="toc_database_api.html">Database &amp; API</a> &raquo;</li>
       
     <li>Database Model Classes</li>
       <li class="wy-breadcrumbs-aside">
         
-          <a href="../_sources/text/model.txt" rel="nofollow"> View page source</a>
+          
+            <a href="../_sources/text/model.txt" rel="nofollow"> View page source</a>
+          
         
       </li>
   </ul>
   <hr/>
 </div>
-          <div role="main">
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
             
   <div class="section" id="database-model-classes">
 <h1>Database Model Classes<a class="headerlink" href="#database-model-classes" title="Permalink to this headline">¶</a></h1>
@@ -174,7 +169,7 @@ props and sets.</p>
 <p>We consider matte paintings, background plates and so on as elements,
 rather than assets. We do not have any definition or tracking of sub asset
 components, such as individdual Maya files and textures.</p>
-<p>All new assets must be initialized with a <tt class="xref py py-class docutils literal"><span class="pre">Project</span></tt>
+<p>All new assets must be initialized with a <a class="reference internal" href="../individual_modules/packages/qshot.sql.html#qshot.sql.model.Project" title="qshot.sql.model.Project"><tt class="xref py py-class docutils literal"><span class="pre">Project</span></tt></a>
 link and a name (code). The name should preferably not have any spaces and
 none-standard characters, but this is not an absolute requirement.</p>
 <p>Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.</p>
@@ -205,130 +200,130 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>code</strong></td>
+<tr class="row-even"><td><strong>animatable</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>created_at</strong></td>
+<tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>created_by</strong></td>
+<tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>created_by_id</strong></td>
+<tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>created_by_str</strong></td>
+<tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>description</strong></td>
+<tr class="row-even"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>elements</strong></td>
+<tr class="row-odd"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.assets</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>files</strong></td>
+<tr class="row-even"><td><strong>files</strong></td>
 <td><em>one_to_many</em></td>
 <td>Relationship between and Asset.files and Assetfile.asset</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>id</strong></td>
+<tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>notes</strong></td>
+<tr class="row-even"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.assets</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>path_ref</strong></td>
+<tr class="row-odd"><td><strong>path_ref</strong></td>
 <td><em>Unicode</em></td>
 <td>The path to the main Maya scene that is referenced into animation scenes</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>path_root</strong></td>
+<tr class="row-even"><td><strong>path_root</strong></td>
 <td><em>Unicode</em></td>
 <td>The path to the main asset folder</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>project</strong></td>
+<tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>project_id</strong></td>
+<tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>projectname</strong></td>
+<tr class="row-odd"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>Same as project.code</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>retired</strong></td>
+<tr class="row-even"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>scenes</strong></td>
+<tr class="row-odd"><td><strong>scenes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.scenes</span></tt> and <tt class="docutils literal"><span class="pre">Scene.assets</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>sequences</strong></td>
+<tr class="row-even"><td><strong>sequences</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.assets</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>set_reuse</strong></td>
-<td><em>VARCHAR</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>shortname</strong></td>
+<tr class="row-odd"><td><strong>shortname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shots</strong></td>
+<tr class="row-even"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.assets</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>Takes a standard list of <a href="#id1"><span class="problematic" id="id2">``</span></a>status``es (in Progress, To Approval, etc). Not in use in gui</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>subtype</strong></td>
+<tr class="row-even"><td><strong>subtype</strong></td>
 <td><em>Unicode</em></td>
 <td>This will  probably be deprecated in favour of using <em>tags</em>.</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tags</strong></td>
+<tr class="row-odd"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.assets</span></tt></td>
 <td>False</td>
+</tr>
+<tr class="row-even"><td><strong>tagstr</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
@@ -340,32 +335,37 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>3d, 3d rig, stop motion, etc</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>type</strong></td>
-<td><em>Unicode</em></td>
-<td>Distinguish between diferent asset categories, such as <em>char, prop, set, vehicle</em> and <em>setdress</em></td>
+<tr class="row-odd"><td><strong>track_shots</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>type</strong></td>
+<td><em>Unicode</em></td>
+<td>Distinguish between different asset categories, such as <em>char, prop, set, vehicle</em> and <em>setdress</em></td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>url</strong></td>
+<tr class="row-odd"><td><strong>url</strong></td>
 <td><em>String</em></td>
 <td>Link to web page.</td>
 <td>True</td>
@@ -530,67 +530,62 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shot</strong></td>
+<tr class="row-even"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.shot_id&#8217;, &#8216;Shot.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shot_id</strong></td>
+<tr class="row-odd"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>show_in_project_gallery</strong></td>
+<tr class="row-even"><td><strong>show_in_project_gallery</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>step</strong></td>
+<tr class="row-even"><td><strong>step</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tags</strong></td>
+<tr class="row-odd"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Assetfile.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.assetfiles</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>type</strong></td>
+<tr class="row-even"><td><strong>type</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>version</strong></td>
+<tr class="row-odd"><td><strong>version</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -696,38 +691,198 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shot</strong></td>
+<tr class="row-even"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Audiofile.shot_id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shot_id</strong></td>
+<tr class="row-odd"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sourcefile</strong></td>
+<tr class="row-even"><td><strong>sourcefile</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tail</strong></td>
+<tr class="row-odd"><td><strong>tail</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>take</strong></td>
+<tr class="row-even"><td><strong>take</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Take.id&#8217;, &#8216;Audiofile.take_id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>take_id</strong></td>
+<tr class="row-odd"><td><strong>take_id</strong></td>
 <td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_at</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Audiofile.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="computer">
+<h2>Computer<a class="headerlink" href="#computer" title="Permalink to this headline">¶</a></h2>
+<table border="1" class="docutils">
+<colgroup>
+<col width="16%" />
+<col width="8%" />
+<col width="69%" />
+<col width="6%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">name</th>
+<th class="head">type</th>
+<th class="head">info</th>
+<th class="head">nullable</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td><strong>code</strong></td>
+<td><em>String</em></td>
+<td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>comment</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>created_at</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>created_by</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Computer.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>created_by_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>created_by_str</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>device_type</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>human_readable_memory</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>id</strong></td>
+<td><em>Integer</em></td>
+<td>The record&#8217;s primary key</td>
+<td>False</td>
+</tr>
+<tr class="row-odd"><td><strong>ip_address</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>last_boot_up_time</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>location</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>manufacturer</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>number_of_processors</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>primary_owner_name</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>processor_type</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>production</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>qshot</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>qshot_alpha</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>qshot_beta</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>raw_model</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>retired</strong></td>
+<td><em>Boolean</em></td>
+<td>Record is deleted</td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>rv</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>spiceworks_id</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>spiceworks_sync</strong></td>
+<td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -738,7 +893,7 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
-<td>[&#8216;Audiofile.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>[&#8216;Computer.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
@@ -748,6 +903,126 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="config">
+<h2>Config<a class="headerlink" href="#config" title="Permalink to this headline">¶</a></h2>
+<table border="1" class="docutils">
+<colgroup>
+<col width="24%" />
+<col width="17%" />
+<col width="46%" />
+<col width="13%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">name</th>
+<th class="head">type</th>
+<th class="head">info</th>
+<th class="head">nullable</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td><strong>category</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>code</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>created_at</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>created_by</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Config.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>created_by_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>created_by_str</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>datatype</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>description</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>entity_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>id</strong></td>
+<td><em>Integer</em></td>
+<td>The record&#8217;s primary key</td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>key</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>projectname</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>retired</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>type</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_at</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Config.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>username</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>value</strong></td>
+<td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -851,47 +1126,42 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.elements</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shots</strong></td>
+<tr class="row-even"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.elements</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>tag_str</strong></td>
+<tr class="row-even"><td><strong>tag_str</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>type</strong></td>
+<tr class="row-odd"><td><strong>type</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Element.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -1021,72 +1291,67 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>shot</strong></td>
+<tr class="row-odd"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Media.shot_id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shot_id</strong></td>
+<tr class="row-even"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>size</strong></td>
+<tr class="row-odd"><td><strong>size</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>start</strong></td>
+<tr class="row-even"><td><strong>start</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>type</strong></td>
+<tr class="row-even"><td><strong>type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Media.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>version</strong></td>
+<tr class="row-odd"><td><strong>version</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.id&#8217;, &#8216;Media.version_id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>version_id</strong></td>
+<tr class="row-even"><td><strong>version_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>workdays</strong></td>
+<tr class="row-odd"><td><strong>workdays</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -1161,13 +1426,23 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>id</strong></td>
+<tr class="row-even"><td><strong>height</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>info_date</strong></td>
+<tr class="row-even"><td><strong>info_date</strong></td>
 <td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>khz</strong></td>
+<td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -1201,27 +1476,27 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>retired</strong></td>
+<tr class="row-even"><td><strong>ratio</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>seqname</strong></td>
+<tr class="row-even"><td><strong>seqname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sequence</strong></td>
+<tr class="row-odd"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Movie.sequence_id&#8217;, &#8216;Sequence.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sequence_id</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>sg</strong></td>
+<tr class="row-even"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -1242,7 +1517,7 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>True</td>
 </tr>
 <tr class="row-even"><td><strong>size_bytes</strong></td>
-<td><em>Integer</em></td>
+<td><em>BigInteger</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -1273,6 +1548,21 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>version</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Version.id&#8217;, &#8216;Movie.version_id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>version_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>width</strong></td>
+<td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -1421,67 +1711,62 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.notes</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>shots</strong></td>
+<tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.notes</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>status</strong></td>
+<tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>step</strong></td>
+<tr class="row-odd"><td><strong>step</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>subject</strong></td>
+<tr class="row-even"><td><strong>subject</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tasks</strong></td>
+<tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.tasks</span></tt> and <tt class="docutils literal"><span class="pre">Task.notes</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>type</strong></td>
+<tr class="row-even"><td><strong>type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Note.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>versions</strong></td>
+<tr class="row-odd"><td><strong>versions</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.versions</span></tt> and <tt class="docutils literal"><span class="pre">Version.notes</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>written_by</strong></td>
+<tr class="row-even"><td><strong>written_by</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -1546,87 +1831,92 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>id</strong></td>
+<tr class="row-even"><td><strong>edl</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>length</strong></td>
+<tr class="row-even"><td><strong>length</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>link_type</strong></td>
+<tr class="row-odd"><td><strong>link_type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>name</strong></td>
+<tr class="row-even"><td><strong>name</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>notes</strong></td>
+<tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Playlist.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.playlists</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>playlistentries</strong></td>
+<tr class="row-even"><td><strong>playlistentries</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlistentry.playlist_id&#8217;, &#8216;Playlist.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>project</strong></td>
+<tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlist.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>project_id</strong></td>
+<tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>projectname</strong></td>
+<tr class="row-odd"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>retired</strong></td>
+<tr class="row-even"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
 <td>False</td>
-</tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Playlist.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.playlists</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>type</strong></td>
+<tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>type</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlist.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -1651,6 +1941,16 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 </tr>
 </thead>
 <tbody valign="top">
+<tr class="row-even"><td><strong>audio</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>audio_offset</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>0</td>
+</tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
@@ -1676,28 +1976,48 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>id</strong></td>
+<tr class="row-odd"><td><strong>cut_in</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>cut_order</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>cut_out</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>edit_in</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>edit_out</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>length</strong></td>
+<tr class="row-odd"><td><strong>length</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>link_code</strong></td>
+<tr class="row-even"><td><strong>link_code</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>link_type</strong></td>
+<tr class="row-odd"><td><strong>link_type</strong></td>
 <td><em>String</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>order</strong></td>
-<td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -1731,47 +2051,42 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shot</strong></td>
+<tr class="row-even"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>One to many: <tt class="docutils literal"><span class="pre">Shot.playlistentries</span></tt> / <tt class="docutils literal"><span class="pre">Playlistentry.shot</span></tt> (relationship)</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shot_id</strong></td>
+<tr class="row-odd"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>One to many: <tt class="docutils literal"><span class="pre">Shot.playlistentries</span></tt> / <tt class="docutils literal"><span class="pre">Playlistentry.shot</span></tt> (foreign key)</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlistentry.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>version</strong></td>
+<tr class="row-even"><td><strong>version</strong></td>
 <td><em>one_to_many</em></td>
 <td>One to many: <tt class="docutils literal"><span class="pre">Version.playlistentries</span></tt> / <tt class="docutils literal"><span class="pre">Playlistentry.version</span></tt> (relationship)</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>version_id</strong></td>
+<tr class="row-odd"><td><strong>version_id</strong></td>
 <td><em>Integer</em></td>
 <td>One to many: <tt class="docutils literal"><span class="pre">Version.playlistentries</span></tt> / <tt class="docutils literal"><span class="pre">Playlistentry.version</span></tt> (foreign key)</td>
 <td>True</td>
@@ -1939,8 +2254,8 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>[&#8216;Note.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>online_verified</strong></td>
-<td><em>Boolean</em></td>
+<tr class="row-even"><td><strong>path_archive</strong></td>
+<td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -1984,35 +2299,25 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>path_thumbnail</strong></td>
-<td><em>String</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>path_thumbnail_source</strong></td>
+<tr class="row-odd"><td><strong>path_tape</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>pitch</strong></td>
+<tr class="row-even"><td><strong>pitch</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>playlistentries</strong></td>
+<tr class="row-odd"><td><strong>playlistentries</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlistentry.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>playlists</strong></td>
+<tr class="row-even"><td><strong>playlists</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlist.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
-</tr>
-<tr class="row-even"><td><strong>project_id</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project_type</strong></td>
 <td><em>String</em></td>
@@ -2044,112 +2349,107 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>[&#8216;Sequence.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>shortname</strong></td>
+<tr class="row-odd"><td><strong>shortname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shotgroups</strong></td>
+<tr class="row-even"><td><strong>shotgroups</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shotgroup.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>shots</strong></td>
+<tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>size</strong></td>
+<tr class="row-even"><td><strong>size</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>start_date</strong></td>
+<tr class="row-odd"><td><strong>start_date</strong></td>
 <td><em>Date</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>status</strong></td>
+<tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tag_str</strong></td>
+<tr class="row-odd"><td><strong>tag_str</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>tags</strong></td>
+<tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Project.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.projects</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>takes</strong></td>
+<tr class="row-odd"><td><strong>takes</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Take.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>tape</strong></td>
+<tr class="row-even"><td><strong>tape</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tasks</strong></td>
+<tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Task.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>technique</strong></td>
+<tr class="row-even"><td><strong>technique</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Project.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>users</strong></td>
+<tr class="row-odd"><td><strong>users</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Project.users</span></tt> and <tt class="docutils literal"><span class="pre">User.projects</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>versions</strong></td>
+<tr class="row-even"><td><strong>versions</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>vimeo</strong></td>
+<tr class="row-odd"><td><strong>vimeo</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>year</strong></td>
+<tr class="row-even"><td><strong>year</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>youtube</strong></td>
+<tr class="row-odd"><td><strong>youtube</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -2229,37 +2529,32 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Reply.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>written_by</strong></td>
+<tr class="row-even"><td><strong>written_by</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -2379,42 +2674,37 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>shots</strong></td>
+<tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.scene_id&#8217;, &#8216;Scene.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>tags</strong></td>
+<tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Scene.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.scenes</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>tasks</strong></td>
+<tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.id&#8217;, &#8216;Task.scene_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -2593,72 +2883,67 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
+<tr class="row-odd"><td><strong>shot_count</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shot_count</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shots</strong></td>
+<tr class="row-even"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.sequence_id&#8217;, &#8216;Sequence.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>tags</strong></td>
+<tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Sequence.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.sequences</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>takes</strong></td>
+<tr class="row-odd"><td><strong>takes</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Take.sequence_id&#8217;, &#8216;Sequence.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>tasks</strong></td>
+<tr class="row-even"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Task.sequence_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>time_of_day</strong></td>
+<tr class="row-odd"><td><strong>time_of_day</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>title</strong></td>
+<tr class="row-even"><td><strong>title</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>versions</strong></td>
+<tr class="row-odd"><td><strong>versions</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Version.sequence_id&#8217;]</td>
 <td>False</td>
@@ -2688,16 +2973,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>_thumbnail</strong></td>
-<td><em>VARCHAR</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>aspect_ratio</strong></td>
-<td><em>Float</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
 <tr class="row-odd"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.shots</span></tt></td>
@@ -2708,145 +2983,145 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>audio_file</strong></td>
+<tr class="row-odd"><td><strong>audio_created</strong></td>
+<td><em>Date</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>audio_file</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Audiofile.shot_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>audio_offset</strong></td>
+<tr class="row-odd"><td><strong>audio_offset</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>code</strong></td>
+<tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>comp_week</strong></td>
+<tr class="row-odd"><td><strong>comp_week</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>created_at</strong></td>
+<tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>created_by</strong></td>
+<tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>created_by_id</strong></td>
+<tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>created_by_str</strong></td>
+<tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>cut_duration</strong></td>
+<tr class="row-even"><td><strong>cut_duration</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>cut_in</strong></td>
+<tr class="row-odd"><td><strong>cut_in</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>cut_order</strong></td>
+<tr class="row-even"><td><strong>cut_order</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>cut_out</strong></td>
+<tr class="row-odd"><td><strong>cut_out</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>description</strong></td>
+<tr class="row-even"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>dialogue</strong></td>
+<tr class="row-odd"><td><strong>dialogue</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>dialogue_english</strong></td>
+<tr class="row-even"><td><strong>dialogue_english</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>edit_in</strong></td>
+<tr class="row-odd"><td><strong>edit_in</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>edit_out</strong></td>
+<tr class="row-even"><td><strong>edit_out</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>elements</strong></td>
+<tr class="row-odd"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.shots</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>files</strong></td>
+<tr class="row-even"><td><strong>files</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Assetfile.shot_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>fps</strong></td>
+<tr class="row-odd"><td><strong>fps</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>has_dialogue</strong></td>
+<tr class="row-even"><td><strong>has_dialogue</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>id</strong></td>
+<tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
-</tr>
-<tr class="row-odd"><td><strong>int_ext</strong></td>
-<td><em>String</em></td>
-<td>&nbsp;</td>
-<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>location</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>media</strong></td>
+<tr class="row-odd"><td><strong>lut</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>media</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Media.shot_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>movies</strong></td>
+<tr class="row-odd"><td><strong>movies</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Movie.shot_id&#8217;, &#8216;Shot.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>notes</strong></td>
+<tr class="row-even"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.shots</span></tt></td>
 <td>False</td>
-</tr>
-<tr class="row-even"><td><strong>old_name</strong></td>
-<td><em>String</em></td>
-<td>&nbsp;</td>
-<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_root</strong></td>
 <td><em>Unicode</em></td>
@@ -2938,72 +3213,42 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>One to many: <tt class="docutils literal"><span class="pre">Sequence.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.sequence</span></tt> (foreign key)</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>shoot_finished</strong></td>
+<tr class="row-odd"><td><strong>shoot_finished</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shoot_started</strong></td>
+<tr class="row-even"><td><strong>shoot_started</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shoot_week</strong></td>
+<tr class="row-odd"><td><strong>shoot_week</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shortname</strong></td>
+<tr class="row-even"><td><strong>shortname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shotgroup</strong></td>
+<tr class="row-odd"><td><strong>shotgroup</strong></td>
 <td><em>one_to_many</em></td>
 <td>One to many: <tt class="docutils literal"><span class="pre">Shotgroup.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.shotgroup</span></tt> (relationship)</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shotgroup_id</strong></td>
+<tr class="row-even"><td><strong>shotgroup_id</strong></td>
 <td><em>Integer</em></td>
 <td>One to many: <tt class="docutils literal"><span class="pre">Shotgroup.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.shotgroup</span></tt> (foreign key)</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sm_anim</strong></td>
-<td><em>Unicode</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>sm_anm_cuts</strong></td>
-<td><em>Unicode</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>sm_anm_source</strong></td>
-<td><em>Unicode</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>sm_breakdown_status</strong></td>
+<tr class="row-odd"><td><strong>sm_anim</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sm_camera</strong></td>
-<td><em>Unicode</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>sm_cheese</strong></td>
-<td><em>Unicode</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>sm_match</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -3063,118 +3308,123 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>splitscreen</strong></td>
-<td><em>String</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>tags</strong></td>
+<tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.shots</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>tagstr</strong></td>
+<tr class="row-odd"><td><strong>tagstr</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>takes</strong></td>
+<tr class="row-even"><td><strong>takes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.takes</span></tt> and <tt class="docutils literal"><span class="pre">Take.shots</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>tasks</strong></td>
+<tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Task.shot_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>time_of_day</strong></td>
+<tr class="row-even"><td><strong>time_of_day</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>title</strong></td>
+<tr class="row-odd"><td><strong>title</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>versions</strong></td>
+<tr class="row-even"><td><strong>versions</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Version.shot_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_5k</strong></td>
+<tr class="row-odd"><td><strong>vfx_5k</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>vfx_cg</strong></td>
+<tr class="row-even"><td><strong>vfx_cg</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_chromakey</strong></td>
+<tr class="row-odd"><td><strong>vfx_chromakey</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>vfx_comp</strong></td>
+<tr class="row-even"><td><strong>vfx_comp</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_deflicker</strong></td>
+<tr class="row-odd"><td><strong>vfx_deflicker</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>vfx_mattepainting</strong></td>
+<tr class="row-even"><td><strong>vfx_mattepainting</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_prep</strong></td>
+<tr class="row-odd"><td><strong>vfx_prep</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>vfx_rigremoval</strong></td>
+<tr class="row-even"><td><strong>vfx_rigremoval</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_roto</strong></td>
+<tr class="row-odd"><td><strong>vfx_roto</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>vfx_setextension</strong></td>
+<tr class="row-even"><td><strong>vfx_setextension</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_tracking</strong></td>
+<tr class="row-odd"><td><strong>vfx_tracking</strong></td>
 <td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>xsheet_audio_offset</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>xsheet_created</strong></td>
+<td><em>Date</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -3258,37 +3508,32 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shotnames</strong></td>
+<tr class="row-even"><td><strong>shotnames</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shots</strong></td>
+<tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.shotgroup_id&#8217;, &#8216;Shotgroup.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shotgroup.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -3668,33 +3913,33 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shotname</strong></td>
+<tr class="row-even"><td><strong>shotname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shots</strong></td>
+<tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Take.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.takes</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>shutter</strong></td>
+<tr class="row-even"><td><strong>shutter</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>started</strong></td>
+<tr class="row-odd"><td><strong>started</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>status</strong></td>
+<tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>tagstr</strong></td>
+<td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -3808,35 +4053,65 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>due_date</strong></td>
+<tr class="row-odd"><td><strong>date1</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>duration</strong></td>
+<tr class="row-even"><td><strong>date2</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>date3</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>date4</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>date5</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>due_date</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>duration</strong></td>
 <td><em>Float</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>duration_str</strong></td>
+<tr class="row-even"><td><strong>duration_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>id</strong></td>
+<tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>link_type</strong></td>
+<tr class="row-even"><td><strong>link_type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>notes</strong></td>
+<tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Task.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.tasks</span></tt></td>
 <td>False</td>
+</tr>
+<tr class="row-even"><td><strong>parent_step</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
@@ -3883,72 +4158,117 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>shot</strong></td>
+<tr class="row-even"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Task.shot_id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>shot_id</strong></td>
+<tr class="row-odd"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>start_date</strong></td>
+<tr class="row-even"><td><strong>start_date</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>step</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>step</strong></td>
-<td><em>String</em></td>
+<tr class="row-odd"><td><strong>str1</strong></td>
+<td><em>Unicode</em></td>
 <td>&nbsp;</td>
-<td>False</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>str2</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>str3</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>str4</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>str5</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Task.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.tasks</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>text1</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>text2</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>text3</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>text4</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>text5</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Task.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>usernames</strong></td>
+<tr class="row-even"><td><strong>usernames</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>users</strong></td>
+<tr class="row-odd"><td><strong>users</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Task.users</span></tt> and <tt class="docutils literal"><span class="pre">User.tasks</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>worked</strong></td>
+<tr class="row-even"><td><strong>worked</strong></td>
 <td><em>Float</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -4038,17 +4358,17 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>lastname</strong></td>
+<tr class="row-odd"><td><strong>intern</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>lastname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>location</strong></td>
-<td><em>String</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>login</strong></td>
+<tr class="row-odd"><td><strong>location</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -4068,18 +4388,18 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>projects</strong></td>
-<td><em>many_to_many</em></td>
-<td>Relationship between <tt class="docutils literal"><span class="pre">User.projects</span></tt> and <tt class="docutils literal"><span class="pre">Project.users</span></tt></td>
-<td>False</td>
-</tr>
-<tr class="row-even"><td><strong>retired</strong></td>
+<tr class="row-odd"><td><strong>poweruser</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sg</strong></td>
-<td><em>Integer</em></td>
+<tr class="row-even"><td><strong>projects</strong></td>
+<td><em>many_to_many</em></td>
+<td>Relationship between <tt class="docutils literal"><span class="pre">User.projects</span></tt> and <tt class="docutils literal"><span class="pre">Project.users</span></tt></td>
+<td>False</td>
+</tr>
+<tr class="row-odd"><td><strong>retired</strong></td>
+<td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -4088,8 +4408,8 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>shotgun_status</strong></td>
-<td><em>String</em></td>
+<tr class="row-odd"><td><strong>superuser</strong></td>
+<td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
@@ -4130,7 +4450,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <h2>Version<a class="headerlink" href="#version" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="16%" />
+<col width="15%" />
 <col width="9%" />
 <col width="69%" />
 <col width="6%" />
@@ -4158,192 +4478,192 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>_render_passes</strong></td>
+<tr class="row-odd"><td><strong>_metadata</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>_thumbnail</strong></td>
+<tr class="row-even"><td><strong>_render_passes</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>age_difference</strong></td>
+<tr class="row-odd"><td><strong>_thumbnail</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>age_difference</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>audio</strong></td>
+<tr class="row-odd"><td><strong>audio</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>audio_offset</strong></td>
+<tr class="row-even"><td><strong>audio_offset</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>code</strong></td>
+<tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>comment</strong></td>
+<tr class="row-even"><td><strong>comment</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>created_at</strong></td>
+<tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>created_by</strong></td>
+<tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>created_by_id</strong></td>
+<tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>created_by_str</strong></td>
+<tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>current</strong></td>
+<tr class="row-odd"><td><strong>current</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>days</strong></td>
+<tr class="row-even"><td><strong>days</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>equal_length</strong></td>
+<tr class="row-odd"><td><strong>equal_length</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>id</strong></td>
+<tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>layer</strong></td>
+<tr class="row-odd"><td><strong>layer</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>length</strong></td>
+<tr class="row-even"><td><strong>length</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>master</strong></td>
+<tr class="row-odd"><td><strong>master</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>media</strong></td>
+<tr class="row-even"><td><strong>media</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.id&#8217;, &#8216;Media.version_id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>missing_frameranges</strong></td>
+<tr class="row-odd"><td><strong>missing_frameranges</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>name</strong></td>
+<tr class="row-even"><td><strong>movie</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Version.id&#8217;, &#8216;Movie.version_id&#8217;]</td>
+<td>False</td>
+</tr>
+<tr class="row-odd"><td><strong>movie_path</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>newest</strong></td>
+<tr class="row-even"><td><strong>name</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>newest</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>notes</strong></td>
+<tr class="row-even"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Version.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.versions</span></tt></td>
 <td>False</td>
 </tr>
-<tr class="row-even"><td><strong>oldest</strong></td>
+<tr class="row-odd"><td><strong>oldest</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>overshoot</strong></td>
+<tr class="row-even"><td><strong>overshoot</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>path_base</strong></td>
+<tr class="row-odd"><td><strong>path_base</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>path_root</strong></td>
+<tr class="row-even"><td><strong>path_root</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>path_thumbnail</strong></td>
-<td><em>VARCHAR</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-odd"><td><strong>path_thumbnail_source</strong></td>
-<td><em>VARCHAR</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>playlistentries</strong></td>
+<tr class="row-odd"><td><strong>playlistentries</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Playlistentry.version_id&#8217;, &#8216;Version.id&#8217;]</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>project</strong></td>
+<tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.project_id&#8217;, &#8216;Project.id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>project_id</strong></td>
+<tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>projectname</strong></td>
+<tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>retired</strong></td>
+<tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
 <td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>rotate</strong></td>
+<tr class="row-even"><td><strong>rotate</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sequence</strong></td>
+<tr class="row-odd"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Version.sequence_id&#8217;]</td>
 <td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sequence_id</strong></td>
-<td><em>Integer</em></td>
-<td>&nbsp;</td>
-<td>True</td>
-</tr>
-<tr class="row-even"><td><strong>sg</strong></td>
+<tr class="row-even"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
 <td>True</td>
@@ -4413,21 +4733,27 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <td>&nbsp;</td>
 <td>True</td>
 </tr>
+<tr class="row-even"><td><strong>versionfiless</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Versionfiles.version_id&#8217;, &#8216;Version.id&#8217;]</td>
+<td>False</td>
+</tr>
 </tbody>
 </table>
 </div>
 </div>
 
 
+           </div>
           </div>
           <footer>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="cookbook.html" class="btn btn-neutral float-right" title="Cookbook">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="cookbook.html" class="btn btn-neutral float-right" title="Cookbook" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="sql.html" class="btn btn-neutral" title="Database Model"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="sql.html" class="btn btn-neutral" title="Database Model" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -4436,12 +4762,15 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
   <div role="contentinfo">
     <p>
+    FUCK YOUR UGLY FACE (tm)
         &copy; Copyright 2014, Jo Jurgens.
+
     </p>
   </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
 
-  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
 </footer>
+
         </div>
       </div>
 

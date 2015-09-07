@@ -9,6 +9,9 @@ import sphinx_rtd_theme
 html_theme = 'sphinx_rtd_theme' # sphinx_rtd_theme
 ##if html_theme=='cloud':
 ##	html_theme_options = { "sidebar_localtoc_title": "Contents" }
+html_theme_options = {
+    'sticky_navigation': True
+}
 
 # -*- coding: utf-8 -*-
 #

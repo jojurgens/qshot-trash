@@ -3,6 +3,7 @@
 import sys
 sys.path.append(r'C:\Python26\Lib\site-packages\sphinx-1.2.2-py2.6.egg\sphinx')
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev-2.4\docs_api_build\_templates')
+sys.path.insert(0, r'C:\qvisten_pipeline\sphinx_rtd_theme')
 #import CLOUD
 import sphinx_rtd_theme
 # fokkin worthless: scrolls agogo
@@ -10,7 +11,8 @@ html_theme = 'sphinx_rtd_theme' # sphinx_rtd_theme
 ##if html_theme=='cloud':
 ##	html_theme_options = { "sidebar_localtoc_title": "Contents" }
 html_theme_options = {
-    'sticky_navigation': True
+    'sticky_navigation': True,
+    'collapse_navigation': False
 }
 
 # -*- coding: utf-8 -*-
