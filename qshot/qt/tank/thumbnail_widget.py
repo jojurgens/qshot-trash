@@ -290,7 +290,7 @@ class ThumbnailWidget(QtGui.QWidget):
 			# use tempfile.mkstemp which does practically the same thing!
 			path_tpl = tempfile.gettempdir() + '\\screengrab_%s_%s' \
 			    % (os.getenv('USERNAME', os.getenv('USERNAME')).lower(),
-			       datetime.datetime.now().strftime('%Y-%m-%d'))
+			       datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'))
 
 			for i in range(100):
 				if i == 0:
