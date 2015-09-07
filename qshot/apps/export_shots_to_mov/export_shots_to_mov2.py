@@ -29,7 +29,7 @@ from qshot import Path
 
 DECLARATIVE = True
 FORMAT = 'proxy'
-QUBE = False
+QUBE = True
 BATCH = True
 
 _OPTIONS = {'audio_offset': 0,
@@ -62,13 +62,13 @@ def get_shots(projectname, step, seqnames=None, shotnames=None):
 	    #step = ['layout','anim','block','render'],
 	    'step': step,
 	    'master': True}
-##	if seqnames:	
+##	if seqnames:
 ##		#shotnames = api_db.execute(("SELECT code FROM Shot WHERE projectname='%s' "
 ##		#                            "AND seqname IN ('%s') AND retired=0")\
 ##		#                           % (projectname, "','".join(seqnames)))
-##		#shotnames = [x['code'] for x in shotnames]                     
+##		#shotnames = [x['code'] for x in shotnames]
 ##		#args['magic'] = ['code','contains',seqname+'*']
-##		
+##
 	if seqnames:
 		args['magic'] = ['code','contains', [s+'%' for s in seqnames]]
 	elif shotnames:
@@ -128,7 +128,7 @@ def export_quicktime(entity_type,
 
 	# init ProjectPaths - gives us the path to write each shot quicktime to
 	import qshot.projectpaths.projectpaths as prp
-	prpaths = prp.ProjectPaths(entities[0]['projectname'], 
+	prpaths = prp.ProjectPaths(entities[0]['projectname'],
 	                           projectdir='N:/hakkebakke')
 
 	for i, entity in enumerate(entities):
@@ -312,7 +312,7 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 
 
 def export_shot(project, steps, seqs=None, shots=None,
-                create_new=True, update_existing=True, update_same=True, 
+                create_new=True, update_existing=True, update_same=True,
                 qube=QUBE):
 	if isinstance(shots, basestring):
 		shots = [shots]
