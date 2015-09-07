@@ -77,14 +77,14 @@ def text_search(self, entity_type, text):
 
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
-			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+			q = q.filter(m._or(m.Asset.id==int(text), m.Asset.sg==int(text)))
 		else:
 			if len(text) < 3:
 				text = text+'%'
 			else:
 				text = '%'+text+'%'
 
-			q = q.filter(m.or_(
+			q = q.filter(m._or(
 			    m.Asset.code.like(text),
 			    m.Asset.description.like(text)))
 
@@ -110,11 +110,11 @@ def text_search(self, entity_type, text):
 			# string is q1, q01, q001
 			num = int(text[1:])
 			if num < 10:
-				q = q.filter(m.or_(m.Shot.code.like('%%q%03d%%' % num),
+				q = q.filter(m._or(m.Shot.code.like('%%q%03d%%' % num),
 				                   m.Shot.code.like('%%q%02d%%' % num),
 				                   m.Shot.code.like('%%%s%%' % text)))
 			elif num < 100:
-				q = q.filter(m.or_(m.Shot.code.like('%%q%02d%%' % num),
+				q = q.filter(m._or(m.Shot.code.like('%%q%02d%%' % num),
 				                   m.Shot.code.like('%%%s%%' % text)))
 			else:
 				q = q.filter(m.Shot.code.like('%%%s%%' % text))
@@ -127,7 +127,7 @@ def text_search(self, entity_type, text):
 
 
 			if self.args.get('project') == 'solan2':
-				q = q.filter(m.or_(
+				q = q.filter(m._or(
 					        m.Shot.code.like(text),
 					        m.Shot.title.like(text),
 					        m.Shot.description.like(text),
@@ -146,7 +146,7 @@ def text_search(self, entity_type, text):
 ##					        m.Shot.sm_prop_special.like(text)
 				))
 			else:
-				q = q.filter(m.or_(
+				q = q.filter(m._or(
 					        m.Shot.code.like(text),
 					        m.Shot.title.like(text),
 					        m.Shot.description.like(text),
@@ -161,7 +161,7 @@ def text_search(self, entity_type, text):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 
-		q = q.filter(m.or_(m.Version.code.like(text),
+		q = q.filter(m._or(m.Version.code.like(text),
 		                   m.Version.name.like(text),
 		                   m.Version._errors.like(text),
 		                   m.Version.comment.like(text),

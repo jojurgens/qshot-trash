@@ -13,7 +13,7 @@ def set_main_take(shotname=None):
 	take_query = m.Take.query(joinedload=['versions'])\
                         .filter(m.Take.projectname=='solan2',
 	                            m.Take.seqname.notin_(['q200.0','q200.0','q201.0','q202.0','q666.6']),
-                                m.not_(m.Take.status.in_(['rdy','wtg','','Planned'])),
+                                m._not(m.Take.status.in_(['rdy','wtg','','Planned'])),
                                 m.Take.status != None)
 	if shotname:
 		take_query = take_query.filter(m.Take.code.like(shotname+'%'))

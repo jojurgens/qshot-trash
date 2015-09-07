@@ -107,7 +107,7 @@ def timing(func):
 def cleanup_task_users(commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	tm = time.time()
-	tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
+	tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
 	                     #m.Task.usernames != None,
 	                     #m.Task.usernames != '',
 	                    joinedload=['users'])
@@ -176,9 +176,9 @@ def cleanup_projectname(events=False, commit=True):
 			return
 		result = api_find.fancyfind(table.__tablename__,
 		                            table.projectname == None,
-		                            m.not_(table.project_id.in_(SKIP_PROJECT_IDS)))
+		                            m._not(table.project_id.in_(SKIP_PROJECT_IDS)))
 		entities = result.execute()
-		#entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
+		#entities = table.find(m._not(table.projectname.in_(SKIP_PROJECTS)))
 		#print 'cleanup_projectname', table.__tablename__, len(entities)
 		#print ','.join(sorted(set([e['projectname'] for e in entities])))
 		print

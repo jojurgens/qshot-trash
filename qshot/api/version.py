@@ -92,11 +92,11 @@ def find(conditions = None,
 			clauses = [m.Version.layer.in_(layers_equal)]
 			for like in layers_like:
 				clauses.append(m.Version.layer.like(like.replace('*','%')))
-			q = q.filter(m.or_(*clauses))
+			q = q.filter(m._or(*clauses))
 		elif layers_like:
 			clauses = [m.Version.layer.like(like.replace('*','%'))
 			           for like in layers_like]
-			q = q.filter(m.or_(*clauses))
+			q = q.filter(m._or(*clauses))
 		else:
 			q = q.filter(m.Version.layer.in_(layer))
 

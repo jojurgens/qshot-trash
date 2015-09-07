@@ -22,10 +22,7 @@ import qshot.lib.qpath as _qpath
 import sqlalchemy
 from qshot.sql import cap as _cap
 import qshot.sql._sqlalchemy_imports as sq
-from qshot.sql._sqlalchemy_imports import not_, or_, and_
-_not = not_
-_or = or_
-_and = and_
+from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 func = sq.expression.func
 
 import qshot.sql.config as _config
@@ -975,7 +972,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				n._thumbnail = n.tasks[0]._thumbnail
 				#print 'NOTE: thumb2'
 				return
-		elif n.shots:
+		elif n.shots and hasattr(n.shots[0], '_thumbnail'): # not sure if shots will have thumbnails
 			if n._thumbnail != n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
 				#print 'NOTE: thumb3'

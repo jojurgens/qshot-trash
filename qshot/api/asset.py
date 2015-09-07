@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import time
+import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -65,7 +66,7 @@ def create(
 		ENTITY.commit()
 		AssetCache.clear()
 	else:
-		raise qshot.ArgumentError('commit is False')
+		raise qshot.ArgumentError('commit is False') # must have done something stupid
 
 	return ENTITY
 

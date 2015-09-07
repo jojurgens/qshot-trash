@@ -9,8 +9,7 @@ _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
-from qshot.sql.model import _or, _and
-
+from qshot.sql.model import _or, _and, _not
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
@@ -287,7 +286,7 @@ class QuerySet(object):
 		if project == _default_projects['no_project']['code']:
 			return self
 		elif project==_default_projects['qvisten_assets']['code']:
-			expression = m.and_(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			expression = m._and(_not(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
 			                    m.Asset.tagstr!='char',
 			                    m.Asset.tagstr.notlike('char#%'),
 			                    m.Asset.tagstr.notlike('%#char#%'),
@@ -295,11 +294,11 @@ class QuerySet(object):
 			self.query = self.query.filter(expression)
 			return self
 		elif project==_default_projects['qvisten_characters']['code']:
-			expression = m.and_(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-			                    m.or_(m.Asset.tagstr=='char',
-			                          m.Asset.tagstr.like('char#%'),
-			                          m.Asset.tagstr.like('%#char#%'),
-			                          m.Asset.tagstr.like('%#char')))
+			expression = m._and(_not(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+			                    _or(m.Asset.tagstr=='char',
+			                        m.Asset.tagstr.like('char#%'),
+			                        m.Asset.tagstr.like('%#char#%'),
+			                        m.Asset.tagstr.like('%#char')))
 			self.query = self.query.filter(expression)
 			return self
 

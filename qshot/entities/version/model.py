@@ -2,7 +2,7 @@
 
 import os
 import sqlalchemy
-from sqlalchemy import not_, or_, and_
+from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 import qshot
 from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq

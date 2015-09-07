@@ -313,7 +313,7 @@ def tag_hack(field, comparison, value):
 	x = '%'
 	if len(value)==1:
 		v = value[0]
-		return m.or_(field==v,
+		return m._or(field==v,
 		             field.like('%#{0}#%'.format(v)),
 		             field.like('%#{0}'.format(v)),
 		             field.like('{0}#%'.format(v)))
@@ -324,7 +324,7 @@ def tag_hack(field, comparison, value):
 			               field.like('%#{0}#%'.format(v)),
 			               field.like('%#{0}'.format(v)),
 			               field.like('{0}#%'.format(v))])
-	return m.or_(*clauses)
+	return m._or(*clauses)
 
 ##def clean_condition(conditions):
 ##	if not conditions:

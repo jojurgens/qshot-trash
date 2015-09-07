@@ -8,6 +8,7 @@ from qshot import ArgumentError, QueryError, FilterError, FindOneError
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
+from qshot.sql.model import _or, _not, _and
 import qshot.sql.helpers as _sqh
 import qshot.api.db as db
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -216,7 +217,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						if value is None:
 							print ValueError("None value; should use '$NULL'")
 						QUERY_ARGS['expressions'].append(
-					        m.or_(instrumented_attribute==None,
+					        _or(instrumented_attribute==None,
 					              instrumented_attribute==''))
 					else:
 						QUERY_ARGS['expressions'].append(

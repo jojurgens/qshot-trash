@@ -13,7 +13,7 @@ def error_checking(shotname=None):
 	take_query = m.Take.query(joinedload=['versions', 'shots'])\
                         .filter(m.Take.projectname=='solan2',
 	                            m.Take.seqname != 'q200.0',
-                                m.not_(m.Take.status.in_(['rdy','wtg',''])),
+                                m._not(m.Take.status.in_(['rdy','wtg',''])),
                                 m.Take.status != None)
 	if shotname:
 		take_query = take_query.filter(m.Take.code.like(shotname+'%'))
@@ -63,7 +63,7 @@ def auto_set_main_take(shotname=None):
 	take_query = m.Take.query(joinedload=['versions', 'shots'])\
                         .filter(m.Take.projectname=='solan2',
 	                            m.Take.seqname != 'q200.0',
-                                m.not_(m.Take.status.in_(['rdy','wtg',''])),
+                                m._not(m.Take.status.in_(['rdy','wtg',''])),
                                 m.Take.status != None)
 	if shotname:
 		take_query = take_query.filter(m.Take.code.like(shotname+'%'))

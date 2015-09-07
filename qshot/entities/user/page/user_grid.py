@@ -24,7 +24,7 @@ class Grid(qshot.gui.pages.entity_grid.Grid):
 						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
 				else:
 					clauses.append(m.User.name.like('%{0}%'.format(text)))
-				find.add_filter(m.or_(*clauses))
+				find.add_filter(m._or(*clauses))
 
 			if filters.get('active'):
 				find.add_filter(m.User.active==True)

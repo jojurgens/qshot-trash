@@ -1230,7 +1230,7 @@ class LinkedTasksTab(EntityTab):
 	def load(self, data):
 		# todo: move these queries to reader, and use new style fancyfind
 		self.__debug(self._WIDGETNAMEX)
-		from qshot.sql.model import Task, or_
+		from qshot.sql.model import Task, _or
 		from qshot.api.find import fancyfind
 
 ##		ids = [e['id'] for e in data]
@@ -1256,7 +1256,7 @@ class LinkedTasksTab(EntityTab):
 ##			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 ##
 ##			if asset_ids and shot_ids:
-##				records = Task.find(or_(Task.asset_id.in_(asset_ids),
+##				records = Task.find(_or(Task.asset_id.in_(asset_ids),
 ##								         Task.shot_id.in_(shot_ids)))
 ##			elif asset_ids:
 ##				records = Task.find(Task.asset_id.in_(asset_ids))
@@ -1295,7 +1295,7 @@ class LinkedTasksTab(EntityTab):
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = fancyfind('Task', or_(Task.asset_id.in_(asset_ids),
+				result = fancyfind('Task', _or(Task.asset_id.in_(asset_ids),
 				                               Task.shot_id.in_(shot_ids)))
 			elif asset_ids:
 				result = fancyfind('Task', Task.asset_id.in_(asset_ids))
