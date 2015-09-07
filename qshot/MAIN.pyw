@@ -27,15 +27,15 @@ import qshot.gui.main
 ##		handler.close()
 
 
-class SwallowStdOut:
-	def write(self, string):
-		pass
-	def close(self):
-		pass
-	def flush(self):
-		pass
-
 def main(no_chrome=True, dark=True):
+	class SwallowStdOut:
+		def write(self, string):
+			pass
+		def close(self):
+			pass
+		def flush(self):
+			pass
+
 	import qshot
 	#logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
 	logdir = r'S:\pipeline\qscripts\logs'
@@ -65,8 +65,8 @@ def main(no_chrome=True, dark=True):
 if __name__=='__main__':
 	if os.path.exists('C:/qvisten_pipeline/qshot/ENABLE_QSHOT_ERROR_REPORTING.txt'):
 		try:
-			sys.stdout = SwallowStdOut()
-			qshot.gui.main._run_with_rollbar()
+			rollbar = qshot.attach_rollbar()
+			qshot.gui.main.main()
 		except Exception as err:
 			print err
 			main()

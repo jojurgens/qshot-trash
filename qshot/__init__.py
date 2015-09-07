@@ -133,6 +133,47 @@ def swallow(func):
 	return wrapper
 
 
+def attach_rollbar():
+	global ROLLBAR
+	ROLLBAR = True
+	try:
+		environment = get_environment()
+		version = __detailed_version__
+		#if 'qshot-dev' in __file__:
+		#	version += ' dev'
+		version = '2.5_beta_2'
+		if 'c:/qvisten_pipeline/qshot/external' not in _sys.path:
+			_sys.path.append('c:/qvisten_pipeline/qshot/external')
+		import rollbar
+		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
+	except:
+		rollbar = None
+
+	def shitfuck(exctype, value, traceback):
+		print '-'*100
+		print 'FAIL'#, repr(err)
+		print exctype, value, traceback
+		#for x in traceback:
+		#	print x
+		print '-'*100
+		print rollbar.report_exc_info((exctype, value, traceback),
+		                              extra_data=environment)
+		print '-'*100
+
+	if rollbar:		
+		class SwallowStdOut:
+			def write(self, string):
+				pass
+			def close(self):
+				pass
+			def flush(self):
+				pass
+
+		_sys.stdout = SwallowStdOut()
+		_sys.excepthook = shitfuck
+	return rollbar
+
+
 def catch_errors(func):
 	def wrapper(*args, **kw):
 		if 'qshot-dev' in __file__:
