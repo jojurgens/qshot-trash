@@ -437,9 +437,11 @@ class Details(QtGui.QWidget):
 		self.current_entity = None
 		self.form.clear()
 
-	def reloadPanels(self, reloadGrid=False):
+	def reloadPanels(self, reloadGrid=False, caller=''):
+		caller += 'Details.reloadPanels >'
 		if reloadGrid and self.current_entity:
-			self.GRID.reload(select_rows=[self.current_entity['id']])
+			self.GRID.reload(select_rows=[self.current_entity['id']],
+			                 caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
@@ -1023,7 +1025,7 @@ class Form(_FormBase):
 		if UI3:
 			self.gui.shitScroll.hide()
 
-		self.shotGroup = details_widgets.ShotGroup(self)
+		self.shotGroup = details_widgets.ShotGroupController(self)
 
 
 		self.gui.button_create_take.clicked[bool].connect(self.create_take)

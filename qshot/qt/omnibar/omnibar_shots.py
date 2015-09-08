@@ -276,9 +276,16 @@ from qshot 	import Path
 import datetime
 class DataLoader(loader.LoaderThread):
 	"""Thread to populate the initial file list"""
-	def __init__(self, root='', mask=None, func=None, parent=None, additional_columns=None):
+
+	__debug = register_logger(_LOGNAME+'.DataLoader').debug
+
+	def __init__(self, root='', mask=None, func=None, parent=None,
+	             additional_columns=None, projectname=''):
 		super(DataLoader, self).__init__(func, parent)
+		self.__debug('init 1')
+
 		self._root = root
+		self._projectname = projectname
 		self._mask = mask
 		self._additional_columns = additional_columns or []
 
@@ -287,16 +294,18 @@ class DataLoader(loader.LoaderThread):
 		return len(self._root)
 
 	def run(self):
+		self.__debug('')
 		from qshot.sql.helpers import execute
 		if self._additional_columns:
 			shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
-				             "FROM Shot WHERE projectname='solan2' and retired=0 "
-				             "ORDER BY code") % (', '.join(self._additional_columns)),
+				             "FROM Shot WHERE projectname='%s' and retired=0 "
+				             "ORDER BY code") % (self._projectname,
+			                                     ', '.join(self._additional_columns)),
 			                scoped_session=True)
 		else:
 			shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
-		                     "FROM Shot WHERE projectname='solan2' and retired=0 "
-		                     "ORDER BY code"),
+		                     "FROM Shot WHERE projectname='%s' and retired=0 "
+		                     "ORDER BY code")  % self._projectname,
 		                    scoped_session=True)
 
 		for s in shots:

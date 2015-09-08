@@ -635,8 +635,22 @@ def setup_shot_completer(widget):
 import qshot.icons2 as qicons2
 from qshot.sql.helpers import execute
 
-class ShotGroup(object):
+class ShotGroupController(object): # ShotGroupController
+	"""
+	Hacky and deeply coupled manger of both the ShotGroup dialog and callbacks to main Shot Details form. 
+
+	``self.form`` is the Shot details panel
+
+	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup selected shot belongs to (if any) 
+	
+	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
+	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
+	"""
+	__debug = register_logger(_LOGNAME+'.ComboBox').debug
+	__debug2 = lambda *x: x
+
 	def __init__(self, form):
+		self.__debug2('init')
 		self.form = form
 		self.gui = form.gui
 		self.lineEdit = form.gui.shot_group
@@ -697,17 +711,17 @@ class ShotGroup(object):
 					                 'timeout': 800,
 					                 'underMouse':True})
 
-
-	def showDialog(self):
+	def showDialog(self):	
+		self.__debug('')
 		form = self.form
 		if self.dialog:
 			if self.dialog.isVisible():
 				return
 
 		import qshot.qt.omnibar.shot_widget as shotcol
-		if RELOAD: reload(shotcol)
-
-		self.dialog = shotcol.main(form.gui.widget, CHEAP_UGLY_HACK=form)
+		self.dialog = shotcol.main(form.gui.widget,
+		                           projectname = self.form.DADDY.projectname,
+		                           CHEAP_UGLY_HACK = form)
 	##	if form.DADDY.current_entity['shotgroup_id']:
 	##		self.dialog.controller.
 	####	                 preSelectCollection = form.DADDY.current_entity['shotgroup_id'],
@@ -721,13 +735,15 @@ class ShotGroup(object):
 
 	def _on_shot_added_to_collection(self):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
-		and details grid. This is clumsy - should just inject"""
+		and details grid. This is clumsy - should just inject"""	
+		self.__debug('')
 		form = self.form
-		form.DADDY.GRID.reload()
-		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
-			      if e['id'] == form.DADDY.current_entity['id']]
-		if entity:
-			form.DADDY.set_entity(entity[0], force=True)
+		form.DADDY.reloadPanels(reloadGrid=True)
+##		GRID.reload()
+####		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
+####			      if e['id'] == form.DADDY.current_entity['id']]
+##		if entity:
+##			form.DADDY.set_entity(entity[0], force=True)
 
 def AssetContextMenu(*args, **kwargs):
 	# circular import issue 2015-08-13 - Qshot 3.0 only

@@ -6,30 +6,40 @@ import qshot.qt.omnibar.omnibar_shots as omshots
 import qshot.qgrid.delegates
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
-		text = (u'<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
-		        u'{title} - {shotgroup_id}').format(**data._rowSourceData)
+		if 'qshot-dev' in __file__:
+			text = (u'<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
+			        u'{title} (group id: {shotgroup_id})').format(**data._rowSourceData)
+		else:
+			text = (u'<b style="font-size: 14px">{code}</b> - '
+			        '{cut_duration} f<br> {title}').format(**data._rowSourceData)
 		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
-class ShotGroupController(object):
-	def __init__(self, widget, CHEAP_UGLY_HACK):
+class ShotGroupDialogController(object):
+	__debug = register_logger(_LOGNAME+'.ShotGroupDialogController').debug
+
+	def __init__(self, widget, projectname, CHEAP_UGLY_HACK):
+		self.__debug('')
 		self.current_collection = None
 		self.widget = widget
 		self.CHEAP_UGLY_HACK = CHEAP_UGLY_HACK
 
-		self.widget.signal_create_collection.connect(self.__create_collection)
-		self.widget.signal_shot_selected.connect(self.add_shot)
-		self.widget.signal_find_coll_w_shot.connect(self.find_collection_w_shot)
-		self.widget.signal_collection_selected.connect(self.on_collection_selected)
-		self.widget.signal_remove_shot.connect(self.remove_shot)
-		self.widget.signal_shown.connect(self.after_gui_shown)
-		self.widget._signal_add_current_shot.connect(self.__add_current_shot)
+		self.widget.signal_create_collection.connect(  lambda *x: self.__create_collection(*x))
+		self.widget.signal_shot_selected.connect(      lambda *x: self.add_shot(*x))
+		self.widget.signal_find_coll_w_shot.connect(   lambda *x: self.find_collection_w_shot(*x))
+		self.widget.signal_collection_selected.connect(lambda *x: self.on_collection_selected(*x))
+		self.widget.signal_remove_shot.connect(        lambda *x: self.remove_shot(*x))
+		self.widget.signal_shown.connect(              lambda *x: self.after_gui_shown(*x))
+		self.widget._signal_add_current_shot.connect(  lambda *x: self.__add_current_shot(*x))
 
 
 	def after_gui_shown(self):
+		self.__debug('')
 		self.load_collections()
 ##		if self.widget.preSelectCollection:
 ##			self.select_collection(self.widget.preSelectCollection)
@@ -192,8 +202,9 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 	             #preSelectShot=''):
 	             ):
 		super(ShotGroupDialog, self).__init__(parent)
+		self.__debug('init')
 
-		self.controller = ShotGroupController(self, CHEAP_UGLY_HACK)
+		self.controller = ShotGroupDialogController(self, projectname, CHEAP_UGLY_HACK)
 		#self.preSelectCollection = preSelectCollection
 		#self.preSelectShot = preSelectShot
 		self.closeOnEscape = closeOnEscape
@@ -219,7 +230,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.f_search_placeholder.hide()
 ##		self.f_select_shot_placeholder.hide()
 
-		self.loader2 = omshots.DataLoader()
+		self.loader2 = omshots.DataLoader(projectname=projectname)
 		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2,
 		                                    autoClose=False, showSearchButton=True)
 		self.horizontalLayout_5.addWidget(self.f_select_shot)
@@ -305,8 +316,8 @@ def main(parent=None, standalone=False, projectname='', CHEAP_UGLY_HACK=None):
 		app.dark = True
 
 	gui = ShotGroupDialog(parent,
-	                           projectname=projectname,
-	                           CHEAP_UGLY_HACK=CHEAP_UGLY_HACK)
+	                      projectname=projectname,
+	                      CHEAP_UGLY_HACK=CHEAP_UGLY_HACK)
 ##	                           preSelectCollection=preSelectCollection)
 	if standalone:
 		import qshot.qt.darkscheme

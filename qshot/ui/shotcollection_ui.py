@@ -77,6 +77,18 @@ class Ui_Dialog(object):
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_4.addItem(spacerItem)
+		self.label = QtGui.QLabel(Dialog)
+		self.label.setEnabled(False)
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.horizontalLayout_4.addWidget(self.label)
+		self.spinBox = QtGui.QSpinBox(Dialog)
+		self.spinBox.setEnabled(False)
+		self.spinBox.setMaximumSize(QtCore.QSize(23, 16777215))
+		self.spinBox.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.spinBox.setObjectName(_fromUtf8("spinBox"))
+
+		self.horizontalLayout_4.addWidget(self.spinBox)
 		self.button_remove_shot = QtGui.QPushButton(Dialog)
 		self.button_remove_shot.setObjectName(_fromUtf8("button_remove_shot"))
 
@@ -99,6 +111,7 @@ class Ui_Dialog(object):
 		self.label_3.setText(QtGui.QApplication.translate("Dialog", "Add Shot", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_search_placeholder.setToolTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_search_placeholder.setStatusTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))
+		self.label.setText(QtGui.QApplication.translate("Dialog", "Group Id:", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_remove_shot.setText(QtGui.QApplication.translate("Dialog", " Remove Selected ", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.omnibar.omnibar_shots import ShotOmnibar
