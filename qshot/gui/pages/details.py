@@ -280,25 +280,6 @@ class Details(QtGui.QWidget):
 		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
 
 
-##	def _initial_grid_load(self):
-##		if not self.DADDY.ENTITY_LIST2:
-##			self.clear()
-##
-##		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
-##		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
-##		if selected_in_daddy_grid:
-##			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
-##		else:
-##			# select first row in main page; this will fire events so grid here is selected as well
-##			self.GRID._views.selectRows(0, blockSignals=False)
-##		"""
-##		self.window = QtGui.QMainWindow()
-##		self.window.setCentralWidget(self.gui.gridCombo)
-##		self.window.setWindowTitle(self.config_page['projectname'])
-##		self.window.show()
-##		"""
-
-
 	def showEvent(self, event):
 		super(Details, self).showEvent(event)
 		if UI2:
@@ -313,119 +294,29 @@ class Details(QtGui.QWidget):
 
 	def __load(): pass
 
-##	@property
-##	def current_entity(self):
-##		'''Returns *first* loaded entity'''
-##		if not self.initial_values:
-##			return None
-##		return self.initial_values[0]
-##		# 3983983838
 
-
-	def set_entity(self, entity, force=False):
-		if force:	
+	def load(self, entity, force=False):
+		self.__debug('DetailsTab.load')
+		if force:
 			force # debug breakpoint
 		if not force:
 			if self.current_entity and self.current_entity['id'] == entity['id']:
 				return
 			if UI2 and not self.gui.widget.isVisible():
-				return
-		self.__debug('SET ENTITY')
+				return # breakpoint 2015-09-08
+
 		self.current_entity = entity
-		#if self.__CURRENT_ENTITY == entity['id']:
-		#	return
-		#print 'set_entity', entity['code']
-		self.__critical('set_entity: '+entity['code'])
+		self.__critical('load entity in Shot Form: '+entity['code'])
 
-		# Todo: Some loads go directly to self.form.load, not through here
-		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self.setThumbnail(entity)
-			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-			                        self.gui.scrollArea,
-			                        self.get_preview_area_size())
-
-		#self._load_shot_grid([entity], 'set_entity', force=False)
 		self.form.load([entity])
+		self.showWebView(entity)
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
-
-	def show_webview(self, rows=None):
-		if UI2:
-			self.__debug('DetailsTab.show_webview')
-			rows = rows or self.initial_values
-			self.gui.webView.load(rows)
-	##		w = self.gui.webView.width()
-	##		h = self.gui.thumbSucker23.height()
-	##		self.gui.webView.resize(QtCore.QSize(w,h))
-	##		self.gui.webView.setMinimumHeight(h)
-	##		self.gui.webView.setMaximumHeight(h)
-	##		self.gui.thumbSucker23.hide()
-	##		self.gui.webView.setHtml('')
-	##		self.gui.webView.show()
-	##		QtGui.QApplication.processEvents()
-
-##	def _set_title(self, rows):
-##		#if self.multi_selected:self.gui.title_label.setText('%i Items selected'%len(rows))
-##		if hasattr(self, 'title_label'):
-##			name = rows[0].get('code', rows[0].get('name', 'lalala'))
-##			self.gui.title_label.setText(self.code)
-
-
-	def showThumbnail(self):
-		self.thumbController.show()
-##			self.__debug('DetailsTab.show_webview')
-##			#h = self.gui.webView.height()
-##			self.gui.webView.hide()
-##			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
-##			#                                           self.gui.webView.height()))
-##			#self.gui.thumbSucker23.setMinimumHeight(h)
-##			#if self.initial_values:
-##			#	self.setThumbnail(self.initial_values[0])
-##			#if hasattr(self.gui, 'thumbSucker23'):
-##			self.gui.thumbnailContainer.show()
-##			if hasattr(self.gui.thumbSucker23, 'initialShowHack'):
-##				self.gui.thumbSucker23.fitHeight()
-##			else:
-##				QtGui.QApplication.processEvents()
-##				self.gui.thumbSucker23.fitHeight()
-##
-##			self.gui.thumbSucker23.initialShowHack = True
-##	##		if self.initial_values:
-##	##			self.setThumbnail(self.initial_values[0])
-##	##		else:
-##	##			print 'no showThumbnail'
-##			self.gui.webView.setHtml('')
-
-
-
-	def setThumbnail(self, entity):
-		self.thumbController.setThumbnail(entity)
-##		if UI2:
-##			self.__debug('')
-##			entity = entity or self.current_entity
-##			#if hasattr(self.gui, 'thumbSucker'):
-##			if entity['_thumbnail']:
-##				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
-##				#                               entity['thumbnail']['filmstrip'])
-##				if entity['thumbnail'] in ('deferred',{},None):
-##					# this shouldnt happen here, thats a bug, sir
-##					import qshot.sql.base as sql
-##					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
-##
-##				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
-##					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-##					                                 entity['thumbnail']['filmstrip'],
-##					                                 entity['thumbnail'].get('movie'))
-##			else:
-##				self.gui.thumbSucker23.setSource(None,None,None)
-
-
-##	def load_shotgroup(self):
-##		if RELOAD: reload(scratch)
-##		scratch.Form__load_shotgroup(self)
+	def set_entity(self, entity, force=False):
+		self.load(entity, force)
 
 
 	def clear(self): # from messy home version. test this!
@@ -439,11 +330,12 @@ class Details(QtGui.QWidget):
 		self.current_entity = None
 		self.form.clear()
 
+
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
 		if reloadGrid and self.current_entity:
 			self.GRID.reload(select_rows=[self.current_entity['id']],
-			                 caller=caller)
+			                 _caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
@@ -452,9 +344,33 @@ class Details(QtGui.QWidget):
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
 
+	def showWebView(self, entity):
+		# Refresh gui (NO!) and kill busyCursor before loading webView.
+		# It feels faster
+		self.setCursor(Qt.ArrowCursor)
+
+		self.thumbController.showWebView(entity)
+		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+		                                  self.gui.scrollArea,
+		                                  self.get_preview_area_size())
+
+		if self.DADDY.config_global['playback']['quicktime']['auto_load']:
+			self.show_webview(sourcedata)
+		else:
+			self.showThumbnail() # always hide webview when loading new entity
+
+	def showThumbnail(self):
+		self.thumbController.show()
+
+	def show_webview(self, rows=None):
+		if UI2:
+			self.__debug('DetailsTab.show_webview')
+			rows = rows or self.initial_values
+			self.gui.webView.load(rows)
+
 	# --------------------------------------------------------------------------
 
-	def __set_values(): pass
+	def __load_grid(): pass
 
 	# load secondary grid with same as primary grid.
 	# this needs major refactor
@@ -493,9 +409,6 @@ class Details(QtGui.QWidget):
 				view.setAutoScroll(True)
 				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
 		"""
-##		if self.gui.tabWidget.currentIndex()==1:
-##			self.gui.tab_takes.load(sourcedata)
-##			return
 
 
 	def select_rows_like_daddy(self):
@@ -511,25 +424,11 @@ class Details(QtGui.QWidget):
 			except:
 				pass
 
-
+	def __signals_slots(): pass
 	def on_taskbox_something_changed(self, what, step, data):
 		self.__debug('')
 		if RELOAD: reload(details_scratch)
 		details_scratch.on_taskbox_something_changed(self, what, step, data)
-
-##	def _after_grid_selection_changed(self, view, rows):
-##		self.__debug('')
-##		if not rows:
-##			print '_after_grid_selection_changed called with no rows'
-##			return
-##		ent = rows[-1].sourcedata
-##		#if ent['id'] != self.gui.f_id
-##		self.set_entity(ent)
-##		self
-
-
-##	def _on_grid_selection_changed2(self, view, rows):
-##		pass
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		self.GRID.inject_column(colname, data)
@@ -548,26 +447,16 @@ class Details(QtGui.QWidget):
 			return
 		if RELOAD: reload(scratch)
 		scratch.save(self, widget, widget.objectName().replace('f_',''), value)
-##		if self.page_type=='Shot':
-##			changes = scratch.save_shot(self, values)
-##		else:
-##			changes = scratch.save(self, values)
-##		if changes:
-##			self._sig_detailpage_save_updates.emit(changes)
-##		self.set_dirty(False, 'save')
 
 
 	def _before_save(self, values):
 		return values
 
-
 	def _before_save_new(self, ENTITY):
 		return ENTITY
 
-
 	def _after_save(self, values, changed):
 		return changed
-
 
 	def _after_save_new(self, entities):
 		e = entities[0]
@@ -688,14 +577,6 @@ class _FormBase(object):
 
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
-		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
-		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
-
-		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
-			self.DADDY.show_webview(sourcedata)
-		else:
-			self.DADDY.showThumbnail() # always hide webview when loading new entity
-
 		self.DADDY.multi_selected = len(sourcedata)>1 # deprecate
 		self.DADDY.initial_values = sourcedata
 
@@ -708,8 +589,6 @@ class _FormBase(object):
 
 		value = rows[0][name]
 		multiple_values = False
-		# 98989
-		# 3938938
 
 		if isinstance(widget, basestring):
 			widget = getattr(self.gui, 'f_'+widget)
@@ -892,7 +771,6 @@ class _FormBase(object):
 	def check_for_unsaved_changes(self):
 		self.__debug('')
 		#self.__debug2('dirty: %s'%self.dirty)
-		#self.gui.dirty.hide()
 		if not AUTO_SAVE and self.dirty:
 			#projectss = ['project','projects'][
 			message = ('You have made changes to the previously selected item(s).\n'
@@ -939,12 +817,6 @@ class _FormBase(object):
 					help = '<b>%s</b>' %hotkey
 				elif not help:
 					continue
-
-	##			if name in self.pconfig.CONFIG and
-	##			try:
-	##				#print name, widget.statusTip()
-	##				text = widget.statusTip()
-	##				if text:
 				containerWidget = self.gui.widget
 				rect = widget.rect()
 				x = rect.x() + 5 + config.get('offset_x', 0)
@@ -956,8 +828,6 @@ class _FormBase(object):
 				popup.showMessage(help.replace('-','<br>'),
 					              timeout=600000, point=point)
 				self._popup_messages.append(popup)
-	##			except:
-	##				pass
 		else:
 			self._popup_messages_showing = False
 			for pop in self._popup_messages:
@@ -969,25 +839,8 @@ class Form(_FormBase):
 	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
-		# Note: Details.gui and Form.gui are the same (hacky)
-		#self.gui.button_copy_anm2.setVisible(False)
-##		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
-##			for thing in ('clear','same','reject','missing','copy'):
-##				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
-##			if COPY_SOLAN_DATA_BUTTON:
-##				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
-##			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
-##			self.gui.breakdown_clear.clicked[bool].connect(self.clearForm)
-##			self.gui.button_create_take.setVisible(False)
-##
-##			for thing in ('same','reject','missing'):
-##				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
-##				    lambda x, xx=thing: self._save_breakdown_status(xx))
-##
-##		else:
 		for thing in ('clear','same','reject','missing','copy'):
 			getattr(self.gui, 'breakdown_'+thing).setVisible(False)
-			#self.gui.button_create_take.setVisible(True)
 
 		self.gui.f_title.setFocus()
 		self.clear()
@@ -1028,7 +881,6 @@ class Form(_FormBase):
 			self.gui.shitScroll.hide()
 
 		self.shotGroup = details_widgets.ShotGroupController(self)
-
 
 		self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
@@ -1071,8 +923,6 @@ class Form(_FormBase):
 	def __events(): pass
 
 	def _on_take_edited(self, *x):
-		if CONFIG.reload_dragon:
-			reload(scr)#
 		scr.on_take_created(self, *x)
 
 
@@ -1238,31 +1088,26 @@ class Form(_FormBase):
 
 	def load(self, sourcedata):
 		super(Form, self).load(sourcedata)
-
-		# 393983897
-		## self.DADDY._set_title(sourcedata)
 		ent = sourcedata[0]
-		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
-			self.gui.label_length.show()
-			self.gui.label_length.setText(
-				'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
-		else:
-			self.gui.label_length.hide()
-
 		self.gui.f_id.setText(str(ent['id']))
+		self._set_framelength_label(sourcedata)
+
 		self._set_shortname_label(ent)
 
-		# Refresh gui and end busyCursor before loading webView.
-		# It feels faster
-		self.DADDY.setCursor(Qt.ArrowCursor)
-
-		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
-			self.DADDY.show_webview(sourcedata)
-		else:
-			self.DADDY.showThumbnail() # always hide webview when loading new entity
-
 		# dialogue radioButtons
-		dialogue = sourcedata[0]['has_dialogue']
+		self._set_dialogue_radioButtons(ent['has_dialogue'])
+
+		self.shotGroup.setText(sourcedata[0])
+		self.DADDY.setting_initial_values = None
+
+
+	def clear(self, save=False):
+		super(Form, self).clear(save)
+		self.gui.thumbSucker23._thumbnail = None
+		self.gui.thumbSucker23.repaint()
+		self.gui.webView.setHtml('')
+
+	def _set_dialogue_radioButtons(self, dialogue):
 		if dialogue is None:
 			self.gui.rb_dialogueUnknown.setChecked(True)
 		elif dialogue:
@@ -1270,9 +1115,13 @@ class Form(_FormBase):
 		else:
 			self.gui.rb_dialogueNo.setChecked(True)
 
-		self.shotGroup.setText(sourcedata[0])
-		self.DADDY.setting_initial_values = None
-
+	def _set_framelength_label(self, sourcedata):
+			if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
+				self.gui.label_length.show()
+				self.gui.label_length.setText(
+					'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
+			else:
+				self.gui.label_length.hide()
 
 	def _set_shortname_label(self, ent):
 		self.gui.f_shortname.setText(ent['shortname'])
@@ -1292,13 +1141,6 @@ class Form(_FormBase):
 			if rgb==(1,1,1):
 				rgb = COLORS[color][1]
 			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
-
-
-	def clear(self, save=False):
-		super(Form, self).clear(save)
-		self.gui.thumbSucker23._thumbnail = None
-		self.gui.thumbSucker23.repaint()
-		self.gui.webView.setHtml('')
 
 
 	def _set_breakdown_status_buttons(self, same, reject, missing):
