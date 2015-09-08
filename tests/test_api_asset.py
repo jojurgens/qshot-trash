@@ -73,6 +73,14 @@ class test_Api_Asset(unittest.TestCase):
 		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
 
+		c = AssetCache()
+		c.clear()
+		projectA_assets2 = c.get_assets_in_project(projectA.id)
+		projectB_assets2 = c.get_assets_in_project(projectB.id)
+
+		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
+		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
+
 
 def run():
 	run_test(test_Api_Asset)
