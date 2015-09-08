@@ -153,7 +153,7 @@ class ProjectCache(object):
 	_active_projects_with_tasks = None
 	_more_projects_hack = None
 	import qshot.api.project as __api_project
-	project_config = __api_project.ProjectConfig()
+	_project_config = None
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
@@ -173,6 +173,11 @@ class ProjectCache(object):
 ##		self.count('User')
 		TIMING_QUERY.append('Cached projects %s' % round(time.time()-tm, 3))
 
+	@property
+	def project_config(self):
+		if not self._project_config:
+			self.__class__._project_config = __api_project.ProjectConfig()
+		return self._project_config
 
 	def __getitem__(self, key):
 		return self.__dict__[key]

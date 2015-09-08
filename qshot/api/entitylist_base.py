@@ -4,6 +4,7 @@ import qshot as _qshot
 import qshot.api as _api_init
 import qshot.api.db as _db
 from qshot.api.find import find as _find
+from qshot.api.find import PROJECTCACHE
 import qshot.sql.helpers as _sqh
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
@@ -13,8 +14,6 @@ _api.RETURN_TYPE  = 2
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
 
-import qshot.api.cache as api_cache
-PROJECTCACHE = api_cache.ProjectCache()
 
 class _basebase(object):
 	@property

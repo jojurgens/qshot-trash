@@ -14,7 +14,14 @@ import qshot.api.db as db
 from sqlalchemy.sql.expression import _BinaryExpression
 
 import qshot.api.cache as api_cache
-PROJECTCACHE = api_cache.ProjectCache()
+
+_projectcache = None
+@property
+def PROJECTCACHE():
+	global _projectcache
+	if not _projectcache:
+		_projectcache = api_cache.ProjectCache()
+	return _projectcache
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
