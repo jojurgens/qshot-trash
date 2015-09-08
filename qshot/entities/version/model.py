@@ -155,8 +155,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	@classmethod
 	def find(cls, *filters, **kwargs):
 		import sqlalchemy.sql.expression
-		if not all([isinstance(f, sqlalchemy.sql.expression._BinaryExpression) for f in filters]):
-			raise TypeError('expected sqlalchemy sql expression')
+		if not all([isinstance(f, (sqlalchemy.sql.expression._BinaryExpression,
+		                           sqlalchemy.sql.elements.BooleanClauseList)) for f in filters]):
+			raise TypeError('Expected sqlalchemy _BinaryExpression or BooleanClauseList')
 		return super(Version, cls).find(*filters, **kwargs)
 
 
