@@ -323,6 +323,8 @@ class Details(QtGui.QWidget):
 
 
 	def set_entity(self, entity, force=False):
+		if force:	
+			force # debug breakpoint
 		if not force:
 			if self.current_entity and self.current_entity['id'] == entity['id']:
 				return

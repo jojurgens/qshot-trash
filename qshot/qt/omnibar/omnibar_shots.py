@@ -29,6 +29,9 @@ import fnmatch
 import qshot.qt.omnibar.constants as constants
 import qshot.qt.omnibar.loader as loader
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname('ShotGroup')
+
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
 	"""QItemDelegate to display items in the listview"""
 	pixmaps = {}
@@ -127,9 +130,13 @@ from qshot import Path
 
 class ShotOmnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
+	__debug = register_logger(_LOGNAME+'.ShotOmnibar').debug
+	__debug2 = lambda *x: x
+
 	def __init__(self, parent=None, loader=None, custom=None,
 	             showSearchButton=True, autoClose=False):
 		super(ShotOmnibar, self).__init__(parent)
+		self.__debug('init')
 
 		self._autoClose = autoClose
 		## -- locals
@@ -184,10 +191,12 @@ class ShotOmnibar(QtGui.QLineEdit):
 
 
 	def hideSearchIcon(self):
+		self.__debug2('')
 		self._label.hide()
 		self._label_hidden = True
 
 	def setupCompletion(self, loader):
+		self.__debug2('')
 		self._loader = loader
 
 		view = QtGui.QListView(self)
@@ -219,11 +228,13 @@ class ShotOmnibar(QtGui.QLineEdit):
 		self._loader.start()
 
 	def showEvent(self, event):
+		self.__debug2('')
 		self.setText('')
 		return super(ShotOmnibar, self).showEvent(event)
 
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
+		self.__debug('')
 		self.somethingSelected.emit(index.data(constants.LONG_NAME_ROLE))
 		if self._autoClose:
 			self.close()
@@ -238,10 +249,12 @@ class ShotOmnibar(QtGui.QLineEdit):
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
+		self.__debug('')
 		if self._autoClose and e.key() == QtCore.Qt.Key_Escape:
 			self.close()
 
 	def resizeEvent(self, e):
+		self.__debug2('')
 		super(ShotOmnibar, self).resizeEvent(e)
 		if not self._label_hidden:
 			try:
@@ -251,6 +264,7 @@ class ShotOmnibar(QtGui.QLineEdit):
 
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
+		self.__debug('')
 		self._proxy.setSourceModel(self._model)
 		if self._label:
 			self._label.deleteLater()

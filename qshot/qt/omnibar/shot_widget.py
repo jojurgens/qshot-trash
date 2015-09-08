@@ -51,7 +51,7 @@ class ShotGroupDialogController(object):
 
 
 	def __create_collection(self, *x):
-		print 'create_collection'
+		self.__debug('')
 		from qshot.api._base import resolve
 		if self.CHEAP_UGLY_HACK:
 			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
@@ -70,12 +70,15 @@ class ShotGroupDialogController(object):
 		self.load_collections(coll.extract())
 
 	def __add_current_shot(self, *x):
+		self.__debug('')
 		from qshot.api._base import resolve
 		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
 		#shot = resolve('Shot', shot)
 		self.add_shot(shot)
 
+
 	def remove_shot(self, *x):
+		self.__debug('')
 		from qshot.api._base import resolve
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
 		collection = api_sgroup.remove_shots(self.current_collection, shots)
@@ -86,6 +89,7 @@ class ShotGroupDialogController(object):
 
 
 	def add_shot(self, shot):
+		self.__debug('')
 		#print 'add_shot', x
 		if self.current_collection:
 			collection = self.current_collection
@@ -105,6 +109,7 @@ class ShotGroupDialogController(object):
 
 
 	def load_collections(self, slect_collection=None):
+		self.__debug('')
 		project_id = self.CHEAP_UGLY_HACK.DADDY.current_entity['project_id']
 		self.collections = execute(("SELECT id,code,name FROM Shotgroup "
 		                            "WHERE project_id='%i' AND retired = 0 "
@@ -128,6 +133,7 @@ class ShotGroupDialogController(object):
 
 
 	def select_collection(self, collection):
+		self.__debug('')
 		for i, c in enumerate(self.collections):
 			if c['id'] == collection['id']:
 				self.widget.combo_group.setCurrentIndex(i+1)
@@ -137,6 +143,7 @@ class ShotGroupDialogController(object):
 
 
 	def find_collection_w_shot(self, shot):
+		self.__debug(str(shot))
 		if not shot:
 			# qhsot hack
 			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
@@ -161,6 +168,8 @@ class ShotGroupDialogController(object):
 	def __load_shotlist(): pass
 
 	def on_collection_selected(self, num):
+		self.__debug(str(num))
+		self.widget.spinBox.setValue(num)
 		if num==0:
 			self.current_collection = None
 			self.signal_collection_selected.emit('')
@@ -193,6 +202,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 	_signal_add_current_shot     = QtCore.pyqtSignal()
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
+
+	__debug = register_logger(_LOGNAME+'.ShotGroupDialogController').debug
 
 	def __init__(self, parent,
 	             projectname='solan2',
@@ -282,6 +293,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 ##			self.combo_group.setMinimumHeight(comboSize.height())
 
 	def _add_grid(self):
+		self.__debug('')
 		columns = [
 		    FilmStripColumn(width=80),
 		    {
@@ -299,11 +311,13 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		                                              columnConfig = columns)
 
 	def showEvent(self, event):
+		self.__debug('showEvent > emit signal_shown')
 		super(ShotGroupDialog, self).showEvent(event)
 		self.signal_shown.emit()
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
+		self.__debug('')
 		if e.key() == QtCore.Qt.Key_Escape and self.closeOnEscape:
 			self.close()
 
