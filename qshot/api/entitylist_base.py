@@ -4,7 +4,7 @@ import qshot as _qshot
 import qshot.api as _api_init
 import qshot.api.db as _db
 from qshot.api.find import find as _find
-from qshot.api.find import PROJECTCACHE
+import qshot.api.cache as api_cache
 import qshot.sql.helpers as _sqh
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
@@ -22,6 +22,13 @@ class _basebase(object):
 	@property
 	def _schema(self):
 		return m.TABLES[self.entity_type].get_column_info()
+
+	_projectcache = None
+	@property
+	def projectcache(self):
+		if not self._projectcache:
+			self._projectcache = api_cache.ProjectCache()
+		return self._projectcache
 
 
 	def _fetch_other_side(self, link_type, return_class,
@@ -460,7 +467,7 @@ class EntityList(_List_BaseClass, _basebase):
 			for row in self._raw:
 				if 'project_id' in row:
 					if row['project_id']:
-						project = PROJECTCACHE.get(row['project_id'])
+						project = self.projectcache.get(row['project_id'])
 						row['project'] = project
 					else:
 						row['project'] = None

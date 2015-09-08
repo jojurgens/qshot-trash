@@ -12,16 +12,7 @@ from qshot.sql.model import _or, _not, _and
 import qshot.sql.helpers as _sqh
 import qshot.api.db as db
 from sqlalchemy.sql.expression import _BinaryExpression
-
 import qshot.api.cache as api_cache
-
-_projectcache = None
-@property
-def PROJECTCACHE():
-	global _projectcache
-	if not _projectcache:
-		_projectcache = api_cache.ProjectCache()
-	return _projectcache
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -172,7 +163,8 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	return fancyfilters, conditions, text_search
 
 def _inject_project_condition(project, conditions):
-	project = PROJECTCACHE.get(project)
+	projectcache = api_cache.ProjectCache()
+	project = projectcache.get(project)
 	if not project:
 		raise qshot.FilterError('project')
 	project_condition = {'operator': 'all', # this suuuucks - need dict for this too

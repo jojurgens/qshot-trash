@@ -152,7 +152,6 @@ class ProjectCache(object):
 	active_projects = None
 	_active_projects_with_tasks = None
 	_more_projects_hack = None
-	import qshot.api.project as __api_project
 	_project_config = None
 
 	def __init__(self):
@@ -176,7 +175,8 @@ class ProjectCache(object):
 	@property
 	def project_config(self):
 		if not self._project_config:
-			self.__class__._project_config = __api_project.ProjectConfig()
+			import qshot.api.project as api_project
+			self.__class__._project_config = api_project.ProjectConfig()
 		return self._project_config
 
 	def __getitem__(self, key):
@@ -184,8 +184,11 @@ class ProjectCache(object):
 
 	@classmethod
 	def _add_shit(cls, projects):
+		if not cls._project_config:
+			import qshot.api.project as api_project
+			cls._project_config = api_project.ProjectConfig()
 		for p in projects:
-			cnf = cls.project_config.projects
+			cnf = cls._project_config.projects
 			if not cnf:
 				print 'config empty 837e73'
 			p['config'] = cnf.get(p['code'], cnf.get('default',{}))
