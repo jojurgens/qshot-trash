@@ -308,15 +308,30 @@ class Details(QtGui.QWidget):
 		self.current_entity = entity
 		self.__critical('load entity in Shot Form: '+entity['code'])
 
+		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
+			self.setThumbnail(entity)
+			self.showThumbnail()
+			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+			                        self.gui.scrollArea,
+			                        self.get_preview_area_size())
 		self.form.load([entity])
-		self.showWebView(entity)
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
+	set_entity = load
 
-	def set_entity(self, entity, force=False):
-		self.load(entity, force)
+	def show_webview(self, rows=None):
+		if UI2:
+			self.__debug('DetailsTab.show_webview')
+			rows = rows or self.initial_values
+			self.gui.webView.load(rows)
+
+	def showThumbnail(self):
+		self.thumbController.show()
+
+	def setThumbnail(self, entity):
+		self.thumbController.setThumbnail(entity)
 
 
 	def clear(self): # from messy home version. test this!
@@ -344,29 +359,7 @@ class Details(QtGui.QWidget):
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emit_ALL_selectionChanged()
 
-	def showWebView(self, entity):
-		# Refresh gui (NO!) and kill busyCursor before loading webView.
-		# It feels faster
-		self.setCursor(Qt.ArrowCursor)
 
-		self.thumbController.showWebView(entity)
-		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-		                                  self.gui.scrollArea,
-		                                  self.get_preview_area_size())
-
-		if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-			self.show_webview(sourcedata)
-		else:
-			self.showThumbnail() # always hide webview when loading new entity
-
-	def showThumbnail(self):
-		self.thumbController.show()
-
-	def show_webview(self, rows=None):
-		if UI2:
-			self.__debug('DetailsTab.show_webview')
-			rows = rows or self.initial_values
-			self.gui.webView.load(rows)
 
 	# --------------------------------------------------------------------------
 
@@ -425,6 +418,7 @@ class Details(QtGui.QWidget):
 				pass
 
 	def __signals_slots(): pass
+
 	def on_taskbox_something_changed(self, what, step, data):
 		self.__debug('')
 		if RELOAD: reload(details_scratch)
@@ -577,6 +571,10 @@ class _FormBase(object):
 
 		scratch.setValue_assetBoxes(self, sourcedata[0].get('assets',[]))
 
+		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
+			self.DADDY.show_webview(sourcedata)
+		else:
+			self.DADDY.showThumbnail() # always hide webview when loading new entity
 		self.DADDY.multi_selected = len(sourcedata)>1 # deprecate
 		self.DADDY.initial_values = sourcedata
 
@@ -1100,6 +1098,14 @@ class Form(_FormBase):
 		self.shotGroup.setText(sourcedata[0])
 		self.DADDY.setting_initial_values = None
 
+		# Refresh gui and end busyCursor before loading webView.
+		# It feels faster
+		self.DADDY.setCursor(Qt.ArrowCursor)
+
+		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
+			self.DADDY.show_webview(sourcedata)
+		else:
+			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
 	def clear(self, save=False):
 		super(Form, self).clear(save)
@@ -1116,12 +1122,13 @@ class Form(_FormBase):
 			self.gui.rb_dialogueNo.setChecked(True)
 
 	def _set_framelength_label(self, sourcedata):
-			if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
-				self.gui.label_length.show()
-				self.gui.label_length.setText(
-					'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
-			else:
-				self.gui.label_length.hide()
+		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
+			self.gui.label_length.show()
+			self.gui.label_length.setText(
+				'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
+		else:
+			self.gui.label_length.hide()
+		self.DADDY.setting_initial_values = None
 
 	def _set_shortname_label(self, ent):
 		self.gui.f_shortname.setText(ent['shortname'])
