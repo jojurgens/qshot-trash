@@ -126,25 +126,21 @@ td.lightGreyBorder {
 	background-color: white;
 }
 
-
-#BANG_layer {
-    border: 1px grey;
-    margin-left:5px;
-    height:30px;
+.SINGLE_LINE {
+    border: 1px solid grey;
+	margin-left:5px;
+	height:30px;
     padding:5px;
-    font-size:12px;
+	font-size:12px;
     border-collapse: collapse;
     background-color: white
 }
 
-#BANG_props {
-    border: 1px solid grey;
-    margin-left:5px;
-    height:90px;
-    padding:5px;
-    font-size:12px;
-    border-collapse: collapse;
-    background-color: white;
+.BANG_layer {
+}
+
+.BANG_props {
+    height:80px;
 }
 
 #rig {
@@ -161,6 +157,7 @@ td.lightGreyBorder {
     border: 1px solid grey;
     margin-top: 5px;
     padding: 2px;
+	height: 25px;
     border-collapse: collapse;
     background-color: white;
 	text-align: left;
@@ -169,9 +166,9 @@ td.lightGreyBorder {
 
 #BANG_group {
     border: 1px solid grey;
-    margin-top:5px;
-    margin-left:5px;
-    padding:5px;
+    margin-top: 5px;
+    padding: 2px;
+	height: 25px;
     border-collapse: collapse;
     background-color: white;
 }
@@ -191,3 +188,7 @@ td.lightGreyBorder {
 }
 
 
+
+.BANG_layer {
+	
+}

@@ -57,40 +57,6 @@ ASS_SHORTNAMES[5086] = [i, 'Bruin',        'square',     '#AED7FF'] ; i += 1
 ASS_SHORTNAMES[5085] = [i, 'BearMother',   'square',     '#AED7FF'] ; i += 1
 
 
-def write(shots, outpath='', demo=False):
-	htmlfile = Path(Path(__file__).parent, 'shotcard.html')
-	html = htmlfile.read()
-
-	head, card = html.split('<!-- card start-->')
-	card = card.split('<!-- card end-->')[0]
-	#card = card.split('{puppets}')
-	#card = card[0] + '{puppets}' + card[1].split('<!--/puppets-->')[1]
-	cards = []
-
-	shotdata = extract_shotdata(shots)
-	for i, s in enumerate(shotdata):
-		if s['takes']:
-			for i in range(len(s['takes'])+1):
-				html = card
-
-				if s['shortname'].startswith('w') or s['shortname'].startswith('m'):
-					html = html.replace('({shortname_color})">',
-					                    '({shortname_color}); font-size:60px">')
-				cards.append(html.format(**s))
-		else:
-			cards.append(card.format(**s))
-
-		# page-break after every 3 cards when printing
-		if (i+1) % 3 == 0:
-			cards.append('<br><br><hr style="page-break-after:always;">')
-
-	html = head + '<br>'.join(cards) + '	</body>\n</html>'
-
-	if outpath:
-		Path(outpath).write(html)
-	return html
-
-
 def extract_shotdata(shots):
 	from qshot.sql.model import Shot, or_
 	dbshots = Shot.find(Shot.id.in_([s['id'] for s in shots]),
@@ -142,10 +108,11 @@ def do_shot(s):
 		s['code'] = s['code'][0:-3]+s['code'][-1]
 
 	#props = ['<div class=prop>%s</div>' % x['code'] for x in s['assets'] if 'prop' in x['type'].lower()]
-	props = ['<div id=prop>%s!</div>' % x['code']
+	props = ['<div id=prop>%s</div>' % (x['shortname'] or x['code'])
 	         for x in s['assets']  if 'prop' in x['type'].lower()]
 	sets =  [x for x in s['assets'] if x['type'].lower()=='set']
-	layers_to_shoot = s['sm_passes'].split('\n') if s['sm_passes'] else '&nbsp'
+	extra_layers = s['sm_passes'].split('\n') if s['sm_passes'] else ''
+
 
 	shot = {
         'code':        s['code'].replace('_',' '),
@@ -156,11 +123,11 @@ def do_shot(s):
 
         'puppets':     _puppets(s['assets']),
         'props':       ' '.join(props),
+        'props_fontsize':  [12,10][len(props)>8],
         'set':         sets[0]['code'] if sets else '&nbsp',
 
 	    'set_comments': s['sm_set'] or '&nbsp',
-        'take_lines':  '<br>'.join(takes),
-        'takes':       layers_to_shoot,
+        'extra_layers': extra_layers,
         'rig':         s['sm_rig'].replace('\n','<br>'),
         's':           s['shortname'] or '&nbsp',
         'shortname'    : s['shortname'],
@@ -187,7 +154,7 @@ def do_shot(s):
 		    'length':  'length',
 		    'puppets': 'puppets',
 		    'props':   'props_anim',
-		    'take_lines':'extra layers',
+		    'extra_layers':'extra layers',
 		    'takes':   s['takes'],
 		    'rig':     'rig',
 		    'set':     'set',
@@ -248,6 +215,44 @@ else:
 			return '&nbsp'
 		space = '\n                        	'
 		return space + space.join(entries)
+
+
+
+
+def write(shots, outpath='', demo=False):
+	htmlfile = Path(Path(__file__).parent, 'shotcard.html')
+	html = htmlfile.read()
+
+	head, card = html.split('<!-- card start-->')
+	card = card.split('<!-- card end-->')[0]
+	#card = card.split('{puppets}')
+	#card = card[0] + '{puppets}' + card[1].split('<!--/puppets-->')[1]
+	cards = []
+
+	shotdata = extract_shotdata(shots)
+	for i, s in enumerate(shotdata):
+		if s['extra_layers']:
+			for i in range(len(s['extra_layers'])+1):
+				s2 = s.copy()
+				s2['extra_layers'] = s['extra_layers'][:]
+				s2['extra_layers'].insert(0, 'anim')
+				html = card
+				s2['extra_layers'][i] = '<font color=blue><b>%s</b></font>' % s2['extra_layers'][i]
+				s2['extra_layers'] = ' * '.join(s2['extra_layers'])
+				cards.append(html.format(**s2))
+		else:
+			cards.append(card.format(**s))
+
+		# page-break after every 3 cards when printing
+		if (i+1) % 3 == 0:
+			cards.append('<br><br><hr style="page-break-after:always;">')
+
+	html = head + '<br>'.join(cards) + '	</body>\n</html>'
+
+	if outpath:
+		Path(outpath).write(html)
+	return html
+
 
 if __name__=='__main__':
 	write(None, Path(Path(__file__).parent, 'shotcard_out.html'), demo=False)

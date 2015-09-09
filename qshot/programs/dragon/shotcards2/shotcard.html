@@ -13,7 +13,8 @@
 	<body style="font-family: Arial, Verdana, sans-serif; background-color:white">
 		<!-- card start-->
 		<div style="border: 1px solid black; width:710px; margin-left:10px">
-			<!-- TITLE HEADER -->
+			
+			<!-- Name, title length HEADER TABLE -->
 			<table width="710" class=kuk >
 				<tr>
 					<td width="692" colspan=2>
@@ -37,6 +38,7 @@
 				</tr>
 			</table>
 			<!-- end header -->
+			
 			<!-- MAIN TABLE -->
 		  <table class=kuk width=710 style="table-layout:fixed;">
 				<tr>
@@ -59,7 +61,7 @@
 
 									<div id="BANG_props">{props}</div>
 									 printed -->
-                                  <div style="font-size:12px; height:120px; overflow: hidden">
+                                  <div style="font-size:{props_fontsize}px; height:120px; overflow: hidden">
                                      {props}
 								  </div></td>
 							</tr>
@@ -68,13 +70,13 @@
 					</td>
 					<td colspan=2>
 						<!-- LAYERS -->
-						<div id="BANG_layer">{take_lines}</div>
+						<div class="SINGLE_LINE BANG_layer">{extra_layers}</div>
 					</td>
 				</tr>
 				<tr>
 					<td>
 						<!-- PROPS -->
-						<div id="BANG_props">
+						<div class="SINGLE_LINE BANG_props">
 							{set_comments}</div>
 						<span></span>
 					</td>
