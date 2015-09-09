@@ -996,7 +996,7 @@ class Ui_Form(object):
 		font.setPointSize(9)
 		self.f_time_of_day.setFont(font)
 		self.f_time_of_day.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_time_of_day.setStyleSheet(_fromUtf8("font-size:9pt;"))
+		self.f_time_of_day.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);font-size:9pt;"))
 		self.f_time_of_day.setEditable(True)
 		self.f_time_of_day.setObjectName(_fromUtf8("f_time_of_day"))
 
@@ -1143,6 +1143,18 @@ class Ui_Form(object):
 		self.f_vfx_comp.setObjectName(_fromUtf8("f_vfx_comp"))
 
 		self.verticalLayout_29.addWidget(self.f_vfx_comp)
+		self.f_vfx_backdrop = QtGui.QCheckBox(self.box_post)
+		self.f_vfx_backdrop.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_backdrop.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.f_vfx_backdrop.setObjectName(_fromUtf8("f_vfx_backdrop"))
+
+		self.verticalLayout_29.addWidget(self.f_vfx_backdrop)
+		self.f_vfx_mattepainting = QtGui.QCheckBox(self.box_post)
+		self.f_vfx_mattepainting.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_mattepainting.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
+
+		self.verticalLayout_29.addWidget(self.f_vfx_mattepainting)
 		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_29.addItem(spacerItem15)
 		self.horizontalLayout_17.addLayout(self.verticalLayout_29)
@@ -1631,6 +1643,8 @@ class Ui_Form(object):
 		self.f_vfx_5k.setText(QtGui.QApplication.translate("Form", "5k", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_backdrop.setText(QtGui.QApplication.translate("Form", "Backdrop", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_mattepainting.setText(QtGui.QApplication.translate("Form", "Mattepaint", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(1, QtGui.QApplication.translate("Form", "Good Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(2, QtGui.QApplication.translate("Form", "Bad Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(3, QtGui.QApplication.translate("Form", "Ugly Painting", None, QtGui.QApplication.UnicodeUTF8))

@@ -96,6 +96,19 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="f_vfx_backdrop">
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">font-size: 8pt</string>
+         </property>
+         <property name="text">
+          <string>Backdrop</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -156,6 +169,19 @@
         <widget class="QCheckBox" name="f_vfx_5k">
          <property name="text">
           <string>5k</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="f_vfx_mattepainting">
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">font-size: 8pt</string>
+         </property>
+         <property name="text">
+          <string>Mattepaint</string>
          </property>
         </widget>
        </item>

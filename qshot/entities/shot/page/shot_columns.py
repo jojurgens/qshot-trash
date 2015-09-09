@@ -318,7 +318,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def add_sm_columns(self, SM, SOLAN2): #  sm_passes
 		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim '
 	                 'sm_rig sm_camera sm_moco sm_mattepaint '
-	                 'sm_vfx vfx_chromakey vfx_mattepainting vfx_setextension '
+	                 'sm_vfx vfx_chromakey vfx_mattepainting vfx_backdrop vfx_setextension '
 	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
 	                 'vfx_deflicker vfx_5k vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
