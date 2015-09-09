@@ -1,6 +1,7 @@
 """Exlusive collections of entities. Each entity can belong to ONE collection"""
-
+import qshot
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 import qshot.api._base as api
 from qshot.sql.helpers import print_query
 import qconfig.naming as qnaming
@@ -26,6 +27,15 @@ def create(first, *others):
 	return collection
 
 
+def get_name(id):
+	"""Returns the nam eof a single shotgroup"""
+	querystr =  ("SELECT id, code, name FROM Shotgroup "
+	             "WHERE retired=0 and id=%i") % id
+	collection = sqh.execute(querystr, scoped_session=True)
+	if collection:
+		return collection[0]['name']
+	else:
+		raise qshot.FindOneError(querystr)
 
 def find_one(shot, project=None, join_shots=True, join_versions=False, precommit=True):
 	from sqlalchemy.orm import joinedload

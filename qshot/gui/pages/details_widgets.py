@@ -295,7 +295,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		super(CompletionTextEdit, self).setText(text)
 		self.blockSignals(False)
 
-	def getValue(self):	
+	def getValue(self):
 		text = self.toPlainText()
 		self.__debug2(text)
 		return self.toPlainText()
@@ -676,14 +676,14 @@ def setup_shot_completer(widget):
 import qshot.icons2 as qicons2
 from qshot.sql.helpers import execute
 
-class ShotGroupController(object): # ShotGroupController
+class ShotGroupHackParty(object): # ShotGroupController
 	"""
-	Hacky and deeply coupled manger of both the ShotGroup dialog and callbacks to main Shot Details form. 
+	Hacky and deeply coupled manager of both the ShotGroup dialog and callbacks to main Shot Details form.
 
 	``self.form`` is the Shot details panel
 
-	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup selected shot belongs to (if any) 
-	
+	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup selected shot belongs to (if any)
+
 	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
 	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
 	"""
@@ -700,18 +700,26 @@ class ShotGroupController(object): # ShotGroupController
 		self.dialog = None
 
 	def setText(self, shot):
-		"""Set the text in the shotgroup field"""
+		"""Set the text in the shotgroup field. Fires an SQL query"""
 		# TODO 2015-09-08: Put this in a thread?
-		self.__debug(str(shot))
+		self.__debug('%s - shotgroup_id: %s' % (shot['code'],shot['shotgroup_id']))
 		if shot['shotgroup_id']:
-			collection = execute(
-		        ("SELECT id, code, name FROM Shotgroup "
-		         "WHERE retired=0 and id=%i") % shot['shotgroup_id'],
-		        scoped_session = True)
-			if collection:
-				self.lineEdit.setText(collection[0]['name'])
-				return
-		self.lineEdit.setText('')
+			import qshot.api.shotgroup
+			name = qshot.api.shotgroup.get_name(shot['shotgroup_id'])
+			if name:
+				self.lineEdit.setText(name)
+##			querystr =  ("SELECT id, code, name FROM Shotgroup "
+##			             "WHERE retired=0 and id=%i") % shot['shotgroup_id']
+##			self.__debug(querystr)
+##			collection = execute(querystr, scoped_session = True)
+##			if collection:
+##				self.__debug('shotgroup query result: %s' % collection[0]['name'])
+##				self.lineEdit.setText(collection[0]['name'])
+##				return
+		else:
+			self.lineEdit.setText('')
+
+
 
 	def loadGroupInGrid(self):
 		"""Loads members of current group in parent's shot grid"""
@@ -755,7 +763,7 @@ class ShotGroupController(object): # ShotGroupController
 					                 'timeout': 800,
 					                 'underMouse':True})
 
-	def showDialog(self):	
+	def showDialog(self):
 		self.__debug('')
 		form = self.form
 		if self.dialog:
@@ -779,7 +787,7 @@ class ShotGroupController(object): # ShotGroupController
 
 	def _on_shot_added_to_collection(self):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
-		and details grid. This is clumsy - should just inject"""	
+		and details grid. This is clumsy - should just inject"""
 		self.__debug('')
 		form = self.form
 		form.DADDY.reloadPanels(reloadGrid=True)
