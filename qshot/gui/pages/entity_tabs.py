@@ -336,7 +336,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# ShotCards
 		if page_type == 'Shot'\
-		   and  'solan' in self.config_page['projectname']:
+		   and  self.config_page['projectname'] in ('solan2','hakkebakke'):
 			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
 			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
@@ -1119,10 +1119,17 @@ class ShotCardTab(EntityTab):
 		self.toolbar.show()
 
 	def get_html(self, data, dark_background=True):
-		import qshot.programs.dragon.shotcards.shotcard as shotcard
+		import qshot.programs.dragon.shotcards.shotcard as shotcard_solan
+		import qshot.programs.dragon.shotcards2.shotcard as shotcard_hakke
+			
 		if 'qshot-dev' in __file__:
 			print 'reload shotcard'
-			reload(shotcard)
+			reload(shotcard_hakke)
+
+		if data[0]['projectname'] == 'solan2':
+			shotcard = shotcard_solan
+		else:
+			shotcard = shotcard_hakke
 		html = shotcard.write(data)
 
 		css_url = ('file:///' +  os.path.dirname(shotcard.__file__).replace('\\','/') +\
