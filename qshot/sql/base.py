@@ -639,8 +639,8 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-	# COLUMN PROPERTIES
-	sg = sq.Column(sq.Integer, unique=True)
+	# ShotGun id - not in use
+	# sg = sq.Column(sq.Integer, unique=True)
 
 
 	# TODO: EntityBase.__init__ not touched
