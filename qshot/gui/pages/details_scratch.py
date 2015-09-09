@@ -61,7 +61,7 @@ def _after_grid_selection_changed(self, view, rows):
 		except:
 			return # hack - ShotDetails not built yet
 		other_side_selection = [x.get('id')['value']
-		                         for x in self.tab_details.GRID.view().getSelectedItems()]
+		                         for x in self.tab_details.GRID.view2().getSelectedItems()]
 		same_selection = sorted(selection_ids) == sorted(other_side_selection)
 		if not same_selection:
 			self.tab_details.GRID.select_rows_by_id(selection_ids, emit_selection_changed=False)
@@ -303,7 +303,7 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 
 
 def wheelEvent(self, event):
-	LOG('')	
+	LOG('')
 	print 'wheelEvent', self.current_entity['code']
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]

@@ -208,6 +208,7 @@ class Grid(entity_grid_inject.GridInject):
 
 		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY,
 		                                called_from=called_from)
+		entity_dict = dict((e['code'],e) for e in entity_list) # debug
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
 			    'fetched %i {0}s'.format(entity_type.lower())
@@ -216,7 +217,6 @@ class Grid(entity_grid_inject.GridInject):
 
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
-		# 2.3 > 2.4
 		def instaLoadTasks():
 			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
 			if grouping and any([c.startswith('task') for c in grouping['columns']]):
@@ -436,7 +436,7 @@ class Grid(entity_grid_inject.GridInject):
 	                    emit_selection_changed=False, caller='?'):
 		self.__critical('%s._on_data_loaded() - %s entities; called from %s' \
 				        % (self.__class__.__name__, len(entitylist), caller))
-		self.view().setEnabled(True)
+		self.view2().setEnabled(True)
 
 		# debugarooni
 		if 'NoteWidget' in str(self.DADDY): # you dirty monkey # check 2.4
@@ -702,16 +702,16 @@ class Grid(entity_grid_inject.GridInject):
 			self.inject_update_records(colname, changed_records, highlight=highlight)
 		self._emit_layoutChanged()
 
-
 	def __qgrid(): pass
 
 	def _emit_layoutChanged(self):
 		self.__debug('')
 		self.model().layoutChanged.emit()
 
-
 	def views(self): return self.CONTROLLER.views
-	def view(self): return self.CONTROLLER.VIEW
+	def view(self):
+		print 'DEPRECATED: Grid.view()'
+		return self.CONTROLLER.VIEW
 	def data(self): return self.CONTROLLER.DATA
 	def model(self): return self.CONTROLLER.MODEL
 	def columns(self): return self.CONTROLLER.COLUMNS

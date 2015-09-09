@@ -7,6 +7,7 @@ import qshot.qgrid.delegates
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
+import qshot.config as CONFIG
 _LOGNAME = get_logname(__file__)
 
 class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
@@ -169,7 +170,6 @@ class ShotGroupDialogController(object):
 
 	def on_collection_selected(self, num):
 		self.__debug(str(num))
-		self.widget.spinBox.setValue(num)
 		if num==0:
 			self.current_collection = None
 			self.signal_collection_selected.emit('')
@@ -183,7 +183,7 @@ class ShotGroupDialogController(object):
 
 			self.widget.grid.updateView(shots)
 
-		print 'on_collection_selected', num, self.current_collection
+		self.widget.spinBox.setValue(self.current_collection['id'])
 
 
 
@@ -275,6 +275,12 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		#self.combo_group.view().setMinimumWidth(333)
 		self.combo_group.view().setSizePolicy(
 		    QtGui.QSizePolicy.MinimumExpanding, QtGui.QSizePolicy.MinimumExpanding)
+
+		for k,v in self.__dict__.items():
+			if isinstance(v, QtGui.QWidget):
+				CONFIG._set_tooltip(v, 'shot_widget/'+k)
+		CONFIG._set_tooltip(self, 'shot_widget.ShotGroupDialog')
+
 		#self.combo_group.view().setHorizontalPolicy(Qt.QSizePolicy.MinimumExpanding)
 
 ##	def set_minimum_combo_size(self, *x):

@@ -208,6 +208,7 @@ class GridInject(object):
 		  * Shot.version_latest
 		  * Task.version_latest
 		  * Shot.assets
+		  * Note open/close
 		  tasks
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
