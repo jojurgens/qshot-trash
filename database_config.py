@@ -4,7 +4,7 @@ import os, sys, socket
 # MySQL
 mysql_db = 'qshot'
 mysql_test_database = False
-TEST_DB = False
+TEST_DB = 1
 TEST_CARL = False
 
 if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
