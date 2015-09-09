@@ -14,27 +14,29 @@ SHOT_COLORS = {
         'fuchsia': [(201, 137, 255), (172,32,207)]
         }
 
+[5102, 5103, 5104, 5105, 5107, 5108, 5109, 5110, 5111, 5501, 5113, 5114, 5559, 5115, 5502, 5112, 5500]
+
+
 SET_COLORS = {
-	'Flaaklypa Tidende int.': '#B3CFFF',
-	'Forest modules':         '#9AFF9A',
-	'Flaaklypa Town ext.':    '#8FF   ',
-	'Cabin_gorge':            '#FFE4C4',
-	'Slidre Town':            '#FFA4A4',
-	'Frozen Lake':            '#FFFACD',
-	'Reodor House int.':      '#FFD700',
-	'Reodor Camp1':           '#ADD8E6',
-	'Reodor Camp2':           '#40E0D0',
-	'Cave':                   '#66CDAA',
-	'Reodor House ext.':      '#F0E68C',
-	'Forest Kleppvold Camp1': '#FFE1FF',
-	'Frozen Riverbed':        '#DEB887',
-	'Farm Ruin ext':          '#FFC125',
-	'Forest Kleppvold Camp2': '#FFC1C1',
-	'Flaaklypa extension':    '#FFFACD',
-	'Mountaintop':            '#E0EEEE',
-	'Hillside':               '#FFAEB9',
-	'Cabin int':              '#7FFFD4',
+    5102: ["Bakery ext"             ,'#B3CFFF'],
+    5103: ["BakeryStore int"        ,'#9AFF9A'],
+    5104: ["BakeryWorkshop int"     ,'#8FF   '],
+    5105: ["BearHouse ext"          ,'#FFE4C4'],
+    5107: ["Farm ext"               ,'#FFA4A4'],
+    5108: ["FarmStorehouse int"     ,'#FFFACD'],
+    5109: ["FarmWall int"           ,'#FFD700'],
+    5110: ["ForestBushes"           ,'#ADD8E6'],
+    5111: ["ForestTransport"        ,'#40E0D0'],
+    5501: ["MarvinLair"             ,'#66CDAA'],
+    5113: ["MortenHouse ext"        ,'#F0E68C'],
+    5114: ["MortenHouse int"        ,'#FFE1FF'],
+    5559: ["oversized corner"       ,'#DEB887'],
+    5115: ["SquirrelHouse ext"      ,'#FFC125'],
+    5502: ["SqurrelInt"             ,'#FFC1C1'],
+    5112: ["Tree"                   ,'#FFFACD'],
+    5500: ["TreeStump"              ,'#E0EEEE']
 }
+
 
 from qshot.lib.dicts import odict
 ASS_SHORTNAMES = odict()
@@ -83,7 +85,7 @@ def write(shots, outpath='', demo=False):
 			cards.append('<br><br><hr style="page-break-after:always;">')
 
 	html = head + '<br>'.join(cards) + '	</body>\n</html>'
-	    
+
 	if outpath:
 		Path(outpath).write(html)
 	return html
@@ -133,37 +135,50 @@ def do_shot(s):
 	if shortname_color:
 		shortname_color = '%i,%i,%i' % shortname_color[1]
 
-	for k in 'title sm_prop_anim location shortname time_of_day sm_moco sm_rig'.split(' '):
+	for k in 'title shortname time_of_day sm_moco sm_rig'.split(' '):
 		if not s[k]:
 			s[k] = ''
 	if not s['code'][-1].isdigit():
 		s['code'] = s['code'][0:-3]+s['code'][-1]
-	
+
+	#props = ['<div class=prop>%s</div>' % x['code'] for x in s['assets'] if 'prop' in x['type'].lower()]
+	props = ['<div id=prop>%s!</div>' % x['code']
+	         for x in s['assets']  if 'prop' in x['type'].lower()]
+	sets =  [x for x in s['assets'] if x['type'].lower()=='set']
+	layers_to_shoot = s['sm_passes'].split('\n') if s['sm_passes'] else '&nbsp'
+
 	shot = {
-        'code':    s['code'].replace('_',' '),
-        'title':   s['title'],
-        'length':  length,
-        'puppets': _puppets(s['assets']),
-        'props':   s['sm_prop_anim'],
-        'take_lines':'<br>'.join(takes),
-        'takes':   s['takes'],
-        'rig':     s['sm_rig'].replace('\n','<br>'),
-        'set':     s['location'] or '&nbsp',
-        's':       s['shortname'] or '&nbsp',
-        'shortname': s['shortname'],
-        'tod':     s['time_of_day'] or '&nbsp',
-        'moco':    s['sm_moco'] or '&nbsp',
-        'dl': ('','Dlg')[has_dialogue],
-        'fx': ('','Vfx')[has_vfx],
-        'group':   '&nbsp',#s['shotgroup_name'],
+        'code':        s['code'].replace('_',' '),
+        'title':       s['title'],
+        'printed':     datetime.datetime.now().strftime('%b %d'),
+        'length':      length,
+        'thumbnail':   thumb,
 
-        'thumbnail': thumb,
-        'printed':  datetime.datetime.now().strftime('%b %d'),
+        'puppets':     _puppets(s['assets']),
+        'props':       ' '.join(props),
+        'set':         sets[0]['code'] if sets else '&nbsp',
 
-        'set_color': SET_COLORS.get(s['location'], ''),
+	    'set_comments': s['sm_set'] or '&nbsp',
+        'take_lines':  '<br>'.join(takes),
+        'takes':       layers_to_shoot,
+        'rig':         s['sm_rig'].replace('\n','<br>'),
+        's':           s['shortname'] or '&nbsp',
+        'shortname'    : s['shortname'],
+        'tod':         s['time_of_day'] or '&nbsp',
+        'moco':        s['sm_moco'] or '&nbsp',
+        'dl':          ('','Dlg')[has_dialogue],
+        'fx':          ('','Vfx')[has_vfx],
+        'group':      '&nbsp',#s['shotgroup_name'],
+
+
+        #'set_color': SET_COLORS.get(s['location'], ''),
         'shortname_color': shortname_color,
         'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
     }
+	if sets and SET_COLORS.get(sets[0]['id']):
+		shot['set_color'] = SET_COLORS[sets[0]['id']][1]
+	else:
+		shot['set_color'] = ''
 
 	if s['code'] == 'q001.0_s001.0':
 		shot = {
@@ -183,12 +198,13 @@ def do_shot(s):
 		    'dl': 'dialogue',
 		    'fx': 'Vfx',
 		    'group':   'same as',#s['shotgroup_name'],
-	
+		    'set_comments': 'set_comments',
+
 		    'thumbnail': thumb,
 		    'printed':  datetime.datetime.now().strftime('%b %d'),
-	
-		    'set_color': SET_COLORS.get(s['location'], ''),
-		    'shortname_color': shortname_color,
+
+		    'set_color': '',
+		    'shortname_color': '',
 		    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
 		}
 
@@ -216,7 +232,7 @@ if PUPPET_SHAPES:
 				                % (shape, color, ass['shortname'])))
 			else:
 				#entries.append((555, '<div id="others">%s</div>' % ass['shortname']))
-				entries.append((555, ass['shortname']))
+				entries.append((555, ass['shortname'] or ass['code']))
 		entries = [e[1] for e in sorted(entries)]
 		return ' '.join(entries)
 else:

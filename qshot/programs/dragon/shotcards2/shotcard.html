@@ -6,7 +6,7 @@
 		<link href="shotcard.css" rel="stylesheet" type="text/css" />
 		<!--
 			<style>
-			
+
 			</style>
 			-->
 	</head>
@@ -36,7 +36,7 @@
 					</td>
 				</tr>
 			</table>
-			<!-- end header --> 
+			<!-- end header -->
 			<!-- MAIN TABLE -->
 		  <table class=kuk width=710 style="table-layout:fixed;">
 				<tr>
@@ -55,14 +55,13 @@
 									width="222" height="124"></td>
 								<!-- printed/shortname -->
 								<td width="137">
-									<!-- 
-									
+									<!--
+
 									<div id="BANG_props">{props}</div>
-									 printed --> 
-                                  <div style="font-size:11px; height:120px; overflow: hidden">
-                                     
-                                     {props} wheelbarrow, racewagon, cheese wheel, cheeseHarness_solan wheelbarrow, racewagon, cheese wheel, cheeseHarness_solan
-                                     </div></td>
+									 printed -->
+                                  <div style="font-size:12px; height:120px; overflow: hidden">
+                                     {props}
+								  </div></td>
 							</tr>
 						</table>
 						<!-- END Thumbnail/shortname table -->
@@ -75,7 +74,8 @@
 				<tr>
 					<td>
 						<!-- PROPS -->
-						<div id="BANG_props">{props}</div>
+						<div id="BANG_props">
+							{set_comments}</div>
 						<span></span>
 					</td>
 					<td width="135">
@@ -96,11 +96,11 @@
 				<tr >
 					<td width="210" height="32" id="td_bottomRow">
 						<!-- SET -->
-						<div id="div_bottomRow" style="background-color:{set_color}"> <b> {set}</b> </div>
+						<div id=div_bottomRow style="background-color:{set_color}"> <b> {set}</b> </div>
 					</td>
 					<td width="165" id="td_bottomRow" style="padding:0px">
 						<!-- dialogue vfx tod-->
-						<div id="div_bottomRow" style="padding:0px">
+						<div id=div_bottomRow style="height:18px; overflow:hidden;">
 							<table style="table-layout:fixed; font-size:14px; padding:0px" border=0>
 								<tr>
 									<td width=28px style="padding:1px; color:green;"><b>{dl}</b></td>
@@ -112,18 +112,19 @@
 							</table>
 					  </div>
 				  </td>
-					<td width="236"  id="td_bottomRow">
-						<!-- CAMERA MOVE -->
-						<div id="div_bottomRow" style="background-color: {moco_color}">
-							<b> {moco}</b> <!--style="background-color: {set_color}"--> 
+					<td width="236" id="td_bottomRow">
+						<!-- CAMERA MOVE
+						why won't the stupid style sheet work for this -->
+						<div id=div_bottomRow style="background-color: {moco_color}; height:18px; overflow:hidden;">
+							<b> {moco}</b> <!--style="background-color: {set_color}"-->
 						</div>
 					</td>
 					<td width="145"  id="td_bottomRow">
-						<div id="div_bottomRow">&nbsp</div>
+						<div id=div_bottomRow style="height:18px; overflow:hidden;"></div>
 					</td>
 			</table>
 		</div>
-		<!-- card end--> 
+		<!-- card end-->
 		<br />
 		<br />
 		<br />
