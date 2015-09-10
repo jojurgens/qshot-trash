@@ -229,7 +229,9 @@ class QuerySet(object):
 			for cond in conditions['conditions']:
 				# hack bang bang
 				if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
-					self.query = query_condition.goddamn_relational_hack(self.query,  cond['conditions'][0])
+					self.query = query_condition.relational_clause(entity_type,
+					                                               self.query,
+					                                               cond['conditions'][0])
 					print cond['conditions'][0]
 					cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
 			self.query = self.query.filter(self.do_condition(self.table,

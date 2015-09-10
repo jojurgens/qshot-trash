@@ -3,6 +3,7 @@
 from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
 import qshot.sql.model as m
+from qshot.sql.helpers import print_query as _print_query
 from qshot import FilterError
 
 
@@ -229,12 +230,19 @@ def tag_hack(field, comparison, value):
 
 
 
-def link_filter_baby_2015(entity_type, shot_query, task_filters):
-	#_LOG.debug(h.unicode_hack(task_filters))
-	from sqlalchemy.orm import aliased
+def relational_clause(entity_type, shot_query, condition):
+	#from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type] # qshot.sql.model.Shot
 
-	# this code is godamn hard to undersytand, and it doesnt really work, haha
+	asset_ids = [x['id'] for x in condition[2]]
+	shot_query2 = shot_query.join(m.Asset, m.Shot.assets)\
+	                        .filter(m.Asset.id.in_(asset_ids))
+	print 'ASSET JOIN', ('-'*70)
+	_print_query(shot_query2)
+	print '-'*80
+	return shot_query2
+
+	# this code is godamn hard to understand
 	none_user_clauses = []
 	MULTI_ALIAS = True
 	if MULTI_ALIAS: # huh?
