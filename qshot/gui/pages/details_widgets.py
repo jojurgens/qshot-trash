@@ -773,16 +773,16 @@ class ShotGroupHackParty(object): # ShotGroupController
 		import qshot.qt.omnibar.shot_widget as shotcol
 		self.dialog = shotcol.main(form.gui.widget,
 		                           projectname = self.form.DADDY.projectname,
-		                           CHEAP_UGLY_HACK = form)
+		                           detailsFormCheapHack = form)
 	##	if form.DADDY.current_entity['shotgroup_id']:
 	##		self.dialog.controller.
 	####	                 preSelectCollection = form.DADDY.current_entity['shotgroup_id'],
 	####	                 preSelectShot = form.DADDY.current_entity['code'])
 	##	#self.dialog.
-		self.dialog.signal_shot_added_to_collection.connect(
+		self.dialog.signal_entity_added.connect(
 	        lambda: self._on_shot_added_to_collection())
 
-		self.dialog.signal_shot_removed.connect(
+		self.dialog.signal_entity_removed.connect(
 	        lambda: self._on_shot_added_to_collection())
 
 	def _on_shot_added_to_collection(self):

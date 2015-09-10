@@ -582,7 +582,9 @@ class _FormBase(object):
 		            '_dialogueUnknown','sm_breakdown_status',
 		            'sm_puppet', 'sm_prop_anim', 'location'):
 			return
-
+		if name not in rows[0]:
+			print 'set_widget_value error:', name
+			return
 		value = rows[0][name]
 		multiple_values = False
 

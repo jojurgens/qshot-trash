@@ -21,44 +21,46 @@ class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
 			        '{cut_duration} f<br> {title}').format(**data._rowSourceData)
 		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
+
 class ShotGroupDialogController(object):
 	__debug = register_logger(_LOGNAME+'.ShotGroupDialogController').debug
 
-	def __init__(self, widget, projectname, CHEAP_UGLY_HACK):
+	def __init__(self, widget, projectname, detailsFormCheapHack):
 		self.__debug('')
-		self.current_collection = None
+		self.currentGroup = None
 		self.widget = widget
-		self.CHEAP_UGLY_HACK = CHEAP_UGLY_HACK
+		self.detailsFormCheapHack = detailsFormCheapHack
 
-		self.widget.signal_create_collection.connect(  lambda *x: self.__create_collection(*x))
-		self.widget.signal_shot_selected.connect(      lambda *x: self.add_shot(*x))
-		self.widget.signal_find_coll_w_shot.connect(   lambda *x: self.find_collection_w_shot(*x))
-		self.widget.signal_collection_selected.connect(lambda *x: self.on_collection_selected(*x))
-		self.widget.signal_remove_shot.connect(        lambda *x: self.remove_shot(*x))
-		self.widget.signal_shown.connect(              lambda *x: self.after_gui_shown(*x))
-		self.widget._signal_add_current_shot.connect(  lambda *x: self.__add_current_shot(*x))
+		# signal_createCollection - Emitted by ShotGroupDialog.button_create; calls self.createCollection()
+		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
+
+		self.widget.signal_entity_selected.connect(       lambda *x: self.addEntity(*x))
+		self.widget.signal_find_group_w_entity.connect(lambda *x: self.findGroupWithEntity(*x))
+		self.widget.signal_collection_selected.connect(   lambda *x: self._onGroupSelected(*x))
+		self.widget.signal_remove_entity.connect(         lambda *x: self._removeEntity(*x))
+		self.widget.signal_gui_show.connect(              lambda *x: self._afterGuiShow(*x))
+		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
 
 
-	def after_gui_shown(self):
+	def _afterGuiShow(self):
+		"""Signalled by ShotGroupDialog.showEvent; fills the combo"""
 		self.__debug('')
-		self.load_collections()
+		self._fillCombo()
 ##		if self.widget.preSelectCollection:
-##			self.select_collection(self.widget.preSelectCollection)
+##			self.selectGroup(self.widget.preSelectCollection)
 ##		#if self.widget.preSelectShot:
-##			self.select_collection(self.widget.preSelectCollection)
-##
+##			self.selectGroup(self.widget.preSelectCollection)
 ##		#if not isinstance(collection_id, (int,long)):
 ##		#	raise TypeError('collection_id')
 
 
-	def __create_collection(self, *x):
+	def createCollection(self, *x):
+		"""Called through ``signal_createCollection``, which is emitted by
+		``ShotGroupDialog.button_create.clicked``"""
 		self.__debug('')
 		from qshot.api._base import resolve
-		if self.CHEAP_UGLY_HACK:
-			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
-		else:
-			shot = {'projectname': 'solan2', 'project_id': 409}
-		#project = resolve('Shot', shot)
+		shot = self.detailsFormCheapHack.DADDY.current_entity
+
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup(code='[Empty Group]',# % (shot.projectname, shot.code),
 		                       name = '[Empty Group]',
@@ -68,33 +70,65 @@ class ShotGroupDialogController(object):
 		                       )
 		coll.add_to_session()
 		coll.commit()
-		self.load_collections(coll.extract())
+		self._fillCombo(coll.extract())
 
-	def __add_current_shot(self, *x):
+
+	def _fillCombo(self, selectGroup=None):
+		"""Fills the combo - called by createCollection(), _removeEntity(), addEntity()
+		findGroupWithEntity() - maybe use """
 		self.__debug('')
-		from qshot.api._base import resolve
-		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
-		#shot = resolve('Shot', shot)
-		self.add_shot(shot)
+		project_id = self.detailsFormCheapHack.DADDY.current_entity['project_id']
+		self.collections = _find_entitygroup('Shot', project_id)
+		combo = self.widget.combo_group
+		combo.blockSignals(True)
+		combo.clear()
+		combo.addItem('')
+		#slect_num = None
+		for i, c in enumerate(self.collections):
+			combo.addItem(c['name'])
+			#if selectGroup and c['id'] == selectGroup['id']:
+			#	slect_num = i
+		combo.blockSignals(False)
+		if selectGroup:
+			self.selectGroup(selectGroup)
 
 
-	def remove_shot(self, *x):
+	def selectGroup(self, group, blockSignals=False):
 		self.__debug('')
-		from qshot.api._base import resolve
-		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
-		collection = api_sgroup.remove_shots(self.current_collection, shots)
-		self.widget.signal_shot_removed.emit()
+		index = 0
+		for i, c in enumerate(self.collections):
+			if c['id'] == group['id']:
+				index = i+1
+				break
 
-		self.widget.signal_collection_name_changed.emit(collection.name)
-		self.load_collections(collection)
+		self.widget.combo_group.setCurrentIndex(index)
+##		if not blockSignals:
+##			self._onGroupSelected(index)
 
 
-	def add_shot(self, shot):
+	def _onGroupSelected(self, num):
+		self.__debug(str(num))
+		if num==0:
+			self.currentGroup = None
+			self.signal_collection_selected.emit('')
+		else:
+			self.currentGroup = self.collections[num-1]
+
+			from qshot.sql.model import Shotgroup
+			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
+			shots = [s.extract() for s in coll.shots]
+			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
+			self.widget.grid.updateView(shots)
+
+		self.widget.spinBox.setValue(self.currentGroup['id'])
+
+
+	def addEntity(self, shot):
 		self.__debug('')
-		#print 'add_shot', x
-		if self.current_collection:
-			collection = self.current_collection
-			api_sgroup.add_shot(self.current_collection, shot)
+		#print 'addEntity', x
+		if self.currentGroup:
+			collection = self.currentGroup
+			api_sgroup.add_entity(self.currentGroup, shot)
 		else:
 			#shots_current_collection
 			QtGui.QMessageBox.information(self.widget,
@@ -105,49 +139,34 @@ class ShotGroupDialogController(object):
 			#collection = api_sgroup.create(shot)
 
 		self.widget.signal_collection_name_changed.emit(collection['name'])
-		self.load_collections(collection)
-		self.widget.signal_shot_added_to_collection.emit(collection, shot)
+		self._fillCombo(collection)
+		self.widget.signal_entity_added.emit(collection, shot)
 
 
-	def load_collections(self, slect_collection=None):
+	def _addCurrentEntity(self, *x):
 		self.__debug('')
-		project_id = self.CHEAP_UGLY_HACK.DADDY.current_entity['project_id']
-		self.collections = execute(("SELECT id,code,name FROM Shotgroup "
-		                            "WHERE project_id='%i' AND retired = 0 "
-		                            "ORDER BY name")%project_id,
-		                           scoped_session=True,
-		                           inject = [['entity_type', 'Shotgroup']])
-		combo = self.widget.combo_group
-		combo.blockSignals(True)
-		combo.clear()
-		combo.addItem('')
-		#slect_num = None
-		for i, c in enumerate(self.collections):
-			combo.addItem(c['name'])
-			#if slect_collection and c['id'] == slect_collection['id']:
-			#	slect_num = i
-		combo.blockSignals(False)
-		if slect_collection:
-			self.select_collection(slect_collection)
-
-		#self.widget.set_minimum_combo_size()
+		#from qshot.api._base import resolve
+		shot = self.detailsFormCheapHack.DADDY.current_entity
+		#shot = resolve('Shot', shot)
+		self.addEntity(shot)
 
 
-	def select_collection(self, collection):
+	def _removeEntity(self, *x):
 		self.__debug('')
-		for i, c in enumerate(self.collections):
-			if c['id'] == collection['id']:
-				self.widget.combo_group.setCurrentIndex(i+1)
-				break
-		else:
-			self.widget.combo_group.setCurrentIndex(0)
+		from qshot.api._base import resolve
+		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
+		collection = api_sgroup.remove_entities(self.currentGroup, shots)
+		self.widget.signal_entity_removed.emit()
+
+		self.widget.signal_collection_name_changed.emit(collection.name)
+		self._fillCombo(collection)
 
 
-	def find_collection_w_shot(self, shot):
+	def findGroupWithEntity(self, shot):
 		self.__debug(str(shot))
 		if not shot:
 			# qhsot hack
-			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
+			shot = self.detailsFormCheapHack.DADDY.current_entity
 		try:
 			collection = api_sgroup.find_one(shot)
 		except:
@@ -159,47 +178,36 @@ class ShotGroupDialogController(object):
 					self.widget.combo_group.setCurrentIndex(i+1)
 					break
 			else:
-				self.load_collections(collection)
+				# why refilling combo. Maybe if new collections have been created in the meantime?
+				# breakpoint 2015-09-10
+				self._fillCombo(collection)
 		else:
 			QtGui.QMessageBox.information(self.widget, 'Error',
 			                              shot['code'] + ' is not linked to any collection',
 			                              QtGui.QMessageBox.Ok)
 
 
-	def __load_shotlist(): pass
-
-	def on_collection_selected(self, num):
-		self.__debug(str(num))
-		if num==0:
-			self.current_collection = None
-			self.signal_collection_selected.emit('')
-		else:
-			self.current_collection = self.collections[num-1]
-
-			from qshot.sql.model import Shotgroup
-			coll = Shotgroup.find_one(Shotgroup.id==self.current_collection['id'])
-			shots = [s.extract() for s in coll.shots]
-			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
-
-			self.widget.grid.updateView(shots)
-
-		self.widget.spinBox.setValue(self.current_collection['id'])
-
-
+def _find_entitygroup(entity_type, project_id):
+	entity_type = entity_type.capitalize()
+	return execute(("SELECT id,code,name FROM %sgroup "
+	                "WHERE project_id='%i' AND retired = 0 "
+	                "ORDER BY name") % (entity_type, project_id),
+	               scoped_session=True,
+	               inject = [['entity_type', entity_type+'group']])
 
 
 class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 	_app_id = ['qshot', 'ShotGroupDialog']
 
-	signal_create_collection    = QtCore.pyqtSignal()
-	signal_collection_selected  = QtCore.pyqtSignal(int)
-	signal_shot_selected        = QtCore.pyqtSignal(object)
-	signal_shot_added_to_collection = QtCore.pyqtSignal(object, object)
-	signal_shot_removed         = QtCore.pyqtSignal()
-	signal_find_coll_w_shot     = QtCore.pyqtSignal(object)
-	signal_remove_shot          = QtCore.pyqtSignal()
-	signal_shown                = QtCore.pyqtSignal()
-	_signal_add_current_shot     = QtCore.pyqtSignal()
+	signal_createCollection    = QtCore.pyqtSignal()
+	signal_collection_selected = QtCore.pyqtSignal(int)
+	signal_entity_selected     = QtCore.pyqtSignal(object)
+	signal_entity_added        = QtCore.pyqtSignal(object, object)
+	signal_entity_removed      = QtCore.pyqtSignal()
+	signal_find_group_w_entity= QtCore.pyqtSignal(object)
+	signal_remove_entity       = QtCore.pyqtSignal()
+	signal_gui_show            = QtCore.pyqtSignal()
+	_signal_add_current_entity = QtCore.pyqtSignal()
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
 
@@ -208,14 +216,14 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 	def __init__(self, parent,
 	             projectname='solan2',
 	             closeOnEscape=False,
-	             CHEAP_UGLY_HACK = None,
+	             detailsFormCheapHack = None,
 	             #preSelectCollection=None,
 	             #preSelectShot=''):
 	             ):
 		super(ShotGroupDialog, self).__init__(parent)
 		self.__debug('init')
 
-		self.controller = ShotGroupDialogController(self, projectname, CHEAP_UGLY_HACK)
+		self.controller = ShotGroupDialogController(self, projectname, detailsFormCheapHack)
 		#self.preSelectCollection = preSelectCollection
 		#self.preSelectShot = preSelectShot
 		self.closeOnEscape = closeOnEscape
@@ -250,23 +258,22 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		    self.signal_collection_selected)
 
 		self.button_create.clicked[bool].connect(
-			lambda x: self.signal_create_collection.emit())
+			lambda x: self.signal_createCollection.emit())
 
 		self.button_find_group.clicked[bool].connect(
-			lambda x: self.signal_find_coll_w_shot.emit(None))
+			lambda x: self.signal_find_group_w_entity.emit(None))
 
 		self.button_add_current_shot.clicked[bool].connect(
-			lambda x: self._signal_add_current_shot.emit())
-
+			lambda x: self._signal_add_current_entity.emit())
 
 		self.button_remove_shot.clicked[bool].connect(
-			lambda x: self.signal_remove_shot.emit())
+			lambda x: self.signal_remove_entity.emit())
 
 ##		self.f_search.somethingSelected.connect(
-##		    self.signal_find_coll_w_shot)
+##		    self.signal_find_group_w_entity)
 
 		self.f_select_shot.somethingSelected.connect(
-		    self.signal_shot_selected)
+		    self.signal_entity_selected)
 
 		#self.f_search.setFocus()
 		#self.grid.setFocus()
@@ -317,9 +324,9 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		                                              columnConfig = columns)
 
 	def showEvent(self, event):
-		self.__debug('showEvent > emit signal_shown')
+		self.__debug('showEvent > emit signal_gui_show')
 		super(ShotGroupDialog, self).showEvent(event)
-		self.signal_shown.emit()
+		self.signal_gui_show.emit()
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
@@ -329,7 +336,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 
 
 
-def main(parent=None, standalone=False, projectname='', CHEAP_UGLY_HACK=None):
+def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=None):
 	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
 		app = QtGui.QApplication([])
@@ -337,7 +344,7 @@ def main(parent=None, standalone=False, projectname='', CHEAP_UGLY_HACK=None):
 
 	gui = ShotGroupDialog(parent,
 	                      projectname=projectname,
-	                      CHEAP_UGLY_HACK=CHEAP_UGLY_HACK)
+	                      detailsFormCheapHack=detailsFormCheapHack)
 ##	                           preSelectCollection=preSelectCollection)
 	if standalone:
 		import qshot.qt.darkscheme
