@@ -167,7 +167,7 @@ def get_animators(projectname):
 # ------------------------------------------------------------------------------
 
 def get_assets(projectname):
-	assets = sqh.execute(("SELECT code, type FROM Asset "
+	assets = sqh.execute(("SELECT id, code, type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
 		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname)
@@ -177,6 +177,9 @@ def get_puppets(projectname, assets=None):
 	if projectname and not assets:
 		assets = get_assets(projectname)
 	return [x['code'] for x in assets if x['type'].lower()=='char']
+
+def get_puppets2(projectname, assets=None):
+	return [x for x in assets if x['type'].lower()=='char']
 
 def get_props(projectname, assets=None):
 	if projectname and not assets:

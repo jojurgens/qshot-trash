@@ -74,13 +74,13 @@ class TaskFilters(QtGui.QWidget):
 			self.layout().addWidget(row)
 			self.rows[step] = row
 
-			row.task_filters_changed.connect(self._emit_changed)
+			row.task_filters_changed.connect(lambda *x: self._emit_changed())
 ##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.matchOptions = MatchOptions(self)
 			self.layout().addWidget(self.matchOptions)
-			self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+			self.matchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
 
 		self.applySettings()
 
@@ -332,12 +332,12 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.clearButton_ID = id(self.clearButton)
 		self.clearButton.setText('x')
 		#self.clearButton.hide()
-		self.clearButton.clicked.connect(self.clearSelection)
+		self.clearButton.clicked.connect(lambda *x: self.clearSelection())
 
 		# operator button ( is / is_not )
 		self.operatorButton = OperatorButton(self)
 		self.operatorButton.setCheckable(True)
-		self.operatorButton.clicked.connect(self.setOperator)
+		self.operatorButton.clicked.connect(lambda *x: self.setOperator())
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
 		for but in (self.clearButton, self.operatorButton):
@@ -355,8 +355,11 @@ class ClearableComboWidget(QtGui.QWidget):
 				combo.addItem('')
 				count += 1
 			for v in comboValues:
-				if v not in (None,''):
-					combo.addItem(v)
+				if isinstance(v, dict):
+					combo.addItem(v['code'], v)
+				else:
+					if v not in (None,''):
+						combo.addItem(v)
 					count += 1
 			height = count * 13
 			if height > 666:
@@ -367,8 +370,8 @@ class ClearableComboWidget(QtGui.QWidget):
 			combo.setMaximumWidth(comboWidth)
 		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 
-		combo.currentIndexChanged.connect(self.onChanged)
-		combo.currentIndexChanged.connect(self.setClearButtonVisibility)
+		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
+		combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):
@@ -376,8 +379,14 @@ class ClearableComboWidget(QtGui.QWidget):
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
 
-	def getValue(self):
-		return self.combo.currentText()
+	def getValue(self): # 2.5 itemData refactor 2015-09-10
+		index = self.combo.currentIndex()
+		itemData = self.combo.itemData(index)
+		itemText = self.combo.itemText(index)
+		currentText = self.combo.currentText()
+		if itemText != currentText:
+			itemText # breakpoint 2015-09-10
+		return itemData
 
 	def isActive(self):
 		value = qth.getComboValue(self.combo)

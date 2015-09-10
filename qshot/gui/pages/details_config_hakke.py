@@ -6,7 +6,7 @@ TIME_OF_DAY = time_of_day('hakkebakke')
 ANIMATORS   = get_animators('hakkebakke')
 ASSETS      = get_assets('hakkebakke')
 PUPPETS     = get_puppets('hakkebakke', assets=ASSETS)
+PUPPETS2    = get_puppets2('hakkebakke', assets=ASSETS)
 PROPS       = get_props('hakkebakke', assets=ASSETS)
 SETS        = get_sets('hakkebakke', assets=ASSETS)
 MATTEPAINT  = get_mattepaints('hakkebakke')
-1

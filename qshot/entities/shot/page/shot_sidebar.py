@@ -455,10 +455,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+code, comboWidget)
-
 		pname = self.parent().config_page['projectname']
-		if pname=='hakkebakke' and code != 'time_of_day':
-			comboWidget.setDisabled(True)
 
 
 
@@ -604,7 +601,7 @@ class Box_SolanMisc(Box_FilterRows):
 		if hasattr(self.dconfig, 'PUPPETS_ONLY'):
 			puppets = self.dconfig.PUPPETS_ONLY
 		else:
-			puppets = self.dconfig.PUPPETS
+			puppets = self.dconfig.PUPPETS2
 		entries =  [
 		    ['location',       'Set',         ['is','is_not'],             self.dconfig.SETS],
 		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], puppets],
@@ -612,6 +609,22 @@ class Box_SolanMisc(Box_FilterRows):
 		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS],
 		    ['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return self._add_any_none_to_entries(entries)
+
+	def _getClearableComboFilters(self):
+		entries = super(Box_SolanMisc, self)._getClearableComboFilters()
+		if entries:
+			assets = []
+			for i, entry in enumerate(entries):
+				if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
+					if isinstance(entry[2], (list, tuple)):
+						assets.extend(entry[2])
+					else:
+						assets.append(entry[2])
+					entries.pop(i)
+			if assets:
+				entries.append(['assets', 'contains', assets])
+		print '\n'.join(map(str, entries))
+		return entries
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()
