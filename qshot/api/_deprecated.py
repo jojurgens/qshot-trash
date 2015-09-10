@@ -1,5 +1,133 @@
 # QUERY
+class QuerySet:
+	def include_ids(self, ids):
+##		condition = None
+##		cls__project_id = getattr(self.table, 'project_id')
+##
+##		if isinstance(project, (int,long)):
+##			condition = cls__project_id==project
+##		elif isinstance(project, (basestring)):
+##			# todo: cache project names - NO, just pass the project id you sucker
+##			project = m.Project.query().filter(m.Project.code==project).one()
+##			condition = cls__project_id==project.id
+##		elif isinstance(project, m.Project):
+##			condition = cls__project_id==project.id
+##		else:
+##			raise TypeError('project argument must be id, code or Project instance')
 
+		self.query = self.query.filter(clause)
+		return self
+
+def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
+
+	"""
+	if SOLAN_TASK_HACK:
+		when = SOLAN_TASK_HACK[2]
+##		if when=='shooting':
+##			task_filters = {'conditions': [{'conditions': [['status', 'is', ['ip', 'rev', 'apr']],
+##			                                               ['step', 'is', 'shoot'],
+##			                                               ['projectname', 'is', u'solan2'],
+##			                                               ['link_type', 'is', 'Shot']],
+##			                                'operator': 'and'}],
+##			                            'operator': 'all'}
+##		else:
+		alias = aliased(m.Task)
+		if when=='today':
+			today = dt.datetime.now().strftime('%Y-%m-%d')
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date == today)
+##			shot_query = shot_query.join(alias,m.Shot.tasks)\
+##				    .filter(alias.start_date == today,
+##				            alias.start_date >= today)
+		elif when=='this_week':
+			days = get_days_in_week()
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
+		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
+		elif when=='tomorrow':
+			tomorrow = dt.date.today() + dt.timedelta(days=1)
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date == tomorrow.strftime('%Y-%m-%d'))
+		elif when=='next_week':
+			days = get_days_in_week(offset=1)
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
+		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
+
+		#sqh.print_query(shot_query)
+		return shot_query
+	"""
+
+
+# QUERY CONDITION
+
+
+##from qshot.api.config import *
+
+"""
+api suggestions
+find(['a','is','x'],['b','is','y'], operator='or')
+find(a=x, b=y, operator='or')
+find(a__lt=1, b__lt=2)
+find({'a': {'lt': 1}})
+find(tasks__status='ip')
+
+find(tasks__users__firstname='jo')
+find(['tasks.users.firstname','is','jo'])
+
+clause:
+   x=1, y=2
+predicate:
+   x=1
+   column  comparison  value
+   COLUMN   =     x
+   COLUMN   LIKE  x
+   COLUMN   IN    x
+
+clause_operator
+predicate_operator
+
+"""
+
+
+"""
+		if isinstance(value, (list,tuple)):
+			if any([isinstance(v, (list, tuple)) for v in value]):
+				raise TypeError('filters contain list inside a list')
+			values = []
+			for v in value:
+				try:
+					# sooooo hacky
+					if v.code:
+						v = v.code
+				except:
+					pass
+				if isinstance(v, dict):
+					values = v['code'] # haha
+				else:
+					for v in values:
+						if v == 'none':
+							if comparison == 'is':
+								value.append(and_(field == '', field == None))
+							else:
+								value.append(and_(field != '', field != None))
+						else:
+							values.append(v)
+
+			if len(values)==1:
+				if comparison =='is':
+					clause = field==values[0]
+				elif comparison =='is_not':
+					clause = not_(field==values[0])
+				else:
+					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+
+			else:
+				if comparison == 'is':
+					clause = field.in_(values)
+				elif comparison == 'is_not':
+					clause = not_(field.in_(values))
+"""
 
 
 '''

@@ -4,32 +4,8 @@ from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
 import qshot.sql.model as m
 from qshot import FilterError
-##from qshot.api.config import *
 
-"""
-api suggestions
-find(['a','is','x'],['b','is','y'], operator='or')
-find(a=x, b=y, operator='or')
-find(a__lt=1, b__lt=2)
-find({'a': {'lt': 1}})
-find(tasks__status='ip')
 
-find(tasks__users__firstname='jo')
-find(['tasks.users.firstname','is','jo'])
-
-clause:
-   x=1, y=2
-predicate:
-   x=1
-   column  comparison  value
-   COLUMN   =     x
-   COLUMN   LIKE  x
-   COLUMN   IN    x
-
-clause_operator
-predicate_operator
-
-"""
 def do_condition(E, condition):
 	"""
 	``condition`` can either be a complete ENTRY: ::
@@ -51,6 +27,8 @@ def do_condition(E, condition):
 		for cond in condition['conditions']:
 			# recurse each entry
 			if isinstance(cond, list) and cond[0]=='SOLAN_QUCKLINK_HACK':
+				continue
+			if cond=='RELATIONAL QUERY HACK SCREW THIS':
 				continue
 			more_conditions.append(do_condition(E, cond))
 
@@ -251,41 +229,67 @@ def tag_hack(field, comparison, value):
 
 
 
-"""
-		if isinstance(value, (list,tuple)):
-			if any([isinstance(v, (list, tuple)) for v in value]):
-				raise TypeError('filters contain list inside a list')
-			values = []
-			for v in value:
-				try:
-					# sooooo hacky
-					if v.code:
-						v = v.code
-				except:
-					pass
-				if isinstance(v, dict):
-					values = v['code'] # haha
-				else:
-					for v in values:
-						if v == 'none':
-							if comparison == 'is':
-								value.append(and_(field == '', field == None))
-							else:
-								value.append(and_(field != '', field != None))
-						else:
-							values.append(v)
+def link_filter_baby_2015(entity_type, shot_query, task_filters):
+	#_LOG.debug(h.unicode_hack(task_filters))
+	from sqlalchemy.orm import aliased
+	table = m.TABLES[entity_type] # qshot.sql.model.Shot
 
-			if len(values)==1:
-				if comparison =='is':
-					clause = field==values[0]
-				elif comparison =='is_not':
-					clause = not_(field==values[0])
-				else:
-					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+	# this code is godamn hard to undersytand, and it doesnt really work, haha
+	none_user_clauses = []
+	MULTI_ALIAS = True
+	if MULTI_ALIAS: # huh?
+		aliases = []
+	user_condition = []
+	for condition_group in task_filters['conditions']:
+		# {'operator': 'and', 'conditions': [['status', 'is', ['apr']], ['step', 'is', 'anim'], ['projectname', 'is', u'big_buck_bunny'], ['link_type', 'is', 'Shot']]}
+		for condition in condition_group['conditions']:
+			# ['status', 'is', ['apr']]
+			# ['step', 'is', 'anim']
+			# ['projectname', 'is', u'big_buck_bunny']
+			# ['link_type', 'is', 'Shot']
+			if condition[0] == 'task_assignees':
+				condition[0] = 'usernames'
+				condition[2] = [condition[2][0]['shortname']]
 
+		if MULTI_ALIAS:
+			aliases.append(aliased(m.Task))
+			clause  = query_condition.do_condition(aliases[-1], condition_group)
+		else:
+			clause  = query_condition.do_condition(m.Task, condition_group)
+		none_user_clauses.append(clause)
+
+	if none_user_clauses:
+		if MULTI_ALIAS:
+			# none-Task table last, eg Shot
+			aliases.append(table.tasks)
+##		if task_filters['operator'] == 'all':
+##			print "operator should be 'any', not 'all'"
+##			task_filters['operator']='any'
+		if task_filters['operator']=='any':
+			if MULTI_ALIAS:
+				#alias = aliased(m.Task)
+				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
 			else:
-				if comparison == 'is':
-					clause = field.in_(values)
-				elif comparison == 'is_not':
-					clause = not_(field.in_(values))
-"""
+				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
+		else:
+			if MULTI_ALIAS:
+				#alias = aliased(m.Task)
+				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
+			else:
+				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
+
+		if not goddamn_linked_task_cocksucker:
+			# really have no idea if this is correct. If we group by Shot.id, we only
+			# get ONE task. But Im sure the grouping was put here for some reason in
+			# the first place
+			# 2015-09-10 - I think this may be an issue when eager loading tasks - that's when  we only get one
+			shot_query = shot_query.group_by(table.id)
+##		for alias in aliases[:-1]:
+##			shot_query = shot_query.group_by(alias.id)
+
+	solan_task_hack = None
+	for c in task_filters['conditions'][0]['conditions']:
+		if c[0] == 'SOLAN_QUCKLINK_HACK':
+			solan_task_hack = c[0][2]
+	#sqh.print_query(shot_query)
+	return shot_query

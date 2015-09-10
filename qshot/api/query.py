@@ -227,11 +227,11 @@ class QuerySet(object):
 
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			for cond in conditions['conditions']:
-				# hack bang bang 	
+				# hack bang bang
 				if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
+					self.query = query_condition.goddamn_relational_hack(self.query,  cond['conditions'][0])
 					print cond['conditions'][0]
 					cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
-					
 			self.query = self.query.filter(self.do_condition(self.table,
 			                                                 conditions))
 
@@ -289,22 +289,6 @@ class QuerySet(object):
 		query_ids = self.table.query().filter(self.table.id.in_(ids))
 		self.query = self.query.union(query_ids)
 		return self.query
-##		condition = None
-##		cls__project_id = getattr(self.table, 'project_id')
-##
-##		if isinstance(project, (int,long)):
-##			condition = cls__project_id==project
-##		elif isinstance(project, (basestring)):
-##			# todo: cache project names - NO, just pass the project id you sucker
-##			project = m.Project.query().filter(m.Project.code==project).one()
-##			condition = cls__project_id==project.id
-##		elif isinstance(project, m.Project):
-##			condition = cls__project_id==project.id
-##		else:
-##			raise TypeError('project argument must be id, code or Project instance')
-
-		self.query = self.query.filter(clause)
-		return self
 
 
 	def shot_add_sequences(self, all_seqs, sequences):
@@ -605,43 +589,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type] # qshot.sql.model.Shot
-	"""
-	if SOLAN_TASK_HACK:
-		when = SOLAN_TASK_HACK[2]
-##		if when=='shooting':
-##			task_filters = {'conditions': [{'conditions': [['status', 'is', ['ip', 'rev', 'apr']],
-##			                                               ['step', 'is', 'shoot'],
-##			                                               ['projectname', 'is', u'solan2'],
-##			                                               ['link_type', 'is', 'Shot']],
-##			                                'operator': 'and'}],
-##			                            'operator': 'all'}
-##		else:
-		alias = aliased(m.Task)
-		if when=='today':
-			today = dt.datetime.now().strftime('%Y-%m-%d')
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date == today)
-##			shot_query = shot_query.join(alias,m.Shot.tasks)\
-##				    .filter(alias.start_date == today,
-##				            alias.start_date >= today)
-		elif when=='this_week':
-			days = get_days_in_week()
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
-		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
-		elif when=='tomorrow':
-			tomorrow = dt.date.today() + dt.timedelta(days=1)
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date == tomorrow.strftime('%Y-%m-%d'))
-		elif when=='next_week':
-			days = get_days_in_week(offset=1)
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
-		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
-
-		#sqh.print_query(shot_query)
-		return shot_query
-	"""
+	# moved a whole bunch of failed Solan task code from here
 	# this code is godamn hard to undersytand, and it doesnt really work, haha
 	none_user_clauses = []
 	MULTI_ALIAS = True
@@ -701,74 +649,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			solan_task_hack = c[0][2]
 	#sqh.print_query(shot_query)
 	return shot_query
-
-
-def link_filter_baby_2015(entity_type, shot_query, task_filters):
-	#_LOG.debug(h.unicode_hack(task_filters))
-	from sqlalchemy.orm import aliased
-	table = m.TABLES[entity_type] # qshot.sql.model.Shot
-	
-	# this code is godamn hard to undersytand, and it doesnt really work, haha
-	none_user_clauses = []
-	MULTI_ALIAS = True
-	if MULTI_ALIAS: # huh?
-		aliases = []
-	user_condition = []
-	for condition_group in task_filters['conditions']:
-		# {'operator': 'and', 'conditions': [['status', 'is', ['apr']], ['step', 'is', 'anim'], ['projectname', 'is', u'big_buck_bunny'], ['link_type', 'is', 'Shot']]}
-		for condition in condition_group['conditions']:
-			# ['status', 'is', ['apr']]
-			# ['step', 'is', 'anim']
-			# ['projectname', 'is', u'big_buck_bunny']
-			# ['link_type', 'is', 'Shot']
-			if condition[0] == 'task_assignees':
-				condition[0] = 'usernames'
-				condition[2] = [condition[2][0]['shortname']]
-
-		if MULTI_ALIAS:
-			aliases.append(aliased(m.Task))
-			clause  = query_condition.do_condition(aliases[-1], condition_group)
-		else:
-			clause  = query_condition.do_condition(m.Task, condition_group)
-		none_user_clauses.append(clause)
-
-	if none_user_clauses:
-		if MULTI_ALIAS:
-			# none-Task table last, eg Shot
-			aliases.append(table.tasks)
-##		if task_filters['operator'] == 'all':
-##			print "operator should be 'any', not 'all'"
-##			task_filters['operator']='any'
-		if task_filters['operator']=='any':
-			if MULTI_ALIAS:
-				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
-			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
-		else:
-			if MULTI_ALIAS:
-				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
-			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
-
-		if not goddamn_linked_task_cocksucker:
-			# really have no idea if this is correct. If we group by Shot.id, we only
-			# get ONE task. But Im sure the grouping was put here for some reason in
-			# the first place
-			# 2015-09-10 - I think this may be an issue when eager loading tasks - that's when  we only get one
-			shot_query = shot_query.group_by(table.id)
-##		for alias in aliases[:-1]:
-##			shot_query = shot_query.group_by(alias.id)
-
-	solan_task_hack = None
-	for c in task_filters['conditions'][0]['conditions']:
-		if c[0] == 'SOLAN_QUCKLINK_HACK':
-			solan_task_hack = c[0][2]
-	#sqh.print_query(shot_query)
-	return shot_query
-
-
 
 
 
