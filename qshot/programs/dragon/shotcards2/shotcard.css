@@ -53,6 +53,15 @@ span.Mel{color: #96F;  font-size:18px; }
     background: yellow;
 	line-height:25px;
 }
+
+#shitbang {
+	float: left;
+	height:25px;
+	font-size:14px;
+	font-weight: bold;
+	line-height: 25px;
+	padding-right:5px;
+}
 /*
 #halfCircle {
      height:24px;
@@ -157,7 +166,7 @@ td.lightGreyBorder {
     border: 1px solid grey;
     margin-top: 5px;
     padding: 2px;
-	height: 25px;
+	height: 30px;
     border-collapse: collapse;
     background-color: white;
 	text-align: left;

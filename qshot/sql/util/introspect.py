@@ -1,4 +1,7 @@
-
+import time
+import qshot.sql.model as m
+from sqlalchemy import inspect
+from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
 
 def get_column_metadata(class_, colname, detailed=True):
 	'''Returns dict with various info about a column.
@@ -28,7 +31,6 @@ def get_column_metadata(class_, colname, detailed=True):
 	     'type': 'one_to_many'}
 
 	'''
-	from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
 	def _get_column_metadata(class_, colname):
 		prop = class_mapper(class_).get_property(colname)
 		name = prop.key
@@ -137,9 +139,6 @@ def get_table_metadata(table, detailed=True):
 	return result
 
 
-from sqlalchemy import inspect
-import qshot.sql.model as m
-mapper = inspect(m.Shot)
 
 """
 # attrs - a namespace of all mapped attributes. The attributes themselves are
@@ -206,7 +205,9 @@ def table(schema):
 
 if __name__=='__main__':
 	import qshot.sql.model as m
+	tm = time.time()
 	asset = get_table_metadata(m.Asset)
+	print 'introspect Asset', round(time.time()-tm, 3)
 	table(asset)
 	shot = get_table_metadata(m.Shot)
 	task = get_table_metadata(m.Task)

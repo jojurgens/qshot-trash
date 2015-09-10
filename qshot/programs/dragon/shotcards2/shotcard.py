@@ -38,24 +38,6 @@ SET_COLORS = {
 }
 
 
-from qshot.lib.dicts import odict
-ASS_SHORTNAMES = odict()
-i = 0
-ASS_SHORTNAMES[5093] = [i, 'Cls',          'circle',     '#FFC082'] ; i += 1
-ASS_SHORTNAMES[5097] = [i, 'Marv',         'circle',     '#D6FF97'] ; i += 1
-ASS_SHORTNAMES[5098] = [i, 'Morten',       'circle',     '#66CCCC'] ; i += 1
-ASS_SHORTNAMES[5081] = [i, 'Bobo',         'halfCircle', '#FF9797'] ; i += 1
-ASS_SHORTNAMES[5082] = [i, 'MrHare',       'halfCircle', '#91ECC0'] ; i += 1
-
-ASS_SHORTNAMES[5088] = [i, 'SqPa',         'square',     '#FFB3E8'] ; i += 1
-ASS_SHORTNAMES[5404] = [i, 'SqPet',        'square',     '#FFB3E8'] ; i += 1
-ASS_SHORTNAMES[5403] = [i, 'SqTom',        'square',     '#FFB3E8'] ; i += 1
-ASS_SHORTNAMES[5402] = [i, 'SqLise',       'square',     '#FFB3E8'] ; i += 1
-
-ASS_SHORTNAMES[5083] = [i, 'BearFather',   'square',     '#AED7FF'] ; i += 1
-ASS_SHORTNAMES[5086] = [i, 'Bruin',        'square',     '#AED7FF'] ; i += 1
-ASS_SHORTNAMES[5085] = [i, 'BearMother',   'square',     '#AED7FF'] ; i += 1
-
 
 def extract_shotdata(shots):
 	from qshot.sql.model import Shot, or_
@@ -181,6 +163,30 @@ def do_shot(s):
 	return shot
 
 if PUPPET_SHAPES:
+	from qshot.lib.dicts import odict
+	ASS_SHORTNAMES = odict()
+	i = 0
+	PUPP_TEXT = False
+	if PUPP_TEXT:
+		ASS_SHORTNAMES[5093] = [i, 'Cls',          'text',     'blue'] ; i += 1
+		ASS_SHORTNAMES[5097] = [i, 'Marv',         'text',     'red'] ; i += 1
+		ASS_SHORTNAMES[5098] = [i, 'Morten',       'text',     'green'] ; i += 1
+	else:
+		ASS_SHORTNAMES[5093] = [i, 'Cls',          'circle',     '#FFC082'] ; i += 1
+		ASS_SHORTNAMES[5097] = [i, 'Marv',         'circle',     '#D6FF97'] ; i += 1
+		ASS_SHORTNAMES[5098] = [i, 'Morten',       'circle',     '#66CCCC'] ; i += 1
+	ASS_SHORTNAMES[5081] = [i, 'Bobo',         'halfCircle', '#FF9797'] ; i += 1
+	ASS_SHORTNAMES[5082] = [i, 'MrHare',       'halfCircle', '#91ECC0'] ; i += 1
+	
+	ASS_SHORTNAMES[5088] = [i, 'SqPa',         'square',     '#FFB3E8'] ; i += 1
+	ASS_SHORTNAMES[5404] = [i, 'SqPet',        'square',     '#FFB3E8'] ; i += 1
+	ASS_SHORTNAMES[5403] = [i, 'SqTom',        'square',     '#FFB3E8'] ; i += 1
+	ASS_SHORTNAMES[5402] = [i, 'SqLise',       'square',     '#FFB3E8'] ; i += 1
+	
+	ASS_SHORTNAMES[5083] = [i, 'BearFather',   'square',     '#AED7FF'] ; i += 1
+	ASS_SHORTNAMES[5086] = [i, 'Bruin',        'circle',     '#AED7FF'] ; i += 1
+	ASS_SHORTNAMES[5085] = [i, 'BearMother',   'square',     '#AED7FF'] ; i += 1
+
 	def _puppets(assets):
 		if not assets:
 			return '&nbsp'
@@ -193,10 +199,25 @@ if PUPPET_SHAPES:
 				entries.append((666, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/b-red.png">'))
 			elif ass['id'] == 5505:
 				entries.append((666, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/b-green.png">'))
+			elif ass['id'] == 5095:
+				entries.append((665, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/crow.png">'))
+
+##			elif ass['id'] == 5083:
+##				(weight, shortname, shape, color) = ASS_SHORTNAMES[5083]
+##				entries.append((weight, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/bearf.png">'))
+##
+##			elif ass['id'] == 5086:
+##				(weight, shortname, shape, color) = ASS_SHORTNAMES[5083]
+##				entries.append((weight, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/bruin.png">'))
+
 			elif ass['id'] in ASS_SHORTNAMES:
 				(weight, shortname, shape, color) = ASS_SHORTNAMES[ass['id']]
-				entries.append((weight, '<div id=%s style="background-color:%s">%s</div>' \
-				                % (shape, color, ass['shortname'])))
+				if shape == 'text':
+					entries.append((weight, '<div id=shitbang style="color:%s">%s</div>' \
+				                % (color, ass['shortname'])))
+				else:					
+					entries.append((weight, '<div id=%s style="background-color:%s">%s</div>' \
+						            % (shape, color, ass['shortname'])))
 			else:
 				#entries.append((555, '<div id="others">%s</div>' % ass['shortname']))
 				entries.append((555, ass['shortname'] or ass['code']))
