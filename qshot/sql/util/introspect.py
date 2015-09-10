@@ -42,7 +42,14 @@ def get_column_metadata(class_, colname, detailed=True):
 		relationship = {}
 		if proptype is ColumnProperty:
 			coltype = type(prop.columns[0].type).__name__
-			default = prop.columns[0].default # this failed for a while. Then it didnt
+			default = prop.columns[0].default # this failed for a while. Then it didn't
+
+			if default:
+				#if isinstance(default.arg, int)
+				default = default.arg
+##				else:
+##					default = default.arg(None)
+
 			"""try:
 				default = prop.columns[0].default
 			except AttributeError:
@@ -91,18 +98,27 @@ def get_column_metadata(class_, colname, detailed=True):
 			return None
 		#if coltype=='RelationshipProperty
 		if detailed:
-			return {'type': coltype,
-			        'name': str(name),
-			        'default':default,
-			        'many_to_many':m2m,
-			        'primaryjoin':primaryjoin,
-			        'doc':prop.__doc__,
-			        'nullable':nullable,
-			        'uselist':uselist,
-			        'collection':collection}
+			info = {'type': coltype,
+					'name': str(name),
+					'default':default,
+					'many_to_many':m2m,
+					'primaryjoin':primaryjoin,
+					'doc':prop.__doc__,
+					'nullable':nullable,
+					'uselist':uselist,
+					'collection':collection}
+			if coltype != 'RelationshipProperty':
+				info['info'] = prop.columns[0].info
+				try:
+					info['length'] = prop.columns[0].type.length
+				except:
+					info['length'] = None
+			else:
+				info.update({'info':{}, 'length': None})
+			return info
 		else:
 			data = {'type': coltype,
-			        'name': str(name)}
+					'name': str(name)}
 			if coltype=='RelationshipProperty':
 				data['type'] = ['one_to_many','many_to_many'][m2m]
 				data['primaryjoin'] = primaryjoin
@@ -139,9 +155,6 @@ column_attrs = mapper.column_attrs
 # relationships - namespace of all RelationshipProperty attributes.
 relationships = mapper.relationships
 
-# relationships - namespace of all RelationshipProperty attributes.
-relationships = mapper.relationships
-
 # all_orm_descriptors - namespace of all mapped attributes, plus user-defined
 # attributes defined using systems such as hybrid_property, AssociationProxy
 # and others.
@@ -159,16 +172,49 @@ mapped_table = mapper.mapped_table
 # to a composed selectable.
 local_table = mapper.local_table
 """
+def table(schema):
+	from qshot.lib.prettytable import PrettyTable
+	headers = 'name type default length info uselist collection many_to_many primaryjoin nullable'.split(' ')
+	tbl = PrettyTable(headers)
+	tbl.sortby = "name"
+	for h in headers:
+		tbl.align[h] = 'l'
+	tbl.align['length'] = 'r'
+
+	for x in schema.values():
+		row = [x[k] for k in headers]
+		for i, c in enumerate(row):
+			if c in (None,{},False):
+				row[i] = ''
+			if c is True:
+				row[i] = 'x'
+			if c=='RelationshipProperty':
+				row[i] = 'Relationship'
+		tbl.add_row(row)
+	print(tbl)
+##	x.reversesort = True
+##	x.int_format["Area"] = "04d"
+##	x.float_format = "6.1f"
+##	x.align["City name"] = "l" # Left align city names
+##	x.add_row(["Adelaide", 1295, 1158259, 600.5])
+##	x.add_row(["Brisbane", 5905, 1857594, 1146.4])
+##	x.add_row(["Darwin", 112, 120900, 1714.7])
+##	x.add_row(["Hobart", 1357, 205556, 619.5])
+##	x.add_row(["Sydney", 2058, 4336374, 1214.8])
+##	x.add_row(["Melbourne", 1566, 3806092, 646.9])
+##	x.add_row(["Perth", 5386, 1554769, 869.4])
 
 if __name__=='__main__':
 	import qshot.sql.model as m
 	asset = get_table_metadata(m.Asset)
+	table(asset)
 	shot = get_table_metadata(m.Shot)
 	task = get_table_metadata(m.Task)
-	import pprint
-	print pprint.pformat(get_column_metadata(m.Asset, 'code'))
-	print pprint.pformat(get_column_metadata(m.Asset, 'code', True))
-	print pprint.pformat(get_column_metadata(m.Asset, 'shots'))
-	print pprint.pformat(get_column_metadata(m.Asset, 'project'))
-	c
 
+##		import pprint
+##		print pprint.pformat(get_column_metadata(m.Asset, 'code'))
+##		print pprint.pformat(get_column_metadata(m.Asset, 'code', True))
+##		print pprint.pformat(get_column_metadata(m.Asset, 'shots'))
+##		print pprint.pformat(get_column_metadata(m.Asset, 'project'))
+##		c
+##
