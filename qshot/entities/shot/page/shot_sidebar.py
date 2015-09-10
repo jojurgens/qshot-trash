@@ -22,7 +22,7 @@ import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
-from qshot.gui.taskfilters import ClearableComboWidget
+from qshot.gui.pages.filterwidgets import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
