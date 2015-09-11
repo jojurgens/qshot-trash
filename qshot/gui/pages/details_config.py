@@ -173,23 +173,29 @@ def get_assets(projectname):
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 
-def get_puppets(projectname, assets=None):
+def get_puppets(projectname, assets=None, newStyle=False):
 	if projectname and not assets:
 		assets = get_assets(projectname)
-	return [x['code'] for x in assets if x['type'].lower()=='char']
+	if newStyle:
+		return [x for x in assets if x['type'].lower()=='char']
+	else:
+		return [x['code'] for x in assets if x['type'].lower()=='char']
 
-def get_puppets2(projectname, assets=None):
-	return [x for x in assets if x['type'].lower()=='char']
-
-def get_props(projectname, assets=None):
+def get_props(projectname, assets=None, newStyle=False):
 	if projectname and not assets:
 		assets = get_assets(projectname)
-	return [x['code'] for x in assets if 'prop' in x['type'].lower()]
+	if newStyle:
+		return [x for x in assets if 'prop' in x['type'].lower()]
+	else:
+		return [x['code'] for x in assets if 'prop' in x['type'].lower()]
 
-def get_sets(projectname, assets=None):
+def get_sets(projectname, assets=None, newStyle=False):
 	if projectname and not assets:
 		assets = get_assets(projectname)
-	return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
+	if newStyle:
+		return [x for x in assets if x and x['type'] and x['type'].lower()=='set']
+	else:
+		return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
 
 
 def get_mattepaints(projectname):

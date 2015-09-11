@@ -75,8 +75,19 @@ class ClearableComboWidget(QtGui.QWidget):
 	             showClearButton=True,
 	             showOperatorButton=True,
 	             firstEmpty = True,
-	             operator = None):
+	             operator = None,
+	             objectName = 'ClearableComboWidget',
+	             code = ''):
 		super(ClearableComboWidget, self).__init__(parent)
+		for k,v in locals().items():
+			if k!='self':
+				self.__dict__['_'+k] = v
+		self.DICT = self.__dict__
+		self._labelWidth = labelText
+		self._labelText = labelText
+		self._labelText = labelText
+
+		self.setObjectName('%s-ClearableComboWidget' % objectName)
 		self.is_not = False
 		self._operators = operator or ['is','is_not']
 		self.operator = self._operators[0]
@@ -88,6 +99,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.setLayout(layout)
 
 		self.label = SecretClickLabel(self)
+		self.label.setObjectName('%s-SecretClickLabel' % objectName)
 		self.label.setText(labelText+'  ')
 
 		self.label.setFixedSize(labelWidth, 15)
@@ -96,10 +108,12 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		# task assignee combo
 		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
+		self.combo.setObjectName('%s-QCombo' % objectName)
 		self.combo.WIDTH = comboWidth
 		layout.addWidget(self.combo)
 
 		self.clearButton = QtGui.QPushButton(self)
+		self.clearButton.setObjectName('%s-clearButton' % objectName)
 		self.clearButton_ID = id(self.clearButton)
 		self.clearButton.setText('x')
 		#self.clearButton.hide()
@@ -107,8 +121,9 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		# operator button ( is / is_not )
 		self.operatorButton = OperatorButton(self)
+		self.operatorButton.setObjectName('%s-OperatorButton' % objectName)
 		self.operatorButton.setCheckable(True)
-		self.operatorButton.clicked.connect(lambda *x: self.setOperator())
+		self.operatorButton.clicked.connect(lambda x: self.setOperator(x))
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
 		for but in (self.clearButton, self.operatorButton):
@@ -116,12 +131,22 @@ class ClearableComboWidget(QtGui.QWidget):
 			but.setFlat(True)
 			layout.addWidget(but)
 
+	def __repr__(self):
+		return super(ClearableComboWidget, self).__repr__() \
+		       + ' - ' + self._objectName
+
 
 	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+		class Combo(QtGui.QComboBox):
+			def __repr__(self):
+				return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
+
+		objname = self.objectName()
 		combo = QtGui.QComboBox(self)
 		combo.setFocusPolicy(Qt.NoFocus)
-		count = 0
+##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 		if comboValues:
+			count = len(comboValues)
 			if comboValues[0]!='' and firstEmpty:
 				combo.addItem('')
 				count += 1
@@ -131,7 +156,6 @@ class ClearableComboWidget(QtGui.QWidget):
 				else:
 					if v not in (None,''):
 						combo.addItem(v)
-					count += 1
 			height = count * 13
 			if height > 666:
 				height = 666
@@ -139,6 +163,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		if comboWidth:
 			combo.setMinimumWidth(comboWidth)
 			combo.setMaximumWidth(comboWidth)
+		self.setToolTip(str(height))
 		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
@@ -146,7 +171,10 @@ class ClearableComboWidget(QtGui.QWidget):
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):
-		qth.setValue(self.combo, value, blockSignals)
+		if isinstance(value, dict):
+			# newstyle asset combo
+			qth.setValue(self.combo,
+			             value.get('name',value['code']), blockSignals)
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
 
@@ -164,12 +192,13 @@ class ClearableComboWidget(QtGui.QWidget):
 		return value not in (None, [], '')
 
 	def onChanged(self, i=None):
+		print 'COMBO changed', self.objectName(), i
 		if i is None:
 			i = self.combo.currentIndex()
 		self.setClearButtonVisibility()
 		self.currentIndexChanged.emit(i)
 
-	def clearSelection(self, *x):
+	def clearSelection(self):
 		self.combo.blockSignals(True)
 		self.combo.setCurrentIndex(0)
 		self.combo.blockSignals(False)
