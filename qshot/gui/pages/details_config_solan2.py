@@ -4,64 +4,13 @@ from qshot.gui.pages.details_config import *
 
 TIME_OF_DAY = time_of_day('solan2')
 
-
-ANIMATORS = get_animators('solan2')
-ASSETS = get_assets('solan2')
-SETS = get_sets('solan2', assets=ASSETS)
-
-_PUPPETS_ONLY = '''
-Solan
-Ludvig
-Reodor Felgen
-Frimand Plosen
-Melvind Snerken
-Emanuel Desperados
-Olram Slaapen
-Olvar Kleppvold
-Robot
-
-Boy
-Builder
-coffeseller/shop lady
-Extra woman
-Felleskjop mann
-Goat
-Junkie
-Lumberjack
-Old Man
-Postmann
-Vusvol
-
-crowd3 Olve
-crowd4 Hugo
-crowd5 Petter
-crowd6 Synnove
-crowd7 Cornelia
-crowd8 Blom
-crowd9 Liliana
-'''
-PUPPETS_ONLY = _PUPPETS_ONLY.strip().split('\n')
-
-for a in ASSETS:
-	if a['code'] not in PUPPETS_ONLY and a['type'].lower()=='char':
-		PUPPETS_ONLY.append(a['code'])
-
-PUPPETS = PUPPETS_ONLY + ['no backpack',
-                         'no hat',
-                         'backpack on',
-                         'backpack off',
-                         'hat on',
-                         'hat off',
-                         'jacket on',
-                         'jacket off',
-                         'bouncingboots',
-                         'skates',
-                         'cheeseharness',
-                         'neutral head',
-                         'smiling head',
-                         'BouncingBoots']
-
-
+ANIMATORS= get_animators('solan2')
+ASSETS   = get_assets('solan2')
+ASSETS   = get_assets('solan2')
+SETS     = get_sets('solan2', assets=ASSETS)
+SETS2    = get_sets('solan2', assets=ASSETS, newStyle=True)
+PUPPETS  = get_puppets('solan2', assets=ASSETS)
+PUPPETS2 = get_puppets('solan2', assets=ASSETS, newStyle=True)
 
 PROPS = '''
 code

@@ -34,6 +34,26 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def SmSidebar__getClearableComboFilters(self, entries):
+	if entries:
+		assets_contains = []
+		assets_not_contains = []
+		for i, entry in enumerate(entries):
+			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
+				if isinstance(entry[2], (list, tuple)):
+					raise NotImplementedError('assets.extend(entry[2])')
+				else:
+					if entry[1] in ('is', 'contains'):
+						assets_contains.append(entry[2])
+					else:
+						assets_not_contains.append(entry[2])
+				entries.pop(i)
+		if assets_contains:
+			entries.append(['assets', 'contains', assets_contains])
+		if assets_not_contains:
+			entries.append(['assets', 'not_contains', assets_not_contains])
+	print '\n'.join(map(str, entries))
+	return entries
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
 	func(*args)
@@ -137,21 +157,6 @@ def show_multi_edit_gui(parent_menu):
 	dialog.goBaby.connect(save)
 
 
-def save_multiple_sep2014(page, entities, key, value, after_save_NEW_callback=None):
-	if not all([e[0]==entities[0][0] for e in entities]):
-		raise Exception('only one entity type at a time')
-	from qshot.sql.save import set_multi_value
-	changed_records = set_multi_value(entities[0][0],
-		                              [e[1] for e in entities], key, value)
-	page.GRID.inject_update_records(key, changed_records)
-# dont pass entity dict yet
-##	if not len(set([e['entity_type'] for e in entities]))==1:
-##		raise Exception('only one entity type at a time')
-##	from qshot.sql.save import set_multi_value
-##	changed_records = set_multi_value(entities[0]['entity_type'],
-##	                                  [e['id'] for e in entities],
-##	                                  key, value)
-##	page.GRID.inject_update_records(key, changed_records)
 
 
 

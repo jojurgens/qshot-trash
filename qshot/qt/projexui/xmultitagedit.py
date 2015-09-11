@@ -325,10 +325,10 @@ class XMultiTagEdit(XListWidget):
         self._insertAllowed  = False
         self._editable       = True
 
-        # make sure the highlighting works
-        palette = self.palette()
-        palette.setColor(palette.Highlight, self._highlightColor)
-        self.setPalette(palette)
+##        # make sure the highlighting works # huh?
+##        palette = self.palette()
+##        palette.setColor(palette.Highlight, self._highlightColor)
+##        self.setPalette(palette)
 
         # setup default options
         self.setItemDelegate(XMultiTagDelegate(self))
@@ -345,7 +345,7 @@ class XMultiTagEdit(XListWidget):
         self.setAcceptDrops(True)
         self.clear('init')
 
-##        self.setTabKeyNavigation(False)
+##      self.setTabKeyNavigation(False)
         self.setFocusPolicy(Qt.NoFocus)
         self.setSelectionMode(QtGui.QTreeWidget.ExtendedSelection)
 

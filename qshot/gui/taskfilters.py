@@ -6,6 +6,8 @@ import qshot.loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
+import qshot.gui.pages.filterwidgets as filterwidgets
+
 # wtf import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 import qshot.gui.pages.sidebar_widgets as sbwidgets
@@ -98,13 +100,13 @@ class TaskFilters(QtGui.QWidget):
 			self.layout().addWidget(row)
 			self.rows[step] = row
 
-			row.task_filters_changed.connect(self._emit_changed)
+			row.task_filters_changed.connect(lambda *x: self._emit_changed())
 ##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.layout().addWidget(self._MatchOptions)
-		self._MatchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
 
 
 		self.applySettings()
@@ -278,8 +280,6 @@ class _ClearButton(QtGui.QPushButton):
 	def leaveEvent(self, event):
 		self._debug3('')
 		self.setStyleSheet('')
-
-
 class TaskFilterRow(QtGui.QWidget):
 	_debug = loggers.register_logger('Sidebar.TaskFilterRow').debug
 
@@ -324,7 +324,7 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = sbwidgets._SecretClickLabel(self)
+		self.label = SecretC222lickLabel(self)
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:
@@ -350,12 +350,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.status_combo)
 
 		# clear button
-		self.clearButton = _ClearButton(self)
+		self.clearButton = Sear222chShatButt(self)
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = sbwidgets.OperatorButton(self)
+		self.operatorButton = Operator2222Button(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')

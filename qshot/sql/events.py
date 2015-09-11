@@ -6,25 +6,40 @@ Events are installed in three places:
   * *events.py* - 'before_insert' listener added to sqlalchemy.mapper,
                   at the end of this script.
 
-TODO:
+.. note::
 
-* only save project_id
-* save project_id for tasks
-* new/old value: str value not in quotes
-* screw old/new value fields - we need datatypes
-* use pickle for meta (faster than eval, less searchable)
+  TODO:
 
-Maybe use formatted string for text: less space; allows html formatting.
-joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8
-{username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
-Actually, then we don't need description at all
-
-Nah, less work to search, and readable directly in database.
-Deal with it later when we have a million events.
-2015-01-12 - Now we do. Sti8ll haven't dealt with it
+  * only save project_id
+  * save project_id for tasks
+  * new/old value: str value not in quotes
+  * screw old/new value fields - we need datatypes
+  * use pickle for meta (faster than eval, less searchable)
+  
+  Maybe use formatted string for text: less space; allows html formatting. 
+  ::
+  
+    ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
+	{username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
+	
+  * Actually, then we don't need description at all
+  * Nah, less work to search, and readable directly in database.
+  * Deal with it later when we have a million database records.
+  * Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
 """
 
 """
+
+SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
+SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
+SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
+SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
+SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
+SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
+SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
+SELECT * FROM eventlog WHERE description LIKE "%on Media%";
+
+
 DELETE FROM EventLog WHERE attribute_name='_thumbnail';
 DELETE FROM EventLog WHERE attribute_name='_metadata';
 DELETE FROM EventLog WHERE attribute_name='projectname';

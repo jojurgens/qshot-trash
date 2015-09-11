@@ -402,8 +402,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('`',      lambda: self._hideThings(),   'Only show shit'),
 		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
-		    #('Ctrl+Left',  lambda: self.pageLoader.go(-1)(), 'Go to previous sequence (left arrow button)'),
-		    #('Ctrl+Right', lambda: self.currentPage().set_sequence_next(), 'Go to next sequence (right arrow button)'),
+		    ('Ctrl+Left',  lambda: hotkey_pressed('Ctrl+Left'),  'Previous Something'),
+		    ('Ctrl+Right', lambda: hotkey_pressed('Ctrl+Right'), 'Next Something'),
 
 		    ('Alt+Left',  lambda: self.pageLoader.go(-1), 'Go to previous page'),
 		    ('Alt+Right', lambda: self.pageLoader.go(1), 'Go to previous page'),
@@ -1086,39 +1086,6 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 
-def _run_with_rollbar(exec_=True):
-	qshot.ROLLBAR = True
-	try:
-		if Path('c:/qvisten_pipeline/qshot-dev/external/').exists():
-			sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
-		else:
-			sys.path.append('c:/qvisten_pipeline/qshot/external/')
-		environment = qshot.get_environment()
-		version = qshot.__detailed_version__
-		#if 'qshot-dev' in __file__:
-		#	version += ' dev'
-		version = '2.5_beta_2'
-		import rollbar
-		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
-	except:
-		rollbar = None
-
-	def shitfuck(exctype, value, traceback):
-		print '-'*100
-		print 'FAIL'#, repr(err)
-		print exctype, value, traceback
-		#for x in traceback:
-		#	print x
-		print '-'*100
-		print rollbar.report_exc_info((exctype, value, traceback),
-		                              extra_data=environment)
-		print '-'*100
-
-	if rollbar:
-		sys.excepthook = shitfuck
-
-	gui = main(exec_=exec_)
-	return gui
 
 class Wrapper(object):
 	def __init__(self, window):
@@ -1138,9 +1105,6 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-	if ROLLBAR:
-		_run_with_rollbar()
-	else:
 		gui = main()
 
 ##if __name__=='__main__':

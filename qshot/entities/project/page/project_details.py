@@ -323,20 +323,9 @@ class Details(QtGui.QWidget):
 		self.set_dirty(False, 'save')
 
 
-	def _before_save(self, values):
-		return values
-
-
-	def _before_save_new(self, ENTITY):
-		return ENTITY
-
-
-	def _after_save(self, values, changed):
-		return changed
-
-
 	def _after_save_new(self, entities):
-		e = entities[0]
+		"""Dont think this is in use"""
+		e = entities[0] # breakpoint 2015-09-09
 		e._set_id() # todo: do this in post insert event
 		result_text = [(u'Saved new item: <b>%s</b>' % e)]
 

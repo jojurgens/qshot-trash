@@ -77,6 +77,22 @@ class Ui_Dialog(object):
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_4.addItem(spacerItem)
+		self.label = QtGui.QLabel(Dialog)
+		self.label.setEnabled(False)
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.horizontalLayout_4.addWidget(self.label)
+		self.spinBox = QtGui.QSpinBox(Dialog)
+		self.spinBox.setEnabled(False)
+		self.spinBox.setMinimumSize(QtCore.QSize(30, 0))
+		self.spinBox.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.spinBox.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.spinBox.setMinimum(-1)
+		self.spinBox.setMaximum(9999)
+		self.spinBox.setProperty("value", -1)
+		self.spinBox.setObjectName(_fromUtf8("spinBox"))
+
+		self.horizontalLayout_4.addWidget(self.spinBox)
 		self.button_remove_shot = QtGui.QPushButton(Dialog)
 		self.button_remove_shot.setObjectName(_fromUtf8("button_remove_shot"))
 
@@ -87,19 +103,20 @@ class Ui_Dialog(object):
 		QtCore.QMetaObject.connectSlotsByName(Dialog)
 
 	def retranslateUi(self, Dialog):
-		Dialog.setWindowTitle(QtGui.QApplication.translate("Dialog", "Dialog", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("Dialog", "Group", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create.setText(QtGui.QApplication.translate("Dialog", "New", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_find_group.setToolTip(QtGui.QApplication.translate("Dialog", "Load the group that contains the shots selected in the main shotlist", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_find_group.setStatusTip(QtGui.QApplication.translate("Dialog", "Load the group that contains the shots selected in the main shotlist", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_find_group.setText(QtGui.QApplication.translate("Dialog", "Find Group", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_add_current_shot.setStatusTip(QtGui.QApplication.translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_add_current_shot.setWhatsThis(QtGui.QApplication.translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_add_current_shot.setText(QtGui.QApplication.translate("Dialog", "Add Current Shot ", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_3.setText(QtGui.QApplication.translate("Dialog", "Add Shot", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_search_placeholder.setToolTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_search_placeholder.setStatusTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_remove_shot.setText(QtGui.QApplication.translate("Dialog", " Remove Selected ", None, QtGui.QApplication.UnicodeUTF8))
+		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
+		self.label_2.setText(_translate("Dialog", "Group", None))
+		self.button_create.setText(_translate("Dialog", "New", None))
+		self.button_find_group.setToolTip(_translate("Dialog", "Load the group that contains the shots selected in the main shotlist", None))
+		self.button_find_group.setStatusTip(_translate("Dialog", "Load the group that contains the shots selected in the main shotlist", None))
+		self.button_find_group.setText(_translate("Dialog", "Find Group", None))
+		self.button_add_current_shot.setStatusTip(_translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None))
+		self.button_add_current_shot.setWhatsThis(_translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None))
+		self.button_add_current_shot.setText(_translate("Dialog", "Add Current Shot ", None))
+		self.label_3.setText(_translate("Dialog", "Add Shot", None))
+		self.f_search_placeholder.setToolTip(_translate("Dialog", "Enter a shot name to search for collections", None))
+		self.f_search_placeholder.setStatusTip(_translate("Dialog", "Enter a shot name to search for collections", None))
+		self.label.setText(_translate("Dialog", "Group Id:", None))
+		self.button_remove_shot.setText(_translate("Dialog", " Remove Selected ", None))
 
 from qshot.qt.omnibar.omnibar_shots import ShotOmnibar
 

@@ -61,7 +61,7 @@ def _after_grid_selection_changed(self, view, rows):
 		except:
 			return # hack - ShotDetails not built yet
 		other_side_selection = [x.get('id')['value']
-		                         for x in self.tab_details.GRID.view().getSelectedItems()]
+		                         for x in self.tab_details.GRID.view2().getSelectedItems()]
 		same_selection = sorted(selection_ids) == sorted(other_side_selection)
 		if not same_selection:
 			self.tab_details.GRID.select_rows_by_id(selection_ids, emit_selection_changed=False)
@@ -69,6 +69,10 @@ def _after_grid_selection_changed(self, view, rows):
 		# set-entity is called in other ways too, but we need this for the gridCombo
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
+
+		# 3i93jd QuickScrub
+		self._after_grid_selection_changed_DATA(view, rows,
+		                                        thisSuckerIsCalledByDetailsTab=True)
 
 
 def setValue_assetBoxes(self, assets):
@@ -303,14 +307,25 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 
 
 def wheelEvent(self, event):
-	LOG('')	
-	print 'wheelEvent', self.current_entity['code']
+	LOG('')
+	# Cheap hack to ensure that anything currently being edited is saved
+	self.gui.gridCombo.combo.setFocus(True)
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
 			self.GRID.CONTROLLER.selectNext()
 		else:
 			self.GRID.CONTROLLER.selectPrevious()
+
+
+def _on_hotkey_pressed(self, hotkey):
+	LOG('')
+	# Cheap hack to ensure that anything currently being edited is saved
+	self.gui.gridCombo.combo.setFocus(True)
+	if hotkey=='Ctrl+Left':
+		self.GRID.CONTROLLER.selectPrevious()
+	else:
+		self.GRID.CONTROLLER.selectNext()
 
 
 def Form_copy_solan_data(self, entities=None):

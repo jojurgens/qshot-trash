@@ -566,7 +566,7 @@ class DragDropMixin(QtCore.QObject):
 		internalPointer = index.internalPointer()
 		dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
 
-		print '\t','\n\t'.join(filepaths)
+		#print '\t','\n\t'.join(filepaths)
 		self.receivedDropShit.emit(self, dataAtPointer, filepaths)
 
 
@@ -1815,7 +1815,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def wheelEvent(self, event):
 		self._wheelEventHappened = time.time()
-		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+		if QtGui.QApplication.keyboardModifiers() == \
+		   (QtCore.Qt.ControlModifier | QtCore.Qt.ShiftModifier):
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
