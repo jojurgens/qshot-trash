@@ -959,6 +959,33 @@ class EntityPage(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
+	def __query_gui(): pass
+
+	def hasMainTabs(self):
+		return hasattr(self.page_layout, 'shitTab')
+
+	def currentMainTab(self, errors='ignore'):
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.page_layout.shitTab.currentIndex()
+			if curr==0:
+				return self
+			else:
+				return self.tab_details
+
+	def detailsTabActive(self):
+		return self.currentMainTab(errors='ignore') is self.tab_details	
+
+	def detailsTab(self):
+		if self.hasMainTabs():
+			return self.tab_details
+		
 
 	def __data():pass
 

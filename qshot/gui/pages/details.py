@@ -204,6 +204,9 @@ class Details(QtGui.QWidget):
 			print 'SET PALETTE', palette
 		editWidgetPalette(self.gui.f_sm_moco)
 		editWidgetPalette(self.gui.f_sm_puppet)
+		for x in self.gui.__dict__.values():
+			if isinstance(x, QtGui.QWidget):
+				x.wheelEvent = lambda e: self._onChildWheelEvent(e, x)
 		return self.gui
 
 
@@ -482,6 +485,14 @@ class Details(QtGui.QWidget):
 
 	def wheelEvent(self, event):
 		return scratch.wheelEvent(self, event)
+
+	def _onChildWheelEvent(self, event, widget):
+		print 'wheelEvent', widget.objectName()
+		return scratch.wheelEvent(self, event)
+
+	def _on_hotkey_pressed(self, hotkey):
+		return scratch._on_hotkey_pressed(self, hotkey)
+		
 
 	def get_preview_area_size(self):
 		size = self.config_page['config_global'].playback['quicktime']

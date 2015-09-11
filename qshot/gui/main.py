@@ -468,8 +468,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('`',      lambda: self._hideThings(),   'Only show shit'),
 		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
-		    #('Ctrl+Left',  lambda: self.pages.history_go(-1)(), 'Go to previous sequence (left arrow button)'),
-		    #('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
+		    ('Ctrl+Left',  lambda: hotkey_pressed('Ctrl+Left'),  'Previous Something'),
+		    ('Ctrl+Right', lambda: hotkey_pressed('Ctrl+Right'), 'Next Something'),
 
 		    ('Alt+Left',  lambda: self.pages.history_go(-1), 'Go to previous page'),
 		    ('Alt+Right', lambda: self.pages.history_go(1), 'Go to previous page'),
