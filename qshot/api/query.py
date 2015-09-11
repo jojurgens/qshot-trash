@@ -224,7 +224,7 @@ class QuerySet(object):
 					self.query = scratch.solan_quicklink(self.query, c)
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
-		REFACTOR_RELATION_SHIT = True
+		REFACTOR_RELATION_SHIT = False
 		if REFACTOR_RELATION_SHIT:
 			if conditions not in (None, qshot.NO_VALUE, {}, -1):
 				#for cond in conditions['conditions']:
@@ -255,17 +255,20 @@ class QuerySet(object):
 				clause = self.do_condition(self.table, conditions)
 				self.query = self.query.filter(clause)
 		else:
-			if conditions not in (None, qshot.NO_VALUE, {}, -1):
-				for cond in conditions['conditions']:
-					# hack bang bang
-					if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
-						self.query = query_condition.relational_clause(entity_type,
-							                                           self.query,
-							                                           cond['conditions'][0])
-						print cond['conditions'][0]
-						cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
-				self.query = self.query.filter(self.do_condition(self.table,
-					                                             conditions))
+			try:
+				if conditions not in (None, qshot.NO_VALUE, {}, -1):
+					for cond in conditions['conditions']:
+						# hack bang bang
+						if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
+							self.query = query_condition.relational_clause(entity_type,
+								                                           self.query,
+								                                           cond['conditions'][0])
+							print cond['conditions'][0]
+							cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
+			except:
+				pass
+			self.query = self.query.filter(self.do_condition(self.table,
+		                                                     conditions))
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):

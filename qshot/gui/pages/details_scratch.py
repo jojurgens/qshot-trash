@@ -304,13 +304,24 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 
 def wheelEvent(self, event):
 	LOG('')
-	print 'wheelEvent', self.current_entity['code']
+	# Cheap hack to ensure that anything currently being edited is saved
+	self.gui.gridCombo.combo.setFocus(True)
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
 			self.GRID.CONTROLLER.selectNext()
 		else:
 			self.GRID.CONTROLLER.selectPrevious()
+
+
+def _on_hotkey_pressed(self, hotkey):
+	LOG('')
+	# Cheap hack to ensure that anything currently being edited is saved
+	self.gui.gridCombo.combo.setFocus(True)
+	if hotkey=='Ctrl+Left':
+		self.GRID.CONTROLLER.selectPrevious()
+	else:
+		self.GRID.CONTROLLER.selectNext()
 
 
 def Form_copy_solan_data(self, entities=None):
