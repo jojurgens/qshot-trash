@@ -197,7 +197,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 
 def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
 	setValue(widget, value, blockSignals, useSetValueMethod)
-	
+
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
 	if hasattr(widget, 'setValue') \
@@ -291,7 +291,9 @@ def setComboValue(widget, value, blockSignals):
 			#if itemText in ('styggen','fisken','fjong bavian'):
 			#	print
 		if not sat_value:
-			# todo: fix setting none existing values, or raising
+			# Add given values to combo. This is really stupid and ought to be
+			# removed. Just print a warning for now.
+			print 'qth.setComboValue - adding new value', widget.objectName(), value
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)
