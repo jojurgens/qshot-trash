@@ -22,6 +22,9 @@ import qshot.icons2 as qicons2
 ##				k = k.split('>')[1]
 ##				cell.inject(version[k])
 
+
+
+
 def SmSidebar__getClearableComboFilters(self, entries):
 	if entries:
 		assets_contains = []
@@ -332,21 +335,6 @@ def show_multi_edit_gui(parent_menu):
 	dialog.goBaby.connect(save)
 
 
-def save_multiple_sep2014(page, entities, key, value, after_save_NEW_callback=None):
-	if not all([e[0]==entities[0][0] for e in entities]):
-		raise Exception('only one entity type at a time')
-	from qshot.sql.save import set_multi_value
-	changed_records = set_multi_value(entities[0][0],
-		                              [e[1] for e in entities], key, value)
-	page.GRID.inject_update_records(key, changed_records)
-# dont pass entity dict yet
-##	if not len(set([e['entity_type'] for e in entities]))==1:
-##		raise Exception('only one entity type at a time')
-##	from qshot.sql.save import set_multi_value
-##	changed_records = set_multi_value(entities[0]['entity_type'],
-##	                                  [e['id'] for e in entities],
-##	                                  key, value)
-##	page.GRID.inject_update_records(key, changed_records)
 
 
 

@@ -267,8 +267,9 @@ class QuerySet(object):
 							cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
 			except:
 				pass
-			self.query = self.query.filter(self.do_condition(self.table,
-		                                                     conditions))
+			if conditions:
+				self.query = self.query.filter(self.do_condition(self.table,
+					                                             conditions))
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):

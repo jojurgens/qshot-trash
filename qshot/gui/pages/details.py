@@ -487,7 +487,7 @@ class Details(QtGui.QWidget):
 		return scratch.wheelEvent(self, event)
 
 	def _onChildWheelEvent(self, event, widget):
-		print 'wheelEvent', widget.objectName()
+		#print 'wheelEvent', widget.objectName()
 		return scratch.wheelEvent(self, event)
 
 	def _on_hotkey_pressed(self, hotkey):
