@@ -1869,7 +1869,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.resizingColumns = False
 
 	def wheelEvent(self, event):
-		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+		if QtGui.QApplication.keyboardModifiers() == \
+		   (QtCore.Qt.ControlModifier | QtCore.Qt.ShiftModifier):
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
