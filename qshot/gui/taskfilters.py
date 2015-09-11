@@ -324,7 +324,7 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = SecretC222lickLabel(self)
+		self.label = filterwidgets.SecretClickLabel(self)
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:
@@ -332,7 +332,7 @@ class TaskFilterRow(QtGui.QWidget):
 				self.label.setText('Q Build')
 			elif self.step.lower()=='pedri_build':
 				self.label.setText('P Build')
-			else:			
+			else:
 				#self.label.setText('%s  '% self.step.capitalize().replace('_',' '))
 				self.label.setText('%s  '% self.step.name)
 
@@ -350,12 +350,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.status_combo)
 
 		# clear button
-		self.clearButton = Sear222chShatButt(self)
+		self.clearButton = filterwidgets.SearchShatButt(self)
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = Operator2222Button(self)
+		self.operatorButton = filterwidgets.OperatorButton(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')

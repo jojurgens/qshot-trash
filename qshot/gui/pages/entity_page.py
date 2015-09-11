@@ -27,7 +27,14 @@ import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_grid_load as entity_grid_load
 import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
+import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 LABELS = False
+
+if 'qshot-dev' in __file__:
+	RELOAD = reload
+else:
+	RELOAD = lambda x: x
+
 
 class LoadObject(object):
 	def __init__(self,
@@ -169,7 +176,11 @@ class LoadManager(object):
 		self.page.GRID.LOADER.reload(**args)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
-	#def loadWithLimits(self, *args, **kwargs)
+	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
+		if isinstance(rows[0], list):
+			rows = rows[0]
+		self.page._after_grid_selection_changed_DATA(None, rows,
+	                                       thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows):
 		self.__log.info('call load on subtabs')
@@ -181,11 +192,10 @@ class LoadManager(object):
 
 		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
 
-		try:
+
+		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
-		except:
-			# hakke hack
-			pass
+
 		self.page.sub_tabs.clearTabs()
 		self.page.sub_tabs.load(rows,
 		                        self.page.projectname, seqname='', what='')
@@ -259,6 +269,29 @@ _DEFAULT_CLASSES = {
     'GridContextMenuX_module': qshot.gui.menus,
     'fistFUCK': 123
 }
+
+# ANCHOR
+class EntityPage_mainWidget(QtGui.QWidget):
+	# these are used for sure
+	# connected to slots on main window by QshotWindow.setup_pages
+	signal_go_to_project = pyqtSignal(object, bool)
+	signal_command = pyqtSignal(str, dict)
+
+	signal_view_selection_changed_DATA          = QtCore.pyqtSignal(object, object, list)
+	signal_after_view_selection_changed_DATA    = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
+	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
+	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
+	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
+	signal_data_loaded = pyqtSignal(list)
+
+	signal_set_window_title = QtCore.pyqtSignal(str)
+	signal_set_url = QtCore.pyqtSignal(dict)
+	signal_show_message = QtCore.pyqtSignal(str, str, str)
+	signal_show_info_popup = QtCore.pyqtSignal(str, int)
+	signal_set_dirty = QtCore.pyqtSignal(dict)
+# end ANCHOR
 
 class EntityPage(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
@@ -482,6 +515,42 @@ class EntityPage(object):
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()
+
+
+	def __query_gui(): pass
+
+	def hasMainTabs(self):
+		return hasattr(self.page_layout, 'shitTab')
+
+	def currentMainTab(self, errors='ignore'):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.page_layout.shitTab.currentIndex()
+			if curr==0:
+				return self
+			else:
+				return self.tab_details
+
+	def detailsTabActive(self):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+		if hasattr(self, 'tab_details'):
+			return self.currentMainTab(errors='ignore') is self.tab_details
+		return False
+
+	def detailsTab(self):
+		if hasattr(self, '_parentPage'):
+			return self
+		if self.hasMainTabs():
+			return self.tab_details
 
 
 	#---------------------------------------------------------------------------
@@ -963,45 +1032,12 @@ class EntityPage(object):
 		                                       selected['id'],
 		                                       ttm())
 
-
-	def _after_grid_selection_changed_DATA(self, view, rows):
+	def _after_grid_selection_changed_DATA(self, view, rows,
+	                                       thisSuckerIsCalledByDetailsTab=False):
 		self.__log.debug('_after_grid_selection_changed_DATA start')
-		try:
-			self.set_load_id()
-		except Exception as err:
-			print 'Failed to set load_id', repr(err)
-			self.LOAD_ID = None
-		if self.GUI.sub_tabs is not None:
-			self.loadManager.loadSubtabs(rows)
-		sourcedata = None
-		if rows:
-			sourcedata = rows[0].sourcedata
-
-		if self.notePanel() and self.notePanel().width() > 10:
-			# how to know is visible ASK FOR CURRENT TAB BITCH
-			self.loadManager.loadNotes(sourcedata)
-
-		self.loadManager.loadWhatever(sourcedata)
-
-		if self.page_type == 'Cut':# and self.panels['cutInfo'].isVisible():
-			self.loadManager.loadCutInfo(sourcedata)
-
-		if self.panels['movieView'] and self.panels['movieView'].isVisible():
-			self.loadManager.loadMoviePanel(sourcedata)
-
-		self.__log.debug('_after_grid_selection_changed_DATA done')
-
-		if hasattr(self, 'PARENT_DETAILS_PAGE') \
-		   and not self.config_page['main_area_tabs_for_fucks_sake']:
-			# oh but what the fuck
-			import qshot.gui.pages.details_scratch as details_scratch
-			details_scratch._after_grid_selection_changed(self, view, rows)
-
-		elif self.config_page['main_area_tabs_for_fucks_sake']\
-		     or self.config_page['solan_sidebar_hack']:
-			import qshot.gui.pages.details_scratch as details_scratch
-			#reload(details_scratch)
-			details_scratch._after_grid_selection_changed(self, view, rows)
+		RELOAD(SCRATCH)
+		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
+		                                           thisSuckerIsCalledByDetailsTab)
 
 
 	def _on_received_drop(self, view, cell, dropped):
@@ -1345,9 +1381,12 @@ class EntityPage(object):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.save_multiple_sep2014(self, **args)
+			if not all([e[0]==entities[0][0] for e in entities]):
+				raise Exception('only one entity type at a time')
+			from qshot.sql.save import set_multi_value
+			changed_records = set_multi_value(entities[0][0],
+					                          [e[1] for e in entities], key, value)
+			page.GRID.inject_update_records(key, changed_records)
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac

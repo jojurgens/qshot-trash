@@ -57,6 +57,8 @@ wine opener
 '''.split('\n')
 PROPS = [w for w in PROPS if w]
 
+PROPS2 = []
+
 for a in ASSETS:
 	if a['code'] not in PROPS and a['type'].lower()=='prop':
 		PROPS.append(a['code'])

@@ -289,6 +289,7 @@ class Box_SolanOffline(sidebar_box2.Box_FilterRows):
 		return entries
 
 	def entries(self):
+		"""Config for what combos to show in box"""
 		isIsNot = ['is','is_not']
 		entries = [
 		    ['sm_crop',   'Crop/Pushin',  isIsNot, ['wtg', 'rdy', 'rev', 'apr', 'omt', 'use_cleanup', 'unknown']],
@@ -416,12 +417,13 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 
 	def _setRows(self):
 		return [
-		    self._addRow('location',        'Set',        self.dconfig.SETS),
-		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
+		    self._addRow('location',        'Set',        self.dconfig.SETS2),
+		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS2,  ['contains','not_contains']),
 		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
-		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS,          ['contains','not_contains']),
-		    self._addRow('time_of_day',     'Time of Day', self.dconfig.TIME_OF_DAY),
-		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
+		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS2,          ['contains','not_contains']),
+##		    self._addRow('time_of_day',     'Time of Day', self.dconfig.TIME_OF_DAY),
+##		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])
+		]
 
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore

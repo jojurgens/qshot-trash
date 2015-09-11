@@ -82,10 +82,6 @@ PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-
-#EXECUTABLE = 'hiero'
-del(opd,k)
-
 # ==============================================================================
 def __EXCEPTIONS(): pass
 

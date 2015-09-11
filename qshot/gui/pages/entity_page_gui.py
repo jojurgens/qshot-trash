@@ -366,6 +366,8 @@ class EntityPage_Gui(object):
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
+			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
+			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
 ##			sub_tabs.signal_window_torn_off.connect(
 ##			    lambda: on_subtabs_tearoff(parent_widget))
@@ -460,7 +462,8 @@ class EntityPage_Gui(object):
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.projectname, self,
+			                                self.projectname,
+			                                DADDY = self.DADDY,
 			                                junior = _JUNIOR_SOLAN_HACK)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
@@ -472,6 +475,13 @@ class EntityPage_Gui(object):
 				                                         tab_details.gui.gridCombo)
 
 			_loggers.timing('Build', 'details_tab', tm)
+
+			import qshot.qt.delayedSignalProxy as proxy
+			# 3i93jd QuickScrub
+			self._delayedSubPanelLoad = \
+			    proxy.SignalProxy(tab_details.signal_detailsPageLoaded,
+			                      delay = 0.3,
+			                      slot = lambda *x: self.DADDY.loadManager.delayedLoadPanels(*x))
 
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
@@ -593,11 +603,11 @@ class EntityPage_Gui(object):
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 
-		if qshot.USERNAME=='jo':	
-			try:	
-				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>' 
-				                   % (str(self).split(' ')[-1][:-1], 
-				                      str(self.GRID).split(' ')[-1][:-1], 
+		if qshot.USERNAME=='jo':
+			try:
+				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>'
+				                   % (str(self).split(' ')[-1][:-1],
+				                      str(self.GRID).split(' ')[-1][:-1],
 				                      str(self.CONTROLLER.VIEW).split(' ')[-1][:-1]))
 			except:
 				pass

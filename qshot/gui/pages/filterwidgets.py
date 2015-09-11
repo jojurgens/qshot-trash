@@ -6,6 +6,7 @@ _LOGNAME = loggers.get_logname(__file__)
 LABEL_WIDTH = 65 # move to config
 
 class SecretClickLabel(QtGui.QLabel):
+	"""Label with mouseover. Not in use"""
 	checkStateChanged = QtCore.pyqtSignal(bool)
 	def __init__(self, parent):
 		super(SecretClickLabel, self).__init__(parent)
@@ -35,7 +36,7 @@ class SecretClickLabel(QtGui.QLabel):
 
 
 class SearchShatButt(QtGui.QPushButton):
-	#__debug = loggers.register_logger(_LOGNAME+'.SearchShatButt').debug
+	#_debug = loggers.register_logger(_LOGNAME+'.SearchShatButt').debug
 	def __init__(self, parent):
 		super(SearchShatButt, self).__init__(parent)
 		self.setMouseTracking(True)
@@ -49,23 +50,26 @@ class SearchShatButt(QtGui.QPushButton):
 
 
 class OperatorButton(QtGui.QPushButton):
-	__debug = loggers.register_logger(_LOGNAME+'.OperatorButton').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.OperatorButton')
+
 	def mouseReleaseEvent(self, event):
+		self._debug('')
 		super(OperatorButton, self).mouseReleaseEvent(event)
 		self.setShit()
 
 	def setShit(self, force=False):
-		self.__debug('')
+		self._debug('')
 		if self.isChecked():
-			self.setIcon(qicons2.view.equal_not.QIcon)
+			self.setIcon(qicons.view.equal_not.QIcon)
 		elif force:
-			self.setIcon(qicons2.view.equal.QIcon)
+			self.setIcon(qicons.view.equal.QIcon)
 		else:
-			self.setIcon(qicons2.gui.transparent.QIcon)
+			self.setIcon(qicons.gui.transparent.QIcon)
 
 
 class ClearableComboWidget(QtGui.QWidget):
 	currentIndexChanged = QtCore.Signal(int)
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ClearableComboWidget')
 
 	def __init__(self, parent,
 	             labelText = '',
@@ -86,7 +90,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelWidth = labelText
 		self._labelText = labelText
 		self._labelText = labelText
-
+		self._debug2("ClearableComboWidget '%s'" % labelText)
 		self.setObjectName('%s-ClearableComboWidget' % objectName)
 		self.is_not = False
 		self._operators = operator or ['is','is_not']
@@ -107,7 +111,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		layout.addWidget(self.label)
 
 		# task assignee combo
-		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
+		self.combo = self._buildComboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.setObjectName('%s-QCombo' % objectName)
 		self.combo.WIDTH = comboWidth
 		layout.addWidget(self.combo)
@@ -136,7 +140,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		       + ' - ' + self._objectName
 
 
-	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
 		class Combo(QtGui.QComboBox):
 			def __repr__(self):
 				return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
@@ -188,11 +192,12 @@ class ClearableComboWidget(QtGui.QWidget):
 		return itemData
 
 	def isActive(self):
+		self._debug2('')
 		value = qth.getComboValue(self.combo)
 		return value not in (None, [], '')
 
 	def onChanged(self, i=None):
-		print 'COMBO changed', self.objectName(), i
+		self._debug2('')
 		if i is None:
 			i = self.combo.currentIndex()
 		self.setClearButtonVisibility()
@@ -206,6 +211,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.onChanged()
 
 	def setOperator(self, state, blockSignals=False, setChecked=False):
+		self._debug2('')
 		if setChecked:
 			self.operatorButton.blockSignals(True)
 			self.operatorButton.setChecked(state)
@@ -217,6 +223,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.onChanged()
 
 	def setClearButtonVisibility(self, *x):
+		self._debug3('')
 		if self.isActive():
 			if not self.combo.WIDTH:
 				self.combo.WIDTH = self.combo.width()
@@ -229,7 +236,9 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.clearButton.hide()
 
 	def enterEvent(self, event):
+		self._debug3('')
 		self.operatorButton.setShit(True)
 
 	def leaveEvent(self, event):
+		self._debug3('')
 		self.operatorButton.setShit()

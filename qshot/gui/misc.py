@@ -515,19 +515,11 @@ class DebugMenu(QtGui.QMenu):
 ##		               qicons.icons.database)
 
 		qth.makeAction(submenu, 'Create Database Error',
-<<<<<<< HEAD
-		               lambda *x: self.create_database_error(),
-		               qicons.icons.firebug)
-
-		qth.makeAction(submenu, 'Raise Exception',
-		               lambda *x: self.raise_exception(),
-=======
 		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
->>>>>>> compatibility
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
@@ -535,15 +527,12 @@ class DebugMenu(QtGui.QMenu):
 	                qicons.icons.database)
 		submenu.addSeparator()
 
-<<<<<<< HEAD
-=======
 		qth.makeAction(submenu, 'Add Tooltips',
 		               lambda *x: self.addToolTips(),
 		               qicons.icons.info_12)
 		submenu.addSeparator()
 
 
->>>>>>> compatibility
 		qth.makeAction(submenu, 'Resize 1280x994',
 	                lambda x: parent.resize_window(1280,994))
 		qth.makeAction(submenu, 'Resize 1366x738',
@@ -570,14 +559,6 @@ class DebugMenu(QtGui.QMenu):
 			else:
 				w.setToolTip(widgetName)
 
-	def create_database_error(self):
-		from qshot.sql.model import Shot
-		shot = Shot(code=[1,2,3])
-		shot.add_to_session()
-		shot.commit()
-
-	def raise_exception(self):
-		raise OverflowError('Oh my GODD!')
 
 	def showTimingInfo(self):
 		import pprint

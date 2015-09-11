@@ -231,12 +231,54 @@ class QuerySet(object):
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
 
-		if conditions not in (None, qshot.NO_VALUE, {}, -1,
-		                      {'conditions': [], 'operator': 'and'}):
-			tm = time.time()
-			self.query = self.query.filter(
-			    self.do_condition(self.table, conditions))
-			#print " -- TIME  conditions", round(time.time()-tm, 3)
+		# //////////////////////////////////////////////////////////////////////
+		REFACTOR_RELATION_SHIT = False
+		if REFACTOR_RELATION_SHIT:
+			if conditions not in (None, qshot.NO_VALUE, {}, -1):
+				#for cond in conditions['conditions']:
+				# hack bang bang
+				linked_queries_bobobo = {}
+				def recurse_conditions(condition):
+					if 'conditions' in condition:
+						return recurse_conditions(condition['conditions'])
+					else:
+						for cond2 in condition:
+							if 'conditions' in cond2:
+								return recurse_conditions(cond2['conditions'])
+							if isinstance(cond2, list) and isinstance(cond2[0], dict):
+								return recurse_conditions(cond2['conditions'])
+
+							col, operator, values = cond2
+							if col in ('assets','location'):
+								linked_queries_bobobo.setdefault('assets', [])
+								linked_queries_bobobo['assets'].append(cond2)
+								cond2 = cond2[:]
+								cond2[0] = 'RELATIONAL HACK'
+	##							self.query = query_condition.relational_clause(entity_type,
+	##						                                                   self.query,
+	##						                                                   cond['conditions'][0])
+				recurse_conditions(conditions)
+
+				# do the straight one-relational conditions
+				clause = self.do_condition(self.table, conditions)
+				self.query = self.query.filter(clause)
+		else:
+			try:
+				if conditions not in (None, qshot.NO_VALUE, {}, -1):
+					for cond in conditions['conditions']:
+						# hack bang bang
+						if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
+							self.query = query_condition.relational_clause(entity_type,
+								                                           self.query,
+								                                           cond['conditions'][0])
+							print cond['conditions'][0]
+							cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
+			except:
+				pass
+			if conditions:
+				self.query = self.query.filter(self.do_condition(self.table,
+					                                             conditions))
+		# //////////////////////////////////////////////////////////////////////
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
@@ -769,14 +811,21 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if not goddamn_linked_task_cocksucker:
 			"""
 			I'm not really sure if this is correct. If we group by Shot.id, we
-			only get ONE task - but query is faster. Should probably use grouping
-			when NOT fetching linked tasks at the same time.
+			only get ONE task - but query is faster. 
+			
+			Should probably use grouping when NOT fetching linked tasks at the same time.
+			
 			No tasks, records, with grouping: 0.5 sec
 			No tasks, records, with grouping: 0.7 sec
 			With tasks, both options are 0.75 sec
+			
+			
+			# 2015-09-10 - I think this may be an issue when eager loading tasks - that's when  we only get one.
+			but the test below doesnt seem to mgive any different results
 			"""
 			shot_query = shot_query.group_by(table.id)
 			print "Group task query by parent.id"
+			
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 
@@ -788,99 +837,42 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	return shot_query
 
 
-'''
-
-You can subclass the base Query class to add your own methods:
-
-from sqlalchemy.orm import Query
-
-class MyQuery(Query):
-
-  def all_active(self):
-    return self.filter(User.is_active == True)
-
-You then tell SQLAlchemy to use this new query class when you create the
-session (docs here). From your code it looks like you might be using
-Flask-SQLAlchemy, so you would do it as follows:
-
-db = SQLAlchemy(session_options={'query_cls': MyQuery})
-Otherwise you would pass the argument directly to the sessionmaker:
-
-sessionmaker(bind=engine, query_cls=MyQuery)
-
-As of right now, this new query object isn't that interesting because we
-hardcoded the User class in the method, so it won't work for anything else. A
-better implementation would use the query's underlying class to determine
-which filter to apply. This is slightly tricky but can be done as well:
-
-class MyOtherQuery(Query):
-
-  def _get_models(self):
-    """Returns the query's underlying model classes."""
-    if hasattr(query, 'attr'):
-      # we are dealing with a subquery
-      return [query.attr.target_mapper]
-    else:
-      return [
-        d['expr'].class_
-        for d in query.column_descriptions
-        if isinstance(d['expr'], Mapper)
-      ]
-
-  def all_active(self):
-    model_class = self._get_models()[0]
-    return self.filter(model_class.is_active == True)
-
-Finally, this new query class won't be used by dynamic relationships (if you
-have any). To let those also use it, you can pass it as argument when you\
-  create the relationship:
-
-users = relationship(..., query_class=MyOtherQuery)
-
-'''
-
-"""
-deprecated from __init__
-
-
-
-# count notes fail
-##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
-##			columns = [m.Asset, m.func.count(m.Note.id)]
-####			columns.extend(m.Asset.__table__._columns)
-####			#session.query(Location, func.count(Work.id)).outerjoin(Work).group_by(Location)
-####			columns = [Location, func.count(m.Note.id)]
-
-##		if entity_type=='Asset':
-##			# ASSET SPECIFIC
-##			#if linked # clean up that shat
-##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
-##				import qshot.s ql._find.find_shots_scratch as scratch
-##				#re load(scratch)
-##				self.query = scratch._add_filters(self.table, self.query, filters['filters'])
-
-##		if text_search:
-##			if entity_type=='Asset':
-##				clauses, text = [], text_search.replace('*', '%')
-##				if all([x.isdigit() for x in text]):
-##					self.query = self.query.filter(_or(m.Asset.id==int(text), m.Asset.sg==int(text)))
-##				elif len(text) < 3:
-##					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
-##				else:
-##					self.query = self.query.filter(m.Asset.code.like('%{0}%'.format(text)))
-
-
-# count notes fail
-##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
-##			self.query = self.query.outerjoin(m.Note).group_by(m.Asset)
-
-		#else:
-		#	self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
-
-
-"""
 
 
 if __name__=='__main__':
-	api_query = QuerySet('Shot',
-	            fancyfilters=['shots>Shot.id', 'is', [19011]])
+	# seriously, does this make any fifference at all
+	ARGS = {'entity_type': 'Shot',
+	        'goddamn_linked_task_cocksucker': False,
+	         'exclude_omitted': True,
+	         'joinedload': [],
+	         'linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
+	                                                            ['step', 'is', 'anim'],
+	                                                            ['projectname', 'is', u'big_buck_bunny'],
+	                                                            ['link_type', 'is', 'Shot']],
+	                                             'operator': 'and'}],
+	                             'operator': 'all'}},
+	         'project': u'big_buck_bunny'}
+	query1_no_join_grouped = QuerySet(**ARGS)
+	query1_no_join_grouped = query1_no_join_grouped.all()
+
+	ARGS['goddamn_linked_task_cocksucker'] = True
+	query2_no_join_noGroup = QuerySet(**ARGS)
+	query2_no_join_noGroup = query2_no_join_noGroup.all()
+
+	ARGS.update({'goddamn_linked_task_cocksucker': False,
+	             'joined': ['tasks']})
+	query3_w_join_noGroup = QuerySet(**ARGS)
+	query3_w_join_noGroup = query3_w_join_noGroup.all()
+
+
+	ARGS.update({'goddamn_linked_task_cocksucker': True,
+	             'joined': ['tasks']})
+	query4_w_join_grouped = QuerySet(**ARGS)
+	query4_w_join_grouped = query4_w_join_grouped.all()
+
+	print 'query1_no_join_grouped %s/%s' % (len(query1_no_join_grouped), len(query1_no_join_grouped[0].tasks))
+	print 'query2_no_join_noGroup %s/%s' % (len(query2_no_join_noGroup), len(query2_no_join_noGroup[0].tasks))
+	print 'query3_w_join_noGroup %s/%s ' % (len(query3_w_join_noGroup), len(query3_w_join_noGroup[0].tasks))
+	print 'query4_w_join_grouped %s/%s ' % (len(query4_w_join_grouped), len(query4_w_join_grouped[0].tasks))
+
+	query4_w_join_grouped

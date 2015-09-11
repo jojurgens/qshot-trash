@@ -8,6 +8,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 import sidebar_widgets as sbwidgets
+import filterwidgets
 
 COMBO_WIDTH = 1
 
@@ -301,10 +302,10 @@ class Box_FilterRows(Box2):
 
 	def _buildComboWidget(self, entry):
 		#self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
-		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label,
-		                                             entry.values,
-		                                             comboWidth=entry.width,
-		                                             operator=entry.operator)
+		comboWidget = filterwidgets.ClearableComboWidget(self, entry.label,
+		                                                 entry.values,
+		                                                 comboWidth=entry.width,
+		                                                 operator=entry.operator)
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
 		self.mainLayout.addWidget(comboWidget)

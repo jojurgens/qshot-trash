@@ -43,7 +43,6 @@ import qshot.qt.widgets.stateful
 
 
 LABELS = False
-from qshot.gui.widgets import RotatedLabel
 
 
 from qshot.lib.qpath import Path
@@ -87,25 +86,27 @@ if 1:
 		except Exception as err:
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
-		if self.sub_tabs:
-			self._loadManager.loadSubtabs(rows, self.LOAD_ID)
+		if self.GUI.sub_tabs is not None:
+			self.loadManager.loadSubtabs(rows)
 		sourcedata = None
 		if rows:
-			if 'sourcedata' in rows[0]:
+			if hasattr(rows[0], 'sourcedata'):
 				sourcedata = rows[0].sourcedata
 			else:
 				sourcedata = rows[0]
 
-		if self.note_widget and self.note_widget.width() > 10:
-			self._loadManager.loadNotes(sourcedata)
+		if self.notePanel() and self.notePanel().width() > 10:
+			# how to know is visible ASK FOR CURRENT TAB BITCH
+			self.loadManager.loadNotes(sourcedata)
 
-		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
-			self._loadManager.loadCutInfo(sourcedata)
+		self.loadManager.loadWhatever(sourcedata)
 
-		if self.movie_view and self.movie_view.isVisible():
-			self._loadManager.loadMoviePanel(sourcedata)
+		if self.page_type == 'Cut':# and self.panels['cutInfo'].isVisible():
+			self.loadManager.loadCutInfo(sourcedata)
 
-		#self.__debug('_after_grid_selection_changed_DATA done')
+		if self.panels['movieView'] and self.panels['movieView'].isVisible():
+			self.loadManager.loadMoviePanel(sourcedata)
+
 # 3i93jd QuickScrub
 ##		if hasattr(self, 'PARENT_DETAILS_PAGE') \
 ##		   and not self.config_page['main_area_tabs_for_fucks_sake']:
