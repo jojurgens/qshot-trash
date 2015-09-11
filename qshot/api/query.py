@@ -224,6 +224,8 @@ class QuerySet(object):
 					self.query = scratch.solan_quicklink(self.query, c)
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
+
+		# //////////////////////////////////////////////////////////////////////
 		REFACTOR_RELATION_SHIT = False
 		if REFACTOR_RELATION_SHIT:
 			if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -270,6 +272,7 @@ class QuerySet(object):
 			if conditions:
 				self.query = self.query.filter(self.do_condition(self.table,
 					                                             conditions))
+		# //////////////////////////////////////////////////////////////////////
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
@@ -671,11 +674,23 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 		if not goddamn_linked_task_cocksucker:
-			# really have no idea if this is correct. If we group by Shot.id, we only
-			# get ONE task. But Im sure the grouping was put here for some reason in
-			# the first place
-			# 2015-09-10 - I think this may be an issue when eager loading tasks - that's when  we only get one
+			"""
+			I'm not really sure if this is correct. If we group by Shot.id, we
+			only get ONE task - but query is faster. 
+			
+			Should probably use grouping when NOT fetching linked tasks at the same time.
+			
+			No tasks, records, with grouping: 0.5 sec
+			No tasks, records, with grouping: 0.7 sec
+			With tasks, both options are 0.75 sec
+			
+			
+			# 2015-09-10 - I think this may be an issue when eager loading tasks - that's when  we only get one.
+			but the test below doesnt seem to mgive any different results
+			"""
 			shot_query = shot_query.group_by(table.id)
+			print "Group task query by parent.id"
+			
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 

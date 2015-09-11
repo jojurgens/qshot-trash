@@ -609,7 +609,7 @@ class Box_SolanMisc(Box_FilterRows):
 			['location',       'Set',         ['is','is_not'],             self.dconfig.SETS2],
 			['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS2],
 			#['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
-			['sm_prop_anim',   'Prop',        ['contains','not_contains'], []]]
+			['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS2]]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return self._add_any_none_to_entries(entries)
 
