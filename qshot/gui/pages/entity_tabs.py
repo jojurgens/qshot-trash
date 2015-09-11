@@ -437,9 +437,21 @@ class EntityTabWidget(TearOffableTabWidget):
 		                        'seqname':seqname, 'what':what}
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
+			self.debugLabelHack.setText('')
 			self.__debug('no data; abort entity_tabs.load')
+			self.debugLabelHack.setText('')
 			return
+		visible_tab = self.get_visible_tab()
 
+		try:
+			self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
+			                            .format(what=visible_tab,
+			                                    code=data[0]['code'],
+			                                    id=data[0]['id'],
+			                                    count=len(data)))
+		except:
+			self.debugLabelHack.setText('FuckFail')
+			
 		if LOAD_FIRST:
 			loadData = [data[0]]
 		elif LOAD_LAST:
