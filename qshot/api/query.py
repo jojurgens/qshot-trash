@@ -224,18 +224,48 @@ class QuerySet(object):
 					self.query = scratch.solan_quicklink(self.query, c)
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
-
-		if conditions not in (None, qshot.NO_VALUE, {}, -1):
-			for cond in conditions['conditions']:
+		REFACTOR_RELATION_SHIT = True
+		if REFACTOR_RELATION_SHIT:
+			if conditions not in (None, qshot.NO_VALUE, {}, -1):
+				#for cond in conditions['conditions']:
 				# hack bang bang
-				if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
-					self.query = query_condition.relational_clause(entity_type,
-					                                               self.query,
-					                                               cond['conditions'][0])
-					print cond['conditions'][0]
-					cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
-			self.query = self.query.filter(self.do_condition(self.table,
-			                                                 conditions))
+				linked_queries_bobobo = {}
+				def recurse_conditions(condition):
+					if 'conditions' in condition:
+						return recurse_conditions(condition['conditions'])
+					else:
+						for cond2 in condition:
+							if 'conditions' in cond2:
+								return recurse_conditions(cond2['conditions'])
+							if isinstance(cond2, list) and isinstance(cond2[0], dict):
+								return recurse_conditions(cond2['conditions'])
+
+							col, operator, values = cond2
+							if col in ('assets','location'):
+								linked_queries_bobobo.setdefault('assets', [])
+								linked_queries_bobobo['assets'].append(cond2)
+								cond2 = cond2[:]
+								cond2[0] = 'RELATIONAL HACK'
+	##							self.query = query_condition.relational_clause(entity_type,
+	##						                                                   self.query,
+	##						                                                   cond['conditions'][0])
+				recurse_conditions(conditions)
+
+				# do the straight one-relational conditions
+				clause = self.do_condition(self.table, conditions)
+				self.query = self.query.filter(clause)
+		else:
+			if conditions not in (None, qshot.NO_VALUE, {}, -1):
+				for cond in conditions['conditions']:
+					# hack bang bang
+					if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
+						self.query = query_condition.relational_clause(entity_type,
+							                                           self.query,
+							                                           cond['conditions'][0])
+						print cond['conditions'][0]
+						cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
+				self.query = self.query.filter(self.do_condition(self.table,
+					                                             conditions))
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):

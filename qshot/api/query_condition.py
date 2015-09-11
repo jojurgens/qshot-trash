@@ -228,10 +228,14 @@ def tag_hack(field, comparison, value):
 			               field.like('{0}#%'.format(v))])
 	return m.or_(*clauses)
 
-
+##        # find all pairs of users with the same name
+##        user_alias = aliased(User)
+##        session.query(User, user_alias).\\
+##                        join((user_alias, User.id > user_alias.id)).\\
+##                        filter(User.name==user_alias.name)
 
 def relational_clause(entity_type, shot_query, condition):
-	#from sqlalchemy.orm import aliased
+	from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type] # qshot.sql.model.Shot
 
 	asset_ids = [x['id'] for x in condition[2]]
