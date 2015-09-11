@@ -35,6 +35,8 @@ class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
+
+	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 ##	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
 ##	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
 ##	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
@@ -300,21 +302,36 @@ class Details(QtGui.QWidget):
 
 	def load(self, entity, force=False):
 		self.__debug('DetailsTab.load')
-		sg = entity['code'],entity['shotgroup_id']
-		if force:
-			force # debug breakpoint
+		# 3i93jd QuickScrub
+		"""Normally, this method is called through
+		       Controller.signal_afterSelectionChanged_DATA >
+		          EntityPage._after_grid_selection_changed_DATA
+
+		But we just disregard whatever entity is passed to here and get it directly
+		from the grid. This avoid a major problem with entities being loaded out
+		of order when the user is switching selected row in grid very quickly,
+		like when using Control + mouse wheel
+		"""
+		entity = self.GRID.CONTROLLER.selectedData()[0]
+##		sg = entity['code'],entity['shotgroup_id']
+##		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
+##		if force:
+##			controlKeyDown = False
 		if not force:
+##			if controlKeyDown:
+##				print 'CONTROL KEY IS DOWN; ABORT, YOU WHORE'
 			if self.current_entity and self.current_entity['id'] == entity['id']:
-				# Angel's ShotGroup bug:
-				# Ok, there's definitively a bug here. Seems the controller is emitting
-				# afterSelectionChanged too early, so we can't be sure we get the data
-				# that was just fetched. At least this happens when adding shots to a
-				# shotgroup. This one is probably gonna be real hard to figure out, so
-				# just have a hack for it now
-				if entity['shotgroup_id'] and not self.current_entity['shotgroup_id']:
-					print "Angel's bug ShotGroup bug!"
-				else:
-					return
+				return
+##				# Angel's ShotGroup bug:
+##				# Ok, there's definitively a bug here. Seems the controller is emitting
+##				# afterSelectionChanged too early, so we can't be sure we get the data
+##				# that was just fetched. At least this happens when adding shots to a
+##				# shotgroup. This one is probably gonna be real hard to figure out, so
+##				# just have a hack for it now
+##				if entity['shotgroup_id'] and not self.current_entity['shotgroup_id']:
+##					print "Angel's bug ShotGroup bug!"
+##				else:
+##					return
 			if UI2 and not self.gui.widget.isVisible():
 				return # breakpoint 2015-09-08
 
@@ -332,6 +349,10 @@ class Details(QtGui.QWidget):
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
+
+		# 3i93jd QuickScrub
+		self.signal_detailsPageLoaded.emit([entity]) # 3i93jd crappy fix for quick scrubbing
+
 	set_entity = load
 
 	def showWebView(self, rows=None):
@@ -438,7 +459,7 @@ class Details(QtGui.QWidget):
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
 		"""Called when Controller.signal_delayedLoad is emitted - for example when
-		shot.assets have been fetched, ion which case we\ll fill the Puppet, Set
+		shot.assets have been fetched, in which case we'll fill the Puppet, Set
 		and Prop widgets."""
 		currentEntityAssets = data.get(self.current_entity['id'], [])
 		scratch.setValue_assetBoxes(self, currentEntityAssets)
@@ -492,7 +513,7 @@ class Details(QtGui.QWidget):
 
 	def _on_hotkey_pressed(self, hotkey):
 		return scratch._on_hotkey_pressed(self, hotkey)
-		
+
 
 	def get_preview_area_size(self):
 		size = self.config_page['config_global'].playback['quicktime']

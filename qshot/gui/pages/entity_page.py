@@ -104,11 +104,19 @@ class LoadManager(object):
 	def __init__(self, page):
 		self.page = page
 
+	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
+		if isinstance(rows[0], list):
+			rows = rows[0]
+		self.page._after_grid_selection_changed_DATA(None, rows,
+	                                       thisSuckerIsCalledByDetailsTab=True)
+
 	def loadSubtabs(self, rows, LOAD_ID):
 		self.__debug('call load on subtabs')
-		self.page.sub_tabs.load([r.sourcedata for r in rows],
-			                   self.page.projectname, seqname='', what='',
-			                   LOAD_ID = LOAD_ID)
+		if 'sourcedata' in rows[0]:
+			rows = [r.sourcedata for r in rows]
+		self.page.sub_tabs.load(rows,
+		                        self.page.projectname, seqname='', what='',
+		                        LOAD_ID = LOAD_ID)
 
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
@@ -151,9 +159,9 @@ class EntityPage_mainWidget(QtGui.QWidget):
 
 	# dont know anout these
 	kuk = pyqtSignal()
-	signal_got_sequence_list = pyqtSignal(list)
+	signal_got_sequence_list = pyqtSignal(list) # not in use
 	data_loaded = pyqtSignal(list)
-	got_imseq = pyqtSignal(unicode, unicode, unicode)
+##	got_imseq = pyqtSignal(unicode, unicode, unicode)
 	restore_defaults = pyqtSignal()
 	show_panel = pyqtSignal(str)
 	model_sorted = pyqtSignal(int, int, str) # does nothing
@@ -168,7 +176,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_recv_detailpage_updated = QtCore.pyqtSignal(list)
 	TISSEFANT = QtCore.pyqtSignal()
-
 
 	def __init__(self, parent, page):
 		super(EntityPage_mainWidget, self).__init__(parent)
@@ -634,6 +641,8 @@ class EntityPage(object):
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
 			                                       HACK_SHIT_daddy_Page=self)
 			parent_layout.addWidget(sub_tabs)
+			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
+			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
@@ -724,6 +733,13 @@ class EntityPage(object):
 			slect = self.get_selected_entities(quiet=True)
 			if slect:
 				tab_details.set_entity(slect[0], force=True)
+
+			import qshot.qt.delayedSignalProxy as proxy
+			# 3i93jd QuickScrub
+			self._delayedSubPanelLoad = \
+			    proxy.SignalProxy(tab_details.signal_detailsPageLoaded,
+			                      delay = 0.3,
+			                      slot = lambda *x: self._loadManager.delayedLoadPanels(*x))
 			return tab_details
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
@@ -810,11 +826,11 @@ class EntityPage(object):
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self._command_delegator(*x))
-		if qshot.USERNAME=='jo':	
-			try:	
-				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>' 
-				                   % (str(self).split(' ')[-1][:-1], 
-				                      str(self.GRID).split(' ')[-1][:-1], 
+		if qshot.USERNAME=='jo':
+			try:
+				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>'
+				                   % (str(self).split(' ')[-1][:-1],
+				                      str(self.GRID).split(' ')[-1][:-1],
 				                      str(self.CONTROLLER.VIEW).split(' ')[-1][:-1]))
 			except:
 				pass
@@ -926,7 +942,7 @@ class EntityPage(object):
 
 		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
+			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist) # breakpoint 2015-09-11
 
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
@@ -990,14 +1006,16 @@ class EntityPage(object):
 	def detailsTabActive(self):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
-		return self.currentMainTab(errors='ignore') is self.tab_details	
+		if hasattr(self, 'tab_details'):
+			return self.currentMainTab(errors='ignore') is self.tab_details
+		return False
 
 	def detailsTab(self):
 		if hasattr(self, '_parentPage'):
 			return self
 		if self.hasMainTabs():
 			return self.tab_details
-		
+
 
 	def __data():pass
 
@@ -1206,7 +1224,7 @@ class EntityPage(object):
 
 
 	def new_rows(self, ids):
-		self.__debug('maintain selection: %s'%ids)
+		self.__debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
 
 		indexes = []
 		view = self.view()
@@ -1387,11 +1405,11 @@ class EntityPage(object):
 		                                       datetime.datetime.now())
 
 
-	def _after_grid_selection_changed_DATA(self, view, rows, 
+	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
 		self.__debug('_after_grid_selection_changed_DATA start')
 		RELOAD(SCRATCH)
-		SCRATCH._after_grid_selection_changed_DATA(self, view, rows, 
+		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
 		                                           thisSuckerIsCalledByDetailsTab)
 
 

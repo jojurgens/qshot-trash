@@ -70,6 +70,10 @@ def _after_grid_selection_changed(self, view, rows):
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
 
+		# 3i93jd QuickScrub
+		self._after_grid_selection_changed_DATA(view, rows,
+		                                        thisSuckerIsCalledByDetailsTab=True)
+
 
 def setValue_assetBoxes(self, assets):
 	try:

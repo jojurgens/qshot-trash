@@ -1,7 +1,7 @@
 """This contains various methods that are used by entity_page.py. We put
 them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
- 
+
 import sys, os, time, datetime
 import imp
 from copy import deepcopy
@@ -72,15 +72,16 @@ if 1:
 		selected = selected[0]
 
 
-	def _after_grid_selection_changed_DATA(self, view, rows, 
+	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
 
 		if self.detailsTabActive():#
-			if thisSuckerIsCalledByDetailsTab:
-				return
-			else:
+			if not thisSuckerIsCalledByDetailsTab:
+				# 3i93jd QuickScrub
 				import qshot.gui.pages.details_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, rows)
+				return
+
 		try:
 			self.set_load_id()
 		except Exception as err:
@@ -90,7 +91,10 @@ if 1:
 			self._loadManager.loadSubtabs(rows, self.LOAD_ID)
 		sourcedata = None
 		if rows:
-			sourcedata = rows[0].sourcedata
+			if 'sourcedata' in rows[0]:
+				sourcedata = rows[0].sourcedata
+			else:
+				sourcedata = rows[0]
 
 		if self.note_widget and self.note_widget.width() > 10:
 			self._loadManager.loadNotes(sourcedata)
@@ -102,12 +106,12 @@ if 1:
 			self._loadManager.loadMoviePanel(sourcedata)
 
 		#self.__debug('_after_grid_selection_changed_DATA done')
-
-		if hasattr(self, 'PARENT_DETAILS_PAGE') \
-		   and not self.config_page['main_area_tabs_for_fucks_sake']:
-			# oh but what the fuck
-			import qshot.gui.pages.details_scratch as details_scratch
-			details_scratch._after_grid_selection_changed(self, view, rows)
+# 3i93jd QuickScrub
+##		if hasattr(self, 'PARENT_DETAILS_PAGE') \
+##		   and not self.config_page['main_area_tabs_for_fucks_sake']:
+##			# oh but what the fuck
+##			import qshot.gui.pages.details_scratch as details_scratch
+##			details_scratch._after_grid_selection_changed(self, view, rows)
 
 ##		elif self.config_page['main_area_tabs_for_fucks_sake']\
 ##		     or self.config_page['solan_sidebar_hack']:
