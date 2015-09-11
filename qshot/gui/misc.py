@@ -338,13 +338,11 @@ class ConfigMenu(QtGui.QMenu):
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
-	def __init__(self, parent, owner, app_id):
+	def __init__(self, parent, app_id):
 		self.__debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
 		self._app_id = app_id
-		self.parent = parent
-		self.owner = owner
 		self.report_window = None
 		self.setTearOffEnabled(self._tearOff)
 		self.add_items()
@@ -353,7 +351,6 @@ class ConfigMenu(QtGui.QMenu):
 	def qsettings(self):
 		self.__debug('')
 		settings = QtCore.QSettings(*self._app_id)
-
 
 	def get_settings(self):
 		self.__debug('')
@@ -406,9 +403,9 @@ class ConfigMenu(QtGui.QMenu):
 		self._dicteditor_dialog.setup(settingss)
 		self._dicteditor_dialog.show()
 
+
 	def add_items(self):
 		self.__debug('')
-		MainWindow = self.parent
 		settings = self.get_settings()
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
@@ -548,7 +545,7 @@ class ConfigMenu(QtGui.QMenu):
 	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
 
 	def mainWindow(self):
-		return self.parent
+		return self.parent()
 
 
 class DebugMenu(QtGui.QMenu):
@@ -583,26 +580,23 @@ class DebugMenu(QtGui.QMenu):
 ##		qth.makeAction(submenu, 'Show Database Queries',
 ##		               lambda x: parent.signal_show_database_queries.emit(),
 ##		               qicons.icons.database)
-		def create_database_error():
-			from qshot.sql.model import Shot
-			shot = Shot(code=[1,2,3])
-			shot.add_to_session()
-			shot.commit()
-
-		def raise_exception():
-			raise OverflowError('Oh my GODD!')
 
 		qth.makeAction(submenu, 'Create Database Error',
-		               lambda *x: create_database_error(),
+		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Raise Exception',
-		               lambda *x: raise_exception(),
+		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: parent.show_database_connections.emit(),
 	                qicons.icons.database)
+		submenu.addSeparator()
+
+		qth.makeAction(submenu, 'Add Tooltips',
+		               lambda *x: self.addToolTips(),
+		               qicons.icons.info_12)
 		submenu.addSeparator()
 
 
@@ -611,7 +605,26 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1366x738',
 	                lambda x: parent.resize_window(1366,738))
 		qth.makeAction(submenu, 'Resize 1680x1000',
-	                lambda x: parent.resize_window(1680,1000))
+		               lambda x: parent.resize_window(1680,1000))
+
+	def createDatabaseError(self):
+		from qshot.sql.model import Shot
+		shot = Shot(code=[1,2,3])
+		shot.add_to_session()
+		shot.commit()
+
+	def raiseException(self):
+		raise OverflowError('Oh my GODD!')
+
+	def addToolTips(self):
+		widgets = self.parent().parent().findChildren(QtGui.QWidget)
+		for w in widgets:
+			widgetName = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
+			objectName = w.objectName()
+			if objectName:
+				w.setToolTip('%s\n%s' % (objectName, widgetName))
+			else:
+				w.setToolTip(widgetName)
 
 def wingDebug():
 	if not any(['Wing IDE' in p for p in sys.path]):

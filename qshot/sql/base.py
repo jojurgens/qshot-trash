@@ -64,8 +64,9 @@ class Base(object):
 	               info={'no_events': True})
 
 	code = sq.Column(sq.String(256),
-					 doc=('The entity\'s name. This is required on all entity types, '
-						  'and usually must be unique on a per project basis.'))
+					 doc=('String(256) - The entity\'s name. This is required on '
+	                      'all entity types,  and usually must be unique on a per '
+	                      'project basis. Lower case is reccomended.'))
 
 	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
 	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
@@ -74,7 +75,8 @@ class Base(object):
 
 	# todo: retired default value, not nullable
 	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
-						   doc = 'Record is deleted')
+	                    doc = ('If 1, record should be considered deleted. '
+	                           'If 2, record should be omitted from most queries.'))
 
 
 	@sq.declared_attr
@@ -637,8 +639,8 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-	# COLUMN PROPERTIES
-	sg = sq.Column(sq.Integer, unique=True)
+	# ShotGun id - not in use
+	# sg = sq.Column(sq.Integer, unique=True)
 
 
 	# TODO: EntityBase.__init__ not touched

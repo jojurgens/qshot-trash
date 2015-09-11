@@ -83,6 +83,8 @@ class WebView(QtWebKit.QWebView):
 
 	def load(self, rows):
 		self.__debug('')
+		if not isinstance(rows, list):
+			rows = [rows]
 		change_movie = False
 		if self.PANEL.CONFIG['has_webview']:
 			# this is same codeas in set+webview. Clean up after schema refactor

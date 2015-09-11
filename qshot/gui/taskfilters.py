@@ -6,10 +6,10 @@ import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
+import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-LABEL_WIDTH = 65 # move to config
 
 class TaskFilters(QtGui.QWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.TaskFilters').debug
@@ -74,13 +74,13 @@ class TaskFilters(QtGui.QWidget):
 			self.layout().addWidget(row)
 			self.rows[step] = row
 
-			row.task_filters_changed.connect(self._emit_changed)
+			row.task_filters_changed.connect(lambda *x: self._emit_changed())
 ##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.matchOptions = MatchOptions(self)
 			self.layout().addWidget(self.matchOptions)
-			self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+			self.matchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
 
 		self.applySettings()
 
@@ -234,196 +234,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 
-class SecretClickLabel(QtGui.QLabel):
-	checkStateChanged = QtCore.pyqtSignal(bool)
-	def __init__(self, parent):
-		super(SecretClickLabel, self).__init__(parent)
-		self.setMouseTracking(True)
-		self.checkState = False
 
-	def mouseReleaseEvent(self, event):
-		super(SecretClickLabel, self).mouseReleaseEvent(event)
-		if self.checkState:
-			self.setStyleSheet('color:orange')
-		else:
-			self.setStyleSheet('color:yellow')
-		self.checkState = not self.checkState
-		self.checkStateChanged.emit(self.checkState)
-
-	def mousePressEvent(self, event):
-		super(SecretClickLabel, self).mousePressEvent(event)
-		self.setStyleSheet('color:%s' % ['yellow','orange'][self.checkState])
-
-	def enterEvent(self, event):
-		if not self.checkState:
-			self.setStyleSheet('color:orange')
-
-	def leaveEvent(self, event):
-		if not self.checkState:
-			self.setStyleSheet('')
-
-
-class SearchShatButt(QtGui.QPushButton):
-	#__debug = loggers.register_logger(_LOGNAME+'.SearchShatButt').debug
-	def __init__(self, parent):
-		super(SearchShatButt, self).__init__(parent)
-		self.setMouseTracking(True)
-		self.setText('x')
-
-	def enterEvent(self, event):
-		self.setStyleSheet('color:orange')
-
-	def leaveEvent(self, event):
-		self.setStyleSheet('')
-
-
-class OperatorButton(QtGui.QPushButton):
-	__debug = loggers.register_logger(_LOGNAME+'.OperatorButton').debug
-	def mouseReleaseEvent(self, event):
-		super(OperatorButton, self).mouseReleaseEvent(event)
-		self.setShit()
-
-	def setShit(self, force=False):
-		self.__debug('')
-		if self.isChecked():
-			self.setIcon(qicons2.view.equal_not.QIcon)
-		elif force:
-			self.setIcon(qicons2.view.equal.QIcon)
-		else:
-			self.setIcon(qicons2.gui.transparent.QIcon)
-
-
-class ClearableComboWidget(QtGui.QWidget):
-	currentIndexChanged = QtCore.Signal(int)
-
-	def __init__(self, parent,
-	             labelText = '',
-	             comboValues=None,
-	             labelWidth = LABEL_WIDTH,
-	             comboWidth = None,
-	             showClearButton=True,
-	             showOperatorButton=True,
-	             firstEmpty = True,
-	             operator = None):
-		super(ClearableComboWidget, self).__init__(parent)
-		self.is_not = False
-		self._operators = operator or ['is','is_not']
-		self.operator = self._operators[0]
-
-		layout = QtGui.QHBoxLayout(self)
-		self.setContentsMargins(0,0,0,0)
-		layout.setMargin(0)
-		layout.setSpacing(0)
-		self.setLayout(layout)
-
-		self.label = SecretClickLabel(self)
-		self.label.setText(labelText+'  ')
-
-		self.label.setFixedSize(labelWidth, 15)
-		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
-		layout.addWidget(self.label)
-
-		# task assignee combo
-		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
-		self.combo.WIDTH = comboWidth
-		layout.addWidget(self.combo)
-
-		self.clearButton = QtGui.QPushButton(self)
-		self.clearButton_ID = id(self.clearButton)
-		self.clearButton.setText('x')
-		#self.clearButton.hide()
-		self.clearButton.clicked.connect(self.clearSelection)
-
-		# operator button ( is / is_not )
-		self.operatorButton = OperatorButton(self)
-		self.operatorButton.setCheckable(True)
-		self.operatorButton.clicked.connect(self.setOperator)
-		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
-
-		for but in (self.clearButton, self.operatorButton):
-			but.setFixedSize(15, 20)
-			but.setFlat(True)
-			layout.addWidget(but)
-
-
-	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
-		combo = QtGui.QComboBox(self)
-		combo.setFocusPolicy(Qt.NoFocus)
-		count = 0
-		if comboValues:
-			if comboValues[0]!='' and firstEmpty:
-				combo.addItem('')
-				count += 1
-			for v in comboValues:
-				if v not in (None,''):
-					combo.addItem(v)
-					count += 1
-			height = count * 13
-			if height > 666:
-				height = 666
-			combo.view().setMinimumHeight(height)
-		if comboWidth:
-			combo.setMinimumWidth(comboWidth)
-			combo.setMaximumWidth(comboWidth)
-		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
-
-		combo.currentIndexChanged.connect(self.onChanged)
-		combo.currentIndexChanged.connect(self.setClearButtonVisibility)
-		return combo
-
-	def setValue(self, value, blockSignals=False, setClearButton=True):
-		qth.setValue(self.combo, value, blockSignals)
-		if setClearButton and blockSignals:
-			self.setClearButtonVisibility()
-
-	def getValue(self):
-		return self.combo.currentText()
-
-	def isActive(self):
-		value = qth.getComboValue(self.combo)
-		return value not in (None, [], '')
-
-	def onChanged(self, i=None):
-		if i is None:
-			i = self.combo.currentIndex()
-		self.setClearButtonVisibility()
-		self.currentIndexChanged.emit(i)
-
-	def clearSelection(self, *x):
-		self.combo.blockSignals(True)
-		self.combo.setCurrentIndex(0)
-		self.combo.blockSignals(False)
-		self.setClearButtonVisibility()
-		self.onChanged()
-
-	def setOperator(self, state, blockSignals=False, setChecked=False):
-		if setChecked:
-			self.operatorButton.blockSignals(True)
-			self.operatorButton.setChecked(state)
-			self.operatorButton.blockSignals(False)
-		self.operator = self._operators[state]
-		self.operatorButton.setShit()
-		self.operatorButton.repaint()
-		if not blockSignals:
-			self.onChanged()
-
-	def setClearButtonVisibility(self, *x):
-		if self.isActive():
-			if not self.combo.WIDTH:
-				self.combo.WIDTH = self.combo.width()
-			self.combo.setMinimumWidth(self.combo.WIDTH-17)
-			self.combo.setMaximumWidth(self.combo.WIDTH-17)
-			self.clearButton.show()
-		else:
-			self.combo.setMinimumWidth(self.combo.WIDTH)
-			self.combo.setMaximumWidth(self.combo.WIDTH)
-			self.clearButton.hide()
-
-	def enterEvent(self, event):
-		self.operatorButton.setShit(True)
-
-	def leaveEvent(self, event):
-		self.operatorButton.setShit()
 
 
 class TaskFilterRow(QtGui.QWidget):
@@ -465,12 +276,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = SecretClickLabel(self)
+		self.label = filterwidgets.SecretClickLabel(self)
 		if self.step.lower()=='qvisten_build':
 			self.label.setText('Q Build')
 		elif self.step.lower()=='pedri_build':
 			self.label.setText('P Build')
-		else:			
+		else:
 			self.label.setText('%s  '% self.step.capitalize().replace('_',' '))
 
 		self.label.setFixedSize(48, 15)
@@ -487,12 +298,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.status_combo)
 
 		# clear button
-		self.clearButton = SearchShatButt(self)
+		self.clearButton = filterwidgets.SearchShatButt(self)
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = OperatorButton(self)
+		self.operatorButton = filterwidgets.OperatorButton(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
@@ -547,7 +358,8 @@ class TaskFilterRow(QtGui.QWidget):
 
 			qth.setValue(self.artist_combo, artist_text, blockSignals)
 		if status != qshot.NO_VALUE:
-			status = status or ''			self.status_combo.setValues2(status, blockSignals=blockSignals)
+			status = status or ''
+			self.status_combo.setValues2(status, blockSignals=blockSignals)
 		if operator != qshot.NO_VALUE:
 			self.is_not = operator=='is_not'
 			self.operatorButton.setChecked(operator=='is_not')

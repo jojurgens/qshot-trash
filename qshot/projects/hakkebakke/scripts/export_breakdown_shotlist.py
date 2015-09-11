@@ -124,7 +124,6 @@ def write(write_all=False):
 	errors = []
 
 	SHOTS = Shot.find(Shot.projectname=='hakkebakke',
-		              Shot.title!=None,
 	                  Shot.seqname.notin_(['q349.8','q349.9','q349.9']),
 		              joinedload=['sequence','assets'])
 	seqs = [s.sequence for s in SHOTS]

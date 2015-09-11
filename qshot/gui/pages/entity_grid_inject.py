@@ -6,7 +6,7 @@ import qshot.config as CONFIG
 
 
 class GridInject(object):
-	__debug = register_logger('GridInject').debug
+	__debug = register_logger(get_logname(__file__)+'.GridInject').debug
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
 		self.__debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
@@ -208,6 +208,7 @@ class GridInject(object):
 		  * Shot.version_latest
 		  * Task.version_latest
 		  * Shot.assets
+		  * Note open/close
 		  tasks
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))

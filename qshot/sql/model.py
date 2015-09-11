@@ -1,4 +1,15 @@
 # -*- coding: utf-8-*-
+"""
+DEPRECATE COLUMNS
+
+Activity.projectname, project_id
+Asset.set_reuse
+
+Movie.date
+Movie.exists
+
+Projecdt.timetracker_id, timetracker_active
+"""
 
 import os, time
 import datetime
@@ -525,7 +536,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
-	#status      = sq.Column(sq.String(64), nullable=True)
+	status      = sq.Column(sq.String(64), nullable=True)
 	#priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
@@ -565,31 +576,60 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#sm_exposures      = sq.Column(sq.Integer, nullable=True)
 	#sm_take_count     = sq.Column(sq.Integer, nullable=True)
 
-	sm_passes         = sq.Column(sq.Unicode(800), nullable=True)
-	sm_notes          = sq.Column(sq.Unicode(1000), nullable=True)
-	sm_anim           = sq.Column(sq.Unicode(1000), nullable=True)
-	sm_set            = sq.Column(sq.Unicode(512),  nullable=True)
+	sm_passes         = sq.Column(sq.Unicode(800),  default=u'')
+	sm_notes          = sq.Column(sq.Unicode(1000), default=u'')
+	sm_anim           = sq.Column(sq.Unicode(1000), default=u'')
+	sm_set            = sq.Column(sq.Unicode(512),  default=u'')
 	sm_prop_anim      = sq.Column(sq.Unicode(256),  default=u'')
-	sm_prop_special   = sq.Column(sq.Unicode(256), nullable=True)
+	sm_prop_special   = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet         = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet_count   = sq.Column(sq.Integer,       default=0)
-	sm_rig            = sq.Column(sq.Unicode(1600), nullable=True)
-	sm_camera         = sq.Column(sq.Unicode(1000),  nullable=True)
-	sm_moco           = sq.Column(sq.Unicode(512), nullable=True)
-	sm_vfx            = sq.Column(sq.Unicode(1000), nullable=True)
-	#sm_cheese         = sq.Column(sq.Unicode(256),  nullable=True)
-	sm_mattepaint     = sq.Column(sq.Unicode(256),  nullable=True)
-	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
-	vfx_mattepainting = sq.Column(sq.Boolean, nullable=True)
-	vfx_setextension  = sq.Column(sq.Boolean, nullable=True)
-	vfx_rigremoval    = sq.Column(sq.Boolean, nullable=True)
-	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
-	vfx_tracking      = sq.Column(sq.Boolean, nullable=True)
-	vfx_roto          = sq.Column(sq.Boolean, nullable=True)
-	vfx_prep          = sq.Column(sq.Boolean, nullable=True)
-	vfx_comp          = sq.Column(sq.Boolean, nullable=True)
-	vfx_deflicker     = sq.Column(sq.Boolean, nullable=True)
-	vfx_5k            = sq.Column(sq.Boolean, nullable=True)
+	sm_rig            = sq.Column(sq.Unicode(1600), default=u'')
+	sm_camera         = sq.Column(sq.Unicode(1000), default=u'')
+	sm_moco           = sq.Column(sq.Unicode(512),  default=u'')
+	sm_vfx            = sq.Column(sq.Unicode(1000), default=u'')
+	sm_mattepaint     = sq.Column(sq.Unicode(256),  default=u'')
+	vfx_chromakey     = sq.Column(sq.Boolean, default=False)
+	vfx_mattepainting = sq.Column(sq.Boolean, default=False)
+	vfx_backdrop      = sq.Column(sq.Boolean, default=False)
+	vfx_setextension  = sq.Column(sq.Boolean, default=False)
+	vfx_rigremoval    = sq.Column(sq.Boolean, default=False)
+	vfx_cg            = sq.Column(sq.Boolean, default=False)
+	vfx_tracking      = sq.Column(sq.Boolean, default=False)
+	vfx_roto          = sq.Column(sq.Boolean, default=False)
+	vfx_prep          = sq.Column(sq.Boolean, default=False)
+	vfx_comp          = sq.Column(sq.Boolean, default=False)
+	vfx_deflicker     = sq.Column(sq.Boolean, default=False)
+	vfx_5k            = sq.Column(sq.Boolean, default=False)
+
+	"""
+	UPDATE Shot SET sm_passes         = '' WHERE   sm_passes         IS NULL;
+	UPDATE Shot SET sm_notes          = '' WHERE   sm_notes          IS NULL;
+	UPDATE Shot SET sm_anim           = '' WHERE   sm_anim           IS NULL;
+	UPDATE Shot SET sm_set            = '' WHERE   sm_set            IS NULL;
+	UPDATE Shot SET sm_prop_anim      = '' WHERE   sm_prop_anim      IS NULL;
+	UPDATE Shot SET sm_prop_special   = '' WHERE   sm_prop_speci     IS NULL;
+	UPDATE Shot SET sm_puppet         = '' WHERE   sm_puppet         IS NULL;
+	UPDATE Shot SET sm_rig            = '' WHERE   sm_rig            IS NULL;
+	UPDATE Shot SET sm_camera         = '' WHERE   sm_camera         IS NULL;
+	UPDATE Shot SET sm_moco           = '' WHERE   sm_moco           IS NULL;
+	UPDATE Shot SET sm_vfx            = '' WHERE   sm_vfx            IS NULL;
+	UPDATE Shot SET sm_mattepaint     = '' WHERE   sm_mattepaint     IS NULL;
+
+	UPDATE Shot SET sm_puppet_count     = 0 WHERE     sm_puppet_count      IS NULL;
+	UPDATE Shot SET vfx_chromakey       = 0 WHERE     vfx_chromakey        IS NULL;
+	UPDATE Shot SET vfx_mattepainting   = 0 WHERE     vfx_mattepainting    IS NULL;
+	UPDATE Shot SET vfx_backdrop        = 0 WHERE     vfx_backdrop         IS NULL;
+	UPDATE Shot SET vfx_setextension    = 0 WHERE     vfx_setextension     IS NULL;
+	UPDATE Shot SET vfx_rigremoval      = 0 WHERE     vfx_rigremoval       IS NULL;
+	UPDATE Shot SET vfx_cg              = 0 WHERE     vfx_cg               IS NULL;
+	UPDATE Shot SET vfx_tracking        = 0 WHERE     vfx_tracking         IS NULL;
+	UPDATE Shot SET vfx_roto            = 0 WHERE     vfx_roto             IS NULL;
+	UPDATE Shot SET vfx_prep            = 0 WHERE     vfx_prep             IS NULL;
+	UPDATE Shot SET vfx_comp            = 0 WHERE     vfx_comp             IS NULL;
+	UPDATE Shot SET vfx_deflicker       = 0 WHERE     vfx_deflicker        IS NULL;
+	UPDATE Shot SET vfx_5k              = 0 WHERE     vfx_5k               IS NULL;
+	"""
 
 	#sm_match          = sq.Column(sq.Unicode(256), nullable=True)
 	#sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)

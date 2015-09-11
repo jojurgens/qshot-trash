@@ -46,8 +46,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('project_id',     '',          'int',      DEV,     {'hidden': True,
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
-##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
-##		                                                         'private': 'qshot-dev' not in __file__}),
+		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True}),
 			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'private': SM,
@@ -259,7 +258,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                'no_grouping': ['id','project_id', 'sequence_id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
 		                'screenplay', 'shortname',
-		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 
+		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
 		                 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
 
@@ -316,15 +315,35 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
 
 
-	def add_sm_columns(self, SM, SOLAN2): #  sm_passes
-		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim '
-	                 'sm_rig sm_camera sm_moco sm_mattepaint '
-	                 'sm_vfx vfx_chromakey vfx_mattepainting vfx_setextension '
-	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
-	                 'vfx_deflicker vfx_5k vfx_comp').split(' '):
+	def add_sm_columns(self, SM, SOLAN2): #
+		for code in (
+		    #'sm_puppet',
+		    #'sm_puppet_count',
+		    'sm_anim',
+		    'sm_set',
+		    #'sm_prop_anim',
+		    'sm_rig',
+		    'sm_camera',
+		    'sm_moco',
+		    'sm_passes',
+		    'sm_mattepaint',
+		    'sm_vfx',
+		    'vfx_chromakey',
+		    'vfx_mattepainting',
+		    'vfx_backdrop',
+		    'vfx_setextension',
+		    'vfx_rigremoval',
+		    'vfx_tracking',
+		    'vfx_cg',
+		    'vfx_roto',
+		    'vfx_prep',
+		    'vfx_deflicker',
+		    'vfx_5k',
+		    'vfx_comp'):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 				name = {
-				    'sm_set': 'Set Comments'}.get(code, name)
+				    'sm_set': 'Set Comments',
+				    'sm_passes': 'Extra Layers'}.get(code, name)
 
 				datatype = ['str','bool'][code.startswith('vfx_')]
 				if code=='sm_puppet_count':

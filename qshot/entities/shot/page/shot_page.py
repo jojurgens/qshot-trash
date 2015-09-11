@@ -242,14 +242,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
-		super(Page, self)._on_hotkey_pressed(hotkey)
-		if hotkey == 'Ctrl+E':
-			import qshot.entities.shot.shot_commands as sc
-			gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
-			#import weakref
-			#gui = weakref.proxy(gui)
-			w = self.widget.topLevelWidget()
-			w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
+		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():	
+			self.detailsTab()._on_hotkey_pressed(hotkey)
+		else:
+			super(Page, self)._on_hotkey_pressed(hotkey)
+			if hotkey == 'Ctrl+E':
+				import qshot.entities.shot.shot_commands as sc
+				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
+				#import weakref
+				#gui = weakref.proxy(gui)
+				w = self.widget.topLevelWidget()
+				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
 
 
 	def cmd_create(self):
