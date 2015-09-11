@@ -394,17 +394,37 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.load(**self._last_load_data)
 
 
+##	def _doTabLoad(self, what, func, data, _HELLO, **kwargs):
+##		count = len(data)
+##		self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
+##		                           .format(what=what, code=data[0]['code'],
+##		                                   id=data[0]['id'], count=len(data)))
+##		widget.load(data=data, **kwargs)
+
+
 	def load(self, data, projectname='', seqname='', what='', LOAD_ID='', caller=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
 		self._last_load_data = {'data':data, 'projectname':projectname,
 				                'seqname':seqname, 'what':what}
+
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
+			self.debugLabelHack.setText('')
 			self.__debug('no data; abort entity_tabs.load')
+			self.debugLabelHack.setText('')
 			return
 
 		visible_tab = self.get_visible_tab()
+
+		if 1:
+			self.debugLabelHack.setText('{what}: <b>{code}</b> ({id})'\
+			                            .format(what=visible_tab._widget_namex,
+			                                    code=data[0]['code'],
+			                                    id=data[0]['id']))
+##		except:
+##			self.debugLabelHack.setText('FuckFail')
+
 		if not visible_tab or self.height()==0:
 			self.__debug('no entity_tabs visible')
 			return
@@ -1121,7 +1141,7 @@ class ShotCardTab(EntityTab):
 	def get_html(self, data, dark_background=True):
 		import qshot.programs.dragon.shotcards.shotcard as shotcard_solan
 		import qshot.programs.dragon.shotcards2.shotcard as shotcard_hakke
-			
+
 		if 'qshot-dev' in __file__:
 			print 'reload shotcard'
 			reload(shotcard_hakke)
