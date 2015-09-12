@@ -238,16 +238,18 @@ class QuerySet(object):
 							self.query = query_condition.relational_clause(entity_type,
 								                                           self.query,
 								                                           cond['conditions'][0])
-							print cond['conditions'][0]
-							cond['conditions'][0] = 'RELATIONAL QUERY HACK SCREW THIS'
+							# 9786976
+							cond['conditions'] = 'RELATIONAL CONDITION HACK'
 			except:
 				pass
 			if conditions:
-				vanilla_clauses = self.do_condition(self.table, conditions)
-				if vanilla_clauses:
-					self.query = self.query.filter(*vanilla_clauses)
-				else:
-					vanilla_clauses
+				# 9786976 Any relational clauses have already been removed from condition dict.
+				# If there are *no* other conditions, ``do_condition`` will return None, instead
+				# of a BolleanClauseList
+				# TODO: Remove any relational clauses from condition dict first
+				vanilla_clauses = query_condition.do_condition(self.table, conditions)
+				if vanilla_clauses is not None:
+					self.query = self.query.filter(vanilla_clauses)
 
 		# //////////////////////////////////////////////////////////////////////
 
@@ -302,8 +304,12 @@ class QuerySet(object):
 			recurse_conditions(conditions)
 
 			# do the straight one-relational conditions
+			tm = time.time()
 			vanilla_clauses = self.do_condition(self.table, conditions)
+			print 'vanilla clauses', round(time.time()-tm, 3)
+			tm = time.time()
 			self.query = self.query.filter(vanilla_clauses)
+			print 'vanilla query', round(time.time()-tm, 3)
 
 
 	def __iter__(self):
