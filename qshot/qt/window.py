@@ -492,7 +492,8 @@ class MessageDialog(QtGui.QDialog):
 	             title = 'Error',
 	             message ="I'm Angry Now",
 	             text = 'asdsadasdasd',
-	             message2 ="Do you want to restart Qshot?",
+	             message2 = "Do you want to restart Qshot?",
+	             offerRestart = False,
 	             buttons = None,
 	             showOk = False,
 	             showYes = True,
@@ -513,6 +514,7 @@ class MessageDialog(QtGui.QDialog):
 		}
 		self.exitOnClose = exitOnClose
 		self.defaultHeight = None
+		self.offerRestart = offerRestart
 
 		from qshot.ui.message_with_details_ui import Ui_Form
 		self.gui = Ui_Form()
@@ -533,7 +535,7 @@ class MessageDialog(QtGui.QDialog):
 			self.gui.plainTextEdit.setPlainText(text)
 			self.gui.showDetails.show()
 
-		if message2:
+		if offerRestart:
 			self.gui.message2.setText(message2)
 		else:
 			self.gui.message2.hide()
@@ -578,6 +580,7 @@ class MessageDialog(QtGui.QDialog):
 		else:
 			self.gui.plainTextEdit.hide()
 			self.resize(self.width(), self.defaultHeight)
+
 	def onClicked(self, what):
 		#self.clicked.emit(what)
 		#print what, self.resultCodes[what]
@@ -585,6 +588,8 @@ class MessageDialog(QtGui.QDialog):
 		self.resultText = what
 		self.buttonClicked.emit(what)
 		self.close()
+		if self.offerRestart and what.lower()=='ok':
+			self.parent().restart()
 
 	def closeEvent(self, event):
 		super(MessageDialog, self).closeEvent(event)

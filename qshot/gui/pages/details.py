@@ -370,7 +370,7 @@ class Details(QtGui.QWidget):
 
 	def clear(self): # from messy home version. test this!
 		self.__debug('DetailsTab.clear_form')
-		#super(DetailsTab, self).clear()
+##		super(DetailsTab, self).clear()
 
 		self.__debug('DetailsTab.clear clear webview')
 		if hasattr(self.gui, 'webView'):
@@ -379,6 +379,8 @@ class Details(QtGui.QWidget):
 		self.current_entity = None
 		self.form.clear()
 
+	def clearGrid(self):
+		self.entity_page.clear()
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'

@@ -253,7 +253,7 @@ class GridInject(object):
 		  tasks
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest','tasks', 'assets'):
+		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
 			key # breakpoint
 		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 

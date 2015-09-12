@@ -1,16 +1,20 @@
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
-from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
-if SYMLINK:
-	DRIVE = SYMLINK
-else:
-	DRIVE = FEATURE
+from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
+
+
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
 LOCAL_ROOT_UNC = '\\\\%s\qvisten\solan2\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
+
+def get_drive(projectname):
+	if projectname == 'solan2':
+		return SYMLINK
+	else:
+		return GRINI
 
 def get_solan_audio(projectname, seqname, shotname):
 	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
@@ -30,6 +34,7 @@ def get_paths(projectname = '',
               machine = False,
               moved = False,
               **swallow):
+	DRIVE = get_drive(projectname)
 	if hostname and not machine:
 		print 'use machine, not hostname'
 		machine = hostname

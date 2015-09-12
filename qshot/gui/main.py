@@ -305,6 +305,10 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoadDone = True
 
 
+
+	def restart(self):
+		misc.restart_command(self)
+
 	def __signals(self): pass
 
 	def _setupSignals(self):

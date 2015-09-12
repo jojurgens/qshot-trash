@@ -861,12 +861,12 @@ def show_database_error(parent, what, err, message=''):
 		           'Please wait a little, then try again. \n\n'
 		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
 	win = qtwin.MessageDialog(parent,
-	                          title='Database Error',
+	                          title = 'Database Error',
 	                          message = message,
 	                          height = 200,
 	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
-	                          exitOnClose = what=='connection')
+	                          offerRestart = True)
 
 ##	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
 ##	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)

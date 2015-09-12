@@ -455,7 +455,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		try:
 			self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
-			                            .format(what=visible_tab,
+			                            .format(what=visible_tab.objectName(),
 			                                    code=data[0]['code'],
 			                                    id=data[0]['id'],
 			                                    count=len(data)))

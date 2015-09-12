@@ -46,12 +46,18 @@ def do_condition(E, condition):
 		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
 		more_conditions = []
+		if condition['conditions'] is None:
+			return None
 		for cond in condition['conditions']:
 			# recurse each entry
-			if isinstance(cond, list) and cond[0]=='SOLAN_QUCKLINK_HACK':
+			if (isinstance(cond, dict)\
+			   and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+				# 9786976 -relational condition removed
 				continue
 			more_conditions.append(do_condition(E, cond))
 
+		if more_conditions is None or more_conditions == []:
+			return None
 		if len(more_conditions)==1:
 			# it was only a single condition
 			thing = more_conditions[0]
