@@ -926,6 +926,9 @@ class SidebarRight(EntityTabWidget):
 
 			if config.projectname in ('solan2','hakkebakke'):
 				self.TABS.append(['QTake', self._addQTakeTab])
+				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
+					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
+					SCRATCH.addDragonframeTab(self, TAB)
 
 			self.TABS.append(['AnalSverd', self._addFitteTab])
 

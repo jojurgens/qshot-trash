@@ -522,6 +522,9 @@ class EntityPage(object):
 	def hasMainTabs(self):
 		return hasattr(self.page_layout, 'shitTab')
 
+	def isMainTab(self):
+		return not hasattr(self, 'PARENT_DETAILS_PAGE')
+
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
@@ -661,6 +664,9 @@ class EntityPage(object):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
+		if self.detailsTabActive() and self.isMainTab():
+				self.tab_details.clear()
+				self.tab_details.clearGrid()
 
 
 	def getPageFilters(self, caller='?'):

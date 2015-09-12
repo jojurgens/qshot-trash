@@ -219,6 +219,18 @@ class GridLoader(object):
 			self._loadlog(koj30+'thumbnails: %s' % round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3))
 			self._loadlog(koj30+'TOTAL: %s' % round(time.time()-TM, 3))
 
+		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
+			def callback(data):
+				self.inject_column('assets', data)
+				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
+			assets = read.shot_fetch_assets(entity_list, callback)
+
+		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
+			def callback(data):
+				self.inject_column('shot_count', data)
+				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
+			assets = read.asset_fetch_shotcount(entity_list, callback)
+
 
 	def _instaLoadTasks(self):
 		"""	Get tasks right away if sorting by tasks
