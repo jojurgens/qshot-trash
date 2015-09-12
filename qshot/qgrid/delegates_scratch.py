@@ -79,9 +79,7 @@ HTML = {
       <strong><font size="+1">{code}</strong></font>
 	</tr>
     {shot_title}
-    <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
-    TASK_ROWS
-    {solan}
+   <!-- TASK ROWS -->
 </table>
 ''',
 
@@ -129,7 +127,7 @@ HTML = {
             </table>
             <br>
             <table>
-                TASK_ROWS
+                <!-- TASK ROWS -->
             </table>
         </td>
     </tr>
@@ -208,7 +206,7 @@ HTML = {
     'Sequence':  u'''
     <strong><font size="+1">{code}</strong></font> - {title}<br>
 	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
-        TASK_ROWS
+        <!-- TASK ROWS -->
     </table>
     </table></td>
 	</tr>
@@ -316,15 +314,13 @@ def _paintCardText(self, img, index, doc):
 			if data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
 			if  data['entity_type']=='Shot':
-				if data['projectname']=='solan2': # decr
-					data['sm_notes'] = data['sm_notes'] or ''
-					data['solan'] = ''# '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
-				else:
-					data['solan'] = ''
 				if data['title']:
-					data['shot_title'] = '<tr><td>%s</td></tr>' % data['title']
+					data['shot_title'] = ('<tr><td>%s<br>'
+					                      '<font color=#B0B0B0>%s frames</font></td></tr>')\
+					                      % (data['title'], data['cut_duration'])
 				else:
-					data['shot_title'] = ''
+					data['shot_title'] = ('<tr><td><font color=#B0B0B0>%s frames</font></td></tr>')\
+					                      % (data['cut_duration'])
 
 			html = HTML[data['entity_type']].format(**data)
 	elif 'imseq_name' in data:
@@ -336,7 +332,7 @@ def _paintCardText(self, img, index, doc):
 		html = 'bug #34930'
 
 	if tasks_html:
-		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
+		html = html.replace('<!-- TASK ROWS -->', '\n'.join(tasks_html))
 	return doc, html
 
 def task_row(self, task, doc):
