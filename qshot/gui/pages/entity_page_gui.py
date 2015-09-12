@@ -366,8 +366,8 @@ class EntityPage_Gui(object):
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
-			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
-			parent_layout.addWidget(sub_tabs.debugLabelHack)
+##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
+##			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
 ##			sub_tabs.signal_window_torn_off.connect(
 ##			    lambda: on_subtabs_tearoff(parent_widget))

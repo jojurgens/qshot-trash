@@ -401,7 +401,7 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+	result = db.execute(query)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
 	for x in result:

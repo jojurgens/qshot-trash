@@ -221,14 +221,14 @@ class GridLoader(object):
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def callback(data):
-				self.inject_column('assets', data)
-				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
+				self.parent.inject_column('assets', data)
+				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
 		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
 			def callback(data):
-				self.inject_column('shot_count', data)
-				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
+				self.parent.inject_column('shot_count', data)
+				self.parent.CONTROLLER.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, callback)
 
 

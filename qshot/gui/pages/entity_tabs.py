@@ -449,18 +449,18 @@ class EntityTabWidget(TearOffableTabWidget):
 		if not data:# or len(data)!=1:
 			self.setDisabled(True)
 			self.__debug('no data; abort entity_tabs.load')
-			self.debugLabelHack.setText('')
+##			self.debugLabelHack.setText('')
 			return
-		visible_tab = self.getv()
+##		visible_tab = self.getv()
 
-		try:
-			self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
-			                            .format(what=visible_tab.objectName(),
-			                                    code=data[0]['code'],
-			                                    id=data[0]['id'],
-			                                    count=len(data)))
-		except:
-			self.debugLabelHack.setText('FuckFail')
+##		try:
+##			self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
+##			                            .format(what=visible_tab.objectName(),
+##			                                    code=data[0]['code'],
+##			                                    id=data[0]['id'],
+##			                                    count=len(data)))
+##		except:
+##			self.debugLabelHack.setText('FuckFail')
 
 		if LOAD_FIRST:
 			loadData = [data[0]]
@@ -926,9 +926,9 @@ class SidebarRight(EntityTabWidget):
 
 			if config.projectname in ('solan2','hakkebakke'):
 				self.TABS.append(['QTake', self._addQTakeTab])
-				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
-					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-					SCRATCH.addDragonframeTab(self, TAB)
+##				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
+##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
+##					SCRATCH.addDragonframeTab(self, self.TABS)
 
 			self.TABS.append(['AnalSverd', self._addFitteTab])
 
