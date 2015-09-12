@@ -172,17 +172,17 @@ if PUPPET_SHAPES:
 		ASS_SHORTNAMES[5097] = [i, 'Marv',         'text',     'red'] ; i += 1
 		ASS_SHORTNAMES[5098] = [i, 'Morten',       'text',     'green'] ; i += 1
 	else:
-		ASS_SHORTNAMES[5093] = [i, 'Cls',          'circle',     '#FFC082'] ; i += 1
-		ASS_SHORTNAMES[5097] = [i, 'Marv',         'circle',     '#D6FF97'] ; i += 1
-		ASS_SHORTNAMES[5098] = [i, 'Morten',       'circle',     '#66CCCC'] ; i += 1
+		ASS_SHORTNAMES[5093] = [i, 'Cls',          'circle',     'rgb(255,192,130)'] ; i += 1
+		ASS_SHORTNAMES[5097] = [i, 'Marv',         'circle',     'rgb(214, 255, 151)'] ; i += 1
+		ASS_SHORTNAMES[5098] = [i, 'Morten',       'circle',     'rgb(102, 204, 204)'] ; i += 1
 	ASS_SHORTNAMES[5081] = [i, 'Bobo',         'halfCircle', '#FF9797'] ; i += 1
 	ASS_SHORTNAMES[5082] = [i, 'MrHare',       'halfCircle', '#91ECC0'] ; i += 1
-	
+
 	ASS_SHORTNAMES[5088] = [i, 'SqPa',         'square',     '#FFB3E8'] ; i += 1
 	ASS_SHORTNAMES[5404] = [i, 'SqPet',        'square',     '#FFB3E8'] ; i += 1
 	ASS_SHORTNAMES[5403] = [i, 'SqTom',        'square',     '#FFB3E8'] ; i += 1
 	ASS_SHORTNAMES[5402] = [i, 'SqLise',       'square',     '#FFB3E8'] ; i += 1
-	
+
 	ASS_SHORTNAMES[5083] = [i, 'BearFather',   'square',     '#AED7FF'] ; i += 1
 	ASS_SHORTNAMES[5086] = [i, 'Bruin',        'circle',     '#AED7FF'] ; i += 1
 	ASS_SHORTNAMES[5085] = [i, 'BearMother',   'square',     '#AED7FF'] ; i += 1
@@ -215,7 +215,7 @@ if PUPPET_SHAPES:
 				if shape == 'text':
 					entries.append((weight, '<div id=shitbang style="color:%s">%s</div>' \
 				                % (color, ass['shortname'])))
-				else:					
+				else:
 					entries.append((weight, '<div id=%s style="background-color:%s">%s</div>' \
 						            % (shape, color, ass['shortname'])))
 			else:

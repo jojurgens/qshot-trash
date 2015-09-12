@@ -155,7 +155,7 @@ class SideBar(sidebar.SideBar):
 				box.signal_box_changed_2015.connect(
 					lambda *x: self._emit_filters_changed(*x))
 			self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection(False))
+				lambda b=box: b.clear_selection(blockSignals=False))
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \

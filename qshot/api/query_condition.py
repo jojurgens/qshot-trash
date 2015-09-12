@@ -33,6 +33,9 @@ def do_condition(E, condition):
 				continue
 			more_conditions.append(do_condition(E, cond))
 
+		if not more_conditions or more_conditions == [None]:
+			return None
+
 		if len(more_conditions)==1:
 			# it was only a single condition
 			thing = more_conditions[0]

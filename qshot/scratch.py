@@ -26,10 +26,10 @@ import qshot.icons2 as qicons2
 
 
 def SmSidebar__getClearableComboFilters(self, entries):
+	entries_cleaned = []
 	if entries:
 		assets_contains = []
 		assets_not_contains = []
-		entries_cleaned = []
 		for i, entry in enumerate(entries):
 			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
 				if isinstance(entry[2], (list, tuple)):
@@ -375,7 +375,7 @@ def Assetfile_build_query(self):
 			ids = [e['id'] for e in self.current_entities]
 			conditions = [[entity_type.lower()+'_id', 'is', ids]]
 			if entity_type=='Project':
-				conditions.append(['show_in_project_gallery', 'is', [True]])
+				conditions.append(['show_in_project_gallery', 'is', True])
 			else:
 				conditions.append(['link_type', 'is', [entity_type]])
 	else:
@@ -383,7 +383,7 @@ def Assetfile_build_query(self):
 			['projectname', 'is', [self.config_page['projectname']]]]
 		# This is *probably* the project wide Gallery page
 		if filters.get('link_type')=='Project':
-			conditions.append(['show_in_project_gallery', 'is', [True]])
+			conditions.append(['show_in_project_gallery', 'is', True])
 		elif 'link_type' in filters and filters['link_type']!='All':
 			conditions.append(['link_type', 'is', [filters['link_type']]])
 

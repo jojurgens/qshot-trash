@@ -245,7 +245,7 @@ class QuerySet(object):
 			if conditions:
 				vanilla_clauses = self.do_condition(self.table, conditions)
 				if vanilla_clauses:
-					self.query = self.query.filter(vanilla_clauses)
+					self.query = self.query.filter(*vanilla_clauses)
 				else:
 					vanilla_clauses
 
