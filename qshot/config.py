@@ -9,6 +9,8 @@ TAKES_IN_SHOTDIR = True
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
+GRINI          = 'G:/'
+GRINI_UNC      = r'\\smfile01\feature'
 COMMERCIAL     = 'P:/'
 COMMERCIAL_UNC = r'\\qfile01\commercial'
 PIPELINE       = 'S:/'

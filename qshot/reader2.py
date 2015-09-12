@@ -24,12 +24,12 @@ SELECT Asset_1.id AS "Asset.id",
        Shot.code AS "Shot.code"
 FROM Shot
 LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-                 INNER JOIN Asset AS Asset_1 
-                 ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+                 INNER JOIN Asset AS Asset_1
+                 ON Asset_1.id = x_Shot_Asset_1.Asset_id)
 	 ON Shot.id = x_Shot_Asset_1.Shot_id
 WHERE Shot.retired = 0
   AND Asset_1.retired = 0
-  AND Shot.id IN (22506, 22507, 22508, 22509, 24449, 22511, 22512, 22513, 22514, 22515, 24462, 22516, 22517, 22518, 22519, 22520, 22521, 22522, 22523, 22524, 22525, 22526, 22527, 22528, 22529, 22530, 22531, 22532, 22533, 22534, 22535, 22536, 22537, 22538, 22539, 23785, 23786, 22544, 22545, 22546, 22547, 22548, 22549, 22550, 22551, 22552, 22553, 22554, 22555, 22556, 22557, 22558, 24444, 22559, 22560, 22561, 22562) 
+  AND Shot.id IN (22506, 22507, 22508, 22509, 24449, 22511, 22512, 22513, 22514, 22515, 24462, 22516, 22517, 22518, 22519, 22520, 22521, 22522, 22523, 22524, 22525, 22526, 22527, 22528, 22529, 22530, 22531, 22532, 22533, 22534, 22535, 22536, 22537, 22538, 22539, 23785, 23786, 22544, 22545, 22546, 22547, 22548, 22549, 22550, 22551, 22552, 22553, 22554, 22555, 22556, 22557, 22558, 24444, 22559, 22560, 22561, 22562)
 
 
 """
@@ -158,12 +158,12 @@ if 1:
 				                              project = projectname,
 				                              joinedload = joinedload,
 				                              **filters)
-			else:
-				import qshot.sql._find.find_shots as OLD_FIND
-				queryset = OLD_FIND.QuerySet(entity_type,
-					                         project = projectname,
-					                        joinedload = joinedload,
-					                        **filters)
+##			else:
+##				import qshot.sql._find.find_shots as OLD_FIND
+##				queryset = OLD_FIND.QuerySet(entity_type,
+##					                         project = projectname,
+##					                        joinedload = joinedload,
+##					                        **filters)
 			tm = time.time()
 			db_entities = queryset.query.all()
 ##					import qshot.sql.helpers as sqh
@@ -812,7 +812,7 @@ def find_playlist(filters):
 
 def shot_fetch_assets(shots, callback):
 	shot_ids = ','.join([str(x['id']) for x in shots])
-	tm = time.time() 
+	tm = time.time()
 ##	query = """
 ##SELECT Asset_1.id AS "Asset.id",
 ##       Asset_1.code AS "Asset.code",
@@ -821,8 +821,8 @@ def shot_fetch_assets(shots, callback):
 ##       Shot.code AS "Shot.code"
 ##FROM Shot
 ##LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-##                 INNER JOIN Asset AS Asset_1 
-##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+##                 INNER JOIN Asset AS Asset_1
+##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id)
 ##	        ON Shot.id = x_Shot_Asset_1.Shot_id
 ##WHERE Shot.retired = 0
 ##  AND Asset_1.retired = 0
@@ -836,12 +836,12 @@ SELECT Asset_1.id AS "Asset.id",
        Shot.id AS "Shot.id"
 FROM Shot
 LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-                 INNER JOIN Asset AS Asset_1 
-                     ON Asset_1.id = x_Shot_Asset_1.Asset_id) 
+                 INNER JOIN Asset AS Asset_1
+                     ON Asset_1.id = x_Shot_Asset_1.Asset_id)
 	        ON Shot.id = x_Shot_Asset_1.Shot_id
 WHERE Shot.retired = 0
   AND Asset_1.retired = 0
-  AND Shot.id IN (%s) 
+  AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
 	result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
@@ -856,7 +856,31 @@ WHERE Shot.retired = 0
 		    'code': x['Asset.code'],
 		    'shortname': x['Asset.shortname'],
 		    'type': x['Asset.type']})
-	print './----/-/-/-/-   ASSET QUERY', round(time.time()-tm, 3)
-	
+	print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
+
 	callback(assets)
+
+
+
+def asset_fetch_shotcount(assets, callback):
+	ids = ','.join([str(x['id']) for x in assets])
+	tm = time.time()
+
+	query = """
+SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shotcount
+FROM Shot, x_Shot_Asset
+WHERE x_Shot_Asset.Asset_id IN (%s)
+AND Shot.id = x_Shot_Asset.Shot_id
+GROUP BY x_Shot_Asset.Asset_id""" % ids
+
+	shotcounts = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+	shotcounts = dict((x['Asset_id'], x['shotcount']) for x in shotcounts)
+
+	result = {}
+	for x in assets:
+		result[x['id']] = shotcounts.get(x['id'],0)
+		#x['shot_count'] = result.get(x['id'],0)
+	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
+
+	callback(result)
 

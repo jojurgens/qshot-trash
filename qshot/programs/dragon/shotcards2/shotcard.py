@@ -166,26 +166,30 @@ if PUPPET_SHAPES:
 	from qshot.lib.dicts import odict
 	ASS_SHORTNAMES = odict()
 	i = 0
-	PUPP_TEXT = False
-	if PUPP_TEXT:
-		ASS_SHORTNAMES[5093] = [i, 'Cls',          'text',     'blue'] ; i += 1
-		ASS_SHORTNAMES[5097] = [i, 'Marv',         'text',     'red'] ; i += 1
-		ASS_SHORTNAMES[5098] = [i, 'Morten',       'text',     'green'] ; i += 1
-	else:
-		ASS_SHORTNAMES[5093] = [i, 'Cls',          'circle',     'rgb(255,192,130)'] ; i += 1
-		ASS_SHORTNAMES[5097] = [i, 'Marv',         'circle',     'rgb(214, 255, 151)'] ; i += 1
-		ASS_SHORTNAMES[5098] = [i, 'Morten',       'circle',     'rgb(102, 204, 204)'] ; i += 1
-	ASS_SHORTNAMES[5081] = [i, 'Bobo',         'halfCircle', '#FF9797'] ; i += 1
-	ASS_SHORTNAMES[5082] = [i, 'MrHare',       'halfCircle', '#91ECC0'] ; i += 1
+	ASS_SHORTNAMES[5093] = [i, 'Cls',          'circle',     '#FFC082'] ; i += 1
+	ASS_SHORTNAMES[5097] = [i, 'Marv',         'circle',     '#D6FF97'] ; i += 1
+	ASS_SHORTNAMES[5098] = [i, 'Morten',       'circle',     '#c0c0ee'] ; i += 1
+	ASS_SHORTNAMES[5081] = [i, 'Bobo',         'circle', '#FF9797'] ; i += 1
+	ASS_SHORTNAMES[5082] = [i, 'MrHare',       'square', '#FF9797'] ; i += 1
 
-	ASS_SHORTNAMES[5088] = [i, 'SqPa',         'square',     '#FFB3E8'] ; i += 1
-	ASS_SHORTNAMES[5404] = [i, 'SqPet',        'square',     '#FFB3E8'] ; i += 1
-	ASS_SHORTNAMES[5403] = [i, 'SqTom',        'square',     '#FFB3E8'] ; i += 1
-	ASS_SHORTNAMES[5402] = [i, 'SqLise',       'square',     '#FFB3E8'] ; i += 1
-
-	ASS_SHORTNAMES[5083] = [i, 'BearFather',   'square',     '#AED7FF'] ; i += 1
+	ASS_SHORTNAMES[5083] = [i, 'BearFather',   'square',     '#aec7ff'] ; i += 1
 	ASS_SHORTNAMES[5086] = [i, 'Bruin',        'circle',     '#AED7FF'] ; i += 1
-	ASS_SHORTNAMES[5085] = [i, 'BearMother',   'square',     '#AED7FF'] ; i += 1
+	ASS_SHORTNAMES[5085] = [i, 'BearMother',   'square',     '#aee2ff'] ; i += 1
+
+	ASS_SHORTNAMES[5088] = [i, 'SqPa',         'circle',     '#FFCBEE'] ; i += 1
+	ASS_SHORTNAMES[5404] = [i, 'SqPet',        'square',     '#ffdbf8'] ; i += 1
+	ASS_SHORTNAMES[5403] = [i, 'SqTom',        'circle',     '#FFE5F7'] ; i += 1
+	ASS_SHORTNAMES[5402] = [i, 'SqLise',       'square',     '#FFD9F4'] ; i += 1
+
+	ASS_SHORTNAMES[5099] = [i, 'Horace',        'circle',     '#b1e9d2'] ; i += 1
+	ASS_SHORTNAMES[5090] = [i, 'Moose',         'square',     '#aacdbe'] ; i += 1
+	ASS_SHORTNAMES[5084] = [i, 'Grandma',       'circle',     '#b9ebc5'] ; i += 1
+	ASS_SHORTNAMES[5100] = [i, 'StoreMouse',    'square',     '#b7f7bc'] ; i += 1
+
+
+	ASS_SHORTNAMES[5096] = [i, 'Farmer',        'square',     '#dbb48b'] ; i += 1
+	ASS_SHORTNAMES[5094] = [i, 'FarmersWife',   'square',     '#d1c1af'] ; i += 1
+	ASS_SHORTNAMES[5092] = [i, 'Hannibal',      'circle',     '#e9d2ba'] ; i += 1
 
 	def _puppets(assets):
 		if not assets:
