@@ -226,38 +226,38 @@ class EntityPage_Gui(object):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
-		if self.config_page['solan_sidebar_hack']:
-			self._solan_shot_sidebar_hack()
+##		if self.config_page['solan_sidebar_hack']:
+##			self._solan_shot_sidebar_hack()
 
-	# DEPRECATE
-	def _solan_shot_sidebar_hack(self):
-		if self.config_page['projectname'] == 'solan2_animatic4':
-			other_project = {
-			    'code': 'solan2_animatic35',
-			    'id': 906,
-			    'fitta_snubla': 65464564,
-			    'name': 'Solan og Ludvig 2 animatic 3.5',
-			    'project_type': 'Feature Film',
-			    'status': 'Active'}
-			tabLabel = 'Animatic 3.5'
-		else:
-			other_project = {
-			    u'code': u'solan2_animatic4',
-			    u'id': 935,
-			    u'name': u'Solan og Ludvig 2 animatic 4',
-			    u'project_type': u'Feature Film',
-			    u'status': u'Active'}
-			tabLabel = 'Animatic 2'
-
-		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
-		                                    qicons.shotgun.Shot.getQIcon(),
-		                                    tabLabel)
+##	# DEPRECATE
+##	def _solan_shot_sidebar_hack(self):
+##		if self.config_page['projectname'] == 'solan2_animatic4':
+##			other_project = {
+##			    'code': 'solan2_animatic35',
+##			    'id': 906,
+##			    'fitta_snubla': 65464564,
+##			    'name': 'Solan og Ludvig 2 animatic 3.5',
+##			    'project_type': 'Feature Film',
+##			    'status': 'Active'}
+##			tabLabel = 'Animatic 3.5'
+##		else:
+##			other_project = {
+##			    u'code': u'solan2_animatic4',
+##			    u'id': 935,
+##			    u'name': u'Solan og Ludvig 2 animatic 4',
+##			    u'project_type': u'Feature Film',
+##			    u'status': u'Active'}
+##			tabLabel = 'Animatic 2'
+##
+##		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
+##		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
+##		                                    qicons.shotgun.Shot.getQIcon(),
+##		                                    tabLabel)
 
 
 	@qshot.catch_errors
 	def build(self):
-		tm = time.time()
+		tm = ttm()
 		self.__log.critical('Build %sPage' % self.page_type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
@@ -280,7 +280,7 @@ class EntityPage_Gui(object):
 		self.page_layout.insert_grid(self.CONTROLLER)
 
 		self._built = True
-		self.__info('parent views to layout')
+		self.__log.info('parent views to layout')
 
 		# we're iserting the toolbar into the grid's mainLayout, so do that last
 		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page
@@ -300,8 +300,8 @@ class EntityPage_Gui(object):
 			self._build_details_tab()
 
 		self._hide_stuff()
-		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
-		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
+		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
 	def _hide_stuff(self):
@@ -327,7 +327,7 @@ class EntityPage_Gui(object):
 			parent_layout.addWidget(widget)
 			parent_widget.show()
 
-		tm = time.time()
+		tm = ttm()
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
@@ -362,7 +362,7 @@ class EntityPage_Gui(object):
 		module = self._get_module(self.projectname, 'sidebar')
 		if not module:
 			return None
-		tm = time.time()
+		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 
@@ -371,7 +371,7 @@ class EntityPage_Gui(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
 			             saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
-		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
+		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
 
 		if CONFIG.IS_MAYA:
 			sidebar.hide()
@@ -401,13 +401,13 @@ class EntityPage_Gui(object):
 
 	def _build_sidebar_details_form(self):
 		'''Todo: Make this page and project dependent'''
-		tm = time.time()
+		tm = ttm()
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'details_form')
 		if not module:
 			return None
 		details = module.DetailsForm(self.widget, self.projectname)
-		print '_build_details_tab', round(time.time()-tm, 2)
+		print '_build_details_tab', round(ttm()-tm, 2)
 		return details
 
 
@@ -415,7 +415,7 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
-			tm = time.time()
+			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
@@ -483,7 +483,7 @@ class EntityPage_Gui(object):
 			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
 		else:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self.GRID.reload(_caller='button', busyCursor=False))
+			                                   self.reloadGrid(_caller='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))

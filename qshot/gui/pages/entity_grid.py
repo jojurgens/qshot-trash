@@ -8,12 +8,14 @@ import qshot.reader2 as read
 import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 import entity_grid_inject
+import entity_grid_load
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
 
 
-class Grid(entity_grid_inject.GridInject):
+class Grid(entity_grid_inject.GridInject,
+           entity_grid_load.GridLoader):
 	__logname = 'qgui.entity_pages.Grid'
 	__debug = register_logger(_LOGNAME+'.Grid').debug
 	__info = register_logger(_LOGNAME+'.Grid').info

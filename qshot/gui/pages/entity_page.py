@@ -1007,6 +1007,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def hasMainTabs(self):
 		return hasattr(self.page_layout, 'shitTab')
 
+	def isMainTab(self):
+		return not hasattr(self, 'PARENT_DETAILS_PAGE')
+
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
@@ -1243,9 +1246,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
-			if self.config_page['main_area_tabs_for_fucks_sake'] \
-			   and hasattr(self.tab_details, 'entity_page'):
-				self.tab_details.entity_page.clear()
+			if self.detailsTabActive() and self.isMainTab():
+				self.tab_details.clear()
+				self.tab_details.clearGrid()
 
 
 	def new_rows(self, ids):
