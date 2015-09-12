@@ -29,6 +29,7 @@ def SmSidebar__getClearableComboFilters(self, entries):
 	if entries:
 		assets_contains = []
 		assets_not_contains = []
+		entries_cleaned = []
 		for i, entry in enumerate(entries):
 			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
 				if isinstance(entry[2], (list, tuple)):
@@ -38,13 +39,14 @@ def SmSidebar__getClearableComboFilters(self, entries):
 						assets_contains.append(entry[2])
 					else:
 						assets_not_contains.append(entry[2])
-				entries.pop(i)
+			else:
+				entries_cleaned.append(entry)
 		if assets_contains:
-			entries.append(['assets', 'contains', assets_contains])
+			entries_cleaned.append(['assets', 'contains', assets_contains])
 		if assets_not_contains:
-			entries.append(['assets', 'not_contains', assets_not_contains])
-	print '\n'.join(map(str, entries))
-	return entries
+			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
+	print '\n'.join(map(str, entries_cleaned))
+	return entries_cleaned
 
 def qtrayGAGA(parent, button):
 	import qshot.apps.qtray.launcher as launcher
