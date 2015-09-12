@@ -21,7 +21,7 @@ import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
 
-# see bottom of file: count notes fail, subclassing query
+REFACTOR_RELATION_SHIT = False#'qshot-dev' in __file__
 
 
 COLUMNS = {
@@ -226,36 +226,9 @@ class QuerySet(object):
 ##					                                            None,SOLAN_TASK_HACK=c)
 
 		# //////////////////////////////////////////////////////////////////////
-		REFACTOR_RELATION_SHIT = False
+
 		if REFACTOR_RELATION_SHIT:
-			if conditions not in (None, qshot.NO_VALUE, {}, -1):
-				#for cond in conditions['conditions']:
-				# hack bang bang
-				linked_queries_bobobo = {}
-				def recurse_conditions(condition):
-					if 'conditions' in condition:
-						return recurse_conditions(condition['conditions'])
-					else:
-						for cond2 in condition:
-							if 'conditions' in cond2:
-								return recurse_conditions(cond2['conditions'])
-							if isinstance(cond2, list) and isinstance(cond2[0], dict):
-								return recurse_conditions(cond2['conditions'])
-
-							col, operator, values = cond2
-							if col in ('assets','location'):
-								linked_queries_bobobo.setdefault('assets', [])
-								linked_queries_bobobo['assets'].append(cond2)
-								cond2 = cond2[:]
-								cond2[0] = 'RELATIONAL HACK'
-	##							self.query = query_condition.relational_clause(entity_type,
-	##						                                                   self.query,
-	##						                                                   cond['conditions'][0])
-				recurse_conditions(conditions)
-
-				# do the straight one-relational conditions
-				clause = self.do_condition(self.table, conditions)
-				self.query = self.query.filter(clause)
+			self.FANCY_NEW_QUERY(conditions)
 		else:
 			try:
 				if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -270,8 +243,12 @@ class QuerySet(object):
 			except:
 				pass
 			if conditions:
-				self.query = self.query.filter(self.do_condition(self.table,
-					                                             conditions))
+				vanilla_clauses = self.do_condition(self.table, conditions)
+				if vanilla_clauses:
+					self.query = self.query.filter(vanilla_clauses)
+				else:
+					vanilla_clauses
+
 		# //////////////////////////////////////////////////////////////////////
 
 		if group_by:
@@ -292,6 +269,41 @@ class QuerySet(object):
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)
 			print '-'*80
+
+	def FANCY_NEW_QUERY(self, conditions):
+		if conditions not in (None, qshot.NO_VALUE, {}, -1):
+			#for cond in conditions['conditions']:
+			# hack bang bang
+			relational_clauses = {}
+
+			def recurse_conditions(condition):
+				"""Remove all relational clauses from conditions.
+				We'll add these to the query separately"""
+				if 'conditions' in condition:
+					return recurse_conditions(condition['conditions'])
+				else:
+					for cond2 in condition:
+						if 'conditions' in cond2:
+							return recurse_conditions(cond2['conditions'])
+						if isinstance(cond2, list) and isinstance(cond2[0], dict):
+							return recurse_conditions(cond2['conditions'])
+
+						col, operator, values = cond2
+						if col == 'assets':
+							relational_clauses.setdefault(col, [])
+							relational_clauses['assets'].append(cond2)
+							cond2 = cond2[:]
+							# stupid ugly hack - just rename the column for
+							# relational clauses, so that self.do_condition skips them
+							cond2[0] = 'RELATIONAL HACK'
+##							self.query = query_condition.relational_clause(entity_type,
+##						                                                   self.query,
+##						                                                   cond['conditions'][0])
+			recurse_conditions(conditions)
+
+			# do the straight one-relational conditions
+			vanilla_clauses = self.do_condition(self.table, conditions)
+			self.query = self.query.filter(vanilla_clauses)
 
 
 	def __iter__(self):
@@ -676,21 +688,21 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if not goddamn_linked_task_cocksucker:
 			"""
 			I'm not really sure if this is correct. If we group by Shot.id, we
-			only get ONE task - but query is faster. 
-			
+			only get ONE task - but query is faster.
+
 			Should probably use grouping when NOT fetching linked tasks at the same time.
-			
+
 			No tasks, records, with grouping: 0.5 sec
 			No tasks, records, with grouping: 0.7 sec
 			With tasks, both options are 0.75 sec
-			
-			
+
+
 			# 2015-09-10 - I think this may be an issue when eager loading tasks - that's when  we only get one.
 			but the test below doesnt seem to mgive any different results
 			"""
 			shot_query = shot_query.group_by(table.id)
 			print "Group task query by parent.id"
-			
+
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 
