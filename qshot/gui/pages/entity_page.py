@@ -502,8 +502,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
+			           qicons.apps.dragon_head16.getQIcon(),
+			           'DragonFrame Debug')
+		if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo')\
+		   and self.projectname in ('solan2','hakkebakke'):
+			SCRATCH.addDragonframeTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
@@ -664,6 +667,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 			parent_layout.addWidget(sub_tabs.debugLabelHack)
+			sub_tabs.debugLabelHack.hide()
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
@@ -1060,7 +1064,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
-		self.GR2ID.reload(*args, **kwargs)
+		self.GRID.reload(*args, **kwargs)
 
 
 	@qshot.swallow
