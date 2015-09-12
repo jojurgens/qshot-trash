@@ -417,13 +417,13 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		visible_tab = self.get_visible_tab()
 
-		if 1:
+		try:
 			self.debugLabelHack.setText('{what}: <b>{code}</b> ({id})'\
-			                            .format(what=visible_tab._widget_namex,
+			                            .format(what=visible_tab.objectName(),
 			                                    code=data[0]['code'],
 			                                    id=data[0]['id']))
-##		except:
-##			self.debugLabelHack.setText('FuckFail')
+		except:
+			self.debugLabelHack.setText('FuckFail')
 
 		if not visible_tab or self.height()==0:
 			self.__debug('no entity_tabs visible')

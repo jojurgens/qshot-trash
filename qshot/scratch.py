@@ -26,6 +26,7 @@ import qshot.icons2 as qicons2
 
 
 def SmSidebar__getClearableComboFilters(self, entries):
+	entries_cleaned = []
 	if entries:
 		assets_contains = []
 		assets_not_contains = []
@@ -38,13 +39,14 @@ def SmSidebar__getClearableComboFilters(self, entries):
 						assets_contains.append(entry[2])
 					else:
 						assets_not_contains.append(entry[2])
-				entries.pop(i)
+			else:
+				entries_cleaned.append(entry)
 		if assets_contains:
-			entries.append(['assets', 'contains', assets_contains])
+			entries_cleaned.append(['assets', 'contains', assets_contains])
 		if assets_not_contains:
-			entries.append(['assets', 'not_contains', assets_not_contains])
-	print '\n'.join(map(str, entries))
-	return entries
+			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
+	print '\n'.join(map(str, entries_cleaned))
+	return entries_cleaned
 
 def qtrayGAGA(parent, button):
 	import qshot.apps.qtray.launcher as launcher
@@ -373,7 +375,7 @@ def Assetfile_build_query(self):
 			ids = [e['id'] for e in self.current_entities]
 			conditions = [[entity_type.lower()+'_id', 'is', ids]]
 			if entity_type=='Project':
-				conditions.append(['show_in_project_gallery', 'is', [True]])
+				conditions.append(['show_in_project_gallery', 'is', True])
 			else:
 				conditions.append(['link_type', 'is', [entity_type]])
 	else:
@@ -381,7 +383,7 @@ def Assetfile_build_query(self):
 			['projectname', 'is', [self.config_page['projectname']]]]
 		# This is *probably* the project wide Gallery page
 		if filters.get('link_type')=='Project':
-			conditions.append(['show_in_project_gallery', 'is', [True]])
+			conditions.append(['show_in_project_gallery', 'is', True])
 		elif 'link_type' in filters and filters['link_type']!='All':
 			conditions.append(['link_type', 'is', [filters['link_type']]])
 

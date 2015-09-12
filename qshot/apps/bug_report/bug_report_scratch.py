@@ -6,18 +6,17 @@ import socket
 import datetime as dt
 import pprint
 import qshot
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 
 if 1:
 	def send(self):
+		self.setCursor(Qt.BusyCursor)
 		import qshot.api.note as api_note
 		attachments = []
 
-		#who = self.f_who.text()
 		what = self.f_what.text()
 		where = self.f_where.toPlainText()
-		#when = self.f_when.toPlainText()
 
 		if not what:
 			QtGui.QMessageBox.critical(self,
@@ -48,17 +47,8 @@ if 1:
 		#	text.append('\nWhen:\n'+when)
 
 		env = qshot.get_environment()
-		#text.append('<br><hr><br>')
-		#text.append('%s - %s' % (socket.gethostname(), str(dt.datetime.now()).split('.')[0]))
 		text.append('<br><hr><br>')
 		text.append(env['text'].replace('\n','<br>'))
-##		if self.qshot_instance and self.qshot_instance.config_global.error_log:
-##			log = Path(self.qshot_instance.config_global.error_log)
-##			text.append(log)
-##			error_log = Path().tempdir().mkfile(log.name)
-##			error_log.write(log.read())
-##			attachments.append(error_log)
-
 		screengrab_file = None
 		if self.qshot_instance:
 			screenGrab = QtGui.QPixmap.grabWindow(self.qshot_instance.winId())
@@ -76,7 +66,6 @@ if 1:
 		               env['hostname'],
 		               str(dt.datetime.now()).split('.')[0]))
 
-		self.setCursor(QtCore.Qt.BusyCursor)
 		note = api_note.create(
 		                subject = 'Qshot: ' + what,
 		                content = '\n'.join(text),
@@ -94,6 +83,7 @@ if 1:
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 		show_info_popup(self, 'Submitted bug report')
+
 		self.signal_saved_report.emit(note.id)
 
 		#print note.id
@@ -116,17 +106,10 @@ if 1:
 		    'data':       '\n'.join(data),
 		    'note_id':     note.id
 		}
-		tempfile = Path().tempfile(suffix='.qshot_bug_report').write(mail, pickle=True)
-		#import subprocess
 
-		#import qshot.lib.gmail.send_pickled_mail as mail
-		#mail_py = mail.__file__.replace('.pyc','.py')
-		mail_py = qshot.ROOT + '/lib/gmail/send_pickled_mail.py'
-		cmd = 'C:/python26/python.exe "%s" "%s"'%(mail_py, tempfile)
-
-		self.send_mail_thread = SendMailThread(self, cmd)
-		self.send_mail_thread.mail_sent.connect(
-		    lambda: show_info_popup(self, 'Sent email'))
+		self.send_mail_thread = SendMailThread(self, **mail)
+		self.send_mail_thread.mailSent.connect(
+		    lambda: show_info_popup2(self, 'Sent email'))
 		self.send_mail_thread.run()
 
 
@@ -137,60 +120,72 @@ if 1:
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
 
-		if self.popup:
-			self.popup.hide()
-		self.popup = PopupMessageWidget(self)
+		if not self.popup:
+			self.popup = PopupMessageWidget(self)
 		self.popup.showMessage(message, timeout=timeout)
 
 		left_pos = (self.sendButton.width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
 
-		QtGui.QApplication.processEvents()
-		print 'SHITBANG', self.popup
 		self.popup.show()
+		QtGui.QApplication.processEvents()
 		return self.popup
+
+	def show_info_popup2(self, message, timeout=2000):
+		if timeout<100:
+			print 'timeout is in microseconds, you monkey'
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if isinstance(message, (list,tuple)):
+			message = '<br>'.join(message)
+
+		if self.popup:
+			self.popup.hide()
+		if not self.popup2:
+			self.popup2 = PopupMessageWidget(self)
+		self.popup2.showMessage(message, timeout=timeout)
+
+		left_pos = (self.sendButton.width()/2) - (self.popup2.width()/2)
+		self.popup2.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
+
+		self.popup2.show()
+		QtGui.QApplication.processEvents()
+		return self.popup2
 
 
 
 class SendMailThread(QtCore.QThread):
-	mail_sent = QtCore.pyqtSignal()
-	def __init__(self, parent, command):
+	sendingMail = QtCore.pyqtSignal()
+	mailSent = QtCore.pyqtSignal()
+
+	def __init__(self, parent,
+	             recipient = '',
+	             author = '',
+	             attachments = None,
+	             subject = '',
+	             text = '',
+	             data = None,
+	             note_id = None):
 		super(SendMailThread, self).__init__(parent)
-		self.command = command
+		self.__dict__.update(locals())
+		del(self.self)
 		self.running = False
 
 	def run(self):
+		from qshot.lib.gmail import GMail, Message
+		from email.mime.text import MIMEText
 		self.running = True
-		import subprocess
-		process = subprocess.Popen(self.command,
-		                           stdin=subprocess.PIPE,
-		                           stdout=subprocess.PIPE,
-		                           stderr=subprocess.STDOUT,
-		                           creationflags=0x08000000)
-		#print process.communicate()
-		for i in range(100):
-			time.sleep(0.1)
-			stdout = process.stdout.readline().strip()
-			print i, str(stdout)
-			if stdout.startswith('Sent mail in'):
-				break
+
+		gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+		text = MIMEText(self.data, 'plain')
+
+		self.sendingMail.emit()
+		message = Message(to = self.recipient,
+			              subject = self.subject,
+			              text = self.text,
+			              html = self.text,
+			              attachments = self.attachments,
+			              sender = 'Qshot <qshotmail@gmail.com>')
+		gmail.send(message)
 		self.done = True
-		self.mail_sent.emit()
+		self.mailSent.emit()
 		self.running = False
-
-
-
-##		self.sendButton.setEnabled(False)
-##		self.setCursor(QtCore.Qt.BusyCursor)
-##		QtGui.QApplication.processEvents()
-##		try:
-##			qlib.mail.send_mail(**values)
-##			QtGui.QMessageBox.information(self, 'Done',
-##				        'Mail sent', QtGui.QMessageBox.Ok)
-##		except Exception as err:
-##			QtGui.QMessageBox.critical(self, 'Error',
-##				        'Failed to send mail. Got error:\n'+str(err),
-##				        QtGui.QMessageBox.Ok)
-##
-##		self.sendButton.setEnabled(True)
-##		self.setCursor(QtCore.Qt.ArrowCursor)

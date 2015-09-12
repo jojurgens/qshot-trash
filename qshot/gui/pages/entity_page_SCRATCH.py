@@ -130,3 +130,71 @@ if 1:
 			                                      dropped):
 				self.GRID.reload('Version _on_received_drop')
 			return
+
+class DragonTab(QtGui.QWidget):
+	def __init__(self, parent, addTabCallback):
+		super(DragonTab, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+
+		self.textEdit = QtGui.QPlainTextEdit(self)
+		self.textEdit.setStyleSheet('font: 9pt "courier";')
+		self.textEdit.setWordWrapMode(False)
+
+		lay.addWidget(self.textEdit)
+		if addTabCallback:
+			butt = QtGui.QPushButton('Duplicate tab')
+			butt.clicked.connect(addTabCallback)
+			lay.addWidget(butt)
+
+def svineri_sto_paa_ski(page, widget, view, rows):
+	print page, widget, view, rows
+	import qshot.programs.dragon.paths as drpaths
+	import qshot.programs.dragon.cuts as drcuts
+
+	shot = rows[0].sourcedata
+	paths = drpaths.get_paths(**rows[0].sourcedata)
+	text = []
+
+	for k in sorted(paths.keys()):
+		v = paths[k]
+		text.append(k.ljust(20)+str(v))
+
+	text.append('-'*100)
+
+	cuts = drcuts.get_cutlist(shot['projectname'], shot['seqname'])#, [x.sourcedata for x in rows])
+	cuts = dict((x['shotname'],x) for x in cuts)
+	cut = cuts[shot['code']]
+
+	for k in sorted(cut.keys()):
+		if k == 'calculations':
+			continue
+		v = cut[k]
+		text.append(k.ljust(20)+str(v))
+	text.append('-'*100)
+	text.append('Calculations')
+
+	for k in sorted(cut['calculations'].keys()):
+		v = cut['calculations'][k]
+		text.append('   '+k.ljust(20)+str(v))
+
+	scr = widget.textEdit.verticalScrollBar()
+	scrollValue = scr.value()
+	widget.textEdit.setPlainText('\n'.join(text))
+	scr.setValue(scrollValue)
+
+def addDragonframeTab(page, TAB):
+	def selectionCallback(page, widget, view, rows):
+		import qshot.gui.pages.entity_page_SCRATCH as bab
+		reload(bab)
+		bab.svineri_sto_paa_ski(page, widget, view, rows)
+
+	def addTab(slef):
+		widget = DragonTab(TAB, addTab)
+		TAB.addTab(widget,
+			       qicons.apps.dragon_head16.QIcon, 'Debug')
+		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+		    lambda v, rws: selectionCallback(page, widget, v, rws))
+		return widget
+
+	widget = addTab(page)
+	widget

@@ -1877,7 +1877,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			currentWidth = self.columnWidth(thumbColumn.num)
 			newWidth = [currentWidth-20,currentWidth+20][mouseDirection=='up']
 			self.setColumnWidth(thumbColumn.num, newWidth)
-		else:
+		elif QtGui.QApplication.keyboardModifiers() != QtCore.Qt.ControlModifier:
 			super(TreeView, self).wheelEvent(event)
 
 

@@ -6,6 +6,11 @@ LOGGING = 'qshot-dev' in __file__
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1
+LOADLOG = lambda *x: x
+LOADLOG2 = lambda *x: x
+_timelog = lambda *x: x
+_startup = lambda *x: x
+
 
 TIMING_BUILD = []
 TIMING_QUERY = []
@@ -22,6 +27,60 @@ EXCLUDE = []
 
 def time_build(*x):
 	pass # 2.4 compatibility
+	
+	
+	
+def _log_time(x):
+	pass
+def _log_startup(x):
+	pass
+
+def _time_load(text, tm):
+	now = time.time()
+	tm = now-tm
+	if tm > 0.001:
+		TIMING['startup'].append((text, round(tm, 4)))
+	#print text, round(tm, 4)
+	return now
+
+def timing(what, text, tm): # 2.4 only
+	tm = time.time()-tm
+	TIMING.setdefault(what, [])
+	TIMING[what].append((text, tm))
+	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
+	print message
+	_log_time(message)
+	return time.time()
+
+def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_load=None):
+	if bugfix:
+		bugfix
+
+	time_passed = time.time()-tm
+	TIMING['load'].setdefault(what, [])
+	TIMING['load'][what].append([page_type, text, time_passed])
+
+	time_passed = round(time_passed, 3)
+	if time_build is not None:
+		time_build += time_passed
+	if time_load is not None:
+		time_load += time_passed
+
+	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+	timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+	#self.__info('%s / %s - %s' % (timed1, timed2, text))
+	message = page_type+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
+	if CONFIG.debug['print_query_timing']:
+		print message
+	TIMING_LOAD.append(message)
+
+
+	if time_build:
+		return time.time(), time_build, message
+	elif time_load:
+		return time.time(), time_load, message
+	else:
+		return time.time(), 0, message
 DEFAULT = False
 THREADS = True
 

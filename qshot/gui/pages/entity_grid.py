@@ -8,12 +8,14 @@ import qshot.reader2 as read
 import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 import entity_grid_inject
+import entity_grid_load
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
 
 
-class Grid(entity_grid_inject.GridInject):
+class Grid(entity_grid_inject.GridInject,
+           entity_grid_load.GridLoader):
 	__logname = 'qgui.entity_pages.Grid'
 	__debug = register_logger(_LOGNAME+'.Grid').debug
 	__info = register_logger(_LOGNAME+'.Grid').info
@@ -320,7 +322,12 @@ class Grid(entity_grid_inject.GridInject):
 				self.inject_column('assets', data)
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
-			#self.inject_column('assets', assets)
+
+		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
+			def callback(data):
+				self.inject_column('shot_count', data)
+				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
+			assets = read.asset_fetch_shotcount(entity_list, callback)
 
 		"""
 		SELECT id, CODE, TYPE

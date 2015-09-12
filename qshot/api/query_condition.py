@@ -25,23 +25,27 @@ def do_condition(E, condition):
 	if isinstance(condition, dict):
 		"""If dict, a complete ENTRY"""
 		more_conditions = []
+		if condition['conditions'] is None:
+			return None
 		for cond in condition['conditions']:
 			# recurse each entry
-			if isinstance(cond, list) and cond[0]=='SOLAN_QUCKLINK_HACK':
-				continue
-			if cond=='RELATIONAL QUERY HACK SCREW THIS':
+			if (isinstance(cond, dict)\
+			   and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+				# 9786976 -relational condition removed
 				continue
 			more_conditions.append(do_condition(E, cond))
 
+		if more_conditions is None or more_conditions == []:
+			return None
+
 		if len(more_conditions)==1:
-			# it was only a single condition
 			thing = more_conditions[0]
 		else:
 			# More than one, combine into one expression with and/or
 			if condition['operator'] == 'all':
-				condition['operator'] = 'and' # fuck it for now
+				condition['operator'] = 'and' # breakpoint 2015-09-12
 			if condition['operator'] == 'any':
-				condition['operator'] = 'or' # fuck it for now
+				condition['operator'] = 'or' # breakpoint 2015-09-12
 			if condition['operator'] not in ('and','or'):
 				print ValueError("Operator must be 'and' or 'or'")
 			and_or = (or_, and_)[condition['operator'] in ('and','all')]

@@ -1,5 +1,6 @@
 import sys, os, time, datetime
 import imp
+ttm = time.time
 from copy import deepcopy
 _now = datetime.datetime.now
 import socket
@@ -25,6 +26,7 @@ import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 
 import qshot.loggers as loggers
+import qshot.loggers as _loggers
 _LOGNAME = loggers.get_logname(__file__)
 SPLASH.showMessage('Loaded loggers', True)
 
@@ -47,21 +49,50 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
+import qshot.gui.pages.entity_page_gui as entity_page_gui
 
 if 'qshot-dev' in __file__:
 	RELOAD = reload
 else:
 	RELOAD = lambda x: x
 
+
+class LoadObject(object): # 3.0 only
+	def __init__(self,
+	             filters=None,
+	             clear = False,
+	             force = False,
+	             inject = None,
+	             maintain_selection = True,
+	             clear_subtabs = True,
+	             caller = '',
+	             select_rows = None,
+	             emit_selection_changed = False,
+	             #SECRET_ARGUMENT = '',
+	             #MEGALOAD = None,
+	             limit = None):
+		args = locals().copy();del(args['self'])
+		self.__dict__ = args
+
+	def do_query_ding_dong(self, what, **kwargs):
+		print 'ding dong DO QUERY', what
+
+	def	did_query_ding_dong(self, what, **kwargs):
+		print 'ding dong DID QUERY'
+
+	def grid_got_thing(self, what, *args, **kwargs):
+		print 'ding dong grid_got_thing'
+
+
 class SignalSlotManager(object): # deprecate
-	__debug = loggers.register_logger(_LOGNAME+'.SignalSlotManager').debug
+	__log = loggers.register_logger(_LOGNAME+'.SignalSlotManager')
 	def __init__(self, daddy):
-		self.__debug('')
+		self.__log.debug('')
 		self.daddy = daddy
 		self.connections = {}
 
 	def connect(self, sender, signal, receiver, slot, lambda_=None):
-		self.__debug('')
+		self.__log.debug('')
 		if lambda_:
 			getattr(sender, signal).connect(lambda_)
 		else:
@@ -77,30 +108,11 @@ class SignalSlotManager(object): # deprecate
 		       % (sender_name, signal, receiver_name, slot)
 
 
-class LazyWidget(QtGui.QWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.LazyWidget').debug
 
-	def __init__(self, parent, build_method):
-		super(LazyWidget, self).__init__(parent)
-		self.__debug('')
-		self._built = False
-		self._build_method = build_method
-		self._JUNIOR_SOLAN_HACK = False
-
-	def build(self):
-		if not self._built:
-			self.__debug('BUILD LAZY WIDGET')
-			self.child_widget = self._build_method(self._JUNIOR_SOLAN_HACK)
-			self._built = True
-			layout = QtGui.QVBoxLayout(self)
-			self.setContentsMargins(0,0,0,0)
-			layout.setContentsMargins(0,0,0,0)
-			layout.addWidget(self.child_widget)
-		return self.child_widget
 
 
 class LoadManager(object):
-	__debug    = loggers.register_logger(_LOGNAME+'.LoadManager').debug
+	__log    = loggers.register_logger(_LOGNAME+'.LoadManager')
 	def __init__(self, page):
 		self.page = page
 
@@ -111,7 +123,7 @@ class LoadManager(object):
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows, LOAD_ID):
-		self.__debug('call load on subtabs')
+		self.__log.debug('call load on subtabs')
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
 		self.page.sub_tabs.load(rows,
@@ -124,7 +136,7 @@ class LoadManager(object):
 		if CONFIG.debug['reload_notes']:
 			reload(note_sidepanel_scratch)#
 
-		self.__debug('call load on NotePanel')
+		self.__log.debug('call load on NotePanel')
 		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
 	                                            self.page.page_type,
 	                                            sourcedata)
@@ -192,12 +204,21 @@ _DEFAULT_CLASSES = {
     'fistFUCK': 123
 }
 
-class EntityPage(object):
-	__debug    = loggers.register_logger(_LOGNAME+'.EntityPage').debug
-	__info     = loggers.register_logger(_LOGNAME+'.EntityPage').info
-	__critical = loggers.register_logger(_LOGNAME+'.EntityPage').critical
-	__signal   = loggers.register_logger(_LOGNAME+'.EntityPage'+'.signals').warn
-	__error    = loggers.register_logger(_LOGNAME+'.EntityPage'+'.signals').error
+
+#
+#
+#
+#
+# fuck you
+#
+#
+#
+#
+
+class EntityPage(entity_page_gui.EntityPage_Gui):
+	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	_loadlog = _loggers.LOADLOG
+	_loadlog2 = _loggers.LOADLOG2
 
 	_config_overrides = {}
 	_defaults = {}
@@ -252,8 +273,8 @@ class EntityPage(object):
 	             select_initial_entity = None,
 	             is_subtab = False,
 	             **swallow):
-		tm = time.time()
-		self.__critical('%s.__init__()' % self.__class__.__name__)
+		tm = ttm()
+		self.__log.critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
@@ -334,7 +355,7 @@ class EntityPage(object):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
-		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
+		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
 	def sourceDataX(self, grid=None):
@@ -417,7 +438,7 @@ class EntityPage(object):
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
-		self.__debug('')
+		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
@@ -481,8 +502,11 @@ class EntityPage(object):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
+			           qicons.apps.dragon_head16.getQIcon(),
+			           'DragonFrame Debug')
+		if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo')\
+		   and self.projectname in ('solan2','hakkebakke'):
+			SCRATCH.addDragonframeTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
@@ -525,7 +549,7 @@ class EntityPage(object):
 
 	def _hacky_sidebar_right_tabs(self, pg):
 		"""Make NoteWidget tearoffable"""
-		self.__debug('')
+		self.__log.debug('')
 		sillyHackFrame = QtGui.QWidget(self.widget)
 		pg._layout_right.addWidget(sillyHackFrame)
 		layout = QtGui.QVBoxLayout(sillyHackFrame)
@@ -556,8 +580,8 @@ class EntityPage(object):
 
 	@qshot.catch_errors
 	def build(self):
-		tm = time.time()
-		self.__critical('Build %sPage' % self.page_type)
+		tm = ttm()
+		self.__log.critical('Build %sPage' % self.page_type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
 		self.main_layoutX.setSpacing(0)
@@ -579,7 +603,7 @@ class EntityPage(object):
 		self.page_layout.insert_grid(self.CONTROLLER)
 
 		self._built = True
-		self.__info('parent views to layout')
+		self.__log.info('parent views to layout')
 
 		# we're iserting the toolbar into the grid's mainLayout, so do that last
 		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page
@@ -599,8 +623,8 @@ class EntityPage(object):
 			self._build_details_tab()
 
 		self._hide_stuff()
-		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
-		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
+		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
 	def _hide_stuff(self):
@@ -611,7 +635,7 @@ class EntityPage(object):
 
 
 	def _build_subtabs(self):
-		self.__debug('')
+		self.__log.debug('')
 
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
@@ -626,7 +650,7 @@ class EntityPage(object):
 			parent_layout.addWidget(widget)
 			parent_widget.show()
 
-		tm = time.time()
+		tm = ttm()
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
@@ -643,6 +667,7 @@ class EntityPage(object):
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 			parent_layout.addWidget(sub_tabs.debugLabelHack)
+			sub_tabs.debugLabelHack.hide()
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
@@ -657,11 +682,11 @@ class EntityPage(object):
 
 	def _build_sidebar(self):
 		'''Todo: Make this page and project dependent'''
-		self.__debug('')
+		self.__log.debug('')
 		module = self._get_module(self.projectname, 'sidebar')
 		if not module:
 			return None
-		tm = time.time()
+		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 
@@ -670,7 +695,7 @@ class EntityPage(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
 			             saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
-		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
+		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
 
 		if CONFIG.IS_MAYA:
 			sidebar.hide()
@@ -700,21 +725,21 @@ class EntityPage(object):
 
 	def _build_sidebar_details_form(self):
 		'''Todo: Make this page and project dependent'''
-		tm = time.time()
-		self.__debug('')
+		tm = ttm()
+		self.__log.debug('')
 		module = self._get_module(self.projectname, 'details_form')
 		if not module:
 			return None
 		details = module.DetailsForm(self.widget, self.projectname)
-		print '_build_details_tab', round(time.time()-tm, 2)
+		print '_build_details_tab', round(ttm()-tm, 2)
 		return details
 
 
 	def _build_details_tab(self):
-		self.__debug('')
+		self.__log.debug('')
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
-			tm = time.time()
+			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
@@ -727,22 +752,22 @@ class EntityPage(object):
 
 			loggers.time_build(tm, 'details_tab')
 
-			# @654587
-			# stupid fix for bug where entity isn't selected on initial load if entity
-			# is selected in main grid
-			slect = self.get_selected_entities(quiet=True)
-			if slect:
-				tab_details.set_entity(slect[0], force=True)
-
 			import qshot.qt.delayedSignalProxy as proxy
 			# 3i93jd QuickScrub
 			self._delayedSubPanelLoad = \
 			    proxy.SignalProxy(tab_details.signal_detailsPageLoaded,
 			                      delay = 0.3,
 			                      slot = lambda *x: self._loadManager.delayedLoadPanels(*x))
+
+			# @654587
+			# stupid fix for bug where entity isn't selected on initial load if entity
+			# is selected in main grid
+			slect = self.get_selected_entities(quiet=True)
+			if slect:
+				tab_details.set_entity(slect[0], force=True)
 			return tab_details
 
-		self.tab_details = LazyWidget(self.widget, lazy_build)
+		self.tab_details = entity_page_gui.LazyWidget(self.widget, lazy_build)
 		try:
 			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
 		except Exception as err:
@@ -754,9 +779,9 @@ class EntityPage(object):
 
 
 	def _on_switch_tabs(self, tabnum):
-		self.__debug('')
+		self.__log.debug('')
 		if tabnum == 1:
-			if isinstance(self.tab_details, LazyWidget):
+			if isinstance(self.tab_details, entity_page_gui.LazyWidget):
 				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
 				self.tab_details = self.tab_details.build()
 
@@ -771,14 +796,14 @@ class EntityPage(object):
 			if hasattr(self, 'tab_details') and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.GRID.reload(_caller='_on_switch_tabs')
+					self.reloadGrid(_caller='_on_switch_tabs')
 					self.tab_details.DIRTY = False
 
 
 	def _build_note_panel(self):
 		'''Todo: Make this page and project dependent'''
-		self.__debug('')
-		tm = time.time()
+		self.__log.debug('')
+		tm = ttm()
 		if self.page_type == 'Cut':# 2.37 CutPage
 			# the cut page shows notes for shots
 			config_page = self.config_page.copy()
@@ -793,7 +818,7 @@ class EntityPage(object):
 
 
 	def _set_toolbar(self):#, width=None, height=None):
-		self.__debug('')
+		self.__log.debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,
@@ -821,7 +846,7 @@ class EntityPage(object):
 			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
 		else:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self.GRID.reload(_caller='button', busyCursor=False))
+			                                   self.reloadGrid(_caller='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
@@ -838,7 +863,7 @@ class EntityPage(object):
 
 
 	def _add_view(self):
-		self.__debug('')
+		self.__log.debug('')
 		module = self._get_module(self.projectname, 'grid')
 		if not module:
 			import qshot.gui.pages.entity_grid as module
@@ -865,7 +890,7 @@ class EntityPage(object):
 
 
 	def _after_build(self): # signal?
-		self.__debug('')
+		self.__log.debug('')
 		#self._after_build__apply_settings()
 		#self._init_slots()
 		if CONFIG.TAB_NAVIGATION:
@@ -876,28 +901,28 @@ class EntityPage(object):
 
 
 	def _init_slots_after_build(self):
-		self.__debug('')
+		self.__log.debug('')
 		# connect to contextMenu signal on view
 
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				self.__signal(self.SIGNALS.connect(
+				self.__log.debug(self.SIGNALS.connect(
 				    view, 'showingContextMenu', self, '_on_show_contextmenu'))
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
-					self.__signal(self.SIGNALS.connect(
+					self.__log.debug(self.SIGNALS.connect(
 					    view, 'showingTaskMenu', self, '_on_show_taskmenu'))
 
-			self.__signal(self.SIGNALS.connect(
+			self.__log.debug(self.SIGNALS.connect(
 			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
 
-			self.__signal(self.SIGNALS.connect(
+			self.__log.debug(self.SIGNALS.connect(
 			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
 
 			def emit_data_loaded(x):
-				self.__signal('EntityPage emit data_loaded')
+				self.__log.debug('EntityPage emit data_loaded')
 				self.widget.signal_data_loaded.emit(x)
 			self.CONTROLLER.signal_dataLoaded.connect(emit_data_loaded)
 
@@ -948,7 +973,7 @@ class EntityPage(object):
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
 		def _on_data_loaded(*x):
-			self.__debug('EntityPage > call self.GRID._on_data_loaded')
+			self.__log.debug('EntityPage > call self.GRID._on_data_loaded')
 			self.GRID._on_data_loaded(*x)
 		self.widget.data_loaded.connect(_on_data_loaded) # when is this used?
 
@@ -969,7 +994,7 @@ class EntityPage(object):
 		'''Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
 		just in case something goes south and the method that is supposeed to
 		re-enable it is never called'''
-		self.__debug('')
+		self.__log.debug('')
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
 
@@ -985,6 +1010,9 @@ class EntityPage(object):
 
 	def hasMainTabs(self):
 		return hasattr(self.page_layout, 'shitTab')
+
+	def isMainTab(self):
+		return not hasattr(self, 'PARENT_DETAILS_PAGE')
 
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -1021,7 +1049,7 @@ class EntityPage(object):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, _caller='EntityPage'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
 
 		if hasattr(self, 'step'):
@@ -1034,6 +1062,10 @@ class EntityPage(object):
 		               inject=inject,
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
+
+	def reloadGrid(self, *args, **kwargs):
+		self.GRID.reload(*args, **kwargs)
+
 
 	@qshot.swallow
 	def set_url(self, filters):
@@ -1072,13 +1104,13 @@ class EntityPage(object):
 
 
 	def clear_subtabs(self):
-		self.__debug('')
+		self.__log.debug('')
 		if self.sub_tabs:
 			self.sub_tabs.clear()
 
 
 	def get_filters(self, called_from='?'):
-		self.__debug('')
+		self.__log.debug('')
 		called_from += '/EntityPage.get_filters'
 		if self.sidebar:
 			return self.sidebar.get_filters(called_from)
@@ -1108,21 +1140,21 @@ class EntityPage(object):
 		return
 		# Note: we end up here in a rather roundabout weay. Check the trace
 		if not projectname:
-			self.__debug('get_sequences > no projectname')
+			self.__log.debug('get_sequences > no projectname')
 			return
-		self.__debug('')
-		tm = time.time()
+		self.__log.debug('')
+		tm = ttm()
 
 		import qshot.reader2
 		self.sequences = qshot.reader2.get_seqnames(projectname, status=True,
 		                                            title=True, caller='Shotpage.get_sequences')
 
-		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(time.time()-tm, 4))
-		self.__critical(message)
+		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(ttm()-tm, 4))
+		self.__log.critical(message)
 		print message
 
 		if emit:
-			self.__signal("Page.get_sequences > emit got_sequences([%s])" \
+			self.__log.debug("SIGNAL: Page.get_sequences > emit got_sequences([%s])" \
 			              % len(self.sequences))
 			self.widget.signal_got_sequence_list.emit(self.sequences)
 
@@ -1143,7 +1175,7 @@ class EntityPage(object):
 			text = '%i/%s %ss' % (count_selected, count_all, what)
 		else:
 			text = '%i %ss' % (count_all, what)
-		self.__debug(text)
+		self.__log.debug(text)
 		return text
 
 
@@ -1157,7 +1189,7 @@ class EntityPage(object):
 		# entities is eg (entity.id, Task), eg Shot.id, Asset.id
 		# this wont work with multiple tasks
 		# NOOO. entity id if not task exists, huh?
-		self.__debug('')
+		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 
 		import qshot.api.task as api_task
@@ -1168,7 +1200,7 @@ class EntityPage(object):
 		if CONFIG.INJECT:
 			self.GRID.inject_task(tasks, step, key, value)
 		else:
-			self.GRID.reload('after task saved', busyCursor=False)
+			self.reloadGrid('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -1181,7 +1213,7 @@ class EntityPage(object):
 			values[str(k)] = v
 		api_task.create_or_update(step, entities, **values)
 
-		self.GRID.reload('after task saved', busyCursor=False)
+		self.reloadGrid('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass
@@ -1205,7 +1237,7 @@ class EntityPage(object):
 
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
-		self.__debug('')
+		self.__log.debug('')
 
 		if self._built:
 			self.views().clear()
@@ -1218,13 +1250,13 @@ class EntityPage(object):
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
-			if self.config_page['main_area_tabs_for_fucks_sake'] \
-			   and hasattr(self.tab_details, 'entity_page'):
-				self.tab_details.entity_page.clear()
+			if self.detailsTabActive() and self.isMainTab():
+				self.tab_details.clear()
+				self.tab_details.clearGrid()
 
 
 	def new_rows(self, ids):
-		self.__debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
+		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
 
 		indexes = []
 		view = self.view()
@@ -1239,7 +1271,7 @@ class EntityPage(object):
 
 
 	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
-		self.__debug('')
+		self.__log.debug('')
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
@@ -1286,7 +1318,7 @@ class EntityPage(object):
 
 
 	def on_double_clicked(self, view, index):
-		self.__signal('%i/%i' % (index.row(),index.column()))
+		self.__log.debug('%i/%i' % (index.row(),index.column()))
 		if index.internalPointer().isGroupingRow:
 			# if isCollapsed lalalal, oh and move this to grid
 			view.collapse(index)
@@ -1307,11 +1339,11 @@ class EntityPage(object):
 
 
 	def _on_sidebar_filters_changed(self):
-		self.__signal('')
+		self.__log.debug('')
 		if self.page_type in ('Take','Version','Movie')\
 		   and not self.sidebar.has_filters():
 			# suddenly got this bug 2015-02-03
-			self.__debug('no filters - clear grid')
+			self.__log.debug('no filters - clear grid')
 			self.clear()
 			return
 		try:
@@ -1324,7 +1356,7 @@ class EntityPage(object):
 				# ie show everything when no filters
 				# Shot Task Version NO.
 				# Asset yes
-				self.__critical('no filters - show everything')
+				self.__log.critical('no filters - show everything')
 				self.load(filters=None, _caller='_on_sidebar_filters_changed')
 			else:
 				self.views().clear()
@@ -1333,17 +1365,17 @@ class EntityPage(object):
 
 
 	def _on_show_contextmenu(self, menu):
-		self.__debug('')
+		self.__log.debug('')
 
 		if hasattr(menu, 'signal_set_task_value'):
-			self.__signal(self.SIGNALS.connect(
+			self.__log.debug(self.SIGNALS.connect(
 			    menu, 'signal_set_task_value', self, 'set_task_value'))
-			self.__signal(self.SIGNALS.connect(
+			self.__log.debug(self.SIGNALS.connect(
 			    menu, 'signal_set_task_multiple_values', self, 'set_task_multiple_values'))
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(
-			    lambda: self.GRID.reload(clear=True))
+			    lambda: self.reloadGrid(clear=True))
 
 		if hasattr(menu, 'signal_show_message'):
 			menu.signal_show_message.connect(
@@ -1372,9 +1404,9 @@ class EntityPage(object):
 
 
 	def _on_view_changed(self):
-		self.__debug('')
+		self.__log.debug('')
 		if CONFIG.BETA_DELAYED_BUILD:
-			self.__debug('delayed build')
+			self.__log.debug('delayed build')
 			if self.page_type=='Shot' and not self.sidebar.BUILT:
 				QtGui.QApplication.processEvents()
 				self.sidebar.build_widgets()
@@ -1382,18 +1414,18 @@ class EntityPage(object):
 
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
-		self.__debug('_on_grid_selection_changed_DATA start')
+		self.__log.debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible():
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
-			self.__debug('call self.details.set_values')
+			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
-		self.__debug('_on_grid_selection_changed_DATA done')
+		self.__log.debug('_on_grid_selection_changed_DATA done')
 
 
 	def set_load_id(self):
 		selected = self.get_selected_entities()
 		if not selected:
-			self.LOAD_ID = str(time.time())
+			self.LOAD_ID = str(ttm())
 			return
 		selected = selected[0]
 		page_or_tab = ['page','subtab'][self.sub_tabs is not None]
@@ -1407,7 +1439,7 @@ class EntityPage(object):
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
-		self.__debug('_after_grid_selection_changed_DATA start')
+		self.__log.debug('_after_grid_selection_changed_DATA start')
 		RELOAD(SCRATCH)
 		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
 		                                           thisSuckerIsCalledByDetailsTab)
@@ -1426,10 +1458,10 @@ class EntityPage(object):
 			reload(scan)
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
 			                                      dropped):
-				self.GRID.reload('Version _on_received_drop')
+				self.reloadGrid('Version _on_received_drop')
 			return
 
-		self.__debug('')
+		self.__log.debug('')
 		if hasattr(cell, '_rowSourceData'):
 			sourcedata = cell._rowSourceData
 		else:
@@ -1453,14 +1485,14 @@ class EntityPage(object):
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.GRID.reload(_caller='_on_received_drop')
+				self.reloadGrid(_caller='_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.GRID.reload(_caller='_on_received_drop')
+				self.reloadGrid(_caller='_on_received_drop')
 				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
@@ -1475,7 +1507,7 @@ class EntityPage(object):
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 				                                           sourcedata['code']), 3000)
-				self.GRID.reload(_caller='_on_received_drop')
+				self.reloadGrid(_caller='_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -1491,7 +1523,7 @@ class EntityPage(object):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
-		self.GRID.reload(_caller='_on_received_drop')
+		self.reloadGrid(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
@@ -1508,9 +1540,9 @@ class EntityPage(object):
 
 	def set_projectname(self, projectname):
 		# this should be deprecated
-		self.__debug('')
+		self.__log.debug('')
 		projectname = str(projectname) # sip
-		self.__debug("EntityPage.set_projectname('%s')" % projectname)
+		self.__log.debug("EntityPage.set_projectname('%s')" % projectname)
 
 		self.clear()
 		self.projectname = projectname
@@ -1535,7 +1567,7 @@ class EntityPage(object):
 
 		:param EntityPage previous_page: The previously shown page.
 		This may be used to synchronize selection/entities between pages.'''
-		self.__debug('')
+		self.__log.debug('')
 
 		#self.widget.set_debug_text.emit('')
 
@@ -1543,7 +1575,7 @@ class EntityPage(object):
 			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
 			# this messes up with load - initial load is always a pain
 			# todo: autoload yeah no
-			tm = time.time()
+			tm = ttm()
 			self.build()
 
 			loggers.time_build(tm, '%s %s' % (self.projectname,
@@ -1551,7 +1583,7 @@ class EntityPage(object):
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
-			self.__debug('syncing Shot/Take page; set toolbar stuff')
+			self.__log.debug('syncing Shot/Take page; set toolbar stuff')
 			self.toolBar.clear(blockSignals=True)
 			self.toolBar.custom.setChecked(True)
 			self.toolBar.custom.show()
@@ -1560,7 +1592,7 @@ class EntityPage(object):
 
 			# unset seqname - maybe we could have synced that, but keep it simple
 			# TODO: seriously, is seqname actually used anywhere?
-			self.__debug("self.seqname=''")
+			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
 		if self._initial_load_ok(**kwargs):
@@ -1570,12 +1602,12 @@ class EntityPage(object):
 
 			# very very cheap hack to have all ui elements in place immediately,
 			# not after load has finished
-			tm = time.time()
+			tm = ttm()
 			self.widget.hide()
 			QtGui.QApplication.processEvents()
 			self.widget.show()
 			QtGui.QApplication.processEvents()
-			print 'force widget position hack', round(time.time()-tm, 3)
+			print 'force widget position hack', round(ttm()-tm, 3)
 
 			self._initial_load()
 			if CONFIG.debug['print_build_timing']:
@@ -1619,16 +1651,16 @@ class EntityPage(object):
 
 
 	def _toggle_views(self, which):
-		self.__debug('')
+		self.__log.debug('')
 		if not self.widget.isVisible():
-			self.__signal('cancelled; page not visible')
+			self.__log.debug('cancelled; page not visible')
 		else:
-			self.__signal('call controller.views.setLayout')
+			self.__log.debug('call controller.views.setLayout')
 			self.CONTROLLER.views.setLayout(which)
 
 
 	def _set_thumbnail_size(self, value):
-		self.__debug('')
+		self.__log.debug('')
 		self.CONTROLLER.views.setThumbSize(value)
 
 	#---------------------------------------------------------------------------
@@ -1640,7 +1672,7 @@ class EntityPage(object):
 
 
 	def show_error(self, err, title='Error'):
-		self.__debug('')
+		self.__log.debug('')
 
 		if isinstance(err, Exception):
 			title = err.__class__.__name__
@@ -1660,7 +1692,7 @@ class EntityPage(object):
 	def __settings():pass
 
 	def _view_Qsettings(self, etype='', projectname=''):
-		self.__debug('')
+		self.__log.debug('')
 		etype = etype or self.page_type
 		projectname = projectname or getattr(self, 'projectname', '')
 		settings = QtCore.QSettings(*self._app_id)
@@ -1669,7 +1701,7 @@ class EntityPage(object):
 		return settings
 
 	def get_setting(self, what):
-		self.__debug('')
+		self.__log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 
@@ -1687,17 +1719,17 @@ class EntityPage(object):
 
 
 	def settings_save(self):
-		self.__debug('')
+		self.__log.debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__debug("    %s: '%s'" \
+			self.__log.debug("    %s: '%s'" \
 			             % (prefix , settings.value(prefix, '')))
 		else:
-			self.__debug("%sPage has no steps" % self.page_type)
+			self.__log.debug("%sPage has no steps" % self.page_type)
 
 	def _after_build__apply_settings(self):
 		SPLASH.showMessage('Loading settings 1')
@@ -1728,7 +1760,7 @@ class EntityPage(object):
 			self.hide_rows(selected=False)
 
 	def _command_delegator(self, what, args):
-		self.__debug(what)
+		self.__log.debug(what)
 		if what == 'jump_to':
 			self.widget.signal_command.emit(what, args)
 
@@ -1828,7 +1860,7 @@ class EntityPage(object):
 		print 'RELOAD api_thumbnail2'
 		reload(api_thumbnail2)
 		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-		self.GRID.reload('cmd_refresh_thumbnails')
+		self.reloadGrid('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):
@@ -1936,14 +1968,14 @@ class EntityPage(object):
 	def cmd_create(self):
 		def after_save(records):
 			ids = [r.id for r in records]
-			self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			self.reloadGrid(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
 
 	def set_focus_searchfield(self):
-		self.__debug('')
+		self.__log.debug('')
 		self.page_layout.search_lineedit_UGLY.setFocus()
 
 

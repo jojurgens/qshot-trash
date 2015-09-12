@@ -345,6 +345,9 @@ class QshotWindow(qtwindow.MainWindow):
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
 
+	def restart(self):
+		misc.restart_command(self)
+
 
 	def __slots(self): pass
 
