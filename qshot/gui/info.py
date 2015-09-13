@@ -1,0 +1,212 @@
+HTML = {
+    'Shot':  u'''
+<table border="0">
+  <tr>
+    <!-- TITLE -->
+	<td valign ="top" colspan=2>
+      <strong><font size="+1">{code}</strong></font>
+	</tr>
+    {shot_title}
+   <!-- TASK ROWS -->
+</table>
+''',
+
+    'Assetfile':  u'''
+    <strong><font size="+1">{code}</strong></font>
+<table border="0" width=200>
+  <tr>
+    <tr>{tdr}<b> {c}Type:{/c} </b></td> <td>{type}</td></tr>
+    <tr>{tdr}<b> {c}Status:{/c} </b></td> <td>{status}</td></tr>
+    <tr>{tdr}<b> {c}Link:{/c} </b></td> <td>{asset}</td></tr>
+    <tr>{tdr}<b> {c}Modified:{/c} </b></td> <td>{file_modified}</td></tr>
+    <tr>{tdr}<b> {c}Size:{/c} </b></td> <td>{file_size}</td></tr>
+</table>
+{path}
+''',
+
+    'Asset':  u'''
+<table border="0">
+    <tr>
+        <td height="252" valign ="top">
+            <img src="{url}" width="{imageWidth}" />
+        </td>
+        <!--<td height="252" valign ="top">
+            <img src="{transparent}" width="5" />
+            </td>
+        -->
+        <td valign ="top">
+            <!== DATA TABLE -->
+            <table border="0" width=22>
+                <tr>
+                    <!-- TITLE -->
+                    <td valign ="top">
+                        <!-- <img src="[{icon_url_status}" width="14" height="14" />
+                            {status}-->
+                        <strong><font size="+1">{code}</strong></font>
+                        <br>
+                        -------------------------------------------------------
+                        <img src="{black_1pix}" width="{title_width}" height=1>
+                    </td>
+                </tr>
+            </table>
+            <table>
+                <tr><td><strong>{c}Type: {/c}</strong></td><td>{type}</td></tr>
+                <tr><td><strong>{c}SubType: {/c}</strong></td><td>{subtype}</td></tr>
+            </table>
+            <br>
+            <table>
+                <!-- TASK ROWS -->
+            </table>
+        </td>
+    </tr>
+</table>
+''',
+
+   'Task':  u'''
+<table border="0">
+  <tr>
+	<td height="252" valign ="top">
+	    <img src="{url}" width="{imageWidth}" />
+	</td>
+	<!--<td height="252" valign ="top">
+	    <img src="{transparent}" width="5" />
+	</td>-->
+	<td valign ="top">
+	    <!== DATA TABLE -->
+	    <table border="0" >
+	        <tr>
+	          <!-- TITLE -->
+	          <td valign ="top">
+	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
+	              {status}-->
+	              <strong><font size="+1">{code}</strong></font>
+	          <br>
+	          <img src="{transparent}" width="{title_width}" height=1>
+	          </td>
+	        </tr>
+	        <tr>
+	          <td colspan=0 valign=top><p>
+	              <strong>{c}Project:{/c}</strong> {projectname}<br />
+	              <strong>{c}Status:{/c}</strong> {status}<br />
+	              <strong>{c}Assigned to:{/c}</strong> {usernames}<br />
+	              <strong>{c}Start Date:{/c}</strong> {start_date}<br />
+	              <strong>{c}Due Date:{/c}</strong> {due_date}<br />
+	              </table>
+	          </p></td>
+	        </tr>
+	    </table></td>
+	</tr>
+</table>
+''',
+
+    'User':  u'''
+<table border="0">
+  <tr>
+	<td height="252" valign ="top">
+	    <img src="{url}" width="{imageWidth}" />
+	</td>
+	<!--<td height="252" valign ="top">
+	    <img src="{transparent}" width="5" />
+	</td>-->
+	<td valign ="top">
+	    <!== DATA TABLE -->
+	    <table border="0" >
+	        <tr>
+	          <!-- TITLE -->
+	          <td valign ="top">
+	              <strong><font size="+1">{name}</strong></font>
+                  <br>
+	          </td>
+	        </tr>
+	        <tr>
+	          <td colspan=0 valign=top><p>
+	              <strong>{c}Email:{/c}</strong> {email}<br />
+	              <strong>{c}Email Private:{/c}</strong> {email_private}<br />
+	              <strong>{c}Phone:{/c}</strong> {phone}<br />
+	              </table>
+	          </p></td>
+	        </tr>
+	    </table></td>
+	</tr>
+</table>
+''',
+
+    'Sequence':  u'''
+    <strong><font size="+1">{code}</strong></font> - {title}<br>
+	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
+        <!-- TASK ROWS -->
+    </table>
+    </table></td>
+	</tr>
+</table>
+''',
+
+    'Version':  u'''
+<table border="0">
+  <tr>
+	<td height="252" valign ="top">
+	    <img src="{url}" width="{imageWidth}" />
+	</td>
+	<!--<td height="252" valign ="top">
+	    <img src="{transparent}" width="5" />
+	</td>-->
+	<td valign ="top">
+	    <!== DATA TABLE -->
+	    <table border="0" >
+	        <tr>
+	          <!-- TITLE -->
+	          <td valign ="top">
+	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
+	              {status}-->
+	              <strong><font size="+1">{shotname} {step} {name}</strong></font>
+	          <br>
+	          <img src="{transparent}" width="{title_width}" height=1>
+	          </td>
+	          <!-- ICONS
+	              <td valign=bottom align=right>
+	                  <img src="[icon_url_status]" width="14" height="14" />
+	                  [year]
+	                  <br>
+                    </td>
+            -->
+	        </tr>
+	        <tr>
+	          <td colspan=0 valign=top><p>
+                  <table><tr>
+                      <td>{_html_summary_dates}</td>
+                      <td> </td>
+                      <td> </td>
+                      <td> </td>
+                      <td>{_html_summary_frames}</td>
+                  </tr></table>
+	             {path_root}/{path_base}
+                 </td></tr>
+	             </table>
+	          </p></td>
+	        </tr>
+	    </table></td>
+	</tr>
+</table>'''
+}
+
+import qshot.config_tasks as config_tasks
+from qshot.qt import QtGui
+
+def task_row(self, task, doc):
+	task_data = {'c':'<font color=grey>', '/c': '</font>'}
+	task_data['step'], task_data['user'], status\
+	    = task['step'].capitalize(), task['usernames'], task['status']
+
+	cached_icons = self._icons['status']
+	if status and not cached_icons.get(status):
+		#if status in (None, ''):
+		#	cached_icons[status] = task_data['icon'] = \
+		cached_icons[status] = task_data['icon'] = \
+		    config_tasks.STATUSES[status].icon
+	task_data['icon'] = cached_icons[status]
+	doc.addResource(QtGui.QTextDocument.ImageResource,
+	                cached_icons[status].QUrl,
+	                cached_icons[status].QPixmap)
+
+	return  ('<tr><td><b> {c}{step}:{/c} </b></td> '
+	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
