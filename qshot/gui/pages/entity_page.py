@@ -321,10 +321,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				self._PAGES_BY_NAMES[self.config_page['name']] = self
 
-		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
-			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
-			                                             self.config_page['project'], k)
-
 		try:
 			if project['code']=='solan2' and self.page_type == 'Shot':
 				self.config_page['gridConfig']['enableDragXXX'] = True
@@ -442,7 +438,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs():
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -518,34 +514,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
-		if self.config_page['solan_sidebar_hack']:
-			self._solan_shot_sidebar_hack()
-
-	# DEPRECATE
-	def _solan_shot_sidebar_hack(self):
-		if self.config_page['projectname'] == 'solan2_animatic4':
-			other_project = {
-			    'code': 'solan2_animatic35',
-			    'id': 906,
-			    'fitta_snubla': 65464564,
-			    'name': 'Solan og Ludvig 2 animatic 3.5',
-			    'project_type': 'Feature Film',
-			    'status': 'Active'}
-			tabLabel = 'Animatic 3.5'
-		else:
-			other_project = {
-			    u'code': u'solan2_animatic4',
-			    u'id': 935,
-			    u'name': u'Solan og Ludvig 2 animatic 4',
-			    u'project_type': u'Feature Film',
-			    u'status': u'Active'}
-			tabLabel = 'Animatic 2'
-
-		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
-		                                    qicons.shotgun.Shot.getQIcon(),
-		                                    tabLabel)
-
 
 	def _hacky_sidebar_right_tabs(self, pg):
 		"""Make NoteWidget tearoffable"""
@@ -619,7 +587,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs():
 			self._build_details_tab()
 
 		self._hide_stuff()
@@ -1009,7 +977,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __query_gui(): pass
 
 	def hasMainTabs(self):
-		return hasattr(self.page_layout, 'shitTab')
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','hakkebakke')
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')
@@ -1092,7 +1062,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				bottomBar.hide()
 
-		if self.config_page['main_area_tabs_for_fucks_sake']:
+		if self.hasMainTabs():
 			try:
 				self.tab_details._load_shot_grid
 			except: # TypeError

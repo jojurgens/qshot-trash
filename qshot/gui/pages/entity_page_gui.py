@@ -24,7 +24,6 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages._stuff as _stuff
 LABELS = False
 SPACE = 0
 
@@ -153,7 +152,7 @@ class EntityPage_Gui(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs():
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -296,7 +295,7 @@ class EntityPage_Gui(object):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs():
 			self._build_details_tab()
 
 		self._hide_stuff()
@@ -344,6 +343,7 @@ class EntityPage_Gui(object):
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 			parent_layout.addWidget(sub_tabs.debugLabelHack)
+			sub_tabs.debugLabelHack.hide()
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
@@ -443,7 +443,7 @@ class EntityPage_Gui(object):
 				tab_details.set_entity(slect[0], force=True)
 			return tab_details
 
-		self.tab_details = LazyWidget(self.widget, lazy_build)
+		self.tab_details = entity_page_gui.LazyWidget(self.widget, lazy_build)
 		try:
 			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
 		except Exception as err:

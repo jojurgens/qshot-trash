@@ -231,8 +231,7 @@ class Details(QtGui.QWidget):
 		    'name':  self.config_page['page_type']+'/DetailsPage',
 		    'has_notes': False,
 		    'has_sidebar': False,
-		    'has_subtabs': False,
-		    'main_area_tabs_for_fucks_sake': False
+		    'has_subtabs': False
 		})
 
 		args = dict(
