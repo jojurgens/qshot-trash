@@ -212,8 +212,13 @@ class EntityPage_Gui(object):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
+			           qicons.apps.dragon_head16.getQIcon(),
+			           'DragonFrame Debug')
+
+		if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo')\
+		   and self.projectname in ('solan2','hakkebakke')\
+		   and self.page_type=='Shot':
+			SCRATCH.addDragonframeTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
@@ -224,34 +229,6 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-##		if self.config_page['solan_sidebar_hack']:
-##			self._solan_shot_sidebar_hack()
-
-##	# DEPRECATE
-##	def _solan_shot_sidebar_hack(self):
-##		if self.config_page['projectname'] == 'solan2_animatic4':
-##			other_project = {
-##			    'code': 'solan2_animatic35',
-##			    'id': 906,
-##			    'fitta_snubla': 65464564,
-##			    'name': 'Solan og Ludvig 2 animatic 3.5',
-##			    'project_type': 'Feature Film',
-##			    'status': 'Active'}
-##			tabLabel = 'Animatic 3.5'
-##		else:
-##			other_project = {
-##			    u'code': u'solan2_animatic4',
-##			    u'id': 935,
-##			    u'name': u'Solan og Ludvig 2 animatic 4',
-##			    u'project_type': u'Feature Film',
-##			    u'status': u'Active'}
-##			tabLabel = 'Animatic 2'
-##
-##		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-##		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
-##		                                    qicons.shotgun.Shot.getQIcon(),
-##		                                    tabLabel)
 
 
 	@qshot.catch_errors

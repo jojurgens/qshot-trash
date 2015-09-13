@@ -3,6 +3,7 @@
 
 import os, sys, time
 TOTAL_TIME = time.time()
+print sys.executable
 print __file__ + '\n'
 
 NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__

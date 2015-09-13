@@ -500,8 +500,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			TAB.addTab(self.movie_view,
 			           qicons.apps.dragon_head16.getQIcon(),
 			           'DragonFrame Debug')
+
 		if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo')\
-		   and self.projectname in ('solan2','hakkebakke'):
+		   and self.projectname in ('solan2','hakkebakke')\
+		   and self.page_type=='Shot':
 			SCRATCH.addDragonframeTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage

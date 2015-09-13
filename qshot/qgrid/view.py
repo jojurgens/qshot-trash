@@ -372,13 +372,13 @@ class DragDropMixin(QtCore.QObject):
 
 			if not filepath or filepath=='.':
 				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-
+				continue
 			elif not Path(filepath).exists():
 				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
-				#return
-
+				continue
 			elif Path(filepath).size_bytes()==0:
 				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
+				continue
 
 			if entity_type=='Asset':
 				entry['namespace'] = x['code']

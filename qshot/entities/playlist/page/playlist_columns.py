@@ -5,7 +5,7 @@ import qshot.config as CONFIG
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.version.column as version_column
-from qshot.entities.shot.page.shot_columns import Seconds
+from qshot.entities.qgrid import SecondsCell
 import qshot.qgrid.delegates
 import qshot.gui.tagEditor as tagEditor
 
@@ -27,7 +27,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': Seconds,
+		                                                         'cellClass': SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'columnGroup': 'Editorial'}),
 			('cut_out',       'Cut Out',   'int',      True   , {'columnGroup': 'Editorial'}),
