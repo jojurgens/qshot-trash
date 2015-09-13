@@ -77,23 +77,23 @@ def get_lenses():
 	cameras = sorted(set(lenses + [c[0] for c in lenses2]))
 	return cameras
 
-PROJECT_CONFIG = {
-  'hakkebakke_pilot': {
-    'take_padding':  1,
-    'head':      0,
-    'tail':      0,
-    'format_fullres': 'cr2',
-    'format_proxy':  'jpg',
-    'camera':     'Canon EOS 7D',
-    'fps':      24
-  },
-  'solan2': {
-    'take_padding':  1,
-    'head':      10,
-    'tail':      10,
-    'format_fullres': 'cr2',
-    'format_proxy':  'jpg',
-    'camera':     'Canon EOS 7D',
-    'fps':      24
-  }
-}
+##PROJECT_CONFIG = {
+##  'hakkebakke_pilot': {
+##    'take_padding':  1,
+##    'head':      0,
+##    'tail':      0,
+##    'format_fullres': 'cr2',
+##    'format_proxy':  'jpg',
+##    'camera':     'Canon EOS 7D',
+##    'fps':      24
+##  },
+##  'solan2': {
+##    'take_padding':  1,
+##    'head':      10,
+##    'tail':      10,
+##    'format_fullres': 'cr2',
+##    'format_proxy':  'jpg',
+##    'camera':     'Canon EOS 7D',
+##    'fps':      24
+##  }
+##}

@@ -9,34 +9,20 @@ Tutorials
 ===========================================================
 
 .. toctree::
-   :maxdepth: 1
-
-   text/toc_database_api
-   text/qpath.rst
-   text/edl.rst
-   text/api.rst
-   text/cookbook.rst
-   text/dragon.rst
-   external/misc.rst
-
-
-Api
-===========================================================
-
-.. toctree::
    :maxdepth: 3
 
-   generated/packages/qshot.api.rst
-   generated/packages/qshot.sql.rst
-   generated/packages/qshot.sql.util.rst
-   generated/packages/qshot.lib.rst
-   generated/packages/qshot.lib.edl.rst
-   generated/packages/qpath.rst
-   generated/packages/qshot.programs.dragon.rst
-   generated/packages/qshot.programs.maya.rst
-   generated/packages/qshot.programs.rv.rst
-   generated/packages/qshot.programs.subversion.rst
-
+   text/api.rst
+   text/sql.rst
+   text/model.rst
+   text/cookbook.rst
+   text/dragon.rst
+   text/edl.rst
+   external/misc.rst
+   text/qpath.rst
+   package_qshot.rst
+   package_qload.rst
+   package_qrender.rst
+   text/qrender.rst
 
 Indices and tables
 ------------------

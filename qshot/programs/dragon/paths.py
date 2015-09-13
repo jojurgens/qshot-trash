@@ -1,7 +1,68 @@
+"""
+The paths module constructs all output paths for files and folders, as well
+as some editorial and comp files. This does not do any database access to look
+of the actual path to a take, so it won't work with takes that have been
+created directly with DragonFrame, rather than QTake. ::
+
+   get_paths('hakkebakke',
+             seqname = 'q004.0',
+             shotname = 'q004.0_s001.0',
+             layer = 'anim1',
+             local_shoot = True,
+             hostname = 'MyComputer')
+
+==================  ===================================================================================================================================================
+key                 value
+==================  ===================================================================================================================================================
+audio_dir           G:/hakkebakke/editorial/sequences/q004.0/audio
+audio_seq           G:/hakkebakke/editorial/sequences/q004.0/audio/q004.0_v001.wav
+audio_shot          G:/hakkebakke/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav
+backup_dir          \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_backup
+comp_dir            G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/comp
+DRIVE               G:/
+editorial_dir       G:/hakkebakke/editorial/sequences/q004.0/
+editorial_root      G:/hakkebakke/editorial
+exposure_dir        \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1
+exposure_name       q004-0_s001-0_anim1-t1_X1
+exposure_num        1
+feed_dir            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed
+footage_dir         G:/hakkebakke/footage
+frame               \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1\q004-0_s001-0_anim1-t1_X1_%04d.%s
+frame_feed          \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\feed_s001-0_anim1-t1_X1_%04d.%s
+frame_feed_name     feed_s001-0_anim1-t1_X1_%04d.%s
+frame_hq            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq\q004-0_s001-0_anim1-t1_X1_%04d.%s
+frame_name          q004-0_s001-0_anim1-t1_X1_%04d.%s
+hq_dir              \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq
+machine             MyComputer
+moved               False
+output_comp         G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d
+output_comp_root    G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp
+plate_dir           G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate/anim1_t1/v001
+plate_name          q004.0_s001.0_anim1_t1_X1.%04d.%s
+plate_root          G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate
+project_root        G:/hakkebakke
+projectname         hakkebakke
+root                \\MyComputer\qvisten\solan2\shooting
+scene_dir           \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn
+scene_name          q004-0_s001-0
+seq_dir             G:/hakkebakke/footage/q004.0
+seqname             q004.0
+shot_dir            G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0
+shot_shortname      s001-0
+take_dir            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1
+take_name           anim1-t1
+xml                 \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\take.xml
+xsheet              G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml
+xsheet_dir          G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0
+xsheet_root         G:/hakkebakke/footage/q004.0/xsheets
+==================  ===================================================================================================================================================
+
+
+"""
+
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
 from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
-
 
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
@@ -11,6 +72,7 @@ FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
 
 def get_drive(projectname):
+	"""Solan/Hakkebakke hack - return ``c:/qvisten`` for Solan, ``G:/`` or ``N:/`` for Hakkebakke. """
 	if projectname == 'solan2':
 		return SYMLINK
 	else:
@@ -152,24 +214,24 @@ def get_paths(projectname = '',
 
 	if dragon_only:
 		for k in [
-	              'audio_dir',
-	              'audio_seq',
-	              'audio_shot',
-	              'comp_dir',
-	              'editorial_dir',
-	              'editorial_root',
-	              'exposure_num',
-	              'footage_dir',
-	              'output_comp',
-	              'output_comp_root',
-	              'plate_root',
-	              'project_root',
-	              'projectname',
-	              'root',
-	              'scene_name',
-	              'seq_dir',
-	              'seqname',
-	              'shot_dir',]:
+		    'audio_dir',
+		    'audio_seq',
+		    'audio_shot',
+		    'comp_dir',
+		    'editorial_dir',
+		    'editorial_root',
+		    'exposure_num',
+		    'footage_dir',
+		    'output_comp',
+		    'output_comp_root',
+		    'plate_root',
+		    'project_root',
+		    'projectname',
+		    'root',
+		    'scene_name',
+		    'seq_dir',
+		    'seqname',
+		    'shot_dir',]:
 			del(args[k])
 	return args
 
@@ -225,6 +287,15 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	return locals()
 
 if __name__=='__main__':
-	tpaths  = get_paths('solan2', 'q004.0', 'q004.0_s001.0',
+	tpaths  = get_paths('XXX',
+	                    seqname='q1',
+	                    shotname='q1_s1',
 	                    layer='anim1',
-	                    local_shoot=True, hostname='shabbang')
+	                    local_shoot=True,
+	                    hostname='MyComputer')
+	tpaths = sorted(tpaths.items(), key=lambda x: x[0].lower())
+	import sys
+	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
+	import tabulate
+	table = tabulate.tabulate(tpaths, tablefmt="rst")
+	print table
