@@ -752,6 +752,8 @@ class _FormBase(object):
 				qth.setValue(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
+			elif isinstance(widget, details_widgets.TagWidget):
+				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.DADDY.setting_initial_values = False
 
