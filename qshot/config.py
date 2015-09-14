@@ -43,6 +43,7 @@ class DatabaseError(BaseException):
 PRINT_SETTING_DATA = False
 
 # 2.3.7
+RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
