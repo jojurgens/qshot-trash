@@ -210,8 +210,8 @@ class DragDropMixin(QtCore.QObject):
 			self.underCursor['index'] = indexAt
 			self.underCursor['data'] = dataAt
 
-			# why the fuck? 2015-08-24
-			#self.model().dataChanged.emit(indexAt, indexAt)
+			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+			self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self.resizingColumns:
 			self._updateThumbnailSize()
