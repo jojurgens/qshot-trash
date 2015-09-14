@@ -126,6 +126,9 @@ class DragonTab(QtGui.QWidget):
 		self.textEdit.setStyleSheet('font: 9pt "courier";')
 		self.textEdit.setWordWrapMode(False)
 
+		lab = QtGui.QLabel('DragonFrame Paths Preview')
+		lab.setStyleSheet('font-size:14px;font-weight:bold')
+		lay.addWidget(lab)
 		lay.addWidget(self.textEdit)
 		if addTabCallback:
 			butt = QtGui.QPushButton('Duplicate tab')
@@ -133,7 +136,9 @@ class DragonTab(QtGui.QWidget):
 			lay.addWidget(butt)
 
 def svineri_sto_paa_ski(page, widget, view, rows):
-	print page, widget, view, rows
+	if not widget.isVisible():
+		return
+	#print page, widget, view, rows
 	import qshot.programs.dragon.paths as drpaths
 	import qshot.programs.dragon.cuts as drcuts
 
@@ -177,7 +182,7 @@ def addDragonframeTab(page, TAB):
 	def addTab(slef):
 		widget = DragonTab(TAB, addTab)
 		TAB.addTab(widget,
-			       qicons.apps.dragon_head16.QIcon, 'Debug')
+			       qicons.apps.dragon_head16.QIcon, 'Dr Info')
 		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
 		    lambda v, rws: selectionCallback(page, widget, v, rws))
 		return widget

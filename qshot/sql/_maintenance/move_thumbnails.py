@@ -48,7 +48,7 @@ def move_thumbnail(entity, commit=False):
 		return
 	target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg 'S:/pipeline/qshot_storage2/thumbnails/solan2/Version'
 	target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
-	#print '%s\n%s' % 
+	#print '%s\n%s' %
 	thumb = entity.thumbnail
 	del(thumb['thumbnail'], thumb['filmstrip'])
 
@@ -172,7 +172,7 @@ def move_thumbnails(entity_type, projectname=''):
 		table.commit()
 
 if __name__=='__main__':
-	for x in ['solan2','knutsen','hakkebakke']:
+	for x in ['solan', 'solan2','knutsen','hakkebakke']:
 		move_thumbnails('Asset', x)
 		move_thumbnails('Version', x)
 		move_thumbnails('Assetfile', x)

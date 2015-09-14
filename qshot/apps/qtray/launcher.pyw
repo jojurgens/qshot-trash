@@ -85,8 +85,8 @@ PROGRAMS  = {
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
 ##		        'Qshot 2.3.7 (old)':    [qicons.launcher.qshot,
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_7\qshot\MAIN.pyw"]
-		        'Qshot 2.3.8 (old)':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\deploy\qshot_2_3_8\qshot\MAIN.pyw"]
+		        'Qshot 2.3.9 (old)':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\deploy\qshot_2_3_9\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
@@ -204,7 +204,7 @@ class QLaunch(_base):
 	def _setup_qshot_menu(self):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.3.7 (old)']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.3.9 (old)']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
 	       and qshot.USERNAME in ('jo','joju','carl', 'martin.a'):
 			qshot_versions.insert(2, 'Qshot Beta')
@@ -221,10 +221,7 @@ class QLaunch(_base):
 			if i == 0:
 				action = qth.makeAction(self.menu_qshot, 'Qshot '+qshot.__version__)
 			else:
-				if version=='Qshot 2.3.6':
-					label = 'Qshot 2.3.6 (previous version)'
-				else:
-					label = version
+				label = version.replace(' (old)', '')
 				action = qth.makeAction(self.menu_qshot, label)
 			action.triggered[bool].connect(lambda x, v=version: \
 		                               self.set_app_version('qshot', v))

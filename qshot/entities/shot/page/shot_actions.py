@@ -535,6 +535,10 @@ def copyPasteAssets(widget, controller, what):
 	projectname = page.projectname
 	#window = self.parent().topLevelWidget()
 	pasteBuffer = mainWindow.pasteBuffer
+	if pasteBuffer is None:
+		print 'ERROR: MainWindow.pasteBuffer is None'
+		pasteBuffer = mainWindow.pasteBuffer = {}
+
 	pasteBuffer.setdefault(projectname, {})
 	pasteBuffer[projectname].setdefault('Shot', {})
 	pasteBuffer = pasteBuffer[projectname]['Shot']

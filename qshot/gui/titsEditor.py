@@ -205,7 +205,7 @@ class Column(qshot.qgrid.columns.Column):
 		    'nicename': '',
 		    'cellClass': Cell, # defined below
 		    'cellDelegateClass': Delegate,
-		    'editable': True,
+		    'editable': False,
 		    'singleClick': False, # aaaahhhrrrgggghhh
 		    #'cellContextMenu': 123, # defined below,
 		    #'showMenuOnDoubleClick': None,

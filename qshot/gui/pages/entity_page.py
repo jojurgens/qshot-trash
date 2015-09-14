@@ -501,8 +501,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			           qicons.apps.dragon_head16.getQIcon(),
 			           'DragonFrame Debug')
 
-		if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo')\
-		   and self.projectname in ('solan2','hakkebakke')\
+		if self.projectname in ('solan2','hakkebakke')\
 		   and self.page_type=='Shot':
 			SCRATCH.addDragonframeTab(self, TAB)
 
