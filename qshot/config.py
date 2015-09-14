@@ -42,8 +42,11 @@ class DatabaseError(BaseException):
 # debug KeyValue when setting data
 PRINT_SETTING_DATA = False
 
-# 2.3.7
+# 2.5
 VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
+
+
 RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
@@ -96,7 +99,6 @@ NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
-THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
