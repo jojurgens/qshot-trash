@@ -319,7 +319,16 @@ class Grid(entity_grid_inject.GridInject,
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def callback(data):
-				self.inject_column('assets', data)
+				self.inject_column('assets', data)	
+				locations = {}
+				for id, shotassets in data.items():
+					sets = [x for x in shotassets if x['type'].lower()=='set']
+					if sets:
+						locations[id] = sets[0]['code']
+					#else:	
+					#	location['id'] = 
+					#dict((x['id'], x['code']) for x in data if x['type']=='set')
+				self.inject_column('location', locations)
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
@@ -333,7 +342,6 @@ class Grid(entity_grid_inject.GridInject,
 		SELECT id, CODE, TYPE
 		FROM Asset, x_Shot_Asset
 		WHERE x_Shot_Asset.Shot_id IN (21995, 22080) AND Asset.id = x_Shot_Asset.Asset_id"""
-
 
 
 

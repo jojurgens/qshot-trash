@@ -81,6 +81,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    tagEditor.Column(),
 		    titsEditor.Column('assets'),
+			('location',       'Set',       'str',      False,    {'hidden': not SM,
+		                                                          'multiEdit': False}),
+
 ##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
 ##		                                                          'private':  not DEV,
 ##		                                                          'cellClass': Assapassa,
@@ -173,10 +176,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
-
-##			('location',       '',         'str',      True,    {'hidden': not SM,
-##		                                                         'wordwrap': WORDWRAP and SM,
-##		                                                         'multiEdit': False}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM,
 		                                                         'wordwrap':  WORDWRAP and SM,
