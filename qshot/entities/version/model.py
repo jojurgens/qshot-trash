@@ -4,6 +4,7 @@ import os
 import sqlalchemy
 from sqlalchemy import not_, or_, and_
 import qshot
+import qshot.config as CONFIG
 from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
@@ -168,52 +169,105 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 ##		                          return_query=return_query, key=key)
 
 
-	#@property
-	def pathXX(self, fullres=False):
-		# todo: misc overriding project root location though env vars
-		if not self.project:
+	if CONFIG.VERSION_PATHXX_SPLIT_ROOT:
+		def pathXX(self, fullres=False, splitroot=False):
+			# todo: misc overriding project root location though env vars
+			if not self.project:
+				return ''
+			project_root = self.project.path_root
+			if self.path_root and self.projectname=='solan2' \
+			   and 'animatic' in self.path_root:
+				#2014-08-20 solan hack
+				project_root = self.path_root
+	
+			if self.path_root and self.projectname=='solan2' \
+			   and self.path_base and (self.path_base.startswith('//')
+				                       or self.path_base.startswith('\\\\')):
+				# local_shooting HACK - oh man, how ugly
+				project_root = ''
+			#from qshot.sql.model import _local_paths_hack
+			#project_root = _local_paths_hack('x', {'x': project_root})['x']
+			#project_root = ''
+	
+			if not self.path_base:
+				return ''
+	
+			if ':' in self.path_base:
+				path = self.path_base
+			else:
+				if splitroot:
+					path = self.path_base
+				else:				
+					path = os.path.normpath(os.path.join(project_root, self.path_base))
+	
+			if fullres:
+				if 'dpx' in self._filetypes:
+					result = path[:-2]+'dpx'
+				if 'exr' in self._filetypes:
+					result = path[:-2]+'exr'
+			elif 'jpg' in self._filetypes:
+				result = path[:-2]+'jpg'
+			elif 'jpeg' in self._filetypes:
+				result = path[:-2]+'jpeg'
+			elif 'png' in self._filetypes:
+				result = path[:-2]+'png'
+			elif self._filetypes:
+				# couldnt find any proxy image format; just use whatever is there
+				# todo: what if there are several fullres formats - exr AND dpx
+				result = path[:-2]+self.filetypes[0]
+			else:
+				result = ''
+	
+			if splitroot:
+				return project_root, result
+			else:
+				return result
+	else:	
+		def pathXX(self, fullres=False):
+			# todo: misc overriding project root location though env vars
+			if not self.project:
+				return ''
+			project_root = self.project.path_root
+			if self.path_root and self.projectname=='solan2' \
+			   and 'animatic' in self.path_root:
+				#2014-08-20 solan hack
+				project_root = self.path_root
+	
+			if self.path_root and self.projectname=='solan2' \
+			   and self.path_base and (self.path_base.startswith('//')
+				                       or self.path_base.startswith('\\\\')):
+				# local_shooting HACK - oh man, how ugly
+				project_root = ''
+			#from qshot.sql.model import _local_paths_hack
+			#project_root = _local_paths_hack('x', {'x': project_root})['x']
+			#project_root = ''
+	
+			if not self.path_base:
+				return ''
+	
+			if ':' in self.path_base:
+				path = self.path_base
+			else:
+				path = os.path.normpath(os.path.join(project_root, self.path_base))
+	
+			if fullres:
+				if 'dpx' in self._filetypes:
+					return path[:-2]+'dpx'
+				if 'exr' in self._filetypes:
+					return path[:-2]+'exr'
+	
+			elif 'jpg' in self._filetypes:
+				return path[:-2]+'jpg'
+			elif 'jpeg' in self._filetypes:
+				return path[:-2]+'jpeg'
+			elif 'png' in self._filetypes:
+				return path[:-2]+'png'
+			elif self._filetypes:
+				# couldnt find any proxy image format; just use whatever is there
+				# todo: what if there are several fullres formats - exr AND dpx
+				return path[:-2]+self.filetypes[0]
+	
 			return ''
-		project_root = self.project.path_root
-		if self.path_root and self.projectname=='solan2' \
-		   and 'animatic' in self.path_root:
-			#2014-08-20 solan hack
-			project_root = self.path_root
-
-		if self.path_root and self.projectname=='solan2' \
-		   and self.path_base and (self.path_base.startswith('//')
-		                           or self.path_base.startswith('\\\\')):
-			# local_shooting HACK - oh man, how ugly
-			project_root = ''
-		#from qshot.sql.model import _local_paths_hack
-		#project_root = _local_paths_hack('x', {'x': project_root})['x']
-		#project_root = ''
-
-		if not self.path_base:
-			return ''
-
-		if ':' in self.path_base:
-			path = self.path_base
-		else:
-			path = os.path.normpath(os.path.join(project_root, self.path_base))
-
-		if fullres:
-			if 'dpx' in self._filetypes:
-				return path[:-2]+'dpx'
-			if 'exr' in self._filetypes:
-				return path[:-2]+'exr'
-
-		elif 'jpg' in self._filetypes:
-			return path[:-2]+'jpg'
-		elif 'jpeg' in self._filetypes:
-			return path[:-2]+'jpeg'
-		elif 'png' in self._filetypes:
-			return path[:-2]+'png'
-		elif self._filetypes:
-			# couldnt find any proxy image format; just use whatever is there
-			# todo: what if there are several fullres formats - exr AND dpx
-			return path[:-2]+self.filetypes[0]
-
-		return ''
 
 	# NEED SETTERS!
 ##	@property
