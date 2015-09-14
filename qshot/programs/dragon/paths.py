@@ -65,8 +65,8 @@ from qshot import Path, ArgumentError, odict
 from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
-LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
-LOCAL_ROOT_UNC = '\\\\%s\qvisten\solan2\shooting'
+LOCALDIR = 'C:/qvisten/%s/SHOOTING'
+LOCAL_ROOT_UNC = '\\\\%s\qvisten\s\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -156,9 +156,9 @@ def get_paths(projectname = '',
 	# --------------------------------------------------------------------------
 	# dragon scenefolder root
 	if local_shoot and machine:
-		args['root'] = LOCAL_ROOT_UNC % machine
+		args['root'] = LOCAL_ROOT_UNC % (machine, projectname)
 	elif local_shoot:
-		args['root'] = LOCALDIR
+		args['root'] = LOCALDIR % projectname
 	elif TAKES_IN_SHOTDIR:
 		args['root']      = '{shot_dir}/take'.format(**args)
 	else:

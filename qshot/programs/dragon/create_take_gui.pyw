@@ -78,11 +78,8 @@ import qshot.programs.dragon.config as dragon_config
 import qshot.gui.pages.details_config as details_config
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
-##tm = time.time()
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-##loggers.start()
-##print 'loggggggg', round(time.time()-tm, 3)
 
 print 'imported modules: ', round(time.time()-tm, 3)
 
@@ -1228,12 +1225,12 @@ class AngryBobby(QtGui.QDialog):
 def show_cuts(parent, shotname):
 	page_config = {'app_id': ('qScripts', 'Qshot_2.2.3'),
 		           'config_global': {},
-		           'project': {u'code': u'solan2',
-		                       u'id': 409,
-		                       u'name': u'Solan og Ludvig 2',
+		           'project': {u'code': u'hakkebakke',
+		                       u'id': 958,
+		                       u'name': u'Hakkebakkeskogen',
 		                       u'project_type': u'Feature Film',
 		                       u'status': u'Active'},
-		           'projectname': u'solan2',
+		           'projectname': u'hakkebakke',
 		           'viewLayout_box': False,
 		           'viewLayout_card': False}
 	from qshot.entities.smcuts.page.smcuts_tab import SmCutsTab
@@ -1347,12 +1344,12 @@ if __name__=='__main__':
 		    'edit_out': 23,
 		    'has_dialogue': True,
 		    'id': 22128,
-		    'project': {'code': u'solan2',
-		                'id': 409,
-		                'name': u'Solan og Ludvig 2',
+		    'project': {'code': u'hakkebakke',
+		                'id': 958,
+		                'name': u'Hakkebakkeskogen',
 		                },
 		    'project_id': 409,
-		    'projectname': u'solan2',
+		    'projectname': u'hakkebakke',
 		    'seconds': '1.0 sec',
 		    'tasks': [{'step': u'anim',
 		               'usernames': u'Bobby Bang'},

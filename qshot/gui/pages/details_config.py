@@ -162,6 +162,8 @@ def get_animators(projectname):
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
 	    "GROUP BY animator ORDER BY animator") % projectname)
 	ANIMATORS = [x['animator'] for x in ANIMATORS]
+	if projectname=='hakkebakke':
+		ANIMATORS.extend(['Kristian','Eirik','Simon'])
 	return ANIMATORS
 
 # ------------------------------------------------------------------------------

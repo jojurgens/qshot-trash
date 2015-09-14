@@ -59,8 +59,7 @@ if 'qshot-dev' in __file__:
 	pages['has_retire'].append('Sequence')
 
 projects = {
-    'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'solan2_animatic35',
-                  'hakkebakke_pilot']
+    'has_takes': ['solan', 'solan2', 'hakkebakke_pilot', 'hakkebakke']
 }
 
 
