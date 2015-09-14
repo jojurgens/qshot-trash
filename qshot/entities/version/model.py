@@ -203,8 +203,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			if fullres:
 				if 'dpx' in self._filetypes:
 					result = path[:-2]+'dpx'
-				if 'exr' in self._filetypes:
+				elif 'exr' in self._filetypes:
 					result = path[:-2]+'exr'
+				elif 'tif' in self._filetypes:
+					result = path[:-2]+'tif'
+				else:
+					result = path # error!
 			elif 'jpg' in self._filetypes:
 				result = path[:-2]+'jpg'
 			elif 'jpeg' in self._filetypes:

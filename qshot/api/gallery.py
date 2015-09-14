@@ -79,6 +79,7 @@ def create(entity, dropped,
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
 	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
+	print('qshot.api.gallery.create(**{%s})'%locals())
 
 	if str(type) == "<type 'type'>": # goddamn, rename this
 		#_log("Replace <type 'type'> with ''", verbosity, start_time)
@@ -363,7 +364,7 @@ def _exclude_existing(entity, files):
 
 		from math import ceil
 		file_modified = f.created().datetime
-		file_size     = int(ceil(f.size()))
+		file_size     = int(ceil(f.size_kb()))
 
 # needs improvements: unretire if retired entity already exists
 ##		if f in assetfiles_retired:

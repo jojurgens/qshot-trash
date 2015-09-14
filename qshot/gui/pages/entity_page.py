@@ -124,6 +124,9 @@ class LoadManager(object):
 
 	def loadSubtabs(self, rows, LOAD_ID):
 		self.__log.debug('call load on subtabs')
+		if not rows:
+			self.page.sub_tabs.clear()
+			return
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
 		self.page.sub_tabs.load(rows,
