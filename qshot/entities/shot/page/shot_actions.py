@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+import os
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -22,6 +24,8 @@ def makeActionShit(parent, what, *callbackArgs):
 
 class Command(object):
 	#command_run = QtCore.Signal(str, object)
+	_extra_report_data = ['entity_info', 'takefolder']
+	_report = False
 
 	def __init__(self, parent=None, lazy=False):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
@@ -31,11 +35,12 @@ class Command(object):
 			self.main()
 			#self.after()
 			#self.command_run.emit(self.__class__.__name__, self.__dict__)
-			self.report()
+			if self._report:
+				self.report()
 			
 			
 	def warning(self, message):
-		if self.parent:
+		if self.parent and message:
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 				                      message,
 			                          QtGui.QMessageBox.Ok)
@@ -45,7 +50,7 @@ class Command(object):
 		import sys,pprint
 		#if shitbang:
 		#	message += '\n' + pprint.pformat(shitbang)
-		message = message or self.__class__.__name__+' 22-2'
+		message = message or self.__class__.__name__
 		if self._extra_report_data:
 			for k in self._extra_report_data:
 				if hasattr(self, k):
@@ -99,6 +104,10 @@ class open_takefolder(Command):
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
 		return paths2
 
+class export_html_shotlist(Command):
+	def main(self):
+		pth = qshot.rootdir+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
+		os.startfile(pth)
 
 
 def launch_dragonframe(menu):

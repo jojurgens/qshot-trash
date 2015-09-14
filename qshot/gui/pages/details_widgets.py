@@ -818,10 +818,17 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		self.addSeparator()
+		qth.makeAction(self, 'Export Html Shotlist', 
+		               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
+				
 
 	def command(self, what):
 		import qshot.entities.shot.page.shot_actions as shat
-		shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+		if what=='export_html_shotlist':
+			shat.export_html_shotlist()
+		else:
+			shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
 
 ##	def command(self, what):
 ##		import qshot.gui.titsEditor as tits
