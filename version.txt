@@ -1,11 +1,23 @@
 2.5
-2.5_beta_4
+2.5_beta_4b
 doc:2.5
 released:1975-01-03
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.5_beta_4b 2015-09-15
+  Fix save multi entities
+  Added Export Shotlist html
+  Fixed the goddamn scrubbable thumbnails
+  Thumbnail refactor:
+    Starting buggest ever thumbnail refactor - qshot.thumbnail! 
+    Fix updating filmstrip and thumbnails separately
+    Call ugly old filmstrip.Version__create_thumbnail_and_filmstrip OR fancy new thumbnail3.MakeThumbnail
+    Refactor Version.pathXX() - splits root and base
+  RV fullscreen argument. Buggy; disabled
+
 2.5_beta_4 2015-09-14
   Shotcards!
   Shot count on Asset page

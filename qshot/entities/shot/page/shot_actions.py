@@ -102,7 +102,7 @@ class open_takefolder(Command):
 		paths = dragpaths.get_paths(**take)
 
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
-		return paths2
+		return paths
 
 class export_html_shotlist(Command):
 	def main(self):

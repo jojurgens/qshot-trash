@@ -1775,12 +1775,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
+			entities = args['entities']
+			key = args['key']
 			if not all([e[0]==entities[0][0] for e in entities]):
 				raise Exception('only one entity type at a time')
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
-					                          [e[1] for e in entities], key, value)
-			page.GRID.inject_update_records(key, changed_records)
+					                          [e[1] for e in entities], key, args['value'])
+			self.GRID.inject_update_records(key, changed_records)
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
