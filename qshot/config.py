@@ -43,6 +43,7 @@ class DatabaseError(BaseException):
 PRINT_SETTING_DATA = False
 
 # 2.5
+TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
 VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
 THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 

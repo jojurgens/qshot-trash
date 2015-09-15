@@ -85,10 +85,15 @@ def DATA_save_dropped_attachment(self, path):
 
 def save_thumbnail(note_id, self, path):
 	LOG('')
+	if CONFIG.TOTAL_THUMBNAIL_REFACTOR:
+		import qshot.thumbnail.entity_types as th_ent
+		return th_ent.save_note_thumbnail_th25(note_id, self, path)
+
 	import qshot.gui.thumbnail.thumbnail as thumbnail
 	reload(thumbnail)
-	thumb = thumbnail.save_thumbnail(self, 'Note', note_id, path,
-	                                 fit='none', fancy_return=True,
+	thumb = thumbnail.save_thumbnail(self, 'Note', note_id,
+	                                 path,
+	                                 fit='none',
 	                                 save_to_database = False)
 
 	# copy sourcefile
@@ -272,8 +277,11 @@ def NOTEEDIT_load_images(note, self):
 
 	if note['attachment']:
 		if isinstance(note['attachment'], basestring):
-			note['attachment'] = eval(note['attachment'])
-
+			try:
+				note['attachment'] = eval(note['attachment'])
+			except:
+				# only happened during debug
+				pass
 		for i, attached in enumerate(note['attachment']):
 			if i == len(self.picture_boxes):
 				self._add_picturebox()
