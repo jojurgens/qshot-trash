@@ -361,6 +361,7 @@ def get_environment():
 	            rollbar               = ROLLBAR,
 	            username              = USERNAME)
 
+	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
 	           'Released: {released}\n'
@@ -368,14 +369,13 @@ def get_environment():
 	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
-	           'Error Log: {error_log}\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}'
-	           'Host Name: {hostname}'
-	           'User Name: {username}'
+	           'Qshot Session id: {session_id}\n'
+	           'Host Name: {hostname}\n'
+	           'User Name: {username}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
@@ -396,7 +396,7 @@ def get_environment():
 	data['text'] = message
 	return data
 
-
+@catch_errors
 def _save_session_info():
 	import time
 	tm = time.time()
