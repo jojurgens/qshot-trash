@@ -120,6 +120,8 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 			print 'Nothing to save'
 	if hotkey=='Ctrl+N':
 		self.add_note()
+	if hotkey=='Ctrl+K':
+		self.close_note()
 	if hotkey=='Ctrl+R':
 		self.box.add_reply()
 	if hotkey=='Ctrl+E':

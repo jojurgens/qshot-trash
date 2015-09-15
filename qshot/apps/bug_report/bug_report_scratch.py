@@ -30,11 +30,11 @@ if 1:
 		   and where==self.previous['where'] :
 
 			reply = QtGui.QMessageBox.question(self,
-		                        'Your report has a bug',
-			                    ('Me thinks you sent that report already. \n'
-			                     'You sure you wanna send again?'),
+		                        'Duplicate report?',
+			                    ('This looks similar to the report you just sent.\n'
+			                     'Are you sure you want to send again?'),
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
+		                        QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.No:
 				return
 

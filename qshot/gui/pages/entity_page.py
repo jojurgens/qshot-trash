@@ -1500,7 +1500,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.reloadGrid(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
+		# this method exists below as well
+		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
 		   and self.note_widget:
 			self.note_widget._on_hotkey_pressed(hotkey)
 
@@ -1714,11 +1715,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
+		# this method exists above as well
 		if not hasattr(self, 'sidebar'):
 			return
 		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
-		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
+		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			# todo: ensure note_widget is visible when pressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
