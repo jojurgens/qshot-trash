@@ -5,6 +5,7 @@ from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
+import qshot.entities.shot.page.shot_actions as shot_actions
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -806,6 +807,7 @@ class EditMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
+		window = self.parent().topLevelWidget()
 
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
@@ -819,9 +821,14 @@ class EditMenu(QtGui.QMenu):
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
-		qth.makeAction(self, 'Export Html Shotlist', 
+
+		qth.makeAction(self, 'Schedule Board',
+                           lambda: shot_actions.showScheduleBoard(window),
+                           qicons.view.calendar.getQIcon())
+
+		qth.makeAction(self, 'Export Html Shotlist',
 		               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
-				
+
 
 	def command(self, what):
 		import qshot.entities.shot.page.shot_actions as shat

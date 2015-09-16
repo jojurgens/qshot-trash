@@ -20,7 +20,7 @@ import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 
-import qshot.apps.sm_schedule.schedule_weeks as chedule_weeks
+import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 STATUSES = config_tasks.STATUSES
 
 
@@ -71,7 +71,8 @@ THUMBNAIL = {
 
 class ScheduleBoard(Qg.QMainWindow):
 	shown = Qc.Signal()
-	signal_loadShot = Qc.Signal(dict)
+	signal_loadShot = Qc.Signal(list)
+	signal_shotUpdated = Qc.Signal(dict)
 
 	def __init__(self, parent=None):
 		super(ScheduleBoard, self).__init__(parent)
@@ -166,6 +167,7 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		self.gui.moveShotsButton = Qg.QPushButton(' Move Shots ')
 		self.gui.moveShotsButton.setIcon(qicons.arrow.thin_right_12.QIcon)
+		self.gui.moveShotsButton.hide()
 		def move_shots(slef):
 			import qshot.apps.sm_schedule.schedule_board_scratch as scra
 			reload(scra)
@@ -181,6 +183,7 @@ class ScheduleBoard(Qg.QMainWindow):
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
 
 		self.gui.weeklyButton = Qg.QPushButton(' Weekly Output ')
+		self.gui.weeklyButton.hide()
 		self.gui.weeklyButton.setIcon(qicons2.view.bar_chart_grey.QIcon)
 		self.gui.weeklyButton.clicked.connect(show_weekly_output)
 
@@ -238,6 +241,9 @@ class ScheduleBoard(Qg.QMainWindow):
 		shot.sched_date = date['date']
 		shot.sched_unit = unit
 		shot.commit()
+		self.signal_shotUpdated.emit({'id': shot.id,
+		                              'sched_date': shot.sched_date,
+		                              'sched_unit': shot.sched_unit})
 		self.reload()
 		self.setCursor(Qt.ArrowCursor)
 
@@ -616,14 +622,14 @@ class ShotBox(QWidget):
 			return False
 		if event.button() == Qt.MiddleButton:
 			return True
-		return self.thumbnailRect(upperEnd=True).contains(self.mapFromGlobal(Qg.QCursor.pos()))
+		return self.thumbnailRect(upperEnd=False).contains(self.mapFromGlobal(Qg.QCursor.pos()))
 
 
 	def mousePressEvent(self, event):
 		if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self.shot)
 			# hahahaha:
-			self.parent().parent().parent().parent().parent().parent().parent().parent().signal_loadShot.emit({'shot': self.shot})
+			self.topLevelWidget().signal_loadShot.emit([self.shot])
 		if self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
@@ -648,7 +654,7 @@ class ShotBox(QWidget):
 		if self.shot:
 			if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.PointingHandCursor)
-			elif self.thumbnailRect(upperEnd=True)\
+			elif self.thumbnailRect(upperEnd=False)\
 			     .contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.OpenHandCursor)
 			else:
@@ -682,6 +688,8 @@ class ShotBox(QWidget):
 				painter.drawPixmap(x + self.config['shotBoxSpacing'],
 				                   y + self.config['shotBoxSpacing'],
 				                   pixmap)
+			else:
+				self
 		self._paintBorder(painter, x, y, w)
 		painter.end()
 
@@ -754,13 +762,13 @@ class ShotMenu1(Qg.QMenu):
 		action = qth.makeAction(self, u"Remove shot",
 		                        lambda *x: self.parent()._emit_remove_shot(),
 		                        qicons.actions.kill)
-		if 'qshot-dev' in __file__:
-			qth.makeAction(self, u"Add Day",
-			               lambda *x: self.parent()._emit_remove_shot(),
-			               qicons.arrow.thin_right_12)
-			qth.makeAction(self, u"Remove Day",
-			               lambda *x: self.parent()._emit_remove_shot(),
-			               qicons.arrow.thin_left_12)
+##		if 'qshot-dev' in __file__:
+##			qth.makeAction(self, u"Add Day",
+##			               lambda *x: self.parent()._emit_remove_shot(),
+##			               qicons.arrow.thin_right_12)
+##			qth.makeAction(self, u"Remove Day",
+##			               lambda *x: self.parent()._emit_remove_shot(),
+##			               qicons.arrow.thin_left_12)
 
 class ShotMenu2(Qg.QMenu):
 	def __init__(self, parent):
@@ -799,6 +807,8 @@ def main(parent=None, standalone=False, showImmediately=False):
 	applyScheme(widget)
 	if chedule_weeks.CURRENT_WEEK:
 		widget.setWeek('Week %i' % chedule_weeks.CURRENT_WEEK)
+	else:
+		widget.setWeek('Week 1')
 	#widget.setWindowIcon(qicons2.launcher.calendar.getQIcon())
 	widget.show()
 	if standalone:

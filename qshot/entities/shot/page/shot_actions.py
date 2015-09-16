@@ -37,14 +37,14 @@ class Command(object):
 			#self.command_run.emit(self.__class__.__name__, self.__dict__)
 			if self._report:
 				self.report()
-			
-			
+
+
 	def warning(self, message):
 		if self.parent and message:
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 				                      message,
 			                          QtGui.QMessageBox.Ok)
-		                       
+
 
 	def report(self, message='', level='info', **extra_data):
 		import sys,pprint
@@ -64,6 +64,47 @@ class Command(object):
 		rollbar.report_message(message, level, None, extra_data)
 
 
+class showScheduleBoard(Command):
+	def main(self):
+		import qshot.apps.sm_schedule.schedule_board as board
+		window = self.parent
+		window.setCursor(Qt.BusyCursor) # no workie
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(5000, lambda: window.setCursor(Qt.ArrowCursor))
+
+		schdboard = board.main()
+		schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
+		schdboard.signal_loadShot.connect(lambda x: self.shotBoxSelected(x))
+		schdboard.signal_shotUpdated.connect(lambda x: self.shotUpdated(x))
+
+		child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
+		child_guis['sm_schedule_board'].append(schdboard) # deleteLater?
+
+	def shotPage(self):
+		page = self.parent.page()
+		if page.page_type == 'Shot' and page.projectname == 'hakkebakke':
+			return page
+
+	def shotBoxSelected(self, shots):
+		shot = shots[0]
+		page = self.parent.page()
+		if page.page_type == 'Shot' and page.projectname == 'hakkebakke'\
+			and shot['id'] in [x['id'] for x in page.ENTITY_LIST2]:
+				page.GRID.select_rows_by_id([shot['id']],
+				                             emit_selection_changed=True)
+
+		else:
+			args = {'sequences': [shot.seqname],
+			        'shot_ids': [shot.id]}
+			self.parent._command_delegator('jump_to', args)
+
+	def shotUpdated(self, args):
+		shotPage = self.shotPage()
+		if shotPage:
+			shotPage.GRID.inject_column('sched_date', {args['id']: args['sched_date']})
+			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
+
+
 class open_takefolder(Command):
 	_extra_report_data = ['entity_info', 'takefolder']
 
@@ -71,7 +112,7 @@ class open_takefolder(Command):
 		self.paths = self.get_paths()
 		if self.paths is None:
 			raise Exception('No paths')
-	
+
 		self.entity_info = self.parent.info()['first selected entity']
 		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
 
@@ -80,10 +121,10 @@ class open_takefolder(Command):
 		else:
 			path.startfile()
 
-	
+
 	def get_paths(self):
 		entity = self.parent.first.sourcedata
-		
+
 		if entity['entity_type'] == 'Shot':
 			from qshot.api.find import fancyfind
 			filters = [['shots>Shot.id', 'is', [entity['id']]],
@@ -215,7 +256,7 @@ def submit_pushcrop(menu): # 2.37 pushCrop
 
 
 def _create_take_action(menu):
-	"""Called from ShotMenu"""	
+	"""Called from ShotMenu"""
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
@@ -573,7 +614,7 @@ def copyPasteAssets(widget, controller, what):
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets')
 		                        if x['type'].lower().startswith(typ))
-			
+
 		if not paste_assets:
 			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',
 		                              QtGui.QMessageBox.Ok)
@@ -589,7 +630,7 @@ def copyPasteAssets(widget, controller, what):
 		              shot_id = slectedShot['id'],
 		              assets = assets_on_shot,
 		              auto_create = False,
-		              commit = False, 
+		              commit = False,
 		              refreshGui = False)
 
 		from qshot.sql.model import Asset

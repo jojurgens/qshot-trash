@@ -892,13 +892,13 @@ class QshotWindow(qtwindow.MainWindow):
 ##			import qshot.scratch
 ##			reload(qshot.scratch)
 ##			qshot.scratch.approve_shoot(self, args)
-		elif what=='loadScheduleBoardClickBitch':
-			#self._loadScheduleBoardClickBitch(args)
-			shot = args['shot']
-			aaargs = {'sequences': [shot.seqname],
-			          'shot_ids': [shot.id]}
-			self._command_delegator('jump_to', aaargs)
-			return
+##		elif what=='loadScheduleBoardClickBitch':
+##			#self._loadScheduleBoardClickBitch(args)
+##			shot = args['shot']
+##			aaargs = {'sequences': [shot.seqname],
+##			          'shot_ids': [shot.id]}
+##			self._command_delegator('jump_to', aaargs)
+##			return
 
 
 		elif what == 'jump_to':

@@ -389,23 +389,23 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                                 'private': not SM,
 ##		                                                                 'columnGroup': 'Editorial'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN2,
-		                                                          'private': not SOLAN2,
+		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SM,
+		                                                          'private': not SM,
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Schedule'}),
 		    ('sched_date',    'Sceduled Start', 'datetime', True,    {'wordwrap': False,
-		                                                                    'cellClass':task_cell.TaskDateCell2,
-		                                                                    'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                                'This is set by Hugo in the Schedule editor. '
-		                                                                                "This may be different from the <i>Shoot Started</i>, "
-		                                                                                'which is set automatically when the first frame is taken'),
-		                                                                    'hidden': not SOLAN2,
-		                                                                    'private': not SOLAN2,
-		                                                                    'columnGroup': 'Schedule',
-		                                                                    'width':80}),
+		                                                              'cellClass':task_cell.TaskDateCell2,
+		                                                              'tooltip': ('The date that the shot is supposed to start shooting. '
+		                                                                          'This is set by Hugo in the Schedule editor. '
+		                                                                          "This may be different from the <i>Shoot Started</i>, "
+		                                                                          'which is set automatically when the first frame is taken'),
+		                                                              'hidden': not SM,
+		                                                              'private': not SM,
+		                                                              'columnGroup': 'Schedule',
+		                                                              'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not SOLAN2,
+		                                                             'private': not SM,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
 		                                                                         'figure out the weekly output, so it is very important '
 		                                                                         'that this value is correct. The week number is set '
@@ -415,7 +415,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                             'cellClass': qgrid.HideZeroCell,
 		                                                             'columnGroup': 'Schedule'}),
 		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
-		                                                            'private': not SOLAN2,
+		                                                            'private': not SM,
 		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
 		                                                            'cellClass': qgrid.HideZeroCell,
 		                                                            'columnGroup': 'Schedule'}),
@@ -424,7 +424,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                        'which is set by Hugo'),
 		                                                            'cellClass':task_cell.TaskDateCell2,
-		                                                            'hidden': True, 'private': not SOLAN2,
+		                                                            'hidden': True, 'private': not SM,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
@@ -435,11 +435,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
 		                                                            'cellClass':task_cell.TaskDateCell2,
-		                                                            'hidden': True, 'private': not SOLAN2,
+		                                                            'hidden': True, 'private': not SM,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
 		    ('sched_anim',  'Animator',     'str',      True,    {'hidden': True,
-		                                                          'private': not SOLAN2,
+		                                                          'private': not SM,
 		                                                          'columnGroup': 'Schedule'}),
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
