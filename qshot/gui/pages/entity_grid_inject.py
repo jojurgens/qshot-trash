@@ -209,7 +209,16 @@ class GridInject(object):
 		  * Task.version_latest
 		  * Shot.assets
 		  * Note open/close
-		  tasks
+		  * ScheduleBoard
+
+		``key`` is code of column to be updated. ``data`` is dict ordered by entity id,
+		with values yto inject.
+		For example::
+
+		   >>> key
+		   'shot_count'
+		   >>> data
+		   {5087: 4, 5089: 0, 5106: 10}
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
 		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
