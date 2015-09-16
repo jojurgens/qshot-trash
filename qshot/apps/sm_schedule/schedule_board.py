@@ -618,6 +618,8 @@ class ShotBox(QWidget):
 		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
 
 	def isDraggable(self, event):
+		if Qg.QApplication.mouseButtons() == Qt.RightButton:
+			return False
 		if not self.shot:
 			return False
 		if event.button() == Qt.MiddleButton:
@@ -682,8 +684,10 @@ class ShotBox(QWidget):
 
 		if self.config['showThumbnails']:
 			thumbnail = self.shot.thumbnail
-			if thumbnail:
-				img = thumbnail['thumbnail_path'] % 128
+			if thumbnail and thumbnail['thumbnail_path']:
+				img = thumbnail['thumbnail_path']
+				if '%' in img:
+					img = img % 128
 				pixmap = Qg.QPixmap(img)
 				painter.drawPixmap(x + self.config['shotBoxSpacing'],
 				                   y + self.config['shotBoxSpacing'],
