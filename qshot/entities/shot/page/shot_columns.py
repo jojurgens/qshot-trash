@@ -99,7 +99,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
 ##		                                                        'showTooltip': True}),
 
-##		    qgrid.StatusColumn(gridConfig = gridConfig,
+		    qgrid.StatusColumn(gridConfig = gridConfig),
 ##		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
 ##		                       private= not CONFIG.NEW_STYLE_STATUSES),
 

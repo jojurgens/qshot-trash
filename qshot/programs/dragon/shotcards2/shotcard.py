@@ -129,33 +129,24 @@ def do_shot(s):
 	else:
 		shot['set_color'] = ''
 
-	if s['code'] == 'q001.0_s001.0':
-		shot = {
-		    'code':    'shot name',
-		    'title':   'title',
-		    'length':  'length',
-		    'puppets': 'puppets',
-		    'props':   'props_anim',
-		    'extra_layers':'extra layers',
-		    'takes':   s['takes'],
-		    'rig':     'rig',
-		    'set':     'set',
-		    's':       '',
-		    'shortname': '',
-		    'tod':     'time_of_day',
-		    'moco':    'moco',
-		    'dl': 'dialogue',
-		    'fx': 'Vfx',
-		    'group':   'same as',#s['shotgroup_name'],
-		    'set_comments': 'set_comments',
-
-		    'thumbnail': thumb,
-		    'printed':  datetime.datetime.now().strftime('%b %d'),
-
-		    'set_color': '',
-		    'shortname_color': '',
-		    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
-		}
+##	if s['code'] == 'q666.0_s001.0': # stupid twat
+##		shot = shot.update({
+##		    'code':    'shot name',
+##		    'title':   'title',
+##		    'length':  'length',
+##		    'puppets': 'puppets',
+##		    'props':   'props_anim',
+##		    'extra_layers':'extra layers',
+##		    'takes':   'takes',
+##		    'rig':     'rig',
+##		    'set':     'set',
+##		    'shortname': '',
+##		    'tod':     'time_of_day',
+##		    'moco':    'moco',
+##		    'dl':      'dialogue',
+##		    'fx':      'Vfx',
+##		    'group':   'same as',#s['shotgroup_name'],
+##		    'set_comments': 'set_comments'})
 
 	for k,v in shot.items():
 		if v is None:
@@ -256,17 +247,16 @@ def write(shots, outpath='', demo=False):
 
 	shotdata = extract_shotdata(shots)
 	for i, s in enumerate(shotdata):
-		if s['extra_layers']:
+		if s['extra_layers'] and isinstance(s['extra_layers'], list):
 			for i in range(len(s['extra_layers'])+1):
-				s2 = s.copy()
-				s2['extra_layers'] = s['extra_layers'][:]
-				s2['extra_layers'].insert(0, 'anim')
-				html = card
-				s2['extra_layers'][i] = '<font color=blue><b>%s</b></font>' % s2['extra_layers'][i]
-				s2['extra_layers'] = ' * '.join(s2['extra_layers'])
-				cards.append(html.format(**s2))
-		else:
-			cards.append(card.format(**s))
+				s = s.copy()
+				s['extra_layers'] = s['extra_layers'][:]
+				s['extra_layers'].insert(0, 'anim')
+				s['extra_layers'][i] = '<font color=blue><b>%s</b></font>' % s['extra_layers'][i]
+				s['extra_layers'] = ' * '.join(s['extra_layers'])
+		print s
+		print card
+		cards.append(card.format(**s))
 
 		# page-break after every 3 cards when printing
 		if (i+1) % 3 == 0:

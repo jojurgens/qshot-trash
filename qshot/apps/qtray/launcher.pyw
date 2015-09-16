@@ -469,7 +469,7 @@ def launch_qube(version, widget=None):
 		startfile(stuff.PATHS['qube_artistview'], widget)
 	else:
 		startfile(stuff.PATHS['qube_wranglerview'], widget)
-	if POPUPWIDGET: self.hide()
+	if POPUPWIDGET: widget.hide()
 
 
 def launch_something(what, version, widget):
