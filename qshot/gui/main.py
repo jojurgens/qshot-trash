@@ -888,19 +888,6 @@ class QshotWindow(qtwindow.MainWindow):
 ##				reload(qshot.scratch)
 			qshot.scratch.after_shoot_finished(self)
 
-##		elif what == 'after_shoot_approved':
-##			import qshot.scratch
-##			reload(qshot.scratch)
-##			qshot.scratch.approve_shoot(self, args)
-##		elif what=='loadScheduleBoardClickBitch':
-##			#self._loadScheduleBoardClickBitch(args)
-##			shot = args['shot']
-##			aaargs = {'sequences': [shot.seqname],
-##			          'shot_ids': [shot.id]}
-##			self._command_delegator('jump_to', aaargs)
-##			return
-
-
 		elif what == 'jump_to':
 			if self.current_page().page_type == 'Shot':
 				page = self.current_page()
