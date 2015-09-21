@@ -252,6 +252,8 @@ such as *char, prop,set, vehicle* and *setdress*.
 		from qshot import Path
 		class AssetPath(object):
 			def __init__(self, asset):
+				if not asset.project:
+					return 'UNKNOWN PROJECT'
 				if asset.project.code!='PIKKEN':
 					if asset.path_root:
 						self.root = Path(asset.path_root)
