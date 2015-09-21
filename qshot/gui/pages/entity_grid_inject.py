@@ -88,6 +88,8 @@ class GridInject(object):
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
 			self.DADDY.tab_details.setThumbnail(None)
 
+		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
+
 
 	def inject_task(self, saved_tasks, step, key, value):
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))

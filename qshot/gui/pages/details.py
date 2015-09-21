@@ -337,12 +337,8 @@ class Details(QtGui.QWidget):
 		self.current_entity = entity
 		self.__critical('load entity in Shot Form: '+entity['code'])
 
-		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self.setThumbnail(entity)
-			self.showThumbnail()
-			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-			                        self.gui.scrollArea,
-			                        self.get_preview_area_size())
+		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
+			self.setThumbnail__HACK(entity)
 		self.form.load([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
@@ -362,6 +358,21 @@ class Details(QtGui.QWidget):
 
 	def showThumbnail(self):
 		self.thumbController.show()
+
+	def setThumbnail__HACK(self, entity):
+		# goddamn bizarrro bug 2015-09-21
+		if not entity['thumbnail'] and entity['_thumbnail']:
+			try:
+				import qshot.sql.base as base
+				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
+			except:
+				entity = None
+		
+		self.setThumbnail(entity)
+		self.showThumbnail()
+		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+		                                  self.gui.scrollArea,
+		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
 		self.thumbController.setThumbnail(entity)
@@ -456,7 +467,10 @@ class Details(QtGui.QWidget):
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		"""Called when Controller.shotlist signal_injectedColumn is emitted"""
-		self.GRID.inject_column(colname, data)
+		if colname=='thumbnail' and self.current_entity:
+			self.setThumbnail__HACK(self.current_entity)
+		else:
+			self.GRID.inject_column(colname, data)
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
 		"""Called when Controller.signal_delayedLoad is emitted - for example when
