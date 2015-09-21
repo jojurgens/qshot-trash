@@ -127,6 +127,7 @@ class LoadManager(object):
 		if not rows:
 			self.page.sub_tabs.clear()
 			return
+
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
 		self.page.sub_tabs.load(rows,
@@ -1265,12 +1266,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+			return
 		if ids:
 			print 'hide_rows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
-		bar = self.sidebar
 		bar.custom_search_checkbox.setVisible(True)
 		#bar.custom_search.setVisible(False)
 		if selected:

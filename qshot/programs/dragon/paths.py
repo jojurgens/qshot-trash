@@ -66,7 +66,7 @@ from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/qvisten/%s/SHOOTING'
-LOCAL_ROOT_UNC = '\\\\%s\qvisten\s\shooting'
+LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1

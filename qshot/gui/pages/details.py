@@ -462,8 +462,9 @@ class Details(QtGui.QWidget):
 		"""Called when Controller.signal_delayedLoad is emitted - for example when
 		shot.assets have been fetched, in which case we'll fill the Puppet, Set
 		and Prop widgets."""
-		currentEntityAssets = data.get(self.current_entity['id'], [])
-		scratch.setValue_assetBoxes(self, currentEntityAssets)
+		if self.current_entity:
+			currentEntityAssets = data.get(self.current_entity['id'], [])
+			scratch.setValue_assetBoxes(self, currentEntityAssets)
 
 
 	def __save():pass
