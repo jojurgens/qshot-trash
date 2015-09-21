@@ -141,8 +141,13 @@ def retire_asset(rec, commit=True):
 	_retire_children(rec)
 
 	# GOD DAMN YOU, Jo Jurgens - this will delete a bunch of shots
-##	for x in rec.shots[:]:
-##		retire_shot(x, False)
+	for shot in rec.shots[:]:
+		print '\nSHOT: ',shot.code
+		print shot.assets
+		shot.assets.pop(shot.assets.index(rec))		
+		#shot.assets = shot.assets.pop(shot.assets.index(rec))
+		print shot.assets
+				
 
 	for x in rec.files[:]:
 		if not x.show_in_project_gallery:
@@ -502,7 +507,8 @@ def restore_shots():
 		Shot.commit()
 		Shot
 if __name__=='__main__':
-	restore_shots()
+	#restore_shots()
+		retire_asset(5535)
 
 ##if __name__=='__main__':
 ##	retireds = m.Version.query_include_retired(m.Version)\
