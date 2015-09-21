@@ -252,8 +252,8 @@ such as *char, prop,set, vehicle* and *setdress*.
 		from qshot import Path
 		class AssetPath(object):
 			def __init__(self, asset):
-				if not asset.project:
-					return 'UNKNOWN PROJECT'
+				#if not asset.project:
+				#	return 'UNKNOWN PROJECT'
 				if asset.project.code!='PIKKEN':
 					if asset.path_root:
 						self.root = Path(asset.path_root)
@@ -288,17 +288,31 @@ such as *char, prop,set, vehicle* and *setdress*.
 					self.root = None
 				if self.ref=='-1':
 					self.ref = None
-		return AssetPath(self)
+		try:
+			return AssetPath(self)
+		except:
+			return ''
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Asset, self).extract(extract_thumbnails)
-		data['ppaths'] = self.ppaths()
-		if data['projectname']=='knutsen':
-			# gonna remove path_root, path_ref
-			data['path_root'] = data['ppaths'].root
-			data['path_ref'] = data['ppaths'].ref
-		data['path_meta'] = data['ppaths']._meta
-		_local_paths_hack('path_root', data)
+		if not self.retired:
+			try:
+				data['ppaths'] = self.ppaths()
+				if data['projectname']=='knutsen':
+					# gonna remove path_root, path_ref
+					data['path_root'] = data['ppaths'].root
+					data['path_ref'] = data['ppaths'].ref
+				data['path_meta'] = data['ppaths']._meta
+				_local_paths_hack('path_root', data)
+			except:
+				data['path_root'] = 'ERROR'
+				data['path_ref'] = 'ERROR'
+				data['path_meta'] = {'ref_exists': None, 'root_exists': None}
+		else:
+			data['path_root'] = 'RETIRED'
+			data['path_ref'] = 'RETIRED'
+			data['path_meta'] = {'ref_exists': None, 'root_exists': None}
+			
 		return data
 
 	@property

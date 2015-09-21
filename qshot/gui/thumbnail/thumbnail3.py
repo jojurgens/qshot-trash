@@ -247,7 +247,8 @@ class MakeThumbnail(object):
 			if self.is_movie:
 				source = self.frames[int(len(self.frames)/2)]
 				num = int(Path(source).splitnum()[1])
-				extract = extract_movie_frames(self.path % 'mov', [num], '720:-1')
+				path = self.path % mov if '%' in self.path else self.path
+				extract = extract_movie_frames(path, [num], '720:-1')
 				source = extract[0][0]
 			else:
 				source = self.get_thumbnail_sourceframe(self.frames)
@@ -289,7 +290,8 @@ class MakeThumbnail(object):
 	
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip):
 		if self.is_movie:
-			self.frames = extract_movie_frames(self.path % 'mov', self.frames, '320:-1')
+			path = self.path % mov if '%' in self.path else self.path
+			self.frames = extract_movie_frames(path, self.frames, '320:-1')
 			self.frames = [f[0] for f in self.frames]
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = _filmstrip_montage(self.entry, w, h, 
