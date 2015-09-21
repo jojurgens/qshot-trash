@@ -4,8 +4,8 @@ WEEKS = range(1,51)
 UNITS = range(1,13)
 WEEKS_DAYS = {}
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday') # projectconfig
-PRODUCTION_START_MONDAY = dt.datetime(2015, 9, 21, 0, 0) # Monday, first day of shooting
-PRODUCTION_START_WEEK = 38
+PRODUCTION_START_MONDAY = dt.datetime(2015, 9, 28, 0, 0) # Monday, first day of shooting
+PRODUCTION_START_WEEK = 39
 
 def get_weeks(key_by_date=True):
 	DAYS = {}

@@ -628,6 +628,8 @@ class ShotBox(QWidget):
 
 
 	def mousePressEvent(self, event):
+		if Qg.QApplication.mouseButtons() == Qt.RightButton:
+			return super(ShotBox, self).mousePressEvent(event)
 		if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self.shot)
 			# hahahaha:
