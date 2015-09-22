@@ -191,7 +191,6 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 		err = Exception('edit_in and/or edit_out not set on %s' % ', '.join(no_framenums))
 		err.SEQNAME = s.seqname
 		raise(err)
-	# /2.3.7
 
 	for i, s in enumerate(shots):
 		project_root = s.project.path_root
@@ -199,14 +198,18 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 			# what the fuckbang. investigate later
 			project_root = s.project.rootdir
 
+		# If this is the FIRST shot in a sequence, you won't get any head, 
+		# UNLESS the fucker is a split seq. This is so hacky it hurts
+		is_first = i == 0 and s.sequence.seq_grouping not in ('first','middle')
+		is_last = (i==len(shots)-1) and s.sequence.seq_grouping not in ('first', 'middle')
 		cut = get_frameshit(s.projectname,
 		                    s.seqname,
 		                    s.code,
 		                    s.edit_in,
 		                    s.edit_out,
 		                    project_root,
-		                    is_first = (i==0),
-		                    is_last = (i==len(shots)-1))
+		                    is_first = is_first,
+		                    is_last = is_last)
 		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();
 		# we want that to be completely independent of database
 		cut['shot'] = s
