@@ -9,8 +9,6 @@ import qshot.config as CONFIG
 from qshot import Path
 
 
-
-
 def makeActionShit(parent, what, *callbackArgs):
 	ac = ACTION_JACKSONS[what]
 	kwargs = {}
@@ -22,49 +20,8 @@ def makeActionShit(parent, what, *callbackArgs):
 	                        **kwargs)
 	return action
 
-class Command(object):
-	#command_run = QtCore.Signal(str, object)
-	_extra_report_data = ['entity_info', 'takefolder']
-	_report = False
 
-	def __init__(self, parent=None, lazy=False):
-		# todo 2015-09-02 - equivalent action in take_menu; merge it
-		self.parent = parent
-		if not lazy:
-			#self.before()
-			self.main()
-			#self.after()
-			#self.command_run.emit(self.__class__.__name__, self.__dict__)
-			if self._report:
-				self.report()
-
-
-	def warning(self, message):
-		if self.parent and message:
-			QtGui.QMessageBox.warning(self.parent, 'Warning',
-				                      message,
-			                          QtGui.QMessageBox.Ok)
-
-
-	def report(self, message='', level='info', **extra_data):
-		import sys,pprint
-		#if shitbang:
-		#	message += '\n' + pprint.pformat(shitbang)
-		message = message or self.__class__.__name__
-		if self._extra_report_data:
-			for k in self._extra_report_data:
-				if hasattr(self, k):
-					extra_data[k] = getattr(self, k)
-		try:
-			import rollbar
-		except:
-			sys.path.append('c:/qvisten_pipeline/qshot/external')
-			import rollbar
-
-		rollbar.report_message(message, level, None, extra_data)
-
-
-class showScheduleBoard(Command):
+class showScheduleBoard(qshot.Command):
 	def main(self):
 		import qshot.apps.sm_schedule.schedule_board as board
 		window = self.parent
@@ -105,7 +62,7 @@ class showScheduleBoard(Command):
 			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
 
 
-class open_takefolder(Command):
+class open_takefolder(qshot.Command):
 	_extra_report_data = ['entity_info', 'takefolder']
 
 	def main(self):
@@ -145,7 +102,7 @@ class open_takefolder(Command):
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
 		return paths
 
-class export_html_shotlist(Command):
+class export_html_shotlist(qshot.Command):
 	def main(self):
 		pth = qshot.rootdir+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
