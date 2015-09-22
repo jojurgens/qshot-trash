@@ -451,30 +451,30 @@ ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
 class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
-The Sequence table has only a limited number of unique attributes, including
-``screenplay`` and ``title``.
-
-It also has a number of attributes that *can* be set on a sequence basis,
-but where it may be preferable to set them on each individdual shot. These
-include ``time_of_day``, ``location``, and ``status``.
-
-Finally, each sequence has several summary attributes that are set automatically
-whenever the corresponding attributes are changed on any of the shots that
-belong to the sequence. These include ``shot_count`` and ``cut_duration`` (``length``).
-
-Note that depending on the workflow chosen, a sequence may be linked to
-several scenes, in addition to being linked to shots. If so, these scene
-records will also be linked to the same shots. We generally define scenes
-as the exact equivalents of Maya scene files, so if a sequence has 10 shots that
-are animated in 3 Maya scenes, the corresponding database record for that
-sequence will have 10 shots and 3 scenes.
-
-``Sequence`` must be initialized with ``code`` and ``project``.
-Shots may be added later. Each sequence must have unique names on a per project basis.
-
-``Sequence`` can be linked to ``Asset``, ``Shot``, ``Scene``, ``Version``,
-``Assetfile``, ``Task``
-"""
+	The Sequence table has only a limited number of unique attributes, including
+	``screenplay`` and ``title``.
+	
+	It also has a number of attributes that *can* be set on a sequence basis,
+	but where it may be preferable to set them on each individdual shot. These
+	include ``time_of_day``, ``location``, and ``status``.
+	
+	Finally, each sequence has several summary attributes that are set automatically
+	whenever the corresponding attributes are changed on any of the shots that
+	belong to the sequence. These include ``shot_count`` and ``cut_duration`` (``length``).
+	
+	Note that depending on the workflow chosen, a sequence may be linked to
+	several scenes, in addition to being linked to shots. If so, these scene
+	records will also be linked to the same shots. We generally define scenes
+	as the exact equivalents of Maya scene files, so if a sequence has 10 shots that
+	are animated in 3 Maya scenes, the corresponding database record for that
+	sequence will have 10 shots and 3 scenes.
+	
+	``Sequence`` must be initialized with ``code`` and ``project``.
+	Shots may be added later. Each sequence must have unique names on a per project basis.
+	
+	``Sequence`` can be linked to ``Asset``, ``Shot``, ``Scene``, ``Version``,
+	``Assetfile``, ``Task``
+	"""
 
 	__tablename__ =  cap('Sequence')
 
@@ -493,12 +493,18 @@ Shots may be added later. Each sequence must have unique names on a per project 
 	shot_count  = sq.Column(sq.Integer, nullable=True)
 	cut_duration = sq.Column(sq.Integer, nullable=True)
 	seconds     = sq.Column(sq.Integer, nullable=True)
-	movie_date  = sq.Column(sq.Integer, nullable=True)
+	#movie_date  = sq.Column(sq.Integer, nullable=True)
 
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	audio          = sq.Column(sq.String(256), default='')
+	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+	@sq.orm.validates('audio', 'path_root')
+	def _validate_sequence(self, key, value):
+		return value.replace('\\','/').replace('"','')
 
 ##	animatic_2     = sq.Column(sq.VARCHAR(256))
 ##	animatic_3     = sq.Column(sq.VARCHAR(256))
@@ -701,6 +707,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if value in (-1,'-1',None):
 			value = ''
 		return value
+
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
@@ -805,6 +812,14 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return eval(self._metadata)
 		else:
 			return {}
+	
+	def resolve_audio(self):
+		if self.audio:
+			if ':' in self.audio:
+				return self.audio
+			else:
+				return os.path.join(self.project.path_root, self.audio)
+		return None
 
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
@@ -851,6 +866,7 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	def path(self):
 		from qshot import Path
 		return Path(os.path.normpath('%s/%s' % (self.path_root, self.path_base)))
+		
 
 # ==============================================================================
 
@@ -1492,6 +1508,8 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
 	code  = sq.Column(sq.String(256), nullable=False)
 	name  = sq.Column(sq.String(256), nullable=False)
+	projectname = sq.Column(sq.Unicode(64), default='')
+	project_id  = sq.Column(sq.Integer, nullable=True)
 	group = sq.Column(sq.String(64))
 	text  = sq.Column(sq.Unicode(2048))
 	data  = sq.Column(sq.PickleType)
