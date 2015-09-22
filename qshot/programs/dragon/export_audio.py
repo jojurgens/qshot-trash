@@ -44,6 +44,7 @@ from qshot.sql.model import Shot, Audiofile, Activity
 from qshot import Path
 from qshot.programs.dragon.config import HEAD, TAIL, OFFSET
 import qshot.programs.dragon.paths as drpaths
+import qshot.programs.dragon.cuts as drcuts
 import qshot.apps.export_movie.export as export
 
 import qconfig.environment as env
@@ -56,8 +57,11 @@ TEST_RUN = False
 
 
 def get_audio(shot, x):
-	AUDIO_SEQ  = "G:/hakkebakke/editorial/sequences/q006.0/audio/q006.0_animatic1_v003_%s.wav" 
-	AUDIO_SHOT = "G:/hakkebakke/editorial/sequences/q006.0/audio/shots/%s_v%03d_%s.wav" 
+	root = 'G:/hakkebakke/editorial/sequences/'
+	#AUDIO_SEQ  = root+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
+	AUDIO_SEQ  = shot.sequence.audio
+	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
+	AUDIO_SHOT = root+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
 	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
 	audio_version = int(audio_version[2:5])
 	return [AUDIO_SEQ % x,
@@ -238,7 +242,7 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 		shots = Shot.find(Shot.projectname==projectname,
 		                  Shot.seqname==seqname,
 		                  joinedload=['tasks'])
-	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
+	cutlist = drcuts.get_cutlist(projectname, seqname, shots=shots)
 	for cut in cutlist:
 		if not Path(cut['audio_shot']).exists():
 			missing.append(cut['audio_shot'])
@@ -251,8 +255,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	                           Shot.seqname==seqname,
 	                           joinedload='audio_file')
 
-	import qshot.programs.dragon.cuts as cuts
-	cutlist = cuts.get_cutlist(projectname, seqname, shots)
+	cutlist = drcuts.get_cutlist(projectname, seqname, shots)
 	skipped = []
 	created = []
 
@@ -260,6 +263,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 		shot = cut['shot']	
 		x,y = get_audio(shot, 'Vo')
 		if opendir and i==0:
+			Path(y).parent.mkdir()
 			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
