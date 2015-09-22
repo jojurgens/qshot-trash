@@ -75,7 +75,7 @@ def export_shot_audio(audio_seq='', audio_shot='',
     start          int       Source audio in point
     length_audio   int       Length of chunk to export
     offset_sec     float     Start frame in seconds
-    callback       callable  Optional callback function to print or display warning messages
+    callback       callable  DISABLED. Optional callback function to print or display warning messages
     skip_existing  bool      Silenty skip audio files that already exist
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
@@ -94,38 +94,35 @@ def export_shot_audio(audio_seq='', audio_shot='',
 	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" {start}-{length_audio} "{audio_seq}" '
 		                  '-ao {offset_sec} ] -fps {fps} -o "{audio_shot}"')\
 	                      .format(**ARGS)
-	print ARGS['rv_command']
-	pr = subprocess.Popen(ARGS['rv_command'])
-	print pr.communicate()
-				
 	if TEST_RUN:
 		ARGS['result'] = True
 		return ARGS
 
 	audio_shot = Path(audio_shot)
-	audio_shot.parent.mkdir()
 
 	if audio_shot.exists():
 		if skip_existing:
 			return {'result': False}
 		elif not overwrite:
-			if callback:
-				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
+##			if callback:
+##				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
 			raise OSError('Shot audio already exists: ' + audio_shot)
 		else:
 			ARGS['overwrite'] = True
 			ARGS['overwrite_previous_date'] = audio_shot.modified().datetime
+
 	if not os.path.exists(audio_seq):
 		#if error_callback:
 		#	return error_callback('Sequence audio missing: ' + audio_seq)
 		raise OSError('Sequence audio missing: ' + audio_seq)
 
-	# solid,red=1,green=1,blue=1,start=0,end=99,fps=24.movieproc
+	audio_shot.parent.mkdir()
+	print ARGS['rv_command']
 	pr = subprocess.Popen(ARGS['rv_command'])
 	print pr.communicate()
 
-	if callback:
-		callback('Info', 'Exported ' + Path(audio_shot).name)
+##	if callback:
+##		callback('Info', 'Exported ' + Path(audio_shot).name)
 
 	ARGS['result'] = True	
 	return ARGS
@@ -247,17 +244,24 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 			missing.append(cut['audio_shot'])
 	return missing
 
+
 def main(projectname, seqname, shots=None, skip_existing=True,
-         overwrite=False, callback=None):
+         overwrite=False, callback=None, opendir=False):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload='audio_file')
 
 	import qshot.programs.dragon.cuts as cuts
 	cutlist = cuts.get_cutlist(projectname, seqname, shots)
+	skipped = []
+	created = []
 
-	for cut in cutlist:
+	for i, cut in enumerate(cutlist):
 		shot = cut['shot']	
+		x,y = get_audio(shot, 'Vo')
+		if opendir and i==0:
+			Path(y).parent.startfile()
+
 		cut['audio_shotfiles'] = []
 		for x in ('Vo','VoMu'):	
 			cut['audio_seq'], cut['audio_shot'] = get_audio(shot, x)
@@ -277,17 +281,29 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 					shot.audio = '%s/%s' % (cut['path_root'], cut['path_base'])
 					shot.audio_offset = 0
 					Shot.commit()
+					created.append(result)
+			else:
+				skipped.append(result)
+		if callback:
+			callback(i, len(cutlist), y)
 
-	try:
-		_print_table(cutlist)
-	except Exception as err:
-		print '_print_table failed (none-critical):', err
+	message = []
+	if created:	
+		message.append('Created %i files.' % len(created))
+	if skipped:
+		message.append('Skipped %i files that already exist.' % len(skipped))
 
-	return cutlist
+##	try:
+##		_print_table(cutlist)
+##	except Exception as err:
+##		print '_print_table failed (none-critical):', err
 
-export_audio = main
-
+	return {'cutlist': cutlist,
+	        'created': created,
+	        'skipped': skipped,
+	        'message': '\n'.join(message)}
 
 
 if __name__=='__main__':
+	#qshot.attach_rollbar()
 	main('hakkebakke', 'q006.0', skip_existing=False, overwrite=True)

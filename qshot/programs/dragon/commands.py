@@ -12,7 +12,7 @@ del(imp, startup)
 
 from qshot import Path
 import qshot.config as CONFIG
-import qshot.programs.dragon.solan_audio as aud
+import qshot.programs.dragon.export_audio as aud
 import qshot.programs.dragon.create_take as crt
 import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
@@ -35,7 +35,7 @@ def create_xsheets(projectname, seqname, callback=None,
                    return_created_xsheets = False):
 	"""
 	Qshot creates a single Dragon project with one take for each shot, in which
-	some poor schmuck can write the x-sheet info and english translation of the
+	someone can write the x-sheet info and english translation of the
 	dialogue.
 
 	Later, when the actual animation takes are created for the shot in question,
@@ -75,11 +75,6 @@ def create_xsheets(projectname, seqname, callback=None,
 	created = []
 	for cut in cutlist:
 		paths = take_paths.get_paths(projectname, seqname, **cut)
-		if projectname=='solan_temp':
-			cut['audio_shot'] = cut['shot'].audio
-			paths['xsheet'] = paths['xsheet'].replace(
-			                            'C:/qvisten/solan_temp/',
-			                            'C:/QVISTEN/solan2/editorial/solan_temp_qshot_project/')
 		xml = crt.create_xsheets(xsheet_path = paths['xsheet'],
 		                         overwrite = overwrite,
 		                         callback = callback,
@@ -126,46 +121,32 @@ def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
 ##	return command
 
 
-def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
-	missing = []
-	if not shots:
-		from qshot.sql.model import Shot
-		shots = Shot.find(Shot.projectname==projectname,
-		                  Shot.seqname==seqname,
-		                  joinedload=['tasks'])
-	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
-	for cut in cutlist:
-		if not Path(cut['audio_shot']).exists():
-			missing.append(cut['audio_shot'])
-	return missing
-
-
-def export_audio(projectname, seqname,
-                 overwrite=False, skip_existing=False,
-                 callback=None):
-
-	aud.main(projectname, seqname,
-	         overwrite=overwrite,
-	         skip_existing=skip_existing,
-	         callback=callback)
+##def export_audio(projectname, seqname,
+##                 overwrite=False, skip_existing=False,
+##                 callback=None):
+##
+##	aud.main(projectname, seqname,
+##	         overwrite=overwrite,
+##	         skip_existing=skip_existing,
+##	         callback=callback)
 ##if __name__=='__main__':
 ##	create_xsheets('solan_temp', 'q001.0', overwrite=False)
 
 
-def _export_audio_command(projectname, seqname, callback=None, bat=False):
-	'''Build a commandline string to call ``export_audio``'''
-	dragondir = Path(__file__).parent
-
-	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
-	    .format(pyfile=dragondir+'/commands.py',
-	            projectname='solan2',
-	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-	            seqname=seqname)
-	print command
-	if bat:
-		bat = Path().tempfile(suffix='.bat').write(command)
-		bat.startfile()
-	return command
+##def _export_audio_command(projectname, seqname, callback=None, bat=False):
+##	'''Build a commandline string to call ``export_audio``'''
+##	dragondir = Path(__file__).parent
+##
+##	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
+##	    .format(pyfile=dragondir+'/commands.py',
+##	            projectname='solan2',
+##	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+##	            seqname=seqname)
+##	print command
+##	if bat:
+##		bat = Path().tempfile(suffix='.bat').write(command)
+##		bat.startfile()
+##	return command
 
 
 def extract_args_from_shot(shot):
@@ -193,21 +174,6 @@ def extract_args_from_shot(shot):
 ##		if light_task:
 ##			ARGS['lighting_camera'] = light_task[0]['usernames']
 	return ARGS
-
-
-def export_audio_exception_message(widget, x):
-	from qshot.qt import QtGui
-	if isinstance(x, (OSError, WindowsError)):
-		message = unicode(x)
-	else:
-		message = repr(x)
-
-
-	from qshot.lib.error_handling import stacktrace
-	stack = stacktrace(x)
-
-	import qshot.programs.dragon.create_take_gui as crui
-	crui.AngryBobby(widget, 'Fail fail fail', message, more_text='\n'.join(stack))
 
 
 class FinishShoot(object):

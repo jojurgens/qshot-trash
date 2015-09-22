@@ -351,8 +351,7 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 """
 
 def create_audio(projectname, seqname):
-	import qshot.programs.dragon.solan_audio as aud
-	reload(aud)
+	import qshot.programs.dragon.export_audio as aud
 	aud.main(projectname, seqname)
 
 """

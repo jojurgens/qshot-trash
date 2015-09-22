@@ -182,7 +182,7 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname)
 	cutlist = []
-	# 2.3.7
+
 	no_framenums = []
 	for s in shots:
 		if s.edit_in is None or s.edit_out is None:
@@ -198,16 +198,6 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 		if not project_root:
 			# what the fuckbang. investigate later
 			project_root = s.project.rootdir
-		edit_in, edit_out = s.edit_in, s.edit_out # 2.3.7
-
-# 2015-03-11
-# no no no, solan_temp hack. Im sure this will fail
-##		if s.tagstr and 'Edit-03' in s.tagstr:
-##			line = 0
-##			#if s.tagstr.startswith
-##			edit_in = s.description.split('Cut In:')[1].strip().split(' ')[0]
-##			edit_out = s.description.split('Cut Out:')[1].strip().split(' ')[0]
-##			edit_in, edit_out = map(int,[edit_in,edit_out])
 
 		cut = get_frameshit(s.projectname,
 		                    s.seqname,
@@ -220,6 +210,12 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();
 		# we want that to be completely independent of database
 		cut['shot'] = s
+
+		# Figure out the audio - this was changed for Hakkebakke
+		if projectname != 'solan2':
+			cut['audio_seq'] = ''
+			cut['audio_shot'] = ''
+
 		cutlist.append(cut)
 	return cutlist
 
