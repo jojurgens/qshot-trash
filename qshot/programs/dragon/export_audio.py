@@ -167,8 +167,10 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 		                      offset_seconds = cut['offset_sec'],
 		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
 		audiofile.add_to_session()
-	audiofile.data = data                           
+	audiofile.data = data        
+                   
 	data['audiofile_record'] = audio_name
+	data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
 	shot.audio = data['audio_shot']
 	shot.audio_offset = data['head']
@@ -180,11 +182,10 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	                    name = name,
 	                    project_id = shot.project_id,
 	                    projectname = shot.projectname,
-	                    group = shot.id,
-	                    text = ('Exported audio for {0}/{1}\nFrom: {2}\nTo: {3}' \
-	                            .format(shot.projectname, 
-	                                    shot.code, 
-	                                    cut['audio_seq'], 
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    text = ('From: {0}\nTo: {1}' \
+	                            .format(cut['audio_seq'], 
 	                                    cut['audio_shot'])),
 	                    data = data)	
 	activity.add_to_session()

@@ -107,7 +107,9 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	    # Shot instance
 	    '_shot':         str(shot),
 	    '_get_audio':    str(get_audio),
-	    'is_first/last': '%s/%s' % (is_first, is_last),
+	    'is_first':      is_first,
+	    'is_last':       is_last,
+
 	    'shot':          shot, # hngggghhh - export_audio needs this
 
 	    # shot.code
@@ -189,6 +191,8 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload=['sequence'])
+	#&*(^^&^)@&(
+	shots = sorted(shots, key=lambda x: x.code)
 	cutlist = []
 
 	no_framenums = []

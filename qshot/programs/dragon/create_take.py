@@ -28,6 +28,7 @@ Name               Type     Default    Help
 """
 
 import os
+import qshot
 from qshot import Path
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.xml_template as xml_template
@@ -503,6 +504,7 @@ def create_xsheets(xsheet_path,
                    #overwrite=False,
                    backup = False,
                    callback=None,
+                   shot = None,
                    **swallow):
 	if length_audio:
 		length_audio_ms = int((length_audio / float(fps)) * 1000000)
@@ -517,6 +519,7 @@ def create_xsheets(xsheet_path,
 
 	# Backup any existing xsheet
 	xsheet_path = Path(xsheet_path)
+	backupfile = ''
 	if xsheet_path.exists():
 		if backup:
 			backupfile = Path(xsheet_path.parent, '_xsheet_backup',
@@ -527,16 +530,53 @@ def create_xsheets(xsheet_path,
 			callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
 
-	text = xml_template.take_xml(endFrame    = take_out,
-	                             clipLength  = length_audio_ms,
-	                             shot_in     = shot_in,
-	                             shot_out    = shot_out,
-	                             soundFile   = audio_shot,
-	                             microsecondOffset = pre_silence_ms)
+	args = {'endFrame'    : take_out,
+	        'clipLength'  : length_audio_ms,
+	        'shot_in'     : shot_in,
+	        'shot_out'    : shot_out,
+	        'soundFile'   : audio_shot,
+	        'microsecondOffset': pre_silence_ms}
+
+	text = xml_template.take_xml(**args)
 	xsheet_path.write(text)
+	args.update({
+	    'backupfile': backupfile,
+	    'xml': text
+	    })
 	if callback:
 		callback('info', 'Created %s' % xsheet_path.parent.name)
+		_create_xsheet_record(shot, xsheet_path, args)
 	return xsheet_path
+
+
+def _create_xsheet_record(shot, xsheet_path, data, commit=True):
+	from qshot.sql.model import Activity
+	shot.xsheet_created = xsheet_path.created().datetime
+
+	lines = []
+	for x in data['xml'].split('\n'):
+		if '<scen:channels' not in x:
+			lines.append(x)
+	data['xml'] = 'u\n'.join(lines)
+
+	name = 'Created Xsheet for %s/%s' % (shot.projectname, shot.code)
+	text = ('<b>shot in/out:</b> {shot_in}/{shot_out}</b> - <b>take out:</b> {endFrame} - <b>length:</b> {clipLength}<br>'
+	        '<b>audio/offset:</b> {soundFile}/{microsecondOffset}').format(**data)
+
+	data['qshot_environment'] = qshot.get_environment(sys_path=False)
+
+	activity = 	Activity(name,
+	                    name = name,
+	                    project_id = shot.project_id,
+	                    projectname = shot.projectname,
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    text = text,
+	                    data = data)	
+	activity.add_to_session()
+	if commit:
+		shot.commit()
+	return activity
 
 
 if __name__=='__main__':
