@@ -136,7 +136,7 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 	paths = get_paths()
 	if not paths['xsheet'].exists():
 		QtGui.QMessageBox.warning(menu, 'Error',
-		                          'Cannot find %s'%path,
+		                          'Cannot find %s'%paths['xsheet'],
 		                          QtGui.QMessageBox.Ok)
 	else:
 		if texteditor:

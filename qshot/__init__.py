@@ -311,7 +311,7 @@ def get_page_module(page_type, projectname, what):
 _get_page_module = get_page_module
 
 
-def get_environment():
+def get_environment(sys_path=True):
 	import sys
 	import qshot.qt
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION
@@ -386,8 +386,9 @@ def get_environment():
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
-	           'SYS.PATH:\n{syspath}'
 	           ).format(**data)
+	if sys_path:
+		message += 'SYS.PATH:\n{syspath}'.format(**data)
 
 	if qshot.qt.QtCore.PYSIDE:
 		message = message % 'PySide'

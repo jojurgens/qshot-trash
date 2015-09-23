@@ -1,6 +1,8 @@
 import os
 import qshot
-from qshot import ResolveError
+
+class ResolveError(Exception):
+	pass
 
 def resolve_path(what, path):
 	"""Helper function that can extract the names of project, asset, sequence

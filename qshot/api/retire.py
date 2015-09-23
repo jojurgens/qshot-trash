@@ -250,8 +250,9 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 	m.Shot.commit()	
 		
 
-if __name__=='__main__':
-	purge_shot(24567)
+##if __name__=='__main__':
+##	for x in [24614, 24615, 24618, 24619, 24620]:
+##		purge_shot(x)
 
 def retire_task(rec, commit=True):
 	rec = resolve_entity('Task', rec)
