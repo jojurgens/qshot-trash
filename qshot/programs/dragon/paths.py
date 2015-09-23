@@ -1,8 +1,10 @@
 """
 The paths module constructs all output paths for files and folders, as well
-as some editorial and comp files. This does not do any database access to look
-of the actual path to a take, so it won't work with takes that have been
-created directly with DragonFrame, rather than QTake. ::
+as some editorial and comp files. 
+
+With the exception of seq_audio and shot_audio, this does not do any database
+access to look for the actual path to a take, so it won't work with takes that
+have been created directly with DragonFrame, rather than QTake. ::
 
    get_paths('hakkebakke',
              seqname = 'q004.0',
@@ -59,7 +61,7 @@ xsheet_root         G:/hakkebakke/footage/q004.0/xsheets
 
 
 """
-
+import time, re
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
 from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
@@ -78,12 +80,40 @@ def get_drive(projectname):
 	else:
 		return GRINI
 
-def get_solan_audio(projectname, seqname, shotname):
-	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
-	       % (projectname, seqname, shotname)
+def get_db_audio(shot, x):
+	root = 'G:/hakkebakke/editorial/sequences/'
+	#AUDIO_SEQ  = root+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
+	AUDIO_SEQ  = shot['sequence']['audio']
+	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
+	AUDIO_SHOT = root+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
+	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
+	audio_version = int(audio_version[2:5])
+	return [AUDIO_SEQ % x,
+	        AUDIO_SHOT % (shot['code'], audio_version, x)]
 
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
 
+class TakePathCache(object):
+	_cached_shots = {}
+	def __init__(self):
+		self.__dict__ = self._cached_shots
+
+	def __getitem__(self, projectname):
+		return self._cached_shots[projectname]
+	___getattr__ = __getitem__
+
+	def __setitem__(self, projectname, value):
+		self._cached_shots[projectname] = value
+
+	def get(self, projectname, shotname):
+		return self._cached_shots.get(projectname, {}).get(shotname)
+
+	def add_shot(self, projectname, shotname, data):
+		self._cached_shots.setdefault(projectname, {})
+		self._cached_shots[projectname][shotname] = data
+
+CACHE = TakePathCache()
+	
 def get_paths(projectname = '',
               seqname = '',
               shotname = '',
@@ -95,8 +125,25 @@ def get_paths(projectname = '',
               hostname = False,
               machine = False,
               moved = False,
+              shot = None,
+              get_audio = False,
               **swallow):
-	DRIVE = get_drive(projectname)
+	cached = CACHE.get(projectname, shotname)
+	if cached and not (get_audio is True and 'audio_seq' not in cached):
+		cached['_cache_accessed'] = cached['_cache_accessed'] + 1
+		return cached
+
+	tm = time.time()
+	if isinstance(swallow.get('audio'), bool):
+		raise TypeError('audio')
+	if get_audio:
+		if not shot:
+			from qshot.sql.model import Shot
+			shot = Shot.find_one(Shot.projectname==projectname,
+				                 Shot.code==shotname,
+				                 joinedload=['sequence'])
+		audio_seq, audio_shot = get_db_audio(shot, '%s')
+                     
 	if hostname and not machine:
 		print 'use machine, not hostname'
 		machine = hostname
@@ -105,19 +152,18 @@ def get_paths(projectname = '',
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
+
 	args = odict()
+	args['_args'] = 'get_audio=%s, shot=%s' % (get_audio, shot)
+	args['_cache_accessed'] = 0
 	for k, v in locals().items():
 		if k not in ('args','swallow','hostname'):
 			args[k] = v
 
 	_orig_names = seqname, shotname
 
-	if not seqname: # 2.3.7
-		# total tits hack
-		#print 'ERROR:', 'seqname not set on shot', shotname
+	if not seqname:
 		seqname = shotname.split('_')[0]
-
-
 
 # qvisten naming convention
 	# - todo: setting for whether to split shotname
@@ -131,7 +177,8 @@ def get_paths(projectname = '',
 		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
 	# qvisten root dir
-	args['project_root']   = DRIVE+'{projectname}'.format(**args)
+	args['drive']          = get_drive(projectname)
+	args['project_root']   = '{drive}{projectname}'.format(**args)
 
 # qvisten pipeline specific
 # seq/shot
@@ -150,8 +197,11 @@ def get_paths(projectname = '',
 	args['editorial_root'] = '{project_root}/editorial'.format(**args)
 	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
 	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
-	args['audio_seq']      = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
+	if get_audio:
+		args['audio_seq']  = audio_seq
+		args['audio_shot'] = audio_shot
+##	args['default_audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
+##	args['default_audio_shot'] = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder root
@@ -213,26 +263,29 @@ def get_paths(projectname = '',
 		del(args[k])
 
 	if dragon_only:
-		for k in [
-		    'audio_dir',
-		    'audio_seq',
-		    'audio_shot',
-		    'comp_dir',
-		    'editorial_dir',
-		    'editorial_root',
-		    'exposure_num',
-		    'footage_dir',
-		    'output_comp',
-		    'output_comp_root',
-		    'plate_root',
-		    'project_root',
-		    'projectname',
-		    'root',
-		    'scene_name',
-		    'seq_dir',
-		    'seqname',
-		    'shot_dir',]:
-			del(args[k])
+		print 'deprecated argument: dragon_only'
+##		for k in [
+##		    'audio_dir',
+##		    'audio_seq',
+##		    'audio_shot',
+##		    'comp_dir',
+##		    'editorial_dir',
+##		    'editorial_root',
+##		    'exposure_num',
+##		    'footage_dir',
+##		    'output_comp',
+##		    'output_comp_root',
+##		    'plate_root',
+##		    'project_root',
+##		    'projectname',
+##		    'root',
+##		    'scene_name',
+##		    'seq_dir',
+##		    'seqname',
+##		    'shot_dir',]:
+##			del(args[k])
+	#print 'GET TAKE PATHS', round(time.time()-tm, 3)
+	CACHE.add_shot(projectname, shotname, args)
 	return args
 
 # fixme: resolves takenum wrong

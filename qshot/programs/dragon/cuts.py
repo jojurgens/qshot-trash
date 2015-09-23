@@ -1,3 +1,4 @@
+import qshot
 from qshot import Path
 from qshot.programs.dragon.config import HEAD, TAIL, OFFSET, FPS
 import qshot.programs.dragon.paths as drpaths
@@ -73,7 +74,8 @@ HELP = {
 def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
                   projectdir = '',
                   head=HEAD, tail=TAIL, fps=FPS, offset=OFFSET,
-                  is_first=False, is_last=False):
+                  is_first=False, is_last=False,
+                  shot = None, get_audio=False):
 	# todo: seq_in, seq_out are same as edit_in, edit_out
 	pre_silence = 0
 	post_silence = 0
@@ -97,12 +99,16 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	take_out   = shot_out + tail + post_silence
 	assert take_out == take_out_A
 
-	paths = drpaths.get_paths(projectname, seqname, shotname)
+	paths = drpaths.get_paths(projectname, seqname, shotname, 
+	                          get_audio=get_audio, shot=shot)
 
 
 	data = {
 	    # Shot instance
-	    #'shot':         shot.extract(),
+	    '_shot':         str(shot),
+	    '_get_audio':    str(get_audio),
+	    'is_first/last': '%s/%s' % (is_first, is_last),
+	    'shot':          shot, # hngggghhh - export_audio needs this
 
 	    # shot.code
 	    'shotname':       shotname,
@@ -144,17 +150,18 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 		'offset_sec':     float(seq_in - head) / -fps,
 		'offset_sec_str': "%.3f" % (float(seq_in - head) / -fps),
 
-	    'audio_seq':      paths['audio_seq'],#.replace('.wav','-44khz-mono.wav'),
+	    #'audio_seq':      paths['audio_seq'],#.replace('.wav','-44khz-mono.wav'),
 	    'path_root':      projectdir,
-	    'path_base':      paths['audio_shot'].replace(projectdir+'/',''),
+	    #'path_base':      paths['audio_shot'].replace(projectdir+'/',''),
 
 	    #'projectname': projectname,
 	    #'seqname':  seqname
 	}
-
-	#data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
-	data['audio_shot']      = Path(paths['audio_shot'])
-	data['audio_shot_name'] = data['audio_shot'].name
+	if 'audio_seq' in paths:
+		#data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
+		data['audio_seq']      = Path(paths['audio_seq'])
+		data['audio_shot']      = Path(paths['audio_shot'])
+		data['audio_shot_name'] = data['audio_shot'].name
 	data['length_take']     = data['take_out'] - data['take_in'] + 1
 	data['length_audio']    = data['length_take'] - pre_silence - post_silence
 
@@ -180,7 +187,8 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 	from qshot.sql.model import Shot
 	# use resolve here
 	shots = shots or Shot.find(Shot.projectname==projectname,
-	                           Shot.seqname==seqname)
+	                           Shot.seqname==seqname,
+	                           joinedload=['sequence'])
 	cutlist = []
 
 	no_framenums = []
@@ -200,7 +208,7 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 
 		# If this is the FIRST shot in a sequence, you won't get any head, 
 		# UNLESS the fucker is a split seq. This is so hacky it hurts
-		is_first = i == 0 and s.sequence.seq_grouping not in ('first','middle')
+		is_first = i == 0 and s.sequence.seq_grouping not in ('middle','last')
 		is_last = (i==len(shots)-1) and s.sequence.seq_grouping not in ('first', 'middle')
 		cut = get_frameshit(s.projectname,
 		                    s.seqname,
@@ -209,27 +217,20 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 		                    s.edit_out,
 		                    project_root,
 		                    is_first = is_first,
-		                    is_last = is_last)
-		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();
-		# we want that to be completely independent of database
-		cut['shot'] = s
-
-		# Figure out the audio - this was changed for Hakkebakke
-		if projectname != 'solan2':
-			cut['audio_seq'] = ''
-			cut['audio_shot'] = ''
-
+		                    is_last = is_last,
+		                    shot = s,
+		                    get_audio = True)
 		cutlist.append(cut)
 	return cutlist
 
+@qshot.catch_errors
 def print_table(cutlist, print_=True):
 	import qshot.lib.prettytable
 	headers = ('shotname,seq_in,seq_out,'
 	           'take_in,pre_silence,head,shot_in,'
 	           'shot_out,tail,post_silence,take_out,'
 	           'length_shot,length_take,length_audio,'
-	           'seq_audio_in,seq_audio_out,offset_sec,'
-	           'audio_shot_name').split(',')
+	           'seq_audio_in,seq_audio_out,offset_sec').split(',')
 	table = qshot.lib.prettytable.PrettyTable(headers)
 	for h in headers:
 		table.align[h] = 'r'

@@ -52,20 +52,10 @@ ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'
 RVIO   = env.get_rv(rvio_hw=True)
 import subprocess
 from qshot.lib.edl import f2t
+import qshot.projectpaths.resolve_path as rsp
 
 TEST_RUN = False
 
-
-def get_audio(shot, x):
-	root = 'G:/hakkebakke/editorial/sequences/'
-	#AUDIO_SEQ  = root+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
-	AUDIO_SEQ  = shot.sequence.audio
-	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
-	AUDIO_SHOT = root+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
-	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
-	audio_version = int(audio_version[2:5])
-	return [AUDIO_SEQ % x,
-	        AUDIO_SHOT % (shot['code'], audio_version, x)]
 
 def export_shot_audio(audio_seq='', audio_shot='', 
                       start=0, length_audio=-1, offset_sec=-1, fps=-1,
@@ -244,8 +234,9 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 		                  joinedload=['tasks'])
 	cutlist = drcuts.get_cutlist(projectname, seqname, shots=shots)
 	for cut in cutlist:
-		if not Path(cut['audio_shot']).exists():
-			missing.append(cut['audio_shot'])
+		audio = drpaths.get_db_audio(cut['shot'], 'Vo')
+		if not Path(audio[1]).exists():
+			missing.append(audio[1])
 	return missing
 
 
@@ -261,14 +252,14 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 
 	for i, cut in enumerate(cutlist):
 		shot = cut['shot']	
-		x,y = get_audio(shot, 'Vo')
+		x,y = drpaths.get_db_audio(shot, 'Vo')
 		if opendir and i==0:
 			Path(y).parent.mkdir()
 			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
 		for x in ('Vo','VoMu'):	
-			cut['audio_seq'], cut['audio_shot'] = get_audio(shot, x)
+			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
 	
 			result = export_shot_audio(overwrite=overwrite,
 			                           skip_existing=skip_existing,
@@ -279,11 +270,14 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 
 				if not TEST_RUN:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
-					audio_seq, audio_shot = get_audio(shot, '[Vo|VoMu]')
+					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
 		
 					_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
-					shot.audio = '%s/%s' % (cut['path_root'], cut['path_base'])
-					shot.audio_offset = 0
+
+					# set audio info on shot record
+					shot.audio = rsp.split_project(audio_shot)
+					shot.audio_offset = [0, 10][cut['is_first']]
+
 					Shot.commit()
 					created.append(result)
 			else:
