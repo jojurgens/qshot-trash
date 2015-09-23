@@ -152,7 +152,8 @@ def svineri_sto_paa_ski(page, widget, view, rows):
 
 	text.append('-'*100)
 
-	cuts = drcuts.get_cutlist(shot['projectname'], shot['seqname'])#, [x.sourcedata for x in rows])
+	cuts = drcuts.get_cutlist(shot['projectname'],
+	                          shot['seqname'])#, [x.sourcedata for x in rows])
 	cuts = dict((x['shotname'],x) for x in cuts)
 	cut = cuts[shot['code']]
 

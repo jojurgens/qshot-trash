@@ -365,7 +365,7 @@ class Base(object):
 		# this is just a shitload of trouble. Should be argument to query
 		if args:
 			args # breakpoint 2015-09-02
-		if kwargs:
+		if kwargs and kwargs.keys()!=['joinedload']:
 			kwargs # breakpoint 2015-09-02
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")

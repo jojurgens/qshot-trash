@@ -89,8 +89,11 @@ class ToolBar(tb3.ToolBar):
 		paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
 		if seq_audio and seq_audio.parent.exists():
 			seq_audio.parent.startfile()
-		if paths['audio_dir'].exists():
-			paths['audio_dir'].startfile()
+
+		audio_shot_dir = paths['audio_dir'] / 'shots'	
+		if paths['audio_dir'] != seq_audio.parent\
+		   and audio_shot_dir.exists():
+				audio_shot_path.startfile()
 
 	def _open_xsheets_dir(self, *x):
 		paths = take_paths.get_paths('hakkebakke', self.SEQNAME)

@@ -1141,9 +1141,9 @@ class ShotCardTab(EntityTab):
 		import qshot.programs.dragon.shotcards.shotcard as shotcard_solan
 		import qshot.programs.dragon.shotcards2.shotcard as shotcard_hakke
 
-		if 'qshot-dev' in __file__:
-			print 'reload shotcard'
-			reload(shotcard_hakke)
+##		if 'qshot-dev' in __file__:
+##			print 'reload shotcard'
+##			reload(shotcard_hakke)
 
 		if data[0]['projectname'] == 'solan2':
 			shotcard = shotcard_solan
