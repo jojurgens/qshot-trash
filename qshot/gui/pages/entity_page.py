@@ -509,6 +509,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		   and self.page_type=='Shot':
 			SCRATCH.addDragonframeTab(self, TAB)
 
+		if self.projectname in ('solan2','hakkebakke')\
+		   and self.page_type=='Shot':
+			SCRATCH.addDragonframeTab(self, TAB)
+
+		if self.projectname in ('solan2','knutsen','odd', 'hakkebakke')\
+		   and self.page_type=='Shot':
+			SCRATCH.addHistoryTab(self, TAB)
+
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
 			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
@@ -984,7 +992,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def hasMainTabs(self):
 		return self.page_type=='Shot'\
 			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','hakkebakke')
+		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')

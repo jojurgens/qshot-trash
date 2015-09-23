@@ -1101,10 +1101,12 @@ class Form(_FormBase):
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
-		                                     self.DADDY, minimumWidth=200,
+		                                     'Shot',
+		                                     minimumWidth=200,
 		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  self.DADDY, minimumWidth=70,
+		                                  'Shot', 
+		                                  minimumWidth=70,
 		                                  caller=caller)
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(

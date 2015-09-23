@@ -5,8 +5,10 @@ import qshot.sql.helpers as sqh
 def getPageConfig(projectname, refresh=False):
 	if 'solan' in projectname:
 		import qshot.gui.pages.details_config_solan2 as pageConfig
-	else:
+	elif 'hakke' in projectname:
 		import qshot.gui.pages.details_config_hakke as pageConfig
+	else:
+		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
 		reload(pageConfig)
 	return pageConfig

@@ -135,58 +135,135 @@ class DragonTab(QtGui.QWidget):
 			butt.clicked.connect(addTabCallback)
 			lay.addWidget(butt)
 
-def svineri_sto_paa_ski(page, widget, view, rows):
-	if not widget.isVisible():
-		return
-	#print page, widget, view, rows
-	import qshot.programs.dragon.paths as drpaths
-	import qshot.programs.dragon.cuts as drcuts
+##	def parentPageSelectionChanged(self, view, rows):
+##		#import qshot.gui.pages.entity_page_SCRATCH as bab
+##		#reload(bab)
+##		self.load(view, rows)
 
-	shot = rows[0].sourcedata
-	paths = drpaths.get_paths(**rows[0].sourcedata)
-	text = []
+	def load(self, view, rows):
+		if not self.isVisible():
+			return
+		#print page, widget, view, rows
+		import qshot.programs.dragon.paths as drpaths
+		import qshot.programs.dragon.cuts as drcuts
+	
+		shot = rows[0].sourcedata
+		paths = drpaths.get_paths(**rows[0].sourcedata)
+		text = []
+	
+		for k in sorted(paths.keys()):
+			v = paths[k]
+			text.append(k.ljust(20)+str(v))
+	
+		text.append('-'*100)
+	
+		cuts = drcuts.get_cutlist(shot['projectname'],
+	                              shot['seqname'])#, [x.sourcedata for x in rows])
+		cuts = dict((x['shotname'],x) for x in cuts)
+		cut = cuts[shot['code']]
+	
+		for k in sorted(cut.keys()):
+			if k == 'calculations':
+				continue
+			v = cut[k]
+			text.append(k.ljust(20)+str(v))
+		text.append('-'*100)
+		text.append('Calculations')
+	
+		for k in sorted(cut['calculations'].keys()):
+			v = cut['calculations'][k]
+			text.append('   '+k.ljust(20)+str(v))
+	
+		scr = self.textEdit.verticalScrollBar()
+		scrollValue = scr.value()
+		self.textEdit.setPlainText('\n'.join(text))
+		scr.setValue(scrollValue)
 
-	for k in sorted(paths.keys()):
-		v = paths[k]
-		text.append(k.ljust(20)+str(v))
-
-	text.append('-'*100)
-
-	cuts = drcuts.get_cutlist(shot['projectname'],
-	                          shot['seqname'])#, [x.sourcedata for x in rows])
-	cuts = dict((x['shotname'],x) for x in cuts)
-	cut = cuts[shot['code']]
-
-	for k in sorted(cut.keys()):
-		if k == 'calculations':
-			continue
-		v = cut[k]
-		text.append(k.ljust(20)+str(v))
-	text.append('-'*100)
-	text.append('Calculations')
-
-	for k in sorted(cut['calculations'].keys()):
-		v = cut['calculations'][k]
-		text.append('   '+k.ljust(20)+str(v))
-
-	scr = widget.textEdit.verticalScrollBar()
-	scrollValue = scr.value()
-	widget.textEdit.setPlainText('\n'.join(text))
-	scr.setValue(scrollValue)
 
 def addDragonframeTab(page, TAB):
-	def selectionCallback(page, widget, view, rows):
-		import qshot.gui.pages.entity_page_SCRATCH as bab
-		reload(bab)
-		bab.svineri_sto_paa_ski(page, widget, view, rows)
-
-	def addTab(slef):
+	def addTab(*x):
 		widget = DragonTab(TAB, addTab)
 		TAB.addTab(widget,
 			       qicons.apps.dragon_head16.QIcon, 'Dr Info')
+	
 		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-		    lambda v, rws: selectionCallback(page, widget, v, rws))
+			lambda view, rows: widget.load(view, rows))
 		return widget
+	addTab()
 
-	widget = addTab(page)
-	widget
+
+
+
+class HistoryTab(QtGui.QWidget):
+	def __init__(self, parent, addTabCallback):
+		super(HistoryTab, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+
+		self.textEdit = QtGui.QPlainTextEdit(self)
+		#self.textEdit.setStyleSheet('font: 9pt "courier";')
+		self.textEdit.setWordWrapMode(False)
+
+		lab = QtGui.QLabel('DragonFrame Paths Preview')
+		lab.setStyleSheet('font-size:14px;font-weight:bold')
+		lay.addWidget(lab)
+		lay.addWidget(self.textEdit)
+		if addTabCallback:
+			butt = QtGui.QPushButton('Duplicate tab')
+			butt.clicked.connect(addTabCallback)
+			lay.addWidget(butt)
+
+##	def parentPageSelectionChanged(self, view, rows):
+##		#import qshot.gui.pages.entity_page_SCRATCH as bab
+##		#reload(bab)
+##		self.load(view, rows)
+
+	def load(self, view, rows):
+		if not self.isVisible():
+			return
+		#print page, widget, view, rows
+		import qshot.programs.dragon.paths as drpaths
+		import qshot.programs.dragon.cuts as drcuts
+	
+		shot = rows[0].sourcedata
+		paths = drpaths.get_paths(**rows[0].sourcedata)
+		text = []
+	
+		for k in sorted(paths.keys()):
+			v = paths[k]
+			text.append(k.ljust(20)+str(v))
+	
+		text.append('-'*100)
+	
+		cuts = drcuts.get_cutlist(shot['projectname'],
+	                              shot['seqname'])#, [x.sourcedata for x in rows])
+		cuts = dict((x['shotname'],x) for x in cuts)
+		cut = cuts[shot['code']]
+	
+		for k in sorted(cut.keys()):
+			if k == 'calculations':
+				continue
+			v = cut[k]
+			text.append(k.ljust(20)+str(v))
+		text.append('-'*100)
+		text.append('Calculations')
+	
+		for k in sorted(cut['calculations'].keys()):
+			v = cut['calculations'][k]
+			text.append('   '+k.ljust(20)+str(v))
+	
+		scr = self.textEdit.verticalScrollBar()
+		scrollValue = scr.value()
+		self.textEdit.setPlainText('\n'.join(text))
+		scr.setValue(scrollValue)
+
+
+def addHistoryTab(page, TAB):
+	def addTab(*x):
+		widget = HistoryTab(TAB, addTab)
+		TAB.addTab(widget,
+			       qicons.icons.history.QIcon, 'History')
+
+		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+		    lambda view, rows: widget.load(view, rows))
+		return widget
+	addTab()
