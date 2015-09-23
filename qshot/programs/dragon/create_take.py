@@ -422,63 +422,63 @@ def create_xsheets(projectname='', seqname='', shotname='',
 	return Path(paths['xsheet'])
 """
 
-def create_xsheets(xsheet_path=None,
-                   is_xsheet = False,
-                   #layer = '',
-                   #takenum = 1,
-                   #exposure_num = 1,
-
-                   #include_audio = None,
-                   #copy_xsheet = None,
-                   audio_shot = '',
-                   length_audio = 0,
-                   pre_silence = 0,
-                   #shot_audio_in = 0,
-                   #shot_audio_out = -1,
-
-                   #take_in = 1,
-                   shot_in = -1,
-                   shot_out = -1,
-                   #tail = dconfig.TAIL,
-                   #post_silence = 0,
-                   take_out = -1,
-                   fps = 24,
-                   #paths = None,
-                   overwrite=False,
-                   backup= False,
-                   callback=None,
-                   **swallow):
-
-	if not Path(audio_shot).exists():
-		#if callback:
-		#	return error_callback('Audio file missing: %s' % Path(audio_shot).name)
-		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
-
-	return write_take_xml(**locals())
-##	length_audio_ms = int((length_audio / float(fps)) * 1000000)
-##	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+##def create_xsheets(xsheet_path=None,
+##                   is_xsheet = False,
+##                   #layer = '',
+##                   #takenum = 1,
+##                   #exposure_num = 1,
 ##
-##	xml = Path(xsheet_takedir, 'take.xml')
-##	if not overwrite and xml.exists():
-##		if error_callback:
-##			return error_callback('Error: %s already exists' % xml.parent.name)
-##		raise OSError('%s already exists' % xml.parent.name)
+##                   #include_audio = None,
+##                   #copy_xsheet = None,
+##                   audio_shot = '',
+##                   length_audio = 0,
+##                   pre_silence = 0,
+##                   #shot_audio_in = 0,
+##                   #shot_audio_out = -1,
 ##
-##	text = xml_template.take_xml(endFrame    = take_out,
-##	                    clipLength  = length_audio_ms,
-##	                    shot_in     = shot_in,
-##	                    shot_out    = shot_out,
-##	                    soundFile   = audio_shot,
-##	                    microsecondOffset = pre_silence_ms)
-##	xml.write(text)
-##	return xml
+##                   #take_in = 1,
+##                   shot_in = -1,
+##                   shot_out = -1,
+##                   #tail = dconfig.TAIL,
+##                   #post_silence = 0,
+##                   take_out = -1,
+##                   fps = 24,
+##                   #paths = None,
+##                   overwrite=False,
+##                   backup= False,
+##                   callback=None,
+##                   **swallow):
+##
+##	if not Path(audio_shot).exists():
+##		#if callback:
+##		#	return error_callback('Audio file missing: %s' % Path(audio_shot).name)
+##		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
+##
+##	return write_take_xml(**locals())
+####	length_audio_ms = int((length_audio / float(fps)) * 1000000)
+####	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+####
+####	xml = Path(xsheet_takedir, 'take.xml')
+####	if not overwrite and xml.exists():
+####		if error_callback:
+####			return error_callback('Error: %s already exists' % xml.parent.name)
+####		raise OSError('%s already exists' % xml.parent.name)
+####
+####	text = xml_template.take_xml(endFrame    = take_out,
+####	                    clipLength  = length_audio_ms,
+####	                    shot_in     = shot_in,
+####	                    shot_out    = shot_out,
+####	                    soundFile   = audio_shot,
+####	                    microsecondOffset = pre_silence_ms)
+####	xml.write(text)
+####	return xml
+
+##
+##def create_xsheet_tasks(shots):
+##	shots
 
 
-def create_xsheet_tasks(shots):
-	shots
-
-
-def write_take_xml(xsheet_path,
+def create_xsheets(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
                    #takenum = 1,
@@ -511,7 +511,11 @@ def write_take_xml(xsheet_path,
 		length_audio_ms = 0
 		pre_silence_ms = 0
 
-	# 2.3.7 - make xsheet backup
+	# cheap butt hack for audio
+	if '%s' in audio_shot:
+		audio_shot = audio_shot % 'Vo'
+
+	# Backup any existing xsheet
 	xsheet_path = Path(xsheet_path)
 	if xsheet_path.exists():
 		if backup:
@@ -520,11 +524,9 @@ def write_take_xml(xsheet_path,
 			if not backupfile.exists():
 				xsheet_path.rename(backupfile)
 		elif callback:
-			callback('warning', 'Already exists: %s' % xsheet_path.parent.name)
+			callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
-	# /2.3.7
-	
-	#reload(xsheet_path_template)
+
 	text = xml_template.take_xml(endFrame    = take_out,
 	                             clipLength  = length_audio_ms,
 	                             shot_in     = shot_in,

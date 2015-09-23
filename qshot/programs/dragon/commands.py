@@ -13,7 +13,7 @@ del(imp, startup)
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.programs.dragon.export_audio as aud
-import qshot.programs.dragon.create_take as crt
+import qshot.programs.dragon.create_take as create_take
 import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
 from qshot.sql.model import Shot
@@ -58,28 +58,32 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	"""
 	from qshot.sql.model import Shot
-	query = Shot.query(joinedload=['tasks']).filter(
-	    Shot.projectname==projectname,
-	    Shot.seqname==seqname)
+	query = Shot.query(joinedload=['tasks','sequence'])\
+	            .filter(Shot.projectname==projectname,
+	                    Shot.seqname==seqname)
 	if shotname:
 		query = query.filter(Shot.code==shotname)
 	shots = query.all()
+
 	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
 
 	cuts.print_table(cutlist)
-	if overwrite in ('0','False'):
+	if overwrite in ('0','False'): # huh?
 		overwrite = False
-	if overwrite in ('1','True'):
+	if overwrite in ('1','True'): # huh? huh?
 		overwrite = True
 
 	created = []
 	for cut in cutlist:
-		paths = take_paths.get_paths(projectname, seqname, **cut)
-		xml = crt.create_xsheets(xsheet_path = paths['xsheet'],
-		                         overwrite = overwrite,
-		                         callback = callback,
-		                         backup = backup,
-		                         **cut)
+		paths = take_paths.get_paths(projectname, seqname, 
+		                             get_audio=False,
+		                             **cut)
+
+		xml = create_take.create_xsheets(xsheet_path = paths['xsheet'],
+		                                 overwrite = overwrite,
+		                                 callback = callback,
+		                                 backup = backup,
+		                                 **cut)
 		created.append(xml)
 
 	# set xsheet task to ready (create if it doesnt exist)
@@ -100,25 +104,25 @@ def create_xsheets(projectname, seqname, callback=None,
 		return paths['xsheet']
 		
 
-# 2.3.7
-def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
-	'''Build a commandline string to call ``create_xsheets``'''
-##	dragondir = Path(__file__).parent
-	import qshot.programs.dragon.commands as dommand
-	create_xsheets(projectname, seqname, callback)
-##	#else:
-##		dommand.create_xsheets(projectname, seqname, callback)
-##	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
-##        .format(pyfile=dragondir+'/commands.py',
-##                projectname='solan2',
-##                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-##                seqname=seqname)
-
-##	print command
-##	if bat:
-##		bat = Path().tempfile(suffix='.bat').write(command)
-##		bat.startfile()
-##	return command
+### 2.3.7
+##def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
+##	'''Build a commandline string to call ``create_xsheets``'''
+####	dragondir = Path(__file__).parent
+##	import qshot.programs.dragon.commands as dommand
+##	create_xsheets(projectname, seqname, callback)
+####	#else:
+####		dommand.create_xsheets(projectname, seqname, callback)
+####	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
+####        .format(pyfile=dragondir+'/commands.py',
+####                projectname='solan2',
+####                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+####                seqname=seqname)
+##
+####	print command
+####	if bat:
+####		bat = Path().tempfile(suffix='.bat').write(command)
+####		bat.startfile()
+####	return command
 
 
 ##def export_audio(projectname, seqname,
