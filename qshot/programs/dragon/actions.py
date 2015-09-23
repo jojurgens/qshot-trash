@@ -2,15 +2,40 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
 
-class CreateXsheet(qshot.Command):
-	
+class CreateXsheet(qshot.Command):	
 
 	def main(self, *x):
 		import qshot.programs.dragon.commands as drcommands
-		import qshot.programs.dragon.export_audio as export_audio
 		toolbar = self.parent
+		if self.audio_missing():
+			return
 
-		missing_audio = export_audio.get_missing_audio('hakkebakke', toolbar.SEQNAME)
+		callback_messages = {'info':[],'warn':[],'error':[]}
+		def callback(level, message, **kwargs):
+			callback_messages[level].append(message)
+
+		drcommands.create_xsheets('hakkebakke', toolbar.SEQNAME, callback)
+		#except Exception as err:
+		#	drcommands.export_audio_exception_message(toolbar, err)
+
+		if callback_messages['error']:
+			self.messageBox('error', '\n'.join(callback_messages['error']))
+
+		if callback_messages['warn']:
+			if all([x.startswith('Already exists') for x in callback_messages['warn']]):
+				self.messageBox('warn', 'Skipped %i xsheets that already exist' \
+				                % len(callback_messages['warn']))
+			else:
+				self.messageBox('warn', '\n'.join(callback_messages['warn']))
+
+		if callback_messages['info']:
+			self.messageBox('info',
+			                'Created %i xsheets' % len(callback_messages['info']))
+
+
+	def audio_missing(self):
+		import qshot.programs.dragon.export_audio as export_audio
+		missing_audio = export_audio.get_missing_audio('hakkebakke', self.parent.SEQNAME)
 		if missing_audio:
 			message = 'Missing %i audio file%s' \
 			    % (len(missing_audio), ['','s'][len(missing_audio)>1])
@@ -18,20 +43,10 @@ class CreateXsheet(qshot.Command):
 			if len(missing_audio) < 11:
 				message += ':\n' + '\n'.join(missing_audio)
 			self.messageBox('error', message)
-			return
+			return True
+		return False
 
-		callback_messages = []
-		def callback(level, message, **kwargs):
-			if level != 'error':
-				callback_messages.append(message)
 
-		drcommands._create_xsheets_command('hakkebakke', toolbar.SEQNAME, callback)
-		#except Exception as err:
-		#	drcommands.export_audio_exception_message(toolbar, err)
-
-		if callback_messages:
-			QtGui.QMessageBox.information(toolbar, 'Done', '\n'.join(callback_messages),
-		                                  QtGui.QMessageBox.Ok)
 
 class ExportAudio(qshot.Command):
 
@@ -46,36 +61,23 @@ class ExportAudio(qshot.Command):
 		widget.setCursor(Qt.BusyCursor)
 		callback_messages = []
 
-####		def callback(level, message, **kwargs):
-####			if level != 'error':
-####				callback_messages.append(message)
-##		callback = None
-##		try:
-##			result = export_audio.main(widget.config_page['projectname'],
-##				                       widget.SEQNAME,
-##				                       callback = callback,
-##				                       opendir = True)
-##		except Exception as err:
-##			self.show_traceback(err)
-##			widget.setCursor(Qt.ArrowCursor)
-##			self.raise_exception(err)
-##			
-####		if callback_messages:
-####			QtGui.QMessageBox.information(widget, 'Done', '\n'.join(callback_messages),
-####		                                  QtGui.QMessageBox.Ok)
-##		self.messageBox('info', result['message'])	
-
 		self.progress = QtGui.QProgressDialog('Exporting Audio', 'Yeah!',
 		                                      0, 100, self.parent)
 		self.progress.setWindowModality(QtCore.Qt.WindowModal)
 		self.progress.show()
 		QtGui.QApplication.processEvents()
 
-		self.thread = ExportAudioThread(self.parent)
+		import qshot.programs.dragon.export_audio as export_audio
+
+		self.thread = CommandThread(self.parent,
+		                            func = export_audio.main,
+		                            projectname = widget.config_page['projectname'],
+		                            seqname = widget.SEQNAME)
+
 		self.thread.progress.connect(lambda *x: self.updateProgress(*x))
 		self.thread.done.connect(lambda x: self.done(x))
 		self.thread.start()
-		widget.setCursor(Qt.ArrowCursor)
+
 
 	def updateProgress(self, num, total, message):
 		self.progress.setMaximum(total)
@@ -86,6 +88,7 @@ class ExportAudio(qshot.Command):
 		self.progress.hide()
 		self.progress.deleteLater()
 		self.thread.deleteLater()
+		self.parent.setCursor(Qt.ArrowCursor)
 		self.messageBox('info', result['message'])	
 
 def progress(data, *args):
@@ -100,6 +103,28 @@ def progress(data, *args):
 		widget.setValue(c)
 		yield(v)
 
+
+
+class CommandThread(QtCore.QThread):
+	progress = QtCore.Signal(int, int, str)
+	done = QtCore.Signal(dict)
+
+	def __init__(self, parent, func, **kwargs):
+		super(CommandThread, self).__init__(parent)
+		self._func = func
+		self._kwargs = kwargs
+
+	def run(self):
+		import qshot.programs.dragon.export_audio as export_audio
+		callback = self._kwargs.pop('callback', self.callback) 
+		result = self._func(callback=callback, **self._kwargs)
+		self.done.emit(result)
+
+	def callback(self, num, total, message):
+		self.progress.emit(num, total, message)
+
+
+
 class ExportAudioThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
@@ -108,8 +133,6 @@ class ExportAudioThread(QtCore.QThread):
 ##		super(ExportAudioThread, self).__init__(parent)
 ##		self._args = args
 
-	def callback(self, num, total, message):
-		self.progress.emit(num, total, message)
 
 	def run(self):
 		import qshot.programs.dragon.export_audio as export_audio
