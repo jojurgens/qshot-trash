@@ -238,7 +238,8 @@ def _resolve_things(takedata, vrb, st):
 		code = api_take.get_code(**takedata)
 		# Get take from database. Create it if it doesn't exist.
 		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(project, shot, code, commit=False)
+		TAKE = api_take.create_if(
+		    project, shot, code, commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
 # 2.3.7 - probably not used

@@ -523,8 +523,8 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 	if INCLUDE_DEPRECATED:
-		__path_thumbnail_source  = DEFERRED(sq.Column(sq.String(256),  nullable=True))
-		__path_thumbnail         = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#__path_thumbnail_source  = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#__path_thumbnail         = DEFERRED(sq.Column(sq.String(256),  nullable=True))
 		animatic_2               = DEFERRED(sq.Column(sq.Integer, nullable=True))
 		animatic_3               = DEFERRED(sq.Column(sq.Integer, nullable=True))
 		fps                      = DEFERRED(sq.Column(sq.Integer, nullable=True))
@@ -606,52 +606,52 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_root  = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
 	_thumbnail = sq.Column(sq.VARCHAR(1500))
 
-	sm_passes          = DEFERRED(sq.Column(sq.Unicode(800),  default=u''))
-	sm_notes           = DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
-	sm_anim            = DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
-	sm_set             = DEFERRED(sq.Column(sq.Unicode(512),  default=u''))
-	sm_prop_anim       = DEFERRED(sq.Column(sq.Unicode(256),  default=u''))
-	sm_prop_special    = DEFERRED(sq.Column(sq.Unicode(256),  default=u''))
-	sm_puppet          = DEFERRED(sq.Column(sq.Unicode(256),  default=u''))
-	sm_puppet_count    = DEFERRED(sq.Column(sq.Integer,       default=0)  )
-	sm_rig             = DEFERRED(sq.Column(sq.Unicode(1600), default=u''))
-	sm_camera          = DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
-	sm_moco            = DEFERRED(sq.Column(sq.Unicode(512),  default=u''))
-	sm_vfx             = DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
-	sm_mattepaint      = DEFERRED(sq.Column(sq.Unicode(256),  default=u''))
-	vfx_chromakey      = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_mattepainting  = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_backdrop       = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_setextension   = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_rigremoval     = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_cg             = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_tracking       = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_roto           = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_prep           = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_comp           = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_deflicker      = DEFERRED(sq.Column(sq.Boolean, default=False))
-	vfx_5k             = DEFERRED(sq.Column(sq.Boolean, default=False))
+	sm_passes          = sq.Column(sq.Unicode(800),  default=u'')
+	sm_notes           = sq.Column(sq.Unicode(1000), default=u'')
+	sm_anim            = sq.Column(sq.Unicode(1000), default=u'')
+	sm_set             = sq.Column(sq.Unicode(512),  default=u'')
+	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
+	sm_prop_special    = sq.Column(sq.Unicode(256),  default=u'')
+	sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
+	sm_puppet_count    = sq.Column(sq.Integer,       default=0)  
+	sm_rig             = sq.Column(sq.Unicode(1600), default=u'')
+	sm_camera          = sq.Column(sq.Unicode(1000), default=u'')
+	sm_moco            = sq.Column(sq.Unicode(512),  default=u'')
+	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'')
+	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
+	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
+	vfx_backdrop       = sq.Column(sq.Boolean, default=False)
+	vfx_setextension   = sq.Column(sq.Boolean, default=False)
+	vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
+	vfx_cg             = sq.Column(sq.Boolean, default=False)
+	vfx_tracking       = sq.Column(sq.Boolean, default=False)
+	vfx_roto           = sq.Column(sq.Boolean, default=False)
+	vfx_prep           = sq.Column(sq.Boolean, default=False)
+	vfx_comp           = sq.Column(sq.Boolean, default=False)
+	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
+	vfx_5k             = sq.Column(sq.Boolean, default=False)
 
-	sched_unit         = DEFERRED(sq.Column(sq.Integer))
-	sched_date         = DEFERRED(sq.Column(sq.DateTime))
-	sched_anim         = DEFERRED(sq.Column(sq.String(32), default=''))
-	sched_dop          = DEFERRED(sq.Column(sq.String(32), default=''))
+	sched_unit         = sq.Column(sq.Integer) 
+	sched_date         = sq.Column(sq.DateTime) 
+	sched_anim         = sq.Column(sq.String(32), default='') 
+	sched_dop          = sq.Column(sq.String(32), default='') 
 
-	shoot_started      = DEFERRED(sq.Column(sq.DateTime))
-	shoot_finished     = DEFERRED(sq.Column(sq.DateTime))
-	shoot_week         = DEFERRED(sq.Column(sq.Integer))
-	comp_week          = DEFERRED(sq.Column(sq.Integer))
-	audio_created      = DEFERRED(sq.Column(sq.Date))
-	xsheet_created     = DEFERRED(sq.Column(sq.Date))
-	xsheet_audio_offset= DEFERRED(sq.Column(sq.Integer))
+	shoot_started      = sq.Column(sq.DateTime) 
+	shoot_finished     = sq.Column(sq.DateTime) 
+	shoot_week         = sq.Column(sq.Integer) 
+	comp_week          = sq.Column(sq.Integer) 
+	audio_created      = sq.Column(sq.Date) 
+	xsheet_created     = sq.Column(sq.Date) 
+	xsheet_audio_offset= sq.Column(sq.Integer) 
 
 	dialogue           = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
 	dialogue_english   = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
 
 	if INCLUDE_DEPRECATED:
-		_x_path_thumbnail_source = DEFERRED(sq.Column(sq.String(256),  nullable=True))
-		_x_path_thumbnail  = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
-		_path_thumbnail   = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		#_x_path_thumbnail_source = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#_x_path_thumbnail  = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		#_path_thumbnail   = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
 		_metadata         = DEFERRED(sq.Column(sq.VARCHAR(256), nullable=True, info={'no_events': True}))
 		aspect_ratio      = DEFERRED(sq.Column(sq.Float, nullable=True))
 		comments          = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
@@ -1457,10 +1457,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	ratio      = sq.Column(sq.String(16))
 	khz        = sq.Column(sq.String(16))
 
-	if INCLUDE_DEPRECATED:
-		exists = sq.Column(sq.String(64))
-		date = sq.Column(sq.String(64))
-
 
 	@property
 	def size(self):
@@ -1565,18 +1561,21 @@ class Retired(_b.EntityBase, DeclarativeBase):
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
-	code  = sq.Column(sq.String(2048), nullable=False)
-	name  = sq.Column(sq.String(2048), nullable=False)
+	code  = sq.Column(sq.String(2048), info={'no_events': True})
+	name  = sq.Column(sq.String(2048), info={'no_events': True})
 
-	projectname = sq.Column(sq.String(64), default='')
-	project_id  = sq.Column(sq.Integer, nullable=True)
+	projectname = sq.Column(sq.String(64), default='', info={'no_events': True})
+	project_id  = sq.Column(sq.Integer, info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(16))
-	entity_name = sq.Column(sq.String(16))
-	entity_id   = sq.Column(sq.Integer, nullable=True)
+	entity_type = sq.Column(sq.String(16), info={'no_events': True})
+	entity_code = sq.Column(sq.String(16), info={'no_events': True})
+	entity_id   = sq.Column(sq.Integer, info={'no_events': True})
 
-	shotname    = sq.Column(sq.String(64), default='')
-	shot_id     = sq.Column(sq.Integer, nullable=True)
+	shotname    = sq.Column(sq.String(64), default='', info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer, info={'no_events': True})
+
+	take_code   = sq.Column(sq.String(64), default='', info={'no_events': True})
+	take_id     = sq.Column(sq.Integer, info={'no_events': True})
 
 ##	sequence_code= sq.Column(sq.String(64), default='')
 ##	sequence_id  = sq.Column(sq.Integer, nullable=True)
@@ -1584,12 +1583,12 @@ class Activity(_b.EntityBase, DeclarativeBase):
 ##	version_name= sq.Column(sq.Integer, nullable=True)
 ##	version_id  = sq.Column(sq.Integer, nullable=True)
 
-	group       = sq.Column(sq.String(64))
-	text        = sq.Column(sq.Unicode(6666))
-	data        = sq.Column(sq.PickleType)
+	group       = sq.Column(sq.String(64), info={'no_events': True})
+	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
+	data        = sq.Column(sq.PickleType, info={'no_events': True})
 
-	if INCLUDE_DEPRECATED:
-		description = sq.Column(sq.Unicode(2048))
+##	if INCLUDE_DEPRECATED:
+##		description = sq.Column(sq.Unicode(2048))
 """
 ALTER TABLE `qshot3`.`activity`
 DROP COLUMN `version_id`,

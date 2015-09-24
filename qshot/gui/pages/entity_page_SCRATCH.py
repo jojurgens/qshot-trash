@@ -151,28 +151,31 @@ class DragonTab(QtGui.QWidget):
 		paths = drpaths.get_paths(**rows[0].sourcedata)
 		text = []
 
-		for k in sorted(paths.keys()):
-			v = paths[k]
-			text.append(k.ljust(20)+str(v))
-
-		text.append('-'*100)
-
 		cuts = drcuts.get_cutlist(shot['projectname'],
 	                              shot['seqname'])#, [x.sourcedata for x in rows])
 		cuts = dict((x['shotname'],x) for x in cuts)
 		cut = cuts[shot['code']]
 
+		# cuts
 		for k in sorted(cut.keys()):
 			if k == 'calculations':
 				continue
 			v = cut[k]
 			text.append(k.ljust(20)+str(v))
-		text.append('-'*100)
-		text.append('Calculations')
+##		text.append('-'*100)
+##		text.append('Calculations')
 
-		for k in sorted(cut['calculations'].keys()):
-			v = cut['calculations'][k]
-			text.append('   '+k.ljust(20)+str(v))
+##		# calculations
+##		for k in sorted(cut['calculations'].keys()):
+##			v = cut['calculations'][k]
+##			text.append('   '+k.ljust(20)+str(v))
+
+		# paths
+		text.append('-'*100)
+
+		for k in sorted(paths.keys()):
+			v = paths[k]
+			text.append(k.ljust(20)+str(v))
 
 		scr = self.textEdit.verticalScrollBar()
 		scrollValue = scr.value()
@@ -245,6 +248,7 @@ class HistoryTab(QtGui.QWidget):
 				x['text'] = x['text'].replace('\n','<br>')
 				if x['data']:
 					x['data'] = cPickle.loads(x['data'])
+					x['text'] = x['text'].format(**x['data'])
 			else:
 				x['text'] = ''
 
