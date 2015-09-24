@@ -32,6 +32,9 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
+class CreateTakeError(Exception):
+	pass
+
 SPLASHSCREEN = None
 LOCAL_SHOOT = True # 1.1
 STATUS_REFACTOR = False
@@ -219,7 +222,8 @@ class CreateTakeGui(window2.MainWindow):
 		return paths.get_paths(projectname, seqname, shotname,
 				               self.form.gui.f_layer.currentText(),
 				               self.form.gui.f_takenum.value(),
-				               local_shoot=local_shoot)# 1.0.3
+				               local_shoot = local_shoot,
+		                       get_audio = True)
 
 	# 1.0.3
 	def is_local_shoot(self):
@@ -283,7 +287,7 @@ class CreateTakeGui(window2.MainWindow):
 	def create_take(self, create_db=True, create_files=True):
 		self.__debug('')
 		import qshot.programs.dragon.create_take as create
-		reload(create)
+
 		paths = self.get_paths()
 
 		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
@@ -350,6 +354,9 @@ class CreateTakeGui(window2.MainWindow):
 				new_take = do_create()
 			except Exception as err:
 				self.show_proper_error(err)
+				err.message = err.__class__.__name__ + ': ' + err.message
+				# raise original exception, for proper logging and such
+				raise CreateTakeError, err, sys.exc_info()[2]
 				return
 				# /2.3.7
 
@@ -674,9 +681,10 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
 			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 
-		def daf(*x):
-			self.DADDY.create_take(create_db=True, create_files=True)
-		self.gui.b_create.clicked[bool].connect(daf)
+##		def daf(*x):
+##			self.DADDY.create_take(create_db=True, create_files=True)
+		self.gui.b_create.clicked[bool].connect(
+		    lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
 ##		self.gui.b_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
 
 ##		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
@@ -996,19 +1004,16 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def set_path(self, *x):
 		self.__debug('')
-		def papapapa():
-			# 1.0.3
+		try:
 			paths_local  = self.DADDY.get_paths(local_shoot=True)
 			paths_server = self.DADDY.get_paths(local_shoot=False)
 			self.gui.f_path.setText(paths_local['take_dir'])
 			self.gui.f_path_server.setText(paths_server['take_dir'])
-
-		if CONFIG.IS_DEV:
-			papapapa()
-		else:
-			try:
-				papapapa()
-			except Exception as err:
+		except Exception as err:
+			if 'qshot-dev' in __file__:
+				err.message = err.__class__.__name__ + ': ' + err.message
+				raise CreateTakeError, err, sys.exc_info()[2]
+			else:
 				self.gui.f_path.setText(repr(err))
 
 	# 1.1
