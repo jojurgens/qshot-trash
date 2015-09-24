@@ -640,7 +640,7 @@ class EntityBase(Base):
 	_force_project = False
 
 	# ShotGun id - not in use
-	# sg = sq.Column(sq.Integer, unique=True)
+	#sg = sq.Column(sq.Integer, unique=True)
 
 
 	# TODO: EntityBase.__init__ not touched

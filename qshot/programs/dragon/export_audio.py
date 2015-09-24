@@ -57,7 +57,7 @@ import qshot.projectpaths.resolve_path as rsp
 TEST_RUN = False
 
 
-def export_shot_audio(audio_seq='', audio_shot='', 
+def export_shot_audio(audio_seq='', audio_shot='',
                       start=0, length_audio=-1, offset_sec=-1, fps=-1,
                       skip_existing=True, overwrite=False, callback=None,
                       **swallow):
@@ -74,11 +74,11 @@ def export_shot_audio(audio_seq='', audio_shot='',
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
 	"""
-	
-	ARGS = {'rvio': RVIO, 
-            'fps': fps, 
-            'start': start, 
-            'length_audio': length_audio, 
+
+	ARGS = {'rvio': RVIO,
+            'fps': fps,
+            'start': start,
+            'length_audio': length_audio,
             'offset_sec': offset_sec,
             'audio_seq': audio_seq,
             'audio_shot': audio_shot}
@@ -118,7 +118,7 @@ def export_shot_audio(audio_seq='', audio_shot='',
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
 
-	ARGS['result'] = True	
+	ARGS['result'] = True
 	return ARGS
 
 
@@ -127,8 +127,8 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	audiofile = None
 	path_root = shot.project.path_root
 	path_base = audio_shot.replace(path_root+'/','')
-	audio_name = '%s(%s-%s)' % (Path(audio_shot).name, 
-	                            export_result['start'], 
+	audio_name = '%s(%s-%s)' % (Path(audio_shot).name,
+	                            export_result['start'],
 	                            export_result['length_audio'])
 
 ##	if audiofile:
@@ -156,7 +156,7 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 		audiofile = shot.audio_file
 	else:
 		audiofile = Audiofile(code       = audio_name,
-		                      shot       = shot,		                      
+		                      shot       = shot,
 		                      sourcefile = cut['audio_seq'],
 		                      length     = cut['length_audio'],
 		                      head       = cut['head'],
@@ -167,8 +167,8 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 		                      offset_seconds = cut['offset_sec'],
 		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
 		audiofile.add_to_session()
-	audiofile.data = data        
-                   
+	audiofile.data = data
+
 	data['audiofile_record'] = audio_name
 	data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
@@ -177,17 +177,19 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	audiofile.file_created = Path(data['audio_shotfiles'][-1]).created().datetime
 	shot.audio_created = audiofile.file_created
 
-	name = 'Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name)
-	activity = 	Activity(name,
-	                    name = name,
+
+	name = 'Exported audio'# %s/%s: %s' % (shot.projectname, shot.code, audio_name)
+	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
+	                    'Exported audio',
 	                    project_id = shot.project_id,
 	                    projectname = shot.projectname,
+	                    entity_name = shot.code,
+	                    entity_type = 'Shot',
+	                    entity_id = shot.id,
 	                    shotname = shot.code,
 	                    shot_id = shot.id,
-	                    text = ('From: {0}\nTo: {1}' \
-	                            .format(cut['audio_seq'], 
-	                                    cut['audio_shot'])),
-	                    data = data)	
+	                    text = 'From: {audio_seq}<br>To: {audio_shot}',
+	                    data = data)
 	activity.add_to_session()
 	if commit:
 		Shot.commit()
@@ -252,16 +254,16 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	created = []
 
 	for i, cut in enumerate(cutlist):
-		shot = cut['shot']	
+		shot = cut['shot']
 		x,y = drpaths.get_db_audio(shot, 'Vo')
 		if opendir and i==0:
 			Path(y).parent.mkdir()
 			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
-		for x in ('Vo','VoMu'):	
+		for x in ('Vo','VoMu'):
 			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
-	
+
 			result = export_shot_audio(overwrite=overwrite,
 			                           skip_existing=skip_existing,
 			                           callback=callback,
@@ -272,7 +274,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 				if not TEST_RUN:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
 					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-		
+
 					_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
 
 					# set audio info on shot record
@@ -287,7 +289,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 			callback(i, len(cutlist), y)
 
 	message = []
-	if created:	
+	if created:
 		message.append('Created %i files.' % len(created))
 	if skipped:
 		message.append('Skipped %i files that already exist.' % len(skipped))

@@ -571,8 +571,11 @@ def _create_xsheet_record(shot, xsheet_path, data, commit=True):
 	                    projectname = shot.projectname,
 	                    shotname = shot.code,
 	                    shot_id = shot.id,
+	                    entity_name = shot.code,
+	                    entity_type = 'Shot',
+	                    entity_id = shot.id,
 	                    text = text,
-	                    data = data)	
+	                    data = data)
 	activity.add_to_session()
 	if commit:
 		shot.commit()

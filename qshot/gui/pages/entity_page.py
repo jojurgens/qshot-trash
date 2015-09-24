@@ -509,10 +509,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		   and self.page_type=='Shot':
 			SCRATCH.addDragonframeTab(self, TAB)
 
-		if self.projectname in ('solan2','hakkebakke')\
-		   and self.page_type=='Shot':
-			SCRATCH.addDragonframeTab(self, TAB)
-
 		if self.projectname in ('solan2','knutsen','odd', 'hakkebakke')\
 		   and self.page_type=='Shot':
 			SCRATCH.addHistoryTab(self, TAB)
