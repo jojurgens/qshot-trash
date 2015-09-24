@@ -549,7 +549,8 @@ def create_xsheets(xsheet_path,
 	return xsheet_path
 
 
-def _create_xsheet_record(shot, xsheet_path, data, commit=True):
+def _create_xsheet_record(shot, xsheet_path, data, commit=True):	
+	return
 	from qshot.sql.model import Activity
 	shot.xsheet_created = xsheet_path.created().datetime
 
@@ -560,21 +561,22 @@ def _create_xsheet_record(shot, xsheet_path, data, commit=True):
 	data['xml'] = 'u\n'.join(lines)
 
 	name = 'Created Xsheet for %s/%s' % (shot.projectname, shot.code)
-	text = ('<b>shot in/out:</b> {shot_in}/{shot_out}</b> - <b>take out:</b> {endFrame} - <b>length:</b> {clipLength}<br>'
-	        '<b>audio/offset:</b> {soundFile}/{microsecondOffset}').format(**data)
+	data['xsheet_path'] = xsheet_path
+	text = ('<b>shot in/out:</b> {shot_in}/{shot_out}</b> - <b>take end:</b> {endFrame} - <b>length:</b> {clipLength}<br>'
+	        '{xsheet_path}').format(**data)
 
 	data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
-	activity = 	Activity(name,
-	                    name = name,
+	activity = 	Activity('Created Xsheet for %s/%s/%i' % (shot.projectname, shot.code, shot.id),
+	                    name = 'Created Xsheet',
 	                    project_id = shot.project_id,
 	                    projectname = shot.projectname,
 	                    shotname = shot.code,
 	                    shot_id = shot.id,
-	                    entity_name = shot.code,
+	                    entity_code = shot.code,
 	                    entity_type = 'Shot',
 	                    entity_id = shot.id,
-	                    text = text,
+	                    text = xsheet_path,
 	                    data = data)
 	activity.add_to_session()
 	if commit:

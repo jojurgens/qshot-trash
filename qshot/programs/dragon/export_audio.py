@@ -55,7 +55,7 @@ from qshot.lib.edl import f2t
 import qshot.projectpaths.resolve_path as rsp
 
 TEST_RUN = False
-
+MINIMUM_AUDIO_LENGTH = 30
 
 def export_shot_audio(audio_seq='', audio_shot='',
                       start=0, length_audio=-1, offset_sec=-1, fps=-1,
@@ -74,6 +74,10 @@ def export_shot_audio(audio_seq='', audio_shot='',
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
 	"""
+	# rv has some bug with extracting very short audio	
+	length_audio -= 1
+	if length_audio < MINIMUM_AUDIO_LENGTH:
+		length_audio = MINIMUM_AUDIO_LENGTH
 
 	ARGS = {'rvio': RVIO,
             'fps': fps,
@@ -124,6 +128,12 @@ def export_shot_audio(audio_seq='', audio_shot='',
 
 def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=True):
 	cut.pop('shot', None)
+	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
+		# rv has some bug with extracting very short audio	
+		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
+	else:
+		cut['length_audio'] += 1
+		
 	audiofile = None
 	path_root = shot.project.path_root
 	path_base = audio_shot.replace(path_root+'/','')
@@ -146,6 +156,13 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 		if isinstance(v, long):
 			data[k] = int(v)
 	data['audio_shot'] = audio_shot
+	#data['audio_shot_date'] = Path(audio_shot).modified().datestr
+	data['audio_seq_date']     = Path(cut['audio_seq']).modified().datetime
+	data['audio_seq_date_str'] = data['audio_seq_date'].strftime('%b %d, %Y %H:%M')
+	data['audio_shot_vo']      = data['audio_shotfiles'][0]
+	data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
+	data['audio_seq_vo_name']  = Path(data['audio_seq']).name
+
 
 	if shot.audio_file \
 	   and shot.audio_file.code == audio_name\
@@ -180,15 +197,16 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 
 	name = 'Exported audio'# %s/%s: %s' % (shot.projectname, shot.code, audio_name)
 	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
-	                    'Exported audio',
+	                    name='Exported audio',
 	                    project_id = shot.project_id,
 	                    projectname = shot.projectname,
-	                    entity_name = shot.code,
+	                    entity_code = shot.code,
 	                    entity_type = 'Shot',
 	                    entity_id = shot.id,
 	                    shotname = shot.code,
 	                    shot_id = shot.id,
-	                    text = 'From: {audio_seq}<br>To: {audio_shot}',
+	                    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
+	                            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
 	                    data = data)
 	activity.add_to_session()
 	if commit:
@@ -247,7 +265,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
          overwrite=False, callback=None, opendir=False):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
-	                           joinedload='audio_file')
+	                           joinedload=['sequence', 'audio_file'])
 
 	cutlist = drcuts.get_cutlist(projectname, seqname, shots)
 	skipped = []
@@ -274,8 +292,8 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 				if not TEST_RUN:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
 					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-
-					_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
+					if x=='Vo':
+						_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
 
 					# set audio info on shot record
 					shot.audio = rsp.split_project(audio_shot)

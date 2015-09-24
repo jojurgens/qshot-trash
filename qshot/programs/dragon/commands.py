@@ -67,7 +67,7 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
 
-	cuts.print_table(cutlist)
+	#cuts.print_table(cutlist)
 	if overwrite in ('0','False'): # huh?
 		overwrite = False
 	if overwrite in ('1','True'): # huh? huh?

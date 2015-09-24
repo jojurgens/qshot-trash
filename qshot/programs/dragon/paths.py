@@ -84,6 +84,8 @@ def get_db_audio(shot, x):
 	root = 'G:/hakkebakke/editorial/sequences/'
 	#AUDIO_SEQ  = root+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
+	if not AUDIO_SEQ:
+		return ('','')
 	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
 	AUDIO_SHOT = root+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
 	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)

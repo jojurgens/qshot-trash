@@ -68,7 +68,10 @@ class ExportAudio(qshot.Command):
 		QtGui.QApplication.processEvents()
 
 		import qshot.programs.dragon.export_audio as export_audio
-
+##		export_audio.main(projectname = widget.config_page['projectname'],
+##		                  seqname = widget.SEQNAME)	
+		#import qshot.sql.model as m
+		#m.Shot.commit()
 		self.thread = CommandThread(self.parent,
 		                            func = export_audio.main,
 		                            projectname = widget.config_page['projectname'],
@@ -90,6 +93,8 @@ class ExportAudio(qshot.Command):
 		self.thread.deleteLater()
 		self.parent.setCursor(Qt.ArrowCursor)
 		self.messageBox('info', result['message'])	
+		import qshot.sql.model as m
+		m.Shot.commit()
 
 def progress(data, *args):
 	it=iter(data)
