@@ -115,36 +115,38 @@ class TakePathCache(object):
 		self._cached_shots[projectname][shotname] = data
 
 CACHE = TakePathCache()
-	
+
 def get_paths(projectname = '',
               seqname = '',
               shotname = '',
               layer = '',
               takenum = 1,
               exposure_num = 1,
-              dragon_only = False,
+              #dragon_only = False,
               local_shoot = False,
               hostname = False,
               machine = False,
               moved = False,
               shot = None,
               get_audio = False,
+              ignore_cache = False,
+              dont_use_db = False,
               **swallow):
-	cached = CACHE.get(projectname, shotname)
-	if cached and not (get_audio is True and 'audio_seq' not in cached):
-		cached['_cache_accessed'] = cached['_cache_accessed'] + 1
+	cached = get_cached_paths(**locals())
+	if not ignore_cache and cached:
 		return cached
 
 	tm = time.time()
 	if isinstance(swallow.get('audio'), bool):
 		raise TypeError('audio')
-	if get_audio:
+	if get_audio and not dont_use_db:
 		if not shot:
 			from qshot.sql.model import Shot
 			shot = Shot.find_one(Shot.projectname==projectname,
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'])
-		audio_seq, audio_shot = get_db_audio(shot, '%s')
+		audio_seq, audio_shot = map(Path, get_db_audio(shot, '%s'))
+		
                      
 	if hostname and not machine:
 		print 'use machine, not hostname'
@@ -166,6 +168,10 @@ def get_paths(projectname = '',
 
 	if not seqname:
 		seqname = shotname.split('_')[0]
+
+	# need this for cache
+	args['hostname'] = hostname
+	args['shotname'] = hostname
 
 # qvisten naming convention
 	# - todo: setting for whether to split shotname
@@ -260,12 +266,12 @@ def get_paths(projectname = '',
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-	for k in ('seq-name', 'dragon_only', 'layer',
-	          'shotname', 'takenum', 'local_shoot'):
-		del(args[k])
+##	for k in ('seq-name', 
+##	          'shotname',):
+##		args.pop(k)
 
-	if dragon_only:
-		print 'deprecated argument: dragon_only'
+##	if dragon_only:
+##		print 'deprecated argument: dragon_only'
 ##		for k in [
 ##		    'audio_dir',
 ##		    'audio_seq',
@@ -292,6 +298,24 @@ def get_paths(projectname = '',
 
 # fixme: resolves takenum wrong
 #N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
+
+
+def get_cached_paths(**kwargs):
+	cached = CACHE.get(kwargs['projectname'], kwargs['shotname'])
+	if cached and not (kwargs['get_audio'] is True and 'audio_seq' not in cached):
+		cached['_cache_accessed'] = cached['_cache_accessed'] + 1
+		# make sure that all passed args match what has been cached
+		match = True
+		for k in ['layer', 'seqname', 'takenum', 'hostname', 'moved', 'machine',
+		          'local_shoot', 'shotname', 'projectname', 'exposure_num']:
+			if cached[k] != kwargs[k]:
+				match = False
+				del(CACHE._cached_shots[kwargs['projectname']][kwargs['shotname']])
+				break
+		if match:
+			return cached
+
+
 def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
