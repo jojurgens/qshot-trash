@@ -18,11 +18,15 @@ def create_if(project, shot, code, commit=True, data=None):
 		created = True
 	take.NEW = created 
 
+	import socket, os
+	hostname = socket.gethostname().capitalize()
+	
 	if created:
+		# goddamnit
+		take.machine = hostname
+		take.local_shoot = True
 		take.commit()
 
-		import socket, os
-		hostname = socket.gethostname().capitalize()
 		username = qshot.LoggedInUser.name
 		#username = os.getenv('USER', os.getenv('USERNAME'))
 		if not username:
