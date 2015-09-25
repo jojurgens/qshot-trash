@@ -506,10 +506,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			           'DragonFrame Debug')
 
 		if self.projectname in ('solan2','hakkebakke')\
-		   and self.page_type=='Shot':
+		   and self.page_type=='Shot'\
+		   and 'qshot-dev' in __file__:
 			SCRATCH.addDragonframeTab(self, TAB)
 
-		if self.projectname in ('solan2','knutsen','odd', 'hakkebakke')\
+		if self.projectname =='hakkebakke'\
 		   and self.page_type=='Shot':
 			SCRATCH.addHistoryTab(self, TAB)
 
