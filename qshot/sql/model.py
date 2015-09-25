@@ -613,7 +613,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
 	sm_prop_special    = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
-	sm_puppet_count    = sq.Column(sq.Integer,       default=0)  
+	sm_puppet_count    = sq.Column(sq.Integer,       default=0)
 	sm_rig             = sq.Column(sq.Unicode(1600), default=u'')
 	sm_camera          = sq.Column(sq.Unicode(1000), default=u'')
 	sm_moco            = sq.Column(sq.Unicode(512),  default=u'')
@@ -632,18 +632,18 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
 	vfx_5k             = sq.Column(sq.Boolean, default=False)
 
-	sched_unit         = sq.Column(sq.Integer) 
-	sched_date         = sq.Column(sq.DateTime) 
-	sched_anim         = sq.Column(sq.String(32), default='') 
-	sched_dop          = sq.Column(sq.String(32), default='') 
+	sched_unit         = sq.Column(sq.Integer)
+	sched_date         = sq.Column(sq.DateTime)
+	sched_anim         = sq.Column(sq.String(32), default='')
+	sched_dop          = sq.Column(sq.String(32), default='')
 
-	shoot_started      = sq.Column(sq.DateTime) 
-	shoot_finished     = sq.Column(sq.DateTime) 
-	shoot_week         = sq.Column(sq.Integer) 
-	comp_week          = sq.Column(sq.Integer) 
-	audio_created      = sq.Column(sq.Date) 
-	xsheet_created     = sq.Column(sq.Date) 
-	xsheet_audio_offset= sq.Column(sq.Integer) 
+	shoot_started      = sq.Column(sq.DateTime)
+	shoot_finished     = sq.Column(sq.DateTime)
+	shoot_week         = sq.Column(sq.Integer)
+	comp_week          = sq.Column(sq.Integer)
+	audio_created      = sq.Column(sq.Date)
+	xsheet_created     = sq.Column(sq.Date)
+	xsheet_audio_offset= sq.Column(sq.Integer)
 
 	dialogue           = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
 	dialogue_english   = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
@@ -1561,29 +1561,26 @@ class Retired(_b.EntityBase, DeclarativeBase):
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
-	code  = sq.Column(sq.String(2048), info={'no_events': True})
-	name  = sq.Column(sq.String(2048), info={'no_events': True})
+	code        = sq.Column(sq.String(2048),default='', info={'no_events': True})
+	name        = sq.Column(sq.String(2048),default='', info={'no_events': True})
 
-	projectname = sq.Column(sq.String(64), default='', info={'no_events': True})
-	project_id  = sq.Column(sq.Integer, info={'no_events': True})
+	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	project_id  = sq.Column(sq.Integer,                 info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(16), info={'no_events': True})
-	entity_code = sq.Column(sq.String(16), info={'no_events': True})
-	entity_id   = sq.Column(sq.Integer, info={'no_events': True})
+	entity_type = sq.Column(sq.String(16),              info={'no_events': True})
+	entity_code = sq.Column(sq.String(256), default='', info={'no_events': True})
+	entity_id   = sq.Column(sq.Integer,                 info={'no_events': True})
 
-	shotname    = sq.Column(sq.String(64), default='', info={'no_events': True})
-	shot_id     = sq.Column(sq.Integer, info={'no_events': True})
-
-	take_code   = sq.Column(sq.String(64), default='', info={'no_events': True})
-	take_id     = sq.Column(sq.Integer, info={'no_events': True})
+	shotname    = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
+	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
+	version_code= sq.Column(sq.String(256), default='', info={'no_events': True})
+	version_id  = sq.Column(sq.Integer,                 info={'no_events': True})
 
 ##	sequence_code= sq.Column(sq.String(64), default='')
 ##	sequence_id  = sq.Column(sq.Integer, nullable=True)
-##
-##	version_name= sq.Column(sq.Integer, nullable=True)
-##	version_id  = sq.Column(sq.Integer, nullable=True)
-
-	group       = sq.Column(sq.String(64), info={'no_events': True})
+	group       = sq.Column(sq.String(256), info={'no_events': True})
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType, info={'no_events': True})
 

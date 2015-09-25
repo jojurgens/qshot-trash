@@ -228,14 +228,14 @@ class HistoryTab(QtGui.QWidget):
 		#print page, widget, view, rows
 		import qshot.api.db as db
 		shot_ids = [x.sourcedata['id'] for x in rows]
-		query = (('SELECT name, text, created_by_str, created_at, data, shotname '
+		query = (('SELECT name, entity_code, text, created_by_str, created_at, data, shotname '
 		         'FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
 		         % ','.join(map(str, shot_ids)))
 		result = db.execute(query)
 		#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
 		entry_html = """
 		    <font color=#B3CFFF><b>{name}</b></font><br>
-		    <b>{shotname}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+		    <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
 		    {text}
 		    <hr style="color:grey">
 		    <br>"""
@@ -244,6 +244,11 @@ class HistoryTab(QtGui.QWidget):
 		from qshot import Path
 		import datetime
 		for x in result:
+			if x['entity_code']:
+				x['shotname---entity_name'] = x['entity_code']
+			else:
+				x['shotname---entity_name'] = x['shotname']
+
 			if x['text']:
 				x['text'] = x['text'].replace('\n','<br>')
 				if x['data']:

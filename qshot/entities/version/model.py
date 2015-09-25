@@ -38,8 +38,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_base = sq.Column(sq.VARCHAR(256))
 	_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
-	path_thumbnail = sq.Column(sq.VARCHAR(256))
-	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
+	path_thumbnail        = sq.deferred(sq.Column(sq.VARCHAR(256)))
+	path_thumbnail_source = sq.deferred(sq.Column(sq.VARCHAR(256)))
 
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
@@ -50,8 +50,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	age_difference= sq.Column(sq.Integer)
 	size      = sq.Column(sq.Integer)
 
-	equal_length = sq.Column(sq.Boolean)
-	overshoot    = sq.Column(sq.Boolean)
+	equal_length = sq.deferred(sq.Column(sq.Boolean))
+	overshoot    = sq.deferred(sq.Column(sq.Boolean))
 
 ##	movie        = sq.Column(sq.VARCHAR(256))
 ##	movie_date   = sq.Column(sq.DateTime)
@@ -61,18 +61,19 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	comment    = sq.Column(sq.VARCHAR(2048))
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
-
 	#_path           = sq.Column(sq.VARCHAR(256))
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
 	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;',
 	                                                    'no_events': True})
-	_metadata = sq.Column(sq.VARCHAR(1000), info={'no_events': True, 'eval': 'dict'})
+	_metadata = sq.deferred(sq.Column(sq.VARCHAR(1000),
+	                                  info={'no_events': True, 'eval': 'dict'}))
 
 	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
 	missing_frameranges = sq.Column(sq.String(1000))
+
+	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
 
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
@@ -179,7 +180,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			   and 'animatic' in self.path_root:
 				#2014-08-20 solan hack
 				project_root = self.path_root
-	
+
 			if self.path_root and self.projectname=='solan2' \
 			   and self.path_base and (self.path_base.startswith('//')
 				                       or self.path_base.startswith('\\\\')):
@@ -188,18 +189,18 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			#from qshot.sql.model import _local_paths_hack
 			#project_root = _local_paths_hack('x', {'x': project_root})['x']
 			#project_root = ''
-	
+
 			if not self.path_base:
 				return ''
-	
+
 			if ':' in self.path_base:
 				path = self.path_base
 			else:
 				if splitroot:
 					path = self.path_base
-				else:				
+				else:
 					path = os.path.normpath(os.path.join(project_root, self.path_base))
-	
+
 			if fullres:
 				if 'dpx' in self._filetypes:
 					result = path[:-2]+'dpx'
@@ -221,12 +222,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 				result = path[:-2]+self.filetypes[0]
 			else:
 				result = ''
-	
+
 			if splitroot:
 				return project_root, result
 			else:
 				return result
-	else:	
+	else:
 		def pathXX(self, fullres=False):
 			# todo: misc overriding project root location though env vars
 			if not self.project:
@@ -236,7 +237,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			   and 'animatic' in self.path_root:
 				#2014-08-20 solan hack
 				project_root = self.path_root
-	
+
 			if self.path_root and self.projectname=='solan2' \
 			   and self.path_base and (self.path_base.startswith('//')
 				                       or self.path_base.startswith('\\\\')):
@@ -245,21 +246,21 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			#from qshot.sql.model import _local_paths_hack
 			#project_root = _local_paths_hack('x', {'x': project_root})['x']
 			#project_root = ''
-	
+
 			if not self.path_base:
 				return ''
-	
+
 			if ':' in self.path_base:
 				path = self.path_base
 			else:
 				path = os.path.normpath(os.path.join(project_root, self.path_base))
-	
+
 			if fullres:
 				if 'dpx' in self._filetypes:
 					return path[:-2]+'dpx'
 				if 'exr' in self._filetypes:
 					return path[:-2]+'exr'
-	
+
 			elif 'jpg' in self._filetypes:
 				return path[:-2]+'jpg'
 			elif 'jpeg' in self._filetypes:
@@ -270,7 +271,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 				# couldnt find any proxy image format; just use whatever is there
 				# todo: what if there are several fullres formats - exr AND dpx
 				return path[:-2]+self.filetypes[0]
-	
+
 			return ''
 
 	# NEED SETTERS!
