@@ -37,11 +37,11 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	print '.'*80
 
 
-if __name__=='__main__':
+def _shot_versions_entries():
 	from qshot.sql.model import Shot, Activity
 	from qshot.sql.helpers import execute
 	shots = Shot.find(Shot.projectname=='hakkebakke',
-	                  Shot.seqname=='q006.0',
+	                  #Shot.seqname=='q007.0',
 	                  joinedload = ['versions'])
 	activities = execute('SELECT code from activity WHERE projectname="hakkebakke"')
 	activities = [x['code'] for x in activities]
@@ -49,7 +49,7 @@ if __name__=='__main__':
 	for shot in shots:
 		for version in shot.versions:
 			code = 'Created Version %s/%s/%s' % (shot.projectname, version.code, version.id)
-			text = '{length} frames, Newest frame: {newest_str}'
+			text = '{step} - {length} frames, Newest frame: {newest_str}'
 			data = version.extract(extract_thumbnails=False)
 			for k in ('project','shot','ID'):
 				data.pop(k, None)
@@ -120,3 +120,46 @@ if __name__=='__main__':
 			activity.add_to_session()
 
 	activity.commit()
+
+def _edit_shit():
+	from qshot.sql.model import Shot, Activity
+	from qshot.sql.helpers import execute
+
+	query = """SELECT id, user,entity_name,old_value,new_value,entity_id,created_at FROM eventlog 
+		WHERE projectname = 'hakkebakke' 
+		AND entity_type='Shot' 
+		AND attribute_name = 'cut_duration'
+		    AND old_value < 2000
+		    AND new_value < 2000
+		    AND old_value > -1
+		    AND new_value > -1
+		AND old_value IS NOT NULL
+		    AND entity_name LIKE 'q666%'
+		    ORDER BY entity_id, created_at"""
+	events = execute(query)
+	
+	for event in events:
+		code = 'Changed length %s/%s' % (event['entity_id'], event['created_at'])
+		text = ('From {old_value} to {new_value}')
+		print code
+		print event['entity_name'], event['user'], event['created_at']
+		print text.format(**event)+'\n'
+
+		activity = 	Activity(code,
+	                        name = 'Changed Length',
+	                        entity_type = 'Shot',
+	                        entity_code = event['entity_name'],
+	                        entity_id   = event['entity_id'],
+	                        project_id  = 958,
+	                        projectname = 'hakkebakke',
+	                        shotname    = event['entity_name'],
+	                        shot_id     = event['entity_id'],
+	                        text = ('From {old_value} to {new_value}'),
+	                        data = event)
+		activity.created_by_str = event['user']
+		activity.created_at = event['created_at']
+		activity.add_to_session()
+	activity.commit()
+
+if __name__=='__main__':
+	_edit_shit()
