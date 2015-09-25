@@ -16,7 +16,7 @@ def create_if(project, shot, code, commit=True, data=None):
 		take = Take(code, project)
 		take.add_to_session()
 		created = True
-	take.NEW = created
+	take.NEW = created 
 
 	if created:
 		take.commit()
