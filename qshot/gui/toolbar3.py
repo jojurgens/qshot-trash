@@ -32,6 +32,7 @@ class ToolBar(QtGui.QToolBar):
 		self.project = project
 		self.DADDY = DADDY_DEPRECATE
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
+		self.subtabLabel = None
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
@@ -66,11 +67,20 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_items_first(self):
+		self._addDebugLabel()
 		if self.config_page['name'] == 'MovieDrop':
 			return
 		self._add_create_button()
 		self._add_edit_button()
 		self._add_open_dir_button()
+
+	@qshot.catch_errors
+	def _addDebugLabel(self):
+		if self.config_page['is_subtab']:
+			self.subtabLabel = QtGui.QLabel('subtab: '+self.page_type)
+			self.mainLayout.addWidget(self.subtabLabel)
+			if not 'qshot-dev' not in __file__:
+				self.subtabLabel.hide()
 
 	def add_items(self):
 		pass
