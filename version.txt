@@ -1,5 +1,5 @@
 2.5
-2.5_beta_6
+2.5_beta_6b
 doc:2.5
 released:1975-01-03
 
@@ -9,7 +9,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 
 2.5_beta_6 2015-09-25
-* HAKKE SHOOT 
+* HAKKE SHOOT
   Goddamn take machine/local_shoot hack
   Reraise caught exceptions; some cleaning
 * TAKE: Register activity when creating take
@@ -43,7 +43,7 @@ Audio
   Move hakke shots to hakke_purgatory
   Hakkebakke ScheduleBoard
   Shotcard Extra Layers bugfixes
-  
+
 2.5_beta_4c 2015-09-16
   Merged to MASTER branch
   Bugfixes

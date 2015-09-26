@@ -145,7 +145,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		           #single_selection_only = False,
 		           icon = qicons.filetype_folder_open)
 		makeAction(self, 'Open Take Folder',
-		           self.signal_command.emit('open_dir_signalBanana', {}),
+		           lambda: self.signal_command.emit('open_dir_signalBanana', {}),
 		           #single_selection_only = False,
 		           icon = qicons2.apps.dragon_framefolder_16)
 
@@ -164,7 +164,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
 		for t in self.selected:
 			scan.scan_takedir(t.sourcedata,
 			                  refresh_thumbnail=False)

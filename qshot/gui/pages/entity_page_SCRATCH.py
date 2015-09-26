@@ -226,6 +226,9 @@ class HistoryTab(QtGui.QWidget):
 		if not self.isVisible():
 			return
 		#print page, widget, view, rows
+		if not rows:
+			self.clear()
+			return
 		import qshot.api.db as db
 		shot_ids = [x.sourcedata['id'] for x in rows]
 		query = (('SELECT name, entity_code, text, created_by_str, created_at, data, shotname '
@@ -264,6 +267,9 @@ class HistoryTab(QtGui.QWidget):
 			html.append(entry_html.format(**x))
 
 		self.textEdit.setText('\n'.join(html))
+
+	def clear(self):
+		self.textEdit.setText('')
 
 def nice_day_lalala(day):
 	import datetime as dt
