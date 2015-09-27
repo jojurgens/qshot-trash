@@ -1,4 +1,28 @@
 # -*- coding: utf-8-*-
+__all__ = ['commit',
+           'unicode_hell',
+           'Project',
+           'User',
+           'Asset',
+           'Assetfile',
+           'Element',
+           'Note',
+           'Reply',
+           'Recipient',
+           'Sequence',
+           'Scene',
+           'Shot',
+           'Audiofile',
+           'Playlist',
+           'Playlistentry',
+           'Shotgroup',
+           'Task',
+           'Tag',
+           'Media',
+           'Movie',
+           'Version',
+           'Take',
+        ]
 """
 DEPRECATE COLUMNS
 

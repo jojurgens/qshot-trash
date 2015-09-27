@@ -1182,3 +1182,13 @@ class FontSizeMenu(QtGui.QMenu):
 ##def _BookmarkMenu__editBookmarks(self):
 ##	self
 """
+
+
+# things that don;t work with pyobfuscate
+
+def _STEUP_SHACKALACKA(self, typ):
+	button = getattr(self.gui, 'pageLink_'+typ, None)
+	if button:
+		pikk = typ
+		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
+		button.clicked[bool].connect(callback)

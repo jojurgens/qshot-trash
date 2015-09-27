@@ -1,3 +1,5 @@
+__all__ = [ 'EntityPage' , 'LoadManager' , 'EntityPage_mainWidget' ]
+
 import sys, os, time, datetime
 import imp
 ttm = time.time
@@ -2025,3 +2027,4 @@ class SolanAnimaticTab(QtGui.QWidget):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
 ##				relo ad(s cratch)
 ##				scratch.sync_selection(self, view, indexes)
+# dd678faae9ac167bc83abf78e5cb2f3f0688d3a3

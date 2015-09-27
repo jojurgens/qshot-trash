@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+__all__ = [ 'EntityTab' , 'EntityTabWidget' , 'TearOffableTabWidget' ]
+
 import os, time
 # ------------------------------------------------------------------------------
 # set sys.path
