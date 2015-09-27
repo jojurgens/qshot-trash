@@ -389,13 +389,17 @@ class XMultiTagEdit(XListWidget):
         """
         return self._borderColor
 
-    def clear( self, called_by='' ):
+    def clear( self, called_by='' , blockSignals=False):
         """
         Clears the items for this edit.
         """
         self._debug('clear - called by %s' % called_by)
+        blocked = self.signalsBlocked()
+        if blockSignals:
+            self.blockSignals(True)
         super(XMultiTagEdit, self).clear()
         self._createItem = None
+        self.blockSignals(blocked)
 
     def completer( self ):
         """

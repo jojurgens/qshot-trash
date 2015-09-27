@@ -177,14 +177,11 @@ def clear_filmstrip(SELF, entities):
 	table = m.TABLES[entity_type[0]]
 	records = table.find(table.id.in_(ids))
 	for rec in records:
-		try:
-			thumbnail = eval(rec._thumbnail)
-			for k in thumbnail.keys():
-				if k.startswith('filmstrip'):
-					del(thumbnail[k])
-			rec._thumbnail = str(thumbnail)
-		except:
-			pass
+		thumbnail = eval(rec._thumbnail)
+		for k in thumbnail.keys():
+			if k.startswith('filmstrip'):
+				del(thumbnail[k])
+		rec._thumbnail = str(thumbnail)
 	table.commit()
 	SELF.GRID.reload(caller='clear_thumbnails')
 

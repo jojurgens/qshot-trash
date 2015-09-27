@@ -359,6 +359,8 @@ class Controller(QtCore.QObject):
 		rows = []
 		for r in sorted(indexes.keys()):
 			rows.append(indexes[r])
+		if not rows:
+			return
 
 		#for x in rows:
 		#	print x.row(), x.column(), x.internalPointer().getCell('code')['value']

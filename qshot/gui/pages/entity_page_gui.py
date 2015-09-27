@@ -24,10 +24,11 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages._stuff as _stuff
 LABELS = False
 SPACE = 0
 
+#
+#
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
 
@@ -217,7 +218,16 @@ class EntityPage_Gui(object):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
-	# DEPRECATE
+		if self.projectname in ('solan2','hakkebakke')\
+		   and self.page_type=='Shot'\
+		   and 'qshot-dev' in __file__:
+			SCRATCH.addDragonframeTab(self, TAB)
+
+		if self.projectname =='hakkebakke'\
+		   and self.page_type=='Shot':
+			SCRATCH.addHistoryTab(self, TAB)
+
+##	# DEPRECATE
 	def _solan_shot_sidebar_hack(self):
 		if self.config_page['projectname'] == 'solan2_animatic4':
 			other_project = {
@@ -236,7 +246,7 @@ class EntityPage_Gui(object):
 					u'project_type': u'Feature Film',
 					u'status': u'Active'}
 			tabLabel = 'Animatic 2'
-
+##
 		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
 		self.sidePanel.tabWidget.addTab(self.solan_hacktab,
 	                                        qicons.shotgun.Shot.getQIcon(),
@@ -316,7 +326,7 @@ class EntityPage_Gui(object):
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			tab = self._addShitTab()
-		elif self.config_page.get('main_area_tabs_for_fucks_sake')\
+		if self.hasMainTabs():
 		     and not self.config_page['is_subtab']:
 			tab = self._build_details_tab()
 		self._hide_stuff()
@@ -512,6 +522,26 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
+
+
+
+	def _build_note_panel(self):
+		'''Todo: Make this page and project dependent'''
+		self.__log.debug('')
+		tm = ttm()
+		if self.page_type == 'Cut':# 2.37 CutPage
+			# the cut page shows notes for shots
+			config_page = self.config_page.copy()
+			config_page['page_type'] = 'Shot'
+		else:
+			config_page = self.config_page
+
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
+		loggers.time_build(tm, 'note widget')
+		return self.note_widget
+
+
 	def _addShitTab(self):
 		self.__log.debug('')
 		what = 'taskApproval'
@@ -655,7 +685,7 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __gui_stuff():pass
+	def __toolbars():pass
 
 
 	def disable_toolbar(self, busycursor=True):
@@ -673,6 +703,49 @@ class EntityPage_Gui(object):
 
 
 	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+	def __query_gui(): pass
+
+	def hasMainTabs(self):
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
+
+	def isMainTab(self):
+		return not hasattr(self, 'PARENT_DETAILS_PAGE')
+
+	def currentMainTab(self, errors='ignore'):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.page_layout.shitTab.currentIndex()
+			if curr==0:
+				return self
+			else:
+				return self.tab_details
+
+	def detailsTabActive(self):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+		if hasattr(self, 'tab_details'):
+			return self.currentMainTab(errors='ignore') is self.tab_details
+		return False
+
+	def detailsTab(self):
+		if hasattr(self, '_parentPage'):
+			return self
+		if self.hasMainTabs():
+			return self.tab_details
+
+	def __controller():pass
 	#---------------------------------------------------------------------------
 
 

@@ -7,7 +7,7 @@ TODO (big ones)
 Multi level grouping
 Multi columns sorting
 Grouping in ListView (thumbnail mode)
-Card view DONE
+Card view
 '''
 
 import os, time
@@ -25,7 +25,6 @@ from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import delegates
 from model import TreeModel
-import data
 import menus
 
 CHECKBOX_BETA = False
@@ -201,8 +200,8 @@ class DragDropMixin(QtCore.QObject):
 			self._underCursor['index'] = indexAt
 			self._underCursor['data'] = dataAt
 
-			# why the fuck? 2015-08-24
-			#self.model().dataChanged.emit(indexAt, indexAt)
+			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+			self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -363,13 +362,13 @@ class DragDropMixin(QtCore.QObject):
 
 			if not filepath or filepath=='.':
 				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-
+				continue
 			elif not Path(filepath).exists():
 				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
-				#return
-
+				continue
 			elif Path(filepath).size_bytes()==0:
 				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
+				continue
 
 			if entity_type=='Asset':
 				entry['namespace'] = x['code']

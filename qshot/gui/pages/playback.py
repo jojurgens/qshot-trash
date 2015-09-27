@@ -231,6 +231,13 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self._actions_playWithQuicktime(parent)
+		self.addSeparator()
+
+		if CONFIG.RV_FULLSCREEN:
+			self.addFuckAction('Play Fullscreen', 'fullscreen', None,
+				       lambda x: self.set_rv_option('fullscreen', x),
+				       tooltip='Gooba gooba gooba.')
+			self.addSeparator()
 
 		# audio
 		self.addFuckAction('Load Audio', 'play_audio', None,
@@ -465,7 +472,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def update(self):
 		options = self.config_global['playback']
 
-		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
+		self.actions['fullscreen'].setChecked(options['fullscreen'])
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self.actions['play_audio'].setChecked(options['play_audio'])
@@ -751,7 +758,6 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 
 def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 	import qshot.programs.rv.rv as rv
-	reload(rv)
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]

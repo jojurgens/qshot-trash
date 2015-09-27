@@ -353,6 +353,96 @@ USER_SIGNATURES = {
 	'martin':  'mask'
 }
 
+class Command(object):
+	#command_run = QtCore.Signal(str, object)
+	_extra_report_data = ['entity_info', 'takefolder']
+	_report = False
+
+	def __init__(self, parent=None, lazy=False):
+		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.parent = parent
+		if not lazy:
+			#self.before()
+			self.main()
+			#self.after()
+			#self.command_run.emit(self.__class__.__name__, self.__dict__)
+			if self._report:
+				self.report()
+
+
+	def warning(self, message):
+		from qshot.qt import QtGui
+		if self.parent and message:
+			QtGui.QMessageBox.warning(self.parent, 'Warning',
+				                      message,
+			                          QtGui.QMessageBox.Ok)
+
+			"""
+					if level=='info':
+			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
+			                              message, QtGui.QMessageBox.Ok)
+		elif 'warn' in level:
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
+			                          message, QtGui.QMessageBox.Ok)
+
+		else:
+			box = QtGui.QMessageBox.create
+			title = title or 'Error'
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
+			                          message, QtGui.QMessageBox.Ok)"""
+
+	def messageBox(self, level, message, title=''):
+		from qshot.qt import QtGui
+		if level=='info':
+			box = QtGui.QMessageBox.information
+			title = title or 'Qshot'
+		elif 'warn' in level:
+			box = QtGui.QMessageBox.warning
+			title = title or 'Warning'
+		else:
+			box = QtGui.QMessageBox.critical
+			title = title or 'Error'
+
+		if self.parent and message:
+			box(self.parent, title, message, QtGui.QMessageBox.Ok)
+
+
+	def report(self, message='', level='info', **extra_data):
+		import sys,pprint
+		#if shitbang:
+		#	message += '\n' + pprint.pformat(shitbang)
+		message = message or self.__class__.__name__
+		if self._extra_report_data:
+			for k in self._extra_report_data:
+				if hasattr(self, k):
+					extra_data[k] = getattr(self, k)
+		try:
+			import rollbar
+		except:
+			sys.path.append('c:/qvisten_pipeline/qshot/external')
+			import rollbar
+
+		rollbar.report_message(message, level, None, extra_data)
+
+	def raise_exception(self, err):
+		raise type(err), err, _sys.exc_info()[2]
+
+	def show_traceback(self, x):
+		from qshot.qt import QtGui
+		if isinstance(x, (OSError, WindowsError)):
+			message = unicode(x)
+		else:
+			message = repr(x)
+
+		from qshot.lib.error_handling import stacktrace
+		stack = stacktrace(x)
+
+		import qshot.programs.dragon.create_take_gui as crui
+		crui.AngryBobby(self.parent, 'Fail fail fail',
+				        message, more_text='\n'.join(stack))
+		self.raise_exception(x)
+
+
 if __name__=='__main__':
 	print get_environment()['text']
 	find('Asset', projectname='knutsen', code='amanda')

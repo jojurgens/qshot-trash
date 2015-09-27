@@ -14,7 +14,7 @@ OLD_DIR = 'S:/pipeline/qshot_storage'
 NEW_THUMBNAILS = 'S:/pipeline/qshot_storage2/thumbnails/%s/%s'
 NEW_THUMBNAIL_SOURCE = 'S:/pipeline/qshot_storage2/thumbnail_source/%s/%s'
 MOVE = False
-TEST_RUN = True
+TEST_RUN = False
 ERRORS = []
 
 def kongsberg_security_thumbnail_hack_banana():
@@ -57,7 +57,7 @@ def move_thumbnail(entity, commit=False):
 	thumb_source = Path(thumb['thumbnail_path']) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_thumbnail_%i.jpg
 	if not thumb_source:
 		return
-	if 'qshot_storage2' not in thumb_source:
+	if 'qshot_storage2' not in thumb_source or 'qshot_storage2/thumbnails/Assetfile' in thumb_source:
 		thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name) # eg /qshot_storage2/thumbnails/solan2/Version/22298/q002.0_s007.0_thumbnail_%i.jpg
 		if '%' in thumb_source:
 			for size in thumb['thumbnail_sizes']:
@@ -145,10 +145,11 @@ def _do_move(source, dest):
 
 def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
-	if projectname: # find entities wher thumbnail dict string does not contain qshot_storage2
+	if projectname: # find entities where thumbnail dict string does not contain qshot_storage2
 		entities = table.query()#_include_retired()
 		entities = entities.filter(table.projectname==projectname,
-		                           m._not(table._thumbnail.like('%qshot_storage2%')))
+		                           m.or_(m.not_(table._thumbnail.like('%qshot_storage2%')),
+		                                 table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%'), ))
 		entities = entities.all()
 	else:
 		entities = table.find(table._thumbnail!=None)
@@ -171,7 +172,7 @@ def move_thumbnails(entity_type, projectname=''):
 		table.commit()
 
 if __name__=='__main__':
-	for x in ['solan2','knutsen','hakkebakke']:
-		#move_thumbnails('Asset', x)
-		#move_thumbnails('Version', x)
+	for x in ['solan','solan2','knutsen','hakkebakke','odd']:
+		move_thumbnails('Asset', x)
+		move_thumbnails('Version', x)
 		move_thumbnails('Assetfile', x)

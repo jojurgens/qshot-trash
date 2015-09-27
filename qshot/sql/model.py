@@ -1,4 +1,28 @@
 # -*- coding: utf-8-*-
+__all__ = ['commit',
+           'unicode_hell',
+           'Project',
+           'User',
+           'Asset',
+           'Assetfile',
+           'Element',
+           'Note',
+           'Reply',
+           'Recipient',
+           'Sequence',
+           'Scene',
+           'Shot',
+           'Audiofile',
+           'Playlist',
+           'Playlistentry',
+           'Shotgroup',
+           'Task',
+           'Tag',
+           'Media',
+           'Movie',
+           'Version',
+           'Take',
+        ]
 """
 DEPRECATE COLUMNS
 
@@ -10,6 +34,7 @@ Movie.exists
 
 Projecdt.timetracker_id, timetracker_active
 """
+INCLUDE_DEPRECATED = True
 import os, time
 import datetime
 # ------------------------------------------------------------------------------
@@ -31,9 +56,9 @@ from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
 import sqlalchemy
-from qshot.sql import cap as _cap
+from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
-from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
+from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
 func = sq.expression.func
 
 import qshot.sql.config as _config
@@ -44,6 +69,7 @@ import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
 
 from qshot.entities.version.model import Version
+DEFERRED = sq.deferred
 
 def commit():
 	_b.EntityBase.commit()
@@ -59,60 +85,41 @@ def _local_paths_hack(key, data):
 			data[key] = data[key].replace('p:/', COMMERCIAL)
 	return data
 
-class Config(_b.EntityBase, DeclarativeBase):
-	__tablename__ =  _cap('Config')
-
-	entity_id        = sq.Column(sq.Integer)
-	projectname      = sq.Column(sq.String(256), default='')    #lc
-	username         = sq.Column(sq.String(256), default='')    #lc
-	type             = sq.Column(sq.String(256), default='')    #uc
-	category         = sq.Column(sq.String(256), default='')    #uc
-	key              = sq.Column(sq.String(256), default='')    #uc
-	code             = sq.Column(sq.String(256), default='')    #uc
-	value            = sq.Column(sq.Unicode(9999), default=u'') #uc
-	datatype         = sq.Column(sq.String(16), default='')    #lc
-	retired          = sq.Column(sq.Boolean, default=False)
-	description      = sq.Column(sq.Unicode(9999), default=u'') #uc
-
-	@sq.orm.validates('code')
-	def _validate_firstname(self, key, value):
-		self.key = value
-		return value
 
 class Project(_b.EntityBase, DeclarativeBase):
 	"""
 	The Project entity is the center of the pipeline. Almost all entities except
 	``User`` are children of projects.
 	"""
-	__tablename__ =  _cap('Project')
+	__tablename__ =  cap('Project')
 
 	agency      = sq.Column(sq.Unicode(256), nullable=True)    #uc
 	client      = sq.Column(sq.Unicode(256), nullable=True)    #uc
-	description = sq.deferred(sq.Column(sq.Unicode(2000), nullable=True))  #uc
+	description = sq.Column(sq.Unicode(2000), nullable=True)   #uc
 	status      = sq.Column(sq.String(32), nullable=True)      #make lc
-	pitch       = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	pitch       = sq.Column(sq.Boolean, nullable=True)
 	due         = sq.Column(sq.Date, nullable=True)
 	name        = sq.Column(sq.Unicode(256), nullable=True)    #uc
 	resolution  = sq.Column(sq.String(32), nullable=True)      #lc
 	fps         = sq.Column(sq.Integer, nullable=True)
-	shortname   = sq.deferred(sq.Column(sq.String(256), nullable=True))     #lc
-	start_date  = sq.deferred(sq.Column(sq.Date, nullable=True))
-	due_date    = sq.deferred(sq.Column(sq.Date, nullable=True))
+	shortname   = sq.Column(sq.String(256), nullable=True)     #lc
+	start_date  = sq.Column(sq.Date, nullable=True)
+	due_date    = sq.Column(sq.Date, nullable=True)
 	year        = sq.Column(sq.Integer,    nullable=True)
 	technique   = sq.Column(sq.String(32), nullable=True)      #make lc
 	project_type= sq.Column(sq.String(32), nullable=True)      #make lc
-	pitch       = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	pitch       = sq.Column(sq.Boolean, nullable=True)
 
-	credits           = sq.deferred(sq.Column(sq.Unicode(2345), nullable=True))  #uc
-	crew_director     = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
-	crew_art_director = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
-	crew_producer     = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
-	crew_supervisor   = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
-	crew_production_manager = sq.deferred(sq.Column(sq.Unicode(64), nullable=True)) #uc
+	credits       = sq.Column(sq.Unicode(2345), nullable=True)  #uc
+	crew_director = sq.Column(sq.Unicode(64), nullable=True)    #uc
+	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)#uc
+	crew_producer = sq.Column(sq.Unicode(64), nullable=True)    #uc
+	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)  #uc
+	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True) #uc
 
-	#project_id     = sq.Column(sq.Integer) you idiot
-	#timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
-	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
+	project_id     = sq.Column(sq.Integer)
+	#timetracker_id = sq.Column(sq.Integer)#DEFERRED(sq.Column(sq.Integer))
+	#timetracker_active = sq.Column(sq.Boolean)#DEFERRED(sq.Column(sq.Integer))
 
 	path_root      = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_movie     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
@@ -122,41 +129,35 @@ class Project(_b.EntityBase, DeclarativeBase):
 	path_archive = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_tape     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 
-	path_root_exists    = sq.deferred(sq.Column(sq.Boolean, nullable=True))
-	path_movie_exists   = sq.deferred(sq.Column(sq.Boolean, nullable=True))
-	path_online_exists  = sq.deferred(sq.Column(sq.Boolean, nullable=True))
-	path_offline_exists = sq.deferred(sq.Column(sq.Boolean, nullable=True))
-	_thumbnail_source_exists = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	path_root_exists    = sq.Column(sq.Boolean, default=False)
+	path_movie_exists   = sq.Column(sq.Boolean, default=False)
+	path_online_exists  = sq.Column(sq.Boolean, default=False)
+	path_offline_exists = sq.Column(sq.Boolean, default=False)
+	_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
-##	online_verified=sq.Column(sq.Boolean, nullable=True)
-	tag_str        = sq.deferred(sq.Column(sq.Unicode(512), nullable=True)) #uc
+	online_verified=sq.Column(sq.Boolean, default=False)
+	tag_str        = sq.Column(sq.Unicode(512), default=u'') #uc
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
 
-##	# still in use (Overview)
-##	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-##	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	# still in use (Overview)
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 
-	youtube        = sq.deferred(sq.Column(sq.String(256),  nullable=True)) #lc
-	vimeo          = sq.deferred(sq.Column(sq.String(256), nullable=True))  #lc
-	report         = sq.deferred(sq.Column(sq.String(256), nullable=True))
-	size           = sq.deferred(sq.Column(sq.Integer, nullable=True))
-	file_count     = sq.deferred(sq.Column(sq.Integer, nullable=True))
-	tape           = sq.deferred(sq.Column(sq.String(32), nullable=True))  #force lc
+	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
+	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
+	report         = sq.Column(sq.String(256), nullable=True)
+	size           = sq.Column(sq.Integer, nullable=True)
+	file_count     = sq.Column(sq.Integer, nullable=True)
+	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
 
-##	_columns = {
-##	    'main': [id, code, name, status, project_type, technique, path_root],
-##	    'extra': [_thumbnail, resolution, fps, year, crew_director]}
+	if INCLUDE_DEPRECATED:
+		timetracker_active = DEFERRED(sq.Column(sq.Integer))
+		timetracker_id = DEFERRED(sq.Column(sq.Integer))
 
 
-#  too many unicode problems with Project.name
-##	def __repr__(self):
-##		#import qshot.lib.helpers as h
-##		#name = h.unicode_hack(self.name)
-##		#print 'repr', self.code, name
-##		text = u"%s(name='%s', code='%s', id=%s)" \
-##				   % (self.__class__.__name__, self.name, self.code, self.id)
-##		return text
-##	__str__ = __repr__
+	def __repr__(self):
+		return "%s(name='%s', code='%s', id=%s)" \
+				   % (self.__class__.__name__, self.name, self.code, self.id)
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
@@ -166,7 +167,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 # ==============================================================================
 
 class User(_b.EntityBase, DeclarativeBase):
-	__tablename__ =  _cap('User')
+	__tablename__ =  cap('User')
 
 	#_lazy_load = ['tasks']
 
@@ -176,26 +177,26 @@ class User(_b.EntityBase, DeclarativeBase):
 	firstname     = sq.Column(sq.String(64), nullable=True)
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
-	#login         = sq.deferred(sq.Column(sq.String(256), nullable=True))
+	login         = DEFERRED(sq.Column(sq.String(256), nullable=True))
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
 	email         = sq.Column(sq.String(64), nullable=True)
 	email_private = sq.Column(sq.String(64), nullable=True)
-	#shotgun_status= sq.deferred(sq.Column(sq.String(16), nullable=True))
+	shotgun_status= DEFERRED(sq.Column(sq.String(16), nullable=True))
 	retired       = sq.Column(sq.Boolean, default=0)
 	info          = sq.Column(sq.String(256), nullable=True)
 	location      = sq.Column(sq.String(64), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
-	intern        = sq.Column(sq.Boolean, default=0)
-	superuser     = sq.deferred(sq.Column(sq.Boolean, default=0))
-	poweruser     = sq.deferred(sq.Column(sq.Boolean, default=0))
-	#timetracker_id = sq.deferred(sq.Column(sq.Integer))
-	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	_read_notes   = sq.Column(sq.String(777), nullable=True)
-	_thumbnail    = sq.Column(sq.VARCHAR(2048))
-	#bookmarks      = sq.deferred(sq.Column(sq.PickleType))
+	_read_notes     = sq.Column(sq.String(777), nullable=True)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	if INCLUDE_DEPRECATED:
+		bookmarks  = DEFERRED(sq.Column(sq.PickleType))
+		intern     = DEFERRED(sq.Column(sq.Integer))
+		poweruser  = DEFERRED(sq.Column(sq.Integer))
+		superuser  = DEFERRED(sq.Column(sq.Integer))
+		tagstr     = DEFERRED(sq.Column(sq.String(256)))
+		timetracker_id = DEFERRED(sq.Column(sq.Integer))
 
 
 	@sq.orm.validates('firstname')
@@ -216,28 +217,6 @@ class User(_b.EntityBase, DeclarativeBase):
 			self.code = _str_safe(value)
 		return value
 
-
-class Computer(_b.EntityBase, DeclarativeBase):
-	__tablename__ = _cap('Computer')
-	device_type        = sq.Column(sq.String(24), default='')
-	production         = sq.Column(sq.Boolean, default=False)
-	qshot              = sq.Column(sq.String(24), default='')
-	qshot_beta         = sq.Column(sq.String(24), default='')
-	qshot_alpha        = sq.Column(sq.String(24), default='')
-	rv                 = sq.Column(sq.String(24), default='')
-	primary_owner_name = sq.Column(sq.VARCHAR(128), default='')
-	ip_address         = sq.Column(sq.String(64), default='')
-	last_boot_up_time  = sq.Column(sq.DateTime)
-	location           = sq.Column(sq.String(128), default='')
-	manufacturer       = sq.Column(sq.String(128), default='')
-	number_of_processors=sq.Column(sq.Integer, default=0)
-	processor_type     = sq.Column(sq.String(128), default='')
-	raw_model          = sq.Column(sq.String(128), default='')
-	human_readable_memory = sq.Column(sq.String(16), default='')
-	spiceworks_id      = sq.Column(sq.String(16), default='')
-	spiceworks_sync    = sq.Column(sq.String(16), default='')
-	comment            = sq.Column(sq.VARCHAR(2048), default='')
-
 # ==============================================================================
 
 
@@ -245,9 +224,9 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Assets are the individual entities that make up a shot; such as characters,
 props and sets.
 
-We refer to matte paintings, background plates as *elements*,
+We consider matte paintings, background plates and so on as elements,
 rather than assets. We do not have any definition or tracking of sub asset
-components, such as individual Maya files and textures.
+components, such as individdual Maya files and textures.
 
 All new assets must be initialized with a :class:`~qshot.sql.model.Project`
 link and a name (code). The name should preferably not have any spaces and
@@ -259,53 +238,62 @@ The `type` property is used to distinguish between different asset types -
 such as *char, prop,set, vehicle* and *setdress*.
 """
 
-	__tablename__ =  _cap('Asset')
+	__tablename__ =  cap('Asset')
 
 	#shots2 = association_proxy('shot_links', 'shot')
 
-	shortname   = sq.Column(sq.String(16), default='')
+	shortname   = sq.Column(sq.String(16), nullable=True)
 	type        = sq.Column(sq.Unicode(256), default=u'',
-		                    doc=('Distinguish between different asset categories, '
+		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
-	subtype     = sq.Column(sq.Unicode(2000), nullable=True, default=u'',
+	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 
 	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 
-	projectname = sq.Column(sq.Unicode(64), default=u'',
+	projectname = sq.Column(sq.Unicode(64), nullable=True,
 		                    doc = 'Same as project.code')
-	technique   = sq.Column(sq.String(32), default='',
+	technique   = sq.Column(sq.String(32), nullable=True,
 		                    doc='3d, 3d rig, stop motion, etc')
 
-	status      = sq.Column(sq.String(16), default='',
+	status      = sq.Column(sq.String(16), nullable=True,
 		                    doc = ('Takes a standard list of ``status``es '
 		                           '(in Progress, To Approval, etc). Not in use in gui'))
 	#tag_str     = sq.Column(sq.Unicode(512), nullable=True)
 ##	int_ext     = sq.Column(sq.Unicode(16), nullable=True,
 ##	                        doc = "Used on sets to denote if it's an interior or exterior set")
-	description = sq.Column(sq.Unicode(4000), default=u'')
-	#parents     = sq.Column(sq.Unicode(64), nullable=True)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
+
 	#sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
 
-	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	path_root      = sq.Column(sq.Unicode(256), default=u'',
+	path_root      = sq.Column(sq.Unicode(256), nullable=True,
 		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = sq.Column(sq.Unicode(256), default=u'',
+	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
 		                       doc =('The path to the main Maya scene that is '
 		                             'referenced into animation scenes')) # defer
-	url            = sq.Column(sq.String(256), default='',
-		                       doc=(u'Link to web page.')) # defer
+	url            = sq.Column(sq.String(256), nullable=True,
+		                       doc=('Link to web page.')) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
 	track_shots    = sq.Column(sq.Boolean, default=True)
-	#qvisten        = sq.Column(sq.VARCHAR(512))
+
+	if INCLUDE_DEPRECATED:
+##		_x_parents               = DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
+##		_x_path_thumbnail        = DEFERRED(sq.Column(sq.String(256), nullable=True))
+##		_x_path_thumbnail_source = DEFERRED(sq.Column(sq.String(256), nullable=True))
+##		_x_sub_assets            = DEFERRED(sq.Column(sq.String(256), nullable=True))
+##		_x_path_master           = DEFERRED(sq.Column(sq.String(256), nullable=True))
+		set_reuse                = DEFERRED(sq.Column(sq.Boolean, default=False))
 
 	def ppaths(self):
 		from qshot import Path
 		class AssetPath(object):
 			def __init__(self, asset):
+				#if not asset.project:
+				#	return 'UNKNOWN PROJECT'
 				if asset.project.code!='PIKKEN':
 					if asset.path_root:
 						self.root = Path(asset.path_root)
@@ -340,17 +328,31 @@ such as *char, prop,set, vehicle* and *setdress*.
 					self.root = None
 				if self.ref=='-1':
 					self.ref = None
-		return AssetPath(self)
+		try:
+			return AssetPath(self)
+		except:
+			return ''
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Asset, self).extract(extract_thumbnails)
-		data['ppaths'] = self.ppaths()
-		if data['projectname']=='knutsen':
-			# gonna remove path_root, path_ref
-			data['path_root'] = data['ppaths'].root
-			data['path_ref'] = data['ppaths'].ref
-		data['path_meta'] = data['ppaths']._meta
-		_local_paths_hack('path_root', data)
+		if not self.retired:
+			try:
+				data['ppaths'] = self.ppaths()
+				if data['projectname']=='knutsen':
+					# gonna remove path_root, path_ref
+					data['path_root'] = data['ppaths'].root
+					data['path_ref'] = data['ppaths'].ref
+				data['path_meta'] = data['ppaths']._meta
+				_local_paths_hack('path_root', data)
+			except:
+				data['path_root'] = 'ERROR'
+				data['path_ref'] = 'ERROR'
+				data['path_meta'] = {'ref_exists': None, 'root_exists': None}
+		else:
+			data['path_root'] = 'RETIRED'
+			data['path_ref'] = 'RETIRED'
+			data['path_meta'] = {'ref_exists': None, 'root_exists': None}
+
 		return data
 
 	@property
@@ -396,7 +398,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		if value.startswith('\\\\'): # unc
 			return value
 
-		# self.set_path_meta(value) # uh oh
+		self.set_path_meta(value)
 		return value.replace('\\','/').replace('//','/')
 
 
@@ -410,7 +412,6 @@ such as *char, prop,set, vehicle* and *setdress*.
 		self.set_path_meta(path_ref=value)
 
 		return value
-
 
 
 # ==============================================================================
@@ -432,11 +433,18 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
+	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
 	link_code      = sq.Column(sq.Unicode(256))
 	frame          = sq.Column(sq.Integer, nullable=True)
 	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
+
+	if INCLUDE_DEPRECATED:
+		path_thumbnail  = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		path_root       = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		path_base       = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		user_id         = DEFERRED(sq.Column(sq.Integer))
+		path_thumbnail_source  =DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)
@@ -451,23 +459,23 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 
-##Project.files = sq.orm.relationship(_cap('Assetfile'),
+##Project.files = sq.orm.relationship(cap('Assetfile'),
 ##                                  back_populates = 'asset',
 ##                                  lazy=True)
-##Assetfile.asset = sq.orm.relationship(_cap('Asset'),
+##Assetfile.asset = sq.orm.relationship(cap('Asset'),
 ##                                      back_populates='files',
 ##                                      primaryjoin='Assetfile.asset_id==Asset.id',
 ##                                      lazy=False)
-##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Asset.id')))
+##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 # ==============================================================================
 
 
 class Element(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Element')
+	__tablename__ =  cap('Element')
 
 	type        = sq.Column(sq.Unicode(256), nullable=True)
-	filename   = sq.Column(sq.Unicode(256), nullable=True)
+	filename    = sq.Column(sq.Unicode(256), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
 	status      = sq.Column(sq.String(16), nullable=True)
 	tag_str     = sq.Column(sq.Unicode(512), nullable=True)
@@ -490,32 +498,32 @@ ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
 class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
-The Sequence table has only a limited number of unique attributes, such as
-``title`` and ``path_root.
+	The Sequence table has only a limited number of unique attributes, including
+	``screenplay`` and ``title``.
 
-It also has a number of attributes that *can* be set on a sequence basis,
-but where it may be preferable to set them on each individdual shot. These
-include ``time_of_day``, ``location``, and ``status``.
+	It also has a number of attributes that *can* be set on a sequence basis,
+	but where it may be preferable to set them on each individdual shot. These
+	include ``time_of_day``, ``location``, and ``status``.
 
-Finally, each sequence has several summary attributes that are set automatically
-whenever the corresponding attributes are changed on any of the shots that
-belong to the sequence. These include ``shot_count`` and ``cut_duration`` (``length``).
+	Finally, each sequence has several summary attributes that are set automatically
+	whenever the corresponding attributes are changed on any of the shots that
+	belong to the sequence. These include ``shot_count`` and ``cut_duration`` (``length``).
 
-Note that depending on the workflow chosen, a sequence may be linked to
-several scenes, in addition to being linked to shots. If so, these scene
-records will also be linked to the same shots. We generally define scenes
-as the exact equivalents of Maya scene files, so if a sequence has 10 shots that
-are animated in 3 Maya scenes, the corresponding database record for that
-sequence will have 10 shots and 3 scenes.
+	Note that depending on the workflow chosen, a sequence may be linked to
+	several scenes, in addition to being linked to shots. If so, these scene
+	records will also be linked to the same shots. We generally define scenes
+	as the exact equivalents of Maya scene files, so if a sequence has 10 shots that
+	are animated in 3 Maya scenes, the corresponding database record for that
+	sequence will have 10 shots and 3 scenes.
 
-``Sequence`` must be initialized with ``code`` and ``project``.
-Shots may be added later. Each sequence must have unique names on a per project basis.
+	``Sequence`` must be initialized with ``code`` and ``project``.
+	Shots may be added later. Each sequence must have unique names on a per project basis.
 
-``Sequence`` can be linked to ``Asset``, ``Shot``, ``Scene``, ``Version``,
-``Assetfile``, ``Task``
-"""
+	``Sequence`` can be linked to ``Asset``, ``Shot``, ``Scene``, ``Version``,
+	``Assetfile``, ``Task``
+	"""
 
-	__tablename__ =  _cap('Sequence')
+	__tablename__ =  cap('Sequence')
 
 	title       = sq.Column(sq.Unicode(256), nullable=True)
 	description = sq.Column(sq.Unicode(4000), nullable=True)
@@ -532,12 +540,24 @@ Shots may be added later. Each sequence must have unique names on a per project 
 	shot_count  = sq.Column(sq.Integer, nullable=True)
 	cut_duration = sq.Column(sq.Integer, nullable=True)
 	seconds     = sq.Column(sq.Integer, nullable=True)
-	movie_date  = sq.Column(sq.Integer, nullable=True)
 
-	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	audio          = sq.Column(sq.String(256), default='')
+	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+	if INCLUDE_DEPRECATED:
+		#__path_thumbnail_source  = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#__path_thumbnail         = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		animatic_2               = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		animatic_3               = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		fps                      = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		movie_date               = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		old_code                 = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+
+	@sq.orm.validates('audio', 'path_root')
+	def _validate_sequence(self, key, value):
+		return value.replace('\\','/').replace('"','')
 
 ##	animatic_2     = sq.Column(sq.VARCHAR(256))
 ##	animatic_3     = sq.Column(sq.VARCHAR(256))
@@ -546,7 +566,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 
 class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Scene')
+	__tablename__ =  cap('Scene')
 
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	projectname = sq.Column(sq.String(64), nullable=True)
@@ -567,11 +587,11 @@ class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 # Sequence > Scene
-Sequence.scenes = sq.orm.relationship(_cap('Scene'),   back_populates='sequence', lazy='select')
-Scene.sequence = sq.orm.relationship(_cap('Sequence'), back_populates='scenes', lazy='subquery')
+Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
+Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
 ##                                     primaryjoin='Scene.sequence_id==Sequence.id',
 ##                                      lazy=False)
-Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Sequence.id')))
+Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # ==============================================================================
@@ -579,27 +599,22 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Sequence.id')))
 
 
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Shot')
+	__tablename__ =  cap('Shot')
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256), nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
-	#old_name    = sq.Column(sq.String(32), nullable=True)
 	_color      = sq.Column(sq.String(16), nullable=True)
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 	status      = sq.Column(sq.String(64), nullable=True)
-	#priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	#int_ext      = sq.Column(sq.String(64), nullable=True)
-	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
-	#movie_date  = sq.Column(sq.Date, nullable=True)
 	has_dialogue = sq.Column(sq.Boolean, nullable=True)
 
 	cut_duration = sq.Column(sq.Integer, nullable=True)
@@ -609,114 +624,93 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	edit_in      = sq.Column(sq.Integer, nullable=True)
 	edit_out     = sq.Column(sq.Integer, nullable=True)
 	fps          = sq.Column(sq.Integer, nullable=True)
-
-
-	#aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	rotate       = sq.Column(sq.Integer)
-	#scale        = sq.Column(sq.Float, nullable=True)
-	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, nullable=True)
-
-	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	#rv_strings = sq.Column(sq.PickleType)
 	path_root  = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
 	_thumbnail = sq.Column(sq.VARCHAR(1500))
 
-##	sm_unit           = sq.Column(sq.Unicode(1111), nullable=True)
-##	sm_shoot_date     = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_passes          = sq.Column(sq.Unicode(800),  default=u'', info={'name': 'Layers to shoot'})
+	sm_notes           = sq.Column(sq.Unicode(1000), default=u'')
+	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
+	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
+	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
+	sm_prop_special    = sq.Column(sq.Unicode(256),  default=u'')
+	sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
+	sm_puppet_count    = sq.Column(sq.Integer,       default=0)
+	sm_rig             = sq.Column(sq.Unicode(1600), default=u'', info={'name': 'Rig notes'})
+	sm_camera          = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Camera notes'})
+	sm_moco            = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Moco'})
+	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
+	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
+	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
+	vfx_backdrop       = sq.Column(sq.Boolean, default=False)
+	vfx_setextension   = sq.Column(sq.Boolean, default=False)
+	vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
+	vfx_cg             = sq.Column(sq.Boolean, default=False)
+	vfx_tracking       = sq.Column(sq.Boolean, default=False)
+	vfx_roto           = sq.Column(sq.Boolean, default=False)
+	vfx_prep           = sq.Column(sq.Boolean, default=False)
+	vfx_comp           = sq.Column(sq.Boolean, default=False)
+	vfx_deflicker      = sq.Column(sq.Boolean, default=False)
+	vfx_5k             = sq.Column(sq.Boolean, default=False)
 
-	#sm_crop           = sq.Column(sq.String(16), default='')
-	#lut               = sq.Column(sq.String(16), default='')
-	#sm_anim2          = sq.Column(sq.Boolean, nullable=True)
-	#sm_exposures      = sq.Column(sq.Integer, nullable=True)
-	#sm_take_count     = sq.Column(sq.Integer, nullable=True)
-
-	sm_passes         = sq.Column(sq.Unicode(800),  default=u'')
-	sm_notes          = sq.Column(sq.Unicode(1000), default=u'')
-	sm_anim           = sq.Column(sq.Unicode(1000), default=u'')
-	sm_set            = sq.Column(sq.Unicode(512),  default=u'')
-	sm_prop_anim      = sq.Column(sq.Unicode(256),  default=u'')
-	sm_prop_special   = sq.Column(sq.Unicode(256),  default=u'')
-	sm_puppet         = sq.Column(sq.Unicode(256),  default=u'')
-	sm_puppet_count   = sq.Column(sq.Integer,       default=0)
-	sm_rig            = sq.Column(sq.Unicode(1600), default=u'')
-	sm_camera         = sq.Column(sq.Unicode(1000), default=u'')
-	sm_moco           = sq.Column(sq.Unicode(512),  default=u'')
-	sm_vfx            = sq.Column(sq.Unicode(1000), default=u'')
-	sm_mattepaint     = sq.Column(sq.Unicode(256),  default=u'')
-	vfx_chromakey     = sq.Column(sq.Boolean, default=False)
-	vfx_mattepainting = sq.Column(sq.Boolean, default=False)
-	vfx_backdrop      = sq.Column(sq.Boolean, default=False)
-	vfx_setextension  = sq.Column(sq.Boolean, default=False)
-	vfx_rigremoval    = sq.Column(sq.Boolean, default=False)
-	vfx_cg            = sq.Column(sq.Boolean, default=False)
-	vfx_tracking      = sq.Column(sq.Boolean, default=False)
-	vfx_roto          = sq.Column(sq.Boolean, default=False)
-	vfx_prep          = sq.Column(sq.Boolean, default=False)
-	vfx_comp          = sq.Column(sq.Boolean, default=False)
-	vfx_deflicker     = sq.Column(sq.Boolean, default=False)
-	vfx_5k            = sq.Column(sq.Boolean, default=False)
-
-	"""
-	UPDATE Shot SET sm_passes         = '' WHERE   sm_passes         IS NULL;
-	UPDATE Shot SET sm_notes          = '' WHERE   sm_notes          IS NULL;
-	UPDATE Shot SET sm_anim           = '' WHERE   sm_anim           IS NULL;
-	UPDATE Shot SET sm_set            = '' WHERE   sm_set            IS NULL;
-	UPDATE Shot SET sm_prop_anim      = '' WHERE   sm_prop_anim      IS NULL;
-	UPDATE Shot SET sm_prop_special   = '' WHERE   sm_prop_speci     IS NULL;
-	UPDATE Shot SET sm_puppet         = '' WHERE   sm_puppet         IS NULL;
-	UPDATE Shot SET sm_rig            = '' WHERE   sm_rig            IS NULL;
-	UPDATE Shot SET sm_camera         = '' WHERE   sm_camera         IS NULL;
-	UPDATE Shot SET sm_moco           = '' WHERE   sm_moco           IS NULL;
-	UPDATE Shot SET sm_vfx            = '' WHERE   sm_vfx            IS NULL;
-	UPDATE Shot SET sm_mattepaint     = '' WHERE   sm_mattepaint     IS NULL;
-
-	UPDATE Shot SET sm_puppet_count     = 0 WHERE     sm_puppet_count      IS NULL;
-	UPDATE Shot SET vfx_chromakey       = 0 WHERE     vfx_chromakey        IS NULL;
-	UPDATE Shot SET vfx_mattepainting   = 0 WHERE     vfx_mattepainting    IS NULL;
-	UPDATE Shot SET vfx_backdrop        = 0 WHERE     vfx_backdrop         IS NULL;
-	UPDATE Shot SET vfx_setextension    = 0 WHERE     vfx_setextension     IS NULL;
-	UPDATE Shot SET vfx_rigremoval      = 0 WHERE     vfx_rigremoval       IS NULL;
-	UPDATE Shot SET vfx_cg              = 0 WHERE     vfx_cg               IS NULL;
-	UPDATE Shot SET vfx_tracking        = 0 WHERE     vfx_tracking         IS NULL;
-	UPDATE Shot SET vfx_roto            = 0 WHERE     vfx_roto             IS NULL;
-	UPDATE Shot SET vfx_prep            = 0 WHERE     vfx_prep             IS NULL;
-	UPDATE Shot SET vfx_comp            = 0 WHERE     vfx_comp             IS NULL;
-	UPDATE Shot SET vfx_deflicker       = 0 WHERE     vfx_deflicker        IS NULL;
-	UPDATE Shot SET vfx_5k              = 0 WHERE     vfx_5k               IS NULL;
-	"""
-
-	#sm_match          = sq.Column(sq.Unicode(256), nullable=True)
-	#sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
-	#sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
-	#sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
-
-	sched_unit        = sq.Column(sq.Integer)
-	sched_date        = sq.Column(sq.Integer)
-	#sched_start       = sq.Column(sq.DateTime)
-	#sched_end         = sq.Column(sq.DateTime)
-	sched_anim        = sq.Column(sq.String(32), default='')
-	sched_dop         = sq.Column(sq.String(32), default='')
+	sched_unit         = sq.Column(sq.Integer,  info={'name': 'Scheduled unit'})
+	sched_date         = sq.Column(sq.DateTime, info={'name': 'Scheduled date'})
+	sched_anim         = sq.Column(sq.String(32), default='', info={'name': 'Scheduled anmator'})
+	sched_dop          = sq.Column(sq.String(32), default='', info={'name': 'Scheduled cinematographer'})
 
 	shoot_started      = sq.Column(sq.DateTime)
-	xsheet_created     = sq.Column(sq.Date)
-	xsheet_audio_offset= sq.Column(sq.Integer)
-	audio_created      = sq.Column(sq.Date)
-	#shoot_approved     = sq.Column(sq.String(256))
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.Integer)
-	comp_week          = sq.Column(sq.Integer  )
+	comp_week          = sq.Column(sq.Integer)
+	audio_created      = sq.Column(sq.Date)
+	xsheet_created     = sq.Column(sq.Date)
+	xsheet_audio_offset= sq.Column(sq.Integer)
 
-	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
-	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
+	dialogue           = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
+	dialogue_english   = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
 
-	#splitscreen        = sq.Column(sq.String(64), default='')
-	lut                = sq.Column(sq.String(16), default='')
-	#_metadata          = sq.Column(sq.VARCHAR(2048), nullable=True, info={'no_events': True})
+	if INCLUDE_DEPRECATED:
+		#_x_path_thumbnail_source = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#_x_path_thumbnail  = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		#_path_thumbnail   = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		_metadata         = DEFERRED(sq.Column(sq.VARCHAR(256), nullable=True, info={'no_events': True}))
+		aspect_ratio      = DEFERRED(sq.Column(sq.Float, nullable=True))
+		comments          = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		data              = DEFERRED(sq.Column(sq.String(1), nullable=True))
+		fitte             = DEFERRED(sq.Column(sq.PickleType, nullable=True))
+		ignore            = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		int_ext           = DEFERRED(sq.Column(sq.String(64), nullable=True))
+		lut               = DEFERRED(sq.Column(sq.String(16), default=''))
+		movie_date        = DEFERRED(sq.Column(sq.Date, nullable=True))
+		movie_duration    = DEFERRED(sq.Column(sq.String(16), default=''))
+		movie_path        = DEFERRED(sq.Column(sq.String(16), default=''))
+		old_name          = DEFERRED(sq.Column(sq.String(32), nullable=True))
+		priority          = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		published         = DEFERRED(sq.Column(sq.String(128), nullable=True))
+		movie_date        = DEFERRED(sq.Column(sq.Date, nullable=True))
+		sched_start       = DEFERRED(sq.Column(sq.DateTime))
+		sched_end         = DEFERRED(sq.Column(sq.DateTime))
+		shoot_approved    = DEFERRED(sq.Column(sq.DateTime))
+		screenplay        = DEFERRED(sq.Column(sq.String(325), nullable=True))
+		shotgroup_name    = DEFERRED(sq.Column(sq.String(325), nullable=True))
+		sm_anim2          = DEFERRED(sq.Column(sq.Boolean, nullable=True))
+		sm_anm_cuts       = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		sm_anm_source	  = DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		sm_breakdown_status=DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
+		sm_crop           = DEFERRED(sq.Column(sq.String(16), default=''))
+		sm_cheese         = DEFERRED(sq.Column(sq.String(256), default=''))
+		sm_exposures      = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		sm_schedule       = DEFERRED(sq.Column(sq.Unicode(32), nullable=True))
+		sm_special_props  = DEFERRED(sq.Column(sq.Unicode(1), nullable=True))
+		splitscreen    = DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
+		sm_match    = DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
+		sm_take_count     = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		vfx_denoise       = DEFERRED(sq.Column(sq.Integer, nullable=True))
+		#sm_unit           = DEFERRED(sq.Column(sq.Unicode(1111), nullable=True))
 
-	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
@@ -728,9 +722,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##	def _validate_shortname(self, key, value):
 ##		tm = time.time()
 ##		s2_names = [x[0] for x in
-##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2', Shot.retired==0).all()]
+##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2', Shot.retired=0).all()]
 ##		s3_names = [x[0] for x in
-##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2_animatic35', Shot.retired==0).all()]
+##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2_animatic35', Shot.retired=0).all()]
 ##		names = s2_names + s3_names
 ##		print 'validate', round(time.time()-tm, 3)
 ##		if value in names:
@@ -743,6 +737,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if value in (-1,'-1',None):
 			value = ''
 		return value
+
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
@@ -848,8 +843,16 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		else:
 			return {}
 
+	def resolve_audio(self):
+		if self.audio:
+			if ':' in self.audio:
+				return self.audio
+			else:
+				return os.path.join(self.project.path_root, self.audio)
+		return None
+
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Shotgroup')
+	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)
 	shotnames = sq.Column(sq.String(256))
@@ -869,10 +872,8 @@ sqh.setup_one_to_many(Shotgroup,  Shot)
 
 class Audiofile(_b.EntityBase, DeclarativeBase):
 	"""Represents an audio file connected to a shot"""
-	__tablename__ =  _cap('Audiofile')
+	__tablename__ =  cap('Audiofile')
 	sourcefile = sq.Column(sq.String(256))
-	#source_in  = sq.Column(sq.Integer)
-	#source_out = sq.Column(sq.Integer)
 	data       = sq.Column(sq.PickleType)
 	length     = sq.Column(sq.Integer)
 	head       = sq.Column(sq.Integer)
@@ -889,19 +890,23 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	take_id = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
 	take    = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
 
+	if INCLUDE_DEPRECATED:
+		source_in  = DEFERRED(sq.Column(sq.Integer))
+		source_out = DEFERRED(sq.Column(sq.Integer))
+
 	@property
 	def path(self):
 		from qshot import Path
 		return Path(os.path.normpath('%s/%s' % (self.path_root, self.path_base)))
 
+
 # ==============================================================================
 
 
 class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Note')
+	__tablename__ =  cap('Note')
 
 	author         = sq.Column(sq.String(64), nullable=True)
-	written_by     = sq.Column(sq.String(10), nullable=True)
 	status         = sq.Column(sq.String(16), nullable=True)
 	closed         = sq.Column(sq.Boolean, nullable=True)
 	type           = sq.Column(sq.String(16), nullable=True)
@@ -910,10 +915,12 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	step           = sq.Column(sq.String(16), nullable=True)
 	subject        = sq.Column(sq.String(256), nullable=True)
 	content        = sq.Column(sq.String(4444), nullable=True)
-	data           = sq.Column(sq.String(6000), nullable=True)
 	attachment     = sq.Column(sq.Text)
-	priority       = sq.Column(sq.Integer, nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	if INCLUDE_DEPRECATED:
+		data       = DEFERRED(sq.Column(sq.String(6000), nullable=True))
+		written_by = DEFERRED(sq.Column(sq.String(10), nullable=True))
+		priority   = DEFERRED(sq.Column(sq.Integer, nullable=True))
 
 
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
@@ -993,7 +1000,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 	def set_thumbnail(self, attachment=None):
-		#import qshot.sql.maintenance as maint
+		import qshot.sql.maintenance as maint
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -1003,23 +1010,19 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				attached = eval(attachment)[0][0]
 				if n._thumbnail != str(attached):
 					n._thumbnail = str(attached)
-					#print 'NOTE: thumb1'
 					return
 			except:
 				pass
 		elif n.tasks:
-			if n.tasks[0]._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
+			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
 				n._thumbnail = n.tasks[0]._thumbnail
-				#print 'NOTE: thumb2'
 				return
-		elif n.shots and hasattr(n.shots[0], '_thumbnail'): # not sure if shots will have thumbnails
+		if n.shots:
 			if n._thumbnail != n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
-				#print 'NOTE: thumb3'
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
-				#print 'NOTE: thumb4'
 
 
 
@@ -1027,7 +1030,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 class Recipient(DeclarativeBase):
-	__tablename__ =  _cap('Recipient')
+	__tablename__ =  cap('Recipient')
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user_name      = sq.Column(sq.String(256), nullable=True)
@@ -1047,27 +1050,27 @@ class Recipient(DeclarativeBase):
 
 
 class Reply(_b.EntityBase, DeclarativeBase):
-	__tablename__ =  _cap('Reply')
+	__tablename__ =  cap('Reply')
 
 	author         = sq.Column(sq.String(64), nullable=True)
 	written_by     = sq.Column(sq.String(10), nullable=True)
 	status         = sq.Column(sq.String(16), nullable=True)
 	content        = sq.Column(sq.String(4444), nullable=True)
 
-Note.replies = sq.orm.relationship(_cap('Reply'),
+Note.replies = sq.orm.relationship(cap('Reply'),
                                    back_populates = 'note',
-                                   lazy=True)
-Reply.note = sq.orm.relationship(_cap('Note'),
+                                   lazy=False)
+Reply.note = sq.orm.relationship(cap('Note'),
                                  back_populates='replies',
                                  primaryjoin='Reply.note_id==Note.id',
-                                 lazy=True)
-Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Note.id')))
+                                 lazy=False)
+Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
 
 
 # ==============================================================================
 
 class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Playlist')
+	__tablename__ =  cap('Playlist')
 
 	name         = sq.Column(sq.String(128))
 	#seqname      = sq.Column(sq.String(32))
@@ -1082,7 +1085,7 @@ class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Playlistentry')
+	__tablename__ =  cap('Playlistentry')
 	#order  = sq.Column(sq.Integer)
 	length = sq.Column(sq.Integer)
 	link_type    = sq.Column(sq.String(16))
@@ -1097,11 +1100,15 @@ class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#source_out   = sq.Column(sq.Integer, default=0)
 	#fps          = sq.Column(sq.Integer, default=0)
 
-	#aspect_ratio = sq.deferred(sq.Column(sq.Float, default=''))
+	#aspect_ratio = DEFERRED(sq.Column(sq.Float, default=''))
 	#rotate       = sq.Column(sq.Integer)
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(256), default='')
 	audio_offset = sq.Column(sq.Integer, nullable=0)
+
+	if INCLUDE_DEPRECATED:
+		order    = sq.Column(sq.Integer, default=0)
+
 
 sqh.setup_one_to_many(Playlist, Playlistentry)
 sqh.setup_one_to_many(Shot,     Playlistentry)
@@ -1112,7 +1119,7 @@ sqh.setup_one_to_many(Version,  Playlistentry)
 
 class Take(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin, _b.SequenceLink_mixin):
-	__tablename__ =  _cap('Take')
+	__tablename__ =  cap('Take')
 
 	def __init__(self, *args, **kwargs):
 		super(Take, self).__init__(*args, **kwargs)
@@ -1122,46 +1129,38 @@ class Take(_b.EntityBase, DeclarativeBase,
 	description   = sq.Column(sq.Unicode(256)) # name
 	started      = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
-	#synced       = sq.Column(sq.DateTime)
-	#sequence = sq.Column(sq.String(32))
 	seqname       = sq.Column(sq.String(32))
 	shotname      = sq.Column(sq.String(32))
 	layer         = sq.Column(sq.String(32))
 	#take         = sq.Column(sq.String(32))
 	takenum       = sq.Column(sq.Integer)
-	#exposure = sq.Column(sq.String(32))
-	#exposure_num = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)
 	image_quality = sq.Column(sq.String(16))
 	status        = sq.Column(sq.String(32))
 
-	length_full   = sq.Column(sq.Integer) # 'cache_frameCount_total',
+	length_full   = sq.Column(sq.Integer)
 	length_real   = sq.Column(sq.Integer)
 	length_xsheet = sq.Column(sq.Integer)
 	head          = sq.Column(sq.Integer)
 	tail          = sq.Column(sq.Integer)
 	cut_in        = sq.Column(sq.Integer)
 	cut_out       = sq.Column(sq.Integer)
-	audio         = sq.Column(sq.String(256)) # 'filePath_audio',
-	audio_offset  = sq.Column(sq.Integer) # 'filePath_audio',
+	audio         = sq.Column(sq.String(256))
+	audio_offset  = sq.Column(sq.Integer)
 
 	animator      = sq.Column(sq.Unicode(32))
-	lighting_camera = sq.Column(sq.Unicode(32)) # 'lightingCameraman',
-	camera_assistant = sq.Column(sq.Unicode(32)) # 'cameraAssistant',
+	lighting_camera = sq.Column(sq.Unicode(32))
+	camera_assistant = sq.Column(sq.Unicode(32))
 	camera        = sq.Column(sq.String(32))
 	lens          = sq.Column(sq.String(32))
 	iso           = sq.Column(sq.String(32))
 	aperture      = sq.Column(sq.String(32))
-	shutter       = sq.Column(sq.String(32)) # 'shutterSpeed',
-	camera_motion = sq.Column(sq.String(32)) # 'cameraMotion',
+	shutter       = sq.Column(sq.String(32))
+	camera_motion = sq.Column(sq.String(32))
 	aspect        = sq.Column(sq.Float)
 	rotate        = sq.Column(sq.Integer)
-	#pushin       = sq.Column(sq.Float) # 'pushIn',
-	#fps          = sq.Column(sq.Integer)
-	#omit         = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
-	#path_base    = sq.Column(sq.String(256)) # 'filePath_audio',
-	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
+	path_base     = sq.Column(sq.String(256))
 	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean, default=False)
@@ -1172,6 +1171,20 @@ class Take(_b.EntityBase, DeclarativeBase,
 	_overrides    = sq.Column(sq.String(256), info={'join': ','})
 	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
 	#xml          = sq.Column(sq.VARCHAR(256))
+
+	if INCLUDE_DEPRECATED:
+		exposure_num  = DEFERRED(sq.Column(sq.Integer))
+		fps           = DEFERRED(sq.Column(sq.Integer))
+		length        = DEFERRED(sq.Column(sq.Integer))
+		main_layer    = DEFERRED(sq.Column(sq.Integer))
+		notes         = DEFERRED(sq.Column(sq.String(32)))
+		omit          = DEFERRED(sq.Column(sq.Integer))
+		path_exposure = DEFERRED(sq.Column(sq.String(32)))
+		path_root     = DEFERRED(sq.Column(sq.String(32)))
+		pushin        = DEFERRED(sq.Column(sq.Float))
+		take          = DEFERRED(sq.Column(sq.String(32)))
+		xml           = DEFERRED(sq.Column(sq.String(32)))
+		audio_offset_dragon = DEFERRED(sq.Column(sq.Integer))
 
 ##	@property
 ##	def overrides(self):
@@ -1239,7 +1252,7 @@ UPDATE Take SET machine='' WHERE machine IS NULL;
 
 
 ##class Takeframe(_b.EntityBase, DeclarativeBase):
-##	__tablename__ =  _cap('Takeframe')
+##	__tablename__ =  cap('Takeframe')
 ##
 ##	code      = sq.Column(sq.String(64))
 ##	path_base = sq.Column(sq.String(256))
@@ -1249,36 +1262,67 @@ UPDATE Take SET machine='' WHERE machine IS NULL;
 # ==============================================================================
 
 
-class Task(_b.EntityBase,  DeclarativeBase,
-           _b.ProjectLink_mixin, _b.ShitbangColumns):
-	__tablename__ =  _cap('Task')
+class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Task')
 
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
 
 	step        = sq.Column(sq.String(32), nullable=False)
-	parent_step = sq.Column(sq.String(32), nullable=True)
-	status      = sq.Column(sq.String(10), nullable=True) # need to count empty, so not nul
+	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), nullable=False)
-	#comment    = sq.Column(sq.Unicode(2560), nullable=True)
-	#comment_status = sq.Column(sq.String(16), nullable=True, default='open')
-	#comment_metadata = sq.Column(sq.PickleType, nullable=True)
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
-	#estimate_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
-	#progress    = sq.Column(sq.Integer, default=0)
-	#meta       = sq.Column(sq.PickleType, nullable=True)
-	#priority   = sq.Column(sq.Integer, nullable=True)
 	link_type   = sq.Column(sq.String(32))
-	_thumbnail  = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
-	_metadata   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
+
+	if INCLUDE_DEPRECATED:
+		comment      = sq.Column(sq.Unicode(750), nullable=True) # solan 1 takes (i think)
+		estimate_str = sq.Column(sq.String(32))
+		parent_step  = sq.Column(sq.String(32))
+		progress     = sq.Column(sq.Integer, default=0)
+
+		date1 = DEFERRED(sq.Column(sq.DateTime))
+		date2 = DEFERRED(sq.Column(sq.DateTime))
+		date3 = DEFERRED(sq.Column(sq.DateTime))
+		date4 = DEFERRED(sq.Column(sq.DateTime))
+		date5 = DEFERRED(sq.Column(sq.DateTime))
+		date6 = DEFERRED(sq.Column(sq.DateTime))
+		date7 = DEFERRED(sq.Column(sq.DateTime))
+		date8 = DEFERRED(sq.Column(sq.DateTime))
+		date9 = DEFERRED(sq.Column(sq.DateTime))
+		date10= DEFERRED(sq.Column(sq.DateTime))
+
+		str1 = DEFERRED(sq.Column(sq.String(32)))
+		str2 = DEFERRED(sq.Column(sq.String(32)))
+		str3 = DEFERRED(sq.Column(sq.String(32)))
+		str4 = DEFERRED(sq.Column(sq.String(32)))
+		str5 = DEFERRED(sq.Column(sq.String(32)))
+		str6 = DEFERRED(sq.Column(sq.String(32)))
+		str7 = DEFERRED(sq.Column(sq.String(32)))
+		str8 = DEFERRED(sq.Column(sq.String(32)))
+		str9 = DEFERRED(sq.Column(sq.String(32)))
+		str10= DEFERRED(sq.Column(sq.String(32)))
+
+		text1 = DEFERRED(sq.Column(sq.VARCHAR(2048)))
+		text2 = DEFERRED(sq.Column(sq.VARCHAR(2048)))
+		text3 = DEFERRED(sq.Column(sq.VARCHAR(2048)))
+		text4 = DEFERRED(sq.Column(sq.VARCHAR(2048)))
+		text5 = DEFERRED(sq.Column(sq.VARCHAR(2048)))
+		text6 = DEFERRED(sq.Column(sq.VARCHAR(1)))
+		text7 = DEFERRED(sq.Column(sq.VARCHAR(1)))
+		text8 = DEFERRED(sq.Column(sq.VARCHAR(1)))
+		text9 = DEFERRED(sq.Column(sq.VARCHAR(1)))
+		text10= DEFERRED(sq.Column(sq.VARCHAR(1)))
+
 
 	@property
 	def note_count(self):
@@ -1288,15 +1332,34 @@ class Task(_b.EntityBase,  DeclarativeBase,
 			return {}
 
 	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-	@sq.orm.validates('asset', 'sequence', 'scene', 'shot',
-	                  'asset_id', 'sequence_id', 'scene_id', 'shot_id')
-	def _validate_set_linktype__entity_id(self, key, value):
-		link_type = key.split('_')[0].capitalize()
-		if not value and self.link_type==link_type:
+	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
+	def _set_linktype(self, key, value):
+		entity_type = key.split('_')[0].capitalize()
+		if not value and self.link_type==entity_type:
 			self.link_type = ''
 		elif value:
-			self.link_type = link_type
+			self.link_type = entity_type
 		return value
+
+
+##	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
+##	@sq.orm.validates('asset','asset_id')
+##	def _validate_asset(self, key, value):
+##		self.link_type = ('','Asset')[value not in (None,'')]
+##		return value
+##
+##	@sq.orm.validates('shot','shot_id')
+##	def _validate_shot(self, key, value):
+##		self.link_type = ('','Shot')[value not in (None,'')]
+##		return value
+##
+##	@sq.orm.validates('sequence','sequence_id')
+##	def _validate_sequence(self, key, value):
+##		if not value and self.link_type=='Sequence':
+##			self.link_type = ''
+##		elif value:
+##			self.link_type = 'Sequence'
+##		return value
 
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
@@ -1308,14 +1371,6 @@ class Task(_b.EntityBase,  DeclarativeBase,
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
 			return value.replace(',','.')
-		return value
-
-	@sq.orm.validates('step')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ':' in value:
-			self.parent_step = value.split(':')[0].strip()
-		else:
-			self.parent_step = value
 		return value
 
 ##	@sq.orm.validates('start_date', 'due_date')
@@ -1335,18 +1390,13 @@ class Task(_b.EntityBase,  DeclarativeBase,
 ##			return ''
 ##		return value
 
-	def get_linked(self):
-		if not self.link_type:
-			if self.shot_id or self.asset_id:
-				raise Exception('link type not set')
-			return None
-		return getattr(self, self.link_type.lower())
-
-	"""hakke_date_hack #w181: Auto update custom date when str1 is changed"""
-	@sq.orm.validates('str1','str2','str3','str4','str5')
-	def _validate_worked(self, key, value):
-		setattr(self, 'datetime'+key[-1], dt.datetime.now())
-		return value
+	def get_linked(self, link_type=''):
+		if link_type:
+			print 'Task.get_linked got link_type'
+		link_type = link_type = link_type or self.link_type
+		if link_type in ('asset','sequence'):
+			print 'DEBUG: Task.link_type is lowercase'
+		return getattr(self, link_type.lower())
 """
 from qshot.sql.model import Shot, Task, sqh, func
 from sqlalchemy.orm import aliased
@@ -1395,7 +1445,7 @@ result
 
 
 class Tag(_b.Base, DeclarativeBase):
-	__tablename__ =  _cap('Tag')
+	__tablename__ =  cap('Tag')
 	code = sq.Column(sq.Unicode(256), nullable=True)
 
 
@@ -1406,7 +1456,7 @@ class Movie(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.SequenceLink_mixin,
             _b.ShotLink_mixin):
-	__tablename__ =  _cap('Movie')
+	__tablename__ =  cap('Movie')
 	_force_sequence = True
 
 	step       = sq.Column(sq.String(32), info={'no_events': True})
@@ -1431,6 +1481,7 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	ratio      = sq.Column(sq.String(16))
 	khz        = sq.Column(sq.String(16))
 
+
 	@property
 	def size(self):
 		if self.size_bytes:
@@ -1444,9 +1495,9 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  _cap('Media')
+	__tablename__ =  cap('Media')
 
-	path_root  = sq.Column(sq.String(64))
+	path_root  = sq.Column(sq.String(256))
 	path_base = sq.Column(sq.String(256))
 	type      = sq.Column(sq.String(16), nullable=False)
 	start     = sq.Column(sq.Integer)
@@ -1472,19 +1523,19 @@ class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 # Shot > MattePaint > Media
-# Shot.tasks = sq.orm.relationship(_cap('Task'), back_populates=_cap('Shot'), lazy='subquery')
+# Shot.tasks = sq.orm.relationship(cap('Task'), back_populates=cap('Shot'), lazy='subquery')
 
 
-Shot.media = sq.orm.relationship(_cap('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
-Media.shot = sq.orm.relationship(_cap('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
-Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Shot.id')))
+Shot.media = sq.orm.relationship(cap('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
+Media.shot = sq.orm.relationship(cap('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
-Version.media = sq.orm.relationship(_cap('Media'),
+Version.media = sq.orm.relationship(cap('Media'),
                                     back_populates='version',
                                     lazy=_config.lazy_load['Version.media'],
                                     cascade='delete')
-Media.version = sq.orm.relationship(_cap('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
-Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Version.id')))
+Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
+Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
@@ -1516,144 +1567,108 @@ class Versionfiles(DeclarativeBase):
 	size      = sq.Column(sq.Integer)
 	size_mb   = sq.Column(sq.Float)
 	last_seen = sq.Column(sq.DateTime)
+	if INCLUDE_DEPRECATED:
+		seqname = DEFERRED(sq.Column(sq.String(44)))
 sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
 
 
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
-	entity_type     = sq.Column(sq.String(16),   nullable=False)
-	projectname     = sq.Column(sq.Unicode(256), nullable=False)
-	code            = sq.Column(sq.Unicode(256), nullable=False)
-	entity_id       = sq.Column(sq.Integer,      nullable=False)
-	data            = sq.Column(sq.PickleType,   nullable=True)
+	entity_type     = sq.Column(sq.String(16), default='')
+	projectname     = sq.Column(sq.String(256), default='')
+	code            = sq.Column(sq.Unicode(256), default='')
 	restored        = sq.Column(sq.Boolean, default=False)
-	entity_id       = sq.Column(sq.Integer, nullable=False)
+	entity_id       = sq.Column(sq.Integer, nullable=True)
 	data            = sq.Column(sq.PickleType, nullable=True)
 
 
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
-	code  = sq.Column(sq.String(256),         default='')
-	name  = sq.Column(sq.String(256),         default='')
-	group = sq.Column(sq.String(64),          default='')
-	text  = sq.Column(sq.Unicode(25000),      default=u'', info={'no_events': True})
-	data  = sq.Column(sq.PickleType,                       info={'no_events': True})
-	description = sq.Column(sq.String(25000), default='',  info={'no_events': True})
+	code        = sq.Column(sq.String(2048),default='', info={'no_events': True})
+	name        = sq.Column(sq.String(2048),default='', info={'no_events': True})
 
-"""
-All the stupid thumbnail fields - and this is just on Version:
+	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	project_id  = sq.Column(sq.Integer,                 info={'no_events': True})
 
-15208         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
- 7297         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
- 6522         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
- 3323         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
- 1689         created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
-  441         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
-  302 MISSING,created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
-   47 MISSING,created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
-   34         created_at,ext,                                                                                  moved,        source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
-   31 MISSING,created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
-   25 MISSING,created_at,ext,filmstrip_error,filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
-   19 MISSING,created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
-   18         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,      shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
-   13 MISSING,created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,              source,source_in,source_out,     thumbnail_path,thumbnail_sizes,thumbnail_sourceframe
-    4         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,shot_id,source,source_in,source_out,step,thumbnail_error,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
-    2         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,moved,movie,shot_id,source,source_in,source_out,step,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,version_id
-    1         created_at,ext,                filmstrip_frames,filmstrip_gapsize,filmstrip_path,filmstrip_sizes,shot_id,source,source_in,source_out,step,thumbnail_error,thumbnail_path,thumbnail_sizes,thumbnail_sourceframe,time_convert,version_id
-"""
-"""
+	entity_type = sq.Column(sq.String(16),              info={'no_events': True})
+	entity_code = sq.Column(sq.String(256), default='', info={'no_events': True})
+	entity_id   = sq.Column(sq.Integer,                 info={'no_events': True})
 
-class Thumbnail(_b.EntityBase, DeclarativeBase):
-	__tablename__ = 'Thumbnail'
-	entity_type = sq.Column(sq.String(256), default='')
-	projectname = sq.Column(sq.String(256), default='')
-	entity_code = sq.Column(sq.String(256), default='')
-	missing     = sq.Column(sq.Boolean)
-	t_sizes     = sq.Column(sq.String(64), default='')
-	t_sourceframe = sq.Column(sq.Integer)
-	t_date      = sq.Column(sq.DateTime)
-	t_exists    = sq.Column(sq.Boolean, default=True)
-	t_error     = sq.Column(sq.String(320), default='')
-	ext         = sq.Column(sq.String(6), default='')
-	f_path      = sq.Column(sq.String(256), default='')
-	f_frames    = sq.Column(sq.Integer)
-	f_gapsize   = sq.Column(sq.Integer)
-	f_sizes     = sq.Column(sq.String(64), default='')
-	f_date      = sq.Column(sq.DateTime)
-	f_exists    = sq.Column(sq.Boolean, default=True)
-	f_error     = sq.Column(sq.String(320), default='')
-	source      = sq.Column(sq.String(320), default='')
-	source_date = sq.Column(sq.DateTime)
-	source_in   = sq.Column(sq.Integer)
-	source_out  = sq.Column(sq.Integer)
-	step        = sq.Column(sq.String(32), default='')
-	location    = sq.Column(sq.Integer)
-	time_convert= sq.Column(sq.Float)
+	shotname    = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
+	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
+	version_code= sq.Column(sq.String(256), default='', info={'no_events': True})
+	version_id  = sq.Column(sq.Integer,                 info={'no_events': True})
 
-	project_id  = sq.Column(sq.Integer)
-	entity_id   = sq.Column(sq.Integer)
-	task_id     = sq.Column(sq.Integer)
-	note_id     = sq.Column(sq.Integer)
-	shot_id     = sq.Column(sq.Integer)
-	sequence_id = sq.Column(sq.Integer)
-	take_id     = sq.Column(sq.Integer)
+##	sequence_code= sq.Column(sq.String(64), default='')
+##	sequence_id  = sq.Column(sq.Integer, nullable=True)
+	group       = sq.Column(sq.String(256), info={'no_events': True})
+	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
+	data        = sq.Column(sq.PickleType, info={'no_events': True})
 
-Version.thumb_id = sq.Column(sq.Integer, sq.ForeignKey('Thumbnail.id'))
-Version.thumb    = sq.relationship("Thumbnail",
-                                   backref=sq.backref("version", uselist=False))
-"""
+	@sq.orm.validates('type')
+	def _validate_data(self, key, value):
+		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same object as qshot.lib.qpath.qpath.Path)
+		try:
+			from qshot.lib.qpath.qpath import fakk
+			return fakk(data)
+		except:
+			return data
+##	if INCLUDE_DEPRECATED:
+##		description = sq.Column(sq.Unicode(2048))
 
-##class Cut:
-##	"""Just trying this out"""
-##	shot_id =  0
-##	shotname = ''
-##
-##	start =  0
-##	end =  0
-##	cut_in =  0
-##	cut_out =  0
-##
-##	length =  0
-##	head = 0
-##	tail = 0
-##
-##	seqStart =  0
-##	seqEnd =  0
-##	reelStart =  0
-##	reelEnd =  0
-##
-##	seq_in =  0
-##	seq_out =  0
-##	reel_in =  0
-##	reel_out =  0
-##
-##	movie_in =  0
-##	movie_out =  0
-##
-##	overlap = True
-##	face_in = 0
-##	fade_out = 0
-##	fps = 24
-##	edl = 'eijdsjkdjs'
-##	master = True
+class Cut:
+	"""Just trying this out"""
+	shot_id =  0
+	shotname = ''
+
+	start =  0
+	end =  0
+	cut_in =  0
+	cut_out =  0
+
+	length =  0
+	head = 0
+	tail = 0
+
+	seqStart =  0
+	seqEnd =  0
+	reelStart =  0
+	reelEnd =  0
+
+	seq_in =  0
+	seq_out =  0
+	reel_in =  0
+	reel_out =  0
+
+	movie_in =  0
+	movie_out =  0
+
+	overlap = True
+	face_in = 0
+	fade_out = 0
+	fps = 24
+	edl = 'eijdsjkdjs'
+	master = True
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 def __relations():pass
 
 # Version/Shot
-Shot.versions = sq.orm.relationship(_cap('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
-Version.shot  = sq.orm.relationship(_cap('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
-Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Shot.id')))
+Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
+Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
+Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 # Version/Sequence
-Sequence.versions = sq.orm.relationship(_cap('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
-Version.sequence = sq.orm.relationship(_cap('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
-Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Sequence.id')))
+Sequence.versions = sq.orm.relationship(cap('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
+Version.sequence = sq.orm.relationship(cap('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
+Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 # Version/Take
-Take.versions = sq.orm.relationship(_cap('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
-Version.take  = sq.orm.relationship(_cap('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
-Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Take.id')))
+Take.versions = sq.orm.relationship(cap('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
+Version.take  = sq.orm.relationship(cap('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
+Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 
 #sqh.setup_one_to_many(Take,  Version)
 
@@ -1703,39 +1718,47 @@ x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy='select')
 # ..............................................................................
 
 # Gallery > Asset
-Asset.files = sq.orm.relationship(_cap('Assetfile'),
+Asset.files = sq.orm.relationship(cap('Assetfile'),
                                   back_populates = 'asset',
                                   lazy=True,
                                   doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset = sq.orm.relationship(_cap('Asset'),
+Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       back_populates='files',
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Asset.id')))
+Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
 
 # Gallery > Sequence
-Sequence.files = sq.orm.relationship(_cap('Assetfile'),
+Sequence.files = sq.orm.relationship(cap('Assetfile'),
                                      back_populates = 'sequence',
                                      lazy=True)
-Assetfile.sequence = sq.orm.relationship(_cap('Sequence'),
+Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
                                          back_populates='files',
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
                                          lazy=True)
-Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Sequence.id')))
+Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # Gallery > Shot
-Shot.files = sq.orm.relationship(_cap('Assetfile'),
+Shot.files = sq.orm.relationship(cap('Assetfile'),
                                  back_populates = 'shot',
                                  lazy=True)
-Assetfile.shot = sq.orm.relationship(_cap('Shot'),
+Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      back_populates='files',
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=True)
-Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Shot.id')))
+Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
+
+##if INCLUDE_DEPRECATED:
+##	Assetfile.user = sq.orm.relationship(cap('User'),
+##		                                 back_populates='files',
+##		                                 primaryjoin='Assetfile.user_id==User.id',
+##		                                 lazy=True)
+##	Assetfile.user_id = sq.Column(sq.Integer, sq.ForeignKey(cap('User.id')))
+
 
 
 # ------------------------------------------------------------------------------
@@ -1744,9 +1767,9 @@ Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Shot.id')))
 TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
 for table in TASKABLE_ENTITIES:
 	#sqh.setup_one_to_many(Task, table)
-	Name = _cap(table.__tablename__)
+	Name = cap(table.__tablename__)
 	name = table.__tablename__.lower()
-	table.tasks = sq.orm.relationship(_cap('Task'), back_populates=name, lazy='select')
+	table.tasks = sq.orm.relationship(cap('Task'), back_populates=name, lazy='select')
 	setattr(Task, name+'_id', sq.Column(sq.Integer, sq.ForeignKey(Name+'.id')))
 	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy='select'))
 del(Name, name, table)
@@ -1764,13 +1787,10 @@ del(Name, name, table)
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-from qshot.sql import TABLES, TABLES_JOIN
 
-TABLES.update({
-    'Config': Config,
+TABLES = {
     'Project': Project,
     'User': User,
-    'Computer': Computer,
     'Asset': Asset,
     'Assetfile': Assetfile,
     'Element': Element,
@@ -1790,8 +1810,7 @@ TABLES.update({
     'Movie': Movie,
     'Version': Version,
     'Take': Take
-})
-
+}
 ##TABLES = {}
 ##for k, v in globals().items():
 ##	if isinstance(v, _b.EntityBase):
@@ -1822,23 +1841,12 @@ _install_events()
 # ------------------------------------------------------------------------------
 
 
-P = Project
-U = User
-A = Asset
-# G = Assetfile / G = Tag, Y = Gallery
-Q = Sequence
-S = Shot
-N = Note
-K = Take
-T = Task
-V = Version
-
 
 def unicode_hell():
 	X = Project
 
 	entities = X.query()
-	x = X(u'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¥ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¼', name=u'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¥ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¼')
+	x = X(u'æøåÆØÅü', name=u'æøåÆØÅü')
 	x.session.add(x)
 	x.session.commit()
 
@@ -1853,7 +1861,7 @@ def unicode_hell():
 globals().pop('k',None)
 globals().pop('v',None)
 globals().pop('t',None)
-globals().pop('_cap',None)
+globals().pop('cap',None)
 
 if __name__=='__main__':
 	pr = Project('aaa')

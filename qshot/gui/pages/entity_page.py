@@ -185,6 +185,9 @@ class LoadManager(object):
 	def loadSubtabs(self, rows):
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
+		if not rows:
+			self.page.sub_tabs.clear()
+			return
 		#if doMegaLoad:
 		#	print 'loadSubtabs megaLoad
 		self.setLoadId('loadSubtabs')
@@ -520,7 +523,10 @@ class EntityPage(object):
 	def __query_gui(): pass
 
 	def hasMainTabs(self):
-		return hasattr(self.page_layout, 'shitTab')
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')
@@ -647,7 +653,7 @@ class EntityPage(object):
 		self._loadlog('')
 
 		self.loadManager.onControllerLoaded(sourceData)
-		if self.config_page['main_area_tabs_for_fucks_sake']:
+		if self.hasMainTabs():
 			try:
 				self.GUI.tab_details._load_shot_grid
 			except: # TypeError
@@ -880,12 +886,14 @@ class EntityPage(object):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+			return
 		if ids:
 			print 'hide_rows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
-		bar = self.sidebar
 		bar.customSearch.setVisible(True)
 		#bar.customSearch.setVisible(False)
 		if selected:
@@ -983,6 +991,9 @@ class EntityPage(object):
 
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
+
+		#if hasattr(menu, 'signal_command'): # no no, already emitted from view
+		#	menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(self.set_task_value)
@@ -1132,7 +1143,8 @@ class EntityPage(object):
 		self.reloadGrid('_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
+		# this method exists below as well
+		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
 		   and self.notePanel():
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
@@ -1324,10 +1336,11 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
+		# this method exists above as well
 		if not hasattr(self, 'sidebar'):
 			return
 		if self.notePanel() \
-		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
+		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			# todo: ensure note_widget is visible when pressing Control-N
 			self.notePanel()._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
@@ -1387,12 +1400,14 @@ class EntityPage(object):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
+			entities = args['entities']
+			key = args['key']
 			if not all([e[0]==entities[0][0] for e in entities]):
 				raise Exception('only one entity type at a time')
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
-					                          [e[1] for e in entities], key, value)
-			page.GRID.inject_update_records(key, changed_records)
+					                          [e[1] for e in entities], key, args['value'])
+			self.GRID.inject_update_records(key, changed_records)
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1547,6 +1562,10 @@ class EntityPage(object):
 				return
 
 		if self.page_type in ('Shot', 'Version'):
+			if self.project['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
+				return
 			missing = []
 			def callback(missing, entity_type, entity, projectpaths, path, result):
 				if not result:
@@ -1794,7 +1813,6 @@ class Wrapper(object):
 ##			if panel:
 ##				if 'LazyWidget' in str(panel):
 ##					self.notePanelParent = panel
-##				else:
 ##					self.GUI.sidePanel.lazyTabs.get('NotePanelXYZ')
 ##
 ##					return panel.content

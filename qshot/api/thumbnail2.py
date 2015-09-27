@@ -6,7 +6,7 @@ from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
 if CONFIG.THUMBNAILS_REFACTOR_2_5:
-	import qshot.gui.thumbnail.thumbnail3 as filmstrip
+	import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 else:
 	import qshot.gui.thumbnail.filmstrip as filmstrip
 	
@@ -43,11 +43,18 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		# haha, incompetent shithack - dont know why
 		versions = api.resolve('Version', versions)
 		for v in versions:
-			filmstrip.Version__create_thumbnail_and_filmstrip(v,
-			                                                  refresh = True,
-			                                                  rotate = rotate,
-			                                                  create_thumbnail=refresh_thumbnail,
-			                                                  create_filmstrip=refresh_filmstrip)
+			if CONFIG.THUMBNAILS_REFACTOR_2_5:
+				thumbnail3.MakeThumbnail(v,
+				                         refresh = True,
+				                         rotate = rotate,
+				                         create_thumbnail=refresh_thumbnail,
+				                         create_filmstrip=refresh_filmstrip)
+			else:
+				filmstrip.Version__create_thumbnail_and_filmstrip(v,
+					                                              refresh = True,
+					                                              rotate = rotate,
+					                                              create_thumbnail=refresh_thumbnail,
+					                                              create_filmstrip=refresh_filmstrip)
 
 		if shots_wo_versions:
 			# continue with the shots that have no versions

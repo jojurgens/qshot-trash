@@ -1418,11 +1418,25 @@ class LinkedTakesTab(EntityTab):
 		                                     initialView='gridView',
 		                                     toolbar_module = None)
 
-	def load(self, data):
-		# stupid bug: reload signl passed directly to grud, not through this tab
+	def load(self, data, LOAD_ID):
+		try:
+			# some kind of bug here, not always reproducible
+			# seems after take is created, we may be passed the first row in shotlist,
+			# not the actual one
+			passed_id = data[0]['id']
+			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
+			if parentPageSelection[0]['id'] != data[0]['id']:
+				data = parentPageSelection
+				print 'Take tab AFTER CREATED mismatch'
+		except:
+			pass
+
+		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
 		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]
+		self.content.toolBar.subtabLabel.setText(
+		    ','.join([x['code'] for x in data])[:100])
 		self.content.GRID.LOADER.load(fancyfilters)
 
 	def reload(self):

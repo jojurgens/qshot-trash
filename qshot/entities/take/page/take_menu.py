@@ -14,6 +14,7 @@ from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
+import qshot.entities.take.page.take_actions as take_actions
 import qshot.entities.take.page.take_actions as ac
 
 TAKE_RESIZE = False
@@ -129,21 +130,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
 		return dragpaths.get_paths(**self.first.sourcedata)
 
 
 	def setup_folder_actions(self):
 		self.__debug('')
-		paths = self.get_paths()
+		#paths = self.get_paths()
 
 		makeAction(self, 'Open Shot Folder',
-		           lambda: Path(paths['shot_dir']).startfile(),
-		           #self.signal_command.emit('open_dir_signalBanana', {}),
-		           #single_selection_only = False,
+		           lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
 		           icon = qicons.filetype_folder_open)
 		makeAction(self, 'Open Take Folder',
-		           self.signal_command.emit('open_dir_signalBanana', {}),
+		           lambda: self.signal_command.emit('open_dir_signalBanana', {}),
 		           #single_selection_only = False,
 		           icon = qicons2.apps.dragon_framefolder_16)
 

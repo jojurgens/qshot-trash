@@ -84,6 +84,7 @@ def create(entity, dropped,
 	_log(2, '-'*80, verbosity, start_time)
 	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
 	caller += 'qshot.api.gallery.create() > '
+	print('qshot.api.gallery.create(**{%s})'%locals())
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this

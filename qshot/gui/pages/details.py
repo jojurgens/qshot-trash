@@ -231,8 +231,7 @@ class Details(QtGui.QWidget):
 		    'name':  self.config_page['page_type']+'/DetailsPage',
 		    'has_notes': False,
 		    'has_sidebar': False,
-		    'has_subtabs': False,
-		    'main_area_tabs_for_fucks_sake': False
+		    'has_subtabs': False
 		})
 
 		args = dict(
@@ -338,12 +337,8 @@ class Details(QtGui.QWidget):
 		self.current_entity = entity
 		self.__critical('load entity in Shot Form: '+entity['code'])
 
-		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self.setThumbnail(entity)
-			self.showThumbnail()
-			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-			                        self.gui.scrollArea,
-			                        self.get_preview_area_size())
+		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
+			self.setThumbnail__HACK(entity)
 		self.form.load([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
@@ -363,6 +358,21 @@ class Details(QtGui.QWidget):
 
 	def showThumbnail(self):
 		self.thumbController.show()
+
+	def setThumbnail__HACK(self, entity):
+		# goddamn bizarrro bug 2015-09-21
+		if not entity['thumbnail'] and entity['_thumbnail']:
+			try:
+				import qshot.sql.base as base
+				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
+			except:
+				entity = None
+		
+		self.setThumbnail(entity)
+		self.showThumbnail()
+		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+		                                  self.gui.scrollArea,
+		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
 		self.thumbController.setThumbnail(entity)
@@ -457,14 +467,18 @@ class Details(QtGui.QWidget):
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		"""Called when Controller.shotlist signal_injectedColumn is emitted"""
-		self.GRID.inject_column(colname, data)
+		if colname=='thumbnail' and self.current_entity:
+			self.setThumbnail__HACK(self.current_entity)
+		else:
+			self.GRID.inject_column(colname, data)
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
 		"""Called when Controller.signal_delayedLoad is emitted - for example when
 		shot.assets have been fetched, in which case we'll fill the Puppet, Set
 		and Prop widgets."""
-		currentEntityAssets = data.get(self.current_entity['id'], [])
-		scratch.setValue_assetBoxes(self, currentEntityAssets)
+		if self.current_entity:
+			currentEntityAssets = data.get(self.current_entity['id'], [])
+			scratch.setValue_assetBoxes(self, currentEntityAssets)
 
 
 	def __save():pass
@@ -753,6 +767,8 @@ class _FormBase(object):
 				qth.setValue(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
+			elif isinstance(widget, details_widgets.TagWidget):
+				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.DADDY.setting_initial_values = False
 
@@ -1085,10 +1101,12 @@ class Form(_FormBase):
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
-		                                     self.DADDY, minimumWidth=200,
+		                                     'Shot',
+		                                     minimumWidth=200,
 		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  self.DADDY, minimumWidth=70,
+		                                  'Shot', 
+		                                  minimumWidth=70,
 		                                  caller=caller)
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(

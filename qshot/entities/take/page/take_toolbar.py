@@ -26,6 +26,7 @@ class ToolBar(shot_toolbar.ToolBar):
 
 
 	def add_items_first(self):
+		self._addDebugLabel()
 
 		butt = FlatHoverButt(self,
 		                     icon=qicons2.film.camera_negative.getQIcon(), # camera_red_circle_16

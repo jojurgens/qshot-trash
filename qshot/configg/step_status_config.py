@@ -172,7 +172,7 @@ CONFIG = _(
 
         solan = _(
             steps = _(
-                Shot = ('anim', 'light', 'denoise', 'cleanup', 'comp')),
+                Shot = ('denoise', 'cleanup', 'comp')),
             status = _TASK_STATUS_SOLAN
         ),
 

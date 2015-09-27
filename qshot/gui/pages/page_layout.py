@@ -126,7 +126,7 @@ def __MAIN_CLASS_COMES_NOW():pass
 class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, config_page, classes=None):
+	def __init__(self, parent, config_page, classes=None, page=None):
 		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
 
@@ -148,6 +148,7 @@ class PageLayout(qWidget):
 			self._classes.update(classes)
 
 		self.config_page = config_page
+		self.page = page
 
 		self.build()
 		self._setup_subtabs()
@@ -161,10 +162,7 @@ class PageLayout(qWidget):
 		self.mainPageLayout = qHBoxLayout(self, 'mainPageLayout')#.mainPageLayout
 
 
-		if (self.config_page['main_area_tabs_for_fucks_sake']\
-		   and not self.config_page['is_subtab'])\
-		   or (self.config_page['page_type']=='Asset'
-		       and self.config_page['projectname']=='hakkebakke'):
+		if self.hasMainTabs():
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = ShitTab(self, self.config_page['name']+'/centerTabWidget')
@@ -183,6 +181,12 @@ class PageLayout(qWidget):
 			self.mainPageLayout.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
+
+	def hasMainTabs(self):
+		return self.page.isMainTab() and self.page.hasMainTabs()
+
+	def isMainTab(self):
+		return self.page.isMainTab()
 
 
 	def _add_main_tabwidget(self):
@@ -308,8 +312,7 @@ class PageLayout(qWidget):
 		if _DEBUG:
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
-		if self.config_page['main_area_tabs_for_fucks_sake']\
-		   and not self.config_page['is_subtab']:
+		if self.hasMainTabs()::
 			TIP(self.centerTabWidget, 'centerTabWidget 0303-2')
 			self.centerTabWidget.setDocumentMode(True)
 			self.centerSplitter_topLayout.addWidget(self.centerTabWidget)

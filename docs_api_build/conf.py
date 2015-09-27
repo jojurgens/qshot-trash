@@ -2,8 +2,8 @@
 # a list of builtin themes.
 import sys
 sys.path.append(r'C:\Python26\Lib\site-packages\sphinx-1.2.2-py2.6.egg\sphinx')
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev-2.4\docs_api_build\_templates')
-import CLOUD
+sys.path.append(r'C:\Python27\Lib\site-packages\sphinx\themes')
+#import CLOUD
 import sphinx_rtd_theme
 # fokkin worthless: scrolls agogo
 html_theme = 'sphinx_rtd_theme' # sphinx_rtd_theme
