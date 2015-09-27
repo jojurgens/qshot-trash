@@ -549,8 +549,9 @@ def create_xsheets(xsheet_path,
 	return xsheet_path
 
 
-def _create_xsheet_record(shot, xsheet_path, data, commit=True):	
-	return
+write_take_xml = create_xsheets
+
+def _create_xsheet_record(shot, xsheet_path, data, commit=True):
 	from qshot.sql.model import Activity
 	shot.xsheet_created = xsheet_path.created().datetime
 
@@ -566,7 +567,6 @@ def _create_xsheet_record(shot, xsheet_path, data, commit=True):
 	        '{xsheet_path}').format(**data)
 
 	data['qshot_environment'] = qshot.get_environment(sys_path=False)
-
 	activity = 	Activity('Created Xsheet for %s/%s/%i' % (shot.projectname, shot.code, shot.id),
 	                    name = 'Created Xsheet',
 	                    project_id = shot.project_id,

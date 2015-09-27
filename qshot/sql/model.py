@@ -1584,6 +1584,12 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType, info={'no_events': True})
 
+	@sq.orm.validates('type')
+	def _validate_data(self, key, value):
+		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same object as qshot.lib.qpath.qpath.Path)
+		from qshot.lib.qpath.qpath import fakk
+		return fakk(data)
+
 ##	if INCLUDE_DEPRECATED:
 ##		description = sq.Column(sq.Unicode(2048))
 """

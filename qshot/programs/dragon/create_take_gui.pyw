@@ -303,9 +303,10 @@ class CreateTakeGui(window2.MainWindow):
 
 		if not local_shoot and LOCAL_SHOOT: # 1.0.3
 			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
-						                       ('Are you sure you want to create a take on the server?'),
-						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                       QtGui.QMessageBox.No)
+			                                   ('Local shoot is off. Are you sure you want to\n'
+			                                   'create a take on the server?'),
+			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			                                   QtGui.QMessageBox.No)
 			if reply == QtGui.QMessageBox.No:
 				return
 
