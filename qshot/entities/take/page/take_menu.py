@@ -138,11 +138,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_folder_actions(self):
 		self.__debug('')
 		paths = self.get_paths()
+		def open_shot(path):
+			path = Path(path)
+			if not path.exists():
+				message = ('Cannot find %s. Most likely, it has not been created '
+				           'on the server yet. Note that the shot folder often will not '
+				           'exist on the server while takes are still being shot locally.'
+				           '\n\nDo you want to create the folder now?') % path
+
+				reply = QtGui.QMessageBox.question(self, 'Not Found', message,
+					                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+					                               QtGui.QMessageBox.Yes)
+				if reply==QtGui.QMessageBox.Yes:
+					path.mkdir()
+					path.startfile()
+			else:
+				path.startfile()
 
 		makeAction(self, 'Open Shot Folder',
-		           lambda: Path(paths['shot_dir']).startfile(),
-		           #self.signal_command.emit('open_dir_signalBanana', {}),
-		           #single_selection_only = False,
+		           lambda: open_shot(paths['shot_dir']),
 		           icon = qicons.filetype_folder_open)
 		makeAction(self, 'Open Take Folder',
 		           lambda: self.signal_command.emit('open_dir_signalBanana', {}),
