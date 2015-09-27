@@ -1,6 +1,6 @@
 """
 The paths module constructs all output paths for files and folders, as well
-as some editorial and comp files. 
+as some editorial and comp files.
 
 With the exception of seq_audio and shot_audio, this does not do any database
 access to look for the actual path to a take, so it won't work with takes that
@@ -146,8 +146,8 @@ def get_paths(projectname = '',
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'])
 		audio_seq, audio_shot = map(Path, get_db_audio(shot, '%s'))
-		
-                     
+
+
 	if hostname and not machine:
 		print 'use machine, not hostname'
 		machine = hostname
@@ -171,7 +171,7 @@ def get_paths(projectname = '',
 
 	# need this for cache
 	args['hostname'] = hostname
-	args['shotname'] = hostname
+	args['shotname'] = shotname
 
 # qvisten naming convention
 	# - todo: setting for whether to split shotname
@@ -266,7 +266,7 @@ def get_paths(projectname = '',
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-##	for k in ('seq-name', 
+##	for k in ('seq-name',
 ##	          'shotname',):
 ##		args.pop(k)
 

@@ -225,3 +225,31 @@ def submit_denoise(takes):
 		          % (len(result), ', '.join(result)))
 
 	return result, '\n'.join(errors)
+
+def open_shot_folder(parent, takes):
+	from qshot import Path
+	from qshot.qt import QtGui
+	import qshot.programs.dragon.paths as dragpaths
+
+	paths = dragpaths.get_paths(**takes[0])
+
+	path = Path(paths['shot_dir'])
+	if not path.exists():
+		message = ('Cannot find %s.\n'
+		           'Most likely, it has not been created  on the server yet. \n\n'
+		           'Note that the shot folder often will not exist on the server '
+		           'while takes are still being shot locally.'
+                   '\n\nDo you want to create the folder now?') % path
+
+		reply = QtGui.QMessageBox.question(parent, 'Not Found', message,
+                                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+                                           QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.Yes:
+			path.mkdir()
+			Path(path, 'comp').mkdir()
+			Path(path, 'output_comp').mkdir()
+			Path(path, 'take').mkdir()
+			Path(path, 'plate').mkdir()
+			path.startfile()
+	else:
+		path.startfile()

@@ -18,6 +18,7 @@ from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
+import qshot.entities.take.page.take_actions as take_actions
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
@@ -87,8 +88,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def submit_denoise(self, *x):
 		takes = [slected.sourcedata for slected in self.selected]
-		import qshot.entities.take.page.take_actions as ac
-		errors, result = ac.submit_denoise(takes)
+		errors, result = take_actions.submit_denoise(takes)
 		text = ''
 		if errors:
 			text = (errors + '\n\n' + result) if result else errors
@@ -131,18 +131,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
 		return dragpaths.get_paths(**self.first.sourcedata)
 
 
 	def setup_folder_actions(self):
 		self.__debug('')
-		paths = self.get_paths()
+		#paths = self.get_paths()
 
 		makeAction(self, 'Open Shot Folder',
-		           lambda: Path(paths['shot_dir']).startfile(),
-		           #self.signal_command.emit('open_dir_signalBanana', {}),
-		           #single_selection_only = False,
+		           lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
 		           icon = qicons.filetype_folder_open)
 		makeAction(self, 'Open Take Folder',
 		           lambda: self.signal_command.emit('open_dir_signalBanana', {}),
