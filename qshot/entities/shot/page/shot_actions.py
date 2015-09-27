@@ -378,17 +378,24 @@ def batchExportMovies(parent, step):
 ##			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 
-def open_version_folders(parent, versions):
+def open_version_folders(parent, versions): # 58ej31 - this function exists in two places
 	if len(versions)>10 and parent:
 		parent.signal_show_message.emit('warn', 'Too many folders selected',
 	                                  'Can\'t open more than 10 folders at a time')
 		return
 
+	missing = []
 	for version in versions:
 		pth = Path(version['path_root'],
 	               version['path_base']).parent
 		if pth.exists():
 			pth.startfile()
+		else:
+			missing.append(pth)
+	if missing:
+		QtGui.QMessageBox.warning(parent, 'Not found',
+		                          'Could not find\n' + '\n'.join(missing),
+		                          QtGui.QMessageBox.Ok)
 
 def _action_open_version_folders(parent, versions, label='Open Version Folder'):
 	exist = False

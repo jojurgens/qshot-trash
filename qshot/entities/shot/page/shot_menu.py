@@ -48,7 +48,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            lambda: tits.menu_clear_assets(self),
 ##				            icon = qicons.actions.clear_small)
 ##			self.addSeparator()
-			
+
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,
 	                    icon = qicons2.arrow.thin_right_12)
@@ -104,18 +104,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
-	def open_version_folders(self, versions):
+	def open_version_folders(self, versions): # 58ej31 - this function exists in two places
 		# todo: move to cmd_open_dir?
 		if len(versions)>10:
 			self.signal_show_message.emit('warn', 'Too many folders selected',
 		                                  'Can\'t open more than 10 folders at a time')
 			return
 
+		missing = []
 		for version in versions:
 			pth = Path(version['path_root'],
 		               version['path_base']).parent
 			if pth.exists():
 				pth.startfile()
+			else:
+				missing.append(pth)
+			if missing:
+				missing = sorted(set(missing))
+				s = ['','s'][len(missing)>1]
+				self.signal_show_message.emit('warn', 'Not found',
+				                              'Could not find folder%s:\n%s' \
+				                             % (s, '\n'.join(missing)))
 
 
 	def search_for_takes_hacky(self):
