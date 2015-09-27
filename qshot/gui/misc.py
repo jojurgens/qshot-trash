@@ -370,14 +370,14 @@ class ConfigMenu(QtGui.QMenu):
 	def show_shell(self, *x):
 		self.__debug('')
 		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent)
+		qshot.qt.window.internalShell(self.parent())
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
 			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
-		settings = self.owner.config_global._saved_settings
+		settings = self.parent().config_global._saved_settings
 		from copy import deepcopy
 		settingss = {'views':{},'widgets':{}}
 		for k,v in settings.items():
@@ -509,12 +509,12 @@ class ConfigMenu(QtGui.QMenu):
 		if CONFIG.SHOW_DUPE_BUTTON:
 			qth.makeAction(self,
 				    'Start new Qshot',
-				    lambda *x: restart_command(self.owner, False),
+				    lambda *x: restart_command(self.parent(), False),
 		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
-				    lambda *x: restart_command(self.owner, True),
+				    lambda *x: restart_command(self.parent(), True),
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
@@ -536,13 +536,13 @@ class ConfigMenu(QtGui.QMenu):
 
 
 	def resize_window(self, width, height):
-		self.owner.resize(width, height)
+		self.parent().resize(width, height)
 
 	def add_debug_menu(self):
 		submenu = DebugMenu(self)
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
+	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent()
@@ -1182,3 +1182,13 @@ class FontSizeMenu(QtGui.QMenu):
 ##def _BookmarkMenu__editBookmarks(self):
 ##	self
 """
+
+
+# things that don;t work with pyobfuscate
+
+def _STEUP_SHACKALACKA(self, typ):
+	button = getattr(self.gui, 'pageLink_'+typ, None)
+	if button:
+		pikk = typ
+		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
+		button.clicked[bool].connect(callback)

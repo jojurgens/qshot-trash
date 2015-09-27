@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
-
+__all__ = [ 'RequiredFieldMissing' , 'Base' , 'EntityBase' , 'DeclarativeBase' ,
+ 'extract_thumbnail' , 'ProjectLink_mixin' , 'SequenceLink_mixin' ,
+ 'ShotLink_mixin' ]
 import time
 import datetime as dt
 import qshot
@@ -365,7 +367,7 @@ class Base(object):
 		# this is just a shitload of trouble. Should be argument to query
 		if args:
 			args # breakpoint 2015-09-02
-		if kwargs:
+		if kwargs and kwargs.keys()!=['joinedload']:
 			kwargs # breakpoint 2015-09-02
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
@@ -640,7 +642,7 @@ class EntityBase(Base):
 	_force_project = False
 
 	# ShotGun id - not in use
-	# sg = sq.Column(sq.Integer, unique=True)
+	#sg = sq.Column(sq.Integer, unique=True)
 
 
 	# TODO: EntityBase.__init__ not touched

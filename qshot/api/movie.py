@@ -11,7 +11,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 import datetime as dt
 NOW = dt.datetime.now()
-
+import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, or_
 from qshot.api._base import resolve
@@ -59,6 +59,7 @@ def create_if(entity, step='', moviefile='', commit=True):
 	else:
 		movie.exists = False
 
+	# you stupid twat. probably remove this - unless it's used somewhere?
 	if movie.file_date:
 		movie.age = (NOW - movie.file_date).days
 
@@ -132,19 +133,19 @@ def _batch_update_solan():
 	return MOVIES
 
 
-def _batch_update_knutsen():
+def _batch_update_knutsen(projectname):
 	import time
 	tm = TM = time.time()
 	# todo: join along path; shot.movies
 	print 'Fetching Knutsen shots from database'
-	seqs = Sequence.find(Sequence.projectname=='knutsen',
+	seqs = Sequence.find(Sequence.projectname==projectname,
 	                     #Sequence.code=='q002.5',
 	                     joinedload=['shots'])
 	# hack until we have join along path
-	shots = Shot.find(Shot.projectname=='knutsen',
+	shots = Shot.find(Shot.projectname==projectname,
 	                  #Shot.seqname=='q002.5',
 	                  joinedload=['movies','versions'])
-	path_template = r"N:\knutsen\editorial\sequences\%s\shots"#\{shotname}_{step}_v%03d.mov"
+	path_template = shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"
 	MOVIES = []
 	RECORDS_new = []
 	RECORDS_update = []
@@ -152,7 +153,7 @@ def _batch_update_knutsen():
 	ORPHANS = []
 	y = 1
 	for seq in seqs:
-		print 'Knutsen', seq.code
+		print projectname, seq.code
 		seqshots = dict((s.code, s) for s in seq.shots)
 		seqmov_dir = Path(path_template % seq.code)
 		if not seqmov_dir.exists():
@@ -253,19 +254,23 @@ def find_outdated_movies(projectname, step):
 if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')
+	#if 'qshot-dev' not in __file__:
+	qshot.attach_rollbar()
 	if len(sys.argv)>1:
-		if 'solan' in sys.argv[1]:
+		projectname = sys.argv[1]
+		if 'solan' in projectname:
 			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
 					          or_(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
-			_batch_update_knutsen()
-			movs = Movie.find(Movie._info==None,
-					          or_(Movie.info_date==None,
-					              Movie.info_date < Movie.file_date),
-			                  Movie.projectname=='knutsen')
+			#_batch_update_knutsen(projectname)
+			movs = Movie.query().filter(Movie._info==None,
+			                            or_(Movie.info_date==None,
+			                                Movie.info_date < Movie.file_date),
+			                            Movie.projectname==projectname)
+			movs = movs.all()
 	else:
 		_batch_update_solan()
 		_batch_update_knutsen()

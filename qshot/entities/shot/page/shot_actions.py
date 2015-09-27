@@ -1,12 +1,12 @@
 # -*- coding: utf-8-*-
+import os
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
-
-
 
 
 def makeActionShit(parent, what, *callbackArgs):
@@ -20,53 +20,56 @@ def makeActionShit(parent, what, *callbackArgs):
 	                        **kwargs)
 	return action
 
-class Command(object):
-	#command_run = QtCore.Signal(str, object)
 
-	def __init__(self, parent=None, lazy=False):
-		# todo 2015-09-02 - equivalent action in take_menu; merge it
-		self.parent = parent
-		if not lazy:
-			#self.before()
-			self.main()
-			#self.after()
-			#self.command_run.emit(self.__class__.__name__, self.__dict__)
-			self.report()
-			
-			
-	def warning(self, message):
-		if self.parent:
-			QtGui.QMessageBox.warning(self.parent, 'Warning',
-				                      message,
-			                          QtGui.QMessageBox.Ok)
-		                       
+class showScheduleBoard(qshot.Command):
+	def main(self):
+		import qshot.apps.sm_schedule.schedule_board as board
+		window = self.parent
+		window.setCursor(Qt.BusyCursor) # no workie
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(5000, lambda: window.setCursor(Qt.ArrowCursor))
 
-	def report(self, message='', level='info', **extra_data):
-		import sys,pprint
-		#if shitbang:
-		#	message += '\n' + pprint.pformat(shitbang)
-		message = message or self.__class__.__name__+' 22-2'
-		if self._extra_report_data:
-			for k in self._extra_report_data:
-				if hasattr(self, k):
-					extra_data[k] = getattr(self, k)
-		try:
-			import rollbar
-		except:
-			sys.path.append('c:/qvisten_pipeline/qshot/external')
-			import rollbar
+		schdboard = board.main()
+		schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
+		schdboard.signal_loadShot.connect(lambda x: self.shotBoxSelected(x))
+		schdboard.signal_shotUpdated.connect(lambda x: self.shotUpdated(x))
 
-		rollbar.report_message(message, level, None, extra_data)
+		child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
+		child_guis['sm_schedule_board'].append(schdboard) # deleteLater?
+
+	def shotPage(self):
+		page = self.parent.page()
+		if page.page_type == 'Shot' and page.projectname == 'hakkebakke':
+			return page
+
+	def shotBoxSelected(self, shots):
+		shot = shots[0]
+		page = self.parent.page()
+		if page.page_type == 'Shot' and page.projectname == 'hakkebakke'\
+			and shot['id'] in [x['id'] for x in page.ENTITY_LIST2]:
+				page.GRID.select_rows_by_id([shot['id']],
+				                             emit_selection_changed=True)
+
+		else:
+			args = {'sequences': [shot.seqname],
+			        'shot_ids': [shot.id]}
+			self.parent._command_delegator('jump_to', args)
+
+	def shotUpdated(self, args):
+		shotPage = self.shotPage()
+		if shotPage:
+			shotPage.GRID.inject_column('sched_date', {args['id']: args['sched_date']})
+			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
 
 
-class open_takefolder(Command):
+class open_takefolder(qshot.Command):
 	_extra_report_data = ['entity_info', 'takefolder']
 
 	def main(self):
 		self.paths = self.get_paths()
 		if self.paths is None:
 			raise Exception('No paths')
-	
+
 		self.entity_info = self.parent.info()['first selected entity']
 		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
 
@@ -75,10 +78,10 @@ class open_takefolder(Command):
 		else:
 			path.startfile()
 
-	
+
 	def get_paths(self):
 		entity = self.parent.first.sourcedata
-		
+
 		if entity['entity_type'] == 'Shot':
 			from qshot.api.find import fancyfind
 			filters = [['shots>Shot.id', 'is', [entity['id']]],
@@ -97,8 +100,12 @@ class open_takefolder(Command):
 		paths = dragpaths.get_paths(**take)
 
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
-		return paths2
+		return paths
 
+class export_html_shotlist(qshot.Command):
+	def main(self):
+		pth = qshot.rootdir+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
+		os.startfile(pth)
 
 
 def launch_dragonframe(menu):
@@ -129,7 +136,7 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 	paths = get_paths()
 	if not paths['xsheet'].exists():
 		QtGui.QMessageBox.warning(menu, 'Error',
-		                          'Cannot find %s'%path,
+		                          'Cannot find %s'%paths['xsheet'],
 		                          QtGui.QMessageBox.Ok)
 	else:
 		if texteditor:
@@ -206,7 +213,7 @@ def submit_pushcrop(menu): # 2.37 pushCrop
 
 
 def _create_take_action(menu):
-	"""Called from ShotMenu"""	
+	"""Called from ShotMenu"""
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
@@ -371,17 +378,24 @@ def batchExportMovies(parent, step):
 ##			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 
-def open_version_folders(parent, versions):
+def open_version_folders(parent, versions): # 58ej31 - this function exists in two places
 	if len(versions)>10 and parent:
 		parent.signal_show_message.emit('warn', 'Too many folders selected',
 	                                  'Can\'t open more than 10 folders at a time')
 		return
 
+	missing = []
 	for version in versions:
 		pth = Path(version['path_root'],
 	               version['path_base']).parent
 		if pth.exists():
 			pth.startfile()
+		else:
+			missing.append(pth)
+	if missing:
+		QtGui.QMessageBox.warning(parent, 'Not found',
+		                          'Could not find\n' + '\n'.join(missing),
+		                          QtGui.QMessageBox.Ok)
 
 def _action_open_version_folders(parent, versions, label='Open Version Folder'):
 	exist = False
@@ -535,6 +549,10 @@ def copyPasteAssets(widget, controller, what):
 	projectname = page.projectname
 	#window = self.parent().topLevelWidget()
 	pasteBuffer = mainWindow.pasteBuffer
+	if pasteBuffer is None:
+		print 'ERROR: MainWindow.pasteBuffer is None'
+		pasteBuffer = mainWindow.pasteBuffer = {}
+
 	pasteBuffer.setdefault(projectname, {})
 	pasteBuffer[projectname].setdefault('Shot', {})
 	pasteBuffer = pasteBuffer[projectname]['Shot']
@@ -560,7 +578,7 @@ def copyPasteAssets(widget, controller, what):
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets')
 		                        if x['type'].lower().startswith(typ))
-			
+
 		if not paste_assets:
 			QtGui.QMessageBox.warning(widget, 'Error', 'Nothing to paste',
 		                              QtGui.QMessageBox.Ok)
@@ -576,7 +594,7 @@ def copyPasteAssets(widget, controller, what):
 		              shot_id = slectedShot['id'],
 		              assets = assets_on_shot,
 		              auto_create = False,
-		              commit = False, 
+		              commit = False,
 		              refreshGui = False)
 
 		from qshot.sql.model import Asset

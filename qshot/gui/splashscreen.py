@@ -65,10 +65,30 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			#painter.drawText(x + w - 80, y + h -15,  75, 15,
-		    #                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+		#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			painter.drawText(x + w - 80, y + 5,  75, 15,
-		                     Qt.AlignRight | Qt.AlignTop,
+						     Qt.AlignRight | Qt.AlignTop,
 						     qshot.__detailed_version__.replace('_',' '))
+			y += 17
+			
+			import database_config
+			if database_config.mysql_test_database:
+				painter.drawText(x + w - 80, y,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             'test db')
+				y += 17
+
+			path = __file__.replace('\\','/')
+			dev = ''
+			if 'qshot/qshot/' in path:
+				pass
+			else:
+				from qshot import Path
+				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
+				painter.drawText(x + w - 80, y,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             dev)
+				
 			painter.end()
 
 		def hideEvent(self, event):

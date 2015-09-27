@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+__all__ = [ 'EntityTab' , 'EntityTabWidget' , 'TearOffableTabWidget' ]
+
 import os, time
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -217,12 +219,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
 		try:
-			if SUBTAB_ARGS['projectname'] in ('solan','solan2'):
+			if SUBTAB_ARGS['projectname'] in ('solan','solan2','hakkebakke'):
 				if page_type == 'Asset':
 					self.setCurrentIndex(3)
 				elif page_type == 'Shot':
-					self.setCurrentIndex(4)
-				else:
 					self.setCurrentIndex(2)
 		except:
 			pass
@@ -248,6 +248,20 @@ class EntityTabWidget(TearOffableTabWidget):
 						"File Browser")
 			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
+
+		# Shot > Take/Shotcards
+		# add takes last, easy to confuse with versions
+
+		# ShotCards
+		if page_type == 'Shot'\
+		   and  self.config_page['projectname'] in ('solan2','hakkebakke'):
+			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
+			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
+
+		if page_type == 'Shot'\
+		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
+				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 		# Shot/Asset
 		if page_type == 'Shot':
@@ -334,27 +348,13 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
-		# ShotCards
-		if page_type == 'Shot'\
-		   and  self.config_page['projectname'] in ('solan2','hakkebakke'):
-			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
-			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
-
 		# Sequence > SmCuts
 		if page_type == 'Sequence':
-			if self.config_page['projectname'] == 'solan2'\
-			   or self.config_page['projectname'] == 'solan_temp':
+			if self.config_page['projectname'] in ('solan2', 'hakkebakke'):
 				# todo 2015-03-06 make sure tecchnique is included in project dict
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
-
-		# Shot > Take/Shotcards
-		# add takes last, easy to confuse with versions
-		if page_type == 'Shot'\
-		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
-				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 
 	def get_visible_tab(self):
@@ -1071,10 +1071,24 @@ class LinkedTakesTab(EntityTab):
 				                             toolbar_module = None)
 
 	def load(self, data, LOAD_ID):
-		# stupid bug: reload signl passed directly to grud, not through this tab
+		try:
+			# some kind of bug here, not always reproducible
+			# seems after take is created, we may be passed the first row in shotlist,
+			# not the actual one
+			passed_id = data[0]['id']
+			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
+			if parentPageSelection[0]['id'] != data[0]['id']:
+				data = parentPageSelection
+				print 'Take tab AFTER CREATED mismatch'
+		except:
+			pass
+
+		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
 		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]
+		self.content.toolBar.subtabLabel.setText(
+		    ','.join([x['code'] for x in data])[:100])
 		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
@@ -1142,9 +1156,9 @@ class ShotCardTab(EntityTab):
 		import qshot.programs.dragon.shotcards.shotcard as shotcard_solan
 		import qshot.programs.dragon.shotcards2.shotcard as shotcard_hakke
 
-		if 'qshot-dev' in __file__:
-			print 'reload shotcard'
-			reload(shotcard_hakke)
+##		if 'qshot-dev' in __file__:
+##			print 'reload shotcard'
+##			reload(shotcard_hakke)
 
 		if data[0]['projectname'] == 'solan2':
 			shotcard = shotcard_solan

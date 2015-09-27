@@ -3,6 +3,7 @@
 
 import os, sys, time
 TOTAL_TIME = time.time()
+print sys.executable
 print __file__ + '\n'
 
 NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
@@ -513,8 +514,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
+		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
 		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
+
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
 
@@ -886,19 +889,6 @@ class QshotWindow(qtwindow.MainWindow):
 ##			if 'qshot-dev' in __file__:
 ##				reload(qshot.scratch)
 			qshot.scratch.after_shoot_finished(self)
-
-##		elif what == 'after_shoot_approved':
-##			import qshot.scratch
-##			reload(qshot.scratch)
-##			qshot.scratch.approve_shoot(self, args)
-		elif what=='loadScheduleBoardClickBitch':
-			#self._loadScheduleBoardClickBitch(args)
-			shot = args['shot']
-			aaargs = {'sequences': [shot.seqname],
-			          'shot_ids': [shot.id]}
-			self._command_delegator('jump_to', aaargs)
-			return
-
 
 		elif what == 'jump_to':
 			if self.current_page().page_type == 'Shot':

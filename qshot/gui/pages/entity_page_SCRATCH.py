@@ -105,20 +105,6 @@ if 1:
 		if self.movie_view and self.movie_view.isVisible():
 			self._loadManager.loadMoviePanel(sourcedata)
 
-		#self.__debug('_after_grid_selection_changed_DATA done')
-# 3i93jd QuickScrub
-##		if hasattr(self, 'PARENT_DETAILS_PAGE') \
-##		   and not self.config_page['main_area_tabs_for_fucks_sake']:
-##			# oh but what the fuck
-##			import qshot.gui.pages.details_scratch as details_scratch
-##			details_scratch._after_grid_selection_changed(self, view, rows)
-
-##		elif self.config_page['main_area_tabs_for_fucks_sake']\
-##		     or self.config_page['solan_sidebar_hack']:
-##			import qshot.gui.pages.details_scratch as details_scratch
-##			#reload(details_scratch)
-##			details_scratch._after_grid_selection_changed(self, view, rows)
-
 
 	def _on_received_drop(self, view, cell, dropped): # anchor
 		"""Handle dropped thumbnail"""
@@ -140,61 +126,244 @@ class DragonTab(QtGui.QWidget):
 		self.textEdit.setStyleSheet('font: 9pt "courier";')
 		self.textEdit.setWordWrapMode(False)
 
+		lab = QtGui.QLabel('DragonFrame Paths Preview')
+		lab.setStyleSheet('font-size:14px;font-weight:bold')
+		lay.addWidget(lab)
 		lay.addWidget(self.textEdit)
 		if addTabCallback:
 			butt = QtGui.QPushButton('Duplicate tab')
 			butt.clicked.connect(addTabCallback)
 			lay.addWidget(butt)
 
-def svineri_sto_paa_ski(page, widget, view, rows):
-	print page, widget, view, rows
-	import qshot.programs.dragon.paths as drpaths
-	import qshot.programs.dragon.cuts as drcuts
+##	def parentPageSelectionChanged(self, view, rows):
+##		#import qshot.gui.pages.entity_page_SCRATCH as bab
+##		#reload(bab)
+##		self.load(view, rows)
 
-	shot = rows[0].sourcedata
-	paths = drpaths.get_paths(**rows[0].sourcedata)
-	text = []
+	def load(self, view, rows):
+		if not self.isVisible():
+			return
+		#print page, widget, view, rows
+		import qshot.programs.dragon.paths as drpaths
+		import qshot.programs.dragon.cuts as drcuts
 
-	for k in sorted(paths.keys()):
-		v = paths[k]
-		text.append(k.ljust(20)+str(v))
+		shot = rows[0].sourcedata
+		paths = drpaths.get_paths(**rows[0].sourcedata)
+		text = []
 
-	text.append('-'*100)
+		cuts = drcuts.get_cutlist(shot['projectname'],
+	                              shot['seqname'])#, [x.sourcedata for x in rows])
+		cuts = dict((x['shotname'],x) for x in cuts)
+		cut = cuts[shot['code']]
 
-	cuts = drcuts.get_cutlist(shot['projectname'], shot['seqname'])#, [x.sourcedata for x in rows])
-	cuts = dict((x['shotname'],x) for x in cuts)
-	cut = cuts[shot['code']]
+		# cuts
+		for k in sorted(cut.keys()):
+			if k == 'calculations':
+				continue
+			v = cut[k]
+			text.append(k.ljust(20)+str(v))
+##		text.append('-'*100)
+##		text.append('Calculations')
 
-	for k in sorted(cut.keys()):
-		if k == 'calculations':
-			continue
-		v = cut[k]
-		text.append(k.ljust(20)+str(v))
-	text.append('-'*100)
-	text.append('Calculations')
+##		# calculations
+##		for k in sorted(cut['calculations'].keys()):
+##			v = cut['calculations'][k]
+##			text.append('   '+k.ljust(20)+str(v))
 
-	for k in sorted(cut['calculations'].keys()):
-		v = cut['calculations'][k]
-		text.append('   '+k.ljust(20)+str(v))
+		# paths
+		text.append('-'*100)
 
-	scr = widget.textEdit.verticalScrollBar()
-	scrollValue = scr.value()
-	widget.textEdit.setPlainText('\n'.join(text))
-	scr.setValue(scrollValue)
+		for k in sorted(paths.keys()):
+			v = paths[k]
+			text.append(k.ljust(20)+str(v))
+
+		scr = self.textEdit.verticalScrollBar()
+		scrollValue = scr.value()
+		self.textEdit.setPlainText('\n'.join(text))
+		scr.setValue(scrollValue)
+
 
 def addDragonframeTab(page, TAB):
-	def selectionCallback(page, widget, view, rows):
-		import qshot.gui.pages.entity_page_SCRATCH as bab
-		reload(bab)
-		bab.svineri_sto_paa_ski(page, widget, view, rows)
-
-	def addTab(slef):
+	def addTab(*x):
 		widget = DragonTab(TAB, addTab)
 		TAB.addTab(widget,
-			       qicons.apps.dragon_head16.QIcon, 'Debug')
-		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-		    lambda v, rws: selectionCallback(page, widget, v, rws))
-		return widget
+			       qicons.apps.dragon_head16.QIcon, 'Dr Info')
 
-	widget = addTab(page)
-	widget
+		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+			lambda view, rows: widget.load(view, rows))
+		return widget
+	addTab()
+
+
+
+
+class HistoryTab(QtGui.QWidget):
+	def __init__(self, parent, addTabCallback):
+		super(HistoryTab, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+
+		self.textEdit = QtGui.QTextEdit(self)
+		self.textEdit.setAcceptRichText(True)
+		#self.textEdit.setStyleSheet('font: 9pt "courier";')
+		self.textEdit.setWordWrapMode(False)
+
+
+		lab = QtGui.QLabel('History')
+		lab.setStyleSheet('font-size:14px;font-weight:bold')
+		lay.addWidget(lab)
+		lay.addWidget(self.textEdit)
+		if addTabCallback:
+			butt = QtGui.QPushButton('Duplicate tab')
+			butt.clicked.connect(addTabCallback)
+			lay.addWidget(butt)
+
+##	def parentPageSelectionChanged(self, view, rows):
+##		#import qshot.gui.pages.entity_page_SCRATCH as bab
+##		#reload(bab)
+##		self.load(view, rows)
+
+	def load(self, view, rows):
+		if not self.isVisible():
+			return
+		#print page, widget, view, rows
+		if not rows:
+			self.clear()
+			return
+		import qshot.api.db as db
+		shot_ids = [x.sourcedata['id'] for x in rows]
+		query = (('SELECT name, entity_code, text, created_by_str, created_at, data, shotname '
+		         'FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
+		         % ','.join(map(str, shot_ids)))
+		result = db.execute(query)
+		#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
+		entry_html = """
+		    <font color=#B3CFFF><b>{name}</b></font><br>
+		    <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+		    {text}
+		    <hr style="color:grey">
+		    <br>"""
+		html = []
+		import cPickle
+		from qshot import Path
+		import datetime
+		for x in result:
+			if x['entity_code']:
+				x['shotname---entity_name'] = x['entity_code']
+			else:
+				x['shotname---entity_name'] = x['shotname']
+
+			if x['text']:
+				x['text'] = x['text'].replace('\n','<br>')
+				if x['data']:
+					x['data'] = cPickle.loads(x['data'])
+					x['text'] = x['text'].format(**x['data'])
+			else:
+				x['text'] = ''
+
+			#x['time_ago'] = time_ago(x['created_at'])
+			x['datestr'] =x['created_at'].strftime
+			x['prettyday'] = nice_day_lalala(x['created_at'])
+
+			html.append(entry_html.format(**x))
+
+		self.textEdit.setText('\n'.join(html))
+
+	def clear(self):
+		self.textEdit.setText('')
+
+def nice_day_lalala(day):
+	import datetime as dt
+	from qshot.lib.helpers import time_ago
+	def is_this_week(day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
+	def is_last_week(day):
+		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
+
+	date = '%i' % int(day.strftime('%d'))
+	ago = time_ago(day)
+	timeofday = day.strftime('%H:%M')
+
+	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap
+		return 'Today, %s (%s)' % (timeofday, ago)
+
+	if is_this_week(day):
+		return day.strftime('%A - %H:%M')
+	elif is_last_week(day):
+		return day.strftime('%A last week')# - %H:%M
+	else:
+		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
+
+
+def addHistoryTab(page, TAB):
+	def addTab(*x):
+		widget = HistoryTab(TAB, addTab)
+		TAB.addTab(widget,
+			       qicons.icons.history.QIcon, 'History')
+
+		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+		    lambda view, rows: widget.load(view, rows))
+		return widget
+	addTab()
+
+
+if __name__=='__main__':
+	from qshot.sql.model import Shot, Activity
+	shots = Shot.find(Shot.projectname=='hakkebakke',
+	                  Shot.seqname=='q001.0',
+	                  joinedload = ['versions'])
+	for shot in shots:
+		for version in shot.versions:
+			activity = 	Activity('Created Version %s/%s/%s' % (shot.projectname, version.code, version.id),
+				        name = 'Created Version %s',
+			            entity_name = version.code,
+				        project_id = shot.project_id,
+				        projectname = shot.projectname,
+				        shotname = shot.code,
+				        shot_id = shot.id,
+				        version_name = version.code,
+				        version_id = version.id,
+				        text = '')
+			activity.created_by_str = version.created_by_str
+			activity.created_at = version.created_at
+			activity.add_to_session()
+
+		activity = 	Activity('Created Shot %s/%s/%s' % (shot.projectname, shot.code, shot.id),
+                    name = 'Created Shot',
+                    project_id = shot.project_id,
+                    projectname = shot.projectname,
+		            entity_name = shot.code,
+                    shotname = shot.code,
+                    shot_id = shot.id,
+                    text = '')
+		activity.created_by_str = shot.created_by_str
+		activity.created_at = shot.created_at
+		activity.add_to_session()
+##		data = {
+##		   'length': shot.cut_duration,
+##		   'path':  'G:/hakkebakke/footage/q006.0/xsheet/q006.0_xsheet.dng'}
+##
+##		activity = 	Activity('Created Empty Xsheet',
+##			                name = 'Created Empty Xsheet',
+##			                project_id = shot.project_id,
+##			                projectname = shot.projectname,
+##			                shotname = shot.code,
+##			                shot_id = shot.id,
+##			                text = '{path}',
+##			                data = data)
+##		activity.add_to_session()
+##
+##
+##
+##		activity = 	Activity('Exported Audio',
+##			                name = 'Exported Audio',
+##			                project_id = shot.project_id,
+##			                projectname = shot.projectname,
+##			                shotname = shot.code,
+##			                shot_id = shot.id,
+##			                text = 'From: {source}<br>to {dest}',
+##			                data = {
+##		                        'source': 'G:/hakkebakke/editorial/sequences/q006.0/audio/q006.0_animatic1_v003_Vo.wav',
+##		                        'dest':   'G:/hakkebakke/editorial/sequences/q006.0/audio/shots/%s_v003_[Vo|VoMu].wav' % shot.code})
+##		activity.add_to_session()
+
+	activity.commit()

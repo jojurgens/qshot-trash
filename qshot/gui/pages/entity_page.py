@@ -1,3 +1,5 @@
+__all__ = [ 'EntityPage' , 'LoadManager' , 'EntityPage_mainWidget' ]
+
 import sys, os, time, datetime
 import imp
 ttm = time.time
@@ -124,6 +126,10 @@ class LoadManager(object):
 
 	def loadSubtabs(self, rows, LOAD_ID):
 		self.__log.debug('call load on subtabs')
+		if not rows:
+			self.page.sub_tabs.clear()
+			return
+
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
 		self.page.sub_tabs.load(rows,
@@ -205,15 +211,6 @@ _DEFAULT_CLASSES = {
 }
 
 
-#
-#
-#
-#
-# fuck you
-#
-#
-#
-#
 
 class EntityPage(entity_page_gui.EntityPage_Gui):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
@@ -320,10 +317,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				print 'widget name %s already registered'
 			else:
 				self._PAGES_BY_NAMES[self.config_page['name']] = self
-
-		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
-			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
-			                                             self.config_page['project'], k)
 
 		try:
 			if project['code']=='solan2' and self.page_type == 'Shot':
@@ -440,9 +433,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+		self.page_layout = page_layout.PageLayout(self.widget,
+		                                          self.config_page, page=self)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -504,9 +498,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			TAB.addTab(self.movie_view,
 			           qicons.apps.dragon_head16.getQIcon(),
 			           'DragonFrame Debug')
-		if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo')\
-		   and self.projectname in ('solan2','hakkebakke'):
+
+		if self.projectname in ('solan2','hakkebakke')\
+		   and self.page_type=='Shot'\
+		   and 'qshot-dev' in __file__:
 			SCRATCH.addDragonframeTab(self, TAB)
+
+		if self.projectname =='hakkebakke'\
+		   and self.page_type=='Shot':
+			SCRATCH.addHistoryTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
@@ -517,34 +517,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-		if self.config_page['solan_sidebar_hack']:
-			self._solan_shot_sidebar_hack()
-
-	# DEPRECATE
-	def _solan_shot_sidebar_hack(self):
-		if self.config_page['projectname'] == 'solan2_animatic4':
-			other_project = {
-			    'code': 'solan2_animatic35',
-			    'id': 906,
-			    'fitta_snubla': 65464564,
-			    'name': 'Solan og Ludvig 2 animatic 3.5',
-			    'project_type': 'Feature Film',
-			    'status': 'Active'}
-			tabLabel = 'Animatic 3.5'
-		else:
-			other_project = {
-			    u'code': u'solan2_animatic4',
-			    u'id': 935,
-			    u'name': u'Solan og Ludvig 2 animatic 4',
-			    u'project_type': u'Feature Film',
-			    u'status': u'Active'}
-			tabLabel = 'Animatic 2'
-
-		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
-		                                    qicons.shotgun.Shot.getQIcon(),
-		                                    tabLabel)
 
 
 	def _hacky_sidebar_right_tabs(self, pg):
@@ -619,7 +591,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs():
 			self._build_details_tab()
 
 		self._hide_stuff()
@@ -768,10 +740,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return tab_details
 
 		self.tab_details = entity_page_gui.LazyWidget(self.widget, lazy_build)
-		try:
-			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
-		except Exception as err:
-			print err
+		if self.isMainTab():
+			try:
+				self.page_layout.insert_details_tab(self.page_type, self.tab_details)
+			except Exception as err:
+				print err
 
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
@@ -1009,7 +982,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __query_gui(): pass
 
 	def hasMainTabs(self):
-		return hasattr(self.page_layout, 'shitTab')
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
 
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')
@@ -1092,7 +1068,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				bottomBar.hide()
 
-		if self.config_page['main_area_tabs_for_fucks_sake']:
+		if self.hasMainTabs():
 			try:
 				self.tab_details._load_shot_grid
 			except: # TypeError
@@ -1291,12 +1267,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+			return
 		if ids:
 			print 'hide_rows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
-		bar = self.sidebar
 		bar.custom_search_checkbox.setVisible(True)
 		#bar.custom_search.setVisible(False)
 		if selected:
@@ -1366,6 +1344,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
+
+		#if hasattr(menu, 'signal_command'): # no no, already emitted from view
+		#	menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 		if hasattr(menu, 'signal_set_task_value'):
 			self.__log.debug(self.SIGNALS.connect(
@@ -1526,7 +1507,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.reloadGrid(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
+		# this method exists below as well
+		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
 		   and self.note_widget:
 			self.note_widget._on_hotkey_pressed(hotkey)
 
@@ -1740,11 +1722,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
+		# this method exists above as well
 		if not hasattr(self, 'sidebar'):
 			return
 		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
-		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
+		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			# todo: ensure note_widget is visible when pressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
@@ -1801,12 +1784,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
+			entities = args['entities']
+			key = args['key']
 			if not all([e[0]==entities[0][0] for e in entities]):
 				raise Exception('only one entity type at a time')
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
-					                          [e[1] for e in entities], key, value)
-			page.GRID.inject_update_records(key, changed_records)
+					                          [e[1] for e in entities], key, args['value'])
+			self.GRID.inject_update_records(key, changed_records)
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1909,6 +1894,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				return
 
 		if self.page_type in ('Shot', 'Version'):
+			if self.project['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
+				return
 			missing = []
 			def callback(missing, entity_type, entity, projectpaths, path, result):
 				if not result:
@@ -2038,3 +2027,4 @@ class SolanAnimaticTab(QtGui.QWidget):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
 ##				relo ad(s cratch)
 ##				scratch.sync_selection(self, view, indexes)
+# dd678faae9ac167bc83abf78e5cb2f3f0688d3a3

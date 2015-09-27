@@ -123,14 +123,14 @@ def DO_SHOT_BANG(e, options):
 	audio_offset += options['audio_offset']
 
 	return {
-	    'code': e['code'],
-	    'cut_in': cut_in,
-	    'cut_out': cut_out,
-	    'source': source,
-	    'audio': audio,
-	    'audio_offset_frames': audio_offset,
-	    'hello-get_playlist_from_shotlist': 'ddje9ejk'
-    }
+		'code': e['code'],
+		'cut_in': cut_in,
+		'cut_out': cut_out,
+		'source': source,
+		'audio': audio,
+		'audio_offset_frames': audio_offset,
+		'hello-get_playlist_from_shotlist': 'ddje9ejk'
+	}
 
 
 # used by task playback - BROKEN
@@ -149,13 +149,13 @@ def DO_VERSION_BANG(e, proxy=True):
 		audio, audio_offset = None,None
 	# / 2.2.9
 	return {
-	    'code': e['shot']['code'],
-	    'cut_in': e['source_in'],
-	    'cut_out': e['source_out'],
-	    'source': e['path_proxy'],
-	    'audio': audio,
-	    'audio_offset_frames': audio_offset,
-	    'hello-2sd2': '23-dmk'
+		'code': e['shot']['code'],
+		'cut_in': e['source_in'],
+		'cut_out': e['source_out'],
+		'source': e['path_proxy'],
+		'audio': audio,
+		'audio_offset_frames': audio_offset,
+		'hello-2sd2': '23-dmk'
 	}
 
 
@@ -189,13 +189,13 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			entities.fetch_master_versions(STEP)
 		else:
 			entities = qshot.reader2.get_shots_in_sequences(
-			                                     entities, versions=True, step=STEP)
+				entities, versions=True, step=STEP)
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
 		from qshot.sql.model import Take
 		takes = Take.find(Take.id.in_([e['id'] for e in entities]),
-		                  joinedload=['versions','audio_file'])
+				          joinedload=['versions','audio_file'])
 
 		playback_shots = []
 		for take in takes:
@@ -210,17 +210,17 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				audio_offset_hack = 0
 
 			playback_shots.append({
-			    '_entity': take,
-			    '_version':v,
+				'_entity': take,
+				'_version':v,
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
 				'rotate':  v['rotate'],
 				'source':  v.pathXX(),
-			    # 2014-09-11 dont play aduio
-			    'audio':   take.audio,
-			    # todo 2014-06-13: cleanup audio_offset
-			    'audio_offset_frames': audio_offset_hack,
+				# 2014-09-11 dont play aduio
+				'audio':   take.audio,
+				# todo 2014-06-13: cleanup audio_offset
+				'audio_offset_frames': audio_offset_hack,
 				'hello-2sd2': '234122mk'
 			})
 
@@ -236,7 +236,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 		_entity_id = e.get('ID', e.get('id'))
 		_entity_code = e.get('code')
 		_entity_type = e['entity_type']
-		
+
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
 			if quicktime_TEMP_HACK:
@@ -244,13 +244,13 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				if movie:
 					playback_shots.append({
 						'code': e['code'],
-					    'format': 'movie',
+						'format': 'movie',
 ##					    'cut_in': cut_in,
 ##					    'cut_out': cut_out,
-						'source': movie['path'],
+'source': movie['path'],
 ##					    'audio': audio,
 ##					    'audio_offset_frames': audio_offset,
-						'hello-get_playlist_from_shotlist': '2315423qwdr'
+'hello-get_playlist_from_shotlist': '2315423qwdr'
 					})
 			else:
 				source = ''
@@ -264,18 +264,18 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					if cut_in is None:
 						cut_in = 0
 					playback_shots.append({
-						    '_entity': e,
-					        '_version': '',
-						    'code':    e['code'],
-					        'format':  'imseq',
-						    'cut_in':  cut_in,
-					        'cut_out': cut_in + 10,
-					        'rotate':  0,
-						    'source':  e['code'],
-					        'audio':'',
-					        'audio_offset_frames': 0,
-						    'hello-get_playlist_from_shotlist': '34e34'
-						})
+						'_entity': e,
+						'_version': '',
+						'code':    e['code'],
+						'format':  'imseq',
+						'cut_in':  cut_in,
+						'cut_out': cut_in + 10,
+						'rotate':  0,
+						'source':  e['code'],
+						'audio':'',
+						'audio_offset_frames': 0,
+						'hello-get_playlist_from_shotlist': '34e34'
+					})
 					continue
 
 				if version['step'] == 'animatic' and version['project']['code'] == 'solan2':
@@ -310,8 +310,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					cut_in, cut_out = version['source_in'],version['source_out']
 ##					audio, audio_offset = None, None
 					source = str(source).replace('\\','/')\
-				        .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-				        .replace('n:/solan', 'R:/featUre/SOlAn')
+						.replace('N:/solan', 'C:/QVISTEN/SOLAN')\
+						.replace('n:/solan', 'R:/featUre/SOlAn')
 
 				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
 					cut_in, cut_out = None, None # breakpoint
@@ -326,22 +326,22 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					reload(scratch)
 					if BETA:
 						listlength = len(entities) if isinstance(entities, list) \
-						    else entities.length()
+							else entities.length()
 					else:
 						listlength = len(entities)
 					cut_in, cut_out, audio_offset = \
-					    _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-					                    single_cut = listlength==1)
+						_do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
+									single_cut = listlength==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
-				    '_entity': e,
-				    '_version':version,
+					'_entity': e,
+					'_version':version,
 					'code':    e['code'],
-				    'format':  'imseq',
+					'format':  'imseq',
 					'cut_in':  cut_in,
 					'cut_out': cut_out,
-				    'rotate':  rotate,
+					'rotate':  rotate,
 					'source':  source,
 					'audio':   audio,
 					'audio_offset_frames': audio_offset,
@@ -352,8 +352,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			if BETA:
 				resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
-			    '_entity': e,
-			    '_version':e,
+				'_entity': e,
+				'_version':e,
 				'code':    e['shot']['code'],
 				'cut_in':  e['source_in'],
 				'cut_out': e['source_out'],
@@ -365,8 +365,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 		elif PAGE_TYPE == 'Cut': # 2.3.7 CutPage
 			playback_shots.append({
-			    '_entity': e,
-			    '_version':e,
+				'_entity': e,
+				'_version':e,
 				'code':    e['shotname'],
 				'cut_in':  e['qshot_in'],
 				'cut_out': e['qshot_out'],
@@ -378,8 +378,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 		elif PAGE_TYPE == 'Playlist':
 			playback_shots.append({
-			    '_entity': e['shot'],
-			    '_version':e['version'],
+				'_entity': e['shot'],
+				'_version':e['version'],
 				'code':    e['shot']['code'],
 				'cut_in':  e['shot']['cut_in'],
 				'cut_out': e['shot']['cut_out'],
@@ -498,43 +498,43 @@ class PlayList(sdict):
 	__debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self,
-	             INPUT = '',  # [source, in-put, audio, audio_offset, flags]
-	             AUDIO = '',  # not in use? single audio file for all movies
-	             initial_audio_offset = 0,
-	             audio = True,
+		         INPUT = '',  # [source, in-put, audio, audio_offset, flags]
+		         AUDIO = '',  # not in use? single audio file for all movies
+		         initial_audio_offset = 0,
+		         audio = True,
 
-	             range = '',
+		         range = '',
 ##	             outfps = RV_DEFAULTS['outfps'],
-	             gaps = 0,
+gaps = 0,
 
 ##	             AUDIO_OFFSET = None,
 ##	             AUDIO_OFFSET_FRAMES = None,
 ##	             AUDIO_STARTFRAME = None,
 
-	             width = None,
-	             height = None,
+width = None,
+height = None,
 
-	             overlay = None,
-	             rvio_overlay = False,
+overlay = None,
+rvio_overlay = False,
 
-	             rvpush_operation = '',
-	             rvpush_tag = RVPUSH_TAG,
+rvpush_operation = '',
+rvpush_tag = RVPUSH_TAG,
 
-	             # rvio:
-	             OUTPUT = None,
-	             #quality = '1',#rvio_defaults.quality,
-	             #codec = rvio_defaults.codec,
+# rvio:
+OUTPUT = None,
+#quality = '1',#rvio_defaults.quality,
+#codec = rvio_defaults.codec,
 
-	             #rthreads = 7,
-	             #outgamma = 0.8,
+#rthreads = 7,
+#outgamma = 0.8,
 
-	             frameburn = True,
+frameburn = True,
 
-	             #UGLY = 9898,
-	             #audio_only_DEPRECATED = False,
+#UGLY = 9898,
+#audio_only_DEPRECATED = False,
 
-	             #overlay_framenumber = True,
-	             **kwargs):
+#overlay_framenumber = True,
+**kwargs):
 		self.__debug('')
 
 		self.args = locals().copy()
@@ -666,7 +666,7 @@ class PlayList(sdict):
 ##		return result
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
-	              unc=False, rvpush=False, rvio=False):
+		          unc=False, rvpush=False, rvio=False):
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
@@ -676,7 +676,7 @@ class PlayList(sdict):
 ##		source = inp.get('source', inp.get('image_sequence'))
 		try:
 			is_quicktime = any([Path(inp['source']).ext.lower() in ('.mov','.mp4',',mv4')\
-				                for inp in INPUT])
+						        for inp in INPUT])
 		except:
 			is_quicktime = False
 
@@ -797,8 +797,8 @@ class PlayList(sdict):
 		if self.args['gaps']: # DECREPATING!?
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
 			shot['_command_string'] += ((' [ solid,red=.5,green=.5,blue=.5,'
-			                             'audio=sine,freq=500,amp=0.1,'
-			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
+						                 'audio=sine,freq=500,amp=0.1,'
+						                 'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
 
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
@@ -835,19 +835,19 @@ class PlayList(sdict):
 		length = 6
 		try:
 			movieproc = dict([x.strip().split('=') \
-		          for x in imseq.replace('solid','').replace(' ','').split(',') if x])
+						      for x in imseq.replace('solid','').replace(' ','').split(',') if x])
 		except:
 			movieproc = {}
 
 		shot['_command_string'] = (
-	        ' [ solid,red=%(red)s,green=%(green)s,blue=%(blue)s,'
-	        'start=%(start)s,end=%(end)s,fps=%(fps)s.movieproc ] ') % {
-	            'red':   movieproc.get('red', 0.5),
-	            'green': movieproc.get('green', 0.5),
-	            'blue':  movieproc.get('blue', 0.5),
-	            'start': movieproc.get('start', 1),
-	            'end':   movieproc.get('end', 6),
-	            'fps':   movieproc.get('fps', 24)}
+			' [ solid,red=%(red)s,green=%(green)s,blue=%(blue)s,'
+			'start=%(start)s,end=%(end)s,fps=%(fps)s.movieproc ] ') % {
+				'red':   movieproc.get('red', 0.5),
+				'green': movieproc.get('green', 0.5),
+				'blue':  movieproc.get('blue', 0.5),
+				'start': movieproc.get('start', 1),
+				'end':   movieproc.get('end', 6),
+				'fps':   movieproc.get('fps', 24)}
 
 		return shot['_command_string']
 
@@ -863,14 +863,14 @@ class PlayList(sdict):
 
 
 		shot['_command_string'] += (' -outres 1280 720 -overlay textburn '
-		                            '"%(up_left)s" "%(up)s" "%(up_right)s" '
-		                            '"%(down_left)s" "%(down)s" "%(down_right)s" '
-		                            '%(transparency)f %(size)f'
-		                            ) % rvio_overlay
+				                    '"%(up_left)s" "%(up)s" "%(up_right)s" '
+				                    '"%(down_left)s" "%(down)s" "%(down_right)s" '
+				                    '%(transparency)f %(size)f'
+				                    ) % rvio_overlay
 
 
 		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
-		         '"Render Date=%(up)s" ') % rvio_overlay
+				 '"Render Date=%(up)s" ') % rvio_overlay
 		if rvio_overlay['comp_comments']:
 			comment = rvio_overlay['comp_comments']
 			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
@@ -890,14 +890,14 @@ class PlayList(sdict):
 ##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
 
 		rvio_overlay = {
-		    'transparency': 0.8,
-		    'size': 15,
-		    'up_left': 'Jan 17, 2012',
-		    'up': '',
-		    'up_right': 't003 X1',
-		    'down_left': 'anim: Jens, fin',
-		    'down': 'q051.0_s007.0 comp',
-		    'down_right': 'comp: Even, ip'
+			'transparency': 0.8,
+			'size': 15,
+			'up_left': 'Jan 17, 2012',
+			'up': '',
+			'up_right': 't003 X1',
+			'down_left': 'anim: Jens, fin',
+			'down': 'q051.0_s007.0 comp',
+			'down_right': 'comp: Even, ip'
 		}
 
 
@@ -959,12 +959,12 @@ class PlayList(sdict):
 				cut['audio'] = ''
 				cut['audio_string'] = ''
 				return ''
-				
+
 			if cut.get('audio_offset_frames'):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:
 					calculate_just_to_be_sure = \
-				        float(cut['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
+						float(cut['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
 
 					if cut['audio_offset_seconds'] != calculate_just_to_be_sure:
 						raise ValueError('audio_offset mismatch')
@@ -1051,19 +1051,20 @@ import qshot.loggers
 class Rv(object):
 	__logname = 'rv.Rv'
 	__debug = qshot.loggers.register_logger(__logname).debug
+	rvPushTag2 = None
 
 	def __init__(self,
-	             INPUT = None,
-	             gaps = 0,
-	             network = True,
-	             port = 45124,
-	             rvpush = False,
-	             rvio_overlay = False,
-	             rvpush_operation = '',
-	             rvpush_tag = RVPUSH_TAG,
-	             fullscreen = False,
-	             audio = -666,
-	             **kwargs):
+		         INPUT = None,
+		         gaps = 0,
+		         network = True,
+		         port = 45124,
+		         rvpush = False,
+		         rvio_overlay = False,
+		         rvpush_operation = '',
+		         rvpush_tag = RVPUSH_TAG,
+		         fullscreen = False,
+		         audio = -666,
+		         **kwargs):
 		self.__debug('')
 		if audio!=-666:
 			audio
@@ -1083,7 +1084,6 @@ class Rv(object):
 ##		self.old_audio = UGLY
 ##		del(self.args['self'])
 		self.playlist = PlayList(**args)
-
 
 	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1):
 		'''Launch shot(s) in Rv'''
@@ -1121,9 +1121,9 @@ class Rv(object):
 
 		import subprocess
 		process = subprocess.Popen(cmd, shell=False,
-	                               stdout = subprocess.PIPE,
-	                               stderr = subprocess.STDOUT,
-	                               creationflags = 0x08000000)
+				                   stdout = subprocess.PIPE,
+				                   stderr = subprocess.STDOUT,
+				                   creationflags = 0x08000000)
 		return self
 
 	def use_session(self):
@@ -1133,29 +1133,77 @@ class Rv(object):
 
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
-		tag = self.args['rvpush_tag']
+
+		if CONFIG.RV_FULLSCREEN:	
+			"""
+			When calling rvpush with the fullscreen argument, this works the first
+			time. The *second* time rvpush is called with the *same* tag and fullscreen, it will crash.
+
+			This works:
+
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=5000,start=1,end=30,fps=30.movieproc"
+
+			The second time rvpush is called with a movieproc, it works, but I 
+			get an error message saying Cannot access file -fullscreen (1). 			
+
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc" -fullscreen 
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen 
+
+			In some cases, when loading sessions, Rv will just crash on the second 
+			load when the fullscreen argument is included
+
+			Also, I cant put the fullscreen argument anywhere else than at the end
+			rvpush -fullscreen -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"  
+			rvpush -tag schrunch -fullscreen  set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"  
+
+
+			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen 
+			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen 
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen 
+
+
+			rvpush  -fullscreen  -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
+			Cannot access file -fullscreen (1) 
+			
+
+			Normally, I always cal rvpush with the same tags, since I cant know if the user has closed Rv in the meantime
+			I cant know in advance whether the user has clos
+
+			"""
+			fullscreen = ('', '-fullscreen')[self.rv_options['fullscreen']]
+			if not self.rvPushTag2:
+				import time
+				self.__class__.rvPushTag2 = str(time.time())
+			#else:
+			#	fullscreen = ''
+			tag = self.rvPushTag2
+		else:
+			tag = self.args['rvpush_tag']	
+			fullscreen = ''		
 
 		rvpush_operation = self.args['rvpush_operation']
 		if rvpush_operation=='new':
 			rvpush_operation = 'set'
 
-		fullscreen = ''
-##		fullscreen = ('', ' -fullscreen ')[self.rv_options['fullscreen']]
 
 		"""
+		"c:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe" -tag asdasd set -noMovieAudio  "S:\pipeline\qube\temp\rv_jo\2015-09-14\16\7ecb42de-5aec-11e5-ac88-d4bed993c8ff.rv"
+
 		# temp hack for quicktime playing
 		# todo: dont wrap the input string in quotes here. Should be done where it is defined
 		chunks = [x for x in input_string.split('"')  if x.strip()]
 		is_quicktime = any([Path(chunk).ext.lower() in ('.mov','.mp4',',mv4')\
 		                    for chunk in chunks])
 		"""
+		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
 		if self.use_session():# and not is_quicktime:
-			cmd = ('"{rvpush_exe}" {fullscreen}-tag {tag}  {rvpush_operation}  "{input_string}"'\
+			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} "{input_string}" {fullscreen} '\
 				   .format(**locals()))
 			if os.name=='nt':
 				cmd = cmd.replace('/','\\')
 		else:
-			cmd = ('"{rvpush_exe}" {fullscreen}-tag {tag}  {rvpush_operation}  {input_string}'\
+			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string} {fullscreen} '\
 				   .format(**locals()))
 
 		print '.'*80
@@ -1165,9 +1213,9 @@ class Rv(object):
 
 		import subprocess
 		process = subprocess.Popen(cmd, shell=False,
-	                               stdout=subprocess.PIPE,
-	                               stderr=subprocess.STDOUT,
-	                               creationflags=0x08000000)
+				                   stdout=subprocess.PIPE,
+				                   stderr=subprocess.STDOUT,
+				                   creationflags=0x08000000)
 		import time
 		tm = time.time()
 		i = 0
@@ -1179,9 +1227,9 @@ class Rv(object):
 		try:
 			cmd2 = "%(rvpush_exe)s -tag %(tag)s mu-eval \"play()\"" % locals()
 			subprocess.Popen(cmd2, shell=False,
-		                     stdout=subprocess.PIPE,
-		                     stderr=subprocess.STDOUT,
-		                     creationflags=0x08000000)
+						     stdout=subprocess.PIPE,
+						     stderr=subprocess.STDOUT,
+						     creationflags=0x08000000)
 		except:
 			print 'rvpush command failed'
 
@@ -1193,7 +1241,7 @@ class Rv(object):
 		rv_options = self.rv_options.copy()
 		rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,
-		                                  head=head, tail=tail, **rv_options)
+				                          head=head, tail=tail, **rv_options)
 
 
 ##	def convert(self, output, callback=None, wait=False, head=0, tail=0,

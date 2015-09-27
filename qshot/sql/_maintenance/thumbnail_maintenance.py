@@ -15,12 +15,16 @@ import qshot.config
 qshot.config.RAISE_ON_THUMBNAIL_FAIL = True
 from qshot.api.find import fancyfind
 import qshot.api.thumbnail2 as api_thumbnail
+from qshot.sql.model import Version
 from qshot import Path
 LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
     .append_date(now=True, format='%Y-%m-%d')
 
 def create_missing_filmstrips(projectname):
-	versions = fancyfind('Version', projectname=projectname)
+	versions = fancyfind('Version', projectname=projectname, step='denoise')
+##	versions = Version.find(Version.projectname==projectname, 
+##	                        Version.step=='denoise',
+##	                        Version.code.like('q011.0%'))
 	missing_filmstrips = []
 	missing_thumbnails = []
 	for v in versions.records:
@@ -54,11 +58,11 @@ def create_missing_filmstrips(projectname):
 			if thumb_path:
 				if '%' in thumb_path:
 					thumb_path = Path(thumb_path % thumb['thumbnail_sizes'][0])
-				if not thumb_path.exists() and v not in missing_filmstrips:
-					missing_filmstrips.append(v)
-					print v, thumb_path
-			elif v not in missing_filmstrips:
-				missing_filmstrips.append(v)
+				if not thumb_path.exists() and v not in missing_thumbnails:
+					missing_thumbnails.append(v)
+					#print v, thumb_path
+			elif v not in missing_thumbnails:
+				missing_thumbnails.append(v)
 
 
 
@@ -69,9 +73,10 @@ def create_missing_filmstrips(projectname):
 	print '\n'.join(sorted(prent))
 	print 'DOING %i thumbnails' % len(missing_filmstrips)
 	print '-'*80
-	api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
-		                              refresh_thumbnail=True,
-		                              refresh_filmstrip=True)
+	if missing_filmstrips:
+		api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
+			                              refresh_thumbnail=False,
+			                              refresh_filmstrip=True)
 # knutsen 55
 def main(projectname):
 	tm = time.time()
@@ -87,8 +92,9 @@ if __name__=='__main__':
 		if len(sys.argv)>1:
 			main(sys.argv[1])
 		else:
+			main('solan')
 			main('solan2')
 			main('knutsen')
-		time.sleep(900)
+		#time.sleep(900)
 	print round(time.time()-tm, 3)
 

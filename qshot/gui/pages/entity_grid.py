@@ -9,6 +9,7 @@ import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 import entity_grid_inject
 import entity_grid_load
+import qshot.api.requests as requests
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
@@ -319,7 +320,16 @@ class Grid(entity_grid_inject.GridInject,
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def callback(data):
-				self.inject_column('assets', data)
+				self.inject_column('assets', data)	
+				locations = {}
+				for id, shotassets in data.items():
+					sets = [x for x in shotassets if x['type'].lower()=='set']
+					if sets:
+						locations[id] = sets[0]['code']
+					#else:	
+					#	location['id'] = 
+					#dict((x['id'], x['code']) for x in data if x['type']=='set')
+				self.inject_column('location', locations)
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
@@ -333,7 +343,6 @@ class Grid(entity_grid_inject.GridInject,
 		SELECT id, CODE, TYPE
 		FROM Asset, x_Shot_Asset
 		WHERE x_Shot_Asset.Shot_id IN (21995, 22080) AND Asset.id = x_Shot_Asset.Asset_id"""
-
 
 
 
@@ -653,26 +662,19 @@ class Grid(entity_grid_inject.GridInject,
 					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
 					if not changed_status:
 						return
-		#else:
-		# print '#bug 38939: rowdata type 2:', type(rowdata)
 
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
+		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 5'
 
-		if MULTI_SAVE:
-			self.__debug('call qshot.sql.save.set_multi_value')
-			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
-			                                                 [d['id'] for d in rowdata],
-			                                                 column['code'],
-			                                                 value)
-		else:
-			self.__debug('call qshot.sql.save.set_value')
-			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
-				                                       rowdata['id'],
-				                                       column['code'],
-				                                       value)
-			changed_records = [changed_records]
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
+		if not MULTI_SAVE:
+			rowdata = [rowdata]
+		self.__debug('call requests.set_value)')
+		changed_records = requests.set_value(rowdata[0]['entity_type'],
+	                                         [d['id'] for d in rowdata],
+	                                         column['code'],
+	                                         value)
+
+		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
 
 		if CONFIG.INJECT:

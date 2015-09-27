@@ -24,7 +24,6 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages._stuff as _stuff
 LABELS = False
 SPACE = 0
 
@@ -58,18 +57,10 @@ class LoadManager(object):
 		self.page._after_grid_selection_changed_DATA(None, rows,
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
-# END ANCHOR
 
 
-#
-#
-#
-#
-# fuck you
-#
-#
-#
-#
+
+
 
 class LazyWidget(QtGui.QWidget):
 	__log = loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -151,9 +142,10 @@ class EntityPage_Gui(object):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+		self.page_layout = page_layout.PageLayout(self.widget,
+		                                          self.config_page, page=self)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -213,8 +205,17 @@ class EntityPage_Gui(object):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
+			           qicons.apps.dragon_head16.getQIcon(),
+			           'DragonFrame Debug')
+
+		if self.projectname in ('solan2','hakkebakke')\
+		   and self.page_type=='Shot'\
+		   and 'qshot-dev' in __file__:
+			SCRATCH.addDragonframeTab(self, TAB)
+
+		if self.projectname =='hakkebakke'\
+		   and self.page_type=='Shot':
+			SCRATCH.addHistoryTab(self, TAB)
 
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
@@ -225,34 +226,6 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-##		if self.config_page['solan_sidebar_hack']:
-##			self._solan_shot_sidebar_hack()
-
-##	# DEPRECATE
-##	def _solan_shot_sidebar_hack(self):
-##		if self.config_page['projectname'] == 'solan2_animatic4':
-##			other_project = {
-##			    'code': 'solan2_animatic35',
-##			    'id': 906,
-##			    'fitta_snubla': 65464564,
-##			    'name': 'Solan og Ludvig 2 animatic 3.5',
-##			    'project_type': 'Feature Film',
-##			    'status': 'Active'}
-##			tabLabel = 'Animatic 3.5'
-##		else:
-##			other_project = {
-##			    u'code': u'solan2_animatic4',
-##			    u'id': 935,
-##			    u'name': u'Solan og Ludvig 2 animatic 4',
-##			    u'project_type': u'Feature Film',
-##			    u'status': u'Active'}
-##			tabLabel = 'Animatic 2'
-##
-##		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-##		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
-##		                                    qicons.shotgun.Shot.getQIcon(),
-##		                                    tabLabel)
 
 
 	@qshot.catch_errors
@@ -296,7 +269,7 @@ class EntityPage_Gui(object):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.hasMainTabs():
 			self._build_details_tab()
 
 		self._hide_stuff()
@@ -344,6 +317,7 @@ class EntityPage_Gui(object):
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 			parent_layout.addWidget(sub_tabs.debugLabelHack)
+			sub_tabs.debugLabelHack.hide()
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
@@ -443,15 +417,36 @@ class EntityPage_Gui(object):
 				tab_details.set_entity(slect[0], force=True)
 			return tab_details
 
-		self.tab_details = LazyWidget(self.widget, lazy_build)
-		try:
-			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
-		except Exception as err:
-			print err
+		self.tab_details = entity_page_gui.LazyWidget(self.widget, lazy_build)
+		if self.isMainTab():
+			try:
+				self.page_layout.insert_details_tab(self.page_type, self.tab_details)
+			except Exception as err:
+				print err
 
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
 		return self.tab_details
+
+
+
+
+
+	def _build_note_panel(self):
+		'''Todo: Make this page and project dependent'''
+		self.__log.debug('')
+		tm = ttm()
+		if self.page_type == 'Cut':# 2.37 CutPage
+			# the cut page shows notes for shots
+			config_page = self.config_page.copy()
+			config_page['page_type'] = 'Shot'
+		else:
+			config_page = self.config_page
+
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
+		loggers.time_build(tm, 'note widget')
+		return self.note_widget
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -538,7 +533,7 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __gui_stuff():pass
+	def __toolbars():pass
 
 
 	def disable_toolbar(self, busycursor=True):
@@ -554,6 +549,49 @@ class EntityPage_Gui(object):
 	def enable_toolbar(self):
 		self.widget.setCursor(Qt.ArrowCursor)
 
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+	def __query_gui(): pass
+
+	def hasMainTabs(self):
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
+
+	def isMainTab(self):
+		return not hasattr(self, 'PARENT_DETAILS_PAGE')
+
+	def currentMainTab(self, errors='ignore'):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.page_layout.shitTab.currentIndex()
+			if curr==0:
+				return self
+			else:
+				return self.tab_details
+
+	def detailsTabActive(self):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+		if hasattr(self, 'tab_details'):
+			return self.currentMainTab(errors='ignore') is self.tab_details
+		return False
+
+	def detailsTab(self):
+		if hasattr(self, '_parentPage'):
+			return self
+		if self.hasMainTabs():
+			return self.tab_details
 
 	def __controller():pass
 

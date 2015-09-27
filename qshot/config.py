@@ -44,8 +44,12 @@ PRINT_SETTING_DATA = False
 
 2.5
 NOTE_REDESIGN = False
+TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
+VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 
-# 2.3.7
+
+RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
@@ -97,7 +101,6 @@ NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
-THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True

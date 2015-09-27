@@ -76,6 +76,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                lambda x: add_to_project_gallery(self))
 		self.makeAction("Remove from Qshot", lambda x: remove_entry(self))
 		self.addSeparator()
+		#self.makeAction("Fuck your face", lambda x: jhgkhjgkh(self))
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
@@ -224,6 +225,22 @@ def get_db_entities_from_selection(self):
 ##	sourcedata = self.first.sourcedata
 ##	api_assetfile.duplicate('Project', sourcedata['project_id'], sourcedata)
 
+def jhgkhjgkh(self):
+	for x in self.entities():
+		f = Path(x['path'])
+		target = Path(r'C:\qvisten_pipeline\so2gale', str(x['type']))
+		if f.exists() and not target.exists():
+			try:
+				f.copy_to(target)
+			except:
+				pass
+		else:
+			f=Path(x['path_origin'])
+			if f.exists() and  not target.exists() and f.size_kb() < 32000:
+				try:
+					f.copy_to(target)
+				except:
+					pass
 
 
 def remove_entry(self):

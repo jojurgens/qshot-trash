@@ -59,23 +59,10 @@ if 'qshot-dev' in __file__:
 	pages['has_retire'].append('Sequence')
 
 projects = {
-    'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'solan2_animatic35',
-                  'hakkebakke_pilot']
+    'has_takes': ['solan', 'solan2', 'hakkebakke_pilot', 'hakkebakke']
 }
 
 
-def get_gui_config(page_type, project, what, **kwargs):
-	if what=='solan_sidebar_hack'\
-		and page_type=='Shot' and project['code'] \
-	    in ('solan2_animatic35','solan2_animatic2','solan2_animatic4','hakkebakke'):
-		return True
-	if what=='main_area_tabs_for_fucks_sake':
-		what
-	if what=='main_area_tabs_for_fucks_sake'\
-	   and ('solan' in project['code'] or project['code']=='hakkebakke')\
-	   and page_type=='Shot':
-		return True
-	return False
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],

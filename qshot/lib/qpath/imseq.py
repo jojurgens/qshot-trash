@@ -4,6 +4,7 @@ from UserList import UserList
 
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.pathstr as pathstr
+from qshot.lib.qpath import FILETYPES_IMAGE
 
 import qshot.loggers as loggers
 import qshot.lib.helpers as hlp
@@ -355,8 +356,10 @@ def extract_sequences(files,
 				print 'Failed to remove '+f
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
-	exclude_filetypes = exclude_filetypes or []
-	exclude_filetypes.extend(['thumbs.db', '.rv', '.nk', '.tmp', '+4+300'])
+
+##	image_filetypes = qpaexclude_filetypes or []
+##	# todo: maybe better to include image file types here
+##	exclude_filetypes.extend(['.db', '.rv', '.nk', '.tmp', '+4+300'])
 
 	assert isinstance(files, (list, tuple))
 	# def quniqueify_them_fuckers
@@ -370,23 +373,28 @@ def extract_sequences(files,
 	else:
 		files = sorted(set(files), key=lambda f: f) # get rid of duplicates
 
-	seqs = {}
+	ffiles = []
 	for f in files:
+		if any([f.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):	
+			ffiles.append(f)
+	
+	seqs = {}
+	for f in ffiles:
 		# BANNED SUCKERS
 
-		#if f.lower().endswith('thumbs.db') or f.lower().endswith('.rv') or f.lower().endswith('.nk'):
-		#	continue
-		#if exclude_filetypes:
-		if any([f.lower().endswith(x.lower()) for x in exclude_filetypes]):
-			continue
-		#if f.lower().endswith('.tmp'):
-		#	continue
-		# extract frame number
-		# ``files`` can be list of files, or tuple of file, date, size
-		if isinstance(f, (list, tuple)):
-			base, num, ext = pathstr.splitnum(f[0])
-		else:
-			base, num, ext = pathstr.splitnum(f)
+##		#if f.lower().endswith('thumbs.db') or f.lower().endswith('.rv') or f.lower().endswith('.nk'):
+##		#	continue
+##		#if exclude_filetypes:
+##		if any([f.lower().endswith(x.lower()) for x in exclude_filetypes]):
+##			continue
+##		#if f.lower().endswith('.tmp'):
+##		#	continue
+##		# extract frame number
+##		# ``files`` can be list of files, or tuple of file, date, size
+##		if isinstance(f, (list, tuple)):
+##			base, num, ext = pathstr.splitnum(f[0])
+##		else:
+		base, num, ext = pathstr.splitnum(f)
 		if not base:
 			continue
 		# name is file path with # as placeholder for frame number

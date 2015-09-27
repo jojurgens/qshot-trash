@@ -200,13 +200,18 @@ def gui(parent=None, standalone=True):
 		                                  QtGui.QMessageBox.Ok)
 
 
-	from qshot.qt import QtCore, QtGui
+	from qshot.qt import QtCore, QtGui, set_windows_app_id
+	import qshot.icons2 as qicons
 	if standalone:
 		app = QtGui.QApplication([])
+		set_windows_app_id('Export Shotlist')
 	wid = QtGui.QWidget(parent)
+	wid.setWindowTitle("Export Shotlist")
+	wid.setWindowIcon(qicons.shotgun.dlvr.QIcon)
+	
 	lay = QtGui.QVBoxLayout(wid)
 	butt1 = QtGui.QPushButton('Write All')
-	butt2 = QtGui.QPushButton('Write New')
+	butt2 = QtGui.QPushButton('Write Missing')
 	butt3 = QtGui.QPushButton('Open Folder')
 	lay.addWidget(butt2)
 	lay.addWidget(butt1)

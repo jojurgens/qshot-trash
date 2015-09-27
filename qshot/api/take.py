@@ -1,12 +1,12 @@
 import qshot
-from qshot.sql.model import Project, Shot, Take
+from qshot.sql.model import Project, Shot, Take, Activity
 import qshot.api._base as api_base
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
 
 
-def create_if(project, shot, code, commit=True):
+def create_if(project, shot, code, commit=True, data=None):
 	"""Create a single take if it doesn't exist. If it does, just return it."""
 
 	project = api_base.resolve('Project', project)
@@ -16,10 +16,50 @@ def create_if(project, shot, code, commit=True):
 		take = Take(code, project)
 		take.add_to_session()
 		created = True
-	take.NEW = created
+	take.NEW = created 
 
-	if commit and created:
+	import socket, os
+	hostname = socket.gethostname().capitalize()
+	
+	if created:
+		# goddamnit
+		take.machine = hostname
+		take.local_shoot = True
 		take.commit()
+
+		username = qshot.LoggedInUser.name
+		#username = os.getenv('USER', os.getenv('USERNAME'))
+		if not username:
+			activity.created_by_str = hostname
+			username = hostname
+			text = 'Created on %s' % hostname
+		else:
+			text = 'Created by %s on %s' % (username, hostname)
+
+		data = data.copy()
+		data['qshot_environment'] = qshot.get_environment(False)
+
+		activity = Activity('Created Take: %s/%s/%i' \
+		                    % (shot.projectname, code, shot.id),
+		                    name = 'Created Take: %s, take %s' % (data['layer'],data['takenum']),
+		                    project_id = shot.project_id,
+		                    projectname = shot.projectname,
+		                    shotname = shot.code,
+		                    shot_id = shot.id,
+		                    take_code = take.code,
+		                    take_id = take.id,
+		                    entity_code = take.code,
+		                    entity_type = 'Take',
+		                    entity_id = take.id,
+		                    text = text,
+		                    data = data)
+		activity.created_by_str = username
+		activity.add_to_session()
+		activity.commit()
+
+	elif commit:
+		take.commit()
+
 	return take
 
 

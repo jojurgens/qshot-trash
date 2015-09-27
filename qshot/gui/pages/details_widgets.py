@@ -5,6 +5,7 @@ from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
+import qshot.entities.shot.page.shot_actions as shot_actions
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -604,75 +605,6 @@ def setup_shot_completer(widget):
 
 
 
-##class LayersToShoot(Qg.QWidget):
-##	def load(self, shot_ids):
-##		if not isinstance(shot_ids, (list, tuple)):
-##			shot_ids = [shot_ids]
-##		self.entity_page.current_shots = shot_ids
-##
-##		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
-##		self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
-##
-##	def build(self, DADDY):
-##		layout = Qg.QVBoxLayout(self)
-##		self.setContentsMargins(0,0,0,0)
-##		layout.setMargin(0)
-##		self.DADDY = DADDY
-##
-##		import qshot.entities.take.page.take_page as take_page
-##		import qshot.entities.take.page.take_columns as take_columns
-##		take_cols = take_columns.ColumnConfig()
-##		hide_all = take_cols.columns_by_name.keys()
-##		hide_all.pop(hide_all.index('description'))
-##
-##		config_page = DADDY.config_page.copy()
-##		config_page.update({
-##		    'gridConfig': {
-##		        'prettyBlue': False,
-##		        'alternatingRowColors': False, # bg color is after rowColor  ugly; must fix if using this
-##		        'columnWidth_overrideShitbang': {'thumbnail': 30},
-##		        'alwaysHideColumns': hide_all,
-##		    },
-##		    'page_type': 'Take',
-##		    'has_details': False,
-##		    'name':  'Shot/DetailsPage/LayersToShoot',
-##		    'has_notes': False,
-##		    'has_sidebar': False,
-##		    'has_subtabs': False,
-##		    'main_area_tabs_for_fucks_sake': False
-##		})
-##
-##		args = dict(
-##	            projectname    = config_page['projectname'],
-##		        project        = config_page['project'],
-##	            app_id         = config_page['app_id'],
-##	            config_global  = config_page['config_global'],
-##	            config_page    = config_page
-##	            )
-##
-##		self.entity_page = take_page.Page(self, **args)
-##		self.entity_page.PARENT_DETAILS_PAGE = self
-##		self.entity_page.build()
-##		self.GRID = self.entity_page.GRID
-##
-####		palette = self.GRID.CONTROLLER.VIEW.palette()
-####		brush = Qg.QBrush(Qg.QColor(111,2,222))
-####		brush.setStyle(Qt.SolidPattern)
-####		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
-####		self.GRID.CONTROLLER.VIEW.setPalette(palette)
-##
-##		grid_layout = self.GRID.views().setupLayout(self)
-##		layout.addWidget(self.entity_page.toolBar.quick_add_take_lineEdit)
-##		self.entity_page.toolBar.quick_add_take_lineEdit.setVisible(True)
-##		self.entity_page.toolBar.quick_add_take_lineEdit.show()
-##		self.entity_page.toolBar.quick_add_take_lineEdit.setPlaceholderText(
-##		    'Add Layer to Shoot')
-##		self.entity_page.toolBar.hide()
-##		layout.addLayout(grid_layout)
-##		self.GRID.CONTROLLER.VIEW.header().hide()
-
-
-
 import qshot.icons2 as qicons2
 from qshot.sql.helpers import execute
 
@@ -875,6 +807,7 @@ class EditMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
+		window = self.parent().topLevelWidget()
 
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
@@ -887,10 +820,22 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Schedule Board',
+                           lambda: shot_actions.showScheduleBoard(window),
+                           qicons.view.calendar.getQIcon())
+
+		qth.makeAction(self, 'Export Html Shotlist',
+		               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
+
 
 	def command(self, what):
 		import qshot.entities.shot.page.shot_actions as shat
-		shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+		if what=='export_html_shotlist':
+			shat.export_html_shotlist()
+		else:
+			shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
 
 ##	def command(self, what):
 ##		import qshot.gui.titsEditor as tits

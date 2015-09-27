@@ -212,8 +212,10 @@ def editorCallback(menu, operation, tags, entities):
 		                          'value': e['tagstr']})
 
 	#import qshot.entities.qgrid as qgrid
-	afterDelegateSetValue(menu.parent(), taglist)
-
+	try:
+		afterDelegateSetValue(menu.parent(), taglist)
+	except Exception as err:
+		print repr(err)
 
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS

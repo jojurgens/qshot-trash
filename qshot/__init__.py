@@ -176,7 +176,7 @@ def attach_rollbar():
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		return func(*args, **kw)
+		#return func(*args, **kw)
 		if 'qshot-dev' in __file__:
 			res = func(*args, **kw)
 		else:
@@ -311,7 +311,7 @@ def get_page_module(page_type, projectname, what):
 _get_page_module = get_page_module
 
 
-def get_environment():
+def get_environment(sys_path=True):
 	import sys
 	import qshot.qt
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION
@@ -362,6 +362,7 @@ def get_environment():
 	            rollbar               = ROLLBAR,
 	            username              = USERNAME)
 
+	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
 	           'Released: {released}\n'
@@ -369,14 +370,13 @@ def get_environment():
 	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
-	           'Error Log: {error_log}\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}'
-	           'Host Name: {hostname}'
-	           'User Name: {username}'
+	           'Qshot Session id: {session_id}\n'
+	           'Host Name: {hostname}\n'
+	           'User Name: {username}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
@@ -386,8 +386,9 @@ def get_environment():
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
-	           'SYS.PATH:\n{syspath}'
 	           ).format(**data)
+	if sys_path:
+		message += 'SYS.PATH:\n{syspath}'.format(**data)
 
 	if qshot.qt.QtCore.PYSIDE:
 		message = message % 'PySide'
@@ -397,7 +398,7 @@ def get_environment():
 	data['text'] = message
 	return data
 
-
+@catch_errors
 def _save_session_info():
 	import time
 	tm = time.time()
@@ -513,6 +514,96 @@ class LoggedInUser(object):
 				cls._USER = User
 			else:
 				raise TypeError('user must be string, dict or dadatabase record')
+
+
+class Command(object):
+	#command_run = QtCore.Signal(str, object)
+	_extra_report_data = ['entity_info', 'takefolder']
+	_report = False
+
+	def __init__(self, parent=None, lazy=False):
+		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.parent = parent
+		if not lazy:
+			#self.before()
+			self.main()
+			#self.after()
+			#self.command_run.emit(self.__class__.__name__, self.__dict__)
+			if self._report:
+				self.report()
+
+
+	def warning(self, message):
+		from qshot.qt import QtGui
+		if self.parent and message:
+			QtGui.QMessageBox.warning(self.parent, 'Warning',
+				                      message,
+			                          QtGui.QMessageBox.Ok)
+
+			"""
+					if level=='info':
+			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
+			                              message, QtGui.QMessageBox.Ok)
+		elif 'warn' in level:
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
+			                          message, QtGui.QMessageBox.Ok)
+
+		else:
+			box = QtGui.QMessageBox.create
+			title = title or 'Error'
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
+			                          message, QtGui.QMessageBox.Ok)"""
+
+	def messageBox(self, level, message, title=''):
+		from qshot.qt import QtGui
+		if level=='info':
+			box = QtGui.QMessageBox.information
+			title = title or 'Qshot'
+		elif 'warn' in level:
+			box = QtGui.QMessageBox.warning
+			title = title or 'Warning'
+		else:
+			box = QtGui.QMessageBox.critical
+			title = title or 'Error'
+
+		if self.parent and message:
+			box(self.parent, title, message, QtGui.QMessageBox.Ok)
+
+
+	def report(self, message='', level='info', **extra_data):
+		import sys,pprint
+		#if shitbang:
+		#	message += '\n' + pprint.pformat(shitbang)
+		message = message or self.__class__.__name__
+		if self._extra_report_data:
+			for k in self._extra_report_data:
+				if hasattr(self, k):
+					extra_data[k] = getattr(self, k)
+		try:
+			import rollbar
+		except:
+			sys.path.append('c:/qvisten_pipeline/qshot/external')
+			import rollbar
+
+		rollbar.report_message(message, level, None, extra_data)
+
+	def raise_exception(self, err):
+		raise type(err), err, _sys.exc_info()[2]
+
+	def show_traceback(self, x):
+		from qshot.qt import QtGui
+		if isinstance(x, (OSError, WindowsError)):
+			message = unicode(x)
+		else:
+			message = repr(x)
+
+		from qshot.lib.error_handling import stacktrace
+		stack = stacktrace(x)
+
+		import qshot.programs.dragon.create_take_gui as crui
+		crui.AngryBobby(self.parent, 'Fail fail fail',
+				        message, more_text='\n'.join(stack))
+		self.raise_exception(x)
 
 
 if __name__=='__main__':

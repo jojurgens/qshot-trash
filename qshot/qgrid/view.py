@@ -7,7 +7,7 @@ TODO (big ones)
 Multi level grouping
 Multi columns sorting
 Grouping in ListView (thumbnail mode)
-Card view
+Card view - DONE
 '''
 
 import os, time
@@ -17,24 +17,14 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 import qshot.qt.delayedSignalProxy
 from qshot import Path
-#print '   ',round(time.time()-tm, 3), 'qgrid imports 1'
 
 from _import_modules import *
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 2'
 import _import_modules as CONFIG
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 3'
 import qshot.config as qshotConfig
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 4'
 from qshot.lib.dicts import sdict
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 5 '
 import delegates
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 6'
 from model import TreeModel
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 7'
-import data
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 8'
 import menus
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 9'
 
 CHECKBOX_BETA = False
 KEYPRESS = True
@@ -210,8 +200,8 @@ class DragDropMixin(QtCore.QObject):
 			self.underCursor['index'] = indexAt
 			self.underCursor['data'] = dataAt
 
-			# why the fuck? 2015-08-24
-			#self.model().dataChanged.emit(indexAt, indexAt)
+			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+			self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self.resizingColumns:
 			self._updateThumbnailSize()
@@ -372,13 +362,13 @@ class DragDropMixin(QtCore.QObject):
 
 			if not filepath or filepath=='.':
 				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-
+				continue
 			elif not Path(filepath).exists():
 				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
-				#return
-
+				continue
 			elif Path(filepath).size_bytes()==0:
 				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
+				continue
 
 			if entity_type=='Asset':
 				entry['namespace'] = x['code']

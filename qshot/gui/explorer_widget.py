@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
@@ -312,7 +314,7 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 		if not os.path.exists(path):
-			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+			self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
 			self.hide_widgets(showHideWidgets)
 			self.set_url_field(path)
 			return False
@@ -337,7 +339,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.treewidget.chdir(parent)
 			except Exception as err:
 				self.hide_widgets(showHideWidgets)
-				self.show_message('Python error:\n'+unicode(err))
+				self.show_message(u'Python error:\n'+unicode(err))
 			return False
 
 

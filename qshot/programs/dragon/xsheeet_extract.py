@@ -1,5 +1,10 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 if __name__=='__main__':
 	from qshot.api.find import fancyfind, m
@@ -10,7 +15,7 @@ if __name__=='__main__':
 		                      {'conditions': [
 		                          ['status', 'is', ['ip','rev','apr','fin']],
 		                          ['step', 'is', 'xsheet'],
-		                          ['projectname', 'is', u'solan2'],
+		                          ['projectname', 'is', u'hakkebakke'],
 		                          ['link_type', 'is', 'Shot']],
 		                       'operator': 'and'}],
 		                    'operator': 'all'}})
@@ -48,5 +53,6 @@ if __name__=='__main__':
 		#english
 		s.dialogue = norwegian
 		s.dialogue_english = english
+		print s
 	s.commit()
 

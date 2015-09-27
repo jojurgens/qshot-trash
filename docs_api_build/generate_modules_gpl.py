@@ -30,6 +30,8 @@ It also create a modules index.
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.insert(0, r'C:\qvisten_pipeline\qload')
+sys.path.insert(0, r'C:\qvisten_pipeline\qrender')
 import qshot
 print qshot
 import optparse
@@ -44,7 +46,7 @@ OPTIONS = ['members',
 
 
 
-def recurse_tree(startDir, excludes, opts):
+def recurse_tree(startDir, excludes, opts, packages):
 	"""
 	Look for every file in the directory tree and create the corresponding
 	ReST files.
@@ -57,18 +59,9 @@ def recurse_tree(startDir, excludes, opts):
 		package_name = os.path.abspath(startDir).split(os.path.sep)[-1]
 
 	toc = []
-	excludes = []
+	#excludes = []
 	#excludes = format_excludes(startDir, excludes)
 	# dir path/import path
-	packages = [
-	    ('qshot/api', 'qshot.api'),
-	    ('qshot/lib', 'qshot.lib'),
-	    ('qshot/lib/qpath', 'qpath'),
-	    ('qshot/programs/dragon', 'qshot.programs.dragon'),
-	    ('qshot/programs/maya', 'qshot.programs.maya'),
-	    ('qshot/programs/rv', 'qshot.programs.rv'),
-	    ('qshot/programs/subversion', 'qshot.programs.subversion'),
-	    ('qshot/sql', 'qshot.sql')]
 
 	for file_path, import_path in packages:
 		# walk source dir, looking for .py files
@@ -143,16 +136,16 @@ def doPackage(root, package_name, py_files, startDir, subs, opts):
 		# if recurse, go looking for subdirectories containing __init__.py
 		pass
 
-	# write package's module files
-	for py_file in py_files:
-		if py_file=='__init__.py':
-			continue
-		module = os.path.splitext(py_file)[0]
-
-		# add the module if it contains code
-		if check_for_code(os.path.join(root, module+'.py')):
-			write_module_file(package_name, module, opts)
-			toc.append(package_name+'.'+module)
+##	# write package's module files
+##	for py_file in py_files:
+##		if py_file=='__init__.py':
+##			continue
+##		module = os.path.splitext(py_file)[0]
+##
+##		# add the module if it contains code
+##		if check_for_code(os.path.join(root, module+'.py')):
+##			write_module_file(package_name, module, opts)
+##			toc.append(package_name+'.'+module)
 	return toc
 
 def write_module_file(package, module, opts):
@@ -487,6 +480,49 @@ if __name__ == '__main__':
                      suffix = 'rst',
                      destdir = destdir,
                      header = 'Qshot',
-                     maxdepth = 4,
+                     maxdepth = 1,
                      force = None,
-                     notoc = None))
+                     notoc = None),	             
+	             [('qshot/api', 'qshot.api'),
+	              ('qshot/lib', 'qshot.lib'),
+	              ('qshot/lib/qpath', 'qshot.qpath'),
+	              ('qshot/programs/dragon', 'qshot.programs.dragon'),
+	              ('qshot/programs/maya', 'qshot.programs.maya'),
+	              ('qshot/programs/rv', 'qshot.programs.rv'),
+	              ('qshot/programs/subversion', 'qshot.programs.subversion'),
+	              ('qshot/sql', 'qshot.sql')
+		])
+
+	recurse_tree(r'C:\qvisten_pipeline\qrender', [],
+                 sdict(
+                     dryrun = None,
+                     suffix = 'rst',
+                     destdir = destdir,
+                     header = 'QRender',
+                     maxdepth = 1,
+                     force = None,
+                     notoc = None),
+	             [('qrender', 'qrender'),
+	              ('qrender.submit', 'qrender.submit')])
+
+	recurse_tree(r'C:\qvisten_pipeline\qload', [],
+                 sdict(
+                     dryrun = None,
+                     suffix = 'rst',
+                     destdir = destdir,
+                     header = 'QRender',
+                     maxdepth = 1,
+                     force = None,
+                     notoc = None),
+	             [('qload', 'qLoad')])
+
+	recurse_tree(r'S:\pipeline\qscripts\qScripts_beta\qscripts\apps\maya', [],
+                 sdict(
+                     dryrun = None,
+                     suffix = 'rst',
+                     destdir = destdir,
+                     header = 'Qscripts Maya',
+                     maxdepth = 2,
+                     force = None,
+                     notoc = None),
+	             [('qscripts.maya', 'qscripts.maya')])
