@@ -211,15 +211,6 @@ _DEFAULT_CLASSES = {
 }
 
 
-#
-#
-#
-#
-# fuck you
-#
-#
-#
-#
 
 class EntityPage(entity_page_gui.EntityPage_Gui):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
@@ -442,9 +433,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+		self.page_layout = page_layout.PageLayout(self.widget,
+		                                          self.config_page, page=self)
 
-		if self.hasMainTabs():
+		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -748,10 +740,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return tab_details
 
 		self.tab_details = entity_page_gui.LazyWidget(self.widget, lazy_build)
-		try:
-			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
-		except Exception as err:
-			print err
+		if self.isMainTab():
+			try:
+				self.page_layout.insert_details_tab(self.page_type, self.tab_details)
+			except Exception as err:
+				print err
 
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
@@ -1352,6 +1345,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
 
+		#if hasattr(menu, 'signal_command'): # no no, already emitted from view
+		#	menu.signal_command.connect(lambda *x: self._command_delegator(*x))
+
 		if hasattr(menu, 'signal_set_task_value'):
 			self.__log.debug(self.SIGNALS.connect(
 			    menu, 'signal_set_task_value', self, 'set_task_value'))
@@ -1898,6 +1894,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				return
 
 		if self.page_type in ('Shot', 'Version'):
+			if self.project['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
+				return
 			missing = []
 			def callback(missing, entity_type, entity, projectpaths, path, result):
 				if not result:

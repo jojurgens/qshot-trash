@@ -75,7 +75,7 @@ def WITH(x):
 class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, config_page, classes=None):
+	def __init__(self, parent, config_page, classes=None, page=None):
 		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
 		#_COLORS['color_index'] = 0
@@ -97,6 +97,7 @@ class PageLayout(qWidget):
 			self._classes.update(classes)
 
 		self.config_page = config_page
+		self.page = page
 
 		self.build()
 		self._setup_subtabs()
@@ -132,7 +133,10 @@ class PageLayout(qWidget):
 		self._add_main_tabwidget()
 
 	def hasMainTabs(self):
-		return self._parent.daddy.hasMainTabs()
+		return self.page.isMainTab() and self.page.hasMainTabs()
+
+	def isMainTab(self):
+		return self.page.isMainTab()
 
 
 	def _add_main_tabwidget(self):
