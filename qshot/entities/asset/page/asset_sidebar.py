@@ -21,11 +21,12 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.config as CONFIG
 import qshot.configg.gui as config2
 import qshot.config_tasks as config_tasks
-import qshot.sql.helpers as sqh
+import qshot.api.requests as requests
 import qshot.api.asset as api_asset
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.asset.page.asset_columns as asset_columns
+getdata = requests._asset_sidebar__get_stuff
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -46,18 +47,18 @@ class SideBar(sidebar.SideBar):
 ##		    Box_FilterColumn(self, 'Asset', self._projectname,
 ##		                     column='type', objectName=self.objectName())
 
-		assetTypes = _get_things_from_db('type', self._projectname)
+		assetTypes = getdata('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
 		self.boxes['assetType2'] = sidebar.FilterBox(self, 'assetType2',
 				                                     self._WIDGETNAMEX+'/box/assetType2',
 				                                     assetTypes, 140)
 
-		tags = _get_things_from_db('tags', self._projectname)
+		tags = getdata('tags', self._projectname)
 		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
 				                               self._WIDGETNAMEX+'/box/tags',
 				                               tags, 140)
 
-		subtypes = _get_things_from_db('subtype', self._projectname)
+		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		self.boxes['asset_subtype'] = sidebar.FilterBox(self, 'assetType2',
 				                                        self._WIDGETNAMEX+'/box/asset_subtype',
@@ -212,22 +213,9 @@ class Box_FilterColumn(sidebar.Box):
 	def refresh(self, asset_types):
 		self
 
-	def _get_things_from_db(self, asset_types=None):
-		if asset_types and len(asset_types)==1:
-			predicate = "AND type='%s'"%asset_types[0]
-		elif asset_types:
-			asset_types_list = []
-			for a in asset_types:
-				asset_types_list.append('"%s"'%a)
-			predicate = "AND type IN (%s)" % ', '.join(asset_types_list)
-		else:
-			predicate = ''
-
-		query = ('SELECT `{column}` AS value, COUNT(`{column}`) AS count FROM Asset '
-				 'WHERE projectname="{prj}" {predicate} and retired = 0 GROUP BY `{c}`')\
-			.format(column=self._column, prj=self._projectname, predicate=predicate)
-		shit = sqh.execute(query)
-		return shit
+	def getdata(self, asset_types=None):
+		return requests._asset_sidebar__get_values_n_count_1(
+		                           self._projectname, self._column, asset_types)
 
 	def build(self):
 		super(Box_FilterColumn, self).build()
@@ -246,7 +234,7 @@ class Box_FilterColumn(sidebar.Box):
 		self.checkboxes = {}
 		self.all_shit = []
 
-		shit = self._get_things_from_db(asset_types)
+		shit = self.getdata(asset_types)
 		self.assets = shit
 		for entry in shit:
 			# hmmm this bug suddenly appeared:
@@ -284,65 +272,6 @@ class Box_FilterColumn(sidebar.Box):
 		return self.get_values() != []
 
 
-def _get_things_from_db(column, projectname, asset_types=None):
-	ignore_projects = ''
-	if projectname.lower() in ('qvisten','qvisten characters'):
-		import qshot.api as api_init
-		if projectname.lower() == 'qvisten':
-			ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_IGNORE])
-			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
-		elif projectname.lower() == 'qvisten characters':
-			import qshot.api as api_init
-			ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_CHAR_IGNORE])
-			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
-
-	if column == 'tags':
-		if projectname.lower() == 'qvisten':
-			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE retired = 0 %s'
-					 'GROUP BY `tagstr`') % ignore_projects
-		elif projectname.lower() == 'qvisten characters':
-			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE retired = 0 %s AND type = "char"'
-					 'GROUP BY `tagstr`') % ignore_projects
-		else:
-			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE projectname="%s" AND retired = 0 '
-					 'GROUP BY `tagstr`') % projectname
-		tagstrs = sqh.execute(query)
-		tags = {}
-		for entry in tagstrs:
-			if entry['tagstr']:
-				tgs = entry['tagstr'].split('#')
-				#if tgs:
-				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
-					tags.setdefault(t, [])
-					tags[t].append(entry['id'])
-		values = []
-		for t, ids in tags.items():
-			values.append({'count': len(ids), 'value': t})
-		return sorted([x['value'] for x in values], key=lambda x: x.lower())
-
-	if asset_types and len(asset_types)==1:
-		predicate = "AND type='%s'"%asset_types[0]
-	elif asset_types:
-		asset_types_list = []
-		for a in asset_types:
-			asset_types_list.append('"%s"'%a)
-		predicate = "AND type IN (%s)" % ', '.join(asset_types_list)
-	else:
-		predicate = ''
-
-	if projectname.lower() in ('qvisten', 'qvisten characters'):
-		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-				 'WHERE retired=0 {ignore_projects} {predicate}  AND type!="Char Subasset" GROUP BY `{c}`')\
-			.format(c=column, predicate=predicate, ignore_projects=ignore_projects)
-	else:
-		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-				 'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
-		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = sqh.execute(query)
-	return shit
 ##
 ##class Box_Tags(sidebar.FilterBox):
 ##

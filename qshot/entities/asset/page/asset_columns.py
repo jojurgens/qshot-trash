@@ -1,7 +1,7 @@
 import time, sys
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
-import qshot.sql.helpers as sqh
+import qshot.api.requests as requests
 import qshot.qgrid.delegates
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
@@ -18,13 +18,12 @@ EDIT = True
 
 def get_types(parent, option, index, projectname=None):
 	projectname = projectname or index.internalPointer()._sourceData_['projectname']
-	if projectname == 'knutsen':
-		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
-		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
-	elif projectname == 'kongsberg_uae':
-		return ['Char', 'Prop', 'Set', 'Kit', 'Setdress', 'Vehicle']
-	else:
-		types = sqh.execute('SELECT type FROM Asset WHERE type!="" AND retired=0 AND projectname="%s"' % projectname)
+	return get_types_query(projectname)
+
+def get_types_query(projectname):
+	types = requests.select('Asset', 'type',
+	                        'type!="" AND projectname="%s"' % projectname,
+	                        'type', 'type')
 	types = [x['type'].capitalize() for x in types]
 	for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
 		if x not in types:

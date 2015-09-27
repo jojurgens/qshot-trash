@@ -9,6 +9,7 @@ import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 import entity_grid_inject
 import entity_grid_load
+import qshot.api.requests as requests
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
@@ -661,26 +662,19 @@ class Grid(entity_grid_inject.GridInject,
 					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
 					if not changed_status:
 						return
-		#else:
-		# print '#bug 38939: rowdata type 2:', type(rowdata)
 
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
+		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 5'
 
-		if MULTI_SAVE:
-			self.__debug('call qshot.sql.save.set_multi_value')
-			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
-			                                                 [d['id'] for d in rowdata],
-			                                                 column['code'],
-			                                                 value)
-		else:
-			self.__debug('call qshot.sql.save.set_value')
-			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
-				                                       rowdata['id'],
-				                                       column['code'],
-				                                       value)
-			changed_records = [changed_records]
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
+		if not MULTI_SAVE:
+			rowdata = [rowdata]
+		self.__debug('call requests.set_value)')
+		changed_records = requests.set_value(rowdata[0]['entity_type'],
+	                                         [d['id'] for d in rowdata],
+	                                         column['code'],
+	                                         value)
+
+		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
 
 		if CONFIG.INJECT:
