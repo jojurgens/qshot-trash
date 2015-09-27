@@ -1611,33 +1611,14 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	@sq.orm.validates('type')
 	def _validate_data(self, key, value):
 		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same object as qshot.lib.qpath.qpath.Path)
-		from qshot.lib.qpath.qpath import fakk
-		return fakk(data)
-
+		try:
+			from qshot.lib.qpath.qpath import fakk
+			return fakk(data)
+		except:
+			return data
 ##	if INCLUDE_DEPRECATED:
 ##		description = sq.Column(sq.Unicode(2048))
-"""
-ALTER TABLE `qshot3`.`activity`
-DROP COLUMN `version_id`,
-DROP COLUMN `entity_type`,
-DROP COLUMN `entity_code`,
-ADD COLUMN `version_id` INT(11) NULL AFTER `shotname`,
-ADD COLUMN `version_code` VARCHAR(255) NULL AFTER `version_id`,
-ADD COLUMN `entity_code` VARCHAR(255) NULL AFTER `version_code`,
-ADD COLUMN `entity_id` INT(11) NULL AFTER `entity_code`,
-ADD COLUMN `entity_type` VARCHAR(255) NULL AFTER `entity_id`,
-ADD COLUMN `sequence_code` VARCHAR(255) NULL AFTER `entity_type`,
-ADD COLUMN `sequence_id` INT(11) NULL AFTER `sequence_code`,
-ADD COLUMN `task_id` INT(11) NULL AFTER `sequence_id`,
-ADD COLUMN `gallery_code` VARCHAR(256) NULL AFTER `task_id`,
-ADD COLUMN `gallery_id` INT(11) NULL AFTER `gallery_code`,
-ADD COLUMN `take_code` VARCHAR(256) NULL AFTER `gallery_id`,
-ADD COLUMN `take_id` INT(11) NULL AFTER `take_code`,
-ADD COLUMN `user_name` VARCHAR(256) NULL AFTER `take_id`,
-ADD COLUMN `user_id` INT(11) NULL AFTER `user_name`,
-ADD COLUMN `note_id` INT(11) NULL AFTER `user_id`,
-ADD COLUMN `playlist_id` INT(11) NULL AFTER `note_id`;
-"""
+
 class Cut:
 	"""Just trying this out"""
 	shot_id =  0

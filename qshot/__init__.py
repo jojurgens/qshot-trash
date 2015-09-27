@@ -534,6 +534,7 @@ class Command(object):
 
 
 	def warning(self, message):
+		from qshot.qt import QtGui
 		if self.parent and message:
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 				                      message,
@@ -544,13 +545,13 @@ class Command(object):
 			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
 			                              message, QtGui.QMessageBox.Ok)
 		elif 'warn' in level:
-			QtGui.QMessageBox.warning(self.parent, title or 'Warning', 
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
 			                          message, QtGui.QMessageBox.Ok)
-			
+
 		else:
 			box = QtGui.QMessageBox.create
-			title = title or 'Error'			
-			QtGui.QMessageBox.warning(self.parent, title or 'Warning', 
+			title = title or 'Error'
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
 			                          message, QtGui.QMessageBox.Ok)"""
 
 	def messageBox(self, level, message, title=''):
@@ -563,8 +564,8 @@ class Command(object):
 			title = title or 'Warning'
 		else:
 			box = QtGui.QMessageBox.critical
-			title = title or 'Error'			
-			
+			title = title or 'Error'
+
 		if self.parent and message:
 			box(self.parent, title, message, QtGui.QMessageBox.Ok)
 

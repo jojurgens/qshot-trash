@@ -310,7 +310,7 @@ class CreateTakeGui(window2.MainWindow):
 			if reply == QtGui.QMessageBox.No:
 				return
 
-		if self.args['seqname'] != 'q666.6':
+		if 'q666' not in self.args['seqname']:
 			if not self._validate_xsheet(paths['xsheet']):# and :
 				return
 		if not self.form.gui.f_layer.currentText():
@@ -554,6 +554,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.__debug('')
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self.DADDY)
+		self.gui.b_approve.hide()
 
 		if not DEMO:
 			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
