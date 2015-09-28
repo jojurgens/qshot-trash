@@ -51,7 +51,9 @@ def do_condition(E, condition):
 		for cond in condition['conditions']:
 			# recurse each entry
 			if (isinstance(cond, dict)\
-			   and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
+			   or (isinstance(cond, list)\
+			       and cond[0] == 'SOLAN_QUCKLINK_HACK'):
 				# 9786976 -relational condition removed
 				continue
 			more_conditions.append(do_condition(E, cond))
@@ -416,3 +418,4 @@ def print_clean(cond, prettyprint=True):
 				elif comparison == 'is_not':
 					clause = _not(field.in_(values))
 """
+	#sqh.print_query(shot_query)

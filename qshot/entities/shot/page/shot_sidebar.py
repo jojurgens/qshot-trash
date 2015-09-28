@@ -41,6 +41,7 @@ class SideBar(sidebar.SideBar):
 
 	def __init__(self, *args, **kwargs):
 		self._debug2('shot_sidebar.SideBar.__init__')
+		self._stopMotion = kwargs['config_page']['project']['technique'] == 'Stop Motion'
 		super(SideBar, self).__init__(*args, **kwargs)
 		self._debug('')
 		self.SOLAN_QUCKLINK_HACK = None
@@ -50,17 +51,17 @@ class SideBar(sidebar.SideBar):
 		self._debug2('')
 		from qshot.lib.dicts import odict
 		boxes = odict()
-		if self.config_page['project']['code'] == 'solan2':
+		if self._stopMotion:
 			boxes.quickfilters = ('quickfilters', 'Schedule')
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
-		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
-		                                       'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
+		if self._stopMotion:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
-			boxes.sm_offline = ('sm_offline', 'Solan Offline')
+			if self.config_page['projectname'] == 'solan2':
+				boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -92,10 +93,6 @@ class SideBar(sidebar.SideBar):
 		if collapsed is None and 'qshot-dev' not in __file__:
 			# default collapse some boxes
 			collapsed = code in ('sm_vfx','sm_shoot')
-
-		if self.config_page['project']['code']=='solan2'\
-		   and code=='tasks' and collapsed is None:
-			collapsed = True
 
 		if code == 'quickfilters':
 			box = SmQuickFilters(self, 'solan2_quickfilters', self.config_page)
@@ -139,11 +136,18 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 			    lambda b=box: b.clearSelection(blockSignals=False))
 
-		if CONFIG.QUICKFILTERS and \
+		"""if CONFIG.QUICKFILTERS and \
 		   'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			clear = lambda *x: self.boxes['quickfilters'].clearSelection(blockSignals=True,
 			                                                              clearDateFilters=False)
 			self.boxes['tasks'].signal_box_changed_2015.connect(clear)
+		"""
+
+		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
+			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \
+						                                        self.boxes['quickfilters'].clear_selection(blockSignals=True,
+						                                                                                   clearDateFilters=False))
+
 
 	def _emit_filters_changed(self, *x, **xx):
 		self._info('')

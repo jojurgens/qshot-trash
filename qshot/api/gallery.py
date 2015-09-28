@@ -255,7 +255,13 @@ def create(entity, dropped,
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
 
-
+def check_unc(f):
+	if f.startswith('//'):
+		f = f.replace('\\','/')
+	if f.startswith('\\\\')\
+       and '\\qvisten\\' not in f.lower():
+		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
+	return True
 def exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
 	# TODO: Pass list of assetfile records
@@ -278,10 +284,11 @@ def exclude_existing(entity, files):
 
 	# check if files have already been added, based on file name and date
 	for f in files:
+
 		# 2014-08-06 wtf
 		if _is_unicode(f):
 			continue
-		if f.startswith('\\\\'):
+		if not check_unc(f):
 			raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 
 		from math import ceil
