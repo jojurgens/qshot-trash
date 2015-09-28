@@ -816,9 +816,10 @@ class EntityPage(object):
 				except Exception as err:
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
-			if self.config_page['main_area_tabs_for_fucks_sake'] \
-			   and hasattr(self.GUI.tab_details, 'entity_page'):
-				self.GUI.tab_details.entity_page.clear()
+
+			if self.detailsTabActive() and self.isMainTab():
+				self.tab_details.clear()
+				self.tab_details.clearGrid()
 
 	def __grid_rows_selected():pass
 
@@ -1705,11 +1706,6 @@ class PageConfig(sdict):
 		    #'select_initial_entity': select_initial_entity,
 		    'hello':       'dkjsiw3u'
 		})
-
-
-		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
-			config_page[k] = gui_config.get_gui_config(config_page['page_type'],
-			                                           config_page['project'], k)
 
 		config_page['classes2'] = _DEFAULT_CLASSES.copy()
 		config_page['classes2'].update(self._config_overrides.get('classes', {}))

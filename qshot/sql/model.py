@@ -59,6 +59,8 @@ import sqlalchemy
 from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
+from qshot.sql._sqlalchemy_imports import not_ as _not, or_ as _or, and_ as _and
+
 func = sq.expression.func
 
 import qshot.sql.config as _config

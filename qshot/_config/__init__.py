@@ -36,6 +36,12 @@ TASK_LIMIT_BANG = False
 SPLITTABWIDGET = True
 QUICKFILTERS = False
 HIDE_OFFLINE = False
+
+ASSET_SUBTASKS = False
+TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
+VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
+RV_FULLSCREEN = False #'qshot-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False

@@ -117,7 +117,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-
+ROLLBAR = False
 def attach_rollbar():
 	global ROLLBAR
 	ROLLBAR = True

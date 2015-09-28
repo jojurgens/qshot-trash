@@ -127,8 +127,8 @@ class LoggedInUser(object):
 _SESSION = {'error_log':''}
 
 def _set_session_data():
-	import datetime as _datetime
-	_SESSION['started'] = _datetime.datetime.now()
+	import datetime as dt
+	_SESSION['started'] = dt.datetime.now()
 
 	import uuid as _uuid
 	UUID = str(_uuid.uuid1())
@@ -150,7 +150,7 @@ def _set_session_data():
 _set_session_data()
 
 
-def get_environment():
+def get_environment(sys_path=True):
 	import sys
 	import qshot
 	import qshot.qt
@@ -173,16 +173,17 @@ def get_environment():
 		version2 += '\n'
 
 	#started = _SESSION['started']
-	#tdelta = _datetime.datetime.now() - _SESSION['started']
+	#tdelta = dt.datetime.now() - _SESSION['started']
 	from qshot.lib.helpers import time_ago
 
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = qshot.__qscripts_version__,
+	            released              = qshot.__release_date__,
 	            started               = _SESSION['started'],
 	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
 	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
 	            qshot_version_details = version2,
-	            error_log             = _SESSION['error_log'],
+	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            pysideqt_version      = qshot.qt.__version__[0],
 	            qt_version            = qshot.qt.__version__[1],
@@ -199,21 +200,24 @@ def get_environment():
 	            connection_id         = SESSION._CONNECTION_ID,
 	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
-	            username              = USERNAME)
+	            rollbar               = qshot.ROLLBAR,
+	            username              = qshot.USERNAME)
 
+	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
+	           'Released: {released}\n'
 	           '\n'
+	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
-	           'Error Log: {error_log}\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}'
-	           'Host Name: {hostname}'
-	           'User Name: {username}'
+	           'Qshot Session id: {session_id}\n'
+	           'Host Name: {hostname}\n'
+	           'User Name: {username}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
@@ -223,8 +227,9 @@ def get_environment():
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
-	           'SYS.PATH:\n{syspath}'
 	           ).format(**data)
+	if sys_path:
+		message += 'SYS.PATH:\n{syspath}'.format(**data)
 
 	if qshot.qt.QtCore.PYSIDE:
 		message = message % 'PySide'
@@ -278,7 +283,7 @@ def _update_session_info(column, value):
 		import qshot.sql.helpers as sqh
 		closed = ''
 		if value in ('closed','restart'):
-			closed = ", closed='%s'" % _datetime.datetime.now()
+			closed = ", closed='%s'" % dt.datetime.now()
 			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
 			    % (column, value, closed, _SESSION['id'])
 		print statement

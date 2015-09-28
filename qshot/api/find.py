@@ -222,6 +222,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						QUERY_ARGS['expressions'].append(
 					        instrumented_attribute==value)
 
+
 def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	if ARGS.get('asset') and ARGS.get('link_type', '') not in ('Asset', ''):
 		raise FilterError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
@@ -237,6 +238,7 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	elif isinstance(ARGS.get('shot'), (int,long)):
 		QUERY_ARGS['expressions'].append(
 			TABLE.shot_id == ARGS['shot'])
+
 
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------

@@ -465,15 +465,9 @@ class EntityList(_List_BaseClass, _basebase):
 			import qshot.api.cache as api_cache
 			tmxx = time.time()
 			for row in self._raw:
-				if 'project_id' in row:
-					if row['project_id']:
-						project = self.projectcache.get(row['project_id'])
-						row['project'] = project
-					else:
-						row['project'] = None
-
-				#row['project'] = self.cache('Project', row['project_id'])
-			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+				if self.entity_type != 'Project'\
+				   and 'project_id' in row:
+					row['project'] = self.projectcache.get(row['project_id'])
 
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:

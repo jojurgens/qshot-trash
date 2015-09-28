@@ -227,17 +227,17 @@ class GridLoader(object):
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					if sets:
 						locations[id] = sets[0]['code']
-					#else:	
-					#	location['id'] = 
+					#else:
+					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-				self.inject_column('location', locations)
+				self.parent.inject_column('location', locations)
 				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
 		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
 			def callback(data):
 				self.parent.inject_column('shot_count', data)
-				self.parent.CONTROLLER.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
+				self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, callback)
 
 

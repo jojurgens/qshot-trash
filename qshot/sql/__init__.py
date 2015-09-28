@@ -28,7 +28,7 @@ def whore(x):
 	return x.capitalize()
 def cap(x):
 	return x.capitalize()
-
+capitalize = cap
 
 """
 SELECT

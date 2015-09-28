@@ -178,7 +178,8 @@ class EntityPage_Gui(object):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+		self.page_layout = page_layout.PageLayout(self.widget,
+		                                          self.config_page, page=self)
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake')\
 		   and not self.config_page['is_subtab']:
@@ -191,9 +192,6 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-		if self.config_page['solan_sidebar_hack']:
-			self._solan_shot_sidebar_hack()
 
 		if config['is_subtab'] or config.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebar_widget.hide()
@@ -221,36 +219,13 @@ class EntityPage_Gui(object):
 		if self.projectname in ('solan2','hakkebakke')\
 		   and self.page_type=='Shot'\
 		   and 'qshot-dev' in __file__:
-			SCRATCH.addDragonframeTab(self, TAB)
+			import entity_page_SCRATCH as SCRATCH
+			SCRATCH.addDragonframeTab(self, self.sidePanel)
 
 		if self.projectname =='hakkebakke'\
 		   and self.page_type=='Shot':
-			SCRATCH.addHistoryTab(self, TAB)
-
-##	# DEPRECATE
-	def _solan_shot_sidebar_hack(self):
-		if self.config_page['projectname'] == 'solan2_animatic4':
-			other_project = {
-					'code': 'solan2_animatic35',
-					'id': 906,
-					'fitta_snubla': 65464564,
-					'name': 'Solan og Ludvig 2 animatic 3.5',
-					'project_type': 'Feature Film',
-					'status': 'Active'}
-			tabLabel = 'Animatic 3.5'
-		else:
-			other_project = {
-					u'code': u'solan2_animatic4',
-					u'id': 935,
-					u'name': u'Solan og Ludvig 2 animatic 4',
-					u'project_type': u'Feature Film',
-					u'status': u'Active'}
-			tabLabel = 'Animatic 2'
-##
-		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-		self.sidePanel.tabWidget.addTab(self.solan_hacktab,
-	                                        qicons.shotgun.Shot.getQIcon(),
-	                                        tabLabel)
+			import entity_page_SCRATCH as SCRATCH
+			SCRATCH.addHistoryTab(self, self.sidePanel)
 
 
 	def _buildSidePanel(self):
@@ -326,7 +301,7 @@ class EntityPage_Gui(object):
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			tab = self._addShitTab()
-		if self.hasMainTabs():
+		if self.hasMainTabs()\
 		     and not self.config_page['is_subtab']:
 			tab = self._build_details_tab()
 		self._hide_stuff()
@@ -567,8 +542,9 @@ class EntityPage_Gui(object):
 		self.mainTabs[what] = None
 		lazy.TAB_NAME = what
 
-		self.page_layout.insertMainTab(lazy, 'Task Approval',
-	                                   qicons.qshot.sg_task.QIcon)
+		if CONFIG.ASSET_SUBTASKS:
+			self.page_layout.insertMainTab(lazy, 'Task Approval',
+				                           qicons.qshot.sg_task.QIcon)
 		return self.tab_details
 
 

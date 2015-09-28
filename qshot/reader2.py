@@ -430,7 +430,7 @@ WHERE x_Shot_Asset.Asset_id IN (%s)
 AND Shot.id = x_Shot_Asset.Shot_id
 GROUP BY x_Shot_Asset.Asset_id""" % ids
 
-	shotcounts = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+	shotcounts = db.execute(query)#, inject={'entitytype': 'Asset'})
 	shotcounts = dict((x['Asset_id'], x['shotcount']) for x in shotcounts)
 
 	result = {}

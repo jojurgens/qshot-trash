@@ -2,6 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.loggers as loggers
+import qshot.icons2 as qicons
 _LOGNAME = loggers.get_logname(__file__)
 LABEL_WIDTH = 65 # move to config
 
