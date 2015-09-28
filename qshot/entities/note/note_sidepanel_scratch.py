@@ -228,7 +228,7 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 	self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
 	self.ENTITY_LIST2 = filtered_notes
 	if filtered_notes:
-		self._on_data_loaded(filtered_notes, caller='NONONONONONO.grid_load')
+		self._afterLoad(filtered_notes, caller='NONONONONONO.grid_load')
 	else:
 		self.CONTROLLER.clear()
 		return
