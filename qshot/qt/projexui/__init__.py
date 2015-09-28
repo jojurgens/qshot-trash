@@ -13,11 +13,10 @@ def COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit):
 ##    if force:
 ##        return super(XMultiTagEdit, self).focusNextPrevChild(next)
 ##    else:
-    if self.completer().popup().isVisible():
-        print 'COMPLETE'
+    completer = self.completer()
+    if completer and completer.popup().isVisible():
         text = next_completion(self)
         #self.completer.complete()
         self.finishEditing(text)
         return False
-    print 'FUCKSHIT focusNextPrev'
     return super(XMultiTagEdit, self).focusNextPrevChild(next)
