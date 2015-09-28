@@ -87,7 +87,7 @@ def setValue_assetBoxes(self, assets):
 		LOG(','.join([x['code'] for x in assets]))
 	except:
 		pass
-	
+
 	assets_by_type = {'char':[], 'prop': [], 'set':[]}
 	for x in assets:
 		asstype = x['type'].lower()
@@ -107,7 +107,7 @@ def setValue_assetBoxes_ODD(self, assets):
 	asset_types = set([x['type'].lower() for x in assets])
 	asset_types = dict((x,[]) for x in asset_types)
 	asset_widgets = {}
-	for widget in [x for x in self.form.widgets().values() 
+	for widget in [x for x in self.form.widgets().values()
 	                if x.whatsThis().startswith('asset:')]:
 		asstype = widget.whatsThis().lower().split(':')[1]
 		asset_widgets[asstype] = widget
@@ -125,7 +125,7 @@ def setValue_assetBoxes_ODD(self, assets):
 	else:
 		for widget in asset_widgets.values():
 			widget.clear()
-		
+
 
 ##	assets_by_type = {'char':[], 'prop': [], 'set':[]}
 ##	for x in assets:
@@ -401,7 +401,7 @@ def Form_copy_solan_data(self, entities=None):
 			self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
@@ -437,7 +437,7 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 		self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
