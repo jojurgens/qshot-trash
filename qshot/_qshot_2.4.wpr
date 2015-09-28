@@ -2079,7 +2079,11 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
                   loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('api/movie.py'): ('project',
+proj.launch-config = {loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
+        'roject',
+        (u'solan2 comp 309 1',
+         '')),
+                      loc('api/movie.py'): ('project',
         (u'solan2',
          '')),
                       loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
@@ -2089,8 +2093,4 @@ proj.launch-config = {loc('api/movie.py'): ('project',
                       loc('entities/version/scan_folders_command_4.py'): ('p'\
         'roject',
         (u'knutsen layout,block,anim,sim,render,comp q087.0_s029.0',
-         '')),
-                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
-        'roject',
-        (u'solan2 comp 309 1',
          ''))}

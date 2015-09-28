@@ -34,6 +34,7 @@ import qshot.programs.maya.commands as commands
 import qshot.programs.maya.playblast_qube as playblast_qube
 import qshot.projectpaths as prp
 from apps.maya.model.commands import setSmoothing
+import qshot.projectpaths.resolve_path as resolve_path
 
 PUBLISH = False
 NUM_FRAMES = 0
@@ -74,20 +75,7 @@ class PlayBlast(object):
 		self.step = step
 
 		sceneNameLower = p.sceneName().lower().replace('\\','')
-		if 'rulletrappen' in p.sceneName():
-			self.projectname = 'rulletrappen'
-		elif 'knutsen' in p.sceneName():
-			self.projectname = 'knutsen'
-		elif 'solan2_animatic3' in p.sceneName():
-			self.projectname = 'solan2_animatic3'
-			self.step = 'anim'
-		elif 'kongsberg_ics' in p.sceneName().lower():
-			self.projectname = 'kongsberg_ics'
-			self.step = 'anim'
-		elif 'amnesty_international' in p.sceneName().lower():
-			self.projectname = 'amnesty_international'
-		else:
-			raise Exception('Unknown project')
+		self.projectname = resolve_path.project(sceneNameLower)
 
 		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
 
