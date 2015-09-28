@@ -107,7 +107,7 @@ class SideBar(sidebar.SideBar):
 			collapsed = code in ('sm_vfx','sm_shoot_more')
 
 		if code == 'quickfilters':
-			box = SolanQuickLinks(self, 'solan2_quickfilters')
+			box = Box_SmQuickFilters(self, 'solan2_quickfilters')
 ##			box.signal_change_task_status.connect(self._change_task_status)
 			box.signal_box_changed_2015.connect(self._change_task_status)
 
@@ -122,13 +122,13 @@ class SideBar(sidebar.SideBar):
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
-			box = Box_SolanMisc(self, self.page_type, self._projectname)
+			box = Box_SmShotData(self, self.page_type, self._projectname)
 		elif code == 'sm_offline':
 			box = Box_SolanOffline(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
-			box = Box_SolanShoot(self, self.page_type, self._projectname)
+			box = Box_SmShoot(self, self.page_type, self._projectname)
 		elif code == 'sm_vfx':
-			box = Box_SolanVfx(self, self.page_type, self._projectname)
+			box = Box_SmVfx(self, self.page_type, self._projectname)
 		elif code=='tasks':
 			box = sidebar.Box_TaskFilters(self, self.page_type,
 						                  self._projectname,
@@ -518,7 +518,7 @@ class Box_Knutsen(Box_FilterRows):
 
 
 class Box_SolanOffline(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
 	_settings_name = 'sm_offline'
 
 	def build(self):
@@ -542,8 +542,8 @@ class Box_SolanOffline(Box_FilterRows):
 		return self._add_any_none_to_entries(entries)
 
 
-class Box_SolanShoot(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+class Box_SmShoot(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
 	_settings_name = 'solan_shoot'
 
 	def build(self):
@@ -551,7 +551,7 @@ class Box_SolanShoot(Box_FilterRows):
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
-		super(Box_SolanShoot, self).build()
+		super(Box_SmShoot, self).build()
 
 		# Misc search combos
 		for entry in self.entries():
@@ -573,8 +573,8 @@ class Box_SolanShoot(Box_FilterRows):
 
 
 
-class Box_SolanMisc(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
+class Box_SmShotData(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
 	_settings_name = 'solan_misc'
 
 	def build(self):
@@ -582,7 +582,7 @@ class Box_SolanMisc(Box_FilterRows):
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
-		super(Box_SolanMisc, self).build()
+		super(Box_SmShotData, self).build()
 
 		# TEXT SEARCH
 		import qshot.api.cache as api_cache
@@ -610,7 +610,7 @@ class Box_SolanMisc(Box_FilterRows):
 		return self._add_any_none_to_entries(entries)
 
 	def _getClearableComboFilters(self):
-		entries = super(Box_SolanMisc, self)._getClearableComboFilters()
+		entries = super(Box_SmShotData, self)._getClearableComboFilters()
 		import qshot.scratch
 		return qshot.scratch.SmSidebar__getClearableComboFilters(self, entries)
 
@@ -684,7 +684,7 @@ class Box_SolanMisc(Box_FilterRows):
 
 	@qshot.catch_errors
 	def save_settings(self):
-		qsettings, data = super(Box_SolanMisc, self).save_settings()
+		qsettings, data = super(Box_SmShotData, self).save_settings()
 		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
 				       'textSearch':        [qth.getValue(self.textSearch), None],
 				       'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
@@ -703,7 +703,7 @@ class Box_SolanMisc(Box_FilterRows):
 ##	@qshot.catch_errors
 ##	def apply_settings(self):
 ##		from qshot.qt.qthelpers import getValue
-##		settings = super(Box_SolanMisc, self).apply_settings()
+##		settings = super(Box_SmShotData, self).apply_settings()
 ####		more_widgets = {'tagstr':             [self.f_tagstr, None],
 ####		                'text_search':        [self.textSearch, None],
 ####		                'text_search_column': [self.textSearchCombo, None]}
@@ -718,8 +718,8 @@ class Box_SolanMisc(Box_FilterRows):
 
 
 
-class Box_SolanVfx(sidebar_box2.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
+class Box_SmVfx(sidebar_box2.Box):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 	_settings_name = 'shot_solan_vfx'
 
 	def build(self):
@@ -727,7 +727,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		import qshot.gui.pages.details_config as dconfig
 		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
 
-		super(Box_SolanVfx, self).build()
+		super(Box_SmVfx, self).build()
 		import qshot.ui.sm.search_vfx_box_ui as ui
 
 		Frame = QtGui.QWidget()
@@ -1036,11 +1036,11 @@ class QuickFilterButton(QtGui.QPushButton):
 
 
 import qshot.qt.qthelpers as qth
-class SolanQuickLinks(sidebar_box2.Box):
+class Box_SmQuickFilters(sidebar_box2.Box):
 ##	signal_change_task_status = QtCore.Signal(list, bool)
 
 	def __init__(self, *args, **kwargs):
-		super(SolanQuickLinks, self).__init__(*args, **kwargs)
+		super(Box_SmQuickFilters, self).__init__(*args, **kwargs)
 		self.date_filter = None
 		self.status = []
 		self._WIDGETNAMEX = 'solan_quickfilters'
