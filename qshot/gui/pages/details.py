@@ -128,11 +128,11 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
-		if self.projectname == 'odd':			
+		if self.projectname == 'odd':
 			import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
-			
+
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -370,7 +370,7 @@ class Details(QtGui.QWidget):
 				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
 			except:
 				entity = None
-		
+
 		self.setThumbnail(entity)
 		self.showThumbnail()
 		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
@@ -969,7 +969,7 @@ class Form(_FormBase):
 		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
 		                            {'shot_record': self.DADDY.current_entity,
 		                             'hello': '2303je309',
-		                             'called_from': 'details.Form'})
+		                             'caller': 'details.Form'})
 
 	def __events(): pass
 
@@ -1108,7 +1108,7 @@ class Form(_FormBase):
 		                                     minimumWidth=200,
 		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  'Shot', 
+		                                  'Shot',
 		                                  minimumWidth=70,
 		                                  caller=caller)
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))

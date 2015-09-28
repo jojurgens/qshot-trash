@@ -23,8 +23,8 @@ class SideBar(sidebar.SideBar):
 		                             {'code': 'e', 'name': 'E', 'id': 3}])
 
 
-	def getSidebarFilters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def getSidebarFilters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
