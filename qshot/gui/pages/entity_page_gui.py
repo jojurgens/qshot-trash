@@ -577,6 +577,9 @@ class EntityPage_Gui(object):
 		if self.hasMainTabs():
 			return self.tab_details
 
+	def notePanel(self):
+		return self.note_widget
+
 	def __controller():pass
 
 	#---------------------------------------------------------------------------

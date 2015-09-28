@@ -41,10 +41,10 @@ class Page(shot_page.Page):
 		self._create_take_guis = []
 
 
-	def _initial_load(self):
+	def _initialLoad(self):
 		"""Buggy cocksucker - load a lot of takes if no filters"""
 		if self.sidebar.has_filters():
-			self.load(None, _caller='TakePage._initial_load()')
+			self.load(None, _caller='TakePage._initialLoad()')
 
 
 	def _get_module(self, projectname, what):

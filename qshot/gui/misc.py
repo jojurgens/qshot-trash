@@ -556,6 +556,9 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Page Test',
+		               lambda: silly_click_through_all_test(parent.parent()))
+
 		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
@@ -1192,3 +1195,38 @@ def _STEUP_SHACKALACKA(self, typ):
 		pikk = typ
 		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
 		button.clicked[bool].connect(callback)
+
+
+def silly_click_through_all_test(window):
+	import main_config
+
+	def setPage(typ):
+		page = window.setPage(typ)
+		try:
+			view.selectRows(0)
+			QtGui.QApplication.processEvents()
+		except:
+			pass
+		if page.sub_tabs:
+			view = page.GRID.view2()
+			for i, tab in enumerate(page.sub_tabs.tabs):
+				page.sub_tabs.setCurrentIndex(i)
+				QtGui.QApplication.processEvents()
+
+	setPage('Project')
+	setPage('User')
+	setPage('Task')
+	setPage('Note')
+
+	window.set_project(main_config._DEFAULT_PROJECTS['hakkebakke'])
+	#setPage('Overview')
+	setPage('Asset')
+	#for i, tab in enumerate(page.sub_tabs.tabs):
+	#	page.sub_tabs.setCurrentIndex(i)
+
+	setPage('Sequence')
+	setPage('Shot')
+	setPage('Take')
+	setPage('Version')
+	setPage('Assetfile')
+	setPage('Movie')

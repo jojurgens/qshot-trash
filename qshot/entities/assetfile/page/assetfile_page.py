@@ -116,8 +116,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return toolbar
 
 
-	def get_filters(self, called_from='?'):
-		#x = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		#x = self.get_standard_filters(caller)
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()

@@ -54,12 +54,12 @@ if 1:
 	                 step='',
 	                 LOAD_ID=None,
 	                 limit=CONFIG.TASK_TOTAL,
-	                 called_from = ''):
+	                 caller = ''):
 		global COUNT_CALLS
 		COUNT_CALLS += 1
-		if called_from:
-			called_from = ' - '+called_from
-		print "\n%s  READ%s" % (COUNT_CALLS,called_from)
+		if caller:
+			caller = ' - '+caller
+		print "\n%s  READ%s" % (COUNT_CALLS,caller)
 
 		tm = time.time()
 		if filters == -1: # no_value break
@@ -471,7 +471,7 @@ def add_master_version(entity_type, shots, step, inject=False):
 
 
 def _fetch_linked_tasks(entity_type, entity_list, steps='', columns='', inject=False):
-	# used by EntityGrid._load_progressively()
+	# used by EntityGrid._loadProgressively()
 	if not entity_list:
 		return []
 	tm = time.time()

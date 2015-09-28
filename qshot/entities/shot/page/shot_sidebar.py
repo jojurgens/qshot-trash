@@ -214,8 +214,8 @@ class SideBar(sidebar.SideBar):
 		return any([box.has_filters() for box in self.boxes.values()])
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 ##		ID = filters['uid'] # this should be defined elsewhere, just ONE place
@@ -300,7 +300,7 @@ class SideBar(sidebar.SideBar):
 			if knut_conditions:
 				filters['conditions']['conditions'].append(knut_conditions)
 
-
+		@qshot.catch_errors
 		def solan_lalala(filters):
 			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
 			if quick_conditions:
@@ -313,14 +313,8 @@ class SideBar(sidebar.SideBar):
 
 			return filters
 
-		if self._stopMotion:
-			if 'qshot-dev' in __file__:
-				filters = solan_lalala(filters)
-			elif self.config_page['page_type']=='Shot':
-				try:
-					filters = solan_lalala(filters)
-				except:
-					pass
+		if self._stopMotion and self.page_type=='Shot':
+			filters = solan_lalala(filters)
 
 		if not filters['conditions']['conditions']:
 			del(filters['conditions'])
@@ -408,7 +402,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		return entries
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
 		if entries:
 			filters = {
@@ -614,7 +608,7 @@ class Box_SmShotData(Box_FilterRows):
 		import qshot.scratch
 		return qshot.scratch.SmSidebar__getClearableComboFilters(self, entries)
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
 		searchText = self.textSearch.text()
 		if searchText:
@@ -783,7 +777,7 @@ class Box_SmVfx(sidebar_box2.Box):
 
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		comparision = self.comparision()
 ##		match_how = 'all'
 ##		if self.gui.rb_match_any.isChecked():
@@ -1228,7 +1222,7 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 		self.signal_box_changed_2015.emit(object)
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		filters = []
 		if self.date_filter:
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])

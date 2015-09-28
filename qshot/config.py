@@ -107,7 +107,6 @@ VIEW_GROUPING = True
 EMIT_DATA    = True
 EMIT_INDEXES = False
 EMIT_VIEW    = False
-INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 process_events = False
 process_events_on_row_select = False # DEPRECATED AND DEAD 2014-10-04

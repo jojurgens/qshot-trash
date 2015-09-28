@@ -69,7 +69,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				if STOP_MOTION:
 					qth.makeAction(self, 'Qtake...',
 				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-				                                                     {'called_from': 'shot toolbar'}),
+				                                                     {'caller': 'shot toolbar'}),
 				               qicons.film.camera_negative)
 					self.addSeparator()
 	##				qth.makeAction(self, 'Open Shot Folder',

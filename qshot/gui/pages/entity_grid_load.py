@@ -29,7 +29,7 @@ class GridLoader(object):
 	         clear = False,
 	         force = False,
 	         inject = None,
-		     maintain_selection = True,
+	         maintain_selection = True,
 	         clear_subtabs = True,
 	         _caller = '',
 	         select_rows = None,
@@ -41,19 +41,6 @@ class GridLoader(object):
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
-
-##		if self.auto_load and not filters:
-##			# hack to ensure that this is only touched once, even if the changed
-##			# signals are fired multiple times
-##			#if self._current _filters == qshot.NO_VALUE:
-##			#	return
-##			self._current _filters = qshot.NO_VALUE
-##
-##			# We need to reset this after a short while. Otherwise, if load fails
-##			# for some reason, _current _filters will remain qshot.NO_VALUE and no more loading
-##			# will happen
-##			QtCore.QTimer.singleShot(1000,
-##			                    lambda: setattr(self, '_current _filters', None))
 
 		if filters == self._current_filters and not force:
 			self.__debug('filters havent changed- abort load')
@@ -82,11 +69,11 @@ class GridLoader(object):
 			   or filters.keys() == ['uid']:
 				#self.CONTROLLER.clear()
 				return
-			self._load_progressively(self.page_type, filters,
-			                         emit_selection_changed=emit_selection_changed)
+			self._loadProgressively(self.page_type, filters,
+			                        emit_selection_changed=emit_selection_changed)
 		elif self.page_type == 'Asset':
-			self._load_progressively(self.page_type, filters,
-			                         emit_selection_changed=emit_selection_changed)
+			self._loadProgressively(self.page_type, filters,
+			                        emit_selection_changed=emit_selection_changed)
 
 		else:
 			tm = time.time()
@@ -113,14 +100,14 @@ class GridLoader(object):
 			                            % (len(entity_list2), self.page_type.lower()), tm)
 
 			# Load search results in grid
-			self._on_data_loaded(entity_list2,
-			                     caller='Grid.load',
-		                         emit_selection_changed=emit_selection_changed)
+			self._afterLoad(entity_list2,
+			                caller='Grid.load',
+			                emit_selection_changed=emit_selection_changed)
 			self._print_timing('Grid.load: loaded %i %ss'
-			                       % (len(entity_list2), self.page_type.lower()), tm)
+			                   % (len(entity_list2), self.page_type.lower()), tm)
 
 
-	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
+	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
@@ -129,12 +116,12 @@ class GridLoader(object):
 		shot = 1
 		try:
 			seqs = ','.join([x['code'] for x in filters.get('sequences',[])])
-			called_from = 'loadprog %s %s' % (entity_type, seqs)
+			caller = 'loadprog %s %s' % (entity_type, seqs)
 		except:
-			called_from = 'loadprog %s ' % entity_type
+			caller = 'loadprog %s ' % entity_type
 
 		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY,
-		                                called_from=called_from)
+		                                caller=caller)
 		entity_dict = dict((e['code'],e) for e in entity_list) # debug
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
@@ -151,7 +138,7 @@ class GridLoader(object):
 
 		if instaLoadTasks(): # end 2.3 > 2.4
 			self.__debug('fetch tasks right away; sorting by '+\
-		                  self.model().modelSortConfig['name'].split(':')[-1])
+			             self.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
@@ -168,8 +155,8 @@ class GridLoader(object):
 			self.DADDY.clear()
 			return
 
-		self._on_data_loaded(entity_list, caller='Grid._load_progressively',
-		                     emit_selection_changed=emit_selection_changed)
+		self._afterLoad(entity_list, caller='Grid._loadProgressively',
+		                emit_selection_changed=emit_selection_changed)
 
 		if LOAD_LOGGING:
 			tm, time_build, message = self._print_timing2(
@@ -192,7 +179,7 @@ class GridLoader(object):
 					self.__info(message)
 
 				if self.projectname=='knutsen'\
-				  and all([x is None for x in versions.values()]):
+				   and all([x is None for x in versions.values()]):
 					versions # bug 387
 
 				self.inject_column('version_latest', versions)
@@ -214,7 +201,7 @@ class GridLoader(object):
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
 				tm, time_load = self._print_timing('fetch %i tasks'
-			                        % len(tasks), tm, time_load=time_load)
+				                                   % len(tasks), tm, time_load=time_load)
 
 				# inject tasks
 				self.inject_column('tasks', tasks)
@@ -250,14 +237,14 @@ class GridLoader(object):
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					if sets:
 						locations[id] = sets[0]['code']
-					#else:	
-					#	location['id'] = 
+					#else:
+					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 				self.inject_column('location', locations)
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
-		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
+		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke', 'odd'): # 2.5
 			def callback(data):
 				self.inject_column('shot_count', data)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
@@ -270,8 +257,7 @@ class GridLoader(object):
 
 
 
-
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, called_from=''):
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, caller=''):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
@@ -283,8 +269,8 @@ class GridLoader(object):
 			if CONFIG.debug['reload_take_find']:
 				reload(scratch)#
 			scratch.load_takes(self, projectname, filters,
-		                       step = self.__dict__.get('STEPSTEPSTEP'),
-		                       load_id = self.LOAD_ID)
+			                   step = self.__dict__.get('STEPSTEPSTEP'),
+			                   load_id = self.LOAD_ID)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.page_type,
@@ -294,7 +280,7 @@ class GridLoader(object):
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
 		                                  LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
-		                                  called_from = called_from)
+		                                  caller = caller)
 
 
 	"""Dont make new load_id when just reloading""" # ???
@@ -332,8 +318,8 @@ class GridLoader(object):
 				ids.extend(force_load)
 				ids = list(set(ids))
 			filters = {'conditions': {
-			               'operator': 'and',
-			               'conditions': [['id', 'is', ids]]}}
+			    'operator': 'and',
+			    'conditions': [['id', 'is', ids]]}}
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
@@ -354,8 +340,8 @@ class GridLoader(object):
 			self._selected_rows = new_rows
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
-						          for x in self.view().getSelected()\
-						          if not x.treeItemx.isGroupingRow]
+			                       for x in self.view().getSelected()\
+			                       if not x.treeItemx.isGroupingRow]
 		else:
 			self._selected_rows = []
 
@@ -373,10 +359,11 @@ class GridLoader(object):
 			self.DADDY.clear_subtabs()
 
 
-	def _on_data_loaded(self, entitylist=None, inject=False, LOAD_ID=None,
-	                    emit_selection_changed=False, caller='?'):
-		self.__critical('%s._on_data_loaded() - %s entities; called from %s' \
-				        % (self.__class__.__name__, len(entitylist), caller))
+	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
+	               emit_selection_changed=False, caller='?'):
+		message =  ('%s._afterLoad() - %s entities; called from %s' \
+		            % (self.__class__.__name__, len(entitylist), caller))
+		self._loadlog(message)
 		self.view2().setEnabled(True)
 
 		# debugarooni
@@ -400,7 +387,7 @@ class GridLoader(object):
 				if not hasattr(self.DADDY, 'page_type'):
 					print 'filthy monkey bug'
 				elif self.DADDY.page_type=='Take'\
-				   and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+				     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 					# Fix Knut's load Qtake bug - entity_lists not cleared in all places
 					# This must be implemented everywhere, but only Take subtab in 2.2.3
 					#
@@ -417,7 +404,7 @@ class GridLoader(object):
 					id_page2 = id(self.DADDY.ENTITY_LIST2)
 					id_cont2 = id(self.CONTROLLER.DATA.sourceData)
 					if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
-							print 'data mismatch after clear'
+						print 'data mismatch after clear'
 				else:
 					self.CONTROLLER.clear()
 				return
@@ -428,44 +415,44 @@ class GridLoader(object):
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-		tm, xx, message = self._print_timing2('1 - Grid._on_data_loaded - update entity_list', tm)
+		tm, xx, message = self._print_timing2('1 - Grid._afterLoad - update entity_list', tm)
 		self.__info(message)
 
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView')
+		self.__debug('Grid._afterLoad > CONTROLLER.updateView')
 		self.CONTROLLER.updateView(entitylist,
-				                   emit_layout_changed = True,
-				                   inject = inject)
-		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
+		                           emit_layout_changed = True,
+		                           inject = inject)
+		self.__debug('Grid._afterLoad > CONTROLLER.updateView DONE')
 
 ##		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
 ##			print 'WARNING 9856: Controller data mismatch'
 
-##		tm, xx = self._print_timing('2 - Grid._on_data_loaded - called controller.updateView', tm)
+##		tm, xx = self._print_timing('2 - Grid._afterLoad - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
-####		#tm, xx = self._print_timing('3 - Grid._on_data_loaded - called controller.updateView', tm)
+####		#tm, xx = self._print_timing('3 - Grid._afterLoad - called controller.updateView', tm)
 
 
 		if self._selected_rows:
-			self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
+			self.__debug('Grid._afterLoad > CONTROLLER.updateView DONE')
 			self.select_rows_by_id(self._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
-			tm,xx,message = self._print_timing2('4 - Grid._on_data_loaded - select_rows_by_id', tm)
+			tm,xx,message = self._print_timing2('4 - Grid._afterLoad - select_rows_by_id', tm)
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
-		self.__debug('Grid._on_data_loaded > processEvents start')
+		self.__debug('Grid._afterLoad > processEvents start')
 		QtGui.QApplication.processEvents()
-		self.__debug('Grid._on_data_loaded > processEvents done')
+		self.__debug('Grid._afterLoad > processEvents done')
 
-		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
+		tm,xx,message = self._print_timing2('5 - Grid._afterLoad - LOADED %s %s'\
 		                                    %(len(entitylist), self.page_type.lower()), tm)
 		self.__info(message)
 

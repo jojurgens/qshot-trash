@@ -28,7 +28,7 @@ class GridInject(object):
 		self.__debug('INJECT_NEW_PROJECT_LALALA; %i rows' % len(new))
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True,
+		self._afterLoad(new, inject=True,
 		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
 		self._emit_layoutChanged()
 

@@ -275,7 +275,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
 			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
 
-		self.pages.signal_data_loaded.connect(self._on_data_loaded)
+		self.pages.signal_data_loaded.connect(self._afterLoad)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
@@ -336,9 +336,9 @@ class QshotWindow(qtwindow.MainWindow):
 		self.repaint()
 		def on_window_shown():
 			page = self.current_page()
-			if hasattr(page, '_initial_load'):
+			if hasattr(page, '_initialLoad'):
 				# probably redundant; also called by EntityPage._after_page_selected()
-				page._initial_load()
+				page._initialLoad()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
 		self.signal_window_shown.connect(on_window_shown)
@@ -547,7 +547,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.__debug('set_thumbnail_size %i'%sz)
 			self.current_page()._set_thumbnail_size(sz)
 
-	def _on_data_loaded(self, data):
+	def _afterLoad(self, data):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.current_page())
@@ -603,6 +603,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.gui.pageLinkSep_Take.show()
 
 		self.signal_project_changed.emit(project)
+	setProject = set_project
 
 	def set_page(self, project, page_type, set_project=False,
 	             clear=False, processEvents=None,

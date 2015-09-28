@@ -1003,9 +1003,9 @@ class LinkedTasksTab(EntityTab):
 			    'records':    records,
 			    'data':       extract
 			})
-			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+			self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
 		else:
-			self.content.GRID._on_data_loaded(extract, caller='LinkedTasksTab.load')
+			self.content.GRID._afterLoad(extract, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):
@@ -1056,7 +1056,7 @@ class LinkedAssetsTab(EntityTab):
 
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
-		self.content.GRID._on_data_loaded(assets, caller='LinkedAssetsTab.load')
+		self.content.GRID._afterLoad(assets, caller='LinkedAssetsTab.load')
 
 
 
@@ -1243,7 +1243,7 @@ class ProjectUsersTab(QtGui.QWidget):
 		linked_entities = entity.users
 		linked_entities = [e.extract() \
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID._on_data_loaded(linked_entities, caller='ProjectUsersTab.load')
+		self.content.GRID._afterLoad(linked_entities, caller='ProjectUsersTab.load')
 
 ##	def clear(self):
 ##		self.content.GRID.clear()
