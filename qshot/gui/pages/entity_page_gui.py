@@ -28,23 +28,6 @@ LABELS = False
 SPACE = 0
 
 
-# ANCHOR
-class LoadObject(object): # 3.0 only
-	def __init__(self,
-	             filters=None,
-	             clear = False,
-	             force = False,
-	             inject = None,
-	             maintain_selection = True,
-	             clear_subtabs = True,
-	             caller = '',
-	             select_rows = None,
-	             emit_selection_changed = False,
-	             #SECRET_ARGUMENT = '',
-	             #MEGALOAD = None,
-	             limit = None):
-		args = locals().copy();del(args['self'])
-		self.__dict__ = args
 
 class LoadManager(object):
 	__log    = loggers.register_logger(_LOGNAME+'.LoadManager')
