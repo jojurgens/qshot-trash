@@ -3265,6 +3265,22 @@ QPushButton::menu-indicator {
                      </property>
                     </item>
                    </widget>
+                   <zorder></zorder>
+                   <zorder></zorder>
+                   <zorder>prop_paste</zorder>
+                   <zorder>puppet_copy</zorder>
+                   <zorder>puppet_paste</zorder>
+                   <zorder>prop_copy_2</zorder>
+                   <zorder>prop_copy</zorder>
+                   <zorder>prop_paste_2</zorder>
+                   <zorder>f_time_of_day</zorder>
+                   <zorder>focalLengthLabel_4</zorder>
+                   <zorder>box_layers</zorder>
+                   <zorder>f_sm_mattepaint</zorder>
+                   <zorder>button_create_take</zorder>
+                   <zorder>button_edit</zorder>
+                   <zorder>puppet_combo</zorder>
+                   <zorder>f_sm_puppet</zorder>
                   </widget>
                  </item>
                  <item>

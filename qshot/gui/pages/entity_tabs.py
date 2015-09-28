@@ -231,7 +231,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		super(EntityTabWidget, self).setGeometry(*x)
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
-                      u'pombar_2010_watermonster', u'solan', u'solan2',
+                      u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
                       u'solan2_animatic35', u'test_project', 'hakkebakke']
 
 	def build_tabs(self, page_type):

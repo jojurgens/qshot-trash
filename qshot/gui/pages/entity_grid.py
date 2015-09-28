@@ -333,7 +333,7 @@ class Grid(entity_grid_inject.GridInject,
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
-		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
+		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke', 'odd'): # 2.5
 			def callback(data):
 				self.inject_column('shot_count', data)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
