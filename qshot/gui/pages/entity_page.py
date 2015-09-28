@@ -1,3 +1,5 @@
+__all__ = [ 'EntityPage' , 'LoadManager' , 'EntityPage_mainWidget' ]
+Q2 = False
 import sys, os, time
 import datetime as dt
 ttm = time.time
@@ -273,28 +275,7 @@ _DEFAULT_CLASSES = {
     'fistFUCK': 123
 }
 
-# ANCHOR
-class EntityPage_mainWidget(QtGui.QWidget):
-	# these are used for sure
-	# connected to slots on main window by QshotWindow.setup_pages
-	signal_go_to_project = pyqtSignal(object, bool)
-	signal_command = pyqtSignal(str, dict)
 
-	signal_view_selection_changed_DATA          = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_DATA    = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
-	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
-	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
-	signal_data_loaded = pyqtSignal(list)
-
-	signal_set_window_title = QtCore.pyqtSignal(str)
-	signal_set_url = QtCore.pyqtSignal(dict)
-	signal_show_message = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup = QtCore.pyqtSignal(str, int)
-	signal_set_dirty = QtCore.pyqtSignal(dict)
-# end ANCHOR
 
 class EntityPage(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
@@ -452,11 +433,13 @@ class EntityPage(object):
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				view.showingContextMenu.connect(self._on_show_contextmenu)
+				view.showingContextMenu.connect(
+				    lambda *x: self._on_show_contextmenu(*x))
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
-					view.showingTaskMenu.connect(self._on_show_taskmenu)
+					view.showingTaskMenu.connect(
+				    lambda *x: self._on_show_taskmenu(*x))
 
 			self.CONTROLLER.signal_dataLoaded.connect(
 			    lambda *x: self.widget.signal_data_loaded.emit(*x))
@@ -629,12 +612,19 @@ class EntityPage(object):
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
 
+	@property
+	def ENTITY_LIST2(self):
+		return self.GRID.ENTITY_LIST2
+		
 	def length(self, entity_list=None):
-		entity_list = entity_list or self.ENTITY_LIST2
-		if isinstance(entity_list, list):
-			return len(entity_list)
+		if Q2:
+			return len(self.GRID.ENTITY_LIST2)
 		else:
-			return len(entity_list._raw) # query iter
+			entity_list = entity_list or self.ENTITY_LIST2
+			if isinstance(entity_list, list):
+				return len(entity_list)
+			else:
+				return len(entity_list._raw) # query iter
 
 
 	def iter(self, entity_list=None):
@@ -693,9 +683,6 @@ class EntityPage(object):
 
 
 
-	@property
-	def ENTITY_LIST2(self):
-		return self.GRID.ENTITY_LIST2
 
 
 	def get_url_data(self, items=None):
@@ -736,7 +723,7 @@ class EntityPage(object):
 	def get_info(self):
 		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''
-		count_all = self.length() # len(self.sourceDataX(True))
+		count_all = self.length() 
 		items = self.get_selected_entities()
 		count_selected = len(items)
 
@@ -799,7 +786,8 @@ class EntityPage(object):
 
 	def model(self): return self.CONTROLLER.MODEL
 	def columns(self): return self.CONTROLLER.COLUMNS
-	def view2(self): return self.CONTROLLER.views.currentView
+	def view2(self): 
+		return self.CONTROLLER.views.currentView
 
 
 	def clear(self):
@@ -824,7 +812,7 @@ class EntityPage(object):
 	def __grid_rows_selected():pass
 
 	def new_rows(self, ids):
-		self.__log.debug('maintain selection: %s'%ids)
+		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
 
 		indexes = []
 		view = self.view()
@@ -865,7 +853,6 @@ class EntityPage(object):
 		view.selectRows(indexes)
 
 
-
 	def get_selected_entities(self, quiet=True): # refactored version, ugly one in Page
 		self.__log.debug('')
 		#tm = ttm()
@@ -877,13 +864,11 @@ class EntityPage(object):
 			return []
 
 		rows = self.view2().getSelected() # something selected signal
-		#self.__log.debug('GOT SELECTED: %s sec' % round(ttm()-tm, 3))
-		#print('GOT SELECTED: %s sec' % round(ttm()-tm, 3))
 		return [row.sourcedata for row in rows]
 
 
 	def custom_filter(self):
-		if self.sidebar and hasattr(self.sidebar, 'custom_search'):
+		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
@@ -1053,7 +1038,6 @@ class EntityPage(object):
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
 		self.__log.debug('_after_grid_selection_changed_DATA start')
-		RELOAD(SCRATCH)
 		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
 		                                           thisSuckerIsCalledByDetailsTab)
 

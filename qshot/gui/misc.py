@@ -482,6 +482,8 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Page Test',
+		               lambda: silly_click_through_all_test(parent.parent()))
 		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
@@ -1271,3 +1273,80 @@ def _STEUP_SHACKALACKA(self, typ):
 		pikk = typ
 		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
 		button.clicked[bool].connect(callback)
+
+_GAGAGAGAGAGAG_DEFAULT_PROJECTS = {
+    'knutsen': {
+        'code': 'knutsen',
+        'id': 408,
+        'name': 'Knutsen & Ludvigsen',
+        'project_type': 'Feature Film',
+        'technique': '3d',
+        'hello238': '2534weq222',
+        'status': 'Active'},
+    'solan2': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'hello238': '2534weq222',
+        'status': 'Active'},
+    'hakkebakke': {
+        'code': 'hakkebakke',
+        'id': 958,
+        'name': 'Hakkebakkeskogen',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'hello238': 'dad3w2dwqd',
+        'status': 'Active'},
+    'big_buck_bunny': {
+        'code': 'big_buck_bunny',
+        'id': 98,
+        'name': 'Big Buck Bunny',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'hello238': '2534weq222',
+        'status': 'Test'},
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': '2534weq222',
+        'status': 'Active'}
+}
+
+def silly_click_through_all_test(window):
+	import main_config
+
+	def setPage(typ):
+		page = window.setPage(typ)
+		try:
+			view.selectRows(0)
+			QtGui.QApplication.processEvents()
+		except:
+			pass
+		if page.sub_tabs:
+			view = page.GRID.view2()
+			for i, tab in enumerate(page.sub_tabs.tabs.values()):
+				page.sub_tabs.setCurrentWidget(tab)
+				QtGui.QApplication.processEvents()
+
+##	setPage('Project')
+##	setPage('User')
+##	setPage('Task')
+##	setPage('Note')
+
+	window.setProject(_GAGAGAGAGAGAG_DEFAULT_PROJECTS['hakkebakke'])
+	#setPage('Overview')
+	setPage('Asset')
+	#for i, tab in enumerate(page.sub_tabs.tabs):
+	#	page.sub_tabs.setCurrentIndex(i)
+
+	setPage('Sequence')
+	setPage('Shot')
+	#setPage('Take')
+	setPage('Version')
+	setPage('Assetfile')
+	setPage('Movie')

@@ -216,17 +216,6 @@ class EntityPage_Gui(object):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
-		if self.projectname in ('solan2','hakkebakke')\
-		   and self.page_type=='Shot'\
-		   and 'qshot-dev' in __file__:
-			import entity_page_SCRATCH as SCRATCH
-			SCRATCH.addDragonframeTab(self, self.sidePanel)
-
-		if self.projectname =='hakkebakke'\
-		   and self.page_type=='Shot':
-			import entity_page_SCRATCH as SCRATCH
-			SCRATCH.addHistoryTab(self, self.sidePanel)
-
 
 	def _buildSidePanel(self):
 		self.__log.debug('')

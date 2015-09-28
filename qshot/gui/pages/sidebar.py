@@ -250,7 +250,10 @@ class SideBar(stateful.StatefulScrollArea):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		for box in self.boxes.values():
-			box.saveBoxSettings('saveSettings')
+			try:
+				box.saveBoxSettings('saveSettings')
+			except Exception as err:
+				print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
