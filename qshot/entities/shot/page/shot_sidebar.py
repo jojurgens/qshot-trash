@@ -300,7 +300,7 @@ class SideBar(sidebar.SideBar):
 			if knut_conditions:
 				filters['conditions']['conditions'].append(knut_conditions)
 
-		@qshot.catch_errors
+		@qshot.swallow
 		def solan_lalala(filters):
 			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
 			if quick_conditions:

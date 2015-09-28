@@ -516,7 +516,7 @@ class EntityTabWidget(TearOffableTabWidget):
 						['step', 'is', steps]],
 					'operator': 'and'}}
 				_HELLO = 14
-				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
+				visible_tab.content.load(filters, clear=False, caller='EntityTabWidget')
 
 			elif tab_name=='Explore':
 # Task > Explorer
@@ -554,7 +554,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				filters = {'conditions': {
 					'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 					'operator': 'and'}}
-##				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
+##				visible_tab.content.load(filters, clear=False, caller='EntityTabWidget')
 				_HELLO = 17
 				self._load_folder('Sequence', what, data,
 							   projectname=self.SUBTAB_ARGS['projectname'],
@@ -754,7 +754,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
 
-		self.content.load(filters, clear=False, _caller='EntityTabWidget')
+		self.content.load(filters, clear=False, caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def clear(self):
@@ -790,7 +790,7 @@ class LinkedShotsTab(EntityTab):
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 			'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
+		self.content.load(filters, clear=False, caller='LinkedShotsTab')
 
 
 class Linked_Asset_to_Seqs_Tab(EntityTab):
@@ -836,7 +836,7 @@ class Linked_Asset_to_Seqs_Tab(EntityTab):
 		filters = {'conditions': {
 			'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+		self.content.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 
 
@@ -874,7 +874,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+		self.content.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
 
 class Linked_Asset_to_Shots_Tab(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Shots'
@@ -899,7 +899,7 @@ WHERE `Asset`.retired = 0
 		filters = {'conditions': {
 			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}
-		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots')
+		self.content.load(filters, clear=False, caller='Linked_Asset_to_Shots')
 
 
 

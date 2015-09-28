@@ -28,19 +28,19 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# yeah man, only do here?
 		super(Page, self)._init_slots_after_build()
 		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: self.load(_caller='toolBar.flt_search_text'))
+		    lambda x: self.load(caller='toolBar.flt_search_text'))
 		self.toolBar.flt_search_text.textEditedUndelayed.connect(
-		    lambda x: self.load(_caller='toolBar.flt_search_text'))
+		    lambda x: self.load(caller='toolBar.flt_search_text'))
 
 		self.toolBar.flt_active_only.clicked[bool].connect(
-		    lambda x: self.load(_caller='toolBar.flt_active_only'))
+		    lambda x: self.load(caller='toolBar.flt_active_only'))
 
 		self.toolBar.flt_long_gone.clicked[bool].connect(
-		    lambda x: self.load(_caller='toolBar.flt_long_gone'))
+		    lambda x: self.load(caller='toolBar.flt_long_gone'))
 
 		for rb in (self.toolBar.location_all,self.toolBar.location_grini,self.toolBar.location_oslo):
 			rb.clicked.connect(
-		    lambda x: self.load(_caller='toolBar.location'))
+		    lambda x: self.load(caller='toolBar.location'))
 
 
 

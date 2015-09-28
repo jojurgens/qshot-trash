@@ -82,7 +82,7 @@ class Page(shot_page.Page):
 						              caller='filterData',
 						              emit_selection_changed=False)
 
-	def load(self, filters=None, _caller=''):
+	def load(self, filters=None, caller=''):
 		data = load_edl.load('x', None, load_tasks=True)
 		self.GRID._afterLoad(data,
 				                  caller='CutPage.load',

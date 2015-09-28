@@ -10,6 +10,7 @@ import qshot.config_tasks as cnf_tasks
 
 
 class SideBar(shot_sidebar.SideBar):
+	page_type = 'Version'
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}

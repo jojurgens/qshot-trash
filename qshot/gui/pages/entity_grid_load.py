@@ -31,13 +31,13 @@ class GridLoader(object):
 	         inject = None,
 	         maintain_selection = True,
 	         clear_subtabs = True,
-	         _caller = '',
+	         caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		#print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		#print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -57,7 +57,6 @@ class GridLoader(object):
 
 		if filters==qshot.NO_VALUE:
 			filters = {}
-		self.DADDY.set_url(filters)
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
@@ -284,7 +283,7 @@ class GridLoader(object):
 
 
 	"""Dont make new load_id when just reloading""" # ???
-	def reload(self, _caller='',
+	def reload(self, caller='',
 	           clear = False,
 	           filters = None,
 	           force_load = None, # decrepating
@@ -304,7 +303,7 @@ class GridLoader(object):
 		self.__debug('')
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
-		_caller = ('reload', 'reload called by '+_caller)[_caller!='']
+		caller = ('reload', 'reload called by '+caller)[caller!='']
 		filters = filters or self._current_filters
 		if filters==qshot.NO_VALUE:
 			filters
@@ -323,7 +322,7 @@ class GridLoader(object):
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
-		self.load(filters, _caller=_caller, force=True, clear=clear,
+		self.load(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
 		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:

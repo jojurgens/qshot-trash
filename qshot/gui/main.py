@@ -191,14 +191,6 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
-	def set_url(self, **kwargs):
-		# Test of page specific urls. Not in Use
-		if not CONFIG.DEMO:
-			return
-		import qshot.gui.scratch as scrath
-		scrath.set_url(self, **kwargs)
-
-
 	def setupUi(self, parent):
 		self.__debug('')
 
@@ -906,7 +898,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
-			page.load(_caller='jump_to')
+			page.load(caller='jump_to')
 			if args.get('shot_ids'):
 				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
 				                                           emit_selection_changed = True,
