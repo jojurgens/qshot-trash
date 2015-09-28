@@ -80,8 +80,6 @@ HTML = {
 	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
 	              {status}-->
 	              <strong><font size="+1">{code}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
 	          </td>
 	        </tr>
 	        <tr>

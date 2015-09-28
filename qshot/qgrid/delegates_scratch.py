@@ -132,7 +132,7 @@ def _paintCardText(self, img, index, doc):
 					data['shot_title'] = ('<tr><td><font color=#B0B0B0>%s frames</font></td></tr>')\
 					                      % (data['cut_duration'])
 
-			html = HTML[data['entity_type']].format(**data)
+			html = info.HTML[data['entity_type']].format(**data)
 	elif 'imseq_name' in data:
 		# moviedrop hack
 		html = """
