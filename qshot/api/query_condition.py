@@ -30,7 +30,9 @@ def do_condition(E, condition):
 		for cond in condition['conditions']:
 			# recurse each entry
 			if (isinstance(cond, dict)\
-			   and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
+			   or (isinstance(cond, list)\
+			       and cond[0] == 'SOLAN_QUCKLINK_HACK'):
 				# 9786976 -relational condition removed
 				continue
 			more_conditions.append(do_condition(E, cond))
@@ -303,9 +305,9 @@ def relational_clause(entity_type, shot_query, condition):
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 
-	solan_task_hack = None
-	for c in task_filters['conditions'][0]['conditions']:
-		if c[0] == 'SOLAN_QUCKLINK_HACK':
-			solan_task_hack = c[0][2]
-	#sqh.print_query(shot_query)
+##	solan_task_hack = None
+##	for c in task_filters['conditions'][0]['conditions']:
+##		if c[0] == 'SOLAN_QUCKLINK_HACK':
+##			solan_task_hack = c[0][2]
+##	#sqh.print_query(shot_query)
 	return shot_query

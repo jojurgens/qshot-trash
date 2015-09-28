@@ -41,6 +41,7 @@ class SideBar(sidebar.SideBar):
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 	def __init__(self, *args, **kwargs):
+		self._stopMotion = kwargs['config_page']['project']['technique'] == 'Stop Motion'
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.SOLAN_QUCKLINK_HACK = None
 
@@ -48,17 +49,15 @@ class SideBar(sidebar.SideBar):
 		self.__debug2('')
 		from qshot.lib.dicts import odict
 		boxes = odict()
-		if self.config_page['project']['code'] == 'solan2':
+		if self._stopMotion:
 			boxes.quickfilters = ('quickfilters', 'Schedule')
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
 		# self.config_page['project']['technique'] == 'Stop Motion'
-		if self.config_page['projectname'] in ('hakkebakke', 'solan','solan2','solan2_animatic2',
-				                               'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
+		if self._stopMotion:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			if self.config_page['projectname'] == 'solan2':
-				boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 			if self.config_page['projectname'] == 'solan2':
 				boxes.sm_offline = ('sm_offline', 'Solan Offline')
@@ -106,10 +105,6 @@ class SideBar(sidebar.SideBar):
 		if collapsed is None:
 			# default collapse some boxes
 			collapsed = code in ('sm_vfx','sm_shoot_more')
-
-		if self.config_page['project']['code']=='solan2'\
-		   and code=='tasks' and collapsed is None:
-			collapsed = True
 
 		if code == 'quickfilters':
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
@@ -295,7 +290,8 @@ class SideBar(sidebar.SideBar):
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
-			shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
+			if 'sm_offline' in self.boxes:
+				shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
@@ -317,7 +313,7 @@ class SideBar(sidebar.SideBar):
 
 			return filters
 
-		if self.config_page['page_type']=='Shot' and self.config_page['project']['code']=='solan2':
+		if self._stopMotion:
 			if 'qshot-dev' in __file__:
 				filters = solan_lalala(filters)
 			elif self.config_page['page_type']=='Shot':
