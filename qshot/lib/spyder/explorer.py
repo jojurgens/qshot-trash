@@ -1207,7 +1207,7 @@ class ExplorerTreeWidget(DirView):
 	set_next_enabled = Signal(bool)
 
 	def __init__(self, parent=None, show_cd_only=None):
-		DirView.__init__(self, parent)
+		super(ExplorerTreeWidget, self).__init__(parent)
 
 		self.history = []
 		self.histindex = None

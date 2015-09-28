@@ -1418,7 +1418,7 @@ class LinkedTakesTab(EntityTab):
 		                                     initialView='gridView',
 		                                     toolbar_module = None)
 
-	def load(self, data, LOAD_ID):
+	def load(self, data):
 		try:
 			# some kind of bug here, not always reproducible
 			# seems after take is created, we may be passed the first row in shotlist,
