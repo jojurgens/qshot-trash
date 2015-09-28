@@ -24,6 +24,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
+import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 LABELS = False
 SPACE = 0
 
@@ -400,7 +401,7 @@ class EntityPage_Gui(object):
 				tab_details.set_entity(slect[0], force=True)
 			return tab_details
 
-		self.tab_details = entity_page_gui.LazyWidget(self.widget, lazy_build)
+		self.tab_details = LazyWidget(self.widget, lazy_build)
 		if self.isMainTab():
 			try:
 				self.page_layout.insert_details_tab(self.page_type, self.tab_details)
