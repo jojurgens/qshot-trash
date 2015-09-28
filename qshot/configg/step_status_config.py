@@ -249,22 +249,23 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
+        odd = _(
+            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+                               'shapes', 'rig', 'sim', 'setdress'),
+                      Shot  = ('edit', 'layout', 'block', 'anim', 'anim2d', 
+                               'background', 'light','vfx', 'comp'),
+                      Sequence = ('layout', 'block', 'anim', 'anim2d', 'background', 
+                                  'light', 'comp')
+                      ),
+            status = _(Task = _TASK_STATUS_KNUTSEN)
+            ),
+
         stratos_melky = _(
             steps = _(
                 Asset = ('model', 'texture', 'shading', 'rig'),
                 Shot = ('anim', 'light', 'comp')),
             status = _TASK_STATUS_KNUTSEN
         ),
-
-        odd = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
-                               'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
-                      ),
-            status = _(Task = _TASK_STATUS_KNUTSEN)
-            ),
 
         amnesty_international = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',

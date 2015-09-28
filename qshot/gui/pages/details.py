@@ -13,7 +13,6 @@ import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
 import qshot.entities.shot.page.shot_actions as shat
-import qshot.ui.sm.shot_form_ui as shot_form_ui
 
 
 from qshot.loggers import register_logger, get_logname
@@ -129,7 +128,11 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
-
+		if self.projectname == 'odd':			
+			import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
+		else:
+			import qshot.ui.sm.shot_form_ui as shot_form_ui
+			
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 

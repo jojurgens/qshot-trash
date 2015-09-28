@@ -241,6 +241,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		if SM:
 			self.add_sm_columns(SM, SOLAN2)
+		elif projectname == 'odd':
+			self.add_odd_columns(SM, SOLAN2)
 		elif 'knutsen' in projectname:
 			self._columns_config.insert(12, ('sm_breakdown_status',  'Fix Shots',   'str',      True,
 			                                 {'hidden': False,
@@ -257,7 +259,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
 		                'screenplay', 'shortname',
 		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
-		                 'sm_rig', 'sm_set', 'sm_vfx',
+		                 'sm_rig', 'sm_vfx',
 		                'version_latest'],
 
 	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
@@ -311,6 +313,49 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				if not self.columns_by_name[code].get('cellContextMenu')\
 				   and contextmenus.get(code):
 					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+
+	def add_odd_columns(self, SM, SOLAN):
+		for code in (
+		    #'sm_puppet',
+		    #'sm_puppet_count',
+		    'sm_anim',
+		    'sm_set',
+		    #'sm_prop_anim',
+		    'sm_rig',
+		    'sm_camera',
+		    'sm_moco',
+		    'sm_passes',
+		    'sm_mattepaint',
+		    'sm_vfx',
+		    'vfx_chromakey',
+		    'vfx_mattepainting',
+		    'vfx_backdrop',
+		    'vfx_setextension',
+		    'vfx_rigremoval',
+		    'vfx_tracking',
+		    'vfx_cg',
+		    'vfx_roto',
+		    'vfx_prep',
+		    'vfx_deflicker',
+		    'vfx_5k',
+		    'vfx_comp'):
+				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+				name = {
+				    'sm_rig': '2d Animation',
+				    'sm_set': 'Set Comments',
+				    'sm_passes': 'Extra Layers'}.get(code, name)
+
+				datatype = ['str','bool'][code.startswith('vfx_')]
+				if code=='sm_puppet_count':
+					datatype = 'int'
+
+				hidden = code not in ('sm_puppet','sm_puppet_count',)
+				self._columns_config.append([code, name, datatype, True,
+			                                 {'hidden': hidden,
+			                                  'wordwrap': code in ('sm_puppet',),
+			                                  'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
+			                                  'lineBreaks': code.startswith('sm_'),
+			                                  'width': 50}])
 
 
 	def add_sm_columns(self, SM, SOLAN2): #
