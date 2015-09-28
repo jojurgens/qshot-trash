@@ -80,11 +80,14 @@ def _after_grid_selection_changed(self, view, rows):
 
 
 def setValue_assetBoxes(self, assets):
+	if self.DADDY.projectname == 'odd':
+		setValue_assetBoxes_ODD(self, assets)
+		return
 	try:
 		LOG(','.join([x['code'] for x in assets]))
 	except:
 		pass
-	piise = assets
+	
 	assets_by_type = {'char':[], 'prop': [], 'set':[]}
 	for x in assets:
 		asstype = x['type'].lower()
@@ -98,6 +101,45 @@ def setValue_assetBoxes(self, assets):
 		qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
 	else:
 		qth.setValue2(self.gui.f_location, '')
+
+
+def setValue_assetBoxes_ODD(self, assets):
+	asset_types = set([x['type'].lower() for x in assets])
+	asset_types = dict((x,[]) for x in asset_types)
+	asset_widgets = {}
+	for widget in [x for x in self.form.widgets().values() 
+	                if x.whatsThis().startswith('asset:')]:
+		asstype = widget.whatsThis().lower().split(':')[1]
+		asset_widgets[asstype] = widget
+
+	for x in assets:
+		asset_types[x['type'].lower()].append(x)
+
+	if asset_types:
+		for asstype, widget in asset_widgets.items():
+			if asstype in asset_types:
+				ass_strings = [x['code'] for x in asset_types[asstype]]
+				widget.setValue(ass_strings)
+			else:
+				widget.clear()
+	else:
+		for widget in asset_widgets.values():
+			widget.clear()
+		
+
+##	assets_by_type = {'char':[], 'prop': [], 'set':[]}
+##	for x in assets:
+##		asstype = x['type'].lower()
+##		if 'prop' in asstype:
+##			asstype = 'prop'
+##		assets_by_type[asstype].append(x['code'])
+##
+##	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
+##	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
+##	if assets_by_type['set']:
+##		qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+##	else:
+##		qth.setValue2(self.gui.f_location, '')
 
 
 

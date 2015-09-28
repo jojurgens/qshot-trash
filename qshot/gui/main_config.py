@@ -41,7 +41,15 @@ _DEFAULT_PROJECTS = {
         'technique': '3d',
         'project_type': 'Commercial',
         'hello238': '2534weq222',
-        'status': 'Test'}
+        'status': 'Test'},
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': '2534weq222',
+        'status': 'Active'}
 }
 
 
