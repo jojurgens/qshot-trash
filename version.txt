@@ -1,5 +1,6 @@
 3.0
 3.0
+3.0
 doc:2.3.9
 released:1975-01-03
 
@@ -16,6 +17,9 @@ FIRST HAKKE SHOOTING DAY
 * Remove all instances of Path from dict or list
 
 
+2.4 beta 12 - 2015-09-23
+  Maya publish shots/playblast works with all projects (Odd)
+  
 2.4 beta 11 - 2015-06-16 - 2015-08-10
   Switched to qshot_64 folder for Maya/Nuke
   Fixed some Maya import issues - Qload works w 2014/2016

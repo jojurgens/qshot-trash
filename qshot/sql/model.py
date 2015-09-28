@@ -750,6 +750,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.scenename = value and value.code or None
 		return value
 
+	@sq.orm.validates('audio')
+	def _validate_cut_in(self, key, value):
+		if value in (-1,'-1', None):
+			value = '' # stupid bug
+		return value
+
 	@sq.orm.validates('cut_in')
 	def _validate_cut_in(self, key, value):
 		self._set_duration(cut_in=value)
@@ -1848,7 +1854,7 @@ def unicode_hell():
 	X = Project
 
 	entities = X.query()
-	x = X(u'æøåÆØÅü', name=u'æøåÆØÅü')
+	x = X(u'Ã¦Ã¸Ã¥Ã†Ã˜Ã…Ã¼', name=u'Ã¦Ã¸Ã¥Ã†Ã˜Ã…Ã¼')
 	x.session.add(x)
 	x.session.commit()
 

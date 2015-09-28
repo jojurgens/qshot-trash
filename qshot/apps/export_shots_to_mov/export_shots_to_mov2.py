@@ -62,13 +62,10 @@ def get_shots(projectname, step, seqnames=None, shotnames=None):
 	    #step = ['layout','anim','block','render'],
 	    'step': step,
 	    'master': True}
-##	if seqnames:
 ##		#shotnames = api_db.execute(("SELECT code FROM Shot WHERE projectname='%s' "
 ##		#                            "AND seqname IN ('%s') AND retired=0")\
 ##		#                           % (projectname, "','".join(seqnames)))
-##		#shotnames = [x['code'] for x in shotnames]
 ##		#args['magic'] = ['code','contains',seqname+'*']
-##
 	if seqnames:
 		args['magic'] = ['code','contains', [s+'%' for s in seqnames]]
 	elif shotnames:
