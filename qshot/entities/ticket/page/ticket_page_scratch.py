@@ -100,7 +100,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 		rec['_thumbnail'] = None
-	self.PAGEDADDY.GRID._on_data_loaded(result)
+	self.PAGEDADDY.GRID._afterLoad(result)
 	return result
 ##	def __init__(self, *args, **kwargs):
 ##		super(Page, self).__init__(*args, **kwargs)
