@@ -317,6 +317,18 @@ def batchExportMovies(parent, step):
 	import qshot.entities.shot.shot_commands_branch_fail as sc
 	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
 
+def batchExportMoviesWindow(parent, selectedOnly=False):
+	if isinstance(parent, QtGui.QMenu):
+		if selectedOnly:
+			shots = [x.sourcedata['code'] for x in parent.selected]
+		else:
+			shots = None
+		projectname = parent.first.sourcedata['projectname']
+
+	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+	parent._EXPORT_MOVIES_GUI = gui.Window(parent, projectname, shots=shots)
+	parent._EXPORT_MOVIES_GUI.show()
+
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve

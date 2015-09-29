@@ -86,15 +86,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
 		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
-		makeAction(xmenu, "Export Quicktime...",
+		makeAction(xmenu, "MovieDrop...",
 		           lambda: shot_actions.showExportMovieWindow(self),
 		           icon = qicons2.apps.quicktime)
-		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
-		           lambda: shot_actions.batchExportMovies(self, 'comp'),
+		makeAction(xmenu, "Batch Export All to Quicktime",
+		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
 		           icon = qicons2.apps.qube)
-		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
-		           lambda: shot_actions.batchExportMovies('render'),
+		makeAction(xmenu, "Batch Export Selected to Quicktime",
+		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
 		           icon = qicons2.apps.qube)
+##		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
+##		           lambda: shot_actions.batchExportMovies(self, 'comp'),
+##		           icon = qicons2.apps.qube)
+##		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
+##		           lambda: shot_actions.batchExportMovies('render'),
+##		           icon = qicons2.apps.qube)
 
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,

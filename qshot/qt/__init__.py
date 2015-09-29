@@ -112,3 +112,11 @@ class Base(object):
 		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""	
 		self
 		
+
+
+
+def setPasteBuffer(command, force=False):
+	if force \
+	   or os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(command)
