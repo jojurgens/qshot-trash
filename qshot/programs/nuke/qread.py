@@ -55,7 +55,7 @@ print '-'*80
 
 # Defaults - move to global/project config
 HIGHRES_FORMAT = 'dpx'
-LOWRES_FORMAT  = 'png'
+LOWRES_FORMAT  = 'jpeg'
 JPEG_QUALITY   = 0.95
 VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''

@@ -1,4 +1,4 @@
-import time
+import os, time
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 import qshot.sql.model as m
@@ -6,118 +6,61 @@ from qshot.api._base import m, sqh, resolve
 import qshot.api.find as api_find
 import qshot.api.query as api_query
 import qshot.config as CONFIG
-"""
-def find(conditions = None,
-         project = None,
-         sequences = None,
-         linked = None,
-         columns = None,
-         text_search = '',
-         step = None,
-         layer = None,
-         status = None,
-         joinedload = qshot.NO_VALUE_WHY,
-         execute = False,
-         extract = False,
-         load_id = None,
-         fancy_execute = False,
-         **binary_expressions):
-	binary_expressions = list(binary_expressions)
-	if joinedload not in (None, qshot.NO_VALUE_WHY):
-		raise Exception('joinedload')
 
-	ARGS = locals().copy()
-	initial_args = ARGS.copy()
-	for k, v in ARGS.items():
-		if isinstance(v, _BinaryExpression):
-			binary_expressions.append(v)
-			ARGS[k] = -1
 
-	#sequences = sequences or kwargs.pop('seqnames', [])
-	if ARGS['project']==CONFIG.no_project['code']:
-		ARGS['project'] = None
+def get_path(version, fullres=False, splitroot=False):
+	# todo: misc overriding project root location though env vars
+	if not version['project']:
+		return ''
+	project_root = version['project']['path_root']
+	if version['path_root'] and version['projectname']=='solan2' \
+       and 'animatic' in version['path_root']:
+		#2014-08-20 solan hack
+		project_root = version['path_root']
+
+	if version['path_root'] and version['projectname']=='solan2' \
+       and version.path_base and (version.path_base.startswith('//')
+                               or version.path_base.startswith('\\\\')):
+		# local_shooting HACK - oh man, how ugly
+		project_root = ''
+
+	if not version.path_base:
+		return ''
+
+	if ':' in version.path_base:
+		path = version.path_base
 	else:
-		if isinstance(project, (int,long)):
-			project_id = project
+		if splitroot:
+			path = version.path_base
 		else:
-			project = resolve('Project', project)
-			project_id = project.id
+			path = os.path.normpath(os.path.join(project_root, version.path_base))
 
-	queryset = api_query.QuerySet('Version',
-	                              caller = 'api.version.find',
-	                              project     = ARGS['project'],
-	                              conditions  = ARGS['conditions'],
-	                              text_search = ARGS['text_search'],
-	                              columns     = columns)
-	q = queryset.query
-
-	if linked:
-		raise Exception('linked')
-		# This is just way too hacky and makes quries much slower, so we'll fix it
-		# soon enough. Get ALL matching shots when filtering by shot tasks
-		shots_new = api_find.find('Shot',
-	                               project_id = project_id,
-	                               columns = [m.Shot.id],
-	                               sequences = sequences,
-	                               linked = linked)
-		tm = time.time()
-		shots_new.execute(True)
-		shot_ids = [s['id'] for s in shots_new.raw]
-		tm_new = round(time.time()-tm, 3)
-		q = q.filter(m.Version.shot_id.in_(shot_ids))
-
-	elif sequences:
-		sequences = [seq['id'] for seq in sequences]
-		if len(sequences)==1:
-			q = q.filter(m.Version.sequence_id == sequences[0])
+	if fullres:
+		if 'dpx' in version._filetypes:
+			result = path[:-2]+'dpx'
+		elif 'exr' in version._filetypes:
+			result = path[:-2]+'exr'
+		elif 'tif' in version._filetypes:
+			result = path[:-2]+'tif'
 		else:
-			q = q.filter(m.Version.sequence_id.in_(sequences))
+			result = path # error!
+	elif 'jpg' in version._filetypes:
+		result = path[:-2]+'jpg'
+	elif 'jpeg' in version._filetypes:
+		result = path[:-2]+'jpeg'
+	elif 'png' in version._filetypes:
+		result = path[:-2]+'png'
+	elif version._filetypes:
+		# couldnt find any proxy image format; just use whatever is there
+		# todo: what if there are several fullres formats - exr AND dpx
+		result = path[:-2]+version.filetypes[0]
+	else:
+		result = ''
 
-	if step:
-		# just add to query for now, gotta do proper way
-		if len(step) == 1:
-			q = q.filter(m.Version.step==step[0])
-		else:
-			q = q.filter(m.Version.step.in_(step))
-
-	if layer:
-		layers_equal = []
-		layers_like = []
-		for lay in layer:
-			if 	'*' in lay:
-				layers_like.append(lay)
-			else:
-				layers_equal.append(lay)
-		if layers_like and layers_equal:
-			clauses = [m.Version.layer.in_(layers_equal)]
-			for like in layers_like:
-				clauses.append(m.Version.layer.like(like.replace('*','%')))
-			q = q.filter(m._or(*clauses))
-		elif layers_like:
-			clauses = [m.Version.layer.like(like.replace('*','%'))
-			           for like in layers_like]
-			q = q.filter(m._or(*clauses))
-		else:
-			q = q.filter(m.Version.layer.in_(layer))
-
-	if status:
-		if status=='NOT PURGED':
-			q = q.filter(m.Version.status.notin_(['purge','purged','omt']))
-		else:
-			# just add to query for now, gotta do proper way
-			if len(status) == 1:
-				q = q.filter(m.Version.status==status[0])
-			else:
-				q = q.filter(m.Version.status.in_(status))
-
-##	if binary_expressions:
-##		q = q.filter(*binary_expressions)
-
-	queryset.query = q
-	entlist = qshot.api.find._do_return('Version', queryset, initial_args,
-	                                 columns, load_id, extract_thumbnails=False)
-	return entlist
-"""
+	if splitroot:
+		return project_root, result
+	else:
+		return result
 
 def _add_version_data(v):
 	from qshot.lib.qpath import pathstr
