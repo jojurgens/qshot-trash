@@ -12,6 +12,7 @@ del(imp, startup)
 from qshot.api._base import resolve_entity, resolve_entities
 from qshot.sql.model import *
 import qshot.sql.model as m
+from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 
 config = {

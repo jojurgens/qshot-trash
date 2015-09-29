@@ -1111,6 +1111,12 @@ class Form(_FormBase):
 		                                  'Shot', 
 		                                  minimumWidth=70,
 		                                  caller=caller)
+		if hasattr(self.gui, 'f_assets_set'):
+			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
+			                                  'Shot', 
+			                                  minimumWidth=70,
+			                                  caller=caller)
+			
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))

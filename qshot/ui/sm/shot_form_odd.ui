@@ -270,7 +270,7 @@
                      <property name="sizeHint" stdset="0">
                       <size>
                        <width>20</width>
-                       <height>13</height>
+                       <height>6</height>
                       </size>
                      </property>
                     </spacer>
@@ -313,6 +313,53 @@
                     </widget>
                    </item>
                   </layout>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="button_edit">
+                   <property name="minimumSize">
+                    <size>
+                     <width>60</width>
+                     <height>30</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>80</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+	font-size: 8pt;
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Edit</string>
+                   </property>
+                  </widget>
                  </item>
                 </layout>
                </widget>
@@ -871,7 +918,7 @@
                <x>0</x>
                <y>0</y>
                <width>624</width>
-               <height>684</height>
+               <height>690</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -1471,7 +1518,7 @@ p, li { white-space: pre-wrap; }
                                 <string notr="true">font-size:9pt; font-weight:bold</string>
                                </property>
                                <property name="text">
-                                <string>3D set/proj</string>
+                                <string>Sets</string>
                                </property>
                                <property name="alignment">
                                 <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
@@ -1494,7 +1541,7 @@ p, li { white-space: pre-wrap; }
                             </layout>
                            </item>
                            <item>
-                            <widget class="TagWidget" name="f_set_3d">
+                            <widget class="TagWidget" name="f_assets_set">
                              <property name="minimumSize">
                               <size>
                                <width>110</width>
@@ -1527,60 +1574,6 @@ p, li { white-space: pre-wrap; }
                              </property>
                             </widget>
                            </item>
-                           <item>
-                            <widget class="QLabel" name="label_14">
-                             <property name="font">
-                              <font>
-                               <pointsize>9</pointsize>
-                               <weight>75</weight>
-                               <bold>true</bold>
-                              </font>
-                             </property>
-                             <property name="styleSheet">
-                              <string notr="true">font-size:9pt; font-weight:bold</string>
-                             </property>
-                             <property name="text">
-                              <string>Background 2d</string>
-                             </property>
-                             <property name="alignment">
-                              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="TagWidget" name="f_set_3d_2">
-                             <property name="minimumSize">
-                              <size>
-                               <width>110</width>
-                               <height>40</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>16777215</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <family>MS Shell Dlg 2</family>
-                               <pointsize>8</pointsize>
-                              </font>
-                             </property>
-                             <property name="focusPolicy">
-                              <enum>Qt::StrongFocus</enum>
-                             </property>
-                             <property name="whatsThis">
-                              <string>asset:background 2d</string>
-                             </property>
-                             <property name="styleSheet">
-                              <string notr="true">background-color: rgb(57, 57, 57)</string>
-                             </property>
-                             <property name="horizontalScrollBarPolicy">
-                              <enum>Qt::ScrollBarAlwaysOff</enum>
-                             </property>
-                            </widget>
-                           </item>
                           </layout>
                          </item>
                          <item>
@@ -1603,7 +1596,7 @@ p, li { white-space: pre-wrap; }
                                 <string notr="true">font-size:9pt; font-weight:bold</string>
                                </property>
                                <property name="text">
-                                <string>Props 3d</string>
+                                <string>Props</string>
                                </property>
                                <property name="alignment">
                                 <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
@@ -1649,7 +1642,7 @@ p, li { white-space: pre-wrap; }
                               <enum>Qt::StrongFocus</enum>
                              </property>
                              <property name="whatsThis">
-                              <string>asset:prop 3d</string>
+                              <string>asset:prop</string>
                              </property>
                              <property name="styleSheet">
                               <string notr="true">background-color: rgb(57, 57, 57)</string>
@@ -1682,7 +1675,7 @@ p, li { white-space: pre-wrap; }
                           <string notr="true">font-size:9pt; font-weight:bold</string>
                          </property>
                          <property name="text">
-                          <string>BG comments for Lisa/Yaprak</string>
+                          <string>BG comments</string>
                          </property>
                         </widget>
                        </item>
@@ -2559,10 +2552,7 @@ p, li { white-space: pre-wrap; }
                   <number>7</number>
                  </property>
                  <item>
-                  <widget class="QGroupBox" name="groupBox">
-                   <property name="title">
-                    <string/>
-                   </property>
+                  <widget class="QWidget" name="guiTrash" native="true">
                    <widget class="QWidget" name="">
                     <property name="geometry">
                      <rect>
@@ -2576,33 +2566,6 @@ p, li { white-space: pre-wrap; }
                      <property name="spacing">
                       <number>6</number>
                      </property>
-                     <item>
-                      <widget class="QComboBox" name="f_location">
-                       <property name="focusPolicy">
-                        <enum>Qt::NoFocus</enum>
-                       </property>
-                       <property name="styleSheet">
-                        <string notr="true">font-size:8pt;</string>
-                       </property>
-                       <property name="editable">
-                        <bool>false</bool>
-                       </property>
-                       <property name="currentIndex">
-                        <number>0</number>
-                       </property>
-                       <property name="maxVisibleItems">
-                        <number>20</number>
-                       </property>
-                       <property name="insertPolicy">
-                        <enum>QComboBox::InsertAtTop</enum>
-                       </property>
-                       <item>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
                     </layout>
                    </widget>
                    <widget class="QWidget" name="">
@@ -3122,8 +3085,8 @@ p, li { white-space: pre-wrap; }
                    <widget class="QPushButton" name="button_create_take">
                     <property name="geometry">
                      <rect>
-                      <x>0</x>
-                      <y>-10</y>
+                      <x>390</x>
+                      <y>150</y>
                       <width>80</width>
                       <height>30</height>
                      </rect>
@@ -3176,59 +3139,6 @@ QPushButton::menu-indicator {
                       <normaloff>../../icons/icons/film/camera_negative.png</normaloff>../../icons/icons/film/camera_negative.png</iconset>
                     </property>
                    </widget>
-                   <widget class="QPushButton" name="button_edit">
-                    <property name="geometry">
-                     <rect>
-                      <x>290</x>
-                      <y>10</y>
-                      <width>60</width>
-                      <height>30</height>
-                     </rect>
-                    </property>
-                    <property name="minimumSize">
-                     <size>
-                      <width>60</width>
-                      <height>30</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>80</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="focusPolicy">
-                     <enum>Qt::NoFocus</enum>
-                    </property>
-                    <property name="styleSheet">
-                     <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-	font-size: 8pt;
-    background: rgb(100,100,100);
-   /* background: rgb(69,121,186);	#4479BA*/
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    /*background:  rgb(90,158,242); 5a9ef2*/
-	background:  rgb(69,121,186);	/*#4479BA*/
- }
-QPushButton::pressed {
-    background:  rgb(47,109,186); /*2f6dba*/
- }
-QPushButton::menu-indicator {
-    subcontrol-origin: padding;
-    subcontrol-position: right center;
-    left:0px;
-    right:7px;
-}</string>
-                    </property>
-                    <property name="text">
-                     <string>Edit</string>
-                    </property>
-                   </widget>
                    <widget class="QComboBox" name="puppet_combo">
                     <property name="geometry">
                      <rect>
@@ -3265,6 +3175,39 @@ QPushButton::menu-indicator {
                      </property>
                     </item>
                    </widget>
+                   <widget class="QComboBox" name="f_location">
+                    <property name="geometry">
+                     <rect>
+                      <x>0</x>
+                      <y>0</y>
+                      <width>213</width>
+                      <height>20</height>
+                     </rect>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                    <property name="styleSheet">
+                     <string notr="true">font-size:8pt;</string>
+                    </property>
+                    <property name="editable">
+                     <bool>false</bool>
+                    </property>
+                    <property name="currentIndex">
+                     <number>0</number>
+                    </property>
+                    <property name="maxVisibleItems">
+                     <number>20</number>
+                    </property>
+                    <property name="insertPolicy">
+                     <enum>QComboBox::InsertAtTop</enum>
+                    </property>
+                    <item>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </item>
+                   </widget>
                    <zorder></zorder>
                    <zorder></zorder>
                    <zorder>prop_paste</zorder>
@@ -3278,9 +3221,11 @@ QPushButton::menu-indicator {
                    <zorder>box_layers</zorder>
                    <zorder>f_sm_mattepaint</zorder>
                    <zorder>button_create_take</zorder>
-                   <zorder>button_edit</zorder>
                    <zorder>puppet_combo</zorder>
                    <zorder>f_sm_puppet</zorder>
+                   <zorder>f_location</zorder>
+                   <zorder>button_edit</zorder>
+                   <zorder>fontSizeButton</zorder>
                   </widget>
                  </item>
                  <item>
