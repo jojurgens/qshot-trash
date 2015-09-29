@@ -11,6 +11,24 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+
+
+##sys.path.append(r'C:\qvisten_pipeline\qshot\external')
+##import argparse
+##
+##parser = argparse.ArgumentParser(description='Submit your shit.')
+##parser = argparse.ArgumentParser(prog='Submit Your Shit')
+##parser.add_argument('-project')
+##parser.add_argument('--seqs')
+##parser.parse_args('-project'.split())
+##parser.parse_args('--seqs'.split())
+##
+##
+##args = parser.parse_args()
+##print(args.accumulate(args.integers))
+##argparse
+
+
 import qshot
 import qshot.api
 qshot.api.RETURN_TYPE = 2
@@ -62,10 +80,13 @@ def get_shots(projectname, step, seqnames=None, shotnames=None):
 	    #step = ['layout','anim','block','render'],
 	    'step': step,
 	    'master': True}
+##	if seqnames:
 ##		#shotnames = api_db.execute(("SELECT code FROM Shot WHERE projectname='%s' "
 ##		#                            "AND seqname IN ('%s') AND retired=0")\
 ##		#                           % (projectname, "','".join(seqnames)))
+##		#shotnames = [x['code'] for x in shotnames]
 ##		#args['magic'] = ['code','contains',seqname+'*']
+##
 	if seqnames:
 		args['magic'] = ['code','contains', [s+'%' for s in seqnames]]
 	elif shotnames:
@@ -126,7 +147,7 @@ def export_quicktime(entity_type,
 	# init ProjectPaths - gives us the path to write each shot quicktime to
 	import qshot.projectpaths.projectpaths as prp
 	prpaths = prp.ProjectPaths(entities[0]['projectname'],
-	                           projectdir='N:/hakkebakke')
+	                           projectdir=entities[0]['project']['path_root'])
 
 	for i, entity in enumerate(entities):
 		"""
@@ -321,8 +342,22 @@ def export_shot(project, steps, seqs=None, shots=None,
 	                        create_new, update_existing, update_same,
 	                        batch=None, qube = qube)
 
+
+
+
+
+
+
 if __name__=='__main__':
 	if 1:
+		# edit these arguments to run manually
+		PROJECT = 'odd'
+		STEPS = ['layout']
+		SEQNAMES = []
+		SHOTNAMES = []
+		result = export_shot(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
+	else:
+		# command line use
 		if len(sys.argv) == 6:
 			project, steps, seqs, shots, show_feedback = sys.argv[1:]
 		else:

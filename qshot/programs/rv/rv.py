@@ -318,7 +318,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 						print 'hakkebakke rvio hack'
 						source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 					else:
-						source = version['path_proxy']
+						source = version.path()
 # 2014-10-13 - haha, this was all wrong, which is probably a good thing
 ##				# audio data *may* be stored on Version. Use that if so, otherwise,
 ##				# use audio on Shot (if available)
