@@ -1,4 +1,4 @@
-import time
+import os, time
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 import qshot.sql.model as m
@@ -8,6 +8,59 @@ import qshot.api.query as api_query
 import qshot.config as CONFIG
 
 
+def get_path(version, fullres=False, splitroot=False):
+	# todo: misc overriding project root location though env vars
+	if not version['project']:
+		return ''
+	project_root = version['project']['path_root']
+	if version['path_root'] and version['projectname']=='solan2' \
+       and 'animatic' in version['path_root']:
+		#2014-08-20 solan hack
+		project_root = version['path_root']
+
+	if version['path_root'] and version['projectname']=='solan2' \
+       and version.path_base and (version.path_base.startswith('//')
+                               or version.path_base.startswith('\\\\')):
+		# local_shooting HACK - oh man, how ugly
+		project_root = ''
+
+	if not version.path_base:
+		return ''
+
+	if ':' in version.path_base:
+		path = version.path_base
+	else:
+		if splitroot:
+			path = version.path_base
+		else:
+			path = os.path.normpath(os.path.join(project_root, version.path_base))
+
+	if fullres:
+		if 'dpx' in version._filetypes:
+			result = path[:-2]+'dpx'
+		elif 'exr' in version._filetypes:
+			result = path[:-2]+'exr'
+		elif 'tif' in version._filetypes:
+			result = path[:-2]+'tif'
+		else:
+			result = path # error!
+	elif 'jpg' in version._filetypes:
+		result = path[:-2]+'jpg'
+	elif 'jpeg' in version._filetypes:
+		result = path[:-2]+'jpeg'
+	elif 'png' in version._filetypes:
+		result = path[:-2]+'png'
+	elif version._filetypes:
+		# couldnt find any proxy image format; just use whatever is there
+		# todo: what if there are several fullres formats - exr AND dpx
+		result = path[:-2]+version.filetypes[0]
+	else:
+		result = ''
+
+	if splitroot:
+		return project_root, result
+	else:
+		return result
 
 def _add_version_data(v):
 	from qshot.lib.qpath import pathstr

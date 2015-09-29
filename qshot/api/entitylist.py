@@ -236,6 +236,7 @@ class VersionEntity(Entity):
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
 		self.PATH = vmodel.pathXX(self.__dict__)
+			
 
 	def edit_info(self, separator=''):
 		from qshot.lib.edl import f2t
@@ -272,6 +273,12 @@ class VersionEntity(Entity):
 		if separator:
 			text += '\n'+separator*50
 		return text
+
+
+	def path(self, fullres=False, splitroot=False):
+		import qshot.api.version as api_version
+		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+
 
 class VersionList(EntityList):
 	entity_type = 'Version'
