@@ -107,9 +107,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
-##		    qgrid.StatusColumn(gridConfig=gridConfig,
-##		                       progressBar=False,
-##		                       hidden=not HAKKE),
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       progressBar=False,
+		                       hidden=not HAKKE_ODD),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

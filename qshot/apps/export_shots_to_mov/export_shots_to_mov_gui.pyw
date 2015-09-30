@@ -13,20 +13,22 @@ import qshot.qt.process_dialog as process_dialog
 
 
 class Window(QtGui.QDialog):
-	def __init__(self, parent, projectname, app_id=None):
+	def __init__(self, parent, projectname, seqs=None, shots=None, app_id=None):
 		super(Window, self).__init__(parent)
 		self.projectname = projectname
+		self.seqs = seqs
+		self.shots = shots
 		self.steps = config_tasks.get_steps3('Shot', projectname, playable=True)
 		self.setWindowTitle('Export Quicktime')
+		self.setWindowModality(QtCore.Qt.NonModal)
+		self.resize(800, 500)
+
 		self.DICT = self.__dict__
 		#self.setWindowFlags(Qt.WindowMinimizeButtonHint)
 		self.build()
 
 
 	def build(self):
-		Dialog = self
-		Dialog.setWindowModality(QtCore.Qt.NonModal)
-
 		self.verticalLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
@@ -38,22 +40,26 @@ class Window(QtGui.QDialog):
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
-		lay2 = QtGui.QVBoxLayout()
-
 		self.processWidget = process_dialog.ProcessWidget(self, None)
-		self.processWidget.setMinimumWidth(350)
+		self.processWidget.setMinimumWidth(380)
 
 		self.info = QtGui.QLabel('You can close this window. The process will continue running in the background')
 		self.processWidget.verticalLayout.addWidget(self.info)
-		self.info.hide()
+		#self.info.hide()
 
 		self.verticalLayout.addWidget(self.processWidget)
 		self.processWidget.finished.connect(self.onProcessFinished)
 		#self.setLayout(lay)
-		self.verticalLayout.addLayout(lay2)
+
+		self.controlPanel = QtGui.QWidget()
+		self.controlPanel.setFixedWidth(100)
+		self.verticalLayout.addWidget(self.controlPanel)
+		lay2 = QtGui.QVBoxLayout()
+		self.controlPanel.setLayout(lay2)
 
 		self.checkBoxes = {}
 		for step in self.steps:
+			step = step['code']
 			cb = QtGui.QCheckBox(step)
 			cb.setChecked(True)
 			lay2.addWidget(cb)
@@ -71,8 +77,7 @@ class Window(QtGui.QDialog):
 
 		self.addAction
 
-
-	def accept(self):
+	def buildCommand(self):
 		steps = []
 		for step, widget in self.checkBoxes.items():
 			if widget.isChecked():
@@ -80,8 +85,18 @@ class Window(QtGui.QDialog):
 		pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
 ##		commands = ['"%s" "%s" "%s" "%s" "%s" 1' % (pyscript, self.projectname,
 ##		                                    ','.join(steps), 'x', 'x')]
-		commands = [[pyscript, self.projectname,
-		             ','.join(steps), 'x', 'x']]
+		
+		seqs  = ','.join(self.seqs) if self.seqs else 'x'
+		shots = ','.join(self.shots) if self.shots else 'x'
+		commands = [[pyscript, 
+		             self.projectname,
+		            ','.join(steps), 
+		            seqs, shots]]	
+		return commands
+
+
+	def accept(self):
+		commands = self.buildCommand()
 		self.processWidget.setCommands(commands)
 		self.processWidget.run()
 		self.info.show()

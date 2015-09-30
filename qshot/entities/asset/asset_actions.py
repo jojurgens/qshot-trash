@@ -44,7 +44,7 @@ def get_assetpath(SELF):
 		step = 'model'
 	if step=='sim':
 		step = 'rig'
-
+		
 	fifi = assetpath.assetdir(asset['project_id'], asset['id'], step)
 	return asset, task, step, fifi
 
@@ -178,13 +178,13 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	# --------------------------------------------------------------------------
 
 	#reply = QtGui.QMessageBox.Yes
+	error = None
 	if not widget or reply == QtGui.QMessageBox.Yes:
 ##		shortest = min(files_create, key=len)
 ##		if '.ma' in shortest or '.mb' in shortest or 'xgen'shortest.isfile():
 ##			shortest = shortest.widget
 		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
 
-		error = None
 		try:
 			if widget:
 				widget.setCursor(Qt.BusyCursor)
@@ -295,11 +295,11 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 	"""Called by assetmenu.taskmenu_asset_commands"""
 	from qshot.qt import QtGui
 
-	asset, task, step, fifi = get_assetpath(self)
+	asset, task, step, asspath = get_assetpath(self)
 	print 'explorer_loadCommand_fromEntityPage', operation
 
 	if operation == 'open':
-		masterfile = fifi.master()
+		masterfile = asspath.master
 		if not masterfile.exists():
 			QtGui.QMessageBox.critical(self.parent(),
 			                'Error' + ['',' d231'][CONFIG.LOCATE],
@@ -317,7 +317,7 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 				explorer_load('launch', [masterfile])
 
 	elif operation == 'reference':
-		publishfile = fifi.published()
+		publishfile = asspath.published
 		if not publishfile.exists():
 			QtGui.QMessageBox.critical(self.parent(), 'Error',
 			            "The default published file - %s - could not be found",
@@ -329,10 +329,10 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 			explorer_load('reference', [publishfile])
 
 	elif operation == 'open_folder':
-		if Path(fifi, 'dev').exists():
-			Path(fifi, 'dev').startfile()
-		elif fifi.exists():
-			fifi.startfile()
+		if Path(asspath, 'dev').exists():
+			Path(asspath, 'dev').startfile()
+		elif asspath.exists():
+			asspath.startfile()
 		else:
 			QtGui.QMessageBox.critical(self.parent(),
 			                           'Error' + ['',' 22op'][CONFIG.LOCATE],
@@ -341,16 +341,16 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 
 
 	elif operation == 'open_rootdir':
-		if fifi.exists():
-			fifi.startfile()
+		if asspath.exists():
+			asspath.startfile()
 		else:
 			reply = QtGui.QMessageBox.question(self.parent(),
 			            'Error' + ['',' tw72'][CONFIG.LOCATE],
-			            'No folder found. \nDo you want to create %s now?' % fifi,
+			            'No folder found. \nDo you want to create %s now?' % asspath,
 			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 			            QtGui.QMessageBox.No)
 			if reply==QtGui.QMessageBox.Yes:
-				create_assetfiles_folders(fifi, [fifi], force_svn_add=True)
+				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
 
 
 
