@@ -44,7 +44,7 @@ def get_assetpath(SELF):
 		step = 'model'
 	if step=='sim':
 		step = 'rig'
-		
+
 	fifi = assetpath.assetdir(asset['project_id'], asset['id'], step)
 	return asset, task, step, fifi
 
@@ -97,45 +97,37 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		widget.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
-	assetdirs = []
+
 	if len(rows)>1:
 		_show_error(widget, 'Please only select only one row')
 		return
 
-	asset = rows[0].sourcedata
+	assetdata = rows[0].sourcedata
 
-	if asset['entity_type']=='Task':
+	if assetdata['entity_type']=='Task':
 		from qshot.sql.model import Asset
-		asset = Asset.find_one(Asset.id==asset['asset_id'])
-		asset = asset.extract()
+		assetdata = Asset.find_one(Asset.id==assetdata['asset_id']).extract()
 		task = rows[0].sourcedata
 		step = task['step']
 	else:
 		task = rows[0].celldata.value
 		step = rows[0].columnConfig.step
 
-	valid = _create_assetfiles_validate(widget, asset, step, task, rows[0].treeItemx)
+	valid, message, column = _create_assetfiles_validate(assetdata, step)
 	if not valid:
+		try:
+			item = rows[0].treeItemx
+			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
+		except:
+			pass
+		QtGui.QMessageBox.critical(widget, 'Error', message,
+		                           QtGui.QMessageBox.Ok)
 		return
 
-	for row in rows:
-		assetdirs.append(assetpath.assetdir(asset['project_id'],
-		                                    asset['id'], step))
-# dont create sculpt folder
-##		if task['step']=='model':
-##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
-##			assetdirs.append(assetpath.assetdir(task['projectname'], asset['id'], 'sculpt'))
-	files_create = []
-	files_exist = []
-	files_create = []
-	files_exist = []
-	for ass in assetdirs:
-		all_files_dirs = ass.default_files() + ass.default_dirs()
-		for f in all_files_dirs:
-			if f.exists():
-				files_exist.append(f)
-			else:
-				files_create.append(f)
+	assetdirs = assetpath.assetdir(assetdata['project_id'],
+	                               assetdata['id'], step)
+
+	files_create, files_exist = _get_what_to_create(assetdirs)
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
@@ -177,14 +169,8 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
                         QtGui.QMessageBox.Yes)
 	# --------------------------------------------------------------------------
 
-	#reply = QtGui.QMessageBox.Yes
 	error = None
 	if not widget or reply == QtGui.QMessageBox.Yes:
-##		shortest = min(files_create, key=len)
-##		if '.ma' in shortest or '.mb' in shortest or 'xgen'shortest.isfile():
-##			shortest = shortest.widget
-		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
-
 		try:
 			if widget:
 				widget.setCursor(Qt.BusyCursor)
@@ -202,64 +188,72 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 
 	if error:
 		# Something - most likely adding to Subversion - went wrong.
-		# Reraise the original exception so we can see it in the error logging system
-		raise error.__class__, error.__class__(error), sys.exc_info()[2] # raise original Exception
+		# Reraise the original exception
+		raise error.__class__, error.__class__(error), sys.exc_info()[2]
+
+def _get_what_to_create(assetdirs):
+	files_create = []
+	files_exist = []
+	files_create = []
+	files_exist = []
+	for ass in assetdirs:
+		all_files_dirs = ass.default_files() + ass.default_dirs()
+		for f in all_files_dirs:
+			if f.exists():
+				files_exist.append(f)
+			else:
+				files_create.append(f)
+	return files_create, files_exist
+
 
 DONT_CREATE_IF_NO_TASK = False
-def _create_assetfiles_validate(parent, asset, step, task, item): # migrate to asset_commands
+def _create_assetfiles_validate(asset, step): # migrate to asset_commands
 
-	if not task and DONT_CREATE_IF_NO_TASK:
-		_show_error(parent, "Some of the selected assets don't have tasks "
-		            "on the selected step. Can't continue.")
-		return False
+##	if not task and DONT_CREATE_IF_NO_TASK:
+##		message = ("Some of the selected assets don't have tasks on the selected step.")
+##		return 0, message, ''
 
-	if not asset['type']:
-		if not asset['path_root']:
-			_show_error(parent, ("Asset type has not been set. "
-			                     "Can't figure out path to asset folder."))
-			return False
-	elif 'subasset' in asset['type'].lower():
-		_show_error(parent, "The selected assets is a SubAssets. "
-		     "These do not have their own files; they are simply part of the "
-		     "main asset. Please only select real assets")
+	if not asset['type'] and not asset['path_root']:
+			message = ("Asset type has not been set. "
+			           "Can't figure out path to asset folder.")
+			return False, message, 'type'
 
-		return False
+##	elif 'subasset' in asset['type'].lower(): # knutsen only
+##		_show_error(parent, "The selected assets is a SubAssets. "
+##		     "These do not have their own files; they are simply part of the "
+##		     "main asset. Please only select real assets")
+##
+##		return False
 
 	if asset['path_root']:
-		illegal = [x for x in asset['path_root']\
-		           if x in ('<','>','"','|','?','*')]
-		if illegal:
-			item.cell('path_root').highlightCell(parent.model(), (200,1,1), 4000)
-			_show_error(parent, "The Root Folder that has been defined in Qshot for\n"
-			           "this  asset contains one of the following illegal characters:\n"
-			           "< > : \" | ? *\n\n"
+		illegal = [x for x in asset['path_root']
+		           if x in list('<>"|?*')]\
+		    or ':' in asset['path_root'][2:]
+
+		if illegal :
+			message = ("The Root Folder that has been defined in Qshot for\n"
+			           "this asset contains one of the following illegal characters:\n"
+			           "< > : \" | ? : *\n\n"
 			           "Please correct the Root Folder path, then try again.")
-			return False
+			return False, message, 'path_root'
 
 	#step = task['step']
 	if step == 'setdress':
-		_show_error(parent, "The SetDress step has not been implemented. Can't continue.")
-		return False
+		message = "The SetDress step has not been implemented."
+		return False, message, 'task:setdress'
 
 	if step == 'proxy':
-		_show_error(parent, "The Proxy step is simply the first "
-		            "part of the model workflow, so there are no separate proxy files. "
-		            "Create files on the Model step if they don't exist. "
-		            "Please deselect all Proxy tasks before continuing")
-		return False
+		message = ("The Proxy step is simply the first "
+				   "part of the model workflow, so there are no separate proxy files. "
+				   "Create files on the Model step if they don't exist.")
+		return False, message, 'task:proxy'
 
 	if step == 'sim':
-		_show_error(parent, "The Sim step does not have it's own files and folders. "
-		           "Create files on the Rig step if they don't exist. "
-		           "Please deselect all Sim tasks before continuing")
-		return False
+		message = ("The Sim step does not have it's own files and folders. "
+		           "Create files on the Rig step if they don't exist.")
+		return False, message, 'task:sim'
 
-	if step == 'setdress':
-		_show_error(parent, "The SetDress step has not been implemented. "
-		           "Please deselect all SetDress tasks before continuing")
-		return False
-
-	return True
+	return True, '', ''
 
 
 
