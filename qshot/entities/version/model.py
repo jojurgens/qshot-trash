@@ -24,6 +24,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
+	shotname  = sq.Column(sq.VARCHAR(64))
+	seqname   = sq.Column(sq.VARCHAR(64))
 	step      = sq.Column(sq.String(16), default='')
 	master    = sq.Column(sq.Boolean, default=False)
 	layer     = sq.Column(sq.String(64), default='')
@@ -38,8 +40,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_base = sq.Column(sq.VARCHAR(256))
 	_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
-	path_thumbnail        = sq.deferred(sq.Column(sq.VARCHAR(256)))
-	path_thumbnail_source = sq.deferred(sq.Column(sq.VARCHAR(256)))
+	#path_thumbnail = sq.Column(sq.VARCHAR(256))
+	#path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
