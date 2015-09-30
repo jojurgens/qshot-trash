@@ -837,10 +837,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		#	menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 		if hasattr(menu, 'signal_set_task_value'):
-			self.__log.debug(self.SIGNALS.connect(
-			    menu, 'signal_set_task_value', self, 'set_task_value'))
-			self.__log.debug(self.SIGNALS.connect(
-			    menu, 'signal_set_task_multiple_values', self, 'set_task_multiple_values'))
+			menu.signal_set_task_value.connect(
+			    lambda *x: self.set_task_value(*x))
+			menu.signal_set_task_multiple_values.connect(
+			    lambda *x: self.set_task_multiple_values(*x))
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(
