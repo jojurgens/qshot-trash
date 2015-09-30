@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import qshot
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
@@ -235,11 +236,11 @@ class AssetPath(_AssetPathbase):
 
 
 	def get(self, step):
-		if step in ('design','sculpt','model','proxy','shapes','texture','fur',
-				    'hair','cloth','shading','look','rig','skin'):
-			return AssetDesign(**self._get_data(step))
+		if hasattr(self, step):
+			return getattr(self, step)
 		else:
 			raise ValueError("Unknown step: '%s'" % step)
+	get_step = get	
 
 
 	@property
@@ -467,16 +468,48 @@ def _resolve(project, asset):
 	tm =  time.time()
 	import qshot.api.db as db
 	connection = db.ConnectionWrapper()
-	project = resolve('Project', project, declarative=False, connection=connection)
-	#print 'Fetch project', round(time.time()-tm, 3), project['code']
-
-	asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-	#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+	if qshot.__version__.startswith('2'):
+		project = resolve('Project', project)
+		#print 'Fetch project', round(time.time()-tm, 3), project['code']		
+		asset =  resolve('Asset', asset, project=project)
+			#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+	else:		
+		project = resolve('Project', project, declarative=False, connection=connection)
+		#print 'Fetch project', round(time.time()-tm, 3), project['code']		
+		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
+			#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 
 	connection.close()
 	#print 'close', round(time.time()-tm, 3), asset['code']
 
 	return project, asset
+
+""" 
+WWORKS: 
+{'asset_type': u'Char',
+ 'code': u'pelle',
+ 'master': u'pelle.mb',
+ 'project_client': u'Pelle 2',
+ 'project_type': u'Feature Film',
+ 'projectdir': u'R:/feature/pelle2',
+ 'projectname': u'pelle2',
+ 'root': u'asset/char/main/pelle'}z
+
+
+DONT WORK
+
+{'asset_type': u'Set',
+ 'assetdata': Asset(code='a-team_set', id=1368),
+ 'code': u'a-team_set',
+ 'master': None,
+ 'project_client': u'python testing',
+ 'project_type': u'Commercial',
+ 'projectdata': Project(name='Big Buck Bunny', code='big_buck_bunny', id=98),
+ 'projectdir': u'S:/pipeline/qshot_test_projects/big_buck_bunny',
+ 'projectname': u'big_buck_bunny',
+ 'root': None}
+
+"""
 
 def assetdir(project, asset, step=''):
 	"""
@@ -484,16 +517,17 @@ def assetdir(project, asset, step=''):
 	"""
 	project, asset = _resolve(project, asset)
 
-	path = AssetPath(projectname = project['code'],
-		             project_type = project['project_type'],
-		             project_client = project['client'],
-		             projectdir = project['path_root'],
-		             code = asset['code'],
-		             asset_type = asset['type'],
-		             root = asset['path_root'],
-		             master = asset['path_ref'],
-		             projectdata = project,
-		             assetdata = asset)
+	ARGS = dict(projectname = project['code'],
+	            project_type = project['project_type'],
+	            project_client = project['client'],
+	            projectdir = project['path_root'],
+	            code = asset['code'],
+	            asset_type = asset['type'],
+	            root = asset['path_root'],
+	            master = asset['path_ref'])
+	#           projectdata = project,
+	#           assetdata = asset)
+	path = AssetPath(**ARGS)
 	if step:
 		path = path.get_step(step)
 	return path
