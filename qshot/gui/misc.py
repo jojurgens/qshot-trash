@@ -905,7 +905,9 @@ if __name__=='__main__':
 	show_database_error(None, 'connection', 'fuckwith')
 	app.exec_()
 
-def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
+def show_stacktrace(parent, err,
+                    message2='',
+                    raise_exception = True):
 	_LOG('show_stacktrace')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -916,11 +918,13 @@ def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 	import qshot.qt.window as qtwin
 	win = qtwin.MessageDialog(parent,
                  title='Python Error',
-	             message = 'An error has ocurred. Please email the message below to jo@qvisten.no',
+	             message = 'An error has ocurred:\n' + repr(err),
                  text='\n'.join(trace),
 	             message2 = message2,
-	             showDetails=True)
+	             showDetails = False)
 	win.show()
+	if raise_exception:
+		raise type(err), err, sys.exc_info()[2]
 
 
 def show_about_qshot(parent):
