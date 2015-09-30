@@ -1584,7 +1584,7 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), default='')
 	projectname     = sq.Column(sq.String(256), default='')
-	code            = sq.Column(sq.Unicode(256), default='')
+	code            = sq.Column(sq.Unicode(256), default=u'')
 	restored        = sq.Column(sq.Boolean, default=False)
 	entity_id       = sq.Column(sq.Integer, nullable=True)
 	data            = sq.Column(sq.PickleType, nullable=True)
