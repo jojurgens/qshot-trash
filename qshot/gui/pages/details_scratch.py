@@ -72,7 +72,10 @@ def _after_grid_selection_changed(self, view, rows):
 
 		# set-entity is called in other ways too, but we need this for the gridCombo
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
-		self.tab_details.set_entity(rows[0].sourcedata)
+		if len(rows)>1:
+			self.tab_details.disable()
+		else:
+			self.tab_details.set_entity(rows[0].sourcedata)
 
 		# 3i93jd QuickScrub
 		self._after_grid_selection_changed_DATA(view, rows,
@@ -80,9 +83,9 @@ def _after_grid_selection_changed(self, view, rows):
 
 
 def setValue_assetBoxes(self, assets):
-	if self.DADDY.projectname == 'odd':
-		setValue_assetBoxes_ODD(self, assets)
-		return
+##	if self.DADDY.projectname == 'odd':
+##		setValue_assetBoxes_ODD(self, assets)
+##		return
 	try:
 		LOG(','.join([x['code'] for x in assets]))
 	except:
@@ -91,18 +94,28 @@ def setValue_assetBoxes(self, assets):
 	assets_by_type = {'char':[], 'prop': [], 'set':[]}
 	for x in assets:
 		asstype = x['type'].lower()
+		# goddamn monkey cant name things right
 		if 'prop' in asstype:
 			asstype = 'prop'
+		elif asstype == 'sets':
+			asstype = 'set'
+		elif asstype in ('delete', 'removed'):
+			continue
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
 	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
-	if assets_by_type['set']:
-		qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+	if hasattr(self.gui, 'f_assets_set'):
+		self.gui.f_assets_set.setValue(assets_by_type['set'])
 	else:
-		qth.setValue2(self.gui.f_location, '')
+		if assets_by_type['set']:
+			qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
+		else:
+			qth.setValue2(self.gui.f_location, '')
 
-
+# Nice idea: but not gonna use it now - different asset boxes poer asset type,
+# using obujectName tag
+"""
 def setValue_assetBoxes_ODD(self, assets):
 	asset_types = set([x['type'].lower() for x in assets])
 	asset_types = dict((x,[]) for x in asset_types)
@@ -125,6 +138,7 @@ def setValue_assetBoxes_ODD(self, assets):
 	else:
 		for widget in asset_widgets.values():
 			widget.clear()
+<<<<<<< HEAD
 
 
 ##	assets_by_type = {'char':[], 'prop': [], 'set':[]}
@@ -142,6 +156,9 @@ def setValue_assetBoxes_ODD(self, assets):
 ##		qth.setValue2(self.gui.f_location, '')
 
 
+=======
+"""	
+>>>>>>> 2_3_3
 
 def load_shitbang(self, data):
 	LOG('')
@@ -177,13 +194,18 @@ def save_assets(self, widget, colname, value):
 
 	# Need to pass all assets to save function, so gather'em up
 	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
-	assets.append(self.gui.f_location.currentText())
+	if hasattr(self.gui, 'f_assets_set'):
+		assets.extend(self.gui.f_assets_set.tags())
+	else:
+		assets.append(self.gui.f_location.currentText())
 	assets = [x for x in assets if x]
+	
 
 	# if user entered a NEW name into the box, we need to create an asset of
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
+	              'assets_set': 'Sets',
 	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
@@ -232,7 +254,7 @@ def save(self, widget, colname, value):
 		LOG(colname)
 		self.setCursor(Qt.BusyCursor)
 
-		if colname in ('sm_puppet', 'sm_prop_anim', 'location'):# and value:
+		if colname in ('sm_puppet', 'sm_prop_anim', 'location', 'assets_set'):# and value:
 			save_assets(self, widget, colname, value)
 			self.setCursor(Qt.ArrowCursor)
 			LOG('save done')

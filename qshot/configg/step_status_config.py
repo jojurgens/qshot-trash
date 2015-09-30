@@ -114,7 +114,8 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
+             Asset = ['design', 'model', 'layout_ready', 
+                      'anim_ready', 'render_ready', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
@@ -197,10 +198,10 @@ CONFIG = _(
         
         hakkebakke = _(
             steps = _(
-                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
-                Asset = ('design', 'qvisten_build', 'pedri_build'),
-                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+                Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
+                Shot     = ('animatic', 'xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Asset    = ('design', 'qvisten_build', 'pedri_build'),
+                Cut      = ('light','render', CLEAN, 'comp', 'offline'),
                 ),
 
             status = _(

@@ -61,6 +61,8 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 			if self.config_page['projectname'] == 'solan2':
 				boxes.sm_offline = ('sm_offline', 'Solan Offline')
+		elif self.config_page['projectname']=='odd':
+			odd_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -1295,6 +1297,10 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			self.date_filter = settings['date']
 
 
+def odd_boxes(self, boxes):	
+	boxes.sm_misc = ('sm_misc', 'Shot Data')
+	#boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+	boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',

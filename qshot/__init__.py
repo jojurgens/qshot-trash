@@ -21,25 +21,22 @@ import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 
-import uuid as _uuid
-UUID = str(_uuid.uuid1())
+##import uuid as _uuid
+##UUID = str(_uuid.uuid1())
 SESSION_ID = None
 ROLLBAR = False
-ERROR_LOG = None # set by qshot/main.pyw
+##ERROR_LOG = None # set by qshot/main.pyw
+COMMAND_HISTORY = []
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME not in ('sm01','sm05','sm06','sm04','smunit11',
-                                'stasjon76','stasjon68'):
+# wifi:
+# 10.3.1
+# 10.4.1
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
-
-# wifi
-# 10.3.1
-# 10.4.1
 opd = _os.path.dirname
-#from qshot.api import *
 
 # ==============================================================================
 
@@ -199,6 +196,7 @@ def swallow(func):
 		return res
 	return wrapper
 
+
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
@@ -342,7 +340,7 @@ def get_environment(sys_path=True):
 	            uptime                = (_datetime.datetime.now() - STARTED).seconds,
 	            uptime_pretty         = time_ago(STARTED, suffix=''),
 	            qshot_version_details = version2,
-	            error_log             = ERROR_LOG,
+	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            pysideqt_version      = qshot.qt.__version__[0],
 	            qt_version            = qshot.qt.__version__[1],
