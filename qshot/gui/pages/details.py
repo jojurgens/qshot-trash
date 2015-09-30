@@ -135,6 +135,8 @@ class Details(QtGui.QWidget):
 			
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
+		if hasattr(self.gui, 'guiTrash'):
+			self.gui.guiTrash.hide()		
 
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
@@ -301,6 +303,10 @@ class Details(QtGui.QWidget):
 
 	def __load(): pass
 
+	def disable(self, state=True):
+		if state:
+			1
+		
 
 	def load(self, entity, force=False):
 		self.__debug('DetailsTab.load')

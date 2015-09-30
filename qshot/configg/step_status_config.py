@@ -198,10 +198,10 @@ CONFIG = _(
         
         hakkebakke = _(
             steps = _(
-                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
-                Asset = ('design', 'qvisten_build', 'pedri_build'),
-                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+                Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
+                Shot     = ('animatic', 'xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Asset    = ('design', 'qvisten_build', 'pedri_build'),
+                Cut      = ('light','render', CLEAN, 'comp', 'offline'),
                 ),
 
             status = _(

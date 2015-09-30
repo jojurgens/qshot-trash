@@ -72,7 +72,10 @@ def _after_grid_selection_changed(self, view, rows):
 
 		# set-entity is called in other ways too, but we need this for the gridCombo
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
-		self.tab_details.set_entity(rows[0].sourcedata)
+		if len(rows)>1:
+			self.tab_details.disable()
+		else:
+			self.tab_details.set_entity(rows[0].sourcedata)
 
 		# 3i93jd QuickScrub
 		self._after_grid_selection_changed_DATA(view, rows,
@@ -96,6 +99,8 @@ def setValue_assetBoxes(self, assets):
 			asstype = 'prop'
 		elif asstype == 'sets':
 			asstype = 'set'
+		elif asstype in ('delete', 'removed'):
+			continue
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))

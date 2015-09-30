@@ -158,20 +158,20 @@ def _batch_update_knutsen(projectname):
 		seqmov_dir = Path(path_template % seq.code)
 		if not seqmov_dir.exists():
 			continue
-		#movies = [m for m in seqmov_dir.walk('*.mov')]
+##		movies = [m for m in seqmov_dir.walk('*.mov')]
 		for mov in seqmov_dir.walk('*.mov'):
 			step = mov.parent.stem
 			if step not in ('layout','block','anim','sim','comp','render'):
-				#ORPHANS.append((seq.code, mov))
-				#continue
+##				ORPHANS.append((seq.code, mov))
+##				continue
 				step = None
 			shotname = mov.stem[:13]
 			shot = seqshots.get(shotname)
 			if shot:
-				#seqshots[shotname]['step_movs'].setdefault(step, [])
-				#seqshots[shotname]['step_movs'][step].append(mov)
+##				seqshots[shotname]['step_movs'].setdefault(step, [])
+##				seqshots[shotname]['step_movs'][step].append(mov)
 				if not step or not mov:
-					step
+##					step
 					continue
 				MOVIES.append([shot, step, mov])
 			else:
@@ -265,7 +265,7 @@ if __name__=='__main__':
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
-			#_batch_update_knutsen(projectname)
+			_batch_update_knutsen(projectname)
 			movs = Movie.query().filter(Movie._info==None,
 			                            or_(Movie.info_date==None,
 			                                Movie.info_date < Movie.file_date),
