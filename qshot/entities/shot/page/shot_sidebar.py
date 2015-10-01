@@ -925,11 +925,10 @@ class QuickFilterButton(QtGui.QPushButton):
 		self.setFocusPolicy(Qt.NoFocus)
 
 	def onClicked(self, *x):
-		if QtGui.QApplication.keyboardModifiers() in (Qt.AltModifier, Qt.ControlModifier):
-			print 'ALT KEY DOWN'
-			self.signal_toggle.emit(self.what)
-		else:
+		if QtGui.QApplication.keyboardModifiers() == Qt.ShiftModifier:
 			self.signal_clicked.emit()
+		else:
+			self.signal_toggle.emit(self.what)
 
 
 
@@ -974,28 +973,6 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 	        'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
 	        'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
 	    }
-
-
-	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
-		if toggle:
-			for k, butt in self.status_buttons.items():
-				butt.blockSignals(True)
-				butt.setChecked(k==what)
-				butt.blockSignals(False)
-			if processEvents:
-				QtGui.QApplication.processEvents()
-			self._on_status_buttons_clicked()
-			return
-
-		self.status = []
-		for k in self.status_buttons.keys():
-			if self.status_buttons[k].isChecked():
-				self.status.append(k)
-
-		self.clearDateFilters()
-
-		if not blockSignals:
-			self.onChanged()
 
 
 	def _build_labels(self):
@@ -1050,7 +1027,31 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 		return vertLayout
 
 
+	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
+		self.clearDateFilters()
+		if toggle:
+			for k, butt in self.status_buttons.items():
+				butt.blockSignals(True)
+				butt.setChecked(k==what)
+				butt.blockSignals(False)
+			if processEvents:
+				QtGui.QApplication.processEvents()
+			self._on_status_buttons_clicked()
+			return
+
+		self.status = []
+		for k in self.status_buttons.keys():
+			if self.status_buttons[k].isChecked():
+				self.status.append(k)
+
+
+		if not blockSignals:
+			self.onChanged()
+
+
 	def on_label_clicked(self, url):
+		self.clearStatusFilters()
+
 		if self.date_filter == url:
 			# disable filter when user clicks same label second time
 			url = None
