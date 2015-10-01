@@ -992,6 +992,11 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			if self.status_buttons[k].isChecked():
 				self.status.append(k)
 
+		self.clearDateFilters()
+
+		if not blockSignals:
+			self.onChanged()
+
 
 	def _build_labels(self):
 		vertLayout = QtGui.QVBoxLayout()
@@ -1076,17 +1081,25 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 
 
 	def clear_selection(self, blockSignals=False, clearDateFilters=True):
+		self.clearStatusFilters()
+		self.clearDateFilters()
+		if not blockSignals:
+			self.onChanged()
+
+	def clearStatusFilters(self, blockSignals=True):
+		self.status = []
 		for k, butt in self.status_buttons.items():
 			butt.blockSignals(True)
 			butt.setChecked(False)
 			butt.blockSignals(False)
-		self.status = []
+		if not blockSignals:
+			self.onChanged()		
 
-		if clearDateFilters:
-			self.date_filter = None
-			for l in self.labels.values():
-				l._currentColor = None
-				l.setText()
+	def clearDateFilters(self, blockSignals=True):
+		self.date_filter = None
+		for l in self.labels.values():
+			l._currentColor = None
+			l.setText()
 
 		if not blockSignals:
 			self.onChanged()

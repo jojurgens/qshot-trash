@@ -19,10 +19,6 @@ def startup():
 		# oh what the fuck, this no good with new folder strucvture
 		if qscripts_dir != 'C:\\':
 			sys.path.insert(1, qscripts_dir)
-	#print '-'*80
-	#print '\n'.join(sys.path)
-	#print '-'*80
-	#sys
 
 
 if __name__=='__main__':

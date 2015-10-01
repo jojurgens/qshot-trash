@@ -714,13 +714,13 @@ def setup_restart_button(window):
 	                                             pyw='qshot-dev' not in __file__))
 	return button
 
-def setup_reload_button(pyfile):
+def setup_reload_button():
 	button = QtGui.QPushButton()
 	button.setIcon(qicons.actions.refresh.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
-	button.setToolTip('Restart')
-	button.setStatusTip('Restart')
+	button.setToolTip('Reload Python scripts')
+	button.setStatusTip('Reload Python scripts')
 	def command(*x):
 		import qshot.lib.refresh
 		qshot.lib.refresh.refresh(None)
