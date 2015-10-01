@@ -166,8 +166,8 @@ class SideBar(sidebar.SideBar):
 		return any([box.has_filters() for box in self.boxes.values()])
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 ##		ID = filters['uid'] # this should be defined elsewhere, just ONE place
@@ -348,7 +348,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		return entries
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
 		if entries:
 			filters = {
@@ -722,7 +722,7 @@ class Box_SmVfx(sidebar_box2.Box):
 
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		comparision = self.comparision()
 ##		match_how = 'all'
 ##		if self.gui.rb_match_any.isChecked():
@@ -1065,7 +1065,7 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 		self.signal_box_changed_2015.emit(object)
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		filters = []
 		if self.date_filter:
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])

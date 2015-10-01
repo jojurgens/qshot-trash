@@ -134,7 +134,7 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 
-	def get_filters(self, called_from='?', newStyleBitch=False):
+	def get_filters(self, caller='?', newStyleBitch=False):
 		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
 		# if Solan QuickFilters are being used
 		self.__debug('')
@@ -192,7 +192,7 @@ class TaskFilters(QtGui.QWidget):
 	def has_filters(self):
 		return len(self.get_filters('has_filters'))>0
 
-	def get_values(self, called_from='?'):
+	def get_values(self, caller='?'):
 		return self.get_filters('get_values')
 
 	def getSettings(self):

@@ -19,10 +19,6 @@ class Page(shot_page.Page):
 	    }
 	}
 
-##	def _initial_load(self):
-##		self.load(_caller='Sequence._initial_load')
-##		self.config_page['auto_load'] = -1 # deprecate?
-
 
 
 if __name__=='__main__':

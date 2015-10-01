@@ -1,4 +1,6 @@
 __all__ = [ 'EntityPage' , 'LoadManager' , 'EntityPage_mainWidget' ]
+Q2 = True
+Q3 = False
 
 import sys, os, time, datetime
 import imp
@@ -89,8 +91,34 @@ class SignalSlotManager(object): # deprecate
 
 class LoadManager(object):
 	__log    = loggers.register_logger(_LOGNAME+'.LoadManager')
+	_loadlog = _loggers.LOADLOG
+	_loadlog2= _loggers.LOADLOG2
+	LOADS = {}
 	def __init__(self, page):
 		self.page = page
+
+	def load(self, filters=None, clear=True, force=False, inject=None,
+	         maintain_selection=True, caller='EntityPage'):
+		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.page.CONTROLLER.signal_load_called.emit(self, filters or {})
+
+		if hasattr(self, 'step'):
+			self.GRID.STEPSTEPSTEP = self.step
+		filters = filters or self.page.get_filters('load')
+
+		self.page.GRID.load(filters,
+		                    clear=clear,
+		                    force=force,
+		                    inject=inject,
+		                    caller=caller)
+		self.page.widget.setCursor(Qt.ArrowCursor)
+
+	megaLoad = load
+
+
+	def reloadGrid(self, *args, **kwargs):
+		self.page.GRID.reload(*args, **kwargs)
+
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		if isinstance(rows[0], list):
@@ -99,7 +127,8 @@ class LoadManager(object):
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows, LOAD_ID):
-		self.__log.debug('call load on subtabs')
+		self.__log.info('call load on subtabs')
+		self._loadlog('call load on subtabs')
 		if not rows:
 			self.page.sub_tabs.clear()
 			return
@@ -116,14 +145,19 @@ class LoadManager(object):
 		if CONFIG.debug['reload_notes']:
 			reload(note_sidepanel_scratch)#
 
-		self.__log.debug('call load on NotePanel')
+		self.__log.info('call load on NotePanel')
+		self._loadlog('call load on NotePanel')
 		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
 	                                            self.page.page_type,
 	                                            sourcedata)
 	def loadCutInfo(self, sourcedata):
+		self.__log.info('loadCutInfo')
+		self._loadlog('loadCutInfo')
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
 
 	def loadMoviePanel(self, sourcedata):
+		self.__log.info('loadMoviePanel')
+		self._loadlog('loadMoviePanel')
 		self.page.movie_view.load(sourcedata)# 2.37 load refactor
 
 
@@ -175,6 +209,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._parentPage = parentPage
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
+		self.pageType = self.__class__.page_type
 
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			if project:
@@ -306,9 +341,30 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				    self.config_page['page_type'] in config2.grids[k]
 
 
-	# def _get_module(self, projectname, what):
 
-	# def _build_pagelayout(self):
+	def objectName(self):
+		return self._NAME
+
+
+	def allThemPanels(self):
+		panels = {}
+		if self.notePanel():
+			panels['Note'] = self.notePanel()
+		if self.sidebar:
+			panels['sideBar'] = self.sidebar
+		if self.GUI.sidePanel:
+			panels['sideBar_right_tabWidget'] = self.GUI.sidePanel.tabs
+			panels.update(self.GUI.sidePanel.tabs)
+##			if self.GUI.sidePanel.m:
+##				panels['Movie'] = self.panels['movieView']
+##		if hasattr(self, 'cutInfoPanel'):
+##			panels['cutInfo'] = self.panels['cutInfo']
+		if self.GUI.sub_tabs:
+			panels['subTabs'] = self.GUI.sub_tabs
+			panels.update(self.GUI.sub_tabs.tabs)
+		if self.GUI.tab_details:
+			panels['tab_details'] = self.GUI.tab_details
+
 
 	def _hacky_sidebar_right_tabs(self, pg):
 		"""Make NoteWidget tearoffable"""
@@ -341,14 +397,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		return layout, TAB
 
-	# def build(self):
-
-
-	# def _build_sidebar_details_form(self):
-
-
-	# def _build_details_tab(self):
-
+	def __signal(): pass
 
 	def _on_switch_tabs(self, tabnum):
 		self.__log.debug('')
@@ -368,21 +417,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if hasattr(self, 'tab_details') and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.reloadGrid(_caller='_on_switch_tabs')
+					self.reloadGrid(caller='_on_switch_tabs')
 					self.tab_details.DIRTY = False
-
-
-	# def _build_note_panel(self):
-
-
-	# def _set_toolbar(self):#, width=None, height=None):
-
-
-	# def _add_view(self):
-
-
-	# def _after_build(self): # signal?
-
 
 	def _init_slots_after_build(self):
 		self.__log.debug('')
@@ -391,32 +427,23 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				self.__log.debug(self.SIGNALS.connect(
-				    view, 'showingContextMenu', self, '_on_show_contextmenu'))
+				view.showingContextMenu.connect(
+				    lambda *x: self._on_show_contextmenu(*x))
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
-					self.__log.debug(self.SIGNALS.connect(
-					    view, 'showingTaskMenu', self, '_on_show_taskmenu'))
+					view.showingTaskMenu.connect(
+				    lambda *x: self._on_show_taskmenu(*x))
 
-			self.__log.debug(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
-
-			self.__log.debug(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
-
-			def emit_data_loaded(x):
-				self.__log.debug('EntityPage emit data_loaded')
-				self.widget.signal_data_loaded.emit(x)
-			self.CONTROLLER.signal_dataLoaded.connect(emit_data_loaded)
-
+			self.CONTROLLER.signal_dataLoaded.connect(
+			    lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
 			if CONFIG.EMIT_DATA:
 				self.CONTROLLER.signal_selectionChanged_DATA.connect(
-				    self._on_grid_selection_changed_DATA)
+				    lambda *x: self._on_grid_selection_changed_DATA(*x))
 				self.CONTROLLER.signal_selectionChanged_DATA.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_DATA.emit(self, *x))
 				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
@@ -456,10 +483,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
-		def _on_data_loaded(*x):
-			self.__log.debug('EntityPage > call self.GRID._on_data_loaded')
-			self.GRID._on_data_loaded(*x)
-		self.widget.data_loaded.connect(_on_data_loaded) # when is this used?
+		def _afterLoad(*x):
+			raise Exception('yeah okay')
+			self.__log.debug('EntityPage > call self.GRID._afterLoad')
+			self.GRID._afterLoad(*x)
+		self.widget.data_loaded.connect(_afterLoad) # when is this used?
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()
@@ -512,33 +540,34 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         maintain_selection=True, _caller='EntityPage'):
-		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		self.CONTROLLER.signal_load_called.emit(self, filters or {})
+	         maintain_selection=True, caller='EntityPage'):
+		args = locals(); del(args['self'])
+		self._loadManager.load()
 
-		if hasattr(self, 'step'):
-			self.GRID.STEPSTEPSTEP = self.step
-		filters = filters or self.get_filters('load')
-
-		self.GRID.load(filters,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               _caller=_caller)
-		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
 		self.GRID.reload(*args, **kwargs)
 
+	def reloadPanel(self, pageType, force=False):
+		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
+		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
-	@qshot.swallow
-	def set_url(self, filters):
-		cnf_page = self.config_page
-		if not cnf_page['is_subtab']:
-			self.config_global['mainwindow_instance'].set_url(
-			    projectname = cnf_page['projectname'],
-			    page_type = cnf_page['page_type'],
-			    filters = filters)
+	@property
+	def ENTITY_LIST2(self):
+		return self.GRID.ENTITY_LIST2
+
+	def length(self, entity_list=None):
+		if Q2:
+			return len(self.GRID.ENTITY_LIST2)
+		else:
+			entity_list = entity_list or self.ENTITY_LIST2
+			if isinstance(entity_list, list):
+				return len(entity_list)
+			else:
+				return len(entity_list._raw) # query iter
+
+
+
 
 	def _onDataLoaded(self, sourceData):
 		# TODO: DONT RECEIVE SOURCEDATA?
@@ -573,22 +602,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.sub_tabs.clear()
 
 
-	def get_filters(self, called_from='?'):
+	def getPageFilters(self, caller='?'):
 		self.__log.debug('')
-		called_from += '/EntityPage.get_filters'
+		caller += '/EntityPage.get_filters'
 		if self.sidebar:
-			return self.sidebar.get_filters(called_from)
+			return self.sidebar.get_filters(caller)
 		elif hasattr(self.toolBar, 'get_filters'):
-			return self.toolBar.get_filters(called_from)
-
-
-	@property
-	def ENTITY_LIST2(self):
-		#try:
-		return self.GRID.ENTITY_LIST2
-##		except:
-##			print '-'*80
-##			print 'enity_list FAIL', self, self
+			return self.toolBar.get_filters(caller)
+	get_filters = getPageFilters
 
 	def get_url_data(self, items=None):
 		return {
@@ -618,17 +639,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		print message
 
 		if emit:
-			self.__log.debug("SIGNAL: Page.get_sequences > emit got_sequences([%s])" \
-			              % len(self.sequences))
+			self.__log.debug("Page.get_sequences > emit got_sequences([%s])" \
+			                 % len(self.sequences))
 			self.widget.signal_got_sequence_list.emit(self.sequences)
 
 		return self.sequences
 
 
 	def get_info(self):
-		if not hasattr(self, 'GRID') or not self.GRID.ENTITY_LIST2:
+		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''
-		count_all = len(self.GRID.ENTITY_LIST2)
+		count_all = self.length()
 		items = self.get_selected_entities()
 		count_selected = len(items)
 
@@ -661,10 +682,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		tasks = api_task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 
-		if CONFIG.INJECT:
+		if tasks:
+			# inject changed task data
 			self.GRID.inject_task(tasks, step, key, value)
-		else:
-			self.reloadGrid('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -733,18 +753,42 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				indexes.append(index)
 		view.selectRows(indexes)
 
+	def selectRows(self, entities, scrollTo=True):
+		"""3.0 only - not tested with 2.5"""
+		ids, codes = [],[]
+		if isinstance(entities[0], (int,long)):
+			ids = map(int, entities)
+		elif isinstance(entities[0], basestring):
+			codes = entities
+		else:
+			ids = [e['id'] for e in entities]
 
-	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
+		self.__log.debug('selectRows: %s'%ids)
+		indexes = []
+		view = self.view()
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			if ids:
+				id = item.get('id')['value']
+				if id in ids:
+					indexes.append(index)
+			else:
+				code = item.get('code')['value']
+				if code in codes:
+					indexes.append(index)
+
+		view.selectRows(indexes)
+	def get_selected_entities(self, quiet=True): # refactored version, ugly one in Page
 		self.__log.debug('')
+		#tm = ttm()
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
 			err = CONFIG.UserError('No %ss loaded' % self.page_type.lower())
 			self.show_error(err)
-			if 'qshot-dev' in __file__:
-				raise err # dangerous to raise this
-			else:
-				print err
+			return []
 
 		rows = self.view2().getSelected() # something selected signal
 		return [row.sourcedata for row in rows]
@@ -785,6 +829,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def on_double_clicked(self, view, index):
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
+		if not index.isValid():
+			return # may be invalid if page has reloaded in the meantime
 		if index.internalPointer().isGroupingRow:
 			# if isCollapsed lalalal, oh and move this to grid
 			view.collapse(index)
@@ -804,8 +850,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		return True
 
 
-	def _on_sidebar_filters_changed(self):
-		self.__log.debug('')
+	def _on_sidebar_filters_changed(self, caller=''):
+		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
+		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
+		              % (self.page_type, caller))
+		caller += '/_on_sidebar_filters_changed'
+
+		#caller += 'shot.Page._on_sidebar_filters_changed > '
+		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
+		# reset this, in case something goes wrong.
+		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
+
 		if self.page_type in ('Take','Version','Movie')\
 		   and not self.sidebar.has_filters():
 			# suddenly got this bug 2015-02-03
@@ -823,11 +878,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				# Shot Task Version NO.
 				# Asset yes
 				self.__log.critical('no filters - show everything')
-				self.load(filters=None, _caller='_on_sidebar_filters_changed')
+				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self.views().clear()
 		else:
-			self.load(filters=filters, _caller='_on_sidebar_filters_changed')
+			self._loadManager.megaLoad(filters=filters,
+			                           caller=caller)
 
 
 	def _on_show_contextmenu(self, menu):
@@ -872,18 +928,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self._mixin__on_show_contextmenu(menu)
 
 
-	def _on_view_changed(self):
-		self.__log.debug('')
-		if CONFIG.BETA_DELAYED_BUILD:
-			self.__log.debug('delayed build')
-			if self.page_type=='Shot' and not self.sidebar.BUILT:
-				QtGui.QApplication.processEvents()
-				self.sidebar.build_widgets()
-		return
-
-
-	def _on_grid_selection_changed_DATA(self, view, rows):
+	def _on_grid_selection_changed_DATA(self, view, items):
+		"""Called when Controller.signal_selectionChanged_DATA is emitted.
+		Loads the DetailsTab if required, The same signal is picked up by
+		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
+
 		if self.details and self.details.isVisible():
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
@@ -911,10 +961,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug('_after_grid_selection_changed_DATA start')
 		SCRATCH._after_grid_selection_changed_DATA(self, view, rows,
 		                                           thisSuckerIsCalledByDetailsTab)
-
-
-
-
 
 
 	def _on_received_drop(self, view, cell, dropped):
@@ -953,14 +999,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.reloadGrid(_caller='_on_received_drop')
+				self.reloadGrid('_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.reloadGrid(_caller='_on_received_drop')
+				self.reloadGrid('_on_received_drop')
 				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
@@ -975,7 +1021,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 				                                           sourcedata['code']), 3000)
-				self.reloadGrid(_caller='_on_received_drop')
+				self.reloadGrid('_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -991,13 +1037,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
-		self.reloadGrid(_caller='_on_received_drop')
+		self.reloadGrid('_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists below as well
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E', 'Ctrl+K')\
-		   and self.note_widget:
-			self.note_widget._on_hotkey_pressed(hotkey)
+		   and self.notePanel():
+			self.notePanel()._on_hotkey_pressed(hotkey)
 
 
 
@@ -1023,12 +1069,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def _on_deselected(self):
-		'''Called by StackedLayout.set_page > on_page_selected'''
+		'''Called by StackedLayout.setPage > on_page_selected'''
 		pass
 
 
 	def _after_page_selected(self, previous_page, **kwargs):
-		'''Called by Main.set_page. Page has already been switched when we get
+		'''Called by Main.setPage. Page has already been switched when we get
 		here.
 
 		Automatic loading of data when showing a page for the first time is
@@ -1047,17 +1093,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			tm = ttm()
 			self.build()
 
-			loggers.time_build(tm, '%s %s' % (self.projectname,
-			                                  self.config_page['page_type']))
+			_loggers.timing('Build', '%s %s' % (self.projectname,
+			                                    self.config_page['page_type']), tm)
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
 			self.__log.debug('syncing Shot/Take page; set toolbar stuff')
-			self.toolBar.clear(blockSignals=True)
-			self.toolBar.custom.setChecked(True)
-			self.toolBar.custom.show()
-			qth.setValue(self.toolBar.custom, True, True)
-			qth.setValue(self.toolBar.shotnames, ','.join(kwargs['names']), True)
+			self.GUI.toolBar.clear(blockSignals=True)
+			self.GUI.toolBar.custom.setChecked(True)
+			self.GUI.toolBar.custom.show()
+			qth.setValue(self.GUI.toolBar.custom, True, True)
+			qth.setValue(self.GUI.toolBar.shotnames, ','.join(kwargs['names']), True)
 
 			# unset seqname - maybe we could have synced that, but keep it simple
 			# TODO: seriously, is seqname actually used anywhere?
@@ -1078,7 +1124,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			QtGui.QApplication.processEvents()
 			print 'force widget position hack', round(ttm()-tm, 3)
 
-			self._initial_load()
+			self._initialLoad()
 			if CONFIG.debug['print_build_timing']:
 				print 'initial load done'
 
@@ -1088,34 +1134,35 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.widget.signal_command.emit('page_selected', {})
 		self._initial_load_done = True
 
-	def _initial_load_ok(self, **kwargs):
-		if kwargs.get('cancel_initial_load'):
-			return False
-		if self._initial_load_done:
-			return False
-		try:
-			window = self.widget.parent().parent().parent()
-			if not window._shown:
+	if Q2:
+		def _initial_load_ok(self, **kwargs):
+			if kwargs.get('cancel_initial_load'):
 				return False
-		except:
-			print '_initial_load: window._shown failed'
-		return True
+			if self._initial_load_done:
+				return False
+			try:
+				window = self.widget.parent().parent().parent()
+				if not window._shown:
+					return False
+			except:
+				print '_initialLoad: window._shown failed'
+			return True
 
 
-	def _initial_load(self):
+	def _initialLoad(self):
 		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
 		(signal_window_shown signal)"""
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
-			          _caller='_initial_load()')
+			          caller='_initialLoad()')
 
 		if self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True \
 		   or (self.config_page.get('auto_load_if_filters') is True\
 		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_initial_load()')
+			self.load(None, caller='_initialLoad()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
@@ -1127,6 +1174,34 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug('call controller.views.setLayout')
 			self.CONTROLLER.views.setLayout(which)
 
+	if Q3:
+		def _setCustomTabOrder(self):
+			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+			   and self.page_type == 'Shot':
+				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+				                        self.sidebar.boxes['seqlist'].content)
+				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+				                        self.GRID.view())
+				subTabWhat = self.sub_tabs.mainShitWidget()
+				if subTabWhat:
+					kuk = self.GRID.view()
+					fitte = self.sub_tabs.mainShitWidget()
+					self.widget.setTabOrder(self.GRID.view(),
+					                        self.sub_tabs.mainShitWidget())
+
+		def focused(self):
+			mainShit = self.sub_tabs.mainShitWidget()
+			if mainShit and mainShit.hasFocus():
+				return mainShit
+			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+				return self.sidebar.SEARCH_FIELD_UGLY_HACK
+			elif self.GRID.view().hasFocus():
+				return self.GRID.view()
+			else:
+				mainShit = self.sub_tabs.mainShitWidget()
+				if mainShit and mainShit.hasFocus():
+					return self.sub_tabs.mainShitWidget()
 
 	def _set_thumbnail_size(self, value):
 		self.__log.debug('')
@@ -1213,10 +1288,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if not hasattr(self, 'sidebar'):
 			return
 		bar = self.sidebar
-		if hasattr(self, 'note_widget') \
+		if self.notePanel() \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
 			# todo: ensure note_widget is visible when pressing Control-N
-			self.note_widget._on_hotkey_pressed(hotkey)
+			self.notePanel()._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
 			if self.custom_filter():
 				bar.clear_custom_search()
@@ -1443,8 +1518,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def cmd_create(self):
 		def after_save(records):
-			ids = [r.id for r in records]
-			self.reloadGrid(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			ids = [r['id'] for r in records]
+			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
+			                force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
@@ -1452,66 +1528,4 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')
-		self.page_layout.search_lineedit_UGLY.setFocus()
-
-
-from qshot.qt.widgets.tearoffWidget import TearoffWidget
-
-# DEPRECATE
-class SolanAnimaticTab(QtGui.QWidget):
-	def __init__(self, parent, parent_page, other_project):
-		super(SolanAnimaticTab, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.page = None
-		self.parent_page = parent_page
-		self.other_project = other_project
-		layout = QtGui.QVBoxLayout(self)
-		self.setLayout(layout)
-		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
-		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(0,0,0,0)
-		lay.setContentsMargins(0,0,0,0)
-
-		layout.addWidget(self.tearoff_widget)
-
-	def showEvent(self, event):
-		super(SolanAnimaticTab, self).showEvent(event)
-		if not self.page:
-			args = {
-			    'app_id': self.parent_page._app_id,
-			    'project': self.other_project,
-			    'projectname': self.other_project['code'],
-			    'config_page': {'is_subPage_solan_hack': True},
-			    'config_global': self.parent_page.config_global}
-			self.page = self.parent_page.__class__(None, **args)
-			self.page.build()
-			self.page.tab_details._JUNIOR_SOLAN_HACK = True
-			for name in ('_splitter_center__bottom_frame', '_widget_right'):
-				self.page.page_layout[name].hide()
-			self.page.sidebar.hide()
-			self.page.page_layout.sidebar_widget.hide()
-			self.tearoff_widget.layout().addWidget(self.page.widget)
-
-			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
-##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
-
-		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
-		if seqs:
-			filters = {'sequences': seqs}
-			self.page.load(filters)
-		else:
-			self.page.clear()
-
-	def load_shitbang(self, data):
-		import qshot.gui.pages.details_scratch as details_scratch
-		details_scratch.load_shitbang(self, data)
-
-
-##			def sync_selection(self, view, indexes):
-##				import qshot.gui.pages.entity_page_scratch as scratch
-##				relo ad(s cratch)
-##				scratch.sync_selection(self, view, indexes)
-# dd678faae9ac167bc83abf78e5cb2f3f0688d3a3
+		self.GUI.page_layout.search_lineedit_UGLY.setFocus()

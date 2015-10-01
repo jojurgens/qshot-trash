@@ -78,13 +78,13 @@ class Page(shot_page.Page):
 		reload(kuk)
 		filtered = kuk.filterData(self, **filters)
 		if filtered is not False:
-			self.GRID._on_data_loaded(filtered,
+			self.GRID._afterLoad(filtered,
 						              caller='filterData',
 						              emit_selection_changed=False)
 
-	def load(self, filters=None, _caller=''):
+	def load(self, filters=None, caller=''):
 		data = load_edl.load('x', None, load_tasks=True)
-		self.GRID._on_data_loaded(data,
+		self.GRID._afterLoad(data,
 				                  caller='CutPage.load',
 				                  emit_selection_changed=False)
 		self._orig_data = self.ENTITY_LIST2

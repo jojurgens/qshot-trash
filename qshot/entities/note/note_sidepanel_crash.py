@@ -368,7 +368,7 @@ class NoteWidget(QtGui.QWidget):
 		sidepanel_scratch.PANEL_open_note(self)
 
 
-	def reload(self, current_note_id=None, caller_=''):
+	def reload(self, current_note_id=None, caller=''):
 		if RELOAD:reload(sidepanel_scratch)
 		sidepanel_scratch.reload_all(self, current_note_id)
 
@@ -424,8 +424,8 @@ class NoteWidget(QtGui.QWidget):
 			on_off = False
 		self.show_closed_notes_checkBox.setVisible(on_off)
 
-	def _on_reply_saved(self, note_id, reply_id, caller_=''):
-		self.reload(note_id, caller_='signal_reply_saved')
+	def _on_reply_saved(self, note_id, reply_id, caller=''):
+		self.reload(note_id, caller='signal_reply_saved')
 ##		self._after_parent_grid_selection_changed()
 
 	if CONFIG.SET_FOCUS_NOTE_GRID:

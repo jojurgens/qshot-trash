@@ -74,6 +74,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			self.PIXMAP(status_icon)
 		else:
 			self.pixmap = None
+	setCellData = set_data
 
 		#self.set_tooltip(task) # no, lazy
 

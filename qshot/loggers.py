@@ -1,18 +1,63 @@
+"""Set up logging for Qshot. By default, evey log statement is sent over
+TCP/IP, to be displayed in the LogWindow gui."""
+
 import time, sys, os
-#import qshot.config
 import qshot.config as CONFIG
 
-LOGGING = 'qshot-dev' in __file__
+# Enable/disable logging throught the building, regardless of log level. If
+# False, all logging calls are swallowed. This reduces the number of function
+# calls, since every logging call entails X number of function calls.
+
+# TODO 2015-06-11: Refactor this so that we just use loglevel?
+LOGGING = False
+
+# if LOGGING is False, we normally just use a placeholder lambda for the
+# different loggers. This saves us a function call or two for each log call.
+# If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
+# can start actual logging while a process is running
+ALWAYS_CREATE_LOGGERS = False
+
 LOCALS = False
 LOG_TO_STDOUT = False
-LOGLEVEL = 1
+LOGLEVEL = 9 # logger.DEBUG
 LOADLOG = lambda *x: x
 LOADLOG2 = lambda *x: x
 _timelog = lambda *x: x
 _startup = lambda *x: x
 
+##logging.CRITICAL: 50
+##logging.ERROR: 40
+##logging.WARNING: 30
+##logging.INFO: 20
+##logging.DEBUG: 10
+CUSTOM_LEVELS = {'debugv': 9,
+                 'nag': 8,
+                 'insane': 1}
 
-TIMING_BUILD = []
+TIMING = {
+    'startup': [],
+    'build': [],
+    'query': [],
+    'load': {},
+    'FilmStripCell': {
+        'count': 0,
+        'calls': 0,
+        'all': 0,
+        'extract': 0,
+        'print': False
+    },
+    'qgrid.data': {
+        'rowdata.copy': 0,
+        'init Cell': 0,
+        'row total': 0
+    },
+    'menu': {
+	    'init': 0,
+	    'build': 0,
+	    'calls': 0
+	}
+}
+
 TIMING_QUERY = []
 TIMING_LOAD = []
 
@@ -81,11 +126,15 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 		return time.time(), time_load, message
 	else:
 		return time.time(), 0, message
+
 DEFAULT = False
 THREADS = True
 
 annoying_logging = {
+    'Sidebar': True,
+    'Sidebar-LogALot': True,
     'qgrid': False,
+    'sidebar': False,
     'Accordion.mouseMove': False,
     'view_mouseMoveEvent': DEFAULT,
     'View.getSelected': DEFAULT,
@@ -121,8 +170,15 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	Low-level logging routine which creates a LogRecord and then calls
 	all the handlers of this logger to handle the record.
 	"""
+	if not LOGGING:
+		return
 	#if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 	#	return
+	if self.name=='startup':
+		if msg.endswith(' 0.0'):
+			return
+		TIMING['startup'].append(msg)
+
 	import logging, logging.handlers
 	if INCLUDE:
 		if not any([x in self.name for x in EXCLUDE]):
@@ -130,6 +186,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	if any([x in self.name for x in EXCLUDE]):
 		return
 
+# test if we need this:
 	if logging._srcfile:
 		#IronPython doesn't track Python frames, so findCaller throws an
 		#exception. We trap it here so that IronPython can use logging.
@@ -146,7 +203,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 
 	locals_ = sys._getframe(2).f_locals
 	if 'self' in locals_:
-		frame_locals = loc(locals_)
+		#frame_locals = loc(locals_)
 		#if frame_locals == '{}':
 		#	frame_locals = ''
 		func = '%s.%s' % (locals_['self'].__class__.__name__, func)
@@ -166,6 +223,9 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 			# incompatibility with other loggers
 			return
 	self.handle(record)
+	return 123
+
+
 
 class FakeLogger(object):
 	def debug(self, x):
@@ -176,25 +236,39 @@ class FakeLogger(object):
 	def warn(self, x): pass
 _fake_logger = FakeLogger()
 
+##_LOGGER_COUNT = 0
+##	global _LOGGER_COUNT
+##	_LOGGER_COUNT += 1
+##	print 'register_logger',_LOGGER_COUNT,name
 def register_logger(name):
-	if LOGGING:
+	import logging
+	if LOGGING or ALWAYS_CREATE_LOGGERS:
 		return logging.getLogger(name)
 	else:
 		return _fake_logger
 
 # ------------------------------------------------------------------------------
-if LOGGING:
-	import logging, logging.handlers
-	logging.Logger._log = Logger__log
-	rootLogger = logging.getLogger('')
 
-def start(log_to_stdout=LOG_TO_STDOUT):
+def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
-	global LOGGING
-	LOGGING = True
+	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
 
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
+	sideBarLog = register_logger('SideBar')
+	sideBarLog2 = register_logger('SideBar')
+
+	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
+	def debugv(self, message, *args, **kws):
+		# Yes, logger takes its '*args' as 'args'.
+		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
+			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
+	logging.Logger.debugv = debugv
+
+	LOADLOG = register_logger('loading').warn
+	LOADLOG2 = register_logger('loading').info
+	_timelog = register_logger('timer').info
+	_startup = register_logger('startup').info
 
 	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:
@@ -254,5 +328,22 @@ def get_logname(path):
 	return 'qshot.'+path.replace('/','.')
 
 
-if LOGGING:
-	start()
+
+def _make_sidebar_loggers(name):
+	NAG     = annoying_logging['Sidebar']
+	LOGALOT = annoying_logging['Sidebar-LogALot']
+	logger = register_logger(name)
+	return (logger.info,
+	        logger.debug,
+	        logger.debug if NAG else lambda *x: x,
+	        logger.critical if LOGALOT else lambda *x: x)
+
+if LOGGING or ALWAYS_CREATE_LOGGERS:
+	setup()
+
+##if __name__=='__main__':
+##	logger = register_logger('debug')
+##	logger.debug('hello')
+##	logger.debugv('debugv1 a')
+##	rootLogger.setLevel(1)
+##	logger.debugv('debugv1 b')

@@ -107,12 +107,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
-			self.GRID.reload(_caller=caller, force_load=ids,
+			self.GRID.reload(caller=caller, force_load=ids,
 			                 emit_selection_changed=True)
 
 		#def request_reload(ids, caller):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
-		#	self.GRID.load(_caller=caller)
+		#	self.GRID.load(caller=caller)
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
 		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True

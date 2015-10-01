@@ -10,6 +10,7 @@ import qshot.config_tasks as cnf_tasks
 
 
 class SideBar(shot_sidebar.SideBar):
+	page_type = 'Version'
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
@@ -92,8 +93,8 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['tasks'].setTitle('Shot Tasks')
 
 
-	def get_filters(self, called_from='?'):
-		filters = super(SideBar, self).get_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = super(SideBar, self).get_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 

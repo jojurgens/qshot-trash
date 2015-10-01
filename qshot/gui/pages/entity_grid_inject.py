@@ -28,7 +28,7 @@ class GridInject(object):
 		self.__debug('INJECT_NEW_PROJECT_LALALA; %i rows' % len(new))
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True,
+		self._afterLoad(new, inject=True,
 		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
 		self._emit_layoutChanged()
 
@@ -236,12 +236,6 @@ class GridInject(object):
 			cell    = row.get(key)
 			ent[key]= data.get(ID)
 
-			if row.values()[0]._rowSourceData is not ent:
-				print 'data mismatch 3930' # breakpoint 2015-08-21
-
-			if load_id and load_id != self.LOAD_ID:
-				print 'load_id mismatch 3930'
-
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
 				version = data.get(ID, [])
@@ -265,7 +259,7 @@ class GridInject(object):
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
-						taskcell.set_data(task)
+						taskcell.setCellData(task)
 			else:
 				cell.inject(value, self.model(), highlight)
 

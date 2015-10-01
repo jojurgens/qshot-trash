@@ -50,10 +50,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         force=False,
 	         inject=None,
 		     maintain_selection=True,
-	         _caller='Assetfile-page',
+	         caller='Assetfile-page',
 	         step='',
 	         LOAD_ID = 'not implemented'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
@@ -79,7 +79,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		               clear=clear,
 		               force=force,
 		               inject=inject,
-		               _caller=_caller)
+		               caller=caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 		if entities:
@@ -112,12 +112,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load(self.current_entities,
-		                      _caller='toolbar.signal_assetfile_filters_changed'))
+		                      caller='toolbar.signal_assetfile_filters_changed'))
 		return toolbar
 
 
-	def get_filters(self, called_from='?'):
-		#x = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		#x = self.get_standard_filters(caller)
 		#if x['custom_search_filter']:
 		#	return x
 		return self.toolBar.get_filters()

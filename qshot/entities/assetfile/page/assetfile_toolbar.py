@@ -199,7 +199,7 @@ class ToolBar(tb3.ToolBar):
 		return combo
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		type = self.filter_type.get_value()
 		status = self.status_combo.get_value()
 		if type:

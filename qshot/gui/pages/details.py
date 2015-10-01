@@ -128,11 +128,11 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
-		if self.projectname == 'odd':			
+		if self.projectname == 'odd':
 			import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
-			
+
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 		if hasattr(self.gui, 'guiTrash'):
@@ -376,7 +376,7 @@ class Details(QtGui.QWidget):
 				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
 			except:
 				entity = None
-		
+
 		self.setThumbnail(entity)
 		self.showThumbnail()
 		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
@@ -405,7 +405,7 @@ class Details(QtGui.QWidget):
 		caller += 'Details.reloadPanels >'
 		if reloadGrid and self.current_entity:
 			self.GRID.reload(select_rows=[self.current_entity['id']],
-			                 _caller=caller)
+			                 caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
@@ -439,7 +439,7 @@ class Details(QtGui.QWidget):
 
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
-		self.GRID._on_data_loaded(sourcedata)
+		self.GRID._afterLoad(sourcedata)
 		self.GRID.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
 		# scroll to row
@@ -975,7 +975,7 @@ class Form(_FormBase):
 		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
 		                            {'shot_record': self.DADDY.current_entity,
 		                             'hello': '2303je309',
-		                             'called_from': 'details.Form'})
+		                             'caller': 'details.Form'})
 
 	def __events(): pass
 
@@ -1114,7 +1114,7 @@ class Form(_FormBase):
 		                                     minimumWidth=200,
 		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  'Shot', 
+		                                  'Shot',
 		                                  minimumWidth=70,
 		                                  caller=caller)
 		if hasattr(self.gui, 'f_assets_set'):
@@ -1284,7 +1284,7 @@ class Form(_FormBase):
 
 		self.clear()
 		self.DADDY.current_entity = None
-		self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+		self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
 		self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
 			                                          emit_selection_changed=True)
 		current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \

@@ -91,8 +91,8 @@ class SideBar(shot_sidebar.SideBar):
 ##				lambda b=box: b.clear_selection(False))
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
@@ -172,7 +172,7 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 		weeks.append('666')
 		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
 		machines.append('Stasjon66')
-		            
+
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],

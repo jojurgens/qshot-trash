@@ -65,6 +65,9 @@ class FilterBoxOLD(QtGui.QFrame):
 		if not lazy:
 			self.build()
 
+		def saveBoxSettings(self):
+			print AttributeError(self.__class__.name__+" object has no attribute 'saveBoxSettings'")
+
 
 ##	def build(self):
 ##		#super(FilterBox, self).build()

@@ -176,11 +176,11 @@ def show_qtake__called_from_takepage(page, noisy=True):
 		page.HACKSHIT_EntityTabWidget_Page.widget.signal_command\
 		    .emit('show_qtake',
 		          {'shot_record': shot, 'load_take': take,
-		           'called_from': 'take_page', 'hello': '23349'})
+		           'caller': 'take_page', 'hello': '23349'})
 	else:
 		page.widget.signal_command.emit('show_qtake',
 			            {'shot_record': shot, 'load_take': take,
-			             'called_from': 'take_page', 'hello': '30eje0'})
+			             'caller': 'take_page', 'hello': '30eje0'})
 
 ##	# launch the gui
 ##	#gui = cr.CreateTakeGui(shot_record=shot, load_take = take)

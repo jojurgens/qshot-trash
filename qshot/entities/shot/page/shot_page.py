@@ -92,32 +92,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self)._init_slots_after_build()
 		if self.toolBar:
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
-
-
-##	def _initial_load(self):
-##		if self.page_type != 'Shot':
-##			# seq page etc, just call EntityPage._initial_load, which will then call Grid.load
-##			super(Page, self)._initial_load()
-##
-##		self.__debug('')
-##		self.load(_caller='_initial_load')
-##		box = self.sidebar.boxes['seqlist']
-##		seqs = box.get_sequences()
-##
-##		# @29393: This doesnt work with restoring previous filters if SeqList was
-##		# NOT selected last time and other filters were active.
-##		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
-##			if len(seqs) < 15:
-##				box.select_all(blockSignals=True)
-##				self.load(_caller='_auto_load')
-##			elif seqs:
-##				# this messes up in Take
-##				if self.page_type == 'Take':
-##					self
-##				if not hasattr(box.content, '_shit_has_been_selected_hack'):
-##					box.content.select_items([seqs[0]['code']])
-##				self.load(_caller='_auto_load')
-
 	#---------------------------------------------------------------------------
 
 	def __navigation():pass
@@ -242,7 +216,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():	
+		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
