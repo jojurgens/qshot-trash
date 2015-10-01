@@ -29,6 +29,7 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
+import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -63,7 +64,7 @@ class SideBar(sidebar.SideBar):
 			if self.config_page['projectname'] == 'solan2':
 				boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='odd':
-			odd_boxes(self, boxes) # easier merge to 3.0
+			scratch.odd_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -99,7 +100,7 @@ class SideBar(sidebar.SideBar):
 		if code == 'quickfilters':
 			box = Box_SmQuickFilters(self, 'solan2_quickfilters', self.config_page)
 ##			box.signal_change_task_status.connect(self._change_task_status)
-			box.signal_box_changed_2015.connect(self._change_task_status)
+			#box.signal_box_changed_2015.connect(self._change_task_status)
 
 		if code == 'seqlist':
 			import qshot.gui.pages.sidebar_seqlist as sb
@@ -157,67 +158,6 @@ class SideBar(sidebar.SideBar):
 		self.sidebar_filters_changed.emit()
 
 
-	def _change_task_status(self, status, blockSignals=False):
-		"""
-		Example
-		::
-
-		  {'clause_operator': 'is',
-		   'group_operator': 'all',
-		   'clauses': [{'enabled': True, 'operator': 'is', 'status': ['fin', 'omt'],        'step': 'shoot',     'user': None},
-					   {'enabled': True, 'operator': 'is', 'status': ['apr', 'fin', 'omt'], 'step': 'comp',      'user': None},
-					   {'enabled': True, 'operator': 'is', 'status': ['apr', 'fin', 'omt'], 'step': 'cleanup',   'user': None},
-					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'editorial', 'user': None},
-					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'vfx',       'user': None},
-					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'xsheet',    'user': None}]}
-		"""
-		self._debug2('')
-		clauses = dict((step,
-		                {'operator': 'is', 'status': [], 'step': step, 'user': None})
-		               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
-
-		status = self.boxes['quickfilters'].status
-		self.boxes['tasks'].clearSelection(blockSignals=True)
-##		if not blockSignals: # why the hell would we don that?
-		shoot_values, clean_values, comp_values = [],[],[]
-		if 'shoot_wtg' in status:
-			shoot_values.extend(['wtg','rdy'])
-		if 'shoot_ip' in status:
-			shoot_values.extend(['ip','hld'])
-		if 'shoot_fin' in status:
-			shoot_values.extend(['apr','fin'])
-##
-		if 'clean_ip' in status:
-			clean_values = ['ip','rdy',]
-		if 'comp_ip' in status:
-			comp_values = ['ip']
-##
-		if 'fin' in status:
-			shoot_values.extend(['omt','fin'])
-			clean_values.extend(['apr','omt','fin'])
-			comp_values.extend(['apr','omt','fin'])
-##
-
-		clauses = dict((step,
-		                {'operator': 'is', 'status': [], 'step': step, 'user': None})
-		               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
-		clauses['shoot']['status'] = shoot_values
-		clauses['cleanup']['status'] = clean_values
-		clauses['comp']['status'] = comp_values
-
-		settings =  {'clause_operator': 'is',
-		             'group_operator': 'all',
-		             'clauses': clauses.values()}
-		self.boxes['tasks'].content.applySettings(settings)
-		self._emit_filters_changed('_change_task_status')
-
-##			for step, values in [('shoot',shoot_values),
-##			                     ('cleanup',clean_values),  ('comp',comp_values)]:
-##				if values:
-##					self.boxes['tasks'].set_values(step, None, values)
-##			self._emit_filters_changed('_change_task_status')
-
-
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
 		"""Only used by task_status window"""
@@ -228,35 +168,6 @@ class SideBar(sidebar.SideBar):
 			self.boxes['tasks'].set_values(step, None, status)
 		if not blockSignals:
 			self._emit_filters_changed('_change_task_status2')
-
-
-##	def _on_clear_taskfilters(self, *x):
-##		self._debug2('')
-##		self.taskfilters.clear()
-##		self.sidebar_filters_changed.emit()
-
-
-	def fill_seqlist(self, sequences):
-		raise Exception('fill_seqlist')
-##		self._debug2('')
-##		if CONFIG.BETA_DELAYED_BUILD:
-##			if not self.boxes: # delayed load
-##				self.SEQUEN CES = seque nces
-##			else:
-##				self.bo xes['se qlist'].cont ent.fi l(sequences)
-##		else:
-##			self.bo xes['seqli st'].con tent.fi ll(sequences)
-##			if self.bo xes['se qlist'].has_fi lters():
-##				# ugly hacking to get accordion highlight to work
-##				# refactor needed
-##				self.accord ions['seql ist'].setShowC learButton(True, repaint=True)
-
-##	def add_comments_filter(self):
-##		self._debug2('')
-##		self.gui.field_comments_placeholder.hide()
-##		self.field_comments = sbwidgets.PlainTextEdit(self)
-##		self.field_comments.setFixedHeight(40)
-##		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
 
 
@@ -593,18 +504,11 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 		labelLayout = self._build_labels()
 		vert.addLayout(labelLayout)
 		vert.addItem(q.QSpacerItem(1, 5, q.QSizePolicy.Minimum,
-		                           q.QSizePolicy.Fixed))
+				                       q.QSizePolicy.Fixed))
 
 		firstRow = q.QHBoxLayout()
-
-		# Unit
-		unitLabel, unitCombo = self._biild_unit_combo()
-		firstRow.addWidget(unitLabel)
-		firstRow.addWidget(unitCombo)
-
-		vert.addLayout(firstRow)
-
 		secondRow = q.QHBoxLayout()
+		vert.addLayout(firstRow)
 		vert.addLayout(secondRow)
 
 		def statusFilterButton(layout, label, what, icon):
@@ -613,6 +517,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			b.signal_toggle.connect(lambda wat: self._on_status_buttons_clicked(toggle=True, what=wat))
 			layout.addWidget(b)
 			return b
+
 		self.status_buttons = {
 	        'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
 	        'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
@@ -621,14 +526,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 	        'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
 	        'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
 	    }
-		unitLabel.hide()
-		unitCombo.hide()
-		self.setDisabled(True)
-		for w in self.mainLayout.children():
-			try:
-				w.setDisabled(0)
-			except:
-				pass
 
 
 	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
@@ -647,26 +544,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			if self.status_buttons[k].isChecked():
 				self.status.append(k)
 
-		if not blockSignals:
-			self.onChanged()
-			#self.signal_change_task_status.emit(self.status, False)
-
-
-	def _biild_unit_combo(self):
-		unitLabel = q.QLabel('Unit')
-		unitLabel.setMaximumWidth(20)
-		self.unitCombo = q.QComboBox()
-		self.unitCombo.addItem('')
-		for i in range(1,12):
-			self.unitCombo.addItem(str(i))
-		self.unitCombo.view().setMinimumHeight(170)
-		self.unitCombo.setMinimumWidth(40)
-		self.unitCombo.setMaximumWidth(40)
-		self.unitCombo.currentIndexChanged.connect(
-		    lambda x: self.onChanged())
-##		    lambda x: self.signal_box2_changed.emit(object))
-		return unitLabel, self.unitCombo
-
 
 	def _build_labels(self):
 		vertLayout = q.QVBoxLayout()
@@ -682,10 +559,10 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 		today = dt.datetime.now().strftime('%A').lower()
 
 		for code, name in [('monday','Monday'),
-		                   ('tuesday','Tuesday'),
-		                   ('wednesday','Wed'),
-		                   ('thursday','Thursday'),
-		                   ('friday','Friday')]:
+				           ('tuesday','Tuesday'),
+				           ('wednesday','Wed'),
+				           ('thursday','Thursday'),
+				           ('friday','Friday')]:
 			label = sbwidgets.LinkLabel(self, code, name, 45)
 			self.labels[code] = label
 			hoLayout1.addWidget(label)
@@ -813,13 +690,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			self.labels[settings['date']].setActive(True)
 			self.date_filter = settings['date']
 
-
-def odd_boxes(self, boxes):	
-	boxes.sm_misc = ('sm_misc', 'Shot Data')
-	#boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
-	boxes.sm_vfx = ('sm_vfx', 'Vfx')
-
-
 if __name__ == '__main__':
 	SideBar._debug('CLEAR_LOGVIEW!')
 ##	sidebar._demo(SideBar, {'projectname': 'knutsen',
@@ -829,7 +699,8 @@ if __name__ == '__main__':
 ##	              )
 
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':408},
+	                        'project': {'code':'solan2','id':408,
+	                                    'technique': 'Stop Motion'},
 	                        'name':'solan2',
 	                        'page_type':'Shot'},
 	              )
