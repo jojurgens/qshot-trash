@@ -361,7 +361,7 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 def wheelEvent(self, event):
 	LOG('')
 	# Cheap hack to ensure that anything currently being edited is saved
-	self.gui.gridCombo.combo.setFocus(True)
+	self.gui.gridCombo.combo.setFocus() # PySide incompatibility, dont use True?
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
