@@ -1567,6 +1567,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				data['value'] = not data['value']
 			self.model().layoutChanged.emit()
 
+		row,col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?

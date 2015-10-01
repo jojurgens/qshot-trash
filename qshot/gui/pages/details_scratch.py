@@ -101,6 +101,8 @@ def setValue_assetBoxes(self, assets):
 			asstype = 'set'
 		elif asstype in ('delete', 'removed'):
 			continue
+		else:
+			print 'Unsupported asset type', x['type'], x['code']
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
@@ -138,7 +140,7 @@ def setValue_assetBoxes_ODD(self, assets):
 	else:
 		for widget in asset_widgets.values():
 			widget.clear()
-"""	
+"""
 
 def load_shitbang(self, data):
 	LOG('')
@@ -179,7 +181,7 @@ def save_assets(self, widget, colname, value):
 	else:
 		assets.append(self.gui.f_location.currentText())
 	assets = [x for x in assets if x]
-	
+
 
 	# if user entered a NEW name into the box, we need to create an asset of
 	# that type, so figure out the type based on which box user typed into
