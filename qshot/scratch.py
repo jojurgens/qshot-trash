@@ -25,28 +25,7 @@ import qshot.icons2 as qicons2
 
 
 
-def SmSidebar__getClearableComboFilters(self, entries):
-	entries_cleaned = []
-	if entries:
-		assets_contains = []
-		assets_not_contains = []
-		for i, entry in enumerate(entries):
-			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
-				if isinstance(entry[2], (list, tuple)):
-					raise NotImplementedError('assets.extend(entry[2])')
-				else:
-					if entry[1] in ('is', 'contains'):
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
-			else:
-				entries_cleaned.append(entry)
-		if assets_contains:
-			entries_cleaned.append(['assets', 'contains', assets_contains])
-		if assets_not_contains:
-			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
-	print '\n'.join(map(str, entries_cleaned))
-	return entries_cleaned
+
 
 def qtrayGAGA(parent, button):
 	import qshot.apps.qtray.launcher as launcher
@@ -78,62 +57,6 @@ def qtrayGAGA(parent, button):
 	parent.launcher.move(pos)
 	parent.parent().config_global.save()
 
-def quickFilters_change_task_status(self, status, blockSignals):
-	"""
-	Example ::
-	  {'clause_operator': 'is',
-	   'group_operator': 'all',
-	   'clauses': [{'enabled': True, 'operator': 'is', 'status': ['fin', 'omt'],        'step': 'shoot',     'user': None},
-				   {'enabled': True, 'operator': 'is', 'status': ['apr', 'fin', 'omt'], 'step': 'comp',      'user': None},
-				   {'enabled': True, 'operator': 'is', 'status': ['apr', 'fin', 'omt'], 'step': 'cleanup',   'user': None},
-				   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'editorial', 'user': None},
-				   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'vfx',       'user': None},
-				   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'xsheet',    'user': None}]}
-	"""
-	clauses = dict((step,
-	                {'operator': 'is', 'status': [], 'step': step, 'user': None})
-	               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
-
-	status = self.boxes['quickfilters'].status
-	self.boxes['tasks'].clear_selection(blockSignals=True)
-##	if not blockSignals: # why the hell would we do that?
-	shoot_values, clean_values, comp_values = [],[],[]
-	if 'shoot_wtg' in status:
-		shoot_values.extend(['wtg','rdy'])
-	if 'shoot_ip' in status:
-		shoot_values.extend(['ip','hld'])
-	if 'shoot_fin' in status:
-		shoot_values.extend(['apr','fin'])
-
-	if 'clean_ip' in status:
-		clean_values = ['ip','rdy',]
-	if 'comp_ip' in status:
-		comp_values = ['ip']
-
-	if 'fin' in status:
-		shoot_values.extend(['omt','fin'])
-		clean_values.extend(['apr','omt','fin'])
-		comp_values.extend(['apr','omt','fin'])
-
-
-	clauses = dict((step,
-	                {'operator': 'is', 'status': [], 'step': step, 'user': None})
-	               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
-	clauses['shoot']['status'] = shoot_values
-	clauses['cleanup']['status'] = clean_values
-	clauses['comp']['status'] = comp_values
-
-	settings =  {'clause_operator': 'is',
-	             'group_operator': 'all',
-	             'clauses': clauses.values()}
-	self.boxes['tasks'].content.applySettings(settings)
-	self._emit_filters_changed('_change_task_status')
-
-##		for step, values in [('shoot',shoot_values),
-##	                         ('cleanup',clean_values),  ('comp',comp_values)]:
-##			if values:
-##				self.boxes['tasks'].set_values(step, None, values)
-##		self._emit_filters_changed('_change_task_status')
 
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
@@ -141,24 +64,22 @@ def setValueBlocked(widget, func, *args):
 	widget.blockSignals(False)
 
 
-def FUNC_1(self): # not in use
-	import qshot.qt.qthelpers_FUCK_NO as qth
-	settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///'+self._settings_name, {})
-	clauses = dict((x[0], x[2]) for x in settings['clauses'])
-
-	self.setOperator(settings.get('operator'), True)
-	self.setComparision(settings.get('comparision'), True)
-
-	for name, (widget, default) in self.statefulWidgets.items():
-		if name in clauses:
-			qth.setValue(widget, clauses[name], True, True)
-		else:
-			qth.setValue(widget, default, True, True)
-
-	self.onChanged()
-
-
+##def FUNC_1(self): # not in use
+##	import qshot.qt.qthelpers_FUCK_NO as qth
+##	settings = QtCore.QSettings(*qshot.__id__)\
+##		    .value('widgets///'+self._settings_name, {})
+##	clauses = dict((x[0], x[2]) for x in settings['clauses'])
+##
+##	self.setOperator(settings.get('operator'), True)
+##	self.setComparision(settings.get('comparision'), True)
+##
+##	for name, (widget, default) in self.statefulWidgets.items():
+##		if name in clauses:
+##			qth.setValue(widget, clauses[name], True, True)
+##		else:
+##			qth.setValue(widget, default, True, True)
+##
+##	self.onChanged()
 
 
 def move_to_server(menu):

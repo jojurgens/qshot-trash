@@ -895,7 +895,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
 			    lambda *x: self.set_task_value(*x))
-			menu.signal_set_task_multiple_values(
+			menu.signal_set_task_multiple_values.connect(
 			    lambda *x: self.set_task_multiple_values(*x))
 
 		if hasattr(menu, 'signal__reload_data'):

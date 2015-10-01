@@ -101,6 +101,8 @@ def setValue_assetBoxes(self, assets):
 			asstype = 'set'
 		elif asstype in ('delete', 'removed'):
 			continue
+		else:
+			print 'Unsupported asset type', x['type'], x['code']
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
@@ -138,27 +140,11 @@ def setValue_assetBoxes_ODD(self, assets):
 	else:
 		for widget in asset_widgets.values():
 			widget.clear()
-<<<<<<< HEAD
 
 
-##	assets_by_type = {'char':[], 'prop': [], 'set':[]}
-##	for x in assets:
-##		asstype = x['type'].lower()
-##		if 'prop' in asstype:
-##			asstype = 'prop'
-##		assets_by_type[asstype].append(x['code'])
-##
-##	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
-##	self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
-##	if assets_by_type['set']:
-##		qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
-##	else:
-##		qth.setValue2(self.gui.f_location, '')
 
 
-=======
-"""	
->>>>>>> 2_3_3
+"""
 
 def load_shitbang(self, data):
 	LOG('')
@@ -199,7 +185,7 @@ def save_assets(self, widget, colname, value):
 	else:
 		assets.append(self.gui.f_location.currentText())
 	assets = [x for x in assets if x]
-	
+
 
 	# if user entered a NEW name into the box, we need to create an asset of
 	# that type, so figure out the type based on which box user typed into

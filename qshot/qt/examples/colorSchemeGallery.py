@@ -8,7 +8,7 @@ import os.path
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 #from QColorScheme import QColorScheme
 
-from PyQt4.QtGui import QApplication, QMainWindow, QColor, QColorDialog, QPalette
+from qshot.qt.QtGui import QApplication, QMainWindow, QColor, QColorDialog, QPalette
 from PyQt4 import uic
 
 class WidgetGallery( QMainWindow ):
@@ -95,13 +95,12 @@ if __name__=='__main__':
 
     # Create mainwindow
     widgetGallery = WidgetGallery()
-    QApplication.setStyle('Plastique')
 
-    import qshot.qt.darkscheme2 as dark
+    import qshot.qt.darkscheme as dark
     scheme = widgetGallery.ColorScheme = dark.applyScheme(widgetGallery)
 
-    widgetGallery.slider_base.setValue(scheme.baseColor[0])
-    widgetGallery.slider_text.setValue(scheme.textColor[0])
+    #widgetGallery.slider_base.setValue(scheme.baseColor[0])
+    #widgetGallery.slider_text.setValue(scheme.textColor[0])
 
     widgetGallery.show()
 

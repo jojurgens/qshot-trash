@@ -1397,6 +1397,43 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+
+
+
+##class Taskfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+##
+##	step       = sq.Column(sq.String(32), info={'no_events': True})
+##	status     = sq.Column(sq.String(32))
+##	link_type  = sq.Column(sq.String(32), info={'no_events': True})
+##	file_date  = sq.Column(sq.DateTime)
+##	file_exists= sq.Column(sq.Boolean)
+##	path_root  = sq.Column(sq.String(64))
+##	path_base  = sq.Column(sq.String(256))
+##	size_bytes = sq.Column(sq.BigInteger) # long enough for ya?
+##	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
+##	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
+##	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+##
+##	width      = sq.Column(sq.Integer)
+##	height     = sq.Column(sq.Integer)
+##
+##	path_root  = sq.Column(sq.String(64))
+##	path_base  = sq.Column(sq.String(256))
+##
+##	asset      = sq.relationship("Asset", backref=sq.backref("taskfiles", uselist=True))
+##	asset_id   = sq.Column(sq.Integer, sq.ForeignKey('Asset.id'))
+##	sequence   = sq.relationship("Sequence", backref=sq.backref("taskfiles", uselist=True))
+##	sequence_id= sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
+##	scene      = sq.relationship("Sequence", backref=sq.backref("taskfiles", uselist=True))
+##	sequence   = sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
+##	shot       = sq.relationship("Shot", backref=sq.backref("taskfiles", uselist=True))
+##	shot_id    = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
+##
+##	version    = sq.relationship("Version",
+##	                             backref=sq.backref("taskfiles", uselist=True))
+##	shot_id   = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+
+
 """
 from qshot.sql.model import Shot, Task, sqh, func
 from sqlalchemy.orm import aliased

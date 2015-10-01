@@ -124,7 +124,7 @@ class DragonTab(QtGui.QWidget):
 
 		self.textEdit = QtGui.QPlainTextEdit(self)
 		self.textEdit.setStyleSheet('font: 9pt "courier";')
-		self.textEdit.setWordWrapMode(False)
+		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
 		lab = QtGui.QLabel('DragonFrame Paths Preview')
 		lab.setStyleSheet('font-size:14px;font-weight:bold')
@@ -205,7 +205,7 @@ class HistoryTab(QtGui.QWidget):
 		self.textEdit = QtGui.QTextEdit(self)
 		self.textEdit.setAcceptRichText(True)
 		#self.textEdit.setStyleSheet('font: 9pt "courier";')
-		self.textEdit.setWordWrapMode(False)
+		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
 
 		lab = QtGui.QLabel('History')
@@ -304,6 +304,38 @@ def addHistoryTab(page, TAB):
 		    lambda view, rows: widget.load(view, rows))
 		return widget
 	addTab()
+
+if CONFIG.ASSTOOL_TEST:
+	class AssToolTab(QtGui.QWidget):
+		def __init__(self, parent, addTabCallback):
+			super(AssToolTab, self).__init__(parent)
+			lay = QtGui.QVBoxLayout(self)
+
+			lab = QtGui.QLabel('Asset Commands')
+			lab.setStyleSheet('font-size:14px;font-weight:bold')
+			lay.addWidget(lab)
+
+			lay.addWidget(QtGui.QPushButton('Open Asset Folder'))
+			lay.addWidget(QtGui.QPushButton('Create Shitbang'))
+			lay.addWidget(QtGui.QPushButton('Fuck Yeah'))
+
+			if addTabCallback:
+				butt = QtGui.QPushButton('Duplicate tab')
+				butt.clicked.connect(addTabCallback)
+				lay.addWidget(butt)
+
+
+	def addAssToolTab(page, TAB):
+		def addTab(*x):
+			widget = AssToolTab(TAB, addTab)
+			TAB.addTab(widget,
+				       qicons.apps.dragon_head16.QIcon, 'Commands')
+
+			page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+				lambda view, rows: widget.load(view, rows))
+			return widget
+		addTab()
+
 
 
 if __name__=='__main__':
