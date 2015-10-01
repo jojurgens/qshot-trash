@@ -34,32 +34,35 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
-def SmSidebar__getClearableComboFilters(self, entries):
-	entries_cleaned = []
-	if entries:
-		assets_contains = []
-		assets_not_contains = []
-		for i, entry in enumerate(entries):
-			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
-				if isinstance(entry[2], (list, tuple)):
-					raise NotImplementedError('assets.extend(entry[2])')
-				else:
-					if entry[1] in ('is', 'contains'):
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
-			else:
-				entries_cleaned.append(entry)
-		if assets_contains:
-			entries_cleaned.append(['assets', 'contains', assets_contains])
-		if assets_not_contains:
-			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
-	print '\n'.join(map(str, entries_cleaned))
-	return entries_cleaned
+
+
+def qtrayGAGA(parent, button):
+	import qshot.apps.qtray.launcher as launcher
+	top = button.topLevelWidget()
+	if not parent.launcher:
+		launch = parent.launcher = launcher.QLaunch(top)#, moveStuffLala=False)
+		launch.setAnchor(launch.Anchor.TopCenter)
+		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+		launch.setStyleSheet("background-color:rgb(55,55,55)")
+		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
+	else:
+		launch = parent.launcher
+	if launch.isVisible():
+		launch.hide()
+		return
+
+	launch.show()
+	pos = button.pos()
+	#pos = QtGui.QCursor().pos()
+	pos = top.mapToGlobal(pos)
+	print 'BUTT POS', pos
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
 	func(*args)
 	widget.blockSignals(False)
+
+
+
 
 def move_to_server(menu):
 	pass

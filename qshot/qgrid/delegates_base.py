@@ -508,6 +508,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
+
 		if 'yet_another_color_config' in data._columnConfig:
 			# how many ways is this done now?
 			color = data._columnConfig['yet_another_color_config']
@@ -680,6 +681,14 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if TIMING:
 			TIMING['BaseDelegate.getColors-refactor'][0] += 1
 			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
+
+		if qsconfig.ASSTOOL_TEST:
+			HIHIHIJHIHIHI = self.parent().ACTIVE_ITEM == [index.row(), index.column()]
+
+			if HIHIHIJHIHIHI:
+				if columnCode.startswith('task:'):
+					backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
+					return fontColor, backgroundColor
 
 		return fontColor, backgroundColor.qbrush
 

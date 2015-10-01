@@ -53,17 +53,14 @@ def quickFilters_change_task_status(self, status, blockSignals):
 		shoot_values.extend(['ip','hld'])
 	if 'shoot_fin' in status:
 		shoot_values.extend(['apr','fin'])
-##
 	if 'clean_ip' in status:
 		clean_values = ['ip','rdy',]
 	if 'comp_ip' in status:
 		comp_values = ['ip']
-##
 	if 'fin' in status:
 		shoot_values.extend(['omt','fin'])
 		clean_values.extend(['apr','omt','fin'])
 		comp_values.extend(['apr','omt','fin'])
-##
 
 	clauses = dict((step,
                     {'operator': 'is', 'status': [], 'step': step, 'user': None})
@@ -127,16 +124,17 @@ def solan_lalala(self, filters):
 		self.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 	# even filthier hacking to include shots that are still shooting but not on date in question
-	if quick_conditions:
+	if quick_conditions and quick_conditions[0][2] in (today, 'this_week'):
+		linked = {'conditions': [{'conditions': [['status', 'is', ['ip','rev']],
+		                                         ['step', 'is', 'shoot'],
+		                                         ['link_type', 'is', 'Shot']],
+		                          'operator': 'and'}],
+		          'operator': 'all',
+		          'operator_above_hackyschmack': 'fuck yeah'}
+	else:
 		linked = None
-		if quick_conditions[2] in (today, 'this_week'):
-			linked = {'Task': {'conditions': [{'conditions': [['status', 'is', ['ip','rev']],
-				                             ['step', 'is', 'shoot'],
-				                             ['link_type', 'is', 'Shot']],
-				              'operator': 'and'}],
-			  'operator': 'all'}}
 			
-		return quick_conditions, linked
+	return quick_conditions, linked
 
 
 def odd_boxes(self, boxes):	

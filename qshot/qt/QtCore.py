@@ -1,5 +1,5 @@
 import os
-from qshot.qt._qt_version import QT_VERSION
+from qshot import QT_VERSION
 
 if QT_VERSION.lower() == 'pyside':
 	import PySide

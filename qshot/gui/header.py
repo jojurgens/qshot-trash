@@ -168,7 +168,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
 			self.horizontalLayout_3.insertWidget(1, savButt)
 		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button(__file__)
+			reloadButtn = misc.setup_reload_button()
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
 		if extra_header_shit:
 			wingButton = QtGui.QPushButton()

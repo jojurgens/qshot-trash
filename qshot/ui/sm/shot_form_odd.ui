@@ -1096,6 +1096,9 @@ p, li { white-space: pre-wrap; }
                       </property>
                       <item>
                        <widget class="QFrame" name="box_animation">
+                        <property name="enabled">
+                         <bool>false</bool>
+                        </property>
                         <property name="styleSheet">
                          <string notr="true">background-color: rgb(70, 70, 70)</string>
                         </property>
@@ -1292,6 +1295,9 @@ p, li { white-space: pre-wrap; }
                     </property>
                     <item>
                      <widget class="QFrame" name="box_puppets_rig">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
                       <property name="minimumSize">
                        <size>
                         <width>300</width>
@@ -1336,7 +1342,7 @@ p, li { white-space: pre-wrap; }
                          <item>
                           <widget class="QLabel" name="label_17">
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
+                            <string notr="true">color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>2d Animation</string>
@@ -1755,6 +1761,9 @@ p, li { white-space: pre-wrap; }
                     </property>
                     <item>
                      <widget class="QFrame" name="box_camera">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
                       <property name="minimumSize">
                        <size>
                         <width>300</width>
@@ -1795,7 +1804,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
+                            <string notr="true">color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>Camera</string>
@@ -2055,6 +2064,9 @@ p, li { white-space: pre-wrap; }
                     </item>
                     <item>
                      <widget class="QFrame" name="box_post">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
                       <property name="styleSheet">
                        <string notr="true">background-color: rgb(70, 70, 70);</string>
                       </property>
@@ -2080,7 +2092,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="styleSheet">
-                            <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
+                            <string notr="true">color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold</string>
                            </property>
                            <property name="text">
                             <string>Post</string>
@@ -2553,7 +2565,7 @@ p, li { white-space: pre-wrap; }
                  </property>
                  <item>
                   <widget class="QWidget" name="guiTrash" native="true">
-                   <widget class="QWidget" name="">
+                   <widget class="QWidget" name="layoutWidget">
                     <property name="geometry">
                      <rect>
                       <x>30</x>
@@ -2568,7 +2580,7 @@ p, li { white-space: pre-wrap; }
                      </property>
                     </layout>
                    </widget>
-                   <widget class="QWidget" name="">
+                   <widget class="QWidget" name="layoutWidget">
                     <property name="geometry">
                      <rect>
                       <x>40</x>
@@ -3208,24 +3220,6 @@ QPushButton::menu-indicator {
                      </property>
                     </item>
                    </widget>
-                   <zorder></zorder>
-                   <zorder></zorder>
-                   <zorder>prop_paste</zorder>
-                   <zorder>puppet_copy</zorder>
-                   <zorder>puppet_paste</zorder>
-                   <zorder>prop_copy_2</zorder>
-                   <zorder>prop_copy</zorder>
-                   <zorder>prop_paste_2</zorder>
-                   <zorder>f_time_of_day</zorder>
-                   <zorder>focalLengthLabel_4</zorder>
-                   <zorder>box_layers</zorder>
-                   <zorder>f_sm_mattepaint</zorder>
-                   <zorder>button_create_take</zorder>
-                   <zorder>puppet_combo</zorder>
-                   <zorder>f_sm_puppet</zorder>
-                   <zorder>f_location</zorder>
-                   <zorder>button_edit</zorder>
-                   <zorder>fontSizeButton</zorder>
                   </widget>
                  </item>
                  <item>

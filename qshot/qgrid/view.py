@@ -853,7 +853,8 @@ class ViewBase(DragDropMixin):
 	# Various slots that exist on both views. The actual slots have to be set
 	# on each view, as putting them on mixin classes doesn't work with PySide
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
-		selected = [idx.row() for idx in self.getSelectedIndexes()]
+		indexes = self.getSelectedIndexes()
+		selected = [idx.row() for idx in indexes]
 		#print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
 		#print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
@@ -881,6 +882,7 @@ class ViewBase(DragDropMixin):
 		if isDragging != -1:
 			self._drag['isDragging'] = isDragging
 	"""
+
 
 	def eventFilter(self, widget, event):
 		if widget is self\
@@ -940,13 +942,21 @@ class ViewBase(DragDropMixin):
 	def _selectionChanged(self, deselected, selected):
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 		#print 'selectionChanged', deselected, selected
+
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self.__debug('Dragging; cancel selectionChanged')
 			return
 		self._emit_ON_selectionChanged()
 
-		# I got the Nobel Pize for Incompetence for the following:
-		#self.model().layoutChanged.emit()
+	if qshotConfig.ASSTOOL_TEST:
+		def setActiveCell(self, index):
+			if len(self.getSelectedIndexes()) != 1:
+				self.ACTIVE_ITEM = None
+			else:
+				row, col = index.row(), index.column()
+				if self.ACTIVE_ITEM != [row, col]:
+					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
+					self.model().layoutChanged.emit()
 
 
 	def _emit_ON_selectionChanged(self):
@@ -1413,6 +1423,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		# signals
 		self.clicked.connect(self.onClicked)
 		self.doubleClicked.connect(self.onDoubleClicked)
+		self.ACTIVE_ITEM = None
 
 
 	def _build_setDefaults(self):
@@ -1477,13 +1488,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def onClicked(self, index):
 		'''
 		The ``clicked`` signal - which calls
-		this method - is emittted for every single click when the
+		this method - is emitted for every single click when the
 		mouse is *released* - and *not* when drag selecting.
 
 		or maybe
 
 		The ``clicked`` signal - which calls
-		this method - is emittted for every single click when the
+		this method - is emitted for every single click when the
 		mouse is *released*, whereas ``selectionChanged`` is only called when the
 		mouse is *pressed* on a new row. If the user hold down the mouse, or
 		``selectionChanged`` initiates loading of data, ``onClicked`` may
@@ -1491,12 +1502,17 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		some custom mousePress/mouseReleaseEvent stuff later'''
 		# some kinda bug here; only called on doubleClick
 		item = index.internalPointer()
+
 		if item.isGroupingRow:
-			return
+			return()
+
 		columnConfig = item.cell(index)._columnConfig
 		if columnConfig.get('showMenuOnSingleClick'):
 			self.contextMenu(None)
 			return
+
+		if qshotConfig.ASSTOOL_TEST:
+			self.setActiveCell(index)
 
 		if CHECKBOX_BETA:
 			data = index.internalPointer().itemData[index.column()]
@@ -1504,7 +1520,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				data['value'] = not data['value']
 			self.model().layoutChanged.emit()
 
-		row, col = index.row(), index.column()
+		row,col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?

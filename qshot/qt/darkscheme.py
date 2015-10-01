@@ -451,54 +451,12 @@ def setPaletteBrush(palette, groups, roles, rgb):
 	for group in groups:
 		for role in roles:
 			palette.setBrush(group, role, brush)
-
-
 if __name__=='__main__':
-	from window2 import MainWindow, launch
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot\qt\examples')
 
-	class _Demo(MainWindow):
-		__doc__ = MainWindow.__doc__
-		def setupUi(self, parent=None):
-			self.PARENT = parent
-			assert parent is self.window
-
-			self.centralwidget = Qg.QWidget(parent)
-			self.mainLayout = Qg.QVBoxLayout(self.centralwidget)
-
-			self.button1 = self.makeButton('About', self.about)
-			self.button2 = self.makeButton('Add menu', self.addMenu)
-			self.button3 = self.makeButton('Show QScintilla', self.showScintilla)
-			#self.button4 = self.makeButton('Show PyDoc', self.pyDoc)
-			self.button5 = self.makeButton('Show Shell', self.internalShell)
-			self.button6 = self.makeButton('Show textWindow2', self.textWindow2)
-			#def dialog(parent, title, message, okButtonText='OK', buttons=True): # deprecate!
-
-			self.button6 = self.makeButton('Show Dialog',
-			                               lambda: Dialog(self.centralwidget, 'Hello', 'blah blah blah', buttons=False))
-
-			self.button_help = self.makeButton('Show Help (F1)', self.internalShell)
-
-			parent.setCentralWidget(self.centralwidget)
-
-			from window2 import OnlineHelp
-			OnlineHelp(self.PARENT, 'https://www.google.com/search?btnG=1&pws=0&q=help', button=self.button_help)
-
-
-		def addMenu(self):
-			self.menuBar = Qg.QMenuBar(self.PARENT)
-			self.PARENT.setMenuBar(self.menuBar)
-			self._buildQtMenu(self.menuBar)
-
-		def makeButton(self, name, callback=None):
-			button = Qg.QPushButton(self.centralwidget)
-			button.setText(name)
-			if callback:
-				button.clicked[bool].connect(callback)
-			self.mainLayout.addWidget(button)
-			return button
-
-		def showScintilla(self):
-			text = open(__file__.replace('.pyc', '.py')).read()
-			self.textWindow(__file__, text, scintilla=False)
-
-	launch(_Demo, dark=True, sysexit=False)
+	app = QtGui.QApplication([])
+	import colorSchemeGallery
+	widget = colorSchemeGallery.WidgetGallery()
+	widget.show()
+	applyScheme(widget)
+	app.exec_()

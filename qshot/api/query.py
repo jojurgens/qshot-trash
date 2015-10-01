@@ -193,6 +193,8 @@ class QuerySet(object):
 		if project and entity_type!='Assetfile':
 			self.add_project(project)
 
+		self._stupid_qvisten_assets_hack(project)
+
 		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
 
@@ -202,6 +204,7 @@ class QuerySet(object):
 		if all_seqs:
 			raise Exception('deprecated')
 		self._cheap_seqLink_HACK(conditions, entity_type)
+		QUERY_BF_LINKED_HACKKK = self.query
 
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
@@ -228,7 +231,12 @@ class QuerySet(object):
 					solan_cond = conditions['conditions']#.pop(i)
 					import qshot.api.scratch as scratch
 					reload(scratch)
-					self.query = qh.solan_quicklink(self.query, c)
+					if linked and linked.get('Task',{})\
+					                    .get('operator_above_hackyschmack') is not None:
+							query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
+							self.query = self.query.union(query_2)
+					else:
+						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
 
@@ -273,7 +281,6 @@ class QuerySet(object):
 			self.order_by(*order_by)
 		else:
 			self.order_by(CLS.code)
-
 
 		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
@@ -609,6 +616,22 @@ class QuerySet(object):
 	def EXECUTE_QUERY_LATENIGHT_HACK(self):
 		# only used by taskfilter boxes
 		return sqh.execute(sqh.format_query(self.query))
+
+	def _stupid_qvisten_assets_hack(self, project):
+		if project=='Qvisten Assets':
+			self.query = self.query\
+		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+		                m.Asset.tagstr!='char',
+		                m.Asset.tagstr.notlike('char#%'),
+		                m.Asset.tagstr.notlike('%#char#%'),
+		                m.Asset.tagstr.notlike('%#char'))
+		elif project=='Qvisten Characters':
+			self.query = self.query\
+		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+		                m.or_(m.Asset.tagstr=='char',
+		                      m.Asset.tagstr.like('char#%'),
+		                      m.Asset.tagstr.like('%#char#%'),
+		                      m.Asset.tagstr.like('%#char')))
 ##	q = query.query.join(Take.shots).filter(Shot.id.in_())
 
 

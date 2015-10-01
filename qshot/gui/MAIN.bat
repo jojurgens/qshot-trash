@@ -1,1 +1,1 @@
-main.py
+c:\python27\python.exe "C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py"
