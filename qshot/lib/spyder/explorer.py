@@ -69,15 +69,18 @@ str_lower = to_text_string.lower
 
 ##
 if FONTAWESOME:
-	print 'main imports', round(time.time()-_tm, 3)
-	_tm = time.time()
-	import qshot.lib.spyder.icon_manager as ima
-	print 'Import icon_manager', round(time.time()-_tm, 3)
-else:
+	try:
+		print 'main imports', round(time.time()-_tm, 3)
+		_tm = time.time()		
+		import qshot.lib.spyder.icon_manager as ima
+		print 'Import icon_manager', round(time.time()-_tm, 3)
+	except:
+		FONTAWESOME = False
+if not FONTAWESOME:
 	class _ImageManagerHack(object):
 		"""Hack to replace Spyder's Icon system. The latest version of Spyder uses
 		FontAwesome, which is awesome (well, nice), but takes a whole second to
-		import"""
+		import - NO IT DOESNT, takes 0.08 sec"""
 		def icon(self, name):
 			print 'ICON', name
 			return get_icon(name+'.png')

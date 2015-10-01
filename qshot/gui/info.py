@@ -22,7 +22,6 @@ HTML = {
 	</tr>
     {shot_title}
    <!-- TASK ROWS -->
-    {solan}
 </table>
 ''',
 

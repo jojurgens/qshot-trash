@@ -6,7 +6,7 @@ import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
 import qshot.gui.pages.entity_grid_load
-import entity_grid_inject
+import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
 import qshot.api.requests as requests
 _LOGNAME = loggers.get_logname(__file__)
@@ -59,8 +59,8 @@ class Grid(entity_grid_inject.GridInject):
 			print 'sourcedata mismatch'
 		return self.ENTITY_LIST2
 
-	def _on_data_loaded(self, *args, **kwargs):
-		print 'DONT CALL GRID._on_data_loaded'
+	def _afterLoad(self, *args, **kwargs):
+		print 'DONT CALL GRID._afterLoad'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):

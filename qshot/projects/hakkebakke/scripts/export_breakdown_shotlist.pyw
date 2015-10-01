@@ -1,6 +1,15 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp,os,sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 HEADER = """
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -225,4 +234,6 @@ def gui(parent=None, standalone=True):
 
 
 if __name__=='__main__':
+	import qshot
+	qshot.attach_rollbar()
 	gui()

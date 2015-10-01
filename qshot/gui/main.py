@@ -232,7 +232,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
 			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
 
-		self.pages.signal_data_loaded.connect(self._on_data_loaded)
+		self.pages.signal_data_loaded.connect(self._afterLoad)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.setProject)
@@ -482,7 +482,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.__debug('set_thumbnail_size %i'%sz)
 			self.currentPage()._set_thumbnail_size(sz)
 
-	def _on_data_loaded(self, data):
+	def _afterLoad(self, data):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.currentPage())

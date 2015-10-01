@@ -733,6 +733,11 @@ def AssetContextMenu(*args, **kwargs):
 	# circular import issue 2015-08-13 - Qshot 3.0 only
 	import qshot.gui.menus
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
+		def __init__(self, parent, *args, **kwargs):
+			projectname = parent.CONTROLLER.sourceData()[0]['projectname']
+			import qshot.gui.pages.details_config as details_config
+			self.pconfig  = details_config.getPageConfig(projectname)				
+			super(AssetContextMenuClass, self).__init__(parent, *args, **kwargs)
 
 		def add_items(self):
 			self.add_items()

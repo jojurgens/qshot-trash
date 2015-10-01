@@ -67,12 +67,12 @@ class GridLoader(object):
 			if filters not in (None, qshot.NO_VALUE)\
 			   and (sorted(filters.keys()) == ['text_search', 'uid'] \
 			        and not filters['text_search']\
-			   or filters.keys() == ['uid']):
+			        or filters.keys() == ['uid']):
 				#parent.CONTROLLER.clear()
 				return
 			self._loadProgressively(self.pageType, filters,
-			                         emit_selection_changed=emit_selection_changed,
-			                         caller=caller, loadObject=loadObject)
+			                        emit_selection_changed=emit_selection_changed,
+			                        caller=caller, loadObject=loadObject)
 
 		else:
 			tm = time.time()
@@ -88,7 +88,7 @@ class GridLoader(object):
 
 			tm, xx, msg = PRTIME('load 1', self.pageType,
 			                     'Grid.load: fetched %i %ss'
-			            % (len(entity_list2), self.pageType.lower()), tm)
+			                     % (len(entity_list2), self.pageType.lower()), tm)
 			self._loadlog(msg)
 
 			# Load search results in grid
@@ -98,12 +98,12 @@ class GridLoader(object):
 
 			tm, xx, msg = PRTIME('load 2', self.pageType,
 			                     'Grid.load: loaded %i %ss'
-			            % (len(entity_list2), self.pageType.lower()), tm)
+			                     % (len(entity_list2), self.pageType.lower()), tm)
 			self._loadlog(msg)
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
-	                        caller='', loadObject=None):
+	                       caller='', loadObject=None):
 		self.__debug("LOAD PROGRESSIVE")
 		parent = self.parent
 
@@ -120,13 +120,13 @@ class GridLoader(object):
 		caller += 'Grid._loadProgressively > '
 		try:
 			reader_call_balooba = 'loadprog %s %s' % (entity_type,
-			                                  ','.join([x['code'] for x in filters['sequences']]))
+			                                          ','.join([x['code'] for x in filters['sequences']]))
 			print 'breakpoint 2015-07-06'
 		except:
 			reader_call_balooba = 'loadprog %s ' % entity_type
 		entity_list = self.GET_FUCKSHIT(filters,
 		                                caller=caller,
-										reader_call_balooba=reader_call_balooba)
+		                                reader_call_balooba=reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
 
 		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
@@ -152,7 +152,7 @@ class GridLoader(object):
 
 		if self._instaLoadTasks():
 			self.__debug('fetch tasks right away; sorting by '+\
-		                  self.parent.model().modelSortConfig['name'].split(':')[-1])
+			             self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
@@ -175,7 +175,7 @@ class GridLoader(object):
 
 		tm, time_build, message = PRTIME('loadProgressive build',
 		                                 self.pageType, 'build %i rows'
-		                                % len(entity_list), tm, time_build=time_build)
+		                                 % len(entity_list), tm, time_build=time_build)
 		self._loadlog(message)
 
 		#-----------------------------------------------------------------------
@@ -271,7 +271,7 @@ class GridLoader(object):
 
 		if LOAD_LOGGING:
 			tm, time_load, message = PRTIME('loadProgressive versions', self.pageType,
-		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
+			                                'fetch %i versions'  % len(versions), tm, time_load=time_load)
 			self._loadlog(message)
 			#parent.__info(message)
 
@@ -400,7 +400,7 @@ class GridLoader(object):
 
 
 	def _beforeLoad(self, clear=True, maintain_selection=False,
-	                 new_rows=None, clear_subtabs=True):
+	                new_rows=None, clear_subtabs=True):
 		self.__debug('')
 		parent = self.parent
 		if hasattr(self.DADDY, 'disable_toolbar'):
@@ -410,8 +410,8 @@ class GridLoader(object):
 			parent._selected_rows = new_rows
 		elif maintain_selection:
 			parent._selected_rows = [x.treeItemx.get('id')['value']\
-			                       for x in parent.view().getSelected()\
-			                       if not x.treeItemx.isGroupingRow]
+			                         for x in parent.view().getSelected()\
+			                         if not x.treeItemx.isGroupingRow]
 		else:
 			parent._selected_rows = []
 
@@ -429,7 +429,7 @@ class GridLoader(object):
 	               emit_selection_changed=False, caller='?'):
 		message =  ('%s._afterLoad() - %s entities; called from %s' \
 		            % (self.__class__.__name__, len(entitylist), caller))
-		self._loadlog2(message)
+		self._loadlog(message)
 		parent = self.parent
 
 		""" REALLY not sure about whether to keep EntityList.
@@ -503,7 +503,7 @@ class GridLoader(object):
 
 		if parent._selected_rows and not inject:
 			parent.select_rows_by_id(parent._selected_rows,
-			                       emit_selection_changed=emit_selection_changed)
+			                         emit_selection_changed=emit_selection_changed)
 			tm,xx,message = PRTIME('select rows', self.pageType,
 			                       '4 - Grid._afterLoad - select_rows_by_id', tm)
 			self._loadlog(message)

@@ -109,14 +109,14 @@ class Page(shot_page.Page):
 				                     edl,
 				                     load_tasks = True,
 				                     step = 'date')
-				self.GRID._on_data_loaded(data,
+				self.GRID._afterLoad(data,
 								          caller='CutPage.filterData',
 								          emit_selection_changed=False)
 				self._orig_data = self.ENTITY_LIST2
 		if any([x for x in filters.values()]):
 			filtered = kuk.filterData(self, **filters)
 			if filtered is not False:
-				self.GRID._on_data_loaded(filtered,
+				self.GRID._afterLoad(filtered,
 								          caller = 'filterData',
 								          emit_selection_changed = False)
 		self.GUI.pathWidget.setText(self.currentEdl)
@@ -138,7 +138,7 @@ class Page(shot_page.Page):
 		                     self.currentEdl,
 		                     load_tasks = True,
 		                     step = self.currentStep())
-		self.GRID._on_data_loaded(data,
+		self.GRID._afterLoad(data,
 				                  caller = 'CutPage.load',
 				                  emit_selection_changed = False)
 		self._orig_data = self.ENTITY_LIST2

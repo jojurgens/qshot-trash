@@ -364,7 +364,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		super(EntityTabWidget, self).setGeometry(*x)
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
-	                  u'pombar_2010_watermonster', u'solan', u'solan2',
+                      u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
                       u'solan2_animatic35', u'test_project', 'hakkebakke']
 
 
@@ -1347,7 +1347,7 @@ class LinkedTasksTab(EntityTab):
 ##			    'result':    result,
 ##			    'data':       extract
 ##			})
-##			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+##			self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
 ##		else:
 		self.content.GRID.LOADER._afterLoad(result, caller='LinkedTasksTab.load')
 
@@ -1404,7 +1404,7 @@ class LinkedAssetsTab(EntityTab):
 
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
-		self.content.GRID._on_data_loaded(assets, caller='LinkedAssetsTab.load')
+		self.content.GRID._afterLoad(assets, caller='LinkedAssetsTab.load')
 
 
 
@@ -1592,7 +1592,7 @@ class ProjectUsersTab(_base):
 		linked_entities = entity.users
 		linked_entities = [e.extract() \
 		                   for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID._on_data_loaded(linked_entities, caller='ProjectUsersTab.load')
+		self.content.GRID._afterLoad(linked_entities, caller='ProjectUsersTab.load')
 
 	def clear(self):
 		self.content.GRID.clear()

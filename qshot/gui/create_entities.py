@@ -346,7 +346,7 @@ class CreateAsset(CreateEntity):
 
 		import qshot.sql.model as m
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
-		if len(existing)==1:
+		if len(existing)==1: # [x['code'] for x in existing]
 			self.show_error('Duplicate name error', "An asset named '%s' already exists"\
 			                % existing[0].code)
 			return False

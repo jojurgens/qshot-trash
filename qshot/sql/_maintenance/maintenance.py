@@ -919,6 +919,21 @@ def set_solan_shoot_week(print_=False): # test/refactor api on this!
 # ORPHAN: q011.0_s009.0_anim1_t2
 def solan_set_master():
 	return
+
+# version_set_shotseqname
+##def version_set_shotseqname(projectname):
+##	shots = m.Shot.find(joinedload=['versions'])
+##	for s in shots:
+##		for v in s.versions:
+##			print "UPDATE Version set seqname='%s', shotname='%s' where id=%i;" % (s.seqname, s.code, v.id)
+##			v.shotname = s.code
+##			v.seqname = s.seqname
+##	m.Shot.commit()
+##
+##if __name__=='__main__':
+##	version_set_shotseqname('hakkebakke')
+
+
 ##	versions = m.Version.query().filter(m.Version.projectname=='solan2',
 ##	                          m.Version.layer!='anim1',
 ##	                          m.Version.master==True,

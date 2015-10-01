@@ -93,7 +93,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
 		HAKKE = projectname=='hakkebakke'
-
+		HAKKE_ODD = projectname in ('hakkebakke','odd')
 		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
@@ -107,9 +107,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
-##		    qgrid.StatusColumn(gridConfig=gridConfig,
-##		                       progressBar=False,
-##		                       hidden=not HAKKE),
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       progressBar=False,
+		                       hidden=not HAKKE_ODD),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -124,7 +124,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
 
 		    tagEditor.Column(),
-		    ('shot_count',  'Shots',  'int', False,  {'hidden':not HAKKE}),
+		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

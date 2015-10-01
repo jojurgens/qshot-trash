@@ -118,12 +118,12 @@ class SideBar(stateful.StatefulScrollArea):
 	def __load_and_filters(): pass
 
 
-	def get_standard_filters(self, called_from=''):
+	def get_standard_filters(self, caller=''):
 		print 'DEPRECATED? SideBar.get_standard_filters()'
-##		if not isinstance(called_from, basestring):
-##			raise TypeError('called_from')
+##		if not isinstance(caller, basestring):
+##			raise TypeError('caller')
 ##		self.__critical('%s-SideBar.get_filters() - called from %s' \
-##		                % (self.config_page['page_type'], called_from))
+##		                % (self.config_page['page_type'], caller))
 ##
 ##		ID = int(time.time())
 ##		self.LOAD_IDS.append(time.time())
@@ -250,7 +250,10 @@ class SideBar(stateful.StatefulScrollArea):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		for box in self.boxes.values():
-			box.saveBoxSettings('saveSettings')
+			try:
+				box.saveBoxSettings('saveSettings')
+			except Exception as err:
+				print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)

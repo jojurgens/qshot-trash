@@ -28,7 +28,7 @@ class GridInject(object):
 		self.__debug('INJECT_NEW_PROJECT_LALALA; %i rows' % len(new))
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True,
+		self._afterLoad(new, inject=True,
 		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
 		self._emit_layoutChanged()
 
@@ -59,7 +59,7 @@ class GridInject(object):
 
 		if not isinstance(rows, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(rows, inject=True,
+		self._afterLoad(rows, inject=True,
 		                     caller='Grid.insertRows')
 		self._emit_layoutChanged()
 
@@ -124,7 +124,7 @@ class GridInject(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
-		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(changed)))
+		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':
@@ -242,6 +242,7 @@ class GridInject(object):
 ##			#ent[key]= data.get(ent['id'], [])
 ##			row     = rows_by_id[ent['id']]
 ##			cell    = row.get(key)
+
 
 	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on specific columns, for example task and version

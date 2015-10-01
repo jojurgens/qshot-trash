@@ -337,7 +337,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_open_shotdir.setEnabled(False)
 
 			#self.button_open_nukefile.setEnabled(compfile_exists)
-			wing()
+			
 			self.button_load_footage.setEnabled(shot_set and IS_NUKE2 and self.assert_comp(False))
 ##        if 'template' in nuke.root().knob('name').value().lower():
 ##            self.button_clear.setEnabled(True)

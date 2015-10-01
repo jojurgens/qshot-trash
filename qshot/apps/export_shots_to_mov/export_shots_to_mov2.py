@@ -1,5 +1,9 @@
 import time
 import datetime as dt
+import sys
+
+print '  '.join(sys.argv)
+sys.stdout.flush()
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -11,11 +15,35 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+
+
+##sys.path.append(r'C:\qvisten_pipeline\qshot\external')
+##import argparse
+##
+##parser = argparse.ArgumentParser(description='Submit your shit.')
+##parser = argparse.ArgumentParser(prog='Submit Your Shit')
+##parser.add_argument('-project')
+##parser.add_argument('--seqs')
+##parser.parse_args('-project'.split())
+##parser.parse_args('--seqs'.split())
+##
+##
+##args = parser.parse_args()
+##print(args.accumulate(args.integers))
+##argparse
+
+
+def FLUSH():
+	sys.stdout.flush()
+
+
 import qshot
 import qshot.api
 qshot.api.RETURN_TYPE = 2
 import qshot.apps.export_shots_to_mov.submit as submit
+FLUSH()
 import qshot.api.entitylist as _entitylist
+FLUSH()
 #from qshot.api.find import find
 import qshot.api.find as api_find
 import qshot.api.movie as api_movie
@@ -30,7 +58,7 @@ from qshot import Path
 DECLARATIVE = True
 FORMAT = 'proxy'
 QUBE = True
-BATCH = True
+BATCH = False
 
 _OPTIONS = {'audio_offset': 0,
             'format': FORMAT,
@@ -52,10 +80,10 @@ def get_shots(projectname, step, seqnames=None, shotnames=None):
 	tm = time.time()
 	if seqnames and shotnames:
 		raise qshot.ArgumentError('seqnames and shotnames cant be used simultaneously')
-	if isinstance(seqnames, basestring):
-		seqnames = [seqnames]
-	if isinstance(shotnames, basestring):
-		shotnames = [shotnames]
+##	if isinstance(seqnames, basestring):
+##		seqnames = [seqnames]
+##	if isinstance(shotnames, basestring):
+##		shotnames = [shotnames]
 
 	args = {
 	    'projectname': projectname,
@@ -70,9 +98,9 @@ def get_shots(projectname, step, seqnames=None, shotnames=None):
 ##		#args['magic'] = ['code','contains',seqname+'*']
 ##
 	if seqnames:
-		args['magic'] = ['code','contains', [s+'%' for s in seqnames]]
+		args['magic'] = ['seqname','is', seqnames]
 	elif shotnames:
-		args['magic'] = ['code','contains', [s+'%' for s in shotnames]]
+		args['magic'] = ['shotname','is', shotnames]
 
 	versions = api_find.find('Version', **args)
 	versions
@@ -103,6 +131,7 @@ def get_shots(projectname, step, seqnames=None, shotnames=None):
 	tasks = shots.fetch_tasks()
 	if shotnames: # If shotnames passe, filter out those that doent match. This is INCREDIBLY inefficient of course, but Im on a deadline here, so shut up
 		shots = [s for s in shots if s.code in shotnames]
+	FLUSH()
 	return shots
 
 def export_quicktime(entity_type,
@@ -129,7 +158,7 @@ def export_quicktime(entity_type,
 	# init ProjectPaths - gives us the path to write each shot quicktime to
 	import qshot.projectpaths.projectpaths as prp
 	prpaths = prp.ProjectPaths(entities[0]['projectname'],
-	                           projectdir='N:/hakkebakke')
+	                           projectdir=entities[0]['project']['path_root'])
 
 	for i, entity in enumerate(entities):
 		"""
@@ -175,9 +204,15 @@ def export_quicktime(entity_type,
 				did_what.append('OVERWRITE '+x['movie'])
 
 	m.Activity.commit()
-	print '\n'.join(did_what)
+	result = {'new': NEW, 'update': UPDATE, 'same': SAME}
 
-	return {'new': NEW, 'update': UPDATE, 'same': SAME}
+	print '\n'.join(did_what)
+	print '-'*80
+	print 'Created %i new movies' % len(result['new'])
+	print 'Updated %i outdated movies' % len(result['update'])
+	print 'Resubmitted %i identical movies' % len(result['same'])
+	FLUSH()
+	return result
 
 
 def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, prpaths):
@@ -281,9 +316,10 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 		    .format(**entry)
 		TEXT.append(text)
 
-	text = '\n'.join([e['movie'] for e in entries])
+	#text = '\n'.join([e['movie'] for e in entries])
 	text += '\n\n' + '\n\n'.join(TEXT)
 	print text
+	FLUSH()
 
 	args = {'projectname': projectname, 'what': what, 'What': what.capitalize(),
 	        'now': now, 'count': len(entries), 's': ['','s'][len(entries)>1],
@@ -316,22 +352,29 @@ def export_shot(project, steps, seqs=None, shots=None,
                 qube=QUBE):
 	if isinstance(shots, basestring):
 		shots = [shots]
-##	if not seq:
-##		seqs = list(set([s[:13] for s in shotnames]))
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 	return export_quicktime('Shot', shotrecords,
 	                        create_new, update_existing, update_same,
 	                        batch=None, qube = qube)
 
-if __name__=='__main__':
-	if 1:
-		if len(sys.argv) == 6:
-			project, steps, seqs, shots, show_feedback = sys.argv[1:]
-		else:
-			project, steps, seqs, shots = sys.argv[1:]
-			show_feedback = False
 
+
+
+
+
+
+if __name__=='__main__':
+	FLUSH()
+	if 0:
+		# edit these arguments to run manually
+		PROJECT = 'odd'
+		STEPS = ['layout']
+		SEQNAMES = []
+		SHOTNAMES = []
+		result = export_shot(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
+	else:
+		project, steps, seqs, shots = sys.argv[1:]
 		steps = [x.strip() for x in steps.split(',')]
 		if seqs=='x':
 			seqs = []
@@ -343,19 +386,3 @@ if __name__=='__main__':
 			shots = [x.strip() for x in shots.split(',')]
 
 		result = export_shot(project, steps, seqs, shots)
-		if show_feedback:
-			print'\n'
-			print '-'*80
-			print 'Created %i movies' % len(result['new'])
-			print 'Updated %i movies' % len(result['update'])
-			print 'Resubmitted %i movies' % len(result['same'])
-			raw_input('\nDone. Press Enter to quit.')
-##	except Exception as err:
-##		from qshot.lib.error_handling import stacktrace
-##		trace = stacktrace(err)
-##		print '\n'.join(trace)
-##		print 'sys.argv:' + '\n'.join(trace)
-##
-##		print repr(err)
-##		print 'That didnt work. Please maximize this window and send a screengrab of it to Jo'
-##		raw_input('')

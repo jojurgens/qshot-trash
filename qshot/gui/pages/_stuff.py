@@ -22,15 +22,19 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_set_url          = QtCore.pyqtSignal(dict)
 	signal_show_message     = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup  = QtCore.pyqtSignal(str, int)
+	signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	# dont know anout these
 	kuk = pyqtSignal()
 	signal_got_sequence_list = pyqtSignal(list)
 	data_loaded              = pyqtSignal(list)
-	got_imseq                = pyqtSignal(unicode, unicode, unicode)
+##	got_imseq = pyqtSignal(unicode, unicode, unicode)
 	restore_defaults         = pyqtSignal()
 	show_panel               = pyqtSignal(str)
 	model_sorted             = pyqtSignal(int, int, str) # does nothing
+
+	#set_debug_text = QtCore.pyqtSignal(str)
+
 	switch_to = QtCore.pyqtSignal(str, list)
 
 	# belongs to VersionPage

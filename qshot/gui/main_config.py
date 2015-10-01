@@ -10,6 +10,17 @@ import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
+"""
+
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': '2534weq222',
+        'status': 'Active'}
+"""
 
 
 class Config(DictMixin):

@@ -114,7 +114,8 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
+             Asset = ['design', 'model', 'layout_ready', 
+                      'anim_ready', 'render_ready', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
@@ -214,7 +215,7 @@ CONFIG = _(
 
         hakkebakke = _(
             steps = _(
-                Asset = ({'code': 'design',                   'name': 'Design'},
+                AssetXXX = ({'code': 'design',                   'name': 'Design'},
                          {'code': 'design:concept',           'name': 'Design: Concept',                            'prettyname': 'Concept',                      'shortname': 'Concept',           'substep': True, 'parent_step': 'design'},
                          {'code': 'design:side_view',         'name': 'Design: Side View',                          'prettyname': 'Side View',                    'shortname': 'Side',         'substep': True, 'parent_step': 'design'},
                          {'code': 'design:front_view',        'name': 'Design: Front View',                         'prettyname': 'Front View',                   'shortname': 'Front',        'substep': True, 'parent_step': 'design'},
@@ -233,10 +234,18 @@ CONFIG = _(
                          {'code': 'puppet:color_design_headd','name': 'Puppet: Color reference for head and hands', 'prettyname': 'Color reference\nhead & hands', 'shortname': 'Color head',       'substep': True, 'parent_step': 'puppet'},
                          {'code': 'puppet:paint_head_hand',   'name': 'Puppet: Paint head and hands',               'prettyname': 'Paint\nhead & hands',           'shortname': 'Paint head',       'substep': True, 'parent_step': 'puppet'},
                          ),
-                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
-                        'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
-            )
+                Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
+                Shot     = ('animatic', 'xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Asset    = ('design', 'qvisten_build', 'pedri_build'),
+                Cut      = ('light','render', CLEAN, 'comp', 'offline'),
+                ),
+
+            status = _(
+                Shot = ['rdy', 'Shooting', 'Shoot Done',
+                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+                        'fin', 'omt', 'hld'],
+                Task = _TASK_STATUS_SOLAN
+            ),
         ),
 
         knutsen = _(
@@ -249,22 +258,23 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
+        odd = _(
+            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+                               'shapes', 'rig', 'sim', 'setdress'),
+                      Shot  = ('edit', 'layout', 'block', 'anim', 'anim2d', 
+                               'background', 'light','vfx', 'comp'),
+                      Sequence = ('layout', 'block', 'anim', 'anim2d', 'background', 
+                                  'light', 'comp')
+                      ),
+            status = _(Task = _TASK_STATUS_KNUTSEN)
+            ),
+
         stratos_melky = _(
             steps = _(
                 Asset = ('model', 'texture', 'shading', 'rig'),
                 Shot = ('anim', 'light', 'comp')),
             status = _TASK_STATUS_KNUTSEN
         ),
-
-        odd = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
-                               'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
-                      ),
-            status = _(Task = _TASK_STATUS_KNUTSEN)
-            ),
 
         amnesty_international = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',

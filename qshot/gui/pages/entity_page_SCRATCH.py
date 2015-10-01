@@ -185,6 +185,7 @@ class DragonTab(QtGui.QWidget):
 		scr.setValue(scrollValue)
 
 
+@qshot.catch_errors
 def addDragonframeTab(page, TAB):
 	def addTab(*x):
 		widget = DragonTab(TAB, addTab)
@@ -295,7 +296,7 @@ def nice_day_lalala(day):
 	else:
 		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
 
-
+@qshot.catch_errors
 def addHistoryTab(page, TAB):
 	def addTab(*x):
 		widget = HistoryTab(TAB, addTab)

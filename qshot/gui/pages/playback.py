@@ -472,7 +472,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def update(self):
 		options = self.config_global['playback']
 
-		self.actions['fullscreen'].setChecked(options['fullscreen'])
+		if CONFIG.RV_FULLSCREEN:
+			self.actions['fullscreen'].setChecked(options['fullscreen'])
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self.actions['play_audio'].setChecked(options['play_audio'])

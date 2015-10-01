@@ -619,12 +619,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	location     = sq.Column(sq.String(64), default='')
 	has_dialogue = sq.Column(sq.Boolean, nullable=True)
 
-	cut_duration = sq.Column(sq.Integer, nullable=True)
-	cut_in       = sq.Column(sq.Integer, nullable=True)
+	cut_duration = sq.Column(sq.Integer, default=0)
+	cut_in       = sq.Column(sq.Integer, default=0)
 	cut_order    = sq.Column(sq.Integer, nullable=True)
-	cut_out      = sq.Column(sq.Integer, nullable=True)
-	edit_in      = sq.Column(sq.Integer, nullable=True)
-	edit_out     = sq.Column(sq.Integer, nullable=True)
+	cut_out      = sq.Column(sq.Integer, default=0)
+	edit_in      = sq.Column(sq.Integer, default=0)
+	edit_out     = sq.Column(sq.Integer, default=0)
 	fps          = sq.Column(sq.Integer, nullable=True)
 	rotate       = sq.Column(sq.Integer)
 	audio        = sq.Column(sq.String(256), nullable=True)
@@ -748,6 +748,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@sq.orm.validates('scene')
 	def _validate_scene(self, key, value):
 		self.scenename = value and value.code or None
+		return value
+
+	@sq.orm.validates('audio')
+	def _validate_cut_in(self, key, value):
+		if value in (-1,'-1', None):
+			value = '' # stupid bug
 		return value
 
 	@sq.orm.validates('cut_in')
@@ -1578,7 +1584,7 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), default='')
 	projectname     = sq.Column(sq.String(256), default='')
-	code            = sq.Column(sq.Unicode(256), default='')
+	code            = sq.Column(sq.Unicode(256), default=u'')
 	restored        = sq.Column(sq.Boolean, default=False)
 	entity_id       = sq.Column(sq.Integer, nullable=True)
 	data            = sq.Column(sq.PickleType, nullable=True)
@@ -1848,7 +1854,7 @@ def unicode_hell():
 	X = Project
 
 	entities = X.query()
-	x = X(u'æøåÆØÅü', name=u'æøåÆØÅü')
+	x = X(u'Ã¦Ã¸Ã¥Ã†Ã˜Ã…Ã¼', name=u'Ã¦Ã¸Ã¥Ã†Ã˜Ã…Ã¼')
 	x.session.add(x)
 	x.session.commit()
 
