@@ -136,7 +136,7 @@ class Details(QtGui.QWidget):
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 		if hasattr(self.gui, 'guiTrash'):
-			self.gui.guiTrash.hide()		
+			self.gui.guiTrash.hide()
 
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
@@ -306,7 +306,7 @@ class Details(QtGui.QWidget):
 	def disable(self, state=True):
 		if state:
 			1
-		
+
 
 	def load(self, entity, force=False):
 		self.__debug('DetailsTab.load')
@@ -404,8 +404,8 @@ class Details(QtGui.QWidget):
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
 		if reloadGrid and self.current_entity:
-			self.GRID.reload(select_rows=[self.current_entity['id']],
-			                 caller=caller)
+			self.GRID.LOADER.reload(select_rows=[self.current_entity['id']],
+			                        caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
@@ -1119,10 +1119,10 @@ class Form(_FormBase):
 		                                  caller=caller)
 		if hasattr(self.gui, 'f_assets_set'):
 			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
-			                                  'Shot', 
+			                                  'Shot',
 			                                  minimumWidth=70,
 			                                  caller=caller)
-			
+
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))

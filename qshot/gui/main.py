@@ -1053,7 +1053,7 @@ class PageLoader(object):
 	def toggleProject(self, *x):
 		self.__debug('')
 		default = CONFIG.default_projects['hakkebakke']
-		alternate = CONFIG.default_projects['solan2']
+		alternate = CONFIG.default_projects['odd']
 		if self.w.projectname not in (default['code'],alternate['code']):
 			self.setProject(default)
 		elif self.w.projectname==alternate['code']:

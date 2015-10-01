@@ -5,7 +5,7 @@ HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
 import sys as _sys
 
-QT_VERSION = 'PySide'
+QT_VERSION = 'PyQt4'
 if _sys.version.startswith('2.6'):
 	print 'PySide for Python 2.6 is not supported'
 	QT_VERSION = 'PyQt4'

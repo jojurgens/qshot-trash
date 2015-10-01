@@ -295,7 +295,6 @@ def save(self, widget, colname, value):
 
 		self.reloadPanels(reloadGrid=True)
 
-		_entity = self.current_entity['ID']
 		vaffel = {}
 		for k,v in self.__dict__.items():
 			if isinstance(v, (basestring, int, long, float, bool)):

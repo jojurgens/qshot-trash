@@ -162,7 +162,7 @@ class PageLayout(qWidget):
 		self.mainPageLayout = qHBoxLayout(self, 'mainPageLayout')#.mainPageLayout
 
 
-		if self.hasMainTabs():
+		if self.page.GUI.hasMainTabs():
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = ShitTab(self, self.config_page['name']+'/centerTabWidget')
@@ -181,12 +181,6 @@ class PageLayout(qWidget):
 			self.mainPageLayout.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
-
-	def hasMainTabs(self):
-		return self.page.isMainTab() and self.page.hasMainTabs()
-
-	def isMainTab(self):
-		return self.page.isMainTab()
 
 
 	def _add_main_tabwidget(self):
@@ -239,7 +233,7 @@ class PageLayout(qWidget):
 					                     'vertical',
 					                     tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
 
-					if self.hasMainTabs():
+					if self.page.GUI.hasMainTabs():
 						self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
 						                                             QtGui.QSizePolicy.Fixed,
 						                                             QtGui.QSizePolicy.Fixed))
@@ -312,7 +306,7 @@ class PageLayout(qWidget):
 		if _DEBUG:
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
-		if self.hasMainTabs():
+		if self.page.GUI.hasMainTabs():
 			TIP(self.centerTabWidget, 'centerTabWidget 0303-2')
 			self.centerTabWidget.setDocumentMode(True)
 			self.centerSplitter_topLayout.addWidget(self.centerTabWidget)

@@ -34,6 +34,15 @@ DEFAULT_PROJECTS = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': '2534weq222',
+        'status': 'Active'},
+
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
         'id': 98,

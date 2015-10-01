@@ -346,12 +346,12 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		values = super(Box_SmShotData, self).getGuiValues()
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SmShotData__getGuiValues(self, values)
+		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		return sbf.Box_SmShotData__getGuiValues(self, values)
 
 	def getCondition(self, caller='?'):
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SmShotData__getCondition(self, caller)
+		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		return sbf.Box_SmShotData__getCondition(self, caller)
 
 	def applyBoxSettings(self): # Box_SmShotData
 		settings = super(Box_SmShotData, self).applyBoxSettings()
@@ -420,8 +420,8 @@ class Box_SmVfx(sidebar_box2.Box2):
 	def __load_and_filters(): pass
 
 	def getCondition(self, caller='?'):
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SmVfx__getCondition(self, caller)
+		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		return sbf.Box_SmVfx__getCondition(self, caller)
 
 
 	def operator(self):
@@ -460,8 +460,8 @@ class Box_SmVfx(sidebar_box2.Box2):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SmVfx__getGuiValues(self)
+		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+		return sbf.Box_SmVfx__getGuiValues(self)
 
 
 	#@qshot.catch_errors

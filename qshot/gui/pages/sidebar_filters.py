@@ -130,7 +130,7 @@ if 1:
 			return {}
 
 
-	def Box_Sm_ShotData__getGuiValues(self, GUIVALUES):
+	def Box_SmShotData__getGuiValues(self, GUIVALUES):
 		values = GUIVALUES
 		values['textSearch'] = {'code': 'textSearch',
 		                        'enabled': True,
@@ -148,7 +148,7 @@ if 1:
 		                        'value': qth.getComboValue(self.f_tagstr)}
 		return values
 
-	def Box_Sm_ShotData__getCondition(self, caller='?'):
+	def Box_SmShotData__getCondition(self, caller='?'):
 		condition = Box_FilterRows__getCondition(self, caller,
 		                                         ignore=['textSearch','tagstr'],
 		                                         returnEmpty = True)
