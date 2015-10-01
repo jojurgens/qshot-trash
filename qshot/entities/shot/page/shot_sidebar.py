@@ -26,6 +26,7 @@ from qshot.gui.pages.filterwidgets import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
+import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -62,7 +63,7 @@ class SideBar(sidebar.SideBar):
 			if self.config_page['projectname'] == 'solan2':
 				boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='odd':
-			odd_boxes(self, boxes) # easier merge to 3.0
+			scratch.odd_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -76,28 +77,6 @@ class SideBar(sidebar.SideBar):
 			if code in boxes:
 				code, title = boxes[code]
 				self._add_box(code, title)
-
-##		for code, box in self.boxes.items():
-##			self.accordions[code].clear_selection.connect(
-##				lambda b=box: b.clear_selection())
-
-
-##	def apply_sidebar_settings(self):
-##		super(SideBar, self).apply_sidebar_settings()
-####		if 'quickfilters' in self.boxes:
-####			quickf = self.boxes['quickfilters']
-####			#status = quickf.get_saved_settings().get('status')
-####			#if status:
-####			"""Set QuickFilters box, AND Task box if any relevant status buttons
-####			were previously checked. Note that this should NOT fire a filters changed
-####			event that will then call grid.load, as that is done no matter what by
-####			EntityPage."""
-####			quickf.apply_settings()
-##
-##		for box in self.boxes.values():
-##			if hasattr(box, 'apply_settings'):
-##				box.apply_settings()
-##		self.set_accordion_clearButton()
 
 
 	def _add_box(self, code, title):
@@ -167,36 +146,7 @@ class SideBar(sidebar.SideBar):
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.quickFilters_change_task_status(self, status, blockSignals)
-##		#self.boxes['tasks'].set_values('shoot', None, status)
-##		status = self.boxes['quickfilters'].status
-##		self.boxes['tasks'].clear_selection(blockSignals=True)
-##		if not blockSignals: # why the hell would we don that?
-##			shoot_values, clean_values, comp_values = [],[],[]
-##			if 'shoot_wtg' in status:
-##				shoot_values.extend(['wtg','rdy'])
-##			if 'shoot_ip' in status:
-##				shoot_values.extend(['ip','hld'])
-##			if 'shoot_fin' in status:
-##				shoot_values.extend(['apr','fin'])
-##
-##			if 'clean_ip' in status:
-##				clean_values = ['ip','rdy',]
-##			if 'comp_ip' in status:
-##				comp_values = ['ip']
-##
-##			if 'fin' in status:
-##				shoot_values.extend(['omt','fin'])
-##				clean_values.extend(['apr','omt','fin'])
-##				comp_values.extend(['apr','omt','fin'])
-##
-##			for step, values in [('shoot',shoot_values),
-##			                     ('cleanup',clean_values),  ('comp',comp_values)]:
-##				if values:
-##					self.boxes['tasks'].set_values(step, None, values)
-##			self._emit_filters_changed('_change_task_status')
+		scratch.quickFilters_change_task_status(self, status, blockSignals)
 
 
 	def _change_task_status2(self, steps_statuses,
@@ -302,27 +252,15 @@ class SideBar(sidebar.SideBar):
 			if knut_conditions:
 				filters['conditions']['conditions'].append(knut_conditions)
 
-
-		def solan_lalala(filters):
-			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
-			if quick_conditions:
-				filters['conditions']['conditions'].extend(quick_conditions)
-
-			# filthy hacking to make sure seqlist lights up in pretty blue if this
-			# is still initial load and something has been selected
-			if filters.get('sequences'):
-				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
-
-			return filters
-
-		if self._stopMotion:
-			if 'qshot-dev' in __file__:
-				filters = solan_lalala(filters)
-			elif self.config_page['page_type']=='Shot':
-				try:
-					filters = solan_lalala(filters)
-				except:
-					pass
+		if self._stopMotion and self.config_page['page_type']=='Shot':
+			# very hacky
+			import qshot.entities.shot.page.shot_sidebar_scratch as scr
+			reload(scr)
+			quickfilters = scr.solan_lalala(self, filters)
+			if quickfilters:
+				filters['conditions']['conditions'].extend(quickfilters[0])
+				if quickfilters[1]:
+					filters['linked'] = {'Task': quickfilters[1]}
 
 		if not filters['conditions']['conditions']:
 			del(filters['conditions'])
@@ -613,8 +551,7 @@ class Box_SmShotData(Box_FilterRows):
 
 	def _getClearableComboFilters(self):
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
-		import qshot.scratch
-		return qshot.scratch.SmSidebar__getClearableComboFilters(self, entries)
+		scratch.SmSidebar__getClearableComboFilters(self, entries)
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()
@@ -1303,14 +1240,12 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			self.date_filter = settings['date']
 
 
-def odd_boxes(self, boxes):	
-	boxes.sm_misc = ('sm_misc', 'Shot Data')
-	#boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
-	boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',
-		                    'project': {'code':'solan2','id':408},
+		                    'project': {'code':'solan2','id':408,
+	                                    'technique':'Stop Motion'},
 		                    'name':'solan2',
 		                    'page_type':'Shot'},
 		          )
+# bitnami exo user/qvisten123 - root/Qvisten123
