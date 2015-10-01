@@ -210,12 +210,10 @@ class QuerySet(object):
 					solan_cond = conditions['conditions']#.pop(i)
 					import qshot.api.scratch as scratch
 					reload(scratch)
-					if linked:
-						HACK_2015 = linked.get('Task',{})\
-						    .get('operator_above_hackyschmack') is not None
-					if HACK_2015:
-						query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
-						self.query = self.query.union(query_2)
+					if linked and linked.get('Task',{})\
+					                    .get('operator_above_hackyschmack') is not None:
+							query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
+							self.query = self.query.union(query_2)
 					else:
 						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,

@@ -124,7 +124,7 @@ class DragonTab(QtGui.QWidget):
 
 		self.textEdit = QtGui.QPlainTextEdit(self)
 		self.textEdit.setStyleSheet('font: 9pt "courier";')
-		self.textEdit.setWordWrapMode(False)
+		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
 		lab = QtGui.QLabel('DragonFrame Paths Preview')
 		lab.setStyleSheet('font-size:14px;font-weight:bold')
@@ -205,7 +205,7 @@ class HistoryTab(QtGui.QWidget):
 		self.textEdit = QtGui.QTextEdit(self)
 		self.textEdit.setAcceptRichText(True)
 		#self.textEdit.setStyleSheet('font: 9pt "courier";')
-		self.textEdit.setWordWrapMode(False)
+		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
 
 		lab = QtGui.QLabel('History')

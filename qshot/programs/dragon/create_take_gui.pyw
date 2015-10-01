@@ -737,10 +737,13 @@ class Form(QtCore.QObject, details._FormBase):
 
 		#if DEMO:
 		if 'qshot-dev' in __file__:
-			from PyQt4.phonon import Phonon
-			self.click = Click(self)
-			self.gui.button_shoot.clicked[bool].connect(
-				lambda *x: self.signal_shoot_frame.emit())
+			try:
+				from qshot.qt.phonon import Phonon
+				self.click = Click(self)
+				self.gui.button_shoot.clicked[bool].connect(
+					lambda *x: self.signal_shoot_frame.emit())
+			except:
+				pass
 
 ##		self.gui.f_comment.valueChanged.connect(
 ##		    lambda *x: self.set_dirty(True))
@@ -1087,7 +1090,10 @@ class Form(QtCore.QObject, details._FormBase):
 				qth.setValue(self.gui.f_take_id, None)
 
 			self.gui.mode_create.setChecked(True)
-			self.gui.mode_create.clicked.emit(True)
+			try:
+				self.gui.mode_create.clicked.emit(True)
+			except:
+				pass
 			del(self.HACKFUCK)
 			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['blue'])
 ##			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])

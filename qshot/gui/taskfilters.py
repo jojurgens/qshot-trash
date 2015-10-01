@@ -64,8 +64,6 @@ class TaskFilters(QtGui.QWidget):
 ##		self.rows['all'] = row
 
 		for step in self.steps:
-			if step=='offline' and qshot.HIDE_OFFLINE:
-				continue
 			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
 				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
@@ -223,9 +221,6 @@ class TaskFilters(QtGui.QWidget):
 			self.matchOptions.setGroupOperator(settings['group_operator'])
 		if 'clauses' in settings:
 			for clause in settings['clauses']:
-				if clause['step']=='offline' and qshot.HIDE_OFFLINE:
-					continue
-				# bugfix 2.3.8 - 2015-05-26
 				widget = self.rows.get(clause['step'])
 				if widget:
 					widget.setValues(status = clause['status'],
