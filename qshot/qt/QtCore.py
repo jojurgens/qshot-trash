@@ -1,6 +1,6 @@
 import os
-from qshot import QT_VERSION
-
+#from qshot import QT_VERSION
+QT_VERSION = 'PyQt4'
 if QT_VERSION.lower() == 'pyside':
 	import PySide
 	from PySide.QtCore import *

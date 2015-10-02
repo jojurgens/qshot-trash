@@ -18,7 +18,11 @@ from pcef.core.mode import Mode
 from pcef.qt import QtGui, QtCore
 from pcef.qt.QtCore import QRegExp
 from pcef.qt.QtGui import QSyntaxHighlighter
-
+try:
+    import pygments
+except:
+    import sys
+    sys.path.append(r'S:\pipeline\external\python\site-packages')
 from pygments.formatters.html import HtmlFormatter
 from pygments.lexer import Error
 from pygments.lexer import RegexLexer
