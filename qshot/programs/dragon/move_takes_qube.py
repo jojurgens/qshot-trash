@@ -23,7 +23,10 @@ def submit_move_job(shotname):
 		        'prototype':     'cmdrange'
 		        }
 		}
-	job = qb.submit(args)
+	if 'knut' in socket.gethostname():
+		job = {'id':-1}
+	else:
+		job = qb.submit(args)
 	print args
 	print job
 	return job

@@ -11,6 +11,8 @@ from qshot import Path
 def read(xmlfile):
     from qshot import Path
     xmlfile = Path(xmlfile)
+    if not xmlfile.exists():
+        return
     text = xmlfile.read()
     text = text.encode('utf-8')
     tree = untangle.parse(text)
