@@ -1,8 +1,8 @@
 import os as _os
 import sys as _sys
 
-QT_VERSION = 'PySide'
-if _sys.version.startswith('2.6'):
+QT_VERSION = 'PyQt4'
+if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'PySide for Python 2.6 is not supported'
 	QT_VERSION = 'PyQt4'
 
