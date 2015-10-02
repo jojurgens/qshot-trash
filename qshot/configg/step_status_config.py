@@ -223,9 +223,10 @@ CONFIG = _(
             ),
 
         odd = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+            steps = _(Asset = ('design', 'model', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('edit', 'layout', 'block', 'anim', 'anim2d', 
+                      Shot  = ('edit', 'layout', 'block', 'anim', 
+                               'block2d', 'anim2d', 'clean2d', 'color2d', 
                                'background', 'light','vfx', 'comp'),
                       Sequence = ('layout', 'block', 'anim', 'anim2d', 'background', 
                                   'light', 'comp')

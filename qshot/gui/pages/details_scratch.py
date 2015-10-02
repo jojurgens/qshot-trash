@@ -187,7 +187,7 @@ def save_assets(self, widget, colname, value):
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
-	              'assets_set': 'Sets',
+	              'assets_set': 'Set',
 	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
@@ -218,7 +218,7 @@ def _tagEditor_setFocus(widget):
 	if hasattr(widget, 'createItem'):
 		editItem = widget.createItem()
 		if editItem:
-			widget.setFocus(True)
+			widget.setFocus()
 			widget.setCurrentItem(editItem)
 			widget.editItem(editItem)
 			print 'TAGED focus'
