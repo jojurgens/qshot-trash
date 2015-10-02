@@ -47,14 +47,18 @@ if 'nuke' in sys.executable.lower():
 if qshot.QT_VERSION == 'PyQt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 else:
-	import sip
-	sip.setapi(u'QDate', 2)
-	sip.setapi(u'QDateTime', 2)
-	sip.setapi(u'QString', 2)
-	sip.setapi(u'QTextStream', 2)
-	sip.setapi(u'QTime', 2)
-	sip.setapi(u'QUrl', 2)
-	sip.setapi(u'QVariant', 2)
+	try:
+		import sip
+		sip.setapi(u'QDate', 2)
+		sip.setapi(u'QDateTime', 2)
+		sip.setapi(u'QString', 2)
+		sip.setapi(u'QTextStream', 2)
+		sip.setapi(u'QTime', 2)
+		sip.setapi(u'QUrl', 2)
+		sip.setapi(u'QVariant', 2)
+	except:
+		# Let's just asume this has already been done; it'll fail soon enough otherwise
+		pass
 
 import QtGui
 import QtCore
@@ -109,12 +113,10 @@ def set_windows_app_id(name):
 			pass
 
 
-class Base(object):
-	def topLevelWidget(self):
-		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""	
-		self
-		
-
+##class Base(object):
+##	def topLevelWidget(self):
+##		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""
+##		self
 
 
 def setPasteBuffer(command, force=False):
@@ -122,3 +124,17 @@ def setPasteBuffer(command, force=False):
 	   or os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
+
+def loadUi(path, parent):
+	if QtGui.PYSIDE:
+		loader = QtUiTools.QUiLoader()
+		uifile = QtCore.QFile(path)
+		uifile.open(QtCore.QFile.ReadOnly)
+		return loader.load(uifile, parent)
+	else:
+		import PyQt4.uic
+		return PyQt4.uic.loadUi(path, parent)
+	
+def tiss():
+	tiss
+tiss()
