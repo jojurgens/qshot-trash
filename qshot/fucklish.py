@@ -8,7 +8,6 @@ sys.path.append(r'c:\qvisten_pipeline\pyblish-suite\pyblish-nuke')
 sys.path.append(r'c:\qvisten_pipeline\pyblish-suite\pyblish-qml')
 sys.path.append(r'c:\qvisten_pipeline\pyblish-suite\python-qt5')
 """
-#sys.path.append(r'c:\qvisten_pipeline\pyblish-suite\pyblish-endpoint')
 sys.path.append(r'c:\qvisten_pipeline\pyblish-suite\pyblish-maya')
 sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-master')
 
@@ -29,9 +28,11 @@ import os
 import shutil
 
 import pyblish.api
-import pyblish_maya
+##import pyblish_maya
 from maya import cmds
+pyblish.api.register_host("maya")
 
+pyblish.api.register_plugin_path('faen')
 
 # ----------------------------------------------------------------------------
 #
@@ -150,14 +151,18 @@ class IntegrateRig(pyblish.api.Integrator):
     shutil.copytree(src, dst)
     self.log.info("Copied successfully!")
 
-import pyblish_maya.service
-pyblish_maya.service.MayaService()
+#import pyblish_maya.service
+#pyblish_maya.service.MayaService()
 
 pyblish.api.register_plugin(CollectRig)
 pyblish.api.register_plugin(ValidateRigContents)
 pyblish.api.register_plugin(ExtractRig)
 pyblish.api.register_plugin(IntegrateRig)
 
-import pyblish_maya.lib
+#import pyblish_maya.lib
+#sys.path.append(r'c:\qvisten_pipeline\pyblish-suite\pyblish-endpoint')
 pyblish_maya.lib.setup_endpoint()
+##pyblish_maya.show()
+
+import pyblish_maya
 pyblish_maya.show()
