@@ -1,10 +1,25 @@
 # -*- coding: utf-8-*-
 
 from sqlalchemy.sql.expression import BooleanClauseList
-from sqlalchemy import not_, or_, and_, or_
+from qshot.sql.model import NOT, OR, AND, OR
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query as _print_query
 from qshot import FilterError
+
+
+def _get_and_or(condition):
+	# More than one, combine into one expression with and/or
+	# hmm... maybe all/any is more Pythonic; and/or is Sql'ic
+	# Haven't decided yet, so allow both
+	# More than one, combine into one expression with and/or
+	if condition['operator'] == 'all':
+		condition['operator'] = 'and' # breakpoint 2015-09-12
+	if condition['operator'] == 'any':
+		condition['operator'] = 'or' # breakpoint 2015-09-12
+	if condition['operator'] not in ('and','or'):
+		print ValueError("Operator must be 'and' or 'or'")
+	and_or = (OR, AND)[condition['operator'] in ('and','all')]
+	return and_or
 
 
 def do_condition(E, condition):
@@ -43,18 +58,13 @@ def do_condition(E, condition):
 		if len(more_conditions)==1:
 			thing = more_conditions[0]
 		else:
-			# More than one, combine into one expression with and/or
-			if condition['operator'] == 'all':
-				condition['operator'] = 'and' # breakpoint 2015-09-12
-			if condition['operator'] == 'any':
-				condition['operator'] = 'or' # breakpoint 2015-09-12
-			if condition['operator'] not in ('and','or'):
-				print ValueError("Operator must be 'and' or 'or'")
-			and_or = (or_, and_)[condition['operator'] in ('and','all')]
+			# match all expressions, or any
+			and_or = _get_and_or(condition)
 			thing  = and_or(*more_conditions)
 		return thing
 	else:
-		"""Single condition EXPRESSION - for example ['usernames', 'is', [u'Jo']"""
+		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
+		returned as a BinaryExpression"""
 		clause = None
 
 		# eg field='usernames', comparison='is', value=['Jo']
@@ -65,6 +75,8 @@ def do_condition(E, condition):
 ##			value = list(value)
 		if field == 'tagstr':
 			return tag_hack(getattr(E, field), comparison, value)
+		if field == 'playlist_id':
+			field = 'id' # hack
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
@@ -106,9 +118,9 @@ def do_condition(E, condition):
 				else:
 					if v == 'none':
 						if comparison == 'is':
-							values.append(or_(field == '', field == None))
+							values.append(OR(field == '', field == None))
 						else:
-							values.append(and_(field != '', field != None))
+							values.append(AND(field != '', field != None))
 					else:
 						values.append(v)
 
@@ -118,7 +130,7 @@ def do_condition(E, condition):
 				elif comparison =='is':
 					clause = field==values[0]
 				elif comparison =='is_not':
-					clause = not_(field==values[0])
+					clause = NOT(field==values[0])
 				else:
 					raise Exception("Unsupported comparison operator: '%s'"%comparison)
 
@@ -126,7 +138,7 @@ def do_condition(E, condition):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = not_(field.in_(values))
+					clause = NOT(field.in_(values))
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -142,13 +154,13 @@ def do_condition(E, condition):
 				clause = field==value
 
 			elif comparison=='is_null':
-				clause = or_(field=='', field==None)
+				clause = OR(field=='', field==None)
 
 			elif comparison == 'is_not':
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
-					clause = and_(field!='', field!=None)
+					clause = AND(field!='', field!=None)
 
 			elif comparison == 'contains':
 				if '*' in value:
@@ -176,24 +188,24 @@ def do_condition(E, condition):
 def any_or_none(field, comparison, value):
 	if value in (None,''):
 		if comparison=='is':
-			return m.or_(field==None, field=='')
+			return m.OR(field==None, field=='')
 		elif comparison=='is_not':
-			return m.and_(field==None, field=='')
+			return m.AND(field==None, field=='')
 		else:
 			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
 	if value in ('- Any', ['- Any']):
 		if comparison in ('is','contains'):
-			return m.and_(field != '',  field != None) #1
+			return m.AND(field != '',  field != None) #1
 		elif comparison in ('is_not', 'not_contains'):
-			return m.or_(field == '',  field == None) #2
+			return m.OR(field == '',  field == None) #2
 		else:
 			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
 
 	elif value in ('- None', ['- None']):
 		if comparison in ('is','contains'):
-			return m.or_(field == '',  field == None) #2
+			return m.OR(field == '',  field == None) #2
 		elif comparison in ('is_not', 'not_contains'):
-			return m.and_(field != '',  field != None) #1
+			return m.AND(field != '',  field != None) #1
 		else:
 			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
 
@@ -221,7 +233,7 @@ def tag_hack(field, comparison, value):
 		value = [value]
 	if len(value)==1:
 		v = value[0]
-		return m.or_(field==v,
+		return m.OR(field==v,
 		             field.like('%#{0}#%'.format(v)),
 		             field.like('%#{0}'.format(v)),
 		             field.like('{0}#%'.format(v)))
@@ -232,7 +244,7 @@ def tag_hack(field, comparison, value):
 			               field.like('%#{0}#%'.format(v)),
 			               field.like('%#{0}'.format(v)),
 			               field.like('{0}#%'.format(v))])
-	return m.or_(*clauses)
+	return m.OR(*clauses)
 
 ##        # find all pairs of users with the same name
 ##        user_alias = aliased(User)
@@ -286,9 +298,9 @@ def relational_clause(entity_type, shot_query, condition):
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(*aliases).filter(m.OR(*none_user_clauses))
 			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(m.Task, table.tasks).filter(m.OR(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
