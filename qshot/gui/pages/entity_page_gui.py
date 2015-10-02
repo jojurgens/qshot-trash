@@ -35,7 +35,8 @@ LABELS = False
 SPACE = 0
 
 #
-#
+
+
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
 
@@ -63,7 +64,6 @@ class LazyWidget(QtGui.QWidget):
 				self.child_widget._initial_load(force=True)
 
 		return self.child_widget
-
 
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
@@ -141,7 +141,7 @@ class EntityPage_Gui(object):
 
 		# 2015-06-09
 		# Maybe this should be a central config, or per pageType config or something.
-		# Really ough tto  be much moe automatic - at least for EntityTabs
+		# Really ought to be much more automatic - at least for EntityTabs
 
 		import qshot # wtf
 		if what=='entity_tabs':
@@ -186,12 +186,12 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
-		                                          self.config_page, page=self)
+		                                          self.config_page,
+		                                          page = self.DADDY)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake')\
-		   and not self.config_page['is_subtab']:
-			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
-			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
+		if self.hasMainTabs() and self.isMainTab():
+			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
+			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
 			self.page_layout.centerTabWidget.blockSignals(False)
 
 		config = self.config_page
@@ -544,13 +544,13 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
-	def _afterSwitchMainTab(self, tabnum):
+	def _onSwitchMainTab(self, tabnum):
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasnt been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.page.reloadGrid('_afterSwitchMainTab')
+					self.page.reloadGrid('_onSwitchMainTab')
 					self.tab_details.DIRTY = False
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
@@ -698,24 +698,29 @@ class EntityPage_Gui(object):
 			if errors=='strict':
 				raise qshot.UserError('This page has no mainTabs')
 		else:
-			curr = self.page_layout.shitTab.currentIndex()
+			curr = self.panels['main'].page_layout.centerTabWidget.currentIndex() # this need refactor, oh man
 			if curr==0:
 				return self
 			else:
-				return self.tab_details
+				return self.detailsTab()
 
 	def detailsTabActive(self):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
-		if hasattr(self, 'tab_details'):
-			return self.currentMainTab(errors='ignore') is self.tab_details
+		if 'main' in self.panels:
+			return self.currentMainTab(errors='ignore') is self.currentMainTab()
 		return False
 
 	def detailsTab(self):
-		if hasattr(self, '_parentPage'):
+		if getattr(self, '_parentPage', None) is not None:
 			return self
 		if self.hasMainTabs():
-			return self.tab_details
+			tab = self.tab_details
+			if isinstance(tab, LazyWidget):
+				return None
+			return tab
+
+
 
 	def notePanel(self):
 		return self.note_widget

@@ -274,7 +274,6 @@ class LoadManager(object):
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
     'GridContextMenuX_module': qshot.gui.menus,
-    'fistFUCK': 123
 }
 
 
@@ -505,47 +504,6 @@ class EntityPage(object):
 			self._mixin__init_slots_after_build()
 
 
-	def __query_gui(): pass
-
-	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
-
-	def isMainTab(self):
-		return not hasattr(self, 'PARENT_DETAILS_PAGE')
-
-	def currentMainTab(self, errors='ignore'):
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-		if not self.hasMainTabs():
-			if errors=='ignore':
-				return self
-			else:
-				print('This page has no mainTabs')
-			if errors=='strict':
-				raise qshot.UserError('This page has no mainTabs')
-		else:
-			curr = self.page_layout.shitTab.currentIndex()
-			if curr==0:
-				return self
-			else:
-				return self.tab_details
-
-	def detailsTabActive(self):
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
-		if hasattr(self, 'tab_details'):
-			return self.currentMainTab(errors='ignore') is self.tab_details
-		return False
-
-	def detailsTab(self):
-		if hasattr(self, '_parentPage'):
-			return self
-		if self.hasMainTabs():
-			return self.tab_details
-
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -599,7 +557,7 @@ class EntityPage(object):
 		self._loadlog('')
 
 		self.loadManager.onControllerLoaded(sourceData)
-		if self.hasMainTabs():
+		if self.GUI.hasMainTabs():
 			try:
 				self.GUI.tab_details._load_shot_grid
 			except: # TypeError
@@ -616,9 +574,9 @@ class EntityPage(object):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
-		if self.detailsTabActive() and self.isMainTab():
-				self.tab_details.clear()
-				self.tab_details.clearGrid()
+		if self.GUI.detailsTabActive() and self.isMainTab():
+			self.GUI.detailsTab().clear()
+			self.GUI.detailsTab().clearGrid()
 
 
 	def getPageFilters(self, caller='?'):
@@ -761,9 +719,10 @@ class EntityPage(object):
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
-			if self.detailsTabActive() and self.isMainTab():
-				self.tab_details.clear()
-				self.tab_details.clearGrid()
+			#detailsTab = self.GUI.detailsTab()
+			if self.GUI.detailsTabActive() and self.GUI.detailsTab():
+				self.GUI.detailsTab().clear()
+				self.GUI.detailsTab().clearGrid()
 
 	def __grid_rows_selected():pass
 

@@ -74,7 +74,7 @@ if 1:
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
 
-		if self.detailsTabActive():#
+		if self.GUI.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
 				import qshot.gui.pages.details_scratch as details_scratch
