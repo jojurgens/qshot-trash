@@ -58,6 +58,7 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	"""
 	from qshot.sql.model import Shot
+	import qshot.api.task as api_task
 	query = Shot.query(joinedload=['tasks','sequence'])\
 	            .filter(Shot.projectname==projectname,
 	                    Shot.seqname==seqname)
@@ -84,10 +85,10 @@ def create_xsheets(projectname, seqname, callback=None,
 		                                 callback = callback,
 		                                 backup = backup,
 		                                 **cut)
-		created.append(xml)
+		if xml:
+			created.append(xml)
 
 	# set xsheet task to ready (create if it doesnt exist)
-	import qshot.api.task as api_task
 	for s in shots:
 		xtask = [t for t in s.tasks if t.step=='xsheet']
 		if not xtask:
