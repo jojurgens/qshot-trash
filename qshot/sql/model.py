@@ -22,6 +22,7 @@ __all__ = ['commit',
            'Movie',
            'Version',
            'Take',
+           'TABLES'
         ]
 """
 DEPRECATE COLUMNS
@@ -58,7 +59,8 @@ import qshot.lib.qpath as _qpath
 import sqlalchemy
 from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
-from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
+from qshot.sql._sqlalchemy_imports import not_, or_, and_
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 func = sq.expression.func
 
 import qshot.sql.config as _config
