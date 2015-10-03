@@ -105,8 +105,8 @@ def scan_takedir(takedata,
 	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
-	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
-	# inside Dragon with virtual, held and hidden frames
+	# Get files on disk. This gives us the *real* number of frames on disk, not
+	# the number inside Dragon with virtual, held and hidden frames
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
 	if exposure_dir.exists():
@@ -129,7 +129,7 @@ def scan_takedir(takedata,
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
 
-##	if housekeeping: # q104.0_s003.5
+##	if housekeeping:
 ##		return
 
 	# Real length of take, ie number of jpg frames.
@@ -285,6 +285,40 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
 ##	if 'x1' in takedata.lower():
 ##		print 'x1 error 3939'
+
+
+def __qshot_30_set_take_status(TAKE, DATA, shot):
+	"""Auto set status if it hasn't been set already"""
+	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
+		# set to In Progress if any frames have been shot, else Ready to Start
+		status = ['rdy','ip'][DATA['length_real'] > 0]
+
+		# this ALWAYS commits!
+		if IS_DEV:
+			take_commands.set_take_status(TAKE, status, shot=shot)
+		else:
+			try:
+				take_commands.set_take_status(TAKE, status, shot=shot)
+			except Exception as err:
+				print 'ERROR: set_take_status failed'
+				print repr(err)
+				DATA['status'] = status
+
+def __qshot_30_set_shoot_week(shot, TAKE):
+	"""	set shoot week if shooting has started for real"""
+	def do_it():
+		if shot.shoot_week in (0,666,None)\
+	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
+			import qshot.programs.dragon.schedule_weeks as weeks
+			shot.shoot_week = weeks.CURRENT_WEEK
+	if IS_DEV:
+		set_shoot_week()
+	else:
+		try:
+			set_shoot_week()
+		except Exception as err:
+			print 'ERROR: set_shoot_week failed'
+			print repr(err)
 
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):

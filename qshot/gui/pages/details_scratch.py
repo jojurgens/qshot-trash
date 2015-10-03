@@ -290,16 +290,14 @@ def save(self, widget, colname, value):
 		           '\n\nError: %s' % repr(err))
 		QtGui.QMessageBox.critical(self, 'Error', message,
 		                           QtGui.QMessageBox.Ok)
-
+		del(message)
 		self.reloadPanels(reloadGrid=True)
 
+		# raise --------------------------------
+		# add some extra debug stuff (RollBar etc)
 		_entity = self.current_entity['ID']
-		vaffel = {}
-		for k,v in self.__dict__.items():
-			if isinstance(v, (basestring, int, long, float, bool)):
-				vaffel[k] = v
-		del(k,v,message)
-		#raise type(err), type(err)('SAVE ERROR: '+err.args[0]), sys.exc_info()[2]
+		vaffel = dict((k,v) for k,v in self.__dict__.items()
+					  if isinstance(v, (basestring, int, long, float, bool)))
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 

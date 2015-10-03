@@ -225,6 +225,12 @@ def submit_denoise(takes):
 		          % (len(result), ', '.join(result)))
 
 	return result, '\n'.join(errors)
+# 3.0
+# def move_to_server(takes, widget=None):
+# 3.0
+# def compare_local_server(take):
+# 3.0
+# def scan_scene(takes, widget=None):
 
 def open_shot_folder(parent, takes):
 	from qshot import Path
