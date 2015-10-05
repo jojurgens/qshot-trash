@@ -47,6 +47,7 @@ class Page(shot_page.Page):
 			self.load(None, _caller='TakePage._initial_load()')
 
 
+	# removed in 3.0
 	def _get_module(self, projectname, what):
 		#if what in self._override_modules:
 		# NOT IN USE, but it should befor project specific pages perhaps

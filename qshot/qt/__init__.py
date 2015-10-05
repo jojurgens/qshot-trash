@@ -134,7 +134,3 @@ def loadUi(path, parent):
 	else:
 		import PyQt4.uic
 		return PyQt4.uic.loadUi(path, parent)
-	
-def tiss():
-	tiss
-tiss()

@@ -85,7 +85,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		shot_actions.solan_search_for_comp_versions(self)
-
+		
+	# moved in 3.0
 	def submit_denoise(self, *x):
 		takes = [slected.sourcedata for slected in self.selected]
 		errors, result = take_actions.submit_denoise(takes)
@@ -113,6 +114,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				process = subprocess.Popen(cmd)
 
 
+	# moved in 3.0
 	def beyond_compare(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.move_takes as move_takes
@@ -159,6 +161,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
 
+	# moved in 3.0
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
 		for t in self.selected:
