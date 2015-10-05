@@ -21,7 +21,7 @@ def create(
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thumbnails,
-	tasks, shots, notes etc must be added to the new asset afterwards. 
+	tasks, shots, notes etc must be added to the new asset afterwards.
 	::
 	   >>> import qshot.sql.model_sqlite
 	   >>> from qshot.api import asset, project
@@ -111,7 +111,7 @@ class AssetCache(object):
 		if isinstance(projectname, (int,long)):
 			projectname = sqh.execute("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
 
-		if not self._project_assets:	
+		if not self._project_assets:
 			self._project_assets = {}
 
 		if not self._project_assets or projectname not in self._project_assets:

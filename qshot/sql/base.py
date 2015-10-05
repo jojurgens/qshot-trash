@@ -578,7 +578,7 @@ class Base(object):
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
-		
+
 		result = {}
 		for prop in class_mapper(class_).iterate_properties:
 			if prop.strategy_wildcard_key == 'relationship':

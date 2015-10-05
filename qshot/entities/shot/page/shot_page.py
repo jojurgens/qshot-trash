@@ -281,7 +281,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
 ##			self.reloadGrid('after shoot fin',
 ##		                     busyCursor=False,
-##		                     include_ids = [slected[0]['id']],
+##		                     include _ids = [slected[0]['id']],
 ##		                     emit_selection_changed=True)
 
 

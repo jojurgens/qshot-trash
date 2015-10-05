@@ -15,13 +15,13 @@ Events are installed in three places:
   * new/old value: str value not in quotes
   * screw old/new value fields - we need datatypes
   * use pickle for meta (faster than eval, less searchable)
-  
-  Maybe use formatted string for text: less space; allows html formatting. 
+
+  Maybe use formatted string for text: less space; allows html formatting.
   ::
-  
+
     ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
 	{username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
-	
+
   * Actually, then we don't need description at all
   * Nah, less work to search, and readable directly in database.
   * Deal with it later when we have a million database records.
