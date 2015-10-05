@@ -122,7 +122,7 @@ def swallow(func):
 	return wrapper
 
 
-def attach_rollbar():
+def attach_rollbar(swallow_stdout=True):
 	global ROLLBAR
 	ROLLBAR = True
 	try:
@@ -138,7 +138,7 @@ def attach_rollbar():
 	except:
 		rollbar = None
 
-	def shitfuck(exctype, value, traceback):
+	def excepthook(exctype, value, traceback):
 		print '-'*100
 		print 'FAIL'#, repr(err)
 		print exctype, value, traceback
@@ -158,8 +158,9 @@ def attach_rollbar():
 			def flush(self):
 				pass
 
-		_sys.stdout = SwallowStdOut()
-		_sys.excepthook = shitfuck
+		if swallow_stdout:
+			_sys.stdout = SwallowStdOut()
+		_sys.excepthook = excepthook
 	return rollbar
 
 

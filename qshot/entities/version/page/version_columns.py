@@ -8,6 +8,7 @@ import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
 import qshot.qgrid.delegates
 import qshot.configg.layers as cnf_layers
+import qshot.qgrid.columns
 from qshot import Path
 
 import qshot.loggers
@@ -30,7 +31,7 @@ class LayerCell(qshot.qgrid.data.Cell):
 		return valid, value, message
 
 
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
@@ -177,7 +178,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				self.columns.append(entry)
 				entry.width = columns_width[entry.code]
 
+		self._add_auditing_columns(None, {}, {})
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
+
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
