@@ -319,51 +319,64 @@ def get_cached_paths(**kwargs):
 def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
-	local_shoot, hostname = False, ''
-	if 'qshot_unittests' in takedir:
-		titsdir = takedir.splitroot()[1]
+	x = {}
+	takedir = Path(takedir).fslash
+	x['local_shoot'], x['hostname'] = False, ''
 
-	elif str(takedir).lower().replace('\\','/').startswith('c:/qvisten'): # symlink hack
-		titsdir = Path(takedir[2:])
-
-	elif str(takedir).lower().replace('\\','/').startswith('//'):
-		titsdir = Path('/qvisten' + takedir.splitroot()[1])
-		hostname = takedir.splitroot()[0].parent.str.replace('\\','').replace('/','')
+	if 'qshot_unittests' in takedir.lower():
+		basedir = takedir.splitroot()[1]
+	elif takedir.lower().startswith('c:/qvisten'): # symlink hack
+		basedir = Path(takedir[2:])
+	elif takedir.isunc():
+		# unc path
+		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
+		x['hostname'] = takedir.bslash[2:].split('\\')[0]
 
 # local shooting - too much magic
-##		local_shoot = 'shooting' in takedir.lower()
+##		x['local_shoot'] = 'shooting' in takedir.lower()
 ##		shoot_hostname = None
 ##	elif takedir[:2] in ('\\\\','//'):
 ##
-##		local_shoot = True
-##		shoot_hostname = [x for x in str(titsdir).replace('\\','/').split('/') if x and x!='/'][0]
+##		x['local_shoot'] = True
+##		shoot_hostname = [x for x in str(basedir).replace('\\','/').split('/') if x and x!='/'][0]
 	else:
-		titsdir = Path(takedir)
+		basedir = Path(takedir)
 
-	local_shoot = '/shooting/' in titsdir.fslash.lower()
+	x['local_shoot'] = '/shooting/' in basedir.fslash.lower()
 
-	if titsdir[-3:-1] == '_X' and titsdir[-1].isdigit():
+	if basedir[-3:-1] == '_X' and basedir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 
-	projectname  = titsdir.splitall()[1] # ugly hack
-	seqname      = titsdir.name[:6].replace('-','.')
-	shotname     = titsdir.name[:13].replace('-','.')
-	layer        = titsdir.split('Take_')[-1].split('-')[0]
-	takenum      = int(titsdir[-1])
-	code         = titsdir.name.replace('_Take_', '_')
-	name         = code[14:].lower()
-	xml          = Path(takedir, 'take.xml')
+	x.update(dict(
+	    takedir      = takedir.bslash if takedir.isunc() else takedir,
+	    projectname  = basedir.splitall()[1], # ugly hack
+	    seqname      = basedir.name[:6].replace('-','.'),
+	    shotname     = basedir.name[:13].replace('-','.'),
+	    layer        = basedir.split('Take_')[-1].split('-')[0],
+	    takenum      = int(basedir[-1]),
+	    code         = basedir.name.replace('_Take_', '_'),
+	    xml          = Path(takedir, 'take.xml')
+	))
+	x['name'] = x['code'][14:].lower()
 
-	if 'xsheet' in titsdir:
-		seqname = titsdir.name[7:13].replace('-','.')
-		shotname = seqname + '_' + titsdir.name[14:20].replace('-','.')
-		layer = 'xsheet'
-		exposure_num = 0
-		takenum = 0
-		code = shotname + '_xsheet'
-		name = code
+	if 'xsheet' in basedir:
+		x.update(dict(
+		    seqname  = basedir.name[7:13].replace('-','.'),
+		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
+		    layer    = 'xsheet',
+		    takenum  = 0,
+		    code     = shotname + '_xsheet',
+		    name     = code,
+		    exposure_num = 0
+		))
 
-	return locals()
+	return x
+
+if __name__=='__main__':
+	paap = resolve_takedata_from_path(r'\\Smunit06\qvisten\hakkebakke\shooting\q008-0_s008-0.dgn\q008-0_s008-0_Take_anim1-t1')
+	import pprint
+	pprint.pprint(paap)
+	paap
 
 if __name__=='__main__':
 	tpaths  = get_paths('XXX',
