@@ -641,7 +641,10 @@ class Grid(entity_grid_inject.GridInject,
 		try:
 			self.DADDY.widget.setCursor(Qt.BusyCursor)
 		except:
-			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
+			try:
+				self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
+			except:
+				pass
 
 		if isinstance(column, basestring):
 			column # breakpoint
