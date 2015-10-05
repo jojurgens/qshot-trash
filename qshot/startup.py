@@ -6,10 +6,12 @@ HOSTNAME = _socket.gethostname().lower()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 EXECUTABLE = 'python26-32'
+STANDALONE = True
 NO_SPLASHSCREEN = False
 for k in ('maya','hiero','nuke','rv'):
 	if k in sys.executable.lower():
 		EXECUTABLE = k
+		STANDALONE = False
 		NO_SPLASHSCREEN = False
 
 ##PYTHON_QTRAY   = r"C:\Python26\pythonw.exe"
@@ -57,11 +59,12 @@ else:
 	MAYA_SITE_PACKAGES = None
 
 def maya_startup():
-	import pymel.all as p
-	if 'scripts/others' in p.mel.whatIs('performFileDropAction'):
+	import maya.mel as mel
+	
+	if 'scripts/others' in mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
-		print 'performFileDropAction:',p.mel.whatIs('performFileDropAction')
+		print 'performFileDropAction:',mel.eval('whatIs performFileDropAction'),'# 39831'
 		#print qshotDrop
 	if not any(['py27-x64' in x for x in sys.path]):
 		sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')

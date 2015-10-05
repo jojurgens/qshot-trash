@@ -5,8 +5,11 @@ HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
 import sys as _sys
 
+# Set the default Qt version. This will be switched automatically to PySide
+# inside Maya/Nuke when Qt is imported. To force using PySide with
+# standalone Python, change this here
 QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6'):
+if _sys.version.startswith('2.6') and QT_VERSION.lower()=='pyside':
 	print 'PySide for Python 2.6 is not supported'
 	QT_VERSION = 'PyQt4'
 
@@ -220,7 +223,7 @@ _rv_path_hack()
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
-def config():
+def dbconfig():
 	import qshot.api.config as api_config
 	return api_config.Config()
 
