@@ -63,7 +63,7 @@ class test_Api_Retire(unittest.TestCase):
 		return note
 
 
-	def test_1Api_Retire_take(self):
+	def test_Api_Retire_take(self):
 		take1 = self.takes['q1_s1_anim']
 		take2 = self.takes['q1_s2_anim']
 

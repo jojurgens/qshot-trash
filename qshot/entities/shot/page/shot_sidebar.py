@@ -640,8 +640,6 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			butt.blockSignals(False)
 		self.status = []
 
-		qth.setValue(self.unitCombo, '', True)
-
 		if clearDateFilters:
 			self.date_filter = None
 			for l in self.labels.values():

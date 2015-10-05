@@ -53,73 +53,49 @@ class QuerySet(object):
 
 	             text_search = None,
 	             project = None,
-	             all_seqs = False, # SHOT ONLY
 	             caller = None,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		for x in ('exclude_omitted', 'comments', 'sequences'):
+		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs'):
 			if x in kwargs:
-				raise qshot.ArgumentError('Deprecated argument: '+x)
-		if caller:
-			caller # 2.x unimportant
-		columns = columns or []
+				raise_debug_error(x)
+
+		if not columns:
+			columns = []
 		if column_names:
 			for col in column_names:
 				columns.append(COLUMNS[col])
+		if columns and not isinstance(columns, (list, tuple)):
+			raise TypeError("'columns' must be list")
 
-		if conditions:
-			# the conditions list may be emptied somewhere deep down,
+		if not conditions:
+			conditions = {}
+		else:
+			# The condition list may be modified by the QuerySet class - to remove
+			#hacky StopMotion argumnets, for example -so deepcopy it
 			# so deepcopy it to preserve the original
 			import copy
 			conditions = copy.deepcopy(conditions)
 
-		if text_search:
-			# Dirt cheap hack to execute SQL queries directly from find lineEdit
-			# in Qshot gui. Always includes project, but excludes other filters
-			import fnmatch
-			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
-			if fnmatch.fnmatch(text, 'select * from * where *'):
-				ids = sqh.execute(text_search)
-				ids = map(int, [x['id'] for x in ids])
-				if conditions:
-					conditions['conditions'].append(['id', 'is', ids])
-				else:
-					conditions = {'operator': 'and',
-						          'conditions': [['id', 'is', ids]]}
-				text_search = ''
-				fancyfilters, include_ids, expressions, linked, text_search, text_search, all_seqs, sequences\
-				    = None, None, None, None, None, None, None, None
-
-		if columns and not isinstance(columns, (list, tuple)):
-			raise TypeError("'columns' must be list")
-
 		self.args = locals().copy()
 		self.args['include_ids'] = []
-		self.entity_type = entity_type
 		del(self.args['self'])
-
-		self._result, self._rows, self._size_total, self._size = None, None, None, None,
-
-##		tm = time.time()
+		self._result, self._rows, self._size_total, self._size = None, None, None, None
+		self.entity_type = entity_type
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
-		conditions = conditions or {}
+		# raise if wrongness
 		if not isinstance(conditions, (list, tuple, dict)):
 			raise TypeError('conditions (expected list or dict)')
-
-		if fancyfilters == qshot.NO_VALUE:
-			fancyfilters = None # no value break
-		if fancyfilters == -1:
-			fancyfilters = None # no value break
 		if fancyfilters and conditions:
-			raise ArgumentError('Cannot pass both types of conditions')
-		if fancyfilters:
-			fancyfilters
+			raise Exception('Cannot pass both types of conditions')
+		if fancyfilters in (qshot.NO_VALUE, -1):
+			raise_debug_error(str(fancyfilters))
 
 		joins, joins2 = [], []
 		if isinstance(fancyfilters, list) and fancyfilters:
@@ -134,8 +110,11 @@ class QuerySet(object):
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):
 				if '>#>' in f[0]:
+					# really not sure if this is still in use
+					raise ArgumentError('>#>')
 					joins2.append(fancyfilters.pop(i))
 				elif '>' in f[0]:
+					raise ArgumentError('>')
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
@@ -160,17 +139,13 @@ class QuerySet(object):
 		if project and entity_type!='Assetfile':
 			self.add_project(project)
 
-		self._stupid_qvisten_assets_hack(project)
-
 		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
 
 		if kwargs.get('with_path'): # Assetlib hack
 			self.query = self.query.filter(m.Asset.path_root != None)
 
-		if all_seqs:
-			raise Exception('deprecated')
-		self._cheap_seqLink_HACK(conditions, entity_type)
+		#self._cheap_seqLink_HACK(conditions, entity_type)
 		QUERY_BF_LINKED_HACKKK = self.query
 
 		if linked:
@@ -212,7 +187,7 @@ class QuerySet(object):
 		# //////////////////////////////////////////////////////////////////////
 
 		if REFACTOR_RELATION_SHIT:
-			self.FANCY_NEW_QUERY(conditions)
+			self.__FANCY_NEW_QUERY(conditions)
 		else:
 			try:
 				if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -255,7 +230,7 @@ class QuerySet(object):
 			self.print_query(self.query)
 			print '-'*80
 
-	def FANCY_NEW_QUERY(self, conditions):
+	def __FANCY_NEW_QUERY(self, conditions):
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			#for cond in conditions['conditions']:
 			# hack bang bang
@@ -279,7 +254,7 @@ class QuerySet(object):
 							relational_clauses['assets'].append(cond2)
 							cond2 = cond2[:]
 							# stupid ugly hack - just rename the column for
-							# relational clauses, so that self.do_condition skips them
+							# relational clauses, so that query_condition.do_condition skips them
 							cond2[0] = 'RELATIONAL HACK'
 ##							self.query = query_condition.relational_clause(entity_type,
 ##						                                                   self.query,
@@ -351,19 +326,23 @@ class QuerySet(object):
 		self.query = self.query.union(query_ids)
 		return self.query
 
-
+	'''
 	def _cheap_seqLink_HACK(self, conditions, entity_type):
-		# Doing this with Version is unstable
-		# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
 		has_sequence_cond = False
-		try:
+		""" join_path sequence.Sequence is ONLY passed by sidebar_seqlist.Box_SeqList
+		Do we neeed it - why not just sequence_id
+		For example, on Shot page we will get filter
+		   ['id', 'is', [{'code': u'q017.0', 'entity_type': 'Sequence', 'id': 2620}]]"""
 			for x in conditions['conditions']:
 				if x.get('join_path')=='sequence.Sequence':
 					has_sequence_cond = True
+				raise_debug_error('sequence.Sequence')
 					break
-		except:
-			pass
+		if not has_sequence_cond and (entity_type=='Shot' and conditions):
+				raise_debug_error('sequence.Sequence')
+
 		if has_sequence_cond or (entity_type=='Shot' and conditions):
+			raise_debug_error('sequence.Sequence')
 			sequences = None
 			for i, cond in enumerate(conditions['conditions']):
 				if isinstance(cond, dict)\

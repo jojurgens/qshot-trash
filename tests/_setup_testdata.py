@@ -23,6 +23,24 @@ def two_projects_with_assets(commit=True):
 
 	return projectA, projectB
 
+def project_seq_shots(commit=True):
+	project = m.Project('project')
+	seq1 = m.Sequence('seq1', project=project)
+	seq2 = m.Sequence('seq1', project=project)
+
+	shots1 = [m.Shot('seq1_shot%i' % i,
+	                 project=project, sequence=seq1) for i in range(5)]
+	shots2 = [m.Shot('seq2_shot%i' % i,
+	                 project=project, sequence=seq2) for i in range(5)]
+	project.add_to_session()
+	if commit:
+		project.commit()
+	return {
+	    'project': project,
+	    'seq1': seq1, 'seq2': seq2,
+	    'shots1': shots1, 'shots2': shots2}
+
+
 
 
 if __name__=='__main__':

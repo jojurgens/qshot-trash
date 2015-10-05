@@ -1338,10 +1338,10 @@ def silly_click_through_all_test(window):
 				page.sub_tabs.setCurrentWidget(tab)
 				QtGui.QApplication.processEvents()
 
-##	setPage('Project')
-##	setPage('User')
-##	setPage('Task')
-##	setPage('Note')
+	setPage('Project')
+	setPage('User')
+	setPage('Task')
+	setPage('Note')
 
 	window.setProject(_GAGAGAGAGAGAG_DEFAULT_PROJECTS['hakkebakke'])
 	#setPage('Overview')

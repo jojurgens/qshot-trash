@@ -1,26 +1,5 @@
 # -*- coding: utf-
-# 2.4
-"""
-import qCache.cache_viewer.lighters_tool_boc as l
-test = l.Cache_master()
-
-
-When you set Exception handling to 'Immediately', Wing will also die on
-errors in the standard library (os.path.isdir(), for example). Being able to
-die on handled exceptions is very useful - since it lets you detect errors
-cause that are hidden by try/except statements - but this gets a lot less
-useful when a lot of standard Python packages that one is *not* currently
-trying to debug also cause Wing to fail. So maybe if you could limit this
-feature to, for example, only occur with exceptions in files that belong to
-the current project, or omit everything in Python's standad library, or
-something like that.
-
-
-Sometimes I have a whole lot of breakpoints, but I need to execute
-something else before I actually want to use them. For example, I have a Qt gui with breakpoints in a lot of pages
-
-
-"""
+# Qshot 3.0
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -875,7 +854,7 @@ def main(exec_=True, show=None, args=None):
 		                         sysexit = SYS_EXIT,
 		                         clear_settings='clear_settings' in args)
 	return gui
-
+id
 
 
 class PageLoader(object):
