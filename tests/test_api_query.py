@@ -1,17 +1,21 @@
 # -*- coding: utf-8-*-
 
 import unittest
+import _setup_testdata
 import qshot.api
 qshot.api.RETURN_TYPE = 2
 import qshot.sql.model_sqlite as m
 import qshot.api.find as ff
+import qshot.api.query as api_query
+import qshot.api.query_condition as query_condition
+
 from qshot.lib.helpers import assert_raises, run_test
 
 
 class test_Api_Query(unittest.TestCase):
 
-	def test_like(self):
-		"""Assert that we can't create multiple assets on same project with same code"""
+	def __init__(self, x):
+		super(test_Api_Query, self).__init__(x)
 		S = m.Shot
 		prj = m.Project('prj')
 		prj.add_to_session()
@@ -22,32 +26,83 @@ class test_Api_Query(unittest.TestCase):
 		S('c', project=prj)
 		S('a', project=prj)
 		S('A', project=prj)
+		prj.commit()
+		self.project = prj
 
-		q = ff.find('Shot', ['code','startswith','a'])
+
+	def test_like(self):
+		# this test doesnt belong here at all
+		prj = self.project
+		q = ff.find('Shot', ['code','startswith','a'], project=prj.id)
 		assert "code LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc']
 
-		q = ff.find('Shot', ['code','not_startswith','a'])
+		q = ff.find('Shot', ['code','not_startswith','a'], project=prj.id)
 		assert "code NOT LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bac', 'bc', 'c']
 
-		q = ff.find('Shot', ['code','contains','a'])
+		q = ff.find('Shot', ['code','contains','a'], project=prj.id)
 		assert "code LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc', 'bac']
 
-		q = ff.find('Shot', ['code','not_contains','a'])
+		q = ff.find('Shot', ['code','not_contains','a'], project=prj.id)
 		assert "code NOT LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bc', 'c']
 
-		q = ff.find('Shot', ['code','endswith','c'])
+		q = ff.find('Shot', [['code','endswith','c'],
+		                     ['project_id','is', prj.id]], project=prj.id)
 		assert "code LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['abc', 'bac', 'bc', 'c']
 
-		q = ff.find('Shot', ['code','not_endswith','c'])
+		q = ff.find('Shot', [['code','not_endswith','c']], project=prj.id)
 		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab']
 
+
+	def test_pass_project_and_fancyfilters(self):
+		prj = self.project
+		fltr = ['code','is','abc']
+		q1 = ff.find('Shot', fltr, project = prj)
+		q2 = ff.find('Shot', [fltr], project = prj)
+		q3 = ff.find('Shot', fltr, project = prj.id)
+		q4 = ff.find('Shot', fltr, project = {'id': prj.id})
+		q5 = ff.find('Shot', fltr, project = prj.code)
+		q2
+
+import sqlalchemy.sql.elements
+class Test_ManyToOne(unittest.TestCase):
+	def __init__(self, x):
+		records = _setup_testdata.project_seq_shots(True)
+		self.__dict__.update(records)
+		super(Test_ManyToOne, self).__init__(x)
+
+	def test_one_to_many_function(self):
+		expression1 = query_condition.one_to_many(m.Shot, 'sequence', 'is',
+		                                          [{'entity_type': 'Sequence', 'id': self.seq1.id}])
+		assert str(expression1) == '"Shot".sequence_id = :sequence_id_1'
+		assert expression1.right.value == self.seq1.id
+
+		expression2 = query_condition.one_to_many(m.Shot, 'sequence', 'is',
+		                                          {'entity_type': 'Sequence', 'id': self.seq1.id})
+		assert str(expression2) == '"Shot".sequence_id = :sequence_id_1'
+		assert expression2.right.value == self.seq1.id
+
+		expression3 = query_condition.one_to_many(m.Shot, 'sequence', 'is', self.seq1.id)
+		assert str(expression2) == '"Shot".sequence_id = :sequence_id_1'
+		assert expression2.right.value == self.seq1.id
+
+
+
+##if is_m2o(E, field):
+##
+##(<class 'qshot.sql.model.Shot'>,
+## 'sequence',
+## 'is',
+## [{'code': u'q012.0', 'entity_type': 'Sequence', 'id': 2615}])
+
+
 def run():
+	run_test(Test_ManyToOne)
 	run_test(test_Api_Query)
 
 if __name__=='__main__':

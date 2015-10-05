@@ -76,6 +76,8 @@ def do_condition(E, condition):
 
 		# eg field='usernames', comparison='is', value=['Jo']
 		field, comparison, value = condition
+		if is_m2o(E, field):
+			return one_to_many(E, field, comparison, value)
 
 		# make sure comparision argument is named correctly
 		comparison = _check_comparision_argument(comparison)
@@ -201,6 +203,7 @@ def _check_comparision_argument(comparison):
 		print "WARNING: Search operator is 'is_not', not 'is not'"
 		comparison = 'is_not'
 	return comparison
+
 
 def like(field, operator, value): # contains, startswith, endswith
 	if not isinstance(value, basestring):
@@ -376,7 +379,69 @@ def print_clean(cond, prettyprint=True):
 		print pprint.pformat(cond)
 	return cond
 
+def is_m2o(table, column):
+	"""Returns True if table.column is on the many side of a one to many
+	relationship. For example, testing Sequence.shots will return False,
+	while Shot.sequence is True"""
+	if not isinstance(table, basestring):
+		table = table.__tablename__
+	if not isinstance(column, basestring):
+		column = column.key
+	schema = SCHEMA[table][column]
+	table = m.TABLES[table]
+	column = getattr(table, column)
+	return schema.get('collection') and not schema.get('uselist')
 
+def one_to_many(table, colname, operator, value):
+	# cheap hacking - figure out a way to know if we should do a join or just filter by id
+	# Doing this with Version is unstable
+	# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
+	"""
+		Shot.'sequence': {
+		        'collection': 'list',
+				'name': 'sequence',
+				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+				'relationship': {'back_populates': 'shots',
+								 'backref': 'shots',
+								 'primaryjoin': [['Shot',
+												  'sequence_id'],
+												 ['Sequence', 'id']],
+								 'secondary': None},
+				'type': 'RelationshipProperty'},
+          'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
+
+		  Sequence.'shots': {
+				'collection': 'list',
+				'name': 'shots',
+				'nullable': False,
+				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+				'relationship': {'back_populates': 'sequence',
+								 'backref': None,
+								 'primaryjoin': [['Sequence',
+												  'id'],
+												 ['Shot',
+												  'sequence_id']],
+								 'secondary': None},
+				'type': 'RelationshipProperty',
+
+	"""
+	#del(conditions['conditions'][i])
+	ids = []
+	if not isinstance(value, (list, tuple)):
+		if isinstance(value, (int,long)):
+			value = [value]
+		else:
+			ids = [value['id']]
+	elif all([isinstance(q, int) for q in value]):
+		ids = value
+	elif all([isinstance(q, dict) for q in value]):
+		ids = [q['id'] for q in value]
+	else:
+		raise TypeError('linked must be list of ints or dicts')
+
+	schema = SCHEMA[table.__tablename__][colname]
+	column = getattr(table,  schema['relationship']['primaryjoin'][0][1])
+	return OR(*[column==id for id in ids])
 
 
 

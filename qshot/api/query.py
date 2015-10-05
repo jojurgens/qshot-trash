@@ -301,18 +301,18 @@ class QuerySet(object):
 			return self
 		elif project==_default_projects['qvisten_assets']['code']:
 			expression = AND(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
-			                    m.Asset.tagstr!='char',
-			                    m.Asset.tagstr.notlike('char#%'),
-			                    m.Asset.tagstr.notlike('%#char#%'),
-			                    m.Asset.tagstr.notlike('%#char'))
+			                 m.Asset.tagstr!='char',
+			                 m.Asset.tagstr.notlike('char#%'),
+			                 m.Asset.tagstr.notlike('%#char#%'),
+			                 m.Asset.tagstr.notlike('%#char'))
 			self.query = self.query.filter(expression)
 			return self
 		elif project==_default_projects['qvisten_characters']['code']:
 			expression = AND(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
 			                 OR(m.Asset.tagstr=='char',
-			                        m.Asset.tagstr.like('char#%'),
-			                        m.Asset.tagstr.like('%#char#%'),
-			                        m.Asset.tagstr.like('%#char')))
+			                    m.Asset.tagstr.like('char#%'),
+			                    m.Asset.tagstr.like('%#char#%'),
+			                    m.Asset.tagstr.like('%#char')))
 			self.query = self.query.filter(expression)
 			return self
 
@@ -333,11 +333,11 @@ class QuerySet(object):
 		Do we neeed it - why not just sequence_id
 		For example, on Shot page we will get filter
 		   ['id', 'is', [{'code': u'q017.0', 'entity_type': 'Sequence', 'id': 2620}]]"""
-			for x in conditions['conditions']:
-				if x.get('join_path')=='sequence.Sequence':
-					has_sequence_cond = True
+		for x in conditions['conditions']:
+			if x.get('join_path')=='sequence.Sequence':
+				has_sequence_cond = True
 				raise_debug_error('sequence.Sequence')
-					break
+				break
 		if not has_sequence_cond and (entity_type=='Shot' and conditions):
 				raise_debug_error('sequence.Sequence')
 
@@ -349,43 +349,40 @@ class QuerySet(object):
 			       and cond.get('join_path') == 'sequence.Sequence':
 					sequences = cond['conditions'][2]
 					del(conditions['conditions'][i])
-			if sequences:
-				self.shot_add_sequences(sequences) # SHOT ONLY
 
-	def shot_add_sequences(self, sequences): # filter by seqname or sequence_id - this is NOT a join query
+		"""This side is on many side of one to many relationship - for example, if
+		we're on Shot and searching for Sequence"""
 		sequences = sequences or []
-		seqnames, seq_ids = [], []
+		seq_ids = []
 		if sequences:
 			if not isinstance(sequences, (list, tuple)):
 				sequences = [sequences]
+
 			if all([isinstance(q, basestring) for q in sequences]):
-				seqnames = sequences
-				sequences = None
+				raise qshot.FilterError('seqnames')
 			elif all([isinstance(q, int) for q in sequences]):
 				seq_ids = sequences
-				sequences = None
 			elif all([isinstance(q, dict) for q in sequences]):
 				seq_ids = [q['id'] for q in sequences]
 			else:
-				raise TypeError('sequences must be list of strings, ints or dicts')
-			sequences = None
+				raise TypeError('sequences must be list of ints or hash dicts ')
 
-		if 1:
 			CLS = self.table
 			if seq_ids:
 				if len(seq_ids)==1:
 					self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
 				else:
-					# bang in bong
-					self.query = self.query.filter(_or(*[CLS.sequence_id==id for id in seq_ids]))
+					clauses = [CLS.sequence_id==id for id in seq_ids]
+					self.query = self.query.filter(clauses)
 
-			elif seqnames:
-				if CLS.__tablename__ != 'Shot':
-					raise FilterError('seqnames can only be used with Shot queries')
-				if len(seqnames)==1:
-					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
-				elif len(seqnames)>1:
-					self.query = self.query.filter(_or(*[m.Shot.seqname==seqname for seqname in seqnames]))
+##			elif seqnames:
+##				if CLS.__tablename__ != 'Shot':
+##					raise FilterError('seqnames can only be used with Shot queries')
+##				if len(seqnames)==1:
+##					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
+##				elif len(seqnames)>1:
+##					self.query = self.query.filter(OR(*[m.Shot.seqname==seqname for seqname in seqnames]))
+	'''
 
 
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
