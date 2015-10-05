@@ -634,6 +634,20 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 def raise_debug_error(x):
 	qshot.ArgumentError('Deprecated argument: '+x)
 
+def _merge_fancyfilters_w_conditions(conditions, fancyfilters):
+	if fancyfilters: # 2015-10-04
+		if not isinstance(fancyfilters[0], list):
+			fancyfilters = [fancyfilters]
+		if conditions:
+			if conditions['operator'] == 'all':
+				conditions['conditions'].extend(fancyfilters)
+				conditions['conditions'] = list(set(conditions['conditions']))
+			else:
+				raise qshot.FilterError(("Cannot pass filters when also passing "
+				                         "condition group where operator is 'any'"))
+		else:
+			conditions = {'operator': 'all', 'conditions': fancyfilters}
+	return conditions
 
 ##def cheap_sql_statement_hack(text_search):
 ##	if text_search:

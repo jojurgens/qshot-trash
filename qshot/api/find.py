@@ -88,10 +88,20 @@ def find(entity_type,
 
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all'
-	if project != _NO_VALUE:
-		if not conditions:
-			conditions = {'conditions':[]}
+	conditions = _api_query._merge_fancyfilters_w_conditions(conditions, fancyfilters)
+
+	if project not in (None,'',_NO_VALUE):
 		_inject_project_condition(project, conditions)
+##		if not conditions:
+##			conditions = {'conditions':[]}
+##		_inject_project_condition(project, conditions)
+##		if fancyfilters: # groan
+##			if conditions['conditions']['operator'] == 'all':
+##				# just apend project condition to highels level condition list
+##				if not any(
+##			c['conditions'].extend(fancyfilters)
+##			c['conditions'] = list(set(c['conditions']))
+##			del(fancyfilters, c)
 		project = _NO_VALUE
 
 	expressions = list(expressions)
