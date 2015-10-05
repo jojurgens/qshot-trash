@@ -6,6 +6,7 @@ import qshot.sql.model as m
 from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
 from qshot.api import Keywords as kw
+import qshot.api.query as api_query
 
 
 def _get_and_or(condition):
@@ -486,8 +487,7 @@ def one_to_many(table, colname, operator, value):
 	#sqh.print_query(shot_query)
 
 
-
-class DateQuery(QuerySet):
+class DateQuery(api_query.QuerySet):
 	"""Used for Task date queries -  change this to work with all tables"""
 	def __init__(self, query, args):
 		self.args = args

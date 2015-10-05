@@ -25,7 +25,6 @@ import qshot.api as api_init # bah
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
-import qshot.api.query_condition as query_condition
 from qshot.config import default_projects as _default_projects
 
 REFACTOR_RELATION_SHIT = False#'qshot-dev' in __file__
@@ -189,6 +188,7 @@ class QuerySet(object):
 		if REFACTOR_RELATION_SHIT:
 			self.__FANCY_NEW_QUERY(conditions)
 		else:
+			import qshot.api.query_condition as query_condition
 			try:
 				if conditions not in (None, qshot.NO_VALUE, {}, -1):
 					for cond in conditions['conditions']:
@@ -231,6 +231,7 @@ class QuerySet(object):
 			print '-'*80
 
 	def __FANCY_NEW_QUERY(self, conditions):
+		import qshot.api.query_condition as query_condition
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			#for cond in conditions['conditions']:
 			# hack bang bang
@@ -534,6 +535,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    goddamn_linked_task_cocksucker=False):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
+	import qshot.api.query_condition as query_condition
 	table = m.TABLES[entity_type] # qshot.sql.model.Shot
 	# moved a whole bunch of failed Solan task code from here
 	# this code is godamn hard to undersytand, and it doesnt really work, haha
