@@ -44,11 +44,11 @@ def _showWidget(widget=None, parent=None):
 
 def getMayaWindow():
 	# PySide
+	import qshot
 	import pymel.all as p
 	import maya.OpenMayaUI as apiUI
-	import qshot.qt._qt_version as qt_version
 
-	if qt_version=='PySide':#p.mel.getApplicationVersionAsFloat() >= 2014:
+	if qshot.QT_VERSION.lower()=='pyside':#p.mel.getApplicationVersionAsFloat() >= 2014:
 		# pyside
 		import shiboken
 		ptr = apiUI.MQtUtil.mainWindow()

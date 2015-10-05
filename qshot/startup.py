@@ -5,9 +5,15 @@ import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
-EXECUTABLE = 'python26-32'
 STANDALONE = True
 NO_SPLASHSCREEN = False
+EXECUTABLE = 'python26-32'
+if '2.7' in sys.version:
+	if '64-bit' in sys.version:
+		EXECUTABLE = 'python27-64'
+	else:
+		EXECUTABLE = 'python27-32'
+
 for k in ('maya','hiero','nuke','rv'):
 	if k in sys.executable.lower():
 		EXECUTABLE = k

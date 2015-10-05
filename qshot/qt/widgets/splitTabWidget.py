@@ -10,11 +10,11 @@
 
 # Standard library imports.
 import sys
-
+import qshot
 # Major library imports.
-import sip
-from qshot.qt import QtCore, QtGui
-Signal = QtCore.pyqtSignal
+from qshot.qt import QtCore, QtGui, isdeleted
+
+Signal = QtCore.Signal
 
 
 class SplitTabWidget(QtGui.QSplitter):
@@ -293,7 +293,7 @@ class SplitTabWidget(QtGui.QSplitter):
         # It is possible for the C++ layer of this object to be deleted between
         # the time when the focus change signal is emitted and time when the
         # slots are dispatched by the Qt event loop. This may be a bug in PyQt4.
-        if sip.isdeleted(self):
+        if isdeleted(self):
             return
 
         if self._repeat_focus_changes:
