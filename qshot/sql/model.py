@@ -970,7 +970,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if len(task_step) != 1:
 			raise Exception('tasks with different step')
 
-		task_entities = [t.get_linked() for t in all_tasks]
+		task_entities = [t.entity for t in all_tasks]
 		task_entities = list(set(task_entities))
 		task_entity_type = [t.__tablename__ for t in task_entities]
 		task_entity_type = list(set(task_entity_type))
@@ -1353,14 +1353,12 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		else:
 			return {}
 
-	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
 	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
 	def _set_linktype(self, key, value):
-		entity_type = key.split('_')[0].capitalize()
-		if not value and self.link_type==entity_type:
+		if not value:
 			self.link_type = ''
-		elif value:
-			self.link_type = entity_type
+		else:
+			self.link_type = key.split('_')[0].capitalize()
 		return value
 
 
@@ -1412,13 +1410,11 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 ##			return ''
 ##		return value
 
-	def get_linked(self, link_type=''):
-		if link_type:
-			print 'Task.get_linked got link_type'
-		link_type = link_type = link_type or self.link_type
-		if link_type in ('asset','sequence'):
-			print 'DEBUG: Task.link_type is lowercase'
-		return getattr(self, link_type.lower())
+	@property
+	def entity(self):
+		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
+			if getattr(self, k.lower()+'_id'):
+				return getattr(self, k.lower())
 
 
 
