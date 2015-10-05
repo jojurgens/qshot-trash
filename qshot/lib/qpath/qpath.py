@@ -1162,6 +1162,9 @@ class orendorff_path(PathStr):
 	islink = os_path.islink
 	ismount = os_path.ismount
 
+	def isunc(self):
+		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
+
 	if hasattr(os_path, 'samefile'):
 		samefile = os_path.samefile
 
