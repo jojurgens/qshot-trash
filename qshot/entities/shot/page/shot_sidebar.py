@@ -241,7 +241,7 @@ class SideBar(sidebar.SideBar):
 			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
- 
+
 			if 'sm_offline' in self.boxes:
 				shoot_conditions = self.boxes['sm_offline'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
@@ -551,7 +551,7 @@ class Box_SmShotData(Box_FilterRows):
 
 	def _getClearableComboFilters(self):
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
-		scratch.SmSidebar__getClearableComboFilters(self, entries)
+		return scratch.SmSidebar__getClearableComboFilters(self, entries)
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()
@@ -1094,7 +1094,7 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			butt.setChecked(False)
 			butt.blockSignals(False)
 		if not blockSignals:
-			self.onChanged()		
+			self.onChanged()
 
 	def clearDateFilters(self, blockSignals=True):
 		self.date_filter = None

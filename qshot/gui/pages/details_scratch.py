@@ -101,8 +101,6 @@ def setValue_assetBoxes(self, assets):
 			asstype = 'set'
 		elif asstype in ('delete', 'removed'):
 			continue
-		else:
-			print 'Unsupported asset type', x['type'], x['code']
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
@@ -292,16 +290,14 @@ def save(self, widget, colname, value):
 		           '\n\nError: %s' % repr(err))
 		QtGui.QMessageBox.critical(self, 'Error', message,
 		                           QtGui.QMessageBox.Ok)
-
+		del(message)
 		self.reloadPanels(reloadGrid=True)
 
+		# raise --------------------------------
+		# add some extra debug stuff (RollBar etc)
 		_entity = self.current_entity['ID']
-		vaffel = {}
-		for k,v in self.__dict__.items():
-			if isinstance(v, (basestring, int, long, float, bool)):
-				vaffel[k] = v
-		del(k,v,message)
-		#raise type(err), type(err)('SAVE ERROR: '+err.args[0]), sys.exc_info()[2]
+		vaffel = dict((k,v) for k,v in self.__dict__.items()
+					  if isinstance(v, (basestring, int, long, float, bool)))
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
@@ -363,7 +359,7 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 def wheelEvent(self, event):
 	LOG('')
 	# Cheap hack to ensure that anything currently being edited is saved
-	self.gui.gridCombo.combo.setFocus(True)
+	self.gui.gridCombo.combo.setFocus() # PySide incompatibility, dont use True?
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':

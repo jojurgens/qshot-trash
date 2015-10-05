@@ -560,7 +560,7 @@ def find_shots(conditions = None,
                linked = None,
                text_search = '',
                joinedload = qshot.NO_VALUE_WHY,
-               fancyfilters = qshot.NO_VALUE_WHY,
+               fancyfilters = None,
                include_ids = None,
                **kwargs):
 	tm = time.time()

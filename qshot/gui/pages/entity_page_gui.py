@@ -130,7 +130,7 @@ class EntityPage_Gui(object):
 		                                          self.config_page, page=self)
 
 		if self.hasMainTabs() and self.isMainTab():
-			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
+			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
 		    = None, None, None, None, None

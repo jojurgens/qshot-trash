@@ -21,8 +21,8 @@ class test_Api_Asset(unittest.TestCase):
 		prj.add_to_session()
 		prj.commit() # project must be comitted in order to check uniqueness. Probably stupid
 
-		ass1 = api_asset.create('fish', project=prj, commit=False)
-		ass2 = api_asset.create('fish2', project=prj, commit=False)
+		ass1 = api_asset.create('fish', project=prj, commit=True)
+		ass2 = api_asset.create('fish2', project=prj, commit=True)
 		prj.commit()
 		try:
 			ass3 = api_asset.create('fish', project=prj)

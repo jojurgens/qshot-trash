@@ -11,6 +11,7 @@ HTML = {
 </table>
 ''',
 
+
     'Assetfile':  u'''
     <strong><font size="+1">{code}</strong></font>
 <table border="0" width=200>
@@ -23,6 +24,7 @@ HTML = {
 </table>
 {path}
 ''',
+
 
     'Asset':  u'''
 <table border="0">
@@ -62,6 +64,7 @@ HTML = {
 </table>
 ''',
 
+
    'Task':  u'''
 <table border="0">
   <tr>
@@ -97,6 +100,7 @@ HTML = {
 </table>
 ''',
 
+
     'User':  u'''
 <table border="0">
   <tr>
@@ -129,6 +133,7 @@ HTML = {
 </table>
 ''',
 
+
     'Sequence':  u'''
     <strong><font size="+1">{code}</strong></font> - {title}<br>
 	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
@@ -138,6 +143,7 @@ HTML = {
 	</tr>
 </table>
 ''',
+
 
     'Version':  u'''
 <table border="0">
@@ -184,7 +190,21 @@ HTML = {
 	        </tr>
 	    </table></td>
 	</tr>
-</table>'''
+</table>''',
+
+
+    'Take':  u'''
+<strong><font size="+1">{code} </strong></font>
+<table border="0" >
+      <tr><td><b><font color=grey>Week</b></font></td>     <td>{Shot>shoot_week}</td></tr>
+      <tr><td><b><font color=grey>Length</b></font></td>   <td>{length_xsheet}/{length_real}</td></tr>
+      <tr><td><b><font color=grey>Animator</b></font></td> <td>{animator}</td></tr>
+      <tr><td><b><font color=grey>DOP</b></font></td>      <td>{lighting_camera}</td></tr>
+      <tr><td><b><font color=grey>Lens</b></font></td>     <td>{lens}</td></tr>
+      <tr><td><b><font color=grey>Aperture</b></font></td> <td>{aperture}</td></tr>
+      <tr><td><b><font color=grey>Shutter</b></font></td>  <td>{shutter}</td></tr>
+      <tr><td><b><font color=grey>Camera</b></font></td>   <td>{camera}</td></tr>
+</table>''',
 }
 
 import qshot.config_tasks as config_tasks

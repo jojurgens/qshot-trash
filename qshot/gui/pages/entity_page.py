@@ -399,7 +399,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def __signal(): pass
 
-	def _on_switch_tabs(self, tabnum):
+	def _onSwitchMainTab(self, tabnum):
 		self.__log.debug('')
 		if tabnum == 1:
 			if isinstance(self.tab_details, entity_page_gui.LazyWidget):
@@ -417,7 +417,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if hasattr(self, 'tab_details') and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.reloadGrid(caller='_on_switch_tabs')
+					self.reloadGrid(caller='_onSwitchMainTab')
 					self.tab_details.DIRTY = False
 
 	def _init_slots_after_build(self):
@@ -495,46 +495,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def tear_off_grid(self, parent=None):
 		if parent:
 			parent.addWidget(self.view().parent())
-	def __query_gui(): pass
 
-	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
-
-	def isMainTab(self):
-		return not hasattr(self, 'PARENT_DETAILS_PAGE')
-
-	def currentMainTab(self, errors='ignore'):
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-		if not self.hasMainTabs():
-			if errors=='ignore':
-				return self
-			else:
-				print('This page has no mainTabs')
-			if errors=='strict':
-				raise qshot.UserError('This page has no mainTabs')
-		else:
-			curr = self.page_layout.shitTab.currentIndex()
-			if curr==0:
-				return self
-			else:
-				return self.tab_details
-
-	def detailsTabActive(self):
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
-		if hasattr(self, 'tab_details'):
-			return self.currentMainTab(errors='ignore') is self.tab_details
-		return False
-
-	def detailsTab(self):
-		if hasattr(self, '_parentPage'):
-			return self
-		if self.hasMainTabs():
-			return self.tab_details
 
 
 	def __data():pass

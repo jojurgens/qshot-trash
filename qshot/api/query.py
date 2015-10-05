@@ -1,3 +1,6 @@
+# 2.5
+__all__ = ['QuerySet', 'DateQuery', 'get_days_in_month', 'get_days_in_week']
+
 import time
 import pprint
 import datetime as dt
@@ -8,8 +11,9 @@ _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
-from sqlalchemy import or_, and_
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 
+from qshot import ArgumentError, FilterError
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
@@ -76,26 +80,31 @@ class QuerySet(object):
 	             group_by = None,
 	             order_by = None,
 	             linked = None,
-
+	             goddamn_linked_task_cocksucker = False,
 	             text_search = None,
 	             project = None,
-	             all_seqs = False, # SHOT ONLY
-	             exclude_omitted = True,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 	             sequences = None,
-	             comments = '', # kwargs!
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		if not kwargs.get('caller'):
-			kwargs # 2.x unimportant
+		# 2.5/3.0 - getting rid of obsolete arguments
+		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs'):
+			if x in kwargs:
+				raise_debug_error(x)
+
 		columns = columns or []
+		conditions = conditions or {}
+
 		if column_names:
 			for col in column_names:
 				columns.append(COLUMNS[col])
 		if text_search:
+			# Dirt cheap hack to execute SQL queries directly from find lineEdit
+			# in Qshot gui. Always includes project, but excludes other filters
 			import fnmatch
-			if fnmatch.fnmatch(text_search.replace('\n',' ').replace('  ',' ').strip(), 'select * id from * where *'):
+			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
+			if fnmatch.fnmatch(text, 'select * from * where *'):
 				ids = sqh.execute(text_search)
 				ids = map(int, [x['id'] for x in ids])
 				if conditions:
@@ -104,40 +113,33 @@ class QuerySet(object):
 					conditions = {'operator': 'and',
 						          'conditions': [['id', 'is', ids]]}
 				text_search = ''
-##				fancyfilters, expressions, linked, text_search, text_search, project, all_seqs, sequences\
-##				    = None, None, None, None, None, None, None, None
+				# delete most args to avoid adding them to query. Silly - should just do query here
+				fancyfilters, include_ids, expressions, linked, text_search, text_search, sequences\
+				    = None, None, None, None, None, None, None
 
 		if columns and not isinstance(columns, (list, tuple)):
 			raise TypeError("'columns' must be list")
 
 		self.args = locals().copy()
 		self.args['include_ids'] = []
-		self.entity_type = entity_type
 		del(self.args['self'])
+		self._result, self._rows, self._size_total, self._size = None, None, None, None
+		self.entity_type = entity_type
 
-		self._result, self._rows, self._size_total, self._size = None, None, None, None,
-
-		tm = time.time()
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
-		conditions = conditions or {}
+		# raise if wrongness
 		if not isinstance(conditions, (list, tuple, dict)):
-			raise TypeError('conditions')
-
-		if fancyfilters == qshot.NO_VALUE:
-			fancyfilters = None
+			raise TypeError('conditions (expected list or dict)')
 		if fancyfilters and conditions:
 			raise Exception('Cannot pass both types of conditions')
+		if fancyfilters in (qshot.NO_VALUE, -1):
+			raise_debug_error()
 
 		joins = []
-		if fancyfilters==-1:
-			fancyfilters = None
-			'no_value break'
-		elif fancyfilters==qshot.NO_VALUE:
-			fancyfilters = None
-		elif isinstance(fancyfilters, list) and fancyfilters:
+		if isinstance(fancyfilters, list) and fancyfilters:
 			from copy import deepcopy
 			fancyfilters = deepcopy(fancyfilters)
 			if not isinstance(fancyfilters[0], list):
@@ -149,6 +151,9 @@ class QuerySet(object):
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):
 				if '>' in f[0]:
+					# really not sure if this is still in use
+					raise_debug_error()
+
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
@@ -158,11 +163,13 @@ class QuerySet(object):
 		elif isinstance(fancyfilters, dict):
 			conditions = fancyfilters
 		elif fancyfilters:
-			raise TypeError('fancyfilters')
+			raise ArgumentError('fancyfilters')
 
 		CLS = self.table = m.TABLES[entity_type]
 
-		self.query = CLS.query(*columns, joinedload=joinedload, lazyload=lazyload)
+		self.query = CLS.query(*columns,
+		                       joinedload=joinedload,
+		                       lazyload=lazyload)
 
 		if expressions:
 			self.add_expressions(*expressions)
@@ -173,23 +180,19 @@ class QuerySet(object):
 
 		self._stupid_qvisten_assets_hack(project)
 
-
-		if kwargs.get('with_thumbnail'):
+		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
 
-		if kwargs.get('with_path'):
+		if kwargs.get('with_path'): # Assetlib hack
 			self.query = self.query.filter(m.Asset.path_root != None)
 
-##		if exclude_omitted:
-##			self.query = self.query.filter(self.table.status!='omt')
-
 		if entity_type=='Shot':
-			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
+			self.shot_add_sequences(sequences) # SHOT ONLY
 
 		QUERY_BF_LINKED_HACKKK = self.query
 
 		if linked:
-			self.add_linked(linked, kwargs.get('goddamn_linked_task_cocksucker'))
+			self.add_linked(linked, goddamn_linked_task_cocksucker)
 
 		if joins:
 			self.add_joins(joins)
@@ -222,7 +225,7 @@ class QuerySet(object):
 		# //////////////////////////////////////////////////////////////////////
 
 		if REFACTOR_RELATION_SHIT:
-			self.FANCY_NEW_QUERY(conditions)
+			self.__FANCY_NEW_QUERY(conditions) # NOT IN USE
 		else:
 			try:
 				if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -265,7 +268,7 @@ class QuerySet(object):
 			sqh.print_query(self.query)
 			print '-'*80
 
-	def FANCY_NEW_QUERY(self, conditions):
+	def __FANCY_NEW_QUERY(self, conditions):
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			#for cond in conditions['conditions']:
 			# hack bang bang
@@ -340,8 +343,7 @@ class QuerySet(object):
 		self.query = self.query.union(query_ids)
 		return self.query
 
-
-	def shot_add_sequences(self, all_seqs, sequences):
+	def shot_add_sequences(self, sequences):
 		sequences = sequences or []
 		seqnames, seq_ids = [], []
 		if sequences:
@@ -359,22 +361,21 @@ class QuerySet(object):
 				raise TypeError('sequences must be list of strings, ints or dicts')
 			sequences = None
 
-		if not all_seqs:
-			CLS = self.table
-			if seq_ids:
-				if len(seq_ids)==1:
-					self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
-				else:
-					# bang in bong
-					self.query = self.query.filter(or_(*[CLS.sequence_id==id for id in seq_ids]))
+		CLS = self.table
+		if seq_ids:
+			if len(seq_ids)==1:
+				self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
+			else:
+				# bang in bong
+				self.query = self.query.filter(OR(*[CLS.sequence_id==id for id in seq_ids]))
 
-			elif seqnames:
-				if CLS.__tablename__ != 'Shot':
-					raise ValueError('seqnames can only be used with Shot queries')
-				if len(seqnames)==1:
-					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
-				elif len(seqnames)>1:
-					self.query = self.query.filter(or_(*[m.Shot.seqname==seqname for seqname in seqnames]))
+		elif seqnames:
+			if CLS.__tablename__ != 'Shot':
+				raise FilterError('seqnames can only be used with Shot queries')
+			if len(seqnames)==1:
+				self.query = self.query.filter(m.Shot.seqname==seqnames[0])
+			elif len(seqnames)>1:
+				self.query = self.query.filter(OR(*[m.Shot.seqname==seqname for seqname in seqnames]))
 
 
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
@@ -386,8 +387,9 @@ class QuerySet(object):
 			raise NotImplementedError('tasks only')
 
 	def add_joins(self, joins):
+		print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
 		if len(joins)>1:
-			raise Exception('only one join for now')
+			raise ArgumentError('only one join for now')
 
 		if '>' in joins[0][0]:
 			# many to many
@@ -399,9 +401,9 @@ class QuerySet(object):
 
 			comparison, value = joins[0][1:]
 			if comparison != 'is':
-				raise api.QueryError('only is')
+				raise ArgumentError('only is')
 			if not isinstance(value, list):
-				raise api.QueryError('value must be list')
+				raise ArgumentError('value must be list')
 
 			self.join([attr], [other_attr.in_(value)])
 		else:
@@ -411,47 +413,44 @@ class QuerySet(object):
 
 			comparison, value = joins[0][1:]
 			if comparison != 'is':
-				raise api.QueryError('only is')
+				raise ArgumentError('only is')
 			if not isinstance(value, list):
-				raise api.QueryError('value must be list')
+				raise ArgumentError('value must be list')
 			if not all([isinstance(x['id'], (int,long)) for x in value]):
-				raise api.QueryError('only ints for one to many queries')
+				raise ArgumentError('only ints for one to many queries')
 			self.query = self.query.filter(attr.in_(value))
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
-	def print_(self, separator='', print_=True):
+	def print_query(self, separator='', print_=True):
 		formatted = sqh.format_query(self.query)
 		if print_:
 			if separator:
 				print ('-'*80) + '# 23452'
 			print formatted
-	print_query = print_
-
+	print_ = print_query
 
 	def format_query(self):
 		return sqh.format_query(self.query)
 
-
-	#def all(self):
-	#	return self.query.all()
-
 	def all(self):
-		#if not self._result:
+		raise_debug_error('all')
 		tm = time.time()
 		self._result = self.query.all()
 		self.time = time.time()-tm
 		return self._result
 
 	def one(self):
+		raise_debug_error('all')
 		return self.query.one()
 
 	def result(self):
 		if not self._result:
-			self._result = self.all()
+			self._result = self.query_all()
 		return self._result
 
 	def size(self):
+		raise_debug_error('all')
 		return len(self.result())
 
 	def extract(self):
@@ -503,18 +502,18 @@ class QuerySet(object):
 	def _stupid_qvisten_assets_hack(self, project):
 		if project=='Qvisten Assets':
 			self.query = self.query\
-		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
-		                m.Asset.tagstr!='char',
-		                m.Asset.tagstr.notlike('char#%'),
-		                m.Asset.tagstr.notlike('%#char#%'),
-		                m.Asset.tagstr.notlike('%#char'))
+		        .filter(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			            m.Asset.tagstr!='char',
+			            m.Asset.tagstr.notlike('char#%'),
+			            m.Asset.tagstr.notlike('%#char#%'),
+			            m.Asset.tagstr.notlike('%#char'))
 		elif project=='Qvisten Characters':
 			self.query = self.query\
-		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-		                m.or_(m.Asset.tagstr=='char',
-		                      m.Asset.tagstr.like('char#%'),
-		                      m.Asset.tagstr.like('%#char#%'),
-		                      m.Asset.tagstr.like('%#char')))
+		        .filter(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+		                OR(m.Asset.tagstr=='char',
+			               m.Asset.tagstr.like('char#%'),
+			               m.Asset.tagstr.like('%#char#%'),
+			               m.Asset.tagstr.like('%#char')))
 ##	q = query.query.join(Take.shots).filter(Shot.id.in_())
 
 
@@ -690,9 +689,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(*aliases).filter(OR(*none_user_clauses))
 			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(m.Task, table.tasks).filter(OR(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
@@ -717,7 +716,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			"""
 			shot_query = shot_query.group_by(table.id)
 			print "Group task query by parent.id"
-
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 
@@ -728,7 +726,8 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#sqh.print_query(shot_query)
 	return shot_query
 
-
+def raise_debug_error(x):
+	qshot.ArgumentError('Deprecated argument: '+x)
 
 
 if __name__=='__main__':
