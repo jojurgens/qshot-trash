@@ -3,7 +3,8 @@ import qshot
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
-from qshot.sql.model import _not, _or, _and
+from qshot.sql.model import NOT, OR, AND
+from qshot.sql.schema import SCHEMA
 from qshot.api import Keywords as kw
 
 
@@ -19,7 +20,7 @@ def _get_and_or(condition):
 		condition['operator'] = kw.any_
 	elif condition['operator'] not in (kw.all_,kw.any_):
 		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
-	and_or = (_or, _and)[condition['operator'] == kw.all_]
+	and_or = (OR, AND)[condition['operator'] == kw.all_]
 	return and_or
 
 
@@ -70,7 +71,7 @@ def do_condition(E, condition):
 		return thing
 	else:
 		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
-		eturned as a BinaryExpression"""
+		returned as a BinaryExpression"""
 		clause = None
 
 		# eg field='usernames', comparison='is', value=['Jo']
@@ -118,9 +119,9 @@ def do_condition(E, condition):
 				else:
 					if v == 'none':
 						if comparison == 'is':
-							values.append(_or(field == '', field == None))
+							values.append(OR(field == '', field == None))
 						else:
-							values.append(_and(field != '', field != None))
+							values.append(AND(field != '', field != None))
 					else:
 						values.append(v)
 
@@ -131,7 +132,7 @@ def do_condition(E, condition):
 ##				elif comparison =='is':
 ##					clause = field==values[0]
 ##				elif comparison =='is_not':
-##					clause = _not(field==values[0])
+##					clause = NOT(field==values[0])
 ##				else:
 ##					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -139,9 +140,9 @@ def do_condition(E, condition):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = _not(field.in_(values))
+					clause = NOT(field.in_(values))
 				elif comparison in kw.like_operators:
-					clause = _or(*[like(field, comparison, v) for v in values])
+					clause = OR(*[like(field, comparison, v) for v in values])
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -158,7 +159,7 @@ def do_condition(E, condition):
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
 				# only used by 	Box_SmVfx (I think)
-				raise Exception("clause = _and(field!='', field!=None)")
+				raise Exception("clause = AND(field!='', field!=None)")
 
 			elif comparison in kw.like_operators:
 				clause = like(field, comparison, value)
@@ -220,7 +221,6 @@ def like(field, operator, value): # contains, startswith, endswith
 		return field.notlike(value) # ilike
 
 
-
 def any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
@@ -241,34 +241,34 @@ def any_or_none(field, comparison, value):
 			del(value[value.index('$NULL')])
 			value.append('')
 			if comparison=='is':
-				return _or(field.in_(value), field == None)
+				return OR(field.in_(value), field == None)
 			elif comparison=='is_not':
-				return _and(field.notin_(value), field != None)
+				return AND(field.notin_(value), field != None)
 			else:
 				raise qshot.FilterError(errormessage)
 		return
 
 	elif value == '$NULL':
 		if comparison=='is':
-			return _or(field==None, field=='')
+			return OR(field==None, field=='')
 		elif comparison=='is_not':
-			return _and(field != None, field != '')
+			return AND(field != None, field != '')
 		else:
 			raise FilterError(errormessage)
 
 ##	if value in ('- Any', ['- Any']):
 ##		if comparison in ('is','contains'):
-##			return _and(field != '',  field != None) #1
+##			return AND(field != '',  field != None) #1
 ##		elif comparison in ('is_not', 'not_contains'):
-##			return _or(field == '',  field == None) #2
+##			return OR(field == '',  field == None) #2
 ##		else:
 ##			raise FilterError(errormessage)
 
 ##	elif value in ('- None', ['- None']):
 ##		if comparison in ('is','contains'):
-##			return _or(field == '',  field == None) #2
+##			return OR(field == '',  field == None) #2
 ##		elif comparison in ('is_not', 'not_contains'):
-##			return _and(field != '',  field != None) #1
+##			return AND(field != '',  field != None) #1
 ##		else:
 ##			raise FilterError(errormessage)
 ##
@@ -321,7 +321,7 @@ def tag_hack(field, comparison, value):
 	x = '%'
 	if len(value)==1:
 		v = value[0]
-		return m._or(field==v,
+		return m.OR(field==v,
 		             field.like('%#{0}#%'.format(v)),
 		             field.like('%#{0}'.format(v)),
 		             field.like('{0}#%'.format(v)))
@@ -332,7 +332,7 @@ def tag_hack(field, comparison, value):
 			               field.like('%#{0}#%'.format(v)),
 			               field.like('%#{0}'.format(v)),
 			               field.like('{0}#%'.format(v))])
-	return m._or(*clauses)
+	return m.OR(*clauses)
 
 ##def clean_condition(conditions):
 ##	if not conditions:
@@ -398,9 +398,9 @@ def print_clean(cond, prettyprint=True):
 					for v in values:
 						if v == 'none':
 							if comparison == 'is':
-								value.append(_and(field == '', field == None))
+								value.append(AND(field == '', field == None))
 							else:
-								value.append(_and(field != '', field != None))
+								value.append(AND(field != '', field != None))
 						else:
 							values.append(v)
 
@@ -408,7 +408,7 @@ def print_clean(cond, prettyprint=True):
 				if comparison =='is':
 					clause = field==values[0]
 				elif comparison =='is_not':
-					clause = _not(field==values[0])
+					clause = NOT(field==values[0])
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -416,9 +416,12 @@ def print_clean(cond, prettyprint=True):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = _not(field.in_(values))
+					clause = NOT(field.in_(values))
 """
 	#sqh.print_query(shot_query)
+
+
+
 class DateQuery(QuerySet):
 	"""Used for Task date queries -  change this to work with all tables"""
 	def __init__(self, query, args):

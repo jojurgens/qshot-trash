@@ -146,7 +146,7 @@ class test_Api_Task(unittest.TestCase):
 			assert anim_frank[0] is self.tasks['s1_anim']
 
 
-	def test_1link_type(self):
+	def test_link_type(self):
 		# also tested in test_sql_model__task
 		for t in self.tasks.values():
 			assert t.link_type=='Shot'

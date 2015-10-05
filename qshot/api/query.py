@@ -1,3 +1,6 @@
+# 3.0
+__all__ = ['QuerySet']
+
 import time
 import pprint
 import datetime as dt
@@ -9,13 +12,15 @@ _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
-from qshot.sql.model import _or, _and, _not
+
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.api.query_helpers as qh
 import qshot.sql.model as m
+from qshot.sql.model import AND, OR, NOT
+from qshot.sql.schema import SCHEMA
 import qshot.api as api_init # bah
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
@@ -24,46 +29,8 @@ import qshot.api.query_condition as query_condition
 from qshot.config import default_projects as _default_projects
 
 REFACTOR_RELATION_SHIT = False#'qshot-dev' in __file__
-
-
-
-COLUMNS = {
-    'Version.id': m.Version.id,
-    'Version.code': m.Version.code,
-    'Version.projectname': m.Version.projectname,
-    'Version.project_id': m.Version.project_id,
-    'Version.step': m.Version.step,
-    'Version.status': m.Version.status,
-    'Version.newest': m.Version.newest,
-    'Version.shot_id': m.Version.shot_id,
-    'Version.take_id': m.Version.take_id,
-    'Version.oldest': m.Version.oldest,
-    'Version.days': m.Version.days,
-    'Version._thumbnail': m.Version._thumbnail,
-    'Version.missing_frameranges': m.Version.missing_frameranges,
-    'Version.days': m.Version.days,
-    'Version.size': m.Version.size,
-    'Version.length': m.Version.length,
-    'Version._filetypes': m.Version._filetypes,
-    'Version.path_root': m.Version.path_root,
-    'Version.path_base': m.Version.path_base,
-    'Version.audio': m.Version.audio,
-    'Version.audio_offset': m.Version.audio_offset,
-    'Version.source_in': m.Version.source_in,
-    'Version.source_out': m.Version.source_out,
-    'Version.rotate': m.Version.rotate,
-    'Version.movie_path': m.Version.movie_path
-}
-
-""" SO MUCH SHIT TO TEST AND DOCUMENT
-
-* fancyfilters
-['shots>Shot.id', 'is', [21997]]
-produces a join query
-
-"""
-
 PRINT = False
+
 class QuerySet(object):
 	#__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
@@ -321,7 +288,7 @@ class QuerySet(object):
 
 			# do the straight one-relational conditions
 			tm = time.time()
-			vanilla_clauses = self.do_condition(self.table, conditions)
+			vanilla_clauses = query_condition.do_condition(self.table, conditions)
 			print 'vanilla clauses', round(time.time()-tm, 3)
 			tm = time.time()
 			self.query = self.query.filter(vanilla_clauses)
@@ -333,14 +300,16 @@ class QuerySet(object):
 			yield record
 
 	def __len__(self):
-		print 'LENGTH'
+		raise_debug_error('__len__')
 		return self.query.count()
 
 	def group_by(self, *columns):
+		raise_debug_error('__len__')
 		self.query = self.query.group_by(*columns)
 		return self
 
 	def order_by(self, *columns):
+		raise_debug_error('__len__')
 		self.query = self.query.order_by(*columns)
 		return self
 
@@ -356,7 +325,7 @@ class QuerySet(object):
 		if project == _default_projects['no_project']['code']:
 			return self
 		elif project==_default_projects['qvisten_assets']['code']:
-			expression = m._and(_not(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			expression = AND(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
 			                    m.Asset.tagstr!='char',
 			                    m.Asset.tagstr.notlike('char#%'),
 			                    m.Asset.tagstr.notlike('%#char#%'),
@@ -364,8 +333,8 @@ class QuerySet(object):
 			self.query = self.query.filter(expression)
 			return self
 		elif project==_default_projects['qvisten_characters']['code']:
-			expression = m._and(_not(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-			                    _or(m.Asset.tagstr=='char',
+			expression = AND(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+			                 OR(m.Asset.tagstr=='char',
 			                        m.Asset.tagstr.like('char#%'),
 			                        m.Asset.tagstr.like('%#char#%'),
 			                        m.Asset.tagstr.like('%#char')))
@@ -381,26 +350,9 @@ class QuerySet(object):
 		query_ids = self.table.query().filter(self.table.id.in_(ids))
 		self.query = self.query.union(query_ids)
 		return self.query
-##		condition = None
-##		cls__project_id = getattr(self.table, 'project_id')
-##
-##		if isinstance(project, (int,long)):
-##			condition = cls__project_id==project
-##		elif isinstance(project, (basestring)):
-##			# todo: cache project names - NO, just pass the project id you sucker
-##			project = m.Project.query().filter(m.Project.code==project).one()
-##			condition = cls__project_id==project.id
-##		elif isinstance(project, m.Project):
-##			condition = cls__project_id==project.id
-##		else:
-##			raise TypeError('project argument must be id, code or Project instance')
-
-		self.query = self.query.filter(clause)
-		return self
 
 
 	def _cheap_seqLink_HACK(self, conditions, entity_type):
-		# cheap hacking - figure out a way to know if we should do a join or just filter by id
 		# Doing this with Version is unstable
 		# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
 		has_sequence_cond = False
@@ -501,7 +453,6 @@ class QuerySet(object):
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
-
 	def add_joins2(self, joins):
 		if '>' in joins[0][0]:
 			# many to many
@@ -559,17 +510,11 @@ class QuerySet(object):
 		self._result = self.query.all()
 		self.time = time.time()-tm
 		return self._result
-##
-##	def one(self):
-##		return self.query.one()
-##
+
 	def result(self):
 		if not self._result:
 			self._result = self.query_all()
 		return self._result
-##
-##	def size(self):
-##		return len(self.result())
 
 	def extract(self):
 		result = []
@@ -594,11 +539,7 @@ class QuerySet(object):
 			result = [row.extract() for row in result]
 		return result
 
-	def do_condition(self, E, condition):
-		if CONFIG.debug['reload_query_condition']: reload(query_condition)
-		return query_condition.do_condition(E, condition)
-
-	def filter(self, *args):
+	def add_filter(self, *args):
 		self.query = self.query.filter(*args)
 		return self.query
 
@@ -610,32 +551,6 @@ class QuerySet(object):
 			self.query = self.query.filter(*filters)
 		return self.query
 
-	def _columns_used_in_query_fix_this(self):
-		return self.args['columns']
-
-	def EXECUTE_QUERY_LATENIGHT_HACK(self):
-		# only used by taskfilter boxes
-		return sqh.execute(sqh.format_query(self.query))
-
-	def _stupid_qvisten_assets_hack(self, project):
-		if project=='Qvisten Assets':
-			self.query = self.query\
-		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
-		                m.Asset.tagstr!='char',
-		                m.Asset.tagstr.notlike('char#%'),
-		                m.Asset.tagstr.notlike('%#char#%'),
-		                m.Asset.tagstr.notlike('%#char'))
-		elif project=='Qvisten Characters':
-			self.query = self.query\
-		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-		                m.or_(m.Asset.tagstr=='char',
-		                      m.Asset.tagstr.like('char#%'),
-		                      m.Asset.tagstr.like('%#char#%'),
-		                      m.Asset.tagstr.like('%#char')))
-##	q = query.query.join(Take.shots).filter(Shot.id.in_())
-
-
-
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
@@ -644,44 +559,8 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type] # qshot.sql.model.Shot
-	"""
-	if SOLAN_TASK_HACK:
-		when = SOLAN_TASK_HACK[2]
-##		if when=='shooting':
-##			task_filters = {'conditions': [{'conditions': [['status', 'is', ['ip', 'rev', 'apr']],
-##			                                               ['step', 'is', 'shoot'],
-##			                                               ['projectname', 'is', u'solan2'],
-##			                                               ['link_type', 'is', 'Shot']],
-##			                                'operator': 'and'}],
-##			                            'operator': 'all'}
-##		else:
-		alias = aliased(m.Task)
-		if when=='today':
-			today = dt.datetime.now().strftime('%Y-%m-%d')
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date == today)
-##			shot_query = shot_query.join(alias,m.Shot.tasks)\
-##				    .filter(alias.start_date == today,
-##				            alias.start_date >= today)
-		elif when=='this_week':
-			days = get_days_in_week()
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
-		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
-		elif when=='tomorrow':
-			tomorrow = dt.date.today() + dt.timedelta(days=1)
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date == tomorrow.strftime('%Y-%m-%d'))
-		elif when=='next_week':
-			days = get_days_in_week(offset=1)
-			shot_query = shot_query.join(alias,m.Shot.tasks)\
-		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
-		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
-
-		#sqh.print_query(shot_query)
-		return shot_query
-	"""
-	# this code is godamn hard to understand, and it doesnt really work, haha
+	# moved a whole bunch of failed Solan task code from here
+	# this code is godamn hard to undersytand, and it doesnt really work, haha
 	none_user_clauses = []
 	MULTI_ALIAS = True
 	if MULTI_ALIAS: # huh?
@@ -715,9 +594,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(_or(*none_user_clauses))
+				shot_query = shot_query.join(*aliases).filter(OR(*none_user_clauses))
 			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(_or(*none_user_clauses))
+				shot_query = shot_query.join(m.Task, table.tasks).filter(OR(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
@@ -752,8 +631,60 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#sqh.print_query(shot_query)
 	return shot_query
 
+def raise_debug_error(x):
+	qshot.ArgumentError('Deprecated argument: '+x)
 
 
+##def cheap_sql_statement_hack(text_search):
+##	if text_search:
+##		# Dirt cheap hack to execute SQL queries directly from find lineEdit
+##		# in Qshot gui. Always includes project, but excludes other filters
+##		def cheap_sql_statement_hack(text_search):
+##			import fnmatch
+##			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
+##			if fnmatch.fnmatch(text, 'select * from * where *'):
+##				ids = sqh.execute(text_search)
+##				ids = map(int, [x['id'] for x in ids])
+##				if conditions:
+##					conditions['conditions'].append(['id', 'is', ids])
+##				else:
+##					conditions = {'operator': 'and',
+##						          'conditions': [['id', 'is', ids]]}
+##				text_search = ''
+##				# delete most args to avoid adding them to query. Silly - should just do query here
+##				fancyfilters, include_ids, expressions, linked, text_search, text_search, sequences\
+##					= None, None, None, None, None, None, None
+
+
+
+
+COLUMNS = {
+    'Version.id': m.Version.id,
+    'Version.code': m.Version.code,
+    'Version.projectname': m.Version.projectname,
+    'Version.project_id': m.Version.project_id,
+    'Version.step': m.Version.step,
+    'Version.status': m.Version.status,
+    'Version.newest': m.Version.newest,
+    'Version.shot_id': m.Version.shot_id,
+    'Version.take_id': m.Version.take_id,
+    'Version.oldest': m.Version.oldest,
+    'Version.days': m.Version.days,
+    'Version._thumbnail': m.Version._thumbnail,
+    'Version.missing_frameranges': m.Version.missing_frameranges,
+    'Version.days': m.Version.days,
+    'Version.size': m.Version.size,
+    'Version.length': m.Version.length,
+    'Version._filetypes': m.Version._filetypes,
+    'Version.path_root': m.Version.path_root,
+    'Version.path_base': m.Version.path_base,
+    'Version.audio': m.Version.audio,
+    'Version.audio_offset': m.Version.audio_offset,
+    'Version.source_in': m.Version.source_in,
+    'Version.source_out': m.Version.source_out,
+    'Version.rotate': m.Version.rotate,
+    'Version.movie_path': m.Version.movie_path
+}
 
 if __name__=='__main__':
 	# seriously, does this make any fifference at all

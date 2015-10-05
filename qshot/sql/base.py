@@ -354,10 +354,12 @@ class Base(object):
 			cls.session.commit()
 
 
-	def add_to_session(self):
+	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
 		#self._ADDED_HACK.append(self)
 		self.session.add(self)
+		if commit:
+			self.commit()
 
 	def __query(): pass
 

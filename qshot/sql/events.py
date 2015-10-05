@@ -106,7 +106,7 @@ class EventLog(DeclarativeBase):
 		if not RAW:
 			tm = time.time()
 			cls._SESSION.commit()
-			print 'EVENTLOG COMMIT', round(time.time()-tm, 3)
+			#print 'EVENTLOG COMMIT', round(time.time()-tm, 3)
 		else:
 			entries = []
 			for x in cls._ENTITIES:
@@ -118,7 +118,7 @@ class EventLog(DeclarativeBase):
 			tm = time.time()
 			inserts = cls.__table__.insert(entries)
 			cls._SESSION._ENGINE.execute(inserts)
-			print 'EVENTLOG INSERT', round(time.time()-tm, 3)
+			#print 'EVENTLOG INSERT', round(time.time()-tm, 3)
 		del(cls._ENTITIES[:])
 
 	# ---------------------------------------------

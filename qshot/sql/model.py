@@ -1,27 +1,32 @@
 # -*- coding: utf-8-*-
 __all__ = ['commit',
            'unicode_hell',
-           'Project',
-           'User',
+           'TABLES',
+           'Activity',
            'Asset',
            'Assetfile',
-           'Element',
-           'Note',
-           'Reply',
-           'Recipient',
-           'Sequence',
-           'Scene',
-           'Shot',
            'Audiofile',
-           'Playlist',
-           'Playlistentry',
-           'Shotgroup',
-           'Task',
-           'Tag',
+           'Cut',
+           'Element',
            'Media',
            'Movie',
-           'Version',
+           'Note',
+           'Playlist',
+           'Playlistentry',
+           'Project',
+           'Recipient',
+           'Reply',
+           'Retired',
+           'Scene',
+           'Sequence',
+           'Shot',
+           'Shotgroup',
+           'Tag',
            'Take',
+           'Task',
+           'User',
+           'Versionfiles',
+           'Version'
         ]
 """
 DEPRECATE COLUMNS
@@ -60,6 +65,7 @@ from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
 from qshot.sql._sqlalchemy_imports import not_ as _not, or_ as _or, and_ as _and
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 
 func = sq.expression.func
 
@@ -845,7 +851,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			if value.lower() not in tags:
 				self.tagstr += '#'+value
 
-	def add_data(self, key, value):
+	def add_metadata(self, key, value):
 		if not key and isinstance(value, dict):
 			# replace existing metadata
 			for k, v in value.items():
@@ -872,6 +878,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			else:
 				return os.path.join(self.project.path_root, self.audio)
 		return None
+
 
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')

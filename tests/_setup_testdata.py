@@ -24,8 +24,6 @@ def two_projects_with_assets(commit=True):
 	return projectA, projectB
 
 
-def run():
-	run_test(test_Api_Asset)
 
 if __name__=='__main__':
-	run()
+	project_seq_shots()

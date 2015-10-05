@@ -199,6 +199,11 @@ class ProjectCache(object):
 	def get(cls, code_or_id):
 		if not code_or_id:
 			raise qshot.ArgumentError('No project code or id specified')
+
+		import qshot.sql.model as m
+		if isinstance(code_or_id, (dict, m.Project)):
+			code_or_id = code_or_id['id']
+
 		if code_or_id == 'Qvisten':
 			# cheap hack: This project is used for displaying *all* assets that exist in Qshot
 			return CONFIG.default_projects['qvisten_assets']

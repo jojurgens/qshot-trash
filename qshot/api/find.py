@@ -4,13 +4,14 @@ import time
 import datetime as _dt
 import qshot as _qshot
 from qshot import ArgumentError, QueryError, FilterError, FindOneError
-
+import qshot
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import qshot.sql.helpers as _sqh
 import qshot.api.db as db
+import qshot.api.query as _api_query
 import qshot.api.query_condition as _api_query_condition
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.api.cache as api_cache
@@ -117,8 +118,8 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'precommit', 'fancyfilters', 'text_search', 'sequences',
-		      'columns', 'column_names', 'group_by', 'order_by', 'caller',
+	for k in ('conditions', 'precommit', 'text_search', 'sequences',
+		      'columns', 'column_names', 'group_by', 'order_by', 'caller','project',
 		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
@@ -243,7 +244,6 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
-	import qshot.api.query as _api_query
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
