@@ -557,7 +557,7 @@ class DebugMenu(QtGui.QMenu):
 
 		parent.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Page Test',
-		               lambda: silly_click_through_all_test(parent.parent()))
+		               lambda: runPageTest(parent.parent()))
 
 		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
@@ -1201,14 +1201,19 @@ def _STEUP_SHACKALACKA(self, typ):
 		button.clicked[bool].connect(callback)
 
 
-def silly_click_through_all_test(window):
+def runPageTest(window):
 	import main_config
+	if qshot.QT_VERSION=='PySide':
+		from PySide.QtTest import QTest
+	else:
+		from PyQt4.QtTest import QTest
 
 	def setPage(typ):
 		page = window.setPage(typ)
-		#try:
-		page.GRID.view2().selectRows(0)
+		view = page.GRID.view2()
+		view.selectRows(0)
 		QtGui.QApplication.processEvents()
+		QTest.mouseClick(view, Qt.RightButton)
 		#except:
 		#	pass
 		if page.sub_tabs:
@@ -1217,24 +1222,35 @@ def silly_click_through_all_test(window):
 				page.sub_tabs.setCurrentIndex(i)
 				QtGui.QApplication.processEvents()
 				time.sleep(0.3)
+				
+	def testProject():
+		page = window.setPage('Project')
+		box = page.sidebar.boxes['status']
+		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
+		QtGui.QApplication.processEvents()
+		setPage('Project')
 
-	page = window.setPage('Project')
-	box = page.sidebar.boxes['status']
-	box.listWidget.selectByValue(1, 'Active', emitSignals=True)
-	QtGui.QApplication.processEvents()
-	setPage('Project')
-
-
+	testProject()
 	setPage('User')
 	setPage('Task')
 	setPage('Note')
 
-	window.set_project(main_config._DEFAULT_PROJECTS['hakkebakke'])
-	#setPage('Overview')
-	setPage('Asset')
+
+	#page = window.setPage('Asset')
+	def testAsset():
+		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
+		page = window.currentPage()
+		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
+		setPage('Asset')
+		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
+		QtGui.QApplication.processEvents()
+		page._pageWindows['createEntity'][-1].close()
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
 
+	window.set_project(main_config._DEFAULT_PROJECTS['big_buck_bunny'])
+	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
+	testAsset()
 	setPage('Sequence')
 	setPage('Shot')
 	setPage('Take')
