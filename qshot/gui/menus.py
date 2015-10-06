@@ -512,6 +512,9 @@ class ViewContextMenu(QtGui.QMenu):
 	def selectedEntities(self):
 		return [x.sourcedata for x in self.selected]
 
+	def selectedRows(self):
+		return self.selected
+
 	def entities(self):
 		return self.parent().CONTROLLER.sourceData()
 ##		# this cocksucker doesnt work when things are grouped

@@ -17,12 +17,94 @@ menu.exec_(QtGui.QCursor.pos())
 """
 from qshot.qt import QtGui
 
+"""
+	elif operation == 'open_rootdir':
+		if asspath.exists():
+			asspath.startfile()
+		else:
+			reply = QtGui.QMessageBox.question(self.parent(),
+			            'Error' + ['',' tw72'][CONFIG.LOCATE],
+			            'No folder found. Do you want to create %s now?' % asspath,
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.Yes:
+				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
+"""
+
+
+def openAssetFolders(self):
+	# refactor of get_assetpath that supports more than one
+	paths = {}
+	for row in self.selectedRows():
+		entity = row.sourcedata
+		if entity['entity_type']=='Task':
+			#task = SELF.first.sourcedata
+			#from qshot.sql.model import Asset
+			import qshot.api.db as db
+			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
+			asset['id'] = entity['asset_id']
+			#asset_id = entity['asset_id']
+			#asset = Asset.find_one(Asset.id==asset['asset_id'])
+			#entity = asset.extract()
+			step = entity['step']
+		else:
+			#task = row.celldata.value
+			asset = entity
+			if 'step' in row.columnConfig:
+				step = row.columnConfig.step
+			else:
+				step = None # when called from none-task cells
+	
+		# -------------------------
+		if step=='proxy':
+			step = 'model'
+		if step=='sim':
+			step = 'rig'
+	
+		path = assetpath.assetdir(entity['project_id'], 
+		                          asset['id'], step)
+		paths[asset['code']] = [asset, step, path]
+	
+	if len(paths)>10:
+		reply = QtGui.QMessageBox.question(self.parent(),
+			            'That\'s a lot',
+			            'Are you sure you want to open %i folders?' % len(paths),
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.Yes)
+		if reply == QtGui.QMessageBox.No:
+			return 
+		
+	missing = []
+	exists = []
+	for asset, step, pth in paths.values():	
+		pth = Path(pth)
+		if not pth.exists():
+			missing.append((asset, step, pth))
+		else:
+			exists.append(pth)
+
+	for pth in sorted(set(exists)):
+		pth.startfile()
+
+	if missing:
+		missing_str = '\n'.join([miss[2] for miss in missing])
+		QtGui.QMessageBox.warning(self, 'Missing Folders', 
+		                        'Folder%s not found:\n%s' % (['','s'][len(missing)>1],
+		                                                     missing_str),
+							  QtGui.QMessageBox.Ok)
+			               
+		
+		
+		
+	
+
 def get_assetpath(SELF):
 	"""Figure out asset path based on qgrid selection"""
 	assetdirs = []
 
 	if len(SELF.selected) > 1:
-		QtGui.QMessageBox.critical(SELF, 'Please only select only one row')
+		QtGui.QMessageBox.critical(SELF, 'Please only select only one row', 
+		                           QtGui.QMessageBox.Ok)
 		return None, None, None, None
 
 	asset = SELF.first.sourcedata
@@ -287,6 +369,9 @@ def _explorerInsideMaya_open_Command(self, fnames):
 
 def taskmenu_asset_commands__doThatShit(self, operation):
 	"""Called by assetmenu.taskmenu_asset_commands"""
+	if operation == 'open_rootdir':
+		openAssetFolders(self)
+
 	from qshot.qt import QtGui
 
 	asset, task, step, asspath = get_assetpath(self)
@@ -334,17 +419,7 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 			                           QtGui.QMessageBox.Ok)
 
 
-	elif operation == 'open_rootdir':
-		if asspath.exists():
-			asspath.startfile()
-		else:
-			reply = QtGui.QMessageBox.question(self.parent(),
-			            'Error' + ['',' tw72'][CONFIG.LOCATE],
-			            'No folder found. \nDo you want to create %s now?' % asspath,
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.Yes:
-				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
+
 
 
 
