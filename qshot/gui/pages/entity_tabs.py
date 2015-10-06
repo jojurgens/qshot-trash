@@ -1089,7 +1089,8 @@ class LinkedTakesTab(EntityTab):
 		                ['status','is_not', 'planned']]
 		self.content.toolBar.subtabLabel.setText(
 		    ','.join([x['code'] for x in data])[:100])
-		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
+		if hasattr(self.content.toolBar, 'subtabLabel'):
+			self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
 		self.content.GRID.reload()
