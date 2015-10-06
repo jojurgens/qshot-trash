@@ -23,7 +23,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
 	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, shotnames)
-	if project=='solan2':
+	if project in ('solan2','hakkebakke'):
 		pyfile2 = qshot.ROOT + r"/programs/dragon/scan_scene_command.py"
 		command += '\n%s denoise_shot solan2 %s' % (pyfile2,shotnames)
 		command += '\n%s cleanup_shot solan2 %s' % (pyfile2,shotnames)

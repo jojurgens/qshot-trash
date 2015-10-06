@@ -9,21 +9,10 @@ class QuickAddWidget(ClearableLineEdit):
 class ToolBar(shot_toolbar.ToolBar):
 	page_type = 'Take'
 
-	def add_items(self):
-		super(ToolBar, self).add_items()
-		self.quick_add_take_lineEdit = QuickAddWidget(self)
-		self.quick_add_take_lineEdit.setPlaceholderText('Quick Add...')
-		self.quick_add_take_lineEdit.pressedEnter.connect(lambda txt: self.quick_add_take(txt))
-		self.mainLayout.addWidget(self.quick_add_take_lineEdit)
-		self.quick_add_take_lineEdit.hide()
-
-
-	def quick_add_take(self, text):
-		self.signal_command.emit('quick_create_take', {'text': text})
-		qth.setValue(self.quick_add_take_lineEdit, '', True)
-
 
 	def add_items_first(self):
+		self._addTitleLabel()
+
 		import qshot.gui.widgets as widgets
 		import qshot.icons2 as qicons
 		self._addDebugLabel()
@@ -48,6 +37,20 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		self._add_open_dir_button()
 
+
+	def add_items(self):
+		super(ToolBar, self).add_items()
+
+		self.quick_add_take_lineEdit = QuickAddWidget(self)
+		self.quick_add_take_lineEdit.setPlaceholderText('Quick Add...')
+		self.quick_add_take_lineEdit.pressedEnter.connect(lambda txt: self.quick_add_take(txt))
+		self.mainLayout.addWidget(self.quick_add_take_lineEdit)
+		self.quick_add_take_lineEdit.hide()
+
+
+	def quick_add_take(self, text):
+		self.signal_command.emit('quick_create_take', {'text': text})
+		qth.setValue(self.quick_add_take_lineEdit, '', True)
 
 ##class MenuShitBang(Qg.QMenu):
 ##	def __init__(self, parent):

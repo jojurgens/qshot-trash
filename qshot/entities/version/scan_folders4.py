@@ -4,6 +4,10 @@ SAVED_NEW = []
 import os, sys, time
 import datetime as dt
 import socket
+
+print __file__
+print sys.argv[1:]
+
 # ------------------------------------------------------------------------------
 # set sys.path
 if 'maya' not in sys.executable:
@@ -31,11 +35,13 @@ _debug = register_logger(get_logname(__file__)).debug
 from qshot.config import FEATURE, COMMERCIAL
 
 def LOG(text, prnt=False):
-	try:
-		if prnt:
-			print text
-	except UnicodeEncodeError:
-		print 'unicode waffles'
+	if prnt:
+		try:
+			if prnt:
+				print text
+		except UnicodeEncodeError:
+			print 'unicode waffles'
+	sys.stdout.flush()
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
@@ -214,7 +220,7 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if self.shot.path_root:
-				print NotImplementedError('Shot.path_root') # removed; it's in scan_folders2
+				PRINT('NotImplementedError: Shot.path_root') # removed; it's in scan_folders2
 			else:
 				if not self.path_template:
 					self.path_template = \
@@ -306,13 +312,13 @@ def	find_versions_on_disk(step,
 		LOG('\nscanning %i of %i subdirs: %s' \
 		    % (i+1, len(render_subdirs), subdir), prnt=prnt)
 		if not subdir.exists():
-			print 'Missing folder: %s' % subdir
+			print('Missing folder: %s' % subdir)
 			continue
 		files = subdir.files()
 
 		if not files:
 			# Add to list of too short imseqs. This isnt't returned; deal with it yourself
-			print 'empty:', subdir
+			print('empty: '+subdir)
 			EMPTY_DIRS.append(subdir)
 			continue
 
@@ -334,7 +340,6 @@ def	find_versions_on_disk(step,
 			           % (len(files),
 			              version._fullres and len(version._fullres[0].files) or 0,
 			              version._proxy   and len(version._proxy[0].files)   or 0))
-			print message
 			LOG(message)
 
 ##		check_errors = [v for v in versions \
@@ -493,10 +498,11 @@ def save_versions(projectdir,
                   commit = True):
 	# print '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
+	print
 	try:
-		_debug(unicode(locals()))
+		LOG('save_versions(**'+unicode(locals())+')')
 	except:
-		print 'unicode error'
+		LOG('save_versions(**UNICODE ERROR)')
 
 	db_versions_new = []
 	db_versions_updated = []
@@ -507,7 +513,7 @@ def save_versions(projectdir,
 		db_version_dict = {}
 		for v in db_versions:
 			if not v.path_base:
-				print 'VERSION ERROR', v
+				LOG('VERSION ERROR %s' % v)
 			else:
 				db_version_dict[v.path_base.lower()] = v
 		#dict((v.path_base.lower(), v) for v in db_versions)
@@ -640,7 +646,7 @@ def set_master(versions, step, take=None, commit=False):
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
 			# All versions are purge/omit; simp[ly set master on the last one
-			print 'NO MASTER; use last one'#      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
+			LOG('NO MASTER; use last one: %s' % v)#      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
 			if main_versions:
 				# silly man, maybe there ISNT andy main folder - knutsen q087.0_s029.0
 				main_versions[0].master = True

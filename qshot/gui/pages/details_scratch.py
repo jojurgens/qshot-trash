@@ -189,7 +189,7 @@ def save_assets(self, widget, colname, value):
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
-	              'assets_set': 'Sets',
+	              'assets_set': 'Set',
 	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
@@ -220,7 +220,7 @@ def _tagEditor_setFocus(widget):
 	if hasattr(widget, 'createItem'):
 		editItem = widget.createItem()
 		if editItem:
-			widget.setFocus(True)
+			widget.setFocus()
 			widget.setCurrentItem(editItem)
 			widget.editItem(editItem)
 			print 'TAGED focus'
@@ -298,6 +298,7 @@ def save(self, widget, colname, value):
 		_entity = self.current_entity['ID']
 		vaffel = dict((k,v) for k,v in self.__dict__.items()
 					  if isinstance(v, (basestring, int, long, float, bool)))
+		del(k,v)
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 

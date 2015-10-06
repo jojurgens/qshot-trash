@@ -88,10 +88,14 @@ class MakeThumbnail(object):
 			self.length = None
 		# removed if ent.thumbnail	
 	
-		if ent.thumbnail and not refresh:
-			# todo: Check both filmstrip and thumbnail
-			if check_date(ent, print_):
-				return
+		thumbnail_uptodate = not refresh and is_up_to_date('thumbnail', ent, print_)
+		filmstrip_uptodate = not refresh and is_up_to_date('filmstrip', ent, print_)
+		if not thumbnail_uptodate:
+			create_thumbnail = True
+		if not filmstrip_uptodate:
+			create_filmstrip = True
+		if not create_thumbnail and not create_filmstrip:
+			return
 	
 		# removed ugly fix for inconsistent saving of thumbnail dates
 		# removed how the hell to do proper math
@@ -117,7 +121,7 @@ class MakeThumbnail(object):
 	
 		#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
 		self.entry = entity.thumbnail.copy()
-		self.entry.update({
+		self.entry.update({ 
 			'source': self.path,
 			'ext': self.ext,
 			'source_in': ent.source_in,
@@ -453,33 +457,51 @@ def do_filmstrip_lalala(projectname,
 
 	RESULT = []
 	TM = time.time()
+	"""
+	class MakeThumbnail(object):
+	def __init__(self, entity, refresh=False, print_=False,
+	             path='', 
+	             ext='', 
+	             length=None,
+	             rotate = 0,
+	             create_thumbnail = True,
+	             create_filmstrip = True,
+	             commit = True, 
+	             entity_type='Version',
+
+	             fit = '', # MERGE
+	             lazy = False
+	             ):
+	"""
 	for y, v in enumerate(versions):
-		Version__create_thumbnail_and_filmstrip(v,
-	                                            refresh=refresh,
-	                                            print_=print_,
-	                                            rotate=rotate,
-	                                            ##create_thumbnail=create_thumbnail,
-	                                            ##create_filmstrip=create_filmstrip,
-	                                            )
+		MakeThumbnail(v,
+		              refresh=refresh,
+		              print_=print_,
+		              rotate=rotate)
 
 	TM = time.time()-TM
 
 	if print_:
 		print 'Thumbnails total time:', TM
+##	@catch_errors
+##	def date_is_same(thumb_created):
+##		thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
+##		if thumb_created > v.newest: # print thumb_created, '\n', v.newest, '\n', (thumb_created > v.newest)
+##			if print_:
+##				print 'Thumbnail up to date', version
+##			return True
 
-def check_date(v, print_=False):
-	thumb_created = v.thumbnail['created_at']
-	if isinstance(thumb_created, datetime.datetime):
-		thumb_created = str(thumb_created).split('.')[0]
-
-	@catch_errors
-	def date_is_same(thumb_created):
-		thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
-		if thumb_created > v.newest: # print thumb_created, '\n', v.newest, '\n', (thumb_created > v.newest)
-			if print_:
-				print 'Thumbnail up to date', version
-			return True
-	return date_is_same(thumb_created)
+def is_up_to_date(what, v, print_=False):
+	entry = v['thumbnail']
+	if what == 'thumbnail':
+		thumbnails = [Path(entry['thumbnail_path'] % s) for s in entry['thumbnail_sizes']]
+		if any([not x.exists() for x in thumbnails]):
+			return False
+		#created = sorted([x.modified().datetime for x in thumbnails])
+		return all([x.modified().datetime > v.newest for x in thumbnails])
+	else:
+		filmstrip = Path(entry['filmstrip_path'] % 320)
+		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 
 def filmstrip_command(projectname,
                       refresh = False,

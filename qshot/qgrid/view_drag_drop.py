@@ -86,11 +86,13 @@ def dragFile(entity_type, what, entities, mimeData):
 	for entity in entities:
 		if entity_type in ('Shot', 'Version', 'Take'):
 			if entity_type in ('Shot', 'Take'):
-				version = entity['version_latest']
+				version = entity.get('version_latest')
 			else:
 				version = entity
+
 		if not version:
 			return
+
 		if what == 'imageSequence_firstFrame':
 			if version['path_proxy']:
 				thumbnails.append(version['path_proxy'] % version['source_in'])

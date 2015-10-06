@@ -2,9 +2,8 @@ import os as _os
 import sys as _sys
 
 QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6'):
-	print 'PySide for Python 2.6 is not supported'
-	QT_VERSION = 'PyQt4'
+if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	print 'WARNING: PySide for Python 2.6 is not reccomended'
 
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
@@ -122,7 +121,7 @@ def swallow(func):
 	return wrapper
 
 
-def attach_rollbar():
+def attach_rollbar(swallow_stdout=True):
 	global ROLLBAR
 	ROLLBAR = True
 	try:
@@ -138,7 +137,7 @@ def attach_rollbar():
 	except:
 		rollbar = None
 
-	def shitfuck(exctype, value, traceback):
+	def excepthook(exctype, value, traceback):
 		print '-'*100
 		print 'FAIL'#, repr(err)
 		print exctype, value, traceback
@@ -158,8 +157,9 @@ def attach_rollbar():
 			def flush(self):
 				pass
 
-		_sys.stdout = SwallowStdOut()
-		_sys.excepthook = shitfuck
+		if swallow_stdout:
+			_sys.stdout = SwallowStdOut()
+		_sys.excepthook = excepthook
 	return rollbar
 
 

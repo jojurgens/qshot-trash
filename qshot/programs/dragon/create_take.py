@@ -502,9 +502,10 @@ def create_xsheets(xsheet_path,
                    fps = 24,
                    #paths = None,
                    #overwrite=False,
-                   backup = False,
+                   backup = False, # DEPRECATE THIS?
                    callback=None,
                    shot = None,
+                   overwrite = False,
                    **swallow):
 	if length_audio:
 		length_audio_ms = int((length_audio / float(fps)) * 1000000)
@@ -521,11 +522,12 @@ def create_xsheets(xsheet_path,
 	xsheet_path = Path(xsheet_path)
 	backupfile = ''
 	if xsheet_path.exists():
-		if backup:
-			backupfile = Path(xsheet_path.parent, '_xsheet_backup',
-			                  'take.xml_'+xsheet_path.modified().filename)
-			if not backupfile.exists():
-				xsheet_path.rename(backupfile)
+		if overwrite:
+			if backup:
+				backupfile = Path(xsheet_path.parent, '_xsheet_backup',
+					              'take.xml_'+xsheet_path.modified().filename)
+				if not backupfile.exists():
+					xsheet_path.rename(backupfile)
 		elif callback:
 			callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path

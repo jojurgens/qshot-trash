@@ -1,3 +1,47 @@
+"""
+Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities 
+between the two. By default, it will select PyQt4 - except when running inside 
+Maya or Nuke, in which case PySide will be preferred. PyQt5 can also be used, if 
+it is installed.
+
+   >>> from qshot.qt import QtGui
+   >>> QtGui.PYSIDE
+   False
+   >>> QtGui.__file__
+   'C:\\qvisten_pipeline\\qshot\\qshot\\qt\\QtGui.py'
+   >>> QtGui.__file_original__
+   'C:\\Python27\\lib\\site-packages\\PyQt4\\QtGui.pyd'
+
+You can change the default, as long as you do it *before* importing Qt: ::
+
+   >>> import qshot
+   >>> qshot.QT_VERSION = 'PySide'
+   >>> from qshot.qt import QtGui
+   >>> QtGui.PYSIDE
+   True
+   >>> QtGui.__file_original__
+   'C:\\Python27\\lib\\site-packages\\PySide\\QtGui.pyd'
+
+When importing PyQt, qshot automatically sets ``sip.api`` to version 2.
+
+To load ui files, qshot provides a wrapper function that uses the appropiate 
+PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
+
+   >>> import qshot.qt
+   >>> qshot.qt.loadUi('myUi.ui', parentWidget)
+
+The same goes for finding the main Maya window: ::
+
+   from qshot.qt import mayaWindow
+   mayaWindow()
+   # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> # 
+
+This will use ``sip`` or ``shiboken``, depending on which Qt
+version has been chosen. It will return ``None`` when used in standalone
+Maya, so the same code can run in standalone Python.
+	   
+"""
+
 # Hiero Python 2.6.5
 # Hiero Pyside 1.0.9
 # Hiero Qt     4.7.2
@@ -47,14 +91,18 @@ if 'nuke' in sys.executable.lower():
 if qshot.QT_VERSION == 'PyQt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 else:
-	import sip
-	sip.setapi(u'QDate', 2)
-	sip.setapi(u'QDateTime', 2)
-	sip.setapi(u'QString', 2)
-	sip.setapi(u'QTextStream', 2)
-	sip.setapi(u'QTime', 2)
-	sip.setapi(u'QUrl', 2)
-	sip.setapi(u'QVariant', 2)
+	try:
+		import sip
+		sip.setapi(u'QDate', 2)
+		sip.setapi(u'QDateTime', 2)
+		sip.setapi(u'QString', 2)
+		sip.setapi(u'QTextStream', 2)
+		sip.setapi(u'QTime', 2)
+		sip.setapi(u'QUrl', 2)
+		sip.setapi(u'QVariant', 2)
+	except:
+		# Let's just asume this has already been done; it'll fail soon enough otherwise
+		pass
 
 import QtGui
 import QtCore
@@ -67,11 +115,14 @@ PYSIDE_QSETTINGS = True
 if QtCore.PYSIDE:
 	PYSIDE = True
 	import PySide as PyQt_or_PySide
+	__original_module__ = PyQt_or_PySide.__file__
 	__version__ = ('PySide', PyQt_or_PySide.__version__, PyQt_or_PySide.QtCore.__version__)
 else:
 	PYSIDE = False
 	import PyQt4 as PyQt_or_PySide
+	__original_module__ = PyQt_or_PySide.__file__
 	__version__ = ('PyQt4', QtCore.PYQT_VERSION_STR, QtCore.QT_VERSION_STR)
+del(PyQt_or_PySide)
 
 def set_windows_app_id(name):
 	"""
@@ -102,7 +153,6 @@ def set_windows_app_id(name):
 	"""
 	if os.name=='nt':
 		try:
-			#
 			import ctypes
 			ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(name)
 		except:
@@ -121,8 +171,9 @@ def setPasteBuffer(command, force=False):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
+
 def loadUi(path, parent):
-	if QtGui.PYSIDE:
+	if QtCore.PYSIDE:
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
 		uifile.open(QtCore.QFile.ReadOnly)
@@ -130,3 +181,20 @@ def loadUi(path, parent):
 	else:
 		import PyQt4.uic
 		return PyQt4.uic.loadUi(path, parent)
+
+
+def mayaWindow():
+	if 'maya' not in sys.executable.lower():
+		return None
+	import maya.OpenMayaUI as apiUI
+
+	if QtCore.PYSIDE:
+		import shiboken
+		ptr = apiUI.MQtUtil.mainWindow()
+		if ptr is not None:
+			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+	else:
+		import sip
+		mainWindow = apiUI.MQtUtil.mainWindow()
+		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+	

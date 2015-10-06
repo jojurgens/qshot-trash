@@ -7,7 +7,7 @@ import qshot.config as CONFIG
 # Enable/disable logging throught the building, regardless of log level. If
 # False, all logging calls are swallowed. This reduces the number of function
 # calls, since every logging call entails X number of function calls.
-
+LOGGING = False #'qshot-dev' in __file__
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 LOGGING = False
 

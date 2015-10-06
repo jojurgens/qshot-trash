@@ -14,7 +14,7 @@ _LOGNAME = get_logname(__file__)
 
 
 class ToolBar(tb3.ToolBar):
-	page_type = 'Shot'
+	page_type = 'Assetfile'
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 

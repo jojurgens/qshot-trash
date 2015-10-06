@@ -1087,8 +1087,9 @@ class LinkedTakesTab(EntityTab):
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
 		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]
-		self.content.toolBar.subtabLabel.setText(
-		    ','.join([x['code'] for x in data])[:100])
+##		if hasattr(self.content.toolBar, 'subtabLabel'):
+##			self.content.toolBar.subtabLabel.setText(
+##				','.join([x['code'] for x in data])[:100])
 		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):

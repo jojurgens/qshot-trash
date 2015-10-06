@@ -9,7 +9,7 @@ Nuke is more practical, now that Nuke supports raw.
 GUI DENOISE
 
 from qshot.api.find import fancyfind
-take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='solan2').data[0]
+take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='hakkebakke').data[0]
 import qshot.programs.dragon.paths as take_paths
 
 
@@ -75,6 +75,7 @@ def get_framerage(take, paths):
 	framerages = h.group_ranges(framenums)
 	return framerages
 
+# G:/hakkebakke/footage/q006.5/shots/q006.5_s034.0/take/q006-5_s034-0.dgn/q006-5_s034-0_Take_anim1-t1/q006-5_s034-0_anim1-t1_X1
 
 FIVE_K = False
 def submit_denoise(take, paths, exposure=1):
@@ -95,7 +96,7 @@ def submit_denoise(take, paths, exposure=1):
 		cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-		jobname = str('solan2: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
+		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 		q200 = 'q200' in take['code']
 		chunks = 3#[CHUNKS,3][q200]
 		if len(framerage)==1:
@@ -118,7 +119,7 @@ def submit_denoise(take, paths, exposure=1):
 			    'groups':         'nuke',
 			    'omitgroups':     'hq',
 			    'label':          UUID,
-			    'prod_show':      'solan2',
+			    'prod_show':      'hakkebakke',
 			    'hostorder':      '+host.cores.avail1',
 			    'reservations':  'host.processors=1+,global.nuke=1'
 		}
@@ -164,7 +165,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	print 'rvio command:\n%s\n' % RVIO_MOV
 	Path(movie_path).parent.mkdir()
 
-	jobname = str('solan2: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
+	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
 	args = {
 	    'name':           jobname,
 		'cpus':           1,
@@ -175,7 +176,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	    'priority':       30,
 	    'groups':         'sm',
 	    'label':          UUID,
-	    'prod_show':      'solan2',
+	    'prod_show':      'hakkebakke',
 		'reservations':  'host.processors=1+,global.rvio=1',
 	    'package': {'cmdline': str(RVIO_MOV),
 	                '-v': 1,  # verbose
@@ -195,7 +196,7 @@ def submit_qshot(projectname, take_name, step='denoise', dependencies=None, expo
 	uuid = UUID
 	cmdline = (qshot.QSHOT_SERVER + "qshot/programs/dragon/scan_scene.py "
 	           '{projectname} {take_name} denoise {uuid}').format(**locals())
-	jobname = str('solan2: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
+	jobname = str('hakke: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
 	    'name':          jobname,
@@ -207,7 +208,7 @@ def submit_qshot(projectname, take_name, step='denoise', dependencies=None, expo
 	    'priority':       20,
 	    'groups':         'sm',
 	    'label':          UUID,
-	    'prod_show':      'solan2',
+	    'prod_show':      'hakkebakke',
 		'package': { 'cmdline': str(cmdline),
 	                '-v': 1,  # verbose
 		            'rangeExecution': 'individual'
@@ -229,19 +230,21 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 			exposures = [1]
 
 	jobs = []
+	# G:\hakkebakke\footage\q006.5\shots\q006.5_s034.0\take\q006-5_s034-0.dgn\q006-5_s034-0_Take_anim1-t1\q006-5_s034-0_anim1-t1_X1
+	# G:\hakkebakke\footage\q006.5\shots\q006.5_s034.0\take\q006-5_s034-0.dgn\q006-5_s034-0.dgn\q006-5_s034-0_Take_anim1-t1\q006-5_s034-0_anim1-t1_X1
 	for exposure in exposures:
-		if take['id'] == 4026 and exposure < 3:
-			continue
-
 		args = take.copy()
 		args['exposure_num'] = exposure
-		paths = take_paths.get_paths(**args)
+		paths = take_paths.get_paths(get**args)
 		movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
-		audio = take['shots'][0]['audio']
+
+		audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
+		audio = audio.replace('[Vo|VoMu]', 'VoMuFx')
+
 		audio_offset = take['shots'][0]['audio_offset'] or 0
 		audio_offset = audio_offset / -24
+
 		exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
-		q200 = 'q200' in take['code']
 
 		if nuke:
 			jobs_nuke = submit_denoise(take, paths, exposure=exposure)
@@ -251,30 +254,34 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 			job_nuke = jobs_nuke[0]
 
 			if exposure == 1: # todo: what if x2 s main?
-				if not q200 and rvio and 'anim1' in take['code']:
+				if rvio and 'anim1' in take['code']:
 					job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
 						                     audio, audio_offset, job_nuke['id'])
 					jobs.append(job_rvio['id'])
-				if not q200 and qshot:
-					job_qshot = submit_qshot('solan2', take['code'],
+				if qshot:
+					job_qshot = submit_qshot('hakkebakke', take['code'],
 						                     dependencies=job_nuke['id'],
 						                     exposure=exposure)
 					jobs.append(job_qshot['id'])
 		else:
-			if not q200 and rvio and exposure == 1 and 'anim1' in take['code']:
+			if rvio and exposure == 1 and 'anim1' in take['code']:
 				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
 					                     audio, audio_offset)
 				jobs.append(job_rvio['id'])
 			if not q200 and qshot:
-				job_qshot = submit_qshot('solan2', take['code'],
+				job_qshot = submit_qshot('hakkebakke', take['code'],
 				                         exposure=exposure)
 				jobs.append(job_qshot['id'])
 	return jobs
 
-##if __name__=='__main__':
-##	import qshot.api.find as api_find
+if __name__=='__main__':
+	import qshot.api.find as api_find
+	takes = api_find.fancyfind('Take', id=[4310, 4334])
+	for take in takes.data:
+		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
+
 ##	takes = api_find.fancyfind('Take',
-##                               projectname='solan2',
+##                               projectname='hakkebakke',
 ##                               status = ['Resized','Denoised'],
 ##                               joinedload=['shots'])
 ##	for take in takes.data:
