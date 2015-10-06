@@ -884,7 +884,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
-		if self.details and self.details.isVisible():
+		if self.details and self.details.isVisible()\
+		  and self.pageType!='Project': # Project form has same name as newer Shot Details 
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])

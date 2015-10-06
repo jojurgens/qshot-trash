@@ -679,7 +679,7 @@ viewManager {viewManager}
 
 		#import qshot.qt.all as q
 		window = QtGui.QMainWindow(parent)
-		window.resize(400, 500)
+		window.resize(600, 500)
 		window.setWindowTitle("Qshot Shell")
 		window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
 

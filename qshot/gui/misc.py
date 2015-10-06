@@ -1206,18 +1206,25 @@ def silly_click_through_all_test(window):
 
 	def setPage(typ):
 		page = window.setPage(typ)
-		try:
-			view.selectRows(0)
-			QtGui.QApplication.processEvents()
-		except:
-			pass
+		#try:
+		page.GRID.view2().selectRows(0)
+		QtGui.QApplication.processEvents()
+		#except:
+		#	pass
 		if page.sub_tabs:
 			view = page.GRID.view2()
 			for i, tab in enumerate(page.sub_tabs.tabs):
 				page.sub_tabs.setCurrentIndex(i)
 				QtGui.QApplication.processEvents()
+				time.sleep(0.3)
 
+	page = window.setPage('Project')
+	box = page.sidebar.boxes['status']
+	box.listWidget.selectByValue(1, 'Active', emitSignals=True)
+	QtGui.QApplication.processEvents()
 	setPage('Project')
+
+
 	setPage('User')
 	setPage('Task')
 	setPage('Note')
