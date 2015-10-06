@@ -89,6 +89,7 @@ class ToolBar(QtGui.QToolBar):
 
 	@qshot.catch_errors
 	def _addDebugLabel(self): # not in use
+		return
 		if self.config_page.get('is_subtab'):
 			self.subtabLabel = QtGui.QLabel('subtab: '+self.page_type)
 			self.mainLayout.addWidget(self.subtabLabel)
