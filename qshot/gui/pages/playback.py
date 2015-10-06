@@ -368,10 +368,10 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		matteMenu = QtGui.QMenu(self)
 		if matteMenu:
-			matteMenu.setTitle("Matte/Crop")
+			matteMenu.setTitle("Matte")
 			self.addAction(matteMenu.menuAction())
 
-			self.addFuckAction('No Matte/Crop', 'matte', actionGroup_matte,
+			self.addFuckAction('No Matte', 'matte', actionGroup_matte,
 			                   lambda x: self.set_rv_option('matte', 'none'),
 			                   checked=PLAYBACK['matte']=='none',
 			                   parent=matteMenu)
@@ -383,11 +383,11 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			                   lambda x: self.set_rv_option('matte', 'matte_185_100'),
 			                   checked=PLAYBACK['matte']=='matte_185_100',
 			                   parent=matteMenu)
-			self.addSeparator()
-			self.addFuckAction('Crop', 'crop_185', actionGroup_matte,
-			                   lambda x: self.set_rv_option('matte', 'crop_185'),
-			                   checked=PLAYBACK.get('matte')=='crop_185',
-			                   parent=matteMenu)
+##			self.addSeparator()
+##			self.addFuckAction('Crop', 'crop_185', actionGroup_matte,
+##			                   lambda x: self.set_rv_option('matte', 'crop_185'),
+##			                   checked=PLAYBACK.get('matte')=='crop_185',
+##			                   parent=matteMenu)
 
 ##	def _actions_overlay(self):
 ##		PLAYBACK = self.config_global['playback']
