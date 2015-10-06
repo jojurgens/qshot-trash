@@ -41,6 +41,8 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items_first(self):
+		self._addTitleLabel()
+
 		STOP_MOTION = self.config_page['project'].get('technique') == 'Stop Motion'
 		if not STOP_MOTION \
 		   or self.config_page['page_type'] != 'Shot':

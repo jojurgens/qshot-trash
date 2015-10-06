@@ -18,10 +18,6 @@ rv : RVSession (4)
         float heightVisible = -1
         float[2] centerPoint = [ [ 0 0 ] ]
     }}
-
-    tiss:
-    {{
-       string kuk = "allala"
 }}
 """
 
@@ -145,16 +141,8 @@ sourceGroup{i:>06d}_format : RVFormat (1)
 ##        int[2] size = [ [ {width} height} ] ]
 ##    }
 
-# i from 0
-# source N:/rulletrappen/footage/q003.0/shots/q003.0_s001.0/output_anim/v001/q003.0_s001.0_anim_v001.%04d.jpg
-# audio N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav
-# fps
-# audio_offset_seconds
-# cut_in 1001
-# cut_out 1116
-# proxy_cut_out + 1
+CROP_SHIT = False # use crop instead of matte. Hard coded (I think)
 
-CROP_SHIT = True
 def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	options = options or {}
 	session_cuts = []
@@ -175,16 +163,15 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	sessionfile = Path(path)
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER
-	if not CROP_SHIT:
-		try:
-			if 'solan2' in cutlist[0]['source']:
-				if options.get('matte') not in (None,''):
-					if options['matte']  == 'matte_185_66':
-						header += MATTE.format(aspect='1.85', opacity='0.66')
-					else:
-						header += MATTE.format(aspect='1.85', opacity='1')
-		except:
-			pass
+
+	if 'solan2' in cutlist[0]['source']\
+       or 'hakkebakke' in cutlist[0]['source']\
+		and isinstance(options.get('matte'), str) \
+	    and options['matte'].startswith('matte'):
+			if options['matte']  == 'matte_185_66':
+				header += MATTE.format(aspect='1.85', opacity='0.66')
+			else:
+				header += MATTE.format(aspect='1.85', opacity='1')
 
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
@@ -307,12 +294,11 @@ def _do_cut(cut, options, i, rvio=False):
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')
 
-	if CROP_SHIT and 'solan2' in cut['source']\
-	   and ('resize' in cut['source'] or 'plate' in cut['source']):
-		# rv [ "C:\QVISTEN\solan2\footage\q092.0\shots\q092.0_s024.0\plate\anim1_t1\v001\q092.0_s024.0_anim1_t1_X1.#.jpeg"  -crop 0 131 2102 1267  ] -play
+	if ('solan2' in cut['source'] or 'hakkebakke' in cut['source'])\
+	   and options.get('matte') == 'crop_185':
 		crop = CROP_TEMPLATE.format(i=i, **cut)
 		cut_text += crop
-	#session_cuts.append(cut_text)
+
 	return cut_text
 
 
