@@ -217,7 +217,8 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 
+                                  'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
@@ -227,7 +228,7 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('edit', 'layout', 'block', 'anim', 
                                'block2d', 'anim2d', 'clean2d', 'color2d', 
-                               'bglayout', 'bgcolor','projection','vfx', 'comp'),
+                               'bgsketch', 'bglayout', 'bgcolor','projection','vfx', 'comp'),
                       Sequence = ('layout', 'block', 'anim', 'anim2d', 'background', 
                                   'light', 'comp')
                       ),
