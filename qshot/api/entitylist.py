@@ -9,6 +9,7 @@ import qshot.entities.version.model as vmodel
 def __mixins(): pass
 
 class _TaskMixin(object):
+	"""Inherited by EntityList classes that need tasks - eg ShotList, AssetList, etc"""
 
 	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
 		if print_:
@@ -395,6 +396,11 @@ class TaskList(EntityList):
 
 	def get_step(self, step):
 		return [x for x in self if x.step==step]
+
+	def fetch_assets(self):
+		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
+		_base.merge_one_to_many(other_side, 'tasks', self, 'asset', 'asset_id')
+		return other_side
 
 
 class NoteEntity(Entity):

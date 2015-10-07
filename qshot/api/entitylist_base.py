@@ -5,8 +5,9 @@ import qshot.api as _api_init
 import qshot.api.db as _db
 from qshot.api.find import find as _find
 import qshot.api.cache as api_cache
-import qshot.sql.helpers as _sqh
+from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
+import qshot.sql.helpers as _sqh
 import qshot.config_tasks as config_tasks
 
 import qshot.api as _api
@@ -45,6 +46,19 @@ class _basebase(object):
 		return other_side
 
 
+	def _fetch_many_other_side(self, link_type, return_class,
+	                           relation_column='', connection=None):
+		if isinstance(self, EntityList) and self.data == []:
+			return return_class(empty=True)
+
+		relation_column = relation_column or link_type.lower()+'_id'
+		linked_ids = [x[relation_column] for x in self if x[relation_column]]
+		other_side = _find(link_type, 
+		                   [['id', 'is', linked_ids],
+		                    ['project_id','is',x['project_id']]])
+		return other_side
+
+
 	def _fetch_many_to_many(self, other_type='Shot', return_class=None, back_merge=False):
 		tm = time.time()
 		if isinstance(self, EntityList):
@@ -59,7 +73,7 @@ class _basebase(object):
 		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (Shot.assets)
 		here_backref  = other_type.lower()+'s'        # eg 'shots'  (Asset.shots)
 		# link table
-		jointable     = m.TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
+		jointable     = TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
 		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
 
