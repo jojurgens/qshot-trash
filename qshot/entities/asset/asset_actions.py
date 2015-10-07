@@ -5,6 +5,7 @@ import qshot.icons2 as qicons2
 from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.projectpaths.assetpath as assetpath
+from qshot.gui.misc import show_stacktrace
 
 """
 from PySide import QtGui
@@ -31,93 +32,56 @@ from qshot.qt import QtGui
 				create_assetfiles_folders(asspath, [asspath], force_svn_add=True)
 """
 
-
-def openAssetFolders(self):
-	# refactor of get_assetpath that supports more than one
+def getAssetPath2(self):
 	paths = {}
 	for row in self.selectedRows():
 		entity = row.sourcedata
 		if entity['entity_type']=='Task':
-			#task = SELF.first.sourcedata
-			#from qshot.sql.model import Asset
 			import qshot.api.db as db
 			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
 			asset['id'] = entity['asset_id']
-			#asset_id = entity['asset_id']
-			#asset = Asset.find_one(Asset.id==asset['asset_id'])
-			#entity = asset.extract()
 			step = entity['step']
 		else:
-			#task = row.celldata.value
 			asset = entity
 			if 'step' in row.columnConfig:
 				step = row.columnConfig.step
 			else:
 				step = None # when called from none-task cells
-	
+
 		# -------------------------
 		if step=='proxy':
 			step = 'model'
 		if step=='sim':
 			step = 'rig'
-	
-		path = assetpath.assetdir(entity['project_id'], 
+
+		path = assetpath.assetdir(entity['project_id'],
 		                          asset['id'], step)
 		paths[asset['code']] = [asset, step, path]
-	
-	if len(paths)>10:
-		reply = QtGui.QMessageBox.question(self.parent(),
-			            'That\'s a lot',
-			            'Are you sure you want to open %i folders?' % len(paths),
-			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			            QtGui.QMessageBox.Yes)
-		if reply == QtGui.QMessageBox.No:
-			return 
-		
-	missing = []
-	exists = []
-	for asset, step, pth in paths.values():	
-		pth = Path(pth)
-		if not pth.exists():
-			missing.append((asset, step, pth))
-		else:
-			exists.append(pth)
+	return paths
 
-	for pth in sorted(set(exists)):
-		pth.startfile()
 
-	if missing:
-		missing_str = '\n'.join([miss[2] for miss in missing])
-		QtGui.QMessageBox.warning(self, 'Missing Folders', 
-		                        'Folder%s not found:\n%s' % (['','s'][len(missing)>1],
-		                                                     missing_str),
-							  QtGui.QMessageBox.Ok)
-			               
-		
-		
-		
-	
-
-def get_assetpath(SELF):
+def get_assetpath(SELF, selectedRows=None):
 	"""Figure out asset path based on qgrid selection"""
 	assetdirs = []
+	selectedRows = selectedRows or SELF.selected
 
-	if len(SELF.selected) > 1:
-		QtGui.QMessageBox.critical(SELF, 'Please only select only one row', 
-		                           QtGui.QMessageBox.Ok)
+	if len(selectedRows) > 1:
+		QtGui.QMessageBox.critical(SELF, 'Error',
+	                           'Please select only one row',
+	                           QtGui.QMessageBox.Ok, )
 		return None, None, None, None
 
-	asset = SELF.first.sourcedata
+	asset = selectedRows[0].sourcedata
 	if asset['entity_type']=='Task':
 		from qshot.sql.model import Asset
 		asset = Asset.find_one(Asset.id==asset['asset_id'])
 		asset = asset.extract()
-		task = SELF.first.sourcedata
+		task = selectedRows[0].sourcedata
 		step = task['step']
 	else:
-		task = SELF.first.celldata.value
-		if 'step' in SELF.first.columnConfig:
-			step = SELF.first.columnConfig.step
+		task = selectedRows[0].celldata.value
+		if 'step' in selectedRows[0].columnConfig:
+			step = selectedRows[0].columnConfig.step
 		else:
 			step = None # when loading from none-task cells
 
@@ -129,6 +93,53 @@ def get_assetpath(SELF):
 
 	fifi = assetpath.assetdir(asset['project_id'], asset['id'], step)
 	return asset, task, step, fifi
+
+
+
+def openAssetFolders(self, paths=None):
+	# refactor of get_assetpath that supports more than one asset at the same time
+	paths = getAssetPath2(self)
+
+	if len(paths)>10:
+		reply = QtGui.QMessageBox.question(self.parent(),
+			            'That\'s a lot',
+			            'Are you sure you want to open %i folders?' % len(paths),
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.Yes)
+		if reply == QtGui.QMessageBox.No:
+			return
+
+	missing = []
+	exists = []
+	for asset, step, pth in paths.values():
+		pth = Path(pth)
+		if not pth.exists():
+			missing.append((asset, step, pth))
+		else:
+			exists.append(pth)
+
+	for pth in sorted(set(exists)):
+		pth.startfile()
+
+	if missing:
+		message = {
+		    'missing_str': '\n'.join([miss[2] for miss in missing]),
+		    'message':     ('Some folders could not be found:' if exists\
+		                    else 'No folder found:'),
+		    's':           ['','s'][len(missing)>1],
+		    'it_them':     ['it','them'][len(missing)>1]}
+		message_str = ('{message}:\n{missing_str}\n\n'
+		           'Do you want to create {it_them} now?').format(**message)
+		#if len(missing) == 1:
+		reply = QtGui.QMessageBox.question(self,
+	                'Error' + ['',' tw72'][CONFIG.LOCATE],  message_str,
+	                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                QtGui.QMessageBox.Yes)
+
+		if reply==QtGui.QMessageBox.Yes:
+			for f in missing:
+				f[2].mkdir()
+				f[2].startfile()
 
 
 def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # move to asset_commands
@@ -143,7 +154,15 @@ def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # mov
 	if svn_add:
 		#if 'XX' in __file__:
 		rootdir.startfile()
-		add_to_svn(svn_add)
+		try:
+			revision = add_to_svn(svn_add)
+		except ImportError as err:
+			raise ImportError, ('Failed to load Subversion extension. '
+			                    'Please add and commit manually'), sys.exc_info()[2]
+		except Exception as err:
+			raise type(err), ('Adding files to Subversion failed. '
+			                  'Please add and commit manually'), sys.exc_info()[2]
+
 ##		else:
 ##			import qshot.programs.subversion as qsvn
 ##			svnpath = Path(qsvn.__file__).parent / 'svn.py'
@@ -166,12 +185,13 @@ def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # mov
 	else:
 		rootdir.startfile()
 
+
+
 def add_to_svn(svn_add):
 	import qshot.programs.subversion.svn as svn
 	client = svn.Client()
 	client.add_commit(svn_add, 'Qshot')
-	client.commit(svn_add, 'Qshot')
-	#Path(str(shortest)).startfile()
+	return client.commit(svn_add, 'Qshot')
 
 
 def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
@@ -181,7 +201,10 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:
-		_show_error(widget, 'Please only select only one row')
+		#_show_error(widget, 'Please only select only one row')
+		for row in rows:
+			create_assetfiles(widget, [row], create_rootdir=create_rootdir,
+			                  error_callback=error_callback)
 		return
 
 	assetdata = rows[0].sourcedata
@@ -206,10 +229,13 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		                           QtGui.QMessageBox.Ok)
 		return
 
-	assetdirs = assetpath.assetdir(assetdata['project_id'],
-	                               assetdata['id'], step)
+	try:
+		rootdir = assetpath.assetdir(assetdata['project_id'],
+		                             assetdata['id'], step)
+	except Exception as err:
+		show_stacktrace(widget, err)
 
-	files_create, files_exist = _get_what_to_create(assetdirs)
+	files_create, files_exist = _get_what_to_create(rootdir)
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
@@ -220,13 +246,11 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 
 	# All files exist, return
 	if not files_create:
-		message = 'All default files already exist. Nothing to do here.'
+		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
 		if widget:
-			#QtGui.QMessageBox.warning(widget, 'Warning', message, QtGui.QMessageBox.Ok)
 			_show_warning(widget, message, error_callback)
-
 		else:
-			raise Exception(message)
+			print(message)
 		return
 
 	message = ''
@@ -234,33 +258,35 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		if task['status'] in ('',None,'wtg'):
 			message += ('<font color=yellow>The selected task has not started yet. '
 				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font><br><br>')
+				       'right asset and step.</font>')
 		elif task['status'] == ('omt'):
 			message += ('<font color=yellow>The selected task is set to Omit. '
 				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font><br><br>')
+				       'right asset and step.</font>')
 
 	space = 6
-	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
+	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
+	            '<br><br>'
+	            '<font color="white">'+(' '*space)) % assetdata['code']
 	message += ('<br>'+' '*space).join(sorted(files_create))
 
 	if widget:
 		reply = QtGui.QMessageBox.question(widget,
-                        'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
-	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-                        QtGui.QMessageBox.Yes)
+                        'Create Files & Folders',  message,
+	                    QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+                        QtGui.QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	error = None
-	if not widget or reply == QtGui.QMessageBox.Yes:
+	if not widget or reply == QtGui.QMessageBox.Ok:
 		try:
 			if widget:
 				widget.setCursor(Qt.BusyCursor)
-			create_assetfiles_folders(assetdirs[0], files_create)
-		except Exception as error:
+			create_assetfiles_folders(rootdir, files_create)
+		except Exception as err:
 			if widget:
-				from qshot.gui.misc import show_stacktrace
-				show_stacktrace(widget, error, 'Damnit')
+				show_stacktrace(widget, err, 'Damnit', raise_exception=False)
+			raise type(err), err, sys.exc_info()[2]
 
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
@@ -274,6 +300,8 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		raise error.__class__, error.__class__(error), sys.exc_info()[2]
 
 def _get_what_to_create(assetdirs):
+	if isinstance(assetdirs, basestring):
+		assetdirs = [assetdirs]
 	files_create = []
 	files_exist = []
 	files_create = []
@@ -367,14 +395,21 @@ def _explorerInsideMaya_open_Command(self, fnames):
 
 
 
-def taskmenu_asset_commands__doThatShit(self, operation):
+def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 	"""Called by assetmenu.taskmenu_asset_commands"""
 	if operation == 'open_rootdir':
 		openAssetFolders(self)
+		return
+	if operation == 'open_folder':
+		for row in self.selected:
+			taskmenu_asset_commands__doThatShit(self, 'open_single_folder', [row])
+		return
 
 	from qshot.qt import QtGui
 
-	asset, task, step, asspath = get_assetpath(self)
+	asset, task, step, asspath = get_assetpath(self, selectedRows)
+	if (asset, task, step, asspath) == (None,None,None,None):
+		return
 	print 'explorer_loadCommand_fromEntityPage', operation
 
 	if operation == 'open':
@@ -407,7 +442,7 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 ##			                              QtGui.QMessageBox.Ok)
 			explorer_load('reference', [publishfile])
 
-	elif operation == 'open_folder':
+	elif operation == 'open_single_folder':
 		if Path(asspath, 'dev').exists():
 			Path(asspath, 'dev').startfile()
 		elif asspath.exists():
@@ -415,7 +450,7 @@ def taskmenu_asset_commands__doThatShit(self, operation):
 		else:
 			QtGui.QMessageBox.critical(self.parent(),
 			                           'Error' + ['',' 22op'][CONFIG.LOCATE],
-			                           'No folder found',
+			                           'No folder found:\n%s' % asspath,
 			                           QtGui.QMessageBox.Ok)
 
 
@@ -474,4 +509,4 @@ def _show_error(parent, text, callback=None):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
 
 def _show_warning(parent, text, callback=None):
-	QtGui.QMessageBox.warning(parent, 'Error', text, QtGui.QMessageBox.Ok)
+	QtGui.QMessageBox.warning(parent, 'Warning', text, QtGui.QMessageBox.Ok)
