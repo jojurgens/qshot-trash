@@ -14,6 +14,7 @@ elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
 else:
 	SCHEME = 'dark'
+#SCHEME = 'light'
 
 print_calls = {
     'startup': False,

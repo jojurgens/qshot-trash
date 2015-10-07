@@ -1,7 +1,7 @@
 from qshot.configg.colors.dark import *
 import qshot.configg.colors.dark as dark
 
-a,b = 230,230
+a,b = 245,240
 TEXT = 22
 look['stylesheets'].update({
             'header': '''
@@ -11,19 +11,19 @@ look['stylesheets'].update({
 
             border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
 
-            'header_subBar': 'background-color: rgb(159,182,205);', # (159,182,205) -- 185
+            'header_subBar': 'background-color: rgb(43,87,154);', # office
 
             'header_buttons': '''
                 QPushButton{color: rgb(66,66,66);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color: orange}
-                QPushButton:checked{color: rgb(250,250,250);
+                QPushButton:checked{color: rgb(255,255,255);
                                     font-weight: bold}''',
 
 
             'subheader_buttons': '''
-                QPushButton{color: rgb(10,10,10);
+                QPushButton{color: rgb(220,220,220);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color:orange}
@@ -62,32 +62,37 @@ look['stylesheets'].update({
                     }"""
     })
 
-BASE = 248
+BASE = 255
 ROW_DARK = 245
-ROW_LIGHT = 235
+ROW_LIGHT = 250
 
 look['colors'].update({
-            'fuckShot': '',#'background-color:rgb(38,38,38)',
-            'pissShot': '',#'background-color:rgb(48,48,48)',
-            'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
-            'MainWindow': '',#'background-color:rgb(38,38,38)',
 
-            'base': BASE,
-            'text': TEXT,
-            'view_background': 240, # QTreeView, part with no rows
+    # Base (QPalette.Window): Used mostly as the background color for text
+    # entry widgets, but can also be used for other painting - such as the
+    # background of combobox drop down lists and toolbar handles.
+    'base': 250,
 
-            'grid': {
-                'text':   (22,22,22),
-                'gridLines':   (200,200,200),
-                'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
-                'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
-                'rowSelected': (218,234,254),
-                'rowHover':    (255,251,209),
-                'hoverCells':  (255,1,1)
-            }})
+    # Button: The general button background color. This background can be
+    # different from Window as some styles require a different background
+    # color for buttons.
+    'Button': 255,
+
+    'text': TEXT,
+    'view_background': ROW_LIGHT, # QTreeView, part with no rows
+
+    'grid': {
+        'text':   (22,22,22),
+        'gridLines':   (200,200,200),
+        'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
+        'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
+        'rowSelected': (218,234,254),
+        'rowHover':    (255,251,209),
+        'hoverCells':  (255,1,1)
+    }})
 
 look['colors']['accordion'].update({
-                'headerColor': (95,150,223),
+                'headerColor': (43,87,154),#(95,150,223),
                 'textColor': (240,240,240),
                 'highlightColor': (255,245,130), # (68, 121, 186))
                 'textColor_disabled': 150,
