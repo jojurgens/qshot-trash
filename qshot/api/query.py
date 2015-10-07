@@ -5,6 +5,8 @@ import time
 import pprint
 import datetime as dt
 from datetime import date, timedelta
+from copy import deepcopy
+
 import qshot
 from qshot import ArgumentError, QueryError, FilterError
 from qshot.loggers import register_logger, get_logname
@@ -12,8 +14,6 @@ _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
-
-import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
@@ -39,10 +39,12 @@ class QuerySet(object):
 	             fancyfilters = None,
 	             expressions = None,
 	             include_ids = None,
+	             text_search = None,
+	             project = None,
 
 	             columns = None,
 	             column_names = None,
-	             precommit = 123456,
+	             precommit = False,
 	             joinedload = None,
 	             lazyload = None,
 	             linked = None,
@@ -50,15 +52,13 @@ class QuerySet(object):
 	             group_by = None,
 	             order_by = None,
 
-	             text_search = None,
-	             project = None,
 	             caller = None,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs'):
+		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs', 'precommit'):
 			if x in kwargs:
 				raise_debug_error(x)
 
@@ -74,10 +74,11 @@ class QuerySet(object):
 			conditions = {}
 		else:
 			# The condition list may be modified by the QuerySet class - to remove
-			#hacky StopMotion argumnets, for example -so deepcopy it
-			# so deepcopy it to preserve the original
-			import copy
-			conditions = copy.deepcopy(conditions)
+			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
+			conditions = deepcopy(conditions)
+		if fancyfilters:
+			fancyfilters_unsullied = deepcopy(fancyfilters)
+
 
 		self.args = locals().copy()
 		self.args['include_ids'] = []
@@ -96,14 +97,13 @@ class QuerySet(object):
 		if fancyfilters in (qshot.NO_VALUE, -1):
 			raise_debug_error(str(fancyfilters))
 
+		# FANCYFILTERS TO CONDITIONS -------------------------------------------
 		joins, joins2 = [], []
 		if isinstance(fancyfilters, list) and fancyfilters:
-			from copy import deepcopy
-			fancyfilters = deepcopy(fancyfilters)
 			if not isinstance(fancyfilters[0], list):
-				# fancyfilters should always be passed as a list containing
-				# individual filter expressions - ie [[id,is,1].
-				# If it's just a single expression , correct it silently
+				# fancyfilters dhould always be passed as a list containing
+				# individual expressions - eg [[id,is,1]] - but just fix it quietly
+				# if user passed a single expression - eg ['id','is',1]
 				fancyfilters = [fancyfilters]
 
 			# look for any joins
@@ -123,13 +123,16 @@ class QuerySet(object):
 			conditions = fancyfilters
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters')
+		# ----------------------------------------------------------------------
 
+		# DO INITIAL QUERY
 		CLS = self.table = m.TABLES[entity_type]
-
 		self.query = CLS.query(*columns,
 		                       joinedload=joinedload,
 		                       lazyload=lazyload,
 		                       precommit=precommit)
+		# ----------------------------------------------------------------------
+		# ADD STUFF TO QUERY
 
 		if expressions:
 			self.add_expressions(*expressions)
@@ -178,16 +181,11 @@ class QuerySet(object):
 							self.query = self.query.union(query_2)
 					else:
 						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
-##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
-##					                                            None,SOLAN_TASK_HACK=c)
 
-		# //////////////////////////////////////////////////////////////////////
-
-		# //////////////////////////////////////////////////////////////////////
-
-		if REFACTOR_RELATION_SHIT:
-			self.__FANCY_NEW_QUERY(conditions)
-		else:
+		# ----------------------------------------------------------------------
+##		if REFACTOR_RELATION_SHIT:
+##			self.__FANCY_NEW_QUERY(conditions)
+##		else:
 			import qshot.api.query_condition as query_condition
 			try:
 				if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -210,7 +208,7 @@ class QuerySet(object):
 				if vanilla_clauses is not None:
 					self.query = self.query.filter(vanilla_clauses)
 
-		# //////////////////////////////////////////////////////////////////////
+		# ----------------------------------------------------------------------
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
@@ -230,45 +228,8 @@ class QuerySet(object):
 			self.print_query(self.query)
 			print '-'*80
 
-	def __FANCY_NEW_QUERY(self, conditions):
-		import qshot.api.query_condition as query_condition
-		if conditions not in (None, qshot.NO_VALUE, {}, -1):
-			#for cond in conditions['conditions']:
-			# hack bang bang
-			relational_clauses = {}
-
-			def recurse_conditions(condition):
-				"""Remove all relational clauses from conditions.
-				We'll add these to the query separately"""
-				if 'conditions' in condition:
-					return recurse_conditions(condition['conditions'])
-				else:
-					for cond2 in condition:
-						if 'conditions' in cond2:
-							return recurse_conditions(cond2['conditions'])
-						if isinstance(cond2, list) and isinstance(cond2[0], dict):
-							return recurse_conditions(cond2['conditions'])
-
-						col, operator, values = cond2
-						if col == 'assets':
-							relational_clauses.setdefault(col, [])
-							relational_clauses['assets'].append(cond2)
-							cond2 = cond2[:]
-							# stupid ugly hack - just rename the column for
-							# relational clauses, so that query_condition.do_condition skips them
-							cond2[0] = 'RELATIONAL HACK'
-##							self.query = query_condition.relational_clause(entity_type,
-##						                                                   self.query,
-##						                                                   cond['conditions'][0])
-			recurse_conditions(conditions)
-
-			# do the straight one-relational conditions
-			tm = time.time()
-			vanilla_clauses = query_condition.do_condition(self.table, conditions)
-			print 'vanilla clauses', round(time.time()-tm, 3)
-			tm = time.time()
-			self.query = self.query.filter(vanilla_clauses)
-			print 'vanilla query', round(time.time()-tm, 3)
+		if fancyfilters:
+			assert fancyfilters_unsullied == fancyfilters
 
 
 	def __iter__(self):
@@ -327,65 +288,6 @@ class QuerySet(object):
 		self.query = self.query.union(query_ids)
 		return self.query
 
-	'''
-	def _cheap_seqLink_HACK(self, conditions, entity_type):
-		has_sequence_cond = False
-		""" join_path sequence.Sequence is ONLY passed by sidebar_seqlist.Box_SeqList
-		Do we neeed it - why not just sequence_id
-		For example, on Shot page we will get filter
-		   ['id', 'is', [{'code': u'q017.0', 'entity_type': 'Sequence', 'id': 2620}]]"""
-		for x in conditions['conditions']:
-			if x.get('join_path')=='sequence.Sequence':
-				has_sequence_cond = True
-				raise_debug_error('sequence.Sequence')
-				break
-		if not has_sequence_cond and (entity_type=='Shot' and conditions):
-				raise_debug_error('sequence.Sequence')
-
-		if has_sequence_cond or (entity_type=='Shot' and conditions):
-			raise_debug_error('sequence.Sequence')
-			sequences = None
-			for i, cond in enumerate(conditions['conditions']):
-				if isinstance(cond, dict)\
-			       and cond.get('join_path') == 'sequence.Sequence':
-					sequences = cond['conditions'][2]
-					del(conditions['conditions'][i])
-
-		"""This side is on many side of one to many relationship - for example, if
-		we're on Shot and searching for Sequence"""
-		sequences = sequences or []
-		seq_ids = []
-		if sequences:
-			if not isinstance(sequences, (list, tuple)):
-				sequences = [sequences]
-
-			if all([isinstance(q, basestring) for q in sequences]):
-				raise qshot.FilterError('seqnames')
-			elif all([isinstance(q, int) for q in sequences]):
-				seq_ids = sequences
-			elif all([isinstance(q, dict) for q in sequences]):
-				seq_ids = [q['id'] for q in sequences]
-			else:
-				raise TypeError('sequences must be list of ints or hash dicts ')
-
-			CLS = self.table
-			if seq_ids:
-				if len(seq_ids)==1:
-					self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
-				else:
-					clauses = [CLS.sequence_id==id for id in seq_ids]
-					self.query = self.query.filter(clauses)
-
-##			elif seqnames:
-##				if CLS.__tablename__ != 'Shot':
-##					raise FilterError('seqnames can only be used with Shot queries')
-##				if len(seqnames)==1:
-##					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
-##				elif len(seqnames)>1:
-##					self.query = self.query.filter(OR(*[m.Shot.seqname==seqname for seqname in seqnames]))
-	'''
-
-
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
 		if linked and linked.get('Task'):
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
@@ -395,7 +297,7 @@ class QuerySet(object):
 			raise NotImplementedError('tasks only')
 
 	def add_joins(self, joins):
-		print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
+		#print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')
 
@@ -478,9 +380,6 @@ class QuerySet(object):
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)
 
-	#def all(self):
-	#	return self.query.all()
-
 	def query_all(self):
 		#if not self._result:
 		tm = time.time()
@@ -497,11 +396,6 @@ class QuerySet(object):
 		result = []
 		if self.args['columns']:
 			for row in self.result():
-				##				row_data = {}
-				##				for i, f in enumerate(self.args['columns']):
-				##					key = '%s.%s' % (f.parententity.mapped_table.key, f.key)
-				##					row_data[key] = r[i]
-				##			result.append(row_data)
 				row_data = {}
 				for i, f in enumerate(self.args['columns']):
 					#if isinstance(f, sqlalchemy.sql.functions
@@ -536,9 +430,8 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	import qshot.api.query_condition as query_condition
-	table = m.TABLES[entity_type] # qshot.sql.model.Shot
-	# moved a whole bunch of failed Solan task code from here
-	# this code is godamn hard to undersytand, and it doesnt really work, haha
+	table = m.TABLES[entity_type]
+
 	none_user_clauses = []
 	MULTI_ALIAS = True
 	if MULTI_ALIAS: # huh?
@@ -547,10 +440,10 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	for condition_group in task_filters['conditions']:
 		# {'operator': 'and', 'conditions': [['status', 'is', ['apr']], ['step', 'is', 'anim'], ['projectname', 'is', u'big_buck_bunny'], ['link_type', 'is', 'Shot']]}
 		for condition in condition_group['conditions']:
-			# ['status', 'is', ['apr']]
-			# ['step', 'is', 'anim']
-			# ['projectname', 'is', u'big_buck_bunny']
-			# ['link_type', 'is', 'Shot']
+			# eg [['status', 'is', ['apr']],
+			#     ['step', 'is', 'anim'],
+			#     ['projectname', 'is', u'big_buck_bunny'],
+			#     ['link_type', 'is', 'Shot']]
 			if condition[0] == 'task_assignees':
 				condition[0] = 'usernames'
 				condition[2] = [condition[2][0]['shortname']]
@@ -566,9 +459,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if MULTI_ALIAS:
 			# none-Task table last, eg Shot
 			aliases.append(table.tasks)
-##		if task_filters['operator'] == 'all':
-##			print "operator should be 'any', not 'all'"
-##			task_filters['operator']='any'
+		if task_filters['operator'] == 'all':
+			raise FilterError("operator should be 'any', not 'all'")
+			task_filters['operator']='any'
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
@@ -606,7 +499,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	for c in task_filters['conditions'][0]['conditions']:
 		if c[0] == 'SOLAN_QUCKLINK_HACK':
 			solan_task_hack = c[0][2]
-	#sqh.print_query(shot_query)
 	return shot_query
 
 def raise_debug_error(x):
@@ -626,6 +518,47 @@ def _merge_fancyfilters_w_conditions(conditions, fancyfilters):
 		else:
 			conditions = {'operator': 'all', 'conditions': fancyfilters}
 	return conditions
+
+
+##	def __FANCY_NEW_QUERY(self, conditions):
+##		import qshot.api.query_condition as query_condition
+##		if conditions not in (None, qshot.NO_VALUE, {}, -1):
+##			#for cond in conditions['conditions']:
+##			# hack bang bang
+##			relational_clauses = {}
+##
+##			def recurse_conditions(condition):
+##				"""Remove all relational clauses from conditions.
+##				We'll add these to the query separately"""
+##				if 'conditions' in condition:
+##					return recurse_conditions(condition['conditions'])
+##				else:
+##					for cond2 in condition:
+##						if 'conditions' in cond2:
+##							return recurse_conditions(cond2['conditions'])
+##						if isinstance(cond2, list) and isinstance(cond2[0], dict):
+##							return recurse_conditions(cond2['conditions'])
+##
+##						col, operator, values = cond2
+##						if col == 'assets':
+##							relational_clauses.setdefault(col, [])
+##							relational_clauses['assets'].append(cond2)
+##							cond2 = cond2[:]
+##							# stupid ugly hack - just rename the column for
+##							# relational clauses, so that query_condition.do_condition skips them
+##							cond2[0] = 'RELATIONAL HACK'
+####							self.query = query_condition.relational_clause(entity_type,
+####						                                                   self.query,
+####						                                                   cond['conditions'][0])
+##			recurse_conditions(conditions)
+##
+##			# do the straight one-relational conditions
+##			tm = time.time()
+##			vanilla_clauses = query_condition.do_condition(self.table, conditions)
+##			print 'vanilla clauses', round(time.time()-tm, 3)
+##			tm = time.time()
+##			self.query = self.query.filter(vanilla_clauses)
+##			print 'vanilla query', round(time.time()-tm, 3)
 
 ##def cheap_sql_statement_hack(text_search):
 ##	if text_search:
