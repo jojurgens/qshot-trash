@@ -917,11 +917,12 @@ def show_stacktrace(parent, err,
 
 	import qshot.qt.window as qtwin
 	win = qtwin.MessageDialog(parent,
-                 title='Python Error',
-	             message = 'An error has ocurred:\n' + repr(err),
-                 text='\n'.join(trace),
-	             message2 = message2,
-	             showDetails = False)
+	                          title='Error',
+	                          message = str(err),
+	                          text='\n'.join(trace),
+	                          message2 = message2,
+	                          showDetails = False,
+	                          showOk=True, showYes=False, showCancel=False)
 	win.show()
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
@@ -1222,7 +1223,7 @@ def runPageTest(window):
 				page.sub_tabs.setCurrentIndex(i)
 				QtGui.QApplication.processEvents()
 				time.sleep(0.3)
-				
+
 	def testProject():
 		page = window.setPage('Project')
 		box = page.sidebar.boxes['status']
