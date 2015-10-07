@@ -42,20 +42,20 @@ def _showWidget(widget=None, parent=None):
 		parent.show()
 
 
-def getMayaWindow():
+def mayaWindow():
+	if 'maya' not in sys.executable.lower():
+		return None
+		
 	# PySide
-	import pymel.all as p
+	import qshot
 	import maya.OpenMayaUI as apiUI
-	import qshot.qt._qt_version as qt_version
 
-	if qt_version=='PySide':#p.mel.getApplicationVersionAsFloat() >= 2014:
-		# pyside
+	if qshot.QT_VERSION=='PySide':
 		import shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
 			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
 	else:
-		# pyqt
 		import sip
 		mainWindow = apiUI.MQtUtil.mainWindow()
 		return sip.wrapinstance(long(mainWindow), Qc.QObject)

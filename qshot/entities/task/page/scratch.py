@@ -1,28 +1,6 @@
 import datetime as dt
 import os
 import qshot.icons2 as qicons2
-##import qshot.icons2 as qicons
-##
-##def set_date(self):
-##	reloax(timedate)
-##	data = self._rowSourceData.get(self._columnConfig.code)
-##	self.value = data and data or ''
-##	self.value_sort = self.value
-##	if self.value:
-##		self.value_display = '%s\n%s' %\
-##		    (self.value.strftime('%B %d'), timedate.pretty_day(self.value))
-##		if self.value == dt.date.today():
-##			self.pixmap = qicons.icons.calendar12.getQPixmap()
-##		elif self.value < dt.date.today():
-##			self.pixmap = qicons.arrow.thin_left_8.getQPixmap()
-##		else:
-##			self.pixmap = qicons.arrow.thin_right_8.getQPixmap()
-##
-##	else:
-##		self.value_display = ''
-##
-##	return self.value_display
-##
 
 from random import randint
 import qshot
@@ -39,198 +17,7 @@ NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DURATION_STR = True
 DONT_CREATE_IF_NO_TASK = False
 
-"""
-asset actions refactor
 
-def _show_error(parent, text):
-	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
-
-from qshot import Path
-def create_shitbang(parent, rows, create_rootdir=False):
-	import qshot.projectpaths.assetpath as assetpath
-	if CONFIG.IS_DEV:
-		reload(assetpath)
-	assetdirs = []
-	if len(rows)>1:
-		_show_error(parent, 'Please only select only one row')
-		return
-
-	asset = rows[0].sourcedata
-
-	if asset['entity_type']=='Task':
-		from qshot.sql.model import Asset
-		asset = Asset.find_one(Asset.id==asset['asset_id'])
-		asset = asset.extract()
-		task = rows[0].sourcedata
-		step = task['step']
-	else:
-		task = rows[0].celldata.value
-		step = rows[0].columnConfig.step
-
-	valid = create_shitbang_validate(parent, asset, step, task, rows[0].treeItemx)
-	if not valid:
-		return
-
-	for row in rows:
-		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], step))
-# dont create sculpt folder
-##		if task['step']=='model':
-##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
-##			assetdirs.append(assetpath.assetdir(task['projectname'], asset['id'], 'sculpt'))
-	files_create = []
-	files_exist = []
-	files_create = []
-	files_exist = []
-	for ass in assetdirs:
-		all_files_dirs = ass.default_files() + ass.default_dirs()
-		for f in all_files_dirs:
-			if f.exists():
-				files_exist.append(f)
-			else:
-				files_create.append(f)
-
-
-	# --------------------------------------------------------------------------
-	# Error warning, return
-	if not files_create and not files_exist:
-		_show_error(parent, 'Couldn\'t figure out what needs to be created. Please complain to Jo')
-		return
-
-	# All files exist, return
-	if not files_create:
-		message = 'All default files already exist. Nothing to do here.'
-		if parent:
-			QtGui.QMessageBox.warning(parent, 'Warning', message, QtGui.QMessageBox.Ok)
-		else:
-			raise Exception(message)
-		return
-
-	message = ''
-	if task:
-		if task['status'] in ('',None,'wtg'):
-			message += ('<font color=yellow>The selected task has not started yet. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font><br><br>')
-		elif task['status'] == ('omt'):
-			message += ('<font color=yellow>The selected task is set to Omit. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font><br><br>')
-
-	space = 6
-	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
-	message += ('<br>'+' '*space).join(sorted(files_create))
-
-	if parent:
-		reply = QtGui.QMessageBox.question(parent,
-                        'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
-	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-                        QtGui.QMessageBox.Yes)
-	# --------------------------------------------------------------------------
-
-	#reply = QtGui.QMessageBox.Yes
-	if not parent or reply == QtGui.QMessageBox.Yes:
-##		shortest = min(files_create, key=len)
-##		if '.ma' in shortest or '.mb' in shortest or 'xgen'shortest.isfile():
-##			shortest = shortest.parent
-		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
-
-		create_shitbang_folders(assetdirs[0], files_create)
-
-		# Hacky: pretend stuff was selected in order to refresh subtabs,
-		# in case FileBrowser is showing
-		if parent:
-			parent._emit_AFTER_selectionChanged()
-
-def create_shitbang_folders(rootdir, files_create, force_svn_add=False):
-	svn_add = []
-	for entry in files_create:
-		print entry.create()
-		#if row.sourcedata['step'] != 'design':
-		if force_svn_add \
-		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-			svn_add.append(entry)
-
-	if svn_add:
-		if 'XX' in __file__:
-			import qsvn.svn as qsvn
-			client = qsvn.Client()
-			client.add_commit(svn_add, 'qShot')
-			client.commit(svn_add, 'qShot')
-			Path(str(shortest)).startfile()
-		else:
-			import qshot.programs.subversion as qsvn
-			svnpath = Path(qsvn.__file__).parent / 'svn.py'
-			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
-			cmd = 'start "" "%s"\n' % rootdir
-			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(cmd)
-
-			bat = Path().tempfile(suffix='.bat').write(cmd)
-			print bat
-			print cmd
-			bat.startfile()
-	else:
-		rootdir.startfile()
-
-
-def create_shitbang_validate(parent, asset, step, task, item):
-
-	if not task and DONT_CREATE_IF_NO_TASK:
-		_show_error(parent, "Some of the selected assets don't have tasks "
-		            "on the selected step. Can't continue.")
-		return False
-
-	if not asset['type']:
-		if not asset['path_root']:
-			_show_error(parent, ("Asset type has not been set. "
-			                     "Can't figure out path to asset folder."))
-			return False
-	elif 'subasset' in asset['type'].lower():
-		_show_error(parent, "The selected assets is a SubAssets. "
-		     "These do not have their own files; they are simply part of the "
-		     "main asset. Please only select real assets")
-
-		return False
-
-	if asset['path_root']:
-		illegal = [x for x in asset['path_root']\
-		           if x in ('<','>','"','|','?','*')]
-		if illegal:
-			item.cell('path_root').highlightCell(parent.model(), (200,1,1), 4000)
-			_show_error(parent, "The Root Folder that has been defined in qShot for\n"
-			           "this  asset contains one of the following illegal characters:\n"
-			           "< > : \" | ? *\n\n"
-			           "Please correct the Root Folder path, then try again.")
-			return False
-
-	#step = task['step']
-	if step == 'setdress':
-		_show_error(parent, "The SetDress step has not been implemented. Can't continue.")
-		return False
-
-	if step == 'proxy':
-		_show_error(parent, "The Proxy step is simply the first "
-		            "part of the model workflow, so there are no separate proxy files. "
-		            "Create files on the Model step if they don't exist. "
-		            "Please deselect all Proxy tasks before continuing")
-		return False
-
-	if step == 'sim':
-		_show_error(parent, "The Sim step does not have it's own files and folders. "
-		           "Create files on the Rig step if they don't exist. "
-		           "Please deselect all Sim tasks before continuing")
-		return False
-
-	if step == 'setdress':
-		_show_error(parent, "The SetDress step has not been implemented. "
-		           "Please deselect all SetDress tasks before continuing")
-		return False
-
-	return True
-
-"""
 def is_this_week(date):
 	if not date:
 		return False
@@ -280,7 +67,7 @@ if 1:
 	colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
 	PAINT_DATES = False
 	PAINT_DAYS_REMAINING = True
-	PAINT_EMPTY = False
+	PAINT_EMPTY = True
 
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
@@ -296,10 +83,10 @@ if 1:
 				painter.setPen(QtGui.QColor(32,95,66).toRgb())
 				painter.drawText(r.x() + 5,
 								 r.y() + 2,
-								 r.width() - 30,
+								 r.width() - 10,
 								 r.height() - 2,
 								 Qt.AlignLeft | Qt.AlignTop,
-								 'None')
+								 'none')
 			return
 
 		if data['isGroupingRow']:
@@ -696,7 +483,7 @@ def _build_datewidget(self):
 
 		if len(self.selected)==1:
 			step = self.columnConfig.step
-			_DATA = [x['code'] for x in self.data] # debug
+			_DATA = self.data.get('ID')
 			tasks = [t for t in self.data['tasks'] if t['step']==step]
 			if tasks:
 				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],

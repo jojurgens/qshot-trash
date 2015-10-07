@@ -429,7 +429,7 @@ class Grid(entity_grid_inject.GridInject,
 			self._selected_rows = new_rows
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
-						          for x in self.view().getSelected()\
+						          for x in self.view2().getSelected()\
 						          if not x.treeItemx.isGroupingRow]
 		else:
 			self._selected_rows = []
@@ -722,7 +722,7 @@ class Grid(entity_grid_inject.GridInject,
 
 	def views(self): return self.CONTROLLER.views
 	def view(self):
-		print 'DEPRECATED: Grid.view()'
+		#print 'DEPRECATED: Grid.view()'
 		return self.CONTROLLER.VIEW
 	def data(self): return self.CONTROLLER.DATA
 	def model(self): return self.CONTROLLER.MODEL

@@ -822,7 +822,9 @@ class EditMenu(QtGui.QMenu):
 		self.addSeparator()
 		if parent.projectname == 'hakkebakke':
 			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
-		qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
+			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
+		else:
+			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)

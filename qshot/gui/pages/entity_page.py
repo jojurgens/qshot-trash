@@ -175,6 +175,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._parentPage = parentPage
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
+		self._pageWindows = {}
 
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			if project:
@@ -884,7 +885,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
-		if self.details and self.details.isVisible():
+		if self.details and self.details.isVisible()\
+		  and self.page_type!='Project': # Project form has same name as newer Shot Details 
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
@@ -1446,9 +1448,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			ids = [r.id for r in records]
 			self.reloadGrid(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
-		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
+		self._pageWindows.setdefault('createEntity',[])
+		self._pageWindows['createEntity'].append(gui)
+		
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')

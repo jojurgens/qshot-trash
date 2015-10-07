@@ -71,9 +71,9 @@ IS_MAYA = False
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
+LOCATE = 'qshot-dev' in __file__
 COLOR_WIDGETS = False
 PRINT_TIMING = False
-LOCATE = False
 
 # database
 SESSION_ERROR_CALLBACK = True

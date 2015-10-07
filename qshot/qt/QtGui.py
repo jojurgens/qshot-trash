@@ -6,6 +6,7 @@ if QT_VERSION.lower() == 'pyside':
 	from PySide.QtGui import *
 	qt5 = False
 	PYSIDE = True
+	import PySide.QtGui as PyQt_or_PySide
 
 else:
 	#import qshot.qt._set_pyqt_api2
@@ -13,6 +14,7 @@ else:
 		from PyQt5.QtGui import *
 		from PyQt5.QtWidgets import *
 		from PyQt5.QtCore import QSortFilterProxyModel
+		import PyQt5.QtGui as PyQt_or_PySide
 		qt5 = True
 
 		class QApplication(QApplication):
@@ -22,8 +24,12 @@ else:
 			UnicodeUTF8 = None
 	else:
 		from PyQt4.QtGui import *
+		import PyQt4.QtGui as PyQt_or_PySide
 		qt5 = False
 	PYSIDE = False
+
+__file_original__ = PyQt_or_PySide.__file__
+del(PyQt_or_PySide)
 
 if PYSIDE or qt5:
 	def _setMargin(self, value):
