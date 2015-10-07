@@ -52,12 +52,16 @@ def do_condition(E, condition):
 			return None
 		for cond in condition['conditions']:
 			# recurse each entry
+			# What a magnificent collection of cheap hacks:
 			if (isinstance(cond, dict)\
 			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
 			   or (isinstance(cond, list)\
-			       and cond[0] == 'SOLAN_QUCKLINK_HACK'):
+			       and cond[0] == 'SOLAN_QUCKLINK_HACK')\
+			   or '>#>' in cond[0]:
 				# 9786976 -relational condition removed
 				continue
+
+			# No filthy hacks - go on
 			more_conditions.append(do_condition(E, cond))
 
 		if more_conditions is None or more_conditions == []:

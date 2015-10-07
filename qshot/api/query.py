@@ -109,8 +109,7 @@ class QuerySet(object):
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):
 				if '>#>' in f[0]:
-					# really not sure if this is still in use
-					raise ArgumentError('>#>')
+					# Used by EntityList._fetch_many_to_many()
 					joins2.append(fancyfilters.pop(i))
 				elif '>' in f[0]:
 					raise ArgumentError('>')
@@ -153,6 +152,7 @@ class QuerySet(object):
 		if joins:
 			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
 			self.add_joins(joins) # breakpoint 2015-04-27
+
 		if joins2:
 			self.add_joins2(joins2)
 
