@@ -77,7 +77,7 @@ def taskmenu_asset_commands(self, parent_menu=None):
 def assetmenu_file_operations(self):
 	qth.makeAction(self,
 	               'Open Asset Folder',
-	               lambda *x: assact.taskmenu_asset_commands__doThatShit(self, 'open_rootdir'),
+	               lambda *x: assact.openAssetFolders(self),
 	               icon = qicons2.filetypes.folder)
 	if 'maya' in sys.executable.lower():
 		qth.makeAction(self,

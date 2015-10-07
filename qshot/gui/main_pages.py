@@ -286,15 +286,15 @@ class PageManager(QtGui.QWidget):
 			top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
 			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				self.__debug('same page 0')
-				return
+				return previous_page
 			if previous_page.page_type in top_pages:
 				if previous_page.page_type == page_type:
 					self.__debug('same page 1')
-					return
+					return previous_page
 			elif page_type not in top_pages\
 			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
-				return
+				return previous_page
 			else:
 				self.__debug('Previous page is emptyWidget')
 
@@ -353,7 +353,7 @@ class PageManager(QtGui.QWidget):
 		headerWidget.setActive(True)
 
 		try:
-			page.GRID.view().setFocus()
+			page.GRID.view2().setFocus()
 		except:
 			pass
 		return page

@@ -115,13 +115,19 @@ PYSIDE_QSETTINGS = True
 if QtCore.PYSIDE:
 	PYSIDE = True
 	import PySide as PyQt_or_PySide
-	__original_module__ = PyQt_or_PySide.__file__
-	__version__ = ('PySide', PyQt_or_PySide.__version__, PyQt_or_PySide.QtCore.__version__)
+	__file_original__ = PyQt_or_PySide.__file__
+	__version__ = ('PySide', 
+	               PyQt_or_PySide.__version__, 
+	               PyQt_or_PySide.QtCore.__version__,
+	               __file_original__)
 else:
 	PYSIDE = False
 	import PyQt4 as PyQt_or_PySide
-	__original_module__ = PyQt_or_PySide.__file__
-	__version__ = ('PyQt4', QtCore.PYQT_VERSION_STR, QtCore.QT_VERSION_STR)
+	__file_original__ = PyQt_or_PySide.__file__
+	__version__ = ('PyQt4', 
+	               QtCore.PYQT_VERSION_STR, 
+	               QtCore.QT_VERSION_STR,
+	               __file_original__)
 del(PyQt_or_PySide)
 
 def set_windows_app_id(name):

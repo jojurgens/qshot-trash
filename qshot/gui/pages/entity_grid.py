@@ -228,7 +228,7 @@ class Grid(entity_grid_inject.GridInject,
 
 	def views(self): return self.CONTROLLER.views
 	def view(self):
-		print 'DEPRECATED: Grid.view()'
+		#print 'DEPRECATED: Grid.view()'
 		return self.CONTROLLER.VIEW
 	def data(self): return self.CONTROLLER.DATA
 	def model(self): return self.CONTROLLER.MODEL
