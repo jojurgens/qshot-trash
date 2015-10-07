@@ -8,8 +8,9 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 if __name__=='__main__':
 	from qshot.api.find import fancyfind, m
-	shots = fancyfind('Shot',
-		              dialogue=None,
+	shots = fancyfind('Shot', 
+	                  projectname='hakkebakke',
+##		              dialogue==''None,
 		              linked = {
 		                  'Task': {'conditions': [
 		                      {'conditions': [
@@ -25,11 +26,10 @@ if __name__=='__main__':
 	for s in shots.records:
 		paths = takepaths.get_paths(**s.extract())
 		xsheet = paths['xsheet']
-		try:
-			xml = xml_read.read(xsheet)
-		except IOError:
-			print 'ERROR', xsheet
+		xml = xml_read.read(xsheet)
+		if not xml:
 			continue
+
 		norwegian = []
 		english = []
 		frames = []
@@ -51,8 +51,12 @@ if __name__=='__main__':
 		#print '   ',' '.join(norwegian)
 		#print '   ',' '.join(english)
 		#english
-		s.dialogue = norwegian
-		s.dialogue_english = english
+		if s.dialogue != norwegian:
+			s.dialogue = norwegian
+			print 'Update %s Norwegian' % s.code
+		if s.dialogue_english != english:
+			s.dialogue_english = english
+			print 'Update %s English' % s.code
 		print s
 	s.commit()
 
