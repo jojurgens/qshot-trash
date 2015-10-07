@@ -57,6 +57,7 @@ if __name__=='__main__':
 		if s.dialogue_english != english:
 			s.dialogue_english = english
 			print 'Update %s English' % s.code
-		print s
+		if s.dialogue == norwegian and s.dialogue_english == english:
+			print 'Same:', s.code, norwegian, english
 	s.commit()
 
