@@ -671,8 +671,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	xsheet_created     = sq.Column(sq.Date)
 	xsheet_audio_offset= sq.Column(sq.Integer)
 
-	dialogue           = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
-	dialogue_english   = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
+	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
+	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
 	if INCLUDE_DEPRECATED:
 		#_x_path_thumbnail_source = DEFERRED(sq.Column(sq.String(256),  nullable=True))
