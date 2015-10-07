@@ -1114,9 +1114,9 @@ class ViewBase(DragDropMixin):
 		first = selected[0]
 		# debug use only:
 		try:
-			_first_data = selected[0]['sourcedata']['ID']
-			_first_ID = _first_data.get('ID')
-			_controller_name = self.CONTROLLER._name
+			# misc debug data to use with tracebacks
+			_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
+			_CONTROLLER_NAME = self.CONTROLLER._name
 		except:
 			pass
 
@@ -1129,42 +1129,42 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			if qshotConfig.debug['reload_menu'] \
-			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
-				import qshot.entities.task.page.task_cell as cell
-				import qshot.entities.task.page.task_menu as task_menu
-
-				code = first.columnConfig.code
-				show_task_history = False
-				if code=='status':
-					class_ = task_menu.TaskStatusMenu
-				elif code=='usernames':
-					class_ = task_menu.TaskUserMenu
-				else:
-					class_ = task_menu.TaskSummaryMenu
-					show_task_history = True
-
-				menu = class_(self, position, selected,
-				              columnConfig = first.columnConfig,
-				              show_task_history = show_task_history)
-			else:
-				if 'qshot-dev' in __file__:
-					menu = first.columnConfig.cellContextMenu(self, position,
-							                    selected, columnConfig=first.columnConfig)
-				else:
-					try:
-						menu = first.columnConfig.cellContextMenu(self, position,
-							                    selected, columnConfig=first.columnConfig)
-					except TypeError as err:
-						# dont think this ever happens, actually
-						# 2015-08-24 oh yeas it does!
-						# https://rollbar.com/flipthefrog/Qshot/items/327/
-						# set some dbug vars so we can know where we are in Rollbar
-						errmess = repr(err)
-						selected_ID = selected[0]['sourcedata']['ID']
-						selected_data = selected[0]['sourcedata']['ID']
-						menu = first.columnConfig.cellContextMenu(self)
-
+##			if qshotConfig.debug['reload_menu'] \
+##			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
+##				import qshot.entities.task.page.task_cell as cell
+##				import qshot.entities.task.page.task_menu as task_menu
+##
+##				code = first.columnConfig.code
+##				show_task_history = False
+##				if code=='status':
+##					class_ = task_menu.TaskStatusMenu
+##				elif code=='usernames':
+##					class_ = task_menu.TaskUserMenu
+##				else:
+##					class_ = task_menu.TaskSummaryMenu
+##					show_task_history = True
+##
+##				menu = class_(self, position, selected,
+##				              columnConfig = first.columnConfig,
+##				              show_task_history = show_task_history)
+##			else:
+####				if 'qshot-dev' in __file__:
+####					menu = first.columnConfig.cellContextMenu(self, position,
+####							                    selected, columnConfig=first.columnConfig)
+####				else:
+			try:
+				menu = first.columnConfig.cellContextMenu(self, position,
+			                            selected, columnConfig=first.columnConfig)
+			except TypeError as err:
+				# BREAKPOINT 2015-10-07
+				# dont think this ever happens, actually
+				# 2015-08-24 oh yeas it does!
+				# https://rollbar.com/flipthefrog/Qshot/items/327/
+				# set some dbug vars so we can know where we are in Rollbar
+				errmess = repr(err)
+				selected_ID = selected[0]['sourcedata']['ID']
+				selected_data = selected[0]['sourcedata']['ID']
+				menu = first.columnConfig.cellContextMenu(self)
 
 		elif self.classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
