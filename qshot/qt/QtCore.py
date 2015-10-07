@@ -11,6 +11,7 @@ if QT_VERSION.lower() == 'pyside':
 	pyqtSlot   = Slot
 	QString    = unicode
 	pyqtProperty = Property
+	import PySide.QtCore as PyQt_or_PySide
 else:
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtCore import *
@@ -21,14 +22,19 @@ else:
 				x
 		def SIGNAL(*x):
 			x
+		import PyQt5.QtCore as PyQt_or_PySide
 
 	else:
 		from PyQt4.QtCore import *
+		import PyQt4.QtCore as PyQt_or_PySide
 
 	PYSIDE  = False
 	QString = unicode
 	Signal  = pyqtSignal
 	Slot    = pyqtSlot
 	Property = pyqtProperty
+
+__file_original__ = PyQt_or_PySide.__file__
+del(PyQt_or_PySide)
 
 

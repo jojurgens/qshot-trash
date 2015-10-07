@@ -101,8 +101,6 @@ def setValue_assetBoxes(self, assets):
 			asstype = 'set'
 		elif asstype in ('delete', 'removed'):
 			continue
-		else:
-			print 'Unsupported asset type', x['type'], x['code']
 		assets_by_type[asstype].append(x['code'])
 
 	self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
@@ -191,7 +189,7 @@ def save_assets(self, widget, colname, value):
 	# that type, so figure out the type based on which box user typed into
 	asset_type = {'sm_puppet': 'Char',
 	              'sm_prop_anim': 'Prop',
-	              'assets_set': 'Sets',
+	              'assets_set': 'Set',
 	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
@@ -222,7 +220,7 @@ def _tagEditor_setFocus(widget):
 	if hasattr(widget, 'createItem'):
 		editItem = widget.createItem()
 		if editItem:
-			widget.setFocus(True)
+			widget.setFocus()
 			widget.setCurrentItem(editItem)
 			widget.editItem(editItem)
 			print 'TAGED focus'
@@ -292,15 +290,15 @@ def save(self, widget, colname, value):
 		           '\n\nError: %s' % repr(err))
 		QtGui.QMessageBox.critical(self, 'Error', message,
 		                           QtGui.QMessageBox.Ok)
-
+		del(message)
 		self.reloadPanels(reloadGrid=True)
 
-		vaffel = {}
-		for k,v in self.__dict__.items():
-			if isinstance(v, (basestring, int, long, float, bool)):
-				vaffel[k] = v
-		del(k,v,message)
-		#raise type(err), type(err)('SAVE ERROR: '+err.args[0]), sys.exc_info()[2]
+		# raise --------------------------------
+		# add some extra debug stuff (RollBar etc)
+		_entity = self.current_entity['ID']
+		vaffel = dict((k,v) for k,v in self.__dict__.items()
+					  if isinstance(v, (basestring, int, long, float, bool)))
+		del(k,v)
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 

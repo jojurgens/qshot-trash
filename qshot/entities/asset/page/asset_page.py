@@ -20,6 +20,7 @@ class Page(EntityPage):
 	        #}
 	    }
 	}
+<<<<<<< HEAD
 	__debug = register_logger(_LOGNAME).debug
 
 
@@ -74,3 +75,6 @@ if __name__=='__main__':
 ##	window.show()
 	print 'BUILD WINDOW', round(time.time()-tm, 3)
 	app.exec_()
+=======
+	__debug = register_logger(_LOGNAME).debug
+>>>>>>> compatibility

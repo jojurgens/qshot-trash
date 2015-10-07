@@ -135,19 +135,15 @@ def DO_SHOT_BANG(e, options):
 
 # used by task playback - BROKEN
 def DO_VERSION_BANG(e, proxy=True):
-	# 2.3
 	if e['audio']:
 		audio = e['audio']
 		audio_offset = e['audio_offset']
 	elif e.get('shot'):
 		audio = e['shot']['audio']
-		# 2.4
 		audio_offset = e['shot']['audio_offset'] or 0
 		audio_offset = audio_offset - (e['shot']['cut_in']-e['source_in'])
-		# /2.4
 	else:
 		audio, audio_offset = None,None
-	# / 2.2.9
 	return {
 		'code': e['shot']['code'],
 		'cut_in': e['source_in'],
@@ -245,13 +241,13 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					playback_shots.append({
 						'code': e['code'],
 						'format': 'movie',
+					    'source': movie['path'],
+					    'hello-get_playlist_from_shotlist': '2315423qwdr'
 ##					    'cut_in': cut_in,
 ##					    'cut_out': cut_out,
-'source': movie['path'],
 ##					    'audio': audio,
 ##					    'audio_offset_frames': audio_offset,
-'hello-get_playlist_from_shotlist': '2315423qwdr'
-					})
+					})		
 			else:
 				source = ''
 				version = e.get('version_latest', {})
@@ -280,16 +276,10 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					if cut_in is None:
 						cut_in = 0
 					playback_shots.append({
-						'_entity': e,
-						'_version': '',
-						'code':    e['code'],
-						'format':  'imseq',
-						'cut_in':  cut_in,
-						'cut_out': cut_in + 10,
-						'rotate':  0,
-						'source':  e['code'],
-						'audio':'',
-						'audio_offset_frames': 0,
+						'_entity': e, '_version': '', 'code':    e['code'],
+						'format':  'imseq', 'cut_in':  cut_in, 'cut_out': cut_in + 10,
+						'rotate':  0, 'source':  e['code'],
+						'audio':'', 'audio_offset_frames': 0,
 						'hello-get_playlist_from_shotlist': '34e34'
 					})
 					continue
@@ -297,7 +287,6 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				if version['step'] == 'animatic' and version['project']['code'] == 'solan2':
 					# PROJECT OVERRIDE
 					audio, audio_offset = version['audio'], version['audio_offset']
-					print 'solan animatic:', version['code'], audio_offset, audio
 
 				if version['step'] == 'shoot':
 					# another filthy solan hack
@@ -319,16 +308,10 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 						source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
 					else:
 						source = version.path()
-# 2014-10-13 - haha, this was all wrong, which is probably a good thing
-##				# audio data *may* be stored on Version. Use that if so, otherwise,
-##				# use audio on Shot (if available)
-##				if version['audio']:
-##					audio, audio_offset = e['audio'], e['audio_offset']
 
 				if e['projectname']=='solan':
 					# PROJECT OVERRIDE
 					cut_in, cut_out = version['source_in'],version['source_out']
-##					audio, audio_offset = None, None
 					source = str(source).replace('\\','/')\
 						.replace('N:/solan', 'C:/QVISTEN/SOLAN')\
 						.replace('n:/solan', 'R:/featUre/SOlAn')
@@ -427,8 +410,8 @@ def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cu
 	projectname, step = version['project']['code'],version['step']
 	play_range = options['playback_range'].get(projectname)
 
-	if projectname == 'solan2':
-		# solan playback hackhack
+	if projectname in ('solan2','hakkebakke'):
+		# stop motion playback hackhack
 		if play_range == 'all' or (single_cut and play_range != 'handles'):
 			cut_in, cut_out = version['source_in'], version['source_out']
 			if audio_offset in (0,10):
@@ -461,8 +444,6 @@ def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cu
 		cut_in -= handles
 		cut_out += handles
 	elif cut_in and version['source_in']:
-		#if projectname == 'solan2':
-		# i dont understand this
 		audio_offset -= (cut_in - version['source_in'])
 
 ##	print 'HANDLES', version['code']

@@ -9,6 +9,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+import qshot
 from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
@@ -17,10 +18,11 @@ TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
-"""
-solan2 comp q119.7_s001.0
 
-"""
+def PRINT(text):
+	print text
+	sys.stdout.flush()
+
 def go_baby(projects, steps=None, shotnames=None,
             do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
             metadata = None):
@@ -30,8 +32,7 @@ def go_baby(projects, steps=None, shotnames=None,
 		for projectname in projects:
 			#project = resolve('Project', projectname)
 			for step in steps:
-				print '\n\n'
-				print '-'*80
+				PRINT('\n\n'+('-'*80))
 				#if shotnames:
 				# dont use resolve; it fires separate queries for each entry
 				##shots = resolve('Shot', shotnames, project=project,
@@ -42,44 +43,35 @@ def go_baby(projects, steps=None, shotnames=None,
 					shotquery = shotquery.filter(m.Shot.code.in_(shotnames))
 				shots = shotquery.all()
 
-				print 'Search %s for %s versions in %s' % (projectname, step, ', '.join(shotnames))
+				PRINT('Search %s for %s versions in %s' % (projectname, step, ', '.join(shotnames)))
 				for shot in shots:
 					found_versions.extend(
 				        scan.scan_shot(None, shot, step, metadata=metadata))
 
-	for v in scan.NEW_FUCKSHITTERS:
-		print v.id, v.code, str(v.newest)
-
 	if do_thumbnails:
 		for project in projects:
-			print '\n\nGENERATE THUMBNAILS AND FILMSTRIPS'			
+			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')		
 			import qshot.config as CONFIG
-			if CONFIG.THUMBNAILS_REFACTOR_2_5:
-				import qshot.gui.thumbnail.thumbnail3 as filmstrip
-			else:
-				import qshot.gui.thumbnail.filmstrip as filmstrip
+##			if CONFIG.THUMBNAILS_REFACTOR_2_5:
+			import qshot.gui.thumbnail.thumbnail3 as filmstrip
+##			else:
+##				import qshot.gui.thumbnail.filmstrip as filmstrip
 			if found_versions:
 				filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
 				                              versions=found_versions)
 
-	# cleanup.shot_set_thumbnail(projects) dont remember how this works
-	print 'FINISHED SCANNING FOR VERSIONS RENDERS IN %i SECONDS' % (time.time()-tm)
+	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
-##if __name__=='__main__':
-##	go_baby(['rulletrappen'], ['anim', 'light', 'render'])
-
-"""
-
-knutsen render q002.0_s003.0 {'single_frame': '', 'ass_id': 23033, 'projectname': 'knutsen', 'render_id': 23033, 'version': 'TEST_JO_DELETE', 'shotname': u'q002.0_s003.0', 'gallery': False}
-"""
 
 if __name__=='__main__':
-	# kongsberg light,comp q001.0_s001.0
-	# knutsen render q059.0_s001.0
-	# solan2 comp q009.0_s013.5
-	# qube
-	#knutsen render q049.0_s005.0 "{'single_frame': '', 'ass_id': 96175, 'projectname': 'knutsen', 'single_frame_layer': False, 'render_id': 96175, 'version': 'v003', 'shotname': u'q049.0_s005.0', 'gallery': False}"
-
+	if 'qshot-dev' in __file__:
+		try:
+			import qshot.gui.misc as misc
+			misc.wingDebug()
+		except:
+			pass
+	else:
+		qshot.attach_rollbar(swallow_stdout=False)
 	tm = time.time()
 	metadata = None
 	args = sys.argv
@@ -88,20 +80,6 @@ if __name__=='__main__':
 		shots = ''
 	if len(args)>5:
 		projects, steps, shots = args[1:4]
-##		fuck = ''
-##		for x in args[4:]:
-##			if x==',':
-##				fuck += "'',"
-##			elif x.endswith(','):
-##				fuck += "'%s'," % x[:-1]
-##			elif x.endswith(':'):
-##				fuck += "'%s': " % x[:-1]
-##			else:
-##				fuck += x
-##		print fuck
-##		print eval(fuck)
-##		metadata = ' '.join(sys.argv[4:])
-
 	elif len(args)==5:
 		projects, steps, shots, metadata = sys.argv[1:]
 		try:
@@ -126,25 +104,6 @@ if __name__=='__main__':
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
 
 	go_baby(projects, steps, shotnames, metadata=metadata)
-		#version_cleanup_master()
-
-##	if 'rulletrappen' in projects:
-##		tm = time.time()
-##		#import qshot.sql.events
-##		#qshot.sql.events.NO_EVENTS = True
-##		import qshot.sql.model as m
-##		from qshot.gui.thumbnail.thumbnail import SAVE_MOVIE
-##		SHOTS = m.Shot.find(m.Shot.projectname=='rulletrappen')
-##		for s in SHOTS:
-##			path = 'N :/rulletrappen/editorial/sequences/%s/shots/%s_anim.mov'\
-##				% (s.seqname, s.code)
-##			SAVE_MOVIE('Shot', s, path, commit=False, set_frame_length=False)
-##		m.Shot.commit()
-##		print 'Updated Quicktimes in', round(time.time()-tm, 3)
-
-##	#versions_anim = scan.main('knutsen',  'anim',  shotname='q001.0_s001.0')
-##	versions_light = scan.main('kongsberg', 'light', shotnames='q001.0_s001.0')
-##	versions_comp = main('kongsberg', 'comp', shotnames='q001.0_s001.0')
 
 	print('Did whole thing in %i seconds' % (time.time()-TM))
 	print __file__

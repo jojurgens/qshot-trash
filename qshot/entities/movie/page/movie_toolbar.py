@@ -11,7 +11,7 @@ class ToolBar(ToolBar):
 
 
 	def add_items_first(self):
-		pass
+		self._addTitleLabel()
 
 	def add_items(self):
 		butt = QtGui.QPushButton('Update')

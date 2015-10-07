@@ -9,9 +9,8 @@ import sys as _sys
 # inside Maya/Nuke when Qt is imported. To force using PySide with
 # standalone Python, change this here
 QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6') and QT_VERSION.lower()=='pyside':
-	print 'PySide for Python 2.6 is not supported'
-	QT_VERSION = 'PyQt4'
+if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	print 'WARNING: PySide for Python 2.6 is not reccomended'
 
 # ==============================================================================
 
@@ -116,7 +115,7 @@ def catch_errors(func):
 	return wrapper
 
 ROLLBAR = False
-def attach_rollbar():
+def attach_rollbar(swallow_stdout=True):
 	global ROLLBAR
 	ROLLBAR = True
 	try:
@@ -132,7 +131,7 @@ def attach_rollbar():
 	except:
 		rollbar = None
 
-	def shitfuck(exctype, value, traceback):
+	def excepthook(exctype, value, traceback):
 		print '-'*100
 		print 'FAIL'#, repr(err)
 		print exctype, value, traceback
@@ -152,8 +151,9 @@ def attach_rollbar():
 			def flush(self):
 				pass
 
-		_sys.stdout = SwallowStdOut()
-		_sys.excepthook = shitfuck
+		if swallow_stdout:
+			_sys.stdout = SwallowStdOut()
+		_sys.excepthook = excepthook
 	return rollbar
 
 def catch_errors2(func):

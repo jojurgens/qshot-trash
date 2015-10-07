@@ -83,7 +83,7 @@ class Ui_Form(object):
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "No no, Bobby", None, QtGui.QApplication.UnicodeUTF8))
+		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Error", None, QtGui.QApplication.UnicodeUTF8))
 		self.message.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
 		self.message2.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
 		self.showDetails.setText(QtGui.QApplication.translate("Form", "Show Details", None, QtGui.QApplication.UnicodeUTF8))

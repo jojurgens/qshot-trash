@@ -311,6 +311,8 @@ class EntityPage(object):
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
+		self._pageWindows = {}
+		
 		self._initialLoadDone = False
 		if 'widget_name' in swallow:
 			raise qshot.ArgumentError('widget_name')
@@ -504,10 +506,8 @@ class EntityPage(object):
 			self._mixin__init_slots_after_build()
 
 
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
-
 	def __data():pass
 
 
@@ -932,7 +932,8 @@ class EntityPage(object):
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		sourceRows = [r.sourcedata for r in items]
-		if self.GUI.details and self.GUI.details.isVisible():
+		if self.GUI.details and self.GUI.details.isVisible()\
+		  and self.page_type!='Project': # Project form has same name as newer Shot Details 
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.GUI.details.set_values')
 			self.GUI.details.set_values(sourceRows)
@@ -1535,9 +1536,11 @@ class EntityPage(object):
 			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
 			                force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
-		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
+		self._pageWindows.setdefault('createEntity',[])
+		self._pageWindows['createEntity'].append(gui)
+		
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')

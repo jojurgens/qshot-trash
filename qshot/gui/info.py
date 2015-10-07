@@ -25,6 +25,7 @@ HTML = {
 </table>
 ''',
 
+
     'Assetfile':  u'''
     <strong><font size="+1">{code}</strong></font>
 <table border="0" width=200>
@@ -37,6 +38,7 @@ HTML = {
 </table>
 {path}
 ''',
+
 
     'Asset':  u'''
 <table border="0">
@@ -76,6 +78,7 @@ HTML = {
 </table>
 ''',
 
+
    'Task':  u'''
 <table border="0">
   <tr>
@@ -111,6 +114,7 @@ HTML = {
 </table>
 ''',
 
+
     'User':  u'''
 <table border="0">
   <tr>
@@ -143,6 +147,7 @@ HTML = {
 </table>
 ''',
 
+
     'Sequence':  u'''
     <strong><font size="+1">{code}</strong></font> - {title}<br>
 	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
@@ -152,6 +157,7 @@ HTML = {
 	</tr>
 </table>
 ''',
+
 
     'Version':  u'''
 <table border="0">

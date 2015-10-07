@@ -567,6 +567,7 @@ class ListWidget(QtGui.QListWidget):
 
 	def selectedShitBang(self):
 		return [x.DADADATA for x in self.selectedItems()]
+
 	def selectionChanged(self, selected, deselected):
 		"""
 		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,
@@ -605,7 +606,7 @@ class ListWidget(QtGui.QListWidget):
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 		self.signal_selectionChanged.emit(self.what)
 
-	def selectByValue(self, column, values, blockSignals=True):
+	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
@@ -614,7 +615,9 @@ class ListWidget(QtGui.QListWidget):
 				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
-		qshot.qgrid.methods.selectRows(self, indexes, blockSignals)
+		qshot.qgrid.methods.selectRows(self, indexes, blockSignals=True)
+		if emitSignals:
+			self.signal_selectionChanged.emit(self.what)
 
 
 class TagFilterBox(FilterBox):

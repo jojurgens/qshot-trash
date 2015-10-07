@@ -39,7 +39,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items_first(self):
-		# 2.3 / 2.4 incompatibility - was using EntityButtonMenu here; restored to 2.3
+		self._addTitleLabel()
 		"""
 		if self.config_page['name'] == 'MovieDrop':
 			return

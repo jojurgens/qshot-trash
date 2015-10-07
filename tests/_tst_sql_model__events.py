@@ -29,7 +29,7 @@ class test_Model_Events(unittest.TestCase):
 		project.commit()
 		events = _find_events(x)
 
-		assert len(events) == 2
+		assert len(events) == 2, 'len: %i' % len(events)
 		assert "created Project '%s'" % x in events[1].description
 ##		assert "changed 'id' on Project '%s' from None to %i" \
 ##			   % (x, project.id) in events[2].description

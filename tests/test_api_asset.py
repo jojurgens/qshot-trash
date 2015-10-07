@@ -23,7 +23,11 @@ class test_Api_Asset(unittest.TestCase):
 
 		ass1 = api_asset.create('fish', project=prj, commit=True)
 		ass2 = api_asset.create('fish2', project=prj, commit=True)
+<<<<<<< HEAD
 
+=======
+		prj.commit()
+>>>>>>> compatibility
 		try:
 			ass3 = api_asset.create('fish', project=prj)
 			raise Exception('Shoulda raised')

@@ -66,7 +66,7 @@ else:
 
 def maya_startup():
 	import maya.mel as mel
-	
+
 	if 'scripts/others' in mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
@@ -198,7 +198,7 @@ def get_environment(sys_path=True):
 	            qt_version            = qshot.qt.__version__[1],
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
-	            pyqt_path             = os.path.dirname(str(qshot.qt.PyQt_or_PySide).split("'")[3]),
+	            pyqt_path             = qshot.qt.__file_original__,
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            #env = env,
@@ -216,7 +216,10 @@ def get_environment(sys_path=True):
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
 	           'Released: {released}\n'
+	           '{qshot_path}\n'
 	           '\n'
+	           'Host Name: {hostname}\n'
+	           'User Name: {username}\n'
 	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
@@ -225,8 +228,6 @@ def get_environment(sys_path=True):
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
 	           'Qshot Session id: {session_id}\n'
-	           'Host Name: {hostname}\n'
-	           'User Name: {username}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'

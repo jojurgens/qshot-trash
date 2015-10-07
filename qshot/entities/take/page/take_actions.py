@@ -242,14 +242,12 @@ def move_to_server(takes, widget=None):
 			message += '\n\n'+move.__file__.replace('.pyc','.py')
 		qt.QMessageBox.information(widget, 'Move Takes',
 		                           message, qt.QMessageBox.Ok)
-
-
+# def move_to_server(takes, widget=None):
 def compare_local_server(take):
 	import qshot.programs.dragon.move_takes as move_takes
 	move_takes.beyond_compare(take['projectname'],'',
                               take['shotname'],
                               take['machine'])
-
 
 def scan_scene(takes, widget=None):
 	import qshot.programs.dragon.scan_scene as scan

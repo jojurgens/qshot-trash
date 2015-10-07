@@ -1,5 +1,5 @@
 # -*- coding: utf-
-# Qshot 3.0
+# 2.3.9
 
 import os, sys, time
 TOTAL_TIME = time.time()

@@ -820,19 +820,21 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
 		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
+		if parent.projectname == 'hakkebakke':
+			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
 		qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Schedule Board',
-                           lambda: shot_actions.showScheduleBoard(window),
-                           qicons.view.calendar.getQIcon())
-
-		qth.makeAction(self, 'Export Html Shotlist',
-		               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
+		if parent.projectname == 'hakkebakke':
+			qth.makeAction(self, 'Schedule Board',
+				               lambda: shot_actions.showScheduleBoard(window),
+				               qicons.view.calendar.getQIcon())
+	
+			qth.makeAction(self, 'Export Html Shotlist',
+				           lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
 
 
 	def command(self, what):
@@ -850,8 +852,7 @@ class EditMenu(QtGui.QMenu):
 ##		pasteBuffer = window.pasteBuffer
 ##		pasteBuffer.setdefault(projectname, {})
 ##		pasteBuffer[projectname].setdefault('Shot', {})
-##		pasteBuffer = pasteBuffer[projectname]['Shot']
-##
+##		pasteBuffer = pasteBuffer[projectname]['Shot']##
 ##		if what == 'copy_assets':
 ##			assets = []
 ##			if 'assets' not in slected[0]:
