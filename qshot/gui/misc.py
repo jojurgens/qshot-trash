@@ -484,14 +484,32 @@ class DebugMenu(QtGui.QMenu):
 		parent.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
+		qth.makeAction(submenu, 'Click Grid Test (100)',
+		               lambda: runClickTest(parent.parent(), 100))
+		qth.makeAction(submenu, 'Click Grid Test (1000)',
+		               lambda: runClickTest(parent.parent(), 1000))
+		qth.makeAction(submenu, 'Click Grid Test (10000)',
+		               lambda: runClickTest(parent.parent(), 10000))
+		qth.makeAction(submenu, 'Click Grid Test (1000000)',
+		               lambda: runClickTest(parent.parent(), 1000000))
+
+##		qth.makeAction(submenu, 'Double Click Grid Test (100)',
+##		               lambda: runClickTest(parent.parent(), 100, True))
+##		qth.makeAction(submenu, 'Click Grid Test (1000)',
+##		               lambda: runClickTest(parent.parent(), 1000, True))
+
+		submenu.addSeparator()
+
 		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
+		
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
-		qth.makeAction(submenu, 'ObjBrowser',
-		               self.objBrowser,
-		               qshot.shitdir + '/external/cmdprompt.png')
+		
+##		qth.makeAction(submenu, 'ObjBrowser',
+##		               self.objBrowser,
+##		               qshot.shitdir + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                parent.show_logwindow,
@@ -1336,3 +1354,37 @@ def runPageTest(window):
 	setPage('Version')
 	setPage('Assetfile')
 	setPage('Movie')
+
+def runClickTest(window, clicks=100, doubleClick=False):
+	window.currentPage()
+	view = window.currentPage().GRID.view2()
+	w = view.width()
+	h = view.height()
+	thumbCol = view.columns().get('thumbnail').num
+	#view.setColumnWidths({'thumbnail': 20})
+	rowHeight = view.gridConfig['delegates']['thumbnailWidth']
+	rowHeight = rowHeight or 35
+	rows_y = [0]
+	for x in range(int(h/rowHeight)):
+		rows_y.append(int(rows_y[-1]+rowHeight-5))
+		
+	if qshot.QT_VERSION=='PySide':
+		from PySide.QtTest import QTest
+	else:
+		from PyQt4.QtTest import QTest
+
+	y = 0
+	for i in range(clicks):
+		if doubleClick:
+			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
+		else:
+			QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
+			
+		if y==len(rows_y)-1:
+			y = 0
+		else:
+			y += 1
+		QtGui.QApplication.processEvents()
+		print i, view.selectedIndexes()
+		
+				 

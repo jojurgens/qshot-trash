@@ -59,38 +59,33 @@ Maya, so the same code can run in standalone Python.
 import os, sys
 import __main__
 
-if 'Maya2014' in sys.executable:
-	# temp hack: foce using Maya's PySide
-	sys.path.insert(0, r'C:\Program Files\Autodesk\Maya2014\Python\Lib\site-packages')
-elif not 'nuke' in sys.executable.lower() \
-     and not 'hiero' in sys.executable.lower()\
-     and not 'python27' in sys.executable.lower():
-	if os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
-	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
-		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
+##if 'Maya2014' in sys.executable:
+##	# temp hack: foce using Maya's PySide
+##	sys.path.insert(0, r'C:\Program Files\Autodesk\Maya2014\Python\Lib\site-packages')
+##elif not 'nuke' in sys.executable.lower() \
+##     and not 'hiero' in sys.executable.lower()\
+##     and not 'python27' in sys.executable.lower():
+##	if os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
+##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
+##		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
 
 import qshot
 import sys, os
 import __main__
 
-DEFAULT = 'PyQt4'
-
 is_maya_nuke_hiero = any([x in sys.executable.lower() \
                           for x in ('maya', 'hiero', 'rv', 'nuke')])
-_maya_version = 0
-if 'Maya2012' in sys.executable:
-	_maya_version = 2012
-if 'Maya2013' in sys.executable:
-	_maya_version = 2013
-if 'Maya2014' in sys.executable:
-	_maya_version = 2014
-
-if 'nuke' in sys.executable.lower():
+if is_maya_nuke_hiero:
 	qshot.QT_VERSION = 'PySide'
-
-if qshot.QT_VERSION == 'PyQt5':
+elif qshot.QT_VERSION == 'PyQt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
-else:
+
+if qshot.QT_VERSION == 'PyQt4':
+	if qshot.EXECUTABLE=='python26-32':
+		if r'C:\Python26\Lib\site-packages\PyQt4' not in sys.path\
+		   and os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
+		   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
+			sys.path.insert(0, r'C:\Python26\Lib\site-packages')
 	try:
 		import sip
 		sip.setapi(u'QDate', 2)
@@ -178,8 +173,12 @@ def setPasteBuffer(command, force=False):
 		clipboard.setText(command)
 
 def isdeleted(widget):
-	import sip
-	return sip.isdeleted(widget)
+	if QtCore.PYSIDE:
+		import shiboken
+		return shiboken.isValid(widget)
+	else:
+		import sip
+		return sip.isdeleted(widget)
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:

@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import QtCore as Qc
+from qshot.qt import QtCore as Qc, mayaWindow
 from qshot.qt import QtGui as Qg
 from qshot.qt.QtCore import Qt
 from qshot.qt.QtCore import *
@@ -42,23 +42,23 @@ def _showWidget(widget=None, parent=None):
 		parent.show()
 
 
-def mayaWindow():
-	if 'maya' not in sys.executable.lower():
-		return None
-		
-	# PySide
-	import qshot
-	import maya.OpenMayaUI as apiUI
-
-	if qshot.QT_VERSION=='PySide':
-		import shiboken
-		ptr = apiUI.MQtUtil.mainWindow()
-		if ptr is not None:
-			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-	else:
-		import sip
-		mainWindow = apiUI.MQtUtil.mainWindow()
-		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+##def mayaWindow():
+##	if 'maya' not in sys.executable.lower():
+##		return None
+##		
+##	# PySide
+##	import qshot
+##	import maya.OpenMayaUI as apiUI
+##
+##	if qshot.QT_VERSION=='PySide':
+##		import shiboken
+##		ptr = apiUI.MQtUtil.mainWindow()
+##		if ptr is not None:
+##			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+##	else:
+##		import sip
+##		mainWindow = apiUI.MQtUtil.mainWindow()
+##		return sip.wrapinstance(long(mainWindow), Qc.QObject)
 
 
 def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
@@ -108,7 +108,7 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
 
 	if 'maya' in sys.executable.lower():
-		parent = getMayaWindow()
+		parent = mayaWindow()
 		widget = class_(parent, *args, **kwargs)
 		widget.app = None
 		if show:

@@ -1807,6 +1807,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.blockSignals(True)
 		for i, col in enumerate(self.columns()):
 			width = col.get('width')
+			if width is None:
+				continue
 			if width == 0:
 				width = 30
 			if width:
