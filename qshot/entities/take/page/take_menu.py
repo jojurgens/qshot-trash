@@ -79,48 +79,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		shot_actions.solan_search_for_comp_versions(self)
-<<<<<<< HEAD
-
-##	def submit_denoise(self, *x):
-##		takes = [slected.sourcedata for slected in self.selected]
-##		errors, result = ac.submit_denoise(takes)
-##		text = ''
-##		if errors:
-##			text = (errors + '\n\n' + result) if result else errors
-##			q.QMessageBox.warning(self, 'Submit Denoise', text,
-##			                          q.QMessageBox.Ok)
-##		elif result:
-##			q.QMessageBox.information(self, 'Submit Denoise', result,
-##			                          q.QMessageBox.Ok)
-##		if err:
-##			QtGui.QMessageBox.warning(self, 'Error', errors,
-##			                          QtGui.QMessageBox.Ok)
-##
-##		import qshot.apps.sm_raw_to_exr.denoise as denoise
-##		ids = []
-##		for slected in self.selected:
-##			take = slected.sourcedata
-##			jobs = denoise.submit(take)
-##			ids.extend(map(str, jobs))
-##		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
-##		                              'Submitted %i Qube job(s) %s'\
-##		                              % (len(ids), ', '.join(ids)),
-##							  QtGui.QMessageBox.Ok)
-=======
-		
-	# moved in 3.0
-	def submit_denoise(self, *x):
-		takes = [slected.sourcedata for slected in self.selected]
-		errors, result = take_actions.submit_denoise(takes)
-		text = ''
-		if errors:
-			text = (errors + '\n\n' + result) if result else errors
-			QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-			                          QtGui.QMessageBox.Ok)
-		elif result:
-			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
-			                          QtGui.QMessageBox.Ok)
->>>>>>> compatibility
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -137,19 +95,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				process = subprocess.Popen(cmd)
 
 
-<<<<<<< HEAD
-=======
-	# moved in 3.0
-	def beyond_compare(self):
-		take = self.first.sourcedata
-		import qshot.programs.dragon.move_takes as move_takes
-		reload(move_takes)
-		move_takes.beyond_compare(take['projectname'],'',
-		                          take['shotname'],
-		                          take['machine'])
-
-
->>>>>>> compatibility
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
 		shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
@@ -186,19 +131,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.parent().setCursor(Qt.ArrowCursor)
 			self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
-
-<<<<<<< HEAD
-=======
-	# moved in 3.0
-	def scan_scene(self, *x):
-		import qshot.programs.dragon.scan_scene as scan
-		for t in self.selected:
-			scan.scan_takedir(t.sourcedata,
-			                  refresh_thumbnail=False)
-			self.signal__reload_data.emit()
-
-
->>>>>>> compatibility
 	def refresh_thumbnails(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
