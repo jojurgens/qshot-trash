@@ -30,31 +30,31 @@ class test_Api_Query(unittest.TestCase):
 		self.project = prj
 
 
-	def test_like(self):
+	def test_1like(self):
 		# this test doesnt belong here at all
-		prj = self.project
-		q = ff.find('Shot', ['code','startswith','a'], project=prj.id)
+		prj = self.project.id #['project_id','is',self.project.id]
+		q = ff.find('Shot', ['code','startswith','a'], project=prj)
 		assert "code LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc']
 
-		q = ff.find('Shot', ['code','not_startswith','a'], project=prj.id)
+		q = ff.find('Shot', ['code','not_startswith','a'], project=prj)
 		assert "code NOT LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bac', 'bc', 'c']
 
-		q = ff.find('Shot', ['code','contains','a'], project=prj.id)
+		q = ff.find('Shot', ['code','contains','a'], project=prj)
 		assert "code LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc', 'bac']
 
-		q = ff.find('Shot', ['code','not_contains','a'], project=prj.id)
+		q = ff.find('Shot', ['code','not_contains','a'], project=prj)
 		assert "code NOT LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bc', 'c']
 
 		q = ff.find('Shot', [['code','endswith','c'],
-		                     ['project_id','is', prj.id]], project=prj.id)
+		                     ['project_id','is', prj]], project=prj)
 		assert "code LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['abc', 'bac', 'bc', 'c']
 
-		q = ff.find('Shot', [['code','not_endswith','c']], project=prj.id)
+		q = ff.find('Shot', [['code','not_endswith','c']], project=prj)
 		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab']
 
@@ -66,7 +66,19 @@ class test_Api_Query(unittest.TestCase):
 		q2 = ff.find('Shot', [fltr], project = prj)
 		q3 = ff.find('Shot', fltr, project = prj.id)
 		q4 = ff.find('Shot', fltr, project = {'id': prj.id})
-		q5 = ff.find('Shot', fltr, project = prj.code)
+		q5 = ff.find('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
+
+		q6 = ff.find('Shot', fltr, project = prj.code)
+		q7 = ff.find('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
+
+		for q in (q1,q2,q3,q4):
+			assert ('WHERE "Shot".retired = 0 AND "Shot".code = \'abc\' '
+			        'AND "Shot".project_id = %i ORDER BY "Shot".code') % prj.id \
+			       in q._queryset.format_query()
+		for q in (q6,q7):
+			assert 'AND "Shot".code = \'abc\' AND "Shot".project_id = %i' % prj.id \
+			       in q._queryset.format_query()
+
 		q2
 
 import sqlalchemy.sql.elements
@@ -90,6 +102,9 @@ class Test_ManyToOne(unittest.TestCase):
 		expression3 = query_condition.one_to_many(m.Shot, 'sequence', 'is', self.seq1.id)
 		assert str(expression2) == '"Shot".sequence_id = :sequence_id_1'
 		assert expression2.right.value == self.seq1.id
+
+	def test_1many_to_many(self):
+		1
 
 
 
