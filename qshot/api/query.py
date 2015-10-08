@@ -64,11 +64,16 @@ class QuerySet(object):
 
 		if not columns:
 			columns = []
+		else:
+			if not isinstance(columns, (list, tuple)):
+				raise TypeError("'columns' must be list")
+			for i,c in enumerate(columns):
+				if isinstance(c, basestring):
+					columns[i] = COLUMNS[c]
 		if column_names:
-			for col in column_names:
+			for col in column_names: # breakpoint 2015-10-07
 				columns.append(COLUMNS[col])
-		if columns and not isinstance(columns, (list, tuple)):
-			raise TypeError("'columns' must be list")
+				raise Exception('column_names')
 
 		if not conditions:
 			conditions = {}
@@ -186,27 +191,27 @@ class QuerySet(object):
 ##		if REFACTOR_RELATION_SHIT:
 ##			self.__FANCY_NEW_QUERY(conditions)
 ##		else:
-			import qshot.api.query_condition as query_condition
-			try:
-				if conditions not in (None, qshot.NO_VALUE, {}, -1):
-					for cond in conditions['conditions']:
-						# hack bang bang
-						if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
-							self.query = query_condition.relational_clause(entity_type,
-								                                           self.query,
-								                                           cond['conditions'][0])
-							# 9786976
-							cond['conditions'] = 'RELATIONAL CONDITION HACK'
-			except:
-				pass
-			if conditions:
-				# 9786976 Any relational clauses have already been removed from condition dict.
-				# If there are *no* other conditions, ``do_condition`` will return None, instead
-				# of a BolleanClauseList
-				# TODO: Remove any relational clauses from condition dict first
-				vanilla_clauses = query_condition.do_condition(self.table, conditions)
-				if vanilla_clauses is not None:
-					self.query = self.query.filter(vanilla_clauses)
+		import qshot.api.query_condition as query_condition
+		try:
+			if conditions not in (None, qshot.NO_VALUE, {}, -1):
+				for cond in conditions['conditions']:
+					# hack bang bang
+					if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
+						self.query = query_condition.relational_clause(entity_type,
+					                                                   self.query,
+					                                                   cond['conditions'][0])
+						# 9786976
+						cond['conditions'] = 'RELATIONAL CONDITION HACK'
+		except:
+			pass
+		if conditions:
+			# 9786976 Any relational clauses have already been removed from condition dict.
+			# If there are *no* other conditions, ``do_condition`` will return None, instead
+			# of a BolleanClauseList
+			# TODO: Remove any relational clauses from condition dict first
+			vanilla_clauses = query_condition.do_condition(self.table, conditions)
+			if vanilla_clauses is not None:
+				self.query = self.query.filter(vanilla_clauses)
 
 		# ----------------------------------------------------------------------
 
@@ -459,9 +464,10 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if MULTI_ALIAS:
 			# none-Task table last, eg Shot
 			aliases.append(table.tasks)
-		if task_filters['operator'] == 'all':
-			raise FilterError("operator should be 'any', not 'all'")
-			task_filters['operator']='any'
+# why the FUCK did i put this here:
+##		if task_filters['operator'] == 'all':
+##			raise FilterError("operator should be 'any', not 'all'")
+##			task_filters['operator']='any'
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
@@ -518,6 +524,23 @@ def _merge_fancyfilters_w_conditions(conditions, fancyfilters):
 		else:
 			conditions = {'operator': 'all', 'conditions': fancyfilters}
 	return conditions
+
+def validate_fancyfilters(fancyfilters):
+	if fancyfilters is None:
+		return []
+	if len(fancyfilters)==3 \
+	   and isinstance(fancyfilters[0], basestring) and isinstance(fancyfilters[1], basestring):
+		fancyfilters = [fancyfilters]
+	if not isinstance(fancyfilters, list):
+		raise TypeError('fancyfilters argument must be a list')
+	return fancyfilters
+##	for i, ff in enumerate(fancyfilters):
+##		if len(ff)==1:
+##			operators = {'=':'is', '!=':'is_not']
+##			for k1, k2 in operators.
+##			if '=' in ff:
+##				col,val = [s.strip() for s in ff.split('=')]
+##				fancyfilters[i] = [col, 'is',
 
 
 ##	def __FANCY_NEW_QUERY(self, conditions):
