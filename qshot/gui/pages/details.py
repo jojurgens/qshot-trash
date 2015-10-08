@@ -184,7 +184,6 @@ class Details(QtGui.QWidget):
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
 
-
 		# why this not workie
 		def editWidgetPalette(w):
 			palette = w.palette()
@@ -211,9 +210,23 @@ class Details(QtGui.QWidget):
 			print 'SET PALETTE', palette
 		editWidgetPalette(self.gui.f_sm_moco)
 		editWidgetPalette(self.gui.f_sm_puppet)
-		for x in self.gui.__dict__.values():
-			if isinstance(x, QtGui.QWidget):
-				x.wheelEvent = lambda e: self._onChildWheelEvent(e, x)
+
+		for w in self.gui.__dict__.values():
+			if isinstance(w, QtGui.QWidget):
+				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
+
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME == 'light':
+			for w in self.gui.__dict__.values():
+				if isinstance(w, QtGui.QWidget):
+					styleSheet = w.styleSheet()
+					if 'rgb(70, 70, 70)' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
+					if 'rgb(57, 57, 57);' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
+
 		return self.gui
 
 

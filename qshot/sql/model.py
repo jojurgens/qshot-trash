@@ -34,6 +34,14 @@ Movie.date
 Movie.exists
 
 Projecdt.timetracker_id, timetracker_active
+
+UPDATE Task SET retired=1 WHERE shot_id is NULL and asset_id is null and sequence_id is null and project_id IS NULL and retired=0;
+UPDATE Task SET retired=1 WHERE shot_id IS NULL AND asset_id IS NULL AND sequence_id IS NULL AND retired=0 AND projectname!='solan';
+SELECT * FROM Task WHERE asset_id IS NOT NULL AND link_type IS NULL OR lionk_type
+UPDATE Task SET link_type='Sequence'  WHERE link_type ='' AND sequence_id IS NOT NULL
+UPDATE Task SET link_type=''  WHERE link_type IS NULL
+
+
 """
 INCLUDE_DEPRECATED = True
 import os, time
@@ -687,8 +695,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	xsheet_created     = sq.Column(sq.Date)
 	xsheet_audio_offset= sq.Column(sq.Integer)
 
-	dialogue           = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
-	dialogue_english   = DEFERRED(sq.Column(sq.Unicode(1000), nullable=True))
+	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
+	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
 	if INCLUDE_DEPRECATED:
 		#_x_path_thumbnail_source = DEFERRED(sq.Column(sq.String(256),  nullable=True))

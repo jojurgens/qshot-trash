@@ -7,7 +7,8 @@ LIGHT_SLATE_GREY = (119, 136, 153)
 SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
-TEXT = 220
+BASE_COLOR = 65
+TEXT = 220,220,220
 NOISY = False
 DARK_WINDOW = False
 a,b, c = 220, 180, 240
@@ -19,74 +20,8 @@ fancy_tooltip2 = False
 
 _no_chrome_combo = False
 
-
 look = sdict(**{
     'documentMode': not NOISY,
-    'colors': {
-        'window': 1111, # main background of window, where there are no widgets
-        'base':   1111, # default color of widgets *combos, views, etc)
-        'text': TEXT,
-        'text_grid': 220,
-        'view_background': 57, # QTreeView, part with no rows
-        'view_backgroundDisabled': 50, # QTreeView, part with no rows
-        'view_button': 50, # QTreeView, part with no rows,
-        'view_window_button': 40, # QHeader?
-
-        'grid': {
-            'gridLines':        (51,51,51),
-	        'rowDark':          (62,62,62), # rowDark/rowLight are named wrong; it's the other way around
-	        'rowLight':         (57,57,57),
-	        'rowLightRefactor': (57,57,57), # rowDark/rowLight are named wrong; it's the other way around
-	        'rowDarkRefactor':  (65,65,65),
-	        'rowSelected':      (61,81,53),
-	        'rowSelectedBlue':  (57, 102, 157),
-	        'rowHover':         (36,50,87),
-	        'hoverCells':       (62,76,52)
-	    },
-        ##_dark, _light = 54,42
-        ##_dark, _light, _grid = 65,57, 45
-        ##_niceGreen = (61,81,53)
-        ##_rowSelectBlue = (55,69,104)
-        ##_whatever = (67, 107, 150)
-        ##_niceGreenSaturated = (61,81,53)
-
-        'accordion':{
-            'show_border': NOISY,
-            'border_color': 11, # w:200
-
-            'fill_header':    True,
-            'headerColor':     50, # w (136,201,134)
-            'borderColor':     58, # w (136,201,134)
-            'textColor':       200, # w (93,174,90)
-            'highlightColor':  (110,192,255),
-            'textColor_disabled': 150
-        },
-
-        'taskSummary': {
-            'gridBackground': (54,64,53),
-            'textGrey': (175,175,175),
-            'text': (TEXT,TEXT,TEXT)
-        },
-
-        'task_status': dict(
-            wtg  = (180,180,180),
-            #ip   = (194,235,197), #beta2
-            #ip   = (143,246,132), # strong
-            ip   = (180,237,174),
-            #hld  = (231,226,181), beta2
-            #hld  = (255,247,125),
-            hld  = (253,247,145),
-            fin  = (185,209,243),
-            show_text_color = True,
-            show_wtg  = True,
-            show_ip   = True,
-            show_hld  = True,
-            show_fin  = True,
-            show_separate_ip_hld = True,
-            show_apr_as_fin = True,
-            show_status_icons = True
-        )
-    },
     'stylesheets': {
         'header': '''
             background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
@@ -188,25 +123,78 @@ look = sdict(**{
                      border: 1px solid rgb(28,28,28);
                  }"""][_no_chrome_combo]
     },
+    'colors': {
+        'fuckShot': '',#'background-color:rgb(38,38,38)',
+        'pissShot': '',#'background-color:rgb(48,48,48)',
+        'MainWindow': '',#'background-color:rgb(38,38,38)',
+
+        # QPalette.Window, Base, ToolTipBase
+
+        # Base (QPalette.Window): Used mostly as the background color for text
+        # entry widgets, but can also be used for other painting - such as the
+        # background of combobox drop down lists and toolbar handles.
+        'base': BASE_COLOR,
+
+        # Button: The general button background color. This background can be
+        # different from Window as some styles require a different background
+        # color for buttons.
+        'Button': 75,
+
+        'text': TEXT,
+        'text_grid': (220,220,220),
+        'view_background': 60, # QTreeView, part with no rows
+
+        'grid': {
+            'gridLines':   (51,51,51),
+	        'rowDark':     (65,65,65),
+	        'rowLight':    (57,57,57),
+	        'rowSelected': (61,81,53),
+	        'rowSelectedBlue': (57, 102, 157),
+	        'rowHover':    (36,50,87),
+	        #'rowHoverLight':    (136,1,1),
+	        #'rowHoverDark':    (1,1,187),
+	        'hoverCells':  (62,76,52)
+	    },
+
+        'accordion':{
+            'show_border': NOISY,
+            'border_color': 11, # w:200
+
+            'fill_header':    True,
+            'headerColor':     50, # w (136,201,134)
+            'borderColor':     58, # w (136,201,134)
+            'textColor':       200, # w (93,174,90)
+            'highlightColor':  (110,192,255),
+            'textColor_disabled': 150
+        },
+
+        'taskSummary': {
+            'gridBackground': (54,64,53),
+            'textGrey': (175,175,175),
+            'text': TEXT
+        },
+
+        'task_status': dict(
+            wtg  = (180,180,180),
+            #ip   = (194,235,197), #beta2
+            #ip   = (143,246,132), # strong
+            ip   = (180,237,174),
+            #hld  = (231,226,181), beta2
+            #hld  = (255,247,125),
+            hld  = (253,247,145),
+            fin  = (185,209,243),
+            show_text_color = True,
+            show_wtg  = True,
+            show_ip   = True,
+            show_hld  = True,
+            show_fin  = True,
+            show_separate_ip_hld = True,
+            show_apr_as_fin = True,
+            show_status_icons = True
+	)
+    }
 })
 look['colors']['grid']['text'] = look['colors']['text']
-
-# above is standard look. Here's a few variations:
-
-# VERY DARK
-##look['colors']['text'] = 240
-##look['colors']['window'] = 59
-##look['colors']['base']   = 63 # scollbars, combos etc
-##look['colors']['button'] = 80 # scollbars, combos etc
-##look['colors']['grid']['rowDarkRefactor'] = (55,55,55)
-##look['colors']['grid']['rowDarkRefactor'] = (60,60,60)
-
-# slightly darker
-##look['colors']['text'] = 230
-look['colors']['window'] = 65
-look['colors']['base']   = 70 # scollbars, combos etc
-look['colors']['button'] = 75
-
 
 
 PRETTY_BLUE = 4
@@ -382,7 +370,6 @@ _TABWIDGET_STYLESHIT = """
              border-bottom: 2px solid grey;
         }
 """
-#_TABWIDGET_STYLESHIT = ''
 APPLICATION_STYLESHEET = """
          QStatusBar::item {
              border: 0px solid black; }
