@@ -10,13 +10,13 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import datetime
-from qshot.config_tasks import STEPS3, STATUSES
+from qshot.config_tasks import STEPS3, STATUSES, get_steps3
 import qshot.lib.helpers as h
 from qconfig.naming import shotnum
 from qshot.api._base import resolve_user
 from qshot.sql.model import Shot, User
 
-IGNORE_STEPS = ('layout','block','render','sim','fx', 'focus') # set to () if ignore nothing
+IGNORE_STEPS = ['edit'] # set to [] if not ignoring anything
 """
 this no good right now
 UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
@@ -24,17 +24,17 @@ UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
 #UPDATED_AFTER = None
 """
 
-def get_steps(entity_type):
-	STEPS = {}
-	if entity_type == 'Asset':
-		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
-		              'shapes', 'rig', 'sim', 'setdress')
-	else:
-		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
-	for _i, _step in enumerate(step_codes):
-		STEPS[_step] = '%02d-%s' % (_i, _step)
-	return STEPS
-STEPS = get_steps('Shot')
+##def get_steps(entity_type):
+##	STEPS = {}
+##	if entity_type == 'Asset':
+##		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
+##		              'shapes', 'rig', 'sim', 'setdress')
+##	else:
+##		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
+##	for _i, _step in enumerate(step_codes):
+##		STEPS[_step] = '%02d-%s' % (_i, _step)
+##	return STEPS
+STEPS = dict((st.code,st) for st in get_steps3('Shot', 'odd'))
 
 def bid_days_anim(shots):
 	for shot in shots:
@@ -79,7 +79,7 @@ def qshot_2_ms():
 	##Stepss = map(Step, steps)
 	##print sorted(Stepss)
 	USERS = User.find()
-	shots = Shot.find(Shot.projectname=='knutsen',
+	shots = Shot.find(Shot.projectname=='odd',
 		              #Shot.seqname=='q002.5',
 		              joinedload=['tasks','sequence'])
 
@@ -180,9 +180,9 @@ def qshot_2_ms():
 				print line
 				lines.append(line)
 
+	return lines
 
-	# --------------------------------------------------------------------------
-
+def write(lines):
 	from qshot import Path
 	import socket
 	csv = Path(r'S:\pipeline\resources\msproject\csv\qshot_shot.csv')

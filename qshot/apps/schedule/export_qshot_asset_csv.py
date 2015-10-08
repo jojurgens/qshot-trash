@@ -1,3 +1,12 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot import sdict, odict
 from qshot.sql.model import Task, User, Asset
 from qshot.config_tasks import Steps3
@@ -12,6 +21,7 @@ STATUS = {
     'rdy':	0,
     'rej':	80,
     'ip':	50,
+    'anim_ready':	55,
     'view':	51,
     'rev':	90,
     'apr':	95,
@@ -64,9 +74,11 @@ class TaskList(object):
 				              joinedload=['asset'],
 				              order_by=[Task.code])
 
-			if SHOW_SHOTS:
-				asset_ids = [t.asset_id for t in tasks if t.asset_id]
-				assets = Asset.find(Asset.id.in_(asset_ids), joinedload=['shots'])
+			API_TASKS = dict((t['id'], t) for t in api3_tasks)
+			SQL_TASKS = dict((t['id'], t) for t in tasks)
+			for id, task in API_TASKS.items():
+				sqltask = SQL_TASKS[id]
+				assert task['asset']['id'] == sqltask.__dict__['asset'].id
 ##		else:
 ##			tasks = Task.find(Task.projectname==PROJECTNAME,
 ##				              Task.shot_id != None,
