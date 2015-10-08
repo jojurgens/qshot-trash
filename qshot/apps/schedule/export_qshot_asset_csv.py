@@ -25,7 +25,7 @@ CUSTOM_FIELDS = False
 SHOW_SHOTS = True
 CATEGORY = False
 
-# change usernames that are different in Qshot and Windows - 
+# change usernames that are different in Qshot and Windows -
 # Qshot name first, then Windows name
 REPLACE_USERNAMES = {
     'Otto': 'Svein.Otto'
@@ -34,7 +34,7 @@ REPLACE_USERNAMES = {
 def _delete_locals(loc, keys):
 	for k in keys:
 		loc.pop(k, None)
-		
+
 
 class TaskList(object):
 	def __init__(self, entity_type):
@@ -50,13 +50,15 @@ class TaskList(object):
 		self.TEXT = []
 
 		if entity_type=='Asset':
-			api3_assets = find('Asset', projectname='odd')
-			api3_assets.fetch_shots()
+			#api3_assets = find('Asset', projectname='odd')
+			#api3_assets.fetch_shots()
 			# Fetch all tasks with assets
-			##qshot 3 api version
-			##tasks2 = find('Task', [['PROJECT_ID','is',self.project['id']],
-			##			             ['asset_id', 'is_not','$NULL']])
-			##tasks2.fetch_assets()				
+			#qshot 3 api version
+			api3_tasks = find('Task', [['project_id','is',self.project['id']],
+			                           ['asset_id', 'is_not','$NULL']])
+			api3_assets = api3_tasks.fetch_assets()
+			api3_assets.fetch_shots()
+
 			tasks = Task.find(Task.projectname==PROJECTNAME,
 				              Task.asset_id != None,
 				              joinedload=['asset'],
@@ -64,7 +66,7 @@ class TaskList(object):
 
 			if SHOW_SHOTS:
 				asset_ids = [t.asset_id for t in tasks if t.asset_id]
-				assets = Asset.find(Asset.id.in_(asset_ids), joinedload=['shots']) 
+				assets = Asset.find(Asset.id.in_(asset_ids), joinedload=['shots'])
 ##		else:
 ##			tasks = Task.find(Task.projectname==PROJECTNAME,
 ##				              Task.shot_id != None,
@@ -76,7 +78,7 @@ class TaskList(object):
 		rows = sdict()
 		for t in tasks:
 			if t.step in ('fur','sim') and t.asset.type.lower() != 'char':
-				# todo: dbconfig exclusion rules 
+				# todo: dbconfig exclusion rules
 				continue
 			if t.asset.type.lower() in ('set','sets','delete'):
 				continue

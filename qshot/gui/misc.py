@@ -1280,49 +1280,6 @@ def _STEUP_SHACKALACKA(self, typ):
 		callback = lambda x, t=pikk: self.pages.set_page(self.project, t)
 		button.clicked[bool].connect(callback)
 
-_GAGAGAGAGAGAG_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'hakkebakke': {
-        'code': 'hakkebakke',
-        'id': 958,
-        'name': 'Hakkebakkeskogen',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': 'dad3w2dwqd',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '2534weq222',
-        'status': 'Test'},
-    'odd': {
-        'code': 'odd',
-        'id': 977,
-        'name': 'Odd er et Egg',
-        'technique': '3d',
-        'project_type': 'Short Film',
-        'hello238': '2534weq222',
-        'status': 'Active'}
-}
-
 def runPageTest(window):
 	import main_config
 	if qshot.QT_VERSION=='PySide':
@@ -1370,7 +1327,7 @@ def runPageTest(window):
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.set_project(main_config._DEFAULT_PROJECTS['big_buck_bunny'])
+	window.setProject(CONFIG.default_projects['big_buck_bunny'])
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')

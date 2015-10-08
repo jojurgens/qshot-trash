@@ -34,7 +34,7 @@ class _basebase(object):
 
 	def _fetch_other_side(self, link_type, return_class,
 	                      relation_column='', connection=None):
-		if isinstance(self, EntityList) and self.data == []:
+		if isinstance(self, EntityList) and self._raw == []:
 			return return_class(empty=True)
 
 		relation_column = relation_column or self.entity_type.lower()+'_id' # shot_id
@@ -53,7 +53,7 @@ class _basebase(object):
 
 		relation_column = relation_column or link_type.lower()+'_id'
 		linked_ids = [x[relation_column] for x in self if x[relation_column]]
-		other_side = _find(link_type, 
+		other_side = _find(link_type,
 		                   [['id', 'is', linked_ids],
 		                    ['project_id','is',x['project_id']]])
 		return other_side
@@ -481,7 +481,10 @@ class EntityList(_List_BaseClass, _basebase):
 			for row in self._raw:
 				if self.entity_type != 'Project'\
 				   and 'project_id' in row:
-					row['project'] = self.projectcache.get(row['project_id'])
+					if row['project_id']:
+						row['project'] = self.projectcache.get(row['project_id'])
+					else:
+						row['project'] = None
 
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:

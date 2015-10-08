@@ -56,8 +56,8 @@ def do_condition(E, condition):
 			if (isinstance(cond, dict)\
 			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
 			   or (isinstance(cond, list)\
-			       and cond[0] == 'SOLAN_QUCKLINK_HACK')\
-			   or '>#>' in cond[0]:
+			       and (cond[0] == 'SOLAN_QUCKLINK_HACK'\
+			            or '>#>' in cond[0])):
 				# 9786976 -relational condition removed
 				continue
 

@@ -36,7 +36,8 @@ def setup_seqs_shots(project):
 def setup_assets(project):
 	assets = {
 	    'ass1': m.Asset('ass1', project=project),
-	    'ass2': m.Asset('ass2', project=project)
+	    'ass2': m.Asset('ass2', project=project),
+	    'ass3': m.Asset('ass3_no_task', project=project)
 	}
 	[x.add_to_session() for x in assets.values()]
 	return assets
@@ -53,11 +54,39 @@ def setup_tasks(project, users, seqs, shots, assets):
 
 		    's3_anim':   api_task.create(shots['s3'], step='anim',  status='fin',  artist=users['ollie'], start_date='2014-05-11', due_date='2014-05-16', commit=False),
 		    's3_light':  api_task.create(shots['s3'], step='light', status='fin',  artist=users['bobby'], start_date='2014-05-18', due_date='2014-05-20', commit=False),
-		    's3_comp':   api_task.create(shots['s3'], step='comp',  status='ip',   artist=users['bobby'], start_date='2014-05-22', due_date='2014-05-27', commit=False)
+		    's3_comp':   api_task.create(shots['s3'], step='comp',  status='ip',   artist=users['bobby'], start_date='2014-05-22', due_date='2014-05-27', commit=False),
+
+	        'ass1_design': api_task.create(assets['ass1'], step='design',  status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass1_model':  api_task.create(assets['ass1'], step='model',   status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass1_rig':    api_task.create(assets['ass1'], step='rig',     status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+
+	        'ass2_design': api_task.create(assets['ass2'], step='design',  status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass2_model':  api_task.create(assets['ass2'], step='model',   status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass2_rig':    api_task.create(assets['ass2'], step='rig',     status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
 
 		}
 	[x.add_to_session() for x in tasks.values()]
 	return tasks
+
+def setup_data(self):
+	tm = time.time()
+	m.set_sqlite_session()
+
+	self.project = m.Project('test_project', status='active')
+	self.seqs, self.shots = setup_seqs_shots(self.project)
+	self.assets = setup_assets(self.project)
+	self.users = setup_users()
+	self.tasks = setup_tasks(self.project, self.users, self.seqs, self.shots, self.assets)
+
+	self.shots['s1'].assets = [self.assets['ass1']]
+	self.shots['s2'].assets = [self.assets['ass2']]
+	self.shots['s3'].assets = [self.assets['ass1'], self.assets['ass2']]
+
+	for record in self.tasks.values():
+		record.add_to_session()
+	self.project.commit()
+	print 'setup database', round(time.time()-tm, 3)
+
 """
 ##		    'ass1_design':  api_task.create(assets['ass1'], step='design',  status='fin', start_date='2014-05-08', due_date='2014-05-11', artist=users['john'], commit=False),
 ##		    'ass1_model':   api_task.create(assets['ass1'], step='model',   status='fin', start_date='2014-05-12', due_date='2014-05-18', artist=users['john'], commit=False),
@@ -75,18 +104,7 @@ RAW_QUERIES = True
 class test_Api_Task(unittest.TestCase):
 
 	def setUp(self):
-		tm = time.time()
-		m.set_sqlite_session()
-
-		self.project = m.Project('test_project', status='active')
-		self.seqs, self.shots = setup_seqs_shots(self.project)
-		self.assets = setup_assets(self.project)
-		self.users = setup_users()
-		self.tasks = setup_tasks(self.project, self.users, self.seqs, self.shots, self.assets)
-		for record in self.tasks.values():
-			record.add_to_session()
-		self.project.commit()
-		print 'setup database', round(time.time()-tm, 3)
+		setup_data(self)
 
 	def find(self, *args, **kwargs):
 		entlist = api_find.find(*args, **kwargs)
