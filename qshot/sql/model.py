@@ -34,6 +34,14 @@ Movie.date
 Movie.exists
 
 Projecdt.timetracker_id, timetracker_active
+
+UPDATE Task SET retired=1 WHERE shot_id is NULL and asset_id is null and sequence_id is null and project_id IS NULL and retired=0;
+UPDATE Task SET retired=1 WHERE shot_id IS NULL AND asset_id IS NULL AND sequence_id IS NULL AND retired=0 AND projectname!='solan';
+SELECT * FROM Task WHERE asset_id IS NOT NULL AND link_type IS NULL OR lionk_type
+UPDATE Task SET link_type='Sequence'  WHERE link_type ='' AND sequence_id IS NOT NULL
+UPDATE Task SET link_type=''  WHERE link_type IS NULL
+
+
 """
 INCLUDE_DEPRECATED = True
 import os, time

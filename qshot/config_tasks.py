@@ -94,6 +94,8 @@ class Status(sdict):
 			self.icon = _qicons.actions.hammer_wrench_20x16
 		elif code.lower() == 'fix':
 			self.icon = _qicons.qshot.stop
+		elif code.lower() == 'anim_ready':
+			self.icon = _qicons.icons.very_happy
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -405,8 +407,9 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##	global STATUS_TOTAL_TIME
 	tm = time.time()
 	#print 'get_statuses', caller
-	if not entity_type:
-		raise ArithmeticError('entity_type')
+	from qshot.sql.model import TABLES
+##	if entity_type not in TABLES.keys():
+##		raise qshot.ArgumentError('entity_type')
 
 ##	if entity_type == 'Shot':
 ##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project
@@ -414,29 +417,16 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
 
 	if entity_type=='Task':
-
-##		if projectname in ('knutsen','solan2') and step=='comp':
-##			st = CONFIG.tasks.knutsen_REFACTOR.status.Shot
-##			task_step_statuses = st.get(step, st.default)
-##			status_list = map_statuslist(task_step_statuses, step=step)
-
-		if projectname not in ('pelle2','solan','solan2','knutsen'):
+		task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+		codes = task_statuses.get(step)
+		if not codes:
 			codes = CONFIG.tasks.default.status
-			status_list = map_statuslist(codes)
-		elif step:
-			task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
-			codes = task_statuses.get(step)
-			if not codes:
-				codes = CONFIG.tasks.default.status
-			status_list = map_statuslist(codes, step=step)
-
-
+		status_list = map_statuslist(codes, step=step)
 
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
 		if not status_list:
 			status_list = get_cached_statuses('Version', projectname)
-
 	else:
 		status_list = get_cached_statuses(entity_type, projectname)
 ##		STATUSES._projects.setdefault(projectname, sdict())
@@ -459,7 +449,6 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##	STATUS_TOTAL_TIME += round(time.time()-tm, 3)
 ##	print 'STATUS_TOTAL_TIME', STATUS_TOTAL_TIME, '%s %s %s - caller: %s' % (entity_type, projectname, step, caller)
 	return status_list
-
 
 STATUSES = Statuses()
 GALLERY_STATUSES = GalleryStatuses()
@@ -563,6 +552,8 @@ def get_status_color(status, projectname=''):
 	else:
 		return _scheme.look['colors']['text']
 
+if __name__=='__main__':
+	sta = get_statuses('Task','odd','projection')
 
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
