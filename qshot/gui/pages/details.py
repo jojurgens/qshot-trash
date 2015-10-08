@@ -128,15 +128,15 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
-		if self.projectname == 'odd':			
+		if self.projectname == 'odd':
 			import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
-			
+
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 		if hasattr(self.gui, 'guiTrash'):
-			self.gui.guiTrash.hide()		
+			self.gui.guiTrash.hide()
 
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
@@ -184,7 +184,6 @@ class Details(QtGui.QWidget):
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
 
-
 		# why this not workie
 		def editWidgetPalette(w):
 			palette = w.palette()
@@ -211,9 +210,23 @@ class Details(QtGui.QWidget):
 			print 'SET PALETTE', palette
 		editWidgetPalette(self.gui.f_sm_moco)
 		editWidgetPalette(self.gui.f_sm_puppet)
-		for x in self.gui.__dict__.values():
-			if isinstance(x, QtGui.QWidget):
-				x.wheelEvent = lambda e: self._onChildWheelEvent(e, x)
+
+		for w in self.gui.__dict__.values():
+			if isinstance(w, QtGui.QWidget):
+				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
+
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME == 'light':
+			for w in self.gui.__dict__.values():
+				if isinstance(w, QtGui.QWidget):
+					styleSheet = w.styleSheet()
+					if 'rgb(70, 70, 70)' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
+					if 'rgb(57, 57, 57);' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
+
 		return self.gui
 
 
@@ -306,7 +319,7 @@ class Details(QtGui.QWidget):
 	def disable(self, state=True):
 		if state:
 			1
-		
+
 
 	def load(self, entity, force=False):
 		self.__debug('DetailsTab.load')
@@ -376,7 +389,7 @@ class Details(QtGui.QWidget):
 				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
 			except:
 				entity = None
-		
+
 		self.setThumbnail(entity)
 		self.showThumbnail()
 		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
@@ -1114,15 +1127,15 @@ class Form(_FormBase):
 		                                     minimumWidth=200,
 		                                     caller=caller)
 		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  'Shot', 
+		                                  'Shot',
 		                                  minimumWidth=70,
 		                                  caller=caller)
 		if hasattr(self.gui, 'f_assets_set'):
 			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
-			                                  'Shot', 
+			                                  'Shot',
 			                                  minimumWidth=70,
 			                                  caller=caller)
-			
+
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))

@@ -128,7 +128,18 @@ look = sdict(**{
         'pissShot': '',#'background-color:rgb(48,48,48)',
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
+        # QPalette.Window, Base, ToolTipBase
+
+        # Base (QPalette.Window): Used mostly as the background color for text
+        # entry widgets, but can also be used for other painting - such as the
+        # background of combobox drop down lists and toolbar handles.
         'base': BASE_COLOR,
+
+        # Button: The general button background color. This background can be
+        # different from Window as some styles require a different background
+        # color for buttons.
+        'Button': 75,
+
         'text': TEXT,
         'text_grid': (220,220,220),
         'view_background': 60, # QTreeView, part with no rows
