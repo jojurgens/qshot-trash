@@ -78,9 +78,9 @@ def find(entity_type,
 			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
 
 	# Resolve diferent ways of calling, with first arg a fancyfilter
-	# or an SqlALchemy binary expression
+	# or an SqlALchemy binary expression. NOTE - some of this overlaps a but with QuerySet
+	expressions = list(expressions)
 	if 'BinaryExpression' in str(magic):
-		expressions = list(expressions)
 		expressions.append(magic)
 	elif magic is not None:
 		fancyfilters, conditions, text_search = \
@@ -88,23 +88,20 @@ def find(entity_type,
 
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all'
-	conditions = _api_query._merge_fancyfilters_w_conditions(conditions, fancyfilters)
+
+	if conditions and fancyfilters:
+		raise Exception('conditions and fancyfilters')
+
+
+# Merge fancyfilters into conditions - but why here?
+# NO YOU SHITHEAD, DONT DO IT
+##	conditions = _api_query._merge_fancyfilters_w_conditions(conditions, fancyfilters)
 
 	if project not in (None,'',_NO_VALUE):
-		_inject_project_condition(project, conditions)
-##		if not conditions:
-##			conditions = {'conditions':[]}
-##		_inject_project_condition(project, conditions)
-##		if fancyfilters: # groan
-##			if conditions['conditions']['operator'] == 'all':
-##				# just apend project condition to highels level condition list
-##				if not any(
-##			c['conditions'].extend(fancyfilters)
-##			c['conditions'] = list(set(c['conditions']))
-##			del(fancyfilters, c)
-		project = _NO_VALUE
+		conditions, fancyfilters = \
+		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
+		del(project)
 
-	expressions = list(expressions)
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
@@ -128,7 +125,7 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'precommit', 'text_search', 'sequences',
+	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
 		      'columns', 'column_names', 'group_by', 'order_by', 'caller','project',
 		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
@@ -174,21 +171,32 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	del(magic)
 	return fancyfilters, conditions, text_search
 
-def _inject_project_condition(project, conditions):
+def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters):
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
 	if not project:
 		raise qshot.FilterError('project')
-	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
-	                     'conditions': [['project_id', 'is', project['id']]]}
-	#project_condition = [['project_id', 'is', project['id']]]
-	if conditions.get('operator', 'all') == 'all':
-		conditions['conditions'].append(project_condition)
-	else:
-		conditions = {'operator': 'all',
-		              'conditions': [project_condition,
-		                             conditions]}
-	return project_condition
+	project_condition = None
+	if conditions:
+		project_condition = {'operator': 'all', # this suuuucks - need dict for this too
+			                 'conditions': [['project_id', 'is', project['id']]]}
+		#project_condition = [['project_id', 'is', project['id']]]
+		if conditions.get('operator', 'all') == 'all':
+			conditions['conditions'].append(project_condition)
+		else:
+			conditions = {'operator': 'all',
+				          'conditions': [project_condition,
+				                         conditions]}
+	elif fancyfilters:
+		fancyfilters = _api_query.validate_fancyfilters(fancyfilters)
+		for ff in fancyfilters:
+			if ff[0] == 'project_id':
+				if ff[2] != project['id']:
+					raise FilterError('passing different project_id values in project argument and fancyfilters argument')
+				else:
+					return conditions, fancyfilters
+		fancyfilters.append(['project_id', 'is', project['id']])
+	return conditions, fancyfilters
 
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
