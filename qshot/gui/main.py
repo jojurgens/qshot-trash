@@ -73,16 +73,19 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __init__(self,
 	             parent=None,
-	             classes = None,
+	             #classes = None,
 	             projectname='',
 	             seqname='',
 	             step='',
-	             columns=None,
-	             FUCK_YEAH = False,
-	             no_chrome = False,
-	             error_log = '',
+	             #columns=None,
+	             #FUCK_YEAH = False,
+	             #no_chrome = False,
+	             #error_log = '',
 	             clear_settings = False,
 	             loadEntity = None,
+	             
+	             junior = False,
+	             
 	             **kwargs):
 		self.__debug('START')
 		self.DICT = self.__dict__
@@ -104,7 +107,7 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		self._hotkeyActions = None
-		self.no_chrome = no_chrome
+		self.no_chrome = False
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
@@ -135,6 +138,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# CONFIG
 		self.config_global = main_config.Config(self, clear_settings)
 		self.config_global.mainwindow_instance = self
+		self.config_global.junior = junior
 		self.pageLoader = PageLoader(self)
 
 		# INIT SUPER
@@ -816,7 +820,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 _INSTANCE = None
 
-def main(exec_=True, show=None, args=None):
+def main(exec_=True, show=None, junior=False, args=None):
 	qshot.startup._save_session_info()
 	if show is None:
 		show = exec_
@@ -832,6 +836,7 @@ def main(exec_=True, show=None, args=None):
 		else:
 			import weakref
 			gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
+			                         junior = 'junior' in args or junior,
 			                         sysexit = SYS_EXIT,#'cProfile' not in args,
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
@@ -852,6 +857,7 @@ def main(exec_=True, show=None, args=None):
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = SYS_EXIT,
+		                         junior = 'junior' in args or junior,
 		                         clear_settings='clear_settings' in args)
 	return gui
 id
@@ -1079,7 +1085,7 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-		gui = main()
+		gui = main(junior=True)
 
 ##if __name__=='__main__':
 ##	COVERAGE = 1

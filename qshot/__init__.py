@@ -236,12 +236,12 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 
-def qshot():
+def qshot(*args, **kwargs):
 	if 'maya' in _sys.executable:
 		_sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
 		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
-	gui.main.main()
+	gui.main.main(*args, **kwargs)
 
 
 def moviedrop(startfile=True):

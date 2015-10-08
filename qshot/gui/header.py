@@ -386,17 +386,22 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if c in self.__dict__:
 				self.__dict__[c].hide()
 
-		if qshot.EXECUTABLE in ('hiero', 'nuke'):
+		if self._parent.config_global.junior:	
 			self.top_navBar_scrollArea.hide()
-			for k in ('Overview','Asset','Assetfile'):
+			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
+				hideTabs = hideTabs = ('Overview', 'Asset', 'Assetfile', 'Playlist', 'Cut', 'Movie')
+			else:#elif qshot.EXECUTABLE == 'maya':
+				hideTabs = ('Overview','Version','Playlist','Cut','Movie')
+			for k in hideTabs:
 				if hasattr(self, 'pageLinkSep_'+k):
 					getattr(self, 'pageLinkSep_'+k).hide()
-				getattr(self, 'pageLink_'+k).hide()
-			self.pageLinkSep_Movie.hide()
+				if hasattr(self, 'pageLink_'+k):
+					getattr(self, 'pageLink_'+k).hide()
+
 			self.widget.setMaximumHeight(30)
+			self.nextButton.hide()
 			self.previousButton.hide()
 			self.linkButton.hide()
-			self.menu_frame.hide()
 
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)

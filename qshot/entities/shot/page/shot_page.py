@@ -321,3 +321,9 @@ class EmbeddedPage(Page):
 		#	raise Exception('main_area_tabs_for_fucks_sake')
 		import qshot.gui.pages.details_scratch as details_scratch
 		details_scratch._after_grid_selection_changed(self, view, rows)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = EmbeddedPage(None, 'odd')
+	widget.show()
+	app.exec_()
