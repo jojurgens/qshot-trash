@@ -897,7 +897,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 
 		if self.details and self.details.isVisible()\
-		  and self.page_type!='Project': # Project form has same name as newer Shot Details 
+		  and self.page_type!='Project': # Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
@@ -1073,7 +1073,21 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
-		if self._initial_load_ok(**kwargs):
+		# ----------------------------------------------------------------------
+		# Do initial load (if needed)
+		initial_load_ok = True
+		if kwargs.get('cancel_initial_load'):
+			initial_load_ok = False
+		if self._initial_load_done:
+			initial_load_ok = False
+		try:
+			window = self.widget.parent().parent().parent()
+			if not window._shown:
+				initial_load_ok = False
+		except:
+			print '_initialLoad: window._shown failed'
+
+		if initial_load_ok:
 			print 'do initial load'
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
@@ -1090,27 +1104,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self._initialLoad()
 			if CONFIG.debug['print_build_timing']:
 				print 'initial load done'
+		# ----------------------------------------------------------------------
 
 		# emitting this will make Qshot save preferences. This makes Qshot
 		# crash on some machines
 		if CONFIG.CRASH_BANG_BOOM and self._initial_load_done:
 			self.widget.signal_command.emit('page_selected', {})
 		self._initial_load_done = True
-
-	if Q2:
-		def _initial_load_ok(self, **kwargs):
-			if kwargs.get('cancel_initial_load'):
-				return False
-			if self._initial_load_done:
-				return False
-			try:
-				window = self.widget.parent().parent().parent()
-				if not window._shown:
-					return False
-			except:
-				print '_initialLoad: window._shown failed'
-			return True
-
 
 	def _initialLoad(self):
 		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
@@ -1489,7 +1489,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		gui.after_save.connect(after_save)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
-		
+
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')
