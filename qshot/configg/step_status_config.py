@@ -45,6 +45,7 @@ tasks:
 
 from qshot.lib.dicts import sdict, odict
 _ = sdict
+import qshot.configg.step_status_config_ODD as conf_odd
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -76,6 +77,9 @@ _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
+
+
+                     
 
 # pelle slap/prw status
 _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
@@ -214,25 +218,16 @@ CONFIG = _(
 
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
+                               'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 
+                                  'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
-        odd = _(
-            steps = _(Asset = ('design', 'model', 'paint', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('edit', 'layout', 'block', 'anim', 
-                               'block2d', 'anim2d', 'clean2d', 'color2d', 
-                               'bglayout', 'bgcolor','projection','vfx', 'comp'),
-                      Sequence = ('layout', 'block', 'anim', 'anim2d', 'background', 
-                                  'light', 'comp')
-                      ),
-            status = _(Task = _TASK_STATUS_KNUTSEN)
-            ),
+        odd = conf_odd.ODD_PIPELINE_STEPS,
 
         stratos_melky = _(
             steps = _(
@@ -364,7 +359,8 @@ STATUS_CODES_NAMES = [
 	('autocrop','AutoCrop'),
 	('purge','Purge'),
 	('purged','Purged'),
-	('moved','Moved')
+	('moved','Moved'),
+	('anim_ready','Anim Ready')
 ]
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------
