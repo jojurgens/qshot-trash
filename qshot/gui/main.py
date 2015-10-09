@@ -83,9 +83,9 @@ class QshotWindow(qtwindow.MainWindow):
 	             #error_log = '',
 	             clear_settings = False,
 	             loadEntity = None,
-	             
+
 	             junior = False,
-	             
+
 	             **kwargs):
 		self.__debug('START')
 		self.DICT = self.__dict__
@@ -272,7 +272,8 @@ class QshotWindow(qtwindow.MainWindow):
 		del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
-		if self.gui.noteCountLabel._noteCount[1]:
+		if hasattr(self.gui.noteCountLabel, '_noteCount') \
+		   and self.gui.noteCountLabel._noteCount[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)
 
 		# Repaint the window in order to show it before load starts -
@@ -1085,7 +1086,7 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-		gui = main(junior=True)
+		gui = main(junior=False)
 
 ##if __name__=='__main__':
 ##	COVERAGE = 1

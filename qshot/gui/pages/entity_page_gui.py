@@ -707,8 +707,8 @@ class EntityPage_Gui(object):
 	def detailsTabActive(self):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
-		if 'main' in self.panels:
-			return self.currentMainTab(errors='ignore') is self.currentMainTab()
+		if self.hasMainTabs():
+			return self.currentMainTab(errors='strict') is self.currentMainTab()
 		return False
 
 	def detailsTab(self):
