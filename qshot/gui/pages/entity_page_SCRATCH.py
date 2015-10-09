@@ -73,27 +73,28 @@ if 1:
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
-
 		if self.GUI.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
 				import qshot.gui.pages.details_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
-
 		try:
 			self.set_load_id()
 		except Exception as err:
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
+
 		if self.GUI.sub_tabs is not None:
 			self.loadManager.loadSubtabs(rows)
-		sourcedata = None
+
 		if rows:
 			if hasattr(rows[0], 'sourcedata'):
 				sourcedata = rows[0].sourcedata
 			else:
 				sourcedata = rows[0]
+		else:
+			sourcedata = None
 
 		if self.notePanel() and self.notePanel().width() > 10:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
@@ -101,7 +102,7 @@ if 1:
 
 		self.loadManager.loadWhatever(sourcedata)
 
-		if self.page_type == 'Cut':# and self.panels['cutInfo'].isVisible():
+		if self.page_type == 'Cut':## and self.panels['cutInfo'].isVisible():
 			self.loadManager.loadCutInfo(sourcedata)
 
 		if self.panels['movieView'] and self.panels['movieView'].isVisible():
