@@ -199,7 +199,6 @@ class LoadManager(object):
 
 		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
 
-
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
 
@@ -312,7 +311,7 @@ class EntityPage(object):
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._pageWindows = {}
-		
+
 		self._initialLoadDone = False
 		if 'widget_name' in swallow:
 			raise qshot.ArgumentError('widget_name')
@@ -726,7 +725,8 @@ class EntityPage(object):
 
 	def __grid_rows_selected():pass
 
-	def new_rows(self, ids):
+	def __new_rows(self, ids):
+		# dont think this is used
 		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
 
 		indexes = []
@@ -933,12 +933,13 @@ class EntityPage(object):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		sourceRows = [r.sourcedata for r in items]
 		if self.GUI.details and self.GUI.details.isVisible()\
-		  and self.page_type!='Project': # Project form has same name as newer Shot Details 
+		  and self.page_type!='Project': # Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.GUI.details.set_values')
 			self.GUI.details.set_values(sourceRows)
 		if self.toolBar:
 			self.toolBar.gridSelectionChanged(sourceRows)
+		#if self.loadManager.loadSubtabs(sourceRows)
 
 
 	def set_load_id(self):
@@ -1106,19 +1107,17 @@ class EntityPage(object):
 			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
+		initial_load_ok = True
+		if kwargs.get('cancel_initial_load'):
+			initial_load_ok = False
+		if self._initialLoadDone:
+			initial_load_ok = False
 
-		def _initial_load_ok():
-			if kwargs.get('cancel_initial_load'):
-				return False
-			if self._initialLoadDone:
-				return False
+		window = self.widget.parent().parent().parent()
+		if hasattr(window, 'BUILDING_WINDOW'):
+			initial_load_ok = False
 
-			window = self.widget.parent().parent().parent()
-			if hasattr(window, 'BUILDING_WINDOW'):
-				return False
-			return True
-
-		if _initial_load_ok():
+		if initial_load_ok:
 			print 'do initial load'
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
@@ -1130,7 +1129,6 @@ class EntityPage(object):
 			QtGui.QApplication.processEvents()
 			self.widget.show()
 			QtGui.QApplication.processEvents()
-			print 'force widget position hack', round(ttm()-tm, 3)
 
 			self._initialLoad()
 
@@ -1144,20 +1142,6 @@ class EntityPage(object):
 		Let's see how it goes."""
 		if CONFIG.CRASH_BANG_BOOM:
 			self.widget.signal_command.emit('page_selected', {})
-
-	if Q2:
-		def _initial_load_ok(self, **kwargs):
-			if kwargs.get('cancel_initial_load'):
-				return False
-			if self._initial_load_done:
-				return False
-			try:
-				window = self.widget.parent().parent().parent()
-				if not window._shown:
-					return False
-			except:
-				print '_initialLoad: window._shown failed'
-			return True
 
 
 	def _initialLoad(self, force=False):
@@ -1540,7 +1524,7 @@ class EntityPage(object):
 		gui.after_save.connect(after_save)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
-		
+
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')
