@@ -59,7 +59,7 @@ if hasattr(file, 'newlines'):
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
                    'jp2', 'jpx', ]
-FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
+FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv'] # should only be formats supported by ffmpeg
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 
 class PathWalkWarning(Warning):

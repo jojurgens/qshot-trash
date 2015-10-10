@@ -151,9 +151,7 @@ class QuerySet(object):
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):
 				if '>' in f[0]:
-					# really not sure if this is still in use
-					raise_debug_error()
-
+					# really not sure if this is still in use YES IT IS, BITCH
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
