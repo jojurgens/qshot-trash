@@ -206,7 +206,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		# store the arguments to each call to self.load(), so that we can
 		# auto load the correct content whenever user changes tab
 		self._last_load_data = {}
-		self.currentChanged.connect(self._on_current_changed)
+		self.currentChanged.connect(lambda: self._on_current_changed())
 
 		tm = time.time()
 		self.build_tabs(page_type)
@@ -386,7 +386,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__debug('EntityTabWidget.clear() done')
 
 
-	def _on_current_changed(self, *x):
+	def _on_current_changed(self):
 		"""Load data after switching tabs."""
 		# TODO 2015-02-23: This isn't actually needed once initial load is done
 		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
@@ -417,13 +417,13 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		visible_tab = self.get_visible_tab()
 
-		try:
-			self.debugLabelHack.setText('{what}: <b>{code}</b> ({id})'\
-			                            .format(what=visible_tab.objectName(),
-			                                    code=data[0]['code'],
-			                                    id=data[0]['id']))
-		except:
-			self.debugLabelHack.setText('FuckFail')
+##		try:
+##			self.debugLabelHack.setText('{what}: <b>{code}</b> ({id})'\
+##			                            .format(what=visible_tab.objectName(),
+##			                                    code=data[0]['code'],
+##			                                    id=data[0]['id']))
+##		except:
+##			self.debugLabelHack.setText('FuckFail')
 
 		if not visible_tab or self.height()==0:
 			self.__debug('no entity_tabs visible')

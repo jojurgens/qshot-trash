@@ -127,7 +127,7 @@ class LoadManager(object):
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows, LOAD_ID):
-		self.__log.info('call load on subtabs')
+
 		self._loadlog('call load on subtabs')
 		if not rows:
 			self.page.sub_tabs.clear()
@@ -504,7 +504,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, caller='EntityPage'):
 		args = locals(); del(args['self'])
-		self._loadManager.load()
+		self._loadManager.load(**args)
 
 
 	def reloadGrid(self, *args, **kwargs):
