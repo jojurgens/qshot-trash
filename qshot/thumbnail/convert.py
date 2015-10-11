@@ -5,10 +5,10 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
 def convert_imagemagick_thumbnail_25(source, target, fit='16:9',
-                       source_width=0, source_height=0,
-                       target_width=0, target_height=0,
-                       fill=None, crop=False, rotate=0,
-                       errors='strict'):
+                                     source_width=0, source_height=0,
+                                     target_width=0, target_height=0,
+                                     fill=None, crop=False, rotate=0,
+                                     errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_image_25(**%s)' % locals()
 
@@ -31,9 +31,8 @@ def convert_imagemagick_thumbnail_25(source, target, fit='16:9',
 		rotate = ''
 	if 1:
 		flagstring = ''
-		#fit = fit or 'width'
 		crop = ''
-		if fit == '16:9':# or fit == 'width':
+		if fit == '16:9':
 			if fit == '16:9':
 				w, h = target_width, int(target_width/1.777777)
 			else:
@@ -61,7 +60,7 @@ def convert_imagemagick_thumbnail_25(source, target, fit='16:9',
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
-			image.convert(source, target, define = 'jpeg:size=720x720', 
+			image.convert(source, target, define = 'jpeg:size=720x720',
 						  flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##

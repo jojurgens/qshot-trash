@@ -11,7 +11,6 @@ import qshot.qgrid.columns
 #import qshot.qgrid.data
 import qshot.config as CONFIG
 import qshot.gui.datatypes.status
-import qshot.gui.datatypes.thumbnail
 import qshot.entities.qgrid
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as QCONFIG

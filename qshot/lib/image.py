@@ -2,12 +2,10 @@
 # -*- coding: utf-8-*-
 
 import os, subprocess
-print __file__
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):
 	IMAGEMAGICK = env.getenv('IMAGEMAGICK')
-print 'IMAGEMAGICK: '+IMAGEMAGICK
 IMAGEMAGICK = IMAGEMAGICK+'/'
 
 # ------------------------------------------------------------------------------

@@ -1990,7 +1990,7 @@ proj.launch-config = {loc('../../PyInstaller-3.0/pyinstaller.py'): ('project',
          '')),
                       loc('entities/version/scan_folders_command_4.py'): ('p'\
         'roject',
-        (u'knutsen comp q005.0_s001.0',
+        (u'knutsen comp q005.0_s002.0',
          '')),
                       loc('programs/dragon/scan_scene_command.py'): ('projec'\
         't',

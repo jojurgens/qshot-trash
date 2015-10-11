@@ -974,7 +974,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				reload(qshot.gui.thumbnail.thumbnail)
 				try:
 					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
 				except Exception as err:

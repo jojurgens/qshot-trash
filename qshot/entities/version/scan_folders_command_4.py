@@ -56,9 +56,8 @@ def go_baby(projects, steps=None, shotnames=None,
 			from qshot.thumbnail.thumbnail_25 import CREATE_THUMB_STRIP_25
 
 			if found_versions:
-				CREATE_THUMB_STRIP_25(project,
-				                      refresh = REFRESH_THUMBNAIL,
-				                      versions = found_versions)
+				CREATE_THUMB_STRIP_25('Version', found_versions,
+				                      refresh = REFRESH_THUMBNAIL)
 
 	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
