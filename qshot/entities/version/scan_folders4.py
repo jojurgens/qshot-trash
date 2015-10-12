@@ -563,7 +563,7 @@ def save_versions(projectdir,
 		                    path_base    = v.path_base,
 		                    source_in    = v.start,
 		                    size         = v.size,
-		                    master       = [False, True][master],
+		                    master       = [False, True][master is True],
 		                    age_difference = v.dates['age_difference'].seconds)
 
 		if not sequence and shot:
