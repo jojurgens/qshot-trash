@@ -61,7 +61,6 @@ class MakeThumbnailFilmstrip_25(object):
 	             print_ = False,
 	             path = '',
 	             ext = '',
-	             length = None,
 	             rotate = 0,
 	             create_thumbnail = True,
 	             create_filmstrip = True,
@@ -70,12 +69,8 @@ class MakeThumbnailFilmstrip_25(object):
 	             fit = '', # MERGE
 	             lazy = False
 	             ):
-		#self.__dict__ = locals().copy()
-		#del(self.__dict__['self'])
 		self.commit = commit
-		self.length = length
 		self.rotate = rotate
-
 
 		if not create_thumbnail and not create_filmstrip:
 			raise qshot.ArgumentError('create_thumbnail and create_filmstrip are both False')
@@ -86,22 +81,14 @@ class MakeThumbnailFilmstrip_25(object):
 		del(entity_type)
 
 		if ext:
-			raise Exception('ext') # breakpoint
+			# why would we pass this? Dont think its done
+			raise Exception('ext')
+
 		self.path, self.ext = \
 		    self._get_path_ext(self.entity_type, path, ext)
 		del(path, ext)
 
 		self.is_movie = self.ext in qpath.FILETYPES_MOVIE
-
-		# entity_type specific hacks
-		if self.is_movie:
-			self.length = 40 # no idea why
-		elif self.entity_type in ('Assetfile','Gallery') and not self.is_movie:
-			self.length = None # stupid twat
-		elif self.entity_type=='Version':
-			self.do_shit_diddle_diddle()
-		else:
-			self.length = None
 
 		# ----------------------------------------------------------------------
 		# Return if thumbnail and filmstrip are up to date
@@ -120,8 +107,7 @@ class MakeThumbnailFilmstrip_25(object):
 		    self._get_thumbnail_path()
 		if self.entity_type == 'Version': # move this
 			self.gapsize, self.frames, self.framenums = \
-				self._get_frames_framenums(self.create_filmstrip, self.length,
-				                           entity, self.ext, self.path)
+				self._get_frames_framenums()
 			if self.create_filmstrip and not self.gapsize:
 				self.create_filmstrip = False
 				if not self.create_thumbnail:
@@ -167,7 +153,6 @@ class MakeThumbnailFilmstrip_25(object):
 
 	def _database_entry(self):
 		entity = self.entity
-		#prinxt entity, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
 		self.entry = entity.thumbnail.copy()
 		self.entry.pop('thumbnail', None)
 		self.entry.pop('filmstrip', None)
@@ -292,18 +277,10 @@ class VersionThumbStrip(MakeThumbnailFilmstrip_25):
 		# (usually smaller, so quicker conversion)
 		self._dragonframe_hq_hack()
 
-		if not self.length:
-			self.length = self.entity.length
-		if not self.length:
-			print 'Version %s has no length' % self.entity
-			return
-
 		# Rotate the thumbnail - usually only needed with stop motion takes that
 		# are shot with the camera upside down. If rotate argument is None, use
 		# same value as has previosly been set on the Version (if any)
 		self.rotate = self.entity.rotate if self.rotate is None else self.rotate
-
-
 
 	def _get_path_ext(self, entity_type, path, ext):
 		path = Path(path or self.entity.pathXX())
@@ -326,19 +303,21 @@ class VersionThumbStrip(MakeThumbnailFilmstrip_25):
 		return targetdir, path_thumbnail, path_filmstrip
 
 
-	def _get_frames_framenums(self, create_filmstrip, length, v, ext, path):
+	def _get_frames_framenums(self):
 		ent = self.entity
 		gapsize, frames, framenums = 0, [], []
+
 		if self.create_filmstrip:
+			length = self.entity.length
 			#gaps = -1 # EXTRACT THIS
-			gapsize = self.length / 15
-			if gapsize <= 1 or self.length <= gapsize:
+			gapsize = length / 15
+			if gapsize <= 1 or length <= gapsize:
 				# if total self.length of shot is LESS THAN 6, use all frames
 				# if less than gapssize (15), use every other
-				gapsize = self.length
-				if self.length < 2:
+				gapsize = length
+				if length < 2:
 					gapsize = -1
-				if self.length<5:
+				if length < 5:
 					gapsize = 1
 				else:
 					gapsize = 2
@@ -346,8 +325,6 @@ class VersionThumbStrip(MakeThumbnailFilmstrip_25):
 		frames = [self.path % i for i in framenums]
 
 		if self.create_filmstrip and gapsize:
-			# oh lord, that old bug
-			# Extract this to function
 			if self.is_movie:
 				frames = range(ent.source_in, ent.source_out+1)[0::gapsize]
 				framenums = frames
@@ -522,7 +499,7 @@ def is_up_to_date_25(what, v):
 
 
 def CREATE_THUMB_STRIP_25(entity_type,
-                          entities = None,
+                          entities,
                           refresh = False,
                           versions = None,
                           print_ = False,
@@ -531,7 +508,7 @@ def CREATE_THUMB_STRIP_25(entity_type,
                           create_filmstrip = True):
 	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2(),
 	thumbnail_scratch.refresh_thumbnails()"""
-	if entities:
+	if not entities:
 		from qshot.api._base import resolve
 		entities = api.resolve(entity_type, versions)
 	else:
@@ -770,6 +747,8 @@ def copy_source_image_25(entity_type, entity_id, source):
 		print 'MISSING', source
 
 	return source_backup
+
+
 
 def __REFRESH(): pass
 
