@@ -130,6 +130,7 @@ class ScheduleBoard(Qg.QMainWindow):
 				for shotEntry in unitBox._boxes:
 					shotEntry.signal_add_shot.connect(self.addShot)
 					shotEntry.signal_remove_shot.connect(self.removeShot)
+					shotEntry.signal_move_shot.connect(self.moveShot)
 
 		self.boxes = {}
 		self.boxes_by_day = {}
@@ -251,6 +252,21 @@ class ScheduleBoard(Qg.QMainWindow):
 		print 'removeShot', day, unit, shot
 		shot.sched_date = None
 		shot.sched_unit = None
+		shot.commit()
+		self.reload()
+
+	def moveShot(self, direction, unit_shots, shot):
+		print direction, unit_shots, shot
+		currentIndex = unit_shots.index(shot)
+		if direction == 'up':
+			unit_shots.insert(currentIndex-1, unit_shots.pop(currentIndex))
+		else:			
+			unit_shots.insert(currentIndex+1, unit_shots.pop(currentIndex))
+		for i, s in enumerate(unit_shots):
+			strip_hours = dt.datetime.combine(s.sched_date.date(), dt.time())
+			s.sched_date = strip_hours + dt.timedelta(hours=i)
+		#print '\n'.join(['%s/%s' % (x.code, x.sched_date) 
+		#                 for x in unit_shots])
 		shot.commit()
 		self.reload()
 
@@ -565,6 +581,7 @@ class UnitBox(Qg.QFrame):
 class ShotBox(QWidget):
 	signal_add_shot = Qc.Signal(str, int, dict)
 	signal_remove_shot = Qc.Signal(str, int, object)
+	signal_move_shot = Qc.Signal(str, list, object)
 	signal_load_shot = Qc.Signal(str, int, dict)
 
 
@@ -616,6 +633,9 @@ class ShotBox(QWidget):
 
 	def _emit_remove_shot(self):
 		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
+
+	def _emit_move_shot(self, direction):
+		self.signal_move_shot.emit(direction, self.parent().shots, self.shot)
 
 	def isDraggable(self, event):
 		if Qg.QApplication.mouseButtons() == Qt.RightButton:
@@ -765,7 +785,13 @@ class ShotMenu1(Qg.QMenu):
 		#box = self.parent()
 		#action = qth.makeAction(self, u"Add shot",
 		#                        lambda *x: self.parent()._emit_add_shot())
-		action = qth.makeAction(self, u"Remove shot",
+		action = qth.makeAction(self, "Move Up",
+		                        lambda *x: self.parent()._emit_move_shot('up'),
+		                        qicons.arrow.thin_up_8)
+		action = qth.makeAction(self, "Move Down",
+		                        lambda *x: self.parent()._emit_move_shot('down'),
+		                        qicons.arrow.thin_down_8)
+		action = qth.makeAction(self, "Remove shot",
 		                        lambda *x: self.parent()._emit_remove_shot(),
 		                        qicons.actions.kill)
 ##		if 'qshot-dev' in __file__:

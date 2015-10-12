@@ -90,6 +90,8 @@ def get_shots_by_week():
 		shots[week].setdefault(day, {})
 		shots[week][day].setdefault(s.sched_unit,[])
 		shots[week][day][s.sched_unit].append(s)
+		shots[week][day][s.sched_unit] = sorted(shots[week][day][s.sched_unit],
+		                                        key = lambda s: s.sched_date)
 
 	return shots
 
