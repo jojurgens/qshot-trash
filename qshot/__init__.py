@@ -100,15 +100,17 @@ class ResolveError(Exception):
 	pass
 class FilterError(Exception):
 	pass
+class DatabaseError(Exception):
+	pass
+class UniqueNameError(Exception):
+	pass
 class UserError(Exception):
 	pass
 class ShotgunError(Exception):
 	pass
-class DatabaseError(BaseException):
+class QueryError(Exception):
 	pass
-class QueryError(BaseException):
-	pass
-class FindOneError(BaseException):
+class FindOneError(Exception):
 	pass
 
 def swallow(func):
