@@ -197,8 +197,8 @@ def rotate_shots(shots):
 							f.remove(errors='warn')
 					except:
 						pass
-
-	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
+	import qshot.thumbnail.thumbnail_25 as thumbnail_25
+	thumbnail_25.refresh_thumbnails('Version', versions, rotate=rotate)
 	shots[0].commit()
 
 

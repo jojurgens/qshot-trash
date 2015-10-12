@@ -552,7 +552,7 @@ def CREATE_THUMB_STRIP_25(entity_type,
 		print 'Thumbnails total time: %s sec' % round(time.time()-tm, 3)
 
 
-
+def __x(): pass
 def __CREATE_THUMBNAIL_ONLY(): pass
 
 
@@ -771,6 +771,139 @@ def copy_source_image_25(entity_type, entity_id, source):
 
 	return source_backup
 
+def __REFRESH(): pass
+
+
+
+
+def refresh_thumbnails(entity_type, entities, fit=None, rotate=None,
+                       refresh_thumbnail=True, refresh_filmstrip=True):
+	# get entities from database
+	tm = time.time()
+	RESULT = []
+
+	# Refresh Version thumbnails if entity_type, is Shot, Take, Version
+	# Returned entities are any shots that have their own thumbnails; NOT versions
+	if entity_type in ('Shot','Version'):
+		entities = _refresh_version_thumbnails(entity_type, entities, rotate,
+	                                       refresh_filmstrip, refresh_thumbnail)
+	# The rest isnt implemented yet
+	return
+
+	# get db records
+	entities = api.resolve(entity_type, entities)
+
+	for i, ent in enumerate(entities):
+##		target = ent['path_thumbnail']
+##		if not target:
+##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
+##		if not ent['_thumbnail']\
+##		   or not Path(ent['path_thumb_db']).exists():
+##			continue
+		try:
+			print "Doing %i of %i: %s" % (i+1, len(entities), ent)
+		except:
+			pass
+
+		thumb_db = ent['thumbnail']
+		if ent['entity_type'] == 'Assetfile':
+			source = Path(ent['path'])
+			if not source.exists():
+				source = Path(ent['path_origin'])
+			api_thumbnail.create(None, 'Assetfile', ent['id'],
+			                     source = source,
+			                     fit = fit,
+			                     save_to_database = True)
+
+			if FILMSTRIP_REFACTOR:
+				filmstrip.Version__create_thumbnail_and_filmstrip(ent,
+				                                                  refresh = True,
+				                                                  rotate = rotate,
+				                                                  create_thumbnail = refresh_thumbnail,
+				                                                  create_filmstrip = refresh_filmstrip,
+				                                                  entity_type = 'Assetfile')
+			#from qshot.sql.model import Assetfile
+			#record = Assetfile.find(Assetfile.id==ent['id'])
+
+		# source origin is the original file; source_path is Qshot's copy of the
+		# original. This is for Assets; not Versions - not sure about other types
+		if not thumb_db \
+		   or( not thumb_db.get('thumbnail_origin') \
+		       and not thumb_db.get('thumbnail_source')):
+			# 2015-08-24 This was failing on shots with no versions
+			continue
+		source_origin = Path(thumb_db['thumbnail_origin'])
+		source_path   = Path(thumb_db['thumbnail_source'])
+
+		if fit:
+			source = source_path
+		else:
+			if '%' in source_origin and 'thumbnail_sourceframe' in thumb_db:
+				source_origin = Path(source_origin % (thumb_db['thumbnail_sourceframe'],
+			                                          thumb_db['ext']))
+			if source_origin.exists():
+				source = source_origin
+			else:
+				if not source_path.exists():
+					continue
+				source = source_path
+
+		if not fit:
+			if 'thumbnail_fit' in thumb_db:
+				fit = thumb_db['thumbnail_fit']
+			else:
+				fit = ('','square')[entity_type in ('Asset','User')]# move to config
+				if entity_type=='Project':
+					fit = '16:9'
+			#source = thumbnail
+
+		#import qshot.gui.thumbnail.thumbnail as qthumb
+		#reload(qthumb)
+
+		from qshot.api.thumbnail import create
+		thumbnail_data = create(None,
+		                        entity_type = entity_type,
+		                        entity_id = ent['id'],
+		                        source = source,
+		                        fit = fit,
+		                        rotate = rotate,
+		                        thumbnail_data = thumb_db)
+
+		# breakpoint 2015-08-14
+		RESULT.append(thumbnail_data)
+	return RESULT
+
+def _refresh_version_thumbnails(entity_type, entities, rotate,
+                                refresh_filmstrip, refresh_thumbnail):
+##	# If this is Shot or Take, refresh the corresponding Version
+	shots_wo_versions = []
+	tm = time.time()
+
+	if entity_type == 'Shot':
+		# sooo...
+		# Shots CAN have their own thumbnails, though usually they just use the Version thumbnail
+		# Do we want to support shot specific thumbnails at all?
+		shots = entities
+		versions = []
+		for x in entities:
+			if x.get('version_latest'):
+				versions.append(x['version_latest'])
+			else:
+				shots_wo_versions.append(x)
+
+	# refresh versions
+	if versions:
+		versions = api.resolve('Version', versions)
+		for v in versions:
+			VersionThumbStrip('Version', v,
+			                  refresh = True,
+			                  rotate = rotate,
+			                  create_thumbnail=refresh_thumbnail,
+			                  create_filmstrip=refresh_filmstrip)
+
+	return shots_wo_versions
+
+def __COMMANDS(): pass
 
 def thumbnail_action(widget, entity_type, entity=None, source='', **kwargs):
 	from qshot.qt import QtGui
