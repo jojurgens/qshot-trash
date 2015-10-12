@@ -322,15 +322,17 @@ class VersionThumbStrip(MakeThumbnailFilmstrip_25):
 				else:
 					gapsize = 2
 		framenums = range(ent.source_in, ent.source_out+1)
-		frames = [self.path % i for i in framenums]
+		#frames = [self.path % i for i in framenums]
 
 		if self.create_filmstrip and gapsize:
 			if self.is_movie:
 				frames = range(ent.source_in, ent.source_out+1)[0::gapsize]
 				framenums = frames
 			else:
-				frames = frames[0::gapsize]
+				frames = [self.path % i for i in framenums][0::gapsize]
 				framenums = framenums[0::gapsize]
+		else:
+			frames = [self.path % i for i in framenums]
 
 		return gapsize, frames, framenums
 
@@ -501,40 +503,42 @@ def is_up_to_date_25(what, v):
 def CREATE_THUMB_STRIP_25(entity_type,
                           entities,
                           refresh = False,
-                          versions = None,
                           print_ = False,
                           rotate = 0,
                           create_thumbnail = True,
-                          create_filmstrip = True):
+                          create_filmstrip = True,
+                          project = None):
 	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2(),
 	thumbnail_scratch.refresh_thumbnails()"""
+	entities = api.resolve(entity_type, entities, project)
 	if not entities:
-		from qshot.api._base import resolve
-		entities = api.resolve(entity_type, versions)
-	else:
 		raise qshot.ArgumentError('Unable to resolve versions argument to database record')
 
-	RESULT = []
 	tm = time.time()
+	if not isinstance(entities, (list, tuple)):
+		entities = [entities]
 
 	for entity in entities:
-		MakeThumbnailFilmstrip_25(entity_type, entity,
-		                          refresh = refresh,
-		                          print_ = print_,
-		                          rotate = rotate)
+		if entity_type=='Version':
+			VersionThumbStrip('Version', entity,
+			                  refresh = refresh,
+			                  print_ = print_,
+			                  rotate = rotate)
+		else:
+			MakeThumbnailFilmstrip_25(entity_type, entity,
+				                      refresh = refresh,
+				                      print_ = print_,
+				                      rotate = rotate)
 
-	tm = time.time()-tm
-
-	if print_:
-		print 'Thumbnails total time: %s sec' % round(time.time()-tm, 3)
+	#if print_:
+	print 'Thumbnails total time: %s sec' % round(time.time()-tm, 3)
 
 
 def __x(): pass
 def __CREATE_THUMBNAIL_ONLY(): pass
 
 
-def create_thumbnail_25(
-                        entity_type='',
+def create_thumbnail_25(entity_type='',
                         entity=None,
                         entity_id=None,
                         source='',
@@ -900,4 +904,4 @@ def thumbnail_action(widget, entity_type, entity=None, source='', **kwargs):
 			raise err
 
 if __name__=='__main__':
-	VersionThumbStrip('Version', 39261, refresh=True)
+	CREATE_THUMB_STRIP_25('Version', 38857, refresh=True)
