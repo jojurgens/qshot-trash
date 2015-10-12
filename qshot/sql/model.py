@@ -1196,6 +1196,23 @@ class Take(_b.EntityBase, DeclarativeBase,
 		xml           = DEFERRED(sq.Column(sq.String(32)))
 		audio_offset_dragon = DEFERRED(sq.Column(sq.Integer))
 
+	@sq.orm.validates('main')
+	def _validate_main(self, key, value):
+		if hasattr(self, 'NO_VALIDATION'):
+			return value
+		parent_shot = self.shots[0]
+		for take in parent_shot.takes:
+			if take is not self:
+				take.NO_VALIDATION = True
+				take.main = False
+				del(take.NO_VALIDATION)
+				for version in take.versions:
+					version.master = False
+			else:
+				for version in self.versions:
+					version.master = True
+		return value
+
 ##	@property
 ##	def overrides(self):
 ##		return self._overrides and self._overrides.split(',') or []
@@ -1655,14 +1672,14 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
 	data        = sq.Column(sq.PickleType, info={'no_events': True})
 
-	@sq.orm.validates('type')
+	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
 		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same object as qshot.lib.qpath.qpath.Path)
 		try:
-			from qshot.lib.qpath.qpath import fakk
-			return fakk(data)
+			from qshot.lib.qpath.qpath import path2str
+			return path2str(value)
 		except:
-			return data
+			return value
 ##	if INCLUDE_DEPRECATED:
 ##		description = sq.Column(sq.Unicode(2048))
 
