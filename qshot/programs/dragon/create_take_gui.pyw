@@ -395,20 +395,17 @@ class CreateTakeGui(window2.MainWindow):
 		self.__debug('')
 		# todo: also check audio
 		if not xsheet_path.exists():
-			message = message =(
+			message =(
 				"Could not find any X-Sheet take in the expected location:\n%s"
-				"\n\nIf you create the take, you'll have to create any required\n"
+				"\n\nIf you create the take, you'll have to create any required "
 				"X-Sheet data in the actual animation take."
 				"\n\nAre you sure you want to continue?") % xsheet_path
 
-			message = AngryBobby(self, message = message,
-						         buttons = [' Create take anyway '],
-						         showOk = False,
-						         #showYes = True,
-						         showCancel = True)
-			message.exec_()
-
-			if not message.resultText == ' Create take anyway ':
+			ask = QtGui.QMessageBox.question(self, 'Missing Xsheet',
+						                     message,
+						                     QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+						                     QtGui.QMessageBox.Yes)
+			if ask == QtGui.QMessageBox.No:
 				return False
 		return True
 
