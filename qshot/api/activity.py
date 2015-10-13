@@ -1,6 +1,7 @@
 import qshot.sql.events
 import datetime as dt
 import qshot
+from qshot import sdict
 ACTIONS = {
     'project_gallery-add': [
         'project_gallery', 'Project Gallery - Add items',
@@ -38,88 +39,51 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	print '.'*80
 
 
-def _shot_versions_entries(projectname, events=False):
-	qshot.sql.events .NO_EVENTS2 = True
+def version_created(projectname, events=False):
+	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
+	qshot.sql.events .NO_EVENTS2 = not events
 	from qshot.sql.model import Shot, Activity
-	from qshot.sql.helpers import execute
-	shots = Shot.find(Shot.projectname==projectname,
-	                  #Shot.seqname=='q007.0',
-	                  joinedload = ['versions'])
-	activities = execute('SELECT code from activity '
-	                     'WHERE projectname="%s"'%projectname)
-	activities = [x['code'] for x in activities]
+	from qshot.api.db import execute
+	#shots = Shot.find(Shot.projectname==projectname,
+	#                  joinedload = ['versions'])
+	versions = execute('SELECT * FROM version WHERE projectname="%s"' % projectname)
+	activities = execute('SELECT version_id FROM activity '
+	                     'WHERE projectname="%s" AND name LIKE "Created Version%%"' % projectname)
+	activities = [x['version_id'] for x in activities]
 
-	for shot in shots:
-		for version in shot.versions:
-			code = 'Created Version %s/%s/%s' % (shot.projectname, version.code, version.id)
-			text = '{step} - {length} frames, Newest frame: {newest_str}'
-			data = version.extract(extract_thumbnails=False)
-			for k in ('project','shot','ID'):
-				data.pop(k, None)
+	for version in versions:
+		version = sdict(**version)
+		if version.id in activities:
+			continue
 
-			day ='%i' % int(version.newest.strftime('%d'))
-			data['newest_str'] = version.newest.strftime('%d')
-			data['newest_str'] = version.newest.strftime('%B ')+day+version.newest.strftime(', %Y')
+		code = 'Created Version %s/%s (%s)' % (version.projectname, version.code, version.id)
+		text = '{step} - {length} frames, Newest frame: {newest_str}'
+		data = version.__dict__
+		for k in ('project','shot','ID'):
+			data.pop(k, None)
 
-			if code not in activities:
-				activity = 	Activity(code,
-					                name = 'Created Version',
-				                    entity_type = 'Version',
-					                entity_code = version.code,
-					                entity_id   = version.id,
-					                project_id  = shot.project_id,
-					                projectname = shot.projectname,
-					                shotname    = shot.code,
-					                shot_id     = shot.id,
-					                version_code= version.code,
-					                version_id  = version.id,
-					                text        = text,
-				                    data        = data)
-				activity.created_by_str = version.created_by_str
-				activity.created_at = version.created_at
-				activity.add_to_session()
-				version.extract()
+		day ='%i' % int(version.newest.strftime('%d'))
+		data['newest_str'] = version.newest.strftime('%d')
+		data['newest_str'] = version.newest.strftime('%B ')+day+version.newest.strftime(', %Y')
 
-		code = 'Created Shot %s/%s/%s' % (shot.projectname, shot.code, shot.id)
 		if code not in activities:
-			data = {}
-			for k, v in shot.extract(extract_thumbnails=False).items():
-				if k in ['_thumbnail',
-				         'audio',
-				         'audio_offset',
-				         'created_at',
-				         'created_by_id',
-				         'created_by_str',
-				         'cut_duration',
-				         'cut_in',
-				         'cut_order',
-				         'cut_out',
-				         'edit_in',
-				         'edit_out',
-				         'id',
-				         'path_root',
-				         'project_id',
-				         'seconds',
-				         'sequence_id',
-				         'status',
-				         'title']:
-					data[k] = v
-
 			activity = 	Activity(code,
-		                        name = 'Created Shot',
-			                    entity_type = 'Shot',
-			                    entity_code = shot.code,
-			                    entity_id   = shot.id,
-		                        project_id  = shot.project_id,
-		                        projectname = shot.projectname,
-		                        shotname    = shot.code,
-		                        shot_id     = shot.id,
-		                        text = ('Length: {cut_duration} - '
-			                            'Cut: {cut_in}-{cut_out} - '
-			                            'Edit: {edit_in}-{edit_out}'),
-			                    data = data)
-			activity.created_by_str = shot.created_by_str
-			activity.created_at = shot.created_at
+		                        name = 'Created Version (%s)' % version.step,
+		                        _thumbnail  = version._thumbnail,
+		                        entity_type = 'Version',
+		                        entity_code = version.code,
+		                        entity_id   = version.id,
+		                        project_id  = version.project_id,
+		                        projectname = version.projectname,
+		                        shotname    = version.shotname,
+		                        shot_id     = version.shot_id,
+		                        version_code= version.code,
+		                        version_id  = version.id,
+		                        text        = text,
+		                        data        = data)
+
+			activity.created_by_str = version.created_by_str
+			activity.created_at = version.created_at
 			activity.add_to_session()
 
 	activity.commit()
@@ -129,7 +93,6 @@ def _shot_versions_entries(projectname, events=False):
 def shot_created(projectname, events=False):
 	qshot.sql.events .NO_EVENTS2 = True
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Shot'
-	from qshot import sdict
 	from qshot.sql.model import Shot, Activity
 	from qshot.sql.helpers import execute
 
@@ -141,7 +104,8 @@ def shot_created(projectname, events=False):
 	                  "AND event_type='create' AND projectname='hakkebakke'"))
 	events = dict((x['entity_id'],x) for x in events)
 
-	activities = execute("SELECT code,id,shot_id from activity WHERE projectname='hakkebakke' and name='Created Shot'")
+	activities = execute("SELECT code,id,shot_id from activity "
+	                     "WHERE projectname='hakkebakke' and name='Created Shot'")
 	activities = [x['shot_id'] for x in activities]
 
 	# get the OLDEST version for each shot, to use for thumbnail
@@ -193,6 +157,55 @@ def shot_created(projectname, events=False):
 	qshot.sql.events .NO_EVENTS2 = False
 
 
+def shot_renamed(projectname, events=False):
+	qshot.sql.events .NO_EVENTS2 = True
+	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Shot'
+	from qshot.sql.model import Shot, Activity
+	from qshot.sql.helpers import execute
+
+	events = execute("SELECT id,old_value,new_value,entity_id,user,created_at "
+	                 "FROM EventLog WHERE entity_type='Shot' AND attribute_name='code' "
+	                 "AND old_value IS NOT NULL AND projectname='%s'" % projectname)
+	shot_ids = ','.join(map(str, [x['entity_id'] for x in events]))
+
+	shots = execute("SELECT * FROM Shot WHERE id IN (%s)" % shot_ids)
+	shots = map(sdict, shots)
+	shots = dict((x.id, x) for x in shots)
+
+	activities = execute("SELECT text from activity WHERE projectname='%s' and name='Renamed Shot'")
+	activities = [x['text'] for x in activities]
+
+	new_records = []
+	for event in events:
+		text = 'From %s to %s' % (event['old_value'], event['new_value'])
+		if text in activities:
+			continue
+		shot = shots.get(event['entity_id'])
+		if not shot:
+			# retired?
+			continue
+
+		code = 'Renamed Shot %s/%s (%s)' % (shot.projectname, shot.code, shot.id)
+
+		if code not in activities:
+			activity = 	Activity(code,
+			                     name = 'Renamed Shot',
+			                     event_id = event['id'],
+			                     text = text)
+			data = _add_shot_data(activity, shot)
+
+			activity.created_by_str = event['user']
+			activity.created_at = event['created_at']
+
+			activity.add_to_session()
+			new_records.append(activity)
+
+	for ac in new_records:
+		print ac.code
+	Activity.commit()
+	qshot.sql.events .NO_EVENTS2 = False
+
+
 
 def _add_shot_data(activity, shot):
 	activity.entity_type = 'Shot'
@@ -213,6 +226,8 @@ def _add_shot_data(activity, shot):
 	return data
 
 if __name__=='__main__':
+	shot_renamed('hakkebakke')
+	version_created('hakkebakke')
 	shot_created('hakkebakke')
 
 

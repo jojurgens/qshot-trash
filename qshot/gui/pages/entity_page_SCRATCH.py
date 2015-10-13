@@ -130,10 +130,10 @@ class DragonTab(QtGui.QWidget):
 		lab.setStyleSheet('font-size:14px;font-weight:bold')
 		lay.addWidget(lab)
 		lay.addWidget(self.textEdit)
-		if addTabCallback:
-			butt = QtGui.QPushButton('Duplicate tab')
-			butt.clicked.connect(addTabCallback)
-			lay.addWidget(butt)
+##		if addTabCallback:
+##			butt = QtGui.QPushButton('Duplicate tab')
+##			butt.clicked.connect(addTabCallback)
+##			lay.addWidget(butt)
 
 ##	def parentPageSelectionChanged(self, view, rows):
 ##		#import qshot.gui.pages.entity_page_SCRATCH as bab
@@ -212,10 +212,10 @@ class HistoryTab(QtGui.QWidget):
 		lab.setStyleSheet('font-size:14px;font-weight:bold')
 		lay.addWidget(lab)
 		lay.addWidget(self.textEdit)
-		if addTabCallback:
-			butt = QtGui.QPushButton('Duplicate tab')
-			butt.clicked.connect(addTabCallback)
-			lay.addWidget(butt)
+##		if addTabCallback:
+##			butt = QtGui.QPushButton('Duplicate tab')
+##			butt.clicked.connect(addTabCallback)
+##			lay.addWidget(butt)
 
 ##	def parentPageSelectionChanged(self, view, rows):
 ##		#import qshot.gui.pages.entity_page_SCRATCH as bab
@@ -260,15 +260,22 @@ class HistoryTab(QtGui.QWidget):
 		from qshot import Path
 		import datetime
 		for x in result:
+			if x['name'] == 'Created Version (shoot)':
+				continue
 			thumbnail = ''
 			if x['_thumbnail']:
 				thumbnail = eval(x['_thumbnail'])
 				x['thumbnail'] = '<img src="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
 			else:
 				if x['name'] == 'Exported audio':
-					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/audio-file.png" width=45 height=45>'
+					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/audio-file.png" width=35 height=35>'
 				elif x['name'] == 'Created Xsheet':
-					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/spreadsheet.png" width=45 height=45>'
+					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/spreadsheet.png" width=35 height=35>'
+				elif x['name'] == 'Renamed Shot':
+					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/rename.png" width=35 height=35>'
+				elif x['name'].startswith('Created Take:'):
+					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/camera.png" width=35 height=35>'
+
 				else:
 					x['thumbnail'] = ''
 
