@@ -346,6 +346,14 @@ class QshotWindow(qtwindow.MainWindow):
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
 
+		try:
+			if not self.config_global.get('weddingWindow'):
+				dlg = misc.ShowOnceDialog(self)
+				dlg.show()
+				self.config_global['weddingWindow'] = True
+		except:
+			pass
+
 	def restart(self):
 		misc.restart_command(self)
 

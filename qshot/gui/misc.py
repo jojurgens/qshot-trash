@@ -1124,7 +1124,20 @@ class HelpPage(QtGui.QWidget):
 		pass
 	hotkey_pressed = _swallow
 
-
+class ShowOnceDialog(QtGui.QDialog):
+	def __init__(self, parent):
+		super(ShowOnceDialog, self).__init__(parent)
+		self.setWindowTitle('CONGRATULATIONS!')
+		lay = QtGui.QVBoxLayout()
+		self.setLayout(lay)
+		but = QtGui.QLabel()
+		but.setFixedSize(537,635)
+		but.setPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\carl-ronja.jpg"))
+		lab = QtGui.QLabel('Congratulations to Carl, who is getting married on Saturday.\n'
+		                   'A big hug from your friend Qshot.')
+		lab.setStyleSheet('font-size:12px')
+		lay.addWidget(lab)
+		lay.addWidget(but)
 
 class FontSizeMenu(QtGui.QMenu):
 	signal_setFontSize = QtCore.Signal(str)

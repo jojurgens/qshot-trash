@@ -5,7 +5,7 @@ import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = False#os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
@@ -337,6 +337,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		elif '/qshot/' not in __file__:
 ##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
 
+
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)
@@ -347,6 +348,17 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 		self.horizontalLayout_3.insertWidget(1, bugButton)
+
+		carlButton = QtGui.QPushButton()
+		carlButton.setIcon(qicons.icons.heart.getQIcon())
+		carlButton.setFlat(True)
+		carlButton.resize(30, 36)
+		carlButton.setStyleSheet('color:rgb(100,100,100)')
+		def showKLJHKLJH(*x):
+			dlg = misc.ShowOnceDialog(self._parent)
+			dlg.show()
+		carlButton.clicked.connect(showKLJHKLJH)
+		self.horizontalLayout_3.insertWidget(1, carlButton)
 
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())

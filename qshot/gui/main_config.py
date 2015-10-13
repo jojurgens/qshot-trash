@@ -189,7 +189,6 @@ class Config(DictMixin):
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
 
-
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
