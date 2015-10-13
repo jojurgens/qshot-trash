@@ -201,11 +201,11 @@ class HistoryTab(QtGui.QWidget):
 	def __init__(self, parent, addTabCallback):
 		super(HistoryTab, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
-
-		self.textEdit = QtGui.QTextEdit(self)
-		self.textEdit.setAcceptRichText(True)
+		from qshot.qt import QtWebKit
+		self.textEdit = QtWebKit.QWebView(self)
+		#self.textEdit.setAcceptRichText(True)
 		#self.textEdit.setStyleSheet('font: 9pt "courier";')
-		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
+		#self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
 
 		lab = QtGui.QLabel('History')
@@ -231,22 +231,47 @@ class HistoryTab(QtGui.QWidget):
 			return
 		import qshot.api.db as db
 		shot_ids = [x.sourcedata['id'] for x in rows]
-		query = (('SELECT name, entity_code, text, created_by_str, created_at, data, shotname '
+		query = (('SELECT _thumbnail, name, entity_code, text, created_by_str, created_at, data, shotname '
 		         'FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
 		         % ','.join(map(str, shot_ids)))
 		result = db.execute(query)
 		#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
+
 		entry_html = """
 		    <font color=#B3CFFF><b>{name}</b></font><br>
-		    <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-		    {text}
+		    <table style="color:rgb(230,230,230); font-family:arial; font-size:11px">
+		        <tr> <td valign=top>
+		           {thumbnail}
+		        </td><td>
+		           <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+		           {text}
+		        </td></tr></table>
+
 		    <hr style="color:grey">
 		    <br>"""
+##		if 'qshot-dev' in __file__:
+##			entry_html = entry_html.replace('<hr style="color:grey">',
+##			                                ('<br><font color=grey>{created_at}/{id}</font><br><br>'))
+		if 'qshot-dev' in __file__:
+			entry_html = entry_html.replace('<hr style="color:grey">',
+			                                (''))
 		html = []
 		import cPickle
 		from qshot import Path
 		import datetime
 		for x in result:
+			thumbnail = ''
+			if x['_thumbnail']:
+				thumbnail = eval(x['_thumbnail'])
+				x['thumbnail'] = '<img src="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+			else:
+				if x['name'] == 'Exported audio':
+					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/audio-file.png" width=45 height=45>'
+				elif x['name'] == 'Created Xsheet':
+					x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/spreadsheet.png" width=45 height=45>'
+				else:
+					x['thumbnail'] = ''
+
 			if x['entity_code']:
 				x['shotname---entity_name'] = x['entity_code']
 			else:
@@ -266,7 +291,8 @@ class HistoryTab(QtGui.QWidget):
 
 			html.append(entry_html.format(**x))
 
-		self.textEdit.setText('\n'.join(html))
+		header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
+		self.textEdit.setHtml(header + '\n'.join(html))
 
 	def clear(self):
 		self.textEdit.setText('')
