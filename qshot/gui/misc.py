@@ -824,43 +824,7 @@ def test_database_connection(parent):
 ##		win.buttonClicked.connect(lambda *x: sys.exit(0))
 
 
-def show_database_error(parent, what, err, message=''):
-	_LOG('show_database_error')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	try:
-		from qshot.lib.error_handling import stacktrace
-		trace = stacktrace(err)
-		print '\n'.join(trace)
-	except:
-		trace = []
-	import qshot.qt.window as qtwin
-
-	if what=='commit':
-		message = message or ('A database error has ocurred, or Qshot lost '
-		                      'connection to the database If you were editing '
-		                      'data, this has probably not been saved.')
-		#ok,yes,cancel,restart = False,True,True,True
-	if what=='connection':
-		message = ('Could not connect to the database. This may be caused by a '
-		           'network error, or because the database is being restarted. \n\n'
-		           'Please wait a little, then try again - you probably don\'t '
-		           'need to restart Qshot. \n\n'
-		           'If the problem continues  for more than 5 minutes - even '
-		           'after restarting Qshot -  please alert Jo and Alexander')
-	win = qtwin.MessageDialog(parent,
-	                          title='Database Error',
-	                          message = message,
-	                          #message2 = ['','Do you want to restart Qshot'][what=='c
-	                          text = 'Original error message:\n' + '\n'.join(trace),
-	                          exitOnClose = what=='connection')
-	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			restart(parent)
-	win.buttonClicked.connect(onButtonClicked)
-
-def show_database_error(parent, what, err, message=''):
+def show_database_error(parent, what, err, message='', raise_exception=True):
 	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -889,16 +853,13 @@ def show_database_error(parent, what, err, message=''):
 	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
 	                          offerRestart = True)
-
-##	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
-##	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)
-##	label.setOpenExternalLinks(True)
-##	win.gui.verticalLayout.addWidget(label)
-##	win.show()
-##	def onButtonClicked(what):
-##		if what=='OK':
-##			restart(parent)
-##	win.buttonClicked.connect(onButtonClicked)
+	win.show()
+	def onButtonClicked(what):
+		if what=='OK':
+			restart(parent)
+	win.buttonClicked.connect(onButtonClicked)
+	if raise_exception:
+		raise type(err), err, sys.exc_info()[2]
 
 
 if __name__=='__main__':

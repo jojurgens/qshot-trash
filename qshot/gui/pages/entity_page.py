@@ -1010,7 +1010,6 @@ class EntityPage(object):
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				reload(qshot.gui.thumbnail.thumbnail)
 				try:
 					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
 				except Exception as err:
@@ -1107,6 +1106,8 @@ class EntityPage(object):
 			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
+		# ----------------------------------------------------------------------
+		# Do initial load (if needed)
 		initial_load_ok = True
 		if kwargs.get('cancel_initial_load'):
 			initial_load_ok = False
@@ -1134,6 +1135,7 @@ class EntityPage(object):
 
 		self.SAVE_PREFERENCES_AND_MAYBE_CRASH()
 		self._initialLoadDone = True
+		# ----------------------------------------------------------------------
 
 
 	def SAVE_PREFERENCES_AND_MAYBE_CRASH(self):
@@ -1142,8 +1144,6 @@ class EntityPage(object):
 		Let's see how it goes."""
 		if CONFIG.CRASH_BANG_BOOM:
 			self.widget.signal_command.emit('page_selected', {})
-
-
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')
@@ -1400,11 +1400,8 @@ class EntityPage(object):
 
 	def cmd_refresh_thumbnails(self, fit=None):
 		entities = self.get_selected_entities()
-##		if CONFIG.THUMBNAIL_CLEANUP:
-		import qshot.api.thumbnail2 as api_thumbnail2
-		print 'RELOAD api_thumbnail2'
-		reload(api_thumbnail2)
-		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
+		import qshot.thumbnail.thumbnail_25 as thumbnail_25
+		thumbnail_25.refresh_thumbnails(self.page_type, entities, fit)
 		self.reloadGrid('cmd_refresh_thumbnails')
 
 

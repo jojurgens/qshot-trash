@@ -358,7 +358,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	    xml          = Path(takedir, 'take.xml')
 	))
 	x['name'] = x['code'][14:].lower()
-
+	
 	if 'xsheet' in basedir:
 		x.update(dict(
 		    seqname  = basedir.name[7:13].replace('-','.'),

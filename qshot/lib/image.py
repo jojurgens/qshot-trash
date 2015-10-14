@@ -2,7 +2,6 @@
 # -*- coding: utf-8-*-
 
 import os, subprocess
-
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):
@@ -76,7 +75,7 @@ def identify(img, errors='strict'):
 	tm = time.time()
 	process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 	result = process.communicate()#[0]
-	print 'identify.exe', round(time.time()-tm, 3), cmd
+	print time.time()-tm, cmd
 	if result[1]:
 		if errors=='strict':
 			raise OSError(result[1])

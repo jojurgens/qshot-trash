@@ -384,6 +384,7 @@ def execute(statement,
             print_timing = False,
             caller = '',
             commit = None,
+            _kdowbfpo2bfol = False,
             close = None, **inject):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
@@ -409,8 +410,9 @@ def execute(statement,
 	else:
 		operation = statement[:30].lower().strip().split(' ')[0]
 
-	if operation not in ('select','update','insert'):
-		raise Exception('whatcha doin')
+	if operation not in ('select','update','insert')\
+	   and not (operation == 'delete' and _kdowbfpo2bfol):
+		raise Exception('security through stupidity')
 
 	cursor = connection.cursor()
 	cursor.execute("SET NAMES 'utf8'")

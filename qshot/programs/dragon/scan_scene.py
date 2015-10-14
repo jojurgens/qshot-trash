@@ -115,7 +115,7 @@ def scan_takedir(takedata,
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
+			files_fullres = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
 	if TAKE.length_real and not files_fullres: # 2.3.7
 		# probably local shooting folder offline
@@ -514,6 +514,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            versions_on_disk = versions_on_disk,
 	            name = TAKE.code+'_'+step,
 	            code = TAKE.code+'_'+step,
+	            master = TAKE.main,
 	            layer = TAKE.layer,
 	            step = step,
 	            db_versions = TAKE.versions,
@@ -601,6 +602,22 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 import qshot.loggers as loggers
 logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
+
+##if __name__=='__main__':
+##	TAKEDATA = {'NEW': True,
+##	            'code': u'q008.0_s003.0_anim1_t4',
+##	            'id': 4354,
+##	            'local_shoot': True,
+##	            'layer': u'anim1',
+##	            'takenum': 4,
+##	            'project_id': 958,
+##	            'projectname': u'hakkebakke',
+##	            'retired': False,
+##	            'rotate': None,
+##	            'seqname': u'q008.0',
+##	            'sequence_id': 2604,
+##	            'shotname': u'q008.0_s003.0'}
+##	scan_takedir(TAKEDATA)
 
 # cleanup_shot solan2 cleanup_shot q002.0_s014.0
 if __name__=='__main__':

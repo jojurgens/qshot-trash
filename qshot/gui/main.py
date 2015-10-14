@@ -942,10 +942,10 @@ class PageLoader(object):
 		except:
 			pass
 		page = self.w.pages.setPageXXX(project, pageType, caller=caller, **kwargs)
-
+##
 		if addToHistory:
 			self._addToHistory(pageType, project)
-
+##		print 'FAIL'#, repr(err)
 		try:
 			window = page.sub_tabs._window
 			if window.showHideHack:
@@ -953,16 +953,16 @@ class PageLoader(object):
 		except:
 			pass
 		return page
-
-
+##		                              extra_data=environment)
+##
 	def _addToHistory(self, pageType, project):
 		# this may have some issues with double entries, but i dont remember how it works
 		#if pages.history_current != -1:
 ##		self.history = self.history[:self.history_current+1]
-##		#self.history_current = -1
+##		sys.excepthook = shitfuck
 ##		if not self.history or self.history[-1] != (pageType, project):
 ##			self.history.append((pageType, project))
-
+##
 		if self.history_current != -1:
 			self.history = self.history[:self.history_current+1]
 			self.history_current = -1
@@ -981,9 +981,9 @@ class PageLoader(object):
 		self.__debug('history_go')
 		if (self.history_current, where) == (-1, 1):
 			return
-		#try:
+##	try:
 		page, project = self.history[self.history_current + where]
-		#except:
+##	except:
 		#	return
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
 		self.setPage(page, project, addToHistory=False)
@@ -1005,7 +1005,6 @@ class PageLoader(object):
 		page = self.w.pages[page_type].get(projectname)
 		if page:
 			page.reloadGrid('setDirtyPage', busyCursor=False)
-
 
 	def _setInitialPage(self):
 		# add the initial page

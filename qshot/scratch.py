@@ -104,6 +104,34 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		                  1100,1200,1300,1400,1500,1600,1700,1800,1900):
 		print THUMBS
 	return dest
+def rotate_shots(shots):
+	import qshot.api._base as api
+	import qshot.api.thumbnail2 as api_thumbnail2
+	reload(api_thumbnail2)
+	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
+
+	versions = []
+	rotate = 180
+	if shots[0].rotate not in (0, None):
+		rotate = 0
+	for s in shots:
+		s.rotate = rotate
+		for t in s.takes:
+			t.rotate = rotate
+			for v in t.versions:
+				if v.step in ('shoot', 'resize'):
+					v.rotate = rotate
+					versions.append(v)
+					try:
+						from qshot import Path
+						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
+						for f in thumbfiles:
+							f.remove(errors='warn')
+					except:
+						pass
+	import qshot.thumbnail.thumbnail_25 as thumbnail_25
+	thumbnail_25.refresh_thumbnails('Version', versions, rotate=rotate)
+	shots[0].commit()
 
 
 def show_multi_edit_gui(parent_menu):

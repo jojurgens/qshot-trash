@@ -23,12 +23,12 @@ def _error_message(widget, title, message):
 def save_note_thumbnail_th25(note_id, self, path):
 	LOG('')
 	if CHECK_TRACE:
-		# make sure we know every fuction that call this one
+		# make sure we know every function that call this one
 		stack = ' '.join([x[2] for x in traceback.extract_stack()])
 		if not any([x in stack for x in('DATA_save_dropped_attachment',
 		                                'save_annotated_image')]):
 			_traceback()
-			print 'Received call from unknown function'
+			raise Exception('Received call from unknown function')
 
 
 	thumb = thm.create_thumbnail_th25(None, 'Note', note_id, path,
