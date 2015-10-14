@@ -3,8 +3,7 @@ import sys as _sys
 
 QT_VERSION = 'PyQt4'
 if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'PySide for Python 2.6 is not supported'
-	QT_VERSION = 'PyQt4'
+	print 'WARNING: PySide for Python 2.6 is not reccomended'
 
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
