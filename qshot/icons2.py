@@ -49,7 +49,7 @@ class Icon(Path):
 
 	@property
 	def url(self):
-		return 'file:///'+self.str
+		return 'file:///'+self.fslash.str
 
 	@property
 	def QUrl(self):
