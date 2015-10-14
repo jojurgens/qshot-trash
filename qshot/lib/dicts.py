@@ -99,11 +99,11 @@ class BasicDict(object):
 			return self.__dict__.pop(key)
 		return self.__dict__.pop(key, default)
 
-	def get(self, key, default=_NoneTypeHack):
+	def get(self, key, default=__marker):
 		try:
 			return self[key]
 		except KeyError:
-			if default is not _NoneTypeHack:
+			if default is not self.__marker:
 				return default
 		raise KeyError(key)
 

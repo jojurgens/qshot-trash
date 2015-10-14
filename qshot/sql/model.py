@@ -235,8 +235,8 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 props and sets.
 
 We consider matte paintings, background plates and so on as elements,
-rather than assets. We do not have any definition or tracking of sub asset
-components, such as individdual Maya files and textures.
+rather than assets. We do not have any definition or tracking of sub-asset
+components, such as textures and shaders.
 
 All new assets must be initialized with a :class:`~qshot.sql.model.Project`
 link and a name (code). The name should preferably not have any spaces and
@@ -245,7 +245,7 @@ none-standard characters, but this is not an absolute requirement.
 Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.
 
 The `type` property is used to distinguish between different asset types -
-such as *char, prop,set, vehicle* and *setdress*.
+such as *char, prop, set, vehicle* and *setdress*.
 """
 
 	__tablename__ =  cap('Asset')
@@ -269,15 +269,9 @@ such as *char, prop,set, vehicle* and *setdress*.
 	status      = sq.Column(sq.String(16), nullable=True,
 		                    doc = ('Takes a standard list of ``status``es '
 		                           '(in Progress, To Approval, etc). Not in use in gui'))
-	#tag_str     = sq.Column(sq.Unicode(512), nullable=True)
-##	int_ext     = sq.Column(sq.Unicode(16), nullable=True,
-##	                        doc = "Used on sets to denote if it's an interior or exterior set")
+
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 
-	#sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
-
-
-	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	path_root      = sq.Column(sq.Unicode(256), nullable=True,
 		                       doc = 'The path to the main asset folder') # defer
 	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
@@ -297,6 +291,10 @@ such as *char, prop,set, vehicle* and *setdress*.
 ##		_x_sub_assets            = DEFERRED(sq.Column(sq.String(256), nullable=True))
 ##		_x_path_master           = DEFERRED(sq.Column(sq.String(256), nullable=True))
 		set_reuse                = DEFERRED(sq.Column(sq.Boolean, default=False))
+##	sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
+##	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+##	int_ext     = sq.Column(sq.Unicode(16), nullable=True,
+##	                        doc = "Used on sets to denote if it's an interior or exterior set")
 
 	def ppaths(self):
 		from qshot import Path
