@@ -244,7 +244,7 @@ class ProjectCache(object):
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
 			         % ', '.join(cls._columns))
-			result = db.execute(query, print_timing=_PRINT_QUERY_TIMING,
+			result = db.execute(query, 
 			                    caller='project.CachedQueries.get_active_projects',
 			                    entity_type='Project',
 			                    fittesmerter=True)
@@ -291,7 +291,6 @@ class ProjectCache(object):
 			ORDER BY name'''% ', '.join(self._columns)
 			self.__class__._more_projects_hack =\
 			    db.execute(query,
-			                print_timing=_PRINT_QUERY_TIMING,
 			                caller='project.CachedQueries.get_more_projects_hack',
 			                entity_type='Project',
 			                fittesmerter=True)

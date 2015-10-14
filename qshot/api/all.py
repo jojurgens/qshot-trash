@@ -13,7 +13,7 @@ import qshot.api.asset as asset
 import qshot.api.cache as cache
 import qshot.api.config as config
 import qshot.api.db as db
-import qshot.api.find as find
+import qshot.api.find as api_find
 import qshot.api.gallery as gallery
 import qshot.api.movie as movie
 import qshot.api.note as note

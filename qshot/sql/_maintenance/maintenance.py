@@ -921,15 +921,16 @@ def solan_set_master():
 	return
 
 # version_set_shotseqname
-##def version_set_shotseqname(projectname):
-##	shots = m.Shot.find(joinedload=['versions'])
-##	for s in shots:
-##		for v in s.versions:
-##			print "UPDATE Version set seqname='%s', shotname='%s' where id=%i;" % (s.seqname, s.code, v.id)
-##			v.shotname = s.code
-##			v.seqname = s.seqname
-##	m.Shot.commit()
-##
+def version_set_shotseqname(projectname):
+	shots = m.Shot.find(joinedload=['versions'])
+	for s in shots:
+		for v in s.versions:
+			if s.seqname != v.seqname or s.code!=v.shotname:
+				print "UPDATE Version set seqname='%s', shotname='%s' where id=%i;" % (s.seqname, s.code, v.id)
+				v.shotname = s.code
+				v.seqname = s.seqname
+	m.Shot.commit()
+
 ##if __name__=='__main__':
 ##	version_set_shotseqname('hakkebakke')
 
