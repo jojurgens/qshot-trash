@@ -279,7 +279,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
-		for x in ('Vo','VoMu'):
+		for x in ('Vo','VoMu','Mu'):
 			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
 
 			result = export_shot_audio(overwrite=overwrite,
@@ -325,4 +325,4 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 
 if __name__=='__main__':
 	#qshot.attach_rollbar()
-	main('hakkebakke', 'q006.0', skip_existing=False, overwrite=True)
+	main('hakkebakke', 'q006.5', skip_existing=True, overwrite=False)

@@ -97,11 +97,18 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self)
+		self.gui.scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+		self.gui.scrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.setFixedWidth(880)
+
 		toolbar = self._buildToolbar()
 
 		dayLabels = DayLabelRow(self, self.config)
 		self.gui.verticalLayout.insertWidget(0, dayLabels)
+
+		self.commentBox = CommentBox(self)
+		self.gui.centralwidget.layout().insertWidget(0, self.commentBox)
+
 		sep = Separator()
 		#sep.setFrameShadow(Qg.QFrame.Plain)
 		self.gui.verticalLayout.insertWidget(1, sep)
@@ -130,6 +137,7 @@ class ScheduleBoard(Qg.QMainWindow):
 				for shotEntry in unitBox._boxes:
 					shotEntry.signal_add_shot.connect(self.addShot)
 					shotEntry.signal_remove_shot.connect(self.removeShot)
+					shotEntry.signal_move_shot.connect(self.moveShot)
 
 		self.boxes = {}
 		self.boxes_by_day = {}
@@ -203,16 +211,20 @@ class ScheduleBoard(Qg.QMainWindow):
 		layout.addWidget(self.gui.moveShotsButton)
 ##		layout.addItem(Qg.QSpacerItem(1, 2, Qg.QSizePolicy.Expanding,
 ##			                                  Qg.QSizePolicy.Minimum))
+
+
 		return 1
 
 
 	def setWeek(self, week):
 		tm = time.time()
 		qth.setValue(self.gui.weekCombo, week, True)
-		self.html[0] = '<h3>%s</h3>'%week
 		if isinstance(week, basestring) and 'Week' in week:
 			week = int(week.split(' ')[1])
+		self.setWindowTitle('Schedule Board - Week %i' % week)
+		self.html[0] = '<h3>%s</h3>'%week
 		self.currentWeek = week
+		self.commentBox.setWeek(week)
 		shots = chedule_weeks.get_shots_by_week()
 		self.setValues(shots[week])
 		for row in self.unit_horizontal_rows.values():
@@ -251,6 +263,21 @@ class ScheduleBoard(Qg.QMainWindow):
 		print 'removeShot', day, unit, shot
 		shot.sched_date = None
 		shot.sched_unit = None
+		shot.commit()
+		self.reload()
+
+	def moveShot(self, direction, unit_shots, shot):
+		print direction, unit_shots, shot
+		currentIndex = unit_shots.index(shot)
+		if direction == 'up':
+			unit_shots.insert(currentIndex-1, unit_shots.pop(currentIndex))
+		else:
+			unit_shots.insert(currentIndex+1, unit_shots.pop(currentIndex))
+		for i, s in enumerate(unit_shots):
+			strip_hours = dt.datetime.combine(s.sched_date.date(), dt.time())
+			s.sched_date = strip_hours + dt.timedelta(hours=i)
+		#print '\n'.join(['%s/%s' % (x.code, x.sched_date)
+		#                 for x in unit_shots])
 		shot.commit()
 		self.reload()
 
@@ -565,6 +592,7 @@ class UnitBox(Qg.QFrame):
 class ShotBox(QWidget):
 	signal_add_shot = Qc.Signal(str, int, dict)
 	signal_remove_shot = Qc.Signal(str, int, object)
+	signal_move_shot = Qc.Signal(str, list, object)
 	signal_load_shot = Qc.Signal(str, int, dict)
 
 
@@ -617,8 +645,11 @@ class ShotBox(QWidget):
 	def _emit_remove_shot(self):
 		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
 
+	def _emit_move_shot(self, direction):
+		self.signal_move_shot.emit(direction, self.parent().shots, self.shot)
+
 	def isDraggable(self, event):
-		if Qg.QApplication.mouseButtons() == Qt.RightButton:
+		if not Qg.QApplication.mouseButtons() == Qt.LeftButton:
 			return False
 		if not self.shot:
 			return False
@@ -765,7 +796,13 @@ class ShotMenu1(Qg.QMenu):
 		#box = self.parent()
 		#action = qth.makeAction(self, u"Add shot",
 		#                        lambda *x: self.parent()._emit_add_shot())
-		action = qth.makeAction(self, u"Remove shot",
+		action = qth.makeAction(self, "Move Up",
+		                        lambda *x: self.parent()._emit_move_shot('up'),
+		                        qicons.arrow.thin_up_8)
+		action = qth.makeAction(self, "Move Down",
+		                        lambda *x: self.parent()._emit_move_shot('down'),
+		                        qicons.arrow.thin_down_8)
+		action = qth.makeAction(self, "Remove shot",
 		                        lambda *x: self.parent()._emit_remove_shot(),
 		                        qicons.actions.kill)
 ##		if 'qshot-dev' in __file__:
@@ -793,6 +830,77 @@ class ShotMenu2(Qg.QMenu):
 ##	if question==Qg.QMessageBox.Yes:
 ##		print 'YEAH'
 ##
+
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+class CommentBox(Qg.QWidget):
+	def __init__(self, parent):
+		super(CommentBox, self).__init__(parent)
+		self.week = None
+		lay1 = Qg.QHBoxLayout(self)
+		#lay2 = Qg.QHBoxLayout()
+		lay1.setContentsMargins(0,0,0,0)
+		#lay2.setContentsMargins(0,0,0,0)
+
+		self.textEdit = AutoResizingTextEdit(self)
+		self.textEdit.setStyleSheet('color:yellow')
+		self.textEdit.setTabChangesFocus(True)
+		self.textEdit.textChanged.connect(self.onTextChanged)
+
+		self.saveButton = Qg.QPushButton('Save')
+		self.cancelButton = Qg.QPushButton('Cancel')
+		self.saveButton.setStyleSheet('QPushButton {\n	padding: 4px;\n	font-weight: bold;\n    background: #4479BA;\n    color:  white;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }')
+		self.cancelButton.setStyleSheet('QPushButton {\n	padding: 4px;\n	font-weight: bold;\n    background: rgb(100,100,100);\n    color: #FFF;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::checked {\n    background: red;\n	color: white;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }')
+		self.saveButton.hide()
+		self.cancelButton.hide()
+		self.cancelButton.clicked.connect(self.cancelEditing)
+		self.saveButton.clicked.connect(self.save)
+
+		lay1.addWidget(self.textEdit)
+		#lay1.addLayout(lay2)
+		#lay2.addItem(Qg.QSpacerItem(1, 2, Qg.QSizePolicy.Expanding,
+		#                           Qg.QSizePolicy.Minimum))
+		lay1.addWidget(self.saveButton)
+		lay1.addWidget(self.cancelButton)
+
+	def setWeek(self, week):
+		self.week = week
+		self.saveButton.hide()
+		self.cancelButton.hide()
+		if week:
+			import qshot.api.db as db
+			entry = db.execute(("SELECT code, text FROM Activity "
+				                "WHERE code='hakkebakke_schedule_week_%i'") % week)
+			if entry:
+				qth.setValue2(self.textEdit, entry[0]['text'])
+				self.textEdit.updateGeometry()
+				return
+		qth.setValue2(self.textEdit, '')
+		self.textEdit.updateGeometry()
+
+	def onTextChanged(self, *x):
+		self.saveButton.show()
+		self.cancelButton.show()
+
+	def cancelEditing(self):
+		self.textEdit.setPlainText('')
+		self.saveButton.hide()
+		self.cancelButton.hide()
+
+	def save(self):
+		import qshot.sql.model as m
+		entry = m.Activity.find(
+		    m.Activity.code=='hakkebakke_schedule_week_%i' % self.week)
+		if entry:
+			entry = entry[0]
+		else:
+			entry = m.Activity(code='hakkebakke_schedule_week_%i' % self.week,
+			                   project_id=958)
+			entry.add_to_session()
+
+		entry.text = self.textEdit.toPlainText()
+		entry.commit()
+		self.saveButton.hide()
+		self.cancelButton.hide()
 
 
 

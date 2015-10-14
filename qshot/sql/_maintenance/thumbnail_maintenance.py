@@ -35,8 +35,6 @@ def create_missing_filmstrips(projectname):
 		            23309L, 27348L, 27400L, 27786L, 26730L, 26668L, 26666L, 24306L, 24339L, 24375L, 26924L]:
 			continue
 
-		if 'q200' in v.code:
-			continue
 		if v.length == 1:
 			continue
 		thumb = v.thumbnail
@@ -92,9 +90,7 @@ if __name__=='__main__':
 		if len(sys.argv)>1:
 			main(sys.argv[1])
 		else:
-			main('solan')
-			main('solan2')
-			main('knutsen')
+			main('odd')
 		#time.sleep(900)
 	print round(time.time()-tm, 3)
 

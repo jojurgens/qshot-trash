@@ -740,26 +740,29 @@ raises = assert_raises
 def __misc():pass
 
 
-def extract_sys_argv(lst, dct=None):
+def extract_sys_argv(args=None):
 	"""
 	Ugly hack to extract keyword arguments from commandline call. ::
 
 	  >> $ hello.py -arg1 val1 -arg2 val2
 	  {'arg1': 'val1', 'arg2': 'val2'}
 	"""
-	dct = dct or {}
-	if len(lst)>1:
+	args = args or sys.argv[1:]
+	dct = {}
+	if len(args)>1:
 		y = 0
-		for i in lst:
-			if y>len(lst)-1:
+		for i in args:
+			if y>len(args)-1:
 				break
-			key, value = lst[y], lst[y+1].strip()
+			key, value = args[y], args[y+1].strip()
 			if key.startswith('-'):
 				key = key[1:]
 			if value.startswith('"'):
 				value = value[1:-1]
 			if value[0] in ('{', '[', '('):
 				value = eval(value)
+			elif ',' in value:
+				value = [x.strip() for x in value.split(',') if x.strip()]
 			elif value == 'True':
 				value = True
 			elif value == 'False':

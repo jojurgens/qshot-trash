@@ -220,7 +220,7 @@ def create_take_db(arg1, seqname='', shotname='',
 ##		shoot_task[0].status = 'rdy'
 	return take
 
-
+"""
 #def _create_shoot_task(shot,
 
 #def _verify_audio_xsheet(
@@ -256,48 +256,7 @@ def _verify_audio(path, error_callback):
 		else:
 			raise OSError('Audio file not found')
 	return True
-
-
-##def __create_take(arg1=None, seqname='', shotname='', paths=None,
-##                layer='', takenum=1, exposure_num=1,
-##                fps = 24,
-##                frames = 24,
-##                head = 10,
-##                tail = 10,
-##                audio = '',
-##                audio_length = 0,
-##                overwrite = False,
-##                folder_icon = dconfig.DESKTOP_INI,
-##                **swallow):
-##	"""Eh... create a take?
-##
-##	:param bool overwrite:      Overwrite any existing *take.xml* file.
-##	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
-##	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
-##
-##	::
-##
-##	   create_take('my_movie', 'q001', 'q001_s001', 'anim', 1)
-##
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/Desktop.ini
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/take.xml
-##	"""
-##	# resolve here
-##	if isinstance(arg1, basestring):
-##		projectname = arg1
-##	else:
-##		projectname = arg1['projectname']
-##	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
-##		                                  layer, takenum)
-##	args = locals().copy()
-##
-##	create_scene_folder(paths['scene'])
-##	create_take_folder(paths=paths)
-##	write_take_xml(paths['take'], **args)
-##	return paths['take']
-
+"""
 
 def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""

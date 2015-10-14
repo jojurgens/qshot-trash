@@ -44,6 +44,8 @@ class showScheduleBoard(qshot.Command):
 
 	def shotBoxSelected(self, shots):
 		shot = shots[0]
+		if not shot:
+			return
 		page = self.parent.page()
 		if page.page_type == 'Shot' and page.projectname == 'hakkebakke'\
 			and shot['id'] in [x['id'] for x in page.ENTITY_LIST2]:

@@ -972,39 +972,5 @@ def main(*args, **kwargs):
 		                         **kwargs)
 	return gui
 
-##def _run_with_rollbar():
-##	qshot.ROLLBAR = True
-##	try:
-##		sys.path.append('c:/qvisten_pipeline/qshot/external/')
-##		environment = qshot.get_environment()
-##		version = qshot.__detailed_version__
-##		#if 'qshot-dev' in __file__:
-##		#	version += ' dev'
-##		version = '2.5_beta_2'
-##		import rollbar
-##		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
-##	except:
-##		rollbar = None
-##
-##	def shitfuck(exctype, value, traceback):
-##		print '-'*100
-##		print 'FAIL'#, repr(err)
-##		print exctype, value, traceback
-##		#for x in traceback:
-##		#	print x
-##		print '-'*100
-##		print rollbar.report_exc_info((exctype, value, traceback),
-##		                              extra_data=environment)
-##		print '-'*100
-##
-##	if rollbar:
-##		sys.excepthook = shitfuck
-##
-##	try:
-##		print 'roll', rollbar
-##		main(*sys.argv)
-##	except:
-##		pass
-
 if __name__=='__main__':
 	main(*sys.argv)
