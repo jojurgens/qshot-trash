@@ -4,7 +4,16 @@ import database_config as db
 import MySQLdb
 import MySQLdb.cursors
 import qshot
+import qshot._config.debugging as dbg
+PRINT_TIMING = dbg.print_sql_timing
+
 _UNITTEST_SQLITE_SESSION = None
+
+def PRINT(text, do_it=PRINT_TIMING):
+	if not isinstance(do_it, bool):
+		raise TypeError('do_it must be bool')
+	if do_it:
+		print(text)
 
 __all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
 
@@ -164,16 +173,16 @@ def execute_update(statements, close=True):
 	    'user': db.mysql_user,
 	    'passwd': db.mysql_password,
 	    'db': 'qshot3'}
-	print 'SQL START'
+	PRINT('SQL START')
 	connection = MySQLdb.connect(**kwargs)
 	cursor = connection.cursor()
 	tm = time.time()
 	for statement in statements:
 		result = cursor.execute(statement)
-	print 'EXECUTE SQL', round(time.time()-tm, 3)
+	PRINT('EXECUTE SQL', round(time.time()-tm, 3))
 	tm = time.time()
 	connection.commit()
-	print 'COMMIT', round(time.time()-tm, 3)
+	PRINT('COMMIT', round(time.time()-tm, 3))
 	connection.close()
 	return result
 
@@ -264,15 +273,16 @@ class ConnectionWrapper(object): # waste of time
 		# Lost connection to MySQL server
 
 		self._timing['execute total'] = round(time.time()-tm, 3)
-##		print '  :-',str(self._timing['cursor.fetchall']).rjust(10)
-##		print '  :-',str(self._timing['execute total']).rjust(10)
-##		print ' -: TOTAL EXECUTE', round(time.time()-tm, 3)
+		if PRINT_TIMING:
+			PRINT(('  :- '+str(self._timing['cursor.fetchall']).rjust(10)+\
+			       '\n  :- '+str(self._timing['execute total']).rjust(10)+\
+			       '\n -: TOTAL EXECUTE: %s' % round(time.time()-tm, 3)))
 
 		for k,v in kwargs.items():
 			for res in self.result:
 				res[k] = v
 
-		print 'db execute total:', self._timing['execute total']
+		PRINT('db execute total: %s' % self._timing['execute total'])
 		return self.result
 
 	def _execute_mysqldb(self, querystring):
@@ -383,6 +393,10 @@ def execute(statement,
 	 * INSERT: Last row id
 	 * UPDATE: Number of rows affected
 	 """
+	if print_query:
+		raise qshot.ArgumentError('print_query')
+	if print_timing:
+		raise qshot.ArgumentError('print_timing')
 	if _UNITTEST_SQLITE_SESSION:
 		return _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, statement)
 
@@ -461,7 +475,7 @@ if __name__=='__main__':
 		print'-'*80
 		tm = round(time.time()-tm, 3)
 		#versions.print_query()
-		print '* VERSIONS',tm,len(versions.raw)
+		print '* VERSIONS',tm,len(versions)
 		query = versions._querystring
 		#__print_timing(versions._timing)
 		print'-'*80
