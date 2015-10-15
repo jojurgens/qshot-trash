@@ -1473,6 +1473,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug('')
 		self.page_layout.search_lineedit_UGLY.setFocus()
 
+	def _debug_info(self):
+		self
+
 
 from qshot.qt.widgets.tearoffWidget import TearoffWidget
 
