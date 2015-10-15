@@ -151,17 +151,26 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	                                     round(time.time()-tm, 3)))
 
 	tm = time.time()
-	shots_by_step = {}
+	shots_w_versions = []
 	for step in steps:
-		shots_by_step[step] = [s.copy() for s in shots]
-		read.add_master_version_to_shot(shots_by_step[step],
+		_found = 0
+		_step_shots = [s.copy() for s in shots]
+		read.add_master_version_to_shot(_step_shots,
 		                                step,
 		                                inject=True)
-	PRINT('Fetched versions: %s sec' % (round(time.time()-tm, 3)))
-	shots = []
-	for x in shots_by_step.values():
-		shots.extend(x)
-	return shots
+		
+		for s in _step_shots:
+			if s.version_latest:
+				shots_w_versions.append(s)
+				_found += 1
+	
+		PRINT('Found %i %s versions: %s sec' % (_found, step, 
+		                                        round(time.time()-tm, 3)))
+
+	for s in shots_w_versions:
+		if not s.version_latest:
+			s
+	return shots_w_versions
 
 def export_quicktime(entity_type,
                      entities,
