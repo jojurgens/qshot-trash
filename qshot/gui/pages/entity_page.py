@@ -479,6 +479,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def isMainTab(self):
 		return not hasattr(self, 'PARENT_DETAILS_PAGE')
 
+	def isSubTab(self):
+		return hasattr(self, 'HACKSHIT_EntityTab')
+
+	def subTabParent(self):
+		if not self.isSubTab():
+			return
+		return self.HACKSHIT_EntityTabWidget_Page
+
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
@@ -886,7 +894,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _on_grid_selection_changed_DATA(self, view, rows):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible()\
-		  and self.page_type!='Project': # Project form has same name as newer Shot Details 
+		  and self.page_type!='Project': # Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
@@ -1280,7 +1288,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
 					                          [e[1] for e in entities], key, args['value'])
-			self.GRID.inject_update_records(key, changed_records)
+			if self.page_type == 'Take' and key=='main':
+				self.reloadGrid('saved Take.main')
+				if self.subTabParent():
+					self.subTabParent().reloadGrid()
+
+			else:
+				self.GRID.inject_update_records(key, changed_records)
+
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1452,7 +1467,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		gui.after_save.connect(after_save)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
-		
+
 
 	def set_focus_searchfield(self):
 		self.__log.debug('')
