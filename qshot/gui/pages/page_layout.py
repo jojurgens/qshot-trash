@@ -166,7 +166,7 @@ class PageLayout(qWidget):
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = ShitTab(self, self.config_page['name']+'/centerTabWidget')
-
+			#self.centerTabWidget.setDocumentMode(True)
 		if WITH(self.mainPageLayout):
 			if _DEBUG:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
@@ -409,8 +409,8 @@ class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
 		#if not QtGui.qt5:
-		if hasattr(CONFIG2.scheme, '_TABWIDGET_STYLESHIT'):
-			self.setStyleSheet(CONFIG2.scheme._TABWIDGET_STYLESHIT)
+		if hasattr(CONFIG2.scheme, 'TABWIDGET_STYLESHIT'):
+			self.setStyleSheet(CONFIG2.scheme.TABWIDGET_STYLESHIT)
 
 
 class AssetDetails(object): # is this in use?

@@ -362,7 +362,8 @@ _TABWIDGET_STYLESHIT = """
             margin-top: 1px;
          }
          QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
-         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
+         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);
+                                 border-bottom: 1px solid rgb(KAKKA);}
          QTabBar::tab:selected {
              font-weight: bold;
              /*color:rgb(254,194,58);*/
@@ -370,6 +371,42 @@ _TABWIDGET_STYLESHIT = """
              border-bottom: 2px solid grey;
         }
 """
+
+# more maya'ish tabs
+##_TABWIDGET_STYLESHIT = """
+##        QTabWidget::pane { /* The tab widget frame */
+##            border-top: 1px solid rgb(KAKKA);
+##            margin: 0px,0px,0px,10px;
+##            border: 3px;
+##            border-top: 1px solid rgb(KAKKA);
+##         }
+##        QTabBar::tab {
+##            background: rgb(50,50,50);
+##            border: 1px solid transparent;
+##            border-bottom: 0px;
+##            border-top-left-radius: 3px;
+##            border-top-right-radius: 3px;
+##            min-width: 8ex;
+##            font-size: 11px;
+##
+##            padding: 2px;
+##            padding-left: 10px;
+##            padding-right: 10px;
+##            padding-top: 2px;
+##            margin-top: 1px;
+##            margin-right: 1px;
+##            margin-left: 1px;
+##         }
+##         QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
+##         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
+##         QTabBar::tab:selected {
+##             /*font-weight: bold;
+##             color:rgb(254,194,58);*/
+##             background-color: rgb(111,111,111);
+##             color: white;
+##             border-bottom: 2px rgb(111,111,111);
+##        }
+##"""
 APPLICATION_STYLESHEET = """
          QStatusBar::item {
              border: 0px solid black; }

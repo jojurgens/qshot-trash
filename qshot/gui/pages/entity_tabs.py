@@ -198,8 +198,8 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 			painter = QtGui.QPainter()
 			painter.begin(self)
 			clickArea = self._clickAreaRect()
-			#if clickArea.contains(mousePos):
-			#	painter.fillRect(clickArea, QtGui.QColor('yellow'))
+##			if clickArea.contains(mousePos):
+##				painter.fillRect(clickArea, QtGui.QColor('yellow'))
 			painter.drawPixmap(clickArea.x()+10, clickArea.y()+4, self._icon)
 			painter.end()
 
@@ -214,19 +214,7 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 		globalPos = QtGui.QCursor.pos()
 		print clickAreaGlobal,'\n',globalPos
 		if self._paintTearoffButton and clickAreaGlobal.contains(globalPos):
-			print 'mouseReleaseEvent', pos
-			print 'FUCK YEAH'
 			self.tearOff()
-		else:
-			print 'FUCK NO'
-
-##	def mouseReleaseEvent(self, event):
-##		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
-##			print 'mouseReleaseEvent', event.pos()
-##			self.tearOff()
-##			event.accept()
-##		else:
-##			event.ignore()
 
 	def tearOff(self):
 		self.__debug('tear off tabWidget')
@@ -297,14 +285,14 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		#self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
-		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
-            border-top: 1px solid rgb(KAKKA);
-            margin: 0px,0px,0px,10px;
-            border: 3px;
-            border-top: 1px solid rgb(KAKKA);
-         }
-		 """.replace('KAKKA','55,55,55'))
+		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+##		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
+##            border-top: 1px solid rgb(KAKKA);
+##            margin: 0px,0px,0px,10px;
+##            border: 3px;
+##            border-top: 1px solid rgb(KAKKA);
+##         }
+##		 """.replace('KAKKA','55,55,55'))
 		#self.setDocumentMode(True)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
