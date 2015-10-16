@@ -349,16 +349,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 		self.horizontalLayout_3.insertWidget(1, bugButton)
 
-		carlButton = QtGui.QPushButton()
-		carlButton.setIcon(qicons.icons.heart.getQIcon())
-		carlButton.setFlat(True)
-		carlButton.resize(30, 36)
-		carlButton.setStyleSheet('color:rgb(100,100,100)')
-		def showKLJHKLJH(*x):
-			dlg = misc.ShowOnceDialog(self._parent)
-			dlg.show()
-		carlButton.clicked.connect(showKLJHKLJH)
-		self.horizontalLayout_3.insertWidget(1, carlButton)
 
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())
