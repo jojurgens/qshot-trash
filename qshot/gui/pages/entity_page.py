@@ -249,6 +249,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._built = False
 		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
 
+	def _debug_info(self):
+		self
+
 
 	def sourceDataX(self, grid=None):
 		"""Used by 2.4 only"""
