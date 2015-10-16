@@ -17,7 +17,7 @@ ODD_STATUS_DEFAULT = ['wtg', # Not Ready
 
 ODD_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always
                      bgsketch   = ODD_STATUS_DEFAULT[:],
-                     projection = ['wtg','rdy','ip','anim_ready','rev','apr','fin'],
+                     projection = ['wtg','rdy','ip','anim_ready','rev','apr','fin','omt'],
                      block      = ODD_STATUS_DEFAULT[:],
                      block2d    = ODD_STATUS_DEFAULT[:],
                      anim2d     = ODD_STATUS_DEFAULT[:],
@@ -51,6 +51,7 @@ ODD_PIPELINE_STEPS = _(
                           'color2d', 
                           'bglayout', 
                           'bgcolor',
+                          'light', 
                           'vfx', 
                           'comp'),
               Sequence = ('edit', 
@@ -65,6 +66,7 @@ ODD_PIPELINE_STEPS = _(
                           'color2d', 
                           'bglayout', 
                           'bgcolor',
+                          'light', 
                           'vfx', 
                           'comp')
               ),
