@@ -42,7 +42,8 @@ class DatabaseError(BaseException):
 # debug KeyValue when setting data
 PRINT_SETTING_DATA = False
 
-2.5
+# 2.5
+CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 ASSTOOL_TEST = False
 NOTE_REDESIGN = False
 TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__

@@ -493,6 +493,8 @@ def do_filmstrip_lalala(projectname,
 
 def is_up_to_date(what, v, print_=False):
 	entry = v['thumbnail']
+	if not entry:
+		return False
 	if what == 'thumbnail':
 		thumbnails = [Path(entry['thumbnail_path'] % s) for s in entry['thumbnail_sizes']]
 		if any([not x.exists() for x in thumbnails]):

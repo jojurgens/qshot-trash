@@ -31,7 +31,6 @@ except:
 	import pathstr as _pathstr
 
 import socket as _socket
-IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 FILELIST = list
 
@@ -111,168 +110,86 @@ class PathStr(_base):
 	string contains backslashes, or is a unc path (eg ``\\server\myFolder`).
 
 	"""
-	if IS_DEV:
-		BACKSLASH = False
+	BACKSLASH = False
 
-		def __new__(class_, *args, **kwargs):
-			backslash = kwargs.pop("backslash", None)
-			initial_args = args
-			#if kwargs and RAISE_ON_UNKOWN_ARGS:
-			#	raise TypeError("PathStr() got an unexpected keyword argument '%s'" % kwargs.keys()[0])
+	def __new__(class_, *args, **kwargs):
+		backslash = kwargs.pop("backslash", None)
+		initial_args = args
+		#if kwargs and RAISE_ON_UNKOWN_ARGS:
+		#	raise TypeError("PathStr() got an unexpected keyword argument '%s'" % kwargs.keys()[0])
 
-			if args==('.',):
-				return _base.__new__(class_, '.')
+		if args==('.',):
+			return _base.__new__(class_, '.')
 
-			# 2014: If no args, return an empty PathStr(), NOT PathStr('.')
-			if args in [(), ('',), (None,), ([],)]:
-				return _base.__new__(class_, '')
+		# 2014: If no args, return an empty PathStr(), NOT PathStr('.')
+		if args in [(), ('',), (None,), ([],)]:
+			return _base.__new__(class_, '')
 
-			args = list(args)
+		args = list(args)
 
-			for i, arg in enumerate(args):
-				if arg is None:
-					# normally raises an error, but converting this to '' has no side
-					# effects and is less annoying
-					args[i] = ''
-				elif isinstance(arg, class_):
-					args[i] = _base(arg)
-				elif not isinstance(arg, (basestring, int, long, float)):
-					m = "Arguments must be str, unicode, int, long, float or %s"
-					raise TypeError(m % class_.__name__)
-				elif isinstance(arg, (int, long, float)):
-					args[i] = _base(arg)
-				elif isinstance(arg, list):
-					args[i] = os_path.join(*arg)
+		for i, arg in enumerate(args):
+			if arg is None:
+				# normally raises an error, but converting this to '' has no side
+				# effects and is less annoying
+				args[i] = ''
+			elif isinstance(arg, class_):
+				args[i] = _base(arg)
+			elif not isinstance(arg, (basestring, int, long, float)):
+				m = "Arguments must be str, unicode, int, long, float or %s"
+				raise TypeError(m % class_.__name__)
+			elif isinstance(arg, (int, long, float)):
+				args[i] = _base(arg)
+			elif isinstance(arg, list):
+				args[i] = os_path.join(*arg)
 
-			# normalize path
-			newpath = os_path.join(*args)
+		# normalize path
+		newpath = os_path.join(*args)
 
-			# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
-			if backslash is None and class_.BACKSLASH is False:
-				# if any part of the original path contains backslashes
-				if any(['\\' in x for x in args]):
-					backslash = True
-				# force backslashes on unc paths
-				if newpath.startswith('//') and os.name=='nt':
-					backslash = True
+		# backslashes - one of the worst ideas in computing history
+		if backslash is None and class_.BACKSLASH is False:
+			# if any part of the original path contains backslashes
+			if any(['\\' in x for x in args]):
+				backslash = True
+			# force backslashes on unc paths
+			if newpath.startswith('//') and os.name=='nt':
+				backslash = True
 
-			if backslash or class_.BACKSLASH:
-				newpath = newpath.replace('/','\\')
-				separator = '\\'
-			else:
-				separator ='/'
-				newpath = newpath.replace('\\','/')
-			"""
-			# simple normalize: Just get rid of double slashes
-			# skip first two slashes in case of unc paths
-			# this won;t work w THREE slashes
-			if newpath[:2] in ('//','\\\\'):
-				first, second = newpath[:2], newpath[2:]
+		if backslash or class_.BACKSLASH:
+			newpath = newpath.replace('/','\\')
+			separator = '\\'
+		else:
+			separator ='/'
+			newpath = newpath.replace('\\','/')
+		"""
+		# simple normalize: Just get rid of double slashes
+		# skip first two slashes in case of unc paths
+		# this won;t work w THREE slashes
+		if newpath[:2] in ('//','\\\\'):
+			first, second = newpath[:2], newpath[2:]
+			if backslash:
+				while '\\\\'in second:
+					second
+
+		if backslash and newpath[:2] == '\\\\':
+			newpath = newpath[:2] + newpath[2:].replace('\\\\','\\')
+		elif not backslash and newpath[:2] == '//':
+			newpath = newpath[:2] + newpath[2:].replace('//','/')
+		else:
+		"""
+
+		# Restore trailing slash after normpath if the original path had one
+		try:
+			if initial_args[-1][-1] in ('\\','/')\
+		       and newpath[-1] not in ('\\','/'):
 				if backslash:
-					while '\\\\'in second:
-						second
-
-			if backslash and newpath[:2] == '\\\\':
-				newpath = newpath[:2] + newpath[2:].replace('\\\\','\\')
-			elif not backslash and newpath[:2] == '//':
-				newpath = newpath[:2] + newpath[2:].replace('//','/')
-			else:
-			"""
-
-			# Restore trailing slash after normpath if the original path had one
-			try:
-				if initial_args[-1][-1] in ('\\','/')\
-				   and newpath[-1] not in ('\\','/'):
-					if backslash:
-						newpath += '\\'
-					else:
-						newpath += '/'
-			except:
-				# maybe last arg isnt string
-				pass
-
-			return _base.__new__(class_, newpath)
-	else:
-		os = os
-		_auto_norm = True
-		_backslash = False
-		_CALLS = 0
-		_TIME = 0
-		_tm = 0
-
-		def COUNT(self):
-			print 'calls: %s, time: %s' % (self._CALLS, round(self._TIME, 2))
-
-		def __new__(class_, *args, **kwargs):
-			class_._CALLS += 1
-			class_._tm = time.time()
-
-			norm = kwargs.pop("norm", None)
-			backslash = kwargs.pop("backslash", None)
-
-			# If no args, return PathStr(".") or platform equivalent.
-			if args==('.',) or len(args)==0:
-				return _base.__new__(class_, '.')
-
-			if args==('',):
-				return _base.__new__(class_, '')
-
-	##		if len(args) == 1:
-	##			args = [args[0]]
-	##			if isinstance(args[0], class_):
-	##				# Avoid making duplicate instances of the exact same path string.
-	##				# SUCH A BAD IDEAD IT HURTS
-	##				return args[0]
-	##			else:
-	##				args = [args[0]]
-	##		else:
-			args = list(args)
-
-			for i, arg in enumerate(args):
-				if arg is None:
-					# normally raises an error, but convertin this to '' has no side
-					# effects and is less annoying
-					args[i] = ''
-				elif 'QString' in str(type(arg)):
-					# Convert PyQT strings quietly
-					args[i] = unicode(arg)
-				elif isinstance(arg, class_):
-					args[i] = _base(arg)
-				elif not isinstance(arg, (basestring, int, long, float)):
-					m = "Arguments must be str, unicode, int, long, or %s"
-					raise TypeError(m % class_.__name__)
-				elif isinstance(arg, (int, long, float)):
-					args[i] = _base(arg)
-				elif isinstance(arg, list):
-					args[i] = os_path.join(*arg)
-				# Skipped part handling different os.path instance on class, cause we don't use that
-
-			# norm path
-			newpath = os_path.join(*args)
-			if norm or (norm is not False and class_._auto_norm):
-				newpath = os_path.normpath(_base(newpath))
-
-			# restore trailing slash after normpath
-			if args[-1]: # skip if empty, ie Path('')
-				if args[-1][-1] == '/':
-					newpath += '/'
-				if args[-1][-1] == '\\':
 					newpath += '\\'
-
-			if len(newpath)>2 and newpath[1]==':' and newpath[2] not in '\\/':
-				newpath = '%s:\\%s' % (newpath[0], newpath[2:])
-
-			if os.name == 'nt' and (backslash is False or (backslash is not True and class_._backslash is False)):
-				if newpath.startswith(r'\\') or newpath.startswith('//'):
-					# sorry this is appears to be an UNC path; forcing backslash UNLESS
-					# backslash=False was explicitely passed (ie class default is ignored)
-					if backslash is False:
-						newpath = newpath.replace('\\', '/')
 				else:
-					newpath = newpath.replace('\\', '/')
+					newpath += '/'
+		except:
+			# maybe last arg isnt string
+			pass
 
-			# handle slashes here?
-			return _base.__new__(class_, newpath)
+		return _base.__new__(class_, newpath)
 
 	def __init__(self, *args, **kwargs):
 		#_base.__init__(self, newpath)
@@ -3353,7 +3270,7 @@ class TimeFloat(float):
 			formatting = frm
 		return time.strftime(formatting, self.time)
 
-def fakk(data):
+def path2str(data):
 	if isinstance(data, tuple):
 		data = list(data)
 	if isinstance(data, unicode):
@@ -3367,6 +3284,7 @@ def fakk(data):
 				data[unicode(k)] = data.pop(k)
 			data[k] = fakk(v)
 	return data
+fakk = path2str
 
 if __name__=='__main__':
 	x = [Path(u'a'),

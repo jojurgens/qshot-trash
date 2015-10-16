@@ -1,59 +1,53 @@
 import subprocess
+#-------------------------------------------------------------------------------
 import os,sys,imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+#-------------------------------------------------------------------------------
+import qshot
 from qshot import Path
 import qshot.api._base as api
 from qshot.api.find import fancyfind
 import qshot.programs.dragon.paths as takepaths
 
-def get_takes_in_dir(path):
-	path = Path(path)
-	dirs = path.dirs()
-	takes = []
-	for d in dirs:
-		if d.endswith('Tests'):
-			continue
-		take = takepaths.resolve_takedata_from_path(d)
-		takes.append(take)
-	return takes
-
-
-def go_baby(projectname, seqname, shotname):
-	shot = fancyfind('Shot', project=projectname, code=shotname, joinedload=['takes']).records[0]
+def move(projectname, seqname, shotname):
+	shot = fancyfind('Shot', project=projectname, code=shotname, 
+	                 joinedload=['takes']).records[0]
 	shot_takes = [t for t in shot.takes if t.status.lower() not in ('omt','planned')]
 
-	local_paths = takepaths.get_paths(projectname='solan2',
+	local_paths = takepaths.get_paths(projectname=projectname,
 	                                  seqname=shot.seqname, shotname=shot.code,
 	                                  local_shoot=True, machine=shot_takes[0].machine)
-	servr_paths = takepaths.get_paths(projectname='solan2',
+	servr_paths = takepaths.get_paths(projectname=projectname,
 	                                  seqname=shot.seqname, shotname=shot.code,
 	                                  local_shoot=False)
 	local_dir = local_paths['scene_dir']
-	servr_dir = servr_paths['scene_dir']
+##	servr_dir = servr_paths['scene_dir']
 
-	log = servr_dir / 'robocopy.txt'
+##	log = servr_dir / 'robocopy.txt'
+##	if not log.exists():
+##		log.mkfile()
 	move = '/M'
-	if not log.exists():
-		log.mkfile()
 
-	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'.format(**locals()) #  /M /LOG+:{log}
+	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'\
+	    .format(local_dir = local_dir,
+	            servr_dir = servr_paths['scene_dir']) #  /M /LOG+:{log}
 
 	process = subprocess.Popen(command, shell=True)
 	print process.communicate()
 
-	takes_in_localdir = get_takes_in_dir(local_dir)
-	if len(shot_takes) != takes_in_localdir:
-		shot
+##	takes_in_localdir = get_takes_in_dir(local_dir)
+##	if len(shot_takes) != len(takes_in_localdir):
+##		shot
 	for take in shot_takes:
 		take.moved = True
-		take_length_on_disk = take.length_real
-		take_length_on_disk = take.length_xsheet
-		#take.
+##		take_length_on_disk = take.length_real
+##		take_length_on_disk = take.length_xsheet
+##		#take.
 		for v in take.versions:
-			print v
+			print 'Update Path on',v
 			print '   ',v.path_base
 			paths = takepaths.get_paths(**take.extract())
 			if v.step=='shoot':
@@ -75,6 +69,37 @@ def go_baby(projectname, seqname, shotname):
 			v
 		v.commit()
 
+def submit_move_job(projectname, shotname):
+	import sys, time, subprocess, uuid
+	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
+	import apps.qube as qb
+	sys.path.pop(0)
+	this_file = __file__.replace('.pyc','.py')
+	args = {
+		    'name': '%s move %s' % ([projectname,'hakke'][projectname=='hakkebakke'], 
+	                                shotname),
+		    'cpus':          1,
+		    'prototype':     'cmdline',
+		    'priority':      10,
+		    'prod_show':     projectname,
+	        'groups':        'sm',
+		    'reservations':  'host.processors=1+,global.olof_palme=6',
+		    'package' : {
+		        'cmdline':   '%s %s %s' % (this_file, projectname, shotname),
+		        'prototype': 'cmdrange',
+	            'qshot':     qshot.__detailed_version__,
+	            'submitted_from': this_file + ' (03jkd02'}
+		}
+	args = dict((k, str(v) if isinstance(v, unicode) else v) for k,v in args.items())
+	args['package'] = dict((k, str(v) if isinstance(v, unicode) else v) 
+	                       for k,v in args['package'].items())
+
+	job = qb.submit(args)
+	print args
+	print job
+	return job
+
+
 def beyond_compare(projectname, seqname, shotname, machine):
 	if not seqname:
 		seqname = shotname.split('_')[0] # qvisten
@@ -88,13 +113,29 @@ def beyond_compare(projectname, seqname, shotname, machine):
 	subprocess.Popen(command)
 
 
+def get_takes_in_dir(path):
+	path = Path(path)
+	dirs = path.dirs()
+	takes = []
+	for d in dirs:
+		if d.endswith('Tests'):
+			continue
+		take = takepaths.resolve_takedata_from_path(d)
+		takes.append(take)
+	return takes
+
 
 if __name__=='__main__':
 	#takes_by_week = get_takes_by_week()
 	import sys
 	import qshot.programs.dragon.paths as takepaths
-	shotname = sys.argv[1]
-	go_baby('solan2', shotname.split('_')[0], shotname)
+	print 'sys.argv:', sys.argv
+	if len(sys.argv)!=3:
+		print 'sys.argv error!'
+		print os.environ
+		raise Exception('sys.argv error')
+	projectname, shotname = sys.argv[1:]
+	move(projectname, shotname.split('_')[0], shotname)
 
 
 
@@ -144,7 +185,7 @@ def get_takes_by_week():
 
 # q002.0_s009.0 ressize - refresh thumbnail : observe ROTATE
 
-##def go_baby(projectname, seqname, shotname, layer, takenum, machine):
+##def move(projectname, seqname, shotname, layer, takenum, machine):
 ##	args = locals().copy()
 ##	args.update(exposure_num = 1,
 ##	            dragon_only = False)

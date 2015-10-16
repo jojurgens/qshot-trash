@@ -3,8 +3,7 @@ import sys as _sys
 
 QT_VERSION = 'PyQt4'
 if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'PySide for Python 2.6 is not supported'
-	QT_VERSION = 'PyQt4'
+	print 'WARNING: PySide for Python 2.6 is not reccomended'
 
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
@@ -100,15 +99,17 @@ class ResolveError(Exception):
 	pass
 class FilterError(Exception):
 	pass
+class DatabaseError(Exception):
+	pass
+class UniqueNameError(Exception):
+	pass
 class UserError(Exception):
 	pass
 class ShotgunError(Exception):
 	pass
-class DatabaseError(BaseException):
+class QueryError(Exception):
 	pass
-class QueryError(BaseException):
-	pass
-class FindOneError(BaseException):
+class FindOneError(Exception):
 	pass
 
 def swallow(func):
@@ -131,12 +132,15 @@ def attach_rollbar(swallow_stdout=True):
 		#if 'qshot-dev' in __file__:
 		#	version += ' dev'
 		version = '2.5_beta_2'
-		if 'c:/qvisten_pipeline/qshot/external' not in _sys.path:
-			_sys.path.append('c:/qvisten_pipeline/qshot/external')
+		
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
 		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
-	except:
+	except Exception as err:
+		print repr(err)
 		rollbar = None
+		ROLLBAR = None
 
 	def excepthook(exctype, value, traceback):
 		print '-'*100
