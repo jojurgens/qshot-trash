@@ -174,6 +174,16 @@ class Project(_b.EntityBase, DeclarativeBase):
 		_local_paths_hack('path_root', data)
 		return data
 
+	@sq.orm.validates('path_tape')
+	def _validate_lastname(self, key, value):
+		if value and '/' in value:
+			value = value.split('/')[-1]
+		if value and '\\' in value:
+			value = value.split('\\')[-1]
+		if value:
+			value = value.replace('Tape_','')
+		return value
+
 # ==============================================================================
 
 class User(_b.EntityBase, DeclarativeBase):
