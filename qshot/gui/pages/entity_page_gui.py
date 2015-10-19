@@ -197,9 +197,9 @@ class EntityPage_Gui(object):
 		   and 'qshot-dev' in __file__:
 			SCRATCH.addDragonframeTab(self, TAB)
 
-		if self.projectname =='hakkebakke'\
-		   and self.page_type=='Shot':
-			SCRATCH.addHistoryTab(self, TAB)
+##		if self.projectname =='hakkebakke'\
+##		   and self.page_type=='Shot':
+##			SCRATCH.addHistoryTab(self, TAB)
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\
