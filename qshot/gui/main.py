@@ -170,9 +170,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__version__.replace('_', ' '))
 
-		if CONFIG.look['colors']['MainWindow']:
-			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
-
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
 
@@ -688,13 +685,16 @@ class QshotWindow(qtwindow.MainWindow):
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
+		print 'CLOSE EVENT'
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
+			print 'byeeee'
 			self.hide()
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			sys.exit(0)
+			if not 'profile' in sys.argv[1].lower():
+				sys.exit(0)
 
 
 	def toggleMaximize(self, restorePosition=True):
@@ -953,10 +953,13 @@ import qshot.qgrid.config as qgrid_config
 
 _INSTANCE = None
 def main(*args, **kwargs):
+	print 'MAIN', args, kwargs
+	print 'CPROFILE IN ARGS', 'cProfile' in args
 	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
+
 ##	for a in args:
 ##		if a.startswith('load:'):
 ##			load_entity = a.split('load:')[1].split('/')
@@ -980,4 +983,9 @@ def main(*args, **kwargs):
 	return gui
 
 if __name__=='__main__':
+##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+##		import cProfile
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##	else:
 	main(*sys.argv)
