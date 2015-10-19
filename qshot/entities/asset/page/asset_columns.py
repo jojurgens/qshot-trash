@@ -160,7 +160,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                       hidden=not HAKKE_ODD),
 
 		    ('type', 'Type', 'str',  True, {
-		        'cellClass': AssetCell,
+		        #'cellClass': AssetCell,
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
 		        'html': True,
 		        'wordwrap': True,

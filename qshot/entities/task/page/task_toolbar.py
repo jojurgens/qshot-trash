@@ -21,10 +21,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##		                                                   width = 125)
 ##
 ##			self.statusMenu = QtGui.QMenu(self)
-##			ac = actions._show_task_status_action(
+##			ac = actions._showTaskStatusAction(
 ##				               self, 'action', 'Asset', 'knutsen', 'Knutsen Assets')
 ##			self.statusMenu.addAction(ac)
-##			ac = actions._show_task_status_action(
+##			ac = actions._showTaskStatusAction(
 ##				               self, 'action', 'Shot', 'knutsen', 'Knutsen Shots')
 ##			self.statusMenu.addAction(ac)
 ##			b.setMenu(self.statusMenu)

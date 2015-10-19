@@ -212,7 +212,8 @@ class ToolBar(QtGui.QToolBar):
 ##						menuButt.setStyleSheet('background-color:fuchsia')
 						menuButt.setActive(True)
 
-
+	def mainWindow(self):	
+		return self.config_global.mainwindow_instance
 
 
 def make_iconbutton(owner, layout, text, iconPath, signal=None,
