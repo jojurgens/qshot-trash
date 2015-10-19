@@ -101,7 +101,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowVerticalSelect': Color2(COLORS['rowSelected']).hsvChange(0, 20, 0),
 			  'rowVerticalSelectDark': Color2(COLORS['rowSelected']).hsvChange(0, 20, 10),
 			  'rowSelected':     Color2(COLORS['rowSelected']),
-			  'rowSelectedDark': Color2(COLORS['rowSelected']).hsvChange(200, 0, 10),
+			  'rowSelectedDark': Color2(COLORS['rowSelected']).hsvChange(200, 0, 10), # no, it's opposite
 			  'rowHover':        self.colors['rowHover'],
 ##			  'rowHoverLight':   self.colors['rowHoverLight'],
 ##			  'rowHoverDark':   self.colors['rowHoverDark'],

@@ -105,9 +105,6 @@ class PageManager(QtGui.QWidget):
 		self.emptyWidget.page_type = 'emptyWidget'
 		self.emptyWidget.projectname = 'hacky schmacky'
 		self.stackedLayout.addWidget(self.emptyWidget)
-
-		if config_gui.look['colors']['fuckShot']:
-			self.setStyleSheet(config_gui.look['colors']['fuckShot'])
 		butt = QtGui.QPushButton
 
 		# backwards compatible hackiness

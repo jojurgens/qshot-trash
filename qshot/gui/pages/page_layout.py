@@ -368,7 +368,7 @@ class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
 		import qshot.configg.gui as gucnf
-		self.setStyleSheet(gucnf.scheme.TABWIDGET_STYLESHIT2)
+		#self.setStyleSheet(gucnf.scheme.TABWIDGET_STYLESHIT2)
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):
