@@ -32,6 +32,6 @@ if __name__=='__main__':
 	widget = WeeklyOutputWidget()
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
-	widget.resize(800,830)
+	widget.resize(800,400)
 	widget.show()
 	app.exec_()

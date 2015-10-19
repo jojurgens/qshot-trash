@@ -329,8 +329,8 @@ class ConfigMenu(QtGui.QMenu):
 	signal_save_settings = QtCore.pyqtSignal()
 	signal_show_database_queries = QtCore.pyqtSignal()
 	show_database_connections = QtCore.pyqtSignal()
-	signal_show_task_history = QtCore.pyqtSignal()
-	signal_show_editorial_history = QtCore.pyqtSignal()
+	signal_show_task_history = QtCore.pyqtSignal(str)
+	signal_show_editorial_history = QtCore.pyqtSignal(str)
 	show_about_qshot = QtCore.pyqtSignal()
 	_tearOff = False # stylesheet issue
 	signal_command = QtCore.Signal(str, object)
@@ -438,30 +438,42 @@ class ConfigMenu(QtGui.QMenu):
 			os.startfile(pyfile)
 
 
-		qth.makeAction(self, 'Show Task History',
-		               lambda *x: self.signal_show_task_history.emit())
-		qth.makeAction(self, 'Show Editorial History',
-		               lambda *x: self.signal_show_editorial_history.emit())
+		# TaskStatus
+		actions._showTaskStatusAction(self, 'action', 'Shot', 'odd')
+		#self.addSeparator()
 
-		self.addSeparator()
-		apps = QtGui.QMenu(self)
-		apps.setTitle('Apps')
-		apps.setTearOffEnabled(self._tearOff)
-		self.addMenu(apps)
+		history = QtGui.QMenu(self)
+		history.setTitle('History')
+		history.setTearOffEnabled(self._tearOff)
+		self.addMenu(history)
+		qth.makeAction(history, 'Show Task History (Odd)',
+		               lambda *x: self.signal_show_task_history.emit('odd'))
+		qth.makeAction(history, 'Show Task History (Hakkebakke)',
+		               lambda *x: self.signal_show_task_history.emit('hakkebakke'))
+		qth.makeAction(history, 'Show Editorial History (Odd)',
+		               lambda *x: self.signal_show_editorial_history.emit('odd'))
+		qth.makeAction(history, 'Show Editorial History (Hakkebakke)',
+		               lambda *x: self.signal_show_editorial_history.emit('hakkebakke'))
 
-		qth.makeAction(apps, 'MovieDrop',
-		           lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
-		           icon=qicons.icons.monkey128)
+##		self.addSeparator()
+##		apps = QtGui.QMenu(self)
+##		apps.setTitle('Apps')
+##		apps.setTearOffEnabled(self._tearOff)
+##		self.addMenu(apps)
 
-		qth.makeAction(apps, 'Import XML',
-		           lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
-		           icon=qicons.filetypes.xml)
-		apps.addSeparator()
+##		qth.makeAction(apps, 'MovieDrop',
+##		               lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
+##		               icon=qicons.icons.monkey128)
+##
+##		qth.makeAction(apps, 'Import XML',
+##		               lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
+##		               icon=qicons.filetypes.xml)
+##		apps.addSeparator()
 
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(self._tearOff)
-		apps.addMenu(schedule)
+		self.addMenu(schedule)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
 		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
@@ -481,11 +493,6 @@ class ConfigMenu(QtGui.QMenu):
 		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
 		               icon=qicons.logos.tripletex_16)
 
-		# TaskStatus
-		ac = actions._show_task_status_action(self.mainWindow(),
-		                                      'action', 'Shot', 'solan2')
-		apps.addAction(ac)
-		self.addSeparator()
 
 		self.add_debug_menu()
 		self.addSeparator()
