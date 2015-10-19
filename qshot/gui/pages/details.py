@@ -1132,19 +1132,19 @@ class Form(_FormBase):
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
-		                                     'Shot',
-		                                     minimumWidth=200,
-		                                     caller=caller)
-		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  'Shot',
-		                                  minimumWidth=70,
-		                                  caller=caller)
-		if hasattr(self.gui, 'f_assets_set'):
-			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
-			                                  'Shot',
-			                                  minimumWidth=70,
-			                                  caller=caller)
+##		self.gui.f_sm_prop_anim.setup(self.pconfig.PROPS,
+##		                              'Shot',
+##		                              minimumWidth=200,
+##		                              caller=caller)
+##		self.gui.f_sm_puppet.setup(self.pconfig.PUPPETS,
+##		                           'Shot',
+##		                           minimumWidth=70,
+##		                           caller=caller)
+##		if hasattr(self.gui, 'f_assets_set'):
+##			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
+##			                                  'Shot',
+##			                                  minimumWidth=70,
+##			                                  caller=caller)
 
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
@@ -1152,7 +1152,8 @@ class Form(_FormBase):
 ##		self.gui.f_sm_rig.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
-		self.gui.f_tagstr.setCompleter(None,  'Shot', caller=caller)
+		self.gui.f_tagstr.setup('Shot', self.DADDY.project['id'],
+		                        caller=caller)
 
 
 

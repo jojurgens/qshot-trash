@@ -686,7 +686,7 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if not 'profile' in sys.argv[1].lower():
+			if not len(sys.argv)>1 or 'profile' not in sys.argv[1].lower():
 				sys.exit(0)
 
 

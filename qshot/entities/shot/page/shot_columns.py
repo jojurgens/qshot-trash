@@ -83,7 +83,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    qgrid.StatusColumn(gridConfig = gridConfig),
 		    tagEditor.Column(),
-		    titsEditor.Column('assets'),
+		    tagEditor.EntityColumn('assets', nicename='Assets'),
 			('location',       'Set',       'str',      False,    {'hidden': not SM,
 		                                                           'textColor': Color2(look.colors.asset.set2),
 		                                                           'multiEdit': False}),

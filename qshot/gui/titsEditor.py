@@ -285,22 +285,18 @@ def afterDelegateSetValue(view, tags):
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
 
-class Delegate(qshot.qgrid.delegates.HtmlDelegate):
-	def __init__(self, *args, **kwargs):
-		super(Delegate, self).__init__(*args, **kwargs)
-		self
-
-	def createEditor(self, parent, option, index):
-		import qshot.qgrid.editors
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
-		return self.eeditor
-
-	def setModelData(self, editor, model, index):
-		#super(TagDelegate, self).setModelData(editor, model, index)
-		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
-		import qshot.api.cache as api_cache
-		item = index.internalPointer()
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'],
-		                          refresh=True)
-		print tags
+##class Delegate(qshot.qgrid.delegates.BaseDelegate):
+##	def createEditor(self, parent, option, index):
+##		import qshot.qgrid.editors
+##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
+##		return self.eeditor
+##
+##	def setModelData(self, editor, model, index):
+##		#super(TagDelegate, self).setModelData(editor, model, index)
+##		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
+##		import qshot.api.cache as api_cache
+##		item = index.internalPointer()
+##		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
+##		                          item.sourceData_JUST_ONE()['project_id'],
+##		                          refresh=True)
+##		print tags
