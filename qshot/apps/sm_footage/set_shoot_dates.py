@@ -20,7 +20,7 @@ import qshot.sql.model as m
 LINKED = {'Task': {'conditions': [{'conditions': [
                                          ['status', 'is', ['ip', 'apr', 'fin', 'hld', 'omt']],
                                          ['step', 'is', 'shoot'],
-                                         ['projectname', 'is', u'solan2'],
+                                         ['projectname', 'is', u'hakkebakke'],
                                          ['link_type', 'is', 'Shot']],
                           'operator': 'and'}],
           'operator': 'all'}}
@@ -35,9 +35,11 @@ def take_set_shoot_dates(take):
 ##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
 	if take.started != versions[0].oldest:
 		take.started = versions[0].oldest
+		print '      Set Take.started:  %s > %s' % (take, take.started)
 	if take.status not in ('rdy','ip','hld','',None)\
 	   and take.finished != versions[0].newest:
 		take.finished = versions[0].newest
+		print '      Set Take.finished: %s > %s' % (take, take.finished)
 	return versions[0].oldest, versions[0].newest
 
 
@@ -50,20 +52,19 @@ def strf(date):
 def main():
 	TM = time.time()
 	shots = api_find.find('Shot',
-	                      ['shoot_finished','is',None],
-		                  projectname='solan2',
+	                      #['shoot_finished','is',None],
+		                  projectname='hakkebakke',
 		                  linked=LINKED,
 	                      goddamn_linked_task_cocksucker = True,
 		                  joinedload=['takes','tasks'])
 
+	print 'Checking %i shots' % len(shots['records'])
 	for shot in shots['records']:
-		if shot['code'] in ('q126.0_s070.0', 'q127.0_s002.0', 'q127.0_s030.0'):
-			shot
 		all_tasks = shot.tasks
 		shoot_task = [t for t in shot.tasks if t.step=='shoot']
 		if not shoot_task:
 			continue
-			shoot_task
+
 		shoot_task = shoot_task[0]
 		take_dates = []
 		tm = time.time()
@@ -80,23 +81,25 @@ def main():
 				take_dates.append((end, take))
 		take_dates = sorted(take_dates)
 		if take_dates:
-			print shot.code, len(shot.takes)
+##			print 'shot.code, len(shot.takes)
 			if strf(shot.shoot_started) != strf(take_dates[0][0]):
-				print '   oldest  ',  strf(take_dates[0][0]), take_dates[0][1].code
-				#print '   started ', strf(shot.shoot_started)
+##				print '   oldest  ',  strf(take_dates[0][0]), take_dates[0][1].code
+##				print '   started ', strf(shot.shoot_started)
 				shot.shoot_started = take_dates[0][0]
+				print 'Set Shot.shoot_started:  %s > %s' % (shot, shot.shoot_started)
 
 			if shoot_task.status in ('fin','apr') \
 				        and strf(shot.shoot_finished) != strf(take_dates[-1][0]):
-				print '   newest  ',  strf(take_dates[-1][0]), take_dates[-1][1].code
-				#print '   finished', strf(shot.shoot_finished)
+##				print '   newest  ',  strf(take_dates[-1][0]), take_dates[-1][1].code
+##				print '   finished', strf(shot.shoot_finished)
 				shot.shoot_finished = take_dates[-1][0]
+				print 'Set Shot.shoot_finished: %s > %s' % (shot, shot.shoot_finished)
 			elif shoot_task.status in ('rdy','ip','hld') and shot.shoot_finished is not None:
 				shot.shoot_finished = None
-			else:
-	##			print 'Same end date: %s - %s/%s' % (shot, strf(shot.shoot_finished), strf(take_dates[-1][0]))
-				pass
-			print '-'*80
+				print 'Set Shot.shoot_finished: %s > %s' % (shot, shot.shoot_finished)
+##			else: print 'Same end date: %s - %s/%s' % (shot, strf(shot.shoot_finished), strf(take_dates[-1][0]))
+##			print '-'*80
+
 	shots['records'][0].commit()
 	print 'hey diddle diddle', round(time.time()-TM, 3)
 
