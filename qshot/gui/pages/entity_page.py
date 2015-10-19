@@ -284,6 +284,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._built = False
 		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
 
+	def _debug_info(self):
+		self
+
 
 	def sourceDataX(self, grid=None):
 		"""Used by 2.4 only"""
@@ -499,6 +502,55 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 
+	def isSubTab(self):
+		return hasattr(self, 'HACKSHIT_EntityTab')
+
+	def subTabParent(self):
+		if not self.isSubTab():
+			return
+		return self.HACKSHIT_EntityTabWidget_Page
+
+
+
+
+
+
+
+
+	def __currentMainTab(self, errors='ignore'):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.page_layout.shitTab.currentIndex()
+			if curr==0:
+				return self
+			else:
+				return self.tab_details
+
+	def __detailsTabActive(self):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+		if hasattr(self, 'tab_details'):
+			return self.currentMainTab(errors='ignore') is self.tab_details
+		return False
+
+	def __detailsTab(self):
+		if hasattr(self, '_parentPage'):
+			return self
+		if self.hasMainTabs():
+			return self.tab_details
+			
+			
+			
+			
+			
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
@@ -1315,7 +1367,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
 					                          [e[1] for e in entities], key, args['value'])
-			self.GRID.inject_update_records(key, changed_records)
+			if self.page_type == 'Take' and key=='main':
+				self.reloadGrid('saved Take.main')
+				if self.subTabParent():
+					self.subTabParent().reloadGrid()
+
+			else:
+				self.GRID.inject_update_records(key, changed_records)
+
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1490,3 +1549,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def set_focus_searchfield(self):
 		self.__log.debug('')
 		self.GUI.page_layout.search_lineedit_UGLY.setFocus()
+
+	def _debug_info(self):
+		self

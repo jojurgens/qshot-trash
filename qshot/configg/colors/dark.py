@@ -2,8 +2,8 @@
 import socket
 NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
 from qshot.lib.dicts import sdict
-RED, GREEN, BLUE = (255,1,1), (1,255,1), (1,1,255)
-LIGHT_SLATE_GREY = (119, 136, 153)
+RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
+LIGHT_SLATE_GREY = (119,136,153)
 SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
@@ -11,9 +11,9 @@ BASE_COLOR = 65
 TEXT = 220,220,220
 NOISY = False
 DARK_WINDOW = False
-a,b, c = 220, 180, 240
+a,b,c = 220,180,240
 if not NO_CHROME:
-	a,b, c = 220, 220, 240
+	a,b,c = 220,220,240
 
 fancy_tooltip = False
 fancy_tooltip2 = False
@@ -24,12 +24,12 @@ look = sdict(**{
     'documentMode': not NOISY,
     'stylesheets': {
         'header': '''
-            background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
-                                              stop:0 rgba({a}, {a}, {a}, 255),
-                                              stop:1 rgba({b}, {b}, {b}, 255));
-                                              border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
+            background-color: qlineargradient(spread:pad,x1:0,y1:0,x2:0,y2:1,
+                                              stop:0 rgba({a},{a},{a},255),
+                                              stop:1 rgba({b},{b},{b},255));
+                                              border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
-        'header_subBar': 'background-color: rgb(43,43,43);', # 185
+        'header_subBar': 'background-color: rgb(43,43,43);',# 185
 
         'header_buttons': '''
                 QPushButton{color: rgb(66,66,66);
@@ -96,8 +96,8 @@ look = sdict(**{
                     %s
                     min-width: 30px;
                     min-height: 18px;
-                    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                           stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
+                    background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
+                                           stop: 0 rgb(70,70,70),stop: 1 rgb(60,60,60));
                 }
                 QPushButton::menu-indicator {
                     image: url(:ice.png);
@@ -106,11 +106,11 @@ look = sdict(**{
                     left: 6px;
                 }
                 QPushButton:checked {
-                    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                                      stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
+                    background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
+                                                      stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
                 }""",
 
-        'noChromeCombo': ['', """
+        'noChromeCombo': ['',"""
                 QComboBox {
                    background-color: transparent;
 
@@ -123,33 +123,50 @@ look = sdict(**{
                      border: 1px solid rgb(28,28,28);
                  }"""][_no_chrome_combo]
     },
-    'colors': {
-        'fuckShot': '',#'background-color:rgb(38,38,38)',
-        'pissShot': '',#'background-color:rgb(48,48,48)',
-        'MainWindow': '',#'background-color:rgb(38,38,38)',
+    'colors': sdict(**{
 
-        # QPalette.Window, Base, ToolTipBase
-
-        # Base (QPalette.Window): Used mostly as the background color for text
-        # entry widgets, but can also be used for other painting - such as the
+        # Base: Used mostly as the background color for text
+        # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': BASE_COLOR,
+        'base': 55,
+
+        'window': 65,
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons.
-        'Button': 75,
+        'button': 80,
 
-        'text': TEXT,
-        'text_grid': (220,220,220),
-        'view_background': 60, # QTreeView, part with no rows
+        'text':         TEXT,# 220
+
+		# WindowText
+		# Text color on labels,tab titles,pulldown/scrollbar arrows
+		# Uses Text color if not set
+        #'windowText':   (221,1,222),
+
+        'brightText':   240,
+        'viewText':     220,
+
+        'disabledText': 115,
+        'disabledBackground': 60,# disabled widget color
+
+		# Highlight
+		# A color to indicate a selected item or the current item -
+        # eg selected text,selected QTree row,focused QTree border
+        'highlight': (57,81,114),# same as grid.rowSelectedBlue
+
+        'viewHighlight': (72,78,94),# focus border on grids
+        'viewBackground': 60,# QTreeView,part with no rows
+        'viewButtonText': (222,1,1),# not in use
 
         'grid': {
-            'gridLines':   (51,51,51),
+            'gridLines':   (55,55,55),
 	        'rowDark':     (65,65,65),
 	        'rowLight':    (57,57,57),
-	        'rowSelected': (61,81,53),
-	        'rowSelectedBlue': (57, 102, 157),
+	        #'rowSelected': (61,81,53),
+	        #'rowSelectedBlue': (57,102,157),
+	        'rowSelected': (255,1,255),
+	        'rowSelectedBlue': (1,255,255),
 	        'rowHover':    (36,50,87),
 	        #'rowHoverLight':    (136,1,1),
 	        #'rowHoverDark':    (1,1,187),
@@ -158,12 +175,12 @@ look = sdict(**{
 
         'accordion':{
             'show_border': NOISY,
-            'border_color': 11, # w:200
+            'border_color': 11,# w:200
 
             'fill_header':    True,
-            'headerColor':     50, # w (136,201,134)
-            'borderColor':     58, # w (136,201,134)
-            'textColor':       200, # w (93,174,90)
+            'headerColor':     (50,50,50),# w (136,201,134)
+            'borderColor':     (58,58,58),# w (136,201,134)
+            'textColor':       (200,200,200),# w (93,174,90)
             'highlightColor':  (110,192,255),
             'textColor_disabled': 150
         },
@@ -176,10 +193,10 @@ look = sdict(**{
 
         'task_status': dict(
             wtg  = (180,180,180),
-            #ip   = (194,235,197), #beta2
-            #ip   = (143,246,132), # strong
+            #ip   = (194,235,197),#beta2
+            #ip   = (143,246,132),# strong
             ip   = (180,237,174),
-            #hld  = (231,226,181), beta2
+            #hld  = (231,226,181),beta2
             #hld  = (255,247,125),
             hld  = (253,247,145),
             fin  = (185,209,243),
@@ -191,21 +208,36 @@ look = sdict(**{
             show_separate_ip_hld = True,
             show_apr_as_fin = True,
             show_status_icons = True
-	)
-    }
+        ),
+        'asset': sdict(
+            char        = '#eff4a7',
+##            prop_bakery = '#90EAC0',
+##            prop_morten = '#55FFAA',
+            prop_bakery = '#9fffaa',
+            prop_morten = '#9fffaa',
+            prop        = '#9fffaa',
+            prop2       = '#94d39b', # dimmer
+            set         = '#bddbfe',
+            set2        = '#adc9ea' # dimmer
+            )
+    })
 })
 look['colors']['grid']['text'] = look['colors']['text']
 
 
-PRETTY_BLUE = 4
+PRETTY_BLUE = 5
 if PRETTY_BLUE==1:
-	look['colors']['grid']['rowSelected'] = (68, 121, 186)
+	look['colors']['grid']['rowSelected'] = (68,121,186)
 elif PRETTY_BLUE==2:
-	look['colors']['grid']['rowSelected'] = (76, 128, 191)
+	look['colors']['grid']['rowSelected'] = (76,128,191)
 elif PRETTY_BLUE==3:
-	look['colors']['grid']['rowSelected'] = (57, 102, 157)
+	look['colors']['grid']['rowSelected'] = '#39669d'# rgb(57,102,157)
 elif PRETTY_BLUE==4:
-	look['colors']['grid']['rowSelected'] = (52,74,104) # steven's color
+	look['colors']['grid']['rowSelected'] = '#394a68'# (52,74,104) # steven's color
+elif PRETTY_BLUE==25:
+	look['colors']['grid']['rowSelected'] = '#395984' # middle between 3 and 4
+elif PRETTY_BLUE==5:
+	look['colors']['grid']['rowSelected'] = '#376196' # middle between 3 and 4
 
 
 def _copy_look_dict():
@@ -220,22 +252,22 @@ _very_dark = False
 _look_darker = _copy_look_dict()
 
 _look_darker['colors'].update({
-        'base': [66, 60][_very_dark],
-        'view_background': [60, 56][_very_dark]
+        'base': [66,60][_very_dark],
+        'view_background': [60,56][_very_dark]
     })
-_look_darker['colors']['grid']['rowDark'] = [(64,64,64), (63,63,63)][_very_dark]
-_look_darker['colors']['grid']['rowLight'] = [(58,58,58), (57,57,57)][_very_dark]
+_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
+_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
 _look_darker['colors']['text_grid'] = (220,220,220)
 
 
 
 def ding_dong_diddle(data):
-	for k, v in data.items():
-		if isinstance(v, bool):
+	for k,v in data.items():
+		if isinstance(v,bool):
 			continue
-		elif isinstance(v, int):
+		elif isinstance(v,int):
 			data[k] = (v,v,v)
-		elif isinstance(v, dict):
+		elif isinstance(v,dict):
 			data[k] = ding_dong_diddle(v)
 	return data
 
@@ -278,7 +310,7 @@ CHECKBOX = ("""
 		}
 	""")
 
-# normal tabs, but only active one
+# normal tabs,but only active one
 TABWIDGET_STYLESHIT_single_tab = """
         QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */
              border-top: 1px solid rgb(35,35,35);
@@ -320,7 +352,7 @@ TABWIDGET_STYLESHIT_single_tab = """
          QTabBar#EntityTabs-tabBar::tab:selected {
 
              font-weight: bold;
-             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+             background: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                          stop: 0 rgb(80,80,80),
                                          stop: 1.0 rgb(72,72,72));
              color: white;
@@ -329,7 +361,7 @@ TABWIDGET_STYLESHIT_single_tab = """
              /*
              font-weight: bold;
              background: rgb(79,79,79);
-             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+             background: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                          stop: 0 rgb(79,79,79),
                                          stop: 1.0 rgb(69,69,69));
              color: white;
@@ -384,13 +416,13 @@ APPLICATION_STYLESHEET = """
 TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
                                           .replace('TAB_HOVER','55,55,55')\
                                           .replace('TEXT_NOT_SELECTED','222,222,222')\
-                                          .replace('TEXT_SELECTED', '250,250,250')
+                                          .replace('TEXT_SELECTED','250,250,250')
 TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
 def default_stylesheet():
 	return APPLICATION_STYLESHEET
-	# note that this is defined in a function, not in main namespace, because we
+	# note that this is defined in a function,not in main namespace,because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
 	return CHECKBOX #+ TABWIDGET
