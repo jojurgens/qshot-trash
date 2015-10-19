@@ -610,6 +610,10 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1680x1000',
 		               lambda x: parent.resize_window(1680,1000))
 
+		submenu.addSeparator()
+		qth.makeAction(submenu, 'Set Gui Colors',
+		               self.showPaletteEditor)
+
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
@@ -628,6 +632,12 @@ class DebugMenu(QtGui.QMenu):
 				w.setToolTip('%s\n%s' % (objectName, widgetName))
 			else:
 				w.setToolTip(widgetName)
+
+	def showPaletteEditor(self, *x):
+		import qshot.qt.darkscheme as scheme
+		window = self.parent().parent()
+		dlg = scheme.EditScheme(window)
+		dlg.show()
 
 def wingDebug():
 	if not any(['Wing IDE' in p for p in sys.path]):
