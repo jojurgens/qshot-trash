@@ -160,6 +160,10 @@ class Config(DictMixin):
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
+		# force help
+		if 'qshot-dev' not in __file__:
+			settings.pop('initial_page', None)
+
 		# stupid backwards compatibility fix
 		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
 		if prj and 'technique' not in prj:
@@ -177,7 +181,6 @@ class Config(DictMixin):
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
-
 
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))

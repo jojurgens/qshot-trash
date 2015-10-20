@@ -50,7 +50,7 @@ def go_baby(projects, steps=None, shotnames=None,
 
 	if do_thumbnails:
 		for project in projects:
-			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')		
+			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')
 			import qshot.config as CONFIG
 ##			if CONFIG.THUMBNAILS_REFACTOR_2_5:
 			import qshot.gui.thumbnail.thumbnail3 as filmstrip
@@ -64,14 +64,14 @@ def go_baby(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
-	if 'qshot-dev' in __file__:
-		try:
-			import qshot.gui.misc as misc
-			misc.wingDebug()
-		except:
-			pass
-	else:
-		qshot.attach_rollbar(swallow_stdout=False)
+##	if 'qshot-dev' in __file__:
+##		try:
+##			import qshot.gui.misc as misc
+##			misc.wingDebug()
+##		except:
+##			pass
+##	else:
+##		qshot.attach_rollbar(swallow_stdout=False)
 	tm = time.time()
 	metadata = None
 	args = sys.argv
