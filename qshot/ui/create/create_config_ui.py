@@ -56,17 +56,6 @@ class Ui_MainWindow(object):
 		self.projectLabel.setObjectName(_fromUtf8("projectLabel"))
 
 		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.projectLabel)
-		self.f_projectname = QtGui.QComboBox(self.widget)
-		self.f_projectname.setEditable(True)
-		self.f_projectname.setObjectName(_fromUtf8("f_projectname"))
-
-		self.f_projectname.addItem(_fromUtf8(""))
-		self.f_projectname.setItemText(0, _fromUtf8(""))
-		self.f_projectname.addItem(_fromUtf8(""))
-		self.f_projectname.addItem(_fromUtf8(""))
-		self.f_projectname.addItem(_fromUtf8(""))
-		self.f_projectname.addItem(_fromUtf8(""))
-		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_projectname)
 		self.categoryLabel = QtGui.QLabel(self.widget)
 		self.categoryLabel.setObjectName(_fromUtf8("categoryLabel"))
 
@@ -88,6 +77,12 @@ class Ui_MainWindow(object):
 		self.f_datatype.addItem(_fromUtf8(""))
 		self.f_datatype.addItem(_fromUtf8(""))
 		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_datatype)
+		self.f_project = ProjectMenuButton(self.widget)
+		self.f_project.setMinimumSize(QtCore.QSize(105, 24))
+		self.f_project.setText(_fromUtf8(""))
+		self.f_project.setObjectName(_fromUtf8("f_project"))
+
+		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_project)
 		self.verticalLayout_2.addLayout(self.formLayout)
 		self.line = QtGui.QFrame(self.widget)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -159,10 +154,6 @@ class Ui_MainWindow(object):
 		self.nameLabel.setText(QtGui.QApplication.translate("MainWindow", "Name", None, QtGui.QApplication.UnicodeUTF8))
 		self.nameValue.setText(QtGui.QApplication.translate("MainWindow", "Value", None, QtGui.QApplication.UnicodeUTF8))
 		self.projectLabel.setText(QtGui.QApplication.translate("MainWindow", "Project", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_projectname.setItemText(1, QtGui.QApplication.translate("MainWindow", "default", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_projectname.setItemText(2, QtGui.QApplication.translate("MainWindow", "knutsen", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_projectname.setItemText(3, QtGui.QApplication.translate("MainWindow", "solan2", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_projectname.setItemText(4, QtGui.QApplication.translate("MainWindow", "hakkebakke", None, QtGui.QApplication.UnicodeUTF8))
 		self.categoryLabel.setText(QtGui.QApplication.translate("MainWindow", "Category", None, QtGui.QApplication.UnicodeUTF8))
 		self.typeLabel.setText(QtGui.QApplication.translate("MainWindow", "Type", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_datatype.setItemText(0, QtGui.QApplication.translate("MainWindow", "str", None, QtGui.QApplication.UnicodeUTF8))
@@ -173,6 +164,7 @@ class Ui_MainWindow(object):
 		self.clearButton.setText(QtGui.QApplication.translate("MainWindow", "Clear", None, QtGui.QApplication.UnicodeUTF8))
 		self.saveButton.setText(QtGui.QApplication.translate("MainWindow", "Save", None, QtGui.QApplication.UnicodeUTF8))
 
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
 
 if __name__ == "__main__":
 	import sys

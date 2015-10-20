@@ -151,12 +151,11 @@ if 1:
 def get_dbconfig(filters, loadObject):
 	from qshot.api.db import execute
 	query = 'SELECT * FROM Config WHERE retired=0'
-	predicates = ''
+	predicates = []
 	if filters and filters.get('text'):
 		if filters['column']:
 			predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
 		else:
-			predicates = []
 			for k in ('projectname','category','code','description','value'):
 				predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
 			#query += ' OR '.join(predicates)

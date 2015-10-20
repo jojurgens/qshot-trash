@@ -217,6 +217,7 @@ def _demo():
 	# The `changed` signal is triggered when the user selects a project
 	def callback(project):
 		label.setText(project['name']+' selected')
+		assert button.getValue() == project
 	button.changed.connect(callback)
 
 	# Use button.project() to find out what is currently selected.

@@ -172,6 +172,16 @@ class ShotList(EntityList, _TaskMixin):
 		for s in self.shit:
 			s['versions'] = versions_by_shot.get(s['id'], [])
 
+	def fetch_sequences(self):
+		sequences = api_find.find('Sequence',
+		                         ['id', 'is', [s['sequence_id'] for s in self.shit]])
+		versions_by_shot = {}
+		for v in versions.shit:
+			versions_by_shot.setdefault(v['shot_id'], [])
+			versions_by_shot[v['shot_id']].append(v)
+		for s in self.shit:
+			s['versions'] = versions_by_shot.get(s['id'], [])
+
 	def fetch_master_versions(self, step='date',
 	                          columns = None,
 	                          inject = True,

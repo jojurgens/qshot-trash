@@ -59,7 +59,8 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	                   lambda *x: self.signal_create.emit(),
 	                   qicons.actions.new.getQIcon())
 		"""
-		STOP_MOTION = self.config_page['project'].get('technique') == 'Stop Motion'
+		STOP_MOTION = (self.config_page['project']
+		               and self.config_page['project'].get('technique') == 'Stop Motion')
 		if not STOP_MOTION \
 		   or self.config_page['page_type'] != 'Shot':
 			# this is used by seq page etc as well, fix later

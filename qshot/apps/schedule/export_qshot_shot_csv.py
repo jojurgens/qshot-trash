@@ -15,6 +15,7 @@ import qshot.lib.helpers as h
 from qconfig.naming import shotnum
 from qshot.api._base import resolve_user
 from qshot.sql.model import Shot, User
+from qshot.api.find import find as FIND
 
 IGNORE_STEPS = ['edit'] # set to [] if not ignoring anything
 """
@@ -74,37 +75,48 @@ def bid_days_light_comp():
 					s._BID_DAYS_COMP = (len(shots) * 1.2) / 7
 
 
-def qshot_2_ms():
+def qshot_2_ms(projectname):
 	##steps = ['layout','block','anim','light']
 	##Stepss = map(Step, steps)
 	##print sorted(Stepss)
-	USERS = User.find()
-	shots = Shot.find(Shot.projectname=='odd',
-		              #Shot.seqname=='q002.5',
-		              joinedload=['tasks','sequence'])
+	users = FIND('User')
+	shots = FIND('Shot', project=projectname)
+	shots.fetch_sequences()
+	shots.fetch_tasks()
+	#users = User.find()
+##	shots = Shot.find(Shot.projectname=='odd',
+##		              #Shot.seqname=='q002.5',
+##		              joinedload=['tasks','sequence'])
 
-	# put everything in dict keyed by ('seq', 'step', 'username')
-	seqStepUsr_shots = {}
+	"""
+	seq_step_users_shots:
+	Put everything in dict keyed by ('seq', 'step', 'username') -
+	   {(u'q002.0', u'anim'): {u'Morten': [Shot(code='q002.0_s001.0', id=25732),
+	                                       Shot(code='q002.0_s002.0', id=25734),...]}}
+	"""                                       
+	seq_step_users_shots = {}
 	all_shotnums = {}
 	for s in shots:
 		all_shotnums.setdefault(s.seqname, [])
 		all_shotnums[s.seqname].append(shotnum(s))
 		for t in s.tasks:
 			key =  (s.seqname, t.step)
-			seqStepUsr_shots.setdefault(key, {})
-			seqStepUsr_shots[key].setdefault(t.usernames, [])
-			seqStepUsr_shots[key][t.usernames].append(s)
-	tissefanten = sorted(seqStepUsr_shots.keys())
+			seq_step_users_shots.setdefault(key, {})
+			seq_step_users_shots[key].setdefault(t.usernames, [])
+			seq_step_users_shots[key][t.usernames].append(s)
+	seq_step_users_shots = sorted(seq_step_users_shots.keys())
+
+	# Set bid_days on each anim task
 	bid_days_anim(shots)
 	## fill gaps
 	##seq_step = {}
-	##for (seqname, step, usernames), shots in seqStepUsr_shots.items():
+	##for (seqname, step, usernames), shots in seq_step_users_shots.items():
 	##	seq_step.setdefault((seqname, step), [])
 	##	seq_step[(seqname, step)].append(shots)
 
 
 	seq_steps_sorted = {}
-	for key in sorted(seqStepUsr_shots.keys()):
+	for key in sorted(seq_step_users_shots.keys()):
 		lines = []
 		(seqname, step) = key
 		if step not in STEPS:
@@ -113,14 +125,14 @@ def qshot_2_ms():
 		step_pretty = STEPS[step]
 		if step in IGNORE_STEPS:
 			continue
-		if len(seqStepUsr_shots[key])==1:
+		if len(seq_step_users_shots[key])==1:
 			# single entry for this seq
-			user = seqStepUsr_shots[key].keys()[0]
+			user = seq_step_users_shots[key].keys()[0]
 			if user:
-				username = resolve_user(user, USERS).name
+				username = resolve_user(user, users).name
 			else:
 				username = ''
-			shots = seqStepUsr_shots[key][user]
+			shots = seq_step_users_shots[key][user]
 
 			summed_status, all_statuses, remaining = _get_summed_status(shots, step)
 			#bid_days = _get_summed_bid_days(shots, step)
@@ -130,7 +142,7 @@ def qshot_2_ms():
 			lines.append('5003s-{seqname}_{step}\t{username}\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
 		else:
 			# separate entries per assigned user
-			for usernames, shots in seqStepUsr_shots[key].items():
+			for usernames, shots in seq_step_users_shots[key].items():
 				# each seq/step may have multiple artists working on the shots
 				# get separate entries for each artist - eg
 				#    5003s-q001.0(1-5)_anim > Frank Thomas
@@ -149,7 +161,7 @@ def qshot_2_ms():
 
 				shot_ranges = h.range_str(shotnums).replace(' ','')
 				if usernames:
-					username = resolve_user(usernames, USERS).name
+					username = resolve_user(usernames, users).name
 				else:
 					username = ''
 				summed_status, all_statuses, remaining = _get_summed_status(shots, step)
@@ -167,7 +179,7 @@ def qshot_2_ms():
 			print 'Skip', step
 			continue
 		seq_steps_sorted[seqname].setdefault(STEPS3['Shot'][step], {})
-		if len(seqStepUsr_shots[key])==1:
+		if len(seq_step_users_shots[key])==1:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
 		else:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
@@ -246,5 +258,5 @@ def _get_summed_bid_days(shots, step):
 
 
 if __name__=='__main__':
-	qshot_2_ms()
+	qshot_2_ms('odd')
 	raw_input('Done')
