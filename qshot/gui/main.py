@@ -24,6 +24,7 @@ import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
+import qshot.startup
 
 # ------------------------------------------------------------------------------
 tm = time.time()
@@ -682,6 +683,7 @@ class QshotWindow(qtwindow.MainWindow):
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
 		qshot._update_session_info('result', 'started')
+		qshot.startup.check_drive_mapping(self)
 
 
 	def closeEvent(self, event):
@@ -693,7 +695,7 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if not 'profile' in sys.argv[1].lower():
+			if not len(sys.argv)>1 and 'profile' in sys.argv[1].lower():
 				sys.exit(0)
 
 

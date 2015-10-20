@@ -161,7 +161,8 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# force help
-		settings.pop('initial_page', None)
+		if 'qshot-dev' not in __file__:
+			settings.pop('initial_page', None)
 
 		# stupid backwards compatibility fix
 		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
