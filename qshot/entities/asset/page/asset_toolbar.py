@@ -8,7 +8,7 @@ class ToolBar(tb3.ToolBar):
 	def add_items(self):
 		super(ToolBar, self).add_items()
 		projectname = self.config_page['project']['code']
-		if projectname=='knutsen':
-			self.status_gui_button = actions._show_task_status_action(
-			    self.topLevelWidget(), 'button', 'Asset', projectname)
+		if projectname in ('knutsen','odd'):
+			self.status_gui_button = actions._showTaskStatusAction(
+			    self, 'button', 'Asset', projectname, mainWindow=self.topLevelWidget())
 			self.addWidget(self.status_gui_button)

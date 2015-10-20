@@ -86,6 +86,10 @@ class Config(DictMixin):
 	                                 'animatic': (0,0),
 	                                 'default': (10,10)
 	                              },
+	                             'hakkebakke': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
 	                             'knutsen': {
 	                                 'default': (2,2),
 	                                 'layout': (2,2),
@@ -135,31 +139,16 @@ class Config(DictMixin):
 
 		settings = {}
 		qsettings = QtCore.QSettings(*qshot.__id__)
-# why dosnt this work
-# restore_defaults
-##		if not qsettings.allKeys():
-##			try:
-##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
-##				settings['_settings_copied_from'] = qshot.__id_previous__
-##			except:
-##				print 'Failed to copy old settings'
+
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
 			else:
 				settings[k] = qsettings.value(k)
 
-				# gui crashes in WingIde, and NOT standalone.
-		# bunch of code existed here for fixing; look in the git history 2014-10-05
-
-		try:
-			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
-				settings.pop('initial_page', None)
-				settings['last_version_used'] = qshot.__version__
-		except:
-			if settings.get('last_version_used') != qshot.__version__:
-				settings.pop('initial_page', None)
-				settings['last_version_used'] = qshot.__version__
+		if settings.get('last_version_used') != qshot.__version__:
+			settings.pop('initial_page', None)
+			settings['last_version_used'] = qshot.__version__
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -196,7 +185,7 @@ class Config(DictMixin):
 ##	def _copy_settings_from_previous(self, settings):
 ##		'''When launching a new version for the first time, copy over settings
 ##		from previously used one (if any). Do not copy grid settings, since
-##		that just lead to a world of pain if columns have been added or removed.
+##		that just leads to a world of pain if columns have been added or removed.
 ##
 ##		TODO: Some way of counting columns, to detect if columms have changed.
 ##		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
@@ -208,9 +197,6 @@ class Config(DictMixin):
 ##			#	settings[k] = previous_qsettings.value(k)
 ##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 ##		return settings
-
-	# GODAMN gui crashes in WingIde, and NOT standalone.
-	# bunch of code existed here for fixing; look in the git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')

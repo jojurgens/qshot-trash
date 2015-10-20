@@ -217,7 +217,7 @@ look = sdict(**{
             prop_morten = '#9fffaa',
             prop        = '#9fffaa',
             prop2       = '#94d39b', # dimmer
-            set         = '#bddbfe',
+            set         = '#adc9ea', #'#bddbfe',
             set2        = '#adc9ea' # dimmer
             )
     })
@@ -225,7 +225,7 @@ look = sdict(**{
 look['colors']['grid']['text'] = look['colors']['text']
 
 
-PRETTY_BLUE = 5
+PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
 	look['colors']['grid']['rowSelected'] = (68,121,186)
 elif PRETTY_BLUE==2:
@@ -352,7 +352,7 @@ TABWIDGET_STYLESHIT_single_tab = """
          QTabBar#EntityTabs-tabBar::tab:selected {
 
              font-weight: bold;
-             background: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                          stop: 0 rgb(80,80,80),
                                          stop: 1.0 rgb(72,72,72));
              color: white;
@@ -361,7 +361,7 @@ TABWIDGET_STYLESHIT_single_tab = """
              /*
              font-weight: bold;
              background: rgb(79,79,79);
-             background: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                          stop: 0 rgb(79,79,79),
                                          stop: 1.0 rgb(69,69,69));
              color: white;
@@ -394,7 +394,8 @@ _TABWIDGET_STYLESHIT = """
             margin-top: 1px;
          }
          QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
-         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
+         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);
+                                 border-bottom: 1px solid rgb(KAKKA);}
          QTabBar::tab:selected {
              font-weight: bold;
              /*color:rgb(254,194,58);*/

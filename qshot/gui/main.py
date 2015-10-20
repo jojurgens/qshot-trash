@@ -141,6 +141,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'TaskStatus': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -168,7 +169,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__version__.replace('_', ' '))
+		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
@@ -678,10 +679,8 @@ class QshotWindow(qtwindow.MainWindow):
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
-		print 'CLOSE EVENT'
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
-			print 'byeeee'
 			self.hide()
 		else:
 			event.accept()
@@ -946,8 +945,6 @@ import qshot.qgrid.config as qgrid_config
 
 _INSTANCE = None
 def main(*args, **kwargs):
-	print 'MAIN', args, kwargs
-	print 'CPROFILE IN ARGS', 'cProfile' in args
 	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')

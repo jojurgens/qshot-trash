@@ -65,10 +65,10 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			#painter.drawText(x + w - 80, y + h -15,  75, 15,
-		#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+			#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			painter.drawText(x + w - 80, y + 5,  75, 15,
 						     Qt.AlignRight | Qt.AlignTop,
-						     qshot.__detailed_version__.replace('_',' '))
+						     qshot.__version__.replace('_',' '))
 			y += 17
 			
 			import database_config
@@ -109,7 +109,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_carl.jpg'
+		f = 'qshot_2.5.jpg'
 ##		if qshot.LOCATION == 'grini' \
 ##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
 ##			f = 'wagner.jpg'

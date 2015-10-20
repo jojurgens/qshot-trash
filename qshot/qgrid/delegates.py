@@ -968,7 +968,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-class CompleterDelegate(HtmlDelegate):
+class CompleterDelegate(BaseDelegate):
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,

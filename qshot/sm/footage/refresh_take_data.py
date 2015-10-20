@@ -37,7 +37,7 @@ del(imp, startup)
 
 from qshot.api.find import fancyfind
 
-def refresh_takes_in_progress(in_progress=True):
+def refresh_takes(projectname, in_progress=True):
 	"""Batch script to run scan_scene on takes on disk and update status, frame
 	length, etc"""
 	if in_progress:
@@ -47,19 +47,17 @@ def refresh_takes_in_progress(in_progress=True):
 
 	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  statuses],
 	                                                       ['step', 'is', 'shoot'],
-	                                                       ['projectname', 'is', u'solan2'],
+	                                                       ['projectname', 'is', projectname],
 	                                                       ['link_type', 'is', 'Shot']],
                                      'operator': 'and'}],
                         'operator': 'all'}}
-	print 'statuses',statuses
+	#print 'statuses',statuses
 
 	shots = fancyfind('Shot', linked=LINKED_ARGS) # code='q019.0_s001.0',
 	import qshot.programs.dragon.scan_scene as scan
 	reload(scan)
 
 	for i, s in enumerate(shots.records):
-		if s.seqname=='q200.0':
-			continue
 		print 'Shot %i of %i: %s' % (i+1, len(shots.records), s.code)
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
 		for t in takes:
@@ -84,19 +82,14 @@ def refresh_takes_in_progress(in_progress=True):
 				print repr(err)
 				#do_it()
 	s.commit()
+		
 
-def main():
+if __name__=='__main__':
 	import qshot,time
 	tm = time.time()
 	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9257')
-	in_progress = True
-	if len(sys.argv)>1 and sys.argv[1] == 'fin':
-		refresh_takes_in_progress(False)
-	else:
-		refresh_takes_in_progress(True)
 
-	#refresh_takes_in_progress('qshot-dev' not in __file__)
+	projectname = sys.argv[1]
+	in_progress = sys.argv[2] in ('1','True')
+	refresh_takes(projectname, in_progress)
 	print 'Done', round(time.time()-tm, 3)
-
-if __name__=='__main__':
-	main()

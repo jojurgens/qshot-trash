@@ -253,7 +253,7 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 		
 
 ##if __name__=='__main__':
-##	for x in [24614, 24615, 24618, 24619, 24620]:
+##	for x in [24510, 24511, 24512, 24513, 24514, 24515, 24516, 24517, 24518, 24519, 24520, 24521]:
 ##		purge_shot(x)
 
 def retire_task(rec, commit=True):
@@ -349,6 +349,7 @@ def retire_version(rec, commit=True):
 
 
 def retire_take(rec, commit=True, totally=True):
+	# todo 2015-10-19: retire versions?
 	rec = resolve_entity('Take', rec)
 	if totally:
 		retire = Retired(entity_type = rec.__tablename__,
@@ -377,6 +378,26 @@ def retire_take(rec, commit=True, totally=True):
 
 	if totally:
 		return retire
+
+def restore_take(id):
+	from qshot.sql.model import Project, Sequence, Shot, Version, Take, Retired, or_
+	retiree = Retired.query().filter(Retired.entity_type=='Take', 
+	                                 Retired.entity_id==id, 
+	                                 Retired.restored==False)
+	                          
+	retiree = retiree.one()
+	take = Take.query_include_retired().filter(Take.id==id).one()
+
+	take.project  = Project.find_one( Project.id  == retiree.data['project_id'])
+	take.sequence = Sequence.find_one(Sequence.id == retiree.data['sequence'])
+	take.shots    = Shot.find(Shot.id.in_(retiree.data['shots']))
+	take.shotname = take.shots[0].code
+	if retiree.data['versions']:
+		take.versions = Version.find(Version.id.in_(retiree.data['versions']))
+	retiree.restored = True
+	take.retired = False
+	take.code = take.code.replace('(RETIRED)','')
+	take.commit()
 
 
 def retire_message(entity_type, code, wrap_length=79):
@@ -487,13 +508,6 @@ if __name__=='__main__':
 		retire_asset(s)
 """
 
-
-#SHOTS = 'q004.0_s012.0 q004.0_s017.0 q004.0_s021.0 q004.0_s022.0 q004.0_s025.0 q004.0_s025.0 q004.0_s029.0 q004.0_s033.0 q004.0_s035.0 q004.0_s036.0 q004.0_s037.0 q004.0_s034.0 q004.0_s038.0 q004.0_s039.0 q004.0_s040.0 q004.0_s048.0 q004.0_s047.0 q004.0_s049.0'.split(' ')
-['q004.0_s034.0','q004.0_s035.0',
- 'q004.0_s036.0','q004.0_s037.0','q004.0_s038.0',
- 'q004.0_s039.0','q004.0_s040.0',
- 'q004.0_s047.0','q004.0_s048.0','q004.0_s049.0']
-
 def restore_shots():
 	from qshot.sql.model import Shot, Version, Retired, or_
 	retards = Retired.query().filter(Retired.projectname=='hakkebakke',
@@ -533,10 +547,7 @@ def restore_shots():
 			print shot.code, version
 		r.restored = True
 		Shot.commit()
-		Shot
-##if __name__=='__main__':
-##	#restore_shots()
-##	retire_asset(5535)
+		Shot	
 
 ##if __name__=='__main__':
 ##	retireds = m.Version.query_include_retired(m.Version)\

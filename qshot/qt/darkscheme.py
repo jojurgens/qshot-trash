@@ -12,100 +12,6 @@ from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
 
 COLORS = look['colors']
 
-##if 'rv' in sys.executable:
-##	COLORS['base'] = 45,45,45
-
-##from qshot.loggers import register_logger, get_logname
-##_LOGNAME = get_logname(__file__)
-
-
-##highlight = (103,141,178) # maya highlight color
-##highlight = (57, 102, 157) # first blue
-##highlight = (70,99,140)
-##
-##BRIGHT_TEXT = (1, 255, 255)
-##BRIGHT_TEXT2 = (240, 240, 240)
-##WINDOW_BUTTON_TEXT = (222, 1, 1)
-##
-##text = (200,200,200)
-##disabled_text = (115, 115, 115)
-##disabled_background = (65, 65, 65)
-##
-##BASE_LIGHT = 60
-###VIEW = 250
-##VIEW_DARK = 42
-###SIDEBAR = 61
-##SIDEBAR_BOX = 59
-##SIDEBAR_BOX_CONTENT = 54
-##
-##if SCHEME == 'motif':
-##	highlight = (122,296,200)
-##	disabled_text = (1, 215, 215)
-##	disabled_background = (1, 215, 215)
-##elif SCHEME == 'light':
-##	highlight = (218,234,254)
-
-# slightly darker
-##look['colors']['base'] = 58
-##BASE_LIGHT = 160
-##VIEW = 50
-##VIEW_DARK = 142
-###SIDEBAR = 61
-##SIDEBAR_BOX = 159
-##SIDEBAR_BOX_CONTENT = 154
-
-##look['colors']['base'] = 230
-##BASE_LIGHT = 240
-##VIEW = 190
-##VIEW_DARK = 170
-##SIDEBAR = 199
-##SIDEBAR_BOX = 150
-#text = (20,20,20)
-
-##BASE = (222,111,1)#look['colors']['base']
-##BASE_LIGHT  = (1,111,211)
-###VIEW        = look['colors']['viewBackground']
-##VIEW_DARK   = (1,111,222)
-
-SIDEBAR     = look['colors']['base'] #?
-#SIDEBAR_BOX = (1,159,222) #?
-#SIDEBAR_BOX_CONTENT = (4,154,254) # dark only
-##BOX_BORDER = True
-##BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
-##HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
-##borderColor = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
-
-
-##c67 = 77
-#TEXT = text
-#GRID_LINES = (51,51,51)
-#GRID_TEXT = TEXT
-##GRID_ROW_DARK = (65,65,65)
-##GRID_ROW_LIGHT = (57,57,57)
-##GRID_ROW_HOVER = (36,50,87)
-
-#CONFIG.SIDEBAR_DARK
-#look['colors']['base']        = (39,43,48)
-#BASE_DARK   = (32,35,40)
-
-
-### crazy colors, in order to know what is what
-##look['colors']['base']        = (249,173,129) # ps pastel red
-##BASE_LIGHT  = (222,1,1)
-##VIEW        = (196, 223, 155) # ps pastel pea green
-##VIEW_DARK   = (122, 204, 200) # ps pastel green cyan
-##SIDEBAR     = (109, 207, 246) # ps pastel cyan
-##SIDEBAR_BOX = (131, 147, 202)   # psd.pastel blue
-##SIDEBAR_BOX_CONTENT = (251,251,251)
-##BOX_BORDER_COLOR = (254, 1, 1)
-##HEADER_COLOR = (1, 254, 1)
-##borderColor = (1, 1, 254)
-##text = (22,22,22)
-##c67 = 1
-##highlight = (161,134,190) # pastel violet
-##disabled_text = (244, 154, 193) # pastel violet
-##disabled_background = (242, 108, 79) # light red
-
 
 class DarkScheme(object):
 	"""Applies a dark color scheme to widget. The scheme is fairy similar to that used in Autodesk Maya.
@@ -123,23 +29,11 @@ class DarkScheme(object):
 	#__debug = register_logger(_LOGNAME+'.DarkScheme').debug
 
 	def __init__(self, colorConfig=None, lazy=False, style='Plastique', spread=1):
-####	             baseColor = Qg.QColor(*COLORS['base']),
-####	             baseColor_foreGround = "Qg.QColor(*BASE_LIGHT)",
-##	             highlightColor = None,
-##	             spread = 1,
-##	             #highlight_orange = False,
-##	             #highlight_blue = True,
-##	             style = '',
-##	             lazy  =  False,
-##	             **kwargs):
 		# self.__debug('')
 		self.colorConfig = colorConfig or look['colors']
 		self.style = style
 		self.palette = QPalette()
-##		self.baseColor_foreGround = baseColor
 		kwargs = {}
-		#self.text = look['colors']['text']
-##		self.highlightColor = kwargs.get('highlightColor', highlight)
 		self.spread = spread
 		if not lazy:
 			self.generateScheme(True, style)
@@ -200,9 +94,8 @@ class DarkScheme(object):
 		BASE_COLOR = self.getColor('base')
 		BAS_BRIGHTNESS = BASE_COLOR.red()
 		BASE_BRUSH = QtGui.QBrush(BASE_COLOR)
+		WINDOW_BRUSH = self.makeBrush('window')
 
-		#BUTTON_COLOR = self.getColor('button')
-##		HIGHLIGHT_COLOR = Qg.QColor(*self.highlightColor)
 		BRIGHTNESS_SPREAD = self.spread
 		textColor = COLORS['text']
 		if isinstance(textColor, int):
@@ -291,7 +184,7 @@ class DarkScheme(object):
 		#A text color that is very different from WindowText, and contrasts well
 		#with e.g. Dark. Typically used for text that needs to be drawn where Text
 		#or WindowText would give poor contrast, such as on pressed push buttons.
-		#self.palette.setBrush(QPalette.BrightText, self.makeBrush('brightText'))
+##		self.palette.setBrush(QPalette.BrightText, self.makeBrush('brightText'))
 		self.palette.setBrush(QPalette.BrightText, TEXTBRUSH)
 
 ##		self.palette.setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
@@ -303,29 +196,37 @@ class DarkScheme(object):
 		# slightly different from Window.
 
 		# Lighter than Button color.
-		# Splitter stipled line, for example
+		# Splitter stipled line
 		self.palette.setBrush(QPalette.Light, #   QBrush(BASE_COLOR.lighter(SPREAD)))
 		                      self.makeBrush('BINGBANGBOING','base', 'lighter', SPREAD))
-		#self.palette.setBrush(QPalette.Light, QBrush(QColor(255,1,1)))
+##		self.palette.setBrush(QPalette.Light, QBrush(QColor('pink')))
 
 		# Between Button and Light.
 		self.palette.setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
-		#self.palette.setBrush(QPalette.Midlight, QBrush(QColor(221,1,1)))
+##		self.palette.setBrush(QPalette.Midlight, QBrush(QColor('red')))
 
-		# Darker than Button
-		self.palette.setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
-		#self.palette.setBrush(QPalette.Midlight, QBrush(QColor(221,111,1)))
+		# Darker than Button 
+		# Not used much, really ugly on Shot Details tab, so make it same as windfow
+##		self.palette.setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
+##		self.palette.setBrush(QPalette.Dark,     QBrush(QColor('blue')))
+		self.palette.setBrush(QPalette.Dark,     self.makeBrush('window'))
 
 		# Between Button and Dark
+		# Disabled menu arrow?
 		self.palette.setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
+		self.palette.setBrush(QPalette.Mid,      QBrush(QColor('yellow')))
 
 		# A very dark color. By default, the shadow color is Qt::black.
+		# Unfocused grid/seqlist, line around combo, button, checkBox
 		self.palette.setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
+		#self.palette.setBrush(QPalette.Shadow,   QBrush(QColor('yellow')))
 
+		# SeqList, Gallery focused
 		self.palette.setBrush(QPalette.Highlight, self.makeBrush('highlight'))
+		#self.palette.setBrush(QPalette.Highlight,   QBrush(QColor('orange')))
 		#self.palette.setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
 
-		#self.applyDisabledColors()
+		self.applyDisabledColors()
 
 		if apply:
 			QApplication.setPalette(self.palette)
@@ -411,7 +312,7 @@ class DarkScheme(object):
 		target.setPalette(self.palette)
 
 
-def applyScheme(gui, dark=True, style=''):
+def applyScheme(gui, dark=True, style='Plastique'):
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()

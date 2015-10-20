@@ -58,9 +58,6 @@ __version_string__ = '%s' % __version__
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ('qshot', '2.5-b1')
 
-# used to restore settings from previous version when switching to new one
-__id_previous__ = ('qshot', __previous_version__)
-
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
@@ -200,6 +197,8 @@ def __CONSTANTS(): pass
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
+class NULL:
+	pass
 DEBUG = {}
 MODULES = {}
 CONDITION_GROUP = 'conditions'

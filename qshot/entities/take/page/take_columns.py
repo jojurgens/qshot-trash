@@ -70,7 +70,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                   'columnGroup': 'Shot'}),
 		    #('Shot>old_name',     'Old Name',       'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>title',        'Title',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
-		    #('Shot>id',           'Database Id',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>id',           'Database Id',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>sched_unit',   'Unit',           'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>sched_date',   'Shoot Date',     'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>shoot_week',   'Week Shoot',     'int',        False,  {'hidden': False, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
@@ -170,7 +170,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    'defaultColumnWidths': {'comment': 306, 'layer': 50, 'code': 158, 'updated_at': 50, 'length_xsheet': 50, 'version_latest': 230, 'load_id': 50, 'load_id:version': 32,
 		                            'aspect': 31, 'image_quality': 81, 'id': 31, 'exposure_num': 27, ' ': 0, 'length_full': 69, 'updated_by_str': 50, 'length_real': 70, 'camera': 36,
 		                            'aperture': 28, 'thumbnail': 50, 'status': 0, 'description': 167, 'lens': 42, 'camera_assistant': 57, 'created_by_str': 50, 'name': 130,
-		                            'shotname': 86, 'created_at': 50, 'takenum': 35, 'shutter': 50, 'lighting_camera': 67, 'iso': 30, 'path_root': 175, 'audio': 181, 'animator': 59},
+		                            'shotname': 86, 'created_at': 50, 'takenum': 35, 'shutter': 50, 'lighting_camera': 67, 'iso': 30, 'path_root': 175, 'audio': 181, 'animator': 59,
+		                            'machine': 60},
 		    'columns_hide': {},
 		    'tooltips': {
 		        'length_real': 'Actual number of frames found on disk . This may differ from x-sheet length on takes that have not been conformed yet',
