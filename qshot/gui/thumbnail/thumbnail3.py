@@ -45,8 +45,8 @@ class MakeThumbnail(object):
 	             ext='', 
 	             length=None,
 	             rotate = 0,
-	             create_thumbnail = True,
-	             create_filmstrip = True,
+	             create_thumbnail = None,
+	             create_filmstrip = None,
 	             commit = True, 
 	             entity_type='Version',
 
@@ -56,7 +56,7 @@ class MakeThumbnail(object):
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
 
-		if not create_thumbnail and not create_filmstrip:
+		if (create_thumbnail, create_filmstrip)==(False, False):
 			print 'Warning: create_thumbnail and create_filmstrip are both False'
 			return
 		self.entity_argument = entity
@@ -95,6 +95,8 @@ class MakeThumbnail(object):
 		if not filmstrip_uptodate:
 			create_filmstrip = True
 		if not create_thumbnail and not create_filmstrip:
+			return
+		if 'render_outline' in entity.code and thumbnail_uptodate:
 			return
 	
 		# removed ugly fix for inconsistent saving of thumbnail dates

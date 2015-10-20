@@ -119,7 +119,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 		projects1 = project_cache.active_projects
 		projects2 = project_cache.more_projects_hack
 
-		main_projects = projects1
+		main_projects =  [x for x in projects1 if 'delete' not in x['code']]
 		more_projects = []
 		show_last = []
 ##		for p in projects1:
