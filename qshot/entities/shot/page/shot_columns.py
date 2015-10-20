@@ -81,7 +81,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig),
+		    qgrid.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
 		    titsEditor.Column('assets'),
 			('location',       'Set',       'str',      False,    {'hidden': not SM,

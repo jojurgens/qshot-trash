@@ -73,6 +73,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    qicons2.actions.search)
 
 	def addActions_export(self):
+		return
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
 		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
@@ -169,10 +170,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if d['projectname']=='solan2':
 			return
 
-		self.folderMenu = FolderMenu(self)
-		shotOpenAction = self.folderMenu._open_shotfolder_action()
-		self.addAction(shotOpenAction)
-		self.addMenu(self.folderMenu)
+##		self.folderMenu = FolderMenu(self)
+##		shotOpenAction = self.folderMenu._open_shotfolder_action()
+##		self.addAction(shotOpenAction)
+##		self.addMenu(self.folderMenu)
 		self.addSeparator()
 		#self.setup_folder_actions()
 ##		self.setup_quicktime_actions()
