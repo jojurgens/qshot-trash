@@ -276,7 +276,7 @@ CHECKBOX = ("""
 		    spacing: 5px;
 	        margin-right: 3px;
 	        margin-bottom: 4px;
-	        text-ali
+            
 		}
 	    /*QLabel { qproperty-alignment: AlignBottom; }*/
 
@@ -285,32 +285,42 @@ CHECKBOX = ("""
 		    height: 13px;
 		}
 		QCheckBox::indicator:unchecked {
-		    image: url(:/icons/checkBox/unchecked.png);
-		}
+		    image: url(:/icons/checkBox/unchecked.png);}
 		QCheckBox::indicator:unchecked:hover {
-		    image: url(:/icons/checkBox/unchecked_hover.png);
-		}
+		    image: url(:/icons/checkBox/unchecked_hover.png);}
 		QCheckBox::indicator:unchecked:pressed {
-		    image: url(:/icons/checkBox/unchecked_hover.png);
-		}
+		    image: url(:/icons/checkBox/unchecked_hover.png);}
 		QCheckBox::indicator:checked {
-		    image: url(:/icons/checkBox/checked.png);
-		}
+		    image: url(:/icons/checkBox/checked.png);}
 		QCheckBox::indicator:checked:hover {
-		    image: url(:/icons/checkBox/checked_hover.png);
-		}
+		    image: url(:/icons/checkBox/checked_hover.png);}
 		QCheckBox::indicator:checked:pressed {
-		    image: url(:/icons/checkBox/checked_hover.png);
-		}
+		    image: url(:/icons/checkBox/checked_hover.png);}
 		QCheckBox::indicator:indeterminate:hover {
-		    image: url(:/icons/checkBox/checked-checkbox-16.png);
-		}
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
 		QCheckBox::indicator:indeterminate:pressed {
-		    image: url(:/icons/checkBox/checked-checkbox-16.png);
-		}
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
+
+
+		QAbstractItemView::indicator:unchecked {
+		    image: url(:/icons/checkBox/unchecked.png);}
+		QAbstractItemView::indicator:unchecked:hover {
+		    image: url(:/icons/checkBox/unchecked_hover.png);}
+		QAbstractItemView::indicator:unchecked:pressed {
+		    image: url(:/icons/checkBox/unchecked_hover.png);}
+		QAbstractItemView::indicator:checked {
+		    image: url(:/icons/checkBox/checked.png);}
+		QAbstractItemView::indicator:checked:hover {
+		    image: url(:/icons/checkBox/checked_hover.png);}
+		QAbstractItemView::indicator:checked:pressed {
+		    image: url(:/icons/checkBox/checked_hover.png);}
+		QAbstractItemView::indicator:indeterminate:hover {
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
+		QAbstractItemView::indicator:indeterminate:pressed {
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
 	""")
 
-# normal tabs,but only active one
+# normal tabs,but only show active one
 TABWIDGET_STYLESHIT_single_tab = """
         QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */
              border-top: 1px solid rgb(35,35,35);
@@ -422,7 +432,8 @@ TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
 def default_stylesheet():
-	return APPLICATION_STYLESHEET
+	import qshot.ui.icons_gui.gui_qrc
+	return APPLICATION_STYLESHEET + CHECKBOX
 	# note that this is defined in a function,not in main namespace,because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
