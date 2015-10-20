@@ -147,12 +147,13 @@ class ProjectCache(object):
 	__shared_state__ = {}
 	_columns = api.DEFAULT_PROJECT_COLUMNS
 
-	projects = {}
-	projects_by_id = {}
-	active_projects = None
-	_active_projects_with_tasks = None
+	projects            = {}
+	projects_by_id      = {}
+	active_projects     = None
 	_more_projects_hack = None
-	_project_config = None
+	_testprojects       = None
+	_project_config     = None
+	_active_projects_with_tasks = None
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
@@ -283,11 +284,10 @@ class ProjectCache(object):
 		if not self._more_projects_hack or refresh:
 			query = '''SELECT %s FROM Project
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
-			              'knerten_02','knerten_03',
+			              'knerten_02','knerten_03','hakkebakke_purgatory',
 			              'rulletrappen', 'hakkebakke_pilot',
 			              'kongsberg','kongsberg_dc','konsgberg_uae',
-			              'goretex_lucywalker',
-			              'big_buck_bunny', 'assetlib')
+			              'goretex_lucywalker')
 			ORDER BY name'''% ', '.join(self._columns)
 			self.__class__._more_projects_hack =\
 			    db.execute(query,
@@ -296,6 +296,19 @@ class ProjectCache(object):
 			                fittesmerter=True)
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
+
+
+	def _get_testprojects(self, refresh=False):
+		if not self._testprojects or refresh:
+			query = ("SELECT %s FROM Project WHERE status = 'test' ORDER BY name " \
+			         % ', '.join(self._columns))
+			self.__class__._testprojects =\
+			    db.execute(query,
+			                caller='project.CachedQueries._get_testprojects',
+			                entity_type='Project',
+			                fittesmerter=True)
+			self.projects.update(dict((p['code'],p) for p in self._testprojects))
+		return self._testprojects
 
 
 	def count(self, entity_type, refresh=False):

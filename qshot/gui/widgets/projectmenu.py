@@ -31,27 +31,27 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setMenu(self)
 		self.projects = {}
 
-		if not QtGui.qt5:
-			self.omnibar = self._build_omnibar()
-			wac=QtGui.QWidgetAction(self)
-			wac.setDefaultWidget(self.omnibar)
-			self.addAction(wac)
+		#if not QtGui.qt5:
+		self.omnibar = self._build_omnibar()
+		wac=QtGui.QWidgetAction(self)
+		wac.setDefaultWidget(self.omnibar)
+		self.addAction(wac)
 
 		project_cache = api_cache.ProjectCache()
-		projects1 = project_cache.active_projects
-		projects2 = project_cache._more_projects_hack
+		main_projects = project_cache.active_projects
+		main_projects = [x for x in main_projects if x['code'] != 'z delete']
+		more_projects = project_cache._more_projects_hack
+		test_projects = project_cache._get_testprojects()
 
-		main_projects = []
-		more_projects = []
 		show_last = []
-		for p in projects1:
-			if p['code'] in ('knutsen',
-			                 'amnesty_international',
-			                 'hakkebakke',
-			                 'solan2'):
-				main_projects.append(p)
-			else:
-				more_projects.append(p)
+##		for p in projects1:
+##			if p['code'] in ('knutsen',
+##			                 'amnesty_international',
+##			                 'hakkebakke',
+##			                 'solan2'):
+##				main_projects.append(p)
+##			else:
+##				more_projects.append(p)
 
 ##		for p in projects2:
 ##			if p['code'] in ('rulletrappen',
@@ -64,18 +64,18 @@ class ProjectMenu(QtGui.QMenu):
 		self._add_project_actions(self, main_projects)
 		self.addSeparator()
 
-		submenu_in_production = QtGui.QMenu(self)
-		submenu_in_production.setTearOffEnabled(True)
-		submenu_in_production.setTitle('In Production')
-		self.addMenu(submenu_in_production)
-		self._add_project_actions(submenu_in_production, more_projects)
-
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self._add_project_actions(submenu_old_projects,
-		                         [p for p in projects2 if p and p['status'] != 'Test'])
+		self._add_project_actions(submenu_old_projects, more_projects)
+		
+		if 'qshot-dev' in __file__:
+			testProjectsMenu = QtGui.QMenu(self)
+			testProjectsMenu.setTearOffEnabled(True)
+			testProjectsMenu.setTitle('Tests')
+			self.addMenu(testProjectsMenu)
+			self._add_project_actions(testProjectsMenu, test_projects)
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self._add_project_actions(self, [x])
