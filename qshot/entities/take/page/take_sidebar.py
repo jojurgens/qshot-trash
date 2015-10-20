@@ -21,30 +21,30 @@ class SideBar(shot_sidebar.SideBar):
 		seqlist_height = 250
 
 		from qshot.lib.dicts import odict
-		boboxes = odict()
+		boxes = {}
 
-		boboxes.seqlist = self._addBoxEntry('seqlist', 'Sequence', seqlist_height,
-		                                    sidebar_seqlist.Box_SeqList)
+		boxes['seqlist'] = self._addBoxEntry('seqlist', 'Sequence', seqlist_height,
+		                                     sidebar_seqlist.Box_SeqList)
 
 		values = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
-		boboxes.layer = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
-		                              values = values)
+		boxes['layer'] = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
+		                                   values = values)
 
 		values = cnf_tasks.get_statuses('Take', 'solan2')
 		values = [(st.name, st.icon) for st in values]
-		boboxes.status = self._addBoxEntry('status', 'Status', 150, Box_Status,
-		                               values = values)
+		boxes['status'] = self._addBoxEntry('status', 'Status', 150, Box_Status,
+		                                    values = values)
 
-		boboxes.shoot = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
-		boboxes.camera = self._addBoxEntry('camera', 'Camera', None, Box_Camera)
+		boxes['shoot'] = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
+		boxes['camera'] = self._addBoxEntry('camera', 'Camera', None, Box_Camera)
 
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
-		if len(box_order) != len(boboxes):
-			box_order = boboxes.keys()
+		if len(box_order) != len(boxes):
+			box_order = boxes.keys()
 
 		for code in box_order:
-			if code in boboxes:
-				config = boboxes[code].copy()
+			if code in boxes:
+				config = boxes[code].copy()
 				class_ = config.pop('class_')
 				box = class_(**config)
 				self._addBoxWidget(config['code'], config['label'], box)
@@ -171,7 +171,6 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
 		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
-		machines.append('Stasjon66')
 		            
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
@@ -217,7 +216,8 @@ class Box_Camera(shot_sidebar.Box_FilterRows):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409},
+	                        'project': {'code':'solan2','id':409, 
+	                                    'technique':'Stop Motion'},
 	                        'name':'solan2',
 	                        'page_type':'Shot'},
 	              )

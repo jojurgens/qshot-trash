@@ -1143,7 +1143,7 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',
-		                    'project': {'code':'solan2','id':408,
+		                    'project': {'code':'solan2','id':958,
 	                                    'technique':'Stop Motion'},
 		                    'name':'solan2',
 		                    'page_type':'Shot'},
