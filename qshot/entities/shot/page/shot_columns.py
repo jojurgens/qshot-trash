@@ -12,6 +12,8 @@ import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
+from qshot.qt.color import Color2
+from qshot.configg.gui import look
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
@@ -79,11 +81,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig),
+		    qgrid.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
 		    titsEditor.Column('assets'),
 			('location',       'Set',       'str',      False,    {'hidden': not SM,
-		                                                          'multiEdit': False}),
+		                                                           'textColor': Color2(look.colors.asset.set2),
+		                                                           'multiEdit': False}),
 
 ##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
 ##		                                                          'private':  not DEV,

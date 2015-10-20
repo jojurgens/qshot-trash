@@ -24,13 +24,13 @@ SELECT Shot.shoot_week AS "Week", FLOOR(SUM(Shot.cut_duration)/24) AS Seconds, C
 FROM `Shot`
 INNER JOIN `Task` ON `Shot`.id = `Task`.shot_id
 WHERE `Shot`.retired = 0
-	AND `Shot`.project_id = 409
+	AND `Shot`.project_id = 958
 	AND `Task`.status IN %s
 	AND Shot.shoot_week IS NOT NULL
 	AND Shot.shoot_week>0
 	AND Shot.shoot_week!=666
 	AND `Task`.step = 'shoot'
-	AND `Task`.projectname = 'solan2'
+	AND `Task`.projectname = 'hakkebakke'
 	AND `Task`.link_type = 'Shot'
 GROUP BY shoot_week""" % statuses
 	result = {}
@@ -41,7 +41,7 @@ GROUP BY shoot_week""" % statuses
 
 def get_data(records):
 	data = []
-	for i in range(1,41):
+	for i in range(1,5):
 		if i in records:
 			row = records[i]
 			data.append('{{week:{Week}, y:  {Seconds}, shots: {Shot Count}}},'.format(**row))

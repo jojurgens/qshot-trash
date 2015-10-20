@@ -49,7 +49,7 @@ def error_checking(shotname=None):
 
 def auto_set_main_take(shotname=None):
 
-	CHANGES, TEXT = [], []
+	CHANGES, TEXT, orphans = [], [], []
 	def set_value(take, value, text):
 		if take.main == value:
 			return
@@ -81,13 +81,15 @@ def auto_set_main_take(shotname=None):
 			continue
 		if not t.shots:
 			print 'Orphan take',t
+			orphans.append(t)
 		else:
 			shotname = t.shots[0].code
 			takes.setdefault(shotname, {'layers':{}, 'takes': []})
 			takes[shotname]['layers'].setdefault(t.layer, [])
 			takes[shotname]['layers'][t.layer].append(t)
 			takes[shotname]['takes'].append(t)
-	takes[shotname]['takes'] = sorted(takes[shotname]['takes'], key=lambda x: x.code)# sort by code, just to be on the safe side
+	# sort by code, just to be on the safe side
+	takes[shotname]['takes'] = sorted(takes[shotname]['takes'], key=lambda x: x.code)
 
 	for shotname, shot_takes in takes.items():
 		for t in shot_takes['takes']:

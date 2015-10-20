@@ -15,7 +15,7 @@ ODD_STATUS_DEFAULT = ['wtg', # Not Ready
                        'omt'  # Omit
                        ]
 
-ODD_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always
+ODD_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
                      bgsketch   = ODD_STATUS_DEFAULT[:],
                      projection = ['wtg','rdy','ip','anim_ready','rev','apr','fin','omt'],
                      block      = ODD_STATUS_DEFAULT[:],

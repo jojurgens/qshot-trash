@@ -527,7 +527,10 @@ class StatusWidget(QtGui.QWidget):
 		if ignore_asset_types:
 			label = QtGui.QLabel("Ignore Types:")
 		else:
-			label = QtGui.QLabel("Ignore %ss:"%self._entity_type)
+			if self._entity_type == 'Shot':
+				label = QtGui.QLabel("Ignore Seqs:")
+			else:
+				label = QtGui.QLabel("Ignore %ss:"%self._entity_type)
 		#self.ignore_label.setToolTip(tip)
 		fc_layout.addWidget(label)
 
@@ -738,15 +741,18 @@ class StatusWindow(MainWindow):
 	def addSolanWeeklyOutput(self):
 		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
-		self.tabs.append(['Solan Output', '', 'solan2', self.solanWeekly])
-		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
+		self.tabs.append([' Hakke Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
+		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
 
 
 def main(parent=None):
 	window = StatusWindow(parent)
-	tabs = [['Asset', 'knutsen', 'Knutsen Assets'],
-	        ['Shot',  'knutsen', 'Knutsen Shots'],
-	        ['Shot',  'solan2',  'Solan Shots', ]]
+##	tabs = [['Asset', 'knutsen', 'Knutsen Assets'],
+##	        ['Shot',  'knutsen', 'Knutsen Shots'],
+##	        ['Shot',  'solan2',  'Solan Shots', ]]
+	tabs = [['Asset', 'odd', 'Odd Assets'],
+	        ['Shot',  'odd', 'Odd Shots'],
+	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]
 
 	for i, (entity_type, projectname, label) in enumerate(tabs):
 		window.addTab(entity_type, projectname, label)
@@ -762,7 +768,7 @@ if __name__=='__main__':
 		print 'SELECTION CHANGED', x
 	window = main()
 	import qshot.qt.darkscheme as scheme
-	darkScheme = scheme.DarkScheme(style='plastique', button=(80,80,80))
+	darkScheme = scheme.DarkScheme(style='plastique')
 	darkScheme.applyStyle(window)
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)

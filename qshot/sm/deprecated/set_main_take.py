@@ -8,6 +8,17 @@ SET_VALUE = True
 # q010.0_s001.6 gonna have newer denoise, wriong payback
 # ORPHAN: q011.0_s009.0_anim1_t2
 def set_main_take(shotname=None):
+
+	CHANGES, TEXT, orphans = [], [], []
+
+	def set_value(take, value, text):
+		if take.main == value:
+			return
+		CHANGES.append((text, take.code, take.id, value))
+		TEXT.append(text + ': %s.main = %s' % (take, value))
+		print TEXT[-1]
+		if SET_VALUE:
+			setattr(take, 'main', value)
 	take_query = m.Take.query(joinedload=['versions', 'shots'])\
                         .filter(m.Take.projectname=='solan2',
 	                            m.Take.seqname != 'q200.0',
@@ -19,7 +30,6 @@ def set_main_take(shotname=None):
 	take_query = take_query.all()
 	from qshot import odict
 	takes = odict()
-	orphans = []
 	for t in take_query:
 		# LOOK FOR ERRORS
 		if ' - x1' in t.code or ' - x2' in t.code: # q002.0_s001.0_anim1_t2
@@ -33,15 +43,6 @@ def set_main_take(shotname=None):
 			takes[shotname]['layers'][t.layer].append(t)
 			takes[shotname]['takes'].append(t)
 
-
-	def set_value(take, value, text):
-		CHANGES.append((text, take.code, take.id, value))
-		TEXT.append(text + ': %s.main = %s' % (take, value))
-		print TEXT[-1]
-		if SET_VALUE:
-			setattr(take, 'main', value)
-
-	CHANGES, TEXT = [], []
 	for shotname, shot_takes in takes.items():
 		for t in shot_takes['takes']:
 			if t.status in ('omt','rej') and t.main:

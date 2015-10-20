@@ -141,6 +141,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'TaskStatus': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -168,10 +169,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__version__.replace('_', ' '))
-
-		if CONFIG.look['colors']['MainWindow']:
-			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
+		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
@@ -695,7 +693,8 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			sys.exit(0)
+			if not 'profile' in sys.argv[1].lower():
+				sys.exit(0)
 
 
 	def toggleMaximize(self, restorePosition=True):
@@ -958,6 +957,7 @@ def main(*args, **kwargs):
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
+
 ##	for a in args:
 ##		if a.startswith('load:'):
 ##			load_entity = a.split('load:')[1].split('/')
@@ -981,4 +981,9 @@ def main(*args, **kwargs):
 	return gui
 
 if __name__=='__main__':
+##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+##		import cProfile
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##	else:
 	main(*sys.argv)

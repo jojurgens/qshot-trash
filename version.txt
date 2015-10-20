@@ -1,36 +1,50 @@
-2.5.0
-2.5_beta_9
-doc:2.5
-released:2015-10-15
+2.5.1
+2.5.1
+doc:2.5x
+released:2015-10-19
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
-2.5_beta_8c 2015-10-15
+2.5.1 2015-10-19
+* Cron jobs: 
+  - refresh_take_data
+  - set_shoot_dates
+* Clean and pretty looks. Mega clean palette/EditScheme dialog
+* Asset text colors. 
+  Asset tooltip in ShotList
+* Removed qshot.__id_previous__
+  Removed old try/except getting previous version qnad using doc version;
+* Profiling works
+* Bugfix Project form loading; validate Project.path_tape
+* RollBar - use debug_info() method, make auto summary of entitylists
+
+
+2.5_beta_9 2015-10-15 (Grini SM only)
 * Activity:
-  shot_created, shot_edit_chnaged, version_created, shot_renamed
+  shot_created, shot_edit_changed, version_created, shot_renamed
   thumbnails/icons
   Avoid pickling qpath
 * Schedule Board:
   Comment box
   Move shot up and down inside Unit/Day box
 * Take
-  Fixed/moved move_takes
-  Started qshot.sm - refactoring create_take,
-  create_take - removed unused functions: _verify_xsheet() _verify_audio
-  Removing unicorn, better missing xsheet message
-  Export Music only audio
-  Take versions inherit master from take
-  sql.model.Take: Added _validate_main() (Take.main() - auto set master on child versions;
-                  set other takes/versions to Master=False)
-  Reload grid and any parentPage when setting Take.master
-  ToolBar: Removed QuickAdd box
-* Database error window - removed duplicate, fixed restart button
+  - Fixed/moved move_takes
+  - Started qshot.sm - refactoring create_take,
+  - create_take - removed unused functions: _verify_xsheet() _verify_audio
+  - Removing unicorn, better missing xsheet message
+  - Export Music only audio
+  - Take versions inherit master from take
+  - sql.model.Take: Added _validate_main() (Take.main() - auto set master on child versions;
+                    set other takes/versions to Master=False)
+  - Reload grid and any parentPage when setting Take.master
+  - ToolBar: Removed QuickAdd box
+* Removed duplicate show_database_error() - restart works
 * qpath: Removed old __new__ (only dev was using new one)
 * dicts cleaning, added BasicDict
 * Inject more debug data into Rollbar tracebacks; summary entity lists
-* SubTabs: isSubTab(), subTabParent()
+* SubTabs: get parent page - isSubTab(), subTabParent()
 * Hide History tab
 
 
