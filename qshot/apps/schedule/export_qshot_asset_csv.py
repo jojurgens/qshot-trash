@@ -30,7 +30,7 @@ STATUS = {
     'fin':	100}
 
 PROJECTNAME = 'odd'
-PROJECT_ID = 666 # Qvisten project id, not database id!
+PROJECT_ID = '009' # Qvisten project id, not database id!
 CUSTOM_FIELDS = False
 SHOW_SHOTS = True
 CATEGORY = False
@@ -317,7 +317,7 @@ class TaskList(object):
 ##		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
 ##		            % (os.getenv('USER', os.getenv('USERNAME')),
 ##		               socket.gethostname().lower()))
-		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset.csv')
+		path = Path(r'S:\pipeline\resources\msproject\csv\odd_qshot_asset.csv')
 		#path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))
 		print path
@@ -327,7 +327,7 @@ class TaskList(object):
 if __name__=='__main__':
 	tasks = TaskList('Asset')
 	tasks.print_()
-	#path = tasks.save()
+	path = tasks.save()
 ##	try:
 ##		tasks = TaskList('Asset')
 ##		tasks.print_()

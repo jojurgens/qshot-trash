@@ -81,9 +81,6 @@ class QuerySet(object):
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
 			conditions = deepcopy(conditions)
-		if fancyfilters:
-			fancyfilters_unsullied = deepcopy(fancyfilters)
-
 
 		self.args = locals().copy()
 		self.args['include_ids'] = []
@@ -110,6 +107,9 @@ class QuerySet(object):
 				# individual expressions - eg [[id,is,1]] - but just fix it quietly
 				# if user passed a single expression - eg ['id','is',1]
 				fancyfilters = [fancyfilters]
+
+			# Debug: fancyfilers shouldnt change
+			fancyfilters_unsullied = deepcopy(fancyfilters)
 
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):

@@ -148,10 +148,10 @@ def get_column_metadata(class_, colname, detailed=True):
 		raise ValueError("Not a column name: %r." % (colname,))
 	return md
 
-def get_table_metadata(table):
+def get_table_metadata(table, detailed=True):
 	result = {}
 	for column_name in table.columns():
-		result[column_name] = get_column_metadata(table, column_name)
+		result[column_name] = get_column_metadata(table, column_name, detailed)
 	return result
 
 

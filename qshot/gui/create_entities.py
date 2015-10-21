@@ -118,7 +118,7 @@ class CreateEntity(qtwindow.MainWindow):
 			if hasattr(widget, 'getValue'):
 				values[k] = widget.getValue()
 			else:			
-				values[k] = self.getValue(v) # qt.MainWindow method
+				values[k] = self.getValue(widget) # qt.MainWindow method
 		return values
 
 
@@ -706,6 +706,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 
 if __name__=='__main__':
+	CreateConfig.launch(dark=True, standalone=True, sysexit=False)
 	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
 ##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 ####	CreateUsers.launch(dark=True, sysexit=False)

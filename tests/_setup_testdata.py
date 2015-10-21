@@ -25,23 +25,49 @@ def two_projects_with_assets(commit=True):
 
 def project_seq_shots(commit=True):
 	project = m.Project('project')
+	project.add_to_session()
+
 	seq1 = m.Sequence('seq1', project=project)
 	seq2 = m.Sequence('seq1', project=project)
 
-	shots1 = [m.Shot('seq1_shot%i' % i,
-	                 project=project, sequence=seq1) for i in range(5)]
-	shots2 = [m.Shot('seq2_shot%i' % i,
+	shots2 = [m.Shot('seq2_shot%i' % (i+1),
+	                 cut_in=0, cut_out=10,
 	                 project=project, sequence=seq2) for i in range(5)]
-	project.add_to_session()
+	shots1 = [m.Shot('seq1_shot%i' % (i+1),
+	                 cut_in=0, cut_out=10,
+	                 project=project, sequence=seq1) for i in range(5)]
 	if commit:
 		project.commit()
+
 	return {
 	    'project': project,
 	    'seq1': seq1, 'seq2': seq2,
-	    'shots1': shots1, 'shots2': shots2}
+	    'shots1': shots1, 
+	    'shots2': shots2}
+
+def shots_with_tasks(data, commit=True):
+	data = data or project_seq_shots(commit=False)
+	data['tasks'] = {}
+	for shot, step, status in [(data['shots1'][0], 'anim', 'fin'),
+	                           (data['shots1'][0], 'light','fin'),
+	                           (data['shots1'][0], 'comp', 'ip'),
+
+	                           (data['shots1'][1], 'anim', 'fin'),
+	                           (data['shots1'][1], 'light','rdy'),
+	                           (data['shots1'][1], 'comp', 'wtg'),
+
+	                           (data['shots1'][2], 'anim', 'ip'),
+	                           (data['shots1'][2], 'light','wtg'),
+	                           (data['shots1'][2], 'comp', 'wtg')]:
+		taskname = shot.code+'_'+step
+		data['tasks'][taskname] = m.Task(taskname, step=step, status=status, 
+		                                     shot=shot, project=data['project'])
+	if commit:
+		m.Project.commit()
+	return data
 
 
 
 
 if __name__=='__main__':
-	project_seq_shots()
+	shots_with_tasks()

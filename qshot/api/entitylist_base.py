@@ -34,6 +34,12 @@ class _basebase(object):
 
 	def _fetch_other_side(self, link_type, return_class,
 	                      relation_column='', connection=None):
+		"""
+		* _ShotMixin.fetch_shots()
+		   * Project.shots
+		   * Sequence.shots
+		   * Version.shots
+		"""
 		if isinstance(self, EntityList) and self._raw == []:
 			return return_class(empty=True)
 
@@ -48,6 +54,9 @@ class _basebase(object):
 
 	def _fetch_many_other_side(self, link_type, return_class,
 	                           relation_column='', connection=None):
+		"""
+		TaskList.fetch_assets()
+		"""
 		if isinstance(self, EntityList) and self.data == []:
 			return return_class(empty=True)
 
