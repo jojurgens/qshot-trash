@@ -191,6 +191,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		super(EntityTabWidget, self).__init__(parent)
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
@@ -219,7 +220,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
 		try:
-			if SUBTAB_ARGS['projectname'] in ('solan','solan2','hakkebakke'):
+			if self._stopMotion:
 				if page_type == 'Asset':
 					self.setCurrentIndex(3)
 				elif page_type == 'Shot':
@@ -232,7 +233,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
-                      u'solan2_animatic35', u'test_project', 'hakkebakke']
+                      u'solan2_animatic35', u'test_project', 'hakkebakke', 
+	                  'hakkebakke_purgatory']
 
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
@@ -253,13 +255,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		# add takes last, easy to confuse with versions
 
 		# ShotCards
-		if page_type == 'Shot'\
-		   and  self.config_page['projectname'] in ('solan2','hakkebakke','odd'):
+		if page_type == 'Shot' \
+		   and (self._stopMotion or self.config_page['projectname'] == 'odd'):
 			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
 			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
-		if page_type == 'Shot'\
-		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
+		if page_type == 'Shot' and self._stopMotion:
 				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
@@ -349,8 +350,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
 		# Sequence > SmCuts
-		if page_type == 'Sequence':
-			if self.config_page['projectname'] in ('solan2', 'hakkebakke'):
+		if page_type == 'Sequence' and self._stopMotion:
 				# todo 2015-03-06 make sure tecchnique is included in project dict
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)

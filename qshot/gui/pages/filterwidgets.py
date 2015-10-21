@@ -185,6 +185,9 @@ class ClearableComboWidget(QtGui.QWidget):
 		currentText = self.combo.currentText()
 		if itemText != currentText:
 			itemText # breakpoint 2015-09-10
+		# goddamn bug on take page
+		if not itemData and itemText:
+			return itemText
 		return itemData
 
 	def isActive(self):

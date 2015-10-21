@@ -121,73 +121,74 @@ class DarkScheme(object):
 ##		else:
 ##			HIGHLIGHTEDTEXT_COLOR = (240,1, 1)
 
-
+			
+		setBrush = self.palette.setBrush
 
 		# Base
 		# Used mostly as the background color for text entry widgets, but can also
 		# be used for other painting - such as the background of combobox drop down
 		# lists and toolbar handles.
-		self.palette.setBrush(QPalette.Base, BASE_BRUSH)
+		setBrush(QPalette.Base, BASE_BRUSH)
 
 		# Window
 		# A general background color.
-		self.palette.setBrush(QPalette.Window, self.makeBrush('window'))
+		setBrush(QPalette.Window, self.makeBrush('window'))
 
 		# WindowText
 		# Text color on labels, tab titles, pulldown/scrollbar arrows
 		# Uses Text color if not set
-		#self.palette.setBrush(QPalette.WindowText, self.makeBrush('windowText', 'text'))
-		self.palette.setBrush(QPalette.WindowText, TEXTBRUSH)
+		#setBrush(QPalette.WindowText, self.makeBrush('windowText', 'text'))
+		setBrush(QPalette.WindowText, TEXTBRUSH)
 
 		# AlternateBase
 		# Used as the alternate background color in views with alternating row colors
-		self.palette.setBrush(QPalette.AlternateBase,
+		setBrush(QPalette.AlternateBase,
 		                      self.makeBrush('base','base', 'darker', SPREAD))
 
 		# Button
 		# The general button background color. This background can be different from
 		# Window as some styles require a different background color for buttons.
-		self.palette.setBrush(QPalette.Button, self.makeBrush('button'))
+		setBrush(QPalette.Button, self.makeBrush('button'))
 
 		# Highlight
 		# A color to indicate a selected item or the current item
-		self.palette.setBrush(QPalette.Highlight, self.makeBrush('highlight'))
+		setBrush(QPalette.Highlight, self.makeBrush('highlight'))
 
 		# HighlightedText
 		# A text color that contrasts with Highlight.
-		self.palette.setBrush(QPalette.HighlightedText, TEXTBRUSH)
+		setBrush(QPalette.HighlightedText, TEXTBRUSH)
 
-		self.palette.setBrush(QPalette.ToolTipBase, BASE_BRUSH)
-		self.palette.setBrush(QPalette.ToolTipText,
+		setBrush(QPalette.ToolTipBase, BASE_BRUSH)
+		setBrush(QPalette.ToolTipText,
 		                      self.makeBrush('base','base', 'lighter', SPREAD))
 
 ##		TEXTCOLOR_disabled = QBrush(Qg.QColor(*text_disabled=))
 ##		TEXTBRUSH = QBrush(BASE_COLOR.lighter(SPREAD*1.2))
 
 ##		# textColor (groupBox, checBox cross on Platique,  NOT checkBox, butttons)
-##		#self.palette.setBrush(QPalette.Text, QBrush(BASE_COLOR.lighter(SPREAD*1.2)))
-##		self.palette.setBrush(QPalette.Text,       TEXTBRUSH)
-##		self.palette.setBrush(QPalette.ButtonText, TEXTBRUSH)
-##		self.palette.setBrush(QPalette.WindowText, TEXTBRUSH)
+##		#setBrush(QPalette.Text, QBrush(BASE_COLOR.lighter(SPREAD*1.2)))
+##		setBrush(QPalette.Text,       TEXTBRUSH)
+##		setBrush(QPalette.ButtonText, TEXTBRUSH)
+##		setBrush(QPalette.WindowText, TEXTBRUSH)
 
 		# Text
 		# The foreground color used with Base. This is usually the same as the
 		# WindowText, in which case it must provide good contrast with Window and Base.
-		self.palette.setBrush(QPalette.Text, TEXTBRUSH)
+		setBrush(QPalette.Text, TEXTBRUSH)
 
 		# ButtonText
 		# A foreground color used with the Button color.
-		self.palette.setBrush(QPalette.ButtonText, TEXTBRUSH)
-##		self.palette.setBrush(QPalette.WindowText, TEXTBRUSH)
+		setBrush(QPalette.ButtonText, TEXTBRUSH)
+##		setBrush(QPalette.WindowText, TEXTBRUSH)
 
 		# BrightText
 		#A text color that is very different from WindowText, and contrasts well
 		#with e.g. Dark. Typically used for text that needs to be drawn where Text
 		#or WindowText would give poor contrast, such as on pressed push buttons.
-##		self.palette.setBrush(QPalette.BrightText, self.makeBrush('brightText'))
-		self.palette.setBrush(QPalette.BrightText, TEXTBRUSH)
+##		setBrush(QPalette.BrightText, self.makeBrush('brightText'))
+		setBrush(QPalette.BrightText, TEXTBRUSH)
 
-##		self.palette.setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
+##		setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
 
 		# There are some color roles used mostly for 3D bevel and shadow effects.
 		# All of these are normally derived from Window, and used in ways that
@@ -197,39 +198,51 @@ class DarkScheme(object):
 
 		# Lighter than Button color.
 		# Splitter stipled line
-		self.palette.setBrush(QPalette.Light, #   QBrush(BASE_COLOR.lighter(SPREAD)))
+		DEMO_COLORS = False
+		setBrush(QPalette.Light, #   QBrush(BASE_COLOR.lighter(SPREAD)))
 		                      self.makeBrush('BINGBANGBOING','base', 'lighter', SPREAD))
-##		self.palette.setBrush(QPalette.Light, QBrush(QColor('pink')))
+		if DEMO_COLORS: 
+			setBrush(QPalette.Light, QBrush(QColor('pink')))
 
 		# Between Button and Light.
-		self.palette.setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
-##		self.palette.setBrush(QPalette.Midlight, QBrush(QColor('red')))
+		setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
+		if DEMO_COLORS: 
+			setBrush(QPalette.Midlight, QBrush(QColor('red')))
 
 		# Darker than Button 
 		# Not used much, really ugly on Shot Details tab, so make it same as windfow
-##		self.palette.setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
-##		self.palette.setBrush(QPalette.Dark,     QBrush(QColor('blue')))
-		self.palette.setBrush(QPalette.Dark,     self.makeBrush('window'))
+##		setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
+		setBrush(QPalette.Dark,     self.makeBrush('window'))
+		if DEMO_COLORS: 
+			setBrush(QPalette.Dark,     QBrush(QColor('blue')))
 
 		# Between Button and Dark
 		# Disabled menu arrow?
-		self.palette.setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
-		self.palette.setBrush(QPalette.Mid,      QBrush(QColor('yellow')))
+		setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
+		if DEMO_COLORS: 
+			setBrush(QPalette.Mid,      QBrush(QColor('yellow')))
 
 		# A very dark color. By default, the shadow color is Qt::black.
 		# Unfocused grid/seqlist, line around combo, button, checkBox
-		self.palette.setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
-		#self.palette.setBrush(QPalette.Shadow,   QBrush(QColor('yellow')))
+		setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
+		if DEMO_COLORS: 
+			setBrush(QPalette.Shadow,   QBrush(QColor('teal')))
 
 		# SeqList, Gallery focused
-		self.palette.setBrush(QPalette.Highlight, self.makeBrush('highlight'))
-		#self.palette.setBrush(QPalette.Highlight,   QBrush(QColor('orange')))
-		#self.palette.setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
+		setBrush(QPalette.Highlight, self.makeBrush('highlight'))
+		if DEMO_COLORS: 
+			setBrush(QPalette.Highlight,   QBrush(QColor('orange')))
+		#setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
 
 		self.applyDisabledColors()
 
 		if apply:
 			QApplication.setPalette(self.palette)
+			cbPalette = QtGui.QApplication.palette()
+			cbPalette.setBrush(QPalette.Shadow,   QBrush(QColor('yellow')))
+			QApplication.setPalette(cbPalette, 'QtGui.QPushButton')
+			QApplication.setPalette(cbPalette, 'QtGui.QCheckBox')
+			QApplication.setPalette(cbPalette, 'QtGui.QComboBox')
 
 
 	def applyDisabledColors(self):

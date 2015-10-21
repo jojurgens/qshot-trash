@@ -574,7 +574,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
-		self.gui.show_takes(project['code'] in config_gui.projects['has_takes'])
+		self.gui.show_takes(project['technique']=='Stop Motion')
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
@@ -695,7 +695,7 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if not len(sys.argv)>1 and 'profile' in sys.argv[1].lower():
+			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
 				sys.exit(0)
 
 
@@ -932,10 +932,10 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			import qshot
-			self.setWindowTitle('Qshot %s - %s %ss' \
-			                    % (qshot.__version_string__.replace('_', ' '),
-			                       projectname, self.current_page().page_type))
+			if 'qshot-dev' in __file__:
+				self.setWindowTitle('Qshot %s - %s %ss' \
+					                % (qshot.__version_string__.replace('_', ' '),
+					                   projectname, self.current_page().page_type))
 			self.settingsWrite()
 
 		elif what == 'setFontSize':
