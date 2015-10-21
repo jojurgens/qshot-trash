@@ -390,12 +390,12 @@ def calculate_shot_status(shot):
 
 RELOAD_STATUS_PAINT = False
 def StatusDelegate__paint(self, painter, option, index, cell):
-	cell = cell or index.internalPointer().itemData[index.column()]
+	rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 	if cell['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, cell)
 
-	self.paintBackground(painter, option, index)
+	self.paintBackground(painter, option, index, cell)
 	r = option.rect
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
@@ -439,7 +439,7 @@ def StatusDelegate__paint(self, painter, option, index, cell):
 
 RELOAD_CURRENTSTEP_PAINT = False
 def CurrentStepDelegate__paint(self, painter, option, index, cell):
-	cell = cell or index.internalPointer().itemData[index.column()]
+	rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 	if cell['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, cell)

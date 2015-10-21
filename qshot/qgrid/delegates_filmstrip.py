@@ -681,12 +681,14 @@ if 1:
 		return crop, scaleFactor
 
 
-	def _paintImage(self, painter, option, index, data, pth=''):
+	def _paintImage(self, painter, option, index, cell, pth=''):
 		if not pth:
-			if isinstance(data.value, basestring):
-				pth = data.value
+			if isinstance(cell.value, basestring):
+				pth = cell.value
 			else:
-				pth = data.value['thumbnail_path']
+				pth = cell.value['thumbnail_path']
+		else:
+			raise Exception('pth arg is used')
 		if '%' in pth: # elif sizes
 			# Using multiple resolutions. The View will have decided the best
 			# one for current column width
@@ -716,7 +718,7 @@ if 1:
 
 		if qshot.DEV:
 			self.count_calls += 1
-			data['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
+			cell['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
 		        % (self.count_calls, option.rect.left(), option.rect.top(),
 		           self._delegatesSharedConfig['thumbnailWidth'],
 		           self._delegatesSharedConfig['rowHeight'], pth)
