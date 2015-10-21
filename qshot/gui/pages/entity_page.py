@@ -384,10 +384,14 @@ class EntityPage(object):
 		self._afterBuild()
 		self._built = True
 		self.wrapper = Wrapper(self)
+		
+	def _debug_info(self):
+		self
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		pass
+
 
 
 	def sourceDataX(self, grid=None):
@@ -507,6 +511,55 @@ class EntityPage(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
+	def isSubTab(self):
+		return hasattr(self, 'HACKSHIT_EntityTab')
+
+	def subTabParent(self):
+		if not self.isSubTab():
+			return
+		return self.HACKSHIT_EntityTabWidget_Page
+
+
+
+
+
+
+
+	# 2.5
+	def __currentMainTab(self, errors='ignore'):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.page_layout.shitTab.currentIndex()
+			if curr==0:
+				return self
+			else:
+				return self.tab_details
+
+	def __detailsTabActive(self):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+		if hasattr(self, 'tab_details'):
+			return self.currentMainTab(errors='ignore') is self.tab_details
+		return False
+
+	def __detailsTab(self):
+		if hasattr(self, '_parentPage'):
+			return self
+		if self.hasMainTabs():
+			return self.tab_details
+			
+			
+			
+			
+			
 	def __data():pass
 
 
@@ -1299,7 +1352,14 @@ class EntityPage(object):
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
 					                          [e[1] for e in entities], key, args['value'])
-			self.GRID.inject_update_records(key, changed_records)
+			if self.page_type == 'Take' and key=='main':
+				self.reloadGrid('saved Take.main')
+				if self.subTabParent():
+					self.subTabParent().reloadGrid()
+
+			else:
+				self.GRID.inject_update_records(key, changed_records)
+
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac

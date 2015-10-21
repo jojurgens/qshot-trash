@@ -459,7 +459,7 @@ class FilterBox(Box):
 		self._debug('2')
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
-		    lambda: self.signal_box_changed_2015.emit())
+		                            lambda: self.signal_box_changed_2015.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)

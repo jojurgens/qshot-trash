@@ -359,8 +359,10 @@ class ApproveShoot(FinishShoot):
 		self.shoot_tasks[0].status = 'apr'
 		self.saved = True
 
-#228b status
+
 def set_take_status(take, status, shot=None, widget=None):
+	"""Auto-set status on take. If Dragonframe scene folder exists,
+	set it to Ready; or to In Progress if the folder contains frames."""
 	changed_shot = None
 	import qshot.api._base as api
 	take = api.resolve('Take', take)
@@ -379,9 +381,9 @@ def set_take_status(take, status, shot=None, widget=None):
 		if shot:
 			# This commits everything
 			shoot_task = [t for t in shot.tasks if t.step=='shoot']
-	# todo: Create missing task
-	##		if not shoot_task:
-	##			import qshot.api.task as api_task
+# todo: Create missing task
+##			if not shoot_task:
+##				import qshot.api.task as api_task
 			if shoot_task and shoot_task[0].status in (None,'','wtg','rdy'):
 				# todo: warn if hold or omit
 				shoot_task[0].status = status

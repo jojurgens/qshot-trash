@@ -57,6 +57,7 @@ class SideBar(sidebar.SideBar):
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
+		# self.config_page['project']['technique'] == 'Stop Motion'
 		if self._stopMotion:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')

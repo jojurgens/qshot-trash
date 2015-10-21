@@ -281,6 +281,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		super(EntityTabWidget, self).__init__(parent, self._WIDGETNAMEX, **kwargs)
 
 		if not SPLITTABWIDGET:
@@ -335,7 +336,7 @@ class EntityTabWidget(TearOffableTabWidget):
 ##		if page_type == 'Project':
 ##			self.setCurrentIndex(1)
 ##		try:
-##			if SUBTAB_ARGS['projectname'] in ('solan','solan2'):
+##			if self._stopMotion:
 ##				if page_type == 'Asset':
 ##					self.setCurrentIndex(3)
 ##				elif page_type == 'Shot':
@@ -353,7 +354,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
-                      u'solan2_animatic35', u'test_project', 'hakkebakke']
+                      u'solan2_animatic35', u'test_project', 'hakkebakke', 
+	                  'hakkebakke_purgatory']
 
 
 	def _buidLazyTabs(self):

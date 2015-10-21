@@ -395,22 +395,6 @@ class Details(QtGui.QWidget):
 			self._sig_hide_info_popup.emit()
 
 
-	def set_entity(self, entity):
-		# Todo: Some loads go directly to set_values, not through here
-		if self.SIDEBAR:
-			print 'set_entity is not supported in sidebar'
-			return
-		self.set_values([entity])
-
-		if hasattr(self.gui, 'gridCombo') and not self._standalone:
-			self.gui.gridCombo.setValue(entity['code'])
-
-		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-			                                 entity['thumbnail']['filmstrip'],
-			                                 entity['thumbnail'].get('movie'))
-
-
 	def set_values(self, rows, check_for_unsaved_changes=True):
 		self.setCursor(Qt.BusyCursor)
 		self.__debug('')

@@ -22,6 +22,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
+import qshot.startup
 
 # ------------------------------------------------------------------------------
 
@@ -119,6 +120,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'TaskStatus': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -148,7 +150,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
-
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
@@ -520,6 +521,7 @@ class QshotWindow(qtwindow.MainWindow):
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
 		qshot.startup._update_session_info('result', 'started')
+		qshot.startup.check_drive_mapping(self)
 
 	def closeEvent(self, event):
 		self.__debug('')
@@ -530,7 +532,8 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if SYS_EXIT:
+			# SYS_EXIT 3.0
+			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
 				sys.exit(0)
 
 	def settingsWrite(self):
@@ -747,10 +750,10 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			import qshot
-			self.setWindowTitle('Qshot %s - %s %ss' \
-			                    % (qshot.__version_string__.replace('_', ' '),
-			                       projectname, self.currentPage().page_type))
+			if 'qshot-dev' in __file__:
+				self.setWindowTitle('Qshot %s - %s %ss' \
+			                    	% (qshot.__version_string__.replace('_', ' '),
+			                      	   projectname, self.currentPage().page_type))
 			self.settingsWrite()
 
 		elif what == 'pasteLink':
@@ -829,6 +832,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 	if len(sys.argv)>1:
 		args.extend(list(sys.argv[1:]))
 	args.append('load:Shot/21716')
+
 
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
@@ -1085,6 +1089,11 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
+##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+##		import cProfile
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##	else:
 		gui = main(junior=False)
 
 ##if __name__=='__main__':

@@ -298,9 +298,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			misc.show_database_queries(self._parent)
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
-		def show_task_history():
-			here = Path(__file__).parent / '_task_history.pyw'
-			here.startfile()
+		def show_task_history(projectname):
+			cmd = Path(__file__).parent / '_task_history.pyw '+projectname
+			os.system(str(cmd))
 ##			import qshot.gui.history as history
 ##			self.task_history_window = history.show_history('Task',
 ##			                                                standalone=False,

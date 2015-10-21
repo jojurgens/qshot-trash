@@ -93,6 +93,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
+	# moved in 3.0
+	"""
+	def beyond_compare(self):
+		take = self.first.sourcedata
+		import qshot.sm.footage.move_takes as move_takes
+		move_takes.beyond_compare(take['projectname'],'',
+		                          take['shotname'],
+		                          take['machine'])
+	"""
 
 
 	def jump_to_shotlist(self, *x):
@@ -146,9 +155,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def move_to_server(self, *x):
-		import qshot.programs.dragon.move_takes_qube as move
-		shotnames = set([row.sourcedata['code'][:13] \
-		                      for row in self.selected])
+		import qshot.sm.footage.move_takes as move
+		shotnames = set([x['shotname'] for x in self.selectedEntities()])
+		projectname = self.selectedEntities()[0]['projectname']
 		for shotname in shotnames:
-			move.submit_move_job(shotname)
+			move.submit_move_job(projectname, shotname)
+		QtGui.QMessageBox.information(self, 'Move Takes', 
+		                              'Submitted %i move job%s to Qube' \
+		                              % (len(shotnames), ['','s'][len(shotnames)>1]),
+							  QtGui.QMessageBox.Ok)
 

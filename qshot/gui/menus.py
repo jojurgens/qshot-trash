@@ -82,8 +82,8 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.__debug('menu init done: %s s' % round(time.time()-tm, 3))
 
-	def info(self):
-		"""Extracts some basic info anbout the menu. This is added to RollBar error reports."""
+	def _debug_info(self):
+		"""Extracts some basic info about the menu. This is added to RollBar error reports."""
 		data = {}
 		try:
 			f = self.first.sourcedata
@@ -94,7 +94,8 @@ class ViewContextMenu(QtGui.QMenu):
 			data['page'] = page
 		except:
 			pass
-		return data			
+		return data	
+	info = _debug_info
 			
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):

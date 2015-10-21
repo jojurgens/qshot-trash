@@ -253,7 +253,7 @@ class PageManager(QtGui.QWidget):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
-		if page_type=='Take' and project['code'] not in config_gui.projects['has_takes']:
+		if page_type=='Take' and project['technique'] != 'Stop Motion':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 		self.__debug('')

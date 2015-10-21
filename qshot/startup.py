@@ -301,6 +301,16 @@ def _update_session_info(column, value):
 	except:
 		pass
 
+def check_drive_mapping(mainWindow): # qvisten specific
+	if not os.path.exists('S:/pipeline'):
+		from qshot.qt import QtGui
+		QtGui.QMessageBox.critical(mainWindow, 'Error', 
+		            ('Could not connect to the S drive. This will make parts of '
+		             'Qshot fail. Please double click the S drive in My Computer. '
+		             'If you can\'t get in, try to restart your computer, then '
+		             'send a mail to it@qvisten.no if it still doesn\'t work.'),
+		            QtGui.QMessageBox.Ok)
+
 
 if __name__=='__main__':
 	startup()

@@ -28,7 +28,6 @@ import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
-IS_DEV = 'qshot-dev' in __file__ #or 'qshot-stable' in __file__
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
@@ -52,15 +51,15 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata,
-                 refresh_thumbnail=False,
-                 commit=True,
-                 start_time=0,
-                 verbosity=3,
-                 local_shoot=None,
-                 database_records=None,
-                 thumbnail_subprocess=True,
-                 housekeeping=False,
-                 resolve_refactor=False):
+                 refresh_thumbnail = False,
+                 commit = True,
+                 start_time = 0,
+                 verbosity = 3,
+                 local_shoot = None,
+                 database_records = None,
+                 thumbnail_subprocess = True,
+                 housekeeping = False,
+                 resolve_refactor = False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -98,7 +97,7 @@ def scan_takedir(takedata,
 	            )
 
 	# read various camera related data from the take.xml file
-	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
+	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 	#api_take.update(TAKE, commit=False, **DATA)
 
 	# TEMP X1 - refactor
@@ -117,21 +116,17 @@ def scan_takedir(takedata,
 		if not files_fullres:
 			files_fullres = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	if TAKE.length_real and not files_fullres: # 2.3.7
-		# probably local shooting folder offline
+	if TAKE.length_real and not files_fullres: 
+		# Probably local shooting folder offline - skip
 		return
 
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
-		refresh_thumbnail = len(files_fullres) > 1 # huh, only thumbnail after shooting more than one frame? 2015-01-13
 	if 'length_xsheet' not in DATA:
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
-
-##	if housekeeping:
-##		return
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -142,7 +137,7 @@ def scan_takedir(takedata,
 	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
-		if status != TAKE.status: # 2.3.7
+		if status != TAKE.status:
 			if 'qshot-dev' in __file__:
 				take_commands.set_take_status(TAKE, status, shot=shot)
 			else:
@@ -154,10 +149,10 @@ def scan_takedir(takedata,
 		# set shoot week if shooting has started for real
 		if shot.shoot_week in (0,666,None)\
 	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
-			import qshot.apps.sm_schedule.schedule_weeks as weeks
+			import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as weeks
 			shot.shoot_week = weeks.CURRENT_WEEK
 	except:
-		pass
+		shot
 
 ##	_log_dict(2, DATA, vrb)
 
@@ -177,18 +172,19 @@ def scan_takedir(takedata,
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
-			print 'NEW VERSIONS', db_versions  # 2.3.7
+			print 'NEW VERSIONS', db_versions
 		if db_versions:
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
 					refresh_thumbnail = True
 				elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
-					print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
 					if db_versions[0].thumbnail['source_out'] < db_versions[0].length - 24:
+						# update thumbnail if over a second of frames hav been shot since last time
+						print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
 						refresh_thumbnail = True
 			except Exception as err:
-				print 'maybe refresh thumbnails', err
-			print '#4 refresh_thumbnail', refresh_thumbnail
+				print 'ERROR maybe refresh thumbnails', err
+			#print '#4 refresh_thumbnail', refresh_thumbnail
 			if refresh_thumbnail is True:
 				"""
 				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
@@ -288,8 +284,7 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 ##		print 'x1 error 3939'
 
 
-
-def _set_take_status(TAKE, DATA, shot):
+def __qshot_30_set_take_status(TAKE, DATA, shot):
 	"""Auto set status if it hasn't been set already"""
 	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		# set to In Progress if any frames have been shot, else Ready to Start
@@ -306,7 +301,7 @@ def _set_take_status(TAKE, DATA, shot):
 				print repr(err)
 				DATA['status'] = status
 
-def _set_shoot_week(shot, TAKE):
+def __qshot_30_set_shoot_week(shot, TAKE):
 	"""	set shoot week if shooting has started for real"""
 	def do_it():
 		if shot.shoot_week in (0,666,None)\
@@ -381,6 +376,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			DATA.update(CUTS)
 		except Exception as err:
 			print err
+		return CUTS
 	"""
 	AttributeError("'int' object has no attribute 'lower'",)
 	Path(u'C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn/q036-0_s037-0_Take_anim1-t1/take.xml')

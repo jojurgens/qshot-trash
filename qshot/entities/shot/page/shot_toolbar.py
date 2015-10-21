@@ -108,24 +108,18 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 				if STOP_MOTION:
 					self.addSeparator()
-##					qth.makeAction(self, 'Schedule Editor...',
-##						           self.show_schedule,
-##						           qicons.view.calendar.getQIcon())
+					mainWindow = parent.config_global.mainwindow_instance
 					qth.makeAction(self, 'Schedule Board',
 						           lambda: shot_actions.showScheduleBoard(window),
 						           qicons.view.calendar.getQIcon())
-					qth.makeAction(self, 'Weekly Output...',
-						           self.show_weekly_output,
-						           qicons.view.bar_chart_grey.getQIcon())
-##				qth.makeAction(self, 'Qshot Conform...',
-##			                   self.show_cutpage,
-##			                   qicons.launcher.conform.QIcon)
-
-			def show_weekly_output(self):
-				os.startfile(qshot.rootdir+'/apps/task_status_solan.pyw')
-
-##	def show_cutpage(self):
-##		os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")
+					actions._showTaskStatusAction(self, 'menu',
+					                                 'Shot', 'hakkebakke', 
+					                                 text='Task Status',
+					                                 mainWindow=mainWindow)
+					actions._showTaskStatusAction(self, 'menu',
+					                                 'Weekly', 'hakkebakke', 
+					                                 text='Weekly Output',
+					                                 mainWindow=mainWindow)
 
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
@@ -157,11 +151,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('    '))
 
-##		if projectname=='knutsen':
-##			self.status_gui_button = actions._show_task_status_action(
-##			    self.topLevelWidget(), 'button', 'Shot', projectname)
-##			self.addWidget(self.status_gui_button)
-
+		if projectname=='odd':
+			self.status_gui_button =\
+			    actions._showTaskStatusAction(self, 'button', 
+			                                  'Shot', projectname)
 		super(ToolBar, self).add_items()
 
 		#qth.createSpacer(self.mainLayout, 10, 1, True)

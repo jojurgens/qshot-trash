@@ -1,3 +1,4 @@
+
 """This contains various methods that are used by entity_page.py. We put
 them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
@@ -104,6 +105,9 @@ if 1:
 
 		if self.page_type == 'Cut':## and self.panels['cutInfo'].isVisible():
 			self.loadManager.loadCutInfo(sourcedata)
+
+		if self.page_type == 'Project':
+			self.details.set_values([x.sourcedata for x in rows])
 
 		if self.panels['movieView'] and self.panels['movieView'].isVisible():
 			self.loadManager.loadMoviePanel(sourcedata)

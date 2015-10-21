@@ -49,13 +49,11 @@ __version_string__ = '%s' % __version__
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
 
-# used to restore settings from previous version when switching to new one
 __id_previous__ = ['qshot', __previous_version__]
 
 if 'python' not in EXECUTABLE:
 	__id__ = ['qshot-'+EXECUTABLE, '3.0']
 	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
-
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
@@ -126,12 +124,15 @@ def attach_rollbar(swallow_stdout=True):
 		#if 'qshot-dev' in __file__:
 		#	version += ' dev'
 		version = '2.5_beta_2'
-		if 'c:/qvisten_pipeline/qshot/external' not in _sys.path:
-			_sys.path.append('c:/qvisten_pipeline/qshot/external')
+		
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
 		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
-	except:
+	except Exception as err:
+		print repr(err)
 		rollbar = None
+		ROLLBAR = None
 
 	def excepthook(exctype, value, traceback):
 		print '-'*100
@@ -184,9 +185,13 @@ def swallow(func):
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
+
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
+class NULL:
+	pass
+
 DEBUG = {}
 MODULES = {}
 CONDITION_GROUP = 'conditions'

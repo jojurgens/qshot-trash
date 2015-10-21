@@ -411,7 +411,7 @@ class ShitTab(stateful.StatefulTabWidget):
 		#if not QtGui.qt5:
 		if hasattr(CONFIG2.scheme, 'TABWIDGET_STYLESHIT'):
 			self.setStyleSheet(CONFIG2.scheme.TABWIDGET_STYLESHIT)
-
+		self.setDocumentMode(True)
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):

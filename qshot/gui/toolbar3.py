@@ -222,7 +222,10 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def gridLoaded(self, sourceRows):
-		pass
+		pass	
+		
+	def mainWindow(self):	
+		return self.config_global.mainwindow_instance
 
 
 

@@ -114,7 +114,7 @@ elif SCHEME == 'motif':
 	import qshot.configg.colors.motif as scheme
 
 look = scheme.ding_dong_diddle(scheme.look)
-
+COLORS = look.colors
 
 blueButton = """QPushButton {
 	padding: 4px;

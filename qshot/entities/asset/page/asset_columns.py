@@ -11,6 +11,7 @@ import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor as tagEditor
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+from qshot.configg.gui import COLORS
 
 EDIT = True
 
@@ -87,6 +88,29 @@ class PathCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
+class AssetCell(qshot.qgrid.data.Cell):
+	# almost identical to titsEditor.Cell
+
+
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		names = []
+		text = self.value
+		asstype = self._rowSourceData['type'].lower()
+		if asstype == 'char':
+			text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+		elif 'morten' in asstype or 'bakery' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+		elif 'bakery' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+		elif asstype.startswith('prop'):
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
+		elif 'set' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
+		else:
+			text = '<font color=lightgrey>%s</font>' % text
+
+		self.value_display = text
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
@@ -100,11 +124,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',       'str',      True,  {}),
+			('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
+		                                                        'html':True,
+		                                                        'wordwrap': True}),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
-			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
-			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
-			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
 		    qgrid.StatusColumn(gridConfig=gridConfig,
@@ -112,7 +135,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                       hidden=not HAKKE_ODD),
 
 		    ('type', 'Type', 'str',  True, {
+		        #'cellClass': AssetCell,
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'html': True,
+		        'wordwrap': True,
 		        'cellDelegateArgs': {
 		            'listGetter': get_types,
 		            'allow_custom': True,
@@ -122,6 +148,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        }
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
+			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
+			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
+			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 
 		    tagEditor.Column(),
 		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
