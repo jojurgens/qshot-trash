@@ -13,6 +13,9 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.qgrid.model_sort as model_sort
 
+if qsconfig.LAZY_CELLS:
+	import qshot.qgrid.data
+
 DEFAULT_COLNUM = 1
 
 def _assertModelIndex(func):
@@ -307,6 +310,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		dark = self.dark
 
+
 		#-----------------------------------------------------------------------
 		# avoid thousands of calls to self.getItem
 ##		item = self.getItem(index) # qt
@@ -319,6 +323,28 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		data = item.data(colNum)
+		# fastgrid
+		if qsconfig.LAZY_CELLS and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
+			data = item.replacePlaceHolderCell(index.row(), index.column())
+
+##				row = self.DATA.rows[index.row()]
+##				c = row.LAZY[colNum]
+##				cellClass = c['class']
+####				cell = cellClass(i, cn, rowdata, columnConfig,
+####				                    gridConfig = self.gridConfig,
+####				                    requestRefreshCallback = self.requestRefreshCallback,
+####				                    sourceData = self.sourceData,
+####				                    controller = self.controller)
+##				cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+##				                 c['columnConfig'],
+##				                 gridConfig = c['gridConfig'],
+##				                 requestRefreshCallback = c['requestRefreshCallback'],
+##				                 sourceData = c['sourceData'],
+##				                 controller = c['controller'])
+##				row[c['key']] = cell
+##				data = cell
+##				item.itemData[colNum] = cell
+		# /fastgrid
 
 		if not data:
 			if role == Qt.DisplayRole:

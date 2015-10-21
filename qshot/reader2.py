@@ -260,7 +260,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	tasks = db.execute(query,
 	                   caller='reader._fetch_linked_tasks #348239')
 	if CONFIG.debug['print_query_timing']:
-		print '    LINKED TASK QUERY', round(time.time()-tm, 3)
+		print '* Linked tasks query', round(time.time()-tm, 3)
 
 	tasks_by_id = {}
 	for t in tasks:

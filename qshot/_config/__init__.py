@@ -32,6 +32,12 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 # ------------------------------------------------------------------------------
 
 # debug KeyValue when setting data
+
+# FastGrid - Lazy load settings
+LAZY_CELLS = False
+LAZY_CELLS_minimum = 0
+LAZY_LOAD_VERSIONS = 0
+
 PRINT_SETTING_DATA = False
 TASK_LIMIT_BANG = False
 # 2.3.7

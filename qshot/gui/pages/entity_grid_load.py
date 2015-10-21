@@ -151,16 +151,18 @@ class GridLoader(object):
 		#-----------------------------------------------------------------------
 
 		if self._instaLoadTasks():
+			tm = time.time()
 			self.__debug('fetch tasks right away; sorting by '+\
-			             self.parent.model().modelSortConfig['name'].split(':')[-1])
-			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
+			              self.parent.model().modelSortConfig['name'].split(':')[-1])
+			tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+			                                 caller='_loadProgressively (instaLoadTasks)')
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
 
 				tm, time_load, message = PRTIME('loadProgressive instaTasks', self.pageType,
 				                                'fetched %i tasks (none-deferred)' \
 				                                % len(tasks), tm, time_load=time_load)
-				self._loadlog(message)
+			self._loadlog(message)
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
@@ -409,7 +411,7 @@ class GridLoader(object):
 		if new_rows:
 			parent._selected_rows = new_rows
 		elif maintain_selection:
-			parent._selected_rows = [x.treeItemx.get('id')['value']\
+			parent._selected_rows = [x.treeItemx.getCell('id')['value']\
 			                         for x in parent.view().getSelected()\
 			                         if not x.treeItemx.isGroupingRow]
 		else:
@@ -510,18 +512,23 @@ class GridLoader(object):
 
 		parent.view2().setCursor(Qt.ArrowCursor)
 
+
 		#if PROCESS_EVENTS:
-		self.__debug('Grid._afterLoad > processEvents start')
-		tm = time.time()
-		print 'data_loaded processEvents <start>',
+
+		tm,x,x = PRTIME('afterLoad', self.pageType,
+		                       '5A - Grid._afterLoad - LOADED %s %s'\
+		                       %(len(entitylist), self.pageType.lower()), tm)
+		if CONFIG.debug['print_query_timing']:
+			print 'data_loaded processEvents <start>'
+			#print '\n' * 10
+
 		QtGui.QApplication.processEvents()
-		self.__debug('Grid._afterLoad > processEvents done')
-		#if CONFIG.FANCY_PRINT:
-		print 'data_loaded processEvents', round(time.time()-tm, 3)
+
+		if CONFIG.debug['print_query_timing']:
+			print 'data_loaded processEvents DONE', round(time.time()-tm, 3)
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
-		                       '5 - Grid._afterLoad - LOADED %s %s'\
-		                       %(len(entitylist), self.pageType.lower()), tm)
+		                       '5B - Grid._afterLoad - processEvents', tm)
 		self._loadlog(message)
 
 		if SPLASH.VISIBLE:

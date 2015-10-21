@@ -49,6 +49,10 @@ TIMING = {
     'qgrid.data': {
         'rowdata.copy': 0,
         'init Cell': 0,
+        'initial init Cell': 0,
+        'delayed init Cell': 0,
+        'initial cellCount': 0,
+        'delayed cellCount': 0,
         'row total': 0
     },
     'menu': {
@@ -109,7 +113,7 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 	timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
 	#self.__info('%s / %s - %s' % (timed1, timed2, text))
-	message = page_type+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
+	message = '    '+page_type+' load:  %s / %s - %s' % (timed1, timed2, text)
 	if CONFIG.debug['print_query_timing']:
 		print message
 	TIMING_LOAD.append(message)
