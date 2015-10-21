@@ -5,11 +5,19 @@ import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
-EXECUTABLE = 'python26-32'
+STANDALONE = True
 NO_SPLASHSCREEN = False
+EXECUTABLE = 'python26-32'
+if '2.7' in sys.version:
+	if '64-bit' in sys.version:
+		EXECUTABLE = 'python27-64'
+	else:
+		EXECUTABLE = 'python27-32'
+
 for k in ('maya','hiero','nuke','rv'):
 	if k in sys.executable.lower():
 		EXECUTABLE = k
+		STANDALONE = False
 		NO_SPLASHSCREEN = False
 
 ##PYTHON_QTRAY   = r"C:\Python26\pythonw.exe"
@@ -57,11 +65,12 @@ else:
 	MAYA_SITE_PACKAGES = None
 
 def maya_startup():
-	import pymel.all as p
-	if 'scripts/others' in p.mel.whatIs('performFileDropAction'):
+	import maya.mel as mel
+
+	if 'scripts/others' in mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
-		print 'performFileDropAction:',p.mel.whatIs('performFileDropAction')
+		print 'performFileDropAction:',mel.eval('whatIs performFileDropAction'),'# 39831'
 		#print qshotDrop
 	if not any(['py27-x64' in x for x in sys.path]):
 		sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
@@ -127,8 +136,8 @@ class LoggedInUser(object):
 _SESSION = {'error_log':''}
 
 def _set_session_data():
-	import datetime as _datetime
-	_SESSION['started'] = _datetime.datetime.now()
+	import datetime as dt
+	_SESSION['started'] = dt.datetime.now()
 
 	import uuid as _uuid
 	UUID = str(_uuid.uuid1())
@@ -150,7 +159,7 @@ def _set_session_data():
 _set_session_data()
 
 
-def get_environment():
+def get_environment(sys_path=True):
 	import sys
 	import qshot
 	import qshot.qt
@@ -173,22 +182,23 @@ def get_environment():
 		version2 += '\n'
 
 	#started = _SESSION['started']
-	#tdelta = _datetime.datetime.now() - _SESSION['started']
+	#tdelta = dt.datetime.now() - _SESSION['started']
 	from qshot.lib.helpers import time_ago
 
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = qshot.__qscripts_version__,
+	            released              = qshot.__release_date__,
 	            started               = _SESSION['started'],
 	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
 	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
 	            qshot_version_details = version2,
-	            error_log             = _SESSION['error_log'],
+	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            pysideqt_version      = qshot.qt.__version__[0],
 	            qt_version            = qshot.qt.__version__[1],
 	            python_version        = sys.version,
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
-	            pyqt_path             = os.path.dirname(str(qshot.qt.PyQt_or_PySide).split("'")[3]),
+	            pyqt_path             = qshot.qt.__file_original__,
 	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            #env = env,
@@ -199,21 +209,25 @@ def get_environment():
 	            connection_id         = SESSION._CONNECTION_ID,
 	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
-	            username              = USERNAME)
+	            rollbar               = qshot.ROLLBAR,
+	            username              = qshot.USERNAME)
 
+	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
+	           'Released: {released}\n'
+	           '{qshot_path}\n'
 	           '\n'
+	           'Host Name: {hostname}\n'
+	           'User Name: {username}\n'
+	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
-	           'Error Log: {error_log}\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}'
-	           'Host Name: {hostname}'
-	           'User Name: {username}'
+	           'Qshot Session id: {session_id}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
@@ -223,8 +237,9 @@ def get_environment():
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
-	           'SYS.PATH:\n{syspath}'
 	           ).format(**data)
+	if sys_path:
+		message += 'SYS.PATH:\n{syspath}'.format(**data)
 
 	if qshot.qt.QtCore.PYSIDE:
 		message = message % 'PySide'
@@ -278,13 +293,23 @@ def _update_session_info(column, value):
 		import qshot.sql.helpers as sqh
 		closed = ''
 		if value in ('closed','restart'):
-			closed = ", closed='%s'" % _datetime.datetime.now()
+			closed = ", closed='%s'" % dt.datetime.now()
 			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
 			    % (column, value, closed, _SESSION['id'])
 		print statement
 		sqh.execute(statement)
 	except:
 		pass
+
+def check_drive_mapping(mainWindow): # qvisten specific
+	if not os.path.exists('S:/pipeline'):
+		from qshot.qt import QtGui
+		QtGui.QMessageBox.critical(mainWindow, 'Error', 
+		            ('Could not connect to the S drive. This will make parts of '
+		             'Qshot fail. Please double click the S drive in My Computer. '
+		             'If you can\'t get in, try to restart your computer, then '
+		             'send a mail to it@qvisten.no if it still doesn\'t work.'),
+		            QtGui.QMessageBox.Ok)
 
 
 if __name__=='__main__':

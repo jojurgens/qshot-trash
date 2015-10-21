@@ -231,6 +231,13 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self._actions_playWithQuicktime(parent)
+		self.addSeparator()
+
+		if CONFIG.RV_FULLSCREEN:
+			self.addFuckAction('Play Fullscreen', 'fullscreen', None,
+				       lambda x: self.set_rv_option('fullscreen', x),
+				       tooltip='Gooba gooba gooba.')
+			self.addSeparator()
 
 		# audio
 		self.addFuckAction('Load Audio', 'play_audio', None,
@@ -244,11 +251,11 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self._actions_playbackFormat()
 
-		if parent.project['code']=="solan2":
+		if parent.project['code'] in ("solan2","hakkebakke"):
 			self._actions_dragonTakes()
 			self._actions_matte()
 
-		self._actions_overlay()
+##		self._actions_overlay()
 		self.addSeparator()
 
 		if parent.project['code'] in ('knutsen', 'solan', 'solan2', 'amnesty_international'): # dbconfig
@@ -357,34 +364,39 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			self.addAction(matteMenu.menuAction())
 
 			self.addFuckAction('No Matte', 'matte', actionGroup_matte,
-				   lambda x: matteMenu.set_rv_option('matte', 'none'),
-				   checked=PLAYBACK['matte']=='none',
-			       parent=matteMenu)
+			                   lambda x: self.set_rv_option('matte', 'none'),
+			                   checked=PLAYBACK['matte']=='none',
+			                   parent=matteMenu)
 			self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
-				   lambda x: matteMenu.set_rv_option('matte', 'matte_185_66'),
-				   checked=PLAYBACK['matte']=='matte_185_66',
-			       parent=matteMenu)
+			                   lambda x: self.set_rv_option('matte', 'matte_185_66'),
+			                   checked=PLAYBACK['matte']=='matte_185_66',
+			                   parent=matteMenu)
 			self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
-				   lambda x: matteMenu.set_rv_option('matte', 'matte_185_100'),
-				   checked=PLAYBACK['matte']=='matte_185_100',
-			       parent=matteMenu)
+			                   lambda x: self.set_rv_option('matte', 'matte_185_100'),
+			                   checked=PLAYBACK['matte']=='matte_185_100',
+			                   parent=matteMenu)
+##			self.addSeparator()
+##			self.addFuckAction('Crop', 'crop_185', actionGroup_matte,
+##			                   lambda x: self.set_rv_option('matte', 'crop_185'),
+##			                   checked=PLAYBACK.get('matte')=='crop_185',
+##			                   parent=matteMenu)
 
-	def _actions_overlay(self):
-		PLAYBACK = self.config_global['playback']
-		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_fontSize.setExclusive(True)
-
-		matteMenu = QtGui.QMenu(self)
-		if matteMenu:
-			matteMenu.setTitle("Text Overlay")
-			self.addAction(matteMenu.menuAction())
-
-			fontSize = PLAYBACK.get('fontSize', 'medium')
-			for code in ('medium', 'small', 'tiny'):
-				self.addFuckAction(code.capitalize(), code, actionGroup_fontSize,
-				                   lambda x, c=code: self.set_rv_option('fontSize', c),
-				                   checked=fontSize==code,
-				                   parent=matteMenu)
+##	def _actions_overlay(self):
+##		PLAYBACK = self.config_global['playback']
+##		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
+##		actionGroup_fontSize.setExclusive(True)
+##
+##		matteMenu = QtGui.QMenu(self)
+##		if matteMenu:
+##			matteMenu.setTitle("Text Overlay")
+##			self.addAction(matteMenu.menuAction())
+##
+##			fontSize = PLAYBACK.get('fontSize', 'medium')
+##			for code in ('medium', 'small', 'tiny'):
+##				self.addFuckAction(code.capitalize(), code, actionGroup_fontSize,
+##				                   lambda x, c=code: self.set_rv_option('fontSize', c),
+##				                   checked=fontSize==code,
+##				                   parent=matteMenu)
 
 
 	def _actions_dragonTakes(self):
@@ -465,7 +477,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def update(self):
 		options = self.config_global['playback']
 
-		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
+		if CONFIG.RV_FULLSCREEN:
+			self.actions['fullscreen'].setChecked(options['fullscreen'])
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self.actions['play_audio'].setChecked(options['play_audio'])
@@ -473,7 +486,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		play_in_rv = options['play_with'] not in ('djv','quicktime')
 		for k in ['matte_185_66','rvpush_new', 'set_audio_offset',
 	              'rvpush_replace','raw','matte','rvpush_merge',
-	              'matte_185_100']:
+	              'matte_185_100', 'crop_185']:
 			if k in self.actions:
 				self.actions[k].setEnabled(play_in_rv)
 		self.actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
@@ -751,7 +764,6 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 
 def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 	import qshot.programs.rv.rv as rv
-	reload(rv)
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]

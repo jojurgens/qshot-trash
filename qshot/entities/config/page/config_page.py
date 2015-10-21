@@ -51,7 +51,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.filters_changed.connect(self.filterData)
 
 	def filterData(self, filters):
-		self.GRID.load(filters)
+		self.GRID.LOADER.load(filters)
 
 	def _command_delegator(self, what, args):
 		if what == 'duplicate_entry':
@@ -133,10 +133,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		#scheme.applyScheme(self.page.widget)
 		w = 55
 		b = 50
-		colorScheme = scheme.DarkScheme(style='plastique',
-		                                window = (w,w,w),
-		                                base = (b,b,b),
-		                                spread = 1.4)
+		colorScheme = scheme.DarkScheme()
 		colorScheme.applyStyle(self.page.widget)
 
 

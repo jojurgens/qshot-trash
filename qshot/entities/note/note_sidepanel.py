@@ -155,7 +155,7 @@ class NoteWidget(QtGui.QWidget):
 		note = Note.find_one(Note.id==self.box._note_values['id'])
 		note.closed = False
 		note.commit()
-		self.reloadNotes(self, note.id, 'NoteWidget.openNote')
+		self.reloadNotes(note.id, 'NoteWidget.openNote')
 		self.signal_note_opened.emit([self.box._note_values['id']],
 			                         'NoteWidget.openNote')
 

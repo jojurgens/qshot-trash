@@ -5,28 +5,46 @@ from qshot.lib.helpers import assert_raises, run_test
 class test_Model_Task(unittest.TestCase):
 
 	def test_link_type(self):
-		# also tested in test_api_task
+		# Task.link_type isnt set until commit
+		asset = m.Asset('ass1')
+		shot = m.Shot('shot')
+		task = m.Task('task1', step='x', asset=asset)
 
-		ass = m.Asset('ass')
-		#ass.add_to_session()
-		task1 = m.Task('task1', step='anim', asset=ass)
-		task2 = m.Task('task1', step='comp') # should raise Task.before_insert
+		assert task.link_type is None
+		task.add_to_session(commit=True)
+		assert task.link_type == 'Asset'
 
-		assert task1.link_type == 'Asset'
-		assert task2.link_type is None
+		task.asset = None
+		assert task.link_type == 'Asset'
+		task.commit()
+		assert task.link_type == ''
 
-		ass.tasks.append(task2)
-		assert task2.link_type == 'Asset'
+		task.shot = shot
+		assert task.link_type == ''
+		task.commit()
+		assert task.link_type == 'Shot'
 
-		task1.asset = None
-		assert task1.link_type == ''
+		task.sequence = m.Sequence('seq')
+		assert task.link_type == 'Shot'
+		task.commit()
+		assert task.link_type == 'Sequence'
 
-		task1.asset = ass
-		assert task1.link_type == 'Asset'
-		assert task2.link_type == 'Asset'
-		ass.tasks = []
-		assert task1.link_type == ''
-		assert task2.link_type == ''
+
+
+	def test_entity(self):
+		asset = m.Asset('ass1')
+		shot = m.Shot('shot')
+		task = m.Task('task1', step='x', asset=asset)
+		task.add_to_session()
+		shot.add_to_session()
+
+		assert task.entity is None
+		task.commit()
+		assert task.entity is asset
+
+		task.shot = shot
+		task.commit()
+		assert task.entity is shot
 
 
 	def test_validator_notnull(self): # stupid test
@@ -35,16 +53,6 @@ class test_Model_Task(unittest.TestCase):
 		tsk.commit()
 		assert tsk.usernames == ''
 		assert tsk.status == ''
-
-	def test_get_linked(self):
-		ass = m.Asset('asset')
-		shot = m.Shot('shot')
-		task = m.Task('task1', step='anim', asset=ass)
-		assert task.get_linked() is ass
-		task.asset = None
-		assert task.get_linked() is None
-		task.shot = shot
-		assert task.get_linked() is shot
 
 
 def run():

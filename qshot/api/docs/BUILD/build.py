@@ -2,6 +2,7 @@ import os, sys, time
 from sphinx import main
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 
 docroot = os.path.dirname(__file__)
 import qshot

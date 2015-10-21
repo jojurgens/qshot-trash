@@ -242,14 +242,12 @@ def move_to_server(takes, widget=None):
 			message += '\n\n'+move.__file__.replace('.pyc','.py')
 		qt.QMessageBox.information(widget, 'Move Takes',
 		                           message, qt.QMessageBox.Ok)
-
-
+# def move_to_server(takes, widget=None):
 def compare_local_server(take):
 	import qshot.programs.dragon.move_takes as move_takes
 	move_takes.beyond_compare(take['projectname'],'',
                               take['shotname'],
                               take['machine'])
-
 
 def scan_scene(takes, widget=None):
 	import qshot.programs.dragon.scan_scene as scan
@@ -258,3 +256,35 @@ def scan_scene(takes, widget=None):
 	                      refresh_thumbnail=False)
 		if widget:
 			widget.signal__reload_data.emit()
+	else:
+		path.startfile()
+		
+		
+
+def open_shot_folder(parent, takes):
+	from qshot import Path
+	from qshot.qt import QtGui
+	import qshot.programs.dragon.paths as dragpaths
+
+	paths = dragpaths.get_paths(**takes[0])
+
+	path = Path(paths['shot_dir'])
+	if not path.exists():
+		message = ('Cannot find %s.\n'
+		           'Most likely, it has not been created  on the server yet. \n\n'
+		           'Note that the shot folder often will not exist on the server '
+		           'while takes are still being shot locally.'
+                   '\n\nDo you want to create the folder now?') % path
+
+		reply = QtGui.QMessageBox.question(parent, 'Not Found', message,
+                                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+                                           QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.Yes:
+			path.mkdir()
+			Path(path, 'comp').mkdir()
+			Path(path, 'output_comp').mkdir()
+			Path(path, 'take').mkdir()
+			Path(path, 'plate').mkdir()
+			path.startfile()
+	else:
+		path.startfile()

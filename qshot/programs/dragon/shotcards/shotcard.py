@@ -87,7 +87,7 @@ def write(shots, outpath='', demo=False):
 
 
 def extract_shotdata(shots):
-	from qshot.sql.model import Shot, or_
+	from qshot.sql.model import Shot
 	dbshots = Shot.find(Shot.id.in_([s['id'] for s in shots]),
                         joinedload=['assets','takes','versions'])
 	shots = [x.extract() for x in dbshots]
@@ -135,7 +135,7 @@ def do_shot(s):
 			s[k] = ''
 	if not s['code'][-1].isdigit():
 		s['code'] = s['code'][0:-3]+s['code'][-1]
-	
+
 	shot = {
         'code':    s['code'].replace('_',' '),
         'title':   s['title'],
@@ -180,10 +180,10 @@ def do_shot(s):
 		    'dl': 'dialogue',
 		    'fx': 'Vfx',
 		    'group':   '&nbsp',#s['shotgroup_name'],
-	
+
 		    'thumbnail': thumb,
 		    'printed':  datetime.datetime.now().strftime('%b %d'),
-	
+
 		    'set_color': SET_COLORS.get(s['location'], ''),
 		    'shortname_color': shortname_color,
 		    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]

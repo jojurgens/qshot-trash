@@ -1,16 +1,22 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 if __name__=='__main__':
 	from qshot.api.find import fancyfind, m
-	shots = fancyfind('Shot',
-		              dialogue=None,
+	shots = fancyfind('Shot', 
+	                  projectname='hakkebakke',
+##		              dialogue==''None,
 		              linked = {
 		                  'Task': {'conditions': [
 		                      {'conditions': [
 		                          ['status', 'is', ['ip','rev','apr','fin']],
 		                          ['step', 'is', 'xsheet'],
-		                          ['projectname', 'is', u'solan2'],
+		                          ['projectname', 'is', u'hakkebakke'],
 		                          ['link_type', 'is', 'Shot']],
 		                       'operator': 'and'}],
 		                    'operator': 'all'}})
@@ -20,11 +26,10 @@ if __name__=='__main__':
 	for s in shots.records:
 		paths = takepaths.get_paths(**s.extract())
 		xsheet = paths['xsheet']
-		try:
-			xml = xml_read.read(xsheet)
-		except IOError:
-			print 'ERROR', xsheet
+		xml = xml_read.read(xsheet)
+		if not xml:
 			continue
+
 		norwegian = []
 		english = []
 		frames = []
@@ -46,7 +51,13 @@ if __name__=='__main__':
 		#print '   ',' '.join(norwegian)
 		#print '   ',' '.join(english)
 		#english
-		s.dialogue = norwegian
-		s.dialogue_english = english
+		if s.dialogue != norwegian:
+			s.dialogue = norwegian
+			print 'Update %s Norwegian' % s.code
+		if s.dialogue_english != english:
+			s.dialogue_english = english
+			print 'Update %s English' % s.code
+		if s.dialogue == norwegian and s.dialogue_english == english:
+			print 'Same:', s.code, norwegian, english
 	s.commit()
 

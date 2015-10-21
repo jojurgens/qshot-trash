@@ -6,8 +6,9 @@ import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
 import qshot.gui.pages.entity_grid_load
-import entity_grid_inject
+import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
+import qshot.api.requests as requests
 _LOGNAME = loggers.get_logname(__file__)
 
 class Grid(entity_grid_inject.GridInject):
@@ -58,8 +59,8 @@ class Grid(entity_grid_inject.GridInject):
 			print 'sourcedata mismatch'
 		return self.ENTITY_LIST2
 
-	def _on_data_loaded(self, *args, **kwargs):
-		print 'DONT CALL GRID._on_data_loaded'
+	def _afterLoad(self, *args, **kwargs):
+		print 'DONT CALL GRID._afterLoad'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):
@@ -146,7 +147,10 @@ class Grid(entity_grid_inject.GridInject):
 		try:
 			self.DADDY.widget.setCursor(Qt.BusyCursor)
 		except:
-			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
+			try:
+				self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
+			except:
+				pass
 
 		if isinstance(column, basestring):
 			column # breakpoint
@@ -171,19 +175,13 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 5'
 
-		if MULTI_SAVE:
-			self.__debug('call qshot.sql.save.set_multi_value')
-			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
-			                                                 [d['id'] for d in rowdata],
-			                                                 column['code'],
-			                                                 value)
-		else:
-			self.__debug('call qshot.sql.save.set_value')
-			changed_records = qshot.sql.save.set_value(rowdata[0]['entity_type'],
-			                                           rowdata[0]['id'],
-			                                           column['code'],
-			                                           value)
-			changed_records = [changed_records]
+		if not MULTI_SAVE:
+			rowdata = [rowdata]
+		self.__debug('call requests.set_value)')
+		changed_records = requests.set_value(rowdata[0]['entity_type'],
+	                                         [d['id'] for d in rowdata],
+	                                         column['code'],
+	                                         value)
 
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'

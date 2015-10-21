@@ -6,7 +6,7 @@ import qshot.config as CONFIG
 
 
 class GridInject(object):
-	__debug = register_logger('GridInject').debug
+	__debug = register_logger(get_logname(__file__)+'.GridInject').debug
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
 		self.__debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
@@ -28,7 +28,7 @@ class GridInject(object):
 		self.__debug('INJECT_NEW_PROJECT_LALALA; %i rows' % len(new))
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True,
+		self._afterLoad(new, inject=True,
 		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
 		self._emit_layoutChanged()
 
@@ -59,7 +59,7 @@ class GridInject(object):
 
 		if not isinstance(rows, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(rows, inject=True,
+		self._afterLoad(rows, inject=True,
 		                     caller='Grid.insertRows')
 		self._emit_layoutChanged()
 
@@ -120,10 +120,12 @@ class GridInject(object):
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
 			self.DADDY.tab_details.setThumbnail(None)
 
+		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
+
 
 	def inject_task(self, saved_tasks, step, key, value):
 		"""Updates task cells after saving"""
-		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(changed)))
+		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':
@@ -242,6 +244,7 @@ class GridInject(object):
 ##			row     = rows_by_id[ent['id']]
 ##			cell    = row.get(key)
 
+
 	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
@@ -250,10 +253,20 @@ class GridInject(object):
 		  * Shot.version_latest
 		  * Task.version_latest
 		  * Shot.assets
-		  tasks
+		  * Note open/close
+		  * ScheduleBoard
+
+		``key`` is code of column to be updated. ``data`` is dict ordered by entity id,
+		with values yto inject.
+		For example::
+
+		   >>> key
+		   'shot_count'
+		   >>> data
+		   {5087: 4, 5089: 0, 5106: 10}
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest','tasks', 'assets'):
+		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
 			key # breakpoint
 		rows_by_id = dict((row.getCellValue('id'), row) for row in self.data())
 

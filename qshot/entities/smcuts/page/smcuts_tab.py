@@ -70,7 +70,7 @@ class XsheetFileView(QtGui.QTreeView):
 
 	def setRoot(self, path):
 		if not os.path.exists(path):
-			path = CONFIG.FEATURE +  r'solan2/footage'
+			path = 'G:/hakkebakke/footage'
 		index = self.model().setRootPath(path)
 		self.setRootIndex(index)
 
@@ -83,7 +83,9 @@ class AudioFileView(QtGui.QTreeView):
 
 	def setRoot(self, path):
 		if not os.path.exists(path):
-			path = CONFIG.FEATURE +  r'solan2/editorial/sequences'
+			path = path.replace('/shots','')
+		if not os.path.exists(path):
+			path = 'G:/hakkebakke/editorial/sequences'
 		index = self.model().setRootPath(path)
 		self.setRootIndex(index)
 
@@ -91,7 +93,11 @@ class AudioFileView(QtGui.QTreeView):
 		super(AudioFileView, self).selectionChanged(*x)
 		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
 		files = sorted(set(files))
-		self.audioButton.setAudio(files[0], False)
+		if files:
+			self.audioButton.setAudio(files[0], False)
+		else:
+			self.audioButton.setAudio(None, False)
+			
 
 	def mouseDoubleClickEvent(self, event):
 		super(AudioFileView, self).mouseDoubleClickEvent(event)

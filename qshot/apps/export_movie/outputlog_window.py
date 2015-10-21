@@ -347,7 +347,10 @@ def demo():
 	from qshot import loggers
 	#os.chdir('c:/')
 	commands = [
-	    r'C:\python26\python.exe C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\scan_scene.py']
+	    r'C:\python26\python.exe c:\qvisten_pipeline\qshot-dev-worktrash\work\slowgun.py A',
+	    r'C:\python26\python.exe c:\qvisten_pipeline\qshot-dev-worktrash\work\slowgun.py B',
+	    r'C:\python26\python.exe c:\qvisten_pipeline\qshot-dev-worktrash\work\slowgun.py C',
+	    r'C:\python26\python.exe c:\qvisten_pipeline\qshot-dev-worktrash\work\slowgun.py D']
 
 	#commands = [('dir "c:/%s"'%d) for d in os.listdir('c:/') if os.path.isdir('c:/'+d)]
 

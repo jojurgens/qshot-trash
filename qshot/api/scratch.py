@@ -222,7 +222,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 	text = text.replace(',,',',')
 	if ',' in text:
 		codes = [x.strip() for x in text.split(',')]
-		q = q.filter(m.or_(self.table.code.in_(codes)))
+		q = q.filter(m._or(self.table.code.in_(codes)))
 		return q
 
 # too much magic - ow to treat spoaces in search string
@@ -243,14 +243,14 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
-			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+			q = q.filter(m._or(m.Asset.id==int(text), m.Asset.sg==int(text)))
 		else:
 			if len(text) < 3:
 				text = text+'%'
 			else:
 				text = '%'+text+'%'
 
-			q = q.filter(m.or_(
+			q = q.filter(m._or(
 				m.Asset.code.like(text),
 				m.Asset.description.like(text)))
 
@@ -272,7 +272,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		else:
 			text = text.replace('*','%').replace('%%','%')
 			#if self.args.get('project') == 'solan2':
-			q = q.filter(m.or_(
+			q = q.filter(m._or(
 				m.Shot.code.like(text),
 				m.Shot.title.like(text),
 				m.Shot.description.like(text)))
@@ -291,7 +291,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 ##					        m.Shot.sm_prop_special.like(text)
 ##				))
 ##			else:
-##				q = q.filter(m.or_(
+##				q = q.filter(m._or(
 ##					        m.Shot.code.like(text),
 ##					        m.Shot.title.like(text),
 ##					        m.Shot.description.like(text),
@@ -306,7 +306,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 
-		q = q.filter(m.or_(m.Version.code.like(text),
+		q = q.filter(m._or(m.Version.code.like(text),
 				           m.Version.name.like(text),
 				           m.Version._errors.like(text),
 				           m.Version.comment.like(text),

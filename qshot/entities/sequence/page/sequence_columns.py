@@ -48,6 +48,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
+			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
+			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
+
 ##			('movie_date',     '',          'int',  False, {'wordwrap': True,
 ##		                                                    'hidden': 'solan2_animatic' not in projectname}),
 ##			('asset_count',    '',          'int',  False, {'hidden': True}),

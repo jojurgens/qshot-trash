@@ -1,6 +1,13 @@
 import sys, os, time
 ttm = time.time
 
+"""
+
+		if self.projectname =='odd'\
+		   and self.page_type=='Asset'\
+		   and CONFIG.ASSTOOL_TEST:
+			SCRATCH.addAssToolTab(self, TAB)
+"""
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _loggers._time_load
@@ -24,9 +31,11 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages._stuff as _stuff
 LABELS = False
 SPACE = 0
+
+#
+
 
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -55,7 +64,6 @@ class LazyWidget(QtGui.QWidget):
 				self.child_widget._initial_load(force=True)
 
 		return self.child_widget
-
 
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
@@ -133,7 +141,7 @@ class EntityPage_Gui(object):
 
 		# 2015-06-09
 		# Maybe this should be a central config, or per pageType config or something.
-		# Really ough tto  be much moe automatic - at least for EntityTabs
+		# Really ought to be much more automatic - at least for EntityTabs
 
 		import qshot # wtf
 		if what=='entity_tabs':
@@ -177,12 +185,13 @@ class EntityPage_Gui(object):
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
 		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+		self.page_layout = page_layout.PageLayout(self.widget,
+		                                          self.config_page,
+		                                          page = self.DADDY)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake')\
-		   and not self.config_page['is_subtab']:
-			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _afterSwitchMainTab getting called
-			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._afterSwitchMainTab(*x))
+		if self.hasMainTabs() and self.isMainTab():
+			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
+			self.page_layout.centerTabWidget.currentChanged.connect(lambda *x: self._onSwitchMainTab(*x))
 			self.page_layout.centerTabWidget.blockSignals(False)
 
 		config = self.config_page
@@ -190,9 +199,6 @@ class EntityPage_Gui(object):
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-		if self.config_page['solan_sidebar_hack']:
-			self._solan_shot_sidebar_hack()
 
 		if config['is_subtab'] or config.get('hideSidePanelFuckYouVeryMuch'):
 			pg.sidebar_widget.hide()
@@ -216,31 +222,6 @@ class EntityPage_Gui(object):
 			   and not config.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
-
-	# DEPRECATE
-	def _solan_shot_sidebar_hack(self):
-		if self.config_page['projectname'] == 'solan2_animatic4':
-			other_project = {
-					'code': 'solan2_animatic35',
-					'id': 906,
-					'fitta_snubla': 65464564,
-					'name': 'Solan og Ludvig 2 animatic 3.5',
-					'project_type': 'Feature Film',
-					'status': 'Active'}
-			tabLabel = 'Animatic 3.5'
-		else:
-			other_project = {
-					u'code': u'solan2_animatic4',
-					u'id': 935,
-					u'name': u'Solan og Ludvig 2 animatic 4',
-					u'project_type': u'Feature Film',
-					u'status': u'Active'}
-			tabLabel = 'Animatic 2'
-
-		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-		self.sidePanel.tabWidget.addTab(self.solan_hacktab,
-	                                        qicons.shotgun.Shot.getQIcon(),
-	                                        tabLabel)
 
 
 	def _buildSidePanel(self):
@@ -316,7 +297,7 @@ class EntityPage_Gui(object):
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			tab = self._addShitTab()
-		elif self.config_page.get('main_area_tabs_for_fucks_sake')\
+		if self.hasMainTabs()\
 		     and not self.config_page['is_subtab']:
 			tab = self._build_details_tab()
 		self._hide_stuff()
@@ -366,6 +347,8 @@ class EntityPage_Gui(object):
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
+##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
+##			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
 ##			sub_tabs.signal_window_torn_off.connect(
 ##			    lambda: on_subtabs_tearoff(parent_widget))
@@ -460,7 +443,8 @@ class EntityPage_Gui(object):
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.projectname, self,
+			                                self.projectname,
+			                                DADDY = self.DADDY,
 			                                junior = _JUNIOR_SOLAN_HACK)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
@@ -472,6 +456,13 @@ class EntityPage_Gui(object):
 				                                         tab_details.gui.gridCombo)
 
 			_loggers.timing('Build', 'details_tab', tm)
+
+			import qshot.qt.delayedSignalProxy as proxy
+			# 3i93jd QuickScrub
+			self._delayedSubPanelLoad = \
+			    proxy.SignalProxy(tab_details.signal_detailsPageLoaded,
+			                      delay = 0.3,
+			                      slot = lambda *x: self.DADDY.loadManager.delayedLoadPanels(*x))
 
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
@@ -502,6 +493,26 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
+
+
+
+	def _build_note_panel(self):
+		'''Todo: Make this page and project dependent'''
+		self.__log.debug('')
+		tm = ttm()
+		if self.page_type == 'Cut':# 2.37 CutPage
+			# the cut page shows notes for shots
+			config_page = self.config_page.copy()
+			config_page['page_type'] = 'Shot'
+		else:
+			config_page = self.config_page
+
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
+		loggers.time_build(tm, 'note widget')
+		return self.note_widget
+
+
 	def _addShitTab(self):
 		self.__log.debug('')
 		what = 'taskApproval'
@@ -527,18 +538,19 @@ class EntityPage_Gui(object):
 		self.mainTabs[what] = None
 		lazy.TAB_NAME = what
 
-		self.page_layout.insertMainTab(lazy, 'Task Approval',
-	                                   qicons.qshot.sg_task.QIcon)
+		if CONFIG.ASSET_SUBTASKS:
+			self.page_layout.insertMainTab(lazy, 'Task Approval',
+				                           qicons.qshot.sg_task.QIcon)
 		return self.tab_details
 
 
-	def _afterSwitchMainTab(self, tabnum):
+	def _onSwitchMainTab(self, tabnum):
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasnt been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.page.reloadGrid('_afterSwitchMainTab')
+					self.page.reloadGrid('_onSwitchMainTab')
 					self.tab_details.DIRTY = False
 		else:
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
@@ -593,11 +605,11 @@ class EntityPage_Gui(object):
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 
-		if qshot.USERNAME=='jo':	
-			try:	
-				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>' 
-				                   % (str(self).split(' ')[-1][:-1], 
-				                      str(self.GRID).split(' ')[-1][:-1], 
+		if qshot.USERNAME=='jo':
+			try:
+				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>'
+				                   % (str(self).split(' ')[-1][:-1],
+				                      str(self.GRID).split(' ')[-1][:-1],
 				                      str(self.CONTROLLER.VIEW).split(' ')[-1][:-1]))
 			except:
 				pass
@@ -645,7 +657,7 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __gui_stuff():pass
+	def __toolbars():pass
 
 
 	def disable_toolbar(self, busycursor=True):
@@ -663,6 +675,57 @@ class EntityPage_Gui(object):
 
 
 	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+	def __query_gui(): pass
+
+	def hasMainTabs(self):
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
+
+	def isMainTab(self):
+		return not hasattr(self, 'PARENT_DETAILS_PAGE')
+
+	def currentMainTab(self, errors='ignore'):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
+		if not self.hasMainTabs():
+			if errors=='ignore':
+				return self
+			else:
+				print('This page has no mainTabs')
+			if errors=='strict':
+				raise qshot.UserError('This page has no mainTabs')
+		else:
+			curr = self.panels['main'].page_layout.centerTabWidget.currentIndex() # this need refactor, oh man
+			if curr==0:
+				return self
+			else:
+				return self.detailsTab()
+
+	def detailsTabActive(self):
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+		if self.hasMainTabs():
+			return self.currentMainTab(errors='strict') is self.currentMainTab()
+		return False
+
+	def detailsTab(self):
+		if getattr(self, '_parentPage', None) is not None:
+			return self
+		if self.hasMainTabs():
+			tab = self.tab_details
+			if isinstance(tab, LazyWidget):
+				return None
+			return tab
+
+
+
+	def notePanel(self):
+		return self.note_widget
+
+	def __controller():pass
 	#---------------------------------------------------------------------------
 
 

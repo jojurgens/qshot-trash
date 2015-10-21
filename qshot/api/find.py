@@ -4,16 +4,17 @@ import time
 import datetime as _dt
 import qshot as _qshot
 from qshot import ArgumentError, QueryError, FilterError, FindOneError
-
+import qshot
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
+from qshot.sql.model import _or, _not, _and
 import qshot.sql.helpers as _sqh
 import qshot.api.db as db
+import qshot.api.query as _api_query
+import qshot.api.query_condition as _api_query_condition
 from sqlalchemy.sql.expression import _BinaryExpression
-
 import qshot.api.cache as api_cache
-PROJECTCACHE = api_cache.ProjectCache()
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -77,9 +78,9 @@ def find(entity_type,
 			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
 
 	# Resolve diferent ways of calling, with first arg a fancyfilter
-	# or an SqlALchemy binary expression
+	# or an SqlALchemy binary expression. NOTE - some of this overlaps a but with QuerySet
+	expressions = list(expressions)
 	if 'BinaryExpression' in str(magic):
-		expressions = list(expressions)
 		expressions.append(magic)
 	elif magic is not None:
 		fancyfilters, conditions, text_search = \
@@ -87,13 +88,20 @@ def find(entity_type,
 
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all'
-	if project != _NO_VALUE:
-		if not conditions:
-			conditions = {'conditions':[]}
-		_inject_project_condition(project, conditions)
-		project = _NO_VALUE
 
-	expressions = list(expressions)
+	if conditions and fancyfilters:
+		raise Exception('conditions and fancyfilters')
+
+
+# Merge fancyfilters into conditions - but why here?
+# NO YOU SHITHEAD, DONT DO IT
+##	conditions = _api_query._merge_fancyfilters_w_conditions(conditions, fancyfilters)
+
+	if project not in (None,'',_NO_VALUE):
+		conditions, fancyfilters = \
+		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
+		del(project)
+
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
@@ -117,8 +125,8 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'precommit', 'fancyfilters', 'text_search', 'sequences',
-		      'columns', 'column_names', 'group_by', 'order_by', 'caller',
+	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
+		      'columns', 'column_names', 'group_by', 'order_by', 'caller','project',
 		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
@@ -163,20 +171,33 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	del(magic)
 	return fancyfilters, conditions, text_search
 
-def _inject_project_condition(project, conditions):
-	project = PROJECTCACHE.get(project)
+def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters):
+	projectcache = api_cache.ProjectCache()
+	project = projectcache.get(project)
 	if not project:
 		raise qshot.FilterError('project')
 	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
 	                     'conditions': [['project_id', 'is', project['id']]]}
-	#project_condition = [['project_id', 'is', project['id']]]
-	if conditions.get('operator', 'all') == 'all':
-		conditions['conditions'].append(project_condition)
+	if conditions:
+		#project_condition = [['project_id', 'is', project['id']]]
+		if conditions.get('operator', 'all') == 'all':
+			conditions['conditions'].append(project_condition)
+		else:
+			conditions = {'operator': 'all',
+				          'conditions': [project_condition,
+				                         conditions]}
+	elif fancyfilters:
+		fancyfilters = _api_query.validate_fancyfilters(fancyfilters)
+		for ff in fancyfilters:
+			if ff[0] == 'project_id':
+				if ff[2] != project['id']:
+					raise FilterError('passing different project_id values in project argument and fancyfilters argument')
+				else:
+					return conditions, fancyfilters
+		fancyfilters.append(['project_id', 'is', project['id']])
 	else:
-		conditions = {'operator': 'all',
-		              'conditions': [project_condition,
-		                             conditions]}
-	return project_condition
+		conditions = project_condition
+	return conditions, fancyfilters
 
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
@@ -216,11 +237,12 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						if value is None:
 							print ValueError("None value; should use '$NULL'")
 						QUERY_ARGS['expressions'].append(
-					        m.or_(instrumented_attribute==None,
+					        _or(instrumented_attribute==None,
 					              instrumented_attribute==''))
 					else:
 						QUERY_ARGS['expressions'].append(
 					        instrumented_attribute==value)
+
 
 def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	if ARGS.get('asset') and ARGS.get('link_type', '') not in ('Asset', ''):
@@ -238,16 +260,16 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 		QUERY_ARGS['expressions'].append(
 			TABLE.shot_id == ARGS['shot'])
 
+
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
-	import qshot.api.query as _api_query
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		date_query = _api_query.DateQuery(q, ARGS['dates'])
+		date_query = _api_query_condition.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query._api_query
 

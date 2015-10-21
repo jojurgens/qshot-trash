@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(1199, 824)
+		Form.resize(1199, 779)
 		Form.setStyleSheet(_fromUtf8(""))
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setContentsMargins(0, 0, -1, 0)
@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1188, 822))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1188, 777))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -377,7 +377,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 624, 727))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 624, 682))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -579,7 +579,7 @@ class Ui_Form(object):
 		self.horizontalLayout_6.addLayout(self.verticalLayout_14)
 		self.verticalLayout_26.addWidget(self.frame_1_layers_anim_notes)
 		self.frame_2_set_prop_camera_puppet_vfx = QtGui.QFrame(self.widget)
-		self.frame_2_set_prop_camera_puppet_vfx.setMinimumSize(QtCore.QSize(0, 220))
+		self.frame_2_set_prop_camera_puppet_vfx.setMinimumSize(QtCore.QSize(0, 200))
 		self.frame_2_set_prop_camera_puppet_vfx.setStyleSheet(_fromUtf8(""))
 		self.frame_2_set_prop_camera_puppet_vfx.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame_2_set_prop_camera_puppet_vfx.setObjectName(_fromUtf8("frame_2_set_prop_camera_puppet_vfx"))
@@ -833,7 +833,7 @@ class Ui_Form(object):
 		self.horizontalLayout_7.addWidget(self.box_sets_props)
 		self.verticalLayout_26.addWidget(self.frame_2_set_prop_camera_puppet_vfx)
 		self.frame_3_set_prop_camera_puppet_vfx = QtGui.QFrame(self.widget)
-		self.frame_3_set_prop_camera_puppet_vfx.setMinimumSize(QtCore.QSize(0, 240))
+		self.frame_3_set_prop_camera_puppet_vfx.setMinimumSize(QtCore.QSize(0, 190))
 		self.frame_3_set_prop_camera_puppet_vfx.setStyleSheet(_fromUtf8(""))
 		self.frame_3_set_prop_camera_puppet_vfx.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame_3_set_prop_camera_puppet_vfx.setFrameShadow(QtGui.QFrame.Plain)
@@ -995,8 +995,8 @@ class Ui_Form(object):
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		self.f_time_of_day.setFont(font)
-		self.f_time_of_day.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_time_of_day.setStyleSheet(_fromUtf8("font-size:9pt;"))
+		self.f_time_of_day.setFocusPolicy(QtCore.Qt.ClickFocus)
+		self.f_time_of_day.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);font-size:9pt;"))
 		self.f_time_of_day.setEditable(True)
 		self.f_time_of_day.setObjectName(_fromUtf8("f_time_of_day"))
 
@@ -1143,6 +1143,18 @@ class Ui_Form(object):
 		self.f_vfx_comp.setObjectName(_fromUtf8("f_vfx_comp"))
 
 		self.verticalLayout_29.addWidget(self.f_vfx_comp)
+		self.f_vfx_backdrop = QtGui.QCheckBox(self.box_post)
+		self.f_vfx_backdrop.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_backdrop.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.f_vfx_backdrop.setObjectName(_fromUtf8("f_vfx_backdrop"))
+
+		self.verticalLayout_29.addWidget(self.f_vfx_backdrop)
+		self.f_vfx_mattepainting = QtGui.QCheckBox(self.box_post)
+		self.f_vfx_mattepainting.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_mattepainting.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
+
+		self.verticalLayout_29.addWidget(self.f_vfx_mattepainting)
 		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_29.addItem(spacerItem15)
 		self.horizontalLayout_17.addLayout(self.verticalLayout_29)
@@ -1153,7 +1165,7 @@ class Ui_Form(object):
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		self.f_sm_mattepaint.setFont(font)
-		self.f_sm_mattepaint.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_sm_mattepaint.setFocusPolicy(QtCore.Qt.ClickFocus)
 		self.f_sm_mattepaint.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57);font-size:9pt;"))
 		self.f_sm_mattepaint.setEditable(True)
 		self.f_sm_mattepaint.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToMinimumContentsLength)
@@ -1244,7 +1256,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 531, 717))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 531, 672))
 		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -1514,7 +1526,7 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.f_location.setCurrentIndex(0)
-		self.f_time_of_day.setCurrentIndex(7)
+		self.f_time_of_day.setCurrentIndex(0)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.f_title, self.f_sm_notes)
 		Form.setTabOrder(self.f_sm_notes, self.f_sm_anim)
@@ -1631,6 +1643,8 @@ class Ui_Form(object):
 		self.f_vfx_5k.setText(QtGui.QApplication.translate("Form", "5k", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_backdrop.setText(QtGui.QApplication.translate("Form", "Backdrop", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_mattepainting.setText(QtGui.QApplication.translate("Form", "Mattepaint", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(1, QtGui.QApplication.translate("Form", "Good Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(2, QtGui.QApplication.translate("Form", "Bad Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(3, QtGui.QApplication.translate("Form", "Ugly Painting", None, QtGui.QApplication.UnicodeUTF8))

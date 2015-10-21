@@ -6,6 +6,8 @@ import qshot.loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
+import qshot.gui.pages.filterwidgets as filterwidgets
+
 # wtf import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 import qshot.gui.pages.sidebar_widgets as sbwidgets
@@ -88,8 +90,6 @@ class TaskFilters(QtGui.QWidget):
 		self.users_per_step = self._get_things_from_db()
 
 		for step in self.steps:
-			if step=='offline' and CONFIG.HIDE_OFFLINE:
-				continue
 			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
 				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
@@ -98,13 +98,13 @@ class TaskFilters(QtGui.QWidget):
 			self.layout().addWidget(row)
 			self.rows[step] = row
 
-			row.task_filters_changed.connect(self._emit_changed)
+			row.task_filters_changed.connect(lambda *x: self._emit_changed())
 ##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.layout().addWidget(self._MatchOptions)
-		self._MatchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
 
 
 		self.applySettings()
@@ -253,9 +253,6 @@ class TaskFilters(QtGui.QWidget):
 			self._MatchOptions.setGroupOperator(settings['group_operator'])
 		if 'clauses' in settings:
 			for clause in settings['clauses']:
-				if clause['step']=='offline' and CONFIG.HIDE_OFFLINE:
-					continue
-				# bugfix 2.3.8 - 2015-05-26
 				widget = self.rows.get(clause['step'])
 				if widget:
 					widget.setValues(status = clause['status'],
@@ -278,8 +275,6 @@ class _ClearButton(QtGui.QPushButton):
 	def leaveEvent(self, event):
 		self._debug3('')
 		self.setStyleSheet('')
-
-
 class TaskFilterRow(QtGui.QWidget):
 	_debug = loggers.register_logger('Sidebar.TaskFilterRow').debug
 
@@ -324,7 +319,7 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = sbwidgets._SecretClickLabel(self)
+		self.label = filterwidgets.SecretClickLabel(self)
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:
@@ -332,7 +327,7 @@ class TaskFilterRow(QtGui.QWidget):
 				self.label.setText('Q Build')
 			elif self.step.lower()=='pedri_build':
 				self.label.setText('P Build')
-			else:			
+			else:
 				#self.label.setText('%s  '% self.step.capitalize().replace('_',' '))
 				self.label.setText('%s  '% self.step.name)
 
@@ -350,12 +345,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.status_combo)
 
 		# clear button
-		self.clearButton = _ClearButton(self)
+		self.clearButton = filterwidgets.SearchShatButt(self)
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = sbwidgets.OperatorButton(self)
+		self.operatorButton = filterwidgets.OperatorButton(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')

@@ -1,14 +1,24 @@
 import time
+import qshot
 from qshot.api.entitylist_base import EntityList, Entity
 import qshot.api._base as _base
 import qshot.api.find as _api_find
 import qshot.api.db as _db
 import qshot.entities.version.model as vmodel
 
+__all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList GalleryEntity GalleryList '
+           'MovieEntity MovieList NoteEntity NoteList ProjectEntity ProjectList '
+           'SequenceEntity SequenceList ShotEntity ShotList TakeEntity TakeList '
+           'TaskEntity TaskList UserEntity UserList VersionEntity VersionList').split(' ')
+# import qshot.api.entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
+
+
 
 def __mixins(): pass
 
 class _TaskMixin(object):
+	"""Inherited by Entity and EntityList classes that need tasks - such as
+	ShotList/ShotEntity, AssetList/AssetEntity, etc"""
 
 	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
 		if print_:
@@ -53,6 +63,20 @@ class _TaskMixin(object):
 			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
 			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 		return all_tasks
+
+	def get_tasks_by_step(self, step):
+		"""Get list of tasks with given step."""
+		if 'tasks' not in self:
+			self.fetch_tasks()
+		return [t for t in self.tasks if t.step==step]
+
+	def get_tasks_by_status(self, status):
+		"""Get list of tasks with given status."""
+		if 'tasks' not in self:
+			self.fetch_tasks()
+		return [t for t in self.tasks if t.status==status]
+
+
 
 
 
@@ -154,6 +178,27 @@ class ShotEntity(Entity, _TaskMixin):
 				FUCKERS[k] = data.pop(k)
 		self._fuckers = FUCKERS
 
+	def _get_task(self, step, status):
+		"""Get *single* task of given step."""
+		if step:
+			tasks = self.get_tasks_by_step(step)
+		else:
+			tasks = self.get_tasks_by_status(status)			
+		if len(tasks)>1:
+			raise qshot.FindOneError('Found %i tasks with step %s on %s'\
+			                         % (len(tasks), step, self))
+		if tasks:
+			return tasks[0]
+		return None
+	
+	def get_task_by_step(self, step):
+		return self._get_task(step, None)
+
+	def get_task_by_status(self, status):
+		return self._get_task(None, status)
+		
+		
+
 
 class ShotList(EntityList, _TaskMixin):
 	entity_type = 'Shot'
@@ -162,6 +207,7 @@ class ShotList(EntityList, _TaskMixin):
 		super(ShotList, self).__init__(*args, **kwargs)
 
 	def fetch_versions(self):
+		ids = [s['id'] for s in self]
 		versions = api_find.find('Version',
 		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
 		versions_by_shot = {}
@@ -170,6 +216,13 @@ class ShotList(EntityList, _TaskMixin):
 			versions_by_shot[v['shot_id']].append(v)
 		for s in self.shit:
 			s['versions'] = versions_by_shot.get(s['id'], [])
+
+	def fetch_sequences(self):
+		other_side = self._fetch_many_other_side(
+		    'Sequence', SequenceList, 'sequence_id')
+		_base.merge_one_to_many(other_side, None, self, 'sequence', 'sequence_id')
+		return other_side
+
 
 	def fetch_master_versions(self, step='date',
 	                          columns = None,
@@ -182,6 +235,8 @@ class ShotList(EntityList, _TaskMixin):
 		                                       inject_thumbnail, columns, caller)
 
 	def fetch_takes(self):
+		# blaahhrrgh - Takes are m2m, though in real life theyre only o2m - maybe
+		# just inject takes into shots
 		return self._fetch_many_to_many('Take')
 
 	@property
@@ -237,24 +292,41 @@ class VersionEntity(Entity):
 		Entity.__init__(self, *args, **kwargs)
 		self.PATH = vmodel.pathXX(self.__dict__)
 
+
+	def path(self, fullres=False, splitroot=False):
+		import qshot.api.version as api_version
+		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+			
+
 	def edit_info(self, separator=''):
 		from qshot.lib.edl import f2t
+		data = dict(
+		    code     = self.code,
+		    v_in     = self.source_in,        
+		    v_out    = self.source_out,
+		    tc_v_in  = f2t(self.source_in), 
+		    tc_v_out = f2t(self.source_out),
+		    v_length = self.length
+		)
 		if 'shot' in self:
 			v,s = self, self.shot
+			data.update(dict(s_in        = s.cut_in,
+			                 s_out       = s.cut_out,
+			                 edit_in     = s.edit_in,
+			                 edit_out    = s.edit_out,
+			                 tc_edit_in  = f2t(s.edit_in or 0),
+			                 tc_edit_out = f2t(s.edit_out or 0),
+			                 tc_s_in     = f2t(s.cut_in or 0),
+			                 tc_s_out    = f2t(s.cut_out or 0)))
 			text = \
 			"""{code}
-	Shot/Version Start: {s_in}/{v_in} - {tc_s_in} / {tc_v_in}
-	Shot/Version End:   {s_out}/{v_out} - {tc_s_out} / {tc_v_out}
-	Shot Edit In:       {edit_in} - {tc_edit_in}
-	Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(
-			    code = v.code,
-			    s_in=s.cut_in,            s_out=s.cut_out,
-			    v_in=v.source_in,         v_out=v.source_out,
-			    edit_in=s.edit_in,        edit_out=s.edit_out,
-			    tc_edit_in=f2t(s.edit_in or 0),tc_edit_out=f2t(s.edit_out or 0),
-			    tc_s_in=f2t(s.cut_in or 0),    tc_s_out=f2t(s.cut_out or 0),
-			    tc_v_in=f2t(v.source_in or 0), tc_v_out=f2t(v.source_out or 0))
-			if v.length is not None and s.cut_duration is not None and v.length != s.cut_duration:
+    Shot/Version Start: {s_in}/{v_in} - {tc_s_in} / {tc_v_in}
+    Shot/Version End:   {s_out}/{v_out} - {tc_s_out} / {tc_v_out}
+    Shot Edit In:       {edit_in} - {tc_edit_in}
+    Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(**data)
+			if v.length is not None \
+			   and s.cut_duration is not None \
+			   and v.length != s.cut_duration:
 				text += '\n\tShot/Version Length: {0}/{1} - DIFFERENCE: {2}'.format(s.cut_duration, v.length,
 				                                                                    (v.length-s.cut_duration))
 			else:
@@ -262,16 +334,14 @@ class VersionEntity(Entity):
 		else:
 			text = \
 			"""{code}
-	Start: {v_in} - {tc_v_in}
-	End: {v_out} - {tc_v_out}
-	Length: {v_length}""".format(
-			                 code = v.code,
-			                 v_in=v.source_in,         v_out=v.source_out,
-			                 tc_v_in=f2t(v.source_in), tc_v_out=f2t(v.source_out))
+    Version Start:  {v_in} - {tc_v_in}
+    Version End:    {v_out} - {tc_v_out}
+    Version Length: {v_length}""".format(**data)
 
 		if separator:
 			text += '\n'+separator*50
 		return text
+
 
 class VersionList(EntityList):
 	entity_type = 'Version'
@@ -388,6 +458,11 @@ class TaskList(EntityList):
 
 	def get_step(self, step):
 		return [x for x in self if x.step==step]
+
+	def fetch_assets(self):
+		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
+		_base.merge_one_to_many(other_side, 'tasks', self, 'asset', 'asset_id')
+		return other_side
 
 
 class NoteEntity(Entity):

@@ -11,23 +11,14 @@ are not returning the editor to the view.
 import time
 tm = time.time()
 from qshot.qgrid._import_modules import *
-# print round(time.time()-tm, 3), 'delegates 1'
 from qshot.qt import QtCore, QtGui, Qt
-# print round(time.time()-tm, 3), 'delegates 2'
 from qshot.qt.color import Color2
-# print round(time.time()-tm, 3), 'delegates 3'
 import qshot.icons2 as qicons
-# print round(time.time()-tm, 3), 'delegates 4'
 import qshot.icons2 as qicons2
-# print round(time.time()-tm, 3), 'delegates 5'
 import qshot.qgrid.editors
-# print round(time.time()-tm, 3), 'delegates 6'
 import qshot.config as CONFIG
-# print round(time.time()-tm, 3), 'delegates 7'
 import qshot.configg.gui as guiConfig
-# print round(time.time()-tm, 3), 'delegates 8'
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
-# print round(time.time()-tm, 3), 'delegates 9'
 import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
 
 TIMING = {
@@ -1584,3 +1575,19 @@ def show_message(widget, text, timeout=2000):
 	popup.showMessage(text, timeout=timeout)
 	popup.updatePosition(QtCore.QPoint((widget.width()-popup.width()-20), 20))
 	return popup
+
+
+DELEGATES = {
+    'HtmlBoxDelegate': HtmlBoxDelegate,
+    'SpinBoxDelegate':  SpinBoxDelegate,
+    'DateDelegate': DateDelegate,
+    'ImageDelegate': ImageDelegate,
+    'FilmStripDelegate': FilmStripDelegate,
+    'HtmlBoxDelegate': HtmlBoxDelegate,
+    'CheckBoxDelegate': CheckBoxDelegate,
+    'EntityDelegate': EntityDelegate,
+    'ProgressBarDelegate': ProgressBarDelegate,
+    'CompleterDelegate': CompleterDelegate,
+    'ComboDelegate': ComboDelegate,
+    'FuckDolly': FuckDolly
+}

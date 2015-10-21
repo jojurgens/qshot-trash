@@ -37,6 +37,7 @@ class ToolBar(QtGui.QToolBar):
 		self.project = project
 		#self.DADDY = daddy
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
+		self.subtabLabel = None
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
@@ -72,11 +73,35 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_items_first(self):
+		#self._addDebugLabel()
+		self._addTitleLabel()
 		if self.config_page['name'] == 'MovieDrop':
 			return
 		self._add_create_button()
 		self._add_edit_button()
 		self._add_open_dir_button()
+
+	@qshot.catch_errors
+	def _addTitleLabel(self):
+		pagetype = self.config_page['page_type']
+		if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):	
+			if pagetype=='Assetfile':
+				pagetype = 'Gallery '
+			else:
+				pagetype += 's '
+			lab = QtGui.QLabel(pagetype)
+			lab.setStyleSheet('font-weight:bold')
+			self.mainLayout.addWidget(lab)
+
+	@qshot.catch_errors
+	def _addDebugLabel(self): # not in use
+		return
+		if self.config_page.get('is_subtab'):
+			self.subtabLabel = QtGui.QLabel('subtab: '+self.page_type)
+			self.mainLayout.addWidget(self.subtabLabel)
+			#if not 'qshot-dev' not in __file__:
+			#	self.subtabLabel.hide()
+			self.subtabLabel.hide()	
 
 	def add_items(self):
 		pass
@@ -197,7 +222,10 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def gridLoaded(self, sourceRows):
-		pass
+		pass	
+		
+	def mainWindow(self):	
+		return self.config_global.mainwindow_instance
 
 
 

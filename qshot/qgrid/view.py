@@ -7,7 +7,7 @@ TODO (big ones)
 Multi level grouping
 Multi columns sorting
 Grouping in ListView (thumbnail mode)
-Card view DONE
+Card view
 '''
 
 import os, time
@@ -25,7 +25,6 @@ from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 import delegates
 from model import TreeModel
-import data
 import menus
 
 CHECKBOX_BETA = False
@@ -201,8 +200,8 @@ class DragDropMixin(QtCore.QObject):
 			self._underCursor['index'] = indexAt
 			self._underCursor['data'] = dataAt
 
-			# why the fuck? 2015-08-24
-			#self.model().dataChanged.emit(indexAt, indexAt)
+			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
+			self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -363,13 +362,13 @@ class DragDropMixin(QtCore.QObject):
 
 			if not filepath or filepath=='.':
 				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-
+				continue
 			elif not Path(filepath).exists():
 				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
-				#return
-
+				continue
 			elif Path(filepath).size_bytes()==0:
 				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
+				continue
 
 			if entity_type=='Asset':
 				entry['namespace'] = x['code']
@@ -566,7 +565,7 @@ class DragDropMixin(QtCore.QObject):
 		internalPointer = index.internalPointer()
 		dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
 
-		print '\t','\n\t'.join(filepaths)
+		#print '\t','\n\t'.join(filepaths)
 		self.receivedDropShit.emit(self, dataAtPointer, filepaths)
 
 
@@ -854,7 +853,8 @@ class ViewBase(DragDropMixin):
 	# Various slots that exist on both views. The actual slots have to be set
 	# on each view, as putting them on mixin classes doesn't work with PySide
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
-		selected = [idx.row() for idx in self.getSelectedIndexes()]
+		indexes = self.getSelectedIndexes()
+		selected = [idx.row() for idx in indexes]
 		#print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
 		#print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
@@ -882,6 +882,7 @@ class ViewBase(DragDropMixin):
 		if isDragging != -1:
 			self._drag['isDragging'] = isDragging
 	"""
+
 
 	def eventFilter(self, widget, event):
 		if widget is self\
@@ -941,13 +942,21 @@ class ViewBase(DragDropMixin):
 	def _selectionChanged(self, deselected, selected):
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 		#print 'selectionChanged', deselected, selected
+
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self.__debug('Dragging; cancel selectionChanged')
 			return
 		self._emit_ON_selectionChanged()
 
-		# I got the Nobel Pize for Incompetence for the following:
-		#self.model().layoutChanged.emit()
+	if qshotConfig.ASSTOOL_TEST:
+		def setActiveCell(self, index):
+			if len(self.getSelectedIndexes()) != 1:
+				self.ACTIVE_ITEM = None
+			else:
+				row, col = index.row(), index.column()
+				if self.ACTIVE_ITEM != [row, col]:
+					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
+					self.model().layoutChanged.emit()
 
 
 	def _emit_ON_selectionChanged(self):
@@ -1124,9 +1133,9 @@ class ViewBase(DragDropMixin):
 		first = selected[0]
 		# debug use only:
 		try:
-			_first_data = selected[0]['sourcedata']['ID']
-			_first_ID = _first_data.get('ID')
-			_controller_name = self.CONTROLLER._name
+			# misc debug data to use with tracebacks
+			_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
+			_CONTROLLER_NAME = self.CONTROLLER._name
 		except:
 			pass
 
@@ -1139,42 +1148,42 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			if qshotConfig.debug['reload_menu'] \
-			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
-				import qshot.entities.task.page.task_cell as cell
-				import qshot.entities.task.page.task_menu as task_menu
-
-				code = first.columnConfig.code
-				show_task_history = False
-				if code=='status':
-					class_ = task_menu.TaskStatusMenu
-				elif code=='usernames':
-					class_ = task_menu.TaskUserMenu
-				else:
-					class_ = task_menu.TaskSummaryMenu
-					show_task_history = True
-
-				menu = class_(self, position, selected,
-				              columnConfig = first.columnConfig,
-				              show_task_history = show_task_history)
-			else:
-				if 'qshot-dev' in __file__:
-					menu = first.columnConfig.cellContextMenu(self, position,
-							                    selected, columnConfig=first.columnConfig)
-				else:
-					try:
-						menu = first.columnConfig.cellContextMenu(self, position,
-							                    selected, columnConfig=first.columnConfig)
-					except TypeError as err:
-						# dont think this ever happens, actually
-						# 2015-08-24 oh yeas it does!
-						# https://rollbar.com/flipthefrog/Qshot/items/327/
-						# set some dbug vars so we can know where we are in Rollbar
-						errmess = repr(err)
-						selected_ID = selected[0]['sourcedata']['ID']
-						selected_data = selected[0]['sourcedata']['ID']
-						menu = first.columnConfig.cellContextMenu(self)
-
+##			if qshotConfig.debug['reload_menu'] \
+##			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
+##				import qshot.entities.task.page.task_cell as cell
+##				import qshot.entities.task.page.task_menu as task_menu
+##
+##				code = first.columnConfig.code
+##				show_task_history = False
+##				if code=='status':
+##					class_ = task_menu.TaskStatusMenu
+##				elif code=='usernames':
+##					class_ = task_menu.TaskUserMenu
+##				else:
+##					class_ = task_menu.TaskSummaryMenu
+##					show_task_history = True
+##
+##				menu = class_(self, position, selected,
+##				              columnConfig = first.columnConfig,
+##				              show_task_history = show_task_history)
+##			else:
+####				if 'qshot-dev' in __file__:
+####					menu = first.columnConfig.cellContextMenu(self, position,
+####							                    selected, columnConfig=first.columnConfig)
+####				else:
+			try:
+				menu = first.columnConfig.cellContextMenu(self, position,
+			                            selected, columnConfig=first.columnConfig)
+			except TypeError as err:
+				# BREAKPOINT 2015-10-07
+				# dont think this ever happens, actually
+				# 2015-08-24 oh yeas it does!
+				# https://rollbar.com/flipthefrog/Qshot/items/327/
+				# set some dbug vars so we can know where we are in Rollbar
+				errmess = repr(err)
+				selected_ID = selected[0]['sourcedata']['ID']
+				selected_data = selected[0]['sourcedata']['ID']
+				menu = first.columnConfig.cellContextMenu(self)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1414,6 +1423,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		# signals
 		self.clicked.connect(self.onClicked)
 		self.doubleClicked.connect(self.onDoubleClicked)
+		self.ACTIVE_ITEM = None
 
 
 	def _build_setDefaults(self):
@@ -1478,13 +1488,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def onClicked(self, index):
 		'''
 		The ``clicked`` signal - which calls
-		this method - is emittted for every single click when the
+		this method - is emitted for every single click when the
 		mouse is *released* - and *not* when drag selecting.
 
 		or maybe
 
 		The ``clicked`` signal - which calls
-		this method - is emittted for every single click when the
+		this method - is emitted for every single click when the
 		mouse is *released*, whereas ``selectionChanged`` is only called when the
 		mouse is *pressed* on a new row. If the user hold down the mouse, or
 		``selectionChanged`` initiates loading of data, ``onClicked`` may
@@ -1492,12 +1502,17 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		some custom mousePress/mouseReleaseEvent stuff later'''
 		# some kinda bug here; only called on doubleClick
 		item = index.internalPointer()
+
 		if item.isGroupingRow:
-			return
+			return()
+
 		columnConfig = item.cell(index)._columnConfig
 		if columnConfig.get('showMenuOnSingleClick'):
 			self.contextMenu(None)
 			return
+
+		if qshotConfig.ASSTOOL_TEST:
+			self.setActiveCell(index)
 
 		if CHECKBOX_BETA:
 			data = index.internalPointer().itemData[index.column()]
@@ -1505,7 +1520,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				data['value'] = not data['value']
 			self.model().layoutChanged.emit()
 
-		row, col = index.row(), index.column()
+		row,col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
@@ -1792,6 +1807,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.blockSignals(True)
 		for i, col in enumerate(self.columns()):
 			width = col.get('width')
+			if width is None:
+				continue
 			if width == 0:
 				width = 30
 			if width:
@@ -1815,14 +1832,15 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def wheelEvent(self, event):
 		self._wheelEventHappened = time.time()
-		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+		if QtGui.QApplication.keyboardModifiers() == \
+		   (QtCore.Qt.ControlModifier | QtCore.Qt.ShiftModifier):
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
 			currentWidth = self.columnWidth(thumbColumn.num)
 			newWidth = [currentWidth-20,currentWidth+20][mouseDirection=='up']
 			self.setColumnWidth(thumbColumn.num, newWidth)
-		else:
+		elif QtGui.QApplication.keyboardModifiers() != QtCore.Qt.ControlModifier:
 			super(TreeView, self).wheelEvent(event)
 
 

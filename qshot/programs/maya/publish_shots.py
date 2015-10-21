@@ -33,6 +33,7 @@ import qshot
 from qshot import Path
 from qshot.lib.dicts import odict, sdict, DictMixin
 import qshot.programs.maya.scene as scene
+import qshot.projectpaths.resolve_path as resolve_path
 
 EXCLUDE = []
 
@@ -510,7 +511,7 @@ class Cutlist_to_Qshot(object):
 		self.new = []
 		self._args = (project, sequence)
 		self.cutlist  = cutlist
-		self.project  = self._get_db_project(project)
+		self.project  = get_db_project(project)
 		self.sequence = self._get_db_sequence(self.project, sequence)
 		self.scenes   = self._get_db_scenes(self.project, self.sequence, cutlist)
 		self.shots    = self._get_db_shots(self.project, self.sequence, cutlist)
@@ -542,14 +543,6 @@ class Cutlist_to_Qshot(object):
 		if self.changed:
 			print 'Comitted changes to database'
 		return True
-
-
-	def _get_db_project(self, project):
-		from qshot.sql.model import Project
-		if isinstance(project, basestring):
-			project = Project.find_one(Project.code==project)
-			print '    Found project: ', project
-		return project
 
 
 ##	def path_to_scenename(self, path):
@@ -735,19 +728,24 @@ class ContextEntity(object): # just trying stuff out here
 				                                 table.project==self.project.db)
 		return self._db_entity
 
+def get_db_project(project):
+	from qshot.sql.model import Project
+	if isinstance(project, basestring):
+		project = Project.find_one(Project.code==project)
+		print '    Found project: ', project
+	return project
 
-def project_from_path(path=''):
-	path = path or p.sceneName()
-	if not path:
-		raise Exception('No scene loaded, or current scene not saved')
-
-	path = Path(str(path).replace('\\','/'))
-	if path.lower().startswith(FEATURE.lower()):
-		splat = path.splitall()
-		entity = ContextEntity(entity_type = 'Project',
-		                       code = splat[1],
-		                       path = Path(splat[0], splat[1]))
-		return entity
+##	path = path or p.sceneName()
+##	if not path:
+##		raise Exception('No scene loaded, or current scene not saved')
+##
+##	path = Path(str(path).replace('\\','/'))
+##	if path.lower().startswith(FEATURE.lower()):
+##		splat = path.splitall()
+##		entity = ContextEntity(entity_type = 'Project',
+##		                       code = splat[1],
+##		                       path = Path(splat[0], splat[1]))
+##		return entity
 
 def seq_from_path(path=''):
 	path = path or p.sceneName()
@@ -755,7 +753,7 @@ def seq_from_path(path=''):
 		raise Exception('No scene loaded, or current scene not saved')
 
 	path = Path(str(path).replace('\\','/'))
-	project = project_from_path(path)
+	project = resolve_path.project(path)
 	if path.parent.stem in ('light','anim'):
 		return ContextEntity(entity_type = 'Sequence',
 		                     code = path.parent.parent.name,
@@ -786,8 +784,8 @@ def seq_from_path(path=''):
 ##			code = shot.code
 ##			print
 ##			for i in range(shot.edit_in, shot.edit_out+1):
-##				path = Path(r"N:\knutsen\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
-##				dest = Path(r"N:\knutsen\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
+##				path = Path(r"PROJECT\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
+##				dest = Path(r"PROJECT\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
 ##				print name, path.exists(), path
 ##				print name, dest, '\n'
 ##				path.copy(dest)
@@ -796,17 +794,18 @@ def mayaPublish():
 	publish = MayaPublish()
 	project = -666
 	pth = publish.scenePath.lower()
-	#feature = FEATURE.lower()
-	if FEATURE.lower()+'knutsen' in pth:
-		project = 'knutsen'
-	elif 'solan2_animatic3' in pth:
-		project = 'solan2_animatic3'
-	elif 'p:/kongsberg_ics' in pth:
-		project = 'kongsberg_ics'
-	else:
-		p.confirmDialog(t = 'Not Implemented',
-		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
-		return
+	project = resolve_path.project(pth)
+##	#feature = FEATURE.lower()
+##	if FEATURE.lower()+'knutsen' in pth:
+##		project = 'knutsen'
+##	elif 'solan2_animatic3' in pth:
+##		project = 'solan2_animatic3'
+##	elif 'p:/kongsberg_ics' in pth:
+##		project = 'kongsberg_ics'
+##	else:
+##		p.confirmDialog(t = 'Not Implemented',
+##		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
+##		return
 
 	if publish.published:
 		cachefile = publish.cachefile
@@ -838,7 +837,7 @@ if __name__=='__main__':
 	DEBUG = False
 	if DEBUG:
 		project, seqname = 'knutsen', 'q002.5'
-		cachefile = r"N:\knutsen\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
+		cachefile = r"PROJECT\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
 		#cutlist = maya_cache_to_cutlist(cachefile)
 		#cutlist2qshot = Cutlist_to_Qshot('knutsen', 'q002.5', cutlist, commit=True)
 	else:

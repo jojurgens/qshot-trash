@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import time
+import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -12,7 +13,7 @@ CRITICAL = _logger.critical
 
 
 def create(
-       code        = '',
+       code    = '',
        project = None,
        assert_unique = True,
        commit = True,
@@ -20,16 +21,19 @@ def create(
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thumbnails,
-	tasks, shots, notes etc must be added to the new asset afterwards. ::
-
+	tasks, shots, notes etc must be added to the new asset afterwards.
+	::
+	   >>> import qshot.sql.model_sqlite
 	   >>> from qshot.api import asset, project
 	   >>> PROJECT = project.create('My Happy Project')
 	   >>> PROJECT
-	   Project(name='My Happy Project', code='my_happy_project', id=896)
+	   Project(name='My Happy Project', code='my_happy_project', id=...)
 	   >>> asset.create(code='monkey', type='char', subtype='animal', project=PROJECT)
 	   Asset(code='monkey', id=4806)
 	   >>> asset.create(code='monkey', type='animal', project=PROJECT)
-	   qshot.api._base.UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
+	   Traceback (most recent call last):
+	   ...
+	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	'''
 	CRITICAL('create ASSET')
 
@@ -65,12 +69,14 @@ def create(
 		ENTITY.commit()
 		AssetCache.clear()
 	else:
-		raise qshot.ArgumentError('commit is False')
+		raise qshot.ArgumentError('commit is False') # must have done something stupid
 
 	return ENTITY
 
 
 def columns():
+	"""Deprecated"""
+	raise DeprecationWarning('api.asset.columns')
 	from sqlalchemy.orm import RelationshipProperty
 	columns = {}
 	for n,c in m.Asset.columns().items():
@@ -94,13 +100,21 @@ class AssetCache(object):
 
 	@classmethod
 	def clear(cls):
+		"""Remove all cached data from class"""
 		for k in cls.__shared_state__.keys():
 			cls.__shared_state__[k] = None
 ##		self._assets = {}
 
 	def get_assets_in_project(self, projectname):  # unittest 237239
-		# todo: use project_id
-		if projectname not in self._project_assets:
+		"""Get code, type and id of all assets belonging to given project. Project
+		may be passed as name or id"""
+		if isinstance(projectname, (int,long)):
+			projectname = sqh.execute("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
+
+		if not self._project_assets:
+			self._project_assets = {}
+
+		if not self._project_assets or projectname not in self._project_assets:
 			self._project_assets[projectname] = \
 			    sqh.execute(("SELECT code, type, id FROM asset "
 			                 "WHERE projectname = '%s' AND retired=0") % projectname)
@@ -169,6 +183,8 @@ class AssetCache(object):
 
 
 if __name__=='__main__':
+	import doctest
+	doctest.testmod(verbose=True)
 	import imp, sys
 	import qshot
 	test = imp.load_module('test', *imp.find_module('api_asset', [qshot.testdir]))

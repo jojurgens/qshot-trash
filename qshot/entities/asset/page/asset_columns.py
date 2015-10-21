@@ -1,7 +1,7 @@
 import time, sys
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
-import qshot.sql.helpers as sqh
+import qshot.api.requests as requests
 import qshot.qgrid.delegates
 from qshot.api.project import ProjectConfig
 import qshot.qgrid.data
@@ -11,6 +11,7 @@ import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor as tagEditor
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+from qshot.configg.gui import COLORS
 
 EDIT = True
 
@@ -19,13 +20,12 @@ EDIT = True
 def get_types(parent, option, index, projectname=None):
 	# 2.4: return ProjectConfig.get(projectname, 'asset_types')
 	projectname = projectname or index.internalPointer()._sourceData_['projectname']
-	if projectname == 'knutsen':
-		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
-		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
-	elif projectname == 'kongsberg_uae':
-		return ['Char', 'Prop', 'Set', 'Kit', 'Setdress', 'Vehicle']
-	else:
-		types = sqh.execute('SELECT type FROM Asset WHERE type!="" AND retired=0 AND projectname="%s"' % projectname)
+	return get_types_query(projectname)
+
+def get_types_query(projectname):
+	types = requests.select('Asset', 'type',
+	                        'type!="" AND projectname="%s"' % projectname,
+	                        'type', 'type')
 	types = [x['type'].capitalize() for x in types]
 	for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
 		if x not in types:
@@ -88,32 +88,57 @@ class PathCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
+class AssetCell(qshot.qgrid.data.Cell):
+	# almost identical to titsEditor.Cell
+
+
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		names = []
+		text = self.value
+		asstype = self._rowSourceData['type'].lower()
+		if asstype == 'char':
+			text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+		elif 'morten' in asstype or 'bakery' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+		elif 'bakery' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+		elif asstype.startswith('prop'):
+			text = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
+		elif 'set' in asstype:
+			text = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
+		else:
+			text = '<font color=lightgrey>%s</font>' % text
+
+		self.value_display = text
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
 		HAKKE = projectname=='hakkebakke'
-
+		HAKKE_ODD = projectname in ('hakkebakke','odd')
 		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False, {'hidden': True}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',       'str',      True,  {}),
+			('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
+		                                                        'html':True,
+		                                                        'wordwrap': True}),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
-			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
-			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
-			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
-##		    qgrid.StatusColumn(gridConfig=gridConfig,
-##		                       progressBar=False,
-##		                       hidden=not HAKKE),
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       progressBar=False,
+		                       hidden=not HAKKE_ODD),
 
 		    ('type', 'Type', 'str',  True, {
+		        #'cellClass': AssetCell,
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'html': True,
+		        'wordwrap': True,
 		        'cellDelegateArgs': {
 		            'listGetter': get_types,
 		            'allow_custom': True,
@@ -123,8 +148,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        }
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
+			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
+			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
+			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 
 		    tagEditor.Column(),
+		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

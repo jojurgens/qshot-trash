@@ -4,7 +4,6 @@ import qshot.config as CONFIG
 import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.qgrid.delegates
-from qshot.gui.thumbnail import thumbnail_path
 import qshot.sql.base as base
 import qshot.loggers
 

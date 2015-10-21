@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
@@ -95,9 +97,6 @@ class AdressBar(QtGui.QToolBar):
 		self.addAction(self.open_folder_action)
 
 
-	def set_url(self, path):
-		self.adress_field.setText(path)
-
 	def _setup_navigation_actions(self):
 		def go_to(slot):
 			# threewidget is hidden when trying to go to folders that dont exist
@@ -159,7 +158,7 @@ class ExplorerWidget(QtGui.QWidget):
 		         show_icontext = True,
 		         projectname_HACK = '',
 		         SUBTAB_ARGS=None):
-		QtGui.QWidget.__init__(self, parent)
+		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')
@@ -312,7 +311,7 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 		if not os.path.exists(path):
-			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+			self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
 			self.hide_widgets(showHideWidgets)
 			self.set_url_field(path)
 			return False
@@ -337,7 +336,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.treewidget.chdir(parent)
 			except Exception as err:
 				self.hide_widgets(showHideWidgets)
-				self.show_message('Python error:\n'+unicode(err))
+				self.show_message(u'Python error:\n'+unicode(err))
 			return False
 
 

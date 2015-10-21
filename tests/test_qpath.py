@@ -292,7 +292,7 @@ class test_PathStr(unittest.TestCase):
 		assert pw.splitext() == (u'S:/scripts/jjScripts_beta/qbrain/suppa', u'.txt')
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
-	def test_1_backslash(self):
+	def test_backslash(self):
 		print 'disabled test_backslash'
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
@@ -436,7 +436,7 @@ class test_TempFiles(unittest.TestCase):
 		assert Path.gettempdir() == Path().gettempdir()
 		assert Path.gettempdir().exists()
 
-##	def test_1classmethods(self):
+##	def test_classmethods(self):
 ##		temp1 = Path.tempfile()
 ##		temp2 = Path.tempdir()
 ##		Path.tempdelete()

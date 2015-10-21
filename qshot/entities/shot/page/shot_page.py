@@ -203,14 +203,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
-		super(Page, self)._on_hotkey_pressed(hotkey)
-		if hotkey == 'Ctrl+E':
-			import qshot.entities.shot.shot_commands as sc
-			gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
-			#import weakref
-			#gui = weakref.proxy(gui)
-			w = self.widget.topLevelWidget()
-			w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
+		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():
+			self.detailsTab()._on_hotkey_pressed(hotkey)
+		else:
+			super(Page, self)._on_hotkey_pressed(hotkey)
+			if hotkey == 'Ctrl+E':
+				import qshot.entities.shot.shot_commands as sc
+				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
+				#import weakref
+				#gui = weakref.proxy(gui)
+				w = self.widget.topLevelWidget()
+				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
 
 
 	def cmd_create(self):
@@ -278,7 +281,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
 ##			self.reloadGrid('after shoot fin',
 ##		                     busyCursor=False,
-##		                     include_ids = [slected[0]['id']],
+##		                     include _ids = [slected[0]['id']],
 ##		                     emit_selection_changed=True)
 
 
@@ -318,3 +321,9 @@ class EmbeddedPage(Page):
 		#	raise Exception('main_area_tabs_for_fucks_sake')
 		import qshot.gui.pages.details_scratch as details_scratch
 		details_scratch._after_grid_selection_changed(self, view, rows)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = EmbeddedPage(None, 'odd')
+	widget.show()
+	app.exec_()

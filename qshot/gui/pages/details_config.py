@@ -5,8 +5,10 @@ import qshot.sql.helpers as sqh
 def getPageConfig(projectname, refresh=False):
 	if 'solan' in projectname:
 		import qshot.gui.pages.details_config_solan2 as pageConfig
-	else:
+	elif 'hakke' in projectname:
 		import qshot.gui.pages.details_config_hakke as pageConfig
+	else:
+		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
 		reload(pageConfig)
 	return pageConfig
@@ -151,8 +153,8 @@ CONFIG = {
 
 def time_of_day(projectname):
 	_tits_of_day = sqh.execute(("SELECT time_of_day FROM shot "
-	                           "WHERE projectname='%s' "
-	                           "GROUP BY time_of_day") % projectname)
+	                            "WHERE projectname='%s' "
+	                            "GROUP BY time_of_day") % projectname)
 	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
 
@@ -162,31 +164,42 @@ def get_animators(projectname):
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
 	    "GROUP BY animator ORDER BY animator") % projectname)
 	ANIMATORS = [x['animator'] for x in ANIMATORS]
+	if projectname=='hakkebakke':
+		ANIMATORS.extend(['Kristian','Eirik','Simon'])
 	return ANIMATORS
 
 # ------------------------------------------------------------------------------
 
 def get_assets(projectname):
-	assets = sqh.execute(("SELECT code, type FROM Asset "
+	assets = sqh.execute(("SELECT id, code, type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
 		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname)
 	return [x for x in assets if x['type']]
 
-def get_puppets(projectname, assets=None):
+def get_puppets(projectname, assets=None, newStyle=False):
 	if projectname and not assets:
 		assets = get_assets(projectname)
-	return [x['code'] for x in assets if x['type'].lower()=='char']
+	if newStyle:
+		return [x for x in assets if x['type'].lower()=='char']
+	else:
+		return [x['code'] for x in assets if x['type'].lower()=='char']
 
-def get_props(projectname, assets=None):
+def get_props(projectname, assets=None, newStyle=False):
 	if projectname and not assets:
 		assets = get_assets(projectname)
-	return [x['code'] for x in assets if 'prop' in x['type'].lower()]
+	if newStyle:
+		return [x for x in assets if 'prop' in x['type'].lower()]
+	else:
+		return [x['code'] for x in assets if 'prop' in x['type'].lower()]
 
-def get_sets(projectname, assets=None):
+def get_sets(projectname, assets=None, newStyle=False):
 	if projectname and not assets:
 		assets = get_assets(projectname)
-	return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
+	if newStyle:
+		return [x for x in assets if x and x['type'] and x['type'].lower()=='set']
+	else:
+		return [x['code'] for x in assets if x and x['type'] and x['type'].lower()=='set']
 
 
 def get_mattepaints(projectname):

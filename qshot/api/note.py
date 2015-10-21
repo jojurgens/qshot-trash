@@ -97,7 +97,7 @@ def create(
 				raise qshot.UserError(("Neither asset or shot passed, and task "
 				                       "hasn't been committed, so I'm just gonna "
 				                       "give up here"))
-			linked = tasks[0].get_linked()
+			linked = tasks[0].entity
 			if linked and linked.entity_type=='Shot':
 				shots = [linked]
 			elif linked and linked.entity_type=='Asset':

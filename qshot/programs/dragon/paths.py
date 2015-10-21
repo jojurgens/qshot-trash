@@ -1,22 +1,120 @@
+"""
+The paths module constructs all output paths for files and folders, as well
+as some editorial and comp files.
+
+With the exception of seq_audio and shot_audio, this does not do any database
+access to look for the actual path to a take, so it won't work with takes that
+have been created directly with DragonFrame, rather than QTake. ::
+
+   get_paths('hakkebakke',
+             seqname = 'q004.0',
+             shotname = 'q004.0_s001.0',
+             layer = 'anim1',
+             local_shoot = True,
+             hostname = 'MyComputer')
+
+==================  ===================================================================================================================================================
+key                 value
+==================  ===================================================================================================================================================
+audio_dir           G:/hakkebakke/editorial/sequences/q004.0/audio
+audio_seq           G:/hakkebakke/editorial/sequences/q004.0/audio/q004.0_v001.wav
+audio_shot          G:/hakkebakke/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav
+backup_dir          \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_backup
+comp_dir            G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/comp
+DRIVE               G:/
+editorial_dir       G:/hakkebakke/editorial/sequences/q004.0/
+editorial_root      G:/hakkebakke/editorial
+exposure_dir        \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1
+exposure_name       q004-0_s001-0_anim1-t1_X1
+exposure_num        1
+feed_dir            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed
+footage_dir         G:/hakkebakke/footage
+frame               \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1\q004-0_s001-0_anim1-t1_X1_%04d.%s
+frame_feed          \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\feed_s001-0_anim1-t1_X1_%04d.%s
+frame_feed_name     feed_s001-0_anim1-t1_X1_%04d.%s
+frame_hq            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq\q004-0_s001-0_anim1-t1_X1_%04d.%s
+frame_name          q004-0_s001-0_anim1-t1_X1_%04d.%s
+hq_dir              \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq
+machine             MyComputer
+moved               False
+output_comp         G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d
+output_comp_root    G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp
+plate_dir           G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate/anim1_t1/v001
+plate_name          q004.0_s001.0_anim1_t1_X1.%04d.%s
+plate_root          G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate
+project_root        G:/hakkebakke
+projectname         hakkebakke
+root                \\MyComputer\qvisten\solan2\shooting
+scene_dir           \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn
+scene_name          q004-0_s001-0
+seq_dir             G:/hakkebakke/footage/q004.0
+seqname             q004.0
+shot_dir            G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0
+shot_shortname      s001-0
+take_dir            \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1
+take_name           anim1-t1
+xml                 \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\take.xml
+xsheet              G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml
+xsheet_dir          G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0
+xsheet_root         G:/hakkebakke/footage/q004.0/xsheets
+==================  ===================================================================================================================================================
+
+
+"""
+import time, re
 from socket import gethostname
 from qshot import Path, ArgumentError, odict
-from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
-if SYMLINK:
-	DRIVE = SYMLINK
-else:
-	DRIVE = FEATURE
+from qshot.config import FEATURE, GRINI, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
+
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
-LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
-LOCAL_ROOT_UNC = '\\\\%s\qvisten\solan2\shooting'
+LOCALDIR = 'C:/qvisten/%s/SHOOTING'
+LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
 
-def get_solan_audio(projectname, seqname, shotname):
-	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
-	       % (projectname, seqname, shotname)
+def get_drive(projectname):
+	"""Solan/Hakkebakke hack - return ``c:/qvisten`` for Solan, ``G:/`` or ``N:/`` for Hakkebakke. """
+	if projectname == 'solan2':
+		return SYMLINK
+	else:
+		return GRINI
+
+def get_db_audio(shot, x):
+	root = 'G:/hakkebakke/editorial/sequences/'
+	#AUDIO_SEQ  = root+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
+	AUDIO_SEQ  = shot['sequence']['audio']
+	if not AUDIO_SEQ:
+		return ('','')
+	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
+	AUDIO_SHOT = root+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
+	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
+	audio_version = int(audio_version[2:5])
+	return [AUDIO_SEQ % x,
+	        AUDIO_SHOT % (shot['code'], audio_version, x)]
 
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
+
+class TakePathCache(object):
+	_cached_shots = {}
+	def __init__(self):
+		self.__dict__ = self._cached_shots
+
+	def __getitem__(self, projectname):
+		return self._cached_shots[projectname]
+	___getattr__ = __getitem__
+
+	def __setitem__(self, projectname, value):
+		self._cached_shots[projectname] = value
+
+	def get(self, projectname, shotname):
+		return self._cached_shots.get(projectname, {}).get(shotname)
+
+	def add_shot(self, projectname, shotname, data):
+		self._cached_shots.setdefault(projectname, {})
+		self._cached_shots[projectname][shotname] = data
+
+CACHE = TakePathCache()
 
 def get_paths(projectname = '',
               seqname = '',
@@ -24,12 +122,32 @@ def get_paths(projectname = '',
               layer = '',
               takenum = 1,
               exposure_num = 1,
-              dragon_only = False,
+              #dragon_only = False,
               local_shoot = False,
               hostname = False,
               machine = False,
               moved = False,
+              shot = None,
+              get_audio = False,
+              ignore_cache = False,
+              dont_use_db = False,
               **swallow):
+	cached = get_cached_paths(**locals())
+	if not ignore_cache and cached:
+		return cached
+
+	tm = time.time()
+	if isinstance(swallow.get('audio'), bool):
+		raise TypeError('audio')
+	if get_audio and not dont_use_db:
+		if not shot:
+			from qshot.sql.model import Shot
+			shot = Shot.find_one(Shot.projectname==projectname,
+				                 Shot.code==shotname,
+				                 joinedload=['sequence'])
+		audio_seq, audio_shot = map(Path, get_db_audio(shot, '%s'))
+
+
 	if hostname and not machine:
 		print 'use machine, not hostname'
 		machine = hostname
@@ -38,19 +156,22 @@ def get_paths(projectname = '',
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
+
 	args = odict()
+	args['_args'] = 'get_audio=%s, shot=%s' % (get_audio, shot)
+	args['_cache_accessed'] = 0
 	for k, v in locals().items():
 		if k not in ('args','swallow','hostname'):
 			args[k] = v
 
 	_orig_names = seqname, shotname
 
-	if not seqname: # 2.3.7
-		# total tits hack
-		#print 'ERROR:', 'seqname not set on shot', shotname
+	if not seqname:
 		seqname = shotname.split('_')[0]
 
-
+	# need this for cache
+	args['hostname'] = hostname
+	args['shotname'] = shotname
 
 # qvisten naming convention
 	# - todo: setting for whether to split shotname
@@ -64,7 +185,8 @@ def get_paths(projectname = '',
 		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
 	# qvisten root dir
-	args['project_root']   = DRIVE+'{projectname}'.format(**args)
+	args['drive']          = get_drive(projectname)
+	args['project_root']   = '{drive}{projectname}'.format(**args)
 
 # qvisten pipeline specific
 # seq/shot
@@ -83,15 +205,18 @@ def get_paths(projectname = '',
 	args['editorial_root'] = '{project_root}/editorial'.format(**args)
 	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
 	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
-	args['audio_seq']      = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
+	if get_audio:
+		args['audio_seq']  = audio_seq
+		args['audio_shot'] = audio_shot
+##	args['default_audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
+##	args['default_audio_shot'] = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder root
 	if local_shoot and machine:
-		args['root'] = LOCAL_ROOT_UNC % machine
+		args['root'] = LOCAL_ROOT_UNC % (machine, projectname)
 	elif local_shoot:
-		args['root'] = LOCALDIR
+		args['root'] = LOCALDIR % projectname
 	elif TAKES_IN_SHOTDIR:
 		args['root']      = '{shot_dir}/take'.format(**args)
 	else:
@@ -141,85 +266,128 @@ def get_paths(projectname = '',
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-	for k in ('seq-name', 'dragon_only', 'layer',
-	          'shotname', 'takenum', 'local_shoot'):
-		del(args[k])
+##	for k in ('seq-name',
+##	          'shotname',):
+##		args.pop(k)
 
-	if dragon_only:
-		for k in [
-	              'audio_dir',
-	              'audio_seq',
-	              'audio_shot',
-	              'comp_dir',
-	              'editorial_dir',
-	              'editorial_root',
-	              'exposure_num',
-	              'footage_dir',
-	              'output_comp',
-	              'output_comp_root',
-	              'plate_root',
-	              'project_root',
-	              'projectname',
-	              'root',
-	              'scene_name',
-	              'seq_dir',
-	              'seqname',
-	              'shot_dir',]:
-			del(args[k])
+##	if dragon_only:
+##		print 'deprecated argument: dragon_only'
+##		for k in [
+##		    'audio_dir',
+##		    'audio_seq',
+##		    'audio_shot',
+##		    'comp_dir',
+##		    'editorial_dir',
+##		    'editorial_root',
+##		    'exposure_num',
+##		    'footage_dir',
+##		    'output_comp',
+##		    'output_comp_root',
+##		    'plate_root',
+##		    'project_root',
+##		    'projectname',
+##		    'root',
+##		    'scene_name',
+##		    'seq_dir',
+##		    'seqname',
+##		    'shot_dir',]:
+##			del(args[k])
+	#print 'GET TAKE PATHS', round(time.time()-tm, 3)
+	CACHE.add_shot(projectname, shotname, args)
 	return args
 
 # fixme: resolves takenum wrong
 #N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
+
+
+def get_cached_paths(**kwargs):
+	cached = CACHE.get(kwargs['projectname'], kwargs['shotname'])
+	if cached and not (kwargs['get_audio'] is True and 'audio_seq' not in cached):
+		cached['_cache_accessed'] = cached['_cache_accessed'] + 1
+		# make sure that all passed args match what has been cached
+		match = True
+		for k in ['layer', 'seqname', 'takenum', 'hostname', 'moved', 'machine',
+		          'local_shoot', 'shotname', 'projectname', 'exposure_num']:
+			if cached[k] != kwargs[k]:
+				match = False
+				del(CACHE._cached_shots[kwargs['projectname']][kwargs['shotname']])
+				break
+		if match:
+			return cached
+
+
 def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
-	local_shoot, hostname = False, ''
-	if 'qshot_unittests' in takedir:
-		titsdir = takedir.splitroot()[1]
+	x = {}
+	takedir = Path(takedir).fslash
+	x['local_shoot'], x['hostname'] = False, ''
 
-	elif str(takedir).lower().replace('\\','/').startswith('c:/qvisten'): # symlink hack
-		titsdir = Path(takedir[2:])
-
-	elif str(takedir).lower().replace('\\','/').startswith('//'):
-		titsdir = Path('/qvisten' + takedir.splitroot()[1])
-		hostname = takedir.splitroot()[0].parent.str.replace('\\','').replace('/','')
+	if 'qshot_unittests' in takedir.lower():
+		basedir = takedir.splitroot()[1]
+	elif takedir.lower().startswith('c:/qvisten'): # symlink hack
+		basedir = Path(takedir[2:])
+	elif takedir.isunc():
+		# unc path
+		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
+		x['hostname'] = takedir.bslash[2:].split('\\')[0]
 
 # local shooting - too much magic
-##		local_shoot = 'shooting' in takedir.lower()
+##		x['local_shoot'] = 'shooting' in takedir.lower()
 ##		shoot_hostname = None
 ##	elif takedir[:2] in ('\\\\','//'):
 ##
-##		local_shoot = True
-##		shoot_hostname = [x for x in str(titsdir).replace('\\','/').split('/') if x and x!='/'][0]
+##		x['local_shoot'] = True
+##		shoot_hostname = [x for x in str(basedir).replace('\\','/').split('/') if x and x!='/'][0]
 	else:
-		titsdir = Path(takedir)
+		basedir = Path(takedir)
 
-	local_shoot = '/shooting/' in titsdir.fslash.lower()
+	x['local_shoot'] = '/shooting/' in basedir.fslash.lower()
 
-	if titsdir[-3:-1] == '_X' and titsdir[-1].isdigit():
+	if basedir[-3:-1] == '_X' and basedir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 
-	projectname  = titsdir.splitall()[1] # ugly hack
-	seqname      = titsdir.name[:6].replace('-','.')
-	shotname     = titsdir.name[:13].replace('-','.')
-	layer        = titsdir.split('Take_')[-1].split('-')[0]
-	takenum      = int(titsdir[-1])
-	code         = titsdir.name.replace('_Take_', '_')
-	name         = code[14:].lower()
-	xml          = Path(takedir, 'take.xml')
+	x.update(dict(
+	    takedir      = takedir.bslash if takedir.isunc() else takedir,
+	    projectname  = basedir.splitall()[1], # ugly hack
+	    seqname      = basedir.name[:6].replace('-','.'),
+	    shotname     = basedir.name[:13].replace('-','.'),
+	    layer        = basedir.split('Take_')[-1].split('-')[0],
+	    takenum      = int(basedir[-1]),
+	    code         = basedir.name.replace('_Take_', '_'),
+	    xml          = Path(takedir, 'take.xml')
+	))
+	x['name'] = x['code'][14:].lower()
+	
+	if 'xsheet' in basedir:
+		x.update(dict(
+		    seqname  = basedir.name[7:13].replace('-','.'),
+		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'),
+		    layer    = 'xsheet',
+		    takenum  = 0,
+		    code     = shotname + '_xsheet',
+		    name     = code,
+		    exposure_num = 0
+		))
 
-	if 'xsheet' in titsdir:
-		seqname = titsdir.name[7:13].replace('-','.')
-		shotname = seqname + '_' + titsdir.name[14:20].replace('-','.')
-		layer = 'xsheet'
-		exposure_num = 0
-		takenum = 0
-		code = shotname + '_xsheet'
-		name = code
-
-	return locals()
+	return x
 
 if __name__=='__main__':
-	tpaths  = get_paths('solan2', 'q004.0', 'q004.0_s001.0',
+	paap = resolve_takedata_from_path(r'\\Smunit06\qvisten\hakkebakke\shooting\q008-0_s008-0.dgn\q008-0_s008-0_Take_anim1-t1')
+	import pprint
+	pprint.pprint(paap)
+	paap
+
+if __name__=='__main__':
+	tpaths  = get_paths('XXX',
+	                    seqname='q1',
+	                    shotname='q1_s1',
 	                    layer='anim1',
-	                    local_shoot=True, hostname='shabbang')
+	                    local_shoot=True,
+	                    hostname='MyComputer')
+	tpaths = sorted(tpaths.items(), key=lambda x: x[0].lower())
+	import sys
+	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
+	import tabulate
+	table = tabulate.tabulate(tpaths, tablefmt="rst")
+	print table

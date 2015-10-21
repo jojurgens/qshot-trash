@@ -1,6 +1,7 @@
 import time
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.sql.model as m
+import qshot.api.db as db
 import qshot.api.cache as api_cache
 import qshot.qgrid.data
 import qshot.qgrid.columns
@@ -8,6 +9,7 @@ import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
+from qshot.configg.gui import COLORS
 
 
 
@@ -205,12 +207,14 @@ class Column(qshot.qgrid.columns.Column):
 		    'nicename': '',
 		    'cellClass': Cell, # defined below
 		    'cellDelegateClass': Delegate,
-		    'editable': True,
+		    'editable': False,
 		    'singleClick': False, # aaaahhhrrrgggghhh
 		    #'cellContextMenu': 123, # defined below,
 		    #'showMenuOnDoubleClick': None,
+		    'wordwrap': True, # damnit - html arg no workie?,
+		    'html': True,
 		    'width': 80,
-		    'cellDelegateArgs': {
+		    'cellDelegateArgs': { # this no workie?
 		                'listGetter': None,
 		                'allow_custom': True,
 		                'whatsThisThing': 'Tags',
@@ -223,14 +227,45 @@ class Column(qshot.qgrid.columns.Column):
 		super(Column, self).__init__(*args, **kwargs)
 
 
+
 class Cell(qshot.qgrid.data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
 	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
-		names = [x.get('shortname') or x['code'] for x in self.value]
+		names = []
+		for x in self.value:
+			text = x.get('shortname') or x['code']
+			asstype = x['type'].lower()
+			if asstype == 'char':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+##			elif 'morten' in asstype:
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+##			elif 'bakery' in asstype:
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+			elif asstype.startswith('prop'):
+				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
+			elif asstype=='set':
+				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+			else:
+				text = '<font color=lightgrey>%s</font>' % text
+			names.append(text)
+		#self.value_display = '<font color=lightgrey>,</font> '.join(names)
 		self.value_display = ', '.join(names)
+
+	def get_tooltip(self):
+		assets = sorted(self.value, key=lambda x: (x['type'],x['code'].lower()))
+		text = ['<table>']
+		text = []
+		for ass in assets:
+			typ = '<td nowrap style="color:rgb(77,77,77)">{type}</td>'
+			code = '<td nowrap><b>{code}</b></td></tr>'
+			#text.append(('<tr>' + code + typ + '</tr>').format(**ass))
+			text.append('<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
+
+		#text.append('</table>')
+		return '<br>'.join(text)
 
 
 def afterDelegateSetValue(view, tags):
@@ -250,18 +285,18 @@ def afterDelegateSetValue(view, tags):
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
 
-class Delegate(qshot.qgrid.delegates.BaseDelegate):
-	def createEditor(self, parent, option, index):
-		import qshot.qgrid.editors
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
-		return self.eeditor
-
-	def setModelData(self, editor, model, index):
-		#super(TagDelegate, self).setModelData(editor, model, index)
-		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
-		import qshot.api.cache as api_cache
-		item = index.internalPointer()
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'],
-		                          refresh=True)
-		print tags
+##class Delegate(qshot.qgrid.delegates.BaseDelegate):
+##	def createEditor(self, parent, option, index):
+##		import qshot.qgrid.editors
+##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
+##		return self.eeditor
+##
+##	def setModelData(self, editor, model, index):
+##		#super(TagDelegate, self).setModelData(editor, model, index)
+##		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
+##		import qshot.api.cache as api_cache
+##		item = index.internalPointer()
+##		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
+##		                          item.sourceData_JUST_ONE()['project_id'],
+##		                          refresh=True)
+##		print tags

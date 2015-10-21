@@ -14,6 +14,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 import qshot
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
+import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
 import qshot
 import qshot.loggers as logger
@@ -113,8 +114,11 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def get_values(self):
 		values = {}
-		for k, v in self.get_fields().items():
-			values[k] = self.getValue(v)
+		for k, widget in self.get_fields().items():
+			if hasattr(widget, 'getValue'):
+				values[k] = widget.getValue()
+			else:			
+				values[k] = self.getValue(widget) # qt.MainWindow method
 		return values
 
 
@@ -346,7 +350,7 @@ class CreateAsset(CreateEntity):
 
 		import qshot.sql.model as m
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
-		if len(existing)==1:
+		if len(existing)==1: # [x['code'] for x in existing]
 			self.show_error('Duplicate name error', "An asset named '%s' already exists"\
 			                % existing[0].code)
 			return False
@@ -702,6 +706,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 
 if __name__=='__main__':
+	CreateConfig.launch(dark=True, standalone=True, sysexit=False)
 	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
 ##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 ####	CreateUsers.launch(dark=True, sysexit=False)

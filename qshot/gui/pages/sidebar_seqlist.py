@@ -24,7 +24,7 @@ class Gui(object):
 # TODO 2015-06-03
 # - Standalone doesnt save sequence selction *would be useful for testing)
 # - SeqLsit box is only that doesnt use standard applyStating to restore state
-class Box_SeqList(sidebar_box2.Box_EntityList):
+class Box_SeqList(sidebar_box2.Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 	_boxType = 'entityList'
 	_fistFuck = False
@@ -34,8 +34,6 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(parent, name, config_page)
 
-	def join_path(self):
-		return 'sequence.Sequence'
 
 	def build(self):
 		self._debug2('')
@@ -84,8 +82,37 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 			self.content.order_by = value
 		self.content.load()
 
+	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
+		values = {
+		    'selected': [{'id': int(x['id']),
+		                  'code': x['code'],
+		                  'entity_type': 'Sequence'}
+		                 for x in self.content.selectedEntities()],
+		    'step': self.content.step,
+		    'order_by': self.content.order_by
+		}
+		return values
+
+	def getBoxFilters(self):
+		slected = self.getGuiValues()['selected']
+		if slected:
+			return [['sequence', 'is', slected]]
+		return []
+
+	def extraFilterData(self):
+		return {'join_path': 'sequence.Sequence'}
+
 	def __get_set(): pass
 
+	def selectAll(self, blockSignals=False):
+		self._debug('')
+		self.content.blockSignals(True)
+		self.content.selectAll()
+		self.content.blockSignals(False)
+		if not blockSignals:
+			self.onChanged()
 
 	def clearSelection(self, whateverArgumentTestThis=None, blockSignals=False):
 		self._debug('')
@@ -97,6 +124,14 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:
 			self.onChanged()
+
+
+	def applyBoxSettings(self): # Box_SeqList
+		settings = self.boxSettings()
+		if settings.get('selected'):
+			self.content.selectEntListShit(settings['selected'])
+		elif self.content.selectedEntities():
+			self.content.clearSelection()
 
 
 class BootomButtonsBababab(QtGui.QWidget):

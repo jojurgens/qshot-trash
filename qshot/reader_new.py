@@ -105,7 +105,7 @@ def add_master_version_to_shot(entities, step,
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
 
-	elist = find('Version', column_names = columns, **fancyfind_args)
+	elist = find('Version', columns = columns, **fancyfind_args)
 	versions = elist.execute(True, caller)
 
 ##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
@@ -284,7 +284,7 @@ def find_shots(conditions = None,
                #sequences = None,
                linked = None,
                text_search = '',
-               fancyfilters = qshot.NO_VALUE_WHY,
+               fancyfilters = None,
                include_ids = None,
                caller = '',
                loadObject = None,

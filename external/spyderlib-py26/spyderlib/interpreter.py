@@ -299,7 +299,7 @@ has the same effect as typing a particular string at the help> prompt.
         where *obj* is the object represented by *text*
         and *valid* is True if object evaluation did not raise any exception
         """
-        assert isinstance(text, (str, unicode))
+        #assert isinstance(text, (str, unicode))
         try:
             return eval(text, self.locals), True
         except:

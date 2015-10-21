@@ -57,7 +57,7 @@ if hasattr(file, 'newlines'):
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
                    'jp2', 'jpx', ]
-FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
+FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv'] # should only be formats supported by ffmpeg
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 
 class PathWalkWarning(Warning):
@@ -144,7 +144,7 @@ class PathStr(_base):
 		# normalize path
 		newpath = os_path.join(*args)
 
-		# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
+			# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
 		if backslash is None and class_.BACKSLASH is False:
 			# if any part of the original path contains backslashes
 			if any(['\\' in x for x in args]):
@@ -1075,6 +1075,9 @@ class orendorff_path(PathStr):
 	isfile = os_path.isfile
 	islink = os_path.islink
 	ismount = os_path.ismount
+
+	def isunc(self):
+		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
 
 	if hasattr(os_path, 'samefile'):
 		samefile = os_path.samefile
@@ -3253,6 +3256,49 @@ class TimeFloat(float):
 					frm += t
 			formatting = frm
 		return time.strftime(formatting, self.time)
+
+def path2str(data):
+	if isinstance(data, tuple):
+		data = list(data)
+	if isinstance(data, unicode):
+		return unicode(data)
+	elif isinstance(data, list):
+		for i, x in enumerate(data):
+			data[i] = fakk(x)
+	elif isinstance(data, dict):
+		for k,v in data.items():
+			if isinstance(k, unicode):
+				data[unicode(k)] = data.pop(k)
+			data[k] = fakk(v)
+	return data
+fakk = path2str
+
+if __name__=='__main__':
+	x = [Path(u'a'),
+	     's',
+	     [Path(u'a'), 's', [Path(u'k'), 'b']],
+	     {'c': {Path(u'd'): Path(u'e'),
+	            'dct': {},
+	            'f': Path(u'g'),
+	            'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
+	      'n': {},
+	      Path(u'o'): Path(u'p'),
+	      'q': Path(u'r'),
+	      's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
+	fakk(x)
+	x == [u'a',
+	      's',
+	      [u'a', 's', [u'k', 'b']],
+	      {'c': {u'd': u'e',
+	             'dct': {},
+	             'f': u'g',
+	             'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
+	       'n': {},
+	       u'o': u'p',
+	       'q': u'r',
+	       's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
+
+
 
 def test_mkfile():
 	f = Path('c:/temp/ka.txt')

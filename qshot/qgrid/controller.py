@@ -352,12 +352,15 @@ class Controller(QtCore.QObject):
 
 
 	def __selection(): pass
+
 	def _selectNextPrevRow(self, which):
 		indexes = self.selectedIndexes() # bah, returns all columns
 		indexes = dict((x.row(),x) for x in indexes)
 		rows = []
 		for r in sorted(indexes.keys()):
 			rows.append(indexes[r])
+		if not rows:
+			return
 
 		#for x in rows:
 		#	print x.row(), x.column(), x.internalPointer().getCell('code')['value']
@@ -373,16 +376,16 @@ class Controller(QtCore.QObject):
 				newRow = self.model().rowCount()-1
 
 			newIndex = self.model().index(newRow, 0)
-		
+
 		self.viewManager.currentView.clearSelection(blockSignals=True)
 		self.viewManager.selectRows([newIndex])
-		
-	def selectNext(self):	
+
+	def selectNext(self):
 		self._selectNextPrevRow('next')
 
 	def selectPrevious(self):
 		self._selectNextPrevRow('previous')
-	
+
 	def selectedIndexes(self):
 		return self.viewManager.currentView.selectedIndexes()
 

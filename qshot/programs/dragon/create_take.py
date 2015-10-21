@@ -28,6 +28,7 @@ Name               Type     Default    Help
 """
 
 import os
+import qshot
 from qshot import Path
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.xml_template as xml_template
@@ -219,7 +220,7 @@ def create_take_db(arg1, seqname='', shotname='',
 ##		shoot_task[0].status = 'rdy'
 	return take
 
-
+"""
 #def _create_shoot_task(shot,
 
 #def _verify_audio_xsheet(
@@ -255,48 +256,7 @@ def _verify_audio(path, error_callback):
 		else:
 			raise OSError('Audio file not found')
 	return True
-
-
-##def __create_take(arg1=None, seqname='', shotname='', paths=None,
-##                layer='', takenum=1, exposure_num=1,
-##                fps = 24,
-##                frames = 24,
-##                head = 10,
-##                tail = 10,
-##                audio = '',
-##                audio_length = 0,
-##                overwrite = False,
-##                folder_icon = dconfig.DESKTOP_INI,
-##                **swallow):
-##	"""Eh... create a take?
-##
-##	:param bool overwrite:      Overwrite any existing *take.xml* file.
-##	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
-##	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
-##
-##	::
-##
-##	   create_take('my_movie', 'q001', 'q001_s001', 'anim', 1)
-##
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/Desktop.ini
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
-##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/take.xml
-##	"""
-##	# resolve here
-##	if isinstance(arg1, basestring):
-##		projectname = arg1
-##	else:
-##		projectname = arg1['projectname']
-##	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
-##		                                  layer, takenum)
-##	args = locals().copy()
-##
-##	create_scene_folder(paths['scene'])
-##	create_take_folder(paths=paths)
-##	write_take_xml(paths['take'], **args)
-##	return paths['take']
-
+"""
 
 def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
@@ -351,8 +311,7 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 """
 
 def create_audio(projectname, seqname):
-	import qshot.programs.dragon.solan_audio as aud
-	reload(aud)
+	import qshot.programs.dragon.export_audio as aud
 	aud.main(projectname, seqname)
 
 """
@@ -423,63 +382,63 @@ def create_xsheets(projectname='', seqname='', shotname='',
 	return Path(paths['xsheet'])
 """
 
-def create_xsheets(xsheet_path=None,
-                   is_xsheet = False,
-                   #layer = '',
-                   #takenum = 1,
-                   #exposure_num = 1,
-
-                   #include_audio = None,
-                   #copy_xsheet = None,
-                   audio_shot = '',
-                   length_audio = 0,
-                   pre_silence = 0,
-                   #shot_audio_in = 0,
-                   #shot_audio_out = -1,
-
-                   #take_in = 1,
-                   shot_in = -1,
-                   shot_out = -1,
-                   #tail = dconfig.TAIL,
-                   #post_silence = 0,
-                   take_out = -1,
-                   fps = 24,
-                   #paths = None,
-                   overwrite=False,
-                   backup= False,
-                   callback=None,
-                   **swallow):
-
-	if not Path(audio_shot).exists():
-		#if callback:
-		#	return error_callback('Audio file missing: %s' % Path(audio_shot).name)
-		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
-
-	return write_take_xml(**locals())
-##	length_audio_ms = int((length_audio / float(fps)) * 1000000)
-##	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+##def create_xsheets(xsheet_path=None,
+##                   is_xsheet = False,
+##                   #layer = '',
+##                   #takenum = 1,
+##                   #exposure_num = 1,
 ##
-##	xml = Path(xsheet_takedir, 'take.xml')
-##	if not overwrite and xml.exists():
-##		if error_callback:
-##			return error_callback('Error: %s already exists' % xml.parent.name)
-##		raise OSError('%s already exists' % xml.parent.name)
+##                   #include_audio = None,
+##                   #copy_xsheet = None,
+##                   audio_shot = '',
+##                   length_audio = 0,
+##                   pre_silence = 0,
+##                   #shot_audio_in = 0,
+##                   #shot_audio_out = -1,
 ##
-##	text = xml_template.take_xml(endFrame    = take_out,
-##	                    clipLength  = length_audio_ms,
-##	                    shot_in     = shot_in,
-##	                    shot_out    = shot_out,
-##	                    soundFile   = audio_shot,
-##	                    microsecondOffset = pre_silence_ms)
-##	xml.write(text)
-##	return xml
+##                   #take_in = 1,
+##                   shot_in = -1,
+##                   shot_out = -1,
+##                   #tail = dconfig.TAIL,
+##                   #post_silence = 0,
+##                   take_out = -1,
+##                   fps = 24,
+##                   #paths = None,
+##                   overwrite=False,
+##                   backup= False,
+##                   callback=None,
+##                   **swallow):
+##
+##	if not Path(audio_shot).exists():
+##		#if callback:
+##		#	return error_callback('Audio file missing: %s' % Path(audio_shot).name)
+##		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
+##
+##	return write_take_xml(**locals())
+####	length_audio_ms = int((length_audio / float(fps)) * 1000000)
+####	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+####
+####	xml = Path(xsheet_takedir, 'take.xml')
+####	if not overwrite and xml.exists():
+####		if error_callback:
+####			return error_callback('Error: %s already exists' % xml.parent.name)
+####		raise OSError('%s already exists' % xml.parent.name)
+####
+####	text = xml_template.take_xml(endFrame    = take_out,
+####	                    clipLength  = length_audio_ms,
+####	                    shot_in     = shot_in,
+####	                    shot_out    = shot_out,
+####	                    soundFile   = audio_shot,
+####	                    microsecondOffset = pre_silence_ms)
+####	xml.write(text)
+####	return xml
+
+##
+##def create_xsheet_tasks(shots):
+##	shots
 
 
-def create_xsheet_tasks(shots):
-	shots
-
-
-def write_take_xml(xsheet_path,
+def create_xsheets(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
                    #takenum = 1,
@@ -502,8 +461,10 @@ def write_take_xml(xsheet_path,
                    fps = 24,
                    #paths = None,
                    #overwrite=False,
-                   backup = False,
+                   backup = False, # DEPRECATE THIS?
                    callback=None,
+                   shot = None,
+                   overwrite = False,
                    **swallow):
 	if length_audio:
 		length_audio_ms = int((length_audio / float(fps)) * 1000000)
@@ -512,30 +473,76 @@ def write_take_xml(xsheet_path,
 		length_audio_ms = 0
 		pre_silence_ms = 0
 
-	# 2.3.7 - make xsheet backup
+	# cheap butt hack for audio
+	if '%s' in audio_shot:
+		audio_shot = audio_shot % 'Vo'
+
+	# Backup any existing xsheet
 	xsheet_path = Path(xsheet_path)
+	backupfile = ''
 	if xsheet_path.exists():
-		if backup:
-			backupfile = Path(xsheet_path.parent, '_xsheet_backup',
-			                  'take.xml_'+xsheet_path.modified().filename)
-			if not backupfile.exists():
-				xsheet_path.rename(backupfile)
+		if overwrite:
+			if backup:
+				backupfile = Path(xsheet_path.parent, '_xsheet_backup',
+					              'take.xml_'+xsheet_path.modified().filename)
+				if not backupfile.exists():
+					xsheet_path.rename(backupfile)
 		elif callback:
-			callback('warning', 'Already exists: %s' % xsheet_path.parent.name)
+			callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
-	# /2.3.7
-	
-	#reload(xsheet_path_template)
-	text = xml_template.take_xml(endFrame    = take_out,
-	                             clipLength  = length_audio_ms,
-	                             shot_in     = shot_in,
-	                             shot_out    = shot_out,
-	                             soundFile   = audio_shot,
-	                             microsecondOffset = pre_silence_ms)
+
+	args = {'endFrame'    : take_out,
+	        'clipLength'  : length_audio_ms,
+	        'shot_in'     : shot_in,
+	        'shot_out'    : shot_out,
+	        'soundFile'   : audio_shot,
+	        'microsecondOffset': pre_silence_ms}
+
+	text = xml_template.take_xml(**args)
 	xsheet_path.write(text)
+	args.update({
+	    'backupfile': backupfile,
+	    'xml': text
+	    })
 	if callback:
 		callback('info', 'Created %s' % xsheet_path.parent.name)
+		_create_xsheet_record(shot, xsheet_path, args)
 	return xsheet_path
+
+
+write_take_xml = create_xsheets
+
+def _create_xsheet_record(shot, xsheet_path, data, commit=True):
+	from qshot.sql.model import Activity
+	shot.xsheet_created = xsheet_path.created().datetime
+
+	lines = []
+	for x in data['xml'].split('\n'):
+		if '<scen:channels' not in x:
+			lines.append(x)
+	data['xml'] = 'u\n'.join(lines)
+
+	name = 'Created Xsheet for %s/%s' % (shot.projectname, shot.code)
+	data['xsheet_path'] = xsheet_path
+	text = ('<b>shot in/out:</b> {shot_in}/{shot_out}</b> - <b>take end:</b> {endFrame} - <b>length:</b> {clipLength}<br>'
+	        '{xsheet_path}').format(**data)
+
+	data['qshot_environment'] = qshot.get_environment(sys_path=False)
+	activity = 	Activity('Created Xsheet for %s/%s/%i' % (shot.projectname, shot.code, shot.id),
+	                    name = 'Created Xsheet',
+	                    project_id = shot.project_id,
+	                    projectname = shot.projectname,
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    entity_code = shot.code,
+	                    entity_type = 'Shot',
+	                    entity_id = shot.id,
+	                    text = xsheet_path,
+	                    data = data)
+	activity.add_to_session()
+	if commit:
+		shot.commit()
+	return activity
 
 
 if __name__=='__main__':

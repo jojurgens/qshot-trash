@@ -1,0 +1,95 @@
+
+"""
+{'conditions': None,
+ 'fancyfilters': -666.12345000000005,
+ 'include_ids': None,
+ 'joinedload': [],
+ 'linked': {'Task': {'conditions': [{'conditions': [['status', 'is',  ['ip', 'apr', 'fin', 'hld']],
+                                                    ['step', 'is', 'shoot'],
+                                                    ['projectname', 'is', u'solan2'],
+                                                    ['link_type', 'is', 'Shot']],
+                                     'operator': 'and'}],
+                     'operator': 'all'}},
+ 'project': u'solan2',
+ 'sequences': [{'code': u'q018.0',
+                'id': 2357L,
+                'old_name': None,
+                'title': u'Plosen explanation'}],
+ 'text_search': u''}
+
+# fancyfilters:
+['shots>Shot.id', 'is', [21997]]
+['tasks', 'join', [[status, is, ['ip', 'apr', 'fin', 'hld']],
+                   [step, is, shoot],
+                   ['projectname', 'is', u'solan2'],
+                   ['link_type', 'is', 'Shot']]
+"""
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp, os, sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+from qshot.api.find import fancyfind
+
+def refresh_takes(projectname, in_progress=True):
+	"""Batch script to run scan_scene on takes on disk and update status, frame
+	length, etc"""
+	if in_progress:
+		statuses = ['apr', 'hld', 'ip', 'rdy']
+	else:
+		statuses = ['fin']
+
+	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  statuses],
+	                                                       ['step', 'is', 'shoot'],
+	                                                       ['projectname', 'is', projectname],
+	                                                       ['link_type', 'is', 'Shot']],
+                                     'operator': 'and'}],
+                        'operator': 'all'}}
+	#print 'statuses',statuses
+
+	shots = fancyfind('Shot', linked=LINKED_ARGS) # code='q019.0_s001.0',
+	import qshot.programs.dragon.scan_scene as scan
+	reload(scan)
+
+	for i, s in enumerate(shots.records):
+		print 'Shot %i of %i: %s' % (i+1, len(shots.records), s.code)
+		takes = sorted([t for t in s.takes], key=lambda x: x.code)
+		for t in takes:
+			if t.status in ('Planned','planned',None,''):
+				continue
+			print '   Take: ',t
+
+			def do_it():
+				scan.scan_takedir(None,
+                  database_records={'project': s.project,
+                                    'shot': s,
+                                    'take': t},
+                  refresh_thumbnail=None,
+                  thumbnail_subprocess=False,
+                  housekeeping=True)
+			try:
+				do_it()
+			except Exception as err:
+				from qshot.lib.error_handling import stacktrace
+				trace = stacktrace(err)
+				print '\n'.join(trace)
+				print repr(err)
+				#do_it()
+	s.commit()
+		
+
+if __name__=='__main__':
+	import qshot,time
+	tm = time.time()
+	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9257')
+
+	projectname = sys.argv[1]
+	in_progress = sys.argv[2] in ('1','True')
+	refresh_takes(projectname, in_progress)
+	print 'Done', round(time.time()-tm, 3)

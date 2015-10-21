@@ -4,8 +4,10 @@ import qshot as _qshot
 import qshot.api as _api_init
 import qshot.api.db as _db
 from qshot.api.find import find as _find
-import qshot.sql.helpers as _sqh
+import qshot.api.cache as api_cache
+from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
+import qshot.sql.helpers as _sqh
 import qshot.config_tasks as config_tasks
 
 import qshot.api as _api
@@ -13,8 +15,6 @@ _api.RETURN_TYPE  = 2
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
 
-import qshot.api.cache as api_cache
-PROJECTCACHE = api_cache.ProjectCache()
 
 class _basebase(object):
 	@property
@@ -24,10 +24,23 @@ class _basebase(object):
 	def _schema(self):
 		return m.TABLES[self.entity_type].get_column_info()
 
+	_projectcache = None
+	@property
+	def projectcache(self):
+		if not self._projectcache:
+			self._projectcache = api_cache.ProjectCache()
+		return self._projectcache
+
 
 	def _fetch_other_side(self, link_type, return_class,
 	                      relation_column='', connection=None):
-		if isinstance(self, EntityList) and self.data == []:
+		"""
+		* _ShotMixin.fetch_shots()
+		   * Project.shots
+		   * Sequence.shots
+		   * Version.shots
+		"""
+		if isinstance(self, EntityList) and self._raw == []:
 			return return_class(empty=True)
 
 		relation_column = relation_column or self.entity_type.lower()+'_id' # shot_id
@@ -36,6 +49,22 @@ class _basebase(object):
 
 		other_side = _find(link_type,
 		                   [[relation_column, 'is', this_side_ids]])
+		return other_side
+
+
+	def _fetch_many_other_side(self, link_type, return_class,
+	                           relation_column='', connection=None):
+		"""
+		TaskList.fetch_assets()
+		"""
+		if isinstance(self, EntityList) and self.data == []:
+			return return_class(empty=True)
+
+		relation_column = relation_column or link_type.lower()+'_id'
+		linked_ids = [x[relation_column] for x in self if x[relation_column]]
+		other_side = _find(link_type,
+		                   [['id', 'is', linked_ids],
+		                    ['project_id','is',x['project_id']]])
 		return other_side
 
 
@@ -53,7 +82,7 @@ class _basebase(object):
 		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (Shot.assets)
 		here_backref  = other_type.lower()+'s'        # eg 'shots'  (Asset.shots)
 		# link table
-		jointable     = m.TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
+		jointable     = TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
 		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
 
@@ -459,15 +488,12 @@ class EntityList(_List_BaseClass, _basebase):
 			import qshot.api.cache as api_cache
 			tmxx = time.time()
 			for row in self._raw:
-				if 'project_id' in row:
+				if self.entity_type != 'Project'\
+				   and 'project_id' in row:
 					if row['project_id']:
-						project = PROJECTCACHE.get(row['project_id'])
-						row['project'] = project
+						row['project'] = self.projectcache.get(row['project_id'])
 					else:
 						row['project'] = None
-
-				#row['project'] = self.cache('Project', row['project_id'])
-			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
@@ -525,36 +551,36 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def __queryset_methods(): pass
 
-	@_cleanup_
-	def group_by(self, *columns):
-		self._queryset.group_by(*columns)
-	@_cleanup_
-	def order_by(self, *columns):
-		self._queryset.order_by(*columns)
-	@_cleanup_
-	def	add_expressions(self, *expressions):
-		self._queryset.add_expressions(*expressions)
-	@_cleanup_
-	def add_text_search(self, entity_type, text):
-		self._queryset.add_expressions(entity_type, text)
-	@_cleanup_
-	def add_project(self, project):
-		self._queryset.add_project(project)
-	@_cleanup_
-	def include_ids(self, ids):
-		self._queryset.include_ids(ids)
-	@_cleanup_
-	def add_linked(self, linked, goddamn_linked_task_cocksucker):
-		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
-	@_cleanup_
-	def add_joins(self, joins):
-		self._queryset.add_joins(add_joins)
-	@_cleanup_
-	def add_filter(self, *args):
-		self._queryset.filter(*args)
-	@_cleanup_
-	def join(self, attrs, filters=None):
-		self._queryset.join(*args)
+##	@_cleanup_
+##	def group_by(self, *columns):
+##		self._queryset.group_by(*columns)
+##	@_cleanup_
+##	def order_by(self, *columns):
+##		self._queryset.order_by(*columns)
+##	@_cleanup_
+##	def	add_expressions(self, *expressions):
+##		self._queryset.add_expressions(*expressions)
+##	@_cleanup_
+##	def add_text_search(self, entity_type, text):
+##		self._queryset.add_expressions(entity_type, text)
+##	@_cleanup_
+##	def add_project(self, project):
+##		self._queryset.add_project(project)
+##	@_cleanup_
+##	def include_ids(self, ids):
+##		self._queryset.include_ids(ids)
+##	@_cleanup_
+##	def add_linked(self, linked, goddamn_linked_task_cocksucker):
+##		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
+##	@_cleanup_
+##	def add_joins(self, joins):
+##		self._queryset.add_joins(add_joins)
+##	@_cleanup_
+##	def add_filter(self, *args):
+##		self._queryset.filter(*args)
+##	@_cleanup_
+##	def join(self, attrs, filters=None):
+##		self._queryset.join(*args)
 
 	def sort_by(self, keys=None, data=None, in_place=True): # raw only
 		data = data or self._raw

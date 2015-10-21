@@ -92,16 +92,14 @@ def getCardHtml(self, data, doc=None):
 				data['asset'] = data.get('asset',{}).get('code', 'No idea, man')
 			elif data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
-			elif  data['entity_type']=='Shot':
-				if data['projectname']=='solan2': # decr
-					data['sm_notes'] = data['sm_notes'] or ''
-					data['solan'] = ''# '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
-				else:
-					data['solan'] = ''
+			if  data['entity_type']=='Shot':
 				if data['title']:
-					data['shot_title'] = '<tr><td>%s</td></tr>' % data['title']
+					data['shot_title'] = ('<tr><td>%s<br>'
+					                      '<font color=#B0B0B0>%s frames</font></td></tr>')\
+					                      % (data['title'], data['cut_duration'])
 				else:
-					data['shot_title'] = ''
+					data['shot_title'] = ('<tr><td><font color=#B0B0B0>%s frames</font></td></tr>')\
+					                      % (data['cut_duration'])
 
 			html = info.HTML[data['entity_type']].format(**data)
 	elif 'imseq_name' in data:

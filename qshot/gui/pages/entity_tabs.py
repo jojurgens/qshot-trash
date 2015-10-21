@@ -198,8 +198,8 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 			painter = QtGui.QPainter()
 			painter.begin(self)
 			clickArea = self._clickAreaRect()
-			#if clickArea.contains(mousePos):
-			#	painter.fillRect(clickArea, QtGui.QColor('yellow'))
+##			if clickArea.contains(mousePos):
+##				painter.fillRect(clickArea, QtGui.QColor('yellow'))
 			painter.drawPixmap(clickArea.x()+10, clickArea.y()+4, self._icon)
 			painter.end()
 
@@ -214,19 +214,7 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 		globalPos = QtGui.QCursor.pos()
 		print clickAreaGlobal,'\n',globalPos
 		if self._paintTearoffButton and clickAreaGlobal.contains(globalPos):
-			print 'mouseReleaseEvent', pos
-			print 'FUCK YEAH'
 			self.tearOff()
-		else:
-			print 'FUCK NO'
-
-##	def mouseReleaseEvent(self, event):
-##		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
-##			print 'mouseReleaseEvent', event.pos()
-##			self.tearOff()
-##			event.accept()
-##		else:
-##			event.ignore()
 
 	def tearOff(self):
 		self.__debug('tear off tabWidget')
@@ -293,18 +281,19 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		super(EntityTabWidget, self).__init__(parent, self._WIDGETNAMEX, **kwargs)
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		#self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
-		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
-            border-top: 1px solid rgb(KAKKA);
-            margin: 0px,0px,0px,10px;
-            border: 3px;
-            border-top: 1px solid rgb(KAKKA);
-         }
-		 """.replace('KAKKA','55,55,55'))
+		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+##		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
+##            border-top: 1px solid rgb(KAKKA);
+##            margin: 0px,0px,0px,10px;
+##            border: 3px;
+##            border-top: 1px solid rgb(KAKKA);
+##         }
+##		 """.replace('KAKKA','55,55,55'))
 		#self.setDocumentMode(True)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
@@ -347,7 +336,7 @@ class EntityTabWidget(TearOffableTabWidget):
 ##		if page_type == 'Project':
 ##			self.setCurrentIndex(1)
 ##		try:
-##			if SUBTAB_ARGS['projectname'] in ('solan','solan2'):
+##			if self._stopMotion:
 ##				if page_type == 'Asset':
 ##					self.setCurrentIndex(3)
 ##				elif page_type == 'Shot':
@@ -364,8 +353,9 @@ class EntityTabWidget(TearOffableTabWidget):
 		super(EntityTabWidget, self).setGeometry(*x)
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
-	                  u'pombar_2010_watermonster', u'solan', u'solan2',
-                      u'solan2_animatic35', u'test_project', 'hakkebakke']
+                      u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
+                      u'solan2_animatic35', u'test_project', 'hakkebakke', 
+	                  'hakkebakke_purgatory']
 
 
 	def _buidLazyTabs(self):
@@ -435,18 +425,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		             % (len(data), projectname, seqname, what))
 		self._last_load_data = {'data':data, 'projectname':projectname,
 		                        'seqname':seqname, 'what':what}
-		if not data:# or len(data)!=1:
-			self.setDisabled(True)
-			self.__debug('no data; abort entity_tabs.load')
-			return
-
-		if LOAD_FIRST:
-			loadData = [data[0]]
-		elif LOAD_LAST:
-			loadData = [data[-1]]
-		else:
-			loadData = data
-		allData = data
 
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:
@@ -457,6 +435,30 @@ class EntityTabWidget(TearOffableTabWidget):
 		   or self.height() < 100:
 			self.__debug('no entity_tabs visible')
 			return
+
+		if not data:# or len(data)!=1:
+			self.setDisabled(True)
+			self.__debug('no data; abort entity_tabs.load')
+##			self.debugLabelHack.setText('')
+			return
+##		visible_tab = self.getv()
+
+##		try:
+##			self.debugLabelHack.setText('{what}: {code} ({id}) - {num} items'\
+##			                            .format(what=visible_tab.objectName(),
+##			                                    code=data[0]['code'],
+##			                                    id=data[0]['id'],
+##			                                    count=len(data)))
+##		except:
+##			self.debugLabelHack.setText('FuckFail')
+
+		if LOAD_FIRST:
+			loadData = [data[0]]
+		elif LOAD_LAST:
+			loadData = [data[-1]]
+		else:
+			loadData = data
+		allData = data
 
 		for tab in visibleTabs:
 			tab_name = tab._widget_namex
@@ -914,6 +916,9 @@ class SidebarRight(EntityTabWidget):
 
 			if config.projectname in ('solan2','hakkebakke'):
 				self.TABS.append(['QTake', self._addQTakeTab])
+##				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
+##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
+##					SCRATCH.addDragonframeTab(self, self.TABS)
 
 			self.TABS.append(['AnalSverd', self._addFitteTab])
 
@@ -1230,7 +1235,7 @@ class LinkedTasksTab(EntityTab):
 	def load(self, data):
 		# todo: move these queries to reader, and use new style fancyfind
 		self.__debug(self._WIDGETNAMEX)
-		from qshot.sql.model import Task, or_
+		from qshot.sql.model import Task, _or
 		from qshot.api.find import fancyfind
 
 ##		ids = [e['id'] for e in data]
@@ -1256,7 +1261,7 @@ class LinkedTasksTab(EntityTab):
 ##			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 ##
 ##			if asset_ids and shot_ids:
-##				records = Task.find(or_(Task.asset_id.in_(asset_ids),
+##				records = Task.find(_or(Task.asset_id.in_(asset_ids),
 ##								         Task.shot_id.in_(shot_ids)))
 ##			elif asset_ids:
 ##				records = Task.find(Task.asset_id.in_(asset_ids))
@@ -1295,7 +1300,7 @@ class LinkedTasksTab(EntityTab):
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = fancyfind('Task', or_(Task.asset_id.in_(asset_ids),
+				result = fancyfind('Task', _or(Task.asset_id.in_(asset_ids),
 				                               Task.shot_id.in_(shot_ids)))
 			elif asset_ids:
 				result = fancyfind('Task', Task.asset_id.in_(asset_ids))
@@ -1332,7 +1337,7 @@ class LinkedTasksTab(EntityTab):
 ##			    'result':    result,
 ##			    'data':       extract
 ##			})
-##			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+##			self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
 ##		else:
 		self.content.GRID.LOADER._afterLoad(result, caller='LinkedTasksTab.load')
 
@@ -1389,7 +1394,7 @@ class LinkedAssetsTab(EntityTab):
 
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
-		self.content.GRID._on_data_loaded(assets, caller='LinkedAssetsTab.load')
+		self.content.GRID._afterLoad(assets, caller='LinkedAssetsTab.load')
 
 
 
@@ -1404,10 +1409,25 @@ class LinkedTakesTab(EntityTab):
 		                                     toolbar_module = None)
 
 	def load(self, data):
-		# stupid bug: reload signl passed directly to grud, not through this tab
+		try:
+			# some kind of bug here, not always reproducible
+			# seems after take is created, we may be passed the first row in shotlist,
+			# not the actual one
+			passed_id = data[0]['id']
+			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
+			if parentPageSelection[0]['id'] != data[0]['id']:
+				data = parentPageSelection
+				print 'Take tab AFTER CREATED mismatch'
+		except:
+			pass
+
+		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
 		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]
+##		if hasattr(self.content.toolBar, 'subtabLabel'):
+##			self.content.toolBar.subtabLabel.setText(
+##				','.join([x['code'] for x in data])[:100])
 		self.content.GRID.LOADER.load(fancyfilters)
 
 	def reload(self):
@@ -1563,7 +1583,7 @@ class ProjectUsersTab(_base):
 		linked_entities = entity.users
 		linked_entities = [e.extract() \
 		                   for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID._on_data_loaded(linked_entities, caller='ProjectUsersTab.load')
+		self.content.GRID._afterLoad(linked_entities, caller='ProjectUsersTab.load')
 
 	def clear(self):
 		self.content.GRID.clear()

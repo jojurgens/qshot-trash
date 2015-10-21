@@ -14,6 +14,7 @@ from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
+import qshot.entities.take.page.take_actions as take_actions
 import qshot.entities.take.page.take_actions as ac
 
 TAKE_RESIZE = False
@@ -79,32 +80,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		shot_actions.solan_search_for_comp_versions(self)
 
-##	def submit_denoise(self, *x):
-##		takes = [slected.sourcedata for slected in self.selected]
-##		errors, result = ac.submit_denoise(takes)
-##		text = ''
-##		if errors:
-##			text = (errors + '\n\n' + result) if result else errors
-##			q.QMessageBox.warning(self, 'Submit Denoise', text,
-##			                          q.QMessageBox.Ok)
-##		elif result:
-##			q.QMessageBox.information(self, 'Submit Denoise', result,
-##			                          q.QMessageBox.Ok)
-##		if err:
-##			QtGui.QMessageBox.warning(self, 'Error', errors,
-##			                          QtGui.QMessageBox.Ok)
-##
-##		import qshot.apps.sm_raw_to_exr.denoise as denoise
-##		ids = []
-##		for slected in self.selected:
-##			take = slected.sourcedata
-##			jobs = denoise.submit(take)
-##			ids.extend(map(str, jobs))
-##		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
-##		                              'Submitted %i Qube job(s) %s'\
-##		                              % (len(ids), ', '.join(ids)),
-##							  QtGui.QMessageBox.Ok)
-
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
 			import qshot.programs.dragon.paths as dragpaths
@@ -118,6 +93,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
+	# moved in 3.0
+	"""
+	def beyond_compare(self):
+		take = self.first.sourcedata
+		import qshot.sm.footage.move_takes as move_takes
+		move_takes.beyond_compare(take['projectname'],'',
+		                          take['shotname'],
+		                          take['machine'])
+	"""
 
 
 	def jump_to_shotlist(self, *x):
@@ -129,21 +113,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
 		return dragpaths.get_paths(**self.first.sourcedata)
 
 
 	def setup_folder_actions(self):
 		self.__debug('')
-		paths = self.get_paths()
+		#paths = self.get_paths()
 
 		makeAction(self, 'Open Shot Folder',
-		           lambda: Path(paths['shot_dir']).startfile(),
-		           #self.signal_command.emit('open_dir_signalBanana', {}),
-		           #single_selection_only = False,
+		           lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
 		           icon = qicons.filetype_folder_open)
 		makeAction(self, 'Open Take Folder',
-		           self.signal_command.emit('open_dir_signalBanana', {}),
+		           lambda: self.signal_command.emit('open_dir_signalBanana', {}),
 		           #single_selection_only = False,
 		           icon = qicons2.apps.dragon_framefolder_16)
 
@@ -158,7 +139,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				conv.main(sel.sourcedata['id'])
 			self.parent().setCursor(Qt.ArrowCursor)
 			self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
-
 
 	def refresh_thumbnails(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
@@ -175,9 +155,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def move_to_server(self, *x):
-		import qshot.programs.dragon.move_takes_qube as move
-		shotnames = set([row.sourcedata['code'][:13] \
-		                      for row in self.selected])
+		import qshot.sm.footage.move_takes as move
+		shotnames = set([x['shotname'] for x in self.selectedEntities()])
+		projectname = self.selectedEntities()[0]['projectname']
 		for shotname in shotnames:
-			move.submit_move_job(shotname)
+			move.submit_move_job(projectname, shotname)
+		QtGui.QMessageBox.information(self, 'Move Takes', 
+		                              'Submitted %i move job%s to Qube' \
+		                              % (len(shotnames), ['','s'][len(shotnames)>1]),
+							  QtGui.QMessageBox.Ok)
 

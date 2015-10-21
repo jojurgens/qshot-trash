@@ -1,6 +1,8 @@
 import os, sys, time
 from sphinx import main
 sys.path.append(r'C:\Program Files\Autodesk\Maya2014\Python\lib\site-packages')
+sys.path.append(r'C:\qvisten_pipeline\qload')
+sys.path.append(r'C:\qvisten_pipeline\qrender')
 print sys.version
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))

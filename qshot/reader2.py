@@ -151,12 +151,11 @@ if 1:
 def get_dbconfig(filters, loadObject):
 	from qshot.api.db import execute
 	query = 'SELECT * FROM Config WHERE retired=0'
-	predicates = ''
+	predicates = []
 	if filters and filters.get('text'):
 		if filters['column']:
 			predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
 		else:
-			predicates = []
 			for k in ('projectname','category','code','description','value'):
 				predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
 			#query += ' OR '.join(predicates)
@@ -401,7 +400,7 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+	result = db.execute(query)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
 	for x in result:
@@ -413,7 +412,31 @@ WHERE Shot.retired = 0
 		    'code': x['Asset.code'],
 		    'shortname': x['Asset.shortname'],
 		    'type': x['Asset.type']})
-	print './----/-/-/-/-   ASSET QUERY', round(time.time()-tm, 3)
+	print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
 
 	callback(assets)
+
+
+
+def asset_fetch_shotcount(assets, callback):
+	ids = ','.join([str(x['id']) for x in assets])
+	tm = time.time()
+
+	query = """
+SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shotcount
+FROM Shot, x_Shot_Asset
+WHERE x_Shot_Asset.Asset_id IN (%s)
+AND Shot.id = x_Shot_Asset.Shot_id
+GROUP BY x_Shot_Asset.Asset_id""" % ids
+
+	shotcounts = db.execute(query)#, inject={'entitytype': 'Asset'})
+	shotcounts = dict((x['Asset_id'], x['shotcount']) for x in shotcounts)
+
+	result = {}
+	for x in assets:
+		result[x['id']] = shotcounts.get(x['id'],0)
+		#x['shot_count'] = result.get(x['id'],0)
+	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
+
+	callback(result)
 

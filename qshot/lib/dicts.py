@@ -44,117 +44,90 @@ The usual dict methods all return dict content alphabetized by key: ::
   c 2
 '''
 import time
-'''
-	def __init__(self, *args, **kwargs):
-		#self.__class__.__length__ = 0
-		case_error = (" - sdict is case insensitive, so can't have keys "+\
-		              "with identical characters and different case")
-		if args:
-			for k, v in args.keys():
-				if isinstance(k, basestring) and k!=k.lower() and k.lower() in args:
-					raise KeyError(key + case_error)
-			self.__dict__ = args[0]
+
+
+class BasicDict(object):
+	"""A class that emulates most - but not all - of the functionality of a
+	standard dict. Keys are sorted ("""
+	__marker = object()
+
+	def __init__(self, **kwargs):
+		self.__dict__.update(kwargs)
+
+	def __repr__(self):
+		return repr(self.__dict__)
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	def __delitem__(self, key):
+		del self.__dict__[key]
+
+	def __contains__(self, key):
+		return key in self.__dict__
+
+	def __nonzero__(self):
+		return len(self.__dict__) > 0
+
+	def __len__(self):
+		return len(self.keys())
+
+	def keys(self):
+		return sorted([x for x in self.__dict__.keys()])
+
+	def values(self):
+		return [self.__dict__[k] for k in self.keys()]
+
+	def items(self):
+		return [(k,self.__dict__[k]) for k in self.keys()]
+
+	def clear(self):
+		for key in self.keys():
+			del self[key]
+
+	def setdefault(self, key, default=None):
+		if key in self:
+			return self[key]
+		self[key] = default
+		return default
+
+	def pop(self, key, default=__marker):
+		if default is self.__marker:
+			return self.__dict__.pop(key)
+		return self.__dict__.pop(key, default)
+
+	def get(self, key, default=__marker):
+		try:
+			return self[key]
+		except KeyError:
+			if default is not self.__marker:
+				return default
+		raise KeyError(key)
+
+	def update(self, other):
+		if isinstance(other, sdict):
+			self.__dict__.update(data)
+		elif isinstance(other, sdict):
+			data = other.__dict__.copy()
+			del(data['_keys'])
+			self.__dict__.update(data)
+		elif hasattr(other, '__dict__'):
+			self.__dict__.update(other.__dict__)
+		elif isinstance(other, dict):
+			self.__dict__.update(other)
 		else:
-			for k in kwargs.keys():
-				if isinstance(k, basestring) and k!=k.lower() and k.lower() in args:
-					raise KeyError(key + case_error)
-			self.__dict__ = kwargs
-'''
-##
-##class DictMixinX:
-##	# Mixin defining all dictionary methods for classes that already have
-##	# a minimum dictionary interface including getitem, setitem, delitem,
-##	# and keys. Without knowledge of the subclass constructor, the mixin
-##	# does not define __init__() or copy().  In addition to the four base
-##	# methods, progressively more efficiency comes with defining
-##	# __contains__(), __iter__(), and iteritems().
-##
-##	# second level definitions support higher levels
-##	def __iter__(self):
-##		for k in self.keys():
-##			yield k
-##	def has_key(self, key):
-##		try:
-##			value = self[key]
-##		except KeyError:
-##			return False
-##		return True
-##	def __contains__(self, key):
-##		return self.has_key(key)
-##
-##	# third level takes advantage of second level definitions
-##	def iteritems(self):
-##		for k in self:
-##			yield (k, self[k])
-##	def iterkeys(self):
-##		return self.__iter__()
-##
-##	# fourth level uses definitions from lower levels
-##	def itervalues(self):
-##		for _, v in self.iteritems():
-##			yield v
-##	def values(self):
-##		return [v for _, v in self.iteritems()]
-##	def items(self):
-##		return list(self.iteritems())
-##	def clear(self):
-##		for key in self.keys():
-##			del self[key]
-##	def setdefault(self, key, default=None):
-##		try:
-##			return self[key]
-##		except KeyError:
-##			self[key] = default
-##		return default
-##	def pop(self, key, *args):
-##		if len(args) > 1:
-##			raise TypeError, "pop expected at most 2 arguments, got "\
-##				  + repr(1 + len(args))
-##		try:
-##			value = self[key]
-##		except KeyError:
-##			if args:
-##				return args[0]
-##			raise
-##		del self[key]
-##		return value
-##	def popitem(self):
-##		try:
-##			k, v = self.iteritems().next()
-##		except StopIteration:
-##			raise KeyError, 'container is empty'
-##		del self[k]
-##		return (k, v)
-##	def update(self, other=None, **kwargs):
-##		# Make progressively weaker assumptions about "other"
-##		if other is None:
-##			pass
-##		elif hasattr(other, 'iteritems'):  # iteritems saves memory and lookups
-##			for k, v in other.iteritems():
-##				self[k] = v
-##		elif hasattr(other, 'keys'):
-##			for k in other.keys():
-##				self[k] = other[k]
-##		else:
-##			for k, v in other:
-##				self[k] = v
-##		if kwargs:
-##			self.update(kwargs)
-##	def get(self, key, default=None):
-##		try:
-##			return self[key]
-##		except KeyError:
-##			return default
-##	def __repr__(self):
-##		return repr(dict(self.iteritems()))
+			raise TypeError(str(type(other)))
+
 ##	def __cmp__(self, other):
 ##		if other is None:
 ##			return 1
 ##		if isinstance(other, DictMixin):
 ##			other = dict(other.iteritems())
 ##		return cmp(dict(self.iteritems()), other)
-##	def __len__(self):
-##		return len(self.keys())
+
 
 class DictMixin_python_orig(object):
 	# Mixin defining all dictionary methods for classes that already have
@@ -322,9 +295,6 @@ class DictMixin(DictMixin_python_orig):
 		##		else:
 		return cmp(self.__dict__, other)
 
-	def has_key(self, key):
-		return key in self.__dict__
-
 	def keys(self):
 		return self.__dict__.keys()
 
@@ -405,18 +375,6 @@ class sdict(DictMixin):
 			return self.__class__
 
 		raise AttributeError(key)
-##	__getitem__ = __getattr__
-##
-##
-##	def __setitem__(self, key, value):
-##		self.__dict__[key] = value
-##
-##	def __delitem__(self, key):
-##		del self.__dict__[key]
-##		#self.__class__.__length__ -= 1
-##
-##	def __len__(self):
-##		return len(self.__dict__)
 
 	def __deepcopy__(self, memo):
 		from copy import deepcopy
@@ -453,74 +411,20 @@ class sdict(DictMixin):
 	#---------------------------------------------------------------------------
 
 
-	def keys(self):
+	def keys(self, lowercase=True):
 		'''Returns case insensitive sorted list of keys.'''
-		# TODO: Do we really want case insenstive by default?
-		# TODO: key.lower() won't work with none-string keys
+		# TODO: Do we really want case insensitive by default?
 		# cannot use sorted(x, key=str.lower] in case any keys are unicode, and vice versa
-		keys = sorted([(k.lower(), k) for k in vars(self).keys() if k!='_keys'])
+		keys = vars(self).keys()
+		if lowercase:
+			if all([isinstance(k, basestring) for k in keys]):
+				keys_sorted = sorted([(k.lower(),k) for k in keys if k != '_keys'])
+				if len(keys_sorted) == len(set(keys_sorted)):
+					return [k[1] for k in keys_sorted]
+		return keys
+			
+
 		return [k[1] for k in keys]
-
-##	def __iter__(self):
-##		for k in self.keys():
-##			yield k
-##
-##	def iterkeys(self):
-##		'''An iterator over sorted keys.'''
-##		return iter(self.keys()) # not really itering; everything has to be unpacked for sorting
-##
-##	def iteritems(self, key=None):
-##		'''An iterator over (key, value) pairs sorted by keys.'''
-##		if key:
-##			rekeyed = self.rekey(key)
-##			return ((k, rekeyed.__dict__[k]) for k in rekeyed.iterkeys())
-##		return ((k, self.__dict__[k]) for k in self.keys())
-##
-##	def itervalues(self):
-##		'''An iterator over values sorted by keys.'''
-##		return (vars(self)[key] for key in self.keys())
-##
-##	def values(self):
-##		'''Returns list of values sorted by keys.'''
-##		return list(self.itervalues())
-##
-##	def items(self):
-##		'''Returns list of (key, value) pairs sorted by keys.'''
-##		return list(self.iteritems())
-
-##	#---------------------------------------------------------------------------
-##
-##	# the remainder is copied from sdict:
-##
-##	#def __repr__(self):
-##	#	return repr(self.__dict__)
-
-##	def __cmp__(self, dct):
-##		if isinstance(dct, sdict):
-##			return cmp(self.__dict__, dct.__dict__) # what?
-##		else:
-##			return cmp(self.__dict__, dct)
-##
-##	def __nonzero__(self): #???
-##		if len(self.keys()):
-##			return True
-##		return False
-
-##	def __len__(self):
-##		return len(self.keys())
-
-	#def __eq__(self, obj):
-	#	# Make isinstamnce return True on dict. Stoopid
-	#	type(obj) is dict or type(obj) is self.__class__
-
-	#def __setitem__(self, key, item):
-	#	self.__dict__[key] = item
-
-	#def __delitem__(self, key):
-	#	del self.__dict__[key]
-
-##	def clear(self):
-##		self.__dict__.clear()
 
 	def update(self, dct=None, **kwargs):
 		if dct is None:
@@ -534,29 +438,6 @@ class sdict(DictMixin):
 				self[k] = v
 		if len(kwargs):
 			self.__dict__.update(kwargs)
-
-##	def get(self, key, failobj=None):
-##		if not key in self.__dict__:
-##			return failobj
-##		return self.__dict__[key]
-
-##	def setdefault(self, key, failobj=None):
-##		if key not in self.__dict__:
-##			self.__dict__[key] = failobj
-##		return self.__dict__[key]
-##
-##	def pop(self, key, *args):
-##		try:
-##			self._keys.remove(key) # goddamnit
-##		except:
-##			pass
-##		return self.__dict__.pop(key, *args)
-##
-##	def popitem(self):
-##		return self.__dict__.popitem()
-
-##	def __contains__(self, key):
-##		return key in self.__dict__
 
 
 
@@ -699,29 +580,6 @@ def dict_remove(dct, *keys):
 		if k in dct:
 			dct.pop(k)
 	return dct
-
-
-##shots = [
-##    {'seq': 'q001', 'code': 'q001_s001', 'status': 'ip'},
-##    {'seq': 'q002', 'code': 'q002_s001', 'status': 'ip'},
-##    {'seq': 'q003', 'code': 'q003_s001', 'status': 'fin'},
-##    {'seq': 'q004', 'code': 'q001_s004', 'status': 'wtg'},
-##    {'seq': 'q001', 'code': 'q001_s002', 'status': 'fin'},
-##    {'seq': 'q002', 'code': 'q002_s002', 'status': 'ip'},
-##    {'seq': 'q003', 'code': 'q003_s002', 'status': 'wtg'},
-##    {'seq': 'q001', 'code': 'q001_s003', 'status': 'fin'},
-##    {'seq': 'q001', 'code': 'q001_s004', 'status': 'ip'},
-##    {'seq': 'q002', 'code': 'q002_s003', 'status': 'ip'},
-##    {'code': 'q001_s004'}]
-
-##assert sorted(group_by(shots, 'seq').keys()) == ['q001', 'q002', 'q003', 'q004']
-##assert sorted(group_by(shots, 'status').keys()) == ['fin', 'ip', 'wtg']
-##assert sorted(group_by(shots, 'seq', include_orphans=True).keys()) == ['_orphans', 'q001', 'q002', 'q003', 'q004']
-# FAIL
-##assert [len(d) for d in sorted(group_by(shots, 'status').values(), key=lambda x: x['status'])] == ['fin', 'ip', 'wtg']
-##ping = group_by(shots, 'status')
-##assert [(k, len(ping[k])) for k in sorted(ping.keys())] == [('fin', 3), ('ip', 5), ('wtg', 2)]
-
 
 
 if __name__=='__main__':

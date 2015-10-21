@@ -126,7 +126,7 @@ def __MAIN_CLASS_COMES_NOW():pass
 class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, config_page, classes=None):
+	def __init__(self, parent, config_page, classes=None, page=None):
 		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
 
@@ -148,6 +148,7 @@ class PageLayout(qWidget):
 			self._classes.update(classes)
 
 		self.config_page = config_page
+		self.page = page
 
 		self.build()
 		self._setup_subtabs()
@@ -161,14 +162,11 @@ class PageLayout(qWidget):
 		self.mainPageLayout = qHBoxLayout(self, 'mainPageLayout')#.mainPageLayout
 
 
-		if (self.config_page['main_area_tabs_for_fucks_sake']\
-		   and not self.config_page['is_subtab'])\
-		   or (self.config_page['page_type']=='Asset'
-		       and self.config_page['projectname']=='hakkebakke'):
+		if self.page.GUI.hasMainTabs():
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.centerTabWidget = ShitTab(self, self.config_page['name']+'/centerTabWidget')
-
+			#self.centerTabWidget.setDocumentMode(True)
 		if WITH(self.mainPageLayout):
 			if _DEBUG:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
@@ -235,7 +233,7 @@ class PageLayout(qWidget):
 					                     'vertical',
 					                     tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
 
-					if self.config_page['main_area_tabs_for_fucks_sake']:
+					if self.page.GUI.hasMainTabs():
 						self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
 						                                             QtGui.QSizePolicy.Fixed,
 						                                             QtGui.QSizePolicy.Fixed))
@@ -308,8 +306,7 @@ class PageLayout(qWidget):
 		if _DEBUG:
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
-		if self.config_page['main_area_tabs_for_fucks_sake']\
-		   and not self.config_page['is_subtab']:
+		if self.page.GUI.hasMainTabs():
 			TIP(self.centerTabWidget, 'centerTabWidget 0303-2')
 			self.centerTabWidget.setDocumentMode(True)
 			self.centerSplitter_topLayout.addWidget(self.centerTabWidget)
@@ -412,9 +409,9 @@ class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
 		#if not QtGui.qt5:
-		if hasattr(CONFIG2.scheme, '_TABWIDGET_STYLESHIT'):
-			self.setStyleSheet(CONFIG2.scheme._TABWIDGET_STYLESHIT)
-
+		if hasattr(CONFIG2.scheme, 'TABWIDGET_STYLESHIT'):
+			self.setStyleSheet(CONFIG2.scheme.TABWIDGET_STYLESHIT)
+		self.setDocumentMode(True)
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):

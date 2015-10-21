@@ -103,8 +103,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'fontQColor':      Color2(gridColors['text']).qcolor,
 		      'textDimmed':      QtGui.QColor(175,175,175),
 
-		      'rowLightRefactor': Color2(gridColors['rowLightRefactor']),
-		      'rowDarkRefactor':  Color2(gridColors['rowDarkRefactor']),
+		      'rowLightRefactor': Color2(gridColors['rowDark']),
+		      'rowDarkRefactor':  Color2(gridColors['rowLight']),
 		      'gridLines':        Color2(gridColors['gridLines']),
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
@@ -510,6 +510,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		#data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
+
 		if 'yet_another_color_config' in data._columnConfig:
 			# how many ways is this done now?
 			color = data._columnConfig['yet_another_color_config']
@@ -682,6 +683,14 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if TIMING:
 			TIMING['BaseDelegate.getColors-refactor'][0] += 1
 			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
+
+		if qsconfig.ASSTOOL_TEST:
+			HIHIHIJHIHIHI = self.parent().ACTIVE_ITEM == [index.row(), index.column()]
+
+			if HIHIHIJHIHIHI:
+				if columnCode.startswith('task:'):
+					backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
+					return fontColor, backgroundColor
 
 		return fontColor, backgroundColor.qbrush
 

@@ -43,13 +43,6 @@ class Page(shot_page.Page):
 		if self.sidebar.has_filters():
 			self.load(None, caller='TakePage._initialLoad()')
 
-
-##	def _get_module(self, projectname, what):
-##		#if what in self._override_modules:
-##		# NOT IN USE, but it should befor project specific pages perhaps
-##		#	return self._override_modules
-##		return qshot._get_page_module(self.page_type, projectname, what)
-
 	def set_step(self, step):
 		pass
 

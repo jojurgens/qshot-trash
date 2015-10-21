@@ -323,20 +323,9 @@ class Details(QtGui.QWidget):
 		self.set_dirty(False, 'save')
 
 
-	def _before_save(self, values):
-		return values
-
-
-	def _before_save_new(self, ENTITY):
-		return ENTITY
-
-
-	def _after_save(self, values, changed):
-		return changed
-
-
 	def _after_save_new(self, entities):
-		e = entities[0]
+		"""Dont think this is in use"""
+		e = entities[0] # breakpoint 2015-09-09
 		e._set_id() # todo: do this in post insert event
 		result_text = [(u'Saved new item: <b>%s</b>' % e)]
 
@@ -404,22 +393,6 @@ class Details(QtGui.QWidget):
 				self.gui.button_revert.setEnabled(False)
 		if dirty:
 			self._sig_hide_info_popup.emit()
-
-
-	def set_entity(self, entity):
-		# Todo: Some loads go directly to set_values, not through here
-		if self.SIDEBAR:
-			print 'set_entity is not supported in sidebar'
-			return
-		self.set_values([entity])
-
-		if hasattr(self.gui, 'gridCombo') and not self._standalone:
-			self.gui.gridCombo.setValue(entity['code'])
-
-		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
-			self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-			                                 entity['thumbnail']['filmstrip'],
-			                                 entity['thumbnail'].get('movie'))
 
 
 	def set_values(self, rows, check_for_unsaved_changes=True):

@@ -1,31 +1,41 @@
-"""Exlusive collections of entities. Each entity can belong to ONE collection"""
-
+"""Exlusive collections of entities. Each entity can belong to ONE group"""
+import qshot
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 import qshot.api._base as api
 from qshot.sql.helpers import print_query
 import qconfig.naming as qnaming
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
-	Create a new collection if it doesn't have one.'''
+	Create a new group if it doesn't have one.'''
 	all_shots = [first] + list(others)
 	all_shots = api.resolve('Shot', all_shots)
 	first, others = all_shots[0], all_shots[1:]
 
-	#collection = first.shot_group
+	#group = first.shot_group
 	if first.shotgroup_id:
-		collection = first.shot_group
+		group = first.shot_group
 	else:
-		collection = m.Shotgroup(code='%s/%s' % (first.projectname, first.code),
+		group = m.Shotgroup(code='%s/%s' % (first.projectname, first.code),
 		                               project = first.project,
 		                               shots=[first])
-		collection.add_to_session()
-	collection.shots.extend(others)
-	update_name(collection, False)
-	collection.commit()
-	return collection
+		group.add_to_session()
+	group.shots.extend(others)
+	update_name(group, False)
+	group.commit()
+	return group
 
 
+def get_name(id):
+	"""Returns the name of a single shotgroup"""
+	querystr =  ("SELECT id, code, name FROM Shotgroup "
+	             "WHERE retired=0 and id=%i") % id
+	group = sqh.execute(querystr, scoped_session=True)
+	if group:
+		return group[0]['name']
+	else:
+		raise qshot.FindOneError(querystr)
 
 def find_one(shot, project=None, join_shots=True, join_versions=False, precommit=True):
 	from sqlalchemy.orm import joinedload
@@ -51,11 +61,11 @@ def find_one(shot, project=None, join_shots=True, join_versions=False, precommit
 	return query.one()
 
 
-def update_name(collection, commit=True):
-	shotcodes = [s.code for s in collection.shots]
+def update_name(group, commit=True):
+	shotcodes = [s.code for s in group.shots]
 	#if not name:
 	if not shotcodes:
-		collection.retired = True
+		group.retired = True
 		return
 	name = shotcodes[0]
 	if len(shotcodes) > 1:
@@ -67,14 +77,14 @@ def update_name(collection, commit=True):
 			else:
 				seqname = k
 			entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
-			collection.name = ' / '.join(entries)
+			group.name = ' / '.join(entries)
 	else:
-		collection.name = name
-	#for s in collection.shots:
-	#	s.shotgroup_name = collection.name
+		group.name = name
+	#for s in group.shots:
+	#	s.shotgroup_name = group.name
 	if commit:
-		collection.commit()
-	return collection
+		group.commit()
+	return group
 
 
 ##def maintenance():
@@ -86,29 +96,42 @@ def update_name(collection, commit=True):
 
 
 from qconfig.naming import shotnum
-def add_shot(collection, shot, commit=True):
-	collection = api.resolve('Shotgroup', collection)
+##def add_entity(group, shot, commit=True):
+##	group = api.resolve('Shotgroup', group)
+##	shot = api.resolve('Shot', shot)
+##	shot.shotgroup = group
+##
+##	if shot not in group.shots:
+##		group.shots.append(shot)
+##	update_name(group, commit=False)
+##	if commit:
+##		group.commit()
+##	return group
+
+def add_entity(group, shot, commit=True):
+	group = api.resolve('Shotgroup', group)
 	shot = api.resolve('Shot', shot)
+	shot.shotgroup = group
 
-	if shot not in collection.shots:
-		collection.shots.append(shot)
-	update_name(collection, False)
 	if commit:
-		collection.commit()
-	return collection
+		shot.commit()
+	update_name(group, commit=False)
+	if commit:
+		shot.commit()
+	return group
 
-def remove_shots(collection, shots, commit=True):
+def remove_entities(group, shots, commit=True):
 	if not isinstance(shots, (list, tuple)):
 		shots = [shots]
-	collection = api.resolve('Shotgroup', collection)
+	group = api.resolve('Shotgroup', group)
 	for s in shots:
-		for i, x in enumerate(collection.shots):
+		for i, x in enumerate(group.shots):
 			if x.id == s['id']:
-				s = collection.shots.pop(i)
+				s = group.shots.pop(i)
 				#s.shotgroup = None
-	update_name(collection, False)
+	update_name(group, False)
 	if commit:
-		collection.commit()
-	return collection
+		group.commit()
+	return group
 
 

@@ -5,6 +5,9 @@
 import time
 import qshot
 from qshot.sql import cap
+from qshot.sql import TABLES_JOIN
+import logging, logging.handlers
+rootLogger = logging.getLogger('')
 
 SESSION_COUNT = 0
 
@@ -75,10 +78,6 @@ def execute(query_str, as_dict=True, scoped_session=False,
 	return result
 
 
-
-# Many to Many: Project/Tag
-from qshot.sql import TABLES_JOIN
-
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',
                        secondary_table_name='',
@@ -94,15 +93,14 @@ def setup_many_to_many(First, Second,
 			  Column('Shot_id', Integer(), ForeignKey('Shot.id'), table=<x_Shot_Asset>),
 			  Column('Asset_id', Integer(), ForeignKey('Asset.id'), table=<x_Shot_Asset>),
 			  schema=None)
-		"""
+	"""
 	from sqlalchemy import Table, Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	from qshot.sql.base import DeclarativeBase
 	import qshot.sql.events as events
 
-	# todo: first_attr/second_attr arguments are confusing. second_att is set on
+	# todo: first_attr/second_attr arguments are confusing. second_attr is set on
 	# first table and vice versa
-
 	first_name  = First.__tablename__
 	second_name = Second.__tablename__
 
@@ -166,48 +164,6 @@ def setup_many_to_many(First, Second,
 	TABLES_JOIN[(second_name, first_name)] = join_table
 	return join_table
 
-'''
-def setup_one_to_many(one, many):
-	"""Set up a one to many relationship.
-
-	For example: ::
-
-	  setup_one_to_many(Sequence, Shot)
-
-	...will create a ``sequence_id`` column on the Shot table. Sequence will have
-	a *shots* attribute (returns list), and Shot will have a *sequence* attribute
-	(returns single sequence)"""
-
-	Sequence, Shot = one, many
-
-	from sqlalchemy import Column, Integer, ForeignKey
-	from sqlalchemy.orm import relationship, backref
-	import qshot.sql.events as _events
-
-	one_name  = Sequence.__tablename__
-	many_name = Shot.__tablename__
-	one_lower  = one_name.lower()
-	many_lower = many_name.lower()
-	one_plural  = '%ss' % one_lower
-	many_plural = '%ss' % many_name.lower()
-
-	doc = 'Many to one: ``%s.%s`` - ``%s.%s``' \
-	    % (many_name, one_lower, one_name, many_plural)
-	setattr(Shot, one_lower+'_id',
-		    Column(one_lower+'_id', Integer,
-		           ForeignKey(one_name+'.id', use_alter=True,
-		                      name='%s_%s_ik'%(many_name, one_name))))
-	getattr(Shot, one_lower+'_id').__doc__ = doc
-
-	doc = 'One to many: ``%s.%s`` - ``%s.%s``' \
-	    % (one_name, many_plural, many_name, one_lower)
-	setattr(Shot, one_lower,
-		    relationship(one_name,
-		                 primaryjoin='{many_name}.{one_lower}_id=={one_name}.id'.format(**locals()),
-		                 extension = _events.ChildrenAttributeExtension(),
-		                 post_update=True, uselist=False , backref = many_plural))
-	getattr(Shot, one_lower).__doc__ = doc
-'''
 
 def setup_one_to_many(One, Many, print_=False, backref=''):
 	"""Set up a one to many relationship.
@@ -297,23 +253,6 @@ def setup_one_to_many(One, Many, print_=False, backref=''):
 	getattr(Many, one_lower).__doc__ = doc + ' (relationship)'
 	# titfuck, anal style
 
-
-
-
-
-##
-####def Shot_Sequence(Shot, Sequence):
-####	Shot.sequence_id = Column('sequence_id', Integer,
-####		                      ForeignKey('Sequence.id', use_alter=True,
-####		                                 name='shot_sequence_idik'))
-####
-####	Shot.sequence = relationship('Sequence', primaryjoin='Shot.sequence_id==Sequence.id',
-####		                         extension = _events.ChildrenAttributeExtension(),
-####		                         post_update=True, uselist=False , backref = 'shots')
-
-
-import logging, logging.handlers
-rootLogger = logging.getLogger('')
 
 def format_query(statement, bind=None, pretty=True):
 	"""

@@ -107,7 +107,7 @@ def timing(func):
 def cleanup_task_users(commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	tm = time.time()
-	tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
+	tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
 	                     #m.Task.usernames != None,
 	                     #m.Task.usernames != '',
 	                    joinedload=['users'])
@@ -176,9 +176,9 @@ def cleanup_projectname(events=False, commit=True):
 			return
 		result = api_find.fancyfind(table.__tablename__,
 		                            table.projectname == None,
-		                            m.not_(table.project_id.in_(SKIP_PROJECT_IDS)))
+		                            m._not(table.project_id.in_(SKIP_PROJECT_IDS)))
 		entities = result.execute()
-		#entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
+		#entities = table.find(m._not(table.projectname.in_(SKIP_PROJECTS)))
 		#print 'cleanup_projectname', table.__tablename__, len(entities)
 		#print ','.join(sorted(set([e['projectname'] for e in entities])))
 		print
@@ -919,6 +919,22 @@ def set_solan_shoot_week(print_=False): # test/refactor api on this!
 # ORPHAN: q011.0_s009.0_anim1_t2
 def solan_set_master():
 	return
+
+# version_set_shotseqname
+def version_set_shotseqname(projectname):
+	shots = m.Shot.find(joinedload=['versions'])
+	for s in shots:
+		for v in s.versions:
+			if s.seqname != v.seqname or s.code!=v.shotname:
+				print "UPDATE Version set seqname='%s', shotname='%s' where id=%i;" % (s.seqname, s.code, v.id)
+				v.shotname = s.code
+				v.seqname = s.seqname
+	m.Shot.commit()
+
+##if __name__=='__main__':
+##	version_set_shotseqname('hakkebakke')
+
+
 ##	versions = m.Version.query().filter(m.Version.projectname=='solan2',
 ##	                          m.Version.layer!='anim1',
 ##	                          m.Version.master==True,

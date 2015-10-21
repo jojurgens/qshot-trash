@@ -21,9 +21,9 @@ import qshot
 #import qshot.api.note as api_note
 import qshot.apps.bug_report.ui.bug_report_ui as bug_report_ui
 
-if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten':
-	import database_config
-	database_config.force_qvisten()
+##if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten':
+##	import database_config
+##	database_config.force_qvisten()
 
 
 class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
@@ -40,6 +40,7 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.send_mail_thread = None
 		self.built = False
 		self.popup = None
+		self.popup2	= None
 		self.setWindowIcon(qicons.icons.bug.getQIcon())
 		self.raise_()
 

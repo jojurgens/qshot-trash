@@ -1,19 +1,16 @@
-"""
-#UPDATE Version set audio='' where audio is NULL;
-UPDATE Version set step='' where step is NULL;
-UPDATE Version set layer='' where layer is NULL;
-UPDATE Version set status='' where status is NULL;
 
-SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week IS NOT NULL AND projectname='solan2'
-SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='solan2'
-
-UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
-
-"""
 NEW_FILTERS = True
+COMMAND_HISTORY = []
 HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
 import sys as _sys
+
+# Set the default Qt version. This will be switched automatically to PySide
+# inside Maya/Nuke when Qt is imported. To force using PySide with
+# standalone Python, change this here
+QT_VERSION = 'PyQt4'
+if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	print 'WARNING: PySide for Python 2.6 is not reccomended'
 
 # ==============================================================================
 
@@ -52,13 +49,11 @@ __version_string__ = '%s' % __version__
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
 
-# used to restore settings from previous version when switching to new one
 __id_previous__ = ['qshot', __previous_version__]
 
 if 'python' not in EXECUTABLE:
 	__id__ = ['qshot-'+EXECUTABLE, '3.0']
 	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
-
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
@@ -82,25 +77,26 @@ PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-
-#EXECUTABLE = 'hiero'
-
 # ==============================================================================
 def __EXCEPTIONS(): pass
 
 class ArgumentError(Exception):
 	pass
+class ResolveError(Exception):
+	pass
 class FilterError(Exception):
+	pass
+class DatabaseError(Exception):
+	pass
+class UniqueNameError(Exception):
 	pass
 class UserError(Exception):
 	pass
 class ShotgunError(Exception):
 	pass
-class DatabaseError(BaseException):
+class QueryError(Exception):
 	pass
-class QueryError(BaseException):
-	pass
-class FindOneError(BaseException):
+class FindOneError(Exception):
 	pass
 
 
@@ -109,14 +105,59 @@ def catch_errors(func):
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-			if DEV:
-				# re-raise the original exception
-				raise type(e), e, _sys.exc_info()[2]
+##			if DEV:
+##				# re-raise the original exception
+##				raise type(e), e, _sys.exc_info()[2]
 			print 'CAUGHT ERROR: '+repr(e)
 			raise type(e), e, _sys.exc_info()[2]
 			return
 		return res
 	return wrapper
+
+ROLLBAR = False
+def attach_rollbar(swallow_stdout=True):
+	global ROLLBAR
+	ROLLBAR = True
+	try:
+		environment = get_environment()
+		version = __detailed_version__
+		#if 'qshot-dev' in __file__:
+		#	version += ' dev'
+		version = '2.5_beta_2'
+		
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
+	except Exception as err:
+		print repr(err)
+		rollbar = None
+		ROLLBAR = None
+
+	def excepthook(exctype, value, traceback):
+		print '-'*100
+		print 'FAIL'#, repr(err)
+		print exctype, value, traceback
+		#for x in traceback:
+		#	print x
+		print '-'*100
+		print rollbar.report_exc_info((exctype, value, traceback),
+		                              extra_data=environment)
+		print '-'*100
+
+	if rollbar:
+		class SwallowStdOut:
+			def write(self, string):
+				pass
+			def close(self):
+				pass
+			def flush(self):
+				pass
+
+		if swallow_stdout:
+			_sys.stdout = SwallowStdOut()
+		_sys.excepthook = excepthook
+	return rollbar
 
 def catch_errors2(func):
 	def wrapper(*args, **kw):
@@ -140,12 +181,17 @@ def swallow(func):
 		return res
 	return wrapper
 
+
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
+
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
+class NULL:
+	pass
+
 DEBUG = {}
 MODULES = {}
 CONDITION_GROUP = 'conditions'
@@ -184,7 +230,7 @@ _rv_path_hack()
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
-def config():
+def dbconfig():
 	import qshot.api.config as api_config
 	return api_config.Config()
 
@@ -197,12 +243,12 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 
-def qshot():
+def qshot(*args, **kwargs):
 	if 'maya' in _sys.executable:
 		_sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
 		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
-	gui.main.main()
+	gui.main.main(*args, **kwargs)
 
 
 def moviedrop(startfile=True):
@@ -312,6 +358,96 @@ USER_SIGNATURES = {
 	'marius.j': 'mj',
 	'martin':  'mask'
 }
+
+class Command(object):
+	#command_run = QtCore.Signal(str, object)
+	_extra_report_data = ['entity_info', 'takefolder']
+	_report = False
+
+	def __init__(self, parent=None, lazy=False):
+		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.parent = parent
+		if not lazy:
+			#self.before()
+			self.main()
+			#self.after()
+			#self.command_run.emit(self.__class__.__name__, self.__dict__)
+			if self._report:
+				self.report()
+
+
+	def warning(self, message):
+		from qshot.qt import QtGui
+		if self.parent and message:
+			QtGui.QMessageBox.warning(self.parent, 'Warning',
+				                      message,
+			                          QtGui.QMessageBox.Ok)
+
+			"""
+					if level=='info':
+			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
+			                              message, QtGui.QMessageBox.Ok)
+		elif 'warn' in level:
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
+			                          message, QtGui.QMessageBox.Ok)
+
+		else:
+			box = QtGui.QMessageBox.create
+			title = title or 'Error'
+			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
+			                          message, QtGui.QMessageBox.Ok)"""
+
+	def messageBox(self, level, message, title=''):
+		from qshot.qt import QtGui
+		if level=='info':
+			box = QtGui.QMessageBox.information
+			title = title or 'Qshot'
+		elif 'warn' in level:
+			box = QtGui.QMessageBox.warning
+			title = title or 'Warning'
+		else:
+			box = QtGui.QMessageBox.critical
+			title = title or 'Error'
+
+		if self.parent and message:
+			box(self.parent, title, message, QtGui.QMessageBox.Ok)
+
+
+	def report(self, message='', level='info', **extra_data):
+		import sys,pprint
+		#if shitbang:
+		#	message += '\n' + pprint.pformat(shitbang)
+		message = message or self.__class__.__name__
+		if self._extra_report_data:
+			for k in self._extra_report_data:
+				if hasattr(self, k):
+					extra_data[k] = getattr(self, k)
+		try:
+			import rollbar
+		except:
+			sys.path.append('c:/qvisten_pipeline/qshot/external')
+			import rollbar
+
+		rollbar.report_message(message, level, None, extra_data)
+
+	def raise_exception(self, err):
+		raise type(err), err, _sys.exc_info()[2]
+
+	def show_traceback(self, x):
+		from qshot.qt import QtGui
+		if isinstance(x, (OSError, WindowsError)):
+			message = unicode(x)
+		else:
+			message = repr(x)
+
+		from qshot.lib.error_handling import stacktrace
+		stack = stacktrace(x)
+
+		import qshot.programs.dragon.create_take_gui as crui
+		crui.AngryBobby(self.parent, 'Fail fail fail',
+				        message, more_text='\n'.join(stack))
+		self.raise_exception(x)
+
 
 if __name__=='__main__':
 	print get_environment()['text']

@@ -46,74 +46,95 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            lambda: tits.menu_clear_assets(self),
 ##				            icon = qicons.actions.clear_small)
 ##			self.addSeparator()
-			
+
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,
 	                    icon = qicons2.arrow.thin_right_12)
-		if self.first.sourcedata['project']['technique'].lower()=='stop motion':
+		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
 			self.addSeparator()
 
 		self.setup_version_actions()
-		self.addSeparator()
-
 		self.setup_path_actions()
 		self.addSeparator()
-
-		editMenu = QtGui.QMenu(self)
-		editMenu.setTitle('Edit Shots')
-		self.addAction(editMenu.menuAction())
-		makeAction(editMenu, 'Move Selected to Sequence...',
-		           lambda: shot_actions.move_to_sequence(self),
-		           qicons.view.stack_123.getQIcon())
-		makeAction(editMenu, 'Set Sequence Prefix...',
-		           lambda: shot_actions.set_sequence_prefix(self),
-		           qicons.view.stack_123.getQIcon())
-		makeAction(editMenu, 'Renumber Shots...',
-		           lambda: shot_actions.rename_shots(self),
-		           qicons.view.stack_123.getQIcon())
+		
+		self.addActions_export()
+		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
 		makeAction(editMenu, "Delete Shot", self.retire, qicons2.actions.kill)
 
-
 	def setup_version_actions(self):
+		self.makeAction('Search for new versions',
+	                    self.scan_versions,
+	                    qicons2.actions.search)
+
+	def addActions_export(self):
+		return
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
 		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
 		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
-		makeAction(xmenu, "Export Quicktime...",
+		makeAction(xmenu, "MovieDrop...",
 		           lambda: shot_actions.showExportMovieWindow(self),
 		           icon = qicons2.apps.quicktime)
-		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
-		           lambda: shot_actions.batchExportMovies(self, 'comp'),
+		makeAction(xmenu, "Batch Export Selected to Quicktime",
+		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
 		           icon = qicons2.apps.qube)
-		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
-		           lambda: shot_actions.batchExportMovies('render'),
+		makeAction(xmenu, "Batch Export All to Quicktime",
+		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
 		           icon = qicons2.apps.qube)
+##		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
+##		           lambda: shot_actions.batchExportMovies(self, 'comp'),
+##		           icon = qicons2.apps.qube)
+##		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
+##		           lambda: shot_actions.batchExportMovies('render'),
+##		           icon = qicons2.apps.qube)
 
-		self.makeAction('Search for new versions',
-	                    self.scan_versions,
-	                    qicons2.actions.search)
+	def addActions_editShot(self):
+		editMenu = QtGui.QMenu(self)
+		editMenu.setTitle('Edit Shots')
+		self.addAction(editMenu.menuAction())
+		makeAction(editMenu, 'Move Selected to Sequence...',
+	               lambda: shot_actions.move_to_sequence(self),
+	               qicons.view.stack_123.getQIcon())
+		makeAction(editMenu, 'Set Sequence Prefix...',
+	               lambda: shot_actions.set_sequence_prefix(self),
+	               qicons.view.stack_123.getQIcon())
+		makeAction(editMenu, 'Renumber Shots...',
+	               lambda: shot_actions.rename_shots(self),
+	               qicons.view.stack_123.getQIcon())
+		return editMenu
+
+
 
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
-	def open_version_folders(self, versions):
+	def open_version_folders(self, versions): # 58ej31 - this function exists in two places
 		# todo: move to cmd_open_dir?
 		if len(versions)>10:
 			self.signal_show_message.emit('warn', 'Too many folders selected',
 		                                  'Can\'t open more than 10 folders at a time')
 			return
 
+		missing = []
 		for version in versions:
 			pth = Path(version['path_root'],
 		               version['path_base']).parent
 			if pth.exists():
 				pth.startfile()
+			else:
+				missing.append(pth)
+			if missing:
+				missing = sorted(set(missing))
+				s = ['','s'][len(missing)>1]
+				self.signal_show_message.emit('warn', 'Not found',
+				                              'Could not find folder%s:\n%s' \
+				                             % (s, '\n'.join(missing)))
 
 
 	def search_for_takes_hacky(self):
@@ -147,10 +168,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if d['projectname']=='solan2':
 			return
 
-		self.folderMenu = FolderMenu(self)
-		shotOpenAction = self.folderMenu._open_shotfolder_action()
-		self.addAction(shotOpenAction)
-		self.addMenu(self.folderMenu)
+##		self.folderMenu = FolderMenu(self)
+##		shotOpenAction = self.folderMenu._open_shotfolder_action()
+##		self.addAction(shotOpenAction)
+##		self.addMenu(self.folderMenu)
 		self.addSeparator()
 		#self.setup_folder_actions()
 ##		self.setup_quicktime_actions()

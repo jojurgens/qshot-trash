@@ -79,6 +79,7 @@ class test_Api_Note(unittest.TestCase):
 		shot2 = m.Shot('s2')
 
 		# linked shot has no project - should raise error
+		#api_note.create('x', shots=[shot1])
 		err = assert_raises(qshot.UserError, api_note.create, 'x', shots=[shot1])
 		assert 'does not belong to a project' in err.message
 

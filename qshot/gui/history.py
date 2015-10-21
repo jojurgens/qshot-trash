@@ -132,7 +132,7 @@ WHERE entity_type = 'Task'
                          'status',
                          'users')
   AND created_at >= '{date} 00:00:00'
-  AND projectname = 'knutsen'
+  AND projectname = '{projectname}'
 ORDER BY id DESC""").format(**kwargs)
 
 
@@ -153,16 +153,16 @@ ORDER BY id DESC""").format(**kwargs)
 		else:
 			task_id = ''
 
-		projectname=''
-		if self.projectname:
-			projectname = " AND projectname = '"+self.projectname+"'"
+		#projectname = self.projectname
+		#if self.projectname:
+		#	projectname = " AND projectname = '"+self.projectname+"'"
 
 		if text:
 			text = " AND description LIKE '%"+text+"%'"
 
 		kwargs = locals().copy()
 		kwargs.pop('self')
-		kwargs['projectname'] = projectname
+		kwargs['projectname'] = self.projectname
 		query = self.query(**kwargs)
 ##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
 ##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
@@ -171,7 +171,7 @@ ORDER BY id DESC""").format(**kwargs)
 
 		#AND USER NOT IN ('jo','joju') %s
 
-		self.f_sql.setText(query)
+		self.setQueryText(query)
 		self.execute_query(query)
 
 
@@ -187,6 +187,12 @@ ORDER BY id DESC""").format(**kwargs)
 		self.setCursor(Qt.ArrowCursor)
 
 		self.setWindowTitle('Showing %i tasks'%len(data))
+
+	def setQueryText(self, querystr):
+		querystr = querystr.replace('\n',' ').replace('\t',' ')
+		while '  ' in querystr:
+			querystr = querystr.replace('  ',' ')
+		self.f_sql.setText(querystr)
 
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
@@ -324,14 +330,13 @@ class EditorialHistory(TaskHistory):
 		    " ORDER BY id DESC").format(**locals())
 		query = query.replace(',)', ')')
 
-		self.f_sql.setText(query)
+		self.setQueryText(query)
 		self.execute_query(query)
 
 
 def show_history(what, standalone=False, projectname=''):
 	if standalone:
 		app = QtGui.QApplication([])
-		app.dark = True
 
 	window = QtGui.QMainWindow()
 	if what=='Task':

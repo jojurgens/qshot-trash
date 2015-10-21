@@ -21,8 +21,8 @@ class test_Api_Asset(unittest.TestCase):
 		prj.add_to_session()
 		prj.commit() # project must be comitted in order to check uniqueness. Probably stupid
 
-		ass1 = api_asset.create('fish', project=prj, commit=False)
-		ass2 = api_asset.create('fish2', project=prj, commit=False)
+		ass1 = api_asset.create('fish', project=prj, commit=True)
+		ass2 = api_asset.create('fish2', project=prj, commit=True)
 		prj.commit()
 		try:
 			ass3 = api_asset.create('fish', project=prj)
@@ -69,6 +69,14 @@ class test_Api_Asset(unittest.TestCase):
 
 		projectA_assets = c.get_assets_in_project('prjA')
 		projectB_assets = c.get_assets_in_project('prjB')
+
+		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
+		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
+
+		c = AssetCache()
+		c.clear()
+		projectA_assets2 = c.get_assets_in_project(projectA.id)
+		projectB_assets2 = c.get_assets_in_project(projectB.id)
 
 		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']

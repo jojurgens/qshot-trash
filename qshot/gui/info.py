@@ -21,11 +21,10 @@ HTML = {
       <strong><font size="+1">{code}</strong></font>
 	</tr>
     {shot_title}
-    <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
-    TASK_ROWS
-    {solan}
+   <!-- TASK ROWS -->
 </table>
 ''',
+
 
     'Assetfile':  u'''
     <strong><font size="+1">{code}</strong></font>
@@ -39,6 +38,7 @@ HTML = {
 </table>
 {path}
 ''',
+
 
     'Asset':  u'''
 <table border="0">
@@ -71,12 +71,13 @@ HTML = {
             </table>
             <br>
             <table>
-                TASK_ROWS
+                <!-- TASK ROWS -->
             </table>
         </td>
     </tr>
 </table>
 ''',
+
 
    'Task':  u'''
 <table border="0">
@@ -96,8 +97,6 @@ HTML = {
 	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
 	              {status}-->
 	              <strong><font size="+1">{code}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
 	          </td>
 	        </tr>
 	        <tr>
@@ -114,6 +113,7 @@ HTML = {
 	</tr>
 </table>
 ''',
+
 
     'User':  u'''
 <table border="0">
@@ -147,15 +147,17 @@ HTML = {
 </table>
 ''',
 
+
     'Sequence':  u'''
     <strong><font size="+1">{code}</strong></font> - {title}<br>
 	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
-        TASK_ROWS
+        <!-- TASK ROWS -->
     </table>
     </table></td>
 	</tr>
 </table>
 ''',
+
 
     'Version':  u'''
 <table border="0">
@@ -175,10 +177,10 @@ HTML = {
 	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
 	              {status}-->
 	              <strong><font size="+1">{shotname} {step} {name}</strong></font>
-	          <!-- <br>
+	          <br>
 	          <img src="{transparent}" width="{title_width}" height=1>
 	          </td>
-	          ICONS
+	          <!-- ICONS
 	              <td valign=bottom align=right>
 	                  <img src="[icon_url_status]" width="14" height="14" />
 	                  [year]

@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -10,8 +11,8 @@ class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
 
-		MainWindow.setMinimumSize(QtCore.QSize(779, 0))
-		MainWindow.setMaximumSize(QtCore.QSize(779, 16777215))
+		MainWindow.setMinimumSize(QtCore.QSize(787, 488))
+		MainWindow.setMaximumSize(QtCore.QSize(787, 488))
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/film/camera_red_circle.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
@@ -584,6 +585,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_9.setObjectName(_fromUtf8("verticalLayout_9"))
 
 		self.f_comment = CompletionTextEdit(self.groupBox_3)
+		self.f_comment.setMaximumSize(QtCore.QSize(16777215, 50))
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		self.f_comment.setFont(font)
@@ -741,7 +743,7 @@ class Ui_MainWindow(object):
 		self.f_lighting_camera.setItemText(2, QtGui.QApplication.translate("MainWindow", "Morten.S", None, QtGui.QApplication.UnicodeUTF8))
 		self.takeLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Cam Assistant", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(1, QtGui.QApplication.translate("MainWindow", "Baard", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("MainWindow", "Knut", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("MainWindow", "Maren", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox.setTitle(QtGui.QApplication.translate("MainWindow", "Take Settings", None, QtGui.QApplication.UnicodeUTF8))
 		self.mode_create.setText(QtGui.QApplication.translate("MainWindow", "Create", None, QtGui.QApplication.UnicodeUTF8))
 		self.mode_edit.setText(QtGui.QApplication.translate("MainWindow", "Edit", None, QtGui.QApplication.UnicodeUTF8))
@@ -828,6 +830,11 @@ class Ui_MainWindow(object):
 		self.b_finish_shot.setStatusTip(QtGui.QApplication.translate("MainWindow", "Set the shoot task to Final, and all takes to Shoot Done", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_finish_shot.setText(QtGui.QApplication.translate("MainWindow", "Finish Shoot", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_comment.setHtml(QtGui.QApplication.translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
+"p, li { white-space: pre-wrap; }\n"
+"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_local_shoot.setText(QtGui.QApplication.translate("MainWindow", "Local Path:", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_server_shoot.setText(QtGui.QApplication.translate("MainWindow", "Server Path:", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_take_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "take id", None, QtGui.QApplication.UnicodeUTF8))

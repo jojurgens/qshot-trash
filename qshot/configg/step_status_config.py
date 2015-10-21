@@ -45,6 +45,7 @@ tasks:
 
 from qshot.lib.dicts import sdict, odict
 _ = sdict
+import qshot.configg.step_status_config_ODD as conf_odd
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -76,6 +77,9 @@ _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
+
+
+                     
 
 # pelle slap/prw status
 _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
@@ -114,7 +118,8 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
+             Asset = ['design', 'model', 'layout_ready', 
+                      'anim_ready', 'render_ready', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
@@ -172,7 +177,7 @@ CONFIG = _(
 
         solan = _(
             steps = _(
-                Shot = ('anim', 'light', 'denoise', 'cleanup', 'comp')),
+                Shot = ('denoise', 'cleanup', 'comp')),
             status = _TASK_STATUS_SOLAN
         ),
 
@@ -214,7 +219,7 @@ CONFIG = _(
 
         hakkebakke = _(
             steps = _(
-                Asset = ({'code': 'design',                   'name': 'Design'},
+                AssetXXX = ({'code': 'design',                   'name': 'Design'},
                          {'code': 'design:concept',           'name': 'Design: Concept',                            'prettyname': 'Concept',                      'shortname': 'Concept',           'substep': True, 'parent_step': 'design'},
                          {'code': 'design:side_view',         'name': 'Design: Side View',                          'prettyname': 'Side View',                    'shortname': 'Side',         'substep': True, 'parent_step': 'design'},
                          {'code': 'design:front_view',        'name': 'Design: Front View',                         'prettyname': 'Front View',                   'shortname': 'Front',        'substep': True, 'parent_step': 'design'},
@@ -233,21 +238,32 @@ CONFIG = _(
                          {'code': 'puppet:color_design_headd','name': 'Puppet: Color reference for head and hands', 'prettyname': 'Color reference\nhead & hands', 'shortname': 'Color head',       'substep': True, 'parent_step': 'puppet'},
                          {'code': 'puppet:paint_head_hand',   'name': 'Puppet: Paint head and hands',               'prettyname': 'Paint\nhead & hands',           'shortname': 'Paint head',       'substep': True, 'parent_step': 'puppet'},
                          ),
-                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
-                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
-                        'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
-            )
+                Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
+                Shot     = ('animatic', 'xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Asset    = ('design', 'qvisten_build', 'pedri_build'),
+                Cut      = ('light','render', CLEAN, 'comp', 'offline'),
+                ),
+
+            status = _(
+                Shot = ['rdy', 'Shooting', 'Shoot Done',
+                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+                        'fin', 'omt', 'hld'],
+                Task = _TASK_STATUS_SOLAN
+            ),
         ),
 
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
+                               'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 
+                                  'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
+
+        odd = conf_odd.ODD_PIPELINE_STEPS,
 
         stratos_melky = _(
             steps = _(
@@ -255,16 +271,6 @@ CONFIG = _(
                 Shot = ('anim', 'light', 'comp')),
             status = _TASK_STATUS_KNUTSEN
         ),
-
-        odd = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
-                               'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
-                      ),
-            status = _(Task = _TASK_STATUS_KNUTSEN)
-            ),
 
         amnesty_international = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
@@ -388,7 +394,8 @@ STATUS_CODES_NAMES = [
 	('autocrop','AutoCrop'),
 	('purge','Purge'),
 	('purged','Purged'),
-	('moved','Moved')
+	('moved','Moved'),
+	('anim_ready','Anim Ready')
 ]
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------

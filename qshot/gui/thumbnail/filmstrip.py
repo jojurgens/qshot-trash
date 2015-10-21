@@ -49,13 +49,14 @@ def catch_errors(func):
 	return wrapper
 
 #@qshot.catch_errors
+# ONLY USED BY import_animatic
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
-                                            create_thumbnail =True,
+                                            create_thumbnail = True,
                                             create_filmstrip = True,
                                             commit=True):
-	create_thumbnail, create_filmstrip= True, True
+	#create_thumbnail, create_filmstrip= True, True
 
 	if not create_thumbnail and not create_filmstrip:
 		print 'Warning: create_thumbnail and create_filmstrip are both False'
@@ -103,10 +104,12 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					print 'Thumbnail up to date', version
 				return
 	"""
-	if v.thumbnail and not refresh:
+	if create_thumbnail and v.thumbnail and not refresh:
 		# todo: Check both filmstrip and thumbnail
 		if check_date(v, print_):
-			return
+			if not create_filmstrip:
+				return
+			create_thumbnail = False
 ##		# ugly fix for inconsistent saving of thumbnail dates
 ##		thumb_created = v.thumbnail['created_at']
 ##		if isinstance(thumb_created, datetime.datetime):

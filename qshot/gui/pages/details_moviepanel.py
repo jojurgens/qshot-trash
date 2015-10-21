@@ -83,6 +83,8 @@ class WebView(QtWebKit.QWebView):
 
 	def load(self, rows):
 		self.__debug('')
+		if not isinstance(rows, list):
+			rows = [rows]
 		change_movie = False
 		if self.PANEL.CONFIG['has_webview']:
 			# this is same codeas in set+webview. Clean up after schema refactor
@@ -102,8 +104,9 @@ class WebView(QtWebKit.QWebView):
 			elif rows and self.projectname=='hakkebakke':
 				movie_path = 'N:/hakkebakke/editorial/sequences/%s/shots/animatic/%s_animatic.mov' % (rows[0]['seqname'], rows[0]['code'])
 				comp_path = 'N:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
-				#if Path(comp_path).exists():
-				#	movie_path = comp_path
+
+			elif rows and self.projectname=='odd':
+				movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='solan2_animatic35':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
@@ -158,6 +161,9 @@ class ThumbnailController(object):
 	def setThumbnail(self, entity):
 		self.__debug('')
 		panel = self.panel
+		if not entity:
+			panel.gui.thumbSucker23.setSource(None, None, None)
+			return
 		entity = entity or panel.current_entity
 		#if hasattr(panel.gui, 'thumbSucker'):
 		if entity['_thumbnail']:

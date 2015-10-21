@@ -10,6 +10,17 @@ import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
+"""
+
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': '2534weq222',
+        'status': 'Active'}
+"""
 
 
 class Config(DictMixin):
@@ -45,7 +56,11 @@ class Config(DictMixin):
 	                             'solan2': {
 	                                 'animatic': (0,0),
 	                                 'default': (10,10)
-	                                 },
+	                              },
+	                             'hakkebakke': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
 	                             'knutsen': {
 	                                 'default': (2,2),
 	                                 'layout': (2,2),
@@ -110,17 +125,22 @@ class Config(DictMixin):
 				settings[k] = qsettings.value(k)
 			except:
 				pass # Hiero fail
-		# GODAMN gui crashes in WingIde, and NOT standalone.
-		# Gui crash in WingIde - bunch of code existed here for fixing; look in the
+				# gui crashes in WingIde, and NOT standalone.
+		# bunch of code existed here for fixing; look in the git history 2014-10-05
 		# git history 2014-10-05
-
+		# 3.0
 		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__
+		"""
+		2.5
+		if settings.get('last_version_used') != qshot.__version__:
+			settings.pop('initial_page', None)
+			settings['last_version_used'] = qshot.__version__
+		"""
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
-
 
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
@@ -142,7 +162,6 @@ class Config(DictMixin):
 
 		if isinstance(prj, dict):
 			prj = prj['code']
-
 		settings['initial_project'] = self.projects.get(prj)
 		self._saved_settings = settings
 
@@ -153,7 +172,7 @@ class Config(DictMixin):
 ##	def _copy_settings_from_previous(self, settings):
 ##		'''When launching a new version for the first time, copy over settings
 ##		from previously used one (if any). Do not copy grid settings, since
-##		that just lead to a world of pain if columns have been added or removed.
+##		that just leads to a world of pain if columns have been added or removed.
 ##
 ##		TODO: Some way of counting columns, to detect if columms have changed.
 ##		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
@@ -165,8 +184,7 @@ class Config(DictMixin):
 ##			#	settings[k] = previous_qsettings.value(k)
 ##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 ##		return settings
-
-	# Gui crash in WingIde - git history 2014-10-05
+	# bunch of code existed here for fixing; look in the git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')

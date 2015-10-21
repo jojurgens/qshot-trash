@@ -9,4 +9,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot.gui.history
 if __name__=='__main__':
-	qshot.gui.history.show_history('Task', True, 'knutsen')
+	if len(sys.argv)>1:
+		qshot.gui.history.show_history('Task', True, sys.argv[1])	
+	else:
+		qshot.gui.history.show_history('Task', True, 'odd')

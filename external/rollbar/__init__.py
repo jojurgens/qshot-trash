@@ -157,6 +157,7 @@ VERSION = __version__
 DEFAULT_ENDPOINT = 'https://api.rollbar.com/api/1/'
 DEFAULT_TIMEOUT = 3
 
+# jj - increase sizes of logged data
 DEFAULT_LOCALS_SIZES = {
     'maxdict': 20,
     'maxarray': 20,
@@ -188,12 +189,12 @@ SETTINGS = {
     'notifier': {
         'name': 'pyrollbar',
         'version': VERSION
-    },
+        },
     'allow_logging_basic_config': True,  # set to False to avoid a call to logging.basicConfig()
     'locals': {
         'enabled': True,
         'sizes': DEFAULT_LOCALS_SIZES
-    },
+        },
     'verify_https': True
 }
 
@@ -455,7 +456,7 @@ def _create_agent_log():
     log_file = SETTINGS['agent.log_file']
     if not log_file.endswith('.rollbar'):
         log.error("Provided agent log file does not end with .rollbar, which it must. "
-            "Using default instead.")
+                  "Using default instead.")
         log_file = DEFAULTS['agent.log_file']
 
     retval = logging.getLogger('rollbar_agent')
@@ -732,7 +733,14 @@ def _add_locals_data(data, exc_info):
 
             # Optionally fill in locals for this frame
             if local_vars and _check_add_locals(cur_frame, frame_num, num_frames):
+                try:
+                    # jj
+                    extract_more_debug_data(local_vars)
+                except Exception as err:
+                    _locals
                 _locals.update(dict((k, _local_repr(v)) for k, v in local_vars.items()))
+
+                
 
             args = _scrub_obj(args)
             kw = _scrub_obj(kw)
@@ -747,15 +755,6 @@ def _add_locals_data(data, exc_info):
             cur_frame['kwargs'] = kw
         if _locals:
             cur_frame['locals'] = _locals
-            for k,v in _locals.items():
-                if hasattr(v, 'info'):
-                    try:
-                        _locals.update(v.info())
-                    except:
-                        pass
-                else:
-                    v
-
         frame_num += 1
 
 
@@ -911,6 +910,16 @@ def _in_scrub_fields(val, scrub_fields):
 def _local_repr(obj):
     if isinstance(obj, tuple(blacklisted_local_types)):
         return type(obj)
+
+    if isinstance(obj, list) and obj\
+       and isinstance(obj[0], dict)\
+       and 'id' in obj[0] and 'code' in obj[0]:
+        obj = ['<{%s %s/%i}>' % (x.get('entity_type'), x['code'], x['id']) 
+                    for x in obj]
+    elif isinstance(obj, dict)\
+        and 'id' in obj and 'code' in obj:
+        obj = '<{%s %s/%i}>' % (obj.get('entity_type'), 
+                                    obj['code'], obj['id'])
 
     orig = repr(obj)
     reprd = _repr.repr(obj)
@@ -1106,11 +1115,11 @@ def _post_api_appengine(path, payload, access_token=None):
     url = urlparse.urljoin(SETTINGS['endpoint'], path)
     resp = AppEngineFetch(url,
                           method="POST",
-                         payload=payload,
-                         headers=headers,
-                         allow_truncated=False,
-                         deadline=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
-                         validate_certificate=SETTINGS.get('verify_https', True))
+                          payload=payload,
+                          headers=headers,
+                          allow_truncated=False,
+                          deadline=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
+                          validate_certificate=SETTINGS.get('verify_https', True))
 
     return _parse_response(path, SETTINGS['access_token'], payload, resp)
 
@@ -1191,7 +1200,7 @@ def _parse_response(path, access_token, params, resp, endpoint=None):
         return
     elif resp.status_code != 200:
         log.warning("Got unexpected status code from Rollbar api: %s\nResponse:\n%s",
-            resp.status_code, data)
+                    resp.status_code, data)
 
     try:
         json_data = json.loads(data)
@@ -1261,3 +1270,25 @@ class ErrorIgnoringJSONEncoder(json.JSONEncoder):
                 return str(o)
             except:
                 return "<Unencodable object>"
+
+
+
+def extract_more_debug_data(data):			
+    for key, value in data.items():
+        if hasattr(value, '_debug_info'):
+            try:
+                data.update(value._debug_info())
+            except:
+                pass
+##        else:
+##            if value and isinstance(value, list)\
+##               and isinstance(value[0], dict)\
+##               and 'id' in value[0] and 'code' in value[0]:
+##                entities = ['{%s %s/%i}' % (x.get('entity_type'), x['code'], x['id']) 
+##                            for x in value]
+##                data[key] = entities
+##            elif isinstance(value, dict)\
+##                and 'id' in value and 'code' in value:
+##                data[key] = '{%s %s/%i>' % (value.get('entity_type'), 
+##                                            value['code'], value['id'])
+##        

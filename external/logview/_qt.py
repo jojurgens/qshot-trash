@@ -19,8 +19,12 @@
 ##PYQT_VERSION_STR = 'QtCore.PYQT_VERSION_STR'
 ##WRAPPER = 'PySide'#('PyQt','PySide')[QtCore.PYSIDE]
 ####Qt = QtCore.Qt
-
-from PySide import QtCore, QtGui
+try:
+	from qshot.qt import QtCore, QtGui
+except:
+	import sys
+	sys.path.append('C:/qvisten_pipeline/qshot')
+	from qshot.qt import QtCore, QtGui
 Qt = QtCore.Qt
 QtCore.pyqtSignal = QtCore.Signal
 QtCore.pyqtSlot   = QtCore.Slot

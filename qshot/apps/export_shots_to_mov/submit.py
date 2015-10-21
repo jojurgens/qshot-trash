@@ -1,3 +1,4 @@
+import datetime as dt
 import sys
 sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
@@ -97,22 +98,26 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 		ARGS = {
 			'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
 			         % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+##			'name': 'pyCmdrange_test_%s' % dt.datetime.now(),
 			'agenda':    qb.genchunks(1, range_str),
 			'agenda_timeout': 60,
-			##	    'retrysubjob':    5,
-			##	    'retrywork':      5,
+	    ##	    'retrysubjob':    5,
+	    ##	    'retrywork':      5,
+##			'prod_shot':     entry['shot_code'],
+##			'prod_dept':     'comp',
+##			'label':         UUID,
+			#'hosts': 'rb25,Stasjon78',
 			'cpus':           instances,
 			'prototype':     'cmdrange',
 			'priority':      20,
 			'prod_show':     projectname,
-			#'prod_shot':     entry['shot_code'],
-			#'prod_dept':     'comp',
-			#'label':         UUID,	    
-			'groups':        'rvio', 
+	    #'prod_shot':     entry['shot_code'],
+	    #'label':         UUID,
+			'groups':        'rvio',
 			'omitgroups':    ['sm','hq'][projectname=='solan2'],# yeah yeah watev
 			'kind':          'rvio',
 			'notes':         '\n'.join([x['movie'] for x in entries]),
-			#'hosts': 'rb25,Stasjon78',
+	    #'hosts': 'rb25,Stasjon78',
 			'reservations':  'host.processors=1+,global.rvio=1',
 			'package' : {
 			    'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
@@ -147,7 +152,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
 	    'cpus':         1, # ?
-	    'groups':       'rvio', 
+	    'groups':       'rvio',
 	    'omitgroups':   ['sm','hq'][projectname=='solan2'],# yeah yeah watev
 	    'prototype':    'cmdline',
 	    'priority':     20,
@@ -194,3 +199,34 @@ def submit_rvio_to_qube(projectname, cmd):
 	job = qb.submit(ARGS)[0]
 
 	return job
+
+if __name__=='__main__':
+	entries = [{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58041f0-5557-11e5-b998-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s007.0_animatic.mov"',
+	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s007.0_animatic.mov',
+	            'movie_date': None,
+	            'shot_code': u'q022.0_s007.0',
+	            'shot_id': 25643L,
+	            'version_code': u'q022.0_animatic1_v001',
+	            'version_id': 38640L},
+	           {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5815361-5557-11e5-a12c-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s008.0_animatic.mov"',
+	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s008.0_animatic.mov',
+	            'movie_date': None,
+	            'shot_code': u'q022.0_s008.0',
+	            'shot_id': 25644L,
+	            'version_code': u'q022.0_animatic1_v001',
+	            'version_id': 38641L},
+	           {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58264cf-5557-11e5-a8f8-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s009.0_animatic.mov"',
+	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s009.0_animatic.mov',
+	            'movie_date': None,
+	            'shot_code': u'q022.0_s009.0',
+	            'shot_id': 25645L,
+	            'version_code': u'q022.0_animatic1_v001',
+	            'version_id': 38642L},
+	           {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5837640-5557-11e5-b6a0-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s010.0_animatic.mov"',
+	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s010.0_animatic.mov',
+	            'movie_date': None,
+	            'shot_code': u'q022.0_s010.0',
+	            'shot_id': 25646L,
+	            'version_code': u'q022.0_animatic1_v001',
+	            'version_id': 38643L}]
+	submit_batch_command('create', 'hakkebakke', True, entries)

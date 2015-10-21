@@ -8,6 +8,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 import sidebar_widgets as sbwidgets
+import filterwidgets
 
 COMBO_WIDTH = 1
 
@@ -70,18 +71,16 @@ class Box2(q.QFrame):
 		condition = {
 			    'operator': 'all',
 		        '_hello': self.objectName()+'/e891',
-		        'join_path': self.join_path(),
 			    'conditions': filters
 			}
-		if self.join_path():
-			condition['join_path'] = self.join_path()
+		condition.update(self.extraFilterData())
 		return condition
 
 	def hasFilters(self): # Box2
 		return self.getCondition('hasFilters') != {}
 
-	def join_path(self):
-		return ''
+	def extraFilterData(self):
+		return {}
 
 	def __misc(): pass
 
@@ -138,51 +137,6 @@ class Box2(q.QFrame):
 		qsettings.setValue('box2:'+self.objectName(), guiValues)
 		qshot._pprintTooltip(self, guiValues, 's203')
 		return qsettings, guiValues
-
-
-class Box_EntityList(Box2):
-	_boxType = 'EntityList'
-
-	def selectEntListShit(self, entities, blockSignals=True):
-		self._debug('')
-		self.content.selectEntListShit(entities, blockSignals)
-
-	def selectAll(self, blockSignals=False):
-		self._debug('')
-		self.content.blockSignals(True)
-		self.content.selectAll()
-		self.content.blockSignals(False)
-		if not blockSignals:
-			self.onChanged()
-
-	def getGuiValues(self):
-		"""Gathers up all data from gui that is needed in order to save/restore
-		settings and build filters"""
-		values = {
-		    'selected': [{'id': int(x['id']),
-		                  'code': x['code'],
-		                  'entity_type': 'Sequence'}
-		                 for x in self.content.selectedEntities()],
-		    'step': self.content.step,
-		    'order_by': self.content.order_by
-		}
-		return values
-
-	def getBoxFilters(self):
-		if 'seqlist' in self.objectName():
-			slected = self.getGuiValues()['selected']
-			if slected:
-				return ['id', 'is', slected]
-			return []
-		else:
-			raise Exception('failwhale')
-
-	def applyBoxSettings(self): # Box_SeqList
-		settings = self.boxSettings()
-		if settings.get('selected'):
-			self.content.selectEntListShit(settings['selected'])
-		elif self.content.selectedEntities():
-			self.content.clearSelection()
 
 
 
@@ -301,10 +255,10 @@ class Box_FilterRows(Box2):
 
 	def _buildComboWidget(self, entry):
 		#self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
-		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label,
-		                                             entry.values,
-		                                             comboWidth=entry.width,
-		                                             operator=entry.operator)
+		comboWidget = filterwidgets.ClearableComboWidget(self, entry.label,
+		                                                 entry.values,
+		                                                 comboWidth=entry.width,
+		                                                 operator=entry.operator)
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
 		self.mainLayout.addWidget(comboWidget)

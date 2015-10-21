@@ -5,6 +5,7 @@ from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
+import qshot.entities.shot.page.shot_actions as shot_actions
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -17,6 +18,8 @@ SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 ##class CheckBox(object):
 ##	valueChanged = Qc.pyqtSignal(object, unicode)
@@ -41,9 +44,12 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 class LineEdit(Qg.QLineEdit):
 	valueChanged = Qc.pyqtSignal(object, unicode)
 	looseFocus = Qc.pyqtSignal(object, unicode)
+	__debug = register_logger(_LOGNAME+'.LineEdit').debug
+	__debug2 = lambda *x: x
 
 	def __init__(self, parent):
 		super(LineEdit, self).__init__(parent)
+		self.__debug2('init')
 		self._defaultValue = None
 		if SET_STYLESHEET:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
@@ -52,6 +58,7 @@ class LineEdit(Qg.QLineEdit):
 		raise Exception('dont call setText, use setValue')
 
 	def setValue(self, text, blockSignals=True):
+		self.__debug2('setValue')
 		self.blockSignals(blockSignals)
 		super(LineEdit, self).setText(text)
 		self._defaultValue = text
@@ -60,11 +67,13 @@ class LineEdit(Qg.QLineEdit):
 		self.setDirty(False)
 
 	def focusOutEvent(self, event):
+		self.__debug2('')
 		super(LineEdit, self).focusOutEvent(event)
 		print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.text())
 
 	def setDirty(self, state):
+		self.__debug2('')
 		if state and SET_STYLESHEET:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		elif SET_STYLESHEET:
@@ -74,14 +83,17 @@ class LineEdit(Qg.QLineEdit):
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
 	def afterSave(self, value):
+		self.__debug2('')
 		self._defaultValue = value
 		self.setDirty(False)
 
 	def _onTextChanged(self, *x):
+		self.__debug(self.toPlainText())
 		self.valueChanged.emit(self, self.toPlainText())
 		self.setDirty(True)
 
 	def keyPressEvent(self, event):
+		self.__debug2('')
 		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
 			self.looseFocus.emit(self, self.text())
 			self.setDirty(False)
@@ -96,12 +108,16 @@ class ComboBox(Qg.QComboBox):
 	# todo: emit data; in case we need custom stuff, not just string value
 	valueChanged = Qc.pyqtSignal(object, unicode)
 
+	__debug = register_logger(_LOGNAME+'.ComboBox').debug
+	__debug2 = lambda *x: x
+
 	def __init__(self, parent=None,
 	             updateListWithEdit=True,
 	             firstEmpty=False,
 	             displayKey='name',
 	             valueKey='code'):
 		super(ComboBox, self).__init__(parent)
+		self.__debug2('init')
 		self.setLineEdit(Qg.QLineEdit(self))
 		#self.setLineEdit( Clearable
 		self.lineEdit().editingFinished.connect(self.onEditingFinished)
@@ -115,9 +131,10 @@ class ComboBox(Qg.QComboBox):
 
 
 	def onIndexChanged(self, value):
-		print 'onIndexChanged',value
+		text = self.lineEdit().text()
+		self.__debug(text)
 		#self.setStyleSheet('')
-		self.valueChanged.emit(self, self.lineEdit().text())
+		self.valueChanged.emit(self, text)
 
 ##	def onTextChanged(self, *x):
 ##		print 'onTextChanged',x
@@ -126,6 +143,7 @@ class ComboBox(Qg.QComboBox):
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
+		self.__debug(text)
 		#print 'onEditingFinished',self.objectName(), text
 
 		# this is auto inserted
@@ -138,21 +156,27 @@ class ComboBox(Qg.QComboBox):
 		#self.valueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
+		self.__debug2('')
 		m = self.model()
 		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
 
 	def addItem(self, *x):
+		self.__debug2(repr(x[0]))
 		super(ComboBox, self).addItem(*x)
 
 	def getValue(self):
+		text = self.lineEdit().text()
+		self.__debug2(text)
 		return self.lineEdit().text()
 
 	def getCondition(self, key='sm_mattepaint'):
 		# todo: use contains if this is partial value; is if its same as original values
 		value = self.getValue()
+		self.__debug2(repr(value))
 		return ([key, 'contains', value])
 
 	def fill(self, data, displayKey=None, firstEmpty=None):
+		self.__debug2('')
 		self._data = data
 		displayKey = displayKey or self._displayKey
 		firstEmpty = firstEmpty or self._firstEmpty
@@ -206,9 +230,12 @@ class CompletionTextEdit(Qg.QTextEdit):
 	looseFocus = Qc.pyqtSignal(object, unicode)
 	focusPrevious = Qc.pyqtSignal()
 	focusNext = Qc.pyqtSignal()
+	__debug = register_logger(_LOGNAME+'.CompletionTextEdit').debug
+	__debug2 = lambda *x: x
 
 	def __init__(self, parent=None, highlightDirty=True):
 		super(CompletionTextEdit, self).__init__(parent)
+		self.__debug2('init')
 		#self.setCompleter(DictionaryCompleter())
 		#self.moveCursor(Qg.QTextCursor.End)
 		self.completer = None
@@ -219,10 +246,12 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 	def focusOutEvent(self, event):
 		super(CompletionTextEdit, self).focusOutEvent(event)
+		self.__debug2('')
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
 	def setDirty(self, state=None):
+		self.__debug2('')
 		#print 'setDirty', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
 		if state is None:
 			currentText = self.toPlainText()
@@ -237,17 +266,21 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.dirty = state
 
 	def hasChanged(self):
+		self.__debug2('')
 		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
 		if self.getValue() in ('',None) and self._defaultValue in ('',None):
 			return False
 		return self.getValue() != self._defaultValue
 
 	def afterSave(self, value):
+		self.__debug2('')
 		self._defaultValue = value
 		self.setDirty(False)
 
 	def _onTextChanged(self, *x):
-		self.valueChanged.emit(self, self.toPlainText())
+		text = self.toPlainText()
+		self.__debug(text)
+		self.valueChanged.emit(self, text)
 		self.setDirty()
 
 	def setText(self, *x):
@@ -257,15 +290,19 @@ class CompletionTextEdit(Qg.QTextEdit):
 		raise Exception('dont call setPlainText, use setValue')
 
 	def setValue(self, text, blockSignals=True):
+		self.__debug2('')
 		self._defaultValue = text
 		self.blockSignals(blockSignals)
 		super(CompletionTextEdit, self).setText(text)
 		self.blockSignals(False)
 
 	def getValue(self):
+		text = self.toPlainText()
+		self.__debug2(text)
 		return self.toPlainText()
 
 	def setCompleter(self, completer):
+		self.__debug2('')
 		# https://github.com/git-cola/git-cola/blob/master/cola/widgets/completion.py
 		if self.completer:
 			self.completer.deleteLater()
@@ -280,6 +317,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 	def insertCompletion(self, completion):
 		#print 'insertCompletion', completion
+		self.__debug(completion)
 		tc = self.textCursor()
 		extra = (len(completion) - len(self.completer.completionPrefix()))
 		tc.movePosition(Qg.QTextCursor.Left)
@@ -293,14 +331,18 @@ class CompletionTextEdit(Qg.QTextEdit):
 	def textUnderCursor(self):
 		tc = self.textCursor()
 		tc.select(Qg.QTextCursor.WordUnderCursor)
-		return tc.selectedText()
+		text = tc.selectedText()
+		self.__debug(text)
+		return text
 
 	def focusInEvent(self, event):
+		self.__debug2('')
 		if self.completer:
 			self.completer.setWidget(self);
 		Qg.QTextEdit.focusInEvent(self, event)
 
 	def keyPressEvent(self, event):
+		self.__debug2('')
 		if event.modifiers() == Qt.ControlModifier\
 		   and event.key() in (Qt.Key_Return,Qt.Key_Enter):
 			self.looseFocus.emit(self, self.toPlainText())
@@ -563,80 +605,25 @@ def setup_shot_completer(widget):
 
 
 
-##class LayersToShoot(Qg.QWidget):
-##	def load(self, shot_ids):
-##		if not isinstance(shot_ids, (list, tuple)):
-##			shot_ids = [shot_ids]
-##		self.entity_page.current_shots = shot_ids
-##
-##		fancyfilters = ['shots>Shot.id', 'is', shot_ids]
-##		self.GRID.load(fancyfilters, LOAD_ID=shot_ids)
-##
-##	def build(self, DADDY):
-##		layout = Qg.QVBoxLayout(self)
-##		self.setContentsMargins(0,0,0,0)
-##		layout.setMargin(0)
-##		self.DADDY = DADDY
-##
-##		import qshot.entities.take.page.take_page as take_page
-##		import qshot.entities.take.page.take_columns as take_columns
-##		take_cols = take_columns.ColumnConfig()
-##		hide_all = take_cols.columns_by_name.keys()
-##		hide_all.pop(hide_all.index('description'))
-##
-##		config_page = DADDY.config_page.copy()
-##		config_page.update({
-##		    'gridConfig': {
-##		        'prettyBlue': False,
-##		        'alternatingRowColors': False, # bg color is after rowColor  ugly; must fix if using this
-##		        'columnWidth_overrideShitbang': {'thumbnail': 30},
-##		        'alwaysHideColumns': hide_all,
-##		    },
-##		    'page_type': 'Take',
-##		    'has_details': False,
-##		    'name':  'Shot/DetailsPage/LayersToShoot',
-##		    'has_notes': False,
-##		    'has_sidebar': False,
-##		    'has_subtabs': False,
-##		    'main_area_tabs_for_fucks_sake': False
-##		})
-##
-##		args = dict(
-##	            projectname    = config_page['projectname'],
-##		        project        = config_page['project'],
-##	            app_id         = config_page['app_id'],
-##	            config_global  = config_page['config_global'],
-##	            config_page    = config_page
-##	            )
-##
-##		self.entity_page = take_page.Page(self, **args)
-##		self.entity_page.PARENT_DETAILS_PAGE = self
-##		self.entity_page.build()
-##		self.GRID = self.entity_page.GRID
-##
-####		palette = self.GRID.CONTROLLER.VIEW.palette()
-####		brush = Qg.QBrush(Qg.QColor(111,2,222))
-####		brush.setStyle(Qt.SolidPattern)
-####		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
-####		self.GRID.CONTROLLER.VIEW.setPalette(palette)
-##
-##		grid_layout = self.GRID.views().setupLayout(self)
-##		layout.addWidget(self.entity_page.toolBar.quick_add_take_lineEdit)
-##		self.entity_page.toolBar.quick_add_take_lineEdit.setVisible(True)
-##		self.entity_page.toolBar.quick_add_take_lineEdit.show()
-##		self.entity_page.toolBar.quick_add_take_lineEdit.setPlaceholderText(
-##		    'Add Layer to Shoot')
-##		self.entity_page.toolBar.hide()
-##		layout.addLayout(grid_layout)
-##		self.GRID.CONTROLLER.VIEW.header().hide()
-
-
-
 import qshot.icons2 as qicons2
 from qshot.sql.helpers import execute
 
-class ShotGroup(object):
+class ShotGroupHackParty(object): # ShotGroupController
+	"""
+	Hacky and deeply coupled manager of both the ShotGroup dialog and callbacks to main Shot Details form.
+
+	``self.form`` is the Shot details panel
+
+	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup selected shot belongs to (if any)
+
+	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
+	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
+	"""
+	__debug = register_logger(_LOGNAME+'.ComboBox').debug
+	__debug2 = lambda *x: x
+
 	def __init__(self, form):
+		self.__debug2('init')
 		self.form = form
 		self.gui = form.gui
 		self.lineEdit = form.gui.shot_group
@@ -645,19 +632,30 @@ class ShotGroup(object):
 		self.dialog = None
 
 	def setText(self, shot):
-		"""Put this in a thread
-		Set the text in the shotgroup field"""
+		"""Set the text in the shotgroup field. Fires an SQL query"""
+		# TODO 2015-09-08: Put this in a thread?
+		self.__debug('%s - shotgroup_id: %s' % (shot['code'],shot['shotgroup_id']))
 		if shot['shotgroup_id']:
-			collection = execute(
-		        ("SELECT id, code, name FROM Shotgroup "
-		         "WHERE retired=0 and id=%i") % shot['shotgroup_id'],
-		        scoped_session = True)
-			if collection:
-				self.lineEdit.setText(collection[0]['name'])
-				return
-		self.lineEdit.setText('')
+			import qshot.api.shotgroup
+			name = qshot.api.shotgroup.get_name(shot['shotgroup_id'])
+			if name:
+				self.lineEdit.setText(name)
+##			querystr =  ("SELECT id, code, name FROM Shotgroup "
+##			             "WHERE retired=0 and id=%i") % shot['shotgroup_id']
+##			self.__debug(querystr)
+##			collection = execute(querystr, scoped_session = True)
+##			if collection:
+##				self.__debug('shotgroup query result: %s' % collection[0]['name'])
+##				self.lineEdit.setText(collection[0]['name'])
+##				return
+		else:
+			self.lineEdit.setText('')
+
+
 
 	def loadGroupInGrid(self):
+		"""Loads members of current group in parent's shot grid"""
+		self.__debug('')
 		form = self.form
 ##		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
 ##		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
@@ -697,42 +695,49 @@ class ShotGroup(object):
 					                 'timeout': 800,
 					                 'underMouse':True})
 
-
 	def showDialog(self):
+		self.__debug('')
 		form = self.form
 		if self.dialog:
 			if self.dialog.isVisible():
 				return
 
 		import qshot.qt.omnibar.shot_widget as shotcol
-		if RELOAD: reload(shotcol)
-
-		self.dialog = shotcol.main(form.gui.widget, CHEAP_UGLY_HACK=form)
+		self.dialog = shotcol.main(form.gui.widget,
+		                           projectname = self.form.DADDY.projectname,
+		                           detailsFormCheapHack = form)
 	##	if form.DADDY.current_entity['shotgroup_id']:
 	##		self.dialog.controller.
 	####	                 preSelectCollection = form.DADDY.current_entity['shotgroup_id'],
 	####	                 preSelectShot = form.DADDY.current_entity['code'])
 	##	#self.dialog.
-		self.dialog.signal_shot_added_to_collection.connect(
+		self.dialog.signal_entity_added.connect(
 	        lambda: self._on_shot_added_to_collection())
 
-		self.dialog.signal_shot_removed.connect(
+		self.dialog.signal_entity_removed.connect(
 	        lambda: self._on_shot_added_to_collection())
 
 	def _on_shot_added_to_collection(self):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
 		and details grid. This is clumsy - should just inject"""
+		self.__debug('')
 		form = self.form
-		form.DADDY.GRID.reload()
-		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
-			      if e['id'] == form.DADDY.current_entity['id']]
-		if entity:
-			form.DADDY.set_entity(entity[0], force=True)
+		form.DADDY.reloadPanels(reloadGrid=True)
+##		GRID.reload()
+####		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
+####			      if e['id'] == form.DADDY.current_entity['id']]
+##		if entity:
+##			form.DADDY.set_entity(entity[0], force=True)
 
 def AssetContextMenu(*args, **kwargs):
 	# circular import issue 2015-08-13 - Qshot 3.0 only
 	import qshot.gui.menus
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
+		def __init__(self, parent, *args, **kwargs):
+			projectname = parent.CONTROLLER.sourceData()[0]['projectname']
+			import qshot.gui.pages.details_config as details_config
+			self.pconfig  = details_config.getPageConfig(projectname)				
+			super(AssetContextMenuClass, self).__init__(parent, *args, **kwargs)
 
 		def add_items(self):
 			self.add_items()
@@ -807,6 +812,7 @@ class EditMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
+		window = self.parent().topLevelWidget()
 
 		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
@@ -814,15 +820,31 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
 		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
-		qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
-		qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
+		if parent.projectname == 'hakkebakke':
+			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
+			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
+		else:
+			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
 		qth.makeAction(self, 'Paste Props',   lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 		qth.makeAction(self, 'Clear Assets',  lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		self.addSeparator()
+
+		if parent.projectname == 'hakkebakke':
+			qth.makeAction(self, 'Schedule Board',
+				               lambda: shot_actions.showScheduleBoard(window),
+				               qicons.view.calendar.getQIcon())
+	
+			qth.makeAction(self, 'Export Html Shotlist',
+				           lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
+
 
 	def command(self, what):
 		import qshot.entities.shot.page.shot_actions as shat
-		shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+		if what=='export_html_shotlist':
+			shat.export_html_shotlist()
+		else:
+			shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
 
 ##	def command(self, what):
 ##		import qshot.gui.titsEditor as tits
@@ -832,8 +854,7 @@ class EditMenu(QtGui.QMenu):
 ##		pasteBuffer = window.pasteBuffer
 ##		pasteBuffer.setdefault(projectname, {})
 ##		pasteBuffer[projectname].setdefault('Shot', {})
-##		pasteBuffer = pasteBuffer[projectname]['Shot']
-##
+##		pasteBuffer = pasteBuffer[projectname]['Shot']##
 ##		if what == 'copy_assets':
 ##			assets = []
 ##			if 'assets' not in slected[0]:

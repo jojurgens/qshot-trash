@@ -88,14 +88,14 @@ def _extract_node(node, data, NOTES):
         if name == 'scen_cameraSettings' \
            and child._attributes['camera']==u"UScreenCapture":
             continue
-        #    name = 'cameraSettings (%s)' % child._attributes['camera']
+##           name = 'cameraSettings (%s)' % child._attributes['camera']
         elif name == 'scen_pass':
-            name = child._attributes['name']#'scen_pass (%s)' % child._attributes['name']
+            name = child._attributes['name'] ##'scen_pass (%s)' % child._attributes['name']
         elif name=='scen_edl':
             name = 'edl'
         elif name == 'scen_xnote':
-            #for x in child.children:
-            #    notes.append(x)
+##            for x in child.children:
+##                notes.append(x)
             notes = child
         elif name in data:
             used_names.setdefault(name, 0)
@@ -117,17 +117,17 @@ def _extract_node(node, data, NOTES):
             name = entry['name'].lower()
             NOTES.setdefault(name, [])
             for c1 in notes.children:
-                #values = c1._attributes
-                #values['frame'] = int(values['frame'])
+##              values = c1._attributes
+##              values['frame'] = int(values['frame'])
                 NOTES[name].append(c1._attributes)
-                for c2 in c1.children:
-                    print '       c2',c2._name, c2._attributes
+##                for c2 in c1.children:
+##                    print '       c2',c2._name, c2._attributes
 
         elif sorted(extracted.keys()) == [u'property', u'value']:
             if extracted['property'] in ('External Flash', 'color', 'Picture Style',):
                 continue
             data[extracted['property']] = extracted['value']
-            #print  extracted['property'], extracted['value']
+##            print  extracted['property'], extracted['value']
 
         elif extracted.keys()==['setting']:
             name = extracted['setting']['property']
@@ -192,7 +192,7 @@ def _extract_camera(data):
     import qshot.programs.dragon.config as dconfig
     captureSource = data.pop('captureSource', dconfig.CAMERA)
     if isinstance(captureSource, dict):
-        # qucik hack
+        # quick hack
         captureSource = captureSource['captureSource']
     # copy relevant camera info. If there is more than one exposure, use the
     # first one if 2; second one if 3 or more

@@ -82,6 +82,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
 		self.addSeparator()
+		#self.makeAction("Fuck your face", lambda x: jhgkhjgkh(self))
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-45789')
@@ -215,6 +216,22 @@ def get_db_entities_from_selection(self):
 	entities = Assetfile.find(Assetfile.id.in_(ids))
 	return entities
 
+def jhgkhjgkh(self):
+	for x in self.entities():
+		f = Path(x['path'])
+		target = Path(r'C:\qvisten_pipeline\so2gale', str(x['type']))
+		if f.exists() and not target.exists():
+			try:
+				f.copy_to(target)
+			except:
+				pass
+		else:
+			f=Path(x['path_origin'])
+			if f.exists() and  not target.exists() and f.size_kb() < 32000:
+				try:
+					f.copy_to(target)
+				except:
+					pass
 
 
 def set_type(self, typ):

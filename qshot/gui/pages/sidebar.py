@@ -118,12 +118,12 @@ class SideBar(stateful.StatefulScrollArea):
 	def __load_and_filters(): pass
 
 
-	def get_standard_filters(self, called_from=''):
+	def get_standard_filters(self, caller=''):
 		print 'DEPRECATED? SideBar.get_standard_filters()'
-##		if not isinstance(called_from, basestring):
-##			raise TypeError('called_from')
+##		if not isinstance(caller, basestring):
+##			raise TypeError('caller')
 ##		self.__critical('%s-SideBar.get_filters() - called from %s' \
-##		                % (self.config_page['page_type'], called_from))
+##		                % (self.config_page['page_type'], caller))
 ##
 ##		ID = int(time.time())
 ##		self.LOAD_IDS.append(time.time())
@@ -250,7 +250,10 @@ class SideBar(stateful.StatefulScrollArea):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		for box in self.boxes.values():
-			box.saveBoxSettings('saveSettings')
+			try:
+				box.saveBoxSettings('saveSettings')
+			except Exception as err:
+				print 'sidebar.saveSettings() ERROR: ' + repr(err)
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
@@ -456,7 +459,7 @@ class FilterBox(Box):
 		self._debug('2')
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
-		    lambda: self.signal_box_changed_2015.emit())
+		                            lambda: self.signal_box_changed_2015.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
@@ -564,6 +567,7 @@ class ListWidget(QtGui.QListWidget):
 
 	def selectedShitBang(self):
 		return [x.DADADATA for x in self.selectedItems()]
+
 	def selectionChanged(self, selected, deselected):
 		"""
 		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,
@@ -602,7 +606,7 @@ class ListWidget(QtGui.QListWidget):
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 		self.signal_selectionChanged.emit(self.what)
 
-	def selectByValue(self, column, values, blockSignals=True):
+	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
@@ -611,7 +615,9 @@ class ListWidget(QtGui.QListWidget):
 				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
-		qshot.qgrid.methods.selectRows(self, indexes, blockSignals)
+		qshot.qgrid.methods.selectRows(self, indexes, blockSignals=True)
+		if emitSignals:
+			self.signal_selectionChanged.emit(self.what)
 
 
 class TagFilterBox(FilterBox):
@@ -792,6 +798,10 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.sidebar.sidebar_filters_changed.connect(self.onChanged_filters)
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
+
+			import qshot.gui.misc
+			button = qshot.gui.misc.setup_reload_button()
+			self.sidebar.mainLayout.insertWidget(0, button)
 
 			if config_page['page_type'] == 'Shot':
 				self.sidebar.boxes['seqlist'].content.load(SEQS)

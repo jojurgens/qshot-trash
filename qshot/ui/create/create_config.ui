@@ -64,38 +64,6 @@
            </property>
           </widget>
          </item>
-         <item row="4" column="1">
-          <widget class="QComboBox" name="f_projectname">
-           <property name="editable">
-            <bool>true</bool>
-           </property>
-           <item>
-            <property name="text">
-             <string/>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>default</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>knutsen</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>solan2</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>hakkebakke</string>
-            </property>
-           </item>
-          </widget>
-         </item>
          <item row="5" column="0">
           <widget class="QLabel" name="categoryLabel">
            <property name="text">
@@ -140,6 +108,19 @@
              <string>list</string>
             </property>
            </item>
+          </widget>
+         </item>
+         <item row="4" column="1">
+          <widget class="ProjectMenuButton" name="f_project">
+           <property name="minimumSize">
+            <size>
+             <width>105</width>
+             <height>24</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
           </widget>
          </item>
         </layout>
@@ -234,6 +215,13 @@ QPushButton::disabled {
    </layout>
   </widget>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ProjectMenuButton</class>
+   <extends>QPushButton</extends>
+   <header location="global">qshot.gui.widgets.projectmenu</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

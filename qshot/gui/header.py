@@ -168,7 +168,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
 			self.horizontalLayout_3.insertWidget(1, savButt)
 		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button(__file__)
+			reloadButtn = misc.setup_reload_button()
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
 		if extra_header_shit:
 			wingButton = QtGui.QPushButton()
@@ -285,8 +285,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolButton.setText('Tools')
 		self.toolButton.setMaximumWidth(80)
 
-		self.toolMenu = misc.ConfigMenu(self._parent,
-		                                self._parent, self._parent._app_id)
+		self.toolMenu = misc.ConfigMenu(self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
@@ -299,9 +298,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			misc.show_database_queries(self._parent)
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
-		def show_task_history():
-			here = Path(__file__).parent / '_task_history.pyw'
-			here.startfile()
+		def show_task_history(projectname):
+			cmd = Path(__file__).parent / '_task_history.pyw '+projectname
+			os.system(str(cmd))
 ##			import qshot.gui.history as history
 ##			self.task_history_window = history.show_history('Task',
 ##			                                                standalone=False,
@@ -387,17 +386,22 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if c in self.__dict__:
 				self.__dict__[c].hide()
 
-		if qshot.EXECUTABLE in ('hiero', 'nuke'):
+		if self._parent.config_global.junior:	
 			self.top_navBar_scrollArea.hide()
-			for k in ('Overview','Asset','Assetfile'):
+			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
+				hideTabs = hideTabs = ('Overview', 'Asset', 'Assetfile', 'Playlist', 'Cut', 'Movie')
+			else:#elif qshot.EXECUTABLE == 'maya':
+				hideTabs = ('Overview','Version','Playlist','Cut','Movie')
+			for k in hideTabs:
 				if hasattr(self, 'pageLinkSep_'+k):
 					getattr(self, 'pageLinkSep_'+k).hide()
-				getattr(self, 'pageLink_'+k).hide()
-			self.pageLinkSep_Movie.hide()
+				if hasattr(self, 'pageLink_'+k):
+					getattr(self, 'pageLink_'+k).hide()
+
 			self.widget.setMaximumHeight(30)
+			self.nextButton.hide()
 			self.previousButton.hide()
 			self.linkButton.hide()
-			self.menu_frame.hide()
 
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)

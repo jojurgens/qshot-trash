@@ -166,21 +166,21 @@ def try_pyqt():
 ##        __logger.warning("The chosen qt binding is %s" % os.environ["QT_API"])
 ##        return True
 
-def select():
-    '''jj override - just use PySide and be done with it'''
-    os.environ.setdefault("QT_API", "PySide")
-    return try_pyside()
-
-#
-# Select a qt binding
-#
-if not select():
-    __logger.critical("Failed to find a qt bindings, please install "
-                      "PyQt or PySide to user pcef. Returning with "
-                      "error code -1")
-    sys.exit(-1)
-__logger.info("Using %s" % os.environ["QT_API"])
-
+##def select():
+##    '''jj override - just use PySide and be done with it'''
+##    os.environ.setdefault("QT_API", "PyQt4")
+##    return try_pyside()
+##
+###
+### Select a qt binding
+###
+##if not select():
+##    __logger.critical("Failed to find a qt bindings, please install "
+##                      "PyQt or PySide to user pcef. Returning with "
+##                      "error code -1")
+##    sys.exit(-1)
+##__logger.info("Using %s" % os.environ["QT_API"])
+os.environ.setdefault("QT_API", "PyQt4")
 from pcef.qt import QtCore, QtGui
 from pcef.qt.ui import loadUi, importRc
 __all__ = ["QtCore", "QtGui", "loadUi", "importRc"]

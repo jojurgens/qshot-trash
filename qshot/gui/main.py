@@ -1,29 +1,9 @@
 # -*- coding: utf-
-# 2.4
-"""
-import qCache.cache_viewer.lighters_tool_boc as l
-test = l.Cache_master()
-
-
-When you set Exception handling to 'Immediately', Wing will also die on
-errors in the standard library (os.path.isdir(), for example). Being able to
-die on handled exceptions is very useful - since it lets you detect errors
-cause that are hidden by try/except statements - but this gets a lot less
-useful when a lot of standard Python packages that one is *not* currently
-trying to debug also cause Wing to fail. So maybe if you could limit this
-feature to, for example, only occur with exceptions in files that belong to
-the current project, or omit everything in Python's standad library, or
-something like that.
-
-
-Sometimes I have a whole lot of breakpoints, but I need to execute
-something else before I actually want to use them. For example, I have a Qt gui with breakpoints in a lot of pages
-
-
-"""
+# 2.3.9
 
 import os, sys, time
 TOTAL_TIME = time.time()
+print sys.executable
 print __file__ + '\n'
 
 # remember EntityList selection hack 38k39x
@@ -42,6 +22,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
+import qshot.startup
 
 # ------------------------------------------------------------------------------
 
@@ -93,16 +74,19 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __init__(self,
 	             parent=None,
-	             classes = None,
+	             #classes = None,
 	             projectname='',
 	             seqname='',
 	             step='',
-	             columns=None,
-	             FUCK_YEAH = False,
-	             no_chrome = False,
-	             error_log = '',
+	             #columns=None,
+	             #FUCK_YEAH = False,
+	             #no_chrome = False,
+	             #error_log = '',
 	             clear_settings = False,
 	             loadEntity = None,
+
+	             junior = False,
+
 	             **kwargs):
 		self.__debug('START')
 		self.DICT = self.__dict__
@@ -124,7 +108,7 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		self._hotkeyActions = None
-		self.no_chrome = no_chrome
+		self.no_chrome = False
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
@@ -136,6 +120,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'TaskStatus': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -155,6 +140,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# CONFIG
 		self.config_global = main_config.Config(self, clear_settings)
 		self.config_global.mainwindow_instance = self
+		self.config_global.junior = junior
 		self.pageLoader = PageLoader(self)
 
 		# INIT SUPER
@@ -164,7 +150,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
-
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
@@ -231,7 +216,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
 			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
 
-		self.pages.signal_data_loaded.connect(self._on_data_loaded)
+		self.pages.signal_data_loaded.connect(self._afterLoad)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.setProject)
@@ -288,7 +273,8 @@ class QshotWindow(qtwindow.MainWindow):
 		del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
-		if self.gui.noteCountLabel._noteCount[1]:
+		if hasattr(self.gui.noteCountLabel, '_noteCount') \
+		   and self.gui.noteCountLabel._noteCount[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)
 
 		# Repaint the window in order to show it before load starts -
@@ -304,6 +290,10 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setCursor(Qt.ArrowCursor)
 			page._initialLoadDone = True
 
+
+
+	def restart(self):
+		misc.restart_command(self)
 
 	def __signals(self): pass
 
@@ -402,8 +392,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('`',      lambda: self._hideThings(),   'Only show shit'),
 		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
-		    #('Ctrl+Left',  lambda: self.pageLoader.go(-1)(), 'Go to previous sequence (left arrow button)'),
-		    #('Ctrl+Right', lambda: self.currentPage().set_sequence_next(), 'Go to next sequence (right arrow button)'),
+		    ('Ctrl+Left',  lambda: hotkey_pressed('Ctrl+Left'),  'Previous Something'),
+		    ('Ctrl+Right', lambda: hotkey_pressed('Ctrl+Right'), 'Next Something'),
 
 		    ('Alt+Left',  lambda: self.pageLoader.go(-1), 'Go to previous page'),
 		    ('Alt+Right', lambda: self.pageLoader.go(1), 'Go to previous page'),
@@ -444,8 +434,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
+		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
 		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
+
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
 
@@ -475,7 +467,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.__debug('set_thumbnail_size %i'%sz)
 			self.currentPage()._set_thumbnail_size(sz)
 
-	def _on_data_loaded(self, data):
+	def _afterLoad(self, data):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.currentPage())
@@ -529,6 +521,7 @@ class QshotWindow(qtwindow.MainWindow):
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
 		qshot.startup._update_session_info('result', 'started')
+		qshot.startup.check_drive_mapping(self)
 
 	def closeEvent(self, event):
 		self.__debug('')
@@ -539,7 +532,8 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if SYS_EXIT:
+			# SYS_EXIT 3.0
+			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
 				sys.exit(0)
 
 	def settingsWrite(self):
@@ -712,18 +706,6 @@ class QshotWindow(qtwindow.MainWindow):
 			import qshot.entities.shot.page.shot_actions as shot_actions
 			shot_actions.after_shoot_finished(self)
 
-##		elif what == 'after_shoot_approved':
-##			import qshot.scratch
-##			reload(qshot.scratch)
-##			qshot.scratch.approve_shoot(self, args)
-		elif what=='loadScheduleBoardClickBitch':
-			#self._loadScheduleBoardClickBitch(args)
-			shot = args['shot']
-			aaargs = {'sequences': [shot.seqname],
-			          'shot_ids': [shot.id]}
-			self._command_delegator('jump_to', aaargs)
-			return
-
 		elif what == 'jump_to':
 			if self.currentPage().page_type == 'Shot':
 				page = self.currentPage()
@@ -768,10 +750,10 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			import qshot
-			self.setWindowTitle('Qshot %s - %s %ss' \
-			                    % (qshot.__version_string__.replace('_', ' '),
-			                       projectname, self.currentPage().page_type))
+			if 'qshot-dev' in __file__:
+				self.setWindowTitle('Qshot %s - %s %ss' \
+			                    	% (qshot.__version_string__.replace('_', ' '),
+			                      	   projectname, self.currentPage().page_type))
 			self.settingsWrite()
 
 		elif what == 'pasteLink':
@@ -842,7 +824,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 _INSTANCE = None
 
-def main(exec_=True, show=None, args=None):
+def main(exec_=True, show=None, junior=False, args=None):
 	qshot.startup._save_session_info()
 	if show is None:
 		show = exec_
@@ -851,6 +833,7 @@ def main(exec_=True, show=None, args=None):
 		args.extend(list(sys.argv[1:]))
 	args.append('load:Shot/21716')
 
+
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:
@@ -858,6 +841,7 @@ def main(exec_=True, show=None, args=None):
 		else:
 			import weakref
 			gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
+			                         junior = 'junior' in args or junior,
 			                         sysexit = SYS_EXIT,#'cProfile' not in args,
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
@@ -878,9 +862,10 @@ def main(exec_=True, show=None, args=None):
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = SYS_EXIT,
+		                         junior = 'junior' in args or junior,
 		                         clear_settings='clear_settings' in args)
 	return gui
-
+id
 
 
 class PageLoader(object):
@@ -961,10 +946,10 @@ class PageLoader(object):
 		except:
 			pass
 		page = self.w.pages.setPageXXX(project, pageType, caller=caller, **kwargs)
-
+##
 		if addToHistory:
 			self._addToHistory(pageType, project)
-
+##		print 'FAIL'#, repr(err)
 		try:
 			window = page.sub_tabs._window
 			if window.showHideHack:
@@ -972,16 +957,16 @@ class PageLoader(object):
 		except:
 			pass
 		return page
-
-
+##		                              extra_data=environment)
+##
 	def _addToHistory(self, pageType, project):
 		# this may have some issues with double entries, but i dont remember how it works
 		#if pages.history_current != -1:
 ##		self.history = self.history[:self.history_current+1]
-##		#self.history_current = -1
+##		sys.excepthook = shitfuck
 ##		if not self.history or self.history[-1] != (pageType, project):
 ##			self.history.append((pageType, project))
-
+##
 		if self.history_current != -1:
 			self.history = self.history[:self.history_current+1]
 			self.history_current = -1
@@ -1000,9 +985,9 @@ class PageLoader(object):
 		self.__debug('history_go')
 		if (self.history_current, where) == (-1, 1):
 			return
-		#try:
+##	try:
 		page, project = self.history[self.history_current + where]
-		#except:
+##	except:
 		#	return
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
 		self.setPage(page, project, addToHistory=False)
@@ -1024,7 +1009,6 @@ class PageLoader(object):
 		page = self.w.pages[page_type].get(projectname)
 		if page:
 			page.reloadGrid('setDirtyPage', busyCursor=False)
-
 
 	def _setInitialPage(self):
 		# add the initial page
@@ -1058,7 +1042,7 @@ class PageLoader(object):
 	def toggleProject(self, *x):
 		self.__debug('')
 		default = CONFIG.default_projects['hakkebakke']
-		alternate = CONFIG.default_projects['solan2']
+		alternate = CONFIG.default_projects['odd']
 		if self.w.projectname not in (default['code'],alternate['code']):
 			self.setProject(default)
 		elif self.w.projectname==alternate['code']:
@@ -1086,39 +1070,6 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 
-def _run_with_rollbar(exec_=True):
-	qshot.ROLLBAR = True
-	try:
-		if Path('c:/qvisten_pipeline/qshot-dev/external/').exists():
-			sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
-		else:
-			sys.path.append('c:/qvisten_pipeline/qshot/external/')
-		environment = qshot.get_environment()
-		version = qshot.__detailed_version__
-		#if 'qshot-dev' in __file__:
-		#	version += ' dev'
-		version = '2.5_beta_2'
-		import rollbar
-		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
-	except:
-		rollbar = None
-
-	def shitfuck(exctype, value, traceback):
-		print '-'*100
-		print 'FAIL'#, repr(err)
-		print exctype, value, traceback
-		#for x in traceback:
-		#	print x
-		print '-'*100
-		print rollbar.report_exc_info((exctype, value, traceback),
-		                              extra_data=environment)
-		print '-'*100
-
-	if rollbar:
-		sys.excepthook = shitfuck
-
-	gui = main(exec_=exec_)
-	return gui
 
 class Wrapper(object):
 	def __init__(self, window):
@@ -1138,10 +1089,12 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-	if ROLLBAR:
-		_run_with_rollbar()
-	else:
-		gui = main()
+##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+##		import cProfile
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##	else:
+		gui = main(junior=False)
 
 ##if __name__=='__main__':
 ##	COVERAGE = 1

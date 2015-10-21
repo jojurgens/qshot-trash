@@ -3,8 +3,10 @@ import qshot
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
-from qshot.sql.model import _not, _or, _and
+from qshot.sql.model import NOT, OR, AND
+from qshot.sql.schema import SCHEMA
 from qshot.api import Keywords as kw
+import qshot.api.query as api_query
 
 
 def _get_and_or(condition):
@@ -19,7 +21,7 @@ def _get_and_or(condition):
 		condition['operator'] = kw.any_
 	elif condition['operator'] not in (kw.all_,kw.any_):
 		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
-	and_or = (_or, _and)[condition['operator'] == kw.all_]
+	and_or = (OR, AND)[condition['operator'] == kw.all_]
 	return and_or
 
 
@@ -46,12 +48,24 @@ def do_condition(E, condition):
 		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
 		more_conditions = []
+		if condition['conditions'] is None:
+			return None
 		for cond in condition['conditions']:
 			# recurse each entry
-			if isinstance(cond, list) and cond[0]=='SOLAN_QUCKLINK_HACK':
+			# What a magnificent collection of cheap hacks:
+			if (isinstance(cond, dict)\
+			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
+			   or (isinstance(cond, list)\
+			       and (cond[0] == 'SOLAN_QUCKLINK_HACK'\
+			            or '>#>' in cond[0])):
+				# 9786976 -relational condition removed
 				continue
+
+			# No filthy hacks - go on
 			more_conditions.append(do_condition(E, cond))
 
+		if more_conditions is None or more_conditions == []:
+			return None
 		if len(more_conditions)==1:
 			# it was only a single condition
 			thing = more_conditions[0]
@@ -62,11 +76,13 @@ def do_condition(E, condition):
 		return thing
 	else:
 		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
-		eturned as a BinaryExpression"""
+		returned as a BinaryExpression"""
 		clause = None
 
 		# eg field='usernames', comparison='is', value=['Jo']
 		field, comparison, value = condition
+		if is_m2o(E, field):
+			return one_to_many(E, field, comparison, value)
 
 		# make sure comparision argument is named correctly
 		comparison = _check_comparision_argument(comparison)
@@ -110,9 +126,9 @@ def do_condition(E, condition):
 				else:
 					if v == 'none':
 						if comparison == 'is':
-							values.append(_or(field == '', field == None))
+							values.append(OR(field == '', field == None))
 						else:
-							values.append(_and(field != '', field != None))
+							values.append(AND(field != '', field != None))
 					else:
 						values.append(v)
 
@@ -123,7 +139,7 @@ def do_condition(E, condition):
 ##				elif comparison =='is':
 ##					clause = field==values[0]
 ##				elif comparison =='is_not':
-##					clause = _not(field==values[0])
+##					clause = NOT(field==values[0])
 ##				else:
 ##					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -131,9 +147,9 @@ def do_condition(E, condition):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = _not(field.in_(values))
+					clause = NOT(field.in_(values))
 				elif comparison in kw.like_operators:
-					clause = _or(*[like(field, comparison, v) for v in values])
+					clause = OR(*[like(field, comparison, v) for v in values])
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -150,7 +166,7 @@ def do_condition(E, condition):
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
 				# only used by 	Box_SmVfx (I think)
-				raise Exception("clause = _and(field!='', field!=None)")
+				raise Exception("clause = AND(field!='', field!=None)")
 
 			elif comparison in kw.like_operators:
 				clause = like(field, comparison, value)
@@ -193,6 +209,7 @@ def _check_comparision_argument(comparison):
 		comparison = 'is_not'
 	return comparison
 
+
 def like(field, operator, value): # contains, startswith, endswith
 	if not isinstance(value, basestring):
 		raise TypeError('LIKE predicate must be string')
@@ -210,7 +227,6 @@ def like(field, operator, value): # contains, startswith, endswith
 		return field.like(value) # ilike
 	else:
 		return field.notlike(value) # ilike
-
 
 
 def any_or_none(field, comparison, value):
@@ -233,34 +249,34 @@ def any_or_none(field, comparison, value):
 			del(value[value.index('$NULL')])
 			value.append('')
 			if comparison=='is':
-				return _or(field.in_(value), field == None)
+				return OR(field.in_(value), field == None)
 			elif comparison=='is_not':
-				return _and(field.notin_(value), field != None)
+				return AND(field.notin_(value), field != None)
 			else:
 				raise qshot.FilterError(errormessage)
 		return
 
 	elif value == '$NULL':
 		if comparison=='is':
-			return _or(field==None, field=='')
+			return OR(field==None, field=='')
 		elif comparison=='is_not':
-			return _and(field != None, field != '')
+			return AND(field != None, field != '')
 		else:
 			raise FilterError(errormessage)
 
 ##	if value in ('- Any', ['- Any']):
 ##		if comparison in ('is','contains'):
-##			return _and(field != '',  field != None) #1
+##			return AND(field != '',  field != None) #1
 ##		elif comparison in ('is_not', 'not_contains'):
-##			return _or(field == '',  field == None) #2
+##			return OR(field == '',  field == None) #2
 ##		else:
 ##			raise FilterError(errormessage)
 
 ##	elif value in ('- None', ['- None']):
 ##		if comparison in ('is','contains'):
-##			return _or(field == '',  field == None) #2
+##			return OR(field == '',  field == None) #2
 ##		elif comparison in ('is_not', 'not_contains'):
-##			return _and(field != '',  field != None) #1
+##			return AND(field != '',  field != None) #1
 ##		else:
 ##			raise FilterError(errormessage)
 ##
@@ -313,7 +329,7 @@ def tag_hack(field, comparison, value):
 	x = '%'
 	if len(value)==1:
 		v = value[0]
-		return m.or_(field==v,
+		return m.OR(field==v,
 		             field.like('%#{0}#%'.format(v)),
 		             field.like('%#{0}'.format(v)),
 		             field.like('{0}#%'.format(v)))
@@ -324,7 +340,7 @@ def tag_hack(field, comparison, value):
 			               field.like('%#{0}#%'.format(v)),
 			               field.like('%#{0}'.format(v)),
 			               field.like('{0}#%'.format(v))])
-	return m.or_(*clauses)
+	return m.OR(*clauses)
 
 ##def clean_condition(conditions):
 ##	if not conditions:
@@ -368,7 +384,69 @@ def print_clean(cond, prettyprint=True):
 		print pprint.pformat(cond)
 	return cond
 
+def is_m2o(table, column):
+	"""Returns True if table.column is on the many side of a one to many
+	relationship. For example, testing Sequence.shots will return False,
+	while Shot.sequence is True"""
+	if not isinstance(table, basestring):
+		table = table.__tablename__
+	if not isinstance(column, basestring):
+		column = column.key
+	schema = SCHEMA[table][column]
+	table = m.TABLES[table]
+	column = getattr(table, column)
+	return schema.get('collection') and not schema.get('uselist')
 
+def one_to_many(table, colname, operator, value):
+	# cheap hacking - figure out a way to know if we should do a join or just filter by id
+	# Doing this with Version is unstable
+	# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
+	"""
+		Shot.'sequence': {
+		        'collection': 'list',
+				'name': 'sequence',
+				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+				'relationship': {'back_populates': 'shots',
+								 'backref': 'shots',
+								 'primaryjoin': [['Shot',
+												  'sequence_id'],
+												 ['Sequence', 'id']],
+								 'secondary': None},
+				'type': 'RelationshipProperty'},
+          'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
+
+		  Sequence.'shots': {
+				'collection': 'list',
+				'name': 'shots',
+				'nullable': False,
+				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+				'relationship': {'back_populates': 'sequence',
+								 'backref': None,
+								 'primaryjoin': [['Sequence',
+												  'id'],
+												 ['Shot',
+												  'sequence_id']],
+								 'secondary': None},
+				'type': 'RelationshipProperty',
+
+	"""
+	#del(conditions['conditions'][i])
+	ids = []
+	if not isinstance(value, (list, tuple)):
+		if isinstance(value, (int,long)):
+			value = [value]
+		else:
+			ids = [value['id']]
+	elif all([isinstance(q, int) for q in value]):
+		ids = value
+	elif all([isinstance(q, dict) for q in value]):
+		ids = [q['id'] for q in value]
+	else:
+		raise TypeError('linked must be list of ints or dicts')
+
+	schema = SCHEMA[table.__tablename__][colname]
+	column = getattr(table,  schema['relationship']['primaryjoin'][0][1])
+	return OR(*[column==id for id in ids])
 
 
 
@@ -390,9 +468,9 @@ def print_clean(cond, prettyprint=True):
 					for v in values:
 						if v == 'none':
 							if comparison == 'is':
-								value.append(_and(field == '', field == None))
+								value.append(AND(field == '', field == None))
 							else:
-								value.append(_and(field != '', field != None))
+								value.append(AND(field != '', field != None))
 						else:
 							values.append(v)
 
@@ -400,7 +478,7 @@ def print_clean(cond, prettyprint=True):
 				if comparison =='is':
 					clause = field==values[0]
 				elif comparison =='is_not':
-					clause = _not(field==values[0])
+					clause = NOT(field==values[0])
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -408,5 +486,135 @@ def print_clean(cond, prettyprint=True):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = _not(field.in_(values))
+					clause = NOT(field.in_(values))
 """
+	#sqh.print_query(shot_query)
+
+
+class DateQuery(api_query.QuerySet):
+	"""Used for Task date queries -  change this to work with all tables"""
+	def __init__(self, query, args):
+		self.args = args
+		self.query = query
+
+		date, what, when, custom = (self.args.get('date'), self.args.get('what'),
+		                            self.args.get('when'), self.args.get('custom'))
+
+		# todo: make this work w others as well
+		start = m.Task.start_date
+		end   = m.Task.due_date
+		q = self.query
+
+		if custom:
+			if custom=='Previous Week':
+				days = self.get_days_in_week(offset=-1)
+			elif custom=='This Week':
+				days = self.get_days_in_week()
+			elif custom=='Next Week':
+				days = self.get_days_in_week(offset=1)
+			elif custom=='Previous Month':
+				days = self.get_days_in_month(offset=-1)
+			elif custom=='This Month':
+				days = self.get_days_in_month()
+			elif custom=='Next Month':
+				days = self.get_days_in_month(offset=1)
+
+			first,last = map(str, days)
+			#if what == 'ip':
+			q = q.filter(start<=last, end>=first)
+
+
+		elif date:
+			date = str(date) # for printing
+			a = ' 00:00:00'
+			b = ' 23:59:99'
+			#a,b = '',''
+
+			if what == 'ip':
+				if when == 'on':
+					# between start and end
+					q = q.filter(start <= date+b, end >= date+a)
+				elif when == 'before':
+					# in progress (start) before date (include date?)
+					q = q.filter(start < date+a)
+				elif when == 'after':
+					# in progress (end) after date (include date?)
+					q = q.filter(end > date+b)
+
+			elif what == 'start':
+				if when == 'on':
+					q = q.filter(start >= date+a, start <= date+b)
+				elif when == 'before':
+					q = q.filter(start < date+a)
+				elif when == 'after':
+					q = q.filter(start > date+b)
+
+			elif what == 'end':
+				if when == 'on':
+					#q = q.filter(end.like(date+'%s'))
+					q = q.filter(end >= date+a, end <= date+b)
+				elif when == 'before':
+					q = q.filter(end < date+a)
+				elif when == 'after':
+					q = q.filter(end > date+b)
+
+		self.query = q
+
+
+	def get_days_in_month(year=None, month=None, offset=0):
+		'''Returns tuple of first and last day in given month. Offsets may be
+		applied as number of months. This takes into account 30/31 days per month
+		and leap years. ::
+
+		   self.get_days_in_month(2014, 1)
+		   (1, 31)
+		   self.get_days_in_month(2014, 1, -1)
+		   (1, 31)
+		   self.get_days_in_month(2014, 1, 1)
+		   (1, 28)
+		'''
+		#import calendar
+		year = year or date.today().year
+		month = month or date.today().month
+		start_date = date(year, month, 1)
+
+		#from datetime import date
+		if offset != 0:
+			from dateutil.relativedelta import relativedelta
+			offset_date = start_date + relativedelta(months=offset)
+		else:
+			offset_date = start_date
+
+		# http://www.gossamer-threads.com/lists/python/python/712101#712101
+		days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+		def _leap(y):
+			if y % 4: return 0
+			if y % 100: return 1
+			if y % 400: return 0
+			return 1
+
+		if offset_date.month==2:
+			last_day = 28 + _leap(offset_date.year)
+		else:
+			last_day = days_in_months[offset_date.month]
+
+		return (1, last_day)
+
+
+	def get_days_in_week(year=None, week=None, offset=0):
+		'''Returns the first and last date in week. Use ``offset`` to get week
+		relative to the current one. Default is current week.'''
+		def get_week_days(year, week):
+			d = date(year,1,1)
+			if(d.weekday()>3):
+				d = d+timedelta(7-d.weekday())
+			else:
+				d = d - timedelta(d.weekday())
+			dlt = timedelta(days = (week-1)*7)
+			days = [d + dlt]
+			return d + dlt,  d + dlt + timedelta(days=6)
+
+		year = year or date.today().isocalendar()[0]
+		week = week or date.today().isocalendar()[1]
+		return get_week_days(year, week+offset)

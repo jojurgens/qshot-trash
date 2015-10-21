@@ -38,10 +38,6 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-#@qshot.catch_errors
-def Version__create_thumbnail_and_filmstrip(*args, **kwargs):
-	thm = MakeThumbnail(*args, **kwargs)	
-	return thm
 
 class MakeThumbnail(object):
 	def __init__(self, entity, refresh=False, print_=False,
@@ -49,8 +45,8 @@ class MakeThumbnail(object):
 	             ext='', 
 	             length=None,
 	             rotate = 0,
-	             create_thumbnail = True,
-	             create_filmstrip = True,
+	             create_thumbnail = None,
+	             create_filmstrip = None,
 	             commit = True, 
 	             entity_type='Version',
 
@@ -60,15 +56,15 @@ class MakeThumbnail(object):
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
 
-		if not create_thumbnail and not create_filmstrip:
+		if (create_thumbnail, create_filmstrip)==(False, False):
 			print 'Warning: create_thumbnail and create_filmstrip are both False'
 			return
 		self.entity_argument = entity
 		ent = self.entity = resolve_entity(self.entity_type, self.entity)
 	
-		self.path, self.ext = self._get_path_ext(self.entity_type, self.ext, 
-		                                         self.length, self.path, ent, self.entity)
-		self.path = Path(self.path)
+		self.path, self.ext = \
+		    self._get_path_ext(self.entity_type, self.ext,  self.length, self.path)
+
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 	
 		if self.entity_type == 'Assetfile' and not self.is_movie:
@@ -92,10 +88,16 @@ class MakeThumbnail(object):
 			self.length = None
 		# removed if ent.thumbnail	
 	
-		if ent.thumbnail and not refresh:
-			# todo: Check both filmstrip and thumbnail
-			if check_date(ent, print_):
-				return
+		thumbnail_uptodate = not refresh and is_up_to_date('thumbnail', ent, print_)
+		filmstrip_uptodate = not refresh and is_up_to_date('filmstrip', ent, print_)
+		if not thumbnail_uptodate:
+			create_thumbnail = True
+		if not filmstrip_uptodate:
+			create_filmstrip = True
+		if not create_thumbnail and not create_filmstrip:
+			return
+		if 'render_outline' in entity.code and thumbnail_uptodate:
+			return
 	
 		# removed ugly fix for inconsistent saving of thumbnail dates
 		# removed how the hell to do proper math
@@ -120,31 +122,33 @@ class MakeThumbnail(object):
 	
 	
 		#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
-		self.entry = {
+		self.entry = entity.thumbnail.copy()
+		self.entry.update({ 
 			'source': self.path,
-			'self.ext': self.ext,
+			'ext': self.ext,
 			'source_in': ent.source_in,
-			'source_out': ent.source_out,
-	
-			'thumbnail_path':    self.path_thumbnail,
-			'thumbnail_sourceframe':  None,
-			'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+			'source_out': ent.source_out
+		})
+
+		if create_thumbnail:
+			self.entry.update({
+			    'thumbnail_path':    self.path_thumbnail,
+			    'thumbnail_sourceframe':  None,
+			    'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+			    'thumbnail_created_at': datetime.datetime.now(),
+			    't-rev': '2.5-b4'})
 			#'thumbnail_source_date':
 			#'thumbnail_source_modified': None,
-	
-			'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
-			'filmstrip_frames':  len(self.frames),
-			'filmstrip_sizes':   '320',
-			'filmstrip_gapsize': self.gapsize,
-			'filmstrip_framenums': self.framenums,
-	
-			#'shot_id': ent.shot.id,
-			#'version_id': ent.shot.id,
-			#'step': 'comp',
-			'created_at': datetime.datetime.now()
-		}
-		if ent.thumbnail and 'movie' in ent.thumbnail:
-			self.entry['movie'] = ent.thumbnail['movie']
+
+		if create_filmstrip:
+			self.entry.update({
+			    'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
+			    'filmstrip_frames':  len(self.frames),
+			    'filmstrip_sizes':   '320',
+			    'filmstrip_gapsize': self.gapsize,
+			    'filmstrip_framenums': self.framenums,
+			    'filmstrip_created_at': datetime.datetime.now(),
+			    'f-rev': '2.5-b4'})
 
 		if not lazy:
 			self.main()
@@ -167,10 +171,17 @@ class MakeThumbnail(object):
 			self._do_create_thumbnail(self.frames, self.path, self.rotate, self.path_thumbnail, self.entry)
 	
 		if not self.entry['thumbnail_path'] and not self.entry['filmstrip_path']:
-			self.entry['MISSING'] = 2
-		elif not self.entry['thumbnail_path'] or not self.entry['filmstrip_path']:
+			self.entry = ''
+		elif not self.entry['thumbnail_path']:
 			self.entry['MISSING'] = 1
+		elif not self.entry['filmstrip_path']:
+			self.entry['MISSING'] = 2
+		else:
+			self.entry.pop('MISSING',None)
 	
+		self._update_db_record(ent)
+
+	def _update_db_record(self, ent):
 		ent._thumbnail = str(self.entry)
 		if ent.master:
 			if ent.shot_id:
@@ -181,16 +192,11 @@ class MakeThumbnail(object):
 		if self.commit:	
 			self.entity.commit()
 
-	def _get_path_ext(self, entity_type, ext, length, path, v, entity):
+	def _get_path_ext(self, entity_type, ext, length, path):
 		ent = self.entity
 		if self.entity_type=='Version':
-			if ext or path or self.length:
-				ext # breakpoint 2015-08-11
+			path = Path(path or ent.pathXX())
 			ext = ext or Path(ent.pathXX()).ext[1:]
-			if path: # REFACTOR
-				path = Path(path)
-			else:
-				path = Path(ent.path_root, ent.path_base)
 		elif self.entity_type=='Assetfile':
 			path = Path(self.entity.path)
 			ext = path.ext[1:]
@@ -232,7 +238,7 @@ class MakeThumbnail(object):
 				#	frames.append((i, (self.path % ('%04d' % i))))
 				#frames = [self.path % (i,'%s') for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
 			else:
-				frames = [self.path % (i, self.ext) 
+				frames = [self.path % i 
 					      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
 				framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
 		else:
@@ -247,7 +253,8 @@ class MakeThumbnail(object):
 			if self.is_movie:
 				source = self.frames[int(len(self.frames)/2)]
 				num = int(Path(source).splitnum()[1])
-				extract = extract_movie_frames(self.path % 'mov', [num], '720:-1')
+				path = self.path % mov if '%' in self.path else self.path
+				extract = extract_movie_frames(path, [num], '720:-1')
 				source = extract[0][0]
 			else:
 				source = self.get_thumbnail_sourceframe(self.frames)
@@ -289,7 +296,8 @@ class MakeThumbnail(object):
 	
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip):
 		if self.is_movie:
-			self.frames = extract_movie_frames(self.path % 'mov', self.frames, '320:-1')
+			path = self.path % mov if '%' in self.path else self.path
+			self.frames = extract_movie_frames(path, self.frames, '320:-1')
 			self.frames = [f[0] for f in self.frames]
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = _filmstrip_montage(self.entry, w, h, 
@@ -451,33 +459,53 @@ def do_filmstrip_lalala(projectname,
 
 	RESULT = []
 	TM = time.time()
+	"""
+	class MakeThumbnail(object):
+	def __init__(self, entity, refresh=False, print_=False,
+	             path='', 
+	             ext='', 
+	             length=None,
+	             rotate = 0,
+	             create_thumbnail = True,
+	             create_filmstrip = True,
+	             commit = True, 
+	             entity_type='Version',
+
+	             fit = '', # MERGE
+	             lazy = False
+	             ):
+	"""
 	for y, v in enumerate(versions):
-		Version__create_thumbnail_and_filmstrip(v,
-	                                            refresh=refresh,
-	                                            print_=print_,
-	                                            rotate=rotate,
-	                                            ##create_thumbnail=create_thumbnail,
-	                                            ##create_filmstrip=create_filmstrip,
-	                                            )
+		MakeThumbnail(v,
+		              refresh=refresh,
+		              print_=print_,
+		              rotate=rotate)
 
 	TM = time.time()-TM
 
 	if print_:
 		print 'Thumbnails total time:', TM
+##	@catch_errors
+##	def date_is_same(thumb_created):
+##		thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
+##		if thumb_created > v.newest: # print thumb_created, '\n', v.newest, '\n', (thumb_created > v.newest)
+##			if print_:
+##				print 'Thumbnail up to date', version
+##			return True
 
-def check_date(v, print_=False):
-	thumb_created = v.thumbnail['created_at']
-	if isinstance(thumb_created, datetime.datetime):
-		thumb_created = str(thumb_created).split('.')[0]
-
-	@catch_errors
-	def date_is_same(thumb_created):
-		thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
-		if thumb_created > v.newest: # print thumb_created, '\n', v.newest, '\n', (thumb_created > v.newest)
-			if print_:
-				print 'Thumbnail up to date', version
-			return True
-	return date_is_same(thumb_created)
+def is_up_to_date(what, v, print_=False):
+	entry = v['thumbnail']
+	if not entry:
+		return False
+	if what == 'thumbnail':
+		thumbnails = [Path(entry['thumbnail_path'] % s) for s in entry['thumbnail_sizes']]
+		if any([not x.exists() for x in thumbnails]):
+			return False
+		#created = sorted([x.modified().datetime for x in thumbnails])
+		return all([x.modified().datetime > v.newest for x in thumbnails])
+	else:
+		filmstrip = Path(entry['filmstrip_path'] % 320)
+		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 
 def filmstrip_command(projectname,
                       refresh = False,

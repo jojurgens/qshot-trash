@@ -34,10 +34,35 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+
+
+def qtrayGAGA(parent, button):
+	import qshot.apps.qtray.launcher as launcher
+	top = button.topLevelWidget()
+	if not parent.launcher:
+		launch = parent.launcher = launcher.QLaunch(top)#, moveStuffLala=False)
+		launch.setAnchor(launch.Anchor.TopCenter)
+		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+		launch.setStyleSheet("background-color:rgb(55,55,55)")
+		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
+	else:
+		launch = parent.launcher
+	if launch.isVisible():
+		launch.hide()
+		return
+
+	launch.show()
+	pos = button.pos()
+	#pos = QtGui.QCursor().pos()
+	pos = top.mapToGlobal(pos)
+	print 'BUTT POS', pos
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
 	func(*args)
 	widget.blockSignals(False)
+
+
+
 
 def move_to_server(menu):
 	pass
@@ -79,6 +104,34 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		                  1100,1200,1300,1400,1500,1600,1700,1800,1900):
 		print THUMBS
 	return dest
+def rotate_shots(shots):
+	import qshot.api._base as api
+	import qshot.api.thumbnail2 as api_thumbnail2
+	reload(api_thumbnail2)
+	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
+
+	versions = []
+	rotate = 180
+	if shots[0].rotate not in (0, None):
+		rotate = 0
+	for s in shots:
+		s.rotate = rotate
+		for t in s.takes:
+			t.rotate = rotate
+			for v in t.versions:
+				if v.step in ('shoot', 'resize'):
+					v.rotate = rotate
+					versions.append(v)
+					try:
+						from qshot import Path
+						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
+						for f in thumbfiles:
+							f.remove(errors='warn')
+					except:
+						pass
+	import qshot.thumbnail.thumbnail_25 as thumbnail_25
+	thumbnail_25.refresh_thumbnails('Version', versions, rotate=rotate)
+	shots[0].commit()
 
 
 def show_multi_edit_gui(parent_menu):
@@ -137,21 +190,6 @@ def show_multi_edit_gui(parent_menu):
 	dialog.goBaby.connect(save)
 
 
-def save_multiple_sep2014(page, entities, key, value, after_save_NEW_callback=None):
-	if not all([e[0]==entities[0][0] for e in entities]):
-		raise Exception('only one entity type at a time')
-	from qshot.sql.save import set_multi_value
-	changed_records = set_multi_value(entities[0][0],
-		                              [e[1] for e in entities], key, value)
-	page.GRID.inject_update_records(key, changed_records)
-# dont pass entity dict yet
-##	if not len(set([e['entity_type'] for e in entities]))==1:
-##		raise Exception('only one entity type at a time')
-##	from qshot.sql.save import set_multi_value
-##	changed_records = set_multi_value(entities[0]['entity_type'],
-##	                                  [e['id'] for e in entities],
-##	                                  key, value)
-##	page.GRID.inject_update_records(key, changed_records)
 
 
 

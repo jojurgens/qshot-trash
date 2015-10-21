@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
-
+__all__ = ['RequiredFieldMissing' , 'Base' , 'EntityBase' , 'DeclarativeBase' ,
+ 		   'extract_thumbnail' , 'ProjectLink_mixin' , 'SequenceLink_mixin' ,
+ 		   'ShotLink_mixin' ]
 import time
 import datetime as dt
 import qshot
@@ -64,8 +66,9 @@ class Base(object):
 	               info={'no_events': True})
 
 	code = sq.Column(sq.String(256),
-					 doc=('The entity\'s name. This is required on all entity types, '
-						  'and usually must be unique on a per project basis.'))
+					 doc=('String(256) - The entity\'s name. This is required on '
+	                      'all entity types,  and usually must be unique on a per '
+	                      'project basis. Lower case is reccomended.'))
 
 	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
 	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
@@ -74,7 +77,8 @@ class Base(object):
 
 	# todo: retired default value, not nullable
 	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
-						   doc = 'Record is deleted')
+	                    doc = ('If 1, record should be considered deleted. '
+	                           'If 2, record should be omitted from most queries.'))
 
 
 	@sq.declared_attr
@@ -350,10 +354,12 @@ class Base(object):
 			cls.session.commit()
 
 
-	def add_to_session(self):
+	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
 		#self._ADDED_HACK.append(self)
 		self.session.add(self)
+		if commit:
+			self.commit()
 
 	def __query(): pass
 
@@ -572,7 +578,7 @@ class Base(object):
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
-		
+
 		result = {}
 		for prop in class_mapper(class_).iterate_properties:
 			if prop.strategy_wildcard_key == 'relationship':
@@ -646,7 +652,7 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-##	# COLUMN PROPERTIES
+	# COLUMN PROPERTIES
 ##	sg = sq.Column(sq.Integer, unique=True)
 
 
