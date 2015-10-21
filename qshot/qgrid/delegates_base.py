@@ -310,7 +310,9 @@ class EditDelegate_mixin(object):
 
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
-	def getData(self, index):
+	def getData(self, index, cellOnly=False):
+		if cellOnly:
+			return index.internalPointer().itemData[index.column()]
 		rowNum = index.row()
 		colNum = index.column()
 		data = self.parent().CONTROLLER.DATA
@@ -322,12 +324,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		return rowNum, colNum, item, cell, displayValue
 
 
-	def paint(self, painter, option, index, cell=None):
-		if cell:
-			raise TypeError('adat')
+	def paint(self, painter, option, index):
 		if TIMING:
 			tm = time.time()
-		# avoid ugly stipled selection border
+		# Avoid ugly stipled selection border
 		option.state &= ~QtGui.QStyle.State_HasFocus
 
 		rowNum, colNum, item, cell, displayValue = self.getData(index)
@@ -338,9 +338,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 
-		self.paintText(painter, option, index, fontColor, cell, displayValue)
+		self.paintText(painter, option, index, cell, fontColor, displayValue)
 		self.drawGrid(painter, option, index) # blur
-		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
+		#option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		if TIMING:
 			TIMING['BaseDelegate.paint'][0] += 1
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm

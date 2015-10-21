@@ -389,8 +389,8 @@ def calculate_shot_status(shot):
 
 
 RELOAD_STATUS_PAINT = False
-def StatusDelegate__paint(self, painter, option, index, cell):
-	rowNum, colNum, item, cell, displayValue = self.getData(index)
+def StatusDelegate__paint(self, painter, option, index):
+	cell = self.getData(index, True)
 
 	if cell['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, cell)
@@ -438,15 +438,15 @@ def StatusDelegate__paint(self, painter, option, index, cell):
 
 
 RELOAD_CURRENTSTEP_PAINT = False
-def CurrentStepDelegate__paint(self, painter, option, index, cell):
-	rowNum, colNum, item, cell, displayValue = self.getData(index)
+def CurrentStepDelegate__paint(self, painter, option, index):
+	cell = self.getData(index, True)
 
 	if cell['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, cell)
 
 	step, progress, stepStatus = calculate_shot_status(cell._rowSourceData)
 	if not step:
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 		return
 	if step=='fin':
 		cell.value = '666 fin'
@@ -456,7 +456,7 @@ def CurrentStepDelegate__paint(self, painter, option, index, cell):
 		cell.value = config_tasks.STEPS3['Shot'].get(step).weight
 	cell.value_sort = cell.value
 
-	self.paintBackground(painter, option, index)
+	self.paintBackground(painter, option, index, cell)
 	r = option.rect
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 

@@ -106,8 +106,9 @@ if 1:
 		if self.page_type == 'Cut':## and self.panels['cutInfo'].isVisible():
 			self.loadManager.loadCutInfo(sourcedata)
 
-		if self.page_type == 'Project':
-			self.details.set_values([x.sourcedata for x in rows])
+# 2.5
+##		if self.page_type == 'Project':
+##			self.details.set_values([x.sourcedata for x in rows])
 
 		if self.panels['movieView'] and self.panels['movieView'].isVisible():
 			self.loadManager.loadMoviePanel(sourcedata)

@@ -59,7 +59,7 @@ class HtmlDelegate(BaseDelegate):
 		if WORDWRAP and not self.columnSingle['html']:
 			self.__paintText_wordWrap(painter, option, index, cell, fontColor, text)
 		else:
-			self.__paintText_Qdoc(painter, option, cell, colName, text)
+			self.__paintText_Qdoc(painter, option, cell, fontColor, text)
 
 		if TIMING:
 			if TIMING['HtmlDelegate-calls'] % 1000 == 0:
@@ -188,7 +188,7 @@ class HtmlDelegate(BaseDelegate):
 			TIMING['HtmlDelegate-calls'] += 1
 			TIMING['HtmlDelegate'][colName] += TM
 
-	def __paintText_Qdoc(self, painter, option, data, colName, text):
+	def __paintText_Qdoc(self, painter, option, cell, fontColor, text):
 		TMD = time.time()
 		rect = option.rect
 		width, height = rect.width(), rect.height()
@@ -211,7 +211,7 @@ class HtmlDelegate(BaseDelegate):
 		else:
 			self._doc.setTextWidth(width)
 
-		if data.get('textColor'):
+		if cell.get('textColor'):
 			print Exception('Cannot use textColor with html and wordwrap')
 
 		if 'dialogue' in self.columnSingle['code']:
@@ -240,7 +240,7 @@ class HtmlDelegate(BaseDelegate):
 		painter.restore()
 		if TIMING:
 			TMD =  time.time() - TMD
-			TIMING['HtmlDelegate'][colName+'-DOC'] += TMD
+			TIMING['HtmlDelegate'][self.columnSingle['code']+'-DOC'] += TMD
 			TIMING['HtmlDelegate-DOC-total'] += TMD
 
 
@@ -453,16 +453,16 @@ class ImageDelegate(BaseDelegate):
 		self.columnWidth = width
 
 
-	def paint(self, painter, option, index, cell=None):
+	def paint(self, painter, option, index, pth=None):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		cell = index.internalPointer().itemData[index.column()]
 
 		if cell['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index, cell)
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
-		pth = cell['value'] or self._transparent_png
-
+		if not pth:
+			pth = cell['value'] or self._transparent_png
 
 		if (cell is self.underCursor['data']) and self.columnSingle['hoverImage']:
 			# alternate image to show when mouse is over row
@@ -695,7 +695,7 @@ class FilmStripDelegate(_FilmStripMixin):
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		cell = self.getData(index, True)
 
 		if cell['isGroupingRow']:
 			# This must be at beginning of all paint methods, if they call super
@@ -1110,13 +1110,13 @@ class CheckBoxDelegate(ImageDelegate):
 	iconOff = qicons.gui.checkbox_dark_off
 
 	def paint(self, painter, option, index):
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		cell = self.getData(index, True)
 		icon = self.iconOff
 		if cell.value:
 			icon = cell._columnConfig.get('iconOn', self.iconOn)
 		else:
 			icon = cell._columnConfig.get('iconOff', self.iconOff)
-		super(CheckBoxDelegate, self).paint(painter, option, index, cell, icon)
+		super(CheckBoxDelegate, self).paint(painter, option, index, icon)
 
 	def sizeHint(self, option, index):
 		data = index.internalPointer().itemData[index.column()]
@@ -1133,12 +1133,10 @@ class CheckBoxDelegate(ImageDelegate):
 
 class EntityDelegate(HtmlDelegate):
 	def paint(self, painter, option, index):
-		model = index.model()
-		item = index.internalPointer()
-		data = item.itemData[index.column()]
-		entitylist = data['_cell']
+		cell = self.getData(index, True)
+		entitylist = cell['_cell']
 
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
 		if not entitylist or entitylist == 'no data':
 			return
@@ -1192,9 +1190,8 @@ class ProgressBarDelegate(BaseDelegate):
 		super(ProgressBarDelegate, self).paintText(painter, option, index, cell,
 		                                           fontColor, text, **kwargs)
 
-	def paint(self, painter, option, index, cell=None):
-		cell = cell or index.internalPointer().itemData[index.column()]
-		value = cell['value']
+	def paint(self, painter, option, index):
+		cell = self.getData(index, True)
 
 		r = option.rect
 
@@ -1209,7 +1206,7 @@ class ProgressBarDelegate(BaseDelegate):
 		bar.resize(option.rect.size());
 		bar.setMinimum(0);
 		bar.setMaximum(100);
-		bar.setValue(value);
+		bar.setValue(cell['value']);
 		bar.font().setBold(False)
 		font = QtGui.QFont()
 		font.setBold(False)

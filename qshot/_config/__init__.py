@@ -33,7 +33,6 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 
 # debug KeyValue when setting data
 
-# Lazy load settings
 LAZY_CELLS = True
 LAZY_CELLS_minimum = 0
 LAZY_LOAD_VERSIONS = 0

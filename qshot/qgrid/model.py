@@ -354,6 +354,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		dark = self.dark
 
 
+
 		#-----------------------------------------------------------------------
 		# avoid thousands of calls to self.getItem
 ##		item = self.getItem(index) # qt
@@ -366,6 +367,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		data = item.data(colNum)
+		# fastgrid
 		if qsconfig.LAZY_CELLS and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
 			data = item.replacePlaceHolderCell(index.row(), index.column())
 
@@ -386,6 +388,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 ##				row[c['key']] = cell
 ##				data = cell
 ##				item.itemData[colNum] = cell
+		# /fastgrid
 
 		if not data:
 			if role == Qt.DisplayRole:

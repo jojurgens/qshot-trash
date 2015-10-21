@@ -101,7 +101,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##	if data['isGroupingRow']:
 ##		return self.paintGroupRow(painter, option, index, data)
 ##
-##	self.paintBackground(painter, option, index)
+##	self.paintBackground(painter, option, index, cell)
 ##
 ##	font = QtGui.QFont()
 ##	font.setBold(True)
@@ -218,10 +218,10 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def paint(self, painter, option, index, data=None):
+	def paint(self, painter, option, index):
 		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 			reload(qshot.scratch)
-		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
+		qshot.scratch.StatusDelegate__paint(self, painter, option, index)
 
 
 
@@ -328,7 +328,7 @@ class CurrentStepDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 			reload(qshot.scratch)
-		qshot.scratch.CurrentStepDelegate__paint(self, painter, option, index, data)
+		qshot.scratch.CurrentStepDelegate__paint(self, painter, option, index)
 
 
 

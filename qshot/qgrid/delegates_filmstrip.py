@@ -143,6 +143,49 @@ if 1:
 	                    filmstrip=None,
 	                    parentIsWidget=False,
 	                    showQuicktimeIcon=False):
+
+		"""
+		ITERS = 1000
+		tm = time.time()
+		for i in range(ITERS):
+				x = index.internalPointer().itemData[index.column()]
+				#index.model().data(index, Qt.DisplayRole)
+		print round(time.time()-tm, 3), 'index.internalPointer().itemData[index.column()]'
+		# 0.051
+
+		tm = time.time()
+		for i in range(ITERS):
+				self.getData(index, True)
+		print round(time.time()-tm, 3), 'self.getData()'
+
+		tm = time.time()
+		for i in range(ITERS):
+			index.model().data(index, Qt.DisplayRole)
+		print round(time.time()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
+
+		tm = time.time()
+		for i in range(ITERS):
+				index.column()
+		print round(time.time()-tm, 3), 'index.column()'
+
+		tm = time.time()
+		for i in range(ITERS):
+				self.getData(index, False)
+		print round(time.time()-tm, 3), 'self.getData()'
+
+		tm = time.time()
+		for i in range(ITERS):
+				self.getData(index, True)
+		print round(time.time()-tm, 3), 'self.getData()'
+
+		0.001 index.internalPointer().itemData[index.column()]
+		0.001 self.getData()
+		0.008 index.model().data(index, Qt.DisplayRole)
+		0.0 index.column()
+		0.016 self.getData() # all
+		0.001 self.getData()
+		"""
+
 		if ___t:
 			tm_total = time.time()
 			tm_ix_in_dt = time.time()

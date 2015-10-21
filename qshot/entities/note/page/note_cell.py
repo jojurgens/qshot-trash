@@ -162,7 +162,7 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		rowdata = item._sourceData_
 		kuk = cell.value_display
 
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()

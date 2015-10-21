@@ -7,7 +7,7 @@ import qshot.config as CONFIG
 
 def show_task_status_window(mainWindow, entity_type, projectname):
 	windowList = mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
-	
+
 ##	if 'TaskStatus' in windowList:
 ##		window = windowList['TaskStatus']
 ##	else:
@@ -23,11 +23,11 @@ def show_task_status_window(mainWindow, entity_type, projectname):
 def onTaskStatusSelectionChangedLaidiDai(entity_type, projectname, steps_statuses):
 	print 'LAIDIDAI', entity_type, projectname, steps_statuses
 
-def _showTaskStatusAction(parent, actionType, 
+def _showTaskStatusAction(parent, actionType,
                           entity_type, projectname, text='', mainWindow=None):
 	mainWindow = mainWindow or parent.mainWindow()
 	if actionType=='button':
-		b = widgets.FlatHoverButt(parent)
+		b = FlatHoverButt2(parent)
 		b.clicked.connect(
             lambda: show_task_status_window(mainWindow, entity_type, projectname))
 		b.setFlat(True)
