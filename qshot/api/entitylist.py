@@ -9,7 +9,8 @@ import qshot.entities.version.model as vmodel
 def __mixins(): pass
 
 class _TaskMixin(object):
-	"""Inherited by EntityList classes that need tasks - eg ShotList, AssetList, etc"""
+	"""Inherited by Entity and EntityList classes that need tasks - such as
+	ShotList/ShotEntity, AssetList/AssetEntity, etc"""
 
 	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
 		if print_:
@@ -54,6 +55,20 @@ class _TaskMixin(object):
 			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
 			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 		return all_tasks
+
+	def get_tasks_by_step(self, step):
+		"""Get list of tasks with given step."""
+		if 'tasks' not in self:
+			self.fetch_tasks()
+		return [t for t in self.tasks if t.step==step]
+
+	def get_tasks_by_status(self, status):
+		"""Get list of tasks with given status."""
+		if 'tasks' not in self:
+			self.fetch_tasks()
+		return [t for t in self.tasks if t.status==status]
+
+
 
 
 
@@ -163,6 +178,7 @@ class ShotList(EntityList, _TaskMixin):
 		super(ShotList, self).__init__(*args, **kwargs)
 
 	def fetch_versions(self):
+		ids = [s['id'] for s in self]
 		versions = api_find.find('Version',
 		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
 		versions_by_shot = {}
@@ -173,14 +189,11 @@ class ShotList(EntityList, _TaskMixin):
 			s['versions'] = versions_by_shot.get(s['id'], [])
 
 	def fetch_sequences(self):
-		sequences = api_find.find('Sequence',
-		                         ['id', 'is', [s['sequence_id'] for s in self.shit]])
-		versions_by_shot = {}
-		for v in versions.shit:
-			versions_by_shot.setdefault(v['shot_id'], [])
-			versions_by_shot[v['shot_id']].append(v)
-		for s in self.shit:
-			s['versions'] = versions_by_shot.get(s['id'], [])
+		other_side = self._fetch_many_other_side(
+		    'Sequence', SequenceList, 'sequence_id')
+		_base.merge_one_to_many(other_side, None, self, 'sequence', 'sequence_id')
+		return other_side
+
 
 	def fetch_master_versions(self, step='date',
 	                          columns = None,
@@ -193,6 +206,8 @@ class ShotList(EntityList, _TaskMixin):
 		                                       inject_thumbnail, columns, caller)
 
 	def fetch_takes(self):
+		# blaahhrrgh - Takes are m2m, though in real life theyre only o2m - maybe
+		# just inject takes into shots
 		return self._fetch_many_to_many('Take')
 
 	@property
