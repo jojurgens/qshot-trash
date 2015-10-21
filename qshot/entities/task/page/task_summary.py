@@ -213,8 +213,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		entity_type = cell._rowSourceData['entity_type']
 
 		if not task:
-			self.paintEmptyCell(painter, option, index,
-			                    rowNum, colNum, item, cell, displayValue)
+			self.paintEmptyCell(painter, option, index, cell)
 			if PAINT_EMPTY and \
 			   (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
 			    in ('jo','joju','georg')):

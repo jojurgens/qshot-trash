@@ -15,8 +15,8 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 
 		'''Paints an icon on the left of the text'''
-##		if data._rowSourceData.get('entity_type')=='Task'\
-##		   and data._rowSourceData.get('link_type')=='Shot':
+##		if cell._rowSourceData.get('entity_type')=='Task'\
+##		   and cell._rowSourceData.get('link_type')=='Shot':
 ##			font = painter.font()
 ##			font.setUnderline(True)
 ##			painter.setFont(font)
@@ -24,29 +24,28 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		painter.save()
 
-		data = index.internalPointer().itemData[index.column()]
+		cell = index.internalPointer().itemData[index.column()]
 
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
+		if cell['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, cell)
+		self.paintBackground(painter, option, index, cell)
 
-		self.paintBackground(painter, option, index)
-
-		if data.get('pixmap'):
+		if cell.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, data['pixmap'])
+			                   option.rect.y()+2, cell['pixmap'])
 
-		if data._rowSourceData.get('entity_type')=='Note'\
-		   and data._rowSourceData.get('closed'):
+		if cell._rowSourceData.get('entity_type')=='Note'\
+		   and cell._rowSourceData.get('closed'):
 			# closed notes textColor hack
-			fontColor = QtGui.QColor(155,155,155)
+			fontColor = QtGui.QColor(188,188,188)
 		else:
 			fontColor = QtGui.QColor(self._CACHED_COLORS['fontQColor'])
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect
-		value = data['value_display']
+		value = cell['value_display']
 		if self.columnSingle.code=='project_entity':
-			d = data._rowSourceData
+			d = cell._rowSourceData
 			painter.drawText(r.x() + 22,
 			                 r.y() + 2,
 			                 r.width() - 6,
@@ -62,7 +61,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			                 Qt.AlignLeft | Qt.AlignTop,
 			                 '(%s)' % d['projectname'])
 		else:
-			if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
+			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
 				# cheap hack - dont draw both lines pof text when row height is < 30
 				value = value.split('\n')[0]
 			if r.width() > 50:#hack

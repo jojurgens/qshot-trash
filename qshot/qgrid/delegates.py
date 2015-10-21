@@ -44,10 +44,10 @@ class HtmlDelegate(BaseDelegate):
 			self._metrics = None
 			self._lineHeight = 0
 
-	def paintText(self, painter, option, index, fontColor, data, text):
+	def paintText(self, painter, option, index, cell, fontColor, text):
 		if TIMING:
 			TM = time.time()
-			colName = data._columnConfig.code
+			colName = cell._columnConfig.code
 			TIMING['HtmlDelegate'].setdefault(colName, 0)
 ##			TIMING['HtmlDelegate'].setdefault(colName+'-setup', 0)
 ##			TIMING['HtmlDelegate'].setdefault(colName+'-wrap', 0)
@@ -57,9 +57,9 @@ class HtmlDelegate(BaseDelegate):
 			colName = None
 
 		if WORDWRAP and not self.columnSingle['html']:
-			self.__paintText_wordWrap(painter, option, colName, text, fontColor)
+			self.__paintText_wordWrap(painter, option, index, cell, fontColor, text)
 		else:
-			self.__paintText_Qdoc(painter, option, data, colName, text)
+			self.__paintText_Qdoc(painter, option, cell, colName, text)
 
 		if TIMING:
 			if TIMING['HtmlDelegate-calls'] % 1000 == 0:
@@ -78,7 +78,7 @@ class HtmlDelegate(BaseDelegate):
 				print text
 
 
-	def __paintText_wordWrap(self, painter, option, colName, text, fontColor):
+	def __paintText_wordWrap(self, painter, option, index, cell, fontColor, text):
 		if TIMING:
 			TM = time.time()
 			if colName+'-setup' in TIMING['HtmlDelegate']:
@@ -453,18 +453,16 @@ class ImageDelegate(BaseDelegate):
 		self.columnWidth = width
 
 
-	def paint(self, painter, option, index, data=None, pth=''):
+	def paint(self, painter, option, index, cell=None):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 		if cell['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index, cell)
-
-		pth = pth or cell['value']
-		if not pth:
-			pth = self._transparent_png
-
 		self.paintBackground(painter, option, index)
+
+		pth = cell['value'] or self._transparent_png
+
 
 		if (cell is self.underCursor['data']) and self.columnSingle['hoverImage']:
 			# alternate image to show when mouse is over row
@@ -476,11 +474,11 @@ class ImageDelegate(BaseDelegate):
 			self._paintImage(painter, option, index, cell, pth)
 
 	fuck_COUNT = 0
-	def _paintImage(self, painter, option, index, data, pth=''):
+	def _paintImage(self, painter, option, index, cell, pth=''):
 		import qshot.qgrid.scratch as scratch
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch)#
-		scratch._paintImage(self, painter, option, index, data, pth)
+		scratch._paintImage(self, painter, option, index, cell, pth)
 
 	def _paintIcon(self, pth, option, painter):
 		pixmap = QtGui.QPixmap(pth)
@@ -504,12 +502,12 @@ class ImageDelegate(BaseDelegate):
 
 
 	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+		cell = index.internalPointer().itemData[index.column()]
+		if cell['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 
-		if data._columnConfig.datatype=='icon':
-			pixmap = QtGui.QPixmap(data['value'])
+		if cell._columnConfig.datatype=='icon':
+			pixmap = QtGui.QPixmap(cell['value'])
 			height = pixmap.rect().height() + 5
 			if self.delegateConfig['maximumRowHeight'] \
 			   and height > self.delegateConfig['maximumRowHeight']:
@@ -704,7 +702,7 @@ class FilmStripDelegate(_FilmStripMixin):
 			return self.paintGroupRow(painter, option, index, cell)
 
 		# draw grid
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
 		# draw image etc
 		self._paintFilmStrip(painter, option, index)
@@ -850,17 +848,13 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		if '%' in img:
 			img = img % self.getThumbnailSize(self.imageWidth)
 
-##		def paintBackground():
-##			data = data or index.internalPointer().itemData[index.column()]
 ##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
-##				                                        alternatingRowColors)
 ##			painter.fillRect(option.rect, backgroundColor)
 ##			self.drawGrid(painter, option, index, drawTopGridLine)
 ##			if self.gridXConfig['gradiated']:
 ##				self.drawGradient(painter, option, index)
+		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
 
-		self.paintBackground(painter, option, index, drawTopGridLine=True,
-		                     alternatingRowColors=False, hover=True)
 
 		if 1:
 			"""
@@ -1193,20 +1187,19 @@ class EntityDelegate(HtmlDelegate):
 WIDTH = 200
 class ProgressBarDelegate(BaseDelegate):
 
-	def paintText(self, painter, option, index,
-	              fontColor, data, text, **kwargs):
+	def paintText(self, painter, option, index, cell, fontColor, text, **kwargs):
 		text = '%s %% ' % text
-		super(ProgressBarDelegate, self).paintText(painter, option, index,
-		                                           fontColor, data, text, **kwargs)
+		super(ProgressBarDelegate, self).paintText(painter, option, index, cell,
+		                                           fontColor, text, **kwargs)
 
-	def paint(self, painter, option, index, data=None):
-		data = data or index.internalPointer().itemData[index.column()]
-		value = data['value']
+	def paint(self, painter, option, index, cell=None):
+		cell = cell or index.internalPointer().itemData[index.column()]
+		value = cell['value']
 
 		r = option.rect
 
 		painter.save();
-		fontColor, backgroundColor = self.getColors(painter, option, index, data)
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 		painter.restore()
 
@@ -1248,14 +1241,14 @@ class ProgressBarDelegate(BaseDelegate):
 	        border-bottom-right-radius: 3px;
 	        border: None;
 	    }
-	    ''' % (fisse,bg.red(), bg.green(), bg.blue(), self._getBarColor(data)))
+	    ''' % (fisse,bg.red(), bg.green(), bg.blue(), self._getBarColor(cell)))
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
 		bar.render(painter);
 		painter.restore()
 
-		self.paintText(painter, option, index, fontColor, data, value,
+		self.paintText(painter, option, index, cell, fontColor, value,
 	                  horizontal_align=Qt.AlignHCenter)
 
 		self.drawGrid(painter, option, index)

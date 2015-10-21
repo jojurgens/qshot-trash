@@ -118,8 +118,8 @@ def getCardHtml(self, data, doc=None):
 	return html, data
 
 
-def _addPixmapUrlResource(self, doc, k, data):
-	v = data.get(k)
+def _addPixmapUrlResource(self, doc, k, cell):
+	v = cell.get(k)
 	if not v:
 		ic = self._icons[k][v] = self._icons['transparent']
 	elif v not in self._icons[k]:
@@ -128,10 +128,10 @@ def _addPixmapUrlResource(self, doc, k, data):
 		ic = self._icons[k][v]
 
 	if ic:
-		data['icon_url_'+k] = ic.url
+		cell['icon_url_'+k] = ic.url
 		doc.addResource(QtGui.QTextDocument.ImageResource, ic.QUrl, ic.QPixmap)
 	else:
-		data['icon_url_'+k] = qicons.firebug.url
+		cell['icon_url_'+k] = qicons.firebug.url
 
 
 def getCardHtml__project(self, data, doc):

@@ -395,7 +395,7 @@ def StatusDelegate__paint(self, painter, option, index, cell):
 	if cell['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, cell)
 
-	self.paintBackground(painter, option, index)
+	self.paintBackground(painter, option, index, cell)
 	r = option.rect
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 

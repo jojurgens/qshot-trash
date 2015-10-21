@@ -120,7 +120,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if TIMING:
 			tm = time.time()
 
-		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
 
 		pen = QtGui.QPen(self._CACHED_COLORS['gridLines'].qcolor)
@@ -392,10 +391,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		painter.restore()
 	'''
-	def paintEmptyCell(self, painter, option, index,
-	                   rowNum, colNum, item, cell, displayValue):
-		fontColor, backgroundColor = self.getColors(painter, option, index,
-	                                                data=cell)
+	def paintEmptyCell(self, painter, option, index, cell):
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 ##		except
 ##		import qshot.lib.helpers as h
@@ -409,8 +406,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##                         h.address(cell))
 
 
-	def paintText(self, painter, option, index,
-	              fontColor, data, text, margin_left=0, margin_right=0,
+	def paintText(self, painter, option, index, cell, fontColor, text,
+	              margin_left=0, margin_right=0,
 	              horizontal_align=None, vertical_align=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if TIMING:
@@ -423,8 +420,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		painter.save()
 		painter.setPen(self._CACHED_COLORS['fontQColor'])
 
-		#if data._rowSourceData.get('entity_type')=='Note'\
-		#   and data._columnConfig['code']=='subject':
+		#if cell._rowSourceData.get('entity_type')=='Note'\
+		#   and cell._columnConfig['code']=='subject':
 		if self.columnSingle['font']:
 			font = self.columnSingle['font']
 			qfont = painter.font()
@@ -435,7 +432,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if vertical_align==Qt.AlignVCenter and not (height > 2 * self._height):
 			vertical_align = Qt.AlignTop
 
-		# todo what the hell is up with data['align']?
+		# todo what the hell is up with cell['align']?
 
 		if self.columnSingle['align']=='right' and horizontal_align is None:
 			horizontal_align = Qt.AlignRight
@@ -446,8 +443,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if height < self._minimumWrapHeight and text:
 			text = text.split('\n')[0]
 
-##		if data.get('iconXXX'):
-##			pixmap = QtGui.QPixmap(data['iconXXX'])
+##		if cell.get('iconXXX'):
+##			pixmap = QtGui.QPixmap(cell['iconXXX'])
 ##
 ##			painter.drawPixmap(option.rect.x()+5,
 ##			                   (height - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
@@ -466,25 +463,16 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 
-	def paintBackground(self, painter, option, index, data=None,
-	                    alternatingRowColors=qshot.NO_VALUE_WHY, drawTopGridLine=False, hover=True):
+	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
 		#painter.save()
 		if TIMING:
 			tm = time.time()
-		data = data or index.internalPointer().itemData[index.column()]
-		fontColor, backgroundColor = self.getColors(painter, option, index, data,
-		                                            alternatingRowColors, hover)
-
-##		r = option.rect # godamn rectum
-##		fuck = 1
-##		rect = QtCore.QRect(r.x()-fuck, r.y()-fuck, r.width()-fuck, r.height()-fuck)
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
-	def getColors(self, painter, option, index, data=None,
-	              alternatingRowColors = True,
-	              hover = True):
+	def getColors(self, painter, option, index, cell):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
@@ -508,12 +496,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		self.__colorWhere = 0
 		#data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
+		columnCode = cell._columnConfig['code']
 
-
-		if 'yet_another_color_config' in data._columnConfig:
+		if 'yet_another_color_config' in cell._columnConfig:
 			# how many ways is this done now?
-			color = data._columnConfig['yet_another_color_config']
+			color = cell._columnConfig['yet_another_color_config']
 			if color and columnCode not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
 				    columnCode: True,
@@ -526,7 +513,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		elif columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
 		   or columnCode == 'comp_week'\
-		   or data._columnConfig.columnGroup == 'Qshot Cut Data':
+		   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
 			_solan = Color2((69, 67, 100))
 			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
@@ -538,7 +525,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
+		elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			if 'Shot>editorial' not in self._CACHED_COLORS:
 				color = Color2((72,63,77))
 				self._CACHED_COLORS.update({
@@ -550,8 +537,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.columnGroup == 'Version'\
-		     or data._columnConfig.code=='version_latest'\
+		elif cell._columnConfig.columnGroup == 'Version'\
+		     or cell._columnConfig.code=='version_latest'\
 		     and qsconfig.VERSIONS_IN_SHOTLIST:
 			if 'Shot>Version' not in self._CACHED_COLORS:
 				color = Color2((48,64,63))
@@ -566,7 +553,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.datatype == 'task':
+		elif cell._columnConfig.datatype == 'task':
 			if 'task' not in self._CACHED_COLORS:
 				import qshot.configg.gui
 				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
@@ -587,34 +574,33 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 		if columnCode in ('xsheet_created','audio_created')\
-		   and data.value and data.value > dt.date(2015, 3, 1):
+		   and cell.value and cell.value > dt.date(2015, 3, 1):
 			fontColor = QtGui.QColor(246,255,0) # temp hack 2015-04-30
-		elif data.get('textColor'):
-			fontColor = data['textColor'].qcolor
-		elif 'Shot>' in data._columnConfig.code:
+		elif cell.get('textColor'):
+			fontColor = cell['textColor'].qcolor
+		elif 'Shot>' in cell._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']
 		else:
 			fontColor = self._CACHED_COLORS['fontColor']
 
-		if data._rowSourceData.get('entity_type')=='Note'\
-	       and 'new_value' not in data._rowSourceData: # EventLog
-			if data._rowSourceData['closed']:
+		if cell._rowSourceData.get('entity_type')=='Note'\
+	       and 'new_value' not in cell._rowSourceData: # EventLog
+			if cell._rowSourceData['closed']:
 				# closed notes textColor hack
 				fontColor = QtGui.QColor(133,133,133)
-			elif data._columnConfig['code']=='subject':
+			elif cell._columnConfig['code']=='subject':
 				fontColor = QtGui.QColor(240,240,240)
 
-		if isinstance(data, dict):
+		if isinstance(cell, dict):
 			# version_latest error wtf
 			return fontColor, QtGui.QBrush(QtGui.QColor('red'))
 
 		HOVER = self.delegateConfig['hoverRows']\
-	         and hover is not False\
 	         and (option.state & QtGui.QStyle.State_MouseOver)\
-	         and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
+	         and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 
-		if data.foregroundColor:
-			return fontColor, data.foregroundColor.qbrush
+		if cell.foregroundColor:
+			return fontColor, cell.foregroundColor.qbrush
 
 		# selected
 		elif self.delegateConfig.get('verticalHighlight') == columnCode:
@@ -637,7 +623,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 			self.__colorWhere = 2
 
-		# hover
 		elif HOVER:
 			# todo: id HtmlBoxDelegate
 			if 'HtmlBoxDelegate' in str(self):
@@ -651,8 +636,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			self.__colorWhere = 8
 
 		# user specified color
-		elif data['backgroundColor']:
-			color = data['backgroundColor']
+		elif cell['backgroundColor']:
+			color = cell['backgroundColor']
 			self.__colorWhere = 4
 
 			if (option.state & QtGui.QStyle.State_MouseOver):
@@ -667,7 +652,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# standard
 		else:
-			if alternatingRowColors:
+			if self.delegateConfig['alternatingRowColors']:
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!
@@ -707,7 +692,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	_groupRow_color = (50,50,50)
 	_groupRow_lineColor = (72,100,178)
 
-	def paintGroupRow(self, painter, option, index, data):
+	def paintGroupRow(self, painter, option, index, cell):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,
 		            index: QModelIndex) -> None
 		Repaint the top-level item to have a button-look style
@@ -750,10 +735,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 
 ##			text = model.data(index, QtCore.Qt.DisplayRole)
-##			title, value = text.split(' <b>')
-##			value, count = value.split('</b> ')
-##
-##
+
 ##			font = QtGui.QFont()
 ##			font.setBold(True)
 ##			painter.setFont(font)
@@ -767,7 +749,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 			# set text offset
-
 			topLeft = option.rect.topLeft()
 			topLeft = QtCore.QPoint(topLeft.x()+self._groupRow_textOffset_left,
 			                        topLeft.y()+self._groupRow_textOffset_top)
