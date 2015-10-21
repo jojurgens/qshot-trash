@@ -346,8 +346,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
-				        Qt.DecorationRole,
-		                'DataRole'):
+				        Qt.DecorationRole):
 			_timing('data', tm) if TIMING else None
 			return None
 

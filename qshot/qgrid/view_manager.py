@@ -347,7 +347,6 @@ class ViewManager(object):
 	def selectRows(self, *args, **kwargs):
 		self.currentView.selectRows(*args, **kwargs)
 
-	@qshot.catch_errors2 # breaks if PlaceHolderCells; fix later
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None):
 		self.__debug('maintain selection: %s'%ids)

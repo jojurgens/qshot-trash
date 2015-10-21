@@ -56,7 +56,6 @@ if 1:
 					# OTHER GROUPING
 					colConfig = self.COLUMNS[GROUP_COLNAME]
 
-					# fastgrid
 					groupValue = row[GROUP_COLNAME].get('value_grouping')\
 					    or row[GROUP_COLNAME]['value_display']
 
@@ -64,9 +63,6 @@ if 1:
 					if groupValue == '[e413-x2]':
 						row.replacePlaceHolderCell(GROUP_COLNAME)
 						#self.replacePlaceHolderCell(row, GROUP_COLNAME)
-
-					groupValue = row[GROUP_COLNAME].get('value_grouping')\
-					    or row[GROUP_COLNAME]['value_display']
 					# /fastgrid
 
 					if colConfig.datatype == 'datetime':

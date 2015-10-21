@@ -11,7 +11,6 @@ are not returning the editor to the view.
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
 from qshot.qgrid._import_modules import *
-#from qshot.qgrid.data import PlaceHolderCell
 import time
 
 from qshot.qt import QtCore, QtGui, Qt
@@ -491,11 +490,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		TODO: Callables, rules
 		'''
+		cell = cell or self.getData(index, True)
 		if TIMING:
 			tm = time.time()
 
 		self.__colorWhere = 0
-		#data = data or index.internalPointer().itemData[index.column()]
 		columnCode = cell._columnConfig['code']
 
 		if 'yet_another_color_config' in cell._columnConfig:

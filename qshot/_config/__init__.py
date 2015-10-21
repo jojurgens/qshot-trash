@@ -33,6 +33,7 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 
 # debug KeyValue when setting data
 
+# Lazy load settings
 LAZY_CELLS = True
 LAZY_CELLS_minimum = 0
 LAZY_LOAD_VERSIONS = 0
@@ -150,9 +151,9 @@ debug = {
     'build_subtabs':      True,
     'hello':              39239309,
 
-    'print_query_timing':  1,
-    'print_load_time':     1,
-    'print_build_timing':  1, # deprecated in 2.4
+    'print_query_timing':  PRINT_TIMING,
+    'print_load_time':     PRINT_TIMING,
+    'print_build_timing':  PRINT_TIMING, # deprecated in 2.4
 
     'reload_details_scratch': False,
     'reload_notes':        False,
