@@ -176,10 +176,9 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	project = projectcache.get(project)
 	if not project:
 		raise qshot.FilterError('project')
-	project_condition = None
+	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
+	                     'conditions': [['project_id', 'is', project['id']]]}
 	if conditions:
-		project_condition = {'operator': 'all', # this suuuucks - need dict for this too
-			                 'conditions': [['project_id', 'is', project['id']]]}
 		#project_condition = [['project_id', 'is', project['id']]]
 		if conditions.get('operator', 'all') == 'all':
 			conditions['conditions'].append(project_condition)
@@ -196,6 +195,8 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 				else:
 					return conditions, fancyfilters
 		fancyfilters.append(['project_id', 'is', project['id']])
+	else:
+		conditions = project_condition
 	return conditions, fancyfilters
 
 
