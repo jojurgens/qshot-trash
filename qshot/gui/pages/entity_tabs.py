@@ -191,7 +191,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
-		self._stopMotion = self.config_page['project']['technique'] == 'Stop Motion'
+		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		super(EntityTabWidget, self).__init__(parent)
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')

@@ -931,10 +931,10 @@ class QshotWindow(qtwindow.MainWindow):
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
-			import qshot
-			self.setWindowTitle('Qshot %s - %s %ss' \
-			                    % (qshot.__version_string__.replace('_', ' '),
-			                       projectname, self.current_page().page_type))
+			if 'qshot-dev' in __file__:
+				self.setWindowTitle('Qshot %s - %s %ss' \
+					                % (qshot.__version_string__.replace('_', ' '),
+					                   projectname, self.current_page().page_type))
 			self.settingsWrite()
 
 		elif what == 'setFontSize':

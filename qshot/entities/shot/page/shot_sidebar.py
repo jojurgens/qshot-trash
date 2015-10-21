@@ -42,7 +42,7 @@ class SideBar(sidebar.SideBar):
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 	def __init__(self, *args, **kwargs):
-		self._stopMotion = kwargs['config_page']['project']['technique'] == 'Stop Motion'
+		self._stopMotion = kwargs['config_page']['project'].get('technique') == 'Stop Motion'
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.SOLAN_QUCKLINK_HACK = None
 
@@ -55,7 +55,7 @@ class SideBar(sidebar.SideBar):
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
-		# self.config_page['project']['technique'] == 'Stop Motion'
+		# self.config_page['project'].get('technique') == 'Stop Motion'
 		if self._stopMotion:
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
