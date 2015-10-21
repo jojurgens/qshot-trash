@@ -153,7 +153,6 @@ class Config(DictMixin):
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
-
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
@@ -177,7 +176,6 @@ class Config(DictMixin):
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
-
 
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))

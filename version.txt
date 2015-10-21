@@ -1,13 +1,21 @@
-2.5.0
-2.5.0-10
-doc:2.5
-released:2015-10-19
+2.5.1
+2.5.1-v2
+doc:2.5x
+released:2015-10-21
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.5.1-v2 2015-10-21
+* Fixed stupiod sys.argv error on shutdown
+* Deprecate config['has_takes'], just check project technique
+* FILTERS: Repaired Take camera/shoot filter boxes
+* LOOK: Use css for checkBoxes
 
-2.5.0-10 2015-10-19
+2.5.1 2015-10-19
+* Cron jobs: 
+  - refresh_take_data
+  - set_shoot_dates
 * Clean and pretty looks. Mega clean palette/EditScheme dialog
 * Asset text colors. 
   Asset tooltip in ShotList

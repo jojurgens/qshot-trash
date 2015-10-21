@@ -92,7 +92,8 @@ class ViewContextMenu(QtGui.QMenu):
 			data['page'] = page
 		except:
 			pass
-		return data			
+		return data	
+	info = _debug_info
 			
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):

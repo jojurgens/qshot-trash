@@ -52,7 +52,7 @@ def strf(date):
 def main():
 	TM = time.time()
 	shots = api_find.find('Shot',
-	                      #['shoot_finished','is',None],
+	                      ['shoot_finished','is',None],
 		                  projectname='hakkebakke',
 		                  linked=LINKED,
 	                      goddamn_linked_task_cocksucker = True,
