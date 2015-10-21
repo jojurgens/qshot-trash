@@ -7,13 +7,20 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
-del(imp, startup)
+del(imp, startup, x)
 # ------------------------------------------------------------------------------
 
 
-# resolve_table, resolve_columns,
-__all__ = ['resolve', 'resolve_user',  'merge_one_to_many', 'check_unique_code']
+__all__ = ['check_unique_code',
+           'resolve', 
+           'resolve_columns',
+           'resolve_entities',
+           'resolve_entity',
+           'resolve_table',
+           'resolve_user', 
+           'merge_one_to_many']
 
+# import qshot.api._base as xx; print [x for x in dir(xx) if not x.startswith('_')]
 """
 By default, qshot will use a MySql server, but with these examples, we'll use
 an in-memory SqLite database. This database only exists while the script is run,
@@ -27,26 +34,26 @@ If a connection to the MySql server has already been established, we cannot
 replace it.
 """
 # Do the following first:
-#import qshot.sql.config as config
-#config.DATABASE = 'sqlite'
-#config.IN_MEMORY = False
+#import qshot.sql._config as _config
+#_config.DATABASE = 'sqlite'
+#_config.IN_MEMORY = False
 
 """
 The session itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
-
-import qshot.sql.config as config
-import qshot.sql.session
+import qshot
+import qshot.sql.config as _config
+#import qshot.sql.session as _session # not in use here; just need to import in order to init the session
 import qshot.sql.base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
-LOG = _logger.debug
-CRITICAL = _logger.critical
-RESOLVE_DECLARATIVE = True
+_LOG = _logger.debug
+_CRITICAL = _logger.critical
+_RESOLVE_DECLARATIVE = True
 
 class UniqueNameError(BaseException):
 	pass
@@ -61,18 +68,18 @@ class FindNothing(BaseException):
 
 def _auto_session(func):
 	def wrapper(*args, **kwargs):
-		if config.PRINT_SESSION_ID:
+		if _config.PRINT_SESSION_ID:
 			print '\n',func.__name__
 
 		record = func(*args, **kwargs)
 
-		if config.PRINT_SESSION_ID:
+		if _config.PRINT_SESSION_ID:
 			print 'wrp', str(record._SESSION).split(' ')[-1][:-1]
 			print 'fnc', str(record.session).split(' ')[-1][:-1]
 
-		if config.AUTO_ADD:
+		if _config.AUTO_ADD:
 			record.session.add(record)
-		if config.AUTO_COMMIT and not kwargs.get('commit') is False:
+		if _config.AUTO_COMMIT and not kwargs.get('commit') is False:
 			record.session.commit()
 
 		return record
@@ -145,7 +152,7 @@ def resolve(entity_type, argument,
             records=None,
             errors='strict',
             joinedload=None,
-            declarative=RESOLVE_DECLARATIVE,
+            declarative=_RESOLVE_DECLARATIVE,
             connection = None,
             precommit=True):
 	if argument is None:
@@ -304,7 +311,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 def _find_one(table, key, value, project_id=None,
               errors=None, joinedload=None, precommit=True,
-              declarative=RESOLVE_DECLARATIVE, connection=None):
+              declarative=_RESOLVE_DECLARATIVE, connection=None):
 	if declarative:
 		query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
 		if project_id:

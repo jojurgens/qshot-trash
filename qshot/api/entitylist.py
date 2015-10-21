@@ -1,9 +1,17 @@
 import time
+import qshot
 from qshot.api.entitylist_base import EntityList, Entity
 import qshot.api._base as _base
 import qshot.api.find as _api_find
 import qshot.api.db as _db
 import qshot.entities.version.model as vmodel
+
+__all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList GalleryEntity GalleryList '
+           'MovieEntity MovieList NoteEntity NoteList ProjectEntity ProjectList '
+           'SequenceEntity SequenceList ShotEntity ShotList TakeEntity TakeList '
+           'TaskEntity TaskList UserEntity UserList VersionEntity VersionList').split(' ')
+# import qshot.api.entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
+
 
 
 def __mixins(): pass
@@ -169,6 +177,27 @@ class ShotEntity(Entity, _TaskMixin):
 			if k not in self._schema:
 				FUCKERS[k] = data.pop(k)
 		self._fuckers = FUCKERS
+
+	def _get_task(self, step, status):
+		"""Get *single* task of given step."""
+		if step:
+			tasks = self.get_tasks_by_step(step)
+		else:
+			tasks = self.get_tasks_by_status(status)			
+		if len(tasks)>1:
+			raise qshot.FindOneError('Found %i tasks with step %s on %s'\
+			                         % (len(tasks), step, self))
+		if tasks:
+			return tasks[0]
+		return None
+	
+	def get_task_by_step(self, step):
+		return self._get_task(step, None)
+
+	def get_task_by_status(self, status):
+		return self._get_task(None, status)
+		
+		
 
 
 class ShotList(EntityList, _TaskMixin):

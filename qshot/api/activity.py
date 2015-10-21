@@ -4,7 +4,7 @@ from qshot import sdict
 from qshot.sql.model import Activity
 from qshot.sql.helpers import execute
 import qshot.sql.events
-from qshot.api.project import ProjectCache
+from qshot.api.cache import ProjectCache
 PROJECTCACHE = ProjectCache()
 
 ACTIONS = {
