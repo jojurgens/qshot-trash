@@ -84,16 +84,16 @@ class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		painter.save()
 
-		data = index.internalPointer().itemData[index.column()]
+		cell = index.internalPointer().itemData[index.column()]
 
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
+		if cell['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, cell)
 
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
-		if data.get('pixmap'):
+		if cell.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, data['pixmap'])
+			                   option.rect.y()+2, cell['pixmap'])
 
 		painter.setPen(QtGui.QColor(self._CACHED_COLORS['fontColor']))
 
@@ -104,13 +104,13 @@ class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 				             r.width() - 6,
 				             r.height() - 2,
 				             Qt.AlignLeft | Qt.AlignTop,
-				             data['value_display'])
+				             cell['value_display'])
 		elif r.height() > 30 and r.width() > 30:
 			painter.drawText(r.x() + 2,
 				             r.y() + 20,
 				             r.width() - 6,
 				             r.height() - 2,
 				             Qt.AlignLeft | Qt.AlignTop,
-				             data['value_display'])
+				             cell['value_display'])
 		painter.restore()
 		self.drawGrid(painter, option, index)

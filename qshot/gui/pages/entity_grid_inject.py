@@ -124,6 +124,7 @@ class GridInject(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
+		"""Updates task cells after saving"""
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':

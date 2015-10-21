@@ -302,7 +302,7 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
 		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
-		                                          cell, self._icons[step] )
+		                                          self._icons[step] )
 
 
 	def _get_master_icon(self, step):

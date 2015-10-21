@@ -309,73 +309,47 @@ class EditDelegate_mixin(object):
 
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
-	def getData(self, index):
+	def getData(self, index, cellOnly=False):
+		if cellOnly:
+			return index.internalPointer().itemData[index.column()]
 		rowNum = index.row()
 		colNum = index.column()
-		cell = self.parent().CONTROLLER.DATA
-		if isinstance(cell, tuple):
-			raise TypeError("cell = item.itemData[index.column()] = data[0](*data[1])")
+		data = self.parent().CONTROLLER.DATA
+		if isinstance(data, tuple):
+			raise TypeError("data = item.itemData[index.column()] = data[0](*data[1])")
 		displayValue = index.model().data(index, Qt.DisplayRole)
 		item = index.internalPointer()
 		cell = item.itemData[index.column()]
 		return rowNum, colNum, item, cell, displayValue
 
 
-	def paint(self, painter, option, index, cell=None):
-		if cell:
-			raise TypeError('adat')
+	def paint(self, painter, option, index):
 		if TIMING:
 			tm = time.time()
-		# avoid ugly stipled selection border
+		# Avoid ugly stipled selection border
 		option.state &= ~QtGui.QStyle.State_HasFocus
-		item = index.internalPointer()
 
-		if qsconfig.LAZY_DATA_INIT:
-			cell = item.itemData[index.column()]
-			if isinstance(cell, tuple):
-				cell = item.itemData[index.column()] = data[0](*data[1])
-		else:
-			cell = index.internalPointer().itemData[index.column()]
-
-# 2014-07-12 grouping repair
-##		if isinstance(data,  dict):
-##			return None  # grouping trouble #4934
+		rowNum, colNum, item, cell, displayValue = self.getData(index)
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, cell)
 
-		value = index.model().data(index, Qt.DisplayRole)#camelot_util.variant_to_pyobject(index.model().data(index, Qt.DisplayRole))
-
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-
-##		r = option.rect
-##		rect = QtCore.QRect(r.x()-12, r.y()-1, r.width()-1, r.height()-1)
 		painter.fillRect(option.rect, backgroundColor)
 
-##		if data._columnSingle.code=='qtcolor': # hack, used by demo only
-##			try:
-##				value += ' rgb: %s, hsv: %s' % (backgroundColor.getRgb(),backgroundColor.getHsv())
-##			except: # hack, differnt color returns. stop returning brush or onlyP
-##				value += ' rgb: %s, hsv: %s' % (backgroundColor.color().getRgb(),backgroundColor.color().getHsv())
-##		elif data._columnSingle.code=='textColor2': # hack, used by demo only
-##			#try:
-##			value += ' ' + str(fontColor.getRgb())
-##			#except: # hack, differnt color returns. stop returning brush or onlyP
-##			#	value += ' ' + str(backgroundColor.getHsv())
-
-		self.paintText(painter, option, index, cell, fontColor, value)
+		self.paintText(painter, option, index, cell, fontColor, displayValue)
 		self.drawGrid(painter, option, index) # blur
-		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
+		#option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		if TIMING:
 			TIMING['BaseDelegate.paint'][0] += 1
 			TIMING['BaseDelegate.paint'][1] += time.time()-tm
 
+
+	'''
+
 ##		option.state &= ~QtGui.QStyle.State_HasFocus
 ##		style = QtGui.QApplication.style()
 ##		style.drawControl( QtGui.QStyle.CE_ItemViewItem, option, painter)
-
-
-	'''
 	# https://github.com/hlamer/qutepart/blob/master/qutepart/htmldelegate.py
 	def paint(self, painter, option, index):
 		"""QStyledItemDelegate.paint implementation
