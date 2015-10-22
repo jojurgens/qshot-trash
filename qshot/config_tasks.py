@@ -6,10 +6,10 @@ import qshot.loggers as _loggers
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
 
-WAITING = ['wtg','rdy','omt']
-WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
-FINAL = ['fin','omt']
-NOT_FINAL = WAITING + WORKING + ['rev']
+STATUS_WAITING = ['wtg','rdy']
+STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'apr', 'rej']
+STATUS_FINAL = ['fin','omt']
+STATUS_NOT_FINAL = STATUS_WAITING + STATUS_WORKING + ['rev']
 
 class Status(sdict):
 	entity_type = 'Status'
@@ -623,9 +623,9 @@ def get_status_color(status, projectname=''):
 	elif status == ('apr'):
 		color = (c['ip'], c['fin'])[show_apr_as_fin]
 		return color
-	elif status in WAITING or status=='omt':
+	elif status in STATUS_WAITING or status=='omt':
 		return 180,180,180
-	elif status in WORKING:
+	elif status in STATUS_WORKING:
 		return c['ip']
 	else:
 		return _scheme.look['colors']['text']

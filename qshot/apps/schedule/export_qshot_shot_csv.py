@@ -10,7 +10,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import time, datetime
-from qshot.config_tasks import STEPS3, STATUSES, get_steps3
+import qshot.config_tasks as cnftsk
 import qshot.lib.helpers as h
 from qconfig.naming import shotnum
 from qshot.sql.model import Shot, User
@@ -24,7 +24,7 @@ IGNORE_STEPS = ['edit'] # set to [] if not ignoring anything
 TOTAL_HOURS = {
     'anim': 1000
 }
-STEPS = dict((st.code,st) for st in get_steps3('Shot', 'odd'))
+STEPS = dict((st.code,st) for st in cnftsk.get_steps3('Shot', 'odd'))
 
 
 # ANIM CALCULATION:
@@ -34,9 +34,22 @@ def calculate_anim_average(step, shots):
 	total_frames = 14000
 	
 	# get total hours worked on tasks of given step that have status final
+	not_started = {}
+	in_progress = {}
 	finished = {}
 	for shot in shots:
 		task = shot.get_task_by_step(step)
+		if not task:
+			print 'NO TASK ON', shot
+		elif not task.status or task.status in cnftsk.STATUS_WAITING:
+			not_started[shot.code] = [shot.cut_duration,task.worked]
+		elif task.status in cnftsk.STATUS_WORKING:
+			in_progress[shot.code] = [shot.cut_duration,task.worked]
+		elif task.status in cnftsk.STATUS_FINAL:
+			finished[shot.code] = [shot.cut_duration,task.worked]
+		else:
+			raise Exception('Unknown status: %s'%task.status)
+	shots
 		#isinstance(task, api.Task)
 ##		if task:
 ##			finished[shot.code] = [shot.cut_duration, task.wo
@@ -61,8 +74,8 @@ def calculate_anim_average(step, shots):
 def qshot_2_ms(projectname):
 	users = FIND('User')
 	shots = FIND('Shot', project=projectname)
-	shots.fetch_sequences()
-	shots.fetch_tasks()
+	seqs  = shots.fetch_sequences()
+	tasks = shots.fetch_tasks()
 
 	# caculate work hours per frame available to unfinished tasks
 	avg_per_frame = calculate_anim_average('anim', shots)
@@ -151,14 +164,14 @@ def qshot_2_ms(projectname):
 
 		# put this into YET another dict, in order to sort by step
 		seq_steps_sorted.setdefault(seqname, {})
-		if not STEPS3['Shot'].get(step):
+		if not cnftsk.STEPS3['Shot'].get(step):
 			print 'Skip', step
 			continue
-		seq_steps_sorted[seqname].setdefault(STEPS3['Shot'][step], {})
+		seq_steps_sorted[seqname].setdefault(cnftsk.STEPS3['Shot'][step], {})
 		if len(seq_step_users_shots[key])==1:
-			seq_steps_sorted[seqname][STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
+			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
 		else:
-			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
+			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 
 	lines = ['Name\tResource_Names\tRemaining\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
@@ -206,7 +219,7 @@ def _get_summed_status(shots, step):
 	if summed_status:
 		if summed_status == 'n/a':
 			return '', all_statuses, remaining
-		return '%02d-%s' % (STATUSES.get(summed_status).weight, summed_status), all_statuses, remaining
+		return '%02d-%s' % (cnftsk.STATUSES.get(summed_status).weight, summed_status), all_statuses, remaining
 	else:
 		return '', all_statuses, remaining
 
@@ -228,7 +241,7 @@ def _get_summed_bid_days(shots, step):
 		summed_status = 'ip'
 		all_statuses = ' '.join(step_tasks)
 	if summed_status:
-		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses
+		return '%02d-%s' % (cnftsk.STATUSES[summed_status].weight, summed_status), all_statuses
 	else:
 		return '', all_statuses
 

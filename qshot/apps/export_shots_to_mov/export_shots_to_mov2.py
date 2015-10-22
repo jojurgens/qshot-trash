@@ -72,7 +72,7 @@ _OPTIONS = {'audio_offset': 0,
             'session_beta': True}
 
 
-
+# generate one movie per version, with version number
 ##def get_shots(projectname, step, seqnames=None, shotnames=None):
 ##	"""Returns list of shots for given project, with 'latest_version' on each
 ##	shot set to the newest version or the given step. If requesting multiple
@@ -264,20 +264,18 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 		return
 	if 'q666' in entity['code']:
 		return
-	if 'for_teaser_only' in version['code']:
-		return
 
-	force_size_hack = None
-	if entity['projectname'] == 'solan2':
+	if entity['projectname'] in ('solan2','odd'):
 		# what if its denoise, oh my
 		force_size_hack = (1280,0)
+	else:
+		force_size_hack = None
 ##		elif entity['projectname'] == 'knutsen':
 ##			force_size_hack = (1440,0)
 	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
 	session = rv.Rv(playlist,
-		             #rvpush = True,
 		             rvpush_operation = 'set',
 		             rvpush_tag = str(int(time.time())),
 		             outfps = 24,
@@ -285,20 +283,12 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 		             **options)
 ##		session.play()
 
-	#session.playlist.RVIO_HACK_2014 = True
-
 	outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
 		                  shotname=entity['code'], step=version['step'])
-	#outpath = outpath.parent / version['code'] + '.mov'
 
 	if version['projectname'] == 'solan2' and version['step'] == 'comp':
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
 
-##	if version['projectname'] == 'hakkebakke' and 'animatic.mov' in outpath:
-##		outpath = outpath.replace('animatic.mov', 'animatic1.mov')
-
-	# TEST TEST TEST
-	#outpath = outpath.replace('sequences','new_comp_2015-04-09')
 	cmd = session.get_command(outpath, max_width=1280, max_height=720)
 
 	entry = {'version_code': version['code'],
@@ -307,7 +297,6 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	         'shot_id': entity['id'],
 	         'movie': outpath,
 	         'movie_date': None,
-	         #'qube_id': None,
 	         'command': cmd,
 	         'edit_info': version.edit_info()}
 
@@ -354,7 +343,7 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 		    .format(**entry)
 		TEXT.append(text)
 
-	#text = '\n'.join([e['movie'] for e in entries])
+##	text = '\n'.join([e['movie'] for e in entries])
 	text += '\n\n' + '\n\n'.join(TEXT)
 	print text
 	FLUSH()
@@ -377,8 +366,8 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 ##                          project_id  = project_id,
 ##                          projectname = projectname)
 
+	# SUBMIT BATCH JOB ---------------------------------------------------------
 	if batch or not qube:
-		# SUBMIT BATCH JOB -----------------------------------------------------
 		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
 ##		activity.description += ' (Qube id: %i)' % job['id']
 ##	activity.add_to_session()
@@ -395,9 +384,6 @@ def export_shot(project, steps, seqs=None, shots=None,
 	return export_quicktime('Shot', shotrecords,
 	                        create_new, update_existing, update_same,
 	                        batch=None, qube = qube)
-
-
-
 
 
 
