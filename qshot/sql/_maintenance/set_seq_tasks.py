@@ -6,7 +6,7 @@ from qshot.api.find import find
 import qshot.api.db as db
 import qshot.api.entitylist as entitylist
 import qshot.api.shot as api_shot
-from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
+from qshot.config_tasks import STATUSES, WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity
 
 """
@@ -223,7 +223,7 @@ def ANY(require, statuses):
 def get_sequence_status(all_shot_statuses, projectname=''):
 	all_shot_statuses = list(set(all_shot_statuses))
 	#seq = seqtasks_all.values()[0]['_seq']
-	_WAITING, _WORKING, _FINAL,_NOT_FINAL = WAITING, WORKING, FINAL, NOT_FINAL
+	_WAITING, _WORKING, _FINAL,_NOT_FINAL = WAITING[:], STATUS_WORKING[:], STATUS_FINAL[:], STATUS_NOT_FINAL[:]
 	if projectname=='solan2':
 		_WORKING = ['ip', 'rev','tchk','tfix', 'rev']
 		_FINAL = ['apr','fin','omt']

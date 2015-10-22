@@ -429,6 +429,8 @@ class EntityList(_List_BaseClass, _basebase):
 		return self._records
 
 	def print_query(self, pretty=True, separator=''):
+		if not self._queryset:
+			print 'Query has expired'
 		self._queryset.print_query(pretty, separator)
 
 ##	def print_(self, *keys):
