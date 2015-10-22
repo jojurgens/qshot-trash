@@ -950,8 +950,6 @@ class Form(_FormBase):
 		import qshot.configg.gui as config_gui
 		if config_gui.SCHEME == 'light':
 			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
-			palette = self.DADDY.palette()
-			self.gui.f_title.setPalette(palette)
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
 		self.gui.button_cameraAttachment.hide()
