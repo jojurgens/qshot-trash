@@ -151,11 +151,26 @@ class ViewContextMenu(QtGui.QMenu):
 		   and data['link_type']=='Asset':
 			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self)
+		
+		def versiontext():
+			if 'version_latest' in data.keys():	
+				return 'Version: %s - (%s old)' \
+				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
 
-		if self.first.columnConfig['datatype'] == 'filmstrip':
+		if self.first.columnConfig['datatype'] == 'filmstrip':			
+			try:
+				self.addAction(versiontext())
+				self.addSeparator()
+			except:
+				pass
 			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
 			self.addSeparator()
-		elif 'ListView' in str(self.parent()):
+		elif 'ListView' in str(self.parent()):		
+			try:
+				self.addAction(versiontext())
+				self.addSeparator()
+			except:
+				pass
 			self.setup_thumbnail_actions(submenu=True)
 			self.addSeparator()
 

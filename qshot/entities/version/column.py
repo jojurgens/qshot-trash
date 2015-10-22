@@ -138,7 +138,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
 		self.value_sort = str(VERSION['newest'])
-		summr = self.get_version_summary()
+		#summr = self.get_version_summary()
 		self.value_display = self.get_version_summary()
 
 		self.__debug(VERSION['code'])
