@@ -175,4 +175,5 @@ if __name__=='__main__':
 	for x in ['hakkebakke','odd']:
 		move_thumbnails('Asset', x)
 		move_thumbnails('Version', x)
+		move_thumbnails('Sequence', x)
 		move_thumbnails('Assetfile', x)

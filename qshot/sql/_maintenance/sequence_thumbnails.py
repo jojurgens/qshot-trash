@@ -47,5 +47,6 @@ def go_baby(projectname):
 		seq.commit()
 
 if __name__=='__main__':
-	go_baby('hakkebakke')
+	go_baby('odd')
+	#go_baby('hakkebakke')
 	print 'Done'
