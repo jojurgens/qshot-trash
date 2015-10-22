@@ -475,10 +475,11 @@ class ImageDelegate(BaseDelegate):
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, cell, pth=''):
-		import qshot.qgrid.scratch as scratch
-		if CONFIG.debug['reload_paint_thumbnail']:
-			reload(scratch)#
-		scratch._paintImage(self, painter, option, index, cell, pth)
+		try:
+			import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
+			delegates_filmstrip._paintImage(self, painter, option, index, cell, pth)
+		except:
+			self.paintText(painter, option, index, cell, None, '#-21')
 
 	def _paintIcon(self, pth, option, painter):
 		pixmap = QtGui.QPixmap(pth)

@@ -735,8 +735,7 @@ if 1:
 				pth = cell.value
 			else:
 				pth = cell.value['thumbnail_path']
-		else:
-			raise Exception('pth arg is used')
+
 		if '%' in pth: # elif sizes
 			# Using multiple resolutions. The View will have decided the best
 			# one for current column width

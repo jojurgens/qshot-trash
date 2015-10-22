@@ -411,7 +411,7 @@ class GridLoader(object):
 		if new_rows:
 			parent._selected_rows = new_rows
 		elif maintain_selection:
-			parent._selected_rows = [x.treeItemx.getCell('id')['value']\
+			parent._selected_rows = [x.treeItemx.getRowCellValue('id')\
 			                         for x in parent.view().getSelected()\
 			                         if not x.treeItemx.isGroupingRow]
 		else:

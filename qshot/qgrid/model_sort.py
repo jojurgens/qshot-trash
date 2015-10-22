@@ -206,7 +206,7 @@ if 1:
 		parent = self.rows[groupValue]
 		return parent
 
-	def setupModelData_addRow(self, treeItem, parent, columnNames, isGroupingRow, groupSortValue):#, key):
+	def setupModelData_addRow(self, rowObject, parent, columnNames, isGroupingRow, groupSortValue):#, key):
 		'''Called by setupModelData. Called with data dict for row and parent
 		TreeNode. Data may be string (if grouping row) or dict.'''
 
@@ -214,11 +214,11 @@ if 1:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
 
-##		len_treeItem     = treeItem and len(treeItem) or 0
+##		len_treeItem     = rowObject and len(rowObject) or 0
 ##		len_columnNames = columnNames and len(columnNames) or 0
-##		self.log2(a='treeItem<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
+##		self.log2(a='rowObject<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
 
-		colConfig = None
+##		colConfig = None
 ##		if key:
 ##			colConfig = self.COLUMNS[key]
 		parent.insertChildren(position = parent.childCount(),
@@ -229,13 +229,13 @@ if 1:
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
 			# ie self.rootItems[0].childData = [Data, Data]
-			cell = treeItem.get(key) # qgrid.data.Row
+			cell = rowObject.get(key) # qgrid.data.Row
 			child.setData(num, cell) # qgrid.data.Cell
 
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
-		child.itemDataDict = treeItem
+		child.rowObject = rowObject
 		return child
 
 
@@ -451,8 +451,8 @@ if 1:
 						key = item1.itemData[0]['value']
 						_dibugg2__.setdefault(key, [])
 						for item2 in item1.childItems:
-							data = item2.itemDataDict
-							_dibugg2__[key].append([i, data['code'].value,
-							                        data['cut_duration'].value])
+							data = item2.rowObject._sourceData
+							_dibugg2__[key].append([i, data['code'],
+							                        data['cut_duration']])
 			except:
 				pass

@@ -82,11 +82,6 @@ class TreeItem(object):
 		row = self.DATA.rows[rowNum]
 		c = row.LAZY[colNum]
 		cellClass = c['class']
-##				cell = cellClass(i, cn, rowdata, columnConfig,
-##				                    gridConfig = self.gridConfig,
-##				                    requestRefreshCallback = self.requestRefreshCallback,
-##				                    sourceData = self.sourceData,
-##				                    controller = self.controller)
 		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
                          c['columnConfig'],
                          gridConfig = c['gridConfig'],
@@ -100,9 +95,11 @@ class TreeItem(object):
 		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
 		return cell
 
-	def get(self, colname):
+	def get(self, colname, secretArgument=None):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
 		#print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
+		if secretArgument!=666:
+			secretArgument
 		if self.isGroupingRow:
 			return {}
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
@@ -144,15 +141,21 @@ class TreeItem(object):
 
 	def getRowCellValue(self, key, eager=False):
 		# This should work like TreeItem.getCell(), but we get it from the Row class. Misc.'''
-		value = self.itemDataDict.getCellValue(key, eager=eager)
+		value = self.rowObject.getCellValue(key, eager=eager)
 		#assert self.getValue(key) == value,
 		return value
 
 	def getRowCell(self, key, eager=False):
-		# This should work like TreeItem.getCell(), but we get it from the Row class. Misc.'''
-		value = self.itemDataDict.getCell(key, eager=eager)
-		#assert self.getValue(key) == value,
-		return value
+		"""
+		Gets the cell from the Row instance. This automatically replaces
+		PlaceHolder cells with real cells. It is called by:
+
+		* HtmlBoxDelegate.paint
+		* FilmStripDelegate._getData
+		* FilmStripDelegate_paintFilmStrip
+		* FilmStripDelegate.thumbBox_paintText
+		"""
+		return self.rowObject.getCell(key, eager=eager)
 
 	def getDisplayValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is displayed in the gui.'''
@@ -163,7 +166,7 @@ class TreeItem(object):
 				raise KeyError('Model.getDisplayValue(%s)' % key)
 		return self.get(key).get('value_display')
 
-	def getSortValue(self, key, default=qshot.NO_VALUE):
+	def __getSortValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is used when sorting the column.'''
 		if key not in self.toDict():
 			if default != qshot.NO_VALUE:
@@ -173,6 +176,7 @@ class TreeItem(object):
 		return self.get(key).get('value_sort')
 
 	def cell(self, what):
+		#raise DeprecationWarning('TreeItem.cell')
 		if isinstance(what, QtCore.QModelIndex):
 			return what.internalPointer().itemData[what.column()]
 		elif isinstance(what, int):
@@ -182,7 +186,7 @@ class TreeItem(object):
 		else:
 			raise TypeError('Argument must be QModelIndex, column number or column code')
 
-	@_assertModelIndex
+	#@_assertModelIndex
 	def columnConfig(self, what):
 		if self.isGroupingRow:
 			return None

@@ -15,8 +15,13 @@ _LOGNAME = get_logname(__file__)
 
 class Row(DictMixin):
 	def __init__(self, data):
-		self.__dict__ = data
-		self._sourceData = data.copy() # this will be changed, dont use it
+		try:
+			self.__dict__ = data
+			self._sourceData = data.copy() # this will be changed, dont use it
+		except TypeError:
+			self.__dict__ = data.__dict__ # if Entity - eg UserEntity
+			self._sourceData = data.__dict__.copy()
+
 		self._lazyColumns = {}
 		self.LAZY = []
 
@@ -29,6 +34,9 @@ class Row(DictMixin):
 
 	def __len__(self):
 		return len(self.__dict__)
+
+	def __repr__(self):
+		return object.__repr__(self)
 
 	def get(self, key, default=-666):
 		if key in ('',' '):
@@ -413,12 +421,12 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-		SPEEDY_GONZALES = (qshotConfig.LAZY_CELLS
-		                   and self._dataLength > qshotConfig.LAZY_CELLS_minimum)
+		SPEEDY_GONZALES = (qshotConfig.FASTGRID
+		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
 
 		row = rowdata.copy()
-		if SPEEDY_GONZALES:
-			row = Row(row)
+		#if SPEEDY_GONZALES:
+		row = Row(row)
 		TIMING['rowdata.copy'] += time.time()-tm
 
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
@@ -451,10 +459,16 @@ class DisplayData(QtCore.QObject):
 			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
 			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
 
-		for v in rowdata.values():
-			if isinstance(v, Cell):
-				# no idea about this
-				raise Exception('original source data has been modified')
+		if isinstance(rowdata, dict):
+			for v in rowdata.values():
+				if isinstance(v, Cell):
+					# no idea about this
+					raise Exception('original source data has been modified')
+		else:
+			for v in rowdata.__dict__.values():
+				if isinstance(v, Cell):
+					# no idea about this
+					raise Exception('original source data has been modified')
 ##		for r in row.values():
 ##			if isinstance(r, dict):
 ##				# no idea about this
