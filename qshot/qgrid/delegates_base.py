@@ -490,7 +490,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		TODO: Callables, rules
 		'''
-		cell = cell or self.getData(index, True)
 		if TIMING:
 			tm = time.time()
 

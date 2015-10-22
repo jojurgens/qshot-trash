@@ -404,9 +404,12 @@ if 1:
 		if not index.isValid():
 			return None, None, None,None,None
 		item = index.internalPointer()
-		cell = item.getRowCell('thumbnail', eager=True)##_rowSourceData['thumbnail']
-		#if not cell: # maybe lazy
-		#	return item, None, None, None
+		if QCONFIG.FASTGRID:
+			cell = item.getRowCell('thumbnail', eager=True)##_rowSourceData['thumbnail']
+			#if not cell: # maybe lazy
+			#	return item, None, None, None
+		else:
+			cell = item.getCell('thumbnail')##_rowSourceData['thumbnail']
 		rowSourceData = cell._rowSourceData
 
 		if cell.value == 'deferred':
@@ -818,18 +821,20 @@ if 1:
 		textPoint = QtCore.QPoint(rect.x() + borderX1,
 		                          imageHeight + 2)
 		item = index.internalPointer()
-		text = item.getRowCellValue('code')
-##		# RULLETRAPPEN HACK
-##		if 'entity_type' in item._sourceData_:
-##			if item._sourceData_['entity_type'] == 'Version':
-##				text = item.getValue('code')
-##			else:
-##				text = (item.get('name') or item.get('code'))['value']
-##		elif 'imseq_name' in item._sourceData_:
-##			# moviedrop hack
-##			text = item.getValue('code')
-##		else:
-##			text = 'bug #3831'
+		if QCONFIG.FASTGRID:
+			text = item.getRowCellValue('code')
+		else:
+			# RULLETRAPPEN HACK
+			if 'entity_type' in item._sourceData_:
+				if item._sourceData_['entity_type'] == 'Version':
+					text = item.getValue('code')
+				else:
+					text = (item.get('name') or item.get('code'))['value']
+			elif 'imseq_name' in item._sourceData_:
+				# moviedrop hack
+				text = item.getValue('code')
+			else:
+				text = 'bug #3831'
 
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,

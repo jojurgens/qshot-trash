@@ -13,7 +13,7 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.qgrid.model_sort as model_sort
 
-if qsconfig.LAZY_CELLS:
+if qsconfig.FASTGRID:
 	import qshot.qgrid.data
 
 DEFAULT_COLNUM = 1
@@ -353,7 +353,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		dark = self.dark
 
 
-
 		#-----------------------------------------------------------------------
 		# avoid thousands of calls to self.getItem
 ##		item = self.getItem(index) # qt
@@ -367,7 +366,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		data = item.data(colNum)
 		# fastgrid
-		if qsconfig.LAZY_CELLS and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
+		if qsconfig.FASTGRID and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
 			data = item.replacePlaceHolderCell(index.row(), index.column())
 
 ##				row = self.DATA.rows[index.row()]

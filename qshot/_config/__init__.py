@@ -33,10 +33,10 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 
 # debug KeyValue when setting data
 
-# Lazy load settings
-LAZY_CELLS = True
-LAZY_CELLS_minimum = 0
-LAZY_LOAD_VERSIONS = 0
+# FastGrid - Lazy load settings
+FASTGRID = True
+FASTGRID_minimum = 0
+LAZY_LOAD_VERSIONS = 100
 
 PRINT_SETTING_DATA = False
 TASK_LIMIT_BANG = False
