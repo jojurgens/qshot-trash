@@ -1,6 +1,7 @@
 import time
 import datetime as dt
 import qshot
+from qshot import NULL
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
@@ -21,97 +22,38 @@ __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
 
-
-def _check_records(records):
-	if not records:
-		return {}
-	elif isinstance(user_records, (list, tuple)):
-		return dict((x.id, x) for x in records)
-	elif isinstance(records, dict):
-		return records
-	else:
-		raise TypeError("'records' must be dict or list")
-"""
-def find_shots_by_task(entity_type, shot_query, task_filters):
-	#_LOG.debug(h.unicode_hack(task_filters))
-
-	# if just one comdition, shouldnt need to do this as loop,
-	# but hafta deal w user conditions. handle later
-	# if len(task_filters['conditions'])==1:
-	#ffilters = ff.do_condition(m.Task, task_filters)
-	#task_query = m.Task.query().filter(ffilters)
-	#shot_query = shot_query.join(task_query.subquery())
-	#else:
-	table = m.TABLES[entity_type]
-
-	from sqlalchemy.orm import aliased
-	for group_of_clauses in task_filters['conditions']:
-		user_clause = None
-		group_of_clauses_except_user = {'operator': group_of_clauses['operator'],
-	                                    'conditions': []}
-		for clause in group_of_clauses['conditions']:
-			if clause[0] == 'task_assignees':
-				user_clause = clause
-			else:
-				group_of_clauses_except_user['conditions'].append(clause)
-		alias = aliased(m.Task)
-		ffilters = ff.do_condition(alias, group_of_clauses_except_user)
-		shot_query = shot_query.join(alias, table.tasks).filter(ffilters) # what if we want left outer and stuff like that
-
-		if user_clause:
-			if isinstance(user_clause[2][0]['id'], str):
-				# solan breakdown hack 986598
-				shot_query = shot_query.filter(alias.usernames==user_clause[2][0]['id'])
-			else:
-				user_alias = aliased(m.User)
-				user_id = user_clause[2][0]['id']
-				shot_query = shot_query.join(user_alias, alias.users)\
-				                                 .filter(user_alias.id==user_id)
-	return shot_query
-"""
-
-def create(entity,
-           step =  '',
-           status = -1,
-           artist = -1,
-           code = -1,
+def create(entity, step,
+           status     = NULL,
+           artist     = NULL,
+           code       = NULL,
+           bid_days   = NULL,
+           duration   = NULL,
+           progress   = NULL,
+           worked     = NULL,
+           start_date = NULL,
+           due_date   = NULL,
            commit =  True,
            **kwargs):
 	if not isinstance(entity, (m.DeclarativeBase, dict)):
-		raise TypeError('yeah, i know. improve this')
+		raise TypeError("'entity' must be dict, Entity or SqlAlchemy instance")
 	entity = base.resolve_entity(entity['entity_type'], entity)
-##	elif len(args)==2:
-##		assert isinstance(args[0], (basestring))
-##		assert isinstance(args[0], (basestring, int, long, dict, m.DeclarativeBase))
-##		entity = base.resolve_entity(*args)
-##	else:
-##		raise ArithmeticError('Must pass entity_type and identifier, or entity')
 
-	#for k,v in (('step',step), (status,'status')):
 	if not step:
-		raise base.IntegrityError('Task.step may not be NULL')
-
+		raise qshot.ArgumentError('Task.step may not be NULL')
 	if entity.entity_type not in ('Asset', 'Shot'):
-		raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
+		raise qshot.ArgumentError('Tasks can only be linked to shots or assets (for now)')
+	for x,y in [('status',status), ('artist',artist),('code',code)]:
+		if y in (-1,'',None):
+			raise qshot.ArgumentError('%s=%s' % (x,y))
 
-	#status = status or 'wtg'
-	#artist = artist or []
-
-	if not isinstance(entity, m.DeclarativeBase): # msut improve
-		raise TypeError("'entity' must be an SqlAlchemy instance")
-
-	if code in ('',None):
-		code
-	if code in (-1,'',None):
+	if code is NULL:
 		code = entity.code+'_'+step.lower()
 
-		task = Task(code = code,
-		            project = entity.project,
-		            step = step) # may
-	#            status = status,
-	#            artist = artist)
-	#if not artist:
-	#	task.usernames = '' # hack
+	task = Task(code = code,
+                project = entity.project,
+                step = step)
+	update(task, artist=artist, status=status, commit=commit, **kwargs)
+
 	#setattr(task, entity.entity_type.lower(), )
 	task[entity.entity_type.lower()] = entity
 ##	if entity.entity_type=='Asset':
@@ -120,27 +62,33 @@ def create(entity,
 ##		task.shot = entity
 
 	task.add_to_session()
-	if artist not in (None,-1) or status not in (None,-1) or kwargs:
-		update(task, artist=artist, status=status, commit=commit, **kwargs)
-	elif commit:
+	update(task, status, artist, code, bid_days, duration, progress,
+           worked, start_date, due_date, commit=False)
+	if commit:
 		task.commit()
 	return task
 
 
 def update(tasks,
-           artist = -1,
-           status = -1,
-           bid_days = -1,
-           duration = -1,
-           duration_str = -1,
-           progress = -1,
-           worked = -1,
-           start_date = -1,
-           due_date = -1,
+           # careful with argument order here:
+           status     = NULL,
+           artist     = NULL,
+           code       = NULL,
+           bid_days   = NULL,
+           duration   = NULL,
+           progress   = NULL,
+           worked     = NULL,
+           start_date = NULL,
+           due_date   = NULL,
+
+           duration_str = NULL,
            user_records = None,
            commit = True,
            **values):
 	'''Helper function for updating multiple tasks with the same values at once.'''
+	if duration_str is not NULL:
+		raise qshot.ArgumentError('Deprecated argument: duration_str')
+
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
@@ -154,23 +102,23 @@ def update(tasks,
 
 	updated = []
 	for task in tasks:
-		if artist != -1:
-			if artist not in (None,[]):
-				artist_record = base.resolve('User', artist)
-				if task.users == [artist_record]:
-					task
-				task.users = [artist_record] # fires off a lot of queries!
-				task.usernames = artist_record.shortname
-			else:
-				task.users = []
-				task.usernames = ''
+		# resolve and set user
+		if artist is not NULL:
+			artist_record = base.resolve('User', artist)
+			if task.users == [artist_record]:
+				task
+			task.users = [artist_record] # fires off a lot of queries!
+			task.usernames = artist_record.shortname
+		else:
+			task.users = []
+			task.usernames = ''
 ##			__debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
 			updated.append(task)
 
 		def set_value(task, key, value):
-			if value != -1:
+			if value is not NULL:
 				if not hasattr(task, key):
 					raise AttributeError("Table 'Task' has no column '%s'"%key)
 				__debug(u'%s.%s = %s' % (task, key, value))
@@ -178,7 +126,8 @@ def update(tasks,
 					setattr(task, key, value)
 					updated.append(task)
 
-		if not isinstance(status, basestring) and status not in (None,-1):
+		if status and not isinstance(status, basestring):
+			# status can be passed as string, dict or Entity
 			status = status['code']
 
 		values.update({'status': status, 'duration': duration, 'bid_days': bid_days,
@@ -333,6 +282,20 @@ def create_if(entity, step, **kwargs):
 ##	elif not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
 ##		raise ArithmeticError('More than one entity type')
 
+def __get_tasks_by_status(project, 
+                       link_type = '', 
+                       statuses = None, 
+                       not_started = False, 
+                       in_progress = False,
+                       playable = False,
+                       final = False):
+	if statuses and any([not_started, in_progress, final]):
+		raise qshot.ArgumentError('dhasdcjhadchad')
+	if not statuses and not any([not_started, in_progress, final]):
+		raise qshot.ArgumentError('we;idufhw309')
+
+	statuses = statuses or []
+	
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,
                        thumbnail=False, print_timing=False, scoped_session=False):
@@ -426,6 +389,55 @@ def get_user_task_count_by_step(entity_type, projectname,
 	                    % (entity_type, round(time.time()-tm, 4)))
 	if print_timing: print TIMING_QUERY[-1]
 	return users
+
+
+##def _check_records(records):
+##	if not records:
+##		return {}
+##	elif isinstance(user_records, (list, tuple)):
+##		return dict((x.id, x) for x in records)
+##	elif isinstance(records, dict):
+##		return records
+##	else:
+##		raise TypeError("'records' must be dict or list")
+"""
+def find_shots_by_task(entity_type, shot_query, task_filters):
+	#_LOG.debug(h.unicode_hack(task_filters))
+
+	# if just one comdition, shouldnt need to do this as loop,
+	# but hafta deal w user conditions. handle later
+	# if len(task_filters['conditions'])==1:
+	#ffilters = ff.do_condition(m.Task, task_filters)
+	#task_query = m.Task.query().filter(ffilters)
+	#shot_query = shot_query.join(task_query.subquery())
+	#else:
+	table = m.TABLES[entity_type]
+
+	from sqlalchemy.orm import aliased
+	for group_of_clauses in task_filters['conditions']:
+		user_clause = None
+		group_of_clauses_except_user = {'operator': group_of_clauses['operator'],
+	                                    'conditions': []}
+		for clause in group_of_clauses['conditions']:
+			if clause[0] == 'task_assignees':
+				user_clause = clause
+			else:
+				group_of_clauses_except_user['conditions'].append(clause)
+		alias = aliased(m.Task)
+		ffilters = ff.do_condition(alias, group_of_clauses_except_user)
+		shot_query = shot_query.join(alias, table.tasks).filter(ffilters) # what if we want left outer and stuff like that
+
+		if user_clause:
+			if isinstance(user_clause[2][0]['id'], str):
+				# solan breakdown hack 986598
+				shot_query = shot_query.filter(alias.usernames==user_clause[2][0]['id'])
+			else:
+				user_alias = aliased(m.User)
+				user_id = user_clause[2][0]['id']
+				shot_query = shot_query.join(user_alias, alias.users)\
+				                                 .filter(user_alias.id==user_id)
+	return shot_query
+"""
 
 
 
@@ -545,7 +557,7 @@ def get_user_task_count_by_step(entity_type, projectname,
 ##			task.users = []
 ##			task.usernames = ''
 ##			updated.append(task)
-##		elif artist != -1:
+##		elif artist is not NULL:
 ##			if artist:
 ##				artist_record = User.find_one(User.id==artist)
 ##				users_value = [artist_record]
@@ -561,7 +573,7 @@ def get_user_task_count_by_step(entity_type, projectname,
 ##			task.usernames = usernames_value
 ##			updated.append(task)
 ##
-##		if status != -1:# and status != task.status:
+##		if status is not NULL:# and status != task.status:
 ##			__debug(u'%s.status = %s' % (task, status))
 ##			task.status = status
 ##			updated.append(task)
