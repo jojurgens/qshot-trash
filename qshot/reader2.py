@@ -34,6 +34,7 @@ WHERE Shot.retired = 0
 
 """
 import time
+import datetime as dt
 import qshot
 import qshot.config as CONFIG
 import qshot.api.query as api_query
@@ -212,9 +213,16 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	return seqs
 
 
-def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
-                        columns=None, AND_THEN_SOME_MORE_COLUMNS=None, caller=''):
+def _fetch_linked_tasks(entity_type, 
+                    entity_list, 
+                    inject=False, 
+                    steps=None,
+                    columns=None, 
+                    AND_THEN_SOME_MORE_COLUMNS=None, 
+                    caller='',
+                    _return_locals = False):
 	# used by EntityGrid._load_progressively()
+	tm = time.time()
 	if not entity_list:
 		return {}
 	if not caller:# != '_TaskMixin.fetch_tasks':
@@ -238,11 +246,15 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 
 	link_id_column = '%s_id' % entity_type.lower()
 
-	if not columns:
+	if columns=='all':
+		columns = None
+		if AND_THEN_SOME_MORE_COLUMNS:
+			raise qshot.ArgumentError("columns=='all'/AND_THEN_SOME_MORE_COLUMNS")
+	elif not columns:
 		columns = ('id, code, step, status, usernames, %s, remaining, '
 		           '_note_count, bid_days, projectname ') % link_id_column
-	if AND_THEN_SOME_MORE_COLUMNS:
-		columns += ', '+AND_THEN_SOME_MORE_COLUMNS
+		if AND_THEN_SOME_MORE_COLUMNS:
+			columns += ', '+AND_THEN_SOME_MORE_COLUMNS
 	steps = steps or ''
 	if steps:
 		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
@@ -289,6 +301,17 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 		if inject:
 			e['tasks'] = tasks_by_id.get(e['id'], [])
 
+	result = {'data':     tasks, 
+	          'columns':  columns,
+	          'querystr': query,
+	          'timing':   time.time()-tm,
+	          'date':     dt.datetime.now(),
+	          'count':    len(tasks),
+	          'hello':    '093kspuja'    
+
+		}
+	if _return_locals:
+		return result
 	return tasks
 
 def _fetch_more_taskdata(task_id):

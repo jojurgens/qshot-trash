@@ -30,8 +30,9 @@ class _TaskMixin(object):
 			entities = [self]
 		tasks_by_shot =\
 		    read._fetch_linked_tasks(self.entity_type, entities, inject=False,
-		                             caller='_TaskMixin.fetch_tasks',
-		                             AND_THEN_SOME_MORE_COLUMNS=AND_THEN_SOME_MORE_COLUMNS)
+		                             caller = '_TaskMixin.fetch_tasks',
+		                             AND_THEN_SOME_MORE_COLUMNS = AND_THEN_SOME_MORE_COLUMNS,
+		                             _return_locals = True)
 		TM = time.time()
 		tasks = []
 		for fiskefett in tasks_by_shot.values():
