@@ -142,7 +142,14 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 				self.value = None
 				return
 		self.value = task
-		if not task:
+		if CONFIG.FASTGRID:
+			if 	task:
+				self.__dict__['value_display'] = task['code']
+			else:
+				self.__dict__['value_display'] = 'no shitfuck'
+
+				return
+		elif not task:
 			return
 
 		if task['projectname'] == 'solan2' and task['status'] == 'wtg':

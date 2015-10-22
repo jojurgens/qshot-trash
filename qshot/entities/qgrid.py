@@ -93,7 +93,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##	item = index.internalPointer()
 ##	data = item.itemData[index.column()]
 ##
-##	if qsconfig.LAZY_CELLS \
+##	if qsconfig.FASTGRID \
 ##	   and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
 ##		data = item.replacePlaceHolderCell(index.row(), index.column())
 ##	value = data['value']

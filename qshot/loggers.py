@@ -48,7 +48,7 @@ TIMING = {
     },
     'qgrid.data': {
         'rowdata.copy': 0,
-        'init Cell': 0,
+        'init Cell': 0, # 3.0
         'initial init Cell': 0,
         'delayed init Cell': 0,
         'initial cellCount': 0,
