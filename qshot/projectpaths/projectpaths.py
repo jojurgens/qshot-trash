@@ -23,14 +23,17 @@ class CompFile(Path):
 	pass
 
 
-class ProjectPaths(sdict):
+class ProjectPaths(object):
 	if LOGGING:
 		__debug = loggers.register_logger('qshot.projectpaths.ProjectPaths').debug
 
+	_cached_projectdirs = {}
+
 	def __init__(self,
-	             projectname='',
+	             project = '',
 	             seqname = '',
 	             shotname = '',
+
 	             assetname = '',
 	             step = '', #todo: move step argument up
 	             version = '',
@@ -50,54 +53,47 @@ class ProjectPaths(sdict):
 	             # template args - need to clean this up:
 	             shotdir = '',
 	             **kwargs):
+		if not project:
+			project = kwargs.get('projectname','')
 		#self.__debug('')
 		# Such a goddamn hack
-		if not projectdir:
-			projectdirs = {
-			    'knutsen': 'N:/knutsen',
-			    'kongsberg_ics': 'P:/kongsberg_ics'
-			}
-			projectdir = projectdirs.get(projectname)
+		if assetname or asset_type or asset_category or classes or cut_in or template:
+			if 'qshot-dev' in __file__:
+				raise Exception('fuck a duck')
+
+		if projectdir:
+			self.projectdir = projectdir
+		else:
+			try:
+				self.projectdir = project['path_root']
+			except TypeError:
+				if project in self._cached_projectdirs:
+					self.projectdir = self._cached_projectdirs[project]
+				else:
+					from qshot.api.db import execute
+					query = ("SELECT path_root FROM Project WHERE code='%s'" % project)
+					self.projectdir = execute(query)[0]['path_root']
+					self._cached_projectdirs[project] = self.projectdir
+
 		self._time_get = 0
-		if not projectname:
-			#raise ValueError('projectname missing')
-			# TODO: FIX THIS Shotgun shot entities no projectname
-			projectname = 'solan'
 
-##		if template:
-####			raise Exception('you sure about this?')
-####			if not isinstance(template, (tpl.Template, dict, odict)):
-####				raise TypeError("'template' must be instance of dict, odict or projectpaths_template.Template")
-####			if isinstance(template, (dict, odict)):
-####				self.template = self.template_class(template)
-####			else:
-##			self.template = template
-##		else
-
-
-		self.projectname =  projectname
+		self.projectname =  (project if isinstance(project, basestring)
+		                     else project['code'])
 		self.seqname =  seqname
 		self.shotname = shotname
-		self.assetname = assetname
 		self.step = step
-		self.version = version
-		self.size = size
-		self.asset_type = ''
-		self.asset_category = ''
+		if 'qshot-dev' not in __file__:
+			self.assetname = assetname
+			self.size = size
+			self.asset_type = ''
+			self.asset_category = ''
+			self.project_type = project_type or ''
+			self.version = version
+			self.local = False
 
-
-		self.project_type = project_type or ''
-		self.local = False
-
-		template_module = self._get_template_class(projectname)
+		template_module = self._get_template_class(self.projectname)
 		self.template = template_module.Template(shotdir=shotdir)
 
-		if not projectdir:
-			if projectname == 'solan2':
-				# symlink hack
-				projectdir = Path('c:/qvisten/solan2')
-			else:
-				projectdir = template_module.get_projectdir(self.projectname, '', unc=unc)
 		self._projectdir = projectdir
 		self.paths = self.template.paths
 
@@ -159,21 +155,21 @@ class ProjectPaths(sdict):
 		return self.__class__(**self.initial_args)
 
 
-	def get_projectdir(self, local=None):
-		local = (local is not None) and local or self.local
-		return PROJECTPATHS.get(self.projectname, 'PROJECTNAME_MISSING/')
-
-
-	def __getattr__(self, key):
-		if hasattr(self.paths, key):
-			return getattr(self.paths, key)
-		raise AttributeError(key)
-
-
-	def get_projectdir(self):
-		if self.projectname:
-			return PROJECTPATHS.get(self.projectname, 'PROJECTDIR_MISSING')
-		return 'PROJECTDIR_MISSING'
+##	def get_projectdir(self, local=None):
+##		local = (local is not None) and local or self.local
+##		return PROJECTPATHS.get(self.projectname, 'PROJECTNAME_MISSING/')
+##
+##
+##	def __getattr__(self, key):
+##		if hasattr(self.paths, key):
+##			return getattr(self.paths, key)
+##		raise AttributeError(key)
+##
+##
+##	def get_projectdir(self):
+##		if self.projectname:
+##			return PROJECTPATHS.get(self.projectname, 'PROJECTDIR_MISSING')
+##		return 'PROJECTDIR_MISSING'
 
 
 	def get(self, what, seqname='', shotname='', assetname='', step='',
@@ -204,10 +200,9 @@ class ProjectPaths(sdict):
 	GET = get
 
 
-	def get_dailies(self, today=False, day=None, projectname=''):
+	def get_dailies(self, today=False, day=None):
 		from datetime import datetime
-		projectname = projectname or self.projectname
-		dailies_dir = self.get('dailies', projectname=projectname)
+		dailies_dir = self.get('dailies')
 
 		if today:
 			return dailies_dir + '/' + datetime.now().strftime('%Y-%m-%d')
@@ -245,7 +240,7 @@ class ProjectPaths(sdict):
 
 		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
 			if args[k] in ('',None):
-				args[k] = getattr(self, k)
+				args[k] = getattr(self, k, None)
 		del(seqname, shotname, assetname, step, version, local)
 
 		if args['seqname'] in ('',None) and args['shotname'] not in ('',None):
@@ -270,12 +265,18 @@ class ProjectPaths(sdict):
 			if errors:
 				raise ValueError('Missing required data: '+', '.join(errors))
 
-			path = template_path.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
-				                .replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
-				                .replace('ASSET',   replace_strings['assetname'] or 'ASSET')\
-				                .replace('STEP',    replace_strings['step']      or 'STEP')\
-				                .replace('VERSION', replace_strings['version']   or 'VERSION')\
-				                .replace('SIZE',    replace_strings['size']      or 'SIZE')
+
+			if 'qshot-dev' in __file__:
+				path = template_path.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
+				                    .replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
+				                    .replace('STEP',    replace_strings['step']      or 'STEP')
+			else:
+				path = template_path.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
+				                    .replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
+				                    .replace('ASSET',   replace_strings['assetname'] or 'ASSET')\
+				                    .replace('STEP',    replace_strings['step']      or 'STEP')\
+				                    .replace('VERSION', replace_strings['version']   or 'VERSION')\
+				                    .replace('SIZE',    replace_strings['size']      or 'SIZE')
 		else:
 			path = template_path
 
@@ -301,16 +302,21 @@ class ProjectPaths(sdict):
 	                        version='', size='', **discard):
 		'''Get stuff to insert in path string. If seqname, shotname arent't passed
 		to this method, use whatever was passed to __init__'''
-		values = sdict(
-		    #projectdir  = PROJECTPATHS.get(self.projectname, 'PROJECTDIR_MISSING'),
-		    assetname = assetname  or self.assetname,
-		    seqname   = seqname    or self.seqname,
-		    shotname  = shotname   or self.shotname,
-		    step      = step       or self.step,
-		    version   = version    or self.version,
-		    size      = size       or self.size,
-		    #local = (local is not None) and local or self.local)
-		)
+		if 'qshot-dev' in __file__:
+			values = sdict(
+				seqname   = seqname    or self.seqname,
+				shotname  = shotname   or self.shotname,
+				step      = step       or self.step
+			)
+		else:
+			values = sdict(
+				assetname = assetname  or self.assetname,
+				seqname   = seqname    or self.seqname,
+				shotname  = shotname   or self.shotname,
+				step      = step       or self.step,
+				version   = version    or self.version,
+				size      = size       or self.size,
+			)
 		return values
 
 
@@ -359,10 +365,9 @@ class ProjectPaths(sdict):
 		* Returns the sequence template if ``what`` is ``'comp_template_seq'``.
 		* If ``what`` isnt't passed, returns the sequence template if it exists;
 		  otherwise the project template.
-		'''
-		#if self.projectname!='pelle2':
-		#	raise ValueError('Only works with pelle2 for now')
 
+		Used by nuke.load_shot
+		'''
 		seqname = seqname or self.seqname
 
 		if 'project' in what or (not seqname and 'seq' not in what):
@@ -411,13 +416,13 @@ class ProjectPaths(sdict):
 		imseq, info = self._imseq_class.get_image_sequence(get_info=True, **args)
 		return imseq
 
-	@property
-	def image_sequence(self):
-		return self.get_image_sequence()
+##	@property
+##	def image_sequence(self):
+##		return self.get_image_sequence()
 
-	@property
-	def movie_shot(self):
-		return self.get('movie_shot')
+##	@property
+##	def movie_shot(self):
+##		return self.get('movie_shot')
 
 
 	def __contains__(self, key):
@@ -425,14 +430,96 @@ class ProjectPaths(sdict):
 			return True
 		else:
 			return key in self.paths
-
-
-
 ##		for k, p in paths.items():
 ##			if not k[-1].isdigit():
 ##				prinxt k.ljust(20), str(p.exists()).ljust(8), p
 		return paths
 
+	@property
+	def editorial(self):
+		return Editorial(self.projectname, self.projectdir, self.seqname,
+		                 self.shotname, self.step)
+	@property
+	def footage(self): return self.get('footage')
+	@property
+	def seqdir(self): return self.get('seqdir')
+	@property
+	def shot_root(self): return self.get('shot_root')
+	@property
+	def shotdir(self): return self.get('shotdir')
+	@property
+	def lightdir(self): return self.get('lightdir')
+	@property
+	def compdir(self): return self.get('compdir')
+##	@property
+##	def compfile(self): return self.get('compfile')
+	@property
+	def platedir(self): return self.get('platedir')
+	@property
+	def output_layout(self): return self.get('output_layout')
+	@property
+	def output_block(self): return self.get('output_block')
+	@property
+	def output_anim(self): return self.get('output_anim')
+	@property
+	def output_light(self): return self.get('output_light')
+	@property
+	def output_comp(self): return self.get('output_light')
+
+
+from socket import gethostname
+HOSTNAME = gethostname().lower()
+del(gethostname)
+
+class Editorial(Path):
+	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
+		if HOSTNAME =='knut':
+			return unicode.__new__(class_, u'E:/sync/odd_editorial')
+		elif HOSTNAME == 'virtuell01':
+			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
+		else:
+			return unicode.__new__(class_, projectdir + '/editorial')
+
+	def __init__(self, projectname, projectdir, seqname, shotname='', step='', *args):
+		self.root = projectdir + '/editorial'
+		self.projectname = projectname
+		self.projectdir = projectdir
+		self.seqname = seqname
+		self.shotname = shotname
+		self.step = step
+
+	def get_movie_shot(self, seqname='', shotname='', step='', filetype='mov'):
+		tpl = ('sequences/{seqname}/shots/{step}/{shotname}_{step}.{filetype}')
+
+		return Path(self, tpl.format(seqname = seqname or self.seqname,
+		                             shotname = shotname or self.shotname,
+		                             step = step or self.step,
+		                             filetype = filetype))
+	@property
+	def seqdir(self):
+		return Path(self, 'sequences', self.seqname)
+
+	@property
+	def shotdir(self):
+		return Path(self.seqdir, 'shots')
+
+	@property
+	def movie_shot(self):
+		return self.get_movie_shot(self.seqname, self.shotname, self.step)
+
+
+
 
 if __name__=='__main__':
-	prp = ProjectPaths
+	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
+	print ppaths.shotdir
+	print ppaths.get('shotdir')
+
+	editorial = ppaths.editorial
+	print editorial
+	print editorial.seqdir
+	print editorial.shotdir
+	print editorial.movie_shot
+	ppaths.keys()
+
+	prjp
