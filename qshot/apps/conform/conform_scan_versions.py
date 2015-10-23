@@ -15,14 +15,14 @@ from qshot.shotlist import *
 from qshot.sql.session import SESSION
 from qshot.sql.model import Shot, Version
 import qshot.projectpaths as projectpaths
-
+import qshot.projectpaths._deprecated
 
 S = Shot
 
 def find_versions_on_disk(shot, step='comp'):
 	'''Scans shot folders for new image sequeneces'''
 
-	prp = projectpaths.GetImageSequence(projectname='pelle2')
+	prp = qshot.projectpaths._deprecated.GetImageSequence(projectname='pelle2')
 
 	args = dict(
         seqname  = shot.seqname,
