@@ -44,7 +44,7 @@ plate_name          q004.0_s001.0_anim1_t1_X1.%04d.%s
 plate_root          G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate
 project_root        G:/hakkebakke
 projectname         hakkebakke
-root                \\MyComputer\qvisten\solan2\shooting
+dgn_parent                \\MyComputer\qvisten\solan2\shooting
 scene_dir           \\MyComputer\qvisten\solan2\shooting\q004-0_s001-0.dgn
 scene_name          q004-0_s001-0
 seq_dir             G:/hakkebakke/footage/q004.0
@@ -81,13 +81,13 @@ def get_drive(projectname):
 		return GRINI
 
 def get_db_audio(shot, x):
-	root = 'G:/hakkebakke/editorial/sequences/'
-	#AUDIO_SEQ  = root+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
+	dgn_parent = 'G:/hakkebakke/editorial/sequences/'
+	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
 	if not AUDIO_SEQ:
 		return ('','')
 	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
-	AUDIO_SHOT = root+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
+	AUDIO_SHOT = dgn_parent+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
 	audio_version = re.search( '_v[0-9][0-9][0-9]_', AUDIO_SEQ).group(0)
 	audio_version = int(audio_version[2:5])
 	return [AUDIO_SEQ % x,
@@ -184,7 +184,7 @@ def get_paths(projectname = '',
 	else:
 		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
-	# qvisten root dir
+	# qvisten dgn_parent dir
 	args['drive']          = get_drive(projectname)
 	args['project_root']   = '{drive}{projectname}'.format(**args)
 
@@ -212,18 +212,18 @@ def get_paths(projectname = '',
 ##	args['default_audio_shot'] = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
-	# dragon scenefolder root
+	# dragon scenefolder dgn_parent
 	if local_shoot and machine:
-		args['root'] = LOCAL_ROOT_UNC % (machine, projectname)
+		args['dgn_parent'] = LOCAL_ROOT_UNC % (machine, projectname)
 	elif local_shoot:
-		args['root'] = LOCALDIR % projectname
+		args['dgn_parent'] = LOCALDIR % projectname
 	elif TAKES_IN_SHOTDIR:
-		args['root']      = '{shot_dir}/take'.format(**args)
+		args['dgn_parent'] = '{shot_dir}/take'.format(**args)
 	else:
-		args['root']      = '{seq_dir}/takes'.format(**args)
+		args['dgn_parent'] = '{seq_dir}/takes'.format(**args)
 
 	# general dragon stuff
-	args['scene_dir']      = '{root}/{scene_name}.dgn'.format(**args)
+	args['scene_dir']      = '{dgn_parent}/{scene_name}.dgn'.format(**args)
 
 	if layer:
 		args['take_name']  = '{layer}-t{takenum:01d}'.format(**args)
@@ -286,7 +286,7 @@ def get_paths(projectname = '',
 ##		    'plate_root',
 ##		    'project_root',
 ##		    'projectname',
-##		    'root',
+##		    'dgn_parent',
 ##		    'scene_name',
 ##		    'seq_dir',
 ##		    'seqname',
@@ -358,7 +358,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	    xml          = Path(takedir, 'take.xml')
 	))
 	x['name'] = x['code'][14:].lower()
-	
+
 	if 'xsheet' in basedir:
 		x.update(dict(
 		    seqname  = basedir.name[7:13].replace('-','.'),
