@@ -21,7 +21,8 @@ LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
     .append_date(now=True, format='%Y-%m-%d')
 
 def create_missing_filmstrips(projectname):
-	versions = fancyfind('Version', projectname=projectname, step='denoise')
+	versions = fancyfind('Version', projectname=projectname)
+##	                     _thumbnail=None)#, step='denoise'
 ##	versions = Version.find(Version.projectname==projectname, 
 ##	                        Version.step=='denoise',
 ##	                        Version.code.like('q011.0%'))
@@ -39,18 +40,18 @@ def create_missing_filmstrips(projectname):
 			continue
 		thumb = v.thumbnail
 		if thumb:
-			filmstrip = thumb['filmstrip_path']
-			if filmstrip:
-				if '%' not in filmstrip:
-					filmstrip
+			if v.length > 1:
+				filmstrip = thumb['filmstrip_path']
+				if filmstrip:
+					if '%' not in filmstrip:
+						filmstrip
+					else:
+						filmstrip = Path(filmstrip % 320)
+					if not filmstrip.exists():
+						missing_filmstrips.append(v)
+						print v, filmstrip
 				else:
-					filmstrip = Path(filmstrip % 320)
-				if not filmstrip.exists():
 					missing_filmstrips.append(v)
-					print v, filmstrip
-			else:
-
-				missing_filmstrips.append(v)
 
 			thumb_path = thumb['thumbnail_path']
 			if thumb_path:
@@ -61,11 +62,10 @@ def create_missing_filmstrips(projectname):
 					#print v, thumb_path
 			elif v not in missing_thumbnails:
 				missing_thumbnails.append(v)
+		else:
+			missing_filmstrips.append(v)
+			missing_thumbnails.append(v)
 
-
-
-	#api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
-	#	                              refresh_thumbnail=False)
 	print 'DO %i thumbnails' % len(missing_filmstrips)
 	prent = ['%s - %s' % (v.newest, v.code) for v in missing_filmstrips]
 	print '\n'.join(sorted(prent))
@@ -75,6 +75,10 @@ def create_missing_filmstrips(projectname):
 		api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
 			                              refresh_thumbnail=False,
 			                              refresh_filmstrip=True)
+	if missing_thumbnails:
+		api_thumbnail.refresh_thumbnails2('Version', missing_thumbnails,
+			                              refresh_thumbnail=True,
+			                              refresh_filmstrip=False)
 # knutsen 55
 def main(projectname):
 	tm = time.time()
@@ -90,7 +94,7 @@ if __name__=='__main__':
 		if len(sys.argv)>1:
 			main(sys.argv[1])
 		else:
-			main('odd')
+			main('solan2')
 		#time.sleep(900)
 	print round(time.time()-tm, 3)
 
