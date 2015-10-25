@@ -4,6 +4,7 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 import qshot.projectpaths.projectpaths as prp
+import qshot.projectpaths._deprecated
 
 def output_name(prefix, name, ext=''):
 	for x in ('.','_','-'):
@@ -63,7 +64,7 @@ class OutputPaths(object):
 			if self.output_common:
 				self.output_parent = True
 
-		self.paths = prp.GetImageSequence(self.projectname)
+		self.paths = qshot.projectpaths._deprecated.GetImageSequence(self.projectname)
 
 		for s in self.shots:
 			s['image_sequence'] = Path(s.get('imseq_path', s.get('image_sequence')))

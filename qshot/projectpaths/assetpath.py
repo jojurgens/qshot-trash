@@ -13,6 +13,18 @@ except Exception as err:
 
 _TEST = False
 
+"""
+projectdir
+   asset_root
+       categorydir
+	            assetdir
+                      step
+					     dev
+							dev_master
+					     dev_publish
+					  asset_publish
+"""
+
 def projectdir(project=None, project_type='', client='', **swallow):
 	projectname, root_dir, project_type, client = \
 		_resolve_project_arguments(project, project_type, client)
@@ -240,7 +252,7 @@ class AssetPath(_AssetPathbase):
 			return getattr(self, step)
 		else:
 			raise ValueError("Unknown step: '%s'" % step)
-	get_step = get	
+	get_step = get
 
 
 	@property
@@ -470,12 +482,12 @@ def _resolve(project, asset):
 	connection = db.ConnectionWrapper()
 	if qshot.__version__.startswith('2'):
 		project = resolve('Project', project)
-		#print 'Fetch project', round(time.time()-tm, 3), project['code']		
+		#print 'Fetch project', round(time.time()-tm, 3), project['code']
 		asset =  resolve('Asset', asset, project=project)
 			#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
-	else:		
+	else:
 		project = resolve('Project', project, declarative=False, connection=connection)
-		#print 'Fetch project', round(time.time()-tm, 3), project['code']		
+		#print 'Fetch project', round(time.time()-tm, 3), project['code']
 		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
 			#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 
@@ -484,8 +496,8 @@ def _resolve(project, asset):
 
 	return project, asset
 
-""" 
-WWORKS: 
+"""
+WWORKS:
 {'asset_type': u'Char',
  'code': u'pelle',
  'master': u'pelle.mb',

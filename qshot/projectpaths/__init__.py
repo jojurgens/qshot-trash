@@ -1,1 +1,1 @@
-from projectpaths import ProjectPaths, GetImageSequence
+from projectpaths import ProjectPaths

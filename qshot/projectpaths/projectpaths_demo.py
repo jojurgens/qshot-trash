@@ -65,7 +65,7 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 
 		for group, items in self._groups.items():
 			box = self.add_group(Dialog, group, items)
-			acc = self.scrollArea.addItem(group, box,
+			acc = self.scrollArea.addItem(group, group.capitalize(), box,
 			                              collapsed=collapseState.get(group))
 			self._accordionItems[group] = acc
 			self._boxes[group] = box
@@ -224,6 +224,8 @@ if __name__ == "__main__":
 	app = QtGui.QApplication(sys.argv)
 	#ProjectPathsDemo.launch()
 	ui = ProjectPathsDemo()
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(ui)
 	ui.show()
 ##	Dialog = QtGui.QDialog()
 ##	ui = ProjectPathsDemo()

@@ -61,7 +61,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_version_actions()
 		self.setup_path_actions()
 		self.addSeparator()
-		
+
 		self.addActions_export()
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
@@ -315,7 +315,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.projectpaths = self._ProjectPaths(d['projectname'],
 		                                       d['seqname'], d['code'],
 		                                       shotdir=d['path_root'])
-		#self.imseqpaths = prp.GetImageSequence(d['projectname'], d['seqname'], d['code'])
 
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3

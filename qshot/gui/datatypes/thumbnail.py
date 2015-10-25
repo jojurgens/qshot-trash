@@ -33,17 +33,6 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		   and self._rowSourceData.get('entity_type') != 'Task':
 			del(self.value)
 
-		# this whole lazy loading is too much trouble right now
-##		if self.isLazy() and len(self.sourceData)>50 and viewType=='gridView':
-##			# lazy eval hack
-##			del(self.value)
-
-##	def isLazy(self):
-##		if
-##		lazy = super(FilmStripCell, self).isLazy()
-##		if CONF
-
-
 	def __getattr__(self, key):
 		if key=='value':
 			return self.set_data()
@@ -133,6 +122,14 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_sort = d['code']
 		return self.value_sort
+
+	
+	def __get_tooltip_no_dont_do_it(self):		
+		if 'version_latest' in self._rowSourceData.keys():	
+			import qshot.entities.version.summary as summary
+			#return summary.get_tooltip(self._rowSourceData['version_latest'])
+			v = self._rowSourceData['version_latest']
+			return '<b>%s</b><br>Age %s' % (v['code'], v['_html_summary_data']['age'])
 
 
 ThumbnailCell = FilmStripCell
