@@ -123,9 +123,9 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			self.value_sort = d['code']
 		return self.value_sort
 
-	
-	def __get_tooltip_no_dont_do_it(self):		
-		if 'version_latest' in self._rowSourceData.keys():	
+
+	def __get_tooltip_no_dont_do_it(self):
+		if 'version_latest' in self._rowSourceData.keys():
 			import qshot.entities.version.summary as summary
 			#return summary.get_tooltip(self._rowSourceData['version_latest'])
 			v = self._rowSourceData['version_latest']

@@ -86,16 +86,16 @@ class ViewContextMenu(QtGui.QMenu):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['first selected entity'] = (f.get('projectname'), f.get('code'), 
-			                                 f.get('id'), f.get('entity_type'))			
+			data['first selected entity'] = (f.get('projectname'), f.get('code'),
+			                                 f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
 			page = window.current_page()
 			data['page'] = page
 		except:
 			pass
-		return data	
+		return data
 	info = _debug_info
-			
+
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
@@ -152,13 +152,13 @@ class ViewContextMenu(QtGui.QMenu):
 		   and data['link_type']=='Asset':
 			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self)
-		
+
 		def versiontext():
-			if 'version_latest' in data.keys():	
+			if 'version_latest' in data.keys():
 				return 'Version: %s - (%s old)' \
 				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
 
-		if self.first.columnConfig['datatype'] == 'filmstrip':			
+		if self.first.columnConfig['datatype'] == 'filmstrip':
 			try:
 				self.addAction(versiontext())
 				self.addSeparator()
@@ -166,7 +166,7 @@ class ViewContextMenu(QtGui.QMenu):
 				pass
 			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
 			self.addSeparator()
-		elif 'ListView' in str(self.parent()):		
+		elif 'ListView' in str(self.parent()):
 			try:
 				self.addAction(versiontext())
 				self.addSeparator()

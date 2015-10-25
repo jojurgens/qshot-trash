@@ -13,6 +13,7 @@ import qshot
 from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
+import qshot.thumbnail.thumbnail_25 as thumbnail25
 #import qshot.cleanup as cleanup
 TM = time.time()
 DO_SCAN = True
@@ -30,15 +31,13 @@ def go_baby(projects, steps=None, shotnames=None,
 	found_versions = []
 	if do_scan:
 		for projectname in projects:
-			#project = resolve('Project', projectname)
 			for step in steps:
 				PRINT('\n\n'+('-'*80))
-				#if shotnames:
 				# dont use resolve; it fires separate queries for each entry
-				##shots = resolve('Shot', shotnames, project=project,
-				##                joinedload=['versions'])
+##				shots = resolve('Shot', shotnames, project=project,
+##				                joinedload=['versions'])
 				shotquery = m.Shot.query(joinedload=['versions','sequence'])\
-			        .filter(m.Shot.projectname==projectname)
+			                      .filter(m.Shot.projectname==projectname)
 				if shotnames:
 					shotquery = shotquery.filter(m.Shot.code.in_(shotnames))
 				shots = shotquery.all()
@@ -49,17 +48,18 @@ def go_baby(projects, steps=None, shotnames=None,
 				        scan.scan_shot(None, shot, step, metadata=metadata))
 
 	if do_thumbnails:
-		for project in projects:
 			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')
-			import qshot.config as CONFIG
-##			if CONFIG.THUMBNAILS_REFACTOR_2_5:
-			from qshot.thumbnail.thumbnail_25 import CREATE_THUMB_STRIP_25
 
 			if found_versions:
-				CREATE_THUMB_STRIP_25('Version', found_versions,
-				                      refresh = REFRESH_THUMBNAIL)
+				thumbnail25.CREATE_THUMB_STRIP_25('Version', found_versions,
+				                                  refresh = REFRESH_THUMBNAIL)
 
 	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
+
+
+
+# knutsen comp q005.0_s001.0
+# hakkebakke comp q005.0_s001.0
 
 
 if __name__=='__main__':

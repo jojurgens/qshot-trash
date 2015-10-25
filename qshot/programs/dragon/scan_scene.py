@@ -116,7 +116,7 @@ def scan_takedir(takedata,
 		if not files_fullres:
 			files_fullres = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	if TAKE.length_real and not files_fullres: 
+	if TAKE.length_real and not files_fullres:
 		# Probably local shooting folder offline - skip
 		return
 

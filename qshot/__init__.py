@@ -12,11 +12,8 @@ import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 
-##import uuid as _uuid
-##UUID = str(_uuid.uuid1())
 SESSION_ID = None
 ROLLBAR = False
-##ERROR_LOG = None # set by qshot/main.pyw
 COMMAND_HISTORY = []
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
@@ -72,8 +69,6 @@ def __SCRIPT_PATHS(): pass
 rootdir = opd(__file__).replace('\\','/')
 shitdir = opd(rootdir)
 testdir = shitdir + '/tests'
-#rootdir_qshot_releases = opd(opd(rootdir))
-#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
@@ -126,10 +121,8 @@ def attach_rollbar(swallow_stdout=True):
 	try:
 		environment = get_environment()
 		version = __detailed_version__
-		#if 'qshot-dev' in __file__:
-		#	version += ' dev'
 		version = '2.5_beta_2'
-		
+
 		if ROOT_EXTERNAL not in _sys.path:
 			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
@@ -141,10 +134,8 @@ def attach_rollbar(swallow_stdout=True):
 
 	def excepthook(exctype, value, traceback):
 		print '-'*100
-		print 'FAIL'#, repr(err)
+		print 'FAIL'
 		print exctype, value, traceback
-		#for x in traceback:
-		#	print x
 		print '-'*100
 		print rollbar.report_exc_info((exctype, value, traceback),
 		                              extra_data=environment)
@@ -282,14 +273,6 @@ def get_page_module(page_type, projectname, what):
 	page_type = page_type.lower()
 	if page_type=='mytasks':
 		page_type = 'task'
-##	project_override_dir = (qshot.rootdir + '/projects/%s/gui/pages/%s'\
-##	                        % (page_type, projectname))
-##	default_module_name = None
-
-##	if Path(project_override_dir, what + '.py').exists():
-##		modules = imp.find_module(what, [project_override_dir])
-##		override_module = imp.load_module(what, *modules)
-##		return override_module
 
 	module = None
 	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
@@ -314,6 +297,7 @@ def get_environment(sys_path=True):
 	import MySQLdb
 	import sqlalchemy
 	import database_config
+	from qshot.lib.helpers import time_ago
 
 	syspath= sorted([p for p in sys.path if 'python26' not in p.lower()
 	                  and p.lower() not in ('c:/','c:\\')])
@@ -326,10 +310,6 @@ def get_environment(sys_path=True):
 	version2 = __detailed_version__
 	if version2 and version2!=version1:
 		version2 += '\n'
-
-	#started = STARTED
-	#tdelta = _datetime.datetime.now() - STARTED
-	from qshot.lib.helpers import time_ago
 
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = __qscripts_version__,
@@ -358,7 +338,6 @@ def get_environment(sys_path=True):
 	            rollbar               = ROLLBAR,
 	            username              = USERNAME)
 
-	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
 	           'Released: {released}\n'
@@ -513,7 +492,6 @@ class LoggedInUser(object):
 
 
 class Command(object):
-	#command_run = QtCore.Signal(str, object)
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
@@ -521,10 +499,10 @@ class Command(object):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.parent = parent
 		if not lazy:
-			#self.before()
+##			self.before()
 			self.main()
-			#self.after()
-			#self.command_run.emit(self.__class__.__name__, self.__dict__)
+##			self.after()
+##			self.command_run.emit(self.__class__.__name__, self.__dict__)
 			if self._report:
 				self.report()
 
@@ -568,8 +546,6 @@ class Command(object):
 
 	def report(self, message='', level='info', **extra_data):
 		import sys,pprint
-		#if shitbang:
-		#	message += '\n' + pprint.pformat(shitbang)
 		message = message or self.__class__.__name__
 		if self._extra_report_data:
 			for k in self._extra_report_data:
