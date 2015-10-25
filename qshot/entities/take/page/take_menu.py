@@ -101,7 +101,7 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		shot_actions.solan_search_for_comp_versions(self)
-		
+
 	# moved in 3.0
 	def submit_denoise(self, *x):
 		takes = [slected.sourcedata for slected in self.selected]
@@ -153,7 +153,6 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 
 	def setup_folder_actions(self):
 		self.__debug('')
-		#paths = self.get_paths()
 
 		makeAction(self, 'Open Shot Folder',
 		           lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
@@ -161,8 +160,8 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 		           tooltip = 'Open the main shot folder on the server, if it exists.')
 
 		ac = makeAction(self, 'Open Take Folder',
-		           lambda: self.signal_command.emit('open_dir_signalBanana', {}),
-		           #single_selection_only = False,
+		                lambda: self.signal_command.emit('open_dir_signalBanana', {}),
+		                #single_selection_only = False,
 		                icon = qicons2.apps.dragon_framefolder_16,
 		                tooltip = """
 Open the DragonFrame dgn folder - from the
@@ -212,8 +211,7 @@ server if the take has been copied/moved there."""[1:])
 
 
 	def refresh_thumbnails(self, *x):
-		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
+		import qshot.sm.footage.scan_footage as scan
 		for t in self.selected:
 			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 			self.signal__reload_data.emit()
@@ -231,8 +229,7 @@ server if the take has been copied/moved there."""[1:])
 		projectname = self.selectedEntities()[0]['projectname']
 		for shotname in shotnames:
 			move.submit_move_job(projectname, shotname)
-		QtGui.QMessageBox.information(self, 'Move Takes', 
+		QtGui.QMessageBox.information(self, 'Move Takes',
 		                              'Submitted %i move job%s to Qube' \
 		                              % (len(shotnames), ['','s'][len(shotnames)>1]),
 							  QtGui.QMessageBox.Ok)
-
