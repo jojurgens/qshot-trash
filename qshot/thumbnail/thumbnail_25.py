@@ -102,6 +102,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 		tmm = time.time()
 
+		# cheap sm hacking (use Dragon's hq frames, and set rotate)
+		self.do_shit_diddle_diddle()
+
 		# GONNA REFACTOR FILENAME AND FOLDER
 		self.targetdir, self.path_thumbnail, self.path_filmstrip = \
 		    self._get_thumbnail_path()
@@ -117,6 +120,7 @@ class MakeThumbnailFilmstrip_25(object):
 			self._database_entry()
 			self.main()
 
+
 	def main(self):
 		ent = self.entity
 		if self.create_filmstrip and len(self.frames) > 1\
@@ -131,7 +135,8 @@ class MakeThumbnailFilmstrip_25(object):
 			# MAKE FILMSTRIP - MONTAGE COMMAND                                 #
 			# -----------------------------------------------------------------#
 			self.frames = self._do_create_filmstrip(self.frames, self.path,
-		                                  self.rotate, self.entry, self.path_filmstrip)
+			                                        self.rotate, self.entry,
+			                                        self.path_filmstrip)
 
 
 		if self.create_thumbnail and self.frames:
@@ -253,9 +258,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = _filmstrip_montage_25(self.entry, w, h,
-			                                         self.frames,
-			                                         self.path_filmstrip,
-			                                         rotate=self.rotate)
+			                                            self.frames,
+			                                            self.path_filmstrip,
+			                                            rotate=self.rotate)
 
 			if not Path(self.montage_result).exists():
 				time.sleep(1)
@@ -517,21 +522,24 @@ def CREATE_THUMB_STRIP_25(entity_type,
 	tm = time.time()
 	if not isinstance(entities, (list, tuple)):
 		entities = [entities]
-
+	result = []
 	for entity in entities:
 		if entity_type=='Version':
-			VersionThumbStrip('Version', entity,
-			                  refresh = refresh,
-			                  print_ = print_,
-			                  rotate = rotate)
+			thumb = VersionThumbStrip('Version', entity,
+			                          refresh = refresh,
+			                          print_ = print_,
+			                          rotate = rotate)
 		else:
-			MakeThumbnailFilmstrip_25(entity_type, entity,
-				                      refresh = refresh,
-				                      print_ = print_,
-				                      rotate = rotate)
+			thumb = MakeThumbnailFilmstrip_25(entity_type, entity,
+			                                  refresh = refresh,
+			                                  print_ = print_,
+			                                  rotate = rotate)
+		if thumb.create_thumbnail or thumb.create_filmstrip:
+			result.append(thumb)
 
 	#if print_:
 	print 'Thumbnails total time: %s sec' % round(time.time()-tm, 3)
+	return result
 
 
 def __x(): pass
