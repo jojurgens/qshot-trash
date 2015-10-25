@@ -60,6 +60,10 @@ SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 
+from qshot.lib.dicts import DictMixin
+import qshot.qgrid.config as qgrid_config
+import qshot.gui.scratch as scrath
+
 from qshot.gui.main_config import Config, _DEFAULT_PROJECTS
 
 from qshot.loggers import register_logger, get_logname
@@ -194,7 +198,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# Test of page specific urls. Not in Use
 		if not CONFIG.DEMO:
 			return
-		import qshot.gui.scratch as scrath
 		scrath.set_url(self, **kwargs)
 
 
@@ -213,7 +216,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
-		import qshot.gui.header as header
+		
+		import qshot.gui.header as header # avoid circular
 		self.gui = header.Header(self, self.no_chrome)
 		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.setupUi(self)
@@ -718,9 +722,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def setHalfBitch(self, corner):
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.setHalfBitch(self, corner)
+		scratch.setHalfBitch(self, corner)
 
 
 	def settingsWrite(self):
@@ -932,9 +934,12 @@ class QshotWindow(qtwindow.MainWindow):
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
 			if 'qshot-dev' in __file__:
-				self.setWindowTitle('Qshot %s - %s %ss' \
-					                % (qshot.__version_string__.replace('_', ' '),
-					                   projectname, self.current_page().page_type))
+				try:
+					self.setWindowTitle('Qshot %s - %s %ss' \
+						                % (qshot.__version_string__.replace('_', ' '),
+						                   projectname, self.current_page().page_type))
+				except:
+					pass # wtf UnboundLocalError
 			self.settingsWrite()
 
 		elif what == 'setFontSize':
@@ -947,9 +952,6 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
-
-from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
 
 
 _INSTANCE = None

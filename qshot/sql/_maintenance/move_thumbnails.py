@@ -172,7 +172,7 @@ def move_thumbnails(entity_type, projectname=''):
 
 if __name__=='__main__':
 	for x in ['odd','hakkebakke']:
-		#move_thumbnails('Asset', x)
-		#move_thumbnails('Version', x)
+		move_thumbnails('Asset', x)
+		move_thumbnails('Version', x)
 		move_thumbnails('Sequence', x)
-		#move_thumbnails('Assetfile', x)
+		move_thumbnails('Assetfile', x)
