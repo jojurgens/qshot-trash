@@ -98,8 +98,8 @@ def list_to_dict_with_lists(key, data):
 
 
 def get_projects_with_tasks(projectname='', precommit=True, 
-                        skip_projects =  SKIP_PROJECTS3,
-                        active_projects = False):
+                            skip_projects =  SKIP_PROJECTS3,
+                            active_projects = False):
 	projects_query = '''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
 	FROM Task
 	INNER JOIN Project ON Task.project_id = Project.id
@@ -131,7 +131,6 @@ def active_projects(projectname='', precommit=True,
 	return [p['id'] for p in projects]
 
 
-# 3.0
 @timing
 def cleanup_task_users(commit=True, events=False, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -139,14 +138,14 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 
 	# get project ids for active projects, or all
 	project_ids = get_projects_with_tasks(active_projects=active_projects)
+	USERS = m.User.find(precommit=False)
+	USERS = dict((usr.shortname.lower(), usr) for usr in USERS)
 
 	tasks = m.Task.find(m.Task.project_id.in_(project_ids),
 	                    precommit=False,
 	                    joinedload=['users'], 
 	                    order_by='projectname')
 	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
-	users = m.User.find(precommit=False)
-	users = dict((usr.shortname.lower(), usr) for usr in users)
 
 	changed = []
 	errors = []
@@ -161,13 +160,13 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 				if ',' in t.usernames or '/' in t.usernames:
 					t.users	= []
 				elif t.usernames:
-					if t.usernames.lower() not in users:							
+					if t.usernames.lower() not in USERS:							
 						print 'UNKNOWN username', t.projectname, t.usernames
 						errors.append(t)
 					else:
-						print 'MISMATCH', t.projectname, t.usernames, users.get(t.usernames.lower()).shortname, '- was', t.users
+						print 'MISMATCH', t.projectname, t.usernames, USERS.get(t.usernames.lower()).shortname, '- was', t.users
 						t
-						user_records = users.get(t.usernames.lower())
+						user_records = USERS.get(t.usernames.lower())
 						print ' SET: %s' % user_records						
 						if user_records:
 							t.users = [user_records]
@@ -181,10 +180,10 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 			if ',' not in t.usernames and '/' not in t.usernames:
 				if 'Day' in t.usernames:
 					continue
-				print 'ORPHAN', t, t.usernames, users.get(t.usernames).shortname, '- was', t.users
+				print 'ORPHAN', t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
 				t	
 
-			user_records = users.get(t.usernames.lower())
+			user_records = USERS.get(t.usernames.lower())
 			if user_records and t.users != [user_records]:
 				t.users = [user_records]
 				t.usernames = user_records.shortname
@@ -230,7 +229,7 @@ def cleanup_projectname(events=False, commit=True, active_projects=True):
 
 
 
-#@timing
+@timing
 def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, 
                         precommit=True, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -291,41 +290,41 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False,
 	qshot.sql.events.NO_EVENTS2 = False
 
 
-
 @timing
-def task_set_thumbnail_asset(projectname='', commit=True, events=False):
+def task_set_thumbnail_asset(projectname='', commit=True,
+                             events=False, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
-	projects_query, projects, project_ids = get_projects_with_tasks(projectname)
+	project_ids = get_projects_with_tasks(projectname, 
+	                                      active_projects=active_projects)
 
-	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
-		                  #m.Asset.code == 'fish_box',
-		                  joinedload=['tasks'],
-		                  precommit=False)
+	                      joinedload=['tasks'])
+		                  
+	changed = []
 	for ass in assets:
 		for t in ass.tasks:
 			if t._thumbnail != ass._thumbnail:
 				t._thumbnail = ass._thumbnail
-				try:
-					print t, ass, ass.thumbnail['thumbnail_path']
-				except:
-					print t.id
+				changed.append(t)
 
 	if commit:
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
-@timing
-def task_set_thumbnail_shot(projectname='', commit=True, events=False):
-	qshot.sql.events.NO_EVENTS2 = not events
-	projects_query, projects, project_ids = get_projects_with_tasks(projectname)
 
-	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+@timing
+def task_set_thumbnail_shot(projectname='', commit=True, events=False, 
+                            active_projects=True):
+	qshot.sql.events.NO_EVENTS2 = not events
+	project_ids = get_projects_with_tasks(projectname, 
+	                                      active_projects=active_projects)
+
+	#
 	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
 		                joinedload=['versions', 'tasks'],
 		                precommit=False)
-	#m.Shot.seqname.in_(['q003.0','q005.0']),
 
+	changed = []
 	for shot in shots:
 		if not shot.tasks:
 			continue
@@ -342,11 +341,11 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 			if step in version_by_step:
 				if task._thumbnail != version_by_step[step]._thumbnail:
 					task._thumbnail = version_by_step[step]._thumbnail
-					print 'Set version thumbnail on', task.__repr__()
+					changed.append(task)
 			elif shot._thumbnail:
 				if task._thumbnail != shot._thumbnail:
 					task._thumbnail = shot._thumbnail
-					print 'Set shot thumbnail on', task.__repr__()
+					changed.append(task)
 			else:
 				try:
 					print 'NO THUMBNAIL', task.__repr__()
@@ -358,20 +357,20 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 
-#@timing
-def note_set_thumbnail(notes=None, projectname='', commit=True, events=False):
+@timing
+def note_set_thumbnail(notes=None, projectname='', commit=True, 
+                       events=False, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 
-	#Note.attachment != None, Note.attachment != '',
 	if notes:
 		if not isinstance(notes, (list, tuple)):
 			notes = [notes]
 		notes = api.resolve('Note', notes, precommit=False)
 	else:
-		Note = m.Note
-		notes = Note.find(m.not_(Note.projectname.in_(SKIP_PROJECTS)),
-				          joinedload=['tasks','assets','shots'],
-				          precommit=False)
+		project_ids = get_projects_with_tasks(active_projects=active_projects)
+		notes = m.Note.find(m.Note.project_id.in_(project_ids),
+		                    joinedload=['tasks','assets','shots'],
+		                    precommit=False)
 	att = []
 	for n in notes:
 		n.set_thumbnail()
@@ -381,7 +380,7 @@ def note_set_thumbnail(notes=None, projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 @timing
-def cleanup_files(projectname, commit=True, events=False):
+def __cleanup_files(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 
 	assets = m.Asset.find(m.Asset.projectname==projectname,
@@ -449,20 +448,17 @@ def cleanup_files(projectname, commit=True, events=False):
 
 
 @timing
-def note_set_links(commit=True, events=False):
+def note_set_links(commit=True, events=False, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
-##	event_id = sqh.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
-##	                       as_dict=False)
-##	event_id = event_id.fetchone()[0]
 
 	import qshot.entities.note.note_edit_scratch as notescratch
 	tm = time.time()
-	active_projects = m.Project.find(m.not_(m.Project.status.in_(('done','fin'))))
-	notes = m.Note.find(
-		m.Note.type != 'bug',
-		m.Note.project_id.in_([p.id for p in active_projects]),
-		joinedload=['tasks','shots','assets'])
-	print 'GIGA QUERY', time.time()-tm
+	project_ids = get_projects_with_tasks(active_projects=active_projects)
+
+	notes = m.Note.find(m.Note.type != 'bug',
+	                    m.Note.project_id.in_(project_ids),
+	                    joinedload=['tasks','shots','assets'])
+	print 'note_set_links GIGA QUERY', time.time()-tm
 
 	# find notes that are missing links
 	no_entity,no_tasks,no_project = [], [], []
@@ -504,8 +500,6 @@ def note_set_links(commit=True, events=False):
 			except:
 				print 'Not linked to task',n.id
 
-
-
 	for n in no_project:
 		#prinxt n.subject, n.shots, n.assets, n.tasks
 		#	notescratch._link_note_to_task(n)
@@ -522,6 +516,7 @@ def note_set_links(commit=True, events=False):
 
 
 
+@timing
 def _link_note_to_task(linked_type, note): # move to api?
 	"""Used by note_set_links"""
 	if linked_type=='Task':
@@ -634,73 +629,84 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 	_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
+##@timing
+##def __solan_puppet_count():
+##	print 'solan_puppet_count'
+##	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired=0')
+##	all_shots = [x['id'] for x in all_shots]
+##	puppet_count = sqh.execute(
+##		"""SELECT Shot.id AS shot_id, COUNT(Asset_1.id) AS puppet_count
+##	       FROM Shot
+##	       LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+##	                        JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
+##	       WHERE Shot.project_id = 409
+##	         AND Shot.retired = 0
+##	         AND Asset_1.retired = 0
+##	         AND Asset_1.type = 'char'
+##	       GROUP BY Shot.id""")
+##	shots_w_puppets = {}
+##	for i, pupp in enumerate(puppet_count):
+##		#print ('%i of %i: Shot %i > %i'%((i+1), len(puppet_count),
+##		#                                 pupp['shot_id'],pupp['puppet_count']))
+##		shots_w_puppets[pupp['shot_id']] = \
+##			('UPDATE Shot SET sm_puppet_count={puppet_count} '
+##			 'WHERE id={shot_id}').format(**pupp)
+##
+##	no_pupp_for_you = []
+##	for shot_id in all_shots:
+##		if shot_id not in shots_w_puppets:
+##			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
+##						           'WHERE id=%i' % shot_id)
+##
+##	print sqh.execute(';\n'.join(shots_w_puppets.values()))
+##	print sqh.execute(';\n'.join(no_pupp_for_you))
+##	print 'done puppy'
+
 @timing
-def solan_puppet_count():
-	print 'solan_puppet_count'
-	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired=0')
-	all_shots = [x['id'] for x in all_shots]
-	puppet_count = sqh.execute(
-		"""SELECT Shot.id AS shot_id, COUNT(Asset_1.id) AS puppet_count
-	       FROM Shot
-	       LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-	                        JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
-	       WHERE Shot.project_id = 409
-	         AND Shot.retired = 0
-	         AND Asset_1.retired = 0
-	         AND Asset_1.type = 'char'
-	       GROUP BY Shot.id""")
-	shots_w_puppets = {}
-	for i, pupp in enumerate(puppet_count):
-		#print ('%i of %i: Shot %i > %i'%((i+1), len(puppet_count),
-		#                                 pupp['shot_id'],pupp['puppet_count']))
-		shots_w_puppets[pupp['shot_id']] = \
-			('UPDATE Shot SET sm_puppet_count={puppet_count} '
-			 'WHERE id={shot_id}').format(**pupp)
-
-	no_pupp_for_you = []
-	for shot_id in all_shots:
-		if shot_id not in shots_w_puppets:
-			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
-						           'WHERE id=%i' % shot_id)
-
-	print sqh.execute(';\n'.join(shots_w_puppets.values()))
-	print sqh.execute(';\n'.join(no_pupp_for_you))
-	print 'done puppy'
-
-def set_solan_animator_dop():
+def sm_set_animator_dop():
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
+##	USERS = m.User.find(precommit=False)
+##	USERS = dict((usr.shortname.lower(), usr) for usr in USERS)
+
 	import qshot.api.find as api_find
-	LINKED = {'Task': {'conditions': [{'conditions': [
-		['status', 'is', ['apr', 'ip', 'fin', 'hld', 'rdy']],
-		['step', 'is', 'shoot'],
-		['projectname', 'is', u'solan2'],
-		['link_type', 'is', 'Shot']],
-		                               'operator': 'and'}],
-		               'operator': 'all'}}
+	LINKED = {'Task': {'conditions': [
+	                         {'conditions': [
+	                             ['status', 'is', ['apr', 'ip', 'fin', 'hld', 'rdy']],
+	                             ['step', 'is', 'shoot'],
+	                             ['projectname', 'is', u'hakkebakke'],
+	                             ['link_type', 'is', 'Shot']],
+	                          'operator': 'and'}],
+	                   'operator': 'all'}}
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
 	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
+	
 
 	changes = []
 	for shot in shots['records']:
-		#if not shot.sched_anim:
 		take_dates = []
 		takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]])
-		#for take in takes['records']:
+
 		animtakes = [t for t in takes['records'] if t.layer=='anim1']
-		if not animtakes:
+		if not animtakes: 
+			# no anim1 layer; try anim2
 			animtakes = [t for t in takes['records'] if t.layer=='anim2']
-			if not animtakes:
+			if not animtakes: 
+				# no anim2 either; just use whatever layer can be found
 				animtakes = [t for t in takes['records'] if t.animator]
 		if animtakes:
 			shoot_task = [t for t in shot.tasks if t.step=='shoot']
 			shot.sched_anim = animtakes[0].animator
 			shot.sched_dop  = animtakes[0].lighting_camera
 			if shoot_task:
-				shoot_task[0].usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
-			print shoot_task[0], shoot_task[0].usernames
+##				shoot_task[0].users = [x for x in (USERS.get(animtakes[0].animator), 
+				usernames = '%s, %s' % (animtakes[0].animator,
+				                        animtakes[0].lighting_camera)
+				if shoot_task[0].usernames != usernames:
+					shoot_task[0].usernames = usernames
+					print shoot_task[0], shoot_task[0].usernames
 	_commit()
 
 
@@ -708,8 +714,8 @@ def set_solan_animator_dop():
 # q2 s16 TAKES NOT SHOWING
 # q010.0_s001.6 gonna have newer denoise, wriong payback
 # ORPHAN: q011.0_s009.0_anim1_t2
-def solan_set_master():
-	return
+##def solan_set_master():
+##	return
 
 # version_set_shotseqname
 ##def version_set_shotseqname(projectname):
@@ -744,7 +750,6 @@ def _commit():
 
 
 if __name__=='__main__':
-
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
 	set_solan_animator_dop()
 	#while 1:
