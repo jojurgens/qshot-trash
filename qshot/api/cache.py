@@ -215,6 +215,12 @@ class ProjectCache(object):
 
 	@classmethod
 	def get(cls, code_or_id):
+		if isinstance(code_or_id, CachedEntity):
+			if code_or_id.entity_type=='Project':
+				return code_or_id
+			else:
+				raise TypeError('code_or_id is CachedEntity, but not Project')
+
 		if not code_or_id:
 			raise qshot.ArgumentError('No project code or id specified')
 

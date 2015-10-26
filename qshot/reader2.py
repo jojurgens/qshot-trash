@@ -284,7 +284,9 @@ def _fetch_linked_tasks(link_type,
 		    'project':      parent_entity['project'],
 		    'link_type':    link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
-		    link_type.lower():        parent_entity # shot, sequence, asset, etc
+
+
+		    '---------'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
 		tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)

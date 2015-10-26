@@ -31,7 +31,7 @@ class Config(object):
 		print (qshot.ROOT+'/entities/config/page/config_page.pyw')
 		os.startfile(qshot.ROOT+'/entities/config/page/config_page.pyw')
 
-	def add(self, code, value, datatype='str', category='', projectname=''):
+	def add(self, code, value, datatype='str', category='', project=None):
 		args = locals().copy()
 		del(args['self'])
 		import qshot.sql.model as m

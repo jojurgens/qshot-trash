@@ -62,9 +62,8 @@ class _basebase(object):
 
 		relation_column = relation_column or link_type.lower()+'_id'
 		linked_ids = [x[relation_column] for x in self if x[relation_column]]
-		other_side = _find(link_type,
-		                   [['id', 'is', linked_ids],
-		                    ['project_id','is',x['project_id']]])
+		other_side = _find(link_type, [['id', 'is', linked_ids]])
+##		                    ['project_id','is',x['project_id']]])
 		return other_side
 
 

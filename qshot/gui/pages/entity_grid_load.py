@@ -191,8 +191,6 @@ class GridLoader(object):
 				                                  time_load=time_load, time_build=time_build)
 				tm = time.time()
 
-			#if not INSTALOAD_TASKS:
-
 			if not self._instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],

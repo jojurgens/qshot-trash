@@ -738,7 +738,7 @@ class StatusBarContents(object):
 class _HeaderButtons(object):
 
 	class __ProjectMenuHackbang(projectmenu.ProjectMenu):
-		signal_select_shit = QtCore.pyqtSignal(dict, str)
+		signal_select_shit = QtCore.pyqtSignal(object, str)
 		def _on_project_selected(self, project, icon):
 			name = project['name'].replace('&','&&')
 			self.signal_select_shit.emit(project, self.ENTITY_TYPE)
