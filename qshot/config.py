@@ -2,7 +2,7 @@ import time, os, sys
 import socket as _socket
 from configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
-SHITBANG_SPLITTER = False
+SHITBANG_SPLITTER = True
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True

@@ -1246,34 +1246,38 @@ class Ui_Form(object):
 
 		self.horizontalLayout.addWidget(self.helpButton)
 		self.verticalLayout_5.addWidget(self.widget_2)
-		self.TOP_SHITBANG = QtGui.QScrollArea(self.mainFrame_right)
-		self.TOP_SHITBANG.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.TOP_SHITBANG.setStyleSheet(_fromUtf8(""))
-		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
-		self.TOP_SHITBANG.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
-		self.TOP_SHITBANG.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.TOP_SHITBANG.setWidgetResizable(True)
+		self.splitter_2 = QtGui.QSplitter(self.mainFrame_right)
+		self.splitter_2.setOrientation(QtCore.Qt.Vertical)
+		self.splitter_2.setObjectName(_fromUtf8("splitter_2"))
+
+		self.TOP_SHITBANG = FuckingHell(self.splitter_2)
+##		self.TOP_SHITBANG.setFocusPolicy(QtCore.Qt.NoFocus)
+##		self.TOP_SHITBANG.setStyleSheet(_fromUtf8(""))
+##		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
+##		self.TOP_SHITBANG.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+##		self.TOP_SHITBANG.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+##		self.TOP_SHITBANG.setWidgetResizable(True)
 		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
-		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 394, 622))
-		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
-		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
-
-		self.verticalLayout_21 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_2)
-		self.verticalLayout_21.setSpacing(7)
+##		self.filmStripAndWebView_scrollAreaWidgetContents = QtGui.QWidget()
+##		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 663, 242))
+##		self.filmStripAndWebView_scrollAreaWidgetContents.setStyleSheet(_fromUtf8(""))
+##		self.filmStripAndWebView_scrollAreaWidgetContents.setObjectName(_fromUtf8("filmStripAndWebView_scrollAreaWidgetContents"))
+		self.filmStripAndWebView_scrollAreaWidgetContents = self.TOP_SHITBANG
+		self.verticalLayout_21 = QtGui.QVBoxLayout(self.filmStripAndWebView_scrollAreaWidgetContents)
+		self.verticalLayout_21.setSpacing(0)
 		self.verticalLayout_21.setMargin(0)
 		self.verticalLayout_21.setObjectName(_fromUtf8("verticalLayout_21"))
 
-		self.thumbnailContainer = QtGui.QFrame(self.scrollAreaWidgetContents_2)
+		self.thumbnailContainer = QtGui.QFrame(self.filmStripAndWebView_scrollAreaWidgetContents)
 		self.thumbnailContainer.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.thumbnailContainer.setStyleSheet(_fromUtf8(""))
+		self.thumbnailContainer.setStyleSheet(_fromUtf8("background-color: rgb(60, 66, 66);"))
 		self.thumbnailContainer.setFrameShape(QtGui.QFrame.NoFrame)
 		self.thumbnailContainer.setFrameShadow(QtGui.QFrame.Raised)
 		self.thumbnailContainer.setObjectName(_fromUtf8("thumbnailContainer"))
 
 		self.verticalLayout_22 = QtGui.QVBoxLayout(self.thumbnailContainer)
-		self.verticalLayout_22.setMargin(7)
+		self.verticalLayout_22.setMargin(0)
 		self.verticalLayout_22.setObjectName(_fromUtf8("verticalLayout_22"))
 
 		self.thumbSucker23 = FilmStripButton(self.thumbnailContainer)
@@ -1285,22 +1289,24 @@ class Ui_Form(object):
 
 		self.verticalLayout_22.addWidget(self.thumbSucker23)
 		self.verticalLayout_21.addWidget(self.thumbnailContainer)
-		self.webView = WebView(self.scrollAreaWidgetContents_2)
-		self.webView.setStyleSheet(_fromUtf8("background-color: rgb(0, 255, 0);"))
+		self.webView = WebView(self.filmStripAndWebView_scrollAreaWidgetContents)
+		self.webView.setStyleSheet(_fromUtf8("background-color: rgb(66, 66, 66);"))
 		self.webView.setObjectName(_fromUtf8("webView"))
 
 		self.verticalLayout_21.addWidget(self.webView)
-		self.TOP_SHITBANG.setWidget(self.scrollAreaWidgetContents_2)
-		self.verticalLayout_5.addWidget(self.TOP_SHITBANG)
-		self.BOTTOM_SHITBANG = QtGui.QHBoxLayout()
-		self.BOTTOM_SHITBANG.setSpacing(0)
+##		self.TOP_SHITBANG.setWidget(self.filmStripAndWebView_scrollAreaWidgetContents)
+		self.layoutWidget = QtGui.QWidget(self.splitter_2)
+		self.layoutWidget.setObjectName(_fromUtf8("layoutWidget"))
+
+		self.BOTTOM_SHITBANG = QtGui.QVBoxLayout(self.layoutWidget)
+		self.BOTTOM_SHITBANG.setMargin(0)
 		self.BOTTOM_SHITBANG.setObjectName(_fromUtf8("BOTTOM_SHITBANG"))
 
-		self.placeholder_shot_tab = QtGui.QLabel(self.mainFrame_right)
+		self.placeholder_shot_tab = QtGui.QLabel(self.layoutWidget)
 		self.placeholder_shot_tab.setObjectName(_fromUtf8("placeholder_shot_tab"))
 
 		self.BOTTOM_SHITBANG.addWidget(self.placeholder_shot_tab)
-		self.f_id = QtGui.QLineEdit(self.mainFrame_right)
+		self.f_id = QtGui.QLineEdit(self.layoutWidget)
 		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(80, 80, 80))
@@ -1338,7 +1344,7 @@ class Ui_Form(object):
 		self.f_id.setObjectName(_fromUtf8("f_id"))
 
 		self.BOTTOM_SHITBANG.addWidget(self.f_id)
-		self.f_sm_breakdown_status = LineEdit(self.mainFrame_right)
+		self.f_sm_breakdown_status = LineEdit(self.layoutWidget)
 		self.f_sm_breakdown_status.setMaximumSize(QtCore.QSize(60, 16777215))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(80, 80, 80))
@@ -1374,7 +1380,7 @@ class Ui_Form(object):
 		self.f_sm_breakdown_status.setObjectName(_fromUtf8("f_sm_breakdown_status"))
 
 		self.BOTTOM_SHITBANG.addWidget(self.f_sm_breakdown_status)
-		self.verticalLayout_5.addLayout(self.BOTTOM_SHITBANG)
+		self.verticalLayout_5.addWidget(self.splitter_2)
 		self.widget_3 = QtGui.QWidget(self.mainFrame_right)
 		self.widget_3.setObjectName(_fromUtf8("widget_3"))
 
@@ -1670,7 +1676,7 @@ class Ui_Form(object):
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit, LineEdit, TagWidget
-from qshot.gui.pages.details_moviepanel import WebView
+from qshot.gui.pages.details_moviepanel import WebView, FuckingHell
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 

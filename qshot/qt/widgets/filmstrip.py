@@ -37,6 +37,7 @@ class FilmStrip(object):
 		                               self._filmstrip,
 		                               showQuicktimeIcon = self._showQuicktimeIcon)
 		painter.end()
+		#return super(self.__class__, self).paintEvent(event)
 ##		painter.begin(self)
 ##
 ##		x = self.rect().x()
@@ -64,13 +65,13 @@ class FilmStrip(object):
 				self.offset = newOffset
 		self.repaint()
 
-	def fitHeight(self, *x):
-		w,h = self.width(), self.height()
-		h2 = int(w / 1.777777)
-		#print 'FILMSTRIP',w,h,h2
-		self.resize(QtCore.QSize(w,h2))
-		self.setMinimumHeight(h2)
-		self.setMaximumHeight(h2)
+##	def fitHeight(self, *x):
+##		w,h = self.width(), self.height()
+##		h2 = int(w / 1.777777)
+##		#print 'FILMSTRIP',w,h,h2
+##		self.resize(QtCore.QSize(w,h2))
+##		self.setMinimumHeight(h2)
+##		self.setMaximumHeight(h2)
 
 ##	def resizeEvent(self, event):
 ##		super(self.__class__, self).resizeEvent(event)
@@ -179,7 +180,7 @@ class _Option(object):
 class Widget(QtGui.QWidget):
 	def resizeEvent(self, event):
 		super(Widget, self).resizeEvent(event)
-		self.LABEL.fitHeight()
+		self.LA_____________BEL.fitHeight()
 
 
 if __name__=='__main__':

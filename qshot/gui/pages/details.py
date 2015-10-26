@@ -63,7 +63,7 @@ class Details(QtGui.QWidget):
 		#self.__CURRENT_ENTITY = None
 		self.current_entity = None
 		self._current_quicktime = None
-		self._webView_current_size = [0,0]
+##		self._webView_current_size = [0,0]
 ##		self._is_showing_webview = False
 ##		self._thumbnail_current_size = [0,0]
 		self._junior = junior
@@ -91,10 +91,10 @@ class Details(QtGui.QWidget):
 		self.form._connect_slots()
 		self.form._setup_completers()
 		self.form._fill_combos()
-		self._signalProxy_resized = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
-		                                         delay=0.2,
-		                                         slot=self._delayed_resizeEvent)
+##		self._signalProxy_resized = \
+##	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
+##		                                         delay=0.2,
+##		                                         slot=self._delayed_resizeEvent)
 
 		if qshot.__version__.startswith('2'):
 			self.GRID.LOADER = self.GRID # compatibility hack
@@ -129,8 +129,8 @@ class Details(QtGui.QWidget):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 		if self.projectname == 'odd':
-			if CONFIG.SHITBANG_SPLITTER:			
-				import qshot.ui.sm.shot_form_odd_ui2 as shot_form_ui
+			if CONFIG.SHITBANG_SPLITTER:
+				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
 			else:
 				import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
@@ -141,18 +141,25 @@ class Details(QtGui.QWidget):
 		if hasattr(self.gui, 'guiTrash'):
 			self.gui.guiTrash.hide()
 
+		if CONFIG.SHITBANG_SPLITTER:
+			FITTE = self.gui.TOP_SHITBANG
+			FITTE.webView = self.gui.webView
+			FITTE.thumbSucker = self.gui.thumbSucker23
+			FITTE.DADDY = self
+			FITTE.thumbSucker.setFlat(False)
+
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
 		self.gui.webView.linkToFormHack(self)
 
-		def change_size_bababa(size):
-			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-			                        self.gui.TOP_SHITBANG,
-			                        size)
-
-		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
+##		def change_size_bababa(size):
+##			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##			                        self.gui.TOP_SHITBANG,
+##			                        size)
+##
+##		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
@@ -306,14 +313,14 @@ class Details(QtGui.QWidget):
 
 	def showEvent(self, event):
 		super(Details, self).showEvent(event)
-		if UI2:
-			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-				details_moviepanel._resize_thumb_webview(self,
-				                                         self.get_preview_area_size())
-			else:
-				details_moviepanel.setThumbHeight(self.gui.thumbSucker23, 
-				                                  self.gui.TOP_SHITBANG,
-				                                  self.get_preview_area_size())
+##		if UI2:
+##			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
+##				details_moviepanel._resize_thumb_webview(self,
+##				                                         self.get_preview_area_size())
+##			else:
+##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##				                                  self.gui.TOP_SHITBANG,
+##				                                  self.get_preview_area_size())
 		#QtGui.QApplication.processEvents()
 		#self.resizeEvent()
 
@@ -395,9 +402,9 @@ class Details(QtGui.QWidget):
 
 		self.setThumbnail(entity)
 		self.showThumbnail()
-		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-		                                  self.gui.TOP_SHITBANG,
-		                                  self.get_preview_area_size())
+##		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##		                                  self.gui.TOP_SHITBANG,
+##		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
 		self.thumbController.setThumbnail(entity)
@@ -556,29 +563,29 @@ class Details(QtGui.QWidget):
 		return scratch._on_hotkey_pressed(self, hotkey)
 
 
-	def get_preview_area_size(self):
-		size = self.config_page['config_global'].playback['quicktime']
-		if size.get('size_tiny')==True:
-			return 'tiny'
-		elif size.get('size_small')==True:
-			return 'tiny'
-		return 'auto'
+##	def get_preview_area_size(self):
+##		size = self.config_page['config_global'].playback['quicktime']
+##		if size.get('size_tiny')==True:
+##			return 'tiny'
+##		elif size.get('size_small')==True:
+##			return 'tiny'
+##		return 'auto'
 
-	def resizeEvent(self, event):
-		super(Details, self).resizeEvent(event)
-		if UI2:
-			self._resized.emit()
-			if hasattr(self.gui, 'thumbSucker23'):
-				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-					                    self.gui.TOP_SHITBANG,
-					                    self.get_preview_area_size())
+##	def resizeEvent(self, event):
+##		super(Details, self).resizeEvent(event)
+##		if UI2:
+##			self._resized.emit()
+##			if hasattr(self.gui, 'thumbSucker23'):
+##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##					                    self.gui.TOP_SHITBANG,
+##					                    self.get_preview_area_size())
 
-	def _delayed_resizeEvent(self):
-		if hasattr(self.gui, 'webView'):
-			if self.gui.webView.isVisible():
-				self.gui.webView.set_webview(resize_only=True,
-				                             size=self.get_preview_area_size())
-			#self.gui.webView.show()
+##	def _delayed_resizeEvent(self):
+##		if hasattr(self.gui, 'webView'):
+##			if self.gui.webView.isVisible():
+##				self.gui.webView.set_webview(resize_only=True,
+##				                             size=self.get_preview_area_size())
+##			#self.gui.webView.show()
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':

@@ -128,9 +128,6 @@ if not QtGui.qt5:
 	##				except:
 	##					prinxt 'StatefulSplitter: collapse failed'
 
-	class StatefulSplitter2(QtGui.QSplitter, StatefulWidget):
-		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-		_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
 
 
 
