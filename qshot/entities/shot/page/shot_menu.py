@@ -73,15 +73,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    qicons2.actions.search)
 
 	def addActions_export(self):
-		return
+		if 'qshot-dev' not in __file__:
+			return
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
 		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
 		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
-		makeAction(xmenu, "MovieDrop...",
-		           lambda: shot_actions.showExportMovieWindow(self),
-		           icon = qicons2.apps.quicktime)
+##		makeAction(xmenu, "MovieDrop...",
+##		           lambda: shot_actions.showExportMovieWindow(self),
+##		           icon = qicons2.apps.quicktime)
 		makeAction(xmenu, "Batch Export Selected to Quicktime",
 		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
 		           icon = qicons2.apps.qube)

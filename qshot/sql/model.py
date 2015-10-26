@@ -781,7 +781,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		cut_out = cut_out or self.cut_out
 
 		if cut_in is not None and cut_out is not None:
-			duration = cut_out - cut_in + 1
+			if (cut_in, cut_out) == (0,0):
+				duration = 0
+			else:
+				duration = cut_out - cut_in + 1
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
