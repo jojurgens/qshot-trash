@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1062</width>
-    <height>729</height>
+    <width>1199</width>
+    <height>779</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -48,8 +48,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>1051</width>
-        <height>727</height>
+        <width>1188</width>
+        <height>777</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -969,7 +969,7 @@ QPushButton::menu-indicator {
                <x>0</x>
                <y>0</y>
                <width>624</width>
-               <height>632</height>
+               <height>682</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -2937,7 +2937,7 @@ p, li { white-space: pre-wrap; }
            </widget>
           </item>
           <item>
-           <widget class="QScrollArea" name="TOP_SHITBANG">
+           <widget class="QScrollArea" name="scrollArea">
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
             </property>
@@ -2961,8 +2961,8 @@ p, li { white-space: pre-wrap; }
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>394</width>
-               <height>622</height>
+               <width>531</width>
+               <height>672</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -3048,14 +3048,21 @@ p, li { white-space: pre-wrap; }
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="BOTTOM_SHITBANG">
+           <layout class="QHBoxLayout" name="horizontalLayout_13">
             <property name="spacing">
              <number>0</number>
             </property>
             <item>
              <widget class="QLabel" name="placeholder_shot_tab">
               <property name="text">
-               <string>PLACEHOLDER SHOT TAB</string>
+               <string>tab_shot</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="debugLabel">
+              <property name="text">
+               <string>debugLabel</string>
               </property>
              </widget>
             </item>

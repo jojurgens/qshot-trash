@@ -1,9 +1,8 @@
-import sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
-from qshot.config import FEATURE, COMMERCIAL, SHITBANG_SPLITTER
+from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
@@ -20,8 +19,7 @@ class WebView(QtWebKit.QWebView):
 		self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Vertical, Qc.Qt.ScrollBarAlwaysOff)
 		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Horizontal, Qc.Qt.ScrollBarAlwaysOff)
-		if not SHITBANG_SPLITTER:
-			self.setMinimumSize(Qc.QSize(615, 400))
+		self.setMinimumSize(Qc.QSize(615, 400))
 		self._currentMovie = ''
 
 
@@ -43,11 +41,6 @@ class WebView(QtWebKit.QWebView):
 		self.WEBVIEW.show()
 
 		if movie_path or resize_only:
-			if '64-bit' in sys.executable:
-				self.WEBVIEW.setHtml('Movie playback is not available in Python 64 bit')
-				self.WEBVIEW.show()	
-				return				
-				
 			if resize_only:
 				movie_path = self._currentMovie
 			else:
@@ -113,15 +106,7 @@ class WebView(QtWebKit.QWebView):
 				comp_path = 'N:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='odd':
-				import qshot.projectpaths.projectpaths_new as prpnew
-				reload(prpnew)
-				shot = rows[0]
-				ppaths = prpnew.ProjectPaths(shot['project'], 
-				                             shot['seqname'], 
-				                             shot['code'], 
-				                             step=shot['version_latest']['step'])
-				movie_path = ppaths.movie_shot
-				#movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
+				movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='solan2_animatic35':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
@@ -214,9 +199,8 @@ def setThumbHeight(self, scrollArea, size='auto'):
 	#self.setMaximumWidth(w)
 	self.setMinimumHeight(h)
 	self.setMaximumHeight(h)
-	if not SHITBANG_SPLITTER:
-		scrollArea.setMinimumHeight(h+0)
-		scrollArea.setMaximumHeight(h+0)
+	scrollArea.setMinimumHeight(h+0)
+	scrollArea.setMaximumHeight(h+0)
 	#print 'thumb', w,h
 
 
@@ -245,9 +229,8 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 
 	resized = False
 	if (width, height) != parentWidget._webView_current_size:
-		if not SHITBANG_SPLITTER:
-			parentWidget.gui.TOP_SHITBANG.setMinimumHeight(height+20)
-			parentWidget.gui.TOP_SHITBANG.setMaximumHeight(height+20)
+		parentWidget.gui.scrollArea.setMinimumHeight(height+20)
+		parentWidget.gui.scrollArea.setMaximumHeight(height+20)
 		parentWidget.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
 		parentWidget.gui.webView.setMaximumSize(QtCore.QSize(height, height+h))
 		resized = True
@@ -267,9 +250,9 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 		actionGroup = QtGui.QActionGroup(self)
 		actionGroup.setExclusive(True)
 
-##		self._add_action('Play in Rv',            'play_with_rv', actionGroup)
-##		self._add_action('Play Quicktime movies', 'play_with_quicktime', actionGroup)
-##		self.addSeparator()
+		self._add_action('Play in Rv',            'play_with_rv', actionGroup)
+		self._add_action('Play Quicktime movies', 'play_with_quicktime', actionGroup)
+		self.addSeparator()
 		self._add_action('Auto Load Quicktimes',  'auto_load')
 		self._add_action('Auto Play Quicktimes',  'auto_play')
 		self._add_action('Loop Playback',         'loop')
@@ -278,10 +261,9 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 
 		size_actionGroup = QtGui.QActionGroup(self)
 		size_actionGroup.setExclusive(True)
-		    
-####		print 'size_tiny', self._config['size_tiny']
-####		print 'size_small', self._config['size_small']
-####		print 'size_auto', self._config['size_auto']
+##		print 'size_tiny', self._config['size_tiny']
+##		print 'size_small', self._config['size_small']
+##		print 'size_auto', self._config['size_auto']
 		self._config.setdefault('size_tiny', False)
 		self._config.setdefault('size_small', False)
 		self._config.setdefault('size_auto', True)
@@ -290,12 +272,12 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 			self._config['size_tiny'] = False
 			self._config['size_small'] = False
 			self._config['size_auto'] = True
-##
-##
+
+
 		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
 		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
 		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
-##
+
 		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
 		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
 		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))

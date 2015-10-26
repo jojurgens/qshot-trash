@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>952</width>
-    <height>609</height>
+    <width>985</width>
+    <height>940</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -39,8 +39,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>934</width>
-        <height>591</height>
+        <width>967</width>
+        <height>922</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -175,7 +175,7 @@
                     <widget class="QLabel" name="label_length">
                      <property name="minimumSize">
                       <size>
-                       <width>100</width>
+                       <width>150</width>
                        <height>0</height>
                       </size>
                      </property>
@@ -201,7 +201,7 @@
                    </property>
                    <property name="sizeHint" stdset="0">
                     <size>
-                     <width>0</width>
+                     <width>469</width>
                      <height>19</height>
                     </size>
                    </property>
@@ -804,7 +804,7 @@ QPushButton::menu-indicator {
                </layout>
               </item>
               <item>
-               <widget class="QScrollArea" name="TOP_SHITBANG">
+               <widget class="QScrollArea" name="scrollArea">
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
                 </property>
@@ -828,8 +828,8 @@ QPushButton::menu-indicator {
                   <rect>
                    <x>0</x>
                    <y>0</y>
-                   <width>615</width>
-                   <height>431</height>
+                   <width>650</width>
+                   <height>762</height>
                   </rect>
                  </property>
                  <property name="styleSheet">
@@ -2444,14 +2444,21 @@ p, li { white-space: pre-wrap; }
                </widget>
               </item>
               <item>
-               <layout class="QHBoxLayout" name="BOTTOM_SHITBANG">
+               <layout class="QHBoxLayout" name="horizontalLayout_13">
                 <property name="spacing">
                  <number>0</number>
                 </property>
                 <item>
                  <widget class="QLabel" name="placeholder_shot_tab">
                   <property name="text">
-                   <string>PLACEHOLDER SHOT TAB</string>
+                   <string>tab_shot</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="debugLabel">
+                  <property name="text">
+                   <string>debugLabel</string>
                   </property>
                  </widget>
                 </item>
@@ -2932,8 +2939,8 @@ QPushButton::pressed {
                   <rect>
                    <x>0</x>
                    <y>0</y>
-                   <width>259</width>
-                   <height>696</height>
+                   <width>257</width>
+                   <height>902</height>
                   </rect>
                  </property>
                  <layout class="QVBoxLayout" name="verticalLayout_12">

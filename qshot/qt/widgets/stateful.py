@@ -98,7 +98,6 @@ if not QtGui.qt5:
 
 	class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-		_UI_HACK_HAHAHAHAHAHA_ = 'ODD QSPLITTER BANANA FUCKER'
 
 		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
 			         initialSize=None, config_page=None, collapse=False):
@@ -106,7 +105,7 @@ if not QtGui.qt5:
 			self._initialSize = initialSize
 			self._collapse = collapse
 			if not _WIDGETNAMEX:
-				_WIDGETNAMEX = self._UI_HACK_HAHAHAHAHAHA_
+				_WIDGETNAMEX = 'ODD QSPLITTER BANANA FUCKER'
 			QtGui.QSplitter.__init__(self, parent)
 			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
@@ -127,10 +126,6 @@ if not QtGui.qt5:
 	##					self.restoreState(state_horizontal)
 	##				except:
 	##					prinxt 'StatefulSplitter: collapse failed'
-
-	class StatefulSplitter2(QtGui.QSplitter, StatefulWidget):
-		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-		_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
 
 
 
