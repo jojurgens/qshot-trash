@@ -89,34 +89,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                           'textColor': Color2(look.colors.asset.set2),
 		                                                           'multiEdit': False}),
 
-##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
-##		                                                          'private':  not DEV,
-##		                                                          'cellClass': Assapassa,
-##		                                                          'wordwrap': True,
-##		                                                          'columnGroup': 'Main'}),
-
-
-##		    ('tagstr',        'Tags',     'tags',      True,   {'hidden': True,
-##		                                                        'private': not SM,
-##		                                                        'cellClass': qshot.qgrid.columns.TAGGY_CELL,
-##		                                                        #'lineBreaks': True,
-##		                                                        'width':100,
-##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-##		                                                        'showTooltip': True}),
-
-
-
-
-##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SM,'private': not SM,
-##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
-##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-
-
-##			('priority',       '',         'int',      edit   , {'hidden': projectname!='STOPMOTION_animatic2',
-##		                                                         'private': projectname!='STOPMOTION_animatic2',
-##				                                                 'width':50,
-##		                                                         'showTooltip': True,
-##				                                                 'cellDelegateClass': PriorityColorDelegate}),
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
@@ -167,12 +139,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': not SM,
 		                                                         'columnGroup': 'Editorial',
 		                                                         'width':80}),
-
-##			('screenplay',      '',         'str',     edit,    {'hidden':  'STOPMOTION_animatic2' not in projectname,
-##		                                                         'private': 'STOPMOTION_animatic2' not in projectname,
-##		                                                         'width':250,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True}),
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
 		                                                         'lineBreaks': True,
@@ -246,24 +212,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			self.add_sm_columns(SM, SOLAN2)
 		elif projectname == 'odd':
 			self.add_odd_columns(SM, SOLAN2)
-		elif 'knutsen' in projectname:
-			self._columns_config.insert(12, ('sm_breakdown_status',  'Fix Shots',   'str',      True,
-			                                 {'hidden': False,
-			                                  'multiEdit': False,
-			                                  'cellDelegateClass': shot_cell.FuckYouMaipoDelegate}))
-##				('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': False,
-##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
-##				                                                             'columnGroup': 'Solan Breakdown'})])
 
-		# 'sm_puppet', 	'sm_prop_anim', 'sm_prop_special',
 		self.args = {
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id','project_id', 'sequence_id',
-		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                'screenplay', 'shortname',
-		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
-		                 'sm_rig', 'sm_vfx',
-		                'version_latest'],
+		                            #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
+		                            'shortname', 'version_latest',
+		                            'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
+		                             'sm_rig', 'sm_vfx',
+		                            ],
 
 	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
 		                                     'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
@@ -407,16 +364,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                  'showTooltip': code.startswith('sm_'),
 			                                  'cellClass': cellClass,
 			                                  'width': 50}])
-##		self._columns_config.extend([
-##	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
-##	                                                                     'private': not SM,
-##	                                                                     'multiEdit': False,
-##	                                                                     'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
-##	                                                                     'columnGroup': 'Solan Breakdown'}),
-##	        ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
-##	                                                                     'private': not SM,
-##	                                                                     'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
-##	                                                                     'columnGroup': 'Solan Breakdown'})])
 		SCHEDULE_COLS = [
 
 			('dialogue',       'Dialogue Norwegian',

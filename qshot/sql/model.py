@@ -551,7 +551,7 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	location    = sq.Column(sq.String(64), nullable=True)
 	int_ext     = sq.Column(sq.String(12), nullable=True)
 	char_names  = sq.Column(sq.String(888), nullable=True)
-	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 
 	time_of_day = sq.Column(sq.Unicode(256), nullable=True)
 	shot_count  = sq.Column(sq.Integer, nullable=True)

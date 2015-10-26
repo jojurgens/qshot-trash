@@ -68,9 +68,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 ##			('path_root',      '',          'str',  True,  {'wordwrap': True,
 ##		                                                    'hidden': False}),
-##			('screenplay',     '',          'str',  True,  {'hidden': False,
-##		                                                    'showTooltip':True,
-##		                                                    'lineBreaks': True}),
 		]
 		steps = config_tasks.get_steps('Sequence', projectname)
 		#i = len(_columns_config)
@@ -88,13 +85,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			                                            #headerIcon = headerIcon.QPixmap,
 			                                            width = [66,30][SOLAN],
 			                                             editable = False)
-##						'task:'+step,
-##			                         step.capitalize(),
-##			                         editable = False,
-##			                         width = [66,30][SOLAN],
-##			                         step = step,
-##			                         hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
-##			                         headerIcon = headerIcon)
 			_columns_config.insert(i+y, task_column)
 
 
