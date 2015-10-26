@@ -171,6 +171,7 @@ class ProjectCache(object):
 	_project_config     = None
 	_active_projects_with_tasks = None
 
+
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 		tm = time.time()

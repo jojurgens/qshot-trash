@@ -27,6 +27,7 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
+import qshot.api.cache as api_cache
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_grid_load as entity_grid_load
 import qshot.gui.pages._stuff as _stuff
@@ -332,7 +333,7 @@ class EntityPage(object):
 		if not app_id:
 			app_id = config_global['app_id']
 
-		if project and not isinstance(project, dict):
+		if project and not isinstance(project, api_cache.CachedEntity):
 			raise TypeError('project')
 
 		self._app_id = app_id
