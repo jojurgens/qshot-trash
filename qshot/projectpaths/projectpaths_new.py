@@ -177,8 +177,11 @@ class ProjectPaths(object):
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 
+		if what == 'movie_shot':
+			return self.editorial.movie_shot			
+
 		if what=='audio_shot':
-			raise Exception('self.get_audio_shot(**kwargs)')
+			raise Exception('Use self.get_audio_shot(**kwargs)')
 
 		if what in ('comp_template_project', 'comp_template_seq'):
 			return self.get_comp_template(**kwargs)
@@ -231,19 +234,19 @@ class ProjectPaths(object):
 
 	def _get(self, what, seqname='', shotname='', assetname='', step='',
 	         version='', local=None, **discard):
+		args = locals().copy()
+		del(args['self'], args['discard'])
 		tm = time.time()
 		if LOGGING:
 			self.__debug2('%s, %s, %s, %s, %s, %s' \
 				          % (round(self._time_get, 5), what, seqname, shotname, step, version))
-		args = locals().copy()
-		del(args['self'], args['discard'])
 
 		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
 			if args[k] in ('',None):
 				args[k] = getattr(self, k, None)
 		del(seqname, shotname, assetname, step, version, local)
 
-		if args['seqname'] in ('',None) and args['shotname'] not in ('',None):
+		if args['seqname'] in ('',None) and args['shotname'] not in ('',None): # qvisten specific - use qconfig.naming
 			args['seqname'] = args['shotname'].split('_')[0]
 
 		try:
@@ -437,8 +440,7 @@ class ProjectPaths(object):
 
 	@property
 	def editorial(self):
-		return Editorial(self.projectname, self.projectdir, self.seqname,
-		                 self.shotname, self.step)
+		return Editorial(self.projectname, self.projectdir, self.seqname, self.shotname, self.step)
 	@property
 	def footage(self): return self.get('footage')
 	@property
@@ -466,6 +468,9 @@ class ProjectPaths(object):
 	@property
 	def output_comp(self): return self.get('output_light')
 
+	@property
+	def movie_shot(self): return self.editorial.movie_shot
+
 
 from socket import gethostname
 HOSTNAME = gethostname().lower()
@@ -478,9 +483,9 @@ class Editorial(Path):
 		elif HOSTNAME == 'virtuell01':
 			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
 		else:
-			return unicode.__new__(class_, projectdir + '/editorial')
+			return unicode.__new__(class_, unicode(projectdir + '/editorial'))
 
-	def __init__(self, projectname, projectdir, seqname, shotname='', step='', *args):
+	def __init__(self, projectname, projectdir, seqname, shotname='', step=''):
 		self.root = projectdir + '/editorial'
 		self.projectname = projectname
 		self.projectdir = projectdir
