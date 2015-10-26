@@ -129,7 +129,10 @@ class Details(QtGui.QWidget):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 		if self.projectname == 'odd':
-			import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
+			if CONFIG.SHITBANG_SPLITTER:			
+				import qshot.ui.sm.shot_form_odd_ui2 as shot_form_ui
+			else:
+				import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
 
@@ -146,7 +149,7 @@ class Details(QtGui.QWidget):
 
 		def change_size_bababa(size):
 			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-			                        self.gui.scrollArea,
+			                        self.gui.TOP_SHITBANG,
 			                        size)
 
 		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
@@ -277,9 +280,8 @@ class Details(QtGui.QWidget):
 
 		self.GRID.STEPSTEPSTEP = 'animatic2'
 
-		layout = self.gui.debugLabel.parent().layout()
+		layout = self.gui.placeholder_shot_tab.parent().layout()
 		self.gui.placeholder_shot_tab.hide()
-		self.gui.debugLabel.hide()
 
 		self.gui.grid_mainLayout = self.GRID.views().setupLayout(self)
 		if UI2:
@@ -309,8 +311,9 @@ class Details(QtGui.QWidget):
 				details_moviepanel._resize_thumb_webview(self,
 				                                         self.get_preview_area_size())
 			else:
-				details_moviepanel.setThumbHeight(self.gui.thumbSucker23, self.gui.scrollArea,
-					                    self.get_preview_area_size())
+				details_moviepanel.setThumbHeight(self.gui.thumbSucker23, 
+				                                  self.gui.TOP_SHITBANG,
+				                                  self.get_preview_area_size())
 		#QtGui.QApplication.processEvents()
 		#self.resizeEvent()
 
@@ -393,7 +396,7 @@ class Details(QtGui.QWidget):
 		self.setThumbnail(entity)
 		self.showThumbnail()
 		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-		                                  self.gui.scrollArea,
+		                                  self.gui.TOP_SHITBANG,
 		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
@@ -567,7 +570,7 @@ class Details(QtGui.QWidget):
 			self._resized.emit()
 			if hasattr(self.gui, 'thumbSucker23'):
 				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-					                    self.gui.scrollArea,
+					                    self.gui.TOP_SHITBANG,
 					                    self.get_preview_area_size())
 
 	def _delayed_resizeEvent(self):

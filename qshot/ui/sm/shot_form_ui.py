@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(1199, 779)
+		Form.resize(1062, 729)
 		Form.setStyleSheet(_fromUtf8(""))
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setContentsMargins(0, 0, -1, 0)
@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1188, 777))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1051, 727))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -377,7 +377,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 624, 682))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 624, 632))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -1246,17 +1246,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout.addWidget(self.helpButton)
 		self.verticalLayout_5.addWidget(self.widget_2)
-		self.scrollArea = QtGui.QScrollArea(self.mainFrame_right)
-		self.scrollArea.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.scrollArea.setStyleSheet(_fromUtf8(""))
-		self.scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
-		self.scrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
-		self.scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.scrollArea.setWidgetResizable(True)
-		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
+		self.TOP_SHITBANG = QtGui.QScrollArea(self.mainFrame_right)
+		self.TOP_SHITBANG.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.TOP_SHITBANG.setStyleSheet(_fromUtf8(""))
+		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
+		self.TOP_SHITBANG.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+		self.TOP_SHITBANG.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.TOP_SHITBANG.setWidgetResizable(True)
+		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 531, 672))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 394, 622))
 		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -1290,20 +1290,16 @@ class Ui_Form(object):
 		self.webView.setObjectName(_fromUtf8("webView"))
 
 		self.verticalLayout_21.addWidget(self.webView)
-		self.scrollArea.setWidget(self.scrollAreaWidgetContents_2)
-		self.verticalLayout_5.addWidget(self.scrollArea)
-		self.horizontalLayout_13 = QtGui.QHBoxLayout()
-		self.horizontalLayout_13.setSpacing(0)
-		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
+		self.TOP_SHITBANG.setWidget(self.scrollAreaWidgetContents_2)
+		self.verticalLayout_5.addWidget(self.TOP_SHITBANG)
+		self.BOTTOM_SHITBANG = QtGui.QHBoxLayout()
+		self.BOTTOM_SHITBANG.setSpacing(0)
+		self.BOTTOM_SHITBANG.setObjectName(_fromUtf8("BOTTOM_SHITBANG"))
 
 		self.placeholder_shot_tab = QtGui.QLabel(self.mainFrame_right)
 		self.placeholder_shot_tab.setObjectName(_fromUtf8("placeholder_shot_tab"))
 
-		self.horizontalLayout_13.addWidget(self.placeholder_shot_tab)
-		self.debugLabel = QtGui.QLabel(self.mainFrame_right)
-		self.debugLabel.setObjectName(_fromUtf8("debugLabel"))
-
-		self.horizontalLayout_13.addWidget(self.debugLabel)
+		self.BOTTOM_SHITBANG.addWidget(self.placeholder_shot_tab)
 		self.f_id = QtGui.QLineEdit(self.mainFrame_right)
 		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
 		palette = QtGui.QPalette()
@@ -1341,7 +1337,7 @@ class Ui_Form(object):
 		self.f_id.setReadOnly(True)
 		self.f_id.setObjectName(_fromUtf8("f_id"))
 
-		self.horizontalLayout_13.addWidget(self.f_id)
+		self.BOTTOM_SHITBANG.addWidget(self.f_id)
 		self.f_sm_breakdown_status = LineEdit(self.mainFrame_right)
 		self.f_sm_breakdown_status.setMaximumSize(QtCore.QSize(60, 16777215))
 		palette = QtGui.QPalette()
@@ -1377,8 +1373,8 @@ class Ui_Form(object):
 		self.f_sm_breakdown_status.setFrame(False)
 		self.f_sm_breakdown_status.setObjectName(_fromUtf8("f_sm_breakdown_status"))
 
-		self.horizontalLayout_13.addWidget(self.f_sm_breakdown_status)
-		self.verticalLayout_5.addLayout(self.horizontalLayout_13)
+		self.BOTTOM_SHITBANG.addWidget(self.f_sm_breakdown_status)
+		self.verticalLayout_5.addLayout(self.BOTTOM_SHITBANG)
 		self.widget_3 = QtGui.QWidget(self.mainFrame_right)
 		self.widget_3.setObjectName(_fromUtf8("widget_3"))
 
@@ -1661,8 +1657,7 @@ class Ui_Form(object):
 		self.thumbSucker23.setStatusTip(QtGui.QApplication.translate("Form", "filmStripButton", None, QtGui.QApplication.UnicodeUTF8))
 		self.webView.setToolTip(QtGui.QApplication.translate("Form", "webView", None, QtGui.QApplication.UnicodeUTF8))
 		self.webView.setStatusTip(QtGui.QApplication.translate("Form", "webView", None, QtGui.QApplication.UnicodeUTF8))
-		self.placeholder_shot_tab.setText(QtGui.QApplication.translate("Form", "tab_shot", None, QtGui.QApplication.UnicodeUTF8))
-		self.debugLabel.setText(QtGui.QApplication.translate("Form", "debugLabel", None, QtGui.QApplication.UnicodeUTF8))
+		self.placeholder_shot_tab.setText(QtGui.QApplication.translate("Form", "PLACEHOLDER SHOT TAB", None, QtGui.QApplication.UnicodeUTF8))
 		self.breakdown_same.setText(QtGui.QApplication.translate("Form", "  Same  ", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_shortname.setText(QtGui.QApplication.translate("Form", "m88", None, QtGui.QApplication.UnicodeUTF8))
 		self.breakdown_reject.setText(QtGui.QApplication.translate("Form", "  Reject  ", None, QtGui.QApplication.UnicodeUTF8))

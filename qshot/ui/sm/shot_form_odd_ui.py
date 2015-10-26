@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(985, 940)
+		Form.resize(952, 609)
 		Form.setStyleSheet(_fromUtf8(""))
 		self.horizontalLayout_5 = QtGui.QHBoxLayout(Form)
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
@@ -25,7 +25,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 967, 922))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 934, 591))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -85,7 +85,7 @@ class Ui_Form(object):
 		spacerItem1 = QtGui.QSpacerItem(0, 7, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
 		self.verticalLayout_23.addItem(spacerItem1)
 		self.label_length = QtGui.QLabel(self.widget_2)
-		self.label_length.setMinimumSize(QtCore.QSize(150, 0))
+		self.label_length.setMinimumSize(QtCore.QSize(100, 0))
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.label_length.setFont(font)
@@ -94,7 +94,7 @@ class Ui_Form(object):
 
 		self.verticalLayout_23.addWidget(self.label_length)
 		self.horizontalLayout.addLayout(self.verticalLayout_23)
-		spacerItem2 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		spacerItem2 = QtGui.QSpacerItem(0, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem2)
 		self.verticalLayout_7 = QtGui.QVBoxLayout()
 		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
@@ -298,24 +298,24 @@ class Ui_Form(object):
 "    right:21px;\n"
 "}"))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.quicktimeSettingsButton.setIcon(icon)
 		self.quicktimeSettingsButton.setFlat(True)
 		self.quicktimeSettingsButton.setObjectName(_fromUtf8("quicktimeSettingsButton"))
 
 		self.horizontalLayout_2.addWidget(self.quicktimeSettingsButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_2)
-		self.scrollArea = QtGui.QScrollArea(self.mainFrame_right)
-		self.scrollArea.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.scrollArea.setStyleSheet(_fromUtf8(""))
-		self.scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
-		self.scrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
-		self.scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.scrollArea.setWidgetResizable(True)
-		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
+		self.TOP_SHITBANG = QtGui.QScrollArea(self.mainFrame_right)
+		self.TOP_SHITBANG.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.TOP_SHITBANG.setStyleSheet(_fromUtf8(""))
+		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
+		self.TOP_SHITBANG.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+		self.TOP_SHITBANG.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.TOP_SHITBANG.setWidgetResizable(True)
+		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 650, 762))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 615, 431))
 		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -404,7 +404,7 @@ class Ui_Form(object):
 		self.button_loadShotGroup.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_loadShotGroup.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_loadShotGroup.setIcon(icon1)
 		self.button_loadShotGroup.setFlat(True)
 		self.button_loadShotGroup.setObjectName(_fromUtf8("button_loadShotGroup"))
@@ -551,7 +551,7 @@ class Ui_Form(object):
 "    right:7px;\n"
 "}"))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_create_take.setIcon(icon4)
 		self.button_create_take.setObjectName(_fromUtf8("button_create_take"))
 
@@ -670,7 +670,7 @@ class Ui_Form(object):
 		self.button_cameraAttachment.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_cameraAttachment.setText(_fromUtf8(""))
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/image.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/image.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_cameraAttachment.setIcon(icon5)
 		self.button_cameraAttachment.setFlat(True)
 		self.button_cameraAttachment.setObjectName(_fromUtf8("button_cameraAttachment"))
@@ -913,7 +913,7 @@ class Ui_Form(object):
 		self.helpButton.setText(_fromUtf8(""))
 		icon6 = QtGui.QIcon()
 		icon6.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		icon6.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
 		self.helpButton.setIcon(icon6)
 		self.helpButton.setCheckable(True)
 		self.helpButton.setFlat(True)
@@ -949,20 +949,20 @@ class Ui_Form(object):
 		self.webView.setObjectName(_fromUtf8("webView"))
 
 		self.verticalLayout_21.addWidget(self.webView)
-		self.scrollArea.setWidget(self.scrollAreaWidgetContents_2)
-		self.verticalLayout_5.addWidget(self.scrollArea)
-		self.horizontalLayout_13 = QtGui.QHBoxLayout()
-		self.horizontalLayout_13.setSpacing(0)
-		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
+		self.TOP_SHITBANG.setWidget(self.scrollAreaWidgetContents_2)
+		self.verticalLayout_5.addWidget(self.TOP_SHITBANG)
+		self.BOTTOM_SHITBANG = QtGui.QHBoxLayout()
+		self.BOTTOM_SHITBANG.setSpacing(0)
+		self.BOTTOM_SHITBANG.setObjectName(_fromUtf8("BOTTOM_SHITBANG"))
 
 		self.placeholder_shot_tab = QtGui.QLabel(self.mainFrame_right)
 		self.placeholder_shot_tab.setObjectName(_fromUtf8("placeholder_shot_tab"))
 
-		self.horizontalLayout_13.addWidget(self.placeholder_shot_tab)
+		self.BOTTOM_SHITBANG.addWidget(self.placeholder_shot_tab)
 		self.debugLabel = QtGui.QLabel(self.mainFrame_right)
 		self.debugLabel.setObjectName(_fromUtf8("debugLabel"))
 
-		self.horizontalLayout_13.addWidget(self.debugLabel)
+		self.BOTTOM_SHITBANG.addWidget(self.debugLabel)
 		self.f_id = QtGui.QLineEdit(self.mainFrame_right)
 		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
 		palette = QtGui.QPalette()
@@ -1000,7 +1000,7 @@ class Ui_Form(object):
 		self.f_id.setReadOnly(True)
 		self.f_id.setObjectName(_fromUtf8("f_id"))
 
-		self.horizontalLayout_13.addWidget(self.f_id)
+		self.BOTTOM_SHITBANG.addWidget(self.f_id)
 		self.f_sm_breakdown_status = LineEdit(self.mainFrame_right)
 		self.f_sm_breakdown_status.setMaximumSize(QtCore.QSize(60, 16777215))
 		palette = QtGui.QPalette()
@@ -1036,8 +1036,8 @@ class Ui_Form(object):
 		self.f_sm_breakdown_status.setFrame(False)
 		self.f_sm_breakdown_status.setObjectName(_fromUtf8("f_sm_breakdown_status"))
 
-		self.horizontalLayout_13.addWidget(self.f_sm_breakdown_status)
-		self.verticalLayout_5.addLayout(self.horizontalLayout_13)
+		self.BOTTOM_SHITBANG.addWidget(self.f_sm_breakdown_status)
+		self.verticalLayout_5.addLayout(self.BOTTOM_SHITBANG)
 		self.widget_3 = QtGui.QWidget(self.mainFrame_right)
 		self.widget_3.setObjectName(_fromUtf8("widget_3"))
 
@@ -1202,7 +1202,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 257, 902))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 259, 696))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
