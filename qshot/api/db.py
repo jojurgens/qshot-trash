@@ -385,7 +385,9 @@ def execute(statement,
             caller = '',
             commit = None,
             _kdowbfpo2bfol = False,
-            close = None, **inject):
+            close = None, 
+            inject = None,
+            record_class = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
 	Returns:
@@ -432,10 +434,12 @@ def execute(statement,
 
 	if operation=='select':
 		result = cursor.fetchall()
-
-		for k,v in inject.items():
-			for res in result:
-				res[k] = v
+		if inject:
+			for k,v in inject.items():
+				for res in result:
+					res[k] = v
+		if record_class:
+			result = map(record_class, result)
 		return list(result)
 
 	elif operation == 'insert':
