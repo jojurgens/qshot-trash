@@ -213,14 +213,13 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	return seqs
 
 
-def _fetch_linked_tasks(entity_type, 
-                    entity_list, 
-                    inject=False, 
-                    steps=None,
-                    columns=None, 
-                    AND_THEN_SOME_MORE_COLUMNS=None, 
-                    caller='',
-                    _return_locals = False):
+def _fetch_linked_tasks(link_type,
+                        entity_list,
+                        inject = False,
+                        steps = None,
+                        columns = None,
+                        caller = '',
+                        _return_locals = False):
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
 	if not entity_list:
@@ -244,17 +243,15 @@ def _fetch_linked_tasks(entity_type,
 				e['tasks'] = []
 		return {}
 
-	link_id_column = '%s_id' % entity_type.lower()
+	link_id_column = '%s_id' % link_type.lower()
 
 	if columns=='all':
-		columns = None
-		if AND_THEN_SOME_MORE_COLUMNS:
-			raise qshot.ArgumentError("columns=='all'/AND_THEN_SOME_MORE_COLUMNS")
+		columns = '*'
+	elif isinstance(columns, (list,tuple)) and columns:
+		columns = ','.join(columns)
 	elif not columns:
 		columns = ('id, code, step, status, usernames, %s, remaining, '
 		           '_note_count, bid_days, projectname ') % link_id_column
-		if AND_THEN_SOME_MORE_COLUMNS:
-			columns += ', '+AND_THEN_SOME_MORE_COLUMNS
 	steps = steps or ''
 	if steps:
 		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
@@ -274,45 +271,67 @@ def _fetch_linked_tasks(entity_type,
 	if CONFIG.debug['print_query_timing']:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
-	tasks_by_id = {}
+	tasks_by_entity = {}
+	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
-		t['entity_type'] = 'Task'
-		t['hello'] = '393012'
-		if t.get('_note_count'):
-			t['note_count'] = eval(t['_note_count'])
-		else:
-			t['note_count'] = None
+		parent_entity = entity_list[t[link_id_column]]
+		t.update({
+		    'entity_type': 'Task',
+		    'hello':       '393012',
+		    'note_count':   (eval(t['_note_count'])
+		                     if t['_note_count'] else None),
+		    'projectname':  parent_entity['projectname'],
+		    'project':      parent_entity['project'],
+		    'link_type':    link_type,
+		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
+		    link_type.lower():        parent_entity # shot, sequence, asset, etc
+		})
+		tasks_by_entity.setdefault(parent_entity['id'], [])
+		tasks_by_entity[parent_entity['id']].append(t)
 
-		tasks_by_id.setdefault(t[link_id_column], [])
-		tasks_by_id[t[link_id_column]].append(t)
-
-	tasks = {}
-	for e in entity_list:
-		tasks[e['id']] = tasks_by_id.get(e['id'], [])
-		for t in tasks[e['id']]:
-			t.update({
-			    'projectname': e['projectname'],
-			    'project_id': e['project_id'],
-			    'project': e['project'],
-			    'link_type': entity_type,
-			    entity_type.lower()+'name': e['code'],
-			    entity_type.lower(): e
-			})
 		if inject:
-			e['tasks'] = tasks_by_id.get(e['id'], [])
+			parent_entity['tasks'] = tasks_by_entity.get(e['id'], [])
 
-	result = {'data':     tasks, 
+	for id in entity_list.keys():
+		if id not in tasks_by_entity:
+			tasks_by_entity[id] = []
+
+	result = {'data':     tasks,
+	          'tasks_by_entity': tasks_by_entity,
 	          'columns':  columns,
 	          'querystr': query,
 	          'timing':   time.time()-tm,
 	          'date':     dt.datetime.now(),
 	          'count':    len(tasks),
-	          'hello':    '093kspuja'    
+	          'hello':    '093kspuja'
 
 		}
-	if _return_locals:
-		return result
-	return tasks
+	return result
+
+
+
+##		if t.get('_note_count'):
+##			t['note_count'] = eval(t['_note_count'])
+##		else:
+##			t['note_count'] = None
+##
+##		tasks_by_entity.setdefault(t[link_id_column], [])
+##		tasks_by_entity[t[link_id_column]].append(t)
+
+##	tasks = {}
+##	for e in entity_list:
+##		tasks[e['id']] = tasks_by_entity.get(e['id'], [])
+##		for t in tasks[e['id']]:
+##			t.update({
+##			    'projectname': e['projectname'],
+##			    'project_id': e['project_id'],
+##			    'project': e['project'],
+##			    'link_type': entity_type,
+##			    entity_type.lower()+'name': e['code'],
+##			    entity_type.lower(): e
+##			})
+##		if inject:
+##			e['tasks'] = tasks_by_entity.get(e['id'], [])
 
 def _fetch_more_taskdata(task_id):
 	query = ('SELECT code, _metadata, '

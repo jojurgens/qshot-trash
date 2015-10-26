@@ -199,13 +199,13 @@ class GridLoader(object):
 				                                 caller='Grid._loadProgressively')
 
 				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
-				                            'fetch %i tasks'  % len(tasks), tm, time_load=time_load)
+				                            'fetch %i tasks'  % tasks['count'], tm, time_load=time_load)
 
 				# inject tasks
-				parent.inject_column('tasks', tasks)
+				parent.inject_column('tasks', tasks['tasks_by_entity'])
 
 				tm, time_build, message = PRTIME('loadProgressive injected tasks', self.pageType,
-				                                 'inject %i tasks' % len(tasks), tm, time_build=time_build)
+				                                 'inject %i tasks' % tasks['count'], tm, time_build=time_build)
 				self._loadlog(message)
 
 			if CONFIG.debug['print_query_timing']:
