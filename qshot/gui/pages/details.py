@@ -49,27 +49,19 @@ class Details(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
-	             standalone=False, junior=False):
+	def __init__(self, parent, pageType_not_used, project, DADDY, standalone=False):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
-##		self.page_type = page_type
-		self.projectname = projectname
-##		self.SIDEBAR = False
+		self.project = project
+		self.projectname = project['code']
 		self._standalone = standalone
 		self.DADDY = DADDY
 		self.config_page = self.DADDY.config_page
-		#self.__CURRENT_ENTITY = None
 		self.current_entity = None
 		self._current_quicktime = None
 		self._webView_current_size = [0,0]
-##		self._is_showing_webview = False
-##		self._thumbnail_current_size = [0,0]
-		self._junior = junior
-		self._junior = False # was a stupid idea
-		self.pconfig = getPageConfig(projectname)
-##		self._pasteBuffer = {'assets':[]}
+		self.pconfig = getPageConfig(self.projectname)
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
