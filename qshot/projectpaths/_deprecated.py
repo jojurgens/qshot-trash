@@ -37,7 +37,6 @@ class GetImageSequence(ProjectPaths):
 		args = dict(
 	        projectname = self.projectname,
 	        project_type = 'feature',
-	        cut_in = '#',
 	        seqname = seqname or 'SEQ',
 	        shotname = shotname or 'SHOT',
 	        step = step or 'STEP',
