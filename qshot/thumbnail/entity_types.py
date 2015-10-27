@@ -30,7 +30,6 @@ def save_note_thumbnail_th25(note, self, path):
 			_traceback()
 			print 'Received call from unknown function'
 
-
 	thumb = thm.create_thumbnail_th25(note,
 	                                 source = path,
 	                                 fit = 'none',
@@ -39,16 +38,14 @@ def save_note_thumbnail_th25(note, self, path):
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = thm.copy_source_image_th25('Note', note['id'],
+	source_copy = thm.copy_source_image_th25('Note', note['projectname'], note['id'],
 	                                         thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
-	# hacky rename thumbnail - fix in thumbnail function
-##	if 'thumbnail_path' in thumb:
+	# Hacky rename thumbnail - appends modified date to the thumbnail
+	# I have absolutely no idea why Im doing this
 	thumbfile = Path(thumb['thumbnail_path'])
 	sourcename = Path(thumb['thumbnail_source']).stem
-##	else:
-##		thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
 
 	thumbfile_modified = thumbfile.modified()
 	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))

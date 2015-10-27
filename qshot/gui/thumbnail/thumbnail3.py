@@ -17,6 +17,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
+from qshot._shameful_hacks import thumbnail_path_2015
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
@@ -106,7 +107,8 @@ class MakeThumbnail(object):
 	
 		# todooodelidoo: Reuse whatever self.path is set on thumbnail
 		# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
-		self.targetdir = thumb.thumbnail_path2(self.entity_type, ent.id)
+		thumbpaths = thumbnail_path_2015(self.entity_type, ent.projectname, ent.id)
+		self.targetdir = thumbpaths['thumb_dir']
 		self.targetdir.mkdir()
 	
 		# GONNA REFACTOR FILENAME AND FOLDER

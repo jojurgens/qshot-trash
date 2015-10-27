@@ -1,6 +1,4 @@
-from qshot.gui.thumbnail.thumbnail import thumbnail_path2, thumbnail_path, \
-     Thumbnail, save_thumbnail, get_dimensions
-#convert_thumbnail,
+from qshot.gui.thumbnail.thumbnail import Thumbnail, save_thumbnail, get_dimensions
 
 def photoshop_jalla_balla(entities):
 	from qshot.sql.model import Assetfile
