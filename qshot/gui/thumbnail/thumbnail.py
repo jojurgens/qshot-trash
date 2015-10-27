@@ -12,24 +12,33 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
 STORAGE_SERVER = 'S:/pipeline/qshot_storage/'
+STORAGE_SERVER2 = 'S:/pipeline/qshot_storage2/'
 
 
 def thumbnail_path2(entity_type='', id=None):
 	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
 
+def thumbnail_path3(projectname, entity_type='', id=None):
+	return Path(STORAGE_SERVER2 + 'thumbnails/%s/%s/%i/' % (projectname, entity_type, id))
+
 def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
-                   placeholder='drop_image'):
+                   placeholder='drop_image', storage2=False):
 	if id:
 		thumbdir = (STORAGE_SERVER + 'thumbnails/',
+		            '{projectname}/{entity_type}/{id}/'.format(**locals()))
+		if storage2:
+			return (STORAGE_SERVER2 + 'thumbnails/',
 		            '{entity_type}/{id}/'.format(**locals()))
 		if thumbnail:
 			return (thumbdir[0],
 			        thumbdir[1] + 'thumbnail_%i.{0}',
 			        sizes)
 	elif placeholder:
-		return (STORAGE_SERVER + 'placeholders/',
+		return (STORAGE_SERVER2 + 'placeholders/',
 		        '%s_%%s.png' % placeholder, [290])
 	return []
+
+
 
 
 def ASSETFILE_export_quicktime(self, rows):
@@ -573,8 +582,13 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
 
 	if not source: # clear thumbnail
 		raise Exception('path not set')
+	if entity_type != 'Note':
+		entity_type # breakpoint 2015-10-27
 
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, id, [target_width]) # oh darn, was saving everything to Project
+	thumbdir, thumbfile, sizes = thumbnail_path(projectname,
+	                                            entity_type, id,
+	                                            [target_width],
+	                                            storage2=True)
 	target = thumbdir + thumbfile % target_width
 
 	try:

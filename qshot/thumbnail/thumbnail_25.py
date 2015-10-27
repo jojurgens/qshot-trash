@@ -25,7 +25,7 @@ LOG = _logger.debug
 
 STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
-def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
+def create_thumbnail_th25(entity=None,
                           source='',
                           target = '',
                           fit='width',
@@ -43,14 +43,16 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
 
 	 * note_edit_scratch.save_thumbnail()
 	"""
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	if entity:
-		entity_type = entity['entity_type']
-		entity_id = entity['id']
+	#LOG('%s, %s, %s' % (entity_type, id, source))
+	#if entity:
+	entity_type = entity['entity_type']
+	#	entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
+	thumbdir, thumbfile, sizes = thumbnail_path(entity['projectname'],
+	                                            entity['entity_type'], entity['id'],
+	                                            [target_width])
 ##	try:
 ##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
 ##	except:
@@ -111,7 +113,7 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
 	            fit = fit,
 	            source_width = source_width,
 	            source_height = source_height,
-	            fill = entity_type=='User',
+	            fill = entity['entity_type']=='User',
 	            rotate = rotate,
 	            target_width = target_width,
 	            target_height = target_height)
@@ -143,10 +145,7 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
     })
 
 	if save_to_database:
-		if entity:
-			entity = api.resolve_entity(entity_type, entity)
-		else:
-			entity = api.resolve_entity(entity_type, entity_id)
+		entity = api.resolve_entity(entity_type, entity)
 
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
@@ -219,11 +218,14 @@ def thumbnail_path2(entity_type='', id=None):
 	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
 
 
-def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
+def thumbnail_path(projectname, entity_type='',
+                   id=None, sizes=None, thumbnail=True,
                    placeholder='drop_image'):
+	if projectname in m.TABLES:
+		raise Exception('projectname, entity_type')
 	if id:
 		thumbdir = (STORAGE_SERVER + 'thumbnails/',
-		            '{entity_type}/{id}/'.format(**locals()))
+		            '{projectname}/{entity_type}/{id}/'.format(**locals()))
 		if thumbnail:
 			return (thumbdir[0],
 			        thumbdir[1] + 'thumbnail_%i.{0}',
@@ -235,16 +237,18 @@ def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
 
 
 
-def copy_source_image_th25(entity_type, entity_id, source):
+def copy_source_image_th25(projectname, entity_type, entity_id, source):
+	if projectname in m.TABLES:
+		raise Exception('projectname, entity_type')
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
 
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
+	if entity_type in ('Assetfile', 'Note'):
+		source_backup = Path('S:/pipeline/qshot_storage2/attachments',
+		                     projectname, entity_type, entity_id, source.name)
 	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
+		source_backup = Path('S:/pipeline/qshot_storage2/thumbnail_source',
+		                     projectname, entity_type, entity_id, source.name)
 
 	source_exists = source!= '.' and source.exists()
 

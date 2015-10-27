@@ -74,7 +74,7 @@ def DATA_save_dropped_attachment(self, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = save_thumbnail(note_id, self, path)
+	thumb = save_thumbnail(note, self, path)
 
 	attachment.append([thumb])
 	note.attachment = str(attachment)
@@ -84,15 +84,15 @@ def DATA_save_dropped_attachment(self, path):
 	self.setCursor(Qt.ArrowCursor)
 
 
-def save_thumbnail(note_id, self, path):
+def save_thumbnail(note, self, path):
 	LOG('')
 	if CONFIG.TOTAL_THUMBNAIL_REFACTOR:
 		import qshot.thumbnail.entity_types as th_ent
-		return th_ent.save_note_thumbnail_th25(note_id, self, path)
+		return th_ent.save_note_thumbnail_th25(note, self, path)
 
 	import qshot.gui.thumbnail.thumbnail as thumbnail
 	reload(thumbnail)
-	thumb = thumbnail.save_thumbnail(self, 'Note', note_id,
+	thumb = thumbnail.save_thumbnail(self, 'Note', note.id,
 	                                 path,
 	                                 fit='none',
 	                                 save_to_database = False)

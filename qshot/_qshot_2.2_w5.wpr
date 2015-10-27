@@ -1994,18 +1994,7 @@ proj.directory-list = [{'dirloc': loc('file:s:/pipeline/qscripts/qscripts_curren
 proj.file-list = [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
                   loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('apps/sm_footage/refresh_take_data.py'): ('project',
-        (u'hakkebakke 1',
-         '')),
-                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
-        'roject',
-        (u'solan2 comp q126.0_s067.0 1',
-         '')),
-                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\
-        'roject',
-        (u'odd  layout  x  q002.0_s001.5,q002.0_s002.0,q002.0_s003.0,q002.0_s004.0  False  False  True',
-         '')),
-                      loc('../../PyInstaller-3.0/pyinstaller.py'): ('project',
+proj.launch-config = {loc('../../PyInstaller-3.0/pyinstaller.py'): ('project',
         (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\main.py"',
          '')),
                       loc('api/movie.py'): ('project',
@@ -2014,6 +2003,9 @@ proj.launch-config = {loc('apps/sm_footage/refresh_take_data.py'): ('project',
                       loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
         'roject',
         (u'knutsen',
+         '')),
+                      loc('apps/sm_footage/refresh_take_data.py'): ('project',
+        (u'hakkebakke 1',
          '')),
                       loc('entities/version/scan_folders_command_4.py'): ('p'\
         'roject',
@@ -2031,4 +2023,12 @@ proj.launch-config = {loc('apps/sm_footage/refresh_take_data.py'): ('project',
          '')),
                       loc('sm/footage/refresh_take_data.py'): ('project',
         (u'hakkebakke 1',
+         '')),
+                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
+        'roject',
+        (u'solan2 comp q126.0_s067.0 1',
+         '')),
+                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\
+        'roject',
+        (u'odd  layout  x  q002.0_s001.5,q002.0_s002.0,q002.0_s003.0,q002.0_s004.0  False  False  True',
          ''))}
