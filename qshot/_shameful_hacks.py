@@ -12,7 +12,8 @@ from qshot import Path
 import qshot.lib.helpers as h
 STORAGE_SERVER = 'S:/pipeline/qshot_storage2'
 
-def thumbnail_path_2015(entity_type, projectname, id, source, code='', annotated=False):
+def thumbnail_path_2015(entity_type, projectname, id, 
+                        source='', filename='', annotated=False):
 	assert entity_type in m.TABLES.keys()
 	assert projectname not in m.TABLES.keys()
 	assert isinstance(id, (int,long))
@@ -20,11 +21,11 @@ def thumbnail_path_2015(entity_type, projectname, id, source, code='', annotated
 		
 	if entity_type in ('Note', 'Assetfile'):
 		if not source:
-			raise Exception('source')
+			raise Exception('Need source argument when entity_type is Note or Asetfile')
 		thumbname = Path(source).stem 
 		thumbname = h.str_safe(thumbname) + '_%i.{0}'
-	elif code:
-		thumbname = h.str_safe(thumbname) + '_%i.{0}'
+	elif filename:
+		thumbname = h.str_safe(filename) + '_%i.{0}'
 	else:
 		thumbname = 'thumbnail_%i.{0}'
 		
@@ -67,6 +68,8 @@ def thumbnail_route_saves_hackbang(what, *args, **kwargs):
 ##	return []
 
 def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotated=False):
+	if entity_type=='Version':
+		return None
 	assert entity_type in m.TABLES.keys()
 	assert projectname not in m.TABLES.keys()
 	assert isinstance(entity_id, (int,long))
