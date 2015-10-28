@@ -6,20 +6,23 @@ import datetime as dt
 import qshot.config as CONFIG
 import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
-from qshot.lib.qpath import Path
 import qshot.loggers as loggers
+
+from qshot.lib.qpath import Path
+from qshot.lib.qpath.qpath_junior import PathJunior
+PATH = PathJunior
 
 #PADDING = 4
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png')
 LOCAL_MIRROR = os.environ.get('QVISTEN_SYNC', 'c:/qvisten_sync') + '/'
-
 LOGGING = False
+
 def is_version(pth):
-	name = Path(pth).name
+	name = PATH(pth).name
 	return (name[0:3] == '201') \
 	       or (name.startswith('v') and all([x.isdigit() for x in name[1:4]]))
 
-class CompFile(Path):
+class CompFile(PATH):
 	pass
 
 
@@ -94,7 +97,6 @@ class ProjectPaths(object):
 		template_module = self._get_template_class(self.projectname)
 		self.template = template_module.Template(shotdir=shotdir)
 
-		self._projectdir = projectdir
 		self.paths = self.template.paths
 
 		self._imseq_class = None
@@ -135,7 +137,7 @@ class ProjectPaths(object):
 					v = v.replace(from_, to) # multiple replace on Path object!
 				if len(values)>2:
 					# cast back to Path
-					paths[k] = Path(v)
+					paths[k] = PATH(v)
 				else:
 					paths[k] = v
 			elif return_dict:
@@ -178,7 +180,7 @@ class ProjectPaths(object):
 		del(kwargs['self'], kwargs['kwargs'])
 
 		if what == 'movie_shot':
-			return self.editorial.movie_shot			
+			return self.editorial.movie_shot
 
 		if what=='audio_shot':
 			raise Exception('Use self.get_audio_shot(**kwargs)')
@@ -283,13 +285,13 @@ class ProjectPaths(object):
 		else:
 			path = template_path
 
-		path = path.replace('PROJECT_DIR', self._projectdir)
+		path = path.replace('PROJECT_DIR', self.projectdir)
 
 		if args['local'] and 'image_sequence' in what:
 			path = self.localpath(path)
 
-		if not isinstance(path, Path):
-			path = Path(path)
+		if not isinstance(path, PATH):
+			path = PATH(path)
 
 		if self.projectname=='solan':
 			path = path.replace('/edit/', '/editorial/') # groan
@@ -298,7 +300,7 @@ class ProjectPaths(object):
 		# dbconfig
 		if 'Amnesty_international/footage/q001.0/shots' in path:
 			path = path.replace('q001.0/shots','q001.0')
-		return Path(path)
+		return PATH(path)
 
 
 	def _get_replacestrings(self, seqname='', shotname='', assetname='', step='',
@@ -325,7 +327,7 @@ class ProjectPaths(object):
 
 	def get_compfile(self, seqname='', shotname='', version='VERSION', check_disk=True):
 		template = self._get('compfile', seqname, shotname, version=version)
-		template = Path(template)
+		template = PATH(template)
 
 		if version in ('', None, 'VERSION') and check_disk:
 			match_str = str(template.name).replace('VERSION', '*')
@@ -354,7 +356,6 @@ class ProjectPaths(object):
 				                _exists = True,
 				                version_name = version_name,
 				                template = template)
-
 
 		return CompFile(template,
 		                versions = None,
@@ -476,7 +477,7 @@ from socket import gethostname
 HOSTNAME = gethostname().lower()
 del(gethostname)
 
-class Editorial(Path):
+class Editorial(PATH):
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
 		if HOSTNAME =='knut':
 			return unicode.__new__(class_, u'E:/sync/odd_editorial')
@@ -496,17 +497,17 @@ class Editorial(Path):
 	def get_movie_shot(self, seqname='', shotname='', step='', filetype='mov'):
 		tpl = ('sequences/{seqname}/shots/{step}/{shotname}_{step}.{filetype}')
 
-		return Path(self, tpl.format(seqname = seqname or self.seqname,
+		return PATH(self, tpl.format(seqname = seqname or self.seqname,
 		                             shotname = shotname or self.shotname,
 		                             step = step or self.step,
 		                             filetype = filetype))
 	@property
 	def seqdir(self):
-		return Path(self, 'sequences', self.seqname)
+		return PATH(self, 'sequences', self.seqname)
 
 	@property
 	def shotdir(self):
-		return Path(self.seqdir, 'shots')
+		return PATH(self.seqdir, 'shots')
 
 	@property
 	def movie_shot(self):
