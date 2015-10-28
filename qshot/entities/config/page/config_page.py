@@ -114,7 +114,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		                 config_global = self.config_global,
 		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
 		self.page.build()
-		self.applyColorScheme()
+##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
 ##		self.view().doubleClicked.connect(self._onDoubleClicked)
@@ -152,12 +152,12 @@ class ConfigWindow(QtGui.QMainWindow):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
 
-	def applyColorScheme(self):
-		#scheme.applyScheme(self.page.widget)
-		w = 55
-		b = 50
-		colorScheme = scheme.DarkScheme()
-		colorScheme.applyStyle(self.page.widget)
+##	def applyColorScheme(self):
+##		#scheme.applyScheme(self.page.widget)
+##		w = 55
+##		b = 50
+##		colorScheme = scheme.DarkScheme()
+##		colorScheme.applyStyle(self.page.widget)
 
 
 from qshot.qt.widgets.editDataTable import GAbbaGabba
@@ -187,4 +187,5 @@ def standaloneCutlist():
 
 if __name__=='__main__':
 	gui = standaloneCutlist()
+	scheme.applyScheme(gui)
 	APP.exec_()
