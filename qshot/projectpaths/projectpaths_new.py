@@ -10,7 +10,7 @@ import qshot.loggers as loggers
 
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.qpath_junior import PathJunior
-PATH = PathJunior
+PATH = Path
 
 #PADDING = 4
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png')

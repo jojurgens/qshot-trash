@@ -109,6 +109,9 @@ class PathJunior(_base):
 	def splitstr(self, splat):
 		return map(self.__class__, _base(self).split(splat))
 
+	def lower(self):
+		return self.__class__(unicode(self)).lower()
+
 	@property
 	def fslash(self):
 		"""Return a new path with forward slashes"""
