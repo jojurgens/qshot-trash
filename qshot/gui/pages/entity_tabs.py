@@ -173,7 +173,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 ##
 ##		quitAction = menu.addAction("Quit")
 ##
-##		action = menu.exec_(self.mapToGlobal(position))
+##		action = menu.exec_(self.mapToGlobal(position))a
 ##		if action == quitAction:
 ##			QtGui.QApplication.quit()
 
@@ -188,11 +188,13 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
-		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
+		#self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
-		super(EntityTabWidget, self).__init__(parent)
+
+		super(EntityTabWidget, self).__init__(parent, 
+		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)

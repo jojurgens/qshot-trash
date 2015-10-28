@@ -9,28 +9,35 @@ _LOGNAME = get_logname(__file__)
 class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 	_STATEFUL_WIDGETS = []
+	_lazyInit = False
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug(_WIDGETNAMEX)
 		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
-##		if not config_page:
-##			print 'StatefulWidget WARNING: config_page not passed'
 
 		if not hasattr(self, 'config_page'):
-			# already setting this on subclasses. refactor schmaxctor
+			# already setting this on subclasses - refactor
 			self.config_page = config_page
 
-		if not hasattr(self, '_WIDGETNAMEX'):
+		self._setWidgetName(_WIDGETNAMEX)
+
+	def _setWidgetName(self, _WIDGETNAMEX):
+		if not getattr(self, '_WIDGETNAMEX', None):
 			if not _WIDGETNAMEX:
+				if self._lazyInit:
+					return
 				raise ValueError('widget name not specified')
+
 			self._WIDGETNAMEX = _WIDGETNAMEX
 			self._NAME = _WIDGETNAMEX
-			if _WIDGETNAMEX != 'probably called from ui':
-				self.setObjectName(_WIDGETNAMEX)
+
 			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
 				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
-				self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
+
+			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
+			assert self.objectName() == self._WIDGETNAMEX
+			
 
 ##		if _WIDGETNAMEX:
 ##			self._WIDGETNAMEX = _WIDGETNAMEX
@@ -98,15 +105,13 @@ if not QtGui.qt5:
 
 	class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-		_UI_HACK_HAHAHAHAHAHA_ = 'ODD QSPLITTER BANANA FUCKER'
+		_lazyInit = True
 
 		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
 			         initialSize=None, config_page=None, collapse=False):
 			self._strethFactor = stretchFactor
 			self._initialSize = initialSize
 			self._collapse = collapse
-			if not _WIDGETNAMEX:
-				_WIDGETNAMEX = self._UI_HACK_HAHAHAHAHAHA_
 			QtGui.QSplitter.__init__(self, parent)
 			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
@@ -216,6 +221,7 @@ else:
 
 	class StatefulSplitter(QtGui.QSplitter):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+		_lazyInit = True
 
 		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
 			         initialSize=None, config_page=None, collapse=False):
@@ -317,7 +323,7 @@ def getStates(topWidget):
 	widgets = getStatefulWidgets(topWidget)
 	savedata = {}
 	for widget in widgets:
-		name = widget._WIDGETNAMEX
-		savedata[name] = widget._settings_get()
-
+		if hasattr(topWidget, '_WIDGETNAMEX'):
+			name = widget._WIDGETNAMEX
+			savedata[name] = widget._settings_get()
 	return savedata
