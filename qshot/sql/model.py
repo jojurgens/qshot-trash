@@ -1865,6 +1865,7 @@ del(Name, name, table)
 
 
 TABLES = {
+    'Config': Config,
     'Project': Project,
     'User': User,
     'Asset': Asset,

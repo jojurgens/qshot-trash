@@ -97,6 +97,7 @@ if 1:
 		else:
 			sourcedata = None
 
+		# todo: register sidepanels same place as subtabs, so all loading is done automatically *implemented manually on CVonfigPage)
 		if self.notePanel() and self.notePanel().width() > 10:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			self.loadManager.loadNotes(sourcedata)

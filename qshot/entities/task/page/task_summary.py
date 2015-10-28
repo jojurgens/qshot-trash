@@ -692,7 +692,7 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 		                                        step = step.code,
 		                                        hidden = kwargs.pop('hidden', step.substep),
 		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
-		                                        width = [60,30][step.substep]
+		                                        width = [60,30][step.substep],
 				                                **kwargs)
 		stepdata = step.__dict__.copy()
 		del(stepdata['code'], stepdata['name'])

@@ -125,10 +125,12 @@ class Config(DictMixin):
 				settings[k] = qsettings.value(k)
 			except:
 				pass # Hiero fail
-				# gui crashes in WingIde, and NOT standalone.
+
+		# gui crashes in WingIde, and NOT standalone.
 		# bunch of code existed here for fixing; look in the git history 2014-10-05
 		# git history 2014-10-05
 		# 3.0
+
 		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__

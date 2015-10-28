@@ -333,9 +333,6 @@ class EntityPage(object):
 		if not app_id:
 			app_id = config_global['app_id']
 
-		if project and not isinstance(project, api_cache.CachedEntity):
-			raise TypeError('project')
-
 		self._app_id = app_id
 		self.project = project
 		self.projectname = projectname
