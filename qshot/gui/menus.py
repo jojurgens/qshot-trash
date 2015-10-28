@@ -46,6 +46,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
+		self.hovered.connect(self.showActionToolTip)
 
 		# make disabled actions less dark
 		palette = QtGui.QPalette()
@@ -538,6 +539,20 @@ class ViewContextMenu(QtGui.QMenu):
 ##		entities = [x._sourceData_ for x in v.getItems()]
 ##		print '\n'.join([e['code'] for e in entities])
 ##		return entities
+
+
+	def showActionToolTip(self, action):
+		tip = action.toolTip()
+		if tip and tip != action.text():
+			pos = QtGui.QCursor.pos()
+			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = self.actionGeometry(action)
+			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#offsetPos = QtCore.QPoint(
+			if 'qshot-dev' in __file__ and tip:
+				QtGui.QToolTip.showText(pos, tip,
+				                        self, self.actionGeometry(action))
 
 
 class SelectionMenu(QtGui.QMenu):
