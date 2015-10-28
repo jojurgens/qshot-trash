@@ -873,9 +873,16 @@ class TabConfig(object):
 		self.daddy.addLazyTab(QTakeTab, 'QTake', 'QTake',
 		                      qicons2.qshot.take.getQIcon())
 
-	def _addFitteTab(self):
-		self.daddy.addLazyTab(CockWidget, 'FuckBrain', 'FuckBrain',
-		                      qicons2.icons.bug.getQIcon())
+	def _addWhateverTab(self):
+		if self.config_page['page_type'] == 'Config':
+			import qshot.entities.config.page.config_page as page			
+			self.daddy.addLazyTab(page.EditDataWidget, 
+			                      'Edit', 'Edit',
+				                  qicons2.actions.edit_document.getQIcon())
+		else:
+			self.daddy.addLazyTab(CockWidget, 
+			                      'AnalSverd', 'AnalSverd',
+			                      qicons2.icons.bug.getQIcon())
 
 	def _addMovieTab(self):
 		# Not lazy enough - shouldnt need to import module yet
@@ -920,7 +927,7 @@ class SidebarRight(EntityTabWidget):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
 
-			self.TABS.append(['AnalSverd', self._addFitteTab])
+			self.TABS.append(['AnalSverd', self._addWhateverTab])
 
 
 	def _getTabConfig(self):
