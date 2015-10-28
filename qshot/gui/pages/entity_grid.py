@@ -106,6 +106,18 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 1'
 
+		if isinstance(rowdata, dict):
+			# Appearently, this is called with list when saving multiple rows, and
+			# just single row otherwise. Clean up later
+			rowdata = [rowdata]
+
+##		if isinstance(rowdata, dict):
+##			rowdata = [rowdata]
+##		elif not isinstance(rowdata, list):
+##			raise TypeError('rowdata must be list')
+##		if rowdata and isinstance(rowdata[0], list) and len(rowdata)==1:
+##			rowdata = rowdata[0]	
+
 		# validate_save entity_type  key
 		#               Asset        code
 		#               Take         status
@@ -128,10 +140,7 @@ class Grid(entity_grid_inject.GridInject):
 			print '$edit: _on_data_edited 2'
 		print '\n',('-'*80),'Grid._on_data_edited()\n'
 
-		if isinstance(rowdata, dict):
-			# Appearently, this is called with list when saving multiple rows, and
-			# just single row otherwise. Clean up later
-			rowdata = [rowdata]
+
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?
 			self.__critical('bugfixwhore - already received, abort')
@@ -175,8 +184,8 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 5'
 
-		if not MULTI_SAVE:
-			rowdata = [rowdata]
+##		if not MULTI_SAVE:
+##			rowdata = [rowdata]
 		self.__debug('call requests.set_value)')
 		changed_records = requests.set_value(rowdata[0]['entity_type'],
 	                                         [d['id'] for d in rowdata],
