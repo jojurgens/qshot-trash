@@ -236,14 +236,16 @@ class Details(QtGui.QWidget):
 		return self.gui
 
 	def _setupSplitters(self):
-		self.gui.TOP_SHITBANG._setup(self)
+		self.gui.TOP_SHITBANG._setup(self, self.gui.previewSplitter)
 
 		if hasattr(self.gui, 'previewSplitter'):
 			previewSplitter = self.gui.previewSplitter
 			previewSplitter._setWidgetName(self.objectName()+'/previewSplitter')
 			if previewSplitter.hasState():
-				previewSplitter.handle(0).setPaintaDoodle(default=True)
+				previewSplitter.handle(0).setPaintaDoodle(default=True) # deprecate this, is silly
 			else:
+				# no saved state exists for widget, so assume this is the first
+				# time it's shown. Force setting initial size of widget
 				previewSplitter.handle(0).setPaintaDoodle((250,250,250))
 				if self.projectname=='hakkebakke':
 					self.gui.TOP_SHITBANG.setDefaultSize(None,250)

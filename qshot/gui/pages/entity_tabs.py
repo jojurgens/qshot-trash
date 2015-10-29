@@ -193,7 +193,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.LOAD_ID = None
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
-		super(EntityTabWidget, self).__init__(parent, 
+		super(EntityTabWidget, self).__init__(parent,
 		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
@@ -235,7 +235,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
-                      u'solan2_animatic35', u'test_project', 'hakkebakke', 
+                      u'solan2_animatic35', u'test_project', 'hakkebakke',
 	                  'hakkebakke_purgatory']
 
 	def build_tabs(self, page_type):
@@ -636,6 +636,70 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__info('ExploreTab.load start')
 		self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+
+	def setDefaultSize(self, width, height):
+		print 'SET DEFAULT SIZE', width, height
+		if width:
+			self.setMinimumWidth(width)
+			self.setMaximumWidth(width)
+		else:
+			self.setMinimumWidth(0)
+			self.setMaximumWidth(0)
+
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+		else:
+			self.setMinimumHeight(16777215)
+			self.setMaximumHeight(16777215)
+
+	def showEvent(self, event):
+		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
+		splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
+		frame = pageLayout._splitter_center__top_frame
+		if not self.hasState():
+			splitterHeight = splitter.height()
+			frame.setMinimumHeight(splitterHeight-350)
+			self.setMaximumHeight(splitterHeight-350)
+
+		super(EntityTabWidget, self).showEvent(event)
+
+		if not self.hasState():
+			def doooobi():
+				print 'SubTabs SPLITTER BOOM---------------------------------------'
+				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
+				#QtGui.QApplication.processEvents()
+				sizes = splitter.sizes()
+				print 'sizes',sizes, '-', splitterHeight-350
+				frame.setMinimumHeight(16777215)
+				frame.setMaximumHeight(16777215)
+				splitter.setSizes(sizes)
+				print 'badabing----------------------------------------------------'
+			QtCore.QTimer.singleShot(3000, doooobi)
+
+##	def showEvent(self, event):
+##		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
+##		splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
+##		frame = pageLayout._splitter_center__bottom_frame
+##		if not self.hasState():
+##			splitterHeight = splitter.height()
+##			frame.setMinimumHeight(250)
+##			self.setMaximumHeight(250)
+##
+##		super(EntityTabWidget, self).showEvent(event)
+##
+##		if not self.hasState():
+##			def doooobi():
+##				print 'SubTabs SPLITTER BOOM---------------------------------------'
+##				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
+##				#QtGui.QApplication.processEvents()
+##				sizes = splitter.sizes()
+##				print 'sizes',sizes, '-', splitterHeight-350
+##				frame.setMinimumHeight(16777215)
+##				frame.setMaximumHeight(16777215)
+##				splitter.setSizes(sizes)
+##				print 'badabing----------------------------------------------------'
+##			QtCore.QTimer.singleShot(3000, doooobi)
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):

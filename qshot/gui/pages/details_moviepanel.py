@@ -10,30 +10,6 @@ from qshot import Path
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-
-class _AutoResizePanel(QtGui.QWidget):
-	resized = QtCore.Signal()
-
-	def __init__(self, parent):
-		super(_AutoResizePanel, self).__init__(parent)
-
-		self._signalProxy_resized = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(self.resized,
-		                                            delay = 0.01,
-		                                            slot = self._delayedResizeEvent)
-
-	def resizeEvent(self, event):
-		super(_AutoResizePanel, self).resizeEvent(event)
-		import qshot.gui.pages.details_scratch as FAEN
-		reload(FAEN)
-		FAEN.resizeButtFucker(self)
-
-	def _delayedResizeEvent(self):
-		import qshot.gui.pages.details_scratch as FAEN
-		reload(FAEN)
-		FAEN._delayedResizeEvent(self)
-
-
 class _AutoResizeScrollArera(QtGui.QScrollArea):
 	resized = QtCore.Signal()
 
@@ -45,18 +21,15 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		                                            delay = 0.01,
 		                                            slot = self._delayedResizeEvent)
 
-	def _setup(self, daddy):
+	def _setup(self, daddy, splitter):
 		self.webView = daddy.gui.webView
 		self.thumbSucker = daddy.gui.thumbSucker23
 		self.DADDY = daddy
-		#self.thumbSucker.setFlat(True)
-
+		self.splitter = splitter
 		self.webView.hide()
-		#self.thumbSucker.hide()
-##		if hasattr(daddy.gui, 'thumbnailContainer'):
-##			daddy.gui.thumbnailContainer.hide()
 
 	def setDefaultSize(self, width, height):
+		print 'SET DEFAULT SIZE', width, height
 		if width:
 			self.setMinimumWidth(width)
 			self.setMaximumWidth(width)
@@ -71,7 +44,13 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 			self.setMinimumHeight(16777215)
 			self.setMaximumHeight(16777215)
 
-		QtCore.QTimer.singleShot(3000, lambda: self.setDefaultSize(None, None))
+	def showEvent(self, event):
+		super(_AutoResizeScrollArera, self).showEvent(event)
+		if self.splitter:
+			sizes = self.splitter.sizes()
+			self.setDefaultSize(None, None)
+			self.splitter.setSizes(sizes)
+
 
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
@@ -79,10 +58,12 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		reload(FAEN)
 		FAEN.resizeButtFucker(self)
 
+
 	def _delayedResizeEvent(self):
 		import qshot.gui.pages.details_scratch as FAEN
 		reload(FAEN)
 		FAEN._delayedResizeEvent(self)
+
 
 class WebView(QtWebKit.QWebView):
 	__debug = register_logger(_LOGNAME+'.WebView').debug
