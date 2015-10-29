@@ -2937,7 +2937,7 @@ p, li { white-space: pre-wrap; }
            </widget>
           </item>
           <item>
-           <widget class="StatefulSplitter" name="splitter_2">
+           <widget class="StatefulSplitter" name="previewSplitter">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
             </property>

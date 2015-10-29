@@ -45,6 +45,34 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		                                            delay = 0.01,
 		                                            slot = self._delayedResizeEvent)
 
+	def _setup(self, daddy):
+		self.webView = daddy.gui.webView
+		self.thumbSucker = daddy.gui.thumbSucker23
+		self.DADDY = daddy
+		#self.thumbSucker.setFlat(True)
+
+		self.webView.hide()
+		#self.thumbSucker.hide()
+##		if hasattr(daddy.gui, 'thumbnailContainer'):
+##			daddy.gui.thumbnailContainer.hide()
+
+	def setDefaultSize(self, width, height):
+		if width:
+			self.setMinimumWidth(width)
+			self.setMaximumWidth(width)
+		else:
+			self.setMinimumWidth(0)
+			self.setMaximumWidth(0)
+
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+		else:
+			self.setMinimumHeight(16777215)
+			self.setMaximumHeight(16777215)
+
+		QtCore.QTimer.singleShot(3000, lambda: self.setDefaultSize(None, None))
+
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
 		import qshot.gui.pages.details_scratch as FAEN

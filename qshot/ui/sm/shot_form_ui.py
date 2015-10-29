@@ -1243,11 +1243,11 @@ class Ui_Form(object):
 
 		self.horizontalLayout.addWidget(self.helpButton)
 		self.verticalLayout_5.addWidget(self.widget_2)
-		self.splitter_2 = StatefulSplitter(self.mainFrame_right)
-		self.splitter_2.setOrientation(QtCore.Qt.Vertical)
-		self.splitter_2.setObjectName(_fromUtf8("splitter_2"))
+		self.previewSplitter = StatefulSplitter(self.mainFrame_right)
+		self.previewSplitter.setOrientation(QtCore.Qt.Vertical)
+		self.previewSplitter.setObjectName(_fromUtf8("previewSplitter"))
 
-		self.TOP_SHITBANG = _AutoResizeScrollArera(self.splitter_2)
+		self.TOP_SHITBANG = _AutoResizeScrollArera(self.previewSplitter)
 		self.TOP_SHITBANG.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.TOP_SHITBANG.setStyleSheet(_fromUtf8(""))
 		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
@@ -1292,7 +1292,7 @@ class Ui_Form(object):
 
 		self.verticalLayout_21.addWidget(self.webView)
 		self.TOP_SHITBANG.setWidget(self.filmStripAndWebView_scrollAreaWidgetContents)
-		self.layoutWidget = QtGui.QWidget(self.splitter_2)
+		self.layoutWidget = QtGui.QWidget(self.previewSplitter)
 		self.layoutWidget.setObjectName(_fromUtf8("layoutWidget"))
 
 		self.BOTTOM_SHITBANG = QtGui.QVBoxLayout(self.layoutWidget)
@@ -1377,7 +1377,7 @@ class Ui_Form(object):
 		self.f_sm_breakdown_status.setObjectName(_fromUtf8("f_sm_breakdown_status"))
 
 		self.BOTTOM_SHITBANG.addWidget(self.f_sm_breakdown_status)
-		self.verticalLayout_5.addWidget(self.splitter_2)
+		self.verticalLayout_5.addWidget(self.previewSplitter)
 		self.widget_3 = QtGui.QWidget(self.mainFrame_right)
 		self.widget_3.setObjectName(_fromUtf8("widget_3"))
 

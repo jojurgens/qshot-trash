@@ -81,16 +81,12 @@ class Details(QtGui.QWidget):
 		self.initial_values = {}
 		self.setting_initial_values = True
 
-		# build gui stuff on form. This all should  probably be moved down to form class
-		# Note: Details.gui and Form.gui are the same (hacky)
+		# Build gui stuff on form. This all should  probably be moved down to form class
 		self.gui = self._setupUi()
 		self.form.gui = self.gui
 
 		self.setting_initial_values = False
-		self.form._setupUi()
-		self.form._connect_slots()
-		self.form._setup_completers()
-		self.form._fill_combos()
+		self.form.main()
 ##		self._signalProxy_resized = \
 ##	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
 ##		                                         delay=0.2,
@@ -126,6 +122,7 @@ class Details(QtGui.QWidget):
 
 
 	def _setupUi(self):
+		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 		if self.projectname == 'odd':
@@ -138,15 +135,14 @@ class Details(QtGui.QWidget):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
+
+		# set objectName AFTER loading ui, so we override default from ui file
+		self.setObjectName(self.DADDY.objectName()+'/details')
+
 		if hasattr(self.gui, 'guiTrash'):
 			self.gui.guiTrash.hide()
 
-		if CONFIG.SHITBANG_SPLITTER:
-			FITTE = self.gui.TOP_SHITBANG
-			FITTE.webView = self.gui.webView
-			FITTE.thumbSucker = self.gui.thumbSucker23
-			FITTE.DADDY = self
-			FITTE.thumbSucker.setFlat(False)
+		self._setupSplitters()
 
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
@@ -238,6 +234,31 @@ class Details(QtGui.QWidget):
 							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
 
 		return self.gui
+
+	def _setupSplitters(self):
+		self.gui.TOP_SHITBANG._setup(self)
+
+		if hasattr(self.gui, 'previewSplitter'):
+			previewSplitter = self.gui.previewSplitter
+			previewSplitter._setWidgetName(self.objectName()+'/previewSplitter')
+			if previewSplitter.hasState():
+				previewSplitter.handle(0).setPaintaDoodle(default=True)
+			else:
+				previewSplitter.handle(0).setPaintaDoodle((250,250,250))
+				if self.projectname=='hakkebakke':
+					self.gui.TOP_SHITBANG.setDefaultSize(None,250)
+				else:
+					self.gui.TOP_SHITBANG.setDefaultSize(None,350)
+			applySavedSettings = previewSplitter._settings_apply()
+
+		if hasattr(self.gui, 'formSplitter'):
+			formSplitter = self.gui.formSplitter
+			if formSplitter.hasState():
+				formSplitter.handle(0).setPaintaDoodle(default=True)
+			else:
+				formSplitter.handle(0).setPaintaDoodle((250,250,250))
+			formSplitter._setWidgetName(self.objectName()+'/splitter2')
+			applySavedSettings = formSplitter._settings_apply()
 
 
 	def _build_entity_subpage(self):
@@ -624,6 +645,12 @@ class _FormBase(object):
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
 
+	def main(self):
+		self._setupUi()
+		self._connect_slots()
+		self._setup_completers()
+		self._fill_combos()
+
 	def __repr__(self):
 		rpr = super(_FormBase, self).__repr__()
 		try:
@@ -979,6 +1006,7 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_shot'):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
+
 
 
 	def _fill_combos(self):

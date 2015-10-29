@@ -305,7 +305,7 @@ class Ui_Form(object):
 
 		self.horizontalLayout_2.addWidget(self.quicktimeSettingsButton)
 		self.verticalLayout_22.addLayout(self.horizontalLayout_2)
-		self.splitter_2 = QtGui.QSplitter(self.mainFrame_right)
+		self.splitter_2 = StatefulSplitter(self.mainFrame_right)
 		self.splitter_2.setOrientation(QtCore.Qt.Vertical)
 		self.splitter_2.setObjectName(_fromUtf8("splitter_2"))
 
@@ -317,7 +317,7 @@ class Ui_Form(object):
 		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 657, 435))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 661, 438))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
 		self.verticalLayout_5 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_2)
@@ -332,7 +332,6 @@ class Ui_Form(object):
 
 		self.verticalLayout_5.addWidget(self.thumbSucker23)
 		self.webView = WebView(self.scrollAreaWidgetContents_2)
-		self.webView.setStyleSheet(_fromUtf8("background-color: rgb(66, 66, 66);"))
 		self.webView.setObjectName(_fromUtf8("webView"))
 
 		self.verticalLayout_5.addWidget(self.webView)
@@ -376,7 +375,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 287, 696))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 283, 696))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)

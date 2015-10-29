@@ -810,7 +810,7 @@ QPushButton::menu-indicator {
                </layout>
               </item>
               <item>
-               <widget class="QSplitter" name="splitter_2">
+               <widget class="StatefulSplitter" name="splitter_2">
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -832,8 +832,8 @@ QPushButton::menu-indicator {
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>657</width>
-                    <height>435</height>
+                    <width>661</width>
+                    <height>438</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_5">
@@ -873,9 +873,6 @@ QPushButton::menu-indicator {
                      <property name="statusTip">
                       <string>webView</string>
                      </property>
-                     <property name="styleSheet">
-                      <string notr="true">background-color: rgb(66, 66, 66);</string>
-                     </property>
                     </widget>
                    </item>
                   </layout>
@@ -900,7 +897,6 @@ QPushButton::menu-indicator {
              </layout>
              <zorder>splitter_2</zorder>
              <zorder>widget_2</zorder>
-             <zorder>TOP_SHITBANG</zorder>
             </widget>
            </item>
           </layout>
@@ -944,7 +940,7 @@ QPushButton::menu-indicator {
                   <rect>
                    <x>0</x>
                    <y>0</y>
-                   <width>287</width>
+                   <width>283</width>
                    <height>696</height>
                   </rect>
                  </property>
