@@ -322,13 +322,13 @@ def batchExportMovies(parent, step):
 def batchExportMoviesWindow(parent, selectedOnly=False):
 	if isinstance(parent, QtGui.QMenu):
 		if selectedOnly:
-			shots = [x.sourcedata['code'] for x in parent.selected]
+			shotnames = [x['code'] for x in parent.selectedEntities()]
 		else:
-			shots = None
+			shotnames = [x['code'] for x in parent.entities()]
 		projectname = parent.first.sourcedata['projectname']
 
 	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-	parent._EXPORT_MOVIES_GUI = gui.Window(parent, projectname, shots=shots)
+	parent._EXPORT_MOVIES_GUI = gui.Window(parent, projectname, shots=shotnames)
 	parent._EXPORT_MOVIES_GUI.show()
 
 

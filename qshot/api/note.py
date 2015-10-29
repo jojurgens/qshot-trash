@@ -3,7 +3,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.api._base as base
 Note = m.Note
-from qshot import Path	
+from qshot import Path
 
 _logger = base.register_logger(base.get_logname(__file__))
 DEBUG = _logger.debug
@@ -210,7 +210,7 @@ def attach_image(note, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = _save_thumbnail(note.id, path)
+	thumb = _save_note_thumbnail(note, path)
 
 	attachment.append([thumb])
 	note.attachment = str(attachment)
@@ -221,7 +221,7 @@ def attach_image(note, path):
 def modify_attachments(note, attachment, delete=False, remove_annotations=False, commit=True):
 	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
 	# Each Note may have multiple attachments. Each attachment is a list,
-	# starting with the original, followd by each annotated version. 
+	# starting with the original, followd by each annotated version.
 
 	if delete == remove_annotations:
 		raise qshot.ArgumentError('delete and revert_annotation have the same value')
@@ -240,7 +240,7 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 				to_keep.append([entry[0]])
 		else:
 			to_keep.append(entry)
-	
+
 	if to_keep:
 		note.attachment = str(to_keep)
 	else:
@@ -251,12 +251,13 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 	return note
 
 
-def _save_thumbnail(note_id, path):
+def _save_note_thumbnail(note, path): # bitch2
 	import qshot.gui.thumbnail.thumbnail as thumbnail
 	if not note_id:
 		import uuid
 		note_id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
-	thumb = thumbnail.save_thumbnail(None, 'Note', note_id, path,
+	thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],
+	                                 note['id'], path,
 	                                 fit='none', fancy_return=True,
 	                                 save_to_database = False)
 

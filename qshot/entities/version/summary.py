@@ -91,6 +91,7 @@ def get_version_summary2(v):
                 table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
                 table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'))
                 ]
+	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 
 	return v
 

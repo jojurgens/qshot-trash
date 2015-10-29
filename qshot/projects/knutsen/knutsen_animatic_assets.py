@@ -43,7 +43,7 @@ for ass in ASSETS:
 	thumb = Path(u"N:/solan2_animatic/asset/%s/.config/thumbnails/%s.png"%(ass.type, ass.code))
 	if thumb.exists():
 		print thumb
-		save_thumbnail(None, 'Asset', ass.id, thumb, 'square', ENTITY=ass)
+		save_thumbnail(None, 'Asset', 'knutsen', ass.id, thumb, 'square', ENTITY=ass)
 ass.commit()
 
 assert 1

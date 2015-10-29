@@ -64,7 +64,9 @@ class OutputPaths(object):
 			if self.output_common:
 				self.output_parent = True
 
-		self.paths = qshot.projectpaths._deprecated.GetImageSequence(self.projectname)
+##		self.paths = prp.GetImageSequence(self.projectname)
+		if self.projectname != 'PROJECT':		
+			self.paths = prp.ProjectPaths(self.projectname)
 
 		for s in self.shots:
 			s['image_sequence'] = Path(s.get('imseq_path', s.get('image_sequence')))

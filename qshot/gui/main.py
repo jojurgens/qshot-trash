@@ -127,7 +127,6 @@ class QshotWindow(qtwindow.MainWindow):
 			print 'QshotWindow kwargs:', kwargs
 
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
@@ -154,8 +153,8 @@ class QshotWindow(qtwindow.MainWindow):
 				load_entity = entity[0]
 				load_entity['entity_type'] = load_entity[0]
 
-		# Popup info widget. This is stored all over the place;
-		# app wide should just be stored with other open windows
+		# Popup info widget. This is stored all over the place app wide -
+		# should just be stored with other open windows
 		self.popup = None
 
 		# CONFIG
@@ -165,6 +164,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
+		# show tooltips when hovering, even if window doesnt have focus
+		self.setAttribute(Qt.WA_AlwaysShowToolTips) 
+
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 

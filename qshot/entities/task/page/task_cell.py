@@ -182,23 +182,25 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 
-class StepCell(StatusCell):
-	_lazy = True
-	_listOfShit = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_steps('', '',  ''))
-	_pixmaps = {}
-	def __init__(self, *args, **kwargs):
-		super(StepCell, self).__init__(*args, **kwargs)
-	def set_data(self):
-		super(StepCell, self).set_data()
-		self
+##class StepCell(StatusCell):
+##	_lazy = True
+##	_listOfShit = dict((st.code, st) \
+##	                 for st in qshot.config_tasks.get_steps('', '',  ''))
+##	_pixmaps = {}
+##	def __init__(self, *args, **kwargs):
+##		super(StepCell, self).__init__(*args, **kwargs)
+##	def set_data(self):
+##		super(StepCell, self).set_data()
+##		self
 
 
-class StepCell3(StatusCell):
+class StepCell3(qshot.qgrid.data.Cell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
 	_lazy = True
-	_pixmaps = {}
-	_steps = {}
+	_pixmaps = {}		
+	_steps = qshot.config_tasks.get_steps_all()
+##	_steps = dict((code, st) \
+##	              for code, st in qshot.config_tasks.get_steps_all())
 
 	def set_data(self):
 		entity_type = self._rowSourceData['entity_type']
@@ -210,14 +212,20 @@ class StepCell3(StatusCell):
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value_display = self.value = self.value_sort = data or ''
 
-		if entity_type not in self._steps:
-			self._steps[entity_type] = dict((x.code,x)
-		                    for x in config_tasks.get_steps3(entity_type, ''))
-		step = self._steps[entity_type].get(data)
+##		if entity_type not in self._steps:
+##			self._steps[entity_type] = dict((x.code,x)
+##		                    for x in config_tasks.get_steps3(entity_type, ''))
+		step = self._steps.get(data)
 		if step:
 			self.value_display = step.name
 			self.value_sort = str('%03d' % step.weight)
-			self.pixmap = QtGui.QPixmap(step.icon)
+			self.pixmap = self.PIXMAP(step.icon)
+			
+
+	def PIXMAP(self, icon):
+		if str(icon) not in self._pixmaps:
+			self._pixmaps[str(icon)] = icon.getQPixmap()
+		return self._pixmaps[str(icon)]
 
 
 

@@ -100,7 +100,7 @@ CONFIG = _(
                       'denoise', 'fx', VFX,'comp','plate','mocap',
                       'shoot', 'clean','slap', 'offline'],
 
-    playable_steps_2 = _(
+    playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
 
     page = _(
@@ -147,12 +147,18 @@ CONFIG = _(
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN, 'fx', VFX,'comp'),
-                Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
+                Shot     = ('editorial','edit',
+                            'animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve',
-                            'layout', 'block', 'anim',
+                            'layout', 'block', 
+                            'bgsketch', 'projection',
+                            'anim',
+                            
+                            'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
+
                             'focus', 'sim',
                             # sm specific
-                            'breakdown','xsheet','editorial','shoot', 'denoise',
+                            'breakdown','xsheet','shoot', 'denoise',
                             # light/render/comp
                             'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
                 Cut =      ('anim', 'light','render', CLEAN, 'comp'),
@@ -368,18 +374,14 @@ STATUS_CODES_NAMES = [
 def get_step_icon(step): # deprecate this
 	import qshot.icons2 as qicons2
 	icons = {
-	    'animatic': qicons2.qshot.cut,
-	    'animatic1': qicons2.qshot.cut,
-	    'animatic2': qicons2.qshot.cut,
-	    'animatic3': qicons2.qshot.cut,
-
 	    'xsheet':   qicons2.qshot.xsheet,
-	    'editorial':qicons2.qshot.cut,
-	    'offline':  qicons2.qshot.cut,
+
 	    'shoot':    qicons2.film.camera_negative,
+
 	    'convert':  qicons2.qshot.processing,
 	    'resize':   qicons2.qshot.processing,
 	    'denoise':  qicons2.qshot.processing,
+
 	    'layout': qicons2.tasks.layout_12,
 	    'block':  qicons2.tasks.block_12,
 	    'anim':   qicons2.tasks.anim_12,
@@ -422,6 +424,14 @@ def get_step_icon(step): # deprecate this
 	    'qvisten_build': qicons2.qvisten.qvisten_white,
 
 	}
+	for x in ('block2d','anim2d','clean2d','color2d'):
+		icons[x] = qicons2.qshot.design
+	for x in ('bglayout','bgsketch','bgcolor'):
+		icons[x] = qicons2.qshot.texture
+	for x in ('animatic','animatic1','animatic2','animatic3',
+	          'editorial','edit','offline'): 
+		icons[x] = qicons2.qshot.cut
+
 	if not step:
 		return icons
 	return icons.get(step, qicons2.shotgun.Task)

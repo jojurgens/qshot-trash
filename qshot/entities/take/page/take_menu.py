@@ -19,6 +19,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.take.page.take_actions as take_actions
+import qshot.help
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
@@ -43,28 +44,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if not self.parent_is_subtab():
 			self.makeAction("Jump to ShotList",
-				            self.jump_to_shotlist,
-				            icon = qicons2.arrow.thin_left_12)
+						    self.jump_to_shotlist,
+						    icon = qicons2.arrow.thin_left_12)
 		self.addSeparator()
 
 		self.setup_folder_actions()
 		self.addSeparator()
 
 		self.makeAction('Refresh Take Data',
-		                self.scan_scene,
-		                icon = qicons2.actions.search,
-		                tooltip = """
-Count files on disk and extract the number of frames
-currently in the Xsheet. Also generates thumbnail
-the first time it is run on a take.
-
-The update process is usually run automatically
-every 5 minutes, so you only need to do this if Qshot
-isn't updating the take data"""[1:])
+				        self.scan_scene,
+				        icon = qicons2.actions.search,
+		                tooltip = qshot.help.take_refresh_take_data)
 
 		self.makeAction('Refresh Thumbnail',
-		                self.refresh_thumbnails,
-		                icon = qicons.gui.thumbnail_refresh)
+				        self.refresh_thumbnails,
+				        icon = qicons.gui.thumbnail_refresh)
 
 ##		self.makeAction('Set as Main Take',
 ##		                self.set_as_main_take,
@@ -73,31 +67,30 @@ isn't updating the take data"""[1:])
 
 		if TAKE_RESIZE:
 			self.makeAction('Imagemagick Resize',
-				            self.convert_take,
-				            icon = qicons2.qshot.processing)
+						    self.convert_take,
+						    icon = qicons2.qshot.processing)
 		self.makeAction('Submit Nuke Denoise',
-		                self.submit_denoise,
-		                icon = qicons2.apps.nuke)
+				        self.submit_denoise,
+				        icon = qicons2.apps.nuke)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
-			                self.rv_compare,
-			                icon = qicons2.apps.rv)
+						    self.rv_compare,
+						    icon = qicons2.apps.rv)
+		self.addSeparator()
 		self.addSeparator()
 		self.makeAction('Copy to Server',
 		                self.move_to_server,
 		                icon = qicons.actions.move_files)
 
 		# BeyondCompare
-		tip = """
-Compare the contents of the local shoot folder with what's
-on the server. You need to install BeyondCompare for this to work."""[1:]
 ##		if 'qshot-dev' in __file__:
 ##			tip += '\n\nself.beyond_compare > qshot.sm.footage.move_takes.beyond_compare()'
 		self.makeAction('Compare Local/Server',
 		                self.beyond_compare,
 		                icon = qicons.apps.beyond_compare,
-		                tooltip = tip)
+		                tooltip = qshot.help.take_beyond_compare)
 		self.addSeparator()
+
 
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		shot_actions.solan_search_for_comp_versions(self)
@@ -110,10 +103,10 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 		if errors:
 			text = (errors + '\n\n' + result) if result else errors
 			QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-			                          QtGui.QMessageBox.Ok)
+						              QtGui.QMessageBox.Ok)
 		elif result:
 			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
-			                          QtGui.QMessageBox.Ok)
+						                  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -124,7 +117,7 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 				resized  = paths['exposure_dir']+'_exr/'+paths['frame_name'][:-3]+'.exr'
 				denoised = paths['plate_dir'] / paths['plate_name'][:-3]+'.exr'
 				cmd = ('"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe" '
-			           ' "%s" "%s" -wipe') % (resized, denoised)
+					   ' "%s" "%s" -wipe') % (resized, denoised)
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
@@ -135,16 +128,16 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 		take = self.first.sourcedata
 		import qshot.sm.footage.move_takes as move_takes
 		move_takes.beyond_compare(take['projectname'],'',
-		                          take['shotname'],
-		                          take['machine'])
+				                  take['shotname'],
+				                  take['machine'])
 
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
 		shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot',
-		                                     'shot_ids': shot_ids,
-		                                     'sequences': sequence_ids})
+				                             'shot_ids': shot_ids,
+				                             'sequences': sequence_ids})
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
@@ -155,17 +148,15 @@ on the server. You need to install BeyondCompare for this to work."""[1:]
 		self.__debug('')
 
 		makeAction(self, 'Open Shot Folder',
-		           lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
-		           icon = qicons.filetype_folder_open,
-		           tooltip = 'Open the main shot folder on the server, if it exists.')
+				   lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
+				   icon = qicons.filetype_folder_open,
+				   tooltip = 'Open the main shot folder on the server, if it exists.')
 
-		ac = makeAction(self, 'Open Take Folder',
-		                lambda: self.signal_command.emit('open_dir_signalBanana', {}),
-		                #single_selection_only = False,
-		                icon = qicons2.apps.dragon_framefolder_16,
-		                tooltip = """
-Open the DragonFrame dgn folder - from the
-shooting folder on the SMunit, or from the
+		makeAction(self, 'Open Take Folder',
+				   lambda: self.signal_command.emit('open_dir_signalBanana', {}),
+				   #single_selection_only = False,
+				   icon = qicons2.apps.dragon_framefolder_16,
+				   tooltip = qshot.help.take_open_dragon_folder)
 server if the take has been copied/moved there."""[1:])
 
 
@@ -173,7 +164,7 @@ server if the take has been copied/moved there."""[1:])
 		def convert_take(self, *x):
 			self.parent().setCursor(Qt.BusyCursor)
 			self._singleShotTimer = QtCore.QTimer.singleShot(5000,
-				                    lambda: self.parent().setCursor(Qt.ArrowCursor))
+						                                     lambda: self.parent().setCursor(Qt.ArrowCursor))
 			import qshot.apps.sm_raw_to_exr.convert_frames as conv
 			for sel in self.selected:
 				conv.main(sel.sourcedata['id'])
@@ -230,6 +221,6 @@ server if the take has been copied/moved there."""[1:])
 		for shotname in shotnames:
 			move.submit_move_job(projectname, shotname)
 		QtGui.QMessageBox.information(self, 'Move Takes',
-		                              'Submitted %i move job%s to Qube' \
-		                              % (len(shotnames), ['','s'][len(shotnames)>1]),
-							  QtGui.QMessageBox.Ok)
+				                      'Submitted %i move job%s to Qube' \
+				                      % (len(shotnames), ['','s'][len(shotnames)>1]),
+				                      QtGui.QMessageBox.Ok)

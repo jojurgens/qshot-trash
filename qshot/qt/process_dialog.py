@@ -87,6 +87,7 @@ class ProcessWidget(QtGui.QWidget):
 		# output text edit
 		self.output = QtGui.QTextEdit()
 		self.output.setWordWrapMode(QtGui.QTextOption.NoWrap)
+		self.output.setFont(QtGui.QFont('courier'))
 
 		# progressBar
 		self.progressLabel = QtGui.QLabel()
