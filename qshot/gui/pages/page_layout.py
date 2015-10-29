@@ -172,7 +172,7 @@ class PageLayout(qWidget):
 				self.splitter_main_vertical = \
 				    _StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
 				                      stretchFactor = [(0,1),(1,0)],
-				                      initialSize = (None, 100),
+				                      initialSize = (500, 100),
 				                      collapse = True)
 				TIP(self.splitter_main_vertical, 'splitter_main_vertical 39232')
 
@@ -361,6 +361,7 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 		layout.setObjectName(name)
 
 	widget.setLayout(layout)
+	widget.setObjectName(name)
 	layout.setContentsMargins(0,0,0,0)
 	return widget, layout
 

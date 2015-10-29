@@ -810,7 +810,7 @@ QPushButton::menu-indicator {
                </layout>
               </item>
               <item>
-               <widget class="StatefulSplitter" name="splitter_2">
+               <widget class="StatefulSplitter" name="previewSplitter">
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
                 </property>
@@ -895,7 +895,7 @@ QPushButton::menu-indicator {
                </widget>
               </item>
              </layout>
-             <zorder>splitter_2</zorder>
+             <zorder>previewSplitter</zorder>
              <zorder>widget_2</zorder>
             </widget>
            </item>

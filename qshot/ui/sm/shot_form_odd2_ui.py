@@ -305,11 +305,11 @@ class Ui_Form(object):
 
 		self.horizontalLayout_2.addWidget(self.quicktimeSettingsButton)
 		self.verticalLayout_22.addLayout(self.horizontalLayout_2)
-		self.splitter_2 = StatefulSplitter(self.mainFrame_right)
-		self.splitter_2.setOrientation(QtCore.Qt.Vertical)
-		self.splitter_2.setObjectName(_fromUtf8("splitter_2"))
+		self.previewSplitter = StatefulSplitter(self.mainFrame_right)
+		self.previewSplitter.setOrientation(QtCore.Qt.Vertical)
+		self.previewSplitter.setObjectName(_fromUtf8("previewSplitter"))
 
-		self.TOP_SHITBANG = _AutoResizeScrollArera(self.splitter_2)
+		self.TOP_SHITBANG = _AutoResizeScrollArera(self.previewSplitter)
 		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
 		self.TOP_SHITBANG.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.TOP_SHITBANG.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -336,7 +336,7 @@ class Ui_Form(object):
 
 		self.verticalLayout_5.addWidget(self.webView)
 		self.TOP_SHITBANG.setWidget(self.scrollAreaWidgetContents_2)
-		self.layoutWidget = QtGui.QWidget(self.splitter_2)
+		self.layoutWidget = QtGui.QWidget(self.previewSplitter)
 		self.layoutWidget.setObjectName(_fromUtf8("layoutWidget"))
 
 		self.BOTTOM_SHITBANG = QtGui.QVBoxLayout(self.layoutWidget)
@@ -348,7 +348,7 @@ class Ui_Form(object):
 		self.placeholder_shot_tab.setObjectName(_fromUtf8("placeholder_shot_tab"))
 
 		self.BOTTOM_SHITBANG.addWidget(self.placeholder_shot_tab)
-		self.verticalLayout_22.addWidget(self.splitter_2)
+		self.verticalLayout_22.addWidget(self.previewSplitter)
 		self.verticalLayout_4.addWidget(self.mainFrame_right)
 		self.verticalLayoutWidget_2 = QtGui.QWidget(self.splitter)
 		self.verticalLayoutWidget_2.setObjectName(_fromUtf8("verticalLayoutWidget_2"))
