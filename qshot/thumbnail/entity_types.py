@@ -20,7 +20,7 @@ def _error_message(widget, title, message):
 	QtGui.QMessageBox.critical(widget, title, message,
 	                           QtGui.QMessageBox.Ok)
 
-def save_note_thumbnail_th25(note_id, self, path):
+def save_note_thumbnail_th25(note, self, path):
 	LOG('')
 	if CHECK_TRACE:
 		# make sure we know every function that call this one
@@ -30,24 +30,22 @@ def save_note_thumbnail_th25(note_id, self, path):
 			_traceback()
 			raise Exception('Received call from unknown function')
 
-
-	thumb = thm.create_thumbnail_th25(None, 'Note', note_id, path,
-	                                  fit='none',
-	                                  error_callback = lambda *x: _error_message(widget, *x),
-	                                  save_to_database = False)
+	thumb = thm.create_thumbnail_th25(note,
+	                                 source = path,
+	                                 fit = 'none',
+	                                 error_callback = lambda *x: _error_message(widget, *x),
+	                                 save_to_database = False)
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = thm.copy_source_image_th25('Note', note_id,
+	source_copy = thm.copy_source_image_th25('Note', note['projectname'], note['id'],
 	                                         thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
-	# hacky rename thumbnail - fix in thumbnail function
-##	if 'thumbnail_path' in thumb:
+	# Hacky rename thumbnail - appends modified date to the thumbnail
+	# I have absolutely no idea why Im doing this
 	thumbfile = Path(thumb['thumbnail_path'])
 	sourcename = Path(thumb['thumbnail_source']).stem
-##	else:
-##		thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
 
 	thumbfile_modified = thumbfile.modified()
 	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))

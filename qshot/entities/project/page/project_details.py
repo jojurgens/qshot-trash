@@ -447,7 +447,7 @@ class Details(QtGui.QWidget):
 	def _set_thumbnail(self, rows):
 		try:
 			if not rows or len(rows) != 1:
-				thumb = thumbnail2.thumbnail_path('',None, placeholder='gray')
+				thumb = thumbnail2.thumbnail_path('', No2sne, placeholder='gray')
 			elif rows[0]['path_thumbnail']:
 				path, sizes  = rows[0]['path_thumbnail'].split('|')
 				thumb = path % 320

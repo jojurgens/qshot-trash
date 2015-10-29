@@ -72,6 +72,10 @@ def get_version_summary2(v):
 	if v['size']:
 		size_pretty = pathstr.size_pretty('', v['size'])
 
+		
+	v['_html_summary_data'] = {
+	    'age': h.time_ago(v['newest']).replace(' ago','')
+	}
 
 	summary_frames = [
                 table_row('Length',     v['length']),
@@ -89,6 +93,7 @@ def get_version_summary2(v):
                 table_row('Newest', v['newest_str'])
                 ]
 	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
+
 	return v
 
 

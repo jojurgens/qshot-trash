@@ -22,7 +22,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.lib.image as image
-from qshot._shameful_hacks import is_local
+import qshot._shameful_hacks as shame
 
 # imports from same folder - sys.path hack
 sys.path.insert(0, Path(__file__).parent)
@@ -102,6 +102,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 		tmm = time.time()
 
+		# cheap sm hacking (use Dragon's hq frames, and set rotate)
+		self.do_shit_diddle_diddle()
+
 		# GONNA REFACTOR FILENAME AND FOLDER
 		self.targetdir, self.path_thumbnail, self.path_filmstrip = \
 		    self._get_thumbnail_path()
@@ -117,6 +120,7 @@ class MakeThumbnailFilmstrip_25(object):
 			self._database_entry()
 			self.main()
 
+
 	def main(self):
 		ent = self.entity
 		if self.create_filmstrip and len(self.frames) > 1\
@@ -131,7 +135,8 @@ class MakeThumbnailFilmstrip_25(object):
 			# MAKE FILMSTRIP - MONTAGE COMMAND                                 #
 			# -----------------------------------------------------------------#
 			self.frames = self._do_create_filmstrip(self.frames, self.path,
-		                                  self.rotate, self.entry, self.path_filmstrip)
+			                                        self.rotate, self.entry,
+			                                        self.path_filmstrip)
 
 
 		if self.create_thumbnail and self.frames:
@@ -253,9 +258,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = _filmstrip_montage_25(self.entry, w, h,
-			                                         self.frames,
-			                                         self.path_filmstrip,
-			                                         rotate=self.rotate)
+			                                            self.frames,
+			                                            self.path_filmstrip,
+			                                            rotate=self.rotate)
 
 			if not Path(self.montage_result).exists():
 				time.sleep(1)
@@ -517,21 +522,24 @@ def CREATE_THUMB_STRIP_25(entity_type,
 	tm = time.time()
 	if not isinstance(entities, (list, tuple)):
 		entities = [entities]
-
+	result = []
 	for entity in entities:
 		if entity_type=='Version':
-			VersionThumbStrip('Version', entity,
-			                  refresh = refresh,
-			                  print_ = print_,
-			                  rotate = rotate)
+			thumb = VersionThumbStrip('Version', entity,
+			                          refresh = refresh,
+			                          print_ = print_,
+			                          rotate = rotate)
 		else:
-			MakeThumbnailFilmstrip_25(entity_type, entity,
-				                      refresh = refresh,
-				                      print_ = print_,
-				                      rotate = rotate)
+			thumb = MakeThumbnailFilmstrip_25(entity_type, entity,
+			                                  refresh = refresh,
+			                                  print_ = print_,
+			                                  rotate = rotate)
+		if thumb.create_thumbnail or thumb.create_filmstrip:
+			result.append(thumb)
 
 	#if print_:
 	print 'Thumbnails total time: %s sec' % round(time.time()-tm, 3)
+	return result
 
 
 def __x(): pass
@@ -540,7 +548,6 @@ def __CREATE_THUMBNAIL_ONLY(): pass
 
 def create_thumbnail_25(entity_type='',
                         entity=None,
-                        entity_id=None,
                         source='',
                         target = '',
                         fit='width',
@@ -560,19 +567,18 @@ def create_thumbnail_25(entity_type='',
 
 	 * note_edit_scratch.save_thumbnail()
 	"""
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	if entity:
-		entity_type = entity['entity_type']
-		entity_id = entity['id']
+	#LOG('%s, %s, %s' % (entity_type, id, source))
+	#if entity:
+	entity_type = entity['entity_type']
+	#	entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
-##	try:
-##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
-##	except:
-##		thumbdir
-	target = thumbdir + thumbfile % target_width
+	thumbpath = shame.thumbnail_path_2015(entity['entity_type'],
+	                                entity['projectname'],
+	                                entity['id'],
+	                                source)
+	target = thumbpath['path'] % target_width
 
 	try:
 		# TODO: Do æøå handling here!
@@ -669,7 +675,7 @@ def create_thumbnail_25(entity_type='',
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = copy_source_image_25(entity_type, entity_id, source)
+		source_copy = shame.copy_source_image_th25(entity_type, entity_id, source)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		entity._thumbnail = str(thumbnail_data)
@@ -710,7 +716,6 @@ def create_thumbnail_25(entity_type='',
 	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
 
-
 def get_dimensions_25(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
@@ -720,37 +725,14 @@ def get_dimensions_25(imagepath):
 		return 0, 0
 	return info['width'], info['height']
 
+def copy_source_image_th25(*args, **kwargs):
+	return shame.copy_source_image_th25(*args, **kwargs)
+
 # maybe optional? use Qt if iamge is already loaded in gui
 ##	pixmap = QtGui.QPixmap(imagepath)
 ##	width = pixmap.width()
 ##	height = pixmap.height()
 ##	return width, height
-
-
-
-
-def copy_source_image_25(entity_type, entity_id, source):
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup
 
 
 

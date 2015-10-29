@@ -1081,10 +1081,15 @@ class EntityPage(object):
 		else:
 			w,h, fit = 320, 180, '16:9'
 
-		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
-		                                   fit=fit, widget=self, fancy_return=True,
-		                                   target_width=w,target_height=h)
-		self.reloadGrid('_on_received_drop')
+		import qshot._shameful_hacks as shame
+		# qshot.gui.thumbnail.save_thumbnail
+		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
+		                                     self, self.page_type,
+		                                     self.projectname, id,
+		                                     dropped[0],
+		                                     fit=fit, widget=self, fancy_return=True,
+		                                     target_width=w,target_height=h)
+		self.reloadGrid(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists below as well

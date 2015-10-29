@@ -388,8 +388,8 @@ class CreateAsset(CreateEntity):
 			             'target_height': 320,
 			             'target_width': 320,
 			             'thumbnail_data': None}
-			import qshot.api.thumbnail as api_thumbnail
-			api_thumbnail.create(**thumbArgs)
+			import qshot._shameful_hacks as shame
+			shame.thumbnail_path_2015('CreateAsset', **thumbArgs)
 		return entities
 
 

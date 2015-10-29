@@ -48,6 +48,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
+		self.hovered.connect(self.showActionToolTip)
 
 		# make disabled actions less dark
 		palette = QtGui.QPalette()
@@ -87,16 +88,16 @@ class ViewContextMenu(QtGui.QMenu):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['first selected entity'] = (f.get('projectname'), f.get('code'), 
-			                                 f.get('id'), f.get('entity_type'))			
+			data['first selected entity'] = (f.get('projectname'), f.get('code'),
+			                                 f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
 			page = window.current_page()
 			data['page'] = page
 		except:
 			pass
-		return data	
+		return data
 	info = _debug_info
-			
+
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
@@ -154,10 +155,25 @@ class ViewContextMenu(QtGui.QMenu):
 			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self)
 
+		def versiontext():
+			if 'version_latest' in data.keys():
+				return 'Version: %s - (%s old)' \
+				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
+
 		if self.first.columnConfig['datatype'] == 'filmstrip':
+			try:
+				self.addAction(versiontext())
+				self.addSeparator()
+			except:
+				pass
 			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
+			try:
+				self.addAction(versiontext())
+				self.addSeparator()
+			except:
+				pass
 			self.setup_thumbnail_actions(submenu=True)
 			self.addSeparator()
 
@@ -582,6 +598,20 @@ class ThumbnailMenu(QtGui.QMenu):
 ##		entities = [x._sourceData_ for x in v.getItems()]
 ##		print '\n'.join([e['code'] for e in entities])
 ##		return entities
+
+
+	def showActionToolTip(self, action):
+		tip = action.toolTip()
+		if tip and tip != action.text():
+			pos = QtGui.QCursor.pos()
+			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = self.actionGeometry(action)
+			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#offsetPos = QtCore.QPoint(
+			if 'qshot-dev' in __file__ and tip:
+				QtGui.QToolTip.showText(pos, tip,
+				                        self, self.actionGeometry(action))
 
 
 class SelectionMenu(QtGui.QMenu):

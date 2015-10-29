@@ -270,12 +270,15 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 	shot.sequence = purgeseq
 	shot.project = purgeproject
 	shot.assets = []
-
-	for v in shot.versions:
-		v.project = purgeproject
-		v.sequence = purgeseq
-	for t in shot.tasks:
-		t.project = purgeproject
+	
+	for x in shot.versions:
+		x.project = purgeproject
+		x.sequence = purgeseq
+	for x in shot.tasks:
+		x.project = purgeproject
+	for x in shot.takes:
+		x.project = purgeproject
+		x.sequence = purgeseq
 	m.Shot.commit()	
 		
 

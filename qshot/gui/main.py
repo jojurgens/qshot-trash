@@ -42,6 +42,10 @@ import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
 
+from qshot.lib.dicts import DictMixin
+import qshot.qgrid.config as qgrid_config
+import qshot.gui.scratch as scrath
+
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _loggers.timing('Startup', 'Main Imports', _tm)
@@ -105,10 +109,8 @@ class QshotWindow(qtwindow.MainWindow):
 			print 'QshotWindow kwargs:', kwargs
 
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		self._hotkeyActions = None
-		self.no_chrome = False
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
@@ -133,8 +135,8 @@ class QshotWindow(qtwindow.MainWindow):
 				loadEntity = entity[0]
 				loadEntity['entity_type'] = loadEntity[0]
 
-		# Popup info widget. This is stored all over the place;
-		# app wide should just be stored with other open windows
+		# Popup info widget. This is stored all over the place app wide -
+		# should just be stored with other open windows
 		self.popup = None
 
 		# CONFIG
@@ -145,6 +147,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
+		# show tooltips when hovering, even if window doesnt have focus
+		self.setAttribute(Qt.WA_AlwaysShowToolTips) 
+
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 
@@ -183,7 +189,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
-		self.gui = header.Header(self, self.no_chrome)
+
+		import qshot.gui.header as header # avoid circular? 
+		self.gui = header.Header(self)
 		self.gui.signal_command.connect(self._command_delegator)
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
@@ -193,10 +201,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
-		# ----------------------------------------------------------------------+
-
-		if self.no_chrome:
-			self.setFrameless()
 
 
 	def setup_pages(self):
@@ -772,7 +776,6 @@ class QshotWindow(qtwindow.MainWindow):
 			misc.show_database_error(self, what, err)
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
-
 
 	# NO CHROME SHIT
 

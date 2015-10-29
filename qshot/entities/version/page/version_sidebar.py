@@ -32,13 +32,21 @@ class SideBar(shot_sidebar.SideBar):
 		# ----------------------------------------------------------------------
 		# Step
 		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		
+		# HACK @049231 - show render step, not light
+		if not any([x['code']=='render' for x in steps3])\
+		   and any([x['code']=='light' for x in steps3]):
+			for i, x in enumerate(steps3):
+				if x['code']=='light':
+					steps3[i] = cnf_tasks.STEPS['render']
+					
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		self.boxes['step'] = StepBox(self, 'step',
 		                             objectName = self._WIDGETNAMEX+'/box/step',
 		                             values = steps3,
-		                             height = 130) # used to be 90, with less steps on none-knutsen
-
+		                             setHeightFromItemCount=True) # used to be 90, with less steps on none-knutsen
+	
 		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 
 		# ----------------------------------------------------------------------
@@ -70,7 +78,8 @@ class SideBar(shot_sidebar.SideBar):
 
 			self.boxes['layer'] = LayerBox(self, 'layer',
 			                               self._WIDGETNAMEX+'/box/layer',
-			                               layers, 205)
+										   layers,
+			                               setHeightFromItemCount=True)
 			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
 
 		# ----------------------------------------------------------------------
@@ -81,7 +90,7 @@ class SideBar(shot_sidebar.SideBar):
 		self.boxes['status'] = StatusBox(self, 'status',
 		                                 objectName = self._WIDGETNAMEX+'/box/status',
 		                                 values = statuses,
-		                                 height = 140)
+		                                 setHeightFromItemCount=True)
 
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 

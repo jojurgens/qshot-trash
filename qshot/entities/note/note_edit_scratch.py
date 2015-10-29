@@ -17,6 +17,7 @@ Note, Reply = m.Note, m.Reply
 import qshot.qt.qthelpers as qth
 from qshot.entities.note.page.note_cell import _ICONS
 import qshot.config_tasks as config_tasks
+import qshot._shameful_hacks as shame
 
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
@@ -74,7 +75,8 @@ def DATA_save_dropped_attachment(self, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = save_thumbnail(note_id, self, path)
+	thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment', 
+	                                             note, self, path)
 
 	attachment.append([thumb])
 	note.attachment = str(attachment)
@@ -83,50 +85,6 @@ def DATA_save_dropped_attachment(self, path):
 	self.signal_request_reload.emit(note_id)
 	self.setCursor(Qt.ArrowCursor)
 
-
-def save_thumbnail(note_id, self, path):
-	LOG('')
-	if CONFIG.TOTAL_THUMBNAIL_REFACTOR:
-		import qshot.thumbnail.entity_types as th_ent
-		return th_ent.save_note_thumbnail_th25(note_id, self, path)
-
-	import qshot.gui.thumbnail.thumbnail as thumbnail
-	reload(thumbnail)
-	thumb = thumbnail.save_thumbnail(self, 'Note', note_id,
-	                                 path,
-	                                 fit='none',
-	                                 save_to_database = False)
-
-	# copy sourcefile
-	# todo: handle cases where sourcefiles have same stem
-	source_copy = thumbnail.copy_source_image('Note', note_id,
-	                                          thumb['thumbnail_origin'])
-	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
-
-	# hacky rename thumbnail - fix in thumbnail function
-##	if 'thumbnail_path' in thumb:
-	thumbfile = Path(thumb['thumbnail_path'])
-	sourcename = Path(thumb['thumbnail_source']).stem
-##	else:
-##		thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
-
-	thumbfile_modified = thumbfile.modified()
-	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))
-	import qshot.lib.helpers as h
-	new_name = h.str_safe(new_name)
-	thumbfile_new_name = thumbfile.parent / new_name
-
-	if thumbfile_new_name.exists():
-		try:
-			thumbfile_new_name.delete()
-		except Exception as err:
-			print err
-	try:
-		thumbfile.rename(thumbfile_new_name)
-		thumb['thumbnail_path'] = thumbfile_new_name
-	except Exception as err:
-		print err
-	return thumb
 
 
 def filepath_unicode_check(self, path):
@@ -959,48 +917,28 @@ def _load_imageViewer(self, images, startAt):
 def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	LOG('')
 	# Each note may have multiple attachments; match the one we've annotated by
-	# filename. Each attachment is a list, starting with the original, followd
+	# filename. Each attachment is a list, starting with the original, followed
 	# by each annotated version. When we find the matching attachment, we
 	# append it to the end of the list
-
 	self.setCursor(Qt.BusyCursor)
 	note_id = self._note_values['id']
 	note = find_note(m.Note.id==note_id)
-	attachments = eval(note.attachment)
+	all_attachments = eval(note.attachment)
 	attachment = None
-	for attached in attachments:
+	for attached in all_attachments:
 		if which[0]['thumbnail_source'] == attached[0]['thumbnail_source']:
 			attachment = attached
 	if not attachment:
 		self.setCursor(Qt.ArrowCursor)
 		raise Exception('dkslkdlsdlk')
 
-
-
-##	if isinstance(self._note_values['attachment'], basestring):
-##		attachment = eval(self._note_values['attachment'])
-##	else:
-##	if not filepath_unicode_check(self, path):
-##		return
-##	self.setCursor(Qt.BusyCursor)
-
-##	#thumbnail_%i.png|320
-##	#thumb = thumb.split('|')[0]# % 320
-####	{
-####		    'thumb_template': thumb_tpl,
-####		    'source': source,
-####		    'thumbnail': target,
-####		    'width': width,
-####		    'height': height
-####		}
-##
-
-##attachment = self._note_values['attachment']
 	# save the attachment
-	path = Path('S:/pipeline/qshot_storage/attachments/Note/%i/%s_annotated.png' \
-	            % (note_id, Path(attachment[0]['thumbnail_path']).stem))
-	path = Path('C:/qvisten_pipeline/Note/%i/%s_annotated.png' \
-	            % (note_id, Path(attachment[0]['thumbnail_path']).stem))
+	tpaths = shame.thumbnail_path_2015('Note',
+	                                   self._note_values['projectname'],
+	                                   self._note_values['id'], 
+	                                   attached[0]['thumbnail_source'],
+	                                   annotated = True)
+	path = tpaths['cache']
 	path.parent.mkdir()
 	scribbleWindow.scribbleArea.saveImage(path, 'png')
 
@@ -1016,7 +954,8 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 ##	new_name = h.str_safe(new_name)
 ##	thumbfile_new_name = thumbfile.parent / new_name
 
-	thumb = save_thumbnail(note_id, self, path)
+	thumb = shame.thumbnail_route_saves_hackbang('note_annotated_attachment',
+	                                             note, self, path)
 
 	thumb['annotated'] = True
 ##	    'annotated':       True,
@@ -1035,13 +974,11 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 ##	    'thumbnail_size':  thumb['thumbnail_size']
 ##	}
 	attachment.append(thumb)
-	note.attachment = str(attachments)
+	note.attachment = str(all_attachments)
 	note.commit()
 
 	self.signal_request_reload.emit(note_id)
 	self.setCursor(Qt.ArrowCursor)
-
-
 
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):

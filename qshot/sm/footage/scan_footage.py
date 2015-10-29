@@ -22,7 +22,6 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
-import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
@@ -34,8 +33,7 @@ logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
-	return
-	#_log('qshot/scan_take', level, text, verbosity, start_time)
+	print('qshot/scan_take', level, text, verbosity, start_time)
 
 
 def find_takes(shots):
@@ -55,31 +53,31 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata,
-                 refresh_thumbnail = False,
+                 refresh_thumbnail = None,
                  commit = True,
                  start_time = 0,
                  verbosity = 3,
                  local_shoot = None,
-                 #database_records = None,
-                 thumbnail_subprocess = True,
+                 database_records = None,
+                 thumbnail_subprocess = False,
                  housekeeping = False,
                  resolve_refactor = False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-##	if database_records:
-##		# Project, Shot and Take database records have been passed by caller
-##		project, shot, TAKE = (database_records['project'],
-##		                       database_records['shot'],
-##		                       database_records['take'])
-##		code, takedata = TAKE.code, TAKE.extract()
-##	else:
-	TAKE = api.resolve('Take', takedata, joinedload=['project','shots'])
-	takedata = TAKE.extract()
-	project = TAKE.project
-	shot = TAKE.shots[0]
-		
-##		# Fetch Project, Shot and Take database records	
+	if database_records:
+		# Project, Shot and Take database records have been passed by caller
+		project, shot, TAKE = (database_records['project'],
+		                       database_records['shot'],
+		                       database_records['take'])
+		code, takedata = TAKE.code, TAKE.extract()
+	else:
+		TAKE = api.resolve('Take', takedata, joinedload=['project','shots'])
+		takedata = TAKE.extract()
+		project = TAKE.project
+		shot = TAKE.shots[0]
+
+##		# Fetch Project, Shot and Take database records
 ##		if resolve_refactor:
 ##			project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
 ##		else:
@@ -87,7 +85,7 @@ def scan_takedir(takedata,
 
 ##	if not TAKE.id:
 ##		# Hmm, this is run WHILE take is created. Stupid and clumsy
-##		# Set the machine the take is shot on	
+##		# Set the machine the take is shot on
 ##		TAKE.code = api_take.get_code(shotname, layer, takenum, exposure)
 ##		TAKE.name = TAKE.code
 ##
@@ -111,10 +109,6 @@ def scan_takedir(takedata,
 
 	# read various camera related data from the take.xml file
 	DATA = _read_xml_data(st, vrb, TAKE, takedata, local_shoot=local_shoot)
-
-	# TEMP X1 - refactor
-	# use actual exposure dir for now?
-	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
 	# Get files on disk. This gives us the *real* number of frames on disk, not
@@ -125,6 +119,14 @@ def scan_takedir(takedata,
 		return
 	DATA['length_real'] = filecount
 
+	CHANGED = []
+	if TAKE.length_real != filecount:
+		CHANGED.append("Changed 'Length on Disk' from %s to %s" \
+		               % (TAKE.length_real, filecount))
+	if TAKE.length_xsheet != DATA['length_xsheet']:
+		CHANGED.append("Changed 'xsheet length' from %s to %s" \
+		               % (TAKE.length_xsheet, DATA['length_xsheet']))
+
 	# Auto set status if it hasn't been set already
 	_set_status_and_shootdates(TAKE, shot, DATA, filecount)
 
@@ -132,19 +134,23 @@ def scan_takedir(takedata,
 	api_take.update(TAKE, commit=False, **DATA)
 
 	# commit to database
-##	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
+	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
 	TAKE.commit()
-##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
-##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
-	return TAKE
+	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
+	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
+
 	if filecount:
-		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
-		                              'shoot', vrb, st)
+		db_versions = _create_version(project, shot, TAKE, takedata,
+		                              paths['exposure_dir'], 'shoot', vrb, st)
 		TAKE.commit()
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
-		if any([getattr(v, '__NEW__', False) for v in db_versions]):
-			print 'NEW VERSIONS', db_versions  # 2.3.7
+		#if any([getattr(v, '__NEW__', False) for v in db_versions]):
+		for v in db_versions:
+			if getattr(v, '__NEW__', False):
+				print 'NEW VERSIONS', db_versions  # 2.3.7
+				CHANGED.append('Created Version %s' % v)
+
 		if db_versions:
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
@@ -157,11 +163,7 @@ def scan_takedir(takedata,
 				print 'maybe refresh thumbnails', err
 			print '#4 refresh_thumbnail', refresh_thumbnail
 			if refresh_thumbnail is True:
-				"""
-				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-									  start_time=0, verbosity=3, rotate=False,
-									  thumbnail_subprocess = True):
-				"""
+				CHANGED.append('Generated thumbnail')
 				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
 				                  thumbnail_subprocess=thumbnail_subprocess)
@@ -172,7 +174,7 @@ def scan_takedir(takedata,
 ##		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
 ##	except:
 ##		pass
-	return TAKE
+	return TAKE, CHANGED
 
 def _set_status_and_shootdates(TAKE, shot, DATA, filecount):
 	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
@@ -600,13 +602,8 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		filmstrip.filmstrip_command(project,
-		                            print_= False,
-		                            refresh = True,
-		                            rotate = rotate,
-		                            versions = db_versions,
-		                            subprocess = False,
-		                            communicate='who gives a shit')
+		import qshot.thumbnail.thumbnail_25 as thumbnail25
+		thumbnail25.CREATE_THUMB_STRIP_25('Version', db_versions)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
@@ -625,7 +622,7 @@ if __name__=='__main__':
 ##	Stupid argument hack cause Im to lazy to learn argparse:
 ##	$scan_scene.py -what doFuckSHit -project hakkebakke -shots 'a,b,c,d' -takes [1,2,3,4]
 ##	Result:
-##	 {'project': 'hakkebakke', 'what': 'doFuckSHit', 
+##	 {'project': 'hakkebakke', 'what': 'doFuckSHit',
 ##	  'takes': [1, 2, 3, 4], 'shots': ['a', 'b', 'c', 'd']}
 ##	"""
 ##	# of screw this: ONLY allow passing ids

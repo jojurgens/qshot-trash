@@ -68,8 +68,8 @@ def __SCRIPT_PATHS(): pass
 rootdir = _os.path.dirname(__file__).replace('\\','/')
 shitdir = _os.path.dirname(rootdir)
 testdir = shitdir + '/tests'
-#rootdir_qshot_releases = _os.path.dirname(_os.path.dirname(rootdir))
-#rootdir_qscripts = _os.path.dirname(_os.path.dirname(rootdir_qshot_releases))
+#rootdir_qshot_releases = opd(opd(rootdir))
+#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
@@ -121,10 +121,8 @@ def attach_rollbar(swallow_stdout=True):
 	try:
 		environment = get_environment()
 		version = __detailed_version__
-		#if 'qshot-dev' in __file__:
-		#	version += ' dev'
 		version = '2.5_beta_2'
-		
+
 		if ROOT_EXTERNAL not in _sys.path:
 			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
@@ -136,10 +134,8 @@ def attach_rollbar(swallow_stdout=True):
 
 	def excepthook(exctype, value, traceback):
 		print '-'*100
-		print 'FAIL'#, repr(err)
+		print 'FAIL'
 		print exctype, value, traceback
-		#for x in traceback:
-		#	print x
 		print '-'*100
 		print rollbar.report_exc_info((exctype, value, traceback),
 		                              extra_data=environment)
@@ -327,7 +323,6 @@ def get_page_module(page_type, projectname, what, default=None):
 		                         *imp.find_module(module_name, [project_override_dir]))
 		MODULES['%s-%s' % (projectname, module_name)] = module
 		return module
-
 	module = None
 	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)

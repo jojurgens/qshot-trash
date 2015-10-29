@@ -182,7 +182,7 @@ look = sdict(**{
             'borderColor':     (58,58,58),# w (136,201,134)
             'textColor':       (200,200,200),# w (93,174,90)
             'highlightColor':  (110,192,255),
-            'textColor_disabled': 150
+            'textColor_disabled': (150, 150, 150),
         },
 
         'taskSummary': {

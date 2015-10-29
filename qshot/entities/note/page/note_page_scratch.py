@@ -95,6 +95,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 	#if not filters['all']:
 		#if filters['author'] and filters['tasks']:
 		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
+
 	if filters['sent']:
 		#query += "AND Note.author='%s')\n" % user
 		query += equals_or_like('Note.author', user)
@@ -124,7 +125,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 	if filters['active_projects']:
-		query += "\tAND Project_1.status = 'active'\n"
+		query += "\tAND Project_1.status = 'active'\n AND Project_1.id NOT IN (978,408,409)"
 
 	if filters['text_search']:
 		import qshot.api.scratch as api_scratch

@@ -394,7 +394,9 @@ class FilterBox(Box):
 	             values = None,
 	             height = None,
 	             show_count = False,
-	             objectName = '', **swallow):
+	             objectName = '', 
+	             setHeightFromItemCount = False, 
+	             **swallow):
 		#self._debug('')
 		if name and not objectName:
 			print 'FilterBox: Got name, not objectName argument'
@@ -406,16 +408,16 @@ class FilterBox(Box):
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
-##        if name:
-##            # deprecating
-##            name
-####        self._NAME = objectName
-####        self.setObjectName(objectName)
-		#self.content = self
-		#self.checkboxes = {}
-		#self.all_shit = []
+##		if name:
+##			# deprecating
+##			name
+####		self._NAME = objectName
+####		self.setObjectName(objectName)
 		super(FilterBox, self).__init__(parent, objectName=objectName)
-		if height:
+		if setHeightFromItemCount:
+			self.listWidget.setMinimumHeight(len(values)*16)
+			self.listWidget.setMaximumHeight(len(values)*16)
+		elif height:
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 

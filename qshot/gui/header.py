@@ -51,11 +51,10 @@ NO_CHROME_HOTSPOTS = False
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
-	def __init__(self, parent, no_chrome):
+	def __init__(self, parent):
 		super(Header, self).__init__(parent)
 		self._parent = parent
 		self = self
-		self.no_chrome = no_chrome
 		self._active = True
 		self.launcher = None
 
@@ -88,11 +87,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self._add_projectMenu()
 		self._add_toolMenuButton()
-		self._setup_dragging()
+		self._setupWindowDragging()
 		self._debug_stuff()
 		self._hide_stuff()
 		self._set_stylesheet()
-		self._adjust_button_widths()
 
 		if SHOW_DB_WARNING:
 			self._add_test_db_warning()
@@ -109,10 +107,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
 		try:
-##		for c, w in self.__dict__.items():
-##			if 'pageLinkSep' in c:
-##				w.hide()
-
 			self.noteCountLabel.setup(self._parent)
 			if NOTE_COUNT_THREAD:
 				self.noteCountLabel.noteCountThread.start()
@@ -180,46 +174,27 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		helpButton.clicked[bool].connect(lambda x: self._parent.pages.setPage(None, 'Help'))
 
-		if self.no_chrome:
-			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
-			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
-			if qshot.qt.PYSIDE:
-				self.window_closeButton.clicked[bool].connect(self._parent.close)
-			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
-			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
-			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
-			#helpButton.setText('Help')
-			#helpButton.setStyleSheet('color:rgb(100,100,100)')
-		else:
-			self.window_closeButton.hide()
-			self.window_minimizeButton.hide()
-			self.window_maximizeButton.hide()
+		
+		self.window_closeButton.hide()
+		self.window_minimizeButton.hide()
+		self.window_maximizeButton.hide()
 
-			self.horizontalLayout_3.insertWidget(7, self.login_button)
-			self.horizontalLayout_3.insertWidget(8, self.toolButton)
-			#self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
-			self.button_open_projectdir.setMenu(linksMenu(self))
-
-			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
-			if hasattr(self, 'menubarLayout'):
-				self.verticalLayout.insertLayout(0, self.menubarLayout)
+		self.horizontalLayout_3.insertWidget(7, self.login_button)
+		self.horizontalLayout_3.insertWidget(8, self.toolButton)
+		#self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
+		self.button_open_projectdir.setMenu(linksMenu(self))
 
 		def show_qtray_man(parent, button):
 			import qshot.apps.qtray.launcher as launcher
 			launcher.buildParentedLauncher(parent, button)
 
-##		qtrayIcon = qicons.qvistenIcons.qvistenGreen
-##		if 'qshot-dev' in __file__.lower():
-##			qtrayIcon = qicons.qvistenIcons.qvistenRed
-##		elif '/qshot/' not in __file__:
-##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+		#qtrayIcon = qicons.qvistenIcons.qvistenGreen
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)
 		bugButton.resize(30, 36)
-##		bugButton.setText('Report Bug')
 		bugButton.setToolTip('Report Bug')
 		bugButton.setStatusTip('Report Bug')
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
@@ -311,7 +286,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		def show_editorial_history():
 			here = Path(__file__).parent / '_editorial_history.pyw'
 			here.startfile()
-
 ##			import qshot.gui.history as history
 ##			self.editorial_history_window = history.show_history('Editorial',
 ##			                                                standalone=False,
@@ -323,31 +297,28 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		    lambda: misc.show_about_qshot(self._parent))
 
 
-	def _setup_dragging(self):
-		# ----------------------------------------------------------------------
-		# Glue mouseEvent methods to the top navbar,
-		# to allow dragging it in order to move the whole window
-		# TODO: doubleClick to maximize
+	def _setupWindowDragging(self, noChrome=False):
+		"""
+		Glue mouseEvent methods to the top navbar, to allow dragging it in order
+		to move the whole window."""
+
 		def _mousePressEvent(widget, event):
-			if self._parent._unMaximisedSize:
-				event.ignore()
-				return
 			if event.button() == Qt.LeftButton:
+				if self._parent.isMaximized():
+					event.ignore()
+					return
 				widget.moving = True
 				widget.offset = event.pos()
 
 		def _mouseMoveEvent(widget, event, parentWindow):
 			if self._parent._unMaximisedSize:
 				# window is maximized; cancel move for now
-				#self._parent.toggleMaximize()
 				#event.ignore()
 				self._parent.toggleMaximize(restorePosition=False)
 				return
 			if widget.moving:
-				#print event.pos(), QtGui.QCursor.pos()
-				#offset = [QtCore.QPoint(0,0),widget.offset][self.no_chrome]
 				offset = widget.offset
-				if not self.no_chrome:
+				if not noChrome: # blahhhrgggj
 					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
 				parentWindow.move(event.globalPos()-offset)
 
@@ -402,7 +373,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.nextButton.hide()
 			self.previousButton.hide()
 			self.linkButton.hide()
-
+		#if not CONFIG.IS_DEV2:
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
@@ -424,15 +395,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##			self.top_navBar_scrollArea.hide()
 ##			self.widget.setMaximumHeight(29)
 
-##		if qshot.LOCATION == 'grini':
-##			self.pageLink_Overview.hide()
-##			self.pageLinkSep_Overview.hide()
-##			self.pageLink_MyTasks.hide()
-##			self.pageLinkSep_Pages.hide()
-##			self.pageLink_Pages.hide()
-##			self.pageLink_Version.hide()
-##			self.pageLinkSep_Version.hide()
-
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
@@ -448,20 +410,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
 				widget.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-##			if k.startswith('pageLink_'):
-##				button = getattr(self, k)
-##				if isinstance(button.parent(), QtGui.QFrame):
-##					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
-##				else:
-##					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-##
-##		if not getattr(QtGui.QApplication.instance(), 'dark', True):
-##			for k, v in self.__dict__.items():
-##				if k.startswith('pageLink_'):
-##					button = getattr(self, k)
-##					#button.setPalette(palette)
-##					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
 
 	def _adjust_button_widths(self):
 		if config_gui.SCHEME == 'motif':

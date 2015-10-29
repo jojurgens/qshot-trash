@@ -65,10 +65,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('View', lambda x: view(self))
-		self.makeAction("Open Cache Folder # er2921", lambda x: open_cachefile_parent(self))
-
 		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
+
+		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self))
+
 		self.addSeparator()
 
 		show_in_project_gallery = [x['show_in_project_gallery']
