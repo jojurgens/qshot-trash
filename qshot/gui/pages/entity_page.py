@@ -145,10 +145,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	_column_config = None
 	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
-
-
-	if CONFIG.NEW_WIDGETNAME_HACKS:
-		_PAGES_BY_NAMES = {}
+	_PAGES_BY_NAMES = {}
 
 	# def _setCustomTabOrder(self):
 	# def focused(self):
@@ -177,15 +174,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self._loadManager  = self._loadManagerClass(self)
 		self._pageWindows = {}
 
-		if CONFIG.NEW_WIDGETNAME_HACKS:
-			if project:
-				self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
-				self._NAME = '%s-%s' % (projectname, self.page_type)
-			else:
-				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
-				self._NAME = 'x-%s' % (self.page_type)
-		if widget_name:
-			print 'widget_name passed',widget_name
+		self._setObjectName(project, projectname, widget_name)
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -209,12 +198,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		    'select_initial_entity': select_initial_entity
 		})
 
-		if CONFIG.NEW_WIDGETNAME_HACKS:
-			self.config_page['widget_name__aug2014'] = self.config_page['name'] # huh?
-			if self.config_page['name'] in self._PAGES_BY_NAMES:
-				print 'widget name %s already registered'
-			else:
-				self._PAGES_BY_NAMES[self.config_page['name']] = self
 
 		try:
 			if project['code']=='solan2' and self.page_type == 'Shot':
@@ -519,6 +502,22 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			return self
 		if self.hasMainTabs():
 			return self.tab_details
+
+	def _setObjectName(self, project, projectname, widget_name):
+		if project:
+			self._NAME = '%s-%s' % (projectname, self.page_type)
+		else:
+			self._NAME = 'x-%s' % (self.page_type)
+		if widget_name:
+			print 'widget_name passed',widget_name
+
+		if self._NAME in self._PAGES_BY_NAMES:
+			print 'widget name %s already registered'
+		else:
+			self._PAGES_BY_NAMES[self._NAME] = self
+
+	def objectName(self):
+		return self._NAME
 
 
 	def __data():pass
