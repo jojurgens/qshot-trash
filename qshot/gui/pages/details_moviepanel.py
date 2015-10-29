@@ -11,11 +11,11 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 
-class FuckingHell(QtGui.QWidget):
+class _AutoResizePanel(QtGui.QWidget):
 	resized = QtCore.Signal()
 
 	def __init__(self, parent):
-		super(FuckingHell, self).__init__(parent)
+		super(_AutoResizePanel, self).__init__(parent)
 
 		self._signalProxy_resized = \
 	        qshot.qt.delayedSignalProxy.SignalProxy(self.resized,
@@ -23,7 +23,7 @@ class FuckingHell(QtGui.QWidget):
 		                                            slot = self._delayedResizeEvent)
 
 	def resizeEvent(self, event):
-		super(FuckingHell, self).resizeEvent(event)
+		super(_AutoResizePanel, self).resizeEvent(event)
 		import qshot.gui.pages.details_scratch as FAEN
 		reload(FAEN)
 		FAEN.resizeButtFucker(self)
@@ -34,22 +34,27 @@ class FuckingHell(QtGui.QWidget):
 		FAEN._delayedResizeEvent(self)
 
 
-##		else:
-##			w2 = h
-##		#print 'FILMSTRIP',w,h,h2
-##		self.resize(QtCore.QSize(w,h2))
-##
-##		self.thumbSucker.resize(w,h)
-##		#print w,h
-##		self.DADDY.gui.thumbSucker23.fitHeight()
-##		print 'sdlskldksldkls'
-####		h_16_9 = int(w / 1.777777)
-##		w_16_9 = int(h * 1.777777)
-##
-##		if h_16_9 < h:
-##			self.resize(w_16_9, h_16_9)
-##		else:
-##			self.resize(w, h)
+class _AutoResizeScrollArera(QtGui.QScrollArea):
+	resized = QtCore.Signal()
+
+	def __init__(self, parent):
+		super(_AutoResizeScrollArera, self).__init__(parent)
+
+		self._signalProxy_resized = \
+	        qshot.qt.delayedSignalProxy.SignalProxy(self.resized,
+		                                            delay = 0.01,
+		                                            slot = self._delayedResizeEvent)
+
+	def resizeEvent(self, event):
+		super(_AutoResizeScrollArera, self).resizeEvent(event)
+		import qshot.gui.pages.details_scratch as FAEN
+		reload(FAEN)
+		FAEN.resizeButtFucker(self)
+
+	def _delayedResizeEvent(self):
+		import qshot.gui.pages.details_scratch as FAEN
+		reload(FAEN)
+		FAEN._delayedResizeEvent(self)
 
 class WebView(QtWebKit.QWebView):
 	__debug = register_logger(_LOGNAME+'.WebView').debug
@@ -98,7 +103,6 @@ class WebView(QtWebKit.QWebView):
 					self.WEBVIEW.show()
 					print 'Missing file:',movie_path
 					return
-				self.gui.thumbnailContainer.hide()
 
 			args = locals().copy()
 			args.update(self.config_global['playback']['quicktime'])
@@ -204,7 +208,6 @@ class ThumbnailController(object):
 		self.__debug('')
 		panel = self.panel
 		panel.gui.webView.hide()
-		panel.gui.thumbnailContainer.show()
 ##		if hasattr(panel.gui.thumbSucker23, 'initialShowHack'):
 ##			panel.gui.thumbSucker23.fitHeight()
 ##		else:

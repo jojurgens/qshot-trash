@@ -31,13 +31,14 @@ class StatefulWidget(object):
 
 			self._WIDGETNAMEX = _WIDGETNAMEX
 			self._NAME = _WIDGETNAMEX
+			self.setObjectName(_WIDGETNAMEX)
 
 			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
 				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
 
 			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
-			assert self.objectName() == self._WIDGETNAMEX
-			
+			#assert self.objectName() == self._WIDGETNAMEX
+
 
 ##		if _WIDGETNAMEX:
 ##			self._WIDGETNAMEX = _WIDGETNAMEX

@@ -141,7 +141,7 @@ class FilmStripButton(QtGui.QPushButton, FilmStrip):
 		self._lastHeight = None
 		self.__showQuicktimeIcon = False
 
-		super(FilmStripButton, self).__init__(parent)
+		super(FilmStripButton, self).__init__(None)
 		self.setMouseTracking(True)
 		self._lastWidth = self.width()
 		self._lastHeight = self.height()

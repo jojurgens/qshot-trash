@@ -2937,11 +2937,11 @@ p, li { white-space: pre-wrap; }
            </widget>
           </item>
           <item>
-           <widget class="QSplitter" name="splitter_2">
+           <widget class="StatefulSplitter" name="splitter_2">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
             </property>
-            <widget class="QScrollArea" name="TOP_SHITBANG">
+            <widget class="_AutoResizeScrollArera" name="TOP_SHITBANG">
              <property name="focusPolicy">
               <enum>Qt::NoFocus</enum>
              </property>
@@ -3545,6 +3545,18 @@ QPushButton::pressed {
   <customwidget>
    <class>WebView</class>
    <extends>QWidget</extends>
+   <header>qshot.gui.pages.details_moviepanel</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>StatefulSplitter</class>
+   <extends>QSplitter</extends>
+   <header location="global">qshot.qt.widgets.stateful</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>_AutoResizeScrollArera</class>
+   <extends>QScrollArea</extends>
    <header>qshot.gui.pages.details_moviepanel</header>
    <container>1</container>
   </customwidget>
