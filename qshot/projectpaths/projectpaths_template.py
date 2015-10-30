@@ -125,6 +125,8 @@ tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequ
 tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
+tpl['output_layout']           = Entry('self.shotdir / output_layout', 'render')
+tpl['output_block']            = Entry('self.shotdir / output_block', 'render')
 tpl['output_anim']             = Entry('self.shotdir / output_anim', 'render')
 tpl['output_render']           = Entry('self.shotdir / output_render', 'render')
 tpl['output_comp']             = Entry('self.shotdir / output_comp', 'render')
@@ -242,9 +244,9 @@ class Template(object):
 				entries[k] = self.paths[k]
 		return entries
 
-def get_projectdir(projectname, default, unc=False):
-	PROJECTPATHS = get_root(unc=unc)
-	return PROJECTPATHS.get(projectname, 'PROJECTDIR_MISSING')
+##def get_projectdir(projectname, default, unc=False):
+##	PROJECTPATHS = get_root(unc=unc)
+##	return PROJECTPATHS.get(projectname, 'PROJECTDIR_MISSING')
 
 if __name__=='__main__':
 	piss = ['class ProjectPaths_Properties_mixin(object):']

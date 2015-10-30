@@ -3,6 +3,7 @@ import time
 from qshot.qt import QtCore, QtGui
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
+import qshot._shameful_hacks as shame
 
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
@@ -10,26 +11,6 @@ IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), T
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
-
-STORAGE_SERVER = 'S:/pipeline/qshot_storage/'
-
-
-def thumbnail_path2(entity_type='', id=None):
-	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
-
-def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
-                   placeholder='drop_image'):
-	if id:
-		thumbdir = (STORAGE_SERVER + 'thumbnails/',
-		            '{entity_type}/{id}/'.format(**locals()))
-		if thumbnail:
-			return (thumbdir[0],
-			        thumbdir[1] + 'thumbnail_%i.{0}',
-			        sizes)
-	elif placeholder:
-		return (STORAGE_SERVER + 'placeholders/',
-		        '%s_%%s.png' % placeholder, [290])
-	return []
 
 
 def ASSETFILE_export_quicktime(self, rows):
@@ -549,7 +530,7 @@ if __name__=='__main__':
 	m.Shot.commit()
 """
 
-def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
+def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='width', rotate=0,
                    widget=None, target_width=320, target_height=320,
                    ENTITY=None, format='',
                    thumbnail_data=None, save_to_database=True,
@@ -573,9 +554,11 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
 
 	if not source: # clear thumbnail
 		raise Exception('path not set')
+	if entity_type != 'Note':
+		entity_type # breakpoint 2015-10-27
 
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, id, [target_width]) # oh darn, was saving everything to Project
-	target = thumbdir + thumbfile % target_width
+	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, id, source)
+	target = thumbpaths['path'] % target_width
 
 	try:
 		str(source)
@@ -662,7 +645,8 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
 			table = m.TABLES[entity_type]
 			ENTITY = table.query().filter(table.id==id).one()
 
-			source_copy = copy_source_image(entity_type, ENTITY.id, source)
+			source_copy = shame.copy_source_image_th25(entity_type, projectname, 
+			                                           ENTITY.id, source)
 			thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		if ENTITY is not None:
@@ -711,30 +695,6 @@ def get_dimensions(imagepath):
 	width = pixmap.width()
 	height = pixmap.height()
 	return width, height
-
-
-def copy_source_image(entity_type, entity_id, source):
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup
 
 
 
@@ -811,7 +771,6 @@ def __fix_photoshop_thumbnails():
 	from qshot.sql.model import Assetfile
 	entities = Assetfile.find(Assetfile.path.like('%.psd'))
 	for ent in entities:
-		#targetdir = thumbnail_path2('Assefile', ent.id)
 		if not ent['path']:
 			continue
 		save_thumbnail(self = None,

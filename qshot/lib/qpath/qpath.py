@@ -1182,8 +1182,7 @@ class orendorff_path(PathStr):
 		os.renames(self, new)
 		return self.__class__(new)
 
-	def move_to(self, destination_folder, mkdir=True): # jj
-		# maybe option to skip mkdir and test. Or just use rename
+	def move_to(self, destination_dir, mkdir=True):
 		'''Move self to given folder.
 
 		This is *not* the same as the standard ``os.rename`` command in that we
@@ -1192,22 +1191,24 @@ class orendorff_path(PathStr):
 
 		TODO: working dir
 		'''
+		# TODO: maybe option to skip mkdir and test. Or just use rename
+		destination = destination_dir + '/' + self.name
+		if 'qshot-dev' in __file__:
+			if destination.name == self.name and '.' in self.name and self.isfile():
+				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+
 		if mkdir:
-			destination_folder = self.__class__(destination_folder) # make path
-			destination_folder.mkdir()
-		rename = self.__class__('%s/%s' % (destination_folder, os_path.basename(self)))
+			destination_dir = self.__class__(destination_dir) # make path
+			destination_dir.mkdir()
+		rename = self.__class__('%s/%s' % (destination_dir, os_path.basename(self)))
 		# tododo? Handle The process cannot access the file because it is being used by another process
 		# tododo? Ignore Thumbs.db errors?
 		os.rename(self, rename)
 		return rename
 
 
-	def move(self, destination_folder, mkdir=True): # jj
-		raise DeprecationWarning("Use ``Path.move_to()`` or ``Path.rename()``")
-		if mkdir:
-			destination_folder = self.__class__(destination_folder) # make path
-			destination_folder.mkdir()
-		return os.rename(self, '%s/%s' % (destination_folder, os_path.basename(self)))
+	def move(self, destination_dir, mkdir=True): # jj
+		raise DeprecationWarning("Use Path.move_to() or Path.rename()")
 
 	# --- Create/delete operations on directories
 
@@ -1494,10 +1495,14 @@ class FileOperations(object):
 		return True
 	#rmtree = rmdir
 
-	def copy_to(self, destination_dir,  **kwargs):
+	def copy_to(self, destination_dir, **kwargs):
 		'''Same as `copy``, except it takes the target directory as argument,
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
+		if 'qshot-dev' in __file__:
+			if destination_dir.name == self.name and '.' in self.name and self.isfile():
+				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+			
 		return self.copy(destination, **kwargs)
 
 	def copy(self,

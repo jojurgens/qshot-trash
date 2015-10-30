@@ -61,7 +61,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_version_actions()
 		self.setup_path_actions()
 		self.addSeparator()
-		
+
 		self.addActions_export()
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
@@ -73,15 +73,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    qicons2.actions.search)
 
 	def addActions_export(self):
-		return
+		if 'qshot-dev' not in __file__:
+			return
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
 		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
 		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
-		makeAction(xmenu, "MovieDrop...",
-		           lambda: shot_actions.showExportMovieWindow(self),
-		           icon = qicons2.apps.quicktime)
+##		makeAction(xmenu, "MovieDrop...",
+##		           lambda: shot_actions.showExportMovieWindow(self),
+##		           icon = qicons2.apps.quicktime)
 		makeAction(xmenu, "Batch Export Selected to Quicktime",
 		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
 		           icon = qicons2.apps.qube)
@@ -315,7 +316,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.projectpaths = self._ProjectPaths(d['projectname'],
 		                                       d['seqname'], d['code'],
 		                                       shotdir=d['path_root'])
-		#self.imseqpaths = prp.GetImageSequence(d['projectname'], d['seqname'], d['code'])
 
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3

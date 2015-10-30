@@ -65,28 +65,14 @@ PROGRAMS  = {
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
-		        'Qshot Beta':   [qicons.launcher.qshot,
+		        'Qshot 3 Alpha':[qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
-		        'Qshot Alpha':   [qicons.launcher.qshot,
+		        'Qshot Dev':   [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
 		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
-##		        'Qshot 2.2.4':  [qicons.launcher.qshot,
-##		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
-##		        'Qshot 2.2.9':  [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.0':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_0\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.2':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.3':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.4':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.7 (old)':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_7\qshot\MAIN.pyw"]
-		        'Qshot 2.3.9 (old)':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\deploy\qshot_2_3_9\qshot\MAIN.pyw"]
+		        'Qshot 2.5.1':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\deploy\qshot_2_5_1\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
@@ -204,13 +190,13 @@ class QLaunch(_base):
 	def _setup_qshot_menu(self):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.3.9 (old)']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.5.1']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
-	       and qshot.USERNAME in ('jo','joju','carl', 'martin.a'):
-			qshot_versions.insert(2, 'Qshot Beta')
+	       and qshot.USERNAME in ('jo','joju'):
+			qshot_versions.insert(2, 'Qshot 3 Alpha')
 		if Path('c:/qvisten_pipeline/qshot-dev').exists()\
 	       and qshot.USERNAME in ('jo','joju'):
-			qshot_versions.insert(3, 'Qshot Alpha')
+			qshot_versions.insert(3, 'Qshot Dev')
 		for i, version in enumerate(qshot_versions):
 			if version=='-':
 				self.menu_qshot.addSeparator()

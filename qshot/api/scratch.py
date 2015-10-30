@@ -213,7 +213,12 @@ q082_007
 
 
 
-def text_search(self, entity_type, text, hacky_args=None):
+def text_search(self, entity_type, text, hacky_args=None):	
+##	if text.startswith('id:'):
+##		value = int(text.split(':')[1].strip())
+##		self.query = self.query.filter(self.table.id==value)
+##		return self.query
+		                               
 	q = self.query
 	text_orig = text
 ##	text = text.replace(' ', ',').replace('\n', ',')

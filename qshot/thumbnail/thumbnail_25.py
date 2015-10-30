@@ -16,7 +16,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
-from qshot._shameful_hacks import is_local
+import qshot._shameful_hacks as shame
 import convert
 
 from qshot.loggers import get_logname, register_logger
@@ -25,7 +25,7 @@ LOG = _logger.debug
 
 STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
-def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
+def create_thumbnail_th25(entity=None,
                           source='',
                           target = '',
                           fit='width',
@@ -43,19 +43,18 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
 
 	 * note_edit_scratch.save_thumbnail()
 	"""
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	if entity:
-		entity_type = entity['entity_type']
-		entity_id = entity['id']
+	#LOG('%s, %s, %s' % (entity_type, id, source))
+	#if entity:
+	entity_type = entity['entity_type']
+	#	entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
-##	try:
-##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
-##	except:
-##		thumbdir
-	target = thumbdir + thumbfile % target_width
+	thumbpath = shame.thumbnail_path_2015(entity['entity_type'],
+	                                entity['projectname'],
+	                                entity['id'],
+	                                source)
+	target = thumbpath['path'] % target_width
 
 	try:
 		# TODO: Do æøå handling here!
@@ -111,7 +110,7 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
 	            fit = fit,
 	            source_width = source_width,
 	            source_height = source_height,
-	            fill = entity_type=='User',
+	            fill = entity['entity_type']=='User',
 	            rotate = rotate,
 	            target_width = target_width,
 	            target_height = target_height)
@@ -143,15 +142,12 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
     })
 
 	if save_to_database:
-		if entity:
-			entity = api.resolve_entity(entity_type, entity)
-		else:
-			entity = api.resolve_entity(entity_type, entity_id)
+		entity = api.resolve_entity(entity_type, entity)
 
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = copy_source_image_th25(entity_type, entity_id, source)
+		source_copy = shame.copy_source_image_th25(entity_type, entity_id, source)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		entity._thumbnail = str(thumbnail_data)
@@ -193,11 +189,6 @@ def create_thumbnail_th25(entity=None, entity_type='', entity_id=None,
 	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
 
-
-
-
-
-
 def get_dimensions_th25(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
@@ -207,53 +198,11 @@ def get_dimensions_th25(imagepath):
 		return 0, 0
 	return info['width'], info['height']
 
+def copy_source_image_th25(*args, **kwargs):
+	return shame.copy_source_image_th25(*args, **kwargs)
+
 # maybe optional? use Qt if iamge is already loaded in gui
 ##	pixmap = QtGui.QPixmap(imagepath)
 ##	width = pixmap.width()
 ##	height = pixmap.height()
 ##	return width, height
-
-
-def thumbnail_path2(entity_type='', id=None):
-	# used by filmstrip
-	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
-
-
-def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
-                   placeholder='drop_image'):
-	if id:
-		thumbdir = (STORAGE_SERVER + 'thumbnails/',
-		            '{entity_type}/{id}/'.format(**locals()))
-		if thumbnail:
-			return (thumbdir[0],
-			        thumbdir[1] + 'thumbnail_%i.{0}',
-			        sizes)
-	elif placeholder:
-		return (STORAGE_SERVER + 'placeholders/',
-		        '%s_%%s.png' % placeholder, [290])
-	return []
-
-
-
-def copy_source_image_th25(entity_type, entity_id, source):
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup

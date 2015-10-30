@@ -13,6 +13,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
+import qshot._shameful_hacks as shame
 
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
@@ -21,12 +22,8 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
-
-
-
-def create(entity=None, entity_type='', entity_id=None,
+def create(entity=None, projectname='', entity_type='', entity_id=None,
            source='',
            target = '',
            fit='width',
@@ -39,20 +36,24 @@ def create(entity=None, entity_type='', entity_id=None,
            callback = None,
            error_callback=None,
            thumbnail_data=None,
-           save_to_database=True):
+           save_to_database=True,
+           secret_argument=None):
 	LOG('%s, %s, %s' % (entity_type, id, source))
+	if not secret_argument:
+		secret_argument
 	if entity:
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
+	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
+	#thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
 ##	try:
 ##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
 ##	except:
 ##		thumbdir
-	target = thumbdir + thumbfile % target_width
+	target = thumbpaths['path'] % target_width
 
 	try:
 		# TODO: Do æøå handling here!
@@ -114,7 +115,7 @@ def create(entity=None, entity_type='', entity_id=None,
 	            target_height = target_height)
 	convert = convert_image(**args)
 
-	if not convert:
+	if not convert or not Path(convert).exists():
 		return
 
 	size = get_dimensions(convert)
@@ -371,30 +372,6 @@ def get_dimensions(imagepath):
 ##	return width, height
 
 
-def thumbnail_path2(entity_type='', id=None):
-	# used by filmstrip
-	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
-
-
-def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
-                   placeholder='drop_image'):
-	if id:
-		thumbdir = (STORAGE_SERVER + 'thumbnails/',
-		            '{entity_type}/{id}/'.format(**locals()))
-		if thumbnail:
-			return (thumbdir[0],
-			        thumbdir[1] + 'thumbnail_%i.{0}',
-			        sizes)
-	elif placeholder:
-		return (STORAGE_SERVER + 'placeholders/',
-		        '%s_%%s.png' % placeholder, [290])
-	return []
-
-
-def is_local(f):
-	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
-
-
 def copy_source_image(entity_type, entity_id, source):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
@@ -492,7 +469,6 @@ def __fix_photoshop_thumbnails():
 	from qshot.sql.model import Assetfile
 	entities = Assetfile.find(Assetfile.path.like('%.psd'))
 	for ent in entities:
-		#targetdir = thumbnail_path2('Assefile', ent.id)
 		if not ent['path']:
 			continue
 		create(self = None,

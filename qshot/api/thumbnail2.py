@@ -81,7 +81,9 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			source = Path(ent['path'])
 			if not source.exists():
 				source = Path(ent['path_origin'])
-			api_thumbnail.create(None, 'Assetfile', ent['id'],
+			api_thumbnail.create(entity_type = 'Assetfile', 
+			                     projectname = ent['projectname'],
+			                     entity_id = ent['id'],
 			                     source = source,
 			                     fit = fit,
 			                     save_to_database = True)

@@ -781,7 +781,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		cut_out = cut_out or self.cut_out
 
 		if cut_in is not None and cut_out is not None:
-			duration = cut_out - cut_in + 1
+			if (cut_in, cut_out) == (0,0):
+				duration = 0
+			else:
+				duration = cut_out - cut_in + 1
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
@@ -1123,9 +1126,6 @@ class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(256), default='')
 	audio_offset = sq.Column(sq.Integer, nullable=0)
-
-	if INCLUDE_DEPRECATED:
-		order    = sq.Column(sq.Integer, default=0)
 
 
 sqh.setup_one_to_many(Playlist, Playlistentry)

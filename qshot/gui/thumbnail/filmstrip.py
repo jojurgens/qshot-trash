@@ -17,6 +17,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
+from qshot._shameful_hacks import thumbnail_path_2015
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
@@ -152,7 +153,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	# todooodelidoo: Reuse whatever path is set on thumbnail
 	# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
-	targetdir = thumb.thumbnail_path2('Version', v.id)
+	targetdir = thumbnail_path_2015('Version', v.projectname, v.id)
 	targetdir.mkdir()
 
 	# GONNA REFACTOR FILENAME AND FOLDER

@@ -76,7 +76,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                      'private': 'qshot-dev' not in __file__,
 ##		                                                      'columnGroup': 'Main'}),
 
-			('title',          '',         'str',      True,    {'hidden': not SM and projectname!='kongsberg_uae',
+			('title',          '',         'str',      True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd'),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -537,7 +537,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='SM' and step not in ('shoot','editorial','comp','cleanup'):
+			if self.projectname=='hakkebakke' and step not in ('shoot','editorial','comp','cleanup'):
 				task_column.hidden = True
 			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True

@@ -54,7 +54,7 @@ def get_shots_by_week():
 	                  Shot.projectname=='hakkebakke',
 	                  #Shot.sched_date >= '2015-01-18 00:00:00',
 	                  #Shot.sched_date <= '2015-01-25 23:59:59',
-	                  joinedload=['tasks'])
+	                  joinedload=['tasks','assets'])
 	shots = {}
 ##	for i in range(1,7):
 ##		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},

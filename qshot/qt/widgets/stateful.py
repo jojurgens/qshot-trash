@@ -26,7 +26,8 @@ class StatefulWidget(object):
 				raise ValueError('widget name not specified')
 			self._WIDGETNAMEX = _WIDGETNAMEX
 			self._NAME = _WIDGETNAMEX
-			self.setObjectName(_WIDGETNAMEX)
+			if _WIDGETNAMEX != 'probably called from ui':
+				self.setObjectName(_WIDGETNAMEX)
 			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
 				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
 				self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
@@ -103,6 +104,8 @@ if not QtGui.qt5:
 			self._strethFactor = stretchFactor
 			self._initialSize = initialSize
 			self._collapse = collapse
+			if not _WIDGETNAMEX:
+				_WIDGETNAMEX = 'ODD QSPLITTER BANANA FUCKER'
 			QtGui.QSplitter.__init__(self, parent)
 			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
@@ -198,7 +201,7 @@ else:
 			#qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
 
 			palette = self.palette()
-			palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
+			palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(255,255,255)))
 			self.setPalette(palette)
 
 		def mouseDoubleClickEvent(self, event):
