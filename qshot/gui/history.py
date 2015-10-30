@@ -1,5 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 from qshot.qgrid.controller import Controller
 import qshot.lib.helpers
 
@@ -178,7 +178,7 @@ ORDER BY id DESC""").format(**kwargs)
 	def execute_query(self, query=''):
 		query = query = query or self.f_sql.text()
 		import qshot.lib.helpers as h
-		data = sqh.execute(query)
+		data = db.execute(query)
 		import datetime as dt
 		for i, d in enumerate(data):
 			d['time_ago'] = h.time_ago(d['created_at'])

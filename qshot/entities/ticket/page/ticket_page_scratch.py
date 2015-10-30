@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.sql.session as session
 
 ##tm = time.time()
@@ -87,7 +87,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		print query
 
 	tm = time.time()
-	result = sqh.execute(query, scoped_session=scoped_session)
+	result = db.execute(query, scoped_session=scoped_session)
 
 ##	print '-'*80
 ##	print query
@@ -123,7 +123,7 @@ def get_note_count(mark_as_read=False):
 	user = qshot.LoggedInUser
 	note_ids = map(int, [n['id'] for n in notes])
 
-	user_record = sqh.execute(
+	user_record = db.execute(
 	    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 	    scoped_session=True)
 	if not user_record: # OmniPaln set user bug
@@ -137,10 +137,10 @@ def get_note_count(mark_as_read=False):
 		#id = user_record[0]['id']
 		id = user._USERNAME
 		print "UPDATE User SET _read_notes = '{value}' WHERE  shortname='{id}'".format(**locals())
-		FAEN = sqh.execute(
+		FAEN = db.execute(
 		    "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()),
 		    scoped_session=True)
-		updated_data = sqh.execute(
+		updated_data = db.execute(
 		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 		    scoped_session=True)
 		updated_data = eval(updated_data[0]['_read_notes'])

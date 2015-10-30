@@ -555,9 +555,6 @@ class CompleterWidget(QtGui.QWidget):
 
 _tabtabtab_instance = None
 def main():
-##	import qshot.sql.helpers as sqh
-##	assets = sqh.execute("SELECT code from Asset where projectname='knutsen'")
-##	prinxt [x['code'] for x in assets]
 	ASSSETS = [u'knutsen', u'pizzatrynet', u'roret', u'castle_ext',
 	           u'ludvigsen', u'alfred', u'amanda', u'baby', u'bergenser', u'felle',
 	           u'grevling', u'gris', u'helga', u'jendor', u'rasputin', u'rotte',
@@ -576,7 +573,6 @@ def main():
 	           u'castle_stairs_props', u'sewage_rat_colony_props', u'city_street_props',
 	           u'set_dress', u'spaceship_int', u'train_compartment', u'mountains_pointy',
 	           u'mountains_round', u'trees', u'rocks']
-
 
 	global _tabtabtab_instance
 

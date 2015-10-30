@@ -4,7 +4,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.actions as actions
@@ -509,11 +509,11 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
-		
+
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
-		
+
 ##		qth.makeAction(submenu, 'ObjBrowser',
 ##		               self.objBrowser,
 ##		               qshot.shitdir + '/external/cmdprompt.png')
@@ -616,7 +616,7 @@ class DebugMenu(QtGui.QMenu):
 		dialog = Message(self, 'Environment', text)
 		dialog.resize(600, 646)
 		dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
-		dialog.show()	
+		dialog.show()
 
 
 	def showPaletteEditor(self, *x):
@@ -1026,7 +1026,6 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 		    'width': column_widths.get(code, 50)
 		})
 
-	import qshot.sql.helpers as sqh
 	if column:
 		column = " AND attribute_name='%s' " % column
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
@@ -1034,7 +1033,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	         "WHERE entity_type='%s' AND entity_id=%s %s "
 	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "ORDER BY ID desc") % (entity_type, entity_id, column)
-	data = sqh.execute(query)
+	data = db.execute(query)
 
 	for d in data:
 		for k in ('old_value','new_value'):
@@ -1345,7 +1344,7 @@ def runClickTest(window, clicks=100, doubleClick=False):
 	rows_y = [0]
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
-		
+
 	if qshot.QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
 	else:
@@ -1357,12 +1356,12 @@ def runClickTest(window, clicks=100, doubleClick=False):
 			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
 		else:
 			QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
-			
+
 		if y==len(rows_y)-1:
 			y = 0
 		else:
 			y += 1
 		QtGui.QApplication.processEvents()
 		print i, view.selectedIndexes()
-		
-				 
+
+

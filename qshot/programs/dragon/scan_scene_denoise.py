@@ -20,6 +20,7 @@ if not os.path.exists('s:/'):
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
+import qshot.api.db as db
 import qshot.api.take as api_take
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
@@ -189,9 +190,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 				                  thumbnail_subprocess=thumbnail_subprocess)
 
 	try:
-		import qshot.sql.helpers as sqh
-		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
-		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
+		db.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
+		db.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
 	except:
 		pass
 	return TAKE

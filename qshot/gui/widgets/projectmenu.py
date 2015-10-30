@@ -69,7 +69,7 @@ class ProjectMenu(QtGui.QMenu):
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
 		self._add_project_actions(submenu_old_projects, more_projects)
-		
+
 		if 'qshot-dev' in __file__:
 			testProjectsMenu = QtGui.QMenu(self)
 			testProjectsMenu.setTearOffEnabled(True)
@@ -146,7 +146,7 @@ class ProjectMenu(QtGui.QMenu):
 
 			def run(self):
 				tm = time.time()
-				from qshot.sql.helpers import execute
+				from qshot.api.db import execute
 				assets = execute(("SELECT id, code, name, project_type, agency, client, "
 				                  "year, technique, status FROM Project"),
 				                 scoped_session=True)

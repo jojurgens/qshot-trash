@@ -7,7 +7,7 @@ import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.api.find as api_find
 import qshot.api.query as api_query
 import qshot.config_tasks as config_tasks
@@ -282,10 +282,10 @@ def create_if(entity, step, **kwargs):
 ##	elif not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
 ##		raise ArithmeticError('More than one entity type')
 
-def __get_tasks_by_status(project, 
-                       link_type = '', 
-                       statuses = None, 
-                       not_started = False, 
+def __get_tasks_by_status(project,
+                       link_type = '',
+                       statuses = None,
+                       not_started = False,
                        in_progress = False,
                        playable = False,
                        final = False):
@@ -295,7 +295,7 @@ def __get_tasks_by_status(project,
 		raise qshot.ArgumentError('we;idufhw309')
 
 	statuses = statuses or []
-	
+
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,
                        thumbnail=False, print_timing=False, scoped_session=False):
@@ -357,11 +357,11 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
-	result = sqh.execute(query,
-		                 print_timing = print_timing,
-		                 print_query = CONFIG2.print_calls['startup'],
-		                 caller = '\napi.task.task.find.CachedQueries',
-	                     scoped_session = scoped_session)
+	result = db.execute(query,
+	                    print_timing = print_timing,
+	                    print_query = CONFIG2.print_calls['startup'],
+	                    caller = '\napi.task.task.find.CachedQueries',
+	                    scoped_session = scoped_session)
 	for r in result:
 		r['entity_type'] = entity_type
 		r['step'] = step
@@ -608,7 +608,7 @@ if __name__=='__main__':
                 ['usernames', 'is', [u'Heidi']]],
 	      'operator': 'and'}
 	print 'SHOW PROCESSLIST:',
-	sqh.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
+	db.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
 
 
 	prj = m.Project.find_one(m.Project.id==98)

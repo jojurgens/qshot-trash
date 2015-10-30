@@ -373,7 +373,7 @@ class Base(object):
 		   and kwargs.get('precommit') is not False \
 		   and not kwargs.get('scoped'):
 			"""
-			Use session.commit() before fetching data where you must be certain 
+			Use session.commit() before fetching data where you must be certain
 			that you have the latest version of each record.
 
 			This is currently the default, but should be changed to optional.
@@ -406,14 +406,15 @@ class Base(object):
 		if not kwargs.get('retired') is True:
 			query = query.filter(cls.retired==0)
 
-		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+		for wrong, right in (('joined_load','joinedload'),
+		                     ('lazy_load','lazyload')):
 			if wrong in kwargs:
 				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
 
 		if kwargs.get('order_by'):
 			if isinstance(kwargs['order_by'], basestring):
 				query = query.order_by(kwargs['order_by'])
-			else:				
+			else:
 				query = query.order_by(*kwargs['order_by'])
 
 		for what, function in (('joinedload', sq.orm.joinedload),

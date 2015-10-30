@@ -5,7 +5,6 @@ import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import qshot.api.query as api_query
 import qshot.api.find as api_find
-import qshot.sql.helpers as sqh
 import qshot.configg.gui as CONFIG2
 _PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
@@ -83,7 +82,6 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		Press Esc to clear the search field.'''
 
 
-	#sqh.print_query(query)
 	if return_query:
 		raise Exception('return_query')
 		return query

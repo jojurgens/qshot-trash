@@ -5,7 +5,6 @@ from qshot.loggers import TIMING_QUERY
 from qshot.lib.dicts import BasicDict
 import qshot.api as api
 import qshot.api.db as db
-import qshot.sql.helpers as sqh
 
 class CachedEntity(BasicDict):
 	def __repr__(self):
@@ -16,8 +15,8 @@ class CachedEntity(BasicDict):
 		       % (self.entity_type, self.code, self.id, address)
 
 def _execute(entity_type, querystr, scoped_session='swallow', fittesmerter='swallow', **kwargs):
-	return db.execute(querystr, 
-	                  record_class = CachedEntity, 
+	return db.execute(querystr,
+	                  record_class = CachedEntity,
 	                  inject = {'entity_type': entity_type},
 	                  **kwargs)
 
@@ -52,7 +51,6 @@ class ShotCache(object):
 
 	@classmethod
 	def in_project(class_, project_id=None, sequence_id=None, scoped_session=True):
-		import qshot.sql.helpers as sqh
 		tm = time.time()
 		if project_id not in class_._projects:
 			tm = time.time()
@@ -237,7 +235,7 @@ class ProjectCache(object):
 
 		if id:
 			if id not in cls.projects_by_id:
-				result = _execute('Project', 
+				result = _execute('Project',
 				                  ('SELECT %s FROM Project WHERE id=%i') \
 				                  % (', '.join(cls._columns), id))
 				if result:
@@ -253,7 +251,7 @@ class ProjectCache(object):
 				return CONFIG.default_projects[code]
 
 			if code not in cls.projects:
-				result = _execute('Project', 
+				result = _execute('Project',
 				                  "SELECT %s FROM Project WHERE code='%s'"\
 				                  % (', '.join(cls._columns), code))
 				if result:
@@ -270,7 +268,7 @@ class ProjectCache(object):
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
 			         % ', '.join(cls._columns))
-			result = _execute('Project',  query, 
+			result = _execute('Project',  query,
 			                  caller='project.CachedQueries.get_active_projects',
 			                  fittesmerter=True)
 			#cls.projects.update(dict((p['code'],p) for p in result))
@@ -366,7 +364,7 @@ if __name__=='__main__':
 		print pp
 	bunny = p.get('big_buck_bunny')
 	bunny = p.get('big_buck_bunny')
-	
+
 	print 'SEQS'
 	seqs = SequenceCache.in_project(bunny.id)
 	print seqs

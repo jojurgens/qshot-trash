@@ -10,10 +10,10 @@ del(imp, startup)
 
 
 import qshot.sql.helpers as sqh
-import qshot.sql.model as m
+import qshot.api.db as db
 
 if __name__=='__main__':
-	check_dupes = sqh.execute(("SELECT COUNT(CODE), CODE FROM  task "
+	check_dupes = dv.execute(("SELECT COUNT(CODE), CODE FROM  task "
 	                           "WHERE projectname='knutsen' AND LINK_TYPE='Shot' "
 	                           "AND shot_id IS NOT NULL "
 	                           "GROUP BY CODE"))

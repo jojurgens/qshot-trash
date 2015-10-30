@@ -1,5 +1,5 @@
 import time
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 
 
 def getPageConfig(projectname, refresh=False):
@@ -152,14 +152,14 @@ CONFIG = {
 ##               'Night']
 
 def time_of_day(projectname):
-	_tits_of_day = sqh.execute(("SELECT time_of_day FROM shot "
+	_tits_of_day = db.execute(("SELECT time_of_day FROM shot "
 	                            "WHERE projectname='%s' "
 	                            "GROUP BY time_of_day") % projectname)
 	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
 
 def get_animators(projectname):
-	ANIMATORS = sqh.execute((
+	ANIMATORS = db.execute((
 	    "SELECT animator FROM Take "
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
 	    "GROUP BY animator ORDER BY animator") % projectname)
@@ -171,7 +171,7 @@ def get_animators(projectname):
 # ------------------------------------------------------------------------------
 
 def get_assets(projectname):
-	assets = sqh.execute(("SELECT id, code, type FROM Asset "
+	assets = db.execute(("SELECT id, code, type FROM Asset "
 		                   "WHERE projectname='%s' AND retired=0 "
 		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname)
@@ -206,7 +206,7 @@ def get_mattepaints(projectname):
 	query = ("SELECT sm_mattepaint FROM shot WHERE projectname = '%s'"
 	         "GROUP BY sm_mattepaint ORDER BY sm_mattepaint" \
 		                      % projectname)
-	return [x['sm_mattepaint'] for x in sqh.execute(query) if x['sm_mattepaint']]
+	return [x['sm_mattepaint'] for x in db.execute(query) if x['sm_mattepaint']]
 
 LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''

@@ -255,7 +255,7 @@ def _save_session_info():
 	import qshot
 	tm = time.time()
 	env = get_environment()
-	import qshot.sql.helpers as sqh
+	import qshot.api.db as db
 	import qshot.sql.session as sess
 	shitbang = [('code', 'qshot'),
 	            ('version', qshot.__detailed_version__),
@@ -278,33 +278,34 @@ def _save_session_info():
 	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
 	    % (','.join(cols), ','.join(values))
 	try:
-		result = sqh.execute(statement)
+		#import qshot.sql.helpers as sqh
+		result = db.execute(statement)
 	except Exception as err:
 		print 'Save db session error:',repr(err)
 		print '   '+statement
 		return
 	#print round(time.time()-tm, 3), result.lastrowid, statement
 
-	_SESSION['id'] = result.lastrowid
-	return result.lastrowid
+	_SESSION['id'] = result
+	return result
 
 def _update_session_info(column, value):
 	try:
-		import qshot.sql.helpers as sqh
+		import qshot.api.db as db
 		closed = ''
 		if value in ('closed','restart'):
 			closed = ", closed='%s'" % dt.datetime.now()
 			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
 			    % (column, value, closed, _SESSION['id'])
 		print statement
-		sqh.execute(statement)
+		db.execute(statement)
 	except:
 		pass
 
 def check_drive_mapping(mainWindow): # qvisten specific
 	if not os.path.exists('S:/pipeline'):
 		from qshot.qt import QtGui
-		QtGui.QMessageBox.critical(mainWindow, 'Error', 
+		QtGui.QMessageBox.critical(mainWindow, 'Error',
 		            ('Could not connect to the S drive. This will make parts of '
 		             'Qshot fail. Please double click the S drive in My Computer. '
 		             'If you can\'t get in, try to restart your computer, then '

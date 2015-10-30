@@ -2,7 +2,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets.combos as widgets
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -17,10 +17,9 @@ class AssetFileTypes(object):
 
 	def get_items(self, projectname):
 		if not self.ITEMS.get(projectname):
-			types = sqh.execute(
-			    ("SELECT `type` FROM Assetfile "
-			     "WHERE projectname='%s' AND type IS NOT NULL and type!='' "
-			     "GROUP BY `type`") % projectname)
+			types = db.execute(("SELECT `type` FROM Assetfile "
+			                    "WHERE projectname='%s' AND type IS NOT NULL and type!='' "
+			                    "GROUP BY `type`") % projectname)
 			types = [t['type'] for t in  types if t not in ('',None)]
 			self.ITEMS[projectname] = sorted(set(self._default_types + types))
 		return self.ITEMS[projectname]

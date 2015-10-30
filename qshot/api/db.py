@@ -385,9 +385,12 @@ def execute(statement,
             caller = '',
             commit = None,
             _kdowbfpo2bfol = False,
-            close = None, 
+            close = None,
             inject = None,
-            record_class = None):
+            record_class = None,
+
+            # just for compatibility w sqh.execute
+            scoped_session = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
 	Returns:
@@ -410,9 +413,10 @@ def execute(statement,
 	if isinstance(statement, (list,tuple)):
 		operation = statement[0][:30].lower().strip().split(' ')[0]
 	else:
-		operation = statement[:30].lower().strip().split(' ')[0]
+		operation = statement[:30].lower()\
+		    .strip().split(' ')[0].split('\t')[0]
 
-	if operation not in ('select','update','insert')\
+	if operation.strip() not in ('select','update','insert')\
 	   and not (operation == 'delete' and _kdowbfpo2bfol):
 		raise Exception('security through stupidity')
 
@@ -454,6 +458,9 @@ def execute(statement,
 def _execute_sqlalchemy_session(session, querystring):
 	import qshot.sql.helpers as sqh
 	return sqh.execute(querystring, session=session)
+
+def print_query(query):
+	sqh.print_query(query)
 
 
 if __name__=='__main__':

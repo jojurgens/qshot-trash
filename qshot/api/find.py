@@ -9,7 +9,6 @@ import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
-import qshot.sql.helpers as _sqh
 import qshot.api.db as db
 import qshot.api.query as _api_query
 import qshot.api.query_condition as _api_query_condition

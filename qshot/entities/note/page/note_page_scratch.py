@@ -1,6 +1,5 @@
 import time
 import qshot
-import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.configg.gui as CONFIG2
 import qshot.api.db as db
@@ -171,7 +170,6 @@ WHERE `Note`.retired = 0
 GROUP BY Note.id"""
 
 def _do_query(widget, query, scoped_session):
-	#result = sqh.execute(query, scoped_session=scoped_session)
 	result = db.execute(query)
 ##	print '-'*80
 ##	print query
@@ -204,7 +202,7 @@ def get_user_note_count(mark_as_read=False):
 	note_ids = map(int, [n['id'] for n in notes])
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
-	user_record = sqh.execute(query,
+	user_record = db.execute(query,
 		                      print_query=CONFIG2.print_calls['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
@@ -219,10 +217,10 @@ def get_user_note_count(mark_as_read=False):
 		#id = user_record[0]['id']
 		id = user._USERNAME
 		print "UPDATE User SET _read_notes = '{value}' WHERE  shortname='{id}'".format(**locals())
-		FAEN = sqh.execute(
+		FAEN = db.execute(
 		    "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()),
 		    scoped_session=True)
-		updated_data = sqh.execute(
+		updated_data = db.execute(
 		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 		    scoped_session=True)
 		updated_data = eval(updated_data[0]['_read_notes'])

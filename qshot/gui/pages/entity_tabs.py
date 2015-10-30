@@ -16,6 +16,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
+import qshot.api.db as db
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.qt.widgets.misc import FlatHoverButt
@@ -286,7 +287,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+		#self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
 ##		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
 ##            border-top: 1px solid rgb(KAKKA);
 ##            margin: 0px,0px,0px,10px;
@@ -354,7 +355,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
-                      u'solan2_animatic35', u'test_project', 'hakkebakke', 
+                      u'solan2_animatic35', u'test_project', 'hakkebakke',
 	                  'hakkebakke_purgatory']
 
 
@@ -432,7 +433,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if not visibleTabs \
 		   or isinstance(visibleTabs, LazyWidget) \
-		   or self.height() < 100:
+		   or self.height() < 50 \
+		   or self.width() < 50:
 			self.__debug('no entity_tabs visible')
 			return
 
@@ -875,12 +877,12 @@ class TabConfig(object):
 
 	def _addWhateverTab(self):
 		if self.config_page['page_type'] == 'Config':
-			import qshot.entities.config.page.config_page as page			
-			self.daddy.addLazyTab(page.EditDataWidget, 
+			import qshot.entities.config.page.config_page as page
+			self.daddy.addLazyTab(page.EditDataWidget,
 			                      'Edit', 'Edit',
 				                  qicons2.actions.edit_document.getQIcon())
 		else:
-			self.daddy.addLazyTab(CockWidget, 
+			self.daddy.addLazyTab(CockWidget,
 			                      'AnalSverd', 'AnalSverd',
 			                      qicons2.icons.bug.getQIcon())
 
@@ -1089,7 +1091,6 @@ class SeqList_on_AssPage(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
 		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
 			SHITTY_HACK = """
@@ -1118,7 +1119,7 @@ class SeqList_on_AssPage(EntityTab):
 		print SHITTY_HACK
 		print
 		print
-		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		filters = {'conditions': {'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
 		                          'operator': 'and'}}
 		self.content.loadManager.load(
@@ -1138,8 +1139,6 @@ class SeqTab_Linked_Assets(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		import qshot.sql.helpers as sqh
-		ids = map(str, [x['id'] for x in data])
 		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
 			raise Exception('not on knutsen')
 
@@ -1156,7 +1155,7 @@ class SeqTab_Linked_Assets(EntityTab):
 	          AND Shot_1.sequence_id IN (%s)
 	        GROUP BY Shot_1.sequence_id, Asset.id""" % (data[0]['project_id'], ', '.join(ids))
 
-		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
@@ -1174,14 +1173,13 @@ class ShotList_on_AssPage(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		import qshot.sql.helpers as sqh
 		ids = map(str, [a['id'] for a in data])
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
 WHERE `Asset`.retired = 0
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
-		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		if not SHITTY_HACK_result \
 		   or all([a['shot_id'] is None for a in SHITTY_HACK_result]):
 			self.content.clear()

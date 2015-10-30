@@ -8,7 +8,6 @@ import qshot
 from qshot.qt import QtCore, QtGui,Qt
 import qshot.icons2 as qicons
 from qshot import Path
-import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.config as CONFIG
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
@@ -75,7 +74,7 @@ def DATA_save_dropped_attachment(self, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment', 
+	thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment',
 	                                             note, self, path)
 
 	attachment.append([thumb])
@@ -935,7 +934,7 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	# save the attachment
 	tpaths = shame.thumbnail_path_2015('Note',
 	                                   self._note_values['projectname'],
-	                                   self._note_values['id'], 
+	                                   self._note_values['id'],
 	                                   attached[0]['thumbnail_source'],
 	                                   annotated = True)
 	path = tpaths['cache']

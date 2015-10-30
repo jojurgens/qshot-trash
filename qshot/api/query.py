@@ -591,7 +591,7 @@ def validate_fancyfilters(fancyfilters):
 ##			import fnmatch
 ##			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
 ##			if fnmatch.fnmatch(text, 'select * from * where *'):
-##				ids = sqh.execute(text_search)
+##				ids = qh.execute(text_search)
 ##				ids = map(int, [x['id'] for x in ids])
 ##				if conditions:
 ##					conditions['conditions'].append(['id', 'is', ids])

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import qshot
 import qshot.loggers as loggers
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
@@ -200,13 +200,13 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 
 	def rows(self):
 		import qshot.programs.dragon.config as take_config
-		lens = sqh.execute("SELECT lens FROM Take WHERE projectname='solan2' "
-		                     "AND retired = 0 GROUP BY lens ORDER BY lens")
+		lens = db.execute("SELECT lens FROM Take WHERE projectname='solan2' "
+		                  "AND retired = 0 GROUP BY lens ORDER BY lens")
 		lens = [x['lens'] for x in lens]
 
-		aperture = sqh.execute("SELECT aperture FROM Take WHERE projectname='solan2' "
-		                       "AND retired = 0 and aperture!='' and aperture is not null "
-		                       "GROUP BY aperture ORDER BY aperture")
+		aperture = db.execute("SELECT aperture FROM Take WHERE projectname='solan2' "
+		                      "AND retired = 0 and aperture!='' and aperture is not null "
+		                      "GROUP BY aperture ORDER BY aperture")
 		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
 		entries = [
 		    ['lighting_camera', 'DOP',     ['is','is_not'], ['Janne', 'Morten.S']],
@@ -225,7 +225,7 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409, 
+	                        'project': {'code':'solan2','id':409,
 	                                    'technique':'Stop Motion'},
 	                        'name':'solan2',
 	                        'page_type':'Shot'},

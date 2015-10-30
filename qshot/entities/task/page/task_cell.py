@@ -50,18 +50,11 @@ class StatusCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-##class StepCell(StatusCell):
-	_lazy = True
-##	def __init__(self, *args, **kwargs):
-		super(StepCell, self).__init__(*args, **kwargs)
-
-
 class StepCell3(qshot.qgrid.data.Cell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
 	_setDataForSorting = False
 	_steps = qshot.config_tasks.get_steps_all()
 	_hakkestepshack = None
-##	              for code, st in qshot.config_tasks.get_steps_all())
 
 	def setCellData(self):
 		tm = time.time()
@@ -114,7 +107,7 @@ class StepCell3(qshot.qgrid.data.Cell):
 				self.value_sort = str('%03d' % step.weight)
 				self.pixmap = QtGui.QPixmap(step.icon)
 		self._cellTime = time.time()-tm
-		
+
 	def __PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:
 			self._pixmaps[str(icon)] = icon.getQPixmap()

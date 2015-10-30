@@ -14,7 +14,6 @@ IMAGEMAGICK = qenv.get_imagemagick()
 
 from qshot.api._base import resolve_entity
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
 from qshot._shameful_hacks import thumbnail_path_2015

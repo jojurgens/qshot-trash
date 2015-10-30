@@ -8,9 +8,9 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 from qshot import Path
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 
-check_dupes = sqh.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='knutsen'  AND LINK_TYPE='Shot' GROUP BY CODE")
+check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='knutsen'  AND LINK_TYPE='Shot' GROUP BY CODE")
 dupes = []
 for c in check_dupes:
 	if c['COUNT(CODE)'] > 1:
