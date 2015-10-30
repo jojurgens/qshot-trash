@@ -83,8 +83,8 @@ class GridSelectCombo(QtGui.QWidget):
 		self.butt_next.setMaximumHeight(25)
 		self.butt_prev.setMaximumWidth(25)
 		self.butt_next.setMaximumWidth(25)
-		self.butt_next.setStyleSheet(gui.styleSheet('boringButton'))
-		self.butt_prev.setStyleSheet(gui.styleSheet('boringButton'))
+		self.butt_next.setStyleSheet(gui.styleSheet('boringButton', radius=4, padding=1))
+		self.butt_prev.setStyleSheet(gui.styleSheet('boringButton', radius=4, padding=1))
 		#self.butt_prev.setFlat(True)
 		#self.butt_next.setFlat(True)
 

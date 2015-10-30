@@ -414,8 +414,28 @@ _TABWIDGET_STYLESHIT = """
         }
 """
 APPLICATION_STYLESHEET = """
-         QStatusBar::item {
-             border: 0px solid black; }
+/*
+	QPushButton {
+		padding: 4px;
+		font-size: 8pt;
+		background: rgb(85,85,85);
+		color: #FFF;
+		border: 1px solid #373737;
+		border-radius: 4px;
+	 }
+	QPushButton::hover {
+		background: rgb(90,90,90);
+		border-top: 1px solid rgb(57,81,114);
+		border-bottom: 1px solid rgb(57,81,114);
+	 }
+	QPushButton::pressed {
+		background: rgb(95,95,95);
+		border: 1px solid rgb(57,81,114);
+	 }
+*/
+
+    QStatusBar::item {
+        border: 0px solid black; }
          /*QMenu{
              background-color: yellow;
              color: black;

@@ -148,12 +148,16 @@ QPushButton::disabled {
 
 
 
-def styleSheet(what, radius=2):	
+def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):	
+	
 	BUTTSTYLE = ("""
 	QPushButton {{
-		padding: 1px;
+		padding-top: {padding}px;
+		padding-bottom: {padding}px;
+		padding-left: {paddingSide}px;
+		padding-right: {paddingSide}px;
 		font-size: 8pt;
-		background: rgb(85,85,85);
+		background: rgb({color},{color},{color});
 		color: #FFF;
 		border: 1px solid #373737;
 		border-radius: {radius}px;
@@ -174,3 +178,6 @@ def styleSheet(what, radius=2):
 		right:21px;
 	}}""".format(**locals()))
 	return BUTTSTYLE
+
+def buttonStyle(*args, **kwarg):
+	return styleSheet('boringButton', **kwarg)
