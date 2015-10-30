@@ -163,29 +163,29 @@ def copy_source_image_th25(entity_type, projectname, entity_id, source):
 ##
 ##	return source_backup
 
-def copy_source_image_to_cache(entity_type, entity_id, source):
-	#LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-	shame = 1
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup
+##def copy_source_image_to_cache(entity_type, entity_id, source):
+##	#LOG('%s, %s, %s' % (entity_type, id, source))
+##	source = Path(source)
+##	shame = 1
+##
+##	if entity_type == 'Assetfile':
+##		source_backup = Path('S:/pipeline/qshot_storage/attachments',
+##		                     entity_type, entity_id, source.name)
+##	else:
+##		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
+##		                     entity_type, entity_id, source.name)
+##
+##	source_exists = source!= '.' and source.exists()
+##
+##	if source_exists and not source_backup.exists():
+##		try:
+##			source.copy(source_backup)
+##		except:
+##			print 'FAIL', ent, source
+##	elif not source_exists:
+##		print 'MISSING', source
+##
+##	return source_backup
 
 
 def __thumbnailX_path2(entity_type='', id=None):

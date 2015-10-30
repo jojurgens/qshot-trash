@@ -1,5 +1,4 @@
 import os, sys, subprocess, time, datetime
-REFACTOR_BANG_BANG_BANG = 'qshot-dev' in __file__
 if __name__=='__main__':
 	import imp
 	x = os.path.dirname(__file__)
@@ -349,16 +348,13 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 					frames[i] = f+'[1056x594+0+55]'
 		# knerten2: '[1920x1080+64+28]'
 
-	if REFACTOR_BANG_BANG_BANG:
-		existing_frames = []
-		for i, f in enumerate(frames):
-			if Path(f.split('[')[0]).exists():
-				existing_frames.append(f)
-		if len(existing_frames) < 2:
-			print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
-			return
-	else:
-		existing_frames = frames
+	existing_frames = []
+	for i, f in enumerate(frames):
+		if Path(f.split('[')[0]).exists():
+			existing_frames.append(f)
+	if len(existing_frames) < 2:
+		print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
+		return
 
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	               '-background rgb(57,57,57) '

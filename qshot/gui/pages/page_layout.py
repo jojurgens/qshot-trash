@@ -398,6 +398,7 @@ def _silly_frame(owner, name, parent, direction='vertical', tip=''):
 		layout = qHBoxLayout(None, name)
 
 	widget.setLayout(layout)
+	widget.setObjectName(name) # 2.5 oct 30
 	if not _DEBUG:
 		layout.setContentsMargins(0,0,0,0)
 	#print widget,widget.objectName(), layout, layout.objectName()

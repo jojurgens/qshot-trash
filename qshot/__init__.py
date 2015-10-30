@@ -120,13 +120,12 @@ def attach_rollbar(swallow_stdout=True):
 	ROLLBAR = True
 	try:
 		environment = get_environment()
-		version = __detailed_version__
-		version = '2.5_beta_2'
+		version = __version__
 
 		if ROOT_EXTERNAL not in _sys.path:
 			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
-		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 	except Exception as err:
 		print repr(err)
 		rollbar = None
@@ -286,7 +285,6 @@ def userprefs(username=''): # nooooo
 		import qshot.api.config as _api_config
 		SETTINGS = _api_config.Config()
 	return SETTINGS.get_userprefs(username)
-
 
 def _pprintTooltip(widget, data, hello):
 	import pprint

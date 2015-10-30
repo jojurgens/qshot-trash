@@ -289,7 +289,6 @@ class EntityPage(object):
 	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
-
 	_PAGES_BY_NAMES = {}
 	def __init__(self, parent,
 	             project = None,
@@ -554,6 +553,22 @@ class EntityPage(object):
 		if self.hasMainTabs():
 			return self.tab_details
 			
+	def __setObjectName(self, project, projectname, widget_name): # FROM 2.5
+		if project:
+			self._NAME = '%s-%s' % (projectname, self.page_type)
+		else:
+			self._NAME = 'x-%s' % (self.page_type)
+		if widget_name:
+			print 'widget_name passed',widget_name
+
+		if self._NAME in self._PAGES_BY_NAMES:
+			print 'widget name %s already registered'
+		else:
+			self._PAGES_BY_NAMES[self._NAME] = self
+
+	def objectName(self):
+		return self._NAME
+
 			
 			
 			

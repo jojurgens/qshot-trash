@@ -5,7 +5,7 @@ from datetime import datetime
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
+import qshot.configg.gui as qgui
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 #_DEBUG_COLORS = True
 import qshot.qt.qthelpers as qth
@@ -59,7 +59,7 @@ class NoteWidget(QtGui.QWidget):
 		self.config_page = config_page
 
 		self.noteWidgetLayout = qvBoxLayout(self, 'noteWidgetLayout')
-		if CONFIG2.note_space:
+		if qgui.note_space:
 			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.noteWidgetLayout)
 
@@ -401,22 +401,23 @@ class NoteWidget(QtGui.QWidget):
 					#button.setMinimumWidth(1)
 					#button.setMaximumWidth(1)
 					button.setFocusPolicy(Qt.NoFocus)
-					button.setStyleSheet("""
-					    QPushButton {
-						    border: 1px solid rgb(54,54,54);
-					        border-radius: 6px;
-					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-					                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
-					        /*min-width: 80px;*/
-					    }
-
-					    QPushButton:pressed {
-					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-					                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
-					    }
-					    QPushButton:default {
-					        border-color: navy; /* make the default button prominent */
-					}""")
+					button.setStyleSheet(qgui.styleSheet('boringButton', radius=5))
+##					                     """
+##					    QPushButton {
+##						    border: 1px solid rgb(54,54,54);
+##					        border-radius: 6px;
+##					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##					                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
+##					        /*min-width: 80px;*/
+##					    }
+##
+##					    QPushButton:pressed {
+##					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##					                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
+##					    }
+##					    QPushButton:default {
+##					        border-color: navy; /* make the default button prominent */
+##					}""")
 					if callback:
 						button.clicked[bool].connect(callback)
 					button.hide()

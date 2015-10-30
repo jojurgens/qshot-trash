@@ -2,6 +2,7 @@ import subprocess
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
+import qshot.configg.gui as qgui
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.programs.dragon.commands as drcommands
@@ -19,47 +20,70 @@ class ToolBar(tb3.ToolBar):
 		super(ToolBar, self).add_items()
 		self.buttons = {}
 
-		b = QtGui.QPushButton(self)
-		#b.clicked[bool].connect(lambda x: self.signal_export_audio.emit())
-		b.clicked[bool].connect(self._export_audio)
-		b.setIcon(qicons2.filetypes.wav.getQIcon())
-		b.setText('Export Audio')
-		b.setToolTip('Export Audio')
-		b.setToolTip('Export individual audio files for each shot')
-		b.setStatusTip('Export individual audio files for each shot')
-		self.addWidget(b)
-		self.buttons['export_audio'] = b
+		def button(parent, text, signal, icon, tip, parentLayout):
+			b = QtGui.QPushButton(parent)
+			b.setText(text)	
+			b.clicked[bool].connect(signal)
+			b.setToolTip(tip)
+			b.setStatusTip(tip)
+			b.setIcon(icon.getQIcon())
+			parentLayout.addWidget(b)
+			b.setStyleSheet(qgui.buttonStyle())
+			return b
+			
+		bts = self.buttons
+		bts['export_audio']   = button(self, 'Export Audio', 
+		                               self._export_audio, qicons2.filetypes.wav,
+		                               'Export individual audio files for each shot', self)
+
+		bts['create_xsheets'] = button(self, 'Create X-Sheets',  
+		                               self._create_xsheets, qicons2.filetypes.csv,
+		                               'Create DragonFrame X-Sheet takes for current sequence', self)		
+		self.addWidget(QtGui.QLabel(' '))
+
+		bts['open_audiodir']  = button(self, 'Open Audio Folder',  
+		                               self._open_audiodir, qicons2.folder_open,
+		                               'Open Audio Folder', self)		
+		self.addWidget(QtGui.QLabel(' '))
+
+		bts['open_audiodir']  = button(self, 'Open X-Sheet Folder',  
+		                               self._open_xsheets_dir, qicons2.folder_open,
+		                               'Open X-Sheet Folder', self)		
 		self.addWidget(QtGui.QLabel(' '))
 
 
-		b = QtGui.QPushButton(self)
-		#b.clicked[bool].connect(lambda x: self.signal_create_xsheets.emit())
-		b.clicked[bool].connect(self._create_xsheets)
-		b.setIcon(qicons2.filetypes.csv.getQIcon())
-		b.setText('Create X-Sheets')
-		b.setToolTip('Create X-Sheet DragonFrame takes for current sequence')
-		b.setStatusTip('Create X-Sheet DragonFrame takes for current sequence')
-		self.addWidget(b)
-		self.buttons['create_xsheets'] = b
-		self.addWidget(QtGui.QLabel(' '))
 
 
-		b = QtGui.QPushButton(self)
-		b.clicked[bool].connect(self._open_audiodir)
-		b.setIcon(qicons2.folder_open.getQIcon())
-		b.setText('Open Audio Folder')
-		self.addWidget(b)
-		self.buttons['open_audiodir'] = b
-		self.addWidget(QtGui.QLabel(' '))
+##		b = QtGui.QPushButton(self)
+##		#b.clicked[bool].connect(lambda x: self.signal_open_xsheets_dir.emit())
+##		b.clicked[bool].connect(self._open_xsheets_dir)
+##		b.setIcon(qicons2.folder_open.getQIcon())
+##		b.setText('Open X-Sheet Folder')
+##		self.addWidget(b)
+##		self.buttons['open_xsheets_dir'] = b
+##
+##
+##
+####		b = QtGui.QPushButton(self)
+####		#b.clicked[bool].connect(lambda x: self.signal_create_xsheets.emit())
+####		b.clicked[bool].connect(self._create_xsheets)
+####		b.setIcon(qicons2.filetypes.csv.getQIcon())
+####		b.setText('Create X-Sheets')
+####		b.setToolTip('Create X-Sheet DragonFrame takes for current sequence')
+####		b.setStatusTip('Create X-Sheet DragonFrame takes for current sequence')
+####		self.addWidget(b)
+####		self.buttons['create_xsheets'] = b
+##		self.addWidget(QtGui.QLabel(' '))
+##
+##
+####		b = QtGui.QPushButton(self)
+####		b.clicked[bool].connect(self._open_audiodir)
+####		b.setIcon(qicons2.folder_open.getQIcon())
+####		b.setText('Open Audio Folder')
+####		self.addWidget(b)
+####		self.buttons['open_audiodir'] = b
+##		self.addWidget(QtGui.QLabel(' '))
 
-
-		b = QtGui.QPushButton(self)
-		#b.clicked[bool].connect(lambda x: self.signal_open_xsheets_dir.emit())
-		b.clicked[bool].connect(self._open_xsheets_dir)
-		b.setIcon(qicons2.folder_open.getQIcon())
-		b.setText('Open X-Sheet Folder')
-		self.addWidget(b)
-		self.buttons['open_xsheets_dir'] = b
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()

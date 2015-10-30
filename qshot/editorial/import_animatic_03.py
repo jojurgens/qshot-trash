@@ -306,7 +306,7 @@ def _find_movie(moviepath):
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
 	importer = ImportSequence(project, 
-	                          'q012.5',
+	                          'q014.0',
 	                          edit_version = 2)
 	raw_input('Happy monkey?')
 	importer.main(move_to_shotfolders = False,

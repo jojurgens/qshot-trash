@@ -179,7 +179,6 @@ class EntityPage_Gui(object):
 	def ENTITY_LIST2(self):
 		return self.DADDY.ENTITY_LIST2
 
-
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
