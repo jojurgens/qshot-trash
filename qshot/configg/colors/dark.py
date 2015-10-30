@@ -128,7 +128,7 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': 55,
+        'base': 55, # 373737
 
         'window': 65,
 

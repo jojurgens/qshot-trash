@@ -139,8 +139,8 @@ class Details(QtGui.QWidget):
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.DADDY.objectName()+'/details')
 
-		if hasattr(self.gui, 'guiTrash'):
-			self.gui.guiTrash.hide()
+		if hasattr(self.gui, 'cockSucker'):
+			self.gui.cockSucker.hide()
 
 		self._setupSplitters()
 
@@ -367,6 +367,30 @@ class Details(QtGui.QWidget):
 		like when using Control + mouse wheel
 		"""
 		entity = self.GRID.CONTROLLER.selectedData()[0]
+		self.gui.quicktimeSettingsButton.setStyleSheet("""
+QPushButton {
+	padding: 1px;
+	font-size: 8pt;
+    background: rgb(85,85,85);
+    color: #FFF;
+    border: 1px solid #373737;
+    border-radius: 2px;
+ }
+QPushButton::hover {
+    background: rgb(90,90,90);
+    border-top: 1px solid rgb(57,81,114);
+    border-bottom: 1px solid rgb(57,81,114);
+ }
+QPushButton::pressed {
+    background: rgb(95,95,95);
+    border: 1px solid rgb(57,81,114);
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:21px;
+    right:21px;
+}""")
 ##		sg = entity['code'],entity['shotgroup_id']
 ##		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 ##		if force:
@@ -1254,7 +1278,7 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
+				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None

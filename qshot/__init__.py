@@ -271,7 +271,6 @@ def scheme():
 	import qshot.configg.gui as gnfgui
 	return gnfgui.SCHEME
 
-
 def __SESSION():pass
 
 def get_page_module(page_type, projectname, what):

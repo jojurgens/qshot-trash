@@ -144,3 +144,33 @@ QPushButton::disabled {
     background:  rgb(85,85,85);
 	color:  rgb(125,125,125);
  }"""
+
+
+
+
+def styleSheet(what, radius=2):	
+	BUTTSTYLE = ("""
+	QPushButton {{
+		padding: 1px;
+		font-size: 8pt;
+		background: rgb(85,85,85);
+		color: #FFF;
+		border: 1px solid #373737;
+		border-radius: {radius}px;
+	 }}
+	QPushButton::hover {{
+		background: rgb(90,90,90);
+		border-top: 1px solid rgb(57,81,114);
+		border-bottom: 1px solid rgb(57,81,114);
+	 }}
+	QPushButton::pressed {{
+		background: rgb(95,95,95);
+		border: 1px solid rgb(57,81,114);
+	 }}
+	QPushButton::menu-indicator {{
+		subcontrol-origin: padding;
+		subcontrol-position: right center;
+		left:21px;
+		right:21px;
+	}}""".format(**locals()))
+	return BUTTSTYLE

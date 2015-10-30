@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1031</width>
+    <width>839</width>
     <height>657</height>
    </rect>
   </property>
@@ -17,13 +17,7 @@
    <string notr="true"/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_21">
-   <property name="leftMargin">
-    <number>0</number>
-   </property>
-   <property name="topMargin">
-    <number>0</number>
-   </property>
-   <property name="bottomMargin">
+   <property name="margin">
     <number>0</number>
    </property>
    <item>
@@ -48,7 +42,7 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>1022</width>
+        <width>839</width>
         <height>657</height>
        </rect>
       </property>
@@ -160,60 +154,6 @@
                   </spacer>
                  </item>
                  <item>
-                  <layout class="QVBoxLayout" name="verticalLayout_23">
-                   <item>
-                    <spacer name="verticalSpacer_2">
-                     <property name="orientation">
-                      <enum>Qt::Vertical</enum>
-                     </property>
-                     <property name="sizeType">
-                      <enum>QSizePolicy::Fixed</enum>
-                     </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>0</width>
-                       <height>7</height>
-                      </size>
-                     </property>
-                    </spacer>
-                   </item>
-                   <item>
-                    <widget class="QLabel" name="label_length">
-                     <property name="minimumSize">
-                      <size>
-                       <width>150</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="font">
-                      <font>
-                       <pointsize>10</pointsize>
-                      </font>
-                     </property>
-                     <property name="styleSheet">
-                      <string notr="true">font-size:10pt; color:rgb(230,230,230)</string>
-                     </property>
-                     <property name="text">
-                      <string>888 frames / 367 sec</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item>
-                  <spacer name="horizontalSpacer_4">
-                   <property name="orientation">
-                    <enum>Qt::Horizontal</enum>
-                   </property>
-                   <property name="sizeHint" stdset="0">
-                    <size>
-                     <width>469</width>
-                     <height>19</height>
-                    </size>
-                   </property>
-                  </spacer>
-                 </item>
-                 <item>
                   <layout class="QVBoxLayout" name="verticalLayout_7">
                    <item>
                     <spacer name="verticalSpacer">
@@ -237,6 +177,12 @@
                       <size>
                        <width>165</width>
                        <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>165</width>
+                       <height>16777215</height>
                       </size>
                      </property>
                      <property name="palette">
@@ -298,8 +244,8 @@
                  <widget class="LineEdit" name="f_title">
                   <property name="minimumSize">
                    <size>
-                    <width>365</width>
-                    <height>0</height>
+                    <width>240</width>
+                    <height>23</height>
                    </size>
                   </property>
                   <property name="maximumSize">
@@ -733,7 +679,7 @@
                    <bool>false</bool>
                   </property>
                   <property name="styleSheet">
-                   <string notr="true">font-size:11pt; color:rgb(230,230,230)</string>
+                   <string notr="true">font-size:10pt; color:rgb(230,230,230)</string>
                   </property>
                   <property name="frame">
                    <bool>false</bool>
@@ -757,16 +703,40 @@
                  </spacer>
                 </item>
                 <item>
+                 <widget class="QLabel" name="label_length">
+                  <property name="minimumSize">
+                   <size>
+                    <width>100</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>10</pointsize>
+                   </font>
+                  </property>
+                  <property name="styleSheet">
+                   <string notr="true">font-size:10pt; color:rgb(230,230,230)</string>
+                  </property>
+                  <property name="text">
+                   <string>888 fr / 367 sec</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  </property>
+                 </widget>
+                </item>
+                <item>
                  <widget class="QPushButton" name="quicktimeSettingsButton">
                   <property name="minimumSize">
                    <size>
-                    <width>69</width>
-                    <height>21</height>
+                    <width>30</width>
+                    <height>25</height>
                    </size>
                   </property>
                   <property name="maximumSize">
                    <size>
-                    <width>40</width>
+                    <width>30</width>
                     <height>25</height>
                    </size>
                   </property>
@@ -775,18 +745,20 @@
                   </property>
                   <property name="styleSheet">
                    <string notr="true">QPushButton {
-	padding: 0px;
+	padding: 1px;
 	font-size: 8pt;
-    background: rgb(100,100,100);
+    background: rgb(85,85,85);
     color: #FFF;
-    border: solid 1px #20538D;
+    border: 1px solid #373737;
     border-radius: 2px;
  }
 QPushButton::hover {
-	background:  rgb(69,121,186);
+	background:  rgb(99,99,99);
+    border: 1px solid #c7dde1;
  }
 QPushButton::pressed {
-    background:  rgb(47,109,186);
+    background:  rgb(120,120,120);
+    border: 1px solid #c7dde1;
  }
 QPushButton::menu-indicator {
     subcontrol-origin: padding;
@@ -796,14 +768,14 @@ QPushButton::menu-indicator {
 }</string>
                   </property>
                   <property name="text">
-                   <string>Movie</string>
+                   <string/>
                   </property>
                   <property name="icon">
                    <iconset>
                     <normaloff>../../../icons/applications/quicktime_grey.png</normaloff>../../../icons/applications/quicktime_grey.png</iconset>
                   </property>
                   <property name="flat">
-                   <bool>true</bool>
+                   <bool>false</bool>
                   </property>
                  </widget>
                 </item>
@@ -832,8 +804,8 @@ QPushButton::menu-indicator {
                    <rect>
                     <x>0</x>
                     <y>0</y>
-                    <width>661</width>
-                    <height>438</height>
+                    <width>536</width>
+                    <height>435</height>
                    </rect>
                   </property>
                   <layout class="QVBoxLayout" name="verticalLayout_5">
@@ -918,6 +890,9 @@ QPushButton::menu-indicator {
               </size>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_17">
+              <property name="spacing">
+               <number>0</number>
+              </property>
               <item>
                <widget class="QScrollArea" name="left_scrollArea">
                 <property name="focusPolicy">
@@ -940,8 +915,8 @@ QPushButton::menu-indicator {
                   <rect>
                    <x>0</x>
                    <y>0</y>
-                   <width>283</width>
-                   <height>696</height>
+                   <width>225</width>
+                   <height>685</height>
                   </rect>
                  </property>
                  <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -1179,7 +1154,7 @@ p, li { white-space: pre-wrap; }
                              <property name="minimumSize">
                               <size>
                                <width>0</width>
-                               <height>71</height>
+                               <height>0</height>
                               </size>
                              </property>
                              <property name="font">
@@ -1343,7 +1318,7 @@ p, li { white-space: pre-wrap; }
                           <property name="minimumSize">
                            <size>
                             <width>0</width>
-                            <height>246</height>
+                            <height>0</height>
                            </size>
                           </property>
                           <property name="maximumSize">
@@ -1490,7 +1465,7 @@ p, li { white-space: pre-wrap; }
                                 <widget class="TagWidget" name="f_sm_prop_anim">
                                  <property name="minimumSize">
                                   <size>
-                                   <width>110</width>
+                                   <width>0</width>
                                    <height>71</height>
                                   </size>
                                  </property>
@@ -1668,235 +1643,238 @@ p, li { white-space: pre-wrap; }
                </widget>
               </item>
               <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_5">
-                <item>
-                 <widget class="QLineEdit" name="f_id">
-                  <property name="maximumSize">
-                   <size>
-                    <width>66</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="palette">
-                   <palette>
-                    <active>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </active>
-                    <inactive>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </inactive>
-                    <disabled>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </disabled>
-                   </palette>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="locale">
-                   <locale language="English" country="UnitedStates"/>
-                  </property>
-                  <property name="frame">
-                   <bool>false</bool>
-                  </property>
-                  <property name="readOnly">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="LineEdit" name="f_sm_breakdown_status">
-                  <property name="maximumSize">
-                   <size>
-                    <width>60</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="palette">
-                   <palette>
-                    <active>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </active>
-                    <inactive>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </inactive>
-                    <disabled>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>80</red>
-                        <green>80</green>
-                        <blue>80</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </disabled>
-                   </palette>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="frame">
-                   <bool>false</bool>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <widget class="QWidget" name="widget_3" native="true">
+               <widget class="QWidget" name="cockSucker" native="true">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>200</height>
+                 </size>
+                </property>
                 <layout class="QVBoxLayout" name="verticalLayout_15">
-                 <property name="margin">
-                  <number>0</number>
-                 </property>
+                 <item>
+                  <layout class="QHBoxLayout" name="horizontalLayout_5">
+                   <item>
+                    <widget class="QLineEdit" name="f_id">
+                     <property name="maximumSize">
+                      <size>
+                       <width>66</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="palette">
+                      <palette>
+                       <active>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </active>
+                       <inactive>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </inactive>
+                       <disabled>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </disabled>
+                      </palette>
+                     </property>
+                     <property name="focusPolicy">
+                      <enum>Qt::NoFocus</enum>
+                     </property>
+                     <property name="locale">
+                      <locale language="English" country="UnitedStates"/>
+                     </property>
+                     <property name="frame">
+                      <bool>false</bool>
+                     </property>
+                     <property name="readOnly">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="LineEdit" name="f_sm_breakdown_status">
+                     <property name="maximumSize">
+                      <size>
+                       <width>60</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="palette">
+                      <palette>
+                       <active>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </active>
+                       <inactive>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </inactive>
+                       <disabled>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </disabled>
+                      </palette>
+                     </property>
+                     <property name="focusPolicy">
+                      <enum>Qt::NoFocus</enum>
+                     </property>
+                     <property name="frame">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
                  <item>
                   <layout class="QHBoxLayout" name="horizontalLayout_11">
                    <property name="spacing">

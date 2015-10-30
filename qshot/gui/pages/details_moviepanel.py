@@ -354,23 +354,23 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 ####		print 'size_tiny', self._config['size_tiny']
 ####		print 'size_small', self._config['size_small']
 ####		print 'size_auto', self._config['size_auto']
-		self._config.setdefault('size_tiny', False)
-		self._config.setdefault('size_small', False)
-		self._config.setdefault('size_auto', True)
-		if (self._config['size_tiny'] + self._config['size_small']
-		    + self._config['size_auto']) > 1:
-			self._config['size_tiny'] = False
-			self._config['size_small'] = False
-			self._config['size_auto'] = True
+##		self._config.setdefault('size_tiny', False)
+##		self._config.setdefault('size_small', False)
+##		self._config.setdefault('size_auto', True)
+##		if (self._config['size_tiny'] + self._config['size_small']
+##		    + self._config['size_auto']) > 1:
+##			self._config['size_tiny'] = False
+##			self._config['size_small'] = False
+##			self._config['size_auto'] = True
 ##
 ##
-		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
-		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
-		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
-##
-		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
-		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
-		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
+##		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
+##		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
+##		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
+####
+##		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
+##		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
+##		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
 
 	def _add_action(self, label, key, action_group=None):
 		def set_value(key, value):
