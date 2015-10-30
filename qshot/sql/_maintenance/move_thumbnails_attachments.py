@@ -127,6 +127,8 @@ def move_note_attachments(projectname):
 		m.Note.commit()	
 
 if __name__=='__main__':   
+	move_assetfile_attachments('hakkebakke')
+	move_assetfile_attachments('odd')
 	move_note_attachments('hakkebakke')
 	move_note_attachments('odd')
 ####	#move_assetfile_attachments('knutsen')
