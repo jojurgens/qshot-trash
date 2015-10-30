@@ -1,10 +1,9 @@
-# ------------------------------------------------------------------------------
-# set sys.path
 import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot import Path
@@ -122,7 +121,8 @@ def move_thumbnail(entity, commit=False):
 
 def _do_move(source, dest):
 	if not Path(source).exists():
-		print 'Source file does not exist',source
+		#print 'Source file does not exist',source
+		return
 	if TEST_RUN:
 		print source,' > ',dest
 	else:
@@ -144,7 +144,7 @@ def _do_move(source, dest):
 
 def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
-	if projectname: # find entities where thumbnail dict string does not contain qshot_storage2
+	if projectname: # find entities where thumbnail dict string does not contain qshot_staorage2
 		entities = table.query()#_include_retired()
 		entities = entities.filter(table.projectname==projectname,
 		                           m.or_(table._thumbnail.like('%qshot_storage/%'),
@@ -160,8 +160,8 @@ def move_thumbnails(entity_type, projectname=''):
 		try:
 			if moved:
 				print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
-			else:
-				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
+##			else:
+##				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
 		except:
 			print 'UNICODE ERROR', e.id
 		if i in (500,1000,1500,2000,2500,3000,3500):

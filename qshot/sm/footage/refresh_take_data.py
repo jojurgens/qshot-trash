@@ -67,12 +67,12 @@ def refresh_takes(projectname, in_progress=True):
 
 			def do_it():
 				scan.scan_takedir(None,
-                  database_records={'project': s.project,
-                                    'shot': s,
-                                    'take': t},
-                  refresh_thumbnail=None,
-                  thumbnail_subprocess=False,
-                  housekeeping=True)
+				                  database_records={'project': s.project,
+				                                    'shot': s,
+				                                    'take': t},
+				                  refresh_thumbnail=None,
+				                  thumbnail_subprocess=False,
+				                  housekeeping=True)
 			try:
 				do_it()
 			except Exception as err:

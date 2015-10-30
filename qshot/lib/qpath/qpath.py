@@ -1182,7 +1182,7 @@ class orendorff_path(PathStr):
 		os.renames(self, new)
 		return self.__class__(new)
 
-	def move_to(self, destination_dir, mkdir=True): # jj
+	def move_to(self, destination_dir, mkdir=True):
 		'''Move self to given folder.
 
 		This is *not* the same as the standard ``os.rename`` command in that we
@@ -1193,8 +1193,9 @@ class orendorff_path(PathStr):
 		'''
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
-		if destination.name == self.name and '.' in self.name and self.isfile():
-			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+		if 'qshot-dev' in __file__:
+			if destination.name == self.name and '.' in self.name and self.isfile():
+				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		if mkdir:
 			destination_dir = self.__class__(destination_dir) # make path
@@ -1498,8 +1499,9 @@ class FileOperations(object):
 		'''Same as `copy``, except it takes the target directory as argument,
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
-		if destination_dir.name == self.name and '.' in self.name and self.isfile():
-			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+		if 'qshot-dev' in __file__:
+			if destination_dir.name == self.name and '.' in self.name and self.isfile():
+				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 			
 		return self.copy(destination, **kwargs)
 
