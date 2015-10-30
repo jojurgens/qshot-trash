@@ -1,13 +1,45 @@
-2.5.1
-2.5.1-v2
+2.5.2-beta
+2.5.2-beta
 doc:2.5x
 released:2015-10-21
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+* Thumbnail refactor - updated all (hopefully) scripts to use qshot_storage2
+* Moving a million thumbnails
+* Angel's shotgroup html thing, now also single shots
+* Added help module; backported QMenu action tooltips
+* PathJunior - fuckit
+* Odd ShotDetails: 
+  Trying new layout with resizable movie area
+  Show correct step movie, use projectpaths_new
+  Boxes on left
+* export_shots_to_mov_gui - save settings; added create/update/overwrite options
+* MovieDrop bugfixes - standalone seems to work
+* Add import_animatic_03
+  Deprecate lots of old Solan stuff
+* SQL maintenance GIGA update, almost everything works with odd/hakke 
+* ScheduleBoard
+  tooltip and show seconds
+  joinedload assets
+  empty unit row takes less space
+* Added projectpaths_new
+* Deprecated GetImageSequence; only used a few places
+* take.paths: Renamed 'root' to 'dgn_parent'
+* Deleted scan_folders3.py
+* Ugly cheap Version rightclick thumbnail hack. Dont use tooltip
+* Path: copy_to(), move_to() fail if passing whole filename, ie copying to dir w same name as file
+* Note query - active projects, skip knutsen/solan2
+* Moving Assetfile cache files
+* Added Odd steps; show icons
+* SideBar.setHeightFromItemCount
+* Version sidebar hack - show Render step, not Light
+
+
 2.5.1-v2 2015-10-21
-* Fixed stupiod sys.argv error on shutdown
+* Fixed stupid sys.argv error on shutdown
 * Deprecate config['has_takes'], just check project technique
 * FILTERS: Repaired Take camera/shoot filter boxes
 * LOOK: Use css for checkBoxes
