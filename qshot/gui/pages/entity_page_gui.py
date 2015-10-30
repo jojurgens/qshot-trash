@@ -118,9 +118,6 @@ class EntityPage_Gui(object):
 
 	def __build():pass
 
-	def objectName(self):
-		return self._NAME
-
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
