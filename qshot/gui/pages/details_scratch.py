@@ -44,13 +44,13 @@ def resizeButtFucker(self):
 	h2 = int(w / 1.777777)
 	if h2 > h:
 		w2 = int(h * 1.777777)
-		print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
 		self.thumbSucker.resize(w2, h)
 		self.thumbSucker.setMaximumWidth(w2)
 		self.thumbSucker.setMaximumHeight(h)
 		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
 	else:
-		print 'FUCK YOUR UGLY FACE',  w, h
+		#print 'FUCK YOUR UGLY FACE',  w, h
 		self.thumbSucker.resize(w, h2)
 	self.resized.emit()
 

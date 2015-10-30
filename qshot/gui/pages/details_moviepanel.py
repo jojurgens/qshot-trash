@@ -27,42 +27,52 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		self.DADDY = daddy
 		self.splitter = splitter
 		self.webView.hide()
+		#self.setStyleSheet('background-color:red')
 
 	def setDefaultSize(self, width, height):
-		print 'SET DEFAULT SIZE', width, height
-		if width:
-			self.setMinimumWidth(width)
-			self.setMaximumWidth(width)
-		else:
-			self.setMinimumWidth(0)
-			self.setMaximumWidth(0)
+		return
+##		print 'SET DEFAULT SIZE', width, height
+##		if width:
+##			self.setMinimumWidth(width)
+##			self.setMaximumWidth(width)
+##		else:
+##			self.setMinimumWidth(0)
+##			self.setMaximumWidth(0)
+##
+##		if height:
+##			self.setMinimumHeight(height)
+##			self.setMaximumHeight(height)
+##		else:
+##			self.setMinimumHeight(16777215)
+##			self.setMaximumHeight(16777215)
 
-		if height:
-			self.setMinimumHeight(height)
-			self.setMaximumHeight(height)
-		else:
-			self.setMinimumHeight(16777215)
-			self.setMaximumHeight(16777215)
-
-	def showEvent(self, event):
-		super(_AutoResizeScrollArera, self).showEvent(event)
-		if self.splitter:
-			sizes = self.splitter.sizes()
-			self.setDefaultSize(None, None)
-			self.splitter.setSizes(sizes)
+##	def showEvent(self, event):
+##		super(_AutoResizeScrollArera, self).showEvent(event)
+##		if self.splitter:
+##			sizes = self.splitter.sizes()
+##			self.setDefaultSize(None, None)
+##			self.splitter.setSizes(sizes)
 
 
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
-		import qshot.gui.pages.details_scratch as FAEN
-		reload(FAEN)
-		FAEN.resizeButtFucker(self)
+		w,h = self.width(), self.height()-10
+		h2 = int(w / 1.777777)
+		if h2 > h:
+			w2 = int(h * 1.777777)
+			#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+			self.thumbSucker.resize(w2, h)
+			self.thumbSucker.setMaximumWidth(w2)
+			self.thumbSucker.setMaximumHeight(h)
+		else:
+			#print 'FUCK YOUR UGLY FACE',  w, h
+			self.thumbSucker.resize(w, h2)
+		self.resized.emit()
 
 
 	def _delayedResizeEvent(self):
-		import qshot.gui.pages.details_scratch as FAEN
-		reload(FAEN)
-		FAEN._delayedResizeEvent(self)
+		if self.webView.isVisible():
+			self.webView.set_webview(None, True)
 
 
 class WebView(QtWebKit.QWebView):

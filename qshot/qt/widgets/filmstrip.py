@@ -20,6 +20,8 @@ class FilmStrip(object):
 		self._filmstrip = filmstrip
 		self._movie = movie
 		self._showQuicktimeIcon = movie is not None
+		if thumbail or filmstrip:
+			self.show()
 		self.repaint()
 
 

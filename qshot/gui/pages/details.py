@@ -409,6 +409,7 @@ class Details(QtGui.QWidget):
 		if UI2:
 			self.__debug('DetailsTab.showWebView')
 			rows = rows or self.initial_values
+			self.gui.thumbSucker23.hide()
 			self.gui.webView.load(rows)
 
 	def showThumbnail(self):
