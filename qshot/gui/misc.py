@@ -322,22 +322,16 @@ class ConfigMenu(QtGui.QMenu):
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
 				           self.show_shell,
-				            qicons.icons.command_prompt_16)
+			               qicons.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
 			               self.show_logwindow,
 			               qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
 
-			qth.makeAction(self, 'DictEditor',
-			               self.show_dicteditor,
-			               qshot.shitdir + '/external/spyderlib-dictedit.png')
-
-			def api_docs():
-				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-			qth.makeAction(self, 'Api Docs...',
-			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
-			               qicons.icons.kukmerke)
-
+			qth.makeAction(self, 'Page Test',
+				           lambda: runPageTest(self.parent()))
+			qth.makeAction(self, 'Switch CSS',
+						   lambda: self.switchCSS())
 			self.addSeparator()
 
 		def _show_editorial_history(*x):
@@ -457,25 +451,15 @@ class ConfigMenu(QtGui.QMenu):
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
 
-##	def add_theme_menu(self):
-##		submenu = QtGui.QMenu(self)
-##		submenu.setTitle('Theme')
-##		submenu.setTearOffEnabled(True)
-##
-##		self.addAction(submenu.menuAction())
-##
-##		def setTheme(what):
-##
-##		qth.makeAction(submenu, 'Light',
-##	               lambda *x: setTheme('light'))
-##		qth.makeAction(submenu, 'Dark (default)',
-##	               lambda *x: setTheme('dark'))
-##		qth.makeAction(submenu, 'Very Dark',
-##		               lambda *x: setTheme('veryDark'))
-##		qth.makeAction(submenu, 'Too Dark',
-##		               lambda *x: setTheme('veryDark'))
-##		qth.makeAction(submenu, 'Ugly',
-##		               lambda *x: setTheme('ugly'))
+
+
+	def switchCSS(self):
+		if not hasattr(self, 'DARKERSTYLE'):
+			self.DARKERSTYLE = True
+		import qshot.configg.colors.dark as dark
+		css = dark.default_stylesheet(not self.DARKERSTYLE)
+		self.DARKERSTYLE = not self.DARKERSTYLE
+		QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
 
 
 	def add_debug_menu(self):
@@ -512,8 +496,8 @@ class ConfigMenu(QtGui.QMenu):
 		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
 ##		except:
 ##			pass
-		
-		
+
+
 
 
 class DebugMenu(QtGui.QMenu):
@@ -522,23 +506,16 @@ class DebugMenu(QtGui.QMenu):
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
+		self.DARKERSTYLE = True
 
 		parent.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
-		qth.makeAction(submenu, 'Click Grid Test (100)',
-		               lambda: runClickTest(parent.parent(), 100))
+		qth.makeAction(submenu, 'Switch CSS',
+		               lambda: parent.switchCSS())
+
 		qth.makeAction(submenu, 'Click Grid Test (1000)',
 		               lambda: runClickTest(parent.parent(), 1000))
-		qth.makeAction(submenu, 'Click Grid Test (10000)',
-		               lambda: runClickTest(parent.parent(), 10000))
-		qth.makeAction(submenu, 'Click Grid Test (1000000)',
-		               lambda: runClickTest(parent.parent(), 1000000))
-
-##		qth.makeAction(submenu, 'Double Click Grid Test (100)',
-##		               lambda: runClickTest(parent.parent(), 100, True))
-##		qth.makeAction(submenu, 'Click Grid Test (1000)',
-##		               lambda: runClickTest(parent.parent(), 1000, True))
 
 		submenu.addSeparator()
 
@@ -630,8 +607,17 @@ class DebugMenu(QtGui.QMenu):
 	def showTimingInfo(self):
 		import pprint
 		from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
+		import qshot.loggers as loggers
+		loggers.TIMING
 
-		text = []
+		text = ['TIMING_LOAD']
+		text.extend(loggers.TIMING_LOAD)
+
+		text.append('TIMING_QUERY')
+		text.extend(loggers.TIMING_QUERY)
+
+		text.append('TIMING')
+		text.append(pprint.pformat(loggers.TIMING))
 		for k in sorted(TIMING):
 			if k=='path':
 				continue

@@ -285,10 +285,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
 		super(EntityTabWidget, self).__init__(parent,
-		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
+		                                      objectName=self._WIDGETNAMEX)
 
-		self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+		if not SPLITTABWIDGET:
+			self.tabBar().setObjectName('EntityTabs-tabBar')
+
+		#self.setStyleSheet(scheme.css.TABWIDGET_STYLESHIT)
 ##		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
 ##            border-top: 1px solid rgb(KAKKA);
 ##            margin: 0px,0px,0px,10px;
@@ -583,9 +585,12 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.setMaximumHeight(16777215)
 
 	def showEvent(self, event):
+		if not hasattr(self, 'hasState'):
+			return super(EntityTabWidget, self).showEvent(event)
+
 		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
-		splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-		frame = pageLayout._splitter_center__top_frame
+		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter
+		frame = pageLayout.centerSplitter_topWidget
 		if not self.hasState():
 			splitterHeight = splitter.height()
 			frame.setMinimumHeight(splitterHeight-350)

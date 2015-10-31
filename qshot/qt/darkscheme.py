@@ -121,7 +121,7 @@ class DarkScheme(object):
 ##		else:
 ##			HIGHLIGHTEDTEXT_COLOR = (240,1, 1)
 
-			
+
 		setBrush = self.palette.setBrush
 
 		# Base
@@ -201,36 +201,36 @@ class DarkScheme(object):
 		DEMO_COLORS = False
 		setBrush(QPalette.Light, #   QBrush(BASE_COLOR.lighter(SPREAD)))
 		                      self.makeBrush('BINGBANGBOING','base', 'lighter', SPREAD))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Light, QBrush(QColor('pink')))
 
 		# Between Button and Light.
 		setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Midlight, QBrush(QColor('red')))
 
-		# Darker than Button 
+		# Darker than Button
 		# Not used much, really ugly on Shot Details tab, so make it same as windfow
 ##		setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
 		setBrush(QPalette.Dark,     self.makeBrush('window'))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Dark,     QBrush(QColor('blue')))
 
 		# Between Button and Dark
 		# Disabled menu arrow?
 		setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Mid,      QBrush(QColor('yellow')))
 
 		# A very dark color. By default, the shadow color is Qt::black.
 		# Unfocused grid/seqlist, line around combo, button, checkBox
 		setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Shadow,   QBrush(QColor('teal')))
 
 		# SeqList, Gallery focused
 		setBrush(QPalette.Highlight, self.makeBrush('highlight'))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Highlight,   QBrush(QColor('orange')))
 		#setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
 
@@ -325,7 +325,7 @@ class DarkScheme(object):
 		target.setPalette(self.palette)
 
 
-def applyScheme(gui, dark=True, style='Plastique'):
+def applyScheme(gui, dark=True, style=''):
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()

@@ -128,7 +128,7 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': 55, # 373737
+        'base': 55,
 
         'window': 65,
 
@@ -271,225 +271,33 @@ def ding_dong_diddle(data):
 			data[k] = ding_dong_diddle(v)
 	return data
 
-CHECKBOX = ("""
-		QCheckBox {
-		    spacing: 5px;
-	        margin-right: 3px;
-	        margin-bottom: 4px;
-            
-		}
-	    /*QLabel { qproperty-alignment: AlignBottom; }*/
 
-		QCheckBox::indicator {
-		    width: 13px;
-		    height: 13px;
-		}
-		QCheckBox::indicator:unchecked {
-		    image: url(:/icons/checkBox/unchecked.png);}
-		QCheckBox::indicator:unchecked:hover {
-		    image: url(:/icons/checkBox/unchecked_hover.png);}
-		QCheckBox::indicator:unchecked:pressed {
-		    image: url(:/icons/checkBox/unchecked_hover.png);}
-		QCheckBox::indicator:checked {
-		    image: url(:/icons/checkBox/checked.png);}
-		QCheckBox::indicator:checked:hover {
-		    image: url(:/icons/checkBox/checked_hover.png);}
-		QCheckBox::indicator:checked:pressed {
-		    image: url(:/icons/checkBox/checked_hover.png);}
-		QCheckBox::indicator:indeterminate:hover {
-		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
-		QCheckBox::indicator:indeterminate:pressed {
-		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
+DARKSTYLE = True
 
-
-		QAbstractItemView::indicator:unchecked {
-		    image: url(:/icons/checkBox/unchecked.png);}
-		QAbstractItemView::indicator:unchecked:hover {
-		    image: url(:/icons/checkBox/unchecked_hover.png);}
-		QAbstractItemView::indicator:unchecked:pressed {
-		    image: url(:/icons/checkBox/unchecked_hover.png);}
-		QAbstractItemView::indicator:checked {
-		    image: url(:/icons/checkBox/checked.png);}
-		QAbstractItemView::indicator:checked:hover {
-		    image: url(:/icons/checkBox/checked_hover.png);}
-		QAbstractItemView::indicator:checked:pressed {
-		    image: url(:/icons/checkBox/checked_hover.png);}
-		QAbstractItemView::indicator:indeterminate:hover {
-		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
-		QAbstractItemView::indicator:indeterminate:pressed {
-		    image: url(:/icons/checkBox/checked-checkbox-16.png);}
-	""")
-
-# normal tabs,but only show active one
-TABWIDGET_STYLESHIT_single_tab = """
-        QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */
-             border-top: 1px solid rgb(35,35,35);
-             margin: 0px,0px,0px,10px;
-             border: 3px;
-             background-color: pink;
-             border-top: 1px solid rgb(55,55,55);
-         }
-         QTabBar#EntityTabs-tabBar::tab {
-             background: transparent;
-             border: 1px solid transparent;
-             border-bottom: 1px solid rgb(55,55,55);
-             border-top-left-radius: 5px;
-             border-top-right-radius: 5px;
-             min-width: 8ex;
-             font-size: 11px;
-             color: rgb(200,200,200);
-
-             padding: 2px;
-             padding-left: 10px;
-             padding-right: 10px;
-             padding-top: 3px;
-             margin-top:10px;
-         }
-         QTabBar#EntityTabs-tabBar::tab:hover {
-             background: rgb(74,74,74);
-             /*border-top-left-radius: 0px;
-             border-top-right-radius: 0px;*/
-
-             border-top: 1px solid rgb(55,55,55);
-             border-left: 1px solid rgb(55,55,55);
-             border-right: 1px solid rgb(55,55,55);
-
-             /*border-bottom: 1px solid grey;*/
-        }
-         QTabBar#EntityTabs-tabBar::tab:!selected {
-             color:rgb(222,222,222);
-         }
-         QTabBar#EntityTabs-tabBar::tab:selected {
-
-             font-weight: bold;
-             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                         stop: 0 rgb(80,80,80),
-                                         stop: 1.0 rgb(72,72,72));
-             color: white;
-             border: 1px solid rgb(55,55,55);
-             border-bottom: transparent;
-             /*
-             font-weight: bold;
-             background: rgb(79,79,79);
-             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                         stop: 0 rgb(79,79,79),
-                                         stop: 1.0 rgb(69,69,69));
-             color: white;
-             border: 1px solid rgb(55,55,55);
-             border-bottom: 1px solid grey;
-            */
-         }"""
-
-# pretty link style
-_TABWIDGET_STYLESHIT = """
-        QTabWidget::pane { /* The tab widget frame */
-            border-top: 1px solid rgb(KAKKA);
-            margin: 0px,0px,0px,10px;
-            border: 3px;
-            border-top: 1px solid rgb(KAKKA);
-         }
-        QTabBar::tab {
-            background: transparent;
-            border: 1px solid transparent;
-            border-bottom: 0px;
-            border-top-left-radius: 5px;
-            border-top-right-radius: 5px;
-            min-width: 8ex;
-            font-size: 11px;
-
-            padding: 2px;
-            padding-left: 10px;
-            padding-right: 10px;
-            padding-top: 2px;
-            margin-top: 1px;
-         }
-         QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
-         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);
-                                 border-bottom: 1px solid rgb(KAKKA);}
-         QTabBar::tab:selected {
-             font-weight: bold;
-             /*color:rgb(254,194,58);*/
-             color: rgb(TEXT_SELECTED);
-             border-bottom: 2px solid grey;
-        }
-"""
-
-# more maya'ish tabs
-##_TABWIDGET_STYLESHIT = """
-##        QTabWidget::pane { /* The tab widget frame */
-##            border-top: 1px solid rgb(KAKKA);
-##            margin: 0px,0px,0px,10px;
-##            border: 3px;
-##            border-top: 1px solid rgb(KAKKA);
-##         }
-##        QTabBar::tab {
-##            background: rgb(50,50,50);
-##            border: 1px solid transparent;
-##            border-bottom: 0px;
-##            border-top-left-radius: 3px;
-##            border-top-right-radius: 3px;
-##            min-width: 8ex;
-##            font-size: 11px;
-##
-##            padding: 2px;
-##            padding-left: 10px;
-##            padding-right: 10px;
-##            padding-top: 2px;
-##            margin-top: 1px;
-##            margin-right: 1px;
-##            margin-left: 1px;
-##         }
-##         QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
-##         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
-##         QTabBar::tab:selected {
-##             /*font-weight: bold;
-##             color:rgb(254,194,58);*/
-##             background-color: rgb(111,111,111);
-##             color: white;
-##             border-bottom: 2px rgb(111,111,111);
-##        }
-##"""
-APPLICATION_STYLESHEET = """
-/*
-	QPushButton {
-		padding: 4px;
-		font-size: 8pt;
-		background: rgb(85,85,85);
-		color: #FFF;
-		border: 1px solid #373737;
-		border-radius: 4px;
-	 }
-	QPushButton::hover {
-		background: rgb(90,90,90);
-		border-top: 1px solid rgb(57,81,114);
-		border-bottom: 1px solid rgb(57,81,114);
-	 }
-	QPushButton::pressed {
-		background: rgb(95,95,95);
-		border: 1px solid rgb(57,81,114);
-	 }
-*/
-
-    QStatusBar::item {
-        border: 0px solid black; }
-         /*QMenu{
-             background-color: yellow;
-             color: black;
-         }
-         QMenu::tearoff{
-             background-color: green;
-         }*/
-"""
-TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
-                                          .replace('TAB_HOVER','55,55,55')\
-                                          .replace('TEXT_NOT_SELECTED','222,222,222')\
-                                          .replace('TEXT_SELECTED','250,250,250')
-TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
-
-
-def default_stylesheet():
+def default_stylesheet(darkstyle=DARKSTYLE):
+	import sys
+	import dark_stylesheet as css
 	import qshot.ui.icons_gui.gui_qrc
-	return APPLICATION_STYLESHEET + CHECKBOX
+	reload(css)
+	#return APPLICATION_STYLESHEET + CHECKBOX + DARK_SCROLLBAR + DARK_COMBO
+	if darkstyle:
+		sys.path.append(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet')
+		import qdarkstyle.pyqt_style_rc
+
+##		from qshot import Path
+##		css = Path(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet\qdarkstyle\style.qss').read()
+##		return css
+		return css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
+		                                     css.TABWIDGET_STYLESHIT+\
+		                                     css.DARK_SCROLLBAR+\
+		                                     css.TREEVIEW +\
+		                                     css.CHECKBOX +\
+		                                     css.QHEADER)
+##	(css.CHECKBOX +\
+##		                                     css.DARK_COMBO +\
+##		                                     css.DARK_TABS) # css.DARK_SCROLLBAR +
+	else:
+		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
 	# note that this is defined in a function,not in main namespace,because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
