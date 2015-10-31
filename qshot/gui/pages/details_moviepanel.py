@@ -4,7 +4,7 @@ from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
 import qshot.qt.delayedSignalProxy
-from qshot.config import FEATURE, COMMERCIAL, SHITBANG_SPLITTER
+from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
@@ -86,8 +86,8 @@ class WebView(QtWebKit.QWebView):
 		self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Vertical, Qc.Qt.ScrollBarAlwaysOff)
 		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Horizontal, Qc.Qt.ScrollBarAlwaysOff)
-		if not SHITBANG_SPLITTER:
-			self.setMinimumSize(Qc.QSize(615, 400))
+##		if not SHITBANG_SPLITTER:
+##			self.setMinimumSize(Qc.QSize(615, 400))
 		self._currentMovie = ''
 
 

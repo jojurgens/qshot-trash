@@ -88,7 +88,9 @@ if 1:
 			if entry.get('isFilter', None) is False:
 				continue
 			if isinstance(entry['value'], dict):
-				raise Exception('and then THAT happened')
+				print Exception('and then THAT happened')
+				entry = entry.copy()
+				entry['value'] = entry['code'] # 2015-10-30
 			if entry['value'] not in ('',None, [])\
 			   and k not in ignore:
 				# special Version hack - use wildcards for fx, fix, custom layers

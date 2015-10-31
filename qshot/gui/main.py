@@ -149,7 +149,7 @@ class QshotWindow(qtwindow.MainWindow):
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
 
 		# show tooltips when hovering, even if window doesnt have focus
-		self.setAttribute(Qt.WA_AlwaysShowToolTips) 
+		self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
@@ -190,7 +190,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
 
-		import qshot.gui.header as header # avoid circular? 
+		import qshot.gui.header as header # avoid circular?
 		self.gui = header.Header(self)
 		self.gui.signal_command.connect(self._command_delegator)
 
@@ -777,53 +777,6 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
-	# NO CHROME SHIT
-
-	def toggleMaximize(self, restorePosition=True):
-		"""Maximize window; taking Windows taskbar into account."""
-		# TODO: move to qt.window
-		desktop = QtGui.QApplication.desktop()
-		geometry = desktop.screenGeometry(self.gui.widget)
-		availableGeometry = desktop.availableGeometry(self.gui.widget)
-
-		if self._unMaximisedSize:
-			siz = self._unMaximisedSize
-			self.resize(siz[0], siz[1])
-			if restorePosition:
-				self.move(siz[2], siz[3])
-			self._unMaximisedSize = None
-		else:
-			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.resize(availableGeometry.width(), availableGeometry.height())
-			self.move(geometry.x(), geometry.y())
-
-	def paintEvent(self, event):
-		'''Draw border around window if no chrome'''
-		# hasnt this been moved to qt.window.MainWindow?
-
-		super(QshotWindow, self).paintEvent(event)
-		if self.no_chrome:
-			rect = self.rect()
-			x,y,w,h,l,r = rect.x(), rect.y(), rect.width(), rect.height(), \
-				rect.left(), rect.right()
-			painter = QtGui.QPainter()
-
-			painter.begin(self)
-
-			border_color = [(30,30,30),(130,130,130)][config_gui.SCHEME=='light']
-			pen = QtGui.QPen(QtGui.QColor(*border_color))
-			pen.setWidth(1)
-			painter.setPen(pen)
-
-			painter.drawLine(x, y, x, h) # left
-			painter.drawLine(w-1, y, w-1, h) # right
-			painter.drawLine(x, h-1, w, h-1) # bottom
-
-			painter.save()
-			painter.restore()
-
-
-
 
 _INSTANCE = None
 
@@ -867,8 +820,8 @@ def main(exec_=True, show=None, junior=False, args=None):
 		                         sysexit = SYS_EXIT,
 		                         junior = 'junior' in args or junior,
 		                         clear_settings='clear_settings' in args)
+
 	return gui
-id
 
 
 class PageLoader(object):
