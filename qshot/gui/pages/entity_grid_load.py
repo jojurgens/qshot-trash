@@ -436,8 +436,6 @@ class GridLoader(object):
 		This most likely will fail somewhere, hoho"""
 		entitylist = extract_entitylist(entitylist)
 
-		#parent.view().setEnabled(True)
-
 		if not entitylist:
 			if inject:
 				print 'CHECK THIS: inject no data; clear controller/sourcedata'

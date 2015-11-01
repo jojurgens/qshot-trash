@@ -1,30 +1,4 @@
 import os, sys, time
-"""
-		MENU = QtGui.QMenu(self.centralwidget)
-		import qshot.qt.qthelpers as qth
-
-		qth.makeAction(MENU, 'Qvisten Assets',
-	               lambda: self._parent.set_page({'code':'Qvisten',
-	                                              'id': 0,
-	                                              'project_type': None,
-	                                              'name':'Qvisten'}, 'Asset'))
-		qth.makeAction(MENU, 'Qvisten Characters',
-		               lambda: self._parent.set_page({'code':'Qvisten Characters',
-		                                              'id': -1,
-		                                              'project_type': None,
-		                                              'name':'Qvisten Characters'}, 'Asset'))
-		qth.makeAction(MENU, 'Maya Rigs',
-		               lambda: self._parent.set_page({'code':'mayarigs',
-		                                              'id': 966,
-		                                              'project_type': None,
-		                                              'name':'Maya Rigs'}, 'Asset'))
-		qth.makeAction(MENU, 'Blender Assets',
-		               lambda: self._parent.set_page({'code':'assetlib_demo',
-		                                              'id': 834,
-		                                              'project_type': None,
-		                                              'name':'Blender Assets'}, 'Asset'))
-		MENU.addSeparator()
-"""
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
@@ -172,9 +146,24 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.horizontalLayout_3.insertWidget(1, wingButton)
 			wingButton.clicked.connect(misc.wingDebug)
 
+##			self.DARKERSTYLE = False
+##			def toggleStyle(*x):
+##				import qshot.configg.colors.dark as dark
+##				css = dark.default_stylesheet(not self.DARKERSTYLE)
+##				self.DARKERSTYLE = not self.DARKERSTYLE
+##				QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
+##			butt = QtGui.QPushButton('css')
+##			butt.setText('css')
+##			butt.setStyleSheet('color:grey')
+##			butt.resize(20, 16)
+##			butt.setFlat(True)
+##			butt.clicked.connect(toggleStyle)
+##			self.horizontalLayout_3.insertWidget(0, butt)
+
+
 		helpButton.clicked[bool].connect(lambda x: self._parent.pages.setPage(None, 'Help'))
 
-		
+
 		self.window_closeButton.hide()
 		self.window_minimizeButton.hide()
 		self.window_maximizeButton.hide()
@@ -357,7 +346,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if c in self.__dict__:
 				self.__dict__[c].hide()
 
-		if self._parent.config_global.junior:	
+		if self._parent.config_global.junior:
 			self.top_navBar_scrollArea.hide()
 			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
 				hideTabs = hideTabs = ('Overview', 'Asset', 'Assetfile', 'Playlist', 'Cut', 'Movie')

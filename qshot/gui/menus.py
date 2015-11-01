@@ -434,6 +434,19 @@ class ViewContextMenu(QtGui.QMenu):
 			return self.first.soucedata
 		return {}
 
+	def showActionToolTip(self, action):
+		tip = action.toolTip()
+		if tip and tip != action.text():
+			pos = QtGui.QCursor.pos()
+			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = self.actionGeometry(action)
+			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#offsetPos = QtCore.QPoint(
+			if 'qshot-dev' in __file__ and tip:
+				QtGui.QToolTip.showText(pos, tip,
+				                        self, self.actionGeometry(action))
+
 class ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
