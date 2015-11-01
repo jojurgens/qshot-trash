@@ -9,15 +9,18 @@ class _Base(object):
 	             minimumHeight = None,
 	             maximumWidth = None,
 	             maximumHeight = None,
+	             fixedSize = None,
 	             focusPolicy = Qt.NoFocus,
 	             styleSheet = '',
 	             tip = None,
 	             toolTip = None,
 	             statusTip = None,
+	             noFocus = False,
 	             enabled = None,
 	             disabled = None,
 	             visible = True,
 	             #onChanged = None,
+
 	             parentLayout = None,
 
 	             debugColor = 'green',
@@ -43,6 +46,9 @@ class _Base(object):
 		if styleSheet:
 			self.setStyleSheet(styleSheet)
 
+		if noFocus and hasattr(self, 'setFocusPolicy'):
+			self.setFocusPolicy(Qt.NoFocus)
+
 		if parentLayout is not None:
 			parentLayout.addWidget(self)
 
@@ -50,6 +56,11 @@ class _Base(object):
 		                      ['icon', 'setIcon']):
 			if kwargs.get(key) is not None:
 				getattr(self, function)(kwargs[key])
+
+		if fixedSize:
+			self.setFixedSize(*fixedSize)
+
+
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
@@ -223,12 +234,15 @@ class PushButton(q.QPushButton, _Base):
 	             icon = None,
 	             flat = False,
 	             clicked = None,
+	             checkable = False,
+	             checked = False,
 
 	             objectName = '',
 	             minimumWidth = None,
 	             minimumHeight = None,
 	             maximumWidth = None,
 	             maximumHeight = None,
+	             fixedSize = None,
 	             styleSheet = '',
 	             tip = None,
 	             toolTip = None,
@@ -236,14 +250,19 @@ class PushButton(q.QPushButton, _Base):
 	             enabled = None,
 	             disabled = None,
 	             visible = True,
+	             noFocus = True,
 	             #onChanged = None,
 	             parentLayout = None,
 	             debugColor = 'green'):
 		q.QPushButton.__init__(self, parent)
 		args = locals().copy();del(args['self'])
 		_Base.__init__(self, **args)
+
+		self.setCheckable(checkable)
+		self.setChecked(False)
+		self.setFlat(flat)
 		if clicked:
-			self.clicked.connect(clicked)
+			self.clicked[bool].connect(clicked)
 
 
 
@@ -276,20 +295,23 @@ class FlatHoverButt2(PushButton):
 		self.setFocusPolicy(Qt.NoFocus)
 
 	def enterEvent(self, e):
-		super(FlatHoverButt2, self).enterEvent(e)
-		self.setFlat(False)
+		super(FlatHoverButt, self).enterEvent(e)
+		#self.setFlat(False)
+		self.setStyleSheet('background-color: rgb(70,70,70); color: silver;')
 
 	def leaveEvent(self, e):
-		super(FlatHoverButt2, self).leaveEvent(e)
-		self.setFlat(True)
+		super(FlatHoverButt, self).leaveEvent(e)
+		self.setStyleSheet('')
+		#self.setFlat(False)
+
 
 if __name__=='__main__':
 	app = q.QApplication([])
 	def callback():
 		print 'CLICKED'
-	b = FlatHoverButt(None, text='Hello, shitbrain', flat=True,
-                  styleSheet='color:blue', objectName='balle',
-	              clicked=callback)
+	b = FlatHoverButt2(None, text='Hello, shitbrain', flat=True,
+	                   styleSheet='color:blue', objectName='balle',
+	                   clicked=callback)
 	#fb = FlatHoverButt(None, 'fittekule')
 
 	b.show()

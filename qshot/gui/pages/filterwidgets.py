@@ -4,6 +4,7 @@ import qshot.qt.qthelpers as qth
 import qshot.loggers as loggers
 import qshot.icons2 as qicons
 _LOGNAME = loggers.get_logname(__file__)
+import qshot.qt.qtwidgets as qtw
 LABEL_WIDTH = 65 # move to config
 
 class SecretClickLabel(QtGui.QLabel):
@@ -50,8 +51,10 @@ class SearchShatButt(QtGui.QPushButton):
 		self.setStyleSheet('')
 
 
-class OperatorButton(QtGui.QPushButton):
+class OperatorButton(qtw.PushButton):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.OperatorButton')
+##	def __init__(self, parent):
+##		super(OperatorButton, self).__init__(parent)
 
 	def mouseReleaseEvent(self, event):
 		self._debug('')
@@ -117,24 +120,34 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.combo.WIDTH = comboWidth
 		layout.addWidget(self.combo)
 
-		self.clearButton = QtGui.QPushButton(self)
-		self.clearButton.setObjectName('%s-clearButton' % objectName)
+		self.clearButton = qtw.PushButton(
+		    self, text = 'x',
+		    clicked = lambda x: self.clearSelection(),
+		    parentLayout = layout,
+		    objectName = '%s-clearButton' % objectName,
+		    flat = True, fixedSize = (15, 20), noFocus=True,)
 		self.clearButton_ID = id(self.clearButton)
-		self.clearButton.setText('x')
-		#self.clearButton.hide()
-		self.clearButton.clicked.connect(lambda *x: self.clearSelection())
+
+##		self.clearButton.setObjectName('%s-clearButton' % objectName)
+##		self.clearButton_ID = id(self.clearButton)
+##		self.clearButton.setText('x')
+##		#self.clearButton.hide()
+##		self.clearButton.clicked.connect(lambda *x: self.clearSelection())
 
 		# operator button ( is / is_not )
-		self.operatorButton = OperatorButton(self)
-		self.operatorButton.setObjectName('%s-OperatorButton' % objectName)
-		self.operatorButton.setCheckable(True)
-		self.operatorButton.clicked.connect(lambda x: self.setOperator(x))
+		self.operatorButton = OperatorButton(self,
+		                                     clicked = lambda x: self.setOperator(x),
+		                                     flat = True, fixedSize = (15, 20),
+		                                     parentLayout = layout,
+		                                     objectName='%s-OperatorButton' % objectName,
+		                                     checkable = True)
+		#self.operatorButton.clicked.connect(lambda x: self.setOperator(x))
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
-		for but in (self.clearButton, self.operatorButton):
-			but.setFixedSize(15, 20)
-			but.setFlat(True)
-			layout.addWidget(but)
+##		for but in (self.clearButton, self.operatorButton):
+##			but.setFixedSize(15, 20)
+##			but.setFlat(True)
+##			layout.addWidget(but)
 
 	def __repr__(self):
 		return super(ClearableComboWidget, self).__repr__() \
