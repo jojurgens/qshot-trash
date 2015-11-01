@@ -356,7 +356,7 @@ class EntityPage_Gui(object):
 			if CONFIG.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
-			_loggers.timing('Build subtabs', 'EntityTabWidget done', tm)
+			_loggers.timing('Build SubTabs', '_build_subtabs', tm)
 			return sub_tabs
 
 

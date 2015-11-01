@@ -101,23 +101,20 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 		bugfix
 
 	time_passed = time.time()-tm
-	TIMING['load'].setdefault(what, [])
-	TIMING['load'][what].append([page_type, text, time_passed])
+	TIMING['load'].setdefault(what, 0.0)
+	TIMING['load'][what] = TIMING['load'][what] + time_passed
+	time_passed = round(time_passed)
 
-	time_passed = round(time_passed, 3)
 	if time_build is not None:
 		time_build += time_passed
 	if time_load is not None:
 		time_load += time_passed
 
 	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-	timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-	#self.__info('%s / %s - %s' % (timed1, timed2, text))
-	message = '    '+page_type+' load:  %s / %s - %s' % (timed1, timed2, text)
+	message = '    '+page_type+' load:  %s - %s' % (timed1, text)
 	if CONFIG.debug['print_query_timing']:
 		print message
 	TIMING_LOAD.append(message)
-
 
 	if time_build:
 		return time.time(), time_build, message

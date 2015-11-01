@@ -329,9 +329,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	#if not CONFIG.debug['load_asset_sidebar']:
 	#	return []
 	__debug('%s, %s, %s' % (entity_type, projectname, step))
-	TIMING_QUERY.append("get_users_per_step('%s', '%s', '%s', %s, %s)"
-	                    % (entity_type,projectname,step,count,thumbnail))
-	if print_timing: print TIMING_QUERY[-1]
+	tm = time.time()
 
 	tt = '\t\t'
 	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
@@ -367,7 +365,10 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		r['step'] = step
 		r['projectname'] = projectname
 		#r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
-	#print '^'*90p; print query
+
+	tm = time.time() - tm
+	TIMING_QUERY.append(tm, "get_users_per_step('%s', '%s', '%s')")
+
 	return result
 
 
@@ -380,13 +381,11 @@ def get_user_task_count_by_step(entity_type, projectname,
 	tm = time.time()
 	import qshot.config_tasks as cfg
 	users = {}
-	#tm = time.time()
 	for step in config_tasks.get_steps(entity_type,projectname):
 		users[step] = get_users_per_step(entity_type, projectname, step,
 		                                 print_timing, scoped_session=scoped_session)
 
-	TIMING_QUERY.append("get_user_task_count_by_step - '%s' - '%s"
-	                    % (entity_type, round(time.time()-tm, 4)))
+	TIMING_QUERY.append([tm, "get_user_task_count_by_step - '%s' - '%s" % entity_type])
 	if print_timing: print TIMING_QUERY[-1]
 	return users
 

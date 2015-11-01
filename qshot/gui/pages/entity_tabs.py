@@ -332,7 +332,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
 
-		loggers.timing('EntityTabWidget', 'build tabs', tm)
 
 ##		# preselect tabs
 ##		if page_type == 'Project':
@@ -702,7 +701,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		    is_subtab = True
 		)
 		self.build() # bug737 lazy showEvent buyild not working
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		loggers.timing('Build EntityTab', self.objectName(), tm)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 
@@ -1647,7 +1646,7 @@ class ProjectUsersTab(_base):
 		self.setLayout(layout)
 		layout.setMargin(0)
 		layout.addWidget(self.content.widget)
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
 
 	def load(self, project_id):
 		import qshot.sql.model as m
@@ -1684,7 +1683,7 @@ class ProjectFileSizes(_base):
 
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self.webView)
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
 
 	def clear(self):
 		self.webView.setUrl(QtCore.QUrl(
