@@ -1,3 +1,7 @@
+import qshot.configg.gui as guiconf
+look = guiconf.look
+colors = look['colors']
+
 CHECKBOX = ("""
 		QCheckBox {
 		    spacing: 5px;
@@ -118,13 +122,13 @@ _TABWIDGET_STYLESHIT = """
         QTabBar::tab {
             background: transparent;
             border: 1px solid transparent;
-            border-bottom: 0px;
+            /*border-bottom: 0px;*/
             border-top-left-radius: 5px;
             border-top-right-radius: 5px;
             min-width: 8ex;
             font-size: 11px;
 
-            padding: 2px;
+            padding: 22px;
             padding-left: 10px;
             padding-right: 10px;
             padding-top: 2px;
@@ -437,26 +441,27 @@ QComboBox::down-arrow:focus
 
 DARK_TABS = """
 QTabWidget{
-    border: 1px transparent black;
+    border: 1px solid red;
 }
 
 QTabWidget::pane {
-    border: 1px solid #444;
+    border: 1px solid green;
     border-radius: 3px;
     padding: 0px;
 }
 
 QTabBar
 {
+    border-bottom: 1px solid [DARK_TAB_LINE];
     qproperty-drawBase: 0;
     left: 5px; /* move to the right by 5px */
 }
-
+/*
 QTabBar:focus
 {
     border: 0px transparent black;
 }
-
+*/
 QTabBar::close-button  {
     image: url(:/qss_icons/rc/close.png);
     background: transparent;
@@ -476,9 +481,9 @@ QTabBar::close-button:pressed {
 /* TOP TABS */
 QTabBar::tab:top {
     color: rgb(244,244,244);
+    background-color: [WINDOW];
     border: 1px solid rgb(95,95,95);
     border-bottom: 1px transparent black;
-    background-color: rgb(65,65,65);
     padding: 5px;
     border-top-left-radius: 3px;
     border-top-right-radius: 3px;
@@ -487,9 +492,10 @@ QTabBar::tab:top {
 QTabBar::tab:top:!selected
 {
     color: #b1b1b1;
-    background-color: rgb(55,55,55);
+    background-color: [BASE]; /*55*/
     border: 1px transparent #4A4949;
-    border-bottom: 1px transparent #4A4949;
+    /*border-bottom: 1px transparent #4A4949;*/
+    border-bottom: 1px solid [DARK_TAB_LINE];
     border-top-left-radius: 0px;
     border-top-right-radius: 0px;
 }

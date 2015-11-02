@@ -397,9 +397,13 @@ def showTimingInfo(parent):
 		details = []
 		for k in ('connect', 'start', 'execute', 'fetchall', 'close'):
 			if k in entry[2]:
-				v = entry[2][k]
-				if v >= 0.001:
-					details.append('{0:}:{1}'.format(k, round(v,3)))
+				try:
+					#if isinstance(entry[2], dict):
+					v = entry[2][k]
+					if v >= 0.001:
+						details.append('{0:}:{1}'.format(k, round(v,3)))
+				except:
+					pass
 ##		timing_query[i] = '\n%s - %s\n%s' % (round(entry[0],3),
 ##	                                         entry[1].strip(),
 ##	                                         '\n'.join(details))

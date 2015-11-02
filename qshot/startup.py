@@ -278,7 +278,6 @@ def _save_session_info():
 	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
 	    % (','.join(cols), ','.join(values))
 	try:
-		#import qshot.sql.helpers as sqh
 		result = db.execute(statement, query_name = '_save_session_info')
 	except Exception as err:
 		print 'Save db session error:',repr(err)

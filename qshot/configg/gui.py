@@ -13,7 +13,7 @@ if qshot.EXECUTABLE == 'rv':
 elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
 else:
-	SCHEME = 'dark'
+	SCHEME = 'darker'
 
 print_calls = {
     'startup': False,

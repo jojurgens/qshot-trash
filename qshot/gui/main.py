@@ -1,5 +1,5 @@
 # -*- coding: utf-
-# 2.3.9
+# 3.0
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -23,8 +23,6 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 import qshot.startup
-
-# ------------------------------------------------------------------------------
 
 _tm = time.time()
 import qshot

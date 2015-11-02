@@ -1062,7 +1062,6 @@ class ClearButton(object):
 if __name__ == '__main__':
 	from qshot.qt.QtGui import QApplication
 	app = QApplication([])
-	#app.setStyle( 'Plastique' )
 	dlg = AccordionWidget(None)
 
 	from qtlib.window2 import launch, DarkScheme

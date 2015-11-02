@@ -7,6 +7,11 @@ look['colors'].update({
     'base': 50,
     'viewBackground': 53,# QTreeView, part with no rows
 })
+##look['colors'].update({
+##    'window': 50,
+##    'base': 45,
+##    'viewBackground': 53,# QTreeView, part with no rows
+##})
 
 look['colors']['grid'].update({
             'gridLines':   (45,45,45), # 55
