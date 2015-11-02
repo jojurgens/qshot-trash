@@ -46,7 +46,9 @@ def move_assetfile_attachments(projectname):
 
 def move_note_attachments(projectname):
 	if projectname:
-		records = m.Note.find(m.Note.projectname==projectname) # NOT IN 'odd','hakkebakke','knutsen'
+		records = m.Note.find(m.Note.projectname==projectname,
+		                      m.OR(m.Note.attachment.like('%qshot_storage/thumbnail_source%'),
+		                           m.Note.attachment.like('%qshot_storage/thumbnails/%'))) 
 		records = [x for x in records if x.attachment]
 	else:
 		records = m.Note.find(
@@ -58,7 +60,6 @@ def move_note_attachments(projectname):
 	for note in records:
 		attachments[note.id] = eval(note.attachment)
 
-	
 	for note in records:
 		moved_thumbnail = False
 		moved_cache = False
@@ -74,11 +75,24 @@ def move_note_attachments(projectname):
 
 				new_thumbnail = old_thumbnail.replace('qshot_storage/thumbnails/Note',
 				                                      'qshot_storage2/thumbnails/%s/Note' % projectname)
-				new_cache     = old_cache.replace('qshot_storage/thumbnail_source/Note',
-				                                  'qshot_storage2/attachments/%s/Note' % projectname)
 				
-				if old_thumbnail.exists():
-					if not new_thumbnail.exists():
+				# repair fuckup
+##				if 'qshot_storage/' in new_thumbnail:
+##					new_thumbnail = new_thumbnail.replace('qshot_storage/', 'qshot_storage2/')
+##					if new_thumbnail.exists():
+##						version['thumbnail_path']    = str(new_thumbnail)
+##						version['thumbnail']['path'] = str(new_thumbnail)
+##						moved_thumbnail = True
+##						FUCK_DIDDLE_DIDDLE.append(note)
+				
+				new_cache     = old_cache.replace('qshot_storage/thumbnail_source/Note',
+				                                  'qshot_storage2/attachments/%s/Note' % projectname)					
+				
+				old_thumbnail_exists = old_thumbnail.exists()				
+				new_thumbnail_exists = new_thumbnail.exists()
+
+				if old_thumbnail_exists:
+					if not new_thumbnail_exists:
 						old_thumbnail.copy(new_thumbnail)
 						moved_thumbnail = True
 						version['thumbnail_path']    = str(new_thumbnail)
@@ -124,13 +138,14 @@ def move_note_attachments(projectname):
 				m.Note.commit()
 				changes = []
 				
-		m.Note.commit()	
+	m.Note.commit()	
 
-if __name__=='__main__':   
-	move_assetfile_attachments('hakkebakke')
-	move_assetfile_attachments('odd')
-	move_note_attachments('hakkebakke')
-	move_note_attachments('odd')
+if __name__=='__main__':  
+	move_note_attachments('')
+	#move_assetfile_attachments('hakkebakke')
+	#move_assetfile_attachments('odd')
+	#move_note_attachments('hakkebakke')
+	#move_note_attachments('odd')
 ####	#move_assetfile_attachments('knutsen')
 ##	move_note_attachments('knutsen')
 ####
