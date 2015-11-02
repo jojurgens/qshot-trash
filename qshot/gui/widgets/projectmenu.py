@@ -149,6 +149,7 @@ class ProjectMenu(QtGui.QMenu):
 				from qshot.api.db import execute
 				assets = execute(("SELECT id, code, name, project_type, agency, client, "
 				                  "year, technique, status FROM Project"),
+				                 query_name = 'ProjectMenu DataLoader',
 				                 scoped_session=True)
 				for ass in assets:
 					subject = (ass['name'] or ass['code'])

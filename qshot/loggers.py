@@ -63,6 +63,7 @@ TIMING = {
 }
 
 TIMING_QUERY = []
+TIMING_QUERY2 = []
 TIMING_LOAD = []
 
 INCLUDE = []
@@ -324,7 +325,6 @@ def get_logname(path):
 	return 'qshot.'+path.replace('/','.')
 
 
-
 def _make_sidebar_loggers(name):
 	NAG     = annoying_logging['Sidebar']
 	LOGALOT = annoying_logging['Sidebar-LogALot']
@@ -336,6 +336,86 @@ def _make_sidebar_loggers(name):
 
 if LOGGING or ALWAYS_CREATE_LOGGERS:
 	setup()
+
+def showTimingInfo(parent):
+	import pprint
+	from qshot.qt import QtGui,Qt,QtCore
+	from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
+
+	pixmaps = []
+	for k in sorted(TIMING_PIXMAPS):
+		tm = str(round(TIMING_PIXMAPS[k], 4)).rjust(5)
+		pixmaps.append('%s - %s' % (tm, k))
+
+	dialog = QtGui.QDialog(parent)
+	lay = QtGui.QHBoxLayout()
+	dialog.setLayout(lay)
+	textWidgets = []
+	for i in range(4):
+		text = QtGui.QPlainTextEdit()
+		text.setTabStopWidth(4)
+		text.setFrameShape(QtGui.QFrame.NoFrame)
+		text.setReadOnly(True)
+		text.setStyleSheet('font: 9pt "courier";')
+		lay.addWidget(text)
+		textWidgets.append(text)
+
+	dialog.resize(1800, 900)
+	import copy
+	timing = copy.deepcopy(TIMING)
+	lines = []
+	for category, entries in timing.items():
+		if isinstance(entries, dict):
+			for k,v in entries.items():
+				if isinstance(v, float):
+					entries[k] = round(v, 3)
+		elif isinstance(entries, list):
+			for i, entry in enumerate(entries):
+				if isinstance(entry, tuple):
+					entry = entries[i] = list(entry)
+				if isinstance(entry, list) and isinstance(entry[1], float):
+					entry[1] = round(entry[1], 3)
+
+	fuckyou = pprint.pformat(timing)
+	fuckyou = fuckyou.replace("',", ":")\
+                    .replace("['", "")\
+                    .replace("['", "")\
+                    .replace("[u'", '')\
+                    .replace("['", ' ')\
+                    .replace("[':", ':')\
+                    .replace("[", ' ')\
+                    .replace("{", " ")\
+                    .replace("'", " ")\
+                    .replace(" :", ": ")\
+                    .replace("],", "")\
+                    .replace("]", "")\
+                    .replace("[", "")\
+                    .replace("}", "")
+
+	timing_query = copy.deepcopy(TIMING_QUERY2)
+	for i, entry in enumerate(timing_query):
+		details = []
+		for k in ('connect', 'start', 'execute', 'fetchall', 'close'):
+			if k in entry[2]:
+				v = entry[2][k]
+				if v >= 0.001:
+					details.append('{0:}:{1}'.format(k, round(v,3)))
+##		timing_query[i] = '\n%s - %s\n%s' % (round(entry[0],3),
+##	                                         entry[1].strip(),
+##	                                         '\n'.join(details))
+		timing_query[i] = '%s - %s' % (round(entry[0],3),
+	                                         entry[1].strip())
+
+	textWidgets[0].setPlainText(fuckyou)
+	textWidgets[1].setPlainText('\n'.join(TIMING_LOAD))
+	textWidgets[2].setPlainText('\n'.join(timing_query))
+	textWidgets[3].setPlainText('\n'.join(pixmaps))
+
+	textWidgets[0].setMinimumWidth(600)
+	textWidgets[3].setMaximumWidth(150)
+
+	dialog.show()
+	return dialog
 
 ##if __name__=='__main__':
 ##	logger = register_logger('debug')

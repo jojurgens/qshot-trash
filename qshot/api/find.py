@@ -66,6 +66,7 @@ def find(entity_type,
          load_id        = None,
          extract_thumbnails = None,
          caller = 'api.find',
+         query_name = '',
 
          *expressions,
          **kwargs
@@ -125,8 +126,9 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
-		      'columns', 'column_names', 'group_by', 'order_by', 'caller','project',
-		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
+		      'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
+	          'project', 'joinedload', 'expressions', 'linked',
+	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 

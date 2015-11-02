@@ -301,12 +301,12 @@ class EntityList(_List_BaseClass, _basebase):
 	entity_type = None
 
 	def __init__(self,
-	             queryset=None,
-	             initial_args=None,
-	             columns=None,
-	             load_id=None,
-	             extract_thumbnails=None,
-	             _timing=None,
+	             queryset = None,
+	             initial_args = None,
+	             columns = None,
+	             load_id = None,
+	             extract_thumbnails = None,
+	             _timing = None,
 	             auto_execute = AUTO_EXECUTE,
 	             empty = False):
 		if empty:
@@ -438,7 +438,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def __execute(): pass
 
-	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
+	def execute(self, expire=DEFAULT_EXPIRE, query_name='',
 	            session=None, connection=None, map_to_entity=True):
 		"""
 		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
@@ -454,18 +454,17 @@ class EntityList(_List_BaseClass, _basebase):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
-		self._errorcheck(expire, whats_this)
+		self._errorcheck(expire)
 		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
 
-		self._connection = _db.ConnectionWrapper(self._querystring,
-		                                         whats_this,
-		                                         connection,
-		                                         session,
+		self._connection = _db.ConnectionWrapper(connection = connection,
+		                                         session = session,
 		                                         _timing=self._timing)
 
-		self._raw = self._connection.result
-
+		self._raw = self._connection.execute(self._querystring,
+		                                     query_name = self._queryset._query_name)
 		self._add_some_shit_and_make_nice(map_to_entity)
+
 		if expire:
 			self.expire()
 		return self
@@ -670,9 +669,9 @@ class EntityList(_List_BaseClass, _basebase):
 			raise FilterError('link_type')
 		return link_type
 
-	def _errorcheck(self, expire, whats_this):
-		if isinstance(whats_this, bool) or isinstance(expire, basestring):
-			raise TypeError('expire/whats_this')
+	def _errorcheck(self, expire, query=None):
+		if isinstance(query, bool) or isinstance(expire, basestring):
+			raise TypeError('expire/query')
 
 		if self._queryset.args['joinedload']==_qshot.NO_VALUE:
 			self._queryset.args['joinedload'] = False # breakpoint

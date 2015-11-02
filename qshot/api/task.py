@@ -298,14 +298,14 @@ def __get_tasks_by_status(project,
 
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,
-                       thumbnail=False, print_timing=False, scoped_session=False):
+                       thumbnail=False, scoped_session=False):
 	"""Helper function to get all users with tasks on given step on given project.
 
 	For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
 	following query, and return a dict looking something like this: ::
 
 	    SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
-		      User.active AS "active", COUNT(User.id) AS "task_count", User.sg AS "sg"
+		      User.active AS "active", COUNT(User.id) AS "task_count"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
 		    WHERE Task.retired = 0
 		        AND Task.link_type='Asset'
@@ -337,7 +337,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 
 	query = ['''
 		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
-		User.active AS "active", {count}{thumbnail}User.sg AS "sg"
+		{count}{thumbnail} User.active AS "active"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
 	    	WHERE Task.retired = 0'''.format(**locals())]
 
@@ -356,18 +356,10 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 
 	query = '\n'.join(query)
 	result = db.execute(query,
-	                    print_timing = print_timing,
-	                    print_query = CONFIG2.print_calls['startup'],
-	                    caller = '\napi.task.task.find.CachedQueries',
-	                    scoped_session = scoped_session)
-	for r in result:
-		r['entity_type'] = entity_type
-		r['step'] = step
-		r['projectname'] = projectname
-		#r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
-
-	tm = time.time() - tm
-	TIMING_QUERY.append(tm, "get_users_per_step('%s', '%s', '%s')")
+	                    query_name = 'get_users_per_step #2342',
+	                    inject = {'entity_type': entity_type,
+	                              'step': step,
+	                              'projectname': projectname})
 
 	return result
 
@@ -378,15 +370,14 @@ def get_user_task_count_by_step(entity_type, projectname,
 	'''Calls ``get_users_per_step`` for each task step on given ``entity_type``
 	in given ``project``.'''
 	#_debug('%s, %s' % (entity_type, projectname))
-	tm = time.time()
 	import qshot.config_tasks as cfg
 	users = {}
 	for step in config_tasks.get_steps(entity_type,projectname):
 		users[step] = get_users_per_step(entity_type, projectname, step,
-		                                 print_timing, scoped_session=scoped_session)
+		                                 scoped_session=scoped_session)
 
-	TIMING_QUERY.append([tm, "get_user_task_count_by_step - '%s' - '%s" % entity_type])
-	if print_timing: print TIMING_QUERY[-1]
+##	TIMING_QUERY.append([tm, "get_user_task_count_by_step - '%s' - '%s" % entity_type])
+##	if print_timing: print TIMING_QUERY[-1]
 	return users
 
 

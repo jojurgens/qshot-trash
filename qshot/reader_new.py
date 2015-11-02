@@ -105,8 +105,10 @@ def add_master_version_to_shot(entities, step,
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
 
-	elist = find('Version', columns = columns, **fancyfind_args)
-	versions = elist.execute(True, caller)
+	elist = find('Version', columns = columns,
+	            query_name = 'add_master_version_to_shot',
+	            **fancyfind_args)
+	versions = elist.execute(expire=True, query_name=caller)
 
 ##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
 ##	more_than_one_version_for_shot = {}
@@ -207,7 +209,7 @@ def __speedtest_debug_version_query(fancyfind_args):
 	                   column_names = column_names,
 	                   **fancyfind_args)
 	tm_columns = time.time()
-	versions = fancyquery2.execute(whats_this='add_master_version_to_shot')
+	versions = fancyquery2.execute(query_name='add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
 
 
@@ -221,12 +223,12 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 	tm_all1 = time.time()
 	fancyquery = find('Version',  **fancyfind_args)
-	fancyquery.execute(whats_this='add_master_version_to_shot')
+	fancyquery.execute(query_name='add_master_version_to_shot')
 	tm_all1 = time.time()-tm_all1
 
 	tm_all2 = time.time()
 	fancyquery = find('Version',  **fancyfind_args)
-	fancyquery.execute(whats_this='add_master_version_to_shot')
+	fancyquery.execute(query_name='add_master_version_to_shot')
 	tm_all2 = time.time()-tm_all2
 
 	versions = fancyquery.data
@@ -287,6 +289,7 @@ def find_shots(conditions = None,
                fancyfilters = None,
                include_ids = None,
                caller = '',
+               query_name = '',
                loadObject = None,
                **swallow):
 	tm = time.time()
@@ -300,7 +303,8 @@ def find_shots(conditions = None,
 	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            caller = caller)
+	            caller = caller,
+	            query_name = query_name)
 
 	if loadObject:
 		loadObject.do_query_ding_dong('reader_new.find_shots', **args)

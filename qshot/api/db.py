@@ -6,6 +6,7 @@ import MySQLdb.cursors
 import qshot
 import qshot._config.debugging as dbg
 PRINT_TIMING = dbg.print_sql_timing
+import qshot.loggers as loggers
 
 _UNITTEST_SQLITE_SESSION = None
 
@@ -189,7 +190,7 @@ def execute_update(statements, close=True):
 ##def select(statement, close=True, connection=None, **kwargs):
 ##	if connection:
 ##		raise NotImplementedError
-##	connection = ConnectionWrapper(statement)
+##	connection = ConnectionWrapper()
 ##	if close:
 ##		connection.close()
 ##	for k,v in kwargs.items():
@@ -228,21 +229,26 @@ class ConnectionWrapper(object): # waste of time
 	**expire** (bool): If True, immediately delete session and do not store
 	any SqlAlchemy objects in Entity object.
 
-	**whats_this**: Used for debug and logging
+	**query_name**: Used for debug and logging
 
 	**session**: Execute query on given session, rather than opening a new
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
-	def __init__(self, query = '',
-	             whats_this = '',
+	def __init__(self,
 		         connection = None,
 	             session = None,
 		         _timing = None,
-	             lazy = False,
 	             auto_close = True):
-		self.querystring = self._compile_sqlalchemy_query(query)
 
-		self._whats_this = whats_this
+		if session:
+			import sqlalchemy.orm.session
+			if not isinstance(session, sqlalchemy.orm.session.Session):
+				raise TypeError('session must be instance of sqlalchemy.orm.session.Session')
+		if connection:
+			import MySQLdb.connections
+			if not isinstance(session, MySQLdb.connections.Connection):
+				raise TypeError('connection must be instance of MySQLdb.connections.Connection')
+
 		self._timing = _timing or {}
 		self._auto_close = auto_close
 		self.result = None
@@ -250,15 +256,12 @@ class ConnectionWrapper(object): # waste of time
 		self.connection = connection # MySQLdb
 		self.session = session # SqlAlchemy
 
-		if not lazy and self.querystring:
-			self.execute()
-
-	def execute(self, query='', **kwargs):
+	def execute(self, query='', second_statement_hahaa=1, query_name='', **kwargs):
 		tm = time.time()
-		if query:
-			querystring = self._compile_sqlalchemy_query(query)
-		else:
-			querystring = self.querystring
+		querystring = self._compile_sqlalchemy_query(query)
+
+		if second_statement_hahaa != 1:
+			raise TypeError(second_statement_hahaa)
 
 		if _UNITTEST_SQLITE_SESSION: # _UNITTEST_SQLITE_SESSION._ENGINE > Engine(sqlite:///:memory:)
 			self.result = _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
@@ -267,16 +270,16 @@ class ConnectionWrapper(object): # waste of time
 		else:
 			if not self.connection:
 				self.connect()
-			self.result = self._execute_mysqldb(querystring)
 
-		# KNOWN ERRORS:
-		# Lost connection to MySQL server
-
-		self._timing['execute total'] = round(time.time()-tm, 3)
-		if PRINT_TIMING:
-			PRINT(('  :- '+str(self._timing['cursor.fetchall']).rjust(10)+\
-			       '\n  :- '+str(self._timing['execute total']).rjust(10)+\
-			       '\n -: TOTAL EXECUTE: %s' % round(time.time()-tm, 3)))
+			querystring = querystring.replace('"Asset".','Asset.')
+			result = execute(querystring,
+			                 query_name = query_name,
+			                 inject = kwargs,
+			                 cursor = self.cursor())
+			if self._auto_close:
+				self.connection.close()
+				self.connection = None
+			return result
 
 		for k,v in kwargs.items():
 			for res in self.result:
@@ -285,42 +288,45 @@ class ConnectionWrapper(object): # waste of time
 		PRINT('db execute total: %s' % self._timing['execute total'])
 		return self.result
 
-	def _execute_mysqldb(self, querystring):
-		"""Execute a query string using MySQLdb directly."""
-		#print 'host', db.mysql_hostname
-		self._timing = self._timing or {}
-		tm_total = time.time()
-
-		tm = time.time()
-		querystring = querystring.replace('"Asset".','Asset.')
-		self.cursor().execute(querystring)
-		self._timing['cursor.execute'] = round(time.time()-tm, 4)
-
-		tm = time.time()
-		result = self.cursor().fetchall()
-		self._timing['cursor.fetchall'] = round(time.time()-tm, 4)
-
-
-##		if not DICT_CURSOR:
-##			result2 = []
-##			tm = time.time()
-##			columns = [x[0] for x in self._cursor.description]
-##			for row in result:
-##				entry = {}
-##				for y, k in enumerate(columns):
-##					entry[k] = columns[y]
-##				result2.append(entry)
-##			result = result2
+##	def _execute_mysqldb(self, querystring):
+##		"""Execute a query string using MySQLdb directly."""
+##		#print 'host', db.mysql_hostname
+##		self._timing = self._timing or {}
+##		tm_total = time.time()
 ##
-##			print ' -: TO DICT',round(time.time()-tm, 4), len(result)
-
-		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
-
-		if self._auto_close:
-			self.connection.close()
-			self.connection = None
-
-		return list(result)
+##		tm = time.time()
+##		querystring = querystring.replace('"Asset".','Asset.') # huh
+##		result = execute(querystring,
+##		                 cursor = self.cursor())
+####		self.cursor().execute(querystring,
+####		                      connection = self.c
+####		self._timing['cursor.execute'] = round(time.time()-tm, 4)
+##
+####		tm = time.time()
+####		result = self.cursor().fetchall()
+####		self._timing['cursor.fetchall'] = round(time.time()-tm, 4)
+##
+##
+####		if not DICT_CURSOR:
+####			result2 = []
+####			tm = time.time()
+####			columns = [x[0] for x in self._cursor.description]
+####			for row in result:
+####				entry = {}
+####				for y, k in enumerate(columns):
+####					entry[k] = columns[y]
+####				result2.append(entry)
+####			result = result2
+####
+####			print ' -: TO DICT',round(time.time()-tm, 4), len(result)
+##
+##		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
+##
+##		if self._auto_close:
+##			self.connection.close()
+##			self.connection = None
+##
+##		return list(result)
 
 	def connect(self):
 		"""
@@ -379,18 +385,22 @@ def connect(dictcursor=True):
 	return connection
 
 def execute(statement,
+            second_statement_hahaa = 1,
+            query_name = '',
             connection = None,
-            print_query = False,
-            print_timing = False,
+            cursor = None,
             caller = '',
             commit = None,
             _kdowbfpo2bfol = False,
-            close = None,
+            #close = None,
             inject = None,
             record_class = None,
 
             # just for compatibility w sqh.execute
-            scoped_session = None):
+            print_query = False,
+            print_timing = False,
+            scoped_session = None,
+            timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
 	Returns:
@@ -399,15 +409,32 @@ def execute(statement,
 	 * INSERT: Last row id
 	 * UPDATE: Number of rows affected
 	 """
-	if print_query:
-		raise qshot.ArgumentError('print_query')
-	if print_timing:
-		raise qshot.ArgumentError('print_timing')
+	if second_statement_hahaa != 1:
+		raise TypeError(second_statement_hahaa)
+	timing = timing or {}
+	timing['time_total'] = time.time()
+
+	if query_name in (None,'','api.find'):
+		if caller:
+			query_name = caller
+		else:
+			query_name = statement.replace('\t',' ') \
+						    .replace('\n',' ')
+			if query_name.lower().startswith('select'):
+				query_name = ("\nSELECT ... " + \
+				              query_name.split('FROM ')[-1][:100])
+
+	if query_name is not None and not isinstance(query_name, basestring):
+		raise TypeError(query_name)
+
 	if _UNITTEST_SQLITE_SESSION:
 		return _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, statement)
 
 	existing_connection = connection is not None
-	connection = connection or connect()
+	if not connection and not cursor:
+		tm = time.time()
+		connection = connect()
+		timing['connect'] = time.time() - tm
 
 	operation = 'select'
 	if isinstance(statement, (list,tuple)):
@@ -420,36 +447,50 @@ def execute(statement,
 	   and not (operation == 'delete' and _kdowbfpo2bfol):
 		raise Exception('security through stupidity')
 
-	cursor = connection.cursor()
+	tm = time.time()
+	cursor = cursor or connection.cursor()
 	cursor.execute("SET NAMES 'utf8'")
+	timing['start'] = time.time() - tm
 
 	if isinstance(statement, (list,tuple)):
 		for x in statement:
 			cursor.execute(x)
-		#cursor.executemany(';'.join(statement))
 	else:
+		tm = time.time()
 		cursor.execute(statement)
+		timing['execute'] = time.time() - tm
 
 	if commit or (operation != 'select' and commit is not False):
+		tm = time.time()
 		connection.commit()
+		timing['commit'] = time.time() - tm
 
-	if not existing_connection:#close or 'maya' in sys.executable.lower():
+	if connection and not existing_connection:#close or 'maya' in sys.executable.lower():
+		tm = time.time()
 		connection.close()
+		timing['close'] = time.time() - tm
 
 	if operation=='select':
+		tm = time.time()
 		result = cursor.fetchall()
+		timing['fetchall'] = time.time() - tm
+
 		if inject:
 			for k,v in inject.items():
 				for res in result:
 					res[k] = v
 		if record_class:
 			result = map(record_class, result)
+		timing['time_total'] = time.time() - timing['time_total']
+		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 		return list(result)
 
 	elif operation == 'insert':
+		loggers.TIMING_QUERY2.append((time.time()-tm, 'INSERT: '+query_name))
 		return cursor.lastrowid
 
 	else:
+		loggers.TIMING_QUERY2.append((time.time()-tm, 'WHATEVER: '+query_name))
 		return cursor.rowcount
 
 
@@ -460,6 +501,7 @@ def _execute_sqlalchemy_session(session, querystring):
 	return sqh.execute(querystring, session=session)
 
 def print_query(query):
+	import qshot.sql.helpers as sqh
 	sqh.print_query(query)
 
 

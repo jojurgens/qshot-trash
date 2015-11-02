@@ -96,6 +96,7 @@ if 1:
 			result = read3.find_shots(project = projectname,
 			                          step = step,
 			                          caller = caller,
+			                          query_name = 'GET_FUCKSHIT Shot %s/%s' % (projectname, step),
 			                          #LOAD_ID = LOAD_ID,
 			                          **filters)
 		# SEQUENCE
@@ -163,7 +164,7 @@ def get_dbconfig(filters, loadObject):
 	if predicates:
 		query += ' AND ' +  ' OR '.join(predicates)
 
-	data = execute(query)
+	data = db.execute(query)
 	for d in data:
 		d['entity_type'] = 'Config'
 	if loadObject:
@@ -173,7 +174,6 @@ def get_dbconfig(filters, loadObject):
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller=''):
-	from qshot.api.db import ConnectionWrapper
 	# onl used by EntityPage.get_sequences()
 	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	Q, T = m.Sequence, m.Task
@@ -188,19 +188,24 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	seq_query = Q.find_columns(fields,
 	                       [Q.projectname==projectname, Q.exclude_omit()],
 	                       return_query=True)
-	seqs = ConnectionWrapper(seq_query).result
-	seqs
+	connection = db.ConnectionWrapper(auto_close=False)
+	seqs = connection.execute(seq_query,
+	                          query_name = 'reader.get_seqnames')
+
 	if task_status and task_status!='all':
 		task_query = T.find_columns([T.sequence_id, T.status],
-		                           [T.projectname==projectname,
-		                            T.step==task_status,
-		                            T.sequence_id != None],
-		                           return_query=True)
+		                            [T.projectname==projectname,
+		                             T.step==task_status,
+		                             T.sequence_id != None],
+		                            return_query=True)
 
-		tasks = ConnectionWrapper(task_query).result
+		tasks = connection.execute(task_query,
+		                           caller = caller,
+		                           query_name = 'reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
 			q['status'] = tasks.get(q['id'])
+	connection.close()
 
 	if order_by == 'status':
 		ordered = []
@@ -211,6 +216,9 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
 	return seqs
+
+if __name__=='__main__':
+	get_seqnames('hakkebakke', task_status = 'ip')
 
 
 def _fetch_linked_tasks(link_type,
@@ -267,7 +275,7 @@ def _fetch_linked_tasks(link_type,
 	             ids = ','.join(map(str, ids)))
 	tm = time.time()
 	tasks = db.execute(query,
-	                   caller='reader._fetch_linked_tasks #348239')
+	                   query_name = 'reader._fetch_linked_tasks #348239')
 	if CONFIG.debug['print_query_timing']:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
@@ -444,7 +452,7 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = db.execute(query)#, inject={'entitytype': 'Asset'})
+	result = db.execute(query, query_name='shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
 
 	assets = {}
 	for x in result:

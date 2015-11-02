@@ -12,7 +12,7 @@ class Config(object):
 		self.config = {}
 		tm = time.time()
 		result = db.execute("SELECT * FROM config WHERE retired=0",
-		                    caller='Config')
+		                    query_name='api.config.Config #98788')
 		#print 'Config Query', round(time.time()-tm, 3)
 		for res in result:
 			self._do_ding_dong(res)
@@ -86,11 +86,11 @@ class Config(object):
 			username = 'jo'
 
 		# first fill defaults
-		prefs = dict((x['code'],x) for x in self.all 
+		prefs = dict((x['code'],x) for x in self.all
 		             if x['type']=='user' and not x['username'])
 
 		# add user specific settings
-		prefs.update((x['code'],x) for x in self.all 
+		prefs.update((x['code'],x) for x in self.all
 		             if x['type']=='user' and x['username']==username)
 
 		if values_only:

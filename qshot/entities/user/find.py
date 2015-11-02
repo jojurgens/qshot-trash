@@ -16,8 +16,8 @@ class CachedQueries(object):
 	def get_users(self):
 		#tm = time.time()
 		query = "SELECT id, name, active, location, shortname FROM User ORDER BY code"
-		users = db.execute(query, print_query=CONFIG2.print_calls['startup'],
-			                    caller='user.find.CachedQueries')
+		users = db.execute(query,
+		                   query_name = 'user.find.CachedQueries')
 
 		#if CONFIG2.print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
@@ -69,7 +69,8 @@ ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
 
-	result = db.execute(query, print_query=False, print_timing=print_timing)
+	result = db.execute(query,
+	                    query_name = 'user.find.get_step_users')
 	for r in result:
 		r['entity_type'] = entity_type
 		r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
