@@ -74,7 +74,7 @@ import sys, os
 import __main__
 
 is_maya_nuke_hiero = any([x in sys.executable.lower() \
-                          for x in ('maya', 'hiero', 'rv', 'nuke')])
+                          for x in ('maya', 'hiero', 'nuke')])
 if is_maya_nuke_hiero:
 	qshot.QT_VERSION = 'PySide'
 elif qshot.QT_VERSION == 'PyQt5':

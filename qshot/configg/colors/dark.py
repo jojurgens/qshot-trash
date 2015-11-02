@@ -224,7 +224,6 @@ look = sdict(**{
 })
 look['colors']['grid']['text'] = look['colors']['text']
 
-
 PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
 	look['colors']['grid']['rowSelected'] = (68,121,186)
@@ -248,16 +247,16 @@ def _copy_look_dict():
 	return lookcopy
 
 
-_very_dark = False
-_look_darker = _copy_look_dict()
-
-_look_darker['colors'].update({
-        'base': [66,60][_very_dark],
-        'view_background': [60,56][_very_dark]
-    })
-_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
-_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
-_look_darker['colors']['text_grid'] = (220,220,220)
+##_very_dark = False
+##_look_darker = _copy_look_dict()
+##
+##_look_darker['colors'].update({
+##        'base': [66,60][_very_dark],
+##        'view_background': [60,56][_very_dark]
+##    })
+##_look_darker['colors']['grid']['rowDark'] = [(64,64,64),(63,63,63)][_very_dark]
+##_look_darker['colors']['grid']['rowLight'] = [(58,58,58),(57,57,57)][_very_dark]
+##_look_darker['colors']['text_grid'] = (220,220,220)
 
 
 
@@ -279,26 +278,23 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 	import dark_stylesheet as css
 	import qshot.ui.icons_gui.gui_qrc
 	reload(css)
-	#return APPLICATION_STYLESHEET + CHECKBOX + DARK_SCROLLBAR + DARK_COMBO
 	if darkstyle:
-		sys.path.append(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet')
-		import qdarkstyle.pyqt_style_rc
+		#try:
+		import qshot.configg.colors.QDarkStyleSheet.pyqt_style_rc
+		#except ImportError:
+		#	return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
 
-##		from qshot import Path
-##		css = Path(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet\qdarkstyle\style.qss').read()
-##		return css
+		# css.DARK_TABS
 		return css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
-		                                     css.TABWIDGET_STYLESHIT+\
+		                                     css.TABWIDGET_STYLESHIT +\
 		                                     css.DARK_SCROLLBAR+\
 		                                     css.TREEVIEW +\
 		                                     css.CHECKBOX +\
 		                                     css.QHEADER)
-##	(css.CHECKBOX +\
-##		                                     css.DARK_COMBO +\
-##		                                     css.DARK_TABS) # css.DARK_SCROLLBAR +
 	else:
 		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
+
 	# note that this is defined in a function,not in main namespace,because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
-	return CHECKBOX #+ TABWIDGET
+	return CHECKBOX

@@ -44,7 +44,6 @@ import qshot.gui.main_config as main_config
 
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
-import qshot.gui.scratch as scrath
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -814,7 +813,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 		gui.show()
 		app.exec_()
 		"""
-		gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
+		gui = QshotWindow.launch(dark = 'dark' in config_gui.SCHEME,
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = SYS_EXIT,

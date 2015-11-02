@@ -7,6 +7,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
+import qshot.configg.gui as guiconfig
 import qshot.qt.delayedSignalProxy
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
@@ -210,18 +211,6 @@ class Details(QtGui.QWidget):
 		for w in self.gui.__dict__.values():
 			if isinstance(w, QtGui.QWidget):
 				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
-
-		import qshot.configg.gui
-		if qshot.configg.gui.SCHEME == 'light':
-			for w in self.gui.__dict__.values():
-				if isinstance(w, QtGui.QWidget):
-					styleSheet = w.styleSheet()
-					if 'rgb(70, 70, 70)' in styleSheet:
-						w.setStyleSheet(
-							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
-					if 'rgb(57, 57, 57);' in styleSheet:
-						w.setStyleSheet(
-							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
 
 		return self.gui
 
@@ -1036,6 +1025,27 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_shot'):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
+
+		# set box colors
+		if guiconfig.SCHEME == 'light':
+			for w in self.gui.__dict__.values():
+				if isinstance(w, QtGui.QWidget):
+					styleSheet = w.styleSheet()
+					if 'rgb(70, 70, 70)' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
+					if 'rgb(57, 57, 57);' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
+
+		if guiconfig.SCHEME == 'darker' or 1:
+			for name, widget in self.gui.__dict__.items():
+				if name.startswith('box_'):
+					widget.setStyleSheet('background-color: rgb(60, 60, 60);')
+				if name.startswith('f_')\
+				   and not isinstance(widget, (QtGui.QLabel, QtGui.QComboBox)):
+					#if widget.styleSheet()=='background-color: rgb(57, 57, 57);':
+					widget.setStyleSheet('background-color: rgb(50, 50, 50);')
 
 
 

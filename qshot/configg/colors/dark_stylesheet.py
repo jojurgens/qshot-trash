@@ -401,6 +401,7 @@ QComboBox::drop-down:editable
 
 QComboBox::drop-down
 {
+/*background-color: rgb(75,75,75);*/
     subcontrol-origin: padding;
     subcontrol-position: top right;
     width: 15px;

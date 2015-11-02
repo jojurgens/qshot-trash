@@ -9,12 +9,11 @@ class DatabaseError(BaseException):
 
 CUSTOM_STYLESHEETS = True
 if qshot.EXECUTABLE == 'rv':
-	SCHEME = 'rv'
+	SCHEME = 'darker'
 elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
 else:
 	SCHEME = 'dark'
-#SCHEME = 'light'
 
 print_calls = {
     'startup': False,
@@ -95,9 +94,9 @@ thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
 
-if SCHEME == 'rv':
-	from qshot.configg.colors.rv import *
-	import qshot.configg.colors.rv as scheme
+if SCHEME == 'darker':
+	from qshot.configg.colors.darker import *
+	import qshot.configg.colors.darker as scheme
 elif SCHEME == 'hiero':
 	from qshot.configg.colors.hiero import *
 	import qshot.configg.colors.hiero as scheme
@@ -159,8 +158,8 @@ QPushButton::disabled {
 
 
 
-def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):	
-	
+def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):
+
 	BUTTSTYLE = ("""
 	QPushButton {{
 		padding-top: {padding}px;
