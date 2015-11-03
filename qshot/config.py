@@ -46,9 +46,7 @@ PRINT_SETTING_DATA = False
 CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 ASSTOOL_TEST = False
 NOTE_REDESIGN = False
-TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
 VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
-THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 
 
 RV_FULLSCREEN = False #'qshot-dev' in __file__

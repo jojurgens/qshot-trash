@@ -5,11 +5,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
-if CONFIG.THUMBNAILS_REFACTOR_2_5:
-	import qshot.gui.thumbnail.thumbnail3 as thumbnail3
-else:
-	import qshot.gui.thumbnail.filmstrip as filmstrip
-	
+import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.api.thumbnail as api_thumbnail
 
@@ -43,18 +39,11 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		# haha, incompetent shithack - dont know why
 		versions = api.resolve('Version', versions)
 		for v in versions:
-			if CONFIG.THUMBNAILS_REFACTOR_2_5:
-				thumbnail3.MakeThumbnail(v,
-				                         refresh = True,
-				                         rotate = rotate,
-				                         create_thumbnail=refresh_thumbnail,
-				                         create_filmstrip=refresh_filmstrip)
-			else:
-				filmstrip.Version__create_thumbnail_and_filmstrip(v,
-					                                              refresh = True,
-					                                              rotate = rotate,
-					                                              create_thumbnail=refresh_thumbnail,
-					                                              create_filmstrip=refresh_filmstrip)
+			thumbnail3.MakeThumbnail(v,
+			                         refresh = True,
+			                         rotate = rotate,
+			                         create_thumbnail=refresh_thumbnail,
+			                         create_filmstrip=refresh_filmstrip)
 
 		if shots_wo_versions:
 			# continue with the shots that have no versions
@@ -81,7 +70,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			source = Path(ent['path'])
 			if not source.exists():
 				source = Path(ent['path_origin'])
-			api_thumbnail.create(entity_type = 'Assetfile', 
+			api_thumbnail.create(entity_type = 'Assetfile',
 			                     projectname = ent['projectname'],
 			                     entity_id = ent['id'],
 			                     source = source,
