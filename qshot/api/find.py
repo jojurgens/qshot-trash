@@ -161,6 +161,10 @@ def _return_entitylist(entity_type, queryset,
 
 
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
+	if isinstance(magic, (int, long)):
+		if fancyfilters or conditions or text_search:
+			raise qshot.ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
+		return ['id','is',magic], None, None
 	if isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
 		conditions   = magic.pop('conditions', None)
