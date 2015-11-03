@@ -220,7 +220,7 @@ def _do_cut(cut, options, i, rvio=False):
 	# local vars for debugging tracebacks
 	_debug_cut_source = cut['source']
 	_debug_cut_in_out = (cut.get('cut_in'),  cut.get('cut_out'))
-	if cut_entity: 
+	if cut_entity:
 		_debug_entity = [cut_entity.get('entity_type'),
 		                 cut_entity.get('code'),cut_entity.get('id')]
 		_debug_projectname = cut_entity.get('projectname')
@@ -286,9 +286,9 @@ def _do_cut(cut, options, i, rvio=False):
 ##			#	cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
 ##		except:
 ##			pass
-	if rvio or ('_entity' in cut and '_version' in cut):
-		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
-	elif not cut.get('entity_type')=='Playlistentry':
+	#if rvio or ('_entity' in cut and '_version' in cut):
+	#	cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
+	if not cut.get('entity_type')=='Playlistentry':
 		_do_hud(cut, options)
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
@@ -302,7 +302,7 @@ def _do_cut(cut, options, i, rvio=False):
 	return cut_text
 
 
-@qshot.catch_errors
+#@qshot.catch_errors
 def _do_hud(cut, options):
 	huds = overlay_hud.Huds(cut, options)
 	cut.update(huds.text)
