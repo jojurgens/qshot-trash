@@ -160,19 +160,21 @@ class ViewContextMenu(QtGui.QMenu):
 				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
 
 		if self.first.columnConfig['datatype'] == 'filmstrip':
-			try:
-				self.addAction(versiontext())
-				self.addSeparator()
-			except:
-				pass
-			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
+##			try:
+##				self.addAction(versiontext())
+##				self.addSeparator()
+##			except:
+##				pass
+			subMenu = CONFIG2.thumbnails_always_submenu\
+			    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
+			self.setup_thumbnail_actions(subMenu=subMenu)
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
-			try:
-				self.addAction(versiontext())
-				self.addSeparator()
-			except:
-				pass
+##			try:
+##				self.addAction(versiontext())
+##				self.addSeparator()
+##			except:
+##				pass
 			self.setup_thumbnail_actions(submenu=True)
 			self.addSeparator()
 
@@ -356,7 +358,7 @@ class ViewContextMenu(QtGui.QMenu):
 				    qicons.film.play_darktheme)
 
 
-	def setup_thumbnail_actions(self, refresh=True, submenu=True):
+	def setup_thumbnail_actions(self, refresh=True, subMenu=True):
 		self.__debug('')
 		def open_thumbnail_parent():
 			thumbnail = self.first.sourcedata['thumbnail']
@@ -388,15 +390,15 @@ class ViewContextMenu(QtGui.QMenu):
 					os.startfile(pth)
 
 		#if refresh:
-		if submenu:
-			submenu = QtGui.QMenu(self)
-			submenu.setTitle('Thumbnails')
-			self.addMenu(submenu)
+		if subMenu:
+			subMenu = QtGui.QMenu(self)
+			subMenu.setTitle('Thumbnails')
+			self.addMenu(subMenu)
 		else:
-			submenu = self
+			subMenu = self
 
 		if self.entity_type=='Shot':
-			makeAction(submenu, 'Use as Sequence Thumbnail',
+			makeAction(subMenu, 'Use as Sequence Thumbnail',
 				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
 				        qicons.gui.jpg,
 				        enabled=self.single)
@@ -407,64 +409,64 @@ class ViewContextMenu(QtGui.QMenu):
 				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
 				os.startfile(py)
 
-			makeAction(submenu, 'Refresh All Sequence Thumbnails',
+			makeAction(subMenu, 'Refresh All Sequence Thumbnails',
 			           refresh_seqthumbs,
 				            qicons.gui.thumbnail_refresh,
 				            enabled=True)
 		else:
-			makeAction(submenu, 'Refresh Thumbnail',
+			makeAction(subMenu, 'Refresh Thumbnail',
 			           lambda x: self.signal_refresh_thumbnails.emit(None),
 			           qicons.gui.thumbnail_refresh,
 			           enabled=True)
 
-		makeAction(submenu, 'Clear Thumbnail',
+		makeAction(subMenu, 'Clear Thumbnail',
 		           lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
 		           qicons2.actions.kill,
 		           enabled=True)
 
 		if self.entity_type == 'Version':
-			makeAction(submenu, 'Clear Filmstrip',
+			makeAction(subMenu, 'Clear Filmstrip',
 			           lambda x: self.signal_thumbnail_command.emit('clear_filmstrip'),
 			           qicons2.actions.kill,
 			           enabled=True)
 
-		makeAction(submenu, 'Open Thumbnail Folder',
+		makeAction(subMenu, 'Open Thumbnail Folder',
 		           open_thumbnail_parent,
 		           qicons.folder_open,
 		           enabled=True)
 
 
 		self.addSeparator()
+		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
+			makeAction(subMenu, 'Thumbnail: Fit All',
+				            lambda x: self.signal_refresh_thumbnails.emit('longest'),
+				            qicons.gui.thumbnail_fit_square,
+				            enabled=1)
 
-		makeAction(submenu, 'Thumbnail: Fit All',
-		                lambda x: self.signal_refresh_thumbnails.emit('longest'),
-				        qicons.gui.thumbnail_fit_square,
-		                enabled=1)
+			makeAction(subMenu, 'Thumbnail: Fit Width',
+				            lambda x: self.signal_refresh_thumbnails.emit('width'),
+				            qicons.gui.thumbnail_fit_width,
+				            enabled=1)
 
-		makeAction(submenu, 'Thumbnail: Fit Width',
-		                lambda x: self.signal_refresh_thumbnails.emit('width'),
-				        qicons.gui.thumbnail_fit_width,
-		                enabled=1)
+			makeAction(subMenu, 'Thumbnail: Fit Height',
+				            lambda x: self.signal_refresh_thumbnails.emit('height'),
+				            qicons.gui.thumbnail_fit_height,
+				            enabled=1)
+			self.addSeparator()
 
-		makeAction(submenu, 'Thumbnail: Fit Height',
-		                lambda x: self.signal_refresh_thumbnails.emit('height'),
-				        qicons.gui.thumbnail_fit_height,
-		                enabled=1)
-		self.addSeparator()
-
-		makeAction(submenu, 'Screengrab to Thumbnail',
-		           lambda x: self.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
-		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
-		self.addSeparator()
+			makeAction(subMenu, 'Screengrab to Thumbnail',
+				       lambda x: self.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
+				       r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
+			self.addSeparator()
 
 ##		if self.entity_type == 'Version':
-##			makeAction(submenu, u'Rotate -90°',
+##			makeAction(subMenu, u'Rotate -90°',
 ##			           lambda x: self.signal_thumbnail_command.emit('rotate_minus_90'),
 ##			           qicons.gui.thumbnail_refresh, enabled=True)
-##			makeAction(submenu, u'Rotate +90°',
+##			makeAction(subMenu, u'Rotate +90°',
 ##			           lambda x: self.signal_thumbnail_command.emit('rotate_plus_90'),
 ##			           qicons.gui.thumbnail_refresh, enabled=True)
-##			makeAction(submenu, u'Rotate 180°',
+##			makeAction(subMenu, u'Rotate 180°',
 ##			           lambda x: self.signal_thumbnail_command.emit('rotate_180'),
 ##			           qicons.gui.thumbnail_refresh, enabled=True)
 
