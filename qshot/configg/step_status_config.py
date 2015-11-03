@@ -56,7 +56,7 @@ _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'f
 # custom solan status (delivered)
 _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
                             comp  =   _STATUS_DEFAULT[:],
-                            xsheet  =   ['urg','rdy','rev','rej','fin','omt','hld'],
+                            xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
                             editorial = ['audio_xsheet_error','audio_error','audio_fixed',
                                          'audio_correct','edit_error','conform_error',
 										'conform_error_fixed','retime','merge','tv_crowd','rev','apr','rej'],

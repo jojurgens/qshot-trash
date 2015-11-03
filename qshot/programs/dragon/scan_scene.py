@@ -23,6 +23,7 @@ from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
+import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
@@ -116,7 +117,7 @@ def scan_takedir(takedata,
 		if not files_fullres:
 			files_fullres = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	if TAKE.length_real and not files_fullres: 
+	if TAKE.length_real and not files_fullres:
 		# Probably local shooting folder offline - skip
 		return
 
@@ -580,14 +581,19 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		filmstrip.filmstrip_command(project,
-		                            print_= False,
-		                            refresh = True,
-		                            rotate = rotate,
-		                            versions = db_versions,
-		                            subprocess = False,
-		                            communicate='who gives a shit')
-		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
+		for version in db_versions:
+			thumbnail3.MakeThumbnail(version,
+			                         refresh=True,
+			                         rotate = rotate)
+
+##		filmstrip.filmstrip_command(project,
+##		                            print_= False,
+##		                            refresh = True,
+##		                            rotate = rotate,
+##		                            versions = db_versions,
+##		                            subprocess = False,
+##		                            communicate='who gives a shit')
+##		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
 		log('commit TAKE: %s' % (TAKE))

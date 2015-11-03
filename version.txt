@@ -1,11 +1,33 @@
-2.5.2-beta
-2.5.2-beta
+2.5.2-beta2
+2.5.2-beta2
 doc:2.5x
 released:2015-10-21
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.5.2 beta 2 2015-11-03
+* Fix adding more thumbnailBoxes to NoteEdit when we run out
+* TAKE scan_scene - use thumbnail3.MakeThumbnail
+* More moving attachments
+* Fixed Rv overlay
+* projectpaths - everyone use projectpaths_new
+* time_pretty - datetime to delta
+* Note attachment button tooltip
+* Task xsheet task add status ip
+* Button stylesheet
+* 2.5 GUI FIXES - tiny Odd gui; button stylesheet
+* Tiny monitor layout (hide header)
+* Merge branch 'ShotForm' into 2_3_3
+  Splitter - hacky setting initial size
+  StatefulWidget - improve setObjectName(), renamed methods (more QT'ish), improve StatefulSplitter
+  EntityPage - improve setObjectname(); deprecated CONFIG.NEW_WIDGETNAME_HACKS, EntityPage._NAME_REALLY_REALLY
+  resizable preview mostly works
+  Refactor/clean setting StatefulWidget objectName/_WIDGETNAMEX
+  tits tits tits
+  boobs are fun
+
+2.5.2 beta 1 - 2015-10-30
 
 * Thumbnail refactor - updated all (hopefully) scripts to use qshot_storage2
 * Moving a million thumbnails

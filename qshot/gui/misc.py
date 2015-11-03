@@ -407,6 +407,13 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self.__debug('')
 		settings = self.get_settings()
+		import socket
+		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
+			qth.makeAction(self, 'Qshot Junior',
+				           self.show_junior,
+			               checkable=True,)
+			self.addSeparator()
+
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
 				           self.show_shell,
@@ -553,6 +560,34 @@ class ConfigMenu(QtGui.QMenu):
 
 	def mainWindow(self):
 		return self.parent()
+
+	def show_junior(self, *x):
+		window = self.mainWindow()
+		lay = window.gui.button_open_projectdir.parent().layout()
+		lay.addWidget(window.gui.toolButton)
+		window.gui.toolButton.setStyleSheet('color:white')
+		window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
+
+		if not getattr(self, 'JUNIOR_HACK', False):
+			window.gui.top_navBar_scrollArea.hide()
+			self.JUNIOR_HACK = True
+		else:
+			window.gui.top_navBar_scrollArea.show()
+			self.JUNIOR_HACK = False
+
+		page = window.currentPage()
+		#try:
+		det = page.detailsTab()
+		det2 = page.tab_details
+		det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
+		det2.gui.widget_2.setContentsMargins(0,0,0,0)
+		det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
+		det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
+		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
+##		except:
+##			pass
+		
+		
 
 
 class DebugMenu(QtGui.QMenu):

@@ -9,6 +9,7 @@ QtCore, QtGui = Qc, Qu
 import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
+import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
@@ -86,16 +87,16 @@ class ViewContextMenu(QtGui.QMenu):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['first selected entity'] = (f.get('projectname'), f.get('code'), 
-			                                 f.get('id'), f.get('entity_type'))			
+			data['first selected entity'] = (f.get('projectname'), f.get('code'),
+			                                 f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
 			page = window.current_page()
 			data['page'] = page
 		except:
 			pass
-		return data	
+		return data
 	info = _debug_info
-			
+
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
@@ -152,13 +153,13 @@ class ViewContextMenu(QtGui.QMenu):
 		   and data['link_type']=='Asset':
 			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self)
-		
+
 		def versiontext():
-			if 'version_latest' in data.keys():	
+			if 'version_latest' in data.keys():
 				return 'Version: %s - (%s old)' \
 				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
 
-		if self.first.columnConfig['datatype'] == 'filmstrip':			
+		if self.first.columnConfig['datatype'] == 'filmstrip':
 			try:
 				self.addAction(versiontext())
 				self.addSeparator()
@@ -166,7 +167,7 @@ class ViewContextMenu(QtGui.QMenu):
 				pass
 			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
 			self.addSeparator()
-		elif 'ListView' in str(self.parent()):		
+		elif 'ListView' in str(self.parent()):
 			try:
 				self.addAction(versiontext())
 				self.addSeparator()
@@ -218,7 +219,10 @@ class ViewContextMenu(QtGui.QMenu):
 		if entity_type in CONFIG2.pages['has_retire']\
 		   and entity_type not in CONFIG2.pages['has_editMenu']:
 			self.addSeparator()
-			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
+			self.makeAction("Delete "+entity_type,
+			                self.retire,
+			                qicons2.actions.kill,
+			                tooltip = qhelp.delete_entity)
 
 		if isinstance(self.parent(), QtGui.QListView):
 			if self.entity_type=='Task':
@@ -545,14 +549,17 @@ class ViewContextMenu(QtGui.QMenu):
 		tip = action.toolTip()
 		if tip and tip != action.text():
 			pos = QtGui.QCursor.pos()
-			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
-			actionGeo = self.actionGeometry(action)
-			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = action.parent().actionGeometry(action)
+			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
 			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#offsetPos = QtCore.QPoint(
 			if 'qshot-dev' in __file__ and tip:
-				QtGui.QToolTip.showText(pos, tip,
-				                        self, self.actionGeometry(action))
+				if tip != action.text() and tip+'...' != action.text():
+					#print tip , action.text()
+					QtGui.QToolTip.showText(pos, tip,
+							                action.parent(),
+							                action.parent().actionGeometry(action))
 
 
 class SelectionMenu(QtGui.QMenu):

@@ -2,7 +2,7 @@ import time, os, sys
 import socket as _socket
 from configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
-
+SHITBANG_SPLITTER = True
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -115,7 +115,6 @@ process_events = False
 process_events_on_row_select = False # DEPRECATED AND DEAD 2014-10-04
 
 SAVE_SIDEBAR_SETTINGS = True
-NEW_WIDGETNAME_HACKS = True # deprecate
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False

@@ -247,7 +247,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 ##					    'cut_out': cut_out,
 ##					    'audio': audio,
 ##					    'audio_offset_frames': audio_offset,
-					})		
+					})
 			else:
 				source = ''
 				version = e.get('version_latest', {})
@@ -485,37 +485,37 @@ class PlayList(sdict):
 		         audio = True,
 
 		         range = '',
-##	             outfps = RV_DEFAULTS['outfps'],
-gaps = 0,
+	             ##	             outfps = RV_DEFAULTS['outfps'],
+	             gaps = 0,
 
-##	             AUDIO_OFFSET = None,
-##	             AUDIO_OFFSET_FRAMES = None,
-##	             AUDIO_STARTFRAME = None,
+	             ##	             AUDIO_OFFSET = None,
+	             ##	             AUDIO_OFFSET_FRAMES = None,
+	             ##	             AUDIO_STARTFRAME = None,
 
-width = None,
-height = None,
+	             width = None,
+	             height = None,
 
-overlay = None,
-rvio_overlay = False,
+	             overlay = None,
+	             rvio_overlay = False,
 
-rvpush_operation = '',
-rvpush_tag = RVPUSH_TAG,
+	             rvpush_operation = '',
+	             rvpush_tag = RVPUSH_TAG,
 
-# rvio:
-OUTPUT = None,
-#quality = '1',#rvio_defaults.quality,
-#codec = rvio_defaults.codec,
+	             # rvio:
+	             OUTPUT = None,
+	             #quality = '1',#rvio_defaults.quality,
+	             #codec = rvio_defaults.codec,
 
-#rthreads = 7,
-#outgamma = 0.8,
+	             #rthreads = 7,
+	             #outgamma = 0.8,
 
-frameburn = True,
+	             frameburn = True,
 
-#UGLY = 9898,
-#audio_only_DEPRECATED = False,
+	             #UGLY = 9898,
+	             #audio_only_DEPRECATED = False,
 
-#overlay_framenumber = True,
-**kwargs):
+	             #overlay_framenumber = True,
+	             **kwargs):
 		self.__debug('')
 
 		self.args = locals().copy()
@@ -565,9 +565,8 @@ frameburn = True,
 		args['outres'] = self.set_maximum_size(args)
 
 
-##		if shot.get('rvio_overlay')\
-##		   or 'solans2' in shot['source']:
-##			self.add_overlay(shot)
+		if shot.get('rvio_overlay'):
+			self.add_overlay(shot)
 
 ##		if 'solans2' in shot['source']:
 ##			self.add_overlay__solan(shot)
@@ -1115,7 +1114,7 @@ class Rv(object):
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
 
-		if CONFIG.RV_FULLSCREEN:	
+		if CONFIG.RV_FULLSCREEN:
 			"""
 			When calling rvpush with the fullscreen argument, this works the first
 			time. The *second* time rvpush is called with the *same* tag and fullscreen, it will crash.
@@ -1125,28 +1124,28 @@ class Rv(object):
 			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
 			rvpush -tag schrunch set "smptebars,audio=sine,freq=5000,start=1,end=30,fps=30.movieproc"
 
-			The second time rvpush is called with a movieproc, it works, but I 
-			get an error message saying Cannot access file -fullscreen (1). 			
+			The second time rvpush is called with a movieproc, it works, but I
+			get an error message saying Cannot access file -fullscreen (1).
 
-			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc" -fullscreen 
-			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen 
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc" -fullscreen
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen
 
-			In some cases, when loading sessions, Rv will just crash on the second 
+			In some cases, when loading sessions, Rv will just crash on the second
 			load when the fullscreen argument is included
 
 			Also, I cant put the fullscreen argument anywhere else than at the end
-			rvpush -fullscreen -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"  
-			rvpush -tag schrunch -fullscreen  set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"  
+			rvpush -fullscreen -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
+			rvpush -tag schrunch -fullscreen  set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
 
 
-			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen 
-			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen 
-			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen 
+			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen
+			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen
 
 
 			rvpush  -fullscreen  -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
-			Cannot access file -fullscreen (1) 
-			
+			Cannot access file -fullscreen (1)
+
 
 			Normally, I always cal rvpush with the same tags, since I cant know if the user has closed Rv in the meantime
 			I cant know in advance whether the user has clos
@@ -1160,8 +1159,8 @@ class Rv(object):
 			#	fullscreen = ''
 			tag = self.rvPushTag2
 		else:
-			tag = self.args['rvpush_tag']	
-			fullscreen = ''		
+			tag = self.args['rvpush_tag']
+			fullscreen = ''
 
 		rvpush_operation = self.args['rvpush_operation']
 		if rvpush_operation=='new':

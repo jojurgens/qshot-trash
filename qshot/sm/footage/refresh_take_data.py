@@ -54,8 +54,6 @@ def refresh_takes(projectname, in_progress=True):
 	#print 'statuses',statuses
 
 	shots = fancyfind('Shot', linked=LINKED_ARGS) # code='q019.0_s001.0',
-	import qshot.programs.dragon.scan_scene as scan
-	reload(scan)
 
 	for i, s in enumerate(shots.records):
 		print 'Shot %i of %i: %s' % (i+1, len(shots.records), s.code)
@@ -66,13 +64,14 @@ def refresh_takes(projectname, in_progress=True):
 			print '   Take: ',t
 
 			def do_it():
+				import qshot.programs.dragon.scan_scene as scan
 				scan.scan_takedir(None,
-				                  database_records={'project': s.project,
+				                  database_records = {'project': s.project,
 				                                    'shot': s,
 				                                    'take': t},
-				                  refresh_thumbnail=None,
-				                  thumbnail_subprocess=False,
-				                  housekeeping=True)
+				                  refresh_thumbnail = 'maybe',
+				                  thumbnail_subprocess = False,
+				                  housekeeping = True)
 			try:
 				do_it()
 			except Exception as err:
@@ -82,7 +81,7 @@ def refresh_takes(projectname, in_progress=True):
 				print repr(err)
 				#do_it()
 	s.commit()
-		
+
 
 if __name__=='__main__':
 	import qshot,time

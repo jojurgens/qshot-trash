@@ -118,9 +118,6 @@ class EntityPage_Gui(object):
 
 	def __build():pass
 
-	def objectName(self):
-		return self._NAME
-
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
@@ -263,7 +260,7 @@ class EntityPage_Gui(object):
 
 		self._hide_stuff()
 		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
-		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
+##		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
 	def _hide_stuff(self):
