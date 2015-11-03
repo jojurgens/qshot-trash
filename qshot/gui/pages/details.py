@@ -60,7 +60,7 @@ class Details(QtGui.QWidget):
 		self.config_page = self.DADDY.config_page
 		self.current_entity = None
 		self._current_quicktime = None
-		self._webView_current_size = [0,0]
+##		self._webView_current_size = [0,0]
 		self.pconfig = getPageConfig(self.projectname)
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
@@ -73,20 +73,16 @@ class Details(QtGui.QWidget):
 		self.initial_values = {}
 		self.setting_initial_values = True
 
-		# build gui stuff on form. This all should  probably be moved down to form class
-		# Note: Details.gui and Form.gui are the same (hacky)
+		# Build gui stuff on form. This all should  probably be moved down to form class
 		self.gui = self._setupUi()
 		self.form.gui = self.gui
 
 		self.setting_initial_values = False
-		self.form._setupUi()
-		self.form._connect_slots()
-		self.form._setup_completers()
-		self.form._fill_combos()
-		self._signalProxy_resized = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
-		                                         delay=0.2,
-		                                         slot=self._delayed_resizeEvent)
+		self.form.main()
+##		self._signalProxy_resized = \
+##	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
+##		                                         delay=0.2,
+##		                                         slot=self._delayed_resizeEvent)
 
 		if qshot.__version__.startswith('2'):
 			self.GRID.LOADER = self.GRID # compatibility hack
@@ -118,17 +114,27 @@ class Details(QtGui.QWidget):
 
 
 	def _setupUi(self):
+		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 		if self.projectname == 'odd':
-			import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
+			if CONFIG.SHITBANG_SPLITTER:
+				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
+			else:
+				import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if hasattr(self.gui, 'guiTrash'):
-			self.gui.guiTrash.hide()
+
+		# set objectName AFTER loading ui, so we override default from ui file
+		self.setObjectName(self.DADDY.objectName()+'/details')
+
+		if hasattr(self.gui, 'cockSucker'):
+			self.gui.cockSucker.hide()
+
+		self._setupSplitters()
 
 		self.gui.quicktimeMenu = \
 		    details_moviepanel.QuicktimeSettingsMenu(self, self.DADDY.config_global)
@@ -136,12 +142,12 @@ class Details(QtGui.QWidget):
 
 		self.gui.webView.linkToFormHack(self)
 
-		def change_size_bababa(size):
-			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-			                        self.gui.scrollArea,
-			                        size)
-
-		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
+##		def change_size_bababa(size):
+##			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##			                        self.gui.TOP_SHITBANG,
+##			                        size)
+##
+##		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
@@ -221,6 +227,33 @@ class Details(QtGui.QWidget):
 
 		return self.gui
 
+	def _setupSplitters(self):
+		self.gui.TOP_SHITBANG._setup(self, self.gui.previewSplitter)
+
+		if hasattr(self.gui, 'previewSplitter'):
+			previewSplitter = self.gui.previewSplitter
+			previewSplitter._setWidgetName(self.objectName()+'/previewSplitter')
+			if previewSplitter.hasState():
+				previewSplitter.handle(0).setPaintaDoodle(default=True) # deprecate this, is silly
+			else:
+				# no saved state exists for widget, so assume this is the first
+				# time it's shown. Force setting initial size of widget
+				previewSplitter.handle(0).setPaintaDoodle((250,250,250))
+				if self.projectname=='hakkebakke':
+					self.gui.TOP_SHITBANG.setDefaultSize(None,250)
+				else:
+					self.gui.TOP_SHITBANG.setDefaultSize(None,350)
+			applySavedSettings = previewSplitter._settings_apply()
+
+		if hasattr(self.gui, 'formSplitter'):
+			formSplitter = self.gui.formSplitter
+			if formSplitter.hasState():
+				formSplitter.handle(0).setPaintaDoodle(default=True)
+			else:
+				formSplitter.handle(0).setPaintaDoodle((250,250,250))
+			formSplitter._setWidgetName(self.objectName()+'/splitter2')
+			applySavedSettings = formSplitter._settings_apply()
+
 
 	def _build_entity_subpage(self):
 		import qshot.gui.pages.entity_tabs as entity_tabs
@@ -269,9 +302,8 @@ class Details(QtGui.QWidget):
 
 		self.GRID.STEPSTEPSTEP = 'animatic2'
 
-		layout = self.gui.debugLabel.parent().layout()
+		layout = self.gui.placeholder_shot_tab.parent().layout()
 		self.gui.placeholder_shot_tab.hide()
-		self.gui.debugLabel.hide()
 
 		self.gui.grid_mainLayout = self.GRID.views().setupLayout(self)
 		if UI2:
@@ -296,13 +328,14 @@ class Details(QtGui.QWidget):
 
 	def showEvent(self, event):
 		super(Details, self).showEvent(event)
-		if UI2:
-			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-				details_moviepanel._resize_thumb_webview(self,
-				                                         self.get_preview_area_size())
-			else:
-				details_moviepanel.setThumbHeight(self.gui.thumbSucker23, self.gui.scrollArea,
-					                    self.get_preview_area_size())
+##		if UI2:
+##			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
+##				details_moviepanel._resize_thumb_webview(self,
+##				                                         self.get_preview_area_size())
+##			else:
+##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##				                                  self.gui.TOP_SHITBANG,
+##				                                  self.get_preview_area_size())
 		#QtGui.QApplication.processEvents()
 		#self.resizeEvent()
 
@@ -326,6 +359,30 @@ class Details(QtGui.QWidget):
 		like when using Control + mouse wheel
 		"""
 		entity = self.GRID.CONTROLLER.selectedData()[0]
+		self.gui.quicktimeSettingsButton.setStyleSheet("""
+QPushButton {
+	padding: 1px;
+	font-size: 8pt;
+    background: rgb(85,85,85);
+    color: #FFF;
+    border: 1px solid #373737;
+    border-radius: 2px;
+ }
+QPushButton::hover {
+    background: rgb(90,90,90);
+    border-top: 1px solid rgb(57,81,114);
+    border-bottom: 1px solid rgb(57,81,114);
+ }
+QPushButton::pressed {
+    background: rgb(95,95,95);
+    border: 1px solid rgb(57,81,114);
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:21px;
+    right:21px;
+}""")
 ##		sg = entity['code'],entity['shotgroup_id']
 ##		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 ##		if force:
@@ -368,6 +425,7 @@ class Details(QtGui.QWidget):
 		if UI2:
 			self.__debug('DetailsTab.showWebView')
 			rows = rows or self.initial_values
+			self.gui.thumbSucker23.hide()
 			self.gui.webView.load(rows)
 
 	def showThumbnail(self):
@@ -384,9 +442,9 @@ class Details(QtGui.QWidget):
 
 		self.setThumbnail(entity)
 		self.showThumbnail()
-		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-		                                  self.gui.scrollArea,
-		                                  self.get_preview_area_size())
+##		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##		                                  self.gui.TOP_SHITBANG,
+##		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
 		self.thumbController.setThumbnail(entity)
@@ -545,29 +603,29 @@ class Details(QtGui.QWidget):
 		return scratch._on_hotkey_pressed(self, hotkey)
 
 
-	def get_preview_area_size(self):
-		size = self.config_page['config_global'].playback['quicktime']
-		if size.get('size_tiny')==True:
-			return 'tiny'
-		elif size.get('size_small')==True:
-			return 'tiny'
-		return 'auto'
+##	def get_preview_area_size(self):
+##		size = self.config_page['config_global'].playback['quicktime']
+##		if size.get('size_tiny')==True:
+##			return 'tiny'
+##		elif size.get('size_small')==True:
+##			return 'tiny'
+##		return 'auto'
 
-	def resizeEvent(self, event):
-		super(Details, self).resizeEvent(event)
-		if UI2:
-			self._resized.emit()
-			if hasattr(self.gui, 'thumbSucker23'):
-				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-					                    self.gui.scrollArea,
-					                    self.get_preview_area_size())
+##	def resizeEvent(self, event):
+##		super(Details, self).resizeEvent(event)
+##		if UI2:
+##			self._resized.emit()
+##			if hasattr(self.gui, 'thumbSucker23'):
+##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
+##					                    self.gui.TOP_SHITBANG,
+##					                    self.get_preview_area_size())
 
-	def _delayed_resizeEvent(self):
-		if hasattr(self.gui, 'webView'):
-			if self.gui.webView.isVisible():
-				self.gui.webView.set_webview(resize_only=True,
-				                             size=self.get_preview_area_size())
-			#self.gui.webView.show()
+##	def _delayed_resizeEvent(self):
+##		if hasattr(self.gui, 'webView'):
+##			if self.gui.webView.isVisible():
+##				self.gui.webView.set_webview(resize_only=True,
+##				                             size=self.get_preview_area_size())
+##			#self.gui.webView.show()
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
@@ -605,6 +663,12 @@ class _FormBase(object):
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
+
+	def main(self):
+		self._setupUi()
+		self._connect_slots()
+		self._setup_completers()
+		self._fill_combos()
 
 	def __repr__(self):
 		rpr = super(_FormBase, self).__repr__()
@@ -963,6 +1027,7 @@ class Form(_FormBase):
 			self.gui.button_shot.setMenu(self.editMenu)
 
 
+
 	def _fill_combos(self):
 		def fillCombo(combo, data):
 			combo.blockSignals(True)
@@ -1122,19 +1187,19 @@ class Form(_FormBase):
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
 ##		self.gui.f_sm_prop_anim.setCompleter(
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-##		self.gui.f_sm_prop_anim.setup(self.pconfig.PROPS,
-##		                              'Shot',
-##		                              minimumWidth=200,
-##		                              caller=caller)
-##		self.gui.f_sm_puppet.setup(self.pconfig.PUPPETS,
-##		                           'Shot',
-##		                           minimumWidth=70,
-##		                           caller=caller)
-##		if hasattr(self.gui, 'f_assets_set'):
-##			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
-##			                                  'Shot',
-##			                                  minimumWidth=70,
-##			                                  caller=caller)
+		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
+		                                     'Shot',
+		                                     minimumWidth=200,
+		                                     caller=caller)
+		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
+		                                  'Shot',
+		                                  minimumWidth=70,
+		                                  caller=caller)
+		if hasattr(self.gui, 'f_assets_set'):
+			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
+			                                  'Shot',
+			                                  minimumWidth=70,
+			                                  caller=caller)
 
 ##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
 ##		self.gui.f_sm_moco.setCompleter(
@@ -1206,7 +1271,7 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
+				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None

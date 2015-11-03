@@ -120,13 +120,13 @@ def attach_rollbar(swallow_stdout=True):
 	ROLLBAR = True
 	try:
 		environment = get_environment()
-		version = __detailed_version__
-		version = '2.5_beta_2'
+		version = __version__
+		version = '2.5.2-beta'
 
 		if ROOT_EXTERNAL not in _sys.path:
 			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
-		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 	except Exception as err:
 		print repr(err)
 		rollbar = None
@@ -264,7 +264,6 @@ def find(*args, **kwargs):
 def scheme():
 	import qshot.configg.gui as gnfgui
 	return gnfgui.SCHEME
-
 
 def __SESSION():pass
 
@@ -440,6 +439,8 @@ class LoggedInUser(object):
 	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
+	if _USERNAME.lower()=='qvisteninstall':
+		_USERNAME = 'kristin'
 	_USER = None
 
 	def _get_username(cls):

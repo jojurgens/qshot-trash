@@ -2,7 +2,7 @@ import time, os, sys
 import socket as _socket
 from configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
-
+SHITBANG_SPLITTER = True
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -46,9 +46,7 @@ PRINT_SETTING_DATA = False
 CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 ASSTOOL_TEST = False
 NOTE_REDESIGN = False
-TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
 VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
-THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
 
 
 RV_FULLSCREEN = False #'qshot-dev' in __file__
@@ -114,7 +112,6 @@ process_events = False
 process_events_on_row_select = False # DEPRECATED AND DEAD 2014-10-04
 
 SAVE_SIDEBAR_SETTINGS = True
-NEW_WIDGETNAME_HACKS = True # deprecate
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False

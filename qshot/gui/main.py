@@ -95,9 +95,9 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 	signal_view_doubleclicked  = QtCore.pyqtSignal(object, object)
-	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.set_project; not used anywhere
-	signal_data_loaded        = QtCore.pyqtSignal(list)
-	signal_window_shown       = QtCore.pyqtSignal()
+	signal_project_changed     = QtCore.pyqtSignal(dict) # emitted by self.set_project; not used anywhere
+	signal_data_loaded         = QtCore.pyqtSignal(list)
+	signal_window_shown        = QtCore.pyqtSignal()
 
 	def __init__(self,
 	             parent=None,
@@ -119,7 +119,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.DICT = self.__dict__
 		tm = time.time()
-
+		
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
 

@@ -146,9 +146,9 @@ class Config(DictMixin):
 			else:
 				settings[k] = qsettings.value(k)
 
-		if settings.get('last_version_used') != qshot.__version__:
+		if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
 			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
+			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)

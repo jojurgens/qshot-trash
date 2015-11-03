@@ -72,7 +72,7 @@ class ImportSequence(object):
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
 			self.set_shotnames() # todo: set cut.ORPHAN
-		else:	
+		else:
 			self.match_cuts_to_shots()
 
 		if not USE_MOVIE and move_to_shotfolders:
@@ -183,14 +183,14 @@ def apply_cutdata_to_shot(shot, cut, audio_path):
 		print '%s/%s source in/out: %s/%s, edit in/out: %s/%s' % (shot.code, cut.clip_name,
 			                                                      cut.source_in.frame, cut.source_out.frame,
 			                                                      cut.edit_in.frame, cut.edit_out.frame)
-	                                                       
+
 
 def create_version(shot, cut, paths):
-	# todo: Check if version exists	
+	# todo: Check if version exists
 	movie = Path(paths['movie_seq'])
 	movie_date = movie.modified().datetime
 	version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
-	version = None 
+	version = None
 	if shot.versions:
 		for shot_version in shot.versions:
 			if version_code == shot_version.code:
@@ -305,8 +305,8 @@ def _find_movie(moviepath):
 
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
-	importer = ImportSequence(project, 
-	                          'q012.5',
+	importer = ImportSequence(project,
+	                          'q011.7',
 	                          edit_version = 2)
 	raw_input('Happy monkey?')
 	importer.main(move_to_shotfolders = False,

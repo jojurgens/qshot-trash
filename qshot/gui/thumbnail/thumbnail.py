@@ -645,7 +645,8 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 			table = m.TABLES[entity_type]
 			ENTITY = table.query().filter(table.id==id).one()
 
-			source_copy = copy_source_image(entity_type, ENTITY.id, source)
+			source_copy = shame.copy_source_image_th25(entity_type, projectname, 
+			                                           ENTITY.id, source)
 			thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		if ENTITY is not None:

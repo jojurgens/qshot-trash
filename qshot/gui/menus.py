@@ -9,6 +9,7 @@ QtCore, QtGui = Qc, Qu
 import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
+import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
@@ -218,7 +219,10 @@ class ViewContextMenu(QtGui.QMenu):
 		if entity_type in CONFIG2.pages['has_retire']\
 		   and entity_type not in CONFIG2.pages['has_editMenu']:
 			self.addSeparator()
-			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
+			self.makeAction("Delete "+entity_type,
+			                self.retire,
+			                qicons2.actions.kill,
+			                tooltip = qhelp.delete_entity)
 
 		if isinstance(self.parent(), QtGui.QListView):
 			if self.entity_type=='Task':
@@ -545,14 +549,17 @@ class ViewContextMenu(QtGui.QMenu):
 		tip = action.toolTip()
 		if tip and tip != action.text():
 			pos = QtGui.QCursor.pos()
-			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
-			actionGeo = self.actionGeometry(action)
-			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = action.parent().actionGeometry(action)
+			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
 			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#offsetPos = QtCore.QPoint(
 			if 'qshot-dev' in __file__ and tip:
-				QtGui.QToolTip.showText(pos, tip,
-				                        self, self.actionGeometry(action))
+				if tip != action.text() and tip+'...' != action.text():
+					#print tip , action.text()
+					QtGui.QToolTip.showText(pos, tip,
+							                action.parent(),
+							                action.parent().actionGeometry(action))
 
 
 class SelectionMenu(QtGui.QMenu):

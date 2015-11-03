@@ -9,84 +9,85 @@ _LOGNAME = get_logname(__file__)
 class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 	_STATEFUL_WIDGETS = []
+	_lazyInit = False
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug(_WIDGETNAMEX)
 		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
-##		if not config_page:
-##			print 'StatefulWidget WARNING: config_page not passed'
 
 		if not hasattr(self, 'config_page'):
-			# already setting this on subclasses. refactor schmaxctor
+			# already setting this on subclasses - refactor
 			self.config_page = config_page
 
-		if not hasattr(self, '_WIDGETNAMEX'):
+		self._setWidgetName(_WIDGETNAMEX)
+
+
+	def _setWidgetName(self, _WIDGETNAMEX):
+		if not getattr(self, '_WIDGETNAMEX', None):
 			if not _WIDGETNAMEX:
+				if self._lazyInit:
+					return
 				raise ValueError('widget name not specified')
+
 			self._WIDGETNAMEX = _WIDGETNAMEX
 			self._NAME = _WIDGETNAMEX
-			if _WIDGETNAMEX != 'probably called from ui':
-				self.setObjectName(_WIDGETNAMEX)
+			self.setObjectName(_WIDGETNAMEX)
+
 			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
 				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
-				self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
 
-##		if _WIDGETNAMEX:
-##			self._WIDGETNAMEX = _WIDGETNAMEX
-##		elif hasattr(parent, '_WIDGETNAMEX'):
-##			class_name = getattr(self.__class__, '_name_', self.__class__.__name__)
-##			self._WIDGETNAMEX = '%s/%s' % (parent._WIDGETNAMEX, class_name)
-##		else:
-##			self._WIDGETNAMEX = ''
+			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
 
 
-
-##	def _settings_read(self):
-##		self.__debug('')
-##		if not self._WIDGETNAMEX:
-##			return
-##		tm = time.time()
-##		settings = QtCore.QSettings(*qshot.__id__)
-##		settings = settings.value('widgets')/'+self._WIDGETNAMEX)
-##		read = dict((k, settings.value(k)) for k in settings.allKeys())
-##		#prinxt 'READ', time.time()-tm
-##		return read#[self._WIDGETNAMEX]
-
-
-
-	def _settings_get(self):
+	def settings(self):
 		data =  {'geometry': self.saveGeometry()}
 		if hasattr(self, 'saveState'):
 			data['state'] = self.saveState()
 		if isinstance(self, QtGui.QTabWidget):
 			data['currentIndex'] = self.currentIndex()
 		return data
+	_settings_get = settings
 
-	def get_qsettings(self):
-		return QtCore.QSettings(*qshot.__id__).value('widgets', {}).get(self._WIDGETNAMEX)
 
-	def _settings_apply(self):
+	def hasState(self):
+		return self.qsettings() is not None
+
+
+	def qsettings(self):
+		try:
+			return QtCore.QSettings(*qshot.__id__)\
+			       .value('widgets', {}).get(self._WIDGETNAMEX)
+		except AttributeError:
+			return QtCore.QSettings(*qshot.__id__)\
+			       .value('widgets', {}).get(self.objectName())
+	get_qsettings = qsettings
+
+
+	def applySettings(self):
 		self.__debug('')
 		try:
 			settings = self.get_qsettings()
 			if not settings:
-				return None
+				return False
 			self.restoreGeometry(settings['geometry'])
 			if 'state' in settings:
 				self.restoreState(settings['state'])
-				return settings
+				return True
 		except Exception as err:
-			return None
+			return False
+	_settings_apply = applySettings
+
 
 if not QtGui.qt5:
 	class SplitterHandle(QtGui.QSplitterHandle):
 		def __init__(self, orientation,  parent):
 			super(SplitterHandle, self).__init__(orientation, parent)
+			self._paintaDoodle = False
 
 			palette = self.palette()
-			palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
-			self.setPalette(palette)
+			self._defaultBrush = palette.window()
+			self.setPaintaDoodle()
 
 		def mouseDoubleClickEvent(self, event):
 			super(SplitterHandle, self).mouseDoubleClickEvent(event)
@@ -94,18 +95,29 @@ if not QtGui.qt5:
 			index = splitter.indexOf(self)
 			splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
 
+		def setPaintaDoodle(self, color=None, default=False):
+			palette = self.palette()
+			if default:
+				palette.setBrush(QtGui.QPalette.Window,
+				                 self._defaultBrush)
+			else:
+				color = color or (180,180,180)
+				palette.setBrush(QtGui.QPalette.Window,
+				                 QtGui.QBrush(QtGui.QColor(*color)))
+			self.setPalette(palette)
+
+
 	##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
 
 	class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+		_lazyInit = True
 
 		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
 			         initialSize=None, config_page=None, collapse=False):
 			self._strethFactor = stretchFactor
 			self._initialSize = initialSize
 			self._collapse = collapse
-			if not _WIDGETNAMEX:
-				_WIDGETNAMEX = 'ODD QSPLITTER BANANA FUCKER'
 			QtGui.QSplitter.__init__(self, parent)
 			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
@@ -126,6 +138,9 @@ if not QtGui.qt5:
 	##					self.restoreState(state_horizontal)
 	##				except:
 	##					prinxt 'StatefulSplitter: collapse failed'
+	def _settings_get(self):
+		return super(StatefulSplitter, self)._settings_get()
+
 
 
 
@@ -199,7 +214,6 @@ else:
 		def __init__(self, orientation,  parent):
 			super(SplitterHandle, self).__init__(orientation, parent)
 			#qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
-
 			palette = self.palette()
 			palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(255,255,255)))
 			self.setPalette(palette)
@@ -214,6 +228,7 @@ else:
 
 	class StatefulSplitter(QtGui.QSplitter):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+		_lazyInit = True
 
 		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
 			         initialSize=None, config_page=None, collapse=False):
@@ -315,7 +330,7 @@ def getStates(topWidget):
 	widgets = getStatefulWidgets(topWidget)
 	savedata = {}
 	for widget in widgets:
-		name = widget._WIDGETNAMEX
-		savedata[name] = widget._settings_get()
-
+		name = widget.objectName()
+		if name:
+			savedata[name] = widget._settings_get()
 	return savedata

@@ -161,6 +161,38 @@ def kill_dragonframe(widget):
 			launch_dragonframe(widget)
 
 
+def apply_audio(menu):
+
+	class Dialog(QtGui.QDialog):
+		goBaby = QtCore.Signal(dict)
+
+		def __init__(self, parent):
+			super(Dialog, self).__init__(parent)
+			layout = QtGui.QVBoxLayout(self)
+			self.inputField = QtGui.QLineEdit()
+			self.butt = QtGui.QPushButton('Apply')
+			self.butt.clicked.connect(self.save)
+			layout.addWidget(self.inputField)
+			layout.addWidget(self.butt)
+			self.setLayout(layout)
+
+		def save(self, *x):
+			path = self.inputField.text()
+			if not Path(path).exists():
+				QtGui.QMessageBox.critical(menu.parent(), 'Error',
+				                              '%s could not be found' % path,
+				                              QtGui.QMessageBox.Ok)
+			import qshot.api.shot as api_shot
+			api_shot.apply_audio(menu.selectedEntities(), path)
+			self.close()
+
+	dialog = Dialog(menu.parent())
+	pos = QtGui.QCursor.pos()
+	dialog.move(pos)
+	dialog.setModal(True)
+	dialog.show()
+
+
 # FITTE
 ##	def create_xsheet(*x):
 ##		shot = menu.first.sourcedata

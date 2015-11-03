@@ -115,14 +115,13 @@ class MovieView(QtWebKit.QWebView):
 		return info
 
 
-	def get_preview_area_size(self):
-		return 'auto'
-		size = self.config_page['config_global'].playback['quicktime']
-		if size.get('size_tiny')==True:
-			return 'tiny'
-		elif size.get('size_small')==True:
-			return 'tiny'
-		return 'auto'
+##	def get_preview_area_size(self):
+##		size = self.config_page['config_global'].playback['quicktime']
+##		if size.get('size_tiny')==True:
+##			return 'tiny'
+##		elif size.get('size_small')==True:
+##			return 'tiny'
+##		return 'auto'
 
 	def _resize_thumb_webview(self, parent_widget, size='auto'):
 		#LOG('')

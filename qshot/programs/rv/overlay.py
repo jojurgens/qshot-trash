@@ -124,9 +124,6 @@ class Huds(object):
 		if self.entity['entity_type']=='Version':
 			e = self.entity
 
-##			if self.step=='shoot': = '0.74,-0.49'
-##			elif self.projectname=='solan2': = '0.76,-0.49'
-
 			d['Layer'] = e['layer']
 			if e['status']:
 				d['Status'] = e['status']
@@ -136,14 +133,14 @@ class Huds(object):
 			d['Master'] = e['master']
 			return self.compile('hud_bottom_right', d)
 
-		elif self.projectname == 'solan2':
+		elif self.projectname in ('solan2','hakkebakke'):
 			return self.get_bottom_right_stopmotion()
 
 		tasks = self.entity.get('tasks', [])
 		if tasks == 'deferred_load':
 			tasks = []
 		tasks = dict((t['step'],t) for t in tasks)
-		
+
 		if self.step in ('layout','block','anim'):
 			d['pos'] = POSITION['maya-right'] # compensate for text in maya hud
 

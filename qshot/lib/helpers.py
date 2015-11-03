@@ -476,7 +476,7 @@ def time_pretty(delta, shortnames=False, h=True, m=True, s=True):
 	now = dt.datetime.now()
 
 	if isinstance(delta, dt.datetime):
-		ddelta = now - delta
+		delta = now - delta
 
 	str_days = ('days', 'd')[shortnames]
 	str_hours = ('hours', 'h')[shortnames]
