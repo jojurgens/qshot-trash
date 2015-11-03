@@ -287,3 +287,7 @@ def _check_records(records):
 		return records
 	else:
 		raise TypeError("'records' must be dict or list")
+
+
+def apply_audio(shots, audiopath):
+	shots

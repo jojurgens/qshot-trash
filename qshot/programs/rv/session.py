@@ -302,7 +302,7 @@ def _do_cut(cut, options, i, rvio=False):
 	return cut_text
 
 
-#@qshot.catch_errors
+@qshot.catch_errors
 def _do_hud(cut, options):
 	huds = overlay_hud.Huds(cut, options)
 	cut.update(huds.text)
