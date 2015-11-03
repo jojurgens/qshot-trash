@@ -457,6 +457,8 @@ class LoggedInUser(object):
 	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
+	if _USERNAME.lower()=='qvisteninstall':
+		_USERNAME = 'kristin'
 	_USER = None
 
 	def _get_username(cls):

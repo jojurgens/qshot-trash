@@ -260,7 +260,7 @@ class EntityPage_Gui(object):
 
 		self._hide_stuff()
 		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
-		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
+##		print 'BUILT PAGE', self.page_type, round(ttm()-tm, 3)
 
 
 	def _hide_stuff(self):

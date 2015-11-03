@@ -660,7 +660,8 @@ class EntityTabWidget(TearOffableTabWidget):
 		if not self.hasState():
 			splitterHeight = splitter.height()
 			frame.setMinimumHeight(splitterHeight-350)
-			self.setMaximumHeight(splitterHeight-350)
+			frame.setMaximumHeight(splitterHeight-350)
+			print 'SET INITIAL HEIGHT', splitterHeight-350
 
 		super(EntityTabWidget, self).showEvent(event)
 
@@ -676,30 +677,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				splitter.setSizes(sizes)
 				print 'badabing----------------------------------------------------'
 			QtCore.QTimer.singleShot(3000, doooobi)
-
-##	def showEvent(self, event):
-##		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
-##		splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-##		frame = pageLayout._splitter_center__bottom_frame
-##		if not self.hasState():
-##			splitterHeight = splitter.height()
-##			frame.setMinimumHeight(250)
-##			self.setMaximumHeight(250)
-##
-##		super(EntityTabWidget, self).showEvent(event)
-##
-##		if not self.hasState():
-##			def doooobi():
-##				print 'SubTabs SPLITTER BOOM---------------------------------------'
-##				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-##				#QtGui.QApplication.processEvents()
-##				sizes = splitter.sizes()
-##				print 'sizes',sizes, '-', splitterHeight-350
-##				frame.setMinimumHeight(16777215)
-##				frame.setMaximumHeight(16777215)
-##				splitter.setSizes(sizes)
-##				print 'badabing----------------------------------------------------'
-##			QtCore.QTimer.singleShot(3000, doooobi)
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):

@@ -230,7 +230,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
-		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
+##		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
 
 	def _debug_info(self):
 		self
@@ -508,8 +508,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 		else:
 			self._NAME = 'x-%s' % (self.page_type)
-		if widget_name:
-			print 'widget_name passed',widget_name
+		#if widget_name:
+		#	print 'widget_name passed',widget_name
 
 		if self._NAME in self._PAGES_BY_NAMES:
 			print 'widget name %s already registered'

@@ -123,7 +123,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.DICT = self.__dict__
 		tm = time.time()
-
+		
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
 
