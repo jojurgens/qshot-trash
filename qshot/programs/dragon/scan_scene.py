@@ -214,11 +214,11 @@ def _resolve_things(takedata, vrb, st):
 		assert isinstance(shot, m.Shot)
 	except:
 		project = api.resolve('Project',
-			                  takedata['projectname'])
+	                      takedata['projectname'])
 		shot = api.resolve('Shot',
-			               takedata['shotname'],
-			               project,
-			               joinedload=['sequence', 'tasks'])
+	                       takedata['shotname'],
+	                       project,
+	                       joinedload=['sequence', 'tasks'])
 
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)

@@ -173,10 +173,33 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	# moved in 3.0
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
+		errors = []
 		for t in self.selected:
-			scan.scan_takedir(t.sourcedata,
-						      refresh_thumbnail=False)
-			self.signal__reload_data.emit()
+			try:
+				scan.scan_takedir(t.sourcedata,
+					              refresh_thumbnail=False)
+				self.signal__reload_data.emit()
+			except Exception as err:
+				errors.append((t.sourcedata['code'], unicode(err)))
+			except BaseException as err:
+				errors.append((t.sourcedata['code'], unicode(err)))
+
+		if errors:
+			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
+			                          for x in errors])
+			QtGui.QMessageBox.critical(self.parent(),
+			                              'Scan Takes Error',
+			                              'Errors occurred:<br><br>'+error_text,
+							  QtGui.QMessageBox.Ok)
+
+
+		if len(self.selected)>len(errors):
+			message = 'Refreshed %i takes' % (len(self.selected)-len(errors))
+			QtGui.QMessageBox.information(self.parent(),'Scan Takes', message,
+			                              QtGui.QMessageBox.Ok)
+
+		if errors:
+			raise type(err), err, sys.exc_info()[2]
 
 
 	def refresh_thumbnails(self, *x):
