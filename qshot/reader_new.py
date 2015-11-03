@@ -209,7 +209,7 @@ def __speedtest_debug_version_query(fancyfind_args):
 	                   column_names = column_names,
 	                   **fancyfind_args)
 	tm_columns = time.time()
-	versions = fancyquery2.execute(query_name='add_master_version_to_shot')
+	versions = fancyquery2.execute(query_name = 'add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
 
 
@@ -223,12 +223,12 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 	tm_all1 = time.time()
 	fancyquery = find('Version',  **fancyfind_args)
-	fancyquery.execute(query_name='add_master_version_to_shot')
+	fancyquery.execute(query_name = 'add_master_version_to_shot')
 	tm_all1 = time.time()-tm_all1
 
 	tm_all2 = time.time()
 	fancyquery = find('Version',  **fancyfind_args)
-	fancyquery.execute(query_name='add_master_version_to_shot')
+	fancyquery.execute(query_name = 'add_master_version_to_shot')
 	tm_all2 = time.time()-tm_all2
 
 	versions = fancyquery.data
@@ -239,7 +239,11 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 
 def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
-                       layer = '', status='',  step='', conditions=None, uid=None):
+                       layer = '', status='',  step='', conditions=None,
+                       query_name='', uid=None):
+	if uid:
+		raise Exception('uid')
+
 	import qshot.api.version as api_version
 	import qshot.api.find as api_find
 	import qshot.entities.version.summary as summary
@@ -251,6 +255,7 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 	                         conditions = conditions,
 	                         project = project,
 	                         linked = linked,
+	                         query_name = 'READ_find_versions',
 	                         text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
@@ -352,7 +357,7 @@ if __name__=='__main__':
 	                            'operator': 'all'}]})
 
 
-def find_tasks(filters, limit=None):
+def find_tasks(filters, limit=None, query_name=''):
 	"""Used by task page"""
 	import qshot.sql.base as base
 	import qshot.api.project as api_project
@@ -363,6 +368,7 @@ def find_tasks(filters, limit=None):
 
 	result = find('Task',
 	              caller='Main Grid.load',
+	              query_name=query_name,
 	              **filters)
 
 	if CONFIG.TASK_LIMIT_BANG:

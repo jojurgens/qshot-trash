@@ -59,7 +59,9 @@ _projects = db.execute(
        AND  Task.project_id=Project.id
        AND (Project.status='active' OR Project.code='%s')
     GROUP BY Project.id
-    ORDER BY Project.name"""% INCLUDE_BUNNY)
+    ORDER BY Project.name"""% INCLUDE_BUNNY,
+    query_name = 'note_sidebar._projects'
+)
 
 PROJECTS = []
 

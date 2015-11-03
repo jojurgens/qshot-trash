@@ -12,7 +12,7 @@ import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
 _CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
 
-def find(filters, extract=True, return_query=False, count_links=True, caller=''):
+def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
 	_CRITICAL(unicode(filters))
 	initial_args = locals().copy()
 
@@ -86,7 +86,8 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		raise Exception('return_query')
 		return query
 
-	queryset = api_query.QuerySet('Project', expressions=expressions)
+	queryset = api_query.QuerySet('Project', expressions=expressions,
+	                              query_name=query_name)
 
 	#projects = query.all()
 	projects = api_find._return_entitylist('Project', queryset,

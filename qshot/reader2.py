@@ -52,6 +52,7 @@ if 1:
 	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
+	                 query_name = '',
 	                 reader_call_balooba  =  '',
 	                 loadObject=None):
 		global COUNT_CALLS
@@ -96,13 +97,15 @@ if 1:
 			result = read3.find_shots(project = projectname,
 			                          step = step,
 			                          caller = caller,
-			                          query_name = 'GET_FUCKSHIT Shot %s/%s' % (projectname, step),
+			                          query_name = query_name,
 			                          #LOAD_ID = LOAD_ID,
 			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api_find.fancyfind('Sequence', filters,
-			                            projectname=projectname)
+			                            projectname=projectname,
+			                            query_name=query_name)
+##						               query_name = 'GET_FUCKSHIT Sequence')
 			result.execute(True, caller)
 
 		# TAKE
@@ -111,32 +114,36 @@ if 1:
 
 		# VERSION
 		elif entity_type=='Version':
-			result = read3.READ_find_versions(project=projectname, **filters)
+			result = read3.READ_find_versions(project=projectname,
+			                                  query_name=query_name, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
 			import qshot.entities.project.find as project_find
-			result = project_find.find(filters)
+			result = project_find.find(filters, query_name=query_name)
 
 		# TASK
 		elif entity_type=='Task':
-			result = find_tasks_new(filters, limit)
+			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
-			result = api_gallery.find(**filters)
+			result = api_gallery.find(query_name=query_name,
+			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
 		# MOVIE
 		elif entity_type=='Movie':
-			result = api_find.find('Movie', filters)
+			result = api_find.find('Movie', filters,
+			                       query_name=query_name)
 
 		# OTHERS
 		else:
 			if isinstance(filters, int):
 				raise TypeError('filters is int')
 			queryset = api_query.QuerySet(entity_type,
-		                                  project = projectname,
+			                              query_name=query_name,
+			                              project = projectname,
 		                                  **filters)
 
 			records = queryset.query.all()
@@ -367,10 +374,6 @@ def find_takes(fancyfilters=None, text_search=''):
 	return scratch.find_takes(fancyfilters)
 
 
-def find_tasks_new(filters, limit=None):
-	return read3.find_tasks(filters, limit=limit)
-
-
 from UserList import UserList
 class QueryResult(UserList):
 	def __init__(self, result):
@@ -452,7 +455,7 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = db.execute(query, query_name='shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
+	result = db.execute(query, query_name = 'shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
 
 	assets = {}
 	for x in result:

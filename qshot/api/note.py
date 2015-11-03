@@ -346,7 +346,8 @@ class NoteList(UserList):
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-			                         % ','.join(map(str,notedict.keys())))
+			                         % ','.join(map(str,notedict.keys())),
+		                             query_name = 'NoteList.fetch_replies')
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note
@@ -409,7 +410,8 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 		return query
 
 	connection = db.ConnectionWrapper()
-	notes = connection.execute(query, entity_type='Note')
+	notes = connection.execute(query, entity_type='Note',
+	                           query_name = 'find_notes_by_linked_entity')
 	notes = NoteList(notes)
 	notes.fetch_replies(connection)
 	connection.close()

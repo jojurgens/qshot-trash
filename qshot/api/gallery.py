@@ -31,14 +31,15 @@ LATEST_SHITBANG_VERSION = True
 
 def __qshot_3_0(): pass
 
-def find(conditions, show_latest_version=False):
+def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
 	#import qshot.api.query
 	#queryset = qshot.api.query.QuerySet('Assetfile',  conditions)
 
 	tm = time.time()
 	import qshot.api.find as api_find
 
-	find = api_find.fancyfind('Assetfile', conditions=conditions)
+	find = api_find.fancyfind('Assetfile',
+	                          conditions=conditions, query_name=query_name)
 	result = find.execute(True)
 
 	for i, e in enumerate(result):
@@ -398,7 +399,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			thumbnail_source_copy = \
-			    shame.copy_source_image_th25('Assetfile', 
+			    shame.copy_source_image_th25('Assetfile',
 			                                 record.projectname, record.id, thumbnail_source)
 			thumb['thumbnail_source'] = thumbnail_source_copy
 
@@ -406,7 +407,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = shame.copy_source_image_th25('Assetfile', 
+			source_copy = shame.copy_source_image_th25('Assetfile',
 			                                           record.projectname, record.id, f)
 			record.path = source_copy
 			#if is_local(f):
@@ -415,7 +416,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 	else:
 		# copy file to cache
 		_log(2, '_do_copy_source_image()', verbosity, start_time)
-		source_copy = shame.copy_source_image_th25('Assetfile', 
+		source_copy = shame.copy_source_image_th25('Assetfile',
 		                                    record.projectname, record.id, f)
 		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
 		if is_local(f):

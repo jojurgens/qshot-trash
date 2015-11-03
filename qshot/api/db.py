@@ -273,7 +273,7 @@ class ConnectionWrapper(object): # waste of time
 
 			querystring = querystring.replace('"Asset".','Asset.')
 			result = execute(querystring,
-			                 query_name = query_name,
+			                 query_name=query_name,
 			                 inject = kwargs,
 			                 cursor = self.cursor())
 			if self._auto_close:
@@ -371,13 +371,13 @@ class ConnectionWrapper(object): # waste of time
 
 def connect(dictcursor=True):
 	kwargs = {
-	    'host': db.mysql_hostname,
-	    'port': db.mysql_port,
-	    'user': db.mysql_user,
-	    'passwd': db.mysql_password,
+	    'host':        db.mysql_hostname,
+	    'port':        db.mysql_port,
+	    'user':        db.mysql_user,
+	    'passwd':      db.mysql_password,
 	    'use_unicode': True,
-	    'charset': 'utf8',
-	    'db': 'qshot3'}
+	    'charset':    'utf8',
+	    'db':         'qshot3'}
 	if DICT_CURSOR:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 
@@ -486,11 +486,13 @@ def execute(statement,
 		return list(result)
 
 	elif operation == 'insert':
-		loggers.TIMING_QUERY2.append((time.time()-tm, 'INSERT: '+query_name))
+		timing['time_total'] = time.time() - timing['time_total']
+		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 		return cursor.lastrowid
 
 	else:
-		loggers.TIMING_QUERY2.append((time.time()-tm, 'WHATEVER: '+query_name))
+		timing['time_total'] = time.time() - timing['time_total']
+		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 		return cursor.rowcount
 
 

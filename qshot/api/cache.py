@@ -130,7 +130,7 @@ class TagCache(object):
 		_tags_query = db.execute(("SELECT tagstr FROM %s "
 		                          "WHERE %s retired=0 "
 		                          "GROUP BY tagstr") % (entity_type, projectId),
-		                         query_name='TagCache.get_tags')
+		                         query_name = 'TagCache.get_tags')
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:

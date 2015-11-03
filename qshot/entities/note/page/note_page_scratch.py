@@ -170,7 +170,8 @@ WHERE `Note`.retired = 0
 GROUP BY Note.id"""
 
 def _do_query(widget, query, scoped_session):
-	result = db.execute(query)
+	result = db.execute(query,
+	                    query_name = 'note_page_scratch.load')
 ##	print '-'*80
 ##	print query
 ##	print 'filters:', filters
@@ -182,7 +183,7 @@ def _do_query(widget, query, scoped_session):
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 	if widget:
-		widget.GRID._afterLoad(result, caller='NooNONONONON.load')
+		widget.GRID._afterLoad(result, caller='note_page_scratch.load')
 	return result
 
 

@@ -109,7 +109,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			query = ('SELECT tagstr, id FROM Asset '
 					 'WHERE projectname="%s" AND retired = 0 '
 					 'GROUP BY `tagstr`') % projectname
-		tagstrs = db.execute(query)
+		tagstrs = db.execute(query, query_name = 'requests._asset_sidebar__get_stuff')
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:
@@ -141,5 +141,5 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
 				 'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = db.execute(query)
+	shit = db.execute(query, query_name = '_asset_sidebar__get_stuff')
 	return shit

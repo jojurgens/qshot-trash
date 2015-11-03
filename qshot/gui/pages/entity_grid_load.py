@@ -76,7 +76,10 @@ class GridLoader(object):
 
 		else:
 			tm = time.time()
-			entity_list = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
+			entity_list = self.GET_FUCKSHIT(filters,
+			                                limit = limit,
+			                                loadObject = loadObject,
+			                                query_name = 'GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
 			if entity_list2 == 'FUCK OFF': # take hack
 				print Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
@@ -125,8 +128,10 @@ class GridLoader(object):
 		except:
 			reader_call_balooba = 'loadprog %s ' % entity_type
 		entity_list = self.GET_FUCKSHIT(filters,
-		                                caller=caller,
-		                                reader_call_balooba=reader_call_balooba)
+		                                caller = caller,
+				                        query_name = ('GridLoader._loadProgressively %s'\
+		                                              % self.pageType),
+		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
 
 		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
@@ -320,7 +325,7 @@ class GridLoader(object):
 			self.__info(message)
 
 
-	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
+	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
 	                 caller='', reader_call_balooba='', loadObject=None):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
@@ -340,10 +345,10 @@ class GridLoader(object):
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
 		                                  self.projectname,
 		                                  filters,
+		                                  query_name=query_name,
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
-		                                  #LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
-		                                  caller=caller,
+		                                  caller = caller,
 		                                  reader_call_balooba=reader_call_balooba,
 		                                  loadObject=None)
 

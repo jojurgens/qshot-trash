@@ -55,7 +55,7 @@ class SideBar(shot_sidebar.SideBar):
 			query = ("SELECT layer FROM Version WHERE project_id='%i' "
 				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
 				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
-			all_layers = db.execute(query)
+			all_layers = db.execute(query, query_name='version._sidebar>get layers')
 
 			layers = []
 			for lay in all_layers:
