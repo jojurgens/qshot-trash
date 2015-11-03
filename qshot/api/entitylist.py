@@ -296,13 +296,22 @@ class VersionEntity(Entity):
 
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
-		self.PATH = vmodel.pathXX(self.__dict__)
+		self.path_proxy = self.path() # backw compatibility
+		self.path_fullres = self.path(True) # backw compatibility
 
 
 	def path(self, fullres=False, splitroot=False):
 		import qshot.api.version as api_version
+		#self.PATH = vmodel.pathXX(self.__dict__)
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 
+##	@property
+##	def path_proxy(self):
+##		return self.path()
+##
+##	@property
+##	def path_fullres(self):
+##		return self.path(fullres=True)
 
 	def edit_info(self, separator=''):
 		from qshot.lib.edl import f2t
@@ -347,6 +356,24 @@ class VersionEntity(Entity):
 		if separator:
 			text += '\n'+separator*50
 		return text
+
+	@classmethod
+	def find(cls, *args):
+		if len(args) not in (1,2):
+			raise qshot.ArgumentError('id or code, projectname')
+		if len(args) == 1 and isinstance(args[0], basestring):
+			raise qshot.ArgumentError('id or code, projectname')
+		return _api_find.find_one(cls.entity_type, *args)
+
+##	def play(self):
+##		import qshot.programs.rv.rv as qrv
+##		rv = qrv.play_entity(self)
+##		rv.play()
+
+
+if __name__=='__main__':
+	version = VersionEntity.find(39384)
+	version.path()
 
 
 class VersionList(EntityList):
