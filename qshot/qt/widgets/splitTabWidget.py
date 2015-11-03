@@ -22,6 +22,7 @@ class SplitTabWidget(QtGui.QSplitter):
     which are QTabWidgets.  Any tab may be moved around with the hierarchy
     automatically extended and reduced as required.
     """
+    _statefulWidget = True
 
     # Signals for WorkbenchWindowLayout to handle
     new_window_request = Signal(QtCore.QPoint, QtGui.QWidget)

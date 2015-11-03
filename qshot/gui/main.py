@@ -168,8 +168,10 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		self.wrapper = Wrapper(self)
-		#self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
-
+##		self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
+##		from PyQt5 import QtWinExtras
+##		QtWinExtras.QtWin.extendFrameIntoClientArea(self, 0,0,0,0)
+##		QtWinExtras.QtWin.enableBlurBehindWindow(self)
 
 	def setupUi(self, parent):
 		self.__debug('')

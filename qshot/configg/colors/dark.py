@@ -279,13 +279,14 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
-		# css.DARK_TABS
 		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
 		                                           css.DARK_TABS +\
 		                                           css.DARK_SCROLLBAR+\
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER)
+		if not qshot.QT_VERSION == 'PyQt5':
+			stylesheet += css.DARK_COMBO
 
 		c_base = look.colors.base
 		base            = css_color(c_base)
