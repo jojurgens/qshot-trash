@@ -228,7 +228,6 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.gui.f_content.blockSignals(False)
 
 
-
 def NOTEEDIT_load_images(note, self):
 	LOG('')
 	for box in self.picture_boxes:
@@ -243,7 +242,8 @@ def NOTEEDIT_load_images(note, self):
 				pass
 		for i, attached in enumerate(note['attachment']):
 			if i == len(self.picture_boxes):
-				self._add_picturebox()
+				# we've run out of boxes; add another one
+				self._add_picturebox(i)
 			button = self.picture_boxes[i]
 			#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 			pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
@@ -605,7 +605,8 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	current_node_id = self._note_values['id']
 	reply_text = self.gui.add_reply_textedit.toPlainText()
 	if not reply_text:
-		raise Exception('fisk i farta')
+		#raise Exception('fisk i farta')
+		return
 
 	reply_id = DATA_save_reply(self._note_values['id'], reply_text)
 	self.signal_request_reload.emit(current_node_id)
