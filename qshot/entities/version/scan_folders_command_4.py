@@ -52,10 +52,7 @@ def go_baby(projects, steps=None, shotnames=None,
 		for project in projects:
 			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')
 			import qshot.config as CONFIG
-##			if CONFIG.THUMBNAILS_REFACTOR_2_5:
 			import qshot.gui.thumbnail.thumbnail3 as filmstrip
-##			else:
-##				import qshot.gui.thumbnail.filmstrip as filmstrip
 			if found_versions:
 				filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
 				                              versions=found_versions)

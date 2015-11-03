@@ -1855,7 +1855,7 @@ console.toolbox = [{'autosave': False,
                     'pseudo_tty': False,
                     'raise_panel': True,
                     'title': None}]
-proj.directory-list = [{'dirloc': loc('file:s:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke'),
+proj.directory-list = [{'dirloc': loc('file:S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke'),
                         'excludes': [u'ToolSets',
                                      u'gizmos'],
                         'filter': '*',

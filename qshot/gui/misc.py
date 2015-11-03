@@ -576,18 +576,20 @@ class ConfigMenu(QtGui.QMenu):
 			self.JUNIOR_HACK = False
 
 		page = window.currentPage()
-		#try:
-		det = page.detailsTab()
-		det2 = page.tab_details
-		det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
-		det2.gui.widget_2.setContentsMargins(0,0,0,0)
-		det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
-		det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
+		try:
+			det = page.detailsTab()
+			det2 = page.tab_details
+			det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
+			det2.gui.widget_2.setContentsMargins(0,0,0,0)
+			det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
+			det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
+		except:
+			pass
 		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
 ##		except:
 ##			pass
-		
-		
+
+
 
 
 class DebugMenu(QtGui.QMenu):
