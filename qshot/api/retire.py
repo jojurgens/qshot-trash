@@ -18,20 +18,20 @@ from qshot.lib.helpers import unicode_hack
 
 config = {
     'Asset': {
-        'children': ['Note', 'Task', 'Assetfile'],
-        'parents': ['Project']
+        'parents': ['Project'],
+        'children': ['Note', 'Task', 'Assetfile']
         },
     'Sequence': {
-        'children': ['Note', 'Task', 'Shot', 'Asset', 'Scene'],
-        'parents': ['Project']
+        'parents': ['Project'],
+        'children': ['Note', 'Task', 'Shot', 'Asset', 'Scene']
         },
     'Shot': {
-        'children': ['Note', 'Task', 'Version'],
-        'parents': ['Project', 'Sequence', 'Scene']
+        'parents': ['Project', 'Sequence', 'Scene'],
+        'children': ['Note', 'Task', 'Version']
         },
     'Take': {
+        'parents': ['Project', 'Sequence', 'Shot'],
         'children': ['Version'],
-        'parents': ['Project', 'Sequence']
         },
     'Version': {
         'parents': ['Project', 'Sequence', 'Shot', 'Take']
@@ -64,7 +64,10 @@ def _unlink_parents(rec):
 		if hasattr(rec, 'scenename'):
 			rec.scenename = None
 	if 'Shot' in parents:
-		rec.shot = None
+		if hasattr(rec, 'shot'):
+			rec.shot = None
+		elif hasattr(rec, 'shots'):
+			rec.shots = []
 		if hasattr(rec, 'shotname'):
 			rec.shotname = None
 	if 'Take' in parents:
@@ -146,7 +149,7 @@ def retire_asset(rec, commit=True):
 	for shot in rec.shots[:]:
 		print '\nSHOT: ',shot.code
 		print shot.assets
-		shot.assets.pop(shot.assets.index(rec))		
+		shot.assets.pop(shot.assets.index(rec))
 		#shot.assets = shot.assets.pop(shot.assets.index(rec))
 		print shot.assets
 
@@ -179,7 +182,7 @@ def retire_sequence(rec, commit=True):
 		                     'scenes': [x.id for x in rec.scenes],
 		                     'assets': [x.id for x in rec.assets],
 		                     'shots':  [x.id for x in rec.shots],
-		                     'environment': qshot.get_environment() 
+		                     'environment': qshot.get_environment()
 		                     })
 	retire.add_to_session()
 	prnt(rec)
@@ -243,7 +246,7 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 	shot.sequence = purgeseq
 	shot.project = purgeproject
 	shot.assets = []
-	
+
 	for x in shot.versions:
 		x.project = purgeproject
 		x.sequence = purgeseq
@@ -252,8 +255,8 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 	for x in shot.takes:
 		x.project = purgeproject
 		x.sequence = purgeseq
-	m.Shot.commit()	
-		
+	m.Shot.commit()
+
 
 ##if __name__=='__main__':
 ##	for x in [24510, 24511, 24512, 24513, 24514, 24515, 24516, 24517, 24518, 24519, 24520, 24521]:
@@ -370,8 +373,6 @@ def retire_take(rec, commit=True, totally=True):
 
 	_unlink_parents(rec)
 	_retire_children(rec)
-	rec.shots = []
-	rec.shotname = None
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
@@ -381,13 +382,15 @@ def retire_take(rec, commit=True, totally=True):
 
 	if totally:
 		return retire
+##if __name__=='__main__':
+##	retire_take(4423)
 
 def restore_take(id):
 	from qshot.sql.model import Project, Sequence, Shot, Version, Take, Retired, or_
-	retiree = Retired.query().filter(Retired.entity_type=='Take', 
-	                                 Retired.entity_id==id, 
+	retiree = Retired.query().filter(Retired.entity_type=='Take',
+	                                 Retired.entity_id==id,
 	                                 Retired.restored==False)
-	                          
+
 	retiree = retiree.one()
 	take = Take.query_include_retired().filter(Take.id==id).one()
 
@@ -532,7 +535,7 @@ def restore_shots():
 		if data.get('project_id'):
 			project = Project.find_one(Project.id==data['project_id'])
 			shot.project = project
-		if data.get('sequence_id'):		
+		if data.get('sequence_id'):
 			sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
 			shot.sequence = sequence
 
@@ -550,7 +553,7 @@ def restore_shots():
 			print shot.code, version
 		r.restored = True
 		Shot.commit()
-		Shot	
+		Shot
 
 ##if __name__=='__main__':
 ##	retireds = m.Version.query_include_retired(m.Version)\
