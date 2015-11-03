@@ -30,37 +30,30 @@ _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 _FILE = open(_version, 'r')
 _text = _FILE.read().split('\n')
 _FILE.close()
+
+__author__ = 'Jo Jurgens'
+__email__ = 'jo@qvisten.no'
 __version__	 = _text[0]
 __detailed_version__  = _text[1]
 __version_number__  = _text[2].split(':')[-1]
 __doc_version__  = _text[2].split(':')[-1]
 __release_date__  = _text[3].split(':')[-1]
-##except:
-##	__version__ = '3.0'
-##	__detailed_version__  = '3.0'
-##	__doc_version__ = '3.0'
-##	__api_version__  = 30001
-##del(_version)
-
 __packagename__ = 'Qshot'
 __previous_version__ = '3.0'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
-
 __id_previous__ = ['qshot', __previous_version__]
 
 if 'python' not in EXECUTABLE:
 	__id__ = ['qshot-'+EXECUTABLE, '3.0']
 	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
-__author__ = 'Jo Jurgens'
-__email__ = 'jo@qvisten.no'
 
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'qshot-dev' in _pth:
-	__qscripts_version__ = 'beta'
+	__qscripts_version__ = 'dev'
 
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
@@ -116,6 +109,7 @@ def catch_errors(func):
 
 ROLLBAR = False
 def attach_rollbar(swallow_stdout=True):
+	return
 	global ROLLBAR
 	ROLLBAR = True
 	try:

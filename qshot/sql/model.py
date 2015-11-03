@@ -26,7 +26,7 @@ UPDATE Task SET link_type=''  WHERE link_type IS NULL
 
 
 """
-_INCLUDE_DEPRECATED = True
+_INCLUDE_DEPRECATED = False
 import os, time
 import datetime
 # ------------------------------------------------------------------------------
