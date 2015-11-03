@@ -210,7 +210,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 
 	def _check_have_something_to_do(self, refresh, create_thumbnail, create_filmstrip):
-		if refresh:
+		if create_thumbnail in (False, True) and create_filmstrip in (False, True):
+			pass
+		elif refresh:
 			create_thumbnail = create_thumbnail
 			create_filmstrip = create_filmstrip
 		else:
@@ -220,7 +222,7 @@ class MakeThumbnailFilmstrip_25(object):
 			create_filmstrip = not is_up_to_date_25('filmstrip', self.entity)
 
 		if self.entity_type in ('Assetfile','Gallery') and not self.is_movie:
-			self.create_filmstrip = False # noooo
+			create_filmstrip = False # noooo
 
 		return create_thumbnail, create_filmstrip
 
@@ -749,8 +751,11 @@ def __REFRESH(): pass
 
 
 
-def refresh_thumbnails(entity_type, entities, fit=None, rotate=None,
-                       refresh_thumbnail=True, refresh_filmstrip=True):
+def refresh_thumbnails(entity_type, entities,
+                       fit = None,
+                       rotate = None,
+                       refresh_thumbnail = None,
+                       refresh_filmstrip = None):
 	# get entities from database
 	tm = time.time()
 	RESULT = []
@@ -863,6 +868,8 @@ def _refresh_version_thumbnails(entity_type, entities, rotate,
 				versions.append(x['version_latest'])
 			else:
 				shots_wo_versions.append(x)
+	else:
+		versions = entities
 
 	# refresh versions
 	if versions:
@@ -871,10 +878,9 @@ def _refresh_version_thumbnails(entity_type, entities, rotate,
 		for v in versions:
 			try:
 				VersionThumbStrip('Version', v,
-					              refresh = True,
 					              rotate = rotate,
-					              create_thumbnail=refresh_thumbnail,
-					              create_filmstrip=refresh_filmstrip)
+					              create_thumbnail = refresh_thumbnail,
+					              create_filmstrip = refresh_filmstrip)
 			except Exception as err:
 				errors.append((v['code'], unicode(err)))
 
