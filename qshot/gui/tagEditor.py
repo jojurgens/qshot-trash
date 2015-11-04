@@ -15,7 +15,10 @@ import qshot.gui.tagEditor_scratch as scratch
 
 class DictionaryCompleter(qg.QCompleter, scratch.DictionaryCompleter):
 	def __init__(self, data, parent, minimumWidth=None, **swallow):
-		words = data.words()
+		if isinstance(data, list):
+			words = data
+		else:
+			words = data.words()
 		super(DictionaryCompleter, self).__init__(words, parent)
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.popup().setMinimumWidth(minimumWidth or COMPLETER_DEFAULT_MINIMUMWIDTH)
@@ -49,34 +52,42 @@ class Editor(xmultitagedit.XMultiTagEdit, scratch.Editor):
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
 		self.setPalette(palette)
 
-	def setup(self, entity_type, project_id,
-	             dataClass= None, setDefaultCompleter=True, **kwargs):
-		self._defaultValue = None
-		self._entity_type = entity_type
-		self._project_id = project_id
-		self._kwargs = kwargs
-
-		if dataClass:
-			self._data = dataClass(entity_type, project_id, **kwargs)
-		else:
-			self._data = scratch.DataDildo(entity_type, project_id)
-
-		if setDefaultCompleter:
-			self.setCompleter(None)
-##		if completerClass:
-##			self._completer = completerClass(self._data, **kwargs)
+##	def setup(self, entity_type, project_id,
+##	             dataClass= None, setDefaultCompleter=True, **kwargs):
+##		self._defaultValue = None
+####		self._entity_type = entity_type
+####		self._project_id = project_id
+####		self._kwargs = kwargs
+##
+##		if dataClass:
+##			self._data = dataClass(entity_type, project_id, **kwargs)
 ##		else:
-##			self._completer = scratch.DictionaryCompleter(self._data, **kwargs)
-##		self.setCompleter(self._completer)
+##			self._data = scratch.DataDildo(entity_type, project_id)
+##
+##		if setDefaultCompleter:
+##			self.setCompleter(None)
+####		if completerClass:
+####			self._completer = completerClass(self._data, **kwargs)
+####		else:
+####			self._completer = scratch.DictionaryCompleter(self._data, **kwargs)
+####		self.setCompleter(self._completer)
+##
+####		_common_init(self, entity_type, project_id, dataClass, completerClass, **kwargs)
+##
+####		self._highlightColor = qg.QColor(181, 209, 244, 30)
+####		self._tagColor       = qg.QColor(181, 209, 244, 50)
+####		self._borderColor    = qg.QColor(150, 178, 213)
 
-##		_common_init(self, entity_type, project_id, dataClass, completerClass, **kwargs)
 
-##		self._highlightColor = qg.QColor(181, 209, 244, 30)
-##		self._tagColor       = qg.QColor(181, 209, 244, 50)
-##		self._borderColor    = qg.QColor(150, 178, 213)
+	def setCompleter(self, completer, data=None, minimumWidth=None):
+		if not completer:
+			if data:
+				completer = DictionaryCompleter(data, self, minimumWidth=minimumWidth)
+			else:
+				raise qshot.ArgumentError('Must pass either QCompleter instance or data')
+		super(Editor, self).setCompleter(completer)
 
-
-	def setCompleter(self, completer):
+	def setCompleter2(self, completer):
 		if not completer:
 			completer = DictionaryCompleter(self._data, self, **self._kwargs)
 		super(Editor, self).setCompleter(completer)

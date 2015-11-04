@@ -1172,7 +1172,8 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self, refresh=False, caller='Details._setup_completers'):
+	def _setup_completers(self, refresh=False, which=None,
+	                      caller='Details._setup_completers'):
 		if refresh:
 			# hack diddle diddle
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
@@ -1181,35 +1182,35 @@ class Form(_FormBase):
 		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
-##		self.gui.f_sm_notes.setCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY)
-##		#              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
-##		self.gui.f_sm_passes.setCompleter(self.pconfig.PASSES
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
-##		self.gui.f_sm_prop_anim.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
-		                                     'Shot',
-		                                     minimumWidth=200,
-		                                     caller=caller)
-		self.gui.f_sm_puppet.setCompleter(self.pconfig.PUPPETS,
-		                                  'Shot',
-		                                  minimumWidth=70,
-		                                  caller=caller)
-		if hasattr(self.gui, 'f_assets_set'):
-			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
-			                                  'Shot',
-			                                  minimumWidth=70,
-			                                  caller=caller)
+		class CompleterData(object):
+			def __init__(self, what, project_id, pconfig):
+				self.project_id = project_id
+				self.what = what
+				self.pconfig = pconfig
 
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
-##		self.gui.f_sm_moco.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
-##		self.gui.f_sm_rig.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
+			def words(self):
+				if self.what == 'tags':
+					from qshot.api.cache import Tags
+					return Tags.get('Shot', self.project_id, refresh=True)
+				elif self.what=='prop':
+					return self.pconfig.PROPS
+				elif self.what=='puppet':
+					return self.pconfig.PUPPETS
+				elif self.what=='set':
+					return self.pconfig.SETS
 
-		self.gui.f_tagstr.setup('Shot', self.DADDY.project['id'],
-		                        caller=caller)
+		pid = self.DADDY.project['id'],
+		if not which or 'tags' in which:
+			tagstr_data = CompleterData('tags', pid, None)
+			self.gui.f_tagstr.setCompleter(None, tagstr_data)
 
+		if not which or 'prop' in which:
+			self.gui.f_sm_prop_anim.setCompleter(None,
+			                            CompleterData('prop', pid, self.pconfig))
+
+		if not which or 'puppet' in which:
+			self.gui.f_sm_puppet.setCompleter(None,
+			                            CompleterData('prop', pid, self.pconfig))
 
 
 	def _on_widget_lost_focus(self, widget, value):
