@@ -1,3 +1,5 @@
+from __future__ import division
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
@@ -19,56 +21,117 @@ import qshot.api.all as api
 print 'Import api:', round(time.time()-tm, 3)
 from qshot.api._base import resolve_user
 from qshot.api.find import find as FIND
+import qshot.api.db as db
 
 IGNORE_STEPS = ['edit'] # set to [] if not ignoring anything
+
+# ------------------------------------------------------------------------------
+# Scheduling settings for Odd
 TOTAL_HOURS = {
-    'anim': 1000
+    'anim': 900
 }
+TOTAL_FRAMES = 14576
+# ------------------------------------------------------------------------------
+
+
 STEPS = dict((st.code,st) for st in cnftsk.get_steps3('Shot', 'odd'))
 
 
 # ANIM CALCULATION:
 
 def calculate_anim_average(step, shots):
-	total_hours = 1000
-	total_frames = 14000
-	
+	hour_per_frame = TOTAL_HOURS[step] / TOTAL_FRAMES
 	# get total hours worked on tasks of given step that have status final
 	not_started = {}
 	in_progress = {}
 	finished = {}
+	omitted = {}
 	for shot in shots:
 		task = shot.get_task_by_step(step)
 		if not task:
 			print 'NO TASK ON', shot
 		elif not task.status or task.status in cnftsk.STATUS_WAITING:
-			not_started[shot.code] = [shot.cut_duration,task.worked]
+			not_started[shot.code] = [shot.cut_duration, task.worked]
 		elif task.status in cnftsk.STATUS_WORKING:
-			in_progress[shot.code] = [shot.cut_duration,task.worked]
-		elif task.status in cnftsk.STATUS_FINAL:
-			finished[shot.code] = [shot.cut_duration,task.worked]
+			in_progress[shot.code] = [shot.cut_duration, task.worked]
+		elif task.status == 'fin':
+			finished[shot.code] = [shot.cut_duration, task.worked]
+		elif task.status == 'omt':
+			omitted[shot.code] = [shot.cut_duration, task.worked]
 		else:
 			raise Exception('Unknown status: %s'%task.status)
-	shots
+
+	not_started = {'data': not_started, 'tasks': len(not_started), 'frames': sum([x[0] for x in not_started.values()])}
+	in_progress = {'data': in_progress, 'tasks': len(in_progress), 'frames': sum([x[0] for x in in_progress.values()])}
+	omitted     = {'data': omitted,     'tasks': len(omitted),    'frames': sum([x[0] for x in omitted.values()])}
+	finished    = {'data': finished,    'tasks': len(finished),    'frames': sum([x[0] for x in finished.values()])}
+
+	total = {
+	    'total_frames':  TOTAL_FRAMES,
+	    'task_frames':   sum([not_started['frames'], in_progress['frames'], finished['frames']]),
+	    'frames_omitted': omitted['frames']
+	}
+	total['match'] = total['total_frames'] == (total['task_frames'] + total['frames_omitted'])
+	total['hours_per_frame'] = TOTAL_HOURS[step] / total['task_frames']
+
+	print """
+total frames:   {total_frames}
+task frames:    {task_frames}
+omitted:        {frames_omitted}
+hours per frame:{hours_per_frame}\n""".format(**total)
+
+
+	not_started['hours'] = not_started['frames'] * total['hours_per_frame']
+	in_progress['hours'] = in_progress['frames'] * total['hours_per_frame']
+	finished['hours']    = finished['frames']    * total['hours_per_frame']
+	omitted['hours']     = omitted['frames']     * total['hours_per_frame']
+
+	print 'Not Started: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**not_started)
+	print 'In Progress: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**in_progress)
+	print 'Finished:    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**finished)
+
+	return total
 		#isinstance(task, api.Task)
 ##		if task:
 ##			finished[shot.code] = [shot.cut_duration, task.wo
 ##			                       total_hours_worked_on_finished_tasks = \
 ##	    sum([shot.task(step) for shot in shots
-##	         if shot.task(step) 
+##	         if shot.task(step)
 ##	         and shot.task(step).status=='fin'])
 ##
-##	# get 
+##	# get
 ##	total_frames_finished = \
-##	    sum([shot.cut_duration for shot in shots 
-##	         if (shot.task(step) 
+##	    sum([shot.cut_duration for shot in shots
+##	         if (shot.task(step)
 ##	             and shot.task(step).status=='fin')])
 ##
 ##	remaining_hours = total_hours - total_hours_worked_on_finished_tasks
-##	remaining_frames = total_frames - total_frames_finished	
+##	remaining_frames = total_frames - total_frames_finished
 ##	frame_average = remaining_hours / remaining_frames
 ##
 ##	return frame_average
+
+
+def set_bid_days(projectname):
+	shots = FIND('Shot', project=projectname)
+	tasks = shots.fetch_tasks()
+	average = calculate_anim_average('anim', shots)
+
+	updates = []
+	for shot in shots:
+		for task in shot.tasks:
+			if task.step == 'anim':
+				bid_days = round((shot.cut_duration * average['hours_per_frame']) / 7.5, 1)
+				if bid_days != task.bid_days:
+					print task.code, shot.cut_duration,'fr', bid_days, 'days'
+					updates.append({
+						'entity_type': 'Task',
+						'id': task.id,
+						'__code': task.code,
+						'bid_days': bid_days})
+	db.batch_update('Task', updates)
+
+
 
 
 def qshot_2_ms(projectname):
@@ -78,7 +141,7 @@ def qshot_2_ms(projectname):
 	tasks = shots.fetch_tasks()
 
 	# caculate work hours per frame available to unfinished tasks
-	avg_per_frame = calculate_anim_average('anim', shots)
+	average = calculate_anim_average('anim', shots)
 
 	# seq_step_users_shots
 	# Put everything in dict keyed by ('seq', 'step', 'username') -
@@ -287,5 +350,4 @@ def ___bid_days_light_comp():
 
 
 if __name__=='__main__':
-	qshot_2_ms('odd')
-	raw_input('Done')
+	set_bid_days('odd')
