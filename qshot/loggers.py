@@ -1,18 +1,22 @@
-"""Set up logging for Qshot. By default, evey log statement is sent over
-TCP/IP, to be displayed in the LogWindow gui."""
+"""
+Set up logging for Qshot. By default, evey log statement is sent over
+TCP/IP, to be displayed in the LogWindow gui.
+
+By default, LOGGING is set to False, in which case we just use an empty lambda
+in place of log.debug, log.warn, etc. This saves us several function calls on
+each call to the logging system.
+"""
 
 import time, sys, os
-import qshot.config as CONFIG
-
-# Enable/disable logging throught the building, regardless of log level. If
-# False, all logging calls are swallowed. This reduces the number of function
-# calls, since every logging call entails X number of function calls.
-
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
-LOGGING = 'qshot-dev' in __file__
+if 'maya' in sys.executable.lower():
+	import pymel.all as p
+	if p.optionVar.get('qscripts_logging'):
+		LOGGING = True
+else:
+	LOGGING = False #'qshot-dev' in __file__
 
-# if LOGGING is False, we normally just use a placeholder lambda for the
-# different loggers. This saves us a function call or two for each log call.
+# The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
 # can start actual logging while a process is running
 ALWAYS_CREATE_LOGGERS = False
@@ -113,8 +117,8 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 
 	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 	message = '    '+page_type+' load:  %s - %s' % (timed1, text)
-	if CONFIG.debug['print_query_timing']:
-		print message
+##	if CONFIG.debug['print_query_timing']:
+##		print message
 	TIMING_LOAD.append(message)
 
 	if time_build:
@@ -127,6 +131,7 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 DEFAULT = False
 THREADS = True
 
+# Disable various Qshot logging
 annoying_logging = {
     'Sidebar': True,
     'Sidebar-LogALot': True,
@@ -233,10 +238,6 @@ class FakeLogger(object):
 	def warn(self, x): pass
 _fake_logger = FakeLogger()
 
-##_LOGGER_COUNT = 0
-##	global _LOGGER_COUNT
-##	_LOGGER_COUNT += 1
-##	print 'register_logger',_LOGGER_COUNT,name
 def register_logger(name):
 	import logging
 	if LOGGING or ALWAYS_CREATE_LOGGERS:
@@ -325,7 +326,7 @@ def get_logname(path):
 	return 'qshot.'+path.replace('/','.')
 
 
-def _make_sidebar_loggers(name):
+def _make_sidebar_loggers(name): # qshot only
 	NAG     = annoying_logging['Sidebar']
 	LOGALOT = annoying_logging['Sidebar-LogALot']
 	logger = register_logger(name)
