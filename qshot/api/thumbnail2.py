@@ -9,8 +9,6 @@ import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.api.thumbnail as api_thumbnail
 
-FILMSTRIP_REFACTOR = False
-
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True):
@@ -76,16 +74,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			                     source = source,
 			                     fit = fit,
 			                     save_to_database = True)
-
-			if FILMSTRIP_REFACTOR:
-				filmstrip.Version__create_thumbnail_and_filmstrip(ent,
-				                                                  refresh = True,
-				                                                  rotate = rotate,
-				                                                  create_thumbnail = refresh_thumbnail,
-				                                                  create_filmstrip = refresh_filmstrip,
-				                                                  entity_type = 'Assetfile')
-			#from qshot.sql.model import Assetfile
-			#record = Assetfile.find(Assetfile.id==ent['id'])
 
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
