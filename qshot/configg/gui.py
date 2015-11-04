@@ -148,8 +148,8 @@ QPushButton::disabled {
 
 
 
-def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):	
-	
+def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):
+
 	BUTTSTYLE = ("""
 	QPushButton {{
 		padding-top: {padding}px;

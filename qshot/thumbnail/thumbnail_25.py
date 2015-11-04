@@ -73,7 +73,7 @@ class MakeThumbnailFilmstrip_25(object):
 		self.rotate = rotate
 		#if refresh:
 		#	raise NotImplementedError('refresh')
-		if not create_thumbnail and not create_filmstrip:
+		if (create_thumbnail, create_filmstrip, refresh) == (False, False, False):
 			raise qshot.ArgumentError('create_thumbnail and create_filmstrip are both False')
 
 		# get database record (if passed entity isn't one already)

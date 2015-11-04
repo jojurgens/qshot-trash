@@ -119,12 +119,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.DICT = self.__dict__
 		tm = time.time()
-		
+
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
-
-		if kwargs:
-			print 'QshotWindow kwargs:', kwargs
 
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
 
@@ -166,7 +163,7 @@ class QshotWindow(qtwindow.MainWindow):
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
 
 		# show tooltips when hovering, even if window doesnt have focus
-		self.setAttribute(Qt.WA_AlwaysShowToolTips) 
+		self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
