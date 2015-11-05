@@ -295,12 +295,12 @@ class FlatHoverButt2(PushButton):
 		self.setFocusPolicy(Qt.NoFocus)
 
 	def enterEvent(self, e):
-		super(FlatHoverButt, self).enterEvent(e)
+		super(FlatHoverButt2, self).enterEvent(e)
 		#self.setFlat(False)
 		self.setStyleSheet('background-color: rgb(70,70,70); color: silver;')
 
 	def leaveEvent(self, e):
-		super(FlatHoverButt, self).leaveEvent(e)
+		super(FlatHoverButt2, self).leaveEvent(e)
 		self.setStyleSheet('')
 		#self.setFlat(False)
 
