@@ -153,6 +153,10 @@ if 1:#not QtGui.qt5:
 			super(StatefulScrollArea, self).__init__(parent)
 			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
 
+			import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+			self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
+			self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
+
 		def showEvent(self, event):
 			self.__debug('SHOWEVENT '+str(self))
 			#self.applySettings()

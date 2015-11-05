@@ -771,6 +771,10 @@ class AccordionWidget( QScrollArea ):
 
 		self.setWidget( widget )
 
+		import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+		self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
+		self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
+
 	def addItem( self, code, title, widget, collapsed = False ):
 		self.setUpdatesEnabled(False)
 		item 	= self._itemClass( self, code, title, widget )
