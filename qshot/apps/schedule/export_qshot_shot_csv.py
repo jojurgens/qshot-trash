@@ -39,7 +39,24 @@ STEPS = dict((st.code,st) for st in cnftsk.get_steps3('Shot', 'odd'))
 
 # ANIM CALCULATION:
 
-def calculate_anim_average(step, shots):
+def calculate_task_average(step, shots, print_=False):
+	"""Calculates amount of work - in hours - that can be spent on each task of step.
+	Returns dict containing:
+
+	* **frames_omitted** Frames belonging to tasks with status *omit*.
+	                     These are not counted when calculating the frame average.
+	* **hours_per_frame** Time that can be spent on each frame.
+	* **task_frames** Number of frames belonging to tasks with dany status but *omit*.
+	* **total_frames** Total Number of frames in movie
+
+	For example: ::
+
+	  {'frames_omitted': 107L,
+	  'hours_per_frame': 0.062201948994401825,
+	  'match': True,
+	  'task_frames': 14469L,
+	  'total_frames': 14576}
+	"""
 	hour_per_frame = TOTAL_HOURS[step] / TOTAL_FRAMES
 	# get total hours worked on tasks of given step that have status final
 	not_started = {}
@@ -89,6 +106,7 @@ hours per frame:{hours_per_frame}\n""".format(**total)
 	print 'Not Started: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**not_started)
 	print 'In Progress: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**in_progress)
 	print 'Finished:    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**finished)
+	print 'Omitted :    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**omitted)
 
 	return total
 		#isinstance(task, api.Task)
@@ -112,11 +130,17 @@ hours per frame:{hours_per_frame}\n""".format(**total)
 ##	return frame_average
 
 
-def set_bid_days(projectname):
+def set_bid_days(projectname, steps=None):
+	steps = steps or ['anim']
 	shots = FIND('Shot', project=projectname)
+##	             columns=['code','id','seqname','projectname','project_id','cut_duration'])
 	tasks = shots.fetch_tasks()
-	average = calculate_anim_average('anim', shots)
 
+	# caculate available work hours per frame available to unfinished tasks
+	average = calculate_task_average('anim', shots)
+
+	# UPDATE PER SHOT
+	"""
 	updates = []
 	for shot in shots:
 		for task in shot.tasks:
@@ -130,36 +154,55 @@ def set_bid_days(projectname):
 						'__code': task.code,
 						'bid_days': bid_days})
 	db.batch_update('Task', updates)
+	"""
 
-
-
-
-def qshot_2_ms(projectname):
+	# UPDATE PER SEQ/USER
 	users = FIND('User')
-	shots = FIND('Shot', project=projectname)
 	seqs  = shots.fetch_sequences()
-	tasks = shots.fetch_tasks()
 
-	# caculate work hours per frame available to unfinished tasks
-	average = calculate_anim_average('anim', shots)
+	def order_seq_step_users_shots(shots):
+		"""
+		Put everything in dict keyed by ('seq', 'step', 'username')
+		::
 
-	# seq_step_users_shots
-	# Put everything in dict keyed by ('seq', 'step', 'username') -
-	#    {(u'q002.0', u'anim'): {u'Morten': [Shot(code='q002.0_s001.0', id=25732),
-	#                                        Shot(code='q002.0_s002.0', id=25734),...]}}
-	seq_step_users_shots = {}
-	all_shotnums = {}
-	for s in shots:
-		all_shotnums.setdefault(s.seqname, [])
-		all_shotnums[s.seqname].append(shotnum(s.code))
-		for t in s.tasks:
-			key =  (s.seqname, t.step)
-			seq_step_users_shots.setdefault(key, {})
-			seq_step_users_shots[key].setdefault(t.usernames, [])
-			seq_step_users_shots[key][t.usernames].append(s)
-	seq_step_users_shots = sorted(seq_step_users_shots.keys())
+		   {(u'q002.0', u'anim'): {u'Morten': [Shot(code='q002.0_s001.0', id=25732),
+		                                       Shot(code='q002.0_s002.0', id=25734),...]}}
+		"""
+		seq_step_users_shots = {}
+		all_shotnums = {}
+		for s in shots:
+			all_shotnums.setdefault(s.seqname, [])
+			all_shotnums[s.seqname].append(shotnum(s.code))
+			for t in s.tasks:
+				if not steps or t.step in steps:
+					key =  (s.seqname, t.step)                                  # ('q001.0', 'anim')
+					seq_step_users_shots.setdefault(key, {})                    # {('q001.0', 'anim'): {}}
+					seq_step_users_shots[key].setdefault(t.usernames, [])       # {('q001.0', 'anim'): {'Yaprak': []}}
+					seq_step_users_shots[key][t.usernames].append((s,t))        # {(u'q001.0', u'anim'): {u'Yaprak': [(<ShotEntity q001.0_s001.0 (odd/25773)>,
+																				#								       <TaskEntity q001.0_s001.0_anim (odd/53964)>)]}}
+		#seq_step_users_shots = sorted(seq_step_users_shots.keys())
+		return all_shotnums, seq_step_users_shots
+	all_shotnums, seq_step_users_shots = order_seq_step_users_shots(shots)
 
-	bid_days_anim(shots)
+	# set bid days on shots
+	FUCKFISH = []
+	check_total_hours = 0
+	check_total_frames= 0
+	for (seq, step) in sorted(seq_step_users_shots.keys()):
+		users_shots = seq_step_users_shots[(seq, step)]
+		for username, shots_tasks in users_shots.items():
+			total_frames = sum([s.cut_duration for s,t in shots_tasks])
+			hours = average['hours_per_frame'] * total_frames
+			check_total_hours += hours
+			check_total_frames += total_frames
+			days = hours / 7.5
+			for shot, task in shots_tasks:
+				FUCKFISH.append('seq: {shot.seqname} - {total_frames} frames - {days:.1f} days'.format(**locals()))
+	print '\n'.join(sorted(set(FUCKFISH)))
+	print 'total frames', check_total_frames
+	print 'total hours', check_total_hours
+	all_shotnums
+
 ##	 fill gaps
 ##	seq_step = {}
 ##	for (seqname, step, usernames), shots in seq_step_users_shots.items():
@@ -170,7 +213,7 @@ def qshot_2_ms(projectname):
 	seq_steps_sorted = {}
 	for key in sorted(seq_step_users_shots.keys()):
 		lines = []
-		(seqname, step) = key
+		(seqname, step) = key                                                   # (u'q001.0', u'anim')
 		if step not in STEPS:
 			print 'Unknown step:',step
 			continue
@@ -179,19 +222,30 @@ def qshot_2_ms(projectname):
 			continue
 		if len(seq_step_users_shots[key])==1:
 			# single entry for this seq
-			user = seq_step_users_shots[key].keys()[0]
+			user = seq_step_users_shots[key].keys()[0]                          # 'Yaprak'
 			if user:
-				username = resolve_user(user, users).name
+				# Use cache for this
+				username = resolve_user(user, users).name                       # 'Yaprak Morali'
 			else:
 				username = ''
 			shots = seq_step_users_shots[key][user]
 
-			summed_status, all_statuses, remaining = _get_summed_status(shots, step)
+			# summed_status - the status that will be displayed in gui
+			# all_statuses - all statuses on tasks of given step
+			# remaining work days available
+			summed_status, all_statuses, remaining = \
+			    _get_summed_status(shots, step)                                 # summed_status: '07-ip', all_statuses: 'wtg wtg wtg wtg omt wtg', remaining: ''
+			print ("seq/step/user: {seqname}/{step}/{user} - summed_status:"
+			       "'{summed_status}', all_statuses:'{all_statuses}', "
+			       "remaining:'{remaining}'").format(**locals())
+
 			#bid_days = _get_summed_bid_days(shots, step)
 			if summed_status=='rdy':
 				summed_status, all_statuses = _get_summed_status(shots, step)
 			seconds = shots[0].sequence.seconds
-			lines.append('5003s-{seqname}_{step}\t{username}\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
+			lines.append(('5003s-{seqname}_{step}\t{username}\t{remaining}'
+			              '\t{seqname}\t{seconds}\t{step_pretty}'
+			              '\t{summed_status}\t{all_statuses}').format(**locals()))
 		else:
 			# separate entries per assigned user
 			for usernames, shots in seq_step_users_shots[key].items():
@@ -222,8 +276,9 @@ def qshot_2_ms(projectname):
 				#bid_days = _get_summed_bid_days(shots, step)
 
 				seconds = shots[0].sequence.seconds#'%s-%s' % (STEPS[step].weight, step)
-				lines.append('5003s-{seqname}({shot_ranges})_{step}\t{username}\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
-				#print line
+				lines.append(('5003s-{seqname}({shot_ranges})_{step}\t{username}'
+				              '\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}'
+				              '\t{summed_status}\t{all_statuses}').format(**locals()))
 
 		# put this into YET another dict, in order to sort by step
 		seq_steps_sorted.setdefault(seqname, {})
@@ -235,6 +290,7 @@ def qshot_2_ms(projectname):
 			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
 		else:
 			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
+
 
 	lines = ['Name\tResource_Names\tRemaining\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
@@ -258,6 +314,9 @@ def write(lines):
 
 
 def _get_summed_status(shots, step):
+	# summed_status - the status that will be displayed in gui
+	# all_statuses - al statuses on tasks of given step
+	# remaining work days available
 	step_tasks = []
 	remaining = []
 	all_statuses = ''
@@ -308,46 +367,49 @@ def _get_summed_bid_days(shots, step):
 	else:
 		return '', all_statuses
 
-
-def ___bid_days_anim(shots):
-	"""This is what we used on Knutsen"""
-	for shot in shots:
-		frames = shot.cut_duration
-		for task in shot.tasks:
-			if task.step == 'anim':
-				frames_per_day = float(4 * 24) # seconds * frames
-				if not shot.cut_duration:
-					raise ValueError("Shot length has not been set on %s. Please set the values in the 'Cut in' and Cut out' fields, and make sure the 'Frames' field is set" % shot)
-				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
-				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
-
-			if task.step == 'anim':
-				frames_per_day = float(4 * 24) # seconds * frames
-				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
-				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
-				shot._BID_DAYS_ANIM = bid_days
-"""
-LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for aa faa tallet i dager
- eks: 10 shots * 1,6 gir 16 timer / 7,5 gir BID DAYS: 2,13
-
-COMP genereres fra (antall shots i sekvensen * 1,2)/ 7,5
- eks 10 shots * 1,2 gir 12 timer / 7,5 gir BID DAYS: 1,6
-"""
-def ___bid_days_light_comp():
-	"""This is what we used on Knutsen"""
-	for s in shots:
-		shots_by_seq.setdefault(s.seqname, [])
-		shots_by_seq[s.seqname].append(s)
-	for seqname, shots in shots_by_seq.items():
-		light_tasks = []
-		comp_tasks = []
-		for s in shots:
-			for t in s.tasks:
-				if t.step == 'light':
-					s._BID_DAYS_LIGHT = (len(shots) * 1.6) / 7
-				elif t.step=='comp':
-					s._BID_DAYS_COMP = (len(shots) * 1.2) / 7
+# This is what we used on Knutsen:
+##def ___bid_days_anim(shots):
+##	for shot in shots:
+##		frames = shot.cut_duration
+##		for task in shot.tasks:
+##			if task.step == 'anim':
+##				frames_per_day = float(4 * 24) # seconds * frames
+##				if not shot.cut_duration:
+##					raise ValueError("Shot length has not been set on %s. Please set the values in the 'Cut in' and Cut out' fields, and make sure the 'Frames' field is set" % shot)
+##				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
+##				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
+##
+##			if task.step == 'anim':
+##				frames_per_day = float(4 * 24) # seconds * frames
+##				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
+##				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
+##				shot._BID_DAYS_ANIM = bid_days
+##"""
+##LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for aa faa tallet i dager
+## eks: 10 shots * 1,6 gir 16 timer / 7,5 gir BID DAYS: 2,13
+##
+##COMP genereres fra (antall shots i sekvensen * 1,2)/ 7,5
+## eks 10 shots * 1,2 gir 12 timer / 7,5 gir BID DAYS: 1,6
+##"""
+##def ___bid_days_light_comp():
+##	"""This is what we used on Knutsen"""
+##	for s in shots:
+##		shots_by_seq.setdefault(s.seqname, [])
+##		shots_by_seq[s.seqname].append(s)
+##	for seqname, shots in shots_by_seq.items():
+##		light_tasks = []
+##		comp_tasks = []
+##		for s in shots:
+##			for t in s.tasks:
+##				if t.step == 'light':
+##					s._BID_DAYS_LIGHT = (len(shots) * 1.6) / 7
+##				elif t.step=='comp':
+##					s._BID_DAYS_COMP = (len(shots) * 1.2) / 7
 
 
 if __name__=='__main__':
-	set_bid_days('odd')
+	lines = set_bid_days('odd')
+
+	print '-'*100
+	print '\n'.join(lines)
+
