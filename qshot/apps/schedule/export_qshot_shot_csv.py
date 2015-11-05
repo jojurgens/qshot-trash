@@ -58,11 +58,12 @@ def calculate_task_average(step, shots, print_=False):
 	  'total_frames': 14576}
 	"""
 	hour_per_frame = TOTAL_HOURS[step] / TOTAL_FRAMES
-	# get total hours worked on tasks of given step that have status final
+
 	not_started = {}
 	in_progress = {}
 	finished = {}
 	omitted = {}
+
 	for shot in shots:
 		task = shot.get_task_by_step(step)
 		if not task:
@@ -131,7 +132,6 @@ hours per frame:{hours_per_frame}\n""".format(**total)
 
 
 def set_bid_days(projectname, steps=None):
-	steps = steps or ['anim']
 	shots = FIND('Shot', project=projectname)
 ##	             columns=['code','id','seqname','projectname','project_id','cut_duration'])
 	tasks = shots.fetch_tasks()
@@ -160,147 +160,176 @@ def set_bid_days(projectname, steps=None):
 	users = FIND('User')
 	seqs  = shots.fetch_sequences()
 
-	def order_seq_step_users_shots(shots):
-		"""
-		Put everything in dict keyed by ('seq', 'step', 'username')
-		::
-
-		   {(u'q002.0', u'anim'): {u'Morten': [Shot(code='q002.0_s001.0', id=25732),
-		                                       Shot(code='q002.0_s002.0', id=25734),...]}}
-		"""
-		seq_step_users_shots = {}
-		all_shotnums = {}
-		for s in shots:
-			all_shotnums.setdefault(s.seqname, [])
-			all_shotnums[s.seqname].append(shotnum(s.code))
-			for t in s.tasks:
-				if not steps or t.step in steps:
-					key =  (s.seqname, t.step)                                  # ('q001.0', 'anim')
-					seq_step_users_shots.setdefault(key, {})                    # {('q001.0', 'anim'): {}}
-					seq_step_users_shots[key].setdefault(t.usernames, [])       # {('q001.0', 'anim'): {'Yaprak': []}}
-					seq_step_users_shots[key][t.usernames].append((s,t))        # {(u'q001.0', u'anim'): {u'Yaprak': [(<ShotEntity q001.0_s001.0 (odd/25773)>,
-																				#								       <TaskEntity q001.0_s001.0_anim (odd/53964)>)]}}
-		#seq_step_users_shots = sorted(seq_step_users_shots.keys())
-		return all_shotnums, seq_step_users_shots
-	all_shotnums, seq_step_users_shots = order_seq_step_users_shots(shots)
+	"""
+	all_shotnums / seq_step_users_shots
+	Put everything in dict keyed by ('seq', 'step', 'username') - eg:
+	    {(u'q002.0', u'anim'): {u'Morten': [Shot(code='q002.0_s001.0', id=25732),
+										    Shot(code='q002.0_s002.0', id=25734),...]}}
+	"""
+	all_shotnums, seq_step_users_shots = order_seq_step_users_shots(shots, steps)
 
 	# set bid days on shots
-	FUCKFISH = []
-	check_total_hours = 0
-	check_total_frames= 0
+	UPDATES = []
+	validate = {
+	    'print': [],
+	    'check_total_hours': 0,
+	    'check_total_frames': 0}
+
 	for (seq, step) in sorted(seq_step_users_shots.keys()):
 		users_shots = seq_step_users_shots[(seq, step)]
 		for username, shots_tasks in users_shots.items():
 			total_frames = sum([s.cut_duration for s,t in shots_tasks])
 			hours = average['hours_per_frame'] * total_frames
-			check_total_hours += hours
-			check_total_frames += total_frames
+			validate['check_total_hours'] += hours
+			validate['check_total_frames'] += total_frames
 			days = hours / 7.5
 			for shot, task in shots_tasks:
-				FUCKFISH.append('seq: {shot.seqname} - {total_frames} frames - {days:.1f} days'.format(**locals()))
-	print '\n'.join(sorted(set(FUCKFISH)))
-	print 'total frames', check_total_frames
-	print 'total hours', check_total_hours
-	all_shotnums
+				validate['print'].append(('seq: {shot.seqname} - {total_frames} frames - '
+				                          '{days:.1f} days').format(**locals()))
+				UPDATES.append({
+				    'entity_type': 'Task',
+				    'id': task.id,
+				    '__code': task.code,
+				    'bid_days': days})
 
-##	 fill gaps
-##	seq_step = {}
-##	for (seqname, step, usernames), shots in seq_step_users_shots.items():
-##		seq_step.setdefault((seqname, step), [])
-##		seq_step[(seqname, step)].append(shots)
+	validate['print'] = sorted(set(validate['print']))
+	print '\n'.join(validate['print'])
+	print 'total frames', validate['check_total_frames']
+	print 'total hours', validate['check_total_hours']
+
+	db.batch_update2(UPDATES)
+	return
+
+##	all_shotnums
+##
+##	TASKS = m.Tas
+##
+####	 fill gaps
+####	seq_step = {}
+####	for (seqname, step, usernames), shots in seq_step_users_shots.items():
+####		seq_step.setdefault((seqname, step), [])
+####		seq_step[(seqname, step)].append(shots)
+##
+##
+##	seq_steps_sorted = {}
+##	for key in sorted(seq_step_users_shots.keys()):
+##		lines = []
+##		(seqname, step) = key                                                   # (u'q001.0', u'anim')
+##		if step not in STEPS:
+##			print 'Unknown step:',step
+##			continue
+##		step_pretty = STEPS[step]
+##		if step in IGNORE_STEPS:
+##			continue
+##		if len(seq_step_users_shots[key])==1:
+##			# single entry for this seq
+##			user = seq_step_users_shots[key].keys()[0]                          # 'Yaprak'
+##			if user:
+##				# Use cache for this
+##				username = resolve_user(user, users).name                       # 'Yaprak Morali'
+##			else:
+##				username = ''
+##			shots = seq_step_users_shots[key][user]
+##
+##			# summed_status - the status that will be displayed in gui
+##			# all_statuses - all statuses on tasks of given step
+##			# remaining work days available
+##			summed_status, all_statuses, remaining = \
+##			    _get_summed_status(shots, step)                                 # summed_status: '07-ip', all_statuses: 'wtg wtg wtg wtg omt wtg', remaining: ''
+##			print ("seq/step/user: {seqname}/{step}/{user} - summed_status:"
+##			       "'{summed_status}', all_statuses:'{all_statuses}', "
+##			       "remaining:'{remaining}'").format(**locals())
+##
+##			#bid_days = _get_summed_bid_days(shots, step)
+##			if summed_status=='rdy':
+##				summed_status, all_statuses = _get_summed_status(shots, step)
+##			seconds = shots[0].sequence.seconds
+##			lines.append(('5003s-{seqname}_{step}\t{username}\t{remaining}'
+##			              '\t{seqname}\t{seconds}\t{step_pretty}'
+##			              '\t{summed_status}\t{all_statuses}').format(**locals()))
+##		else:
+##			# separate entries per assigned user
+##			for usernames, shots in seq_step_users_shots[key].items():
+##				# each seq/step may have multiple artists working on the shots
+##				# get separate entries for each artist - eg
+##				#    5003s-q001.0(1-5)_anim > Frank Thomas
+##				#    5003s-q001.0(6-10)_anim > Ollie Johnston
+##				#
+##				# Some shots may have been retired, so we need to deal with that:
+##				# If shot 3 is gone, we dont want the text to be 1-2,4-5
+##				shotnums = map(shotnum, shots)
+##				full_range = range(shotnums[0], shotnums[-1]+1)
+##
+##				if len(shotnums) != len(full_range):
+##					# inject any missing shot numbers in the current range
+##					for num in full_range:
+##						if num not in shotnums and num not in all_shotnums[seqname]:
+##							shotnums.append(num)
+##
+##				shot_ranges = h.range_str(shotnums).replace(' ','')
+##				if usernames:
+##					username = resolve_user(usernames, users).name
+##				else:
+##					username = ''
+##				summed_status, all_statuses, remaining = _get_summed_status(shots, step)
+##
+##				# sum bid days
+##				#bid_days = _get_summed_bid_days(shots, step)
+##
+##				seconds = shots[0].sequence.seconds#'%s-%s' % (STEPS[step].weight, step)
+##				lines.append(('5003s-{seqname}({shot_ranges})_{step}\t{username}'
+##				              '\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}'
+##				              '\t{summed_status}\t{all_statuses}').format(**locals()))
+##
+##		# put this into YET another dict, in order to sort by step
+##		seq_steps_sorted.setdefault(seqname, {})
+##		if not cnftsk.STEPS3['Shot'].get(step):
+##			print 'Skip', step
+##			continue
+##		seq_steps_sorted[seqname].setdefault(cnftsk.STEPS3['Shot'][step], {})
+##		if len(seq_step_users_shots[key])==1:
+##			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
+##		else:
+##			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
+##
+##
+##	lines = ['Name\tResource_Names\tRemaining\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
+##	for seqname in sorted(seq_steps_sorted.keys()):
+##		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
+##			for num in sorted(seq_steps_sorted[seqname][step]):
+##				line = seq_steps_sorted[seqname][step][num]
+##				print line
+##				lines.append(line)
+##
+##	return lines
 
 
-	seq_steps_sorted = {}
-	for key in sorted(seq_step_users_shots.keys()):
-		lines = []
-		(seqname, step) = key                                                   # (u'q001.0', u'anim')
-		if step not in STEPS:
-			print 'Unknown step:',step
-			continue
-		step_pretty = STEPS[step]
-		if step in IGNORE_STEPS:
-			continue
-		if len(seq_step_users_shots[key])==1:
-			# single entry for this seq
-			user = seq_step_users_shots[key].keys()[0]                          # 'Yaprak'
-			if user:
-				# Use cache for this
-				username = resolve_user(user, users).name                       # 'Yaprak Morali'
-			else:
-				username = ''
-			shots = seq_step_users_shots[key][user]
-
-			# summed_status - the status that will be displayed in gui
-			# all_statuses - all statuses on tasks of given step
-			# remaining work days available
-			summed_status, all_statuses, remaining = \
-			    _get_summed_status(shots, step)                                 # summed_status: '07-ip', all_statuses: 'wtg wtg wtg wtg omt wtg', remaining: ''
-			print ("seq/step/user: {seqname}/{step}/{user} - summed_status:"
-			       "'{summed_status}', all_statuses:'{all_statuses}', "
-			       "remaining:'{remaining}'").format(**locals())
-
-			#bid_days = _get_summed_bid_days(shots, step)
-			if summed_status=='rdy':
-				summed_status, all_statuses = _get_summed_status(shots, step)
-			seconds = shots[0].sequence.seconds
-			lines.append(('5003s-{seqname}_{step}\t{username}\t{remaining}'
-			              '\t{seqname}\t{seconds}\t{step_pretty}'
-			              '\t{summed_status}\t{all_statuses}').format(**locals()))
-		else:
-			# separate entries per assigned user
-			for usernames, shots in seq_step_users_shots[key].items():
-				# each seq/step may have multiple artists working on the shots
-				# get separate entries for each artist - eg
-				#    5003s-q001.0(1-5)_anim > Frank Thomas
-				#    5003s-q001.0(6-10)_anim > Ollie Johnston
-				#
-				# Some shots may have been retired, so we need to deal with that:
-				# If shot 3 is gone, we dont want the text to be 1-2,4-5
-				shotnums = map(shotnum, shots)
-				full_range = range(shotnums[0], shotnums[-1]+1)
-
-				if len(shotnums) != len(full_range):
-					# inject any missing shot numbers in the current range
-					for num in full_range:
-						if num not in shotnums and num not in all_shotnums[seqname]:
-							shotnums.append(num)
-
-				shot_ranges = h.range_str(shotnums).replace(' ','')
-				if usernames:
-					username = resolve_user(usernames, users).name
-				else:
-					username = ''
-				summed_status, all_statuses, remaining = _get_summed_status(shots, step)
-
-				# sum bid days
-				#bid_days = _get_summed_bid_days(shots, step)
-
-				seconds = shots[0].sequence.seconds#'%s-%s' % (STEPS[step].weight, step)
-				lines.append(('5003s-{seqname}({shot_ranges})_{step}\t{username}'
-				              '\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}'
-				              '\t{summed_status}\t{all_statuses}').format(**locals()))
-
-		# put this into YET another dict, in order to sort by step
-		seq_steps_sorted.setdefault(seqname, {})
-		if not cnftsk.STEPS3['Shot'].get(step):
-			print 'Skip', step
-			continue
-		seq_steps_sorted[seqname].setdefault(cnftsk.STEPS3['Shot'][step], {})
-		if len(seq_step_users_shots[key])==1:
-			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][seqname] = '\n'.join(lines)
-		else:
-			seq_steps_sorted[seqname][cnftsk.STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 
 
-	lines = ['Name\tResource_Names\tRemaining\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
-	for seqname in sorted(seq_steps_sorted.keys()):
-		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
-			for num in sorted(seq_steps_sorted[seqname][step]):
-				line = seq_steps_sorted[seqname][step][num]
-				print line
-				lines.append(line)
+def order_seq_step_users_shots(shots, steps):
+	"""
+	Put everything in dict keyed by ('seq', 'step', 'username')
+	::
 
-	return lines
+	   {(u'q002.0', u'anim'): {u'Morten': [Shot(code='q002.0_s001.0', id=25732),
+										   Shot(code='q002.0_s002.0', id=25734),...]}}
+	"""
+	seq_step_users_shots = {}
+	all_shotnums = {}
+	for s in shots:
+		all_shotnums.setdefault(s.seqname, [])
+		all_shotnums[s.seqname].append(shotnum(s.code))
+		for t in s.tasks:
+			if not steps or t.step in steps:
+				key =  (s.seqname, t.step)                                  # ('q001.0', 'anim')
+				seq_step_users_shots.setdefault(key, {})                    # {('q001.0', 'anim'): {}}
+				seq_step_users_shots[key].setdefault(t.usernames, [])       # {('q001.0', 'anim'): {'Yaprak': []}}
+				seq_step_users_shots[key][t.usernames].append((s,t))        # {(u'q001.0', u'anim'): {u'Yaprak': [(<ShotEntity q001.0_s001.0 (odd/25773)>,
+																			#								       <TaskEntity q001.0_s001.0_anim (odd/53964)>)]}}
+	#seq_step_users_shots = sorted(seq_step_users_shots.keys())
+	return all_shotnums, seq_step_users_shots
+
+
 
 def write(lines):
 	from qshot import Path
@@ -408,7 +437,7 @@ def _get_summed_bid_days(shots, step):
 
 
 if __name__=='__main__':
-	lines = set_bid_days('odd')
+	lines = set_bid_days('odd', ['anim'])
 
 	print '-'*100
 	print '\n'.join(lines)
