@@ -11,7 +11,9 @@ qshot.programs.subversion
    :maxdepth: 1
 
    ../modules/qshot.programs.subversion.svn
-   ../modules/qshot.programs.subversion.svn_logsvn
+   ../modules/qshot.programs.subversion.svn_log
+   
+svn
 ---
 
 

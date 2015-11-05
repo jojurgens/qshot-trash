@@ -10,6 +10,7 @@ qshot.api
 .. toctree::
    :maxdepth: 1
 
+   ../modules/qshot.api.activity - Copy
    ../modules/qshot.api.activity
    ../modules/qshot.api.asset
    ../modules/qshot.api.cache
@@ -27,18 +28,21 @@ qshot.api
    ../modules/qshot.api.query
    ../modules/qshot.api.query_condition
    ../modules/qshot.api.query_helpers
+   ../modules/qshot.api.requests
    ../modules/qshot.api.retire
    ../modules/qshot.api.scratch
    ../modules/qshot.api.sequence
    ../modules/qshot.api.shot
    ../modules/qshot.api.shotgroup
    ../modules/qshot.api.take
+   ../modules/qshot.api.take2
    ../modules/qshot.api.task
    ../modules/qshot.api.thumbnail
-   ../modules/qshot.api.thumbnail2
    ../modules/qshot.api.user
    ../modules/qshot.api.version
-   ../modules/qshot.api.web_apiactivity
+
+
+activity
 --------
 
 
@@ -208,6 +212,16 @@ query_helpers
     :show-inheritance:
 
 
+requests
+--------
+
+
+.. automodule:: qshot.api.requests
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 retire
 ------
 
@@ -268,6 +282,16 @@ take
     :show-inheritance:
 
 
+take2
+-----
+
+
+.. automodule:: qshot.api.take2
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 task
 ----
 
@@ -283,16 +307,6 @@ thumbnail
 
 
 .. automodule:: qshot.api.thumbnail
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-thumbnail2
-----------
-
-
-.. automodule:: qshot.api.thumbnail2
     :members:
     :undoc-members:
     :show-inheritance:
@@ -316,14 +330,4 @@ version
     :members:
     :undoc-members:
     :show-inheritance:
-
-
-web_api
--------
-
-
-.. automodule:: qshot.api.web_api
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
+	

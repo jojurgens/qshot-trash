@@ -16,9 +16,12 @@ qshot.sql
    ../modules/qshot.sql.events
    ../modules/qshot.sql.helpers
    ../modules/qshot.sql.model
+   ../modules/qshot.sql.model_cleanup
    ../modules/qshot.sql.model_sqlite
    ../modules/qshot.sql.save
-   ../modules/qshot.sql.sessionapi
+   ../modules/qshot.sql.session
+   
+api
 ---
 
 
@@ -73,6 +76,16 @@ model
 
 
 .. automodule:: qshot.sql.model
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model_cleanup
+-------------
+
+
+.. automodule:: qshot.sql.model_cleanup
     :members:
     :undoc-members:
     :show-inheritance:

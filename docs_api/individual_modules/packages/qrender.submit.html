@@ -32,7 +32,7 @@
   
     <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
         <link rel="up" title="QRender" href="../../package_qrender.html"/>
-        <link rel="next" title="qrender.gui" href="qrender.gui.html"/>
+        <link rel="next" title="QRender example" href="../../text/qrender.html"/>
         <link rel="prev" title="qrender" href="qrender.html"/> 
 
   
@@ -94,20 +94,17 @@
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qrender.html">QRender</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qrender.html">qrender</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="">qrender.submit</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#base">base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#maya-submit-arnold">maya_submit_arnold</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#maya-submit-arnold-helpers">maya_submit_arnold_helpers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.renderargs">renderargs</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#renderpaths-copy">renderpaths - Copy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#renderargs">renderargs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.renderpaths">renderpaths</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#renderpaths2">renderpaths2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.shared">shared</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.submit">submit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#submit">submit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#submit-nuke">submit_nuke</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.submit_script">submit_script</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#submit-script">submit_script</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qrender.gui.html">qrender.gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qrender.applications.arnold.html">qrender.applications.arnold</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../package_qrender.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
@@ -165,184 +162,23 @@
 <ul class="simple">
 </ul>
 </div>
-<hr class="docutils" />
+<div class="section" id="base">
+<h2>base<a class="headerlink" href="#base" title="Permalink to this headline">¶</a></h2>
+</div>
 <div class="section" id="maya-submit-arnold">
 <h2>maya_submit_arnold<a class="headerlink" href="#maya-submit-arnold" title="Permalink to this headline">¶</a></h2>
 </div>
 <div class="section" id="maya-submit-arnold-helpers">
 <h2>maya_submit_arnold_helpers<a class="headerlink" href="#maya-submit-arnold-helpers" title="Permalink to this headline">¶</a></h2>
 </div>
-<div class="section" id="module-qrender.submit.renderargs">
-<span id="renderargs"></span><h2>renderargs<a class="headerlink" href="#module-qrender.submit.renderargs" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qrender.submit.renderargs.MayaJob">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">MayaJob</tt><big>(</big><em>name=''</em>, <em>range=''</em>, <em>paths=None</em>, <em>width=None</em>, <em>height=None</em>, <em>imageformat=''</em>, <em>renderdir=''</em>, <em>app_path=None</em>, <em>app_version=None</em>, <em>package=None</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.MayaJob" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qrender._dependencies.dicts.sdict</span></tt></p>
-</dd></dl>
-
-<dl class="class">
-<dt id="qrender.submit.renderargs.RenderArgs">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">RenderArgs</tt><big>(</big><em>scene=''</em>, <em>type=''</em>, <em>name=''</em>, <em>range=''</em>, <em>renderdir=''</em>, <em>imageformat=''</em>, <em>width=None</em>, <em>height=None</em>, <em>chunksize=''</em>, <em>jobname=''</em>, <em>project=''</em>, <em>paths=None</em>, <em>package=None</em>, <em>metadata=''</em>, <em>app_path=None</em>, <em>app_version=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qrender._dependencies.dicts.sdict</span></tt></p>
-<dl class="attribute">
-<dt id="qrender.submit.renderargs.RenderArgs.args">
-<tt class="descname">args</tt><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.args" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.default_args">
-<tt class="descname">default_args</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.default_args" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.get_agenda">
-<tt class="descname">get_agenda</tt><big>(</big><em>chunkSize=None</em>, <em>range=''</em>, <em>binarySort=False</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.get_agenda" title="Permalink to this definition">¶</a></dt>
-<dd><p>Split job into separate chunks with <em>n</em> frames.</p>
-<p>See <tt class="docutils literal"><span class="pre">qb.genchunks</span></tt> and <tt class="docutils literal"><span class="pre">qb.genframes</span></tt>.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.get_args_prejob">
-<tt class="descname">get_args_prejob</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.get_args_prejob" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.get_jobargs">
-<tt class="descname">get_jobargs</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.get_jobargs" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.get_jobname">
-<tt class="descname">get_jobname</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.get_jobname" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.renderargs.RenderArgs.imageformat">
-<tt class="descname">imageformat</tt><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.imageformat" title="Permalink to this definition">¶</a></dt>
-<dd><p>(Property) - Returns the default image format for different render types.
-Defaults are PNG for renderBlast; EXR for everything else.</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.renderargs.RenderArgs.name">
-<tt class="descname">name</tt><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.name" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.pprint">
-<tt class="descname">pprint</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.pprint" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.print_command">
-<tt class="descname">print_command</tt><big>(</big><em>pretty=True</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.print_command" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.print_package">
-<tt class="descname">print_package</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.print_package" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.renderargs.RenderArgs.range">
-<tt class="descname">range</tt><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.range" title="Permalink to this definition">¶</a></dt>
-<dd><p>Decrepate</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RenderArgs.rendertype">
-<tt class="descname">rendertype</tt><big>(</big><em>typ=''</em>, <em>all=False</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RenderArgs.rendertype" title="Permalink to this definition">¶</a></dt>
-<dd><p>These will line up real pretty in the gui</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qrender.submit.renderargs.RvioJob">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">RvioJob</tt><big>(</big><em>INPUT=''</em>, <em>OUTPUT=''</em>, <em>AUDIO=''</em>, <em>range=''</em>, <em>paths=None</em>, <em>width=None</em>, <em>height=None</em>, <em>firstframe=''</em>, <em>AUDIO_OFFSET=None</em>, <em>AUDIO_OFFSET_FRAMES=None</em>, <em>AUDIO_STARTFRAME=None</em>, <em>frameburn=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RvioJob" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qrender._dependencies.dicts.sdict</span></tt></p>
-<dl class="attribute">
-<dt id="qrender.submit.renderargs.RvioJob.cmd">
-<tt class="descname">cmd</tt><a class="headerlink" href="#qrender.submit.renderargs.RvioJob.cmd" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RvioJob.has_audio">
-<tt class="descname">has_audio</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RvioJob.has_audio" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RvioJob.has_key">
-<tt class="descname">has_key</tt><big>(</big><em>key</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RvioJob.has_key" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RvioJob.play">
-<tt class="descname">play</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RvioJob.play" title="Permalink to this definition">¶</a></dt>
-<dd><p>Extracts buncha rags and plays the fucker/</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.renderargs.RvioJob.run">
-<tt class="descname">run</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.RvioJob.run" title="Permalink to this definition">¶</a></dt>
-<dd><p>Run job locally.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.args_clean">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">args_clean</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.args_clean" title="Permalink to this definition">¶</a></dt>
-<dd><p>Remove args Qube doesnt need, and recursively convert all unicode instances in dict to str.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.get_groups">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">get_groups</tt><big>(</big><em>renderType</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.get_groups" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns the default render group(s) for given render type.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.get_jobname">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">get_jobname</tt><big>(</big><em>jobname=''</em>, <em>name=''</em>, <em>project=''</em>, <em>scene=''</em>, <em>type=''</em>, <em>user='jo'</em>, <em>**args</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.get_jobname" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.get_project_prefix">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">get_project_prefix</tt><big>(</big><em>name</em>, <em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.get_project_prefix" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.refresh">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.refresh" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="data">
-<dt id="qrender.submit.renderargs.rvio_defaults">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">rvio_defaults</tt><em class="property"> = {'codec': 'avc1', 'quality': '0.9', 'fps': 25}</em><a class="headerlink" href="#qrender.submit.renderargs.rvio_defaults" title="Permalink to this definition">¶</a></dt>
-<dd><p>TODO:
-Should type &#8216;renderblast&#8217; be changed to Maya?</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.test_rvio_frameburn">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">test_rvio_frameburn</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.test_rvio_frameburn" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.renderargs.validate">
-<tt class="descclassname">qrender.submit.renderargs.</tt><tt class="descname">validate</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.renderargs.validate" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
-<div class="section" id="renderpaths-copy">
-<h2>renderpaths - Copy<a class="headerlink" href="#renderpaths-copy" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="renderargs">
+<h2>renderargs<a class="headerlink" href="#renderargs" title="Permalink to this headline">¶</a></h2>
 </div>
 <div class="section" id="module-qrender.submit.renderpaths">
 <span id="renderpaths"></span><h2>renderpaths<a class="headerlink" href="#module-qrender.submit.renderpaths" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qrender.submit.renderpaths.ProjectPaths">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">ProjectPaths</tt><big>(</big><em>MAGIC=True</em>, <em>scene=''</em>, <em>range=None</em>, <em>errors='strict'</em>, <em>project=''</em>, <em>projecttype=''</em>, <em>seq=''</em>, <em>shot=''</em>, <em>name=''</em>, <em>subrange=''</em>, <em>type=''</em>, <em>rootdir=''</em>, <em>projectdir=''</em>, <em>seqdir=''</em>, <em>shotdir=''</em>, <em>step=''</em>, <em>strip_step=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">ProjectPaths</tt><big>(</big><em>MAGIC=True</em>, <em>scene=''</em>, <em>range=None</em>, <em>errors='strict'</em>, <em>project=''</em>, <em>projecttype=''</em>, <em>seq=''</em>, <em>shot=''</em>, <em>name=''</em>, <em>subrange=''</em>, <em>type=''</em>, <em>rootdir=''</em>, <em>renderdir=''</em>, <em>rendertempdir=''</em>, <em>projectdir=''</em>, <em>seqdir=''</em>, <em>shotdir=''</em>, <em>step=''</em>, <em>strip_step=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <p>When given the path to a scenefile, extracts project, sequence and
 shot names, as well as number of different directories.</p>
@@ -427,7 +263,7 @@ shot names, as well as number of different directories.</p>
 <tt class="descname">get_ass</tt><big>(</big><em>as_str=False</em>, <em>backslash=False</em>, <em>chunks=False</em>, <em>qube_formatting=False</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.get_ass" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns path to the first temp file (ass, rib, mi) in render. May also be
 accessed with default settings as <tt class="docutils literal"><span class="pre">RenderPaths.firstass</span></tt>.</p>
-<p>This works the same way as <a href="#id5"><span class="problematic" id="id6">|get_frame|</span></a>. See the documentation for
+<p>This works the same way as <a href="#id1"><span class="problematic" id="id2">|get_frame|</span></a>. See the documentation for
 that method for details.</p>
 <p>TOSO: Find a better name for source temp whatev</p>
 </dd></dl>
@@ -512,9 +348,6 @@ following text, no splitting will be done.</p>
 </dd></dl>
 
 </div>
-<div class="section" id="renderpaths2">
-<h2>renderpaths2<a class="headerlink" href="#renderpaths2" title="Permalink to this headline">¶</a></h2>
-</div>
 <div class="section" id="module-qrender.submit.shared">
 <span id="shared"></span><h2>shared<a class="headerlink" href="#module-qrender.submit.shared" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
@@ -528,371 +361,14 @@ following text, no splitting will be done.</p>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qrender.submit.submit">
-<span id="submit"></span><h2>submit<a class="headerlink" href="#module-qrender.submit.submit" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qrender.submit.submit.Submit">
-<em class="property">class </em><tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">Submit</tt><big>(</big><em>type=''</em>, <em>paths=None</em>, <em>jobname=''</em>, <em>name=''</em>, <em>range=''</em>, <em>imageformat='exr'</em>, <em>width=None</em>, <em>height=None</em>, <em>chunksize=10</em>, <em>project=''</em>, <em>app_path=None</em>, <em>app_version=None</em>, <em>package_prerender=None</em>, <em>package_render=None</em>, <em>package_movie=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
-<p><strong>Submit arguments.</strong></p>
-<p>Arguments used by the <tt class="docutils literal"><span class="pre">Submit</span></tt> class are passed as keyword arguments.
-These are used behind the scenes in order to build the Qube submit dict.</p>
-<p>Arguments that are passed directly to Qube are passed through <tt class="docutils literal"><span class="pre">**kwargs</span></tt>.</p>
-<p>For example, the <tt class="docutils literal"><span class="pre">groups</span></tt>, <tt class="docutils literal"><span class="pre">cpus</span></tt> and <tt class="docutils literal"><span class="pre">priority</span></tt> arguments are
-supported by Qube, whereas <tt class="docutils literal"><span class="pre">width</span></tt>, <tt class="docutils literal"><span class="pre">height</span></tt>, <tt class="docutils literal"><span class="pre">app_path</span></tt> and
-<tt class="docutils literal"><span class="pre">imageformat</span></tt> are not.``Submit`` will add their values to the
-appropiate flags for each supported renderer.</p>
-<p>Passing <tt class="docutils literal"><span class="pre">width=1280,</span> <span class="pre">height=720</span></tt> to <tt class="docutils literal"><span class="pre">Submit</span></tt> will add the flags
-<tt class="docutils literal"><span class="pre">'-x</span> <span class="pre">1280</span> <span class="pre">-y</span> <span class="pre">720</span></tt> to a Maya render; and <tt class="docutils literal"><span class="pre">-resize</span> <span class="pre">1280</span> <span class="pre">720</span></tt> to
-an RVIO job.</p>
-<ul class="simple">
-<li>Arguments used by the specific renderjob&#8217;s package are passed through:<ul>
-<li><tt class="docutils literal"><span class="pre">package</span></tt> (when submitting only a single job)</li>
-<li><tt class="docutils literal"><span class="pre">package_prerender</span></tt> (prerender)</li>
-<li><tt class="docutils literal"><span class="pre">package_render</span></tt> (arnold)</li>
-<li><tt class="docutils literal"><span class="pre">package_movie</span></tt> (rvio)</li>
-</ul>
-</li>
-</ul>
-<p>All Qube arguments may also be passed as <tt class="docutils literal"><span class="pre">dict</span></tt>, to have separate values
-for the different jobs. For example:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">Submit</span><span class="p">(</span><span class="n">priority</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>This assigns the same value to all the job steps. The following, on the
-other hand, assigns separate values to the prerender, Arnold and Rvio jobs:</p>
-<blockquote>
-<div>Submit(priority = {&#8216;prerender&#8217;: 50, &#8216;render&#8217;: 30, &#8216;movie&#8217;: 100})</div></blockquote>
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.assargs">
-<tt class="descname">assargs</tt><a class="headerlink" href="#qrender.submit.submit.Submit.assargs" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.framerange">
-<tt class="descname">framerange</tt><a class="headerlink" href="#qrender.submit.submit.Submit.framerange" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.get_app">
-<tt class="descname">get_app</tt><big>(</big><em>what</em>, <em>version</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.get_app" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns path to render application (Maya etc)</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.get_args">
-<tt class="descname">get_args</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.get_args" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.get_args_movie">
-<tt class="descname">get_args_movie</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.get_args_movie" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.get_args_prerender">
-<tt class="descname">get_args_prerender</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.get_args_prerender" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.get_args_render">
-<tt class="descname">get_args_render</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.get_args_render" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.get_frame">
-<tt class="descname">get_frame</tt><big>(</big><em>backslash</em>, <em>qube_formatting</em>, <em>chunks=False</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.get_frame" title="Permalink to this definition">¶</a></dt>
-<dd><p>Get the full render output path, including filename template.
-For example: <tt class="docutils literal"><span class="pre">P:/(...)/output_render/masterLayer/myRender%s.QB_FRAME_NUMBER.exr</span></tt></p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.message">
-<tt class="descname">message</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.message" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.metadata">
-<tt class="descname">metadata</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.metadata" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.movie_input">
-<tt class="descname">movie_input</tt><a class="headerlink" href="#qrender.submit.submit.Submit.movie_input" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.movie_output">
-<tt class="descname">movie_output</tt><a class="headerlink" href="#qrender.submit.submit.Submit.movie_output" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.movieargs">
-<tt class="descname">movieargs</tt><a class="headerlink" href="#qrender.submit.submit.Submit.movieargs" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.moviejob">
-<tt class="descname">moviejob</tt><a class="headerlink" href="#qrender.submit.submit.Submit.moviejob" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.prerender_input">
-<tt class="descname">prerender_input</tt><a class="headerlink" href="#qrender.submit.submit.Submit.prerender_input" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.prerender_output">
-<tt class="descname">prerender_output</tt><a class="headerlink" href="#qrender.submit.submit.Submit.prerender_output" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.prerenderjob">
-<tt class="descname">prerenderjob</tt><a class="headerlink" href="#qrender.submit.submit.Submit.prerenderjob" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.render_input">
-<tt class="descname">render_input</tt><a class="headerlink" href="#qrender.submit.submit.Submit.render_input" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.render_output">
-<tt class="descname">render_output</tt><a class="headerlink" href="#qrender.submit.submit.Submit.render_output" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.renderargs">
-<tt class="descname">renderargs</tt><a class="headerlink" href="#qrender.submit.submit.Submit.renderargs" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qrender.submit.submit.Submit.renderjob">
-<tt class="descname">renderjob</tt><a class="headerlink" href="#qrender.submit.submit.Submit.renderjob" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.submit">
-<tt class="descname">submit</tt><big>(</big><em>render=True</em>, <em>movie=True</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.submit" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.Submit.write_config">
-<tt class="descname">write_config</tt><big>(</big><em>prerender</em>, <em>render</em>, <em>movie</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.Submit.write_config" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qrender.submit.submit.SubmitArnold">
-<em class="property">class </em><tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">SubmitArnold</tt><big>(</big><em>type=''</em>, <em>paths=None</em>, <em>jobname=''</em>, <em>name=''</em>, <em>range=''</em>, <em>imageformat='exr'</em>, <em>width=None</em>, <em>height=None</em>, <em>chunksize=10</em>, <em>project=''</em>, <em>app_path=None</em>, <em>app_version=None</em>, <em>package_prerender=None</em>, <em>package_render=None</em>, <em>package_movie=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qrender.submit.submit.Submit" title="qrender.submit.submit.Submit"><tt class="xref py py-class docutils literal"><span class="pre">qrender.submit.submit.Submit</span></tt></a></p>
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.get_args_prerender">
-<tt class="descname">get_args_prerender</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.get_args_prerender" title="Permalink to this definition">¶</a></dt>
-<dd><blockquote>
-<div><p>Build  the prerender command (usually ass export) that will be executed
-by Maya. MayaBatch will load the scenefile, then execute the given
-prerender command. When exporting ass, this is a python string that
-includes all relevant imports and commands.</p>
-<p>This will build a submitDict similar to this (trunctated) example:</p>
-<div class="highlight-python"><div class="highlight"><pre>{&#39;agenda&#39;: [Work({&#39;name&#39;: &#39;2732&#39;})],
-     &#39;env&#39;: {&#39;ARNOLD_LICENSE_HOST&#39;: &#39;qlicense&#39;,
-                     &#39;ARNOLD_PATH&#39;: &#39;S:\pipeline\plugins\plugins_2014-win64\arnold\mtoa_0.25.2_2013_08_15&#39;,
-                     &#39;MTOA_VERSION&#39;: &#39;mtoa_0.25.2_2013_08_15&#39;,
-                     &#39;RLM_LICENSE&#39;: &#39;2764@qlicense&#39;},
-    &#39;groups&#39;: &#39;ass&#39;,
-    &#39;name&#39;: u&#39;knutsen: q002.5_s006.0 -  frame middle (ass, jo)&#39;,
-    &#39;package&#39;: {&#39;--input&#39;: &#39;N:/knutsen/footage/q002.5/light/q002.5_light.ma&#39;,
-                            &#39;--output&#39;: u&#39;\\qtemp\rendertemp\knutsen\dailies\2014-05-28\render\q002.5_s006.0.2732.ass&#39;,
-                            &#39;cmdline&#39;: u&#39;&quot;C:/Program Files/Autodesk/Maya2014/bin/mayabatch.exe&quot; -batch -command &quot;python(\&quot;import sys;  sys.path.insert(0, \&#39;s:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qrender/qrender_2_1_2/qrender\&#39;);  sys.path.insert(0, \&#39;s:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qrender/qrender_2_1_2\&#39;);  import applications.arnold.ass_export as ass; ass.ass_export(sceneFile=&#39;N:/knutsen/footage/q002.5/light/q002.5_light.ma&#39;,  directory=&#39;//qtemp/rendertemp/knutsen/dailies/2014-05-28/render&#39;,  fileName=&#39;q002.5_s006.0&#39;,  start=QB_FRAME_START,  end=QB_FRAME_END)\&quot;);&quot; -file &quot;N:/knutsen/footage/q002.5/light/q002.5_light.ma&quot;&#39;,
-                            &#39;range&#39;: &#39;2732&#39;,
-                            &#39;regex_errors&#39;: &#39;^\b(Error: SystemExit: 1|Error: Exception:|Error: RuntimeError:|Invalid flag: -)
-</pre></div>
-</div>
-</div></blockquote>
-<dl class="docutils">
-<dt>^.*b(No such file or directory|Failed OpenEXR write|render terminating early:  received abort signal|OpenEXR exception: Cannot open image file|Error checking out license for arnold|could not connect to license server|Could not connect to RLM server|All licenses in use|Failed to load MTOA plugin|Failed to execute Python script|ArnoldError|AssertionError|AttributeError|EnvironmentError|FloatingPointError|IOError|ImportError|IndexError|LookupError|NameError|NotImplementedError|OSError|StandardError|SyntaxError|SystemError|SystemExit|TypeError|ValueError|WindowsError)&#8217;,</dt>
-<dd><blockquote class="first">
-<div><blockquote>
-<div>&#8216;regex_highlights&#8217;: &#8216;qArnold*|qSubmit*|qError*|% done|licensing*|total peak&#8217;,
-&#8216;regex_outputPaths&#8217;: &#8216;Ass out (.*)&#8217;},</div></blockquote>
-<p>&#8216;priority&#8217;: 45,
-&#8216;prototype&#8217;: &#8216;cmdrange&#8217;,
-&#8216;reservations&#8217;: &#8216;host.processors=1+&#8217;}</p>
-</div></blockquote>
-<p>The Maya command line looks something like this:</p>
-<div class="highlight-python"><div class="highlight"><pre>&quot;C:/Program Files/Autodesk/Maya2014/bin/mayabatch.exe&quot;
-       -batch -command &quot;python(\&quot;import sys; sys.path.insert ...&quot;
-       -file &quot;N:/knutsen/footage/q002.5/light/q002.5_light.ma&quot;&#39;
-</pre></div>
-</div>
-<p>The actual command that is executed by Maya (when exporting ass files)
-looks more or less like this:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">sys</span><span class="p">;</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s">&#39;s:/pipeline/qscripts/qscripts_current/qscripts/packages/qrender/qrender_2_1_2/qrender&#39;</span><span class="p">)</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s">&#39;s:/pipeline/qscripts/qscripts_current/qscripts/packages/qrender/qrender_2_1_2&#39;</span><span class="p">)</span>
-<span class="kn">import</span> <span class="nn">applications.arnold.ass_export</span> <span class="kn">as</span> <span class="nn">ass</span>
-<span class="n">ass</span><span class="o">.</span><span class="n">ass_export</span><span class="p">(</span><span class="n">sceneFile</span><span class="o">=</span><span class="s">&#39;N:/knutsen/footage/q002.5/light/q002.5_light.ma&#39;</span><span class="p">,</span>
-                           <span class="n">directory</span><span class="o">=</span><span class="s">&#39;//qtemp/rendertemp/knutsen/dailies/2014-05-28/render&#39;</span><span class="p">,</span>
-                           <span class="n">fileName</span><span class="o">=</span><span class="s">&#39;q002.5_s006.0&#39;</span><span class="p">,</span>
-                           <span class="n">start</span><span class="o">=</span><span class="n">QB_FRAME_START</span><span class="p">,</span>
-                           <span class="n">end</span><span class="o">=</span><span class="n">QB_FRAME_END</span><span class="p">)</span>
-</pre></div>
-</div>
-<p class="last">Note that the call to mayabatch includes the current project folder. So the
-artist must set the projet correctly in Maya when submitting, or things
-may go wrong.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.get_args_render">
-<tt class="descname">get_args_render</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.get_args_render" title="Permalink to this definition">¶</a></dt>
-<dd><p>Build the package arguments for Arnold renders, including the command
-line string that will be passed to qArnold.py</p>
-<p>For render, the file name is passed to the the Arnold submit script using
-a substitution string for the pass name - so <tt class="docutils literal"><span class="pre">myRender%s.QB_FRAME_NUMBER.exr</span></tt>
-may become <tt class="docutils literal"><span class="pre">myRender-zbuffer.QB_FRAME_NUMBER.exr</span></tt>, etc</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.get_ass">
-<tt class="descname">get_ass</tt><big>(</big><em>backslash</em>, <em>qube_formatting</em>, <em>chunks=False</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.get_ass" title="Permalink to this definition">¶</a></dt>
-<dd><p>Get the full prerender output path, including filename template.
-For example: <tt class="docutils literal"><span class="pre">R:/(...)/output_render/masterLayer/myRender.QB_FRAME_NUMBER.prerender</span></tt></p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.get_ass_command">
-<tt class="descname">get_ass_command</tt><big>(</big><em>name</em>, <em>scene</em>, <em>directory</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.get_ass_command" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.get_projectdir">
-<tt class="descname">get_projectdir</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.get_projectdir" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.set_environment_variables">
-<tt class="descname">set_environment_variables</tt><big>(</big><em>rargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.set_environment_variables" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.submit">
-<tt class="descname">submit</tt><big>(</big><em>prerender=True</em>, <em>render=True</em>, <em>movie=True</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.submit" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitArnold.submit_local_ass">
-<tt class="descname">submit_local_ass</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitArnold.submit_local_ass" title="Permalink to this definition">¶</a></dt>
-<dd><p>Submits an ass export directy from the running maya session.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qrender.submit.submit.SubmitMaya">
-<em class="property">class </em><tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">SubmitMaya</tt><big>(</big><em>type=''</em>, <em>paths=None</em>, <em>jobname=''</em>, <em>name=''</em>, <em>range=''</em>, <em>imageformat='exr'</em>, <em>width=None</em>, <em>height=None</em>, <em>chunksize=10</em>, <em>project=''</em>, <em>app_path=None</em>, <em>app_version=None</em>, <em>package_prerender=None</em>, <em>package_render=None</em>, <em>package_movie=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitMaya" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#qrender.submit.submit.Submit" title="qrender.submit.submit.Submit"><tt class="xref py py-class docutils literal"><span class="pre">qrender.submit.submit.Submit</span></tt></a></p>
-<dl class="method">
-<dt id="qrender.submit.submit.SubmitMaya.get_args_render">
-<tt class="descname">get_args_render</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.SubmitMaya.get_args_render" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.get_arnold_version">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">get_arnold_version</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.get_arnold_version" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.preview">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">preview</tt><big>(</big><em>prerender=False</em>, <em>render=True</em>, <em>movie=True</em>, <em>submit_obj=None</em>, <em>resubmit_of=''</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.preview" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.refresh">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.refresh" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.result_text">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">result_text</tt><big>(</big><em>self</em><big>)</big><a class="headerlink" href="#qrender.submit.submit.result_text" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.test">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">test</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.test" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.test_arnold_environment_vars">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">test_arnold_environment_vars</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.test_arnold_environment_vars" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit.test_knutsen">
-<tt class="descclassname">qrender.submit.submit.</tt><tt class="descname">test_knutsen</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.submit.test_knutsen" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
+<div class="section" id="submit">
+<h2>submit<a class="headerlink" href="#submit" title="Permalink to this headline">¶</a></h2>
 </div>
 <div class="section" id="submit-nuke">
 <h2>submit_nuke<a class="headerlink" href="#submit-nuke" title="Permalink to this headline">¶</a></h2>
 </div>
-<div class="section" id="module-qrender.submit.submit_script">
-<span id="submit-script"></span><h2>submit_script<a class="headerlink" href="#module-qrender.submit.submit_script" title="Permalink to this headline">¶</a></h2>
-<dl class="function">
-<dt id="qrender.submit.submit_script.maya_command">
-<tt class="descclassname">qrender.submit.submit_script.</tt><tt class="descname">maya_command</tt><big>(</big><em>mayafile</em>, <em>melcommand=''</em>, <em>pyfile=''</em>, <em>hosts=''</em>, <em>groups=''</em>, <em>jobname=''</em>, <em>priority=10</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit_script.maya_command" title="Permalink to this definition">¶</a></dt>
-<dd><p>Execute a Python script through Qube.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>mayafile</strong> (<em>str</em>) &#8211; Maya file to run the command on.</li>
-<li><strong>pyfile</strong> (<em>str</em>) &#8211; Path to Python script. This must be available on the network.</li>
-<li><strong>melcommand</strong> (<em>str</em>) &#8211; Mel command to execute. Note that you cannot use <tt class="docutils literal"><span class="pre">pyfile</span></tt> and <tt class="docutils literal"><span class="pre">melcommand</span></tt>
-at the same time.</li>
-<li><strong>hosts</strong> (<em>str</em>) &#8211; Comma separated list of machines that can run the job. Leave empty to use all.</li>
-<li><strong>groups</strong> (<em>str</em>) &#8211; Comma separated list of groups that can run the job. Leave empty to use all.</li>
-<li><strong>jobname</strong> (<em>str</em>) &#8211; Name of job (in Qube gui). Use Python script name if empty.</li>
-<li><strong>priority</strong> (<em>str</em>) &#8211; Maske a wild guess</li>
-<li><strong>**kwargs</strong> (<em>mixed</em>) &#8211; <p>Any argument that qb.submit accepts - for example <tt class="docutils literal"><span class="pre">omithosts</span></tt>, <tt class="docutils literal"><span class="pre">reservations</span></tt>, etc</p>
-</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
-<dl class="function">
-<dt id="qrender.submit.submit_script.python_command">
-<tt class="descclassname">qrender.submit.submit_script.</tt><tt class="descname">python_command</tt><big>(</big><em>pyfile</em>, <em>hosts=''</em>, <em>groups=''</em>, <em>jobname=''</em>, <em>priority=10</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.submit_script.python_command" title="Permalink to this definition">¶</a></dt>
-<dd><p>Execute a Python script through Qube.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>pyfile</strong> (<em>str</em>) &#8211; Path to Python script. This must be available on the network.</li>
-<li><strong>hosts</strong> (<em>str</em>) &#8211; Comma separated list of machines that can run the job. Leave empty to use all.</li>
-<li><strong>groups</strong> (<em>str</em>) &#8211; Comma separated list of groups that can run the job. Leave empty to use all.</li>
-<li><strong>jobname</strong> (<em>str</em>) &#8211; Name of job (in Qube gui). Use Python script name if empty.</li>
-<li><strong>priority</strong> (<em>str</em>) &#8211; Maske a wild guess</li>
-<li><strong>**kwargs</strong> (<em>mixed</em>) &#8211; <p>Any argument that qb.submit accepts - for example <tt class="docutils literal"><span class="pre">omithosts</span></tt>, <tt class="docutils literal"><span class="pre">reservations</span></tt>, etc</p>
-</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
+<div class="section" id="submit-script">
+<h2>submit_script<a class="headerlink" href="#submit-script" title="Permalink to this headline">¶</a></h2>
 </div>
 </div>
 
@@ -903,7 +379,7 @@ at the same time.</li>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="qrender.gui.html" class="btn btn-neutral float-right" title="qrender.gui" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="../../text/qrender.html" class="btn btn-neutral float-right" title="QRender example" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="qrender.html" class="btn btn-neutral" title="qrender" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>

@@ -60,19 +60,18 @@ def build(**kwargs):
 	  * with -a, write all files.
 	  * with filenames, write these."""
 	tm = time.time()
-	#try:
-	import tabulate
-	import _build_model_doc
-	_build_model_doc.build()
-	#except:
-	#	print 'Failed to build sql moel docs'
+	try:
+		import tabulate
+		import _build_model_doc
+		_build_model_doc.build()
+	except:
+		print 'Failed to build sql moel docs'
 	os.chdir(docroot)
-	#mkdir -p build/html build/doctrees
 
-	#import pymel.internal.cmdcache as cmdcache
-	#cmdcache.fixCodeExamples()
+##	import pymel.internal.cmdcache as cmdcache
+##	cmdcache.fixCodeExamples()
 	opts = ['']
-	#opts += '-b html -d build/doctrees'.split()
+##	opts += '-b html -d build/doctrees'.split()
 
 ##	# set some defaults
 ##	if 'graphviz_dot' not in kwargs:
@@ -95,31 +94,6 @@ def build(**kwargs):
 	print 'Finished in %s seconds' % round(time.time()-tm, 3)
 
 if __name__=='__main__':
-	#p = Path(r'S:\scripts\jjScripts_beta\doc\output\.doctrees\generated\packages\qbrain.files.doctree')
-	#t = p.read(pickle=True)
-
 	while 1:
 		build()
 		raw_input('Done. Press any key to refresh.')
-##	while 1:
-##		os.system(os.path.dirname(sys.executable)+r'\Scripts\sphinx-build.exe '+\
-##				  docroot+\
-##				  docroot+r'\output\packages')
-##		#print 'Done.\nEnter 1 to update all.'
-##		raw_input('Done. Press any key to refresh.')
-
-'''
-dts = $('dt')
-sidebar = $('.sphinxsidebarwrapper')
-sidebar.children().remove()
-anchors = $('a[href*=#]')
-text = ''
-anchors.each(function(){
-    split = this.hash.split('.')
-    title = split[split.length-1]
-    text+= '<a href="'+this.hash+'">'+title +'</a><br>'
-
-})
-console.log(text)
-sidebar.html(text)
-'''

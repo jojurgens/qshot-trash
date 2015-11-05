@@ -23,7 +23,9 @@ qshot.programs.maya
    ../modules/qshot.programs.maya.playlist
    ../modules/qshot.programs.maya.publish_shots
    ../modules/qshot.programs.maya.scene
-   ../modules/qshot.programs.maya.sequencer_setupcommands
+   ../modules/qshot.programs.maya.sequencer_setup
+   
+commands
 --------
 
 

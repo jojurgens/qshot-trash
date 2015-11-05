@@ -12,10 +12,12 @@ qrender
 
    ../modules/qrender.config
    ../modules/qrender.config2
-   ../modules/qrender.healthcheck
-   ../modules/qrender.loggers
-   ../modules/qrender.utilconfig
-------
+   ../modules/qrender.util
+   
+   
+   
+config
+-------
 
 
 .. automodule:: qrender.config
@@ -29,26 +31,6 @@ config2
 
 
 .. automodule:: qrender.config2
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-healthcheck
------------
-
-
-.. automodule:: qrender.healthcheck
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-loggers
--------
-
-
-.. automodule:: qrender.loggers
     :members:
     :undoc-members:
     :show-inheritance:

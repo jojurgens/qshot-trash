@@ -5,7 +5,6 @@ from qshot.sql.model import Activity
 from qshot.sql.helpers import execute
 import qshot.sql.events
 from qshot.api.cache import ProjectCache
-PROJECTCACHE = ProjectCache()
 
 ACTIONS = {
 ##    'project_gallery-add': [
@@ -47,6 +46,23 @@ ACTIONS = {
     },
 
 }
+"""Dict of available activities. For example:
+::
+
+    {'shot_created': {
+        'name': 'Created Shot',
+        'code': 'created shot {projectname}/{code} ({id})',
+        'text': ('Length: {cut_duration} - '
+                 'Cut: {cut_in}-{cut_out} - '
+                 'Edit: {edit_in}-{edit_out}')
+    },
+    'shot_renamed': {
+        'name': 'Renamed Shot',
+        'code': 'renamed Shot {projectname}/{code} ({id})',
+        'text': 'From {old_value} to {new_value}'
+    }}
+
+"""
 
 """
 /*
@@ -105,15 +121,12 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	print '{group} - {code} - {name}\n{description}'.format(**locals())
 	print '.'*80
 
-#def task_status(projectname)
-
-
-
-
 
 def shot_created(projectname):
-	"""Batch create Activity records for when shots are created. This is not run
-	when a shot is actually created."""
+	"""Batch create Activity records for when shots are created.
+
+	Information is extracted from the EventLog, so a new Activity will not be
+	created automatically when renaming a shot"""
 	action_name = 'shot_created'
 	action = ACTIONS[action_name]
 	qshot.sql.events .NO_EVENTS2 = True
@@ -175,9 +188,10 @@ def shot_created(projectname):
 
 
 def shot_renamed(projectname, events=False):
-	"""Create Activity records for cases where shots are renamed. Information is
-	extracted from the EventLog, so a new Activity will not be created
-	automatically when renaming a shot"""
+	"""Create Activity records for cases where shots are renamed.
+
+	Information is extracted from the EventLog, so a new Activity will not be
+	created automatically when renaming a shot"""
 	qshot.sql.events .NO_EVENTS2 = True
 	action_name = 'shot_renamed'
 	action = ACTIONS[action_name]
@@ -225,6 +239,7 @@ def shot_renamed(projectname, events=False):
 
 
 def version_created(projectname):
+	"""Extract activities from EventLog"""
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	action_name = 'version_created'
@@ -271,6 +286,7 @@ def version_created(projectname):
 
 
 def shot_length_changed(projectname):
+	"""Extract changes to ``Shot.cut_duration`` activities from EventLog"""
 	query = """SELECT id, user,entity_name,old_value,new_value,entity_id,created_at FROM eventlog
 		WHERE projectname = '%s'
 		AND entity_type='Shot'
@@ -289,13 +305,13 @@ def shot_length_changed(projectname):
 ##		print code
 ##		print event['entity_name'], event['user'], event['created_at']
 ##		print text.format(**event)+'\n'
-
+		projectcache = ProjectCache()
 		activity = 	Activity(code,
 	                        name = 'Changed Length',
 	                        entity_type = 'Shot',
 	                        entity_code = event['entity_name'],
 	                        entity_id   = event['entity_id'],
-	                        project_id  = PROJECTCACHE.get_project(projectname)['id'],
+	                        project_id  = projectcache.get_project(projectname)['id'],
 	                        projectname = projectname,
 	                        shotname    = event['entity_name'],
 	                        shot_id     = event['entity_id'],
@@ -310,6 +326,7 @@ def shot_length_changed(projectname):
 
 
 def _add_shot_data(activity, shot):
+	"""Helper"""
 	activity.entity_type = 'Shot'
 	activity.entity_code = shot.code
 	activity.entity_id   = shot.id

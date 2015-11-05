@@ -14,7 +14,9 @@ qshot.programs.rv
    ../modules/qshot.programs.rv.overlay_hud
    ../modules/qshot.programs.rv.rv - Copy
    ../modules/qshot.programs.rv.rv
-   ../modules/qshot.programs.rv.sessionoverlay
+   ../modules/qshot.programs.rv.session
+   
+overlay
 -------
 
 

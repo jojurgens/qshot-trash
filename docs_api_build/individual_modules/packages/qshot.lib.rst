@@ -14,12 +14,12 @@ qshot.lib
    ../modules/qshot.lib.error_handling
    ../modules/qshot.lib.helpers
    ../modules/qshot.lib.image
-   ../modules/qshot.lib.prettytable
    ../modules/qshot.lib.qrender_util
-   ../modules/qshot.lib.refresh
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
-   ../modules/qshot.lib.windows_consoledicts
+   ../modules/qshot.lib.windows_console
+   
+dicts
 -----
 
 
@@ -59,31 +59,11 @@ image
     :show-inheritance:
 
 
-prettytable
------------
-
-
-.. automodule:: qshot.lib.prettytable
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
 qrender_util
 ------------
 
 
 .. automodule:: qshot.lib.qrender_util
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-refresh
--------
-
-
-.. automodule:: qshot.lib.refresh
     :members:
     :undoc-members:
     :show-inheritance:

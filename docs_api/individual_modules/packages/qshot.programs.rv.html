@@ -91,11 +91,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="">qshot.programs.rv</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.overlay">overlay</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.overlay_hud">overlay_hud</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#rv-copy">rv - Copy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.rv">rv</a></li>
@@ -162,8 +164,9 @@
 <ul class="simple">
 </ul>
 </div>
-<hr class="docutils" />
-<span class="target" id="module-qshot.programs.rv.overlay"></span><dl class="class">
+<div class="section" id="module-qshot.programs.rv.overlay">
+<span id="overlay"></span><h2>overlay<a class="headerlink" href="#module-qshot.programs.rv.overlay" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
 <dt id="qshot.programs.rv.overlay.Huds">
 <em class="property">class </em><tt class="descclassname">qshot.programs.rv.overlay.</tt><tt class="descname">Huds</tt><big>(</big><em>cut</em>, <em>options</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
@@ -199,6 +202,7 @@
 
 </dd></dl>
 
+</div>
 <div class="section" id="module-qshot.programs.rv.overlay_hud">
 <span id="overlay-hud"></span><h2>overlay_hud<a class="headerlink" href="#module-qshot.programs.rv.overlay_hud" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
@@ -250,7 +254,7 @@
 
 <dl class="class">
 <dt id="qshot.programs.rv.rv.PlayList">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">PlayList</tt><big>(</big><em>INPUT=''</em>, <em>AUDIO=''</em>, <em>initial_audio_offset=0</em>, <em>audio=True</em>, <em>range=''</em>, <em>gaps=0</em>, <em>width=None</em>, <em>height=None</em>, <em>force_size_hack=None</em>, <em>overlay=None</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='9528'</em>, <em>OUTPUT=None</em>, <em>frameburn=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">PlayList</tt><big>(</big><em>INPUT=''</em>, <em>AUDIO=''</em>, <em>initial_audio_offset=0</em>, <em>audio=True</em>, <em>range=''</em>, <em>gaps=0</em>, <em>width=None</em>, <em>height=None</em>, <em>force_size_hack=None</em>, <em>overlay=None</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='1041'</em>, <em>OUTPUT=None</em>, <em>frameburn=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.add_overlay">
@@ -316,7 +320,7 @@
 
 <dl class="class">
 <dt id="qshot.programs.rv.rv.Rv">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">Rv</tt><big>(</big><em>INPUT=None</em>, <em>gaps=0</em>, <em>network=True</em>, <em>port=45124</em>, <em>rvpush=False</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='9528'</em>, <em>fullscreen=False</em>, <em>audio=-666</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">Rv</tt><big>(</big><em>INPUT=None</em>, <em>gaps=0</em>, <em>network=True</em>, <em>port=45124</em>, <em>rvpush=False</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='1041'</em>, <em>fullscreen=False</em>, <em>audio=-666</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.programs.rv.rv.Rv.get_command">
@@ -329,6 +333,11 @@
 <tt class="descname">play</tt><big>(</big><em>head=0</em>, <em>tail=0</em>, <em>argstring=''</em>, <em>rvpush_operation=-1</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv.play" title="Permalink to this definition">¶</a></dt>
 <dd><p>Launch shot(s) in Rv</p>
 </dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.programs.rv.rv.Rv.rvPushTag2">
+<tt class="descname">rvPushTag2</tt><em class="property"> = None</em><a class="headerlink" href="#qshot.programs.rv.rv.Rv.rvPushTag2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.Rv.save_session">

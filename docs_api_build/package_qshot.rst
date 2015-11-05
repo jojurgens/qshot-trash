@@ -7,6 +7,7 @@ Qshot modules
    :maxdepth: 3
 
    individual_modules/packages/qshot.api.rst
+   individual_modules/packages/qshot.apps.schedule.rst
    individual_modules/packages/qpath.rst
    individual_modules/packages/qshot.lib.edl.rst
    individual_modules/packages/qshot.lib.rst
@@ -14,6 +15,7 @@ Qshot modules
    individual_modules/packages/qshot.programs.maya.rst
    individual_modules/packages/qshot.programs.rv.rst
    individual_modules/packages/qshot.sql.rst
+   
 
 
 

@@ -10,16 +10,17 @@ del(imp, startup)
 from qshot import Path
 import qshot.api.db as db
 
-check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='knutsen'  AND LINK_TYPE='Shot' GROUP BY CODE")
-dupes = []
-for c in check_dupes:
-	if c['COUNT(CODE)'] > 1:
-		dupes.append(str(c['CODE']))
-if dupes:
-	print '-'*50
-	print 'DUPLICATE TASKS:'
-	print '\n'.join(dupes)
-	raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
+if __main__:
+	check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='odd'  AND LINK_TYPE='Shot' GROUP BY CODE")
+	dupes = []
+	for c in check_dupes:
+		if c['COUNT(CODE)'] > 1:
+			dupes.append(str(c['CODE']))
+	if dupes:
+		print '-'*50
+		print 'DUPLICATE TASKS:'
+		print '\n'.join(dupes)
+		raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
 
 
 # ------------------------------------------------------------------------------

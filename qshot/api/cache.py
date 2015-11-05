@@ -156,12 +156,25 @@ class ProjectCache(object):
 	_columns = api.DEFAULT_PROJECT_COLUMNS
 
 	projects            = {}
+	"""booger"""
+
 	projects_by_id      = {}
+	"""booger"""
+
 	active_projects     = None
+	"""booger"""
+
 	_more_projects_hack = None
+	"""booger"""
+
 	_testprojects       = None
+	"""booger"""
+
 	_project_config     = None
+	"""booger"""
+
 	_active_projects_with_tasks = None
+	"""booger"""
 
 
 	def __init__(self):
