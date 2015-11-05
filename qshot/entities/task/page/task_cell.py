@@ -48,9 +48,10 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		if not tasks:
 			return
 
-		"""Tasks are usually loaded separately, after the main entities.
-		If entity.tasks is set to 'deferred_load', that means we're still waiting
-		for the task data to arrive."""
+		"""
+		Tasks are usually loaded separately, after the main entities.
+		If entity.tasks is set to 'deferred_load', that means we're still
+		waiting for the task data to arrive."""
 		if tasks != 'deferred_load':
 			step = self._columnConfig.step
 			tasks_by_step = dict((t['step'], t) for t in tasks)
@@ -123,6 +124,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
+		'piss fitsdasdte kuk'
 		return
 
 	def paint(self, painter, option, index):
@@ -197,7 +199,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 class StepCell3(qshot.qgrid.data.Cell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
 	_lazy = True
-	_pixmaps = {}		
+	_pixmaps = {}
 	_steps = qshot.config_tasks.get_steps_all()
 ##	_steps = dict((code, st) \
 ##	              for code, st in qshot.config_tasks.get_steps_all())
@@ -220,7 +222,7 @@ class StepCell3(qshot.qgrid.data.Cell):
 			self.value_display = step.name
 			self.value_sort = str('%03d' % step.weight)
 			self.pixmap = self.PIXMAP(step.icon)
-			
+
 
 	def PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:

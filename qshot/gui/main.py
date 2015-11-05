@@ -123,7 +123,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.DICT = self.__dict__
 		tm = time.time()
-		
+
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
 
@@ -146,6 +146,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'TaskStatus': [],
+		                                                      'QTake': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -171,7 +172,7 @@ class QshotWindow(qtwindow.MainWindow):
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
 
 		# show tooltips when hovering, even if window doesnt have focus
-		self.setAttribute(Qt.WA_AlwaysShowToolTips) 
+		self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
@@ -888,7 +889,7 @@ class QshotWindow(qtwindow.MainWindow):
 			reload(take_actions)
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
-			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH.append(weakref.proxy(gui))
+			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
 
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):

@@ -295,7 +295,7 @@ if 1:
 									 r.width() - 1,
 									 r.height() - 2,
 									 Qt.AlignLeft | Qt.AlignTop,
-									 '2/'+str(task['note_count'])+' notes')
+									 str(task['note_count'])+' notes')
 
 
 def _paint_days_remaining(self, painter, option, task, r):
@@ -303,7 +303,8 @@ def _paint_days_remaining(self, painter, option, task, r):
 		value = str(task['remaining'])
 		what = 'left'
 	elif task['bid_days']:
-		value = str(task['bid_days'])
+		#value = '{0:.1f} - {0}'.format(task['bid_days'])
+		value = '{0:.1f}'.format(task['bid_days'])
 		what = 'assigned'
 	else:
 		return
