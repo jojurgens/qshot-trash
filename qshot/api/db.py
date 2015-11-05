@@ -16,7 +16,8 @@ def PRINT(text, do_it=PRINT_TIMING):
 	if do_it:
 		print(text)
 
-__all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
+__all__ = ['batch_update', 'batch_update2', 'ConnectionWrapper',
+           'execute_update', 'connect']
 
 def batch_update(entity_type,
                  changes,
@@ -55,6 +56,25 @@ def batch_update(entity_type,
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api_find.fancyfind(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
+
+
+def batch_update2(changes,
+                  activity = '',
+                  declarative = True,
+                  events = None,
+                  callback = None):
+	"""Same as batch_update(), but doesn't require an entity_type argument"""
+	changes_by_type = {}
+	for entry in changes:
+		changes_by_type.setdefault(entry['entity_type'], [])
+		changes_by_type[entry['entity_type']].append(entry)
+
+	result = []
+	for entity_type, entity_changes in changes_by_type.items():
+		result.extend(batch_update(entity_type, entity_changes,
+		                           activity, declarative, events, callback))
+	return result
+
 
 def _update_raw(entity_type, changes):
 	"""Execute a update SQL statement, using MySQLdb"""
