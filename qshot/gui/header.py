@@ -48,9 +48,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		self.centralwidget.setStyleSheet('')
 		self._setup_login_button()
 		self._setup_buttons_stylesheet()
-		self._setup_chrome()
 		self._add_projectMenu()
 		self._add_toolMenuButton()
+		self._setup_chrome()
 		self._setupWindowDragging()
 		self._debug_stuff()
 		self._hide_stuff()
@@ -93,8 +93,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.pageLink_Pages.setMinimumWidth(63)
 
 		MENU.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
-
-		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
+		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
 
 		if NOTE_COUNT_THREAD:
 			self.note_count_thread.start()
@@ -227,55 +226,48 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-		if CONFIG.SHOW_DUPE_BUTTON:
-			newButtn = misc.setup_new_qshot_button(self.parent())
-			self.horizontalLayout_3.insertWidget(1, newButtn)
-
-		if SHOW_RESTARTBUTT:
-			restartButtn = misc.setup_restart_button(self._parent)
-			self.horizontalLayout_3.insertWidget(1, restartButtn)
-
-		helpButton = QtGui.QPushButton()
-		helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
-		helpButton.setFlat(True)
-		helpButton.resize(30, 16)
-		helpButton.setToolTip('Show Help')
-		helpButton.setStatusTip('Show Help')
-		self.horizontalLayout_3.insertWidget(1, helpButton)
-
-		if SHOW_SAVEBUTT:
-			savButt = QtGui.QPushButton()
-			savButt.setFlat(True)
-			savButt.setIcon(qicons2.actions.save_grey.QIcon)
-			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
-			self.horizontalLayout_3.insertWidget(1, savButt)
-		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button()
-			self.horizontalLayout_3.insertWidget(1, reloadButtn)
-		if extra_header_shit:
-			wingButton = QtGui.QPushButton()
-			wingButton.setIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").getQIcon())
-			wingButton.setFlat(True)
-			wingButton.resize(30, 16)
-			self.horizontalLayout_3.insertWidget(1, wingButton)
-			wingButton.clicked.connect(misc.wingDebug)
-
-		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
-
 		self.window_closeButton.hide()
 		self.window_minimizeButton.hide()
 		self.window_maximizeButton.hide()
 
-		self.horizontalLayout_3.insertWidget(7, self.login_button)
-		self.horizontalLayout_3.insertWidget(8, self.toolButton)
+		buttonLayout = QtGui.QHBoxLayout()
+		buttonLayout.setMargin(0)
+		self.horizontalLayout_3.insertLayout(1, buttonLayout)
+		import qshot.qt.qtwidgets as qtwidgets
+		Button = qtwidgets.PushButton
+
+		def button(icon, tip, clicked):
+			return Button(self._parent, '', icon,
+		                    flat=True, fixedSize=(30, 16),
+		                    toolTip = tip,
+		                    clicked = clicked,
+		                    parentLayout = buttonLayout)
+
+		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
+		                    lambda x: self._parent.pages.set_page(None, 'Help'))
+
+		if SHOW_SAVEBUTT:
+			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
+		                    lambda *x: self._parent.settingsWrite())
+
+		if SHOW_RELOADBUTT:
+			reloadButtn = misc.setup_reload_button()
+			buttonLayout.addWidget(reloadButtn)
+
+		if extra_header_shit:
+			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").QIcon,
+			                    'WingIDE debug',  misc.wingDebug)
+
+			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu))
 
 
-		def show_qtray_man(parent, button):
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.qtrayGAGA(parent, button)
-
-		qtrayIcon = qicons.qvistenIcons.qvisten_bw
+		if SHOW_RESTARTBUTT:
+			restartButtn = misc.setup_restart_button(self._parent)
+			buttonLayout.addWidget(restartButtn)
+		if CONFIG.SHOW_DUPE_BUTTON:
+			newButtn = misc.setup_new_qshot_button(self.parent())
+			buttonLayout.addWidget(newButtn)
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
@@ -285,8 +277,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		bugButton.setStatusTip('Report Bug')
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
-		self.horizontalLayout_3.insertWidget(1, bugButton)
+		buttonLayout.addWidget(bugButton)
 
+		qtrayIcon = qicons.qvistenIcons.qvistenGreen
+		#qtrayIcon = qicons.qvistenIcons.qvisten_bw
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())
 		qtrayButton.setFlat(True)
@@ -295,7 +289,16 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		qtrayButton.setStatusTip('Show Qlaunch')
 		qtrayButton.setStyleSheet('color:rgb(100,100,100)')
 		qtrayButton.clicked.connect(lambda *x: show_qtray_man(self, qtrayButton))
-		self.horizontalLayout_3.insertWidget(6, qtrayButton)
+		buttonLayout.addWidget(qtrayButton)
+
+
+		buttonLayout.addWidget(self.login_button)
+		buttonLayout.addWidget(self.toolButton)
+
+
+		def show_qtray_man(parent, button):
+			import qshot.scratch
+			qshot.scratch.qtrayGAGA(parent, button)
 
 
 	def _add_test_db_warning(self):
