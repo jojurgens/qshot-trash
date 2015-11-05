@@ -218,7 +218,7 @@ QScrollBar:horizontal QTreeView
 
 QScrollBar::handle:horizontal
 {
-    background-color: rgb(87,87,87);/*dritten*/
+    background-color: rgb(78,78,78);/*dritten*/
     min-width: 5px;
     border-radius: 4px;
 }
@@ -289,7 +289,7 @@ QScrollBar:vertical QTreeView
 
 QScrollBar::handle:vertical
 {
-    background-color: rgb(87,87,87);/*dritten*/
+    background-color: rgb(78,78,78);/*dritten*/
     min-height: 5px;
     border-radius: 4px;
 }
@@ -753,10 +753,11 @@ class ScrollBar(QtGui.QScrollBar):
 	def sliderChange(self, *x):
 		style = self.styleSheet()
 		if self.maximum() == 0:
-			style = DARK_SCROLLBAR.replace('background-color: rgb(87,87,87);/*dritten*/',
-			                               'background-color: rgb(70,70,70);/*dritten*/')
+			style = DARK_SCROLLBAR.replace('background-color: rgb(78,78,78);/*dritten*/',
+			                               'background-color: rgb(65,65,65);/*dritten*/')
 		else:
-			style = DARK_SCROLLBAR
+			style = DARK_SCROLLBAR#.replace('background-color: rgb(78,78,78);/*dritten*/',
+			#                               'background-color: rgb(78,78,78);/*dritten*/')
 		self.setStyleSheet(style)
 
 # PROGESSBAR DELEGATE STYLESHEET

@@ -394,8 +394,8 @@ class FilterBox(Box):
 	             values = None,
 	             height = None,
 	             show_count = False,
-	             objectName = '', 
-	             setHeightFromItemCount = False, 
+	             objectName = '',
+	             setHeightFromItemCount = False,
 	             **swallow):
 		#self._debug('')
 		if name and not objectName:
