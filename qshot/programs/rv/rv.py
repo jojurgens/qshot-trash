@@ -247,7 +247,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 ##					    'cut_out': cut_out,
 ##					    'audio': audio,
 ##					    'audio_offset_frames': audio_offset,
-					})		
+					})
 			else:
 				source = ''
 				version = e.get('version_latest', {})
@@ -501,12 +501,12 @@ class PlayList(sdict):
 	             audio = True,
 
 	             range = '',
-##	             outfps = RV_DEFAULTS['outfps'],
+	             ##	             outfps = RV_DEFAULTS['outfps'],
 	             gaps = 0,
 
-##	             AUDIO_OFFSET = None,
-##	             AUDIO_OFFSET_FRAMES = None,
-##	             AUDIO_STARTFRAME = None,
+	             ##	             AUDIO_OFFSET = None,
+	             ##	             AUDIO_OFFSET_FRAMES = None,
+	             ##	             AUDIO_STARTFRAME = None,
 
 	             width = None,
 	             height = None,
@@ -586,14 +586,20 @@ class PlayList(sdict):
 			args['outres'] = self.set_maximum_size(args)
 
 		# add overlay if maybe
-		args['overlay'] = ''
+# 3.0 version
+		ar22222gs['overlay'] = ''
 		if len(self.args['INPUT']) == 1 and '_entity' in self.args['INPUT'][0]:
 			shot = self.args['INPUT'][0]['_entity']
 			version = self.args['INPUT'][0]['_version']
 			if 'solan2' in shot['projectname']:
 				args['overlay'] = self.add_overlay__solan(shot, version)
+				
+# 2.5 version
 			if 'knutsen' in shot['projectname']:
 				args['overlay'] = self.add_overlay__knutsen(shot, version)
+				
+		if shot.get('rvio_overlay'):
+			self.add_overlay(shot)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -1227,7 +1233,7 @@ class Rv(object):
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
 
-		if CONFIG.RV_FULLSCREEN:	
+		if CONFIG.RV_FULLSCREEN:
 			"""
 			When calling rvpush with the fullscreen argument, this works the first
 			time. The *second* time rvpush is called with the *same* tag and fullscreen, it will crash.
@@ -1237,28 +1243,28 @@ class Rv(object):
 			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
 			rvpush -tag schrunch set "smptebars,audio=sine,freq=5000,start=1,end=30,fps=30.movieproc"
 
-			The second time rvpush is called with a movieproc, it works, but I 
-			get an error message saying Cannot access file -fullscreen (1). 			
+			The second time rvpush is called with a movieproc, it works, but I
+			get an error message saying Cannot access file -fullscreen (1).
 
-			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc" -fullscreen 
-			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen 
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc" -fullscreen
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen
 
-			In some cases, when loading sessions, Rv will just crash on the second 
+			In some cases, when loading sessions, Rv will just crash on the second
 			load when the fullscreen argument is included
 
 			Also, I cant put the fullscreen argument anywhere else than at the end
-			rvpush -fullscreen -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"  
-			rvpush -tag schrunch -fullscreen  set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"  
+			rvpush -fullscreen -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
+			rvpush -tag schrunch -fullscreen  set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
 
 
-			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen 
-			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen 
-			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen 
+			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen
+			rvpush -tag schrunch set "C:\qvisten_pipeline\rvpushcrash.rv" -fullscreen
+			rvpush -tag schrunch set "smptebars,audio=sine,freq=9000,start=1,end=30,fps=30.movieproc" -fullscreen
 
 
 			rvpush  -fullscreen  -tag schrunch set "smptebars,audio=sine,freq=1000,start=1,end=30,fps=30.movieproc"
-			Cannot access file -fullscreen (1) 
-			
+			Cannot access file -fullscreen (1)
+
 
 			Normally, I always cal rvpush with the same tags, since I cant know if the user has closed Rv in the meantime
 			I cant know in advance whether the user has clos
@@ -1272,8 +1278,8 @@ class Rv(object):
 			#	fullscreen = ''
 			tag = self.rvPushTag2
 		else:
-			tag = self.args['rvpush_tag']	
-			fullscreen = ''		
+			tag = self.args['rvpush_tag']
+			fullscreen = ''
 
 		rvpush_operation = self.args['rvpush_operation']
 		if rvpush_operation=='new':

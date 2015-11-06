@@ -9,12 +9,11 @@ class DatabaseError(BaseException):
 
 CUSTOM_STYLESHEETS = True
 if qshot.EXECUTABLE == 'rv':
-	SCHEME = 'rv'
+	SCHEME = 'darker'
 elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
 else:
-	SCHEME = 'dark'
-#SCHEME = 'light'
+	SCHEME = 'darker'
 
 print_calls = {
     'startup': False,
@@ -95,9 +94,9 @@ thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
 
-if SCHEME == 'rv':
-	from qshot.configg.colors.rv import *
-	import qshot.configg.colors.rv as scheme
+if SCHEME == 'darker':
+	from qshot.configg.colors.darker import *
+	import qshot.configg.colors.darker as scheme
 elif SCHEME == 'hiero':
 	from qshot.configg.colors.hiero import *
 	import qshot.configg.colors.hiero as scheme
@@ -155,3 +154,40 @@ QPushButton::disabled {
     background:  rgb(85,85,85);
 	color:  rgb(125,125,125);
  }"""
+
+
+
+
+def styleSheet(what, radius=2, padding=4, paddingSide=6, color=80):
+
+	BUTTSTYLE = ("""
+	QPushButton {{
+		padding-top: {padding}px;
+		padding-bottom: {padding}px;
+		padding-left: {paddingSide}px;
+		padding-right: {paddingSide}px;
+		font-size: 8pt;
+		background: rgb({color},{color},{color});
+		color: #FFF;
+		border: 1px solid #373737;
+		border-radius: {radius}px;
+	 }}
+	QPushButton::hover {{
+		background: rgb(90,90,90);
+		border-top: 1px solid rgb(57,81,114);
+		border-bottom: 1px solid rgb(57,81,114);
+	 }}
+	QPushButton::pressed {{
+		background: rgb(95,95,95);
+		border: 1px solid rgb(57,81,114);
+	 }}
+	QPushButton::menu-indicator {{
+		subcontrol-origin: padding;
+		subcontrol-position: right center;
+		left:21px;
+		right:21px;
+	}}""".format(**locals()))
+	return BUTTSTYLE
+
+def buttonStyle(*args, **kwarg):
+	return styleSheet('boringButton', **kwarg)

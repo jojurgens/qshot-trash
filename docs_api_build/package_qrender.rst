@@ -8,8 +8,6 @@ QRender
 
    individual_modules/packages/qrender.rst
    individual_modules/packages/qrender.submit.rst
-   individual_modules/packages/qrender.gui.rst
-   individual_modules/packages/qrender.applications.arnold.rst
 
 
 

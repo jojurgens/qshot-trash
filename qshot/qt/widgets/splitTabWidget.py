@@ -22,6 +22,7 @@ class SplitTabWidget(QtGui.QSplitter):
     which are QTabWidgets.  Any tab may be moved around with the hierarchy
     automatically extended and reduced as required.
     """
+    _statefulWidget = True
 
     # Signals for WorkbenchWindowLayout to handle
     new_window_request = Signal(QtCore.QPoint, QtGui.QWidget)
@@ -860,7 +861,7 @@ class _DragableTabBar(QtGui.QTabBar):
              color:rgb(255,255,255)
         }""")
         import qshot.configg.gui as config_gui
-        self.setStyleSheet(config_gui.scheme.TABWIDGET_STYLESHIT_single_tab)
+##        self.setStyleSheet(config_gui.scheme.css.TABWIDGET_STYLESHIT_single_tab)
 
         self._root = root
         self._drag_state = None

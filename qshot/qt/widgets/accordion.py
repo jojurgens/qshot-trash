@@ -771,6 +771,10 @@ class AccordionWidget( QScrollArea ):
 
 		self.setWidget( widget )
 
+		import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+		self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
+		self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
+
 	def addItem( self, code, title, widget, collapsed = False ):
 		self.setUpdatesEnabled(False)
 		item 	= self._itemClass( self, code, title, widget )
@@ -1062,7 +1066,6 @@ class ClearButton(object):
 if __name__ == '__main__':
 	from qshot.qt.QtGui import QApplication
 	app = QApplication([])
-	#app.setStyle( 'Plastique' )
 	dlg = AccordionWidget(None)
 
 	from qtlib.window2 import launch, DarkScheme

@@ -135,6 +135,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			self.value = task
 			self.setCellData(task)
 
+
 	def setCellData(self, task=None):
 		tm = time.time()
 		if not task: # injectColumn passes Task
@@ -147,41 +148,42 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 				self.__dict__['value_display'] = task['code']
 			else:
 				self.__dict__['value_display'] = 'no shitfuck'
-
 				return
-		elif not task:
+		elif task:
+			self.value_display = task['code']
+		else:
 			return
 
-		if task['projectname'] == 'solan2' and task['status'] == 'wtg':
+		if task['projectname'] in ('solan2','hakkebakke') \
+		   and task['status'] == 'wtg':
 			self.pixmap = None
 		elif task['status']:
 			status_icon = self.getStatusIcon(task['status'])
-			self.PIXMAP(status_icon)
+			self.pixmap = self.PIXMAP(status_icon)
 		else:
 			self.pixmap = None
 
 		self._cellTime = time.time()-tm
 		self.__class__._cellTimeTotal +=  time.time()-tm
-		#print 'TaskSummaryCell.SetCellData ',task['code'], self._cellTimeTotal
+
 
 	def set_tooltip(self, task):
 		if not task:
 			return ''
 		import qshot.apps.schedule.task_summary as summary
-		#reload(scratch)
 		return summary.task_summary(task)
 
 
 	def get_tooltip(self):
 		#if 'tooltip' in self.__dict__ and self.tooltip:
 		#	return self.tooltip
-		#self.tooltip = self.set_tooltip(self.value)
 		return self.set_tooltip(self.value)
 
 
 	def get_sort_value(self, what, default=''):
 		if not self.value:
 			return default
+
 		if what=='assignees':
 			what = 'usernames'
 			print self._rowSourceData['code'], self.value['usernames'], '#03kd'
@@ -230,7 +232,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 			return
 
 
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
 ##		if CONFIG.IS_DEV:
 ##			has_data = False
@@ -576,23 +578,6 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 
-def add_BREAKDOWN_days_fucketi(self):
-	# solan breakdown hack 986598
-	from qshot.qt import QtGui
-	import qshot.qt.qthelpers as qth
-
-	self.parent_menu.addSeparator()
-	active_users_subMenu = QtGui.QMenu(self.parent_menu)
-	active_users_subMenu.setTitle('Breakdown Day')
-	active_users_subMenu.setIcon(qicons2.view.calendar.getQIcon())
-	self.parent_menu.addMenu(active_users_subMenu)
-
-	for i in range(1,40):
-		qth.makeAction(active_users_subMenu,
-	                   'Day %i' % i,
-	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
-
-
 def _build_datewidget(self):
 	from qshot.entities.task.page.task_menu import Ui_Form
 
@@ -677,9 +662,7 @@ def pretty_date(date, date_format='%B %d'):
 class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	_defaults = {
 	    'datatype': 'task',
-	    #'name': 'task',
 	    'editable': False,
-	    #'nicename': 'task',
 	    'cellClass': TaskSummaryCell,
 	    'cellDelegateClass': TaskSummaryDelegate,
 	    'cellContextMenu': task_menu.TaskSummaryMenu,
@@ -687,7 +670,6 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	}
 	def __init__(self, step, **kwargs):
 		kwargs.pop('width',None)
-		#hidden = kwargs.pop('hidden', step.substep)
 		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
 		                                        name = 'task:'+step.code,
 		                                        nicename = step.name,
@@ -695,20 +677,10 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 		                                        hidden = kwargs.pop('hidden', step.substep),
 		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
 		                                        width = [60,30][step.substep],
-		                                        #mapToDb = '',
-		                                        #datatype = 'task',
-				                                #editable = False,
-				                                #cellClass = TaskSummaryCell,
-				                                #cellDelegateClass = TaskSummaryDelegate,
-				                                #cellContextMenu = task_menu.TaskSummaryMenu,
-				                                #showMenuOnDoubleClick = True,
 				                                **kwargs)
 		stepdata = step.__dict__.copy()
 		del(stepdata['code'], stepdata['name'])
 		self.update(stepdata)
 		self.update(kwargs)
 		self.width = [60,30][step.substep]
-		#self.mapToDb = mapToDb
-		#self.name = self.code
-		#self.headerIcon = step.iconconfig_tasks.get_step_icon(step).getQPixmap()
 

@@ -1,8 +1,10 @@
 """
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running inside
-Maya or Nuke, in which case PySide will be preferred. PyQt5 can also be used, if
-it is installed.
+Maya or Nuke, in which case PySide will be preferred.
+
+PyQt5 can also be used, if it is installed. You may need to set the environment variable
+``QT_QPA_PLATFORM_PLUGIN_PATH`` to the path to *...PyQt5/plugins/platforms*.
 
    >>> from qshot.qt import QtGui
    >>> QtGui.PYSIDE
@@ -22,7 +24,7 @@ You can change the default, as long as you do it *before* importing Qt: ::
    >>> QtGui.__file_original__
    'C:\\Python27\\lib\\site-packages\\PySide\\QtGui.pyd'
 
-When importing PyQt, qshot automatically sets ``sip.api`` to version 2.
+When importing PyQt, Qshot automatically sets ``sip.api`` to version 2.
 
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
@@ -74,7 +76,7 @@ import sys, os
 import __main__
 
 is_maya_nuke_hiero = any([x in sys.executable.lower() \
-                          for x in ('maya', 'hiero', 'rv', 'nuke')])
+                          for x in ('maya', 'hiero', 'nuke')])
 if is_maya_nuke_hiero:
 	qshot.QT_VERSION = 'PySide'
 elif qshot.QT_VERSION == 'PyQt5':

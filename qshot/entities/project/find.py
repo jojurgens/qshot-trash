@@ -5,7 +5,6 @@ import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import qshot.api.query as api_query
 import qshot.api.find as api_find
-import qshot.sql.helpers as sqh
 import qshot.configg.gui as CONFIG2
 _PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
@@ -13,7 +12,7 @@ import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
 _CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
 
-def find(filters, extract=True, return_query=False, count_links=True, caller=''):
+def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
 	_CRITICAL(unicode(filters))
 	initial_args = locals().copy()
 
@@ -83,12 +82,12 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		Press Esc to clear the search field.'''
 
 
-	#sqh.print_query(query)
 	if return_query:
 		raise Exception('return_query')
 		return query
 
-	queryset = api_query.QuerySet('Project', expressions=expressions)
+	queryset = api_query.QuerySet('Project', expressions=expressions,
+	                              query_name=query_name)
 
 	#projects = query.all()
 	projects = api_find._return_entitylist('Project', queryset,

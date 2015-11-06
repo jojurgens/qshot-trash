@@ -1,18 +1,22 @@
-"""Set up logging for Qshot. By default, evey log statement is sent over
-TCP/IP, to be displayed in the LogWindow gui."""
+"""
+Set up logging for Qshot. By default, evey log statement is sent over
+TCP/IP, to be displayed in the LogWindow gui.
+
+By default, LOGGING is set to False, in which case we just use an empty lambda
+in place of log.debug, log.warn, etc. This saves us several function calls on
+each call to the logging system.
+"""
 
 import time, sys, os
-import qshot.config as CONFIG
-
-# Enable/disable logging throught the building, regardless of log level. If
-# False, all logging calls are swallowed. This reduces the number of function
-# calls, since every logging call entails X number of function calls.
-LOGGING = False #'qshot-dev' in __file__
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
-LOGGING = False
+if 'maya' in sys.executable.lower():
+	import pymel.all as p
+	if p.optionVar.get('qscripts_logging'):
+		LOGGING = True
+else:
+	LOGGING = False #'qshot-dev' in __file__
 
-# if LOGGING is False, we normally just use a placeholder lambda for the
-# different loggers. This saves us a function call or two for each log call.
+# The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
 # can start actual logging while a process is running
 ALWAYS_CREATE_LOGGERS = False
@@ -63,6 +67,7 @@ TIMING = {
 }
 
 TIMING_QUERY = []
+TIMING_QUERY2 = []
 TIMING_LOAD = []
 
 INCLUDE = []
@@ -101,23 +106,20 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 		bugfix
 
 	time_passed = time.time()-tm
-	TIMING['load'].setdefault(what, [])
-	TIMING['load'][what].append([page_type, text, time_passed])
+	TIMING['load'].setdefault(what, 0.0)
+	TIMING['load'][what] = TIMING['load'][what] + time_passed
+	time_passed = round(time_passed)
 
-	time_passed = round(time_passed, 3)
 	if time_build is not None:
 		time_build += time_passed
 	if time_load is not None:
 		time_load += time_passed
 
 	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-	timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-	#self.__info('%s / %s - %s' % (timed1, timed2, text))
-	message = '    '+page_type+' load:  %s / %s - %s' % (timed1, timed2, text)
-	if CONFIG.debug['print_query_timing']:
-		print message
+	message = '    '+page_type+' load:  %s - %s' % (timed1, text)
+##	if CONFIG.debug['print_query_timing']:
+##		print message
 	TIMING_LOAD.append(message)
-
 
 	if time_build:
 		return time.time(), time_build, message
@@ -129,6 +131,7 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 DEFAULT = False
 THREADS = True
 
+# Disable various Qshot logging
 annoying_logging = {
     'Sidebar': True,
     'Sidebar-LogALot': True,
@@ -235,10 +238,6 @@ class FakeLogger(object):
 	def warn(self, x): pass
 _fake_logger = FakeLogger()
 
-##_LOGGER_COUNT = 0
-##	global _LOGGER_COUNT
-##	_LOGGER_COUNT += 1
-##	print 'register_logger',_LOGGER_COUNT,name
 def register_logger(name):
 	import logging
 	if LOGGING or ALWAYS_CREATE_LOGGERS:
@@ -327,8 +326,7 @@ def get_logname(path):
 	return 'qshot.'+path.replace('/','.')
 
 
-
-def _make_sidebar_loggers(name):
+def _make_sidebar_loggers(name): # qshot only
 	NAG     = annoying_logging['Sidebar']
 	LOGALOT = annoying_logging['Sidebar-LogALot']
 	logger = register_logger(name)
@@ -339,6 +337,90 @@ def _make_sidebar_loggers(name):
 
 if LOGGING or ALWAYS_CREATE_LOGGERS:
 	setup()
+
+def showTimingInfo(parent):
+	import pprint
+	from qshot.qt import QtGui,Qt,QtCore
+	from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
+
+	pixmaps = []
+	for k in sorted(TIMING_PIXMAPS):
+		tm = str(round(TIMING_PIXMAPS[k], 4)).rjust(5)
+		pixmaps.append('%s - %s' % (tm, k))
+
+	dialog = QtGui.QDialog(parent)
+	lay = QtGui.QHBoxLayout()
+	dialog.setLayout(lay)
+	textWidgets = []
+	for i in range(4):
+		text = QtGui.QPlainTextEdit()
+		text.setTabStopWidth(4)
+		text.setFrameShape(QtGui.QFrame.NoFrame)
+		text.setReadOnly(True)
+		text.setStyleSheet('font: 9pt "courier";')
+		lay.addWidget(text)
+		textWidgets.append(text)
+
+	dialog.resize(1800, 900)
+	import copy
+	timing = copy.deepcopy(TIMING)
+	lines = []
+	for category, entries in timing.items():
+		if isinstance(entries, dict):
+			for k,v in entries.items():
+				if isinstance(v, float):
+					entries[k] = round(v, 3)
+		elif isinstance(entries, list):
+			for i, entry in enumerate(entries):
+				if isinstance(entry, tuple):
+					entry = entries[i] = list(entry)
+				if isinstance(entry, list) and isinstance(entry[1], float):
+					entry[1] = round(entry[1], 3)
+
+	fuckyou = pprint.pformat(timing)
+	fuckyou = fuckyou.replace("',", ":")\
+                    .replace("['", "")\
+                    .replace("['", "")\
+                    .replace("[u'", '')\
+                    .replace("['", ' ')\
+                    .replace("[':", ':')\
+                    .replace("[", ' ')\
+                    .replace("{", " ")\
+                    .replace("'", " ")\
+                    .replace(" :", ": ")\
+                    .replace("],", "")\
+                    .replace("]", "")\
+                    .replace("[", "")\
+                    .replace("}", "")
+
+	timing_query = copy.deepcopy(TIMING_QUERY2)
+	for i, entry in enumerate(timing_query):
+		details = []
+		for k in ('connect', 'start', 'execute', 'fetchall', 'close'):
+			if k in entry[2]:
+				try:
+					#if isinstance(entry[2], dict):
+					v = entry[2][k]
+					if v >= 0.001:
+						details.append('{0:}:{1}'.format(k, round(v,3)))
+				except:
+					pass
+##		timing_query[i] = '\n%s - %s\n%s' % (round(entry[0],3),
+##	                                         entry[1].strip(),
+##	                                         '\n'.join(details))
+		timing_query[i] = '%s - %s' % (round(entry[0],3),
+	                                         entry[1].strip())
+
+	textWidgets[0].setPlainText(fuckyou)
+	textWidgets[1].setPlainText('\n'.join(TIMING_LOAD))
+	textWidgets[2].setPlainText('\n'.join(timing_query))
+	textWidgets[3].setPlainText('\n'.join(pixmaps))
+
+	textWidgets[0].setMinimumWidth(600)
+	textWidgets[3].setMaximumWidth(150)
+
+	dialog.show()
+	return dialog
 
 ##if __name__=='__main__':
 ##	logger = register_logger('debug')

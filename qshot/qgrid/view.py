@@ -1631,17 +1631,11 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			elif col.get('delegate')=='ProgressBar':
 				delegate = delegates.ProgressBarDelegate(**args)
 
-				self.setStyleSheet( '''
-				QProgressBar {
-					 border: 2px solid grey;
-					 border-radius: 5px;
-				 }
-
-				 QProgressBar::chunk {
-					 background-color: #05B8CC;
-					 width: 20px;
-				 }
-				 ''')
+##				self.setStyleSheet('''
+##				QProgressBar {border: 2px solid grey;
+##				              border-radius: 5px;}
+##				 QProgressBar::chunk {background-color: #05B8CC;
+##					                  width: 20px;}''')
 
 			elif col['datatype'] == 'int':
 				delegate = delegates.SpinBoxDelegate(**args)

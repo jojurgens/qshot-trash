@@ -10,21 +10,32 @@ qshot.programs.dragon
 .. toctree::
    :maxdepth: 1
 
+   ../modules/qshot.programs.dragon.actions
    ../modules/qshot.programs.dragon.commands
    ../modules/qshot.programs.dragon.config
    ../modules/qshot.programs.dragon.create_take
    ../modules/qshot.programs.dragon.cuts
+   ../modules/qshot.programs.dragon.export_audio
    ../modules/qshot.programs.dragon.helpers
-   ../modules/qshot.programs.dragon.move_takes
-   ../modules/qshot.programs.dragon.move_takes_qube
    ../modules/qshot.programs.dragon.paths
    ../modules/qshot.programs.dragon.path_template
    ../modules/qshot.programs.dragon.scan_scene
    ../modules/qshot.programs.dragon.scan_scene_denoise
-   ../modules/qshot.programs.dragon.solan_audio
    ../modules/qshot.programs.dragon.untangle_xml
    ../modules/qshot.programs.dragon.xml_read
-   ../modules/qshot.programs.dragon.xml_templatecommands
+   ../modules/qshot.programs.dragon.xml_template
+   
+actions
+-------
+
+
+.. automodule:: qshot.programs.dragon.actions
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+commands
 --------
 
 
@@ -64,31 +75,21 @@ cuts
     :show-inheritance:
 
 
+export_audio
+------------
+
+
+.. automodule:: qshot.programs.dragon.export_audio
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 helpers
 -------
 
 
 .. automodule:: qshot.programs.dragon.helpers
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-move_takes
-----------
-
-
-.. automodule:: qshot.programs.dragon.move_takes
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-move_takes_qube
----------------
-
-
-.. automodule:: qshot.programs.dragon.move_takes_qube
     :members:
     :undoc-members:
     :show-inheritance:
@@ -129,16 +130,6 @@ scan_scene_denoise
 
 
 .. automodule:: qshot.programs.dragon.scan_scene_denoise
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-solan_audio
------------
-
-
-.. automodule:: qshot.programs.dragon.solan_audio
     :members:
     :undoc-members:
     :show-inheritance:

@@ -15,10 +15,6 @@ from qshot.qt import QtCore as QtCore
 from qshot.qt import QtGui as QtGui
 from qshot.apps.qtray.stuff import *
 import qshot.icons2 as qicons
-
-if qshot.LOCATION == 'grini':
-##	import qshot.apps.qtray.launcher_solan as launcher
-##else:
 import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
@@ -27,12 +23,6 @@ class Menu(object):
 	def loadGui(self):
 		import qtools
 		self.gui = qtools.qTools.launch(None, self.app, childProcess=True)
-
-	def startfile(self, script):
-		print 'os.startfile("%s")' % script
-		if not os.path.exists(script):
-			raise OSError(script)
-		os.startfile(script)
 
 	def doAddShit(self, menu, contents, newGroup=True):
 		for thing in contents:
@@ -63,7 +53,7 @@ class Menu(object):
 
 					if item.get('start'):
 						self.menuItem(menu, item['label'],
-							          lambda item=item: self.startfile(item['start']),
+							          lambda item=item: os.startfile(item['start']),
 							          item['icon'], item.get('tooltip'))
 
 					elif item['func'] == 'qshot_restore':
@@ -100,7 +90,8 @@ class Menu(object):
 			except:
 				pass
 
-		restart = self.menuItem(self.menu, 'Restart', restart_command,
+		restart = self.menuItem(self.menu, 'Restart', 
+		                        lambda *x: self.restart(),
 		                        qicons.actions.refresh)
 		if qshot.USERNAME in ('jo,', 'joju'):
 			self.menuItem(self.menu, 'Quit', lambda: sys.exit(1),
@@ -134,25 +125,6 @@ class Menu(object):
 			                             showToolbar=False, showMenubar=False,
 			                             developer=False, dontClose=True)
 		self._windows[what].show()
-
-
-
-def restart_command(*x):
-	# from current
-	try:
-		self.setIcon(self.getIcon(die=True).getQIcon())
-		from qshot.qt import QtGui
-		QtGui.QApplication.processEvents()
-	except:
-		pass
-	time.sleep(5)
-	pyfile = __file__
-	if pyfile.endswith('.py'):
-		pyfile += 'w'
-	if pyfile.endswith('.pyc'):
-		pyfile = pyfile[:-1]+'w'
-	self.startfile(pyfile)
-	self.die()
 
 class StandaloneMenu(QtGui.QMenu, Menu):
 	def __init__(self, parent):
@@ -247,10 +219,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 	def loadLauncher(self, show=True):
 		if not self.launcher:
-			if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
-##				import qshot.apps.qtray.launcher_solan as launcher
-##				self.launcher = launcher.QLaunch()
-##			else:
 			import qshot.apps.qtray.launcher as launcher
 			self.launcher = launcher.QLaunch()
 		if show:
@@ -272,6 +240,24 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		QtGui.QApplication.processEvents()
 		sys.exit(0)
 		self.app.exit()
+
+
+	def restart(self):
+		# from current
+		try:
+			self.setIcon(self.getIcon(die=True).getQIcon())
+			from qshot.qt import QtGui
+			QtGui.QApplication.processEvents()
+		except:
+			pass
+		time.sleep(1)
+		pyfile = __file__
+		if pyfile.endswith('.py'):
+			pyfile += 'w'
+		if pyfile.endswith('.pyc'):
+			pyfile = pyfile[:-1]+'w'
+		os.startfile(pyfile)
+		self.die()
 
 def main():
 	app = QtGui.QApplication(sys.argv)

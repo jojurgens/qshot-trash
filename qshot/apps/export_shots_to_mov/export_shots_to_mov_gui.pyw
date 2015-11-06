@@ -10,25 +10,31 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
+from qshot.qt.widgets.separator import Separator
 
 
 class Window(QtGui.QDialog):
-	def __init__(self, parent, projectname, seqs=None, shots=None, app_id=None):
+	def __init__(self, parent, projectname, 
+	             seqs=None, shots=None, app_id=qshot.__id__):
 		super(Window, self).__init__(parent)
 		self.projectname = projectname
 		self.seqs = seqs
 		self.shots = shots
 		self.steps = config_tasks.get_steps3('Shot', projectname, playable=True)
+
 		self.setWindowTitle('Export Quicktime')
 		self.setWindowModality(QtCore.Qt.NonModal)
+		self._app_id = app_id
 		self.resize(800, 500)
 
 		self.DICT = self.__dict__
 		#self.setWindowFlags(Qt.WindowMinimizeButtonHint)
 		self.build()
+		self.applySettings()
 
 
 	def build(self):
+		settings = self.settings()
 		self.verticalLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
@@ -52,7 +58,7 @@ class Window(QtGui.QDialog):
 		#self.setLayout(lay)
 
 		self.controlPanel = QtGui.QWidget()
-		self.controlPanel.setFixedWidth(100)
+		self.controlPanel.setFixedWidth(145)
 		self.verticalLayout.addWidget(self.controlPanel)
 		lay2 = QtGui.QVBoxLayout()
 		self.controlPanel.setLayout(lay2)
@@ -60,10 +66,26 @@ class Window(QtGui.QDialog):
 		self.checkBoxes = {}
 		for step in self.steps:
 			step = step['code']
-			cb = QtGui.QCheckBox(step)
+			cb = QtGui.QCheckBox(step.capitalize())
 			cb.setChecked(True)
 			lay2.addWidget(cb)
 			self.checkBoxes[step] = cb
+
+		lay2.addWidget(Separator())
+
+		for code, label, default in [('create', 'Create missing', True),
+		                             ('update', 'Update outdated', True),
+		                             ('overwrite', 'Overwrite unchanged', False)]:
+##		                             ('latest', 'Latest Version Only', True)]:
+			cb = QtGui.QCheckBox(label)
+			cb.setChecked(default)
+##			if code=='latest': # bah
+##				cb.setDisabled(True)
+##				lay2.addWidget(Separator())
+			lay2.addWidget(cb)
+			self.checkBoxes[code] = cb
+		    
+			
 		lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
 		                               QtGui.QSizePolicy.Fixed))
 
@@ -83,15 +105,18 @@ class Window(QtGui.QDialog):
 			if widget.isChecked():
 				steps.append(step)
 		pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
-##		commands = ['"%s" "%s" "%s" "%s" "%s" 1' % (pyscript, self.projectname,
-##		                                    ','.join(steps), 'x', 'x')]
 		
 		seqs  = ','.join(self.seqs) if self.seqs else 'x'
 		shots = ','.join(self.shots) if self.shots else 'x'
 		commands = [[pyscript, 
 		             self.projectname,
 		            ','.join(steps), 
-		            seqs, shots]]	
+		            ','.join(self.seqs) if self.seqs else 'x', 
+		            ','.join(self.shots) if self.shots else 'x',
+		            str(self.checkBoxes['create'].isChecked()),
+		            str(self.checkBoxes['update'].isChecked()),
+		            str(self.checkBoxes['overwrite'].isChecked())
+		            ]]	
 		return commands
 
 
@@ -106,6 +131,26 @@ class Window(QtGui.QDialog):
 		self.buttonBox.setEnabled(True)
 		self.info.close()
 
+	def closeEvent(self, event):
+		self.saveSettings()
+		super(Window, self).closeEvent(event)
+
+	def settings(self):
+		return QtCore.QSettings(*self._app_id)\
+		       .value('export_shots_to_mov-'+self.projectname, {}) 
+	
+	def saveSettings(self):
+		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
+		QtCore.QSettings(*self._app_id)\
+		    .setValue('export_shots_to_mov-'+self.projectname, values)
+
+	def applySettings(self, settings=None):
+		settings = settings or self.settings()
+		if settings:
+			for k, v in settings.items():
+				if k in self.checkBoxes:
+					self.checkBoxes[k].setChecked(v)
+
 
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
@@ -114,7 +159,11 @@ if __name__ == "__main__":
 	widget = QtGui.QPushButton('booger')
 	layout.addWidget(widget)
 
-	Form = Window(mainWidget, 'hakkebakke')
+	Form = Window(mainWidget, 'hakkebakke',
+	              shots = [u'q002.0_s001.5', u'q002.0_s002.0',
+	                       u'q002.0_s003.0', u'q002.0_s004.0'])
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(Form)
 	mainWidget.show()
 	Form.show()
 	sys.exit(app.exec_())

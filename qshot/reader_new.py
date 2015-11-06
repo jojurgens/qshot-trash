@@ -69,7 +69,8 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 
 
 def add_master_version_to_shot(entities, step,
-                               inject=False, inject_thumbnail=None,
+                               inject=False,
+                               inject_thumbnail=None,
                                columns = False,
                                caller = ''):
 	"""Called by find_shots"""
@@ -77,7 +78,7 @@ def add_master_version_to_shot(entities, step,
 
 	# careful with argument order; ShotQueryResult.fetch_master_versions is different
 	if 'ShotQueryResult.fetch_master_versions' not in caller:
-		caller # breakpoints
+		caller # breakpoint
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
 	if not entities:
@@ -88,13 +89,14 @@ def add_master_version_to_shot(entities, step,
 		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
 
 	if isinstance(step, dict):
-		# oh what the fuck fuck
-		# todo: solve this!
-		if 'code' in step:
-			step = step['code']
-		else:
-			print 'qshot.reader - step what the fuck 2', step
-			return {}
+		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
+##		# oh what the fuck fuck
+##		# todo: solve this!
+##		if 'code' in step:
+##			step = step['code']
+##		else:
+##			print 'qshot.reader - step what the fuck 2', step
+##			return {}
 
 	ids = [s['id'] for s in entities]
 
@@ -105,10 +107,14 @@ def add_master_version_to_shot(entities, step,
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
 
-	elist = find('Version', columns = columns, **fancyfind_args)
-	versions = elist.execute(True, caller)
+	elist = find('Version',
+	             columns = columns,
+	            query_name = 'add_master_version_to_shot',
+	            **fancyfind_args)
+	versions = elist.execute(expire=True, query_name=caller)
 
-##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
+	# ho ho hum; make sure we only got ONE version per entity - if not, that
+	# should be fixed in Qshot gui
 ##	more_than_one_version_for_shot = {}
 ##	for v in versions:
 ##		more_than_one_version_for_shot.setdefault(v['shot_id'], [])
@@ -207,7 +213,7 @@ def __speedtest_debug_version_query(fancyfind_args):
 	                   column_names = column_names,
 	                   **fancyfind_args)
 	tm_columns = time.time()
-	versions = fancyquery2.execute(whats_this='add_master_version_to_shot')
+	versions = fancyquery2.execute(query_name = 'add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
 
 
@@ -221,12 +227,12 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 	tm_all1 = time.time()
 	fancyquery = find('Version',  **fancyfind_args)
-	fancyquery.execute(whats_this='add_master_version_to_shot')
+	fancyquery.execute(query_name = 'add_master_version_to_shot')
 	tm_all1 = time.time()-tm_all1
 
 	tm_all2 = time.time()
 	fancyquery = find('Version',  **fancyfind_args)
-	fancyquery.execute(whats_this='add_master_version_to_shot')
+	fancyquery.execute(query_name = 'add_master_version_to_shot')
 	tm_all2 = time.time()-tm_all2
 
 	versions = fancyquery.data
@@ -237,7 +243,11 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 
 def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
-                       layer = '', status='',  step='', conditions=None, uid=None):
+                       layer = '', status='',  step='', conditions=None,
+                       query_name='', uid=None):
+	if uid:
+		raise Exception('uid')
+
 	import qshot.api.version as api_version
 	import qshot.api.find as api_find
 	import qshot.entities.version.summary as summary
@@ -249,6 +259,7 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 	                         conditions = conditions,
 	                         project = project,
 	                         linked = linked,
+	                         query_name = 'READ_find_versions',
 	                         text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
@@ -287,6 +298,7 @@ def find_shots(conditions = None,
                fancyfilters = None,
                include_ids = None,
                caller = '',
+               query_name = '',
                loadObject = None,
                **swallow):
 	tm = time.time()
@@ -300,7 +312,8 @@ def find_shots(conditions = None,
 	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            caller = caller)
+	            caller = caller,
+	            query_name = query_name)
 
 	if loadObject:
 		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
@@ -348,7 +361,7 @@ if __name__=='__main__':
 	                            'operator': 'all'}]})
 
 
-def find_tasks(filters, limit=None):
+def find_tasks(filters, limit=None, query_name=''):
 	"""Used by task page"""
 	import qshot.sql.base as base
 	import qshot.api.project as api_project
@@ -359,6 +372,7 @@ def find_tasks(filters, limit=None):
 
 	result = find('Task',
 	              caller='Main Grid.load',
+	              query_name=query_name,
 	              **filters)
 
 	if CONFIG.TASK_LIMIT_BANG:

@@ -1,8 +1,10 @@
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
 from qshot.loggers import register_logger, get_logname
+import qshot.configg.gui as gui
 _LOGNAME = get_logname(__file__)
 #_LOGNAME = 'qshot.gui.pages.details.Details.gridCombo'
+
 
 HAKKE_REFACTOR = True
 
@@ -79,8 +81,10 @@ class GridSelectCombo(QtGui.QWidget):
 		self.butt_next.setText('>')
 		self.butt_prev.setMaximumHeight(25)
 		self.butt_next.setMaximumHeight(25)
-		self.butt_prev.setMaximumWidth(30)
-		self.butt_next.setMaximumWidth(30)
+		self.butt_prev.setMaximumWidth(25)
+		self.butt_next.setMaximumWidth(25)
+		self.butt_next.setStyleSheet(gui.styleSheet('boringButton', radius=4, padding=1))
+		self.butt_prev.setStyleSheet(gui.styleSheet('boringButton', radius=4, padding=1))
 		#self.butt_prev.setFlat(True)
 		#self.butt_next.setFlat(True)
 

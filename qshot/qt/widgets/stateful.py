@@ -1,3 +1,8 @@
+"""A collection of Qt widgets that save and restore their state automatically.
+The saving is done by qshot.gui.main_config, while the settings are applied
+when the widgets are built *or is it shown_ dont remember)
+"""
+
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
@@ -6,111 +11,88 @@ from qshot.configg.gui import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-def qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page):
+STATEFUL_WIDGETS = []
+
+# ------------------------------------------------------------------------------
+
+# Tried having a base class, and then have the widgets inherit the
+# corresponding QtGui widget *and* the base class. But couldn't get that to
+# work in PyQt5, so just gluing the following methods to each stateful class
+
+def _statefulWidget_init(self, parent, _WIDGETNAMEX='', config_page=None):
 	self.DICT = self.__dict__
-	##		if not config_page:
-	##			print 'StatefulWidget WARNING: config_page not passed'
 
 	if not hasattr(self, 'config_page'):
-		# already setting this on subclasses. refactor schmaxctor
+		# already setting this on subclasses - refactor
 		self.config_page = config_page
 
-	if not hasattr(self, '_WIDGETNAMEX'):
+	self._setWidgetName(_WIDGETNAMEX)
+
+
+def _statefulWidget_setWidgetName(self, _WIDGETNAMEX):
+	if not getattr(self, '_WIDGETNAMEX', None):
 		if not _WIDGETNAMEX:
+			if self._lazyInit:
+				return
 			raise ValueError('widget name not specified')
+
 		self._WIDGETNAMEX = _WIDGETNAMEX
 		self._NAME = _WIDGETNAMEX
 		self.setObjectName(_WIDGETNAMEX)
 
-	def _settings_apply(*x):
-		print '_settings_apply', x
-	self._settings_apply = _settings_apply
+		if _WIDGETNAMEX in STATEFUL_WIDGETS:
+			print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
 
-##		if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
-##			print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
-##			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
-
-class StatefulWidget(object):
-	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
-	_STATEFUL_WIDGETS = []
-
-	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-		self.__debug(_WIDGETNAMEX)
-		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
-		self.DICT = self.__dict__
-##		if not config_page:
-##			print 'StatefulWidget WARNING: config_page not passed'
-
-		if not hasattr(self, 'config_page'):
-			# already setting this on subclasses. refactor schmaxctor
-			self.config_page = config_page
-
-		if not hasattr(self, '_WIDGETNAMEX'):
-			if not _WIDGETNAMEX:
-				raise ValueError('widget name not specified')
-			self._WIDGETNAMEX = _WIDGETNAMEX
-			self._NAME = _WIDGETNAMEX
-			if _WIDGETNAMEX != 'probably called from ui':
-				self.setObjectName(_WIDGETNAMEX)
-			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
-				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
-				self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
-
-##		if _WIDGETNAMEX:
-##			self._WIDGETNAMEX = _WIDGETNAMEX
-##		elif hasattr(parent, '_WIDGETNAMEX'):
-##			class_name = getattr(self.__class__, '_name_', self.__class__.__name__)
-##			self._WIDGETNAMEX = '%s/%s' % (parent._WIDGETNAMEX, class_name)
-##		else:
-##			self._WIDGETNAMEX = ''
+		STATEFUL_WIDGETS.append(_WIDGETNAMEX)
 
 
+def _statefulWidget_settings(self):
+	data =  {'geometry': self.saveGeometry()}
+	if hasattr(self, 'saveState'):
+		data['state'] = self.saveState()
+	if isinstance(self, QtGui.QTabWidget):
+		data['currentIndex'] = self.currentIndex()
+	return data
 
-##	def _settings_read(self):
-##		self.__debug('')
-##		if not self._WIDGETNAMEX:
-##			return
-##		tm = time.time()
-##		settings = QtCore.QSettings(*qshot.__id__)
-##		settings = settings.value('widgets')/'+self._WIDGETNAMEX)
-##		read = dict((k, settings.value(k)) for k in settings.allKeys())
-##		#prinxt 'READ', time.time()-tm
-##		return read#[self._WIDGETNAMEX]
+
+def _statefulWidget_hasState(self):
+	return self.qsettings() is not None
+
+
+def _statefulWidget_qsettings(self):
+	try:
+		return QtCore.QSettings(*qshot.__id__)\
+	           .value('widgets', {}).get(self._WIDGETNAMEX)
+	except AttributeError:
+		return QtCore.QSettings(*qshot.__id__)\
+	           .value('widgets', {}).get(self.objectName())
+
+
+def _statefulWidget_applySettings(self):
+	try:
+		settings = self.get_qsettings()
+		if not settings:
+			return False
+		self.restoreGeometry(settings['geometry'])
+		if 'state' in settings:
+			self.restoreState(settings['state'])
+			return True
+	except Exception as err:
+		return False
+
+# ------------------------------------------------------------------------------
 
 
 
-	def _settings_get(self):
-		data =  {'geometry': self.saveGeometry()}
-		if hasattr(self, 'saveState'):
-			data['state'] = self.saveState()
-		if isinstance(self, QtGui.QTabWidget):
-			data['currentIndex'] = self.currentIndex()
-		return data
-
-	def get_qsettings(self):
-		return QtCore.QSettings(*qshot.__id__).value('widgets', {}).get(self._WIDGETNAMEX)
-
-	def _settings_apply(self):
-		self.__debug('')
-		try:
-			settings = self.get_qsettings()
-			if not settings:
-				return None
-			self.restoreGeometry(settings['geometry'])
-			if 'state' in settings:
-				self.restoreState(settings['state'])
-				return settings
-		except Exception as err:
-			return None
-
-if not QtGui.qt5:
+if 1:#not QtGui.qt5:
 	class SplitterHandle(QtGui.QSplitterHandle):
 		def __init__(self, orientation,  parent):
 			super(SplitterHandle, self).__init__(orientation, parent)
+			self._paintaDoodle = False
 
 			palette = self.palette()
-			palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
-			self.setPalette(palette)
+			self._defaultBrush = palette.window()
+			self.setPaintaDoodle()
 
 		def mouseDoubleClickEvent(self, event):
 			super(SplitterHandle, self).mouseDoubleClickEvent(event)
@@ -118,134 +100,30 @@ if not QtGui.qt5:
 			index = splitter.indexOf(self)
 			splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
 
-	##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
-
-	class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
-		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
-		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
-			         initialSize=None, config_page=None, collapse=False):
-			self._strethFactor = stretchFactor
-			self._initialSize = initialSize
-			self._collapse = collapse
-			if not _WIDGETNAMEX:
-				_WIDGETNAMEX = 'ODD QSPLITTER BANANA FUCKER'
-			QtGui.QSplitter.__init__(self, parent)
-			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-
-		def createHandle(self):
-			return SplitterHandle(self.orientation(), self)
-
-		def showEvent(self, event):
-			if self._strethFactor:
-				for factor in self._strethFactor:
-					self.setStretchFactor(*factor)
-			use_saved_settings = self._settings_apply()
-			super(StatefulSplitter, self).showEvent(event)
-
-	##		if self._collapse and not use_saved_settings:
-	##			if self.orientation()==QtCore.Qt.Horizontal:
-	##				try:
-	##					state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
-	##					self.restoreState(state_horizontal)
-	##				except:
-	##					prinxt 'StatefulSplitter: collapse failed'
-
-
-
-	class StatefulFrame(QtGui.QFrame, StatefulWidget):
-		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
-		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-			QtGui.QFrame.__init__(self, parent)
-			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-
-		def showEvent(self, event):
-			self.__debug('SHOWEVENT '+str(self))
-			self._settings_apply()
-			super(StatefulFrame, self).showEvent(event)
-
-
-	class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
-		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
-		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-			QtGui.QScrollArea.__init__(self, parent)
-			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-
-		def showEvent(self, event):
-			self.__debug('SHOWEVENT '+str(self))
-			#self._settings_apply()
-			super(StatefulScrollArea, self).showEvent(event)
-
-
-	class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
-
-		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-			QtGui.QTabWidget.__init__(self, parent)
-			StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-			self.setDocumentMode(look['documentMode'])
-			self._beingTornOff = False
-
-		def _settings_apply(self):
-			if not self._beingTornOff:
-				settings = self.get_qsettings()
-				if settings:
-					self.setCurrentIndex(settings['currentIndex'])
-
-		def showEvent(self, event):
-			self.__debug('SHOWEVENT '+str(self))
-			self._settings_apply()
-			super(StatefulTabWidget, self).showEvent(event)
-else:
-	def qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page):
-		self.DICT = self.__dict__
-		##		if not config_page:
-		##			print 'StatefulWidget WARNING: config_page not passed'
-
-		if not hasattr(self, 'config_page'):
-			# already setting this on subclasses. refactor schmaxctor
-			self.config_page = config_page
-
-		if not hasattr(self, '_WIDGETNAMEX'):
-			if not _WIDGETNAMEX:
-				raise ValueError('widget name not specified')
-			self._WIDGETNAMEX = _WIDGETNAMEX
-			self._NAME = _WIDGETNAMEX
-			self.setObjectName(_WIDGETNAMEX)
-
-		def _settings_apply(*x):
-			print '_settings_apply', x
-		self._settings_apply = _settings_apply
-
-	class SplitterHandle(QtGui.QSplitterHandle):
-		def __init__(self, orientation,  parent):
-			super(SplitterHandle, self).__init__(orientation, parent)
-			#qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
-
+		def setPaintaDoodle(self, color=None, default=False):
 			palette = self.palette()
-			palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(255,255,255)))
+			if default:
+				palette.setBrush(QtGui.QPalette.Window,
+				                 self._defaultBrush)
+			else:
+				color = color or (180,180,180)
+				palette.setBrush(QtGui.QPalette.Window,
+				                 QtGui.QBrush(QtGui.QColor(*color)))
 			self.setPalette(palette)
 
-		def mouseDoubleClickEvent(self, event):
-			super(SplitterHandle, self).mouseDoubleClickEvent(event)
-			splitter = self.splitter()
-			index = splitter.indexOf(self)
-			splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
-
-	##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
 
 	class StatefulSplitter(QtGui.QSplitter):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+		_lazyInit = True
 
 		def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
 			         initialSize=None, config_page=None, collapse=False):
 			self._strethFactor = stretchFactor
 			self._initialSize = initialSize
 			self._collapse = collapse
+
 			super(StatefulSplitter, self).__init__(parent)
-			qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
+			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
 
 		def createHandle(self):
 			return SplitterHandle(self.orientation(), self)
@@ -254,7 +132,7 @@ else:
 			if self._strethFactor:
 				for factor in self._strethFactor:
 					self.setStretchFactor(*factor)
-			use_saved_settings = self._settings_apply()
+			use_saved_settings = self.applySettings()
 			super(StatefulSplitter, self).showEvent(event)
 
 	##		if self._collapse and not use_saved_settings:
@@ -264,7 +142,6 @@ else:
 	##					self.restoreState(state_horizontal)
 	##				except:
 	##					prinxt 'StatefulSplitter: collapse failed'
-
 
 
 	class StatefulFrame(QtGui.QFrame):
@@ -272,11 +149,11 @@ else:
 
 		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 			super(StatefulFrame, self).__init__(parent)
-			qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
+			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
 
 		def showEvent(self, event):
 			self.__debug('SHOWEVENT '+str(self))
-			self._settings_apply()
+			self.applySettings()
 			super(StatefulFrame, self).showEvent(event)
 
 
@@ -285,11 +162,15 @@ else:
 
 		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 			super(StatefulScrollArea, self).__init__(parent)
-			qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
+			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
+
+			import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+			self.setVerticalScrollBar(dark_stylesheet.ScrollBar(self))
+			self.setHorizontalScrollBar(dark_stylesheet.ScrollBar(self))
 
 		def showEvent(self, event):
 			self.__debug('SHOWEVENT '+str(self))
-			#self._settings_apply()
+			#self.applySettings()
 			super(StatefulScrollArea, self).showEvent(event)
 
 
@@ -298,11 +179,12 @@ else:
 
 		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 			super(StatefulTabWidget, self).__init__(parent)
-			qt5InitStatefulWidget(self, parent, _WIDGETNAMEX, config_page)
+			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
+
 			self.setDocumentMode(look['documentMode'])
 			self._beingTornOff = False
 
-		def _settings_apply(self):
+		def applySettings(self):
 			if not self._beingTornOff:
 				settings = self.get_qsettings()
 				if settings:
@@ -310,8 +192,19 @@ else:
 
 		def showEvent(self, event):
 			self.__debug('SHOWEVENT '+str(self))
-			self._settings_apply()
+			self.applySettings()
 			super(StatefulTabWidget, self).showEvent(event)
+
+# Attach various methods - see explanation of PyQt5 probolems above
+for klass in (StatefulFrame, StatefulFrame, StatefulScrollArea,
+              StatefulSplitter, StatefulTabWidget):
+
+		klass._setWidgetName = _statefulWidget_setWidgetName
+		klass.settings       = _statefulWidget_settings
+		klass.qsettings      = _statefulWidget_qsettings
+		klass.hasState       = _statefulWidget_hasState
+		klass.applySettings  = _statefulWidget_applySettings
+		klass._statefulWidget= True
 
 
 
@@ -319,9 +212,7 @@ def getStatefulWidgets(topWidget):
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget
 	stateful = []
 	def recurse_children(widget):
-		if isinstance(widget, StatefulWidget):
-			stateful.append(widget)
-		if isinstance(widget, SplitTabWidget):
+		if hasattr(widget, '_statefulWidget'):
 			stateful.append(widget)
 
 		try:
@@ -351,5 +242,5 @@ def getStates(topWidget):
 			#print name, widget
 			#savedata[name] = widget.saveState()
 		else:
-			savedata[name] = widget._settings_get()
+			savedata[name] = widget.settings()
 	return savedata

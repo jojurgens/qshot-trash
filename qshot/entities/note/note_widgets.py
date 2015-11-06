@@ -241,6 +241,31 @@ class ThumbnailButton(QtGui.QPushButton):
 		if self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
+	def setToolTip(self, attached):
+		import pprint
+		import qshot.lib.helpers as h
+		import datetime as dt
+		try:
+			filedate = dt.datetime.strptime(attached[0]['thumbnail_source_date'],
+		                                    '%Y-%m-%d %H:%M:%S')
+			pretty_date = filedate.strftime('%B %d, %Y - %H:%M')
+			age = h.time_ago(filedate)
+		except TypeError:
+			pretty_date = attached[0].get('thumbnail_source_date')
+			age = ''
+			# <b>Source:</b>
+		tooltip = ('{thumbnail_origin}<br>'
+	               '{pretty_date} ({age})')\
+	        .format(thumbnail_origin = attached[0]['thumbnail_origin'],
+	                pretty_date = pretty_date,
+	                age = age)
+		if 'qshot-dev' in __file__:
+			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
+
+		super(ThumbnailButton, self).setToolTip(tooltip)
+		self.setStyleSheet('color:rgb(220,220,220)')
+
+
 	def resizeThumbnail(self):
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.

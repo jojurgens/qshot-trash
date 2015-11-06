@@ -51,8 +51,11 @@ class BasicDict(object):
 	standard dict. Keys are sorted ("""
 	__marker = object()
 
-	def __init__(self, **kwargs):
-		self.__dict__.update(kwargs)
+	def __init__(self, *args, **kwargs):
+		if args and not kwargs:
+			self.__dict__.update(args[0])
+		else:
+			self.__dict__.update(kwargs)
 
 	def __repr__(self):
 		return repr(self.__dict__)

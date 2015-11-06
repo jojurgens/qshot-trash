@@ -52,6 +52,7 @@ if 1:
 	                 LOAD_ID = None,
 	                 limit = None,
 	                 caller = '',
+	                 query_name = '',
 	                 reader_call_balooba  =  '',
 	                 loadObject=None):
 		global COUNT_CALLS
@@ -96,12 +97,15 @@ if 1:
 			result = read3.find_shots(project = projectname,
 			                          step = step,
 			                          caller = caller,
+			                          query_name = query_name,
 			                          #LOAD_ID = LOAD_ID,
 			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api_find.fancyfind('Sequence', filters,
-			                            projectname=projectname)
+			                            projectname=projectname,
+			                            query_name=query_name)
+##						               query_name = 'GET_FUCKSHIT Sequence')
 			result.execute(True, caller)
 
 		# TAKE
@@ -110,32 +114,36 @@ if 1:
 
 		# VERSION
 		elif entity_type=='Version':
-			result = read3.READ_find_versions(project=projectname, **filters)
+			result = read3.READ_find_versions(project=projectname,
+			                                  query_name=query_name, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
 			import qshot.entities.project.find as project_find
-			result = project_find.find(filters)
+			result = project_find.find(filters, query_name=query_name)
 
 		# TASK
 		elif entity_type=='Task':
-			result = find_tasks_new(filters, limit)
+			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
-			result = api_gallery.find(**filters)
+			result = api_gallery.find(query_name=query_name,
+			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
 		# MOVIE
 		elif entity_type=='Movie':
-			result = api_find.find('Movie', filters)
+			result = api_find.find('Movie', filters,
+			                       query_name=query_name)
 
 		# OTHERS
 		else:
 			if isinstance(filters, int):
 				raise TypeError('filters is int')
 			queryset = api_query.QuerySet(entity_type,
-		                                  project = projectname,
+			                              query_name=query_name,
+			                              project = projectname,
 		                                  **filters)
 
 			records = queryset.query.all()
@@ -163,7 +171,7 @@ def get_dbconfig(filters, loadObject):
 	if predicates:
 		query += ' AND ' +  ' OR '.join(predicates)
 
-	data = execute(query)
+	data = db.execute(query)
 	for d in data:
 		d['entity_type'] = 'Config'
 	if loadObject:
@@ -173,7 +181,6 @@ def get_dbconfig(filters, loadObject):
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller=''):
-	from qshot.api.db import ConnectionWrapper
 	# onl used by EntityPage.get_sequences()
 	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	Q, T = m.Sequence, m.Task
@@ -188,19 +195,24 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	seq_query = Q.find_columns(fields,
 	                       [Q.projectname==projectname, Q.exclude_omit()],
 	                       return_query=True)
-	seqs = ConnectionWrapper(seq_query).result
-	seqs
+	connection = db.ConnectionWrapper(auto_close=False)
+	seqs = connection.execute(seq_query,
+	                          query_name = 'reader.get_seqnames')
+
 	if task_status and task_status!='all':
 		task_query = T.find_columns([T.sequence_id, T.status],
-		                           [T.projectname==projectname,
-		                            T.step==task_status,
-		                            T.sequence_id != None],
-		                           return_query=True)
+		                            [T.projectname==projectname,
+		                             T.step==task_status,
+		                             T.sequence_id != None],
+		                            return_query=True)
 
-		tasks = ConnectionWrapper(task_query).result
+		tasks = connection.execute(task_query,
+		                           caller = caller,
+		                           query_name = 'reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
 			q['status'] = tasks.get(q['id'])
+	connection.close()
 
 	if order_by == 'status':
 		ordered = []
@@ -212,15 +224,17 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 		q['entity_type'] = 'Sequence'
 	return seqs
 
+if __name__=='__main__':
+	get_seqnames('hakkebakke', task_status = 'ip')
 
-def _fetch_linked_tasks(entity_type, 
-                    entity_list, 
-                    inject=False, 
-                    steps=None,
-                    columns=None, 
-                    AND_THEN_SOME_MORE_COLUMNS=None, 
-                    caller='',
-                    _return_locals = False):
+
+def _fetch_linked_tasks(link_type,
+                        entity_list,
+                        inject = False,
+                        steps = None,
+                        columns = None,
+                        caller = '',
+                        _return_locals = False):
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
 	if not entity_list:
@@ -244,17 +258,15 @@ def _fetch_linked_tasks(entity_type,
 				e['tasks'] = []
 		return {}
 
-	link_id_column = '%s_id' % entity_type.lower()
+	link_id_column = '%s_id' % link_type.lower()
 
 	if columns=='all':
-		columns = None
-		if AND_THEN_SOME_MORE_COLUMNS:
-			raise qshot.ArgumentError("columns=='all'/AND_THEN_SOME_MORE_COLUMNS")
+		columns = '*'
+	elif isinstance(columns, (list,tuple)) and columns:
+		columns = ','.join(columns)
 	elif not columns:
 		columns = ('id, code, step, status, usernames, %s, remaining, '
 		           '_note_count, bid_days, projectname ') % link_id_column
-		if AND_THEN_SOME_MORE_COLUMNS:
-			columns += ', '+AND_THEN_SOME_MORE_COLUMNS
 	steps = steps or ''
 	if steps:
 		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
@@ -270,49 +282,73 @@ def _fetch_linked_tasks(entity_type,
 	             ids = ','.join(map(str, ids)))
 	tm = time.time()
 	tasks = db.execute(query,
-	                   caller='reader._fetch_linked_tasks #348239')
+	                   query_name = 'reader._fetch_linked_tasks #348239')
 	if CONFIG.debug['print_query_timing']:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
-	tasks_by_id = {}
+	tasks_by_entity = {}
+	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
-		t['entity_type'] = 'Task'
-		t['hello'] = '393012'
-		if t.get('_note_count'):
-			t['note_count'] = eval(t['_note_count'])
-		else:
-			t['note_count'] = None
+		parent_entity = entity_list[t[link_id_column]]
+		t.update({
+		    'entity_type': 'Task',
+		    'hello':       '393012',
+		    'note_count':   (eval(t['_note_count'])
+		                     if t['_note_count'] else None),
+		    'projectname':  parent_entity['projectname'],
+		    'project':      parent_entity['project'],
+		    'link_type':    link_type,
+		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 
-		tasks_by_id.setdefault(t[link_id_column], [])
-		tasks_by_id[t[link_id_column]].append(t)
 
-	tasks = {}
-	for e in entity_list:
-		tasks[e['id']] = tasks_by_id.get(e['id'], [])
-		for t in tasks[e['id']]:
-			t.update({
-			    'projectname': e['projectname'],
-			    'project_id': e['project_id'],
-			    'project': e['project'],
-			    'link_type': entity_type,
-			    entity_type.lower()+'name': e['code'],
-			    entity_type.lower(): e
-			})
+		    '---------'+link_type.lower(): parent_entity # shot, sequence, asset, etc
+		})
+		tasks_by_entity.setdefault(parent_entity['id'], [])
+		tasks_by_entity[parent_entity['id']].append(t)
+
 		if inject:
-			e['tasks'] = tasks_by_id.get(e['id'], [])
+			parent_entity['tasks'] = tasks_by_entity.get(e['id'], [])
 
-	result = {'data':     tasks, 
+	for id in entity_list.keys():
+		if id not in tasks_by_entity:
+			tasks_by_entity[id] = []
+
+	result = {'data':     tasks,
+	          'tasks_by_entity': tasks_by_entity,
 	          'columns':  columns,
 	          'querystr': query,
 	          'timing':   time.time()-tm,
 	          'date':     dt.datetime.now(),
 	          'count':    len(tasks),
-	          'hello':    '093kspuja'    
+	          'hello':    '093kspuja'
 
 		}
-	if _return_locals:
-		return result
-	return tasks
+	return result
+
+
+
+##		if t.get('_note_count'):
+##			t['note_count'] = eval(t['_note_count'])
+##		else:
+##			t['note_count'] = None
+##
+##		tasks_by_entity.setdefault(t[link_id_column], [])
+##		tasks_by_entity[t[link_id_column]].append(t)
+
+##	tasks = {}
+##	for e in entity_list:
+##		tasks[e['id']] = tasks_by_entity.get(e['id'], [])
+##		for t in tasks[e['id']]:
+##			t.update({
+##			    'projectname': e['projectname'],
+##			    'project_id': e['project_id'],
+##			    'project': e['project'],
+##			    'link_type': entity_type,
+##			    entity_type.lower()+'name': e['code'],
+##			    entity_type.lower(): e
+##			})
+##		if inject:
+##			e['tasks'] = tasks_by_entity.get(e['id'], [])
 
 def _fetch_more_taskdata(task_id):
 	query = ('SELECT code, _metadata, '
@@ -336,10 +372,6 @@ def count_notes(task_ids): # not in use
 def find_takes(fancyfilters=None, text_search=''):
 	import qshot.scratch as scratch
 	return scratch.find_takes(fancyfilters)
-
-
-def find_tasks_new(filters, limit=None):
-	return read3.find_tasks(filters, limit=limit)
 
 
 from UserList import UserList
@@ -423,7 +455,7 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = db.execute(query)#, inject={'entitytype': 'Asset'})
+	result = db.execute(query, query_name = 'shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
 
 	assets = {}
 	for x in result:

@@ -1,0 +1,703 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.apps.schedule &mdash; Qshot 2.3x documentation</title>
+  
+
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+
+  
+    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
+        <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
+        <link rel="next" title="qshot.lib.edl" href="qshot.lib.edl.html"/>
+        <link rel="prev" title="qshot.api" href="qshot.api.html"/> 
+
+  
+  <script src="../../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        
+
+        
+          <a href="../../index.html" class="icon icon-home"> Qshot
+        
+
+        
+        </a>
+
+        
+          
+          
+            <div class="version">
+              2.3x
+            </div>
+          
+        
+
+        
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+          
+          
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/dragon.html">Stop Motion Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="">qshot.apps.schedule</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.export_qshot_asset_csv">export_qshot_asset_csv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#export-qshot-shot-csv">export_qshot_shot_csv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.scratch">scratch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.set_bid_days">set_bid_days</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.task_summary">task_summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.apps.schedule.tripletex_hours">tripletex_hours</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.rv.html">qshot.programs.rv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../package_qrender.html">QRender</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/qrender.html">QRender example</a></li>
+</ul>
+
+          
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../index.html">Qshot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../package_qshot.html">Qshot modules</a> &raquo;</li>
+      
+    <li>qshot.apps.schedule</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="../../_sources/individual_modules/packages/qshot.apps.schedule.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="module-qshot.apps.schedule.__init__">
+<span id="qshot-apps-schedule"></span><h1>qshot.apps.schedule<a class="headerlink" href="#module-qshot.apps.schedule.__init__" title="Permalink to this headline">¶</a></h1>
+<p>import csv
+csv.register_dialect(&#8216;trupleshit&#8217;, delimiter=&#8217;;&#8217;)
+from qshot import Path</p>
+<dl class="docutils">
+<dt>def read_csv(path):</dt>
+<dd><p class="first">f = open(path, &#8216;rt&#8217;)
+reader = csv.reader(f, dialect=&#8217;trupleshit&#8217;)
+rows = [row for row in reader]
+data = []
+headers = rows[0]
+for row in rows[1:]:</p>
+<blockquote>
+<div><dl class="docutils">
+<dt>if any ([x in row[3] for x in (&#8216;anim_q&#8217;, &#8216;light_q&#8217;, &#8216;comp_q&#8217;)]):</dt>
+<dd>data.append(dict(zip(headers, row)))</dd>
+</dl>
+</div></blockquote>
+<p>seqs = {}
+for row in data:</p>
+<blockquote>
+<div><p>splat = row[&#8216;Aktivitet&#8217;].split(&#8216; &#8216;)[1]
+step  = splat.split(&#8216;_&#8217;)[0]
+seq   = splat.split(&#8216;_&#8217;)[1]</p>
+<p>full_name  = row[&#8216;full_name&#8217;] = row[&#8216;Bruker&#8217;].partition(&#8216; &#8216;)[2]
+username = full_name.split(&#8216; &#8216;)[0]</p>
+<p>seqs.setdefault(seq, {&#8216;total_hours&#8217;:0})
+seqs[seq].setdefault(step, {&#8216;total_hours&#8217;:0, &#8216;days&#8217;:[],</p>
+<blockquote>
+<div>&#8216;text&#8217;: [], &#8216;users&#8217;:{}, &#8216;summary&#8217;:[]})</div></blockquote>
+<dl class="docutils">
+<dt>seqs[seq][step][&#8216;users&#8217;].setdefault(username,</dt>
+<dd>{&#8216;days&#8217;: [], &#8216;total_hours&#8217;: 0, &#8216;text&#8217;:[]})</dd>
+</dl>
+<p>step_entry = seqs[seq][step]</p>
+<p>row[&#8216;Timer&#8217;] = row[&#8216;Timer&#8217;].replace(&#8216;,&#8217;,&#8217;.&#8217;)
+hours = float(row[&#8216;Timer&#8217;])</p>
+<dl class="docutils">
+<dt>row_data = {&#8216;activity&#8217;: row[&#8216;Aktivitet&#8217;],</dt>
+<dd>&#8216;user&#8217;:     row[&#8216;Bruker&#8217;],
+&#8216;date&#8217;:     row[&#8216;Dato&#8217;],
+&#8216;hours&#8217;:    row[&#8216;Timer&#8217;],
+&#8216;text&#8217;:     &#8216;{Dato} - {full_name}: {Timer} hours&#8217;.format(<a href="#id1"><span class="problematic" id="id2">**</span></a>row)}</dd>
+</dl>
+<p>step_entry[&#8216;users&#8217;][username][&#8216;days&#8217;].append(row_data)
+step_entry[&#8216;days&#8217;].append(row_data)
+step_entry[&#8216;text&#8217;].append(row_data[&#8216;text&#8217;])
+step_entry[&#8216;users&#8217;][username][&#8216;total_hours&#8217;] += hours
+#step_entry[&#8216;users&#8217;][username][&#8216;text&#8217;].append(row_data[&#8216;text&#8217;])
+step_entry[&#8216;total_hours&#8217;] += hours</p>
+</div></blockquote>
+<dl class="docutils">
+<dt>for seq, data in seqs.items():</dt>
+<dd><dl class="first last docutils">
+<dt>for step, step_entry in data.items():</dt>
+<dd><dl class="first docutils">
+<dt>if step == &#8216;total_hours&#8217;:</dt>
+<dd>continue</dd>
+<dt>for user,user_data in step_entry[&#8216;users&#8217;].items():</dt>
+<dd><dl class="first docutils">
+<dt>summary = {</dt>
+<dd>&#8216;user&#8217;:        user,
+&#8216;actual_days&#8217;: len(user_data[&#8216;days&#8217;]),
+&#8216;days&#8217;:        round(user_data[&#8216;total_hours&#8217;]/7.5, 1),
+&#8216;start&#8217;:       user_data[&#8216;days&#8217;][0][&#8216;date&#8217;],
+&#8216;end&#8217;:         user_data[&#8216;days&#8217;][-1][&#8216;date&#8217;]
+}</dd>
+</dl>
+<p class="last">step_entry[&#8216;summary&#8217;].append(summary)
+user</p>
+</dd>
+</dl>
+<p class="last">step_entry[&#8216;days&#8217;]    = sorted(step_entry[&#8216;days&#8217;], key=lambda x: x[&#8216;date&#8217;])
+step_entry[&#8216;summary&#8217;] = sorted(step_entry[&#8216;summary&#8217;], key=lambda x: x[&#8216;start&#8217;])</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="last">return seqs</p>
+</dd>
+</dl>
+<p>seqs = read_csv(r&#8221;C:qvisten_pipelineqshot-devqshotppsscheduleTimeoversikt.csv&#8221;)</p>
+<p>import qshot.sql.model as m
+shots = m.Shot.find(m.Shot.projectname==&#8217;knutsen&#8217;,</p>
+<blockquote>
+<div>m.Shot.seqname==&#8217;q003.0&#8217;,
+joinedload=[&#8216;tasks&#8217;])</div></blockquote>
+<dl class="docutils">
+<dt>for s in shots:</dt>
+<dd><p class="first">seqhours = seqs.get(s.seqname)
+if seqhours:</p>
+<blockquote class="last">
+<div><p>tasks = dict((t.step, t) for t in s.tasks)
+for step, step_entry in seqhours.items():</p>
+<blockquote>
+<div><p>task = tasks.get(step)
+if task:</p>
+<blockquote>
+<div><p>task.worked = round(step_entry[&#8216;total_hours&#8217;]/7.5,1)
+if task.duration:</p>
+<blockquote>
+<div>task.remaning = round(task.duration - task.worked, 1)</div></blockquote>
+<p>metadata = {&#8216;days&#8217;: step_entry[&#8216;days&#8217;], &#8216;summary&#8217;: step_entry[&#8216;summary&#8217;]}
+task._metadata = str(metadata)
+print task, task.worked
+combined_work = []</p>
+</div></blockquote>
+</div></blockquote>
+</div></blockquote>
+</dd>
+</dl>
+<p>m.Task.commit()</p>
+<p><strong>Modules:</strong></p>
+<div class="toctree-wrapper compound">
+<ul class="simple">
+</ul>
+</div>
+<div class="section" id="module-qshot.apps.schedule.export_qshot_asset_csv">
+<span id="export-qshot-asset-csv"></span><h2>export_qshot_asset_csv<a class="headerlink" href="#module-qshot.apps.schedule.export_qshot_asset_csv" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.export_qshot_asset_csv.</tt><tt class="descname">TaskList</tt><big>(</big><em>entity_type</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_categories">
+<tt class="descname">iter_categories</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_categories" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_entities">
+<tt class="descname">iter_entities</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_entities" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_entity_types">
+<tt class="descname">iter_entity_types</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_entity_types" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_projects">
+<tt class="descname">iter_projects</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_sequences">
+<tt class="descname">iter_sequences</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_sequences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_tasks">
+<tt class="descname">iter_tasks</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.iter_tasks" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.print_">
+<tt class="descname">print_</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.print_" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.print_line">
+<tt class="descname">print_line</tt><big>(</big><em>*args</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.print_line" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.export_qshot_asset_csv.TaskList.save">
+<tt class="descname">save</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.export_qshot_asset_csv.TaskList.save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="export-qshot-shot-csv">
+<h2>export_qshot_shot_csv<a class="headerlink" href="#export-qshot-shot-csv" title="Permalink to this headline">¶</a></h2>
+</div>
+<div class="section" id="module-qshot.apps.schedule.msproject_sync">
+<span id="msproject-sync"></span><h2>msproject_sync<a class="headerlink" href="#module-qshot.apps.schedule.msproject_sync" title="Permalink to this headline">¶</a></h2>
+<p>georg 42
+Sync Qshot data with csv&#8217;s from OmniPlan. This package is deprecated and
+unsupported. Only MsProject is supported these days.</p>
+<p><a class="reference external" href="http://msdn.microsoft.com/en-us/library/office/microsoft.projectserver.client.task_di_pj14mref_members(v=office.15).aspx">http://msdn.microsoft.com/en-us/library/office/microsoft.projectserver.client.task_di_pj14mref_members(v=office.15).aspx</a></p>
+<dl class="class">
+<dt id="qshot.apps.schedule.msproject_sync.MsTask">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">MsTask</tt><big>(</big><em>task</em>, <em>date_format='%Y-%m-%d %H:%M'</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsTask" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.MsTask.get">
+<tt class="descname">get</tt><big>(</big><em>key</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsTask.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.MsTask.set">
+<tt class="descname">set</tt><big>(</big><em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsTask.set" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.schedule.msproject_sync.MsToQshot">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">MsToQshot</tt><big>(</big><em>entity_type</em>, <em>projectname</em>, <em>lazy=False</em>, <em>date_format=None</em>, <em>verbosity=1</em>, <em>start_time=None</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsToQshot" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.apps.schedule.msproject_sync.TaskList" title="qshot.apps.schedule.msproject_sync.TaskList"><tt class="xref py py-class docutils literal"><span class="pre">qshot.apps.schedule.msproject_sync.TaskList</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.MsToQshot.diff">
+<tt class="descname">diff</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsToQshot.diff" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.MsToQshot.save">
+<tt class="descname">save</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsToQshot.save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.MsToQshot.savepoint">
+<tt class="descname">savepoint</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.MsToQshot.savepoint" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.schedule.msproject_sync.QshotToMs">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">QshotToMs</tt><big>(</big><em>entity_type</em>, <em>projectname</em>, <em>lazy=False</em>, <em>date_format=None</em>, <em>verbosity=1</em>, <em>start_time=None</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.QshotToMs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.apps.schedule.msproject_sync.TaskList" title="qshot.apps.schedule.msproject_sync.TaskList"><tt class="xref py py-class docutils literal"><span class="pre">qshot.apps.schedule.msproject_sync.TaskList</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.QshotToMs.parse">
+<tt class="descname">parse</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.QshotToMs.parse" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.QshotToMs.save">
+<tt class="descname">save</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.QshotToMs.save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">TaskList</tt><big>(</big><em>entity_type</em>, <em>projectname</em>, <em>lazy=False</em>, <em>date_format=None</em>, <em>verbosity=1</em>, <em>start_time=None</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<p>Fetches tasks from MsProject and Qshot and matches them</p>
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList.connect">
+<tt class="descname">connect</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList.connect" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList.get_db_records">
+<tt class="descname">get_db_records</tt><big>(</big><em>entity_type</em>, <em>projectname</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList.get_db_records" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList.get_ms_tasks">
+<tt class="descname">get_ms_tasks</tt><big>(</big><em>skip_inactive=True</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList.get_ms_tasks" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList.log">
+<tt class="descname">log</tt><big>(</big><em>level</em>, <em>message</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList.log" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList.main">
+<tt class="descname">main</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync.TaskList.match_tasks">
+<tt class="descname">match_tasks</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.TaskList.match_tasks" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.schedule.msproject_sync.connect">
+<tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">connect</tt><big>(</big><em>verbosity=3</em>, <em>start_time=None</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.connect" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.schedule.msproject_sync.query_callback">
+<tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">query_callback</tt><big>(</big><em>statement_str</em>, <em>statement</em>, <em>parameters</em>, <em>result</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.query_callback" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.schedule.msproject_sync.resolve_shot_range">
+<tt class="descclassname">qshot.apps.schedule.msproject_sync.</tt><tt class="descname">resolve_shot_range</tt><big>(</big><em>text</em>, <em>seqname=None</em>, <em>shotnames=None</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync.resolve_shot_range" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.schedule.msproject_sync_gui">
+<span id="msproject-sync-gui"></span><h2>msproject_sync_gui<a class="headerlink" href="#module-qshot.apps.schedule.msproject_sync_gui" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.msproject_sync_gui.</tt><tt class="descname">ChangeList</tt><big>(</big><em>parent=None</em>, <em>standalone=True</em>, <em>lazy=True</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QMainWindow</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.build">
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.build" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.keyPressEvent">
+<tt class="descname">keyPressEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.keyPressEvent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.load">
+<tt class="descname">load</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.load" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.refresh">
+<tt class="descname">refresh</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.refresh" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.save">
+<tt class="descname">save</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.show">
+<tt class="descname">show</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.show" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.msproject_sync_gui.ChangeList.update_taskhistory">
+<tt class="descname">update_taskhistory</tt><big>(</big><em>view</em>, <em>rows</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.ChangeList.update_taskhistory" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.schedule.msproject_sync_gui.main">
+<tt class="descclassname">qshot.apps.schedule.msproject_sync_gui.</tt><tt class="descname">main</tt><big>(</big><em>parent=None</em>, <em>standalone=True</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.msproject_sync_gui.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.schedule.qshot_to_project_csv">
+<span id="qshot-to-project-csv"></span><h2>qshot_to_project_csv<a class="headerlink" href="#module-qshot.apps.schedule.qshot_to_project_csv" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList">
+<em class="property">class </em><tt class="descclassname">qshot.apps.schedule.qshot_to_project_csv.</tt><tt class="descname">TaskList</tt><big>(</big><em>entity_type</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_categories">
+<tt class="descname">iter_categories</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_categories" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_entities">
+<tt class="descname">iter_entities</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_entities" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_entity_types">
+<tt class="descname">iter_entity_types</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_entity_types" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_projects">
+<tt class="descname">iter_projects</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_sequences">
+<tt class="descname">iter_sequences</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_sequences" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_tasks">
+<tt class="descname">iter_tasks</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_tasks" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.print_">
+<tt class="descname">print_</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.print_" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.print_line">
+<tt class="descname">print_line</tt><big>(</big><em>*args</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.print_line" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.TaskList.save">
+<tt class="descname">save</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.TaskList.save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.schedule.qshot_to_project_csv.get_steps">
+<tt class="descclassname">qshot.apps.schedule.qshot_to_project_csv.</tt><tt class="descname">get_steps</tt><big>(</big><em>entity_type</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.qshot_to_project_csv.get_steps" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.schedule.scratch">
+<span id="scratch"></span><h2>scratch<a class="headerlink" href="#module-qshot.apps.schedule.scratch" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.apps.schedule.scratch.refresh">
+<tt class="descclassname">qshot.apps.schedule.scratch.</tt><tt class="descname">refresh</tt><big>(</big><em>self</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.scratch.refresh" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.schedule.set_bid_days">
+<span id="set-bid-days"></span><h2>set_bid_days<a class="headerlink" href="#module-qshot.apps.schedule.set_bid_days" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.apps.schedule.set_bid_days.set_bid_days">
+<tt class="descclassname">qshot.apps.schedule.set_bid_days.</tt><tt class="descname">set_bid_days</tt><big>(</big><em>shots</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.set_bid_days.set_bid_days" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.schedule.task_summary">
+<span id="task-summary"></span><h2>task_summary<a class="headerlink" href="#module-qshot.apps.schedule.task_summary" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.apps.schedule.task_summary.task_summary">
+<tt class="descclassname">qshot.apps.schedule.task_summary.</tt><tt class="descname">task_summary</tt><big>(</big><em>task</em>, <em>webpage=False</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.task_summary.task_summary" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.schedule.task_summary.write_html">
+<tt class="descclassname">qshot.apps.schedule.task_summary.</tt><tt class="descname">write_html</tt><big>(</big><em>projectname</em>, <em>steps</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.task_summary.write_html" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.schedule.tripletex_hours">
+<span id="tripletex-hours"></span><h2>tripletex_hours<a class="headerlink" href="#module-qshot.apps.schedule.tripletex_hours" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.apps.schedule.tripletex_hours.read_csv">
+<tt class="descclassname">qshot.apps.schedule.tripletex_hours.</tt><tt class="descname">read_csv</tt><big>(</big><em>path</em><big>)</big><a class="headerlink" href="#qshot.apps.schedule.tripletex_hours.read_csv" title="Permalink to this definition">¶</a></dt>
+<dd><p>Read a Tripletex csv dump and exctract task, user and hours from it.
+The data we want looks like this:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="p">{</span><span class="s">&#39;Aktivitet Navn&#39;</span><span class="p">:</span> <span class="s">&#39;anim_q001.0&#39;</span><span class="p">,</span>
+ <span class="s">&#39;Ansatt&#39;</span><span class="p">:</span> <span class="s">&#39;Olve Askim&#39;</span><span class="p">,</span>
+ <span class="s">&#39;Dato&#39;</span><span class="p">:</span> <span class="s">&#39;2014-06-27&#39;</span><span class="p">,</span>
+ <span class="s">&#39;Prosjektnummer&#39;</span><span class="p">:</span> <span class="s">&#39;003&#39;</span><span class="p">,</span>
+ <span class="s">&#39;Timer&#39;</span><span class="p">:</span> <span class="s">&#39;0,75&#39;</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>This returns a dict of entries for each sequence that contains each
+Tripletex logged day for each task, and adds up the total hours worked -
+combined and per user:</p>
+<div class="highlight-python"><div class="highlight"><pre>&#39;comp&#39;: {&#39;days&#39;: [{&#39;activity&#39;: &#39;comp_q002.0&#39;,
+                                   &#39;date&#39;: &#39;2014-10-13&#39;,
+                                   &#39;hours&#39;: &#39;1.00&#39;,
+                                   &#39;user&#39;: &#39;Steven Elvesaeter&#39;},
+                                  ...
+                 &#39;summary&#39;: [{&#39;actual_days&#39;: 8,
+                                          &#39;days&#39;: 3.2999999999999998,
+                                          &#39;end&#39;: &#39;2014-11-20&#39;,
+                                          &#39;start&#39;: &#39;2014-10-13&#39;,
+                                          &#39;user&#39;: &#39;Steven&#39;}
+                                          ...
+                 &#39;text&#39;: [&#39;2014-10-13 - Steven Elvesaeter: 1.0 hours&#39;,
+                                  &#39;2014-10-14 - Steven Elvesaeter: 3.5 hours&#39;,
+                                  ...
+                 &#39;total_hours&#39;: 25.0,
+                 &#39;users&#39;: {&#39;Steven&#39;: {&#39;days&#39;: [{&#39;activity&#39;: &#39;comp_q002.0&#39;,
+                                                                                &#39;date&#39;: &#39;2014-10-13&#39;,
+                                                                                &#39;hours&#39;: &#39;1.00&#39;,
+                                                                                &#39;user&#39;: &#39;Steven Elvesaeter&#39;},
+                                                                           ...
+                                                          &#39;total_hours&#39;: 25.0}}}, # total hours per user
+&#39;total_hours&#39;: 25.0}}} # total hours for this seq/step
+</pre></div>
+</div>
+</dd></dl>
+
+</div>
+</div>
+
+
+           </div>
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.lib.edl.html" class="btn btn-neutral float-right" title="qshot.lib.edl" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="qshot.api.html" class="btn btn-neutral" title="qshot.api" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+    FUCK YOUR UGLY FACE (tm)
+        &copy; Copyright 2014, Jo Jurgens.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/snide/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2.3x',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

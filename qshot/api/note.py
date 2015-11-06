@@ -224,7 +224,7 @@ def attach_image(note, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = _save_thumbnail(note.id, path)
+	thumb = _save_note_thumbnail(note, path)
 
 	attachment.append([thumb])
 	note.attachment = str(attachment)
@@ -265,12 +265,13 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 	return note
 
 
-def _save_thumbnail(note_id, path):
+def _save_note_thumbnail(note, path): # bitch2
 	import qshot.gui.thumbnail.thumbnail as thumbnail
 	if not note_id:
 		import uuid
 		note_id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
-	thumb = thumbnail.save_thumbnail(None, 'Note', note_id, path,
+	thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],
+	                                 note['id'], path,
 	                                 fit='none', fancy_return=True,
 	                                 save_to_database = False)
 
@@ -345,7 +346,8 @@ class NoteList(UserList):
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-			                         % ','.join(map(str,notedict.keys())))
+			                         % ','.join(map(str,notedict.keys())),
+		                             query_name = 'NoteList.fetch_replies')
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note
@@ -408,7 +410,8 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 		return query
 
 	connection = db.ConnectionWrapper()
-	notes = connection.execute(query, entity_type='Note')
+	notes = connection.execute(query, entity_type='Note',
+	                           query_name = 'find_notes_by_linked_entity')
 	notes = NoteList(notes)
 	notes.fetch_replies(connection)
 	connection.close()

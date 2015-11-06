@@ -323,9 +323,10 @@ class Steps3(Steps):
 		self['Asset'] = odict()
 		self['Shot'] = odict()
 		self['Sequence'] = odict()
-		self['Take'] = odict()
+		self['_all'] = odict()
+		#self['Take'] = odict()
 
-		for entity_type in ('Asset', 'Sequence', 'Shot', 'Take'):
+		for entity_type in ('Asset', 'Sequence', 'Shot'):#, 'Take'):
 			# Set the sort order on all steps, so that they'll sort chronologically.
 			# # this depends on how they're listed in CONFIG.tasks['all']['steps']['Shot'] etc
 			# Todo: How to handle project specific steps
@@ -335,6 +336,7 @@ class Steps3(Steps):
 				step.used_in = entity_type
 				step.weight = i
 				self[entity_type][code] = step
+				self['_all'][code] = step
 		self
 
 	def __getitem__(self, key):
@@ -478,6 +480,9 @@ def get_steps3(entity_type, projectname, playable=False):
 	return steps
 get_steps = get_steps3
 get_steps2 = get_steps3
+
+def get_steps_all():
+	return STEPS3._all
 
 def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)

@@ -19,6 +19,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
+import qshot.ui.icons_gui.gui_qrc
 
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 STATUSES = config_tasks.STATUSES
@@ -84,7 +85,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		    'dayLabelHeight': 30,
 		    'showThumbnails': True,
 
-		    'emptySucker': [20,40][True],
+		    'emptySucker': 20,
 		    'shotBoxSpacing': [2,5][True],
 		    'shotSpacing': [5,15][True],
 		    'shotBoxWidth': 138,
@@ -532,7 +533,7 @@ class UnitBox(Qg.QFrame):
 	def setValues(self, shots):
 		self.shots = []
 		for box in self._boxes:
-			box.shot = None
+			box.setShot(None)
 			del(box.html[:])
 
 		for i,s in enumerate(shots):
@@ -540,7 +541,7 @@ class UnitBox(Qg.QFrame):
 				print 'not enough'
 				continue
 
-			self._boxes[i].shot = s
+			self._boxes[i].setShot(s)
 			self._boxes[i].html.append(HTML_SHOT% s.code)
 			self.shots.append(s)
 
@@ -611,7 +612,7 @@ class ShotBox(QWidget):
 
 		self.day = day
 		self.unit = unit
-		self.shot =  None
+		self._shot =  None
 
 		self._collapsed = 1
 		self._custom_icon = False
@@ -621,9 +622,32 @@ class ShotBox(QWidget):
 		self._menu1 = ShotMenu1(self)
 		self._menu2 = ShotMenu2(self)
 
+	def setShot(self, shot):
+		self._shot = shot
+		if shot:
+			assets = sorted(shot.assets, key=lambda x: (x['type'],x['code'].lower()))
+			if assets:
+				text = ['<table>']
+				text = []
+				for ass in assets:
+					#'<img src=":/icons/transparent.png" width=10px>'					             
+					text.append(('<b>{code}</b> '
+					             '<font color=grey>({type})</font>').format(**ass.__dict__))
+		
+				#text.append('</table>')
+				assets = '<br><i>Assets:</i><br>' + '<br>'.join(text)
+			else:
+				assets = '<i>Assets:</i> None'
+
+			text = ('<b>{code}</b><br>'
+			        '{frames} frames ({seconds}onds)<br>'
+			        '{assets}').format(code=shot.code, frames=shot.cut_duration,
+			                           seconds=shot.seconds, assets=assets)
+			self.setToolTip(text)
+
 
 	def contextMenuEvent(self, event):
-		if self.shot:
+		if self._shot:
 			self._menu1.exec_(event.globalPos())
 		else:
 			self._menu2.exec_(event.globalPos())
@@ -632,26 +656,26 @@ class ShotBox(QWidget):
 		return False
 
 	def title(self):
-		if self.shot:
-			return self.shot['code']
-##			return '%s-%s %s' % (int(self.shot['code'][1:4]),
-##			                     int(self.shot['code'][8:11]),
-##			                     str(self.shot['sched_date']))
+		if self._shot:
+			return self._shot['code']
+##			return '%s-%s %s' % (int(self._shot['code'][1:4]),
+##			                     int(self._shot['code'][8:11]),
+##			                     str(self._shot['sched_date']))
 		return ''
 
 	def _emit_add_shot(self):
 		self.signal_add_shot.emit(self.day, self.unit)
 
 	def _emit_remove_shot(self):
-		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
+		self.signal_remove_shot.emit(self.day, self.unit, self._shot)
 
 	def _emit_move_shot(self, direction):
-		self.signal_move_shot.emit(direction, self.parent().shots, self.shot)
+		self.signal_move_shot.emit(direction, self.parent().shots, self._shot)
 
 	def isDraggable(self, event):
 		if not Qg.QApplication.mouseButtons() == Qt.LeftButton:
 			return False
-		if not self.shot:
+		if not self._shot:
 			return False
 		if event.button() == Qt.MiddleButton:
 			return True
@@ -662,18 +686,18 @@ class ShotBox(QWidget):
 		if Qg.QApplication.mouseButtons() == Qt.RightButton:
 			return super(ShotBox, self).mousePressEvent(event)
 		if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
-			#self.signal_load_shot.emit(self.shot)
+			#self.signal_load_shot.emit(self._shot)
 			# hahahaha:
-			self.topLevelWidget().signal_loadShot.emit([self.shot])
+			self.topLevelWidget().signal_loadShot.emit([self._shot])
 		if self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
 
 			# create the mimedata
 			mimeData = Qc.QMimeData()
-			mimeData.setText(self.shot['code'])
+			mimeData.setText(self._shot['code'])
 			mimeData.setData('entity_type', 'Shot')
-			mimeData.setData('shot_id', str(self.shot['id']))
+			mimeData.setData('shot_id', str(self._shot['id']))
 
 			# create the drag
 			drag = Qg.QDrag(self)
@@ -686,7 +710,7 @@ class ShotBox(QWidget):
 		super(ShotBox, self).mousePressEvent(event)
 
 	def mouseMoveEvent(self, event):
-		if self.shot:
+		if self._shot:
 			if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.PointingHandCursor)
 			elif self.thumbnailRect(upperEnd=False)\
@@ -699,7 +723,7 @@ class ShotBox(QWidget):
 
 	CALLED = 0
 	def paintEvent( self, event ):
-		if not self.shot:
+		if not self._shot:
 			return
 		self.CALLED += 1
 
@@ -716,7 +740,7 @@ class ShotBox(QWidget):
 		#if COLORS['show_border']:
 
 		if self.config['showThumbnails']:
-			thumbnail = self.shot.thumbnail
+			thumbnail = self._shot.thumbnail
 			if thumbnail and thumbnail['thumbnail_path']:
 				img = thumbnail['thumbnail_path']
 				if '%' in img:
@@ -759,9 +783,9 @@ class ShotBox(QWidget):
 ##		else:
 ##			y += cnf['shotBoxSpacing']
 
-		if self.shot._SHOOT_TASK:
-			if 	self.shot._SHOOT_TASK.status:
-				status = STATUSES[self.shot._SHOOT_TASK.status]
+		if self._shot._SHOOT_TASK:
+			if 	self._shot._SHOOT_TASK.status:
+				status = STATUSES[self._shot._SHOOT_TASK.status]
 				pixmap = status.icon.getQPixmap()
 				icon_y = y+5
 				if self.config['showThumbnails']:
@@ -775,8 +799,20 @@ class ShotBox(QWidget):
 		font.setBold(True)
 		painter.setFont(font)
 		#if cnf['showThumbnails']:
-		painter.drawText(self.labelRect(),
+		labelRect = self.labelRect()
+		painter.drawText(labelRect,
 		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
+
+		# draw seconds
+		font = Qg.QFont()
+		painter.setFont(font)
+		pen = Qg.QPen(Qg.QColor(150,150,150)) # Qg.QPalette.Shadow
+		painter.setPen(pen)
+		#if cnf['showThumbnails']:
+		painter.drawText(rect.x()+rect.width()-35, 
+		                 labelRect.y(), 30, 30,
+		                 Qt.AlignRight | Qt.AlignTop, 
+		                 self._shot['seconds'][:-4])
 
 	def labelRect(self, rect=None):
 		rect = rect or self.rect()

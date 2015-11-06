@@ -26,7 +26,7 @@ UPDATE Task SET link_type=''  WHERE link_type IS NULL
 
 
 """
-_INCLUDE_DEPRECATED = True
+_INCLUDE_DEPRECATED = False
 import os, time
 import datetime
 # ------------------------------------------------------------------------------
@@ -551,7 +551,7 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	location    = sq.Column(sq.String(64), nullable=True)
 	int_ext     = sq.Column(sq.String(12), nullable=True)
 	char_names  = sq.Column(sq.String(888), nullable=True)
-	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 
 	time_of_day = sq.Column(sq.Unicode(256), nullable=True)
 	shot_count  = sq.Column(sq.Integer, nullable=True)
@@ -753,6 +753,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):
 			value = ''
+		else:
+			value = value.replace('\\','/').replace('"','')
 		return value
 
 	@sq.orm.validates('sequence')
@@ -786,7 +788,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		cut_out = cut_out or self.cut_out
 
 		if cut_in is not None and cut_out is not None:
-			duration = cut_out - cut_in + 1
+			if (cut_in, cut_out) == (0,0):
+				duration = 0
+			else:
+				duration = cut_out - cut_in + 1
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
@@ -1129,9 +1134,6 @@ class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(256), default='')
 	audio_offset = sq.Column(sq.Integer, nullable=0)
-
-	if _INCLUDE_DEPRECATED:
-		order    = sq.Column(sq.Integer, default=0)
 
 
 sqh.setup_one_to_many(Playlist, Playlistentry)
@@ -1865,6 +1867,7 @@ del(Name, name, table)
 
 
 TABLES = {
+    'Config': Config,
     'Project': Project,
     'User': User,
     'Asset': Asset,

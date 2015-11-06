@@ -141,8 +141,9 @@
 <ul class="simple">
 </ul>
 </div>
-<hr class="docutils" />
-<span class="target" id="module-qshot.lib.qpath.fastwalk"></span><p><a class="reference external" href="https://gist.github.com/benhoyt/4044946">https://gist.github.com/benhoyt/4044946</a></p>
+<div class="section" id="module-qshot.lib.qpath.fastwalk">
+<span id="fastwalk"></span><h2>fastwalk<a class="headerlink" href="#module-qshot.lib.qpath.fastwalk" title="Permalink to this headline">¶</a></h2>
+<p><a class="reference external" href="https://gist.github.com/benhoyt/4044946">https://gist.github.com/benhoyt/4044946</a></p>
 <p>Speed up os.walk() significantly by using file attributes that
 FindFirst/Next give us instead of doing an extra stat(). Can also do the same
 thing with opendir/readdir on Linux.</p>
@@ -208,6 +209,7 @@ type via lpFindFileData-&gt;dwFileAttributes (Windows) and dirent::d_type
 <tt class="descclassname">qshot.lib.qpath.fastwalk.</tt><tt class="descname">walk_images</tt><big>(</big><em>rootdir</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.fastwalk.walk_images" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
+</div>
 <div class="section" id="module-qshot.lib.qpath.imseq">
 <span id="imseq"></span><h2>imseq<a class="headerlink" href="#module-qshot.lib.qpath.imseq" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
@@ -733,7 +735,7 @@ This is always empty on systems that don&#8217;t use drive specifiers.</p>
 
 <dl class="attribute">
 <dt id="qshot.lib.qpath.qpath.PathStr.environ">
-<tt class="descname">environ</tt><em class="property"> = {&quot;ALLUSERSPROFILE&quot;: u'C:\ProgramData',&quot;APPDATA&quot;: u'C:\Users\joju\AppData\Roaming',&quot;COMMONPROGRAMFILES&quot;: u'C:\Program Files (x86)\Common Files',&quot;COMMONPROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)\Common Files',&quot;COMMONPROGRAMW6432&quot;: u'C:\Program Files\Common Files',&quot;COMPUTERNAME&quot;: u'STASJON70',&quot;COMSPEC&quot;: u'C:\Windows\system32\cmd.exe',&quot;FOUNDRY_LICENSE&quot;: u'\\qlicense\license\foundry_client.lic',&quot;FP_NO_HOST_CHECK&quot;: u'NO',&quot;GENARTS_LICENSE&quot;: u'2703&#64;qlicense',&quot;HIERO_PLUGIN_PATH&quot;: u'C:\qvisten_pipeline\qshot_alpha\qshot\programs\hiero',&quot;HOMEDRIVE&quot;: u'U:',&quot;HOMEPATH&quot;: u'\',&quot;HOMESHARE&quot;: u'\\qlib\Home\jo',&quot;LOCALAPPDATA&quot;: u'C:\Users\joju\AppData\Local',&quot;LOGONSERVER&quot;: u'\\SMDC',&quot;NUKE_8V6&quot;: u'yes',&quot;NUKE_9V3&quot;: u'yes',&quot;NUKE_9V4&quot;: u'yes',&quot;NUKE_9V5&quot;: u'yes',&quot;NUKE_9V6&quot;: u'yes',&quot;NUKE_9V7&quot;: u'yes',&quot;NUKE_PATH&quot;: u'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',&quot;NUKE_TEMP_DIR&quot;: u'c:/kuk',&quot;NUMBER_OF_PROCESSORS&quot;: u'8',&quot;OPTICAL_FLARES_LICENSE_PATH&quot;: u'S:\pipeline\programfiles\opticalflares_license\render',&quot;OPTICAL_FLARES_PRESET_PATH&quot;: u'T:\assetLibrary\nuke\OpticalFlares',&quot;OS&quot;: u'Windows_NT',&quot;PATH&quot;: u'S:\pipeline\programfiles\arnold\Arnold-4.1.2.0-win64\bin;S:\pipeline\plugins\plugins_2014-win64\xgen\bin;C:\Program Files\Autodesk\Maya2014\bin;C:\Program Files\Autodesk\Maya2014\libC:\Python26\Lib\site-packages\PyQt4\bin;c:\program files\graphicsmagick-1.3.19-q16;C:\Python26xxx\Lib\site-packages\PyQt4;C:\Python27\Lib\site-packages\PyQt4;C:\Program Files (x86)\CollabNet\Subversion Client;C:\Python26\Lib\site-packages\PyQt4\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Program Files\Intel\DMIX;C:\Program Files (x86)\Intel\Services\IPT\;C:\Program Files (x86)\NTRU Cryptosystems\NTRU TCG Software Stack\bin\;C:\Program Files\NTRU Cryptosystems\NTRU TCG Software Stack\bin\;C:\Program Files\Dell\Dell Data Protection\Access\Advanced\Wave\Gemalto\Access Client\v5\;C:\Program Files (x86)\Common Files\Roxio Shared\OEM\DLLShared\;C:\Program Files (x86)\Common Files\Roxio Shared\OEM\DLLShared\;C:\Program Files (x86)\Common Files\Roxio Shared\OEM\12.0\DLLShared\;C:\Program Files (x86)\Roxio\OEM\AudioCore\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\pfx\qube\lib;C:\qvisten_pipeline\rv-win64-x86-3.10.10\bin;C:\Program Files (x86)\Universal Extractor;C:\Program Files (x86)\Universal Extractor\bin;C:\Program Files\Nuke7.0v4;S:\pipeline\programfiles\arnold\Arnold-4.0.16.0-win64\bin;C:\Program Files (x86)\Autodesk\Backburner\;C:\Program Files (x86)\Git\cmd;C:\Program Files (x86)\pfx\qube\bin\;C:\Program Files (x86)\pfx\qube\lib\;C:\Program Files\TortoiseGit\bin;C:\Program Files (x86)\QuickTime\QTSystem\;C:\Program Files\pfx\qube\bin\;C:\Program Files\pfx\qube\lib\;C:\Program Files (x86)\Mercurial;S:\pipeline\programfiles\rv\rv-win64-x86-3.12.15\bin;c:\python26;c:\python26\scripts;C:\qvisten_pipeline\programfiles\rv\bin;',&quot;PATHEXT&quot;: u'.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC',&quot;PROCESSOR_ARCHITECTURE&quot;: u'x86',&quot;PROCESSOR_ARCHITEW6432&quot;: u'AMD64',&quot;PROCESSOR_IDENTIFIER&quot;: u'Intel64 Family 6 Model 42 Stepping 7, GenuineIntel',&quot;PROCESSOR_LEVEL&quot;: u'6',&quot;PROCESSOR_REVISION&quot;: u'2a07',&quot;PROGRAMDATA&quot;: u'C:\ProgramData',&quot;PROGRAMFILES&quot;: u'C:\Program Files (x86)',&quot;PROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)',&quot;PROGRAMW6432&quot;: u'C:\Program Files',&quot;PSMODULEPATH&quot;: u'C:\Windows\system32\WindowsPowerShell\v1.0\Modules\',&quot;PUBLIC&quot;: u'C:\Users\Public',&quot;PYTHON_QT_LIBRARY&quot;: u'PyQt4',&quot;PYTHONPATH&quot;: u'C:\Program Files (x86)\pfx\qube\api\python\;C:\Program Files\pfx\qube\api\python\',&quot;QB_DIR&quot;: u'C:\Program Files\pfx\qube\',&quot;QBDIR&quot;: u'C:\Program Files\pfx\qube\',&quot;QT_QPA_PLATFORM_PLUGIN_PATH&quot;: u'C:\qvisten_pipeline\python\py27-x64\PyQt5\PyQt5\plugins\platforms',&quot;QUBEGUI_DEFAULTPREFS&quot;: u'S:\installers\render_setup\qube_default_settings.conf',&quot;QUBEGUI_STUDIOPREFS&quot;: u'S:\pipeline\qube\preferences\qube_guiPreferences.conf',&quot;RVL_SERVER&quot;: u'QLICENSE',&quot;SCRIPTS&quot;: u'S:/pipeline/qscripts/',&quot;SCRIPTSVERSION&quot;: u'1',&quot;SYSTEMDRIVE&quot;: u'C:',&quot;SYSTEMROOT&quot;: u'C:\Windows',&quot;TCL_LIBRARY&quot;: u'C:\Python26\tcl\tcl8.5',&quot;TEMP&quot;: u'C:\Users\joju\AppData\Local\Temp',&quot;TIX_LIBRARY&quot;: u'C:\Python26\tcl\tix8.4.3',&quot;TK_LIBRARY&quot;: u'C:\Python26\tcl\tk8.5',&quot;TMP&quot;: u'C:\Users\joju\AppData\Local\Temp',&quot;USERDNSDOMAIN&quot;: u'QVISTEN.NO',&quot;USERDOMAIN&quot;: u'QVISTEN',&quot;USERNAME&quot;: u'jo',&quot;USERPROFILE&quot;: u'C:\Users\joju',&quot;VBOX_INSTALL_PATH&quot;: u'C:\Program Files\Oracle\VirtualBox\',&quot;WINDIR&quot;: u'C:\Windows',&quot;WINDOWS_TRACING_FLAGS&quot;: u'3',&quot;WINDOWS_TRACING_LOGFILE&quot;: u'C:\BVTBin\Tests\installpackage\csilogfile.log',&quot;WINGHOME&quot;: u'C:\Program Files (x86)\Wing IDE 5.0'}</em><a class="headerlink" href="#qshot.lib.qpath.qpath.PathStr.environ" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">environ</tt><em class="property"> = {&quot;ALLUSERSPROFILE&quot;: u'C:\ProgramData',&quot;APPDATA&quot;: u'C:\Users\joju\AppData\Roaming',&quot;COMMONPROGRAMFILES&quot;: u'C:\Program Files (x86)\Common Files',&quot;COMMONPROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)\Common Files',&quot;COMMONPROGRAMW6432&quot;: u'C:\Program Files\Common Files',&quot;COMPUTERNAME&quot;: u'STASJON70',&quot;COMSPEC&quot;: u'C:\Windows\system32\cmd.exe',&quot;FOUNDRY_LICENSE&quot;: u'\\qlicense\license\foundry_client.lic',&quot;FP_NO_HOST_CHECK&quot;: u'NO',&quot;GENARTS_LICENSE&quot;: u'2703&#64;qlicense',&quot;HIERO_PLUGIN_PATH&quot;: u'C:\qvisten_pipeline\pyblish\lib\pyblish-x\integrations\hiero;C:\qvisten_pipeline\qshot_alpha\qshot\programs\hiero',&quot;HOMEDRIVE&quot;: u'U:',&quot;HOMEPATH&quot;: u'\',&quot;HOMESHARE&quot;: u'\\qlib\Home\jo',&quot;HOUDINI_PATH&quot;: u'&amp;;C:\qvisten_pipeline\pyblish\lib\pyblish-x\integrations\houdini;',&quot;LOCALAPPDATA&quot;: u'C:\Users\joju\AppData\Local',&quot;LOGONSERVER&quot;: u'\\QDC',&quot;NUKE_8V6&quot;: u'yes',&quot;NUKE_9V3&quot;: u'yes',&quot;NUKE_9V4&quot;: u'yes',&quot;NUKE_9V5&quot;: u'yes',&quot;NUKE_9V6&quot;: u'yes',&quot;NUKE_9V7&quot;: u'yes',&quot;NUKE_PATH&quot;: u'C:\qvisten_pipeline\pyblish\lib\pyblish-x\integrations\nuke;',&quot;NUKE_TEMP_DIR&quot;: u'c:/kuk',&quot;NUMBER_OF_PROCESSORS&quot;: u'8',&quot;OPTICAL_FLARES_LICENSE_PATH&quot;: u'S:\pipeline\programfiles\opticalflares_license\render',&quot;OPTICAL_FLARES_PRESET_PATH&quot;: u'T:\assetLibrary\nuke\OpticalFlares',&quot;OS&quot;: u'Windows_NT',&quot;PATH&quot;: u'C:\Python26\Lib\site-packages\PyQt4;C:\Program Files (x86)\CollabNet\Subversion Client;C:\Program Files (x86)\Common Files\Roxio Shared\OEM\12.0\DLLShared\;C:\Program Files (x86)\Common Files\Roxio Shared\OEM\DLLShared\;C:\Program Files (x86)\Intel\Services\IPT\;C:\Program Files (x86)\NTRU Cryptosystems\NTRU TCG Software Stack\bin\;C:\Program Files (x86)\Roxio\OEM\AudioCore\;C:\Program Files\Dell\Dell Data Protection\Access\Advanced\Wave\Gemalto\Access Client\v5\;C:\Program Files\Intel\DMIX;C:\Program Files\NTRU Cryptosystems\NTRU TCG Software Stack\bin\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\pfx\qube\lib;C:\ProgramData\Oracle\Java\javapath;C:\Python26\Lib\site-packages\PyQt4\bin;C:\Python26xxx\Lib\site-packages\PyQt4;C:\Python27\Lib\site-packages\PyQt4;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\system32;C:\qvisten_pipeline\rv-win64-x86-3.10.;c:\program files\graphicsmagick-1.3.19-q16;C:\Program Files\Git\cmd;C:\Program Files\pfx\qube\bin\;C:\Program Files\pfx\qube\lib\;C:\Program Files (x86)\QuickTime\QTSystem\;C:\Program Files\TortoiseGit\bin;C:\Program Files\Ferro Software\FtpUse;C:\Program Files (x86)\Mercurial;S:\pipeline\programfiles\rv\rv-win64-x86-3.12.15\bin;c:\python26;c:\python26\scripts;c:\python26;c:\python27\scripts;C:\qvisten_pipeline\programfiles\rv\bin',&quot;PATHEXT&quot;: u'.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC',&quot;PROCESSOR_ARCHITECTURE&quot;: u'x86',&quot;PROCESSOR_ARCHITEW6432&quot;: u'AMD64',&quot;PROCESSOR_IDENTIFIER&quot;: u'Intel64 Family 6 Model 42 Stepping 7, GenuineIntel',&quot;PROCESSOR_LEVEL&quot;: u'6',&quot;PROCESSOR_REVISION&quot;: u'2a07',&quot;PROGRAMDATA&quot;: u'C:\ProgramData',&quot;PROGRAMFILES&quot;: u'C:\Program Files (x86)',&quot;PROGRAMFILES(X86)&quot;: u'C:\Program Files (x86)',&quot;PROGRAMW6432&quot;: u'C:\Program Files',&quot;PSMODULEPATH&quot;: u'C:\Windows\system32\WindowsPowerShell\v1.0\Modules\',&quot;PUBLIC&quot;: u'C:\Users\Public',&quot;PYTHONPATH&quot;: u'C:\qvisten_pipeline\pyblish\lib\pyblish-x\integrations\maya;C:\qvisten_pipeline\pyblish\pythonpath;',&quot;QB_DIR&quot;: u'C:\Program Files\pfx\qube\',&quot;QBDIR&quot;: u'C:\Program Files\pfx\qube\',&quot;QT_QPA_PLATFORM_PLUGIN_PATH&quot;: u'C:\qvisten_pipeline\python\py27-x64\PyQt5\PyQt5\plugins\platforms',&quot;QUBEGUI_DEFAULTPREFS&quot;: u'S:\installers\render_setup\qube_default_settings.conf',&quot;QUBEGUI_STUDIOPREFS&quot;: u'S:\pipeline\qube\preferences\qube_guiPreferences.conf',&quot;RVL_SERVER&quot;: u'QLICENSE',&quot;SCRIPTS&quot;: u'S:/pipeline/qscripts/',&quot;SCRIPTSVERSION&quot;: u'1',&quot;SYSTEMDRIVE&quot;: u'C:',&quot;SYSTEMROOT&quot;: u'C:\Windows',&quot;TCL_LIBRARY&quot;: u'C:\Python26\tcl\tcl8.5',&quot;TEMP&quot;: u'C:\Users\joju\AppData\Local\Temp',&quot;TIX_LIBRARY&quot;: u'C:\Python26\tcl\tix8.4.3',&quot;TK_LIBRARY&quot;: u'C:\Python26\tcl\tk8.5',&quot;TMP&quot;: u'C:\Users\joju\AppData\Local\Temp',&quot;USERDNSDOMAIN&quot;: u'QVISTEN.NO',&quot;USERDOMAIN&quot;: u'QVISTEN',&quot;USERNAME&quot;: u'jo',&quot;USERPROFILE&quot;: u'C:\Users\joju',&quot;VBOX_INSTALL_PATH&quot;: u'C:\Program Files\Oracle\VirtualBox\',&quot;WINDIR&quot;: u'C:\Windows',&quot;WINDOWS_TRACING_FLAGS&quot;: u'3',&quot;WINDOWS_TRACING_LOGFILE&quot;: u'C:\BVTBin\Tests\installpackage\csilogfile.log',&quot;WINGHOME&quot;: u'C:\Program Files (x86)\Wing IDE 5.0'}</em><a class="headerlink" href="#qshot.lib.qpath.qpath.PathStr.environ" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -1401,7 +1403,7 @@ age or older.</p>
 <p class="first admonition-title">Note</p>
 <p class="last">This compares the actual files, regardless of naming and path.
 To compare two path strings to see if they point to the same item,
-use <a href="#id33"><span class="problematic" id="id34">|equal|</span></a>.</p>
+use <a href="#id35"><span class="problematic" id="id36">|equal|</span></a>.</p>
 </div>
 </dd></dl>
 
@@ -1524,7 +1526,7 @@ This does not walk recursively into subdirectories
 <p>With the optional &#8216;pattern&#8217; argument, this only lists
 directories whose names match the given pattern.  For
 example, d.dirs(&#8216;build-<a href="#id15"><span class="problematic" id="id16">*</span></a>&#8216;).</p>
-<p>Returns <a href="#id35"><span class="problematic" id="id36">|FileList|</span></a> object.</p>
+<p>Returns <a href="#id37"><span class="problematic" id="id38">|FileList|</span></a> object.</p>
 </dd></dl>
 
 <dl class="method">
@@ -1555,8 +1557,8 @@ checking each item on disk to see if it is a file.</li>
 </tr>
 </tbody>
 </table>
-<p>Returns <a href="#id37"><span class="problematic" id="id38">|FileList|</span></a> of <tt class="docutils literal"><span class="pre">unicode</span></tt> or <a href="#id39"><span class="problematic" id="id40">|Path|</span></a> objects. Returns empty list if result is None.</p>
-<p>Note that this is significantly slower than <a href="#id41"><span class="problematic" id="id42">|Path.listdir|</span></a>, as we have to access
+<p>Returns <a href="#id39"><span class="problematic" id="id40">|FileList|</span></a> of <tt class="docutils literal"><span class="pre">unicode</span></tt> or <a href="#id41"><span class="problematic" id="id42">|Path|</span></a> objects. Returns empty list if result is None.</p>
+<p>Note that this is significantly slower than <a href="#id43"><span class="problematic" id="id44">|Path.listdir|</span></a>, as we have to access
 each child item in the file system to see if it is a file or folder. To speed
 things up, call with <tt class="docutils literal"><span class="pre">guess=True</span></tt>, to only return files whose last two or
 three characters are a suffix - ie <em>myFile.jpg</em> versus <em>myFolder</em>. For folders
@@ -1566,7 +1568,7 @@ Path objects. This makes a big difference on large collections of files.</p>
 <p>By default, listing 20 000 files may take 11 seconds. With <tt class="docutils literal"><span class="pre">fast</span></tt>, it may
 take 9 seconds; with <tt class="docutils literal"><span class="pre">guess</span></tt>, 3.4 seconds; and with <tt class="docutils literal"><span class="pre">fast</span></tt> and
 <tt class="docutils literal"><span class="pre">guess</span></tt>, 2.25 seconds.</p>
-<p>This does not list contents of subdirectories. Use <a href="#id43"><span class="problematic" id="id44">|path.walkfiles|</span></a> for that.</p>
+<p>This does not list contents of subdirectories. Use <a href="#id45"><span class="problematic" id="id46">|path.walkfiles|</span></a> for that.</p>
 </dd></dl>
 
 <dl class="method">
@@ -1580,7 +1582,7 @@ take 9 seconds; with <tt class="docutils literal"><span class="pre">guess</span>
 <dt id="qshot.lib.qpath.qpath.WalkList.listdir">
 <tt class="descname">listdir</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.WalkList.listdir" title="Permalink to this definition">¶</a></dt>
 <dd><p>List of items in this directory.</p>
-<p>Use <a href="#id45"><span class="problematic" id="id46">|files|</span></a> or <a href="#id47"><span class="problematic" id="id48">|dirs|</span></a> if you want a listing of just files or
+<p>Use <a href="#id47"><span class="problematic" id="id48">|files|</span></a> or <a href="#id49"><span class="problematic" id="id50">|dirs|</span></a> if you want a listing of just files or
 just subdirectories.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -1596,7 +1598,7 @@ standard <tt class="docutils literal"><span class="pre">fmatch</span></tt> wildc
 </tr>
 </tbody>
 </table>
-<p>Returns <a href="#id49"><span class="problematic" id="id50">|FileList|</span></a> of <a href="#id51"><span class="problematic" id="id52">|Path|</span></a> objects. Returns empty list if result is None.</p>
+<p>Returns <a href="#id51"><span class="problematic" id="id52">|FileList|</span></a> of <a href="#id53"><span class="problematic" id="id54">|Path|</span></a> objects. Returns empty list if result is None.</p>
 </dd></dl>
 
 <dl class="method">
@@ -1698,6 +1700,11 @@ extension.</p>
 </dd></dl>
 
 </dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.qpath.qpath.fakk">
+<tt class="descclassname">qshot.lib.qpath.qpath.</tt><tt class="descname">fakk</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.fakk" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.lib.qpath.qpath.orendorff_path">
@@ -1815,6 +1822,11 @@ On WindowsNT/95 and OS/2 always returns false</p>
 </dd></dl>
 
 <dl class="method">
+<dt id="qshot.lib.qpath.qpath.orendorff_path.isunc">
+<tt class="descname">isunc</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.orendorff_path.isunc" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
 <dt id="qshot.lib.qpath.qpath.orendorff_path.load">
 <tt class="descname">load</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.orendorff_path.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1827,12 +1839,12 @@ On WindowsNT/95 and OS/2 always returns false</p>
 
 <dl class="method">
 <dt id="qshot.lib.qpath.qpath.orendorff_path.move">
-<tt class="descname">move</tt><big>(</big><em>destination_folder</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.orendorff_path.move" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">move</tt><big>(</big><em>destination_dir</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.orendorff_path.move" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.lib.qpath.qpath.orendorff_path.move_to">
-<tt class="descname">move_to</tt><big>(</big><em>destination_folder</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.orendorff_path.move_to" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">move_to</tt><big>(</big><em>destination_dir</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.orendorff_path.move_to" title="Permalink to this definition">¶</a></dt>
 <dd><p>Move self to given folder.</p>
 <p>This is <em>not</em> the same as the standard <tt class="docutils literal"><span class="pre">os.rename</span></tt> command in that we
 <cite>*only* pass the target directory, not the file name as well. Use
@@ -1919,9 +1931,809 @@ file.</p>
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.qpath.qpath.path2str">
+<tt class="descclassname">qshot.lib.qpath.qpath.</tt><tt class="descname">path2str</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.path2str" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.qpath.qpath.test_mkfile">
 <tt class="descclassname">qshot.lib.qpath.qpath.</tt><tt class="descname">test_mkfile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath.test_mkfile" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.lib.qpath.qpath_j3unior">
+<span id="qpath-j3unior"></span><h2>qpath_j3unior<a class="headerlink" href="#module-qshot.lib.qpath.qpath_j3unior" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior">
+<em class="property">class </em><tt class="descclassname">qshot.lib.qpath.qpath_j3unior.</tt><tt class="descname">PathJunior</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.BACKSLASH">
+<tt class="descname">BACKSLASH</tt><em class="property"> = False</em><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.BACKSLASH" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.accessed">
+<tt class="descname">accessed</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.accessed" title="Permalink to this definition">¶</a></dt>
+<dd><p><tt class="docutils literal"><span class="pre">os.path.getatime</span></tt> - Return last access time of the file as a
+<a class="reference internal" href="qshot.lib.html#qshot.lib.helpers.TimeFloat" title="qshot.lib.helpers.TimeFloat"><tt class="xref py py-class docutils literal"><span class="pre">TimeFloat</span></tt></a> object.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.bslash">
+<tt class="descname">bslash</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.bslash" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a new path with backslashes</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.copy">
+<tt class="descname">copy</tt><big>(</big><em>destination=''</em>, <em>copy2=True</em>, <em>errors='strict'</em>, <em>prnt=False</em>, <em>verbosity=0</em>, <em>skip_existing=False</em>, <em>overwrite=False</em>, <em>overwrite_older=False</em>, <em>rename=False</em>, <em>rename_existing=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.copy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.copy_to">
+<tt class="descname">copy_to</tt><big>(</big><em>destination_dir</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.copy_to" title="Permalink to this definition">¶</a></dt>
+<dd><p>Same as <cite>copy`</cite>, except it takes the target directory as argument,
+excluding the file name.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.created">
+<tt class="descname">created</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.created" title="Permalink to this definition">¶</a></dt>
+<dd><p><tt class="docutils literal"><span class="pre">os.path.getctime</span></tt> - Return creation time of the file as a TimeFloat object.</p>
+<p>Call with <tt class="docutils literal"><span class="pre">p.created().datetime</span></tt>, <tt class="docutils literal"><span class="pre">p.created().str</span></tt> etc for different
+date formatting. See <a class="reference internal" href="qshot.lib.html#qshot.lib.helpers.TimeFloat" title="qshot.lib.helpers.TimeFloat"><tt class="xref py py-class docutils literal"><span class="pre">TimeFloat</span></tt></a> for details.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.delete">
+<tt class="descname">delete</tt><big>(</big><em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.delete" title="Permalink to this definition">¶</a></dt>
+<dd><p>Combines <tt class="docutils literal"><span class="pre">remove</span></tt> (delete file) and rmtree (delete folder, including subfolders).
+TODO: Recursive delete if error</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.dirs">
+<tt class="descname">dirs</tt><big>(</big><em>pattern=None</em>, <em>realpath=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.dirs" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of this directory&#8217;s subdirectories.</p>
+<p>The elements of the list are path objects.
+This does not walk recursively into subdirectories
+(but see path.walkdirs).</p>
+<p>With the optional &#8216;pattern&#8217; argument, this only lists
+directories whose names match the given pattern.  For
+example, d.dirs(&#8216;build-<a href="#id21"><span class="problematic" id="id22">*</span></a>&#8216;).</p>
+<p>Returns <a href="#id55"><span class="problematic" id="id56">|FileList|</span></a> object.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.ext">
+<tt class="descname">ext</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.ext" title="Permalink to this definition">¶</a></dt>
+<dd><p>The file extension, for example &#8216;.py&#8217;.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.files">
+<tt class="descname">files</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>guess=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.files" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of the files in this directory.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>pattern</strong> (<em>str/list</em>) &#8211; Only list items whose names match the given pattern string OR
+list of patterns. Matching is done using <tt class="docutils literal"><span class="pre">fnmatch.filter</span></tt>, so use
+standard <tt class="docutils literal"><span class="pre">fmatch</span></tt> wildcards.</li>
+<li><strong>types</strong> (<em>str/list</em>) &#8211; Limit result to fields matching given file extension(s).</li>
+<li><strong>fast</strong> (<em>bool</em>) &#8211; Return unicode path strings, not path objects.</li>
+<li><strong>guess</strong> (<em>bool</em>) &#8211; Return files that have a suffix longer than one character, instead of
+checking each item on disk to see if it is a file.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Returns <a href="#id57"><span class="problematic" id="id58">|FileList|</span></a> of <tt class="docutils literal"><span class="pre">unicode</span></tt> or <a href="#id59"><span class="problematic" id="id60">|PathJunior|</span></a> objects. Returns empty list if result is None.</p>
+<p>Note that this is significantly slower than <a href="#id61"><span class="problematic" id="id62">|PathJunior.listdir|</span></a>, as we have to access
+each child item in the file system to see if it is a file or folder. To speed
+things up, call with <tt class="docutils literal"><span class="pre">guess=True</span></tt>, to only return files whose last two or
+three characters are a suffix - ie <em>myFile.jpg</em> versus <em>myFolder</em>. For folders
+containing thousands of files, the difference can be several seconds.</p>
+<p>Additionally, call with <tt class="docutils literal"><span class="pre">fast=True</span></tt> to return result as text strings, not
+PathJunior objects. This makes a big difference on large collections of files.</p>
+<p>By default, listing 20 000 files may take 11 seconds. With <tt class="docutils literal"><span class="pre">fast</span></tt>, it may
+take 9 seconds; with <tt class="docutils literal"><span class="pre">guess</span></tt>, 3.4 seconds; and with <tt class="docutils literal"><span class="pre">fast</span></tt> and
+<tt class="docutils literal"><span class="pre">guess</span></tt>, 2.25 seconds.</p>
+<p>This does not list contents of subdirectories. Use <a href="#id63"><span class="problematic" id="id64">|path.walkfiles|</span></a> for that.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.filetype">
+<tt class="descname">filetype</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.filetype" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.fslash">
+<tt class="descname">fslash</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.fslash" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a new path with forward slashes</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.images">
+<tt class="descname">images</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>guess=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.images" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of images in this directory.</p>
+<p>Looks for files of type <em>jpg, jpeg, png, psd, gif, tif, tiff, tga, dpx, exr, iff</em></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.listdir">
+<tt class="descname">listdir</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.listdir" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of items in this directory.</p>
+<p>Use <a href="#id65"><span class="problematic" id="id66">|files|</span></a> or <a href="#id67"><span class="problematic" id="id68">|dirs|</span></a> if you want a listing of just files or
+just subdirectories.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>pattern</strong> (<em>str/list</em>) &#8211; Only list items whose names match the given pattern string OR
+list of patterns. Matching is done using <tt class="docutils literal"><span class="pre">fnmatch.filter</span></tt>, so use
+standard <tt class="docutils literal"><span class="pre">fmatch</span></tt> wildcards.</li>
+<li><strong>types</strong> (<em>str/list</em>) &#8211; Limit result to fields matching given file extension(s).</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Returns <a href="#id69"><span class="problematic" id="id70">|FileList|</span></a> of <a href="#id71"><span class="problematic" id="id72">|PathJunior|</span></a> objects. Returns empty list if result is None.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.load">
+<tt class="descname">load</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.load" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.lower">
+<tt class="descname">lower</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.lower" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.mkdir">
+<tt class="descname">mkdir</tt><big>(</big><em>newdir=None</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.mkdir" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create directory, including missing hierarchy above it.</p>
+<p><a class="reference external" href="http://code.activestate.com/recipes/82465/">http://code.activestate.com/recipes/82465/</a></p>
+<ul class="simple">
+<li>Already exists, silently complete</li>
+<li>Regular file in the way, raise an exception</li>
+<li>Parent folder(s) missing, make them as well</li>
+</ul>
+<p>Returns path object.</p>
+<p>TODO: fix disk warning with UNC paths</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.mkfile">
+<tt class="descname">mkfile</tt><big>(</big><em>name=''</em>, <em>overwrite=False</em>, <em>errors='warn'</em>, <em>mkdir=True</em>, <em>ignore_exists=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.mkfile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates <tt class="docutils literal"><span class="pre">self</span></tt> as a file.</p>
+<p>Creates directory path to file if it doesn&#8217;t exist and <tt class="docutils literal"><span class="pre">mkdir</span></tt> is True (default).</p>
+<p>If file already exists and <tt class="docutils literal"><span class="pre">ignore_exists</span></tt> (default False), prints
+warning and pretends everything is okay.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.modified">
+<tt class="descname">modified</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.modified" title="Permalink to this definition">¶</a></dt>
+<dd><p><tt class="docutils literal"><span class="pre">os.path.getmtime</span></tt> - Return creation time of the file as a
+<a class="reference internal" href="qshot.lib.html#qshot.lib.helpers.TimeFloat" title="qshot.lib.helpers.TimeFloat"><tt class="xref py py-class docutils literal"><span class="pre">TimeFloat</span></tt></a> object.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.move">
+<tt class="descname">move</tt><big>(</big><em>destination_folder</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.move" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.move_to">
+<tt class="descname">move_to</tt><big>(</big><em>destination_folder</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.move_to" title="Permalink to this definition">¶</a></dt>
+<dd><p>Move self to given folder.</p>
+<p>This is <em>not</em> the same as the standard <tt class="docutils literal"><span class="pre">os.rename</span></tt> command in that we
+<cite>*only* pass the target directory, not the file name as well. Use
+``PathJunior.rename`</cite> for that.</p>
+<p>TODO: working dir</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.movies">
+<tt class="descname">movies</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>guess=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.movies" title="Permalink to this definition">¶</a></dt>
+<dd><p>List of movies in this directory.</p>
+<p>Looks for files of type <em>mov, mpg, mpeg, mp4, m4v, avi, mkv.</em></p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.name">
+<tt class="descname">name</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.name" title="Permalink to this definition">¶</a></dt>
+<dd><p>The final component of the path.
+Example: path(&#8216;/usr/lib/libpython.so&#8217;).name =&gt; PathJunior(&#8216;libpython.so&#8217;)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.newer">
+<tt class="descname">newer</tt><big>(</big><em>other</em>, <em>prnt=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.newer" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compares age of current path with another one.</p>
+<p>Returns:</p>
+<ul class="simple">
+<li>True if <tt class="docutils literal"><span class="pre">self</span></tt> is newer or <tt class="docutils literal"><span class="pre">other</span></tt> doesnt exist. <strong>work on this</strong></li>
+<li>False if <tt class="docutils literal"><span class="pre">other</span></tt> is newer.</li>
+<li>None if age is same or <tt class="docutils literal"><span class="pre">self</span></tt> doesn&#8217;t exist.</li>
+</ul>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.older">
+<tt class="descname">older</tt><big>(</big><em>other</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.older" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compares <tt class="docutils literal"><span class="pre">self</span></tt> with another path; returns True if <tt class="docutils literal"><span class="pre">self</span></tt> is same
+age or older.</p>
+<p>Returns:</p>
+<ul class="simple">
+<li>True if file is newer.</li>
+<li>False if age is same or source is older.</li>
+<li>None if either file is missing.</li>
+</ul>
+<p>DEPRECATEd:</p>
+<ul class="simple">
+<li>-1 if self doesn&#8217;t exist;</li>
+<li>-2 if other doesn&#8217;t.</li>
+<li>-3 if age is same.</li>
+</ul>
+<p><strong>This is a mess. True if older, done</strong></p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.open">
+<tt class="descname">open</tt><big>(</big><em>mode='r'</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.open" title="Permalink to this definition">¶</a></dt>
+<dd><p>Open this file. Creates the file if it doesnt exist. Returns a file object.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.parent">
+<tt class="descname">parent</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.parent" title="Permalink to this definition">¶</a></dt>
+<dd><p>The path without the final component; akin to os.path.dirname().
+Example: PathJunior(&#8216;/usr/lib/libpython.so&#8217;).parent =&gt; PathJunior(&#8216;/usr/lib&#8217;)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.read">
+<tt class="descname">read</tt><big>(</big><em>encoding='utf-8'</em>, <em>errors='strict'</em>, <em>secondary_encoding='iso-8859-1'</em>, <em>pickle=False</em>, <em>clean_linebreaks=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.read" title="Permalink to this definition">¶</a></dt>
+<dd><blockquote>
+<div><p>Read file contents and return as unicode.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last"><tt class="docutils literal"><span class="pre">'\r\n'</span></tt> and <tt class="docutils literal"><span class="pre">'\r'</span></tt> are automatically translated to <tt class="docutils literal"><span class="pre">'\n'</span></tt>.</p>
+</div>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name" colspan="2">param str encoding:</th></tr>
+<tr class="field-odd field"><td>&nbsp;</td><td class="field-body">The Unicode encoding (or character set) of the file. If <tt class="docutils literal"><span class="pre">None</span></tt>, the
+contents are returned as an 8-bit <tt class="docutils literal"><span class="pre">str</span></tt>. Default is <em>utf-8</em>.</td>
+</tr>
+<tr class="field-even field"><th class="field-name" colspan="2">param str secondary_encoding:</th></tr>
+<tr class="field-even field"><td>&nbsp;</td><td class="field-body">Alternate encoding to use if selected <tt class="docutils literal"><span class="pre">encoding</span></tt> fails.
+Default is <em>iso-8859-1</em> (for reading Scandinavian charaters).</td>
+</tr>
+<tr class="field-odd field"><th class="field-name" colspan="2">param str errors:</th></tr>
+<tr class="field-odd field"><td>&nbsp;</td><td class="field-body">How to handle Unicode errors. See <tt class="docutils literal"><span class="pre">help(str.decode)</span></tt> for details.
+Options are <tt class="docutils literal"><span class="pre">strict</span></tt>, <tt class="docutils literal"><span class="pre">warn</span></tt>, or <tt class="docutils literal"><span class="pre">ignore</span></tt>; default is &#8216;strict&#8217;</td>
+</tr>
+<tr class="field-even field"><th class="field-name" colspan="2">param bool pickle:</th></tr>
+<tr class="field-even field"><td>&nbsp;</td><td class="field-body">Read the file with cpickle</td>
+</tr>
+<tr class="field-odd field"><th class="field-name" colspan="2">param bool clean_linebreaks:</th></tr>
+<tr class="field-odd field"><td>&nbsp;</td><td class="field-body">Replace all *</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<ul class="simple">
+<li>line breaks with *</li>
+<li></li>
+</ul>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.remove">
+<tt class="descname">remove</tt><big>(</big><em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.remove" title="Permalink to this definition">¶</a></dt>
+<dd><p>Remove file.</p>
+<p>Returns True if successful (or file didn&#8217;t exist in the first place),
+Raise if failed, unless <tt class="docutils literal"><span class="pre">errors</span></tt> is &#8216;warn&#8217; or &#8216;ignore&#8217;.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">TODO:</th><td class="field-body">Error handling</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.removedirs">
+<tt class="descname">removedirs</tt><big>(</big><em>path</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.removedirs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Super-rmdir; remove a leaf directory and all empty intermediate
+ones.  Works like rmdir except that, if the leaf directory is
+successfully removed, directories corresponding to rightmost path
+segments will be pruned away until either the whole path is
+consumed or an error occurs.  Errors during this latter phase are
+ignored &#8211; they generally mean that a directory was not empty.</p>
+<p>rmdir and removedirs are REALLY stupid, man.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.replace">
+<tt class="descname">replace</tt><big>(</big><em>str1</em>, <em>str2</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.replace" title="Permalink to this definition">¶</a></dt>
+<dd><p>Replace first string with second in path. Returns a new path object.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.rmdir">
+<tt class="descname">rmdir</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.rmdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.same">
+<tt class="descname">same</tt><big>(</big><em>other</em>, <em>date=True</em>, <em>size=True</em>, <em>content=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.same" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compares two files to see if second is dupe of first.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">This compares the actual files, regardless of naming and path.
+To compare two path strings to see if they point to the same item,
+use <a href="#id73"><span class="problematic" id="id74">|equal|</span></a>.</p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.selectfile">
+<tt class="descname">selectfile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.selectfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.size">
+<tt class="descname">size</tt><big>(</big><em>kb=True</em>, <em>mb=False</em>, <em>gb=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.size" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.size_bytes">
+<tt class="descname">size_bytes</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.size_bytes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.size_kb">
+<tt class="descname">size_kb</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.size_kb" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.size_pretty">
+<tt class="descname">size_pretty</tt><big>(</big><em>size=None</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.size_pretty" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns file size formatted as <tt class="docutils literal"><span class="pre">14kb</span></tt>, <tt class="docutils literal"><span class="pre">2mb</span></tt>, etc.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.split">
+<tt class="descname">split</tt><big>(</big><em>*args</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.split" title="Permalink to this definition">¶</a></dt>
+<dd><p>Same as str.split. Returns strings; use <tt class="docutils literal"><span class="pre">splitstr`</span></tt> to have it return PathJunior object.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.splitdrive">
+<tt class="descname">splitdrive</tt><big>(</big><big>)</big> &rarr; Return (p.drive, &lt;the rest of p&gt;).<a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.splitdrive" title="Permalink to this definition">¶</a></dt>
+<dd><p>Split the drive specifier from this path.  If there is
+no drive specifier, p.drive is empty, so the return value
+is simply (path(&#8216;&#8217;), p).  This is always the case on Unix.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.splitnum">
+<tt class="descname">splitnum</tt><big>(</big><em>numstring=''</em>, <em>join=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.splitnum" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.splitstr">
+<tt class="descname">splitstr</tt><big>(</big><em>splat</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.splitstr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.startfile">
+<tt class="descname">startfile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.startfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.stem">
+<tt class="descname">stem</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.stem" title="Permalink to this definition">¶</a></dt>
+<dd><p>Same as path.name but with one file extension stripped off.
+Example: PathJunior(&#8216;/home/guido/python.tar.gz&#8217;).stem =&gt; &#8216;python.tar&#8217;</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.str">
+<tt class="descname">str</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.str" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.text">
+<tt class="descname">text</tt><big>(</big><em>encoding='utf-8'</em>, <em>errors='strict'</em>, <em>secondary_encoding='iso-8859-1'</em>, <em>pickle=False</em>, <em>clean_linebreaks=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.text" title="Permalink to this definition">¶</a></dt>
+<dd><blockquote>
+<div><p>Read file contents and return as unicode.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last"><tt class="docutils literal"><span class="pre">'\r\n'</span></tt> and <tt class="docutils literal"><span class="pre">'\r'</span></tt> are automatically translated to <tt class="docutils literal"><span class="pre">'\n'</span></tt>.</p>
+</div>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name" colspan="2">param str encoding:</th></tr>
+<tr class="field-odd field"><td>&nbsp;</td><td class="field-body">The Unicode encoding (or character set) of the file. If <tt class="docutils literal"><span class="pre">None</span></tt>, the
+contents are returned as an 8-bit <tt class="docutils literal"><span class="pre">str</span></tt>. Default is <em>utf-8</em>.</td>
+</tr>
+<tr class="field-even field"><th class="field-name" colspan="2">param str secondary_encoding:</th></tr>
+<tr class="field-even field"><td>&nbsp;</td><td class="field-body">Alternate encoding to use if selected <tt class="docutils literal"><span class="pre">encoding</span></tt> fails.
+Default is <em>iso-8859-1</em> (for reading Scandinavian charaters).</td>
+</tr>
+<tr class="field-odd field"><th class="field-name" colspan="2">param str errors:</th></tr>
+<tr class="field-odd field"><td>&nbsp;</td><td class="field-body">How to handle Unicode errors. See <tt class="docutils literal"><span class="pre">help(str.decode)</span></tt> for details.
+Options are <tt class="docutils literal"><span class="pre">strict</span></tt>, <tt class="docutils literal"><span class="pre">warn</span></tt>, or <tt class="docutils literal"><span class="pre">ignore</span></tt>; default is &#8216;strict&#8217;</td>
+</tr>
+<tr class="field-even field"><th class="field-name" colspan="2">param bool pickle:</th></tr>
+<tr class="field-even field"><td>&nbsp;</td><td class="field-body">Read the file with cpickle</td>
+</tr>
+<tr class="field-odd field"><th class="field-name" colspan="2">param bool clean_linebreaks:</th></tr>
+<tr class="field-odd field"><td>&nbsp;</td><td class="field-body">Replace all *</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<ul class="simple">
+<li>line breaks with *</li>
+<li></li>
+</ul>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.touch">
+<tt class="descname">touch</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.touch" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set the access/modified times of this file to the current time.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.write">
+<tt class="descname">write</tt><big>(</big><em>data=''</em>, <em>encoding=None</em>, <em>errors='strict'</em>, <em>linesep='rn'</em>, <em>append=False</em>, <em>pickle=None</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.write" title="Permalink to this definition">¶</a></dt>
+<dd><p>Writes data to file.</p>
+<p>If <tt class="docutils literal"><span class="pre">pickle</span></tt> is <tt class="docutils literal"><span class="pre">True</span></tt>, writes file with cPickle.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.write_bytes">
+<tt class="descname">write_bytes</tt><big>(</big><em>bytes</em>, <em>append=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.write_bytes" title="Permalink to this definition">¶</a></dt>
+<dd><p>Open this file and write the given bytes to it.</p>
+<p>Default behavior is to overwrite any existing file.
+Call p._write_bytes(bytes, append=True) to append instead.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.write_lines">
+<tt class="descname">write_lines</tt><big>(</big><em>lines</em>, <em>encoding=None</em>, <em>errors='strict'</em>, <em>linesep='rn'</em>, <em>append=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.write_lines" title="Permalink to this definition">¶</a></dt>
+<dd><p>Write the given lines of text to this file.</p>
+<p>By default this overwrites any existing file at this path.</p>
+<p>This puts a platform-specific newline sequence on every line.
+See &#8216;linesep&#8217; below.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>lines</strong> (<em>list</em>) &#8211; A list of strings.</li>
+<li><strong>encoding</strong> (<em>str</em>) &#8211; A Unicode encoding to use.  This applies only if
+&#8216;lines&#8217; contains any Unicode strings.</li>
+<li><strong>errors</strong> (<em>str</em>) &#8211; How to handle errors in Unicode encoding. This also applies only to Unicode strings.</li>
+<li><strong>linesep</strong> (<em>str</em>) &#8211; The desired line-ending. This line-ending is applied
+to every line. If a line already has any standard line ending (&#8216;r&#8217;,
+&#8216;n&#8217;, &#8216;rn&#8217;, u&#8217;x85&#8217;, u&#8217;rx85&#8217;, u&#8217;u2028&#8217;), that will be stripped
+off and this will be used instead. The default is <tt class="docutils literal"><span class="pre">os.linesep</span></tt>, which is
+platform-dependent (&#8216;rn&#8217; on Windows, &#8216;n&#8217; on Unix, etc.) Specify
+None to write the lines as-is, like file.writelines().</li>
+<li><strong>append</strong> (<em>bool</em>) &#8211; True to append lines to the file. The default is to overwrite the file.
+Warning: When you use this with Unicode data, if the encoding of the
+existing data in the file is different from the encoding you specify
+with the encoding= parameter, the result is mixed-encoding data,
+which can really confuse someone trying to read the file later.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_j3unior.PathJunior.write_text">
+<tt class="descname">write_text</tt><big>(</big><em>text</em>, <em>encoding=None</em>, <em>errors='strict'</em>, <em>linesep='rn'</em>, <em>append=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_j3unior.PathJunior.write_text" title="Permalink to this definition">¶</a></dt>
+<dd><p>Write the given text to this file.</p>
+<p>The default behavior is to overwrite any existing file; to append instead,
+call with <tt class="docutils literal"><span class="pre">append=True</span></tt>.</p>
+<p>There are two differences between <tt class="docutils literal"><span class="pre">PathJunior.write_text()</span></tt> and
+<tt class="docutils literal"><span class="pre">PathJunior._write_bytes()</span></tt>: newline handling and Unicode handling. See below.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>text</strong> (<em>str</em>) &#8211; The text to be written (<tt class="docutils literal"><span class="pre">str</span></tt> or <tt class="docutils literal"><span class="pre">unicode</span></tt>).</li>
+<li><strong>encoding</strong> (<em>str</em>) &#8211; The Unicode encoding that will be used.
+This is ignored if <tt class="docutils literal"><span class="pre">text</span></tt> isn&#8217;t a Unicode string.</li>
+<li><strong>errors</strong> (<em>str</em>) &#8211; How to handle Unicode encoding errors. Default is <tt class="docutils literal"><span class="pre">'strict'</span></tt>. See
+help(unicode.encode) for the options. This is ignored if <tt class="docutils literal"><span class="pre">text</span></tt> isn&#8217;t a
+Unicode string.</li>
+<li><strong>linesep</strong> (<em>str</em>) &#8211; The sequence of characters to be used to mark end-of-line. The default is
+<tt class="docutils literal"><span class="pre">os.linesep</span></tt>. You can also specify None; this leaves all newlines as they
+are in <tt class="docutils literal"><span class="pre">text</span></tt> .</li>
+<li><strong>append</strong> (<em>bool</em>) &#8211; What to do if the file already exists. If <tt class="docutils literal"><span class="pre">True</span></tt>, append to the end of
+it; if <tt class="docutils literal"><span class="pre">False</span></tt>: overwrite it.) Default <tt class="docutils literal"><span class="pre">False</span></tt>.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Newline handling</strong></p>
+<p><tt class="docutils literal"><span class="pre">write_text</span></tt> converts all standard end-of-line sequences
+(&#8216;n&#8217;, &#8216;r&#8217;, and &#8216;rn&#8217;) to your platform&#8217;s default end-of-line
+sequence (see os.linesep; on Windows, for example, the
+end-of-line marker is &#8216;rn&#8217;).</p>
+<p>If you don&#8217;t like your platform&#8217;s default, you can override it
+using the &#8216;linesep=&#8217; keyword argument.  If you specifically want
+<tt class="docutils literal"><span class="pre">write_text</span></tt> to preserve the newlines as-is, use &#8216;linesep=None&#8217;.</p>
+<p>This applies to Unicode text the same as to 8-bit text, except
+there are three additional standard Unicode end-of-line sequences:
+u&#8217;x85&#8217;, u&#8217;rx85&#8217;, and u&#8217;u2028&#8217;.</p>
+<p>(This is slightly different from when you open a file for
+writing with fopen(filename, &#8220;w&#8221;) in C or file(filename, &#8216;w&#8217;)
+in Python.)</p>
+<p><strong>Unicode</strong></p>
+<p>If &#8216;text&#8217; isn&#8217;t Unicode, then apart from newline handling, the
+bytes are written verbatim to the file.  The &#8216;encoding&#8217; and
+&#8216;errors&#8217; arguments are not used and must be omitted.</p>
+<p>If &#8216;text&#8217; is Unicode, it is first converted to bytes using the
+specified &#8216;encoding&#8217; (or the default encoding if &#8216;encoding&#8217;
+isn&#8217;t specified).  The &#8216;errors&#8217; argument applies only to this
+conversion.</p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.lib.qpath.qpath_junior">
+<span id="qpath-junior"></span><h2>qpath_junior<a class="headerlink" href="#module-qshot.lib.qpath.qpath_junior" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior">
+<em class="property">class </em><tt class="descclassname">qshot.lib.qpath.qpath_junior.</tt><tt class="descname">PathJunior</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.BACKSLASH">
+<tt class="descname">BACKSLASH</tt><em class="property"> = False</em><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.BACKSLASH" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.accessed">
+<tt class="descname">accessed</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.accessed" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.bslash">
+<tt class="descname">bslash</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.bslash" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a new path with backslashes</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.copy">
+<tt class="descname">copy</tt><big>(</big><em>destination=''</em>, <em>copy2=True</em>, <em>errors='strict'</em>, <em>prnt=False</em>, <em>verbosity=0</em>, <em>skip_existing=False</em>, <em>overwrite=False</em>, <em>overwrite_older=False</em>, <em>rename=False</em>, <em>rename_existing=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.copy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.copy_to">
+<tt class="descname">copy_to</tt><big>(</big><em>destination_dir</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.copy_to" title="Permalink to this definition">¶</a></dt>
+<dd><p>Same as <cite>copy`</cite>, except it takes the target directory as argument,
+excluding the file name.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.created">
+<tt class="descname">created</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.created" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.delete">
+<tt class="descname">delete</tt><big>(</big><em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.delete" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.dirs">
+<tt class="descname">dirs</tt><big>(</big><em>pattern=None</em>, <em>realpath=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.dirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.exists">
+<tt class="descname">exists</tt><big>(</big><em>path</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.exists" title="Permalink to this definition">¶</a></dt>
+<dd><p>Test whether a path exists.  Returns False for broken symbolic links</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.ext">
+<tt class="descname">ext</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.ext" title="Permalink to this definition">¶</a></dt>
+<dd><p>The file extension, for example &#8216;.py&#8217;.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.files">
+<tt class="descname">files</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>guess=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.filetype">
+<tt class="descname">filetype</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.filetype" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.fslash">
+<tt class="descname">fslash</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.fslash" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a new path with forward slashes</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.images">
+<tt class="descname">images</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>guess=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.images" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.listdir">
+<tt class="descname">listdir</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.listdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.lower">
+<tt class="descname">lower</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.lower" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.mkdir">
+<tt class="descname">mkdir</tt><big>(</big><em>newdir=None</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.mkdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.mkfile">
+<tt class="descname">mkfile</tt><big>(</big><em>name=''</em>, <em>overwrite=False</em>, <em>errors='warn'</em>, <em>mkdir=True</em>, <em>ignore_exists=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.mkfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.modified">
+<tt class="descname">modified</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.modified" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.move_to">
+<tt class="descname">move_to</tt><big>(</big><em>destination_folder</em>, <em>mkdir=True</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.move_to" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.movies">
+<tt class="descname">movies</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>guess=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.movies" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.name">
+<tt class="descname">name</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.name" title="Permalink to this definition">¶</a></dt>
+<dd><p>The final component of the path.
+Example: path(&#8216;/usr/lib/libpython.so&#8217;).name =&gt; Path(&#8216;libpython.so&#8217;)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.open">
+<tt class="descname">open</tt><big>(</big><em>mode='r'</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.open" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.parent">
+<tt class="descname">parent</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.parent" title="Permalink to this definition">¶</a></dt>
+<dd><p>The path without the final component; akin to os.path.dirname().
+Example: Path(&#8216;/usr/lib/libpython.so&#8217;).parent =&gt; Path(&#8216;/usr/lib&#8217;)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.read">
+<tt class="descname">read</tt><big>(</big><em>encoding='utf-8'</em>, <em>errors='strict'</em>, <em>secondary_encoding='iso-8859-1'</em>, <em>pickle=False</em>, <em>clean_linebreaks=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.read" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.remove">
+<tt class="descname">remove</tt><big>(</big><em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.remove" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.removedirs">
+<tt class="descname">removedirs</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.removedirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.replace">
+<tt class="descname">replace</tt><big>(</big><em>str1</em>, <em>str2</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.replace" title="Permalink to this definition">¶</a></dt>
+<dd><p>Replace first string with second in path. Returns a new path object.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.rmdir">
+<tt class="descname">rmdir</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.rmdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.selectfile">
+<tt class="descname">selectfile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.selectfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.size_kb">
+<tt class="descname">size_kb</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.size_kb" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.size_pretty">
+<tt class="descname">size_pretty</tt><big>(</big><em>size=None</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.size_pretty" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.splitdrive">
+<tt class="descname">splitdrive</tt><big>(</big><big>)</big> &rarr; Return (p.drive, &lt;the rest of p&gt;).<a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.splitdrive" title="Permalink to this definition">¶</a></dt>
+<dd><p>Split the drive specifier from this path.  If there is
+no drive specifier, p.drive is empty, so the return value
+is simply (path(&#8216;&#8217;), p).  This is always the case on Unix.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.splitnum">
+<tt class="descname">splitnum</tt><big>(</big><em>numstring=''</em>, <em>join=False</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.splitnum" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.splitstr">
+<tt class="descname">splitstr</tt><big>(</big><em>splat</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.splitstr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.startfile">
+<tt class="descname">startfile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.startfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.stem">
+<tt class="descname">stem</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.stem" title="Permalink to this definition">¶</a></dt>
+<dd><p>Same as path.name but with one file extension stripped off.
+Example: Path(&#8216;/home/guido/python.tar.gz&#8217;).stem =&gt; &#8216;python.tar&#8217;</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.str">
+<tt class="descname">str</tt><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.str" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.touch">
+<tt class="descname">touch</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.touch" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set the access/modified times of this file to the current time.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.qpath.qpath_junior.PathJunior.write">
+<tt class="descname">write</tt><big>(</big><em>data=''</em>, <em>encoding=None</em>, <em>errors='strict'</em>, <em>linesep='rn'</em>, <em>append=False</em>, <em>pickle=None</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_junior.PathJunior.write" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
 
 </div>
 <div class="section" id="module-qshot.lib.qpath.qpath_orig">
@@ -2185,7 +2997,7 @@ Orendorff and <tt class="docutils literal"><span class="pre">path</span></tt> by
 Any method that requires accessing the file system is kept outside this class
 (with the exception of a few border line cases, like <tt class="docutils literal"><span class="pre">abspath</span></tt> and <tt class="docutils literal"><span class="pre">cwd</span></tt>.)</p>
 <p>On Windows, the default behaviour is to use forward slashes, except with
-unc paths (eg <a href="#id21"><span class="problematic" id="id22">``</span></a>servermyFolder`).</p>
+unc paths (eg <a href="#id23"><span class="problematic" id="id24">``</span></a>servermyFolder`).</p>
 <dl class="method">
 <dt id="qshot.lib.qpath.qpath_orig.PathStr.COUNT">
 <tt class="descname">COUNT</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_orig.PathStr.COUNT" title="Permalink to this definition">¶</a></dt>
@@ -2200,7 +3012,7 @@ This is always empty on systems that don&#8217;t use drive specifiers.</p>
 
 <dl class="attribute">
 <dt id="qshot.lib.qpath.qpath_orig.PathStr.environ">
-<tt class="descname">environ</tt><em class="property"> = {&quot;ALLUSERSPROFILE&quot;: u'C:/ProgramData',&quot;APPDATA&quot;: u'C:/Users/joju/AppData/Roaming',&quot;COMMONPROGRAMFILES&quot;: u'C:/Program Files (x86)/Common Files',&quot;COMMONPROGRAMFILES(X86)&quot;: u'C:/Program Files (x86)/Common Files',&quot;COMMONPROGRAMW6432&quot;: u'C:/Program Files/Common Files',&quot;COMPUTERNAME&quot;: u'STASJON70',&quot;COMSPEC&quot;: u'C:/Windows/system32/cmd.exe',&quot;FOUNDRY_LICENSE&quot;: u'\\qlicense\license\foundry_client.lic',&quot;FP_NO_HOST_CHECK&quot;: u'NO',&quot;GENARTS_LICENSE&quot;: u'2703&#64;qlicense',&quot;HIERO_PLUGIN_PATH&quot;: u'C:/qvisten_pipeline/qshot_alpha/qshot/programs/hiero',&quot;HOMEDRIVE&quot;: u'U:',&quot;HOMEPATH&quot;: u'\\',&quot;HOMESHARE&quot;: u'\\qlib\Home\jo',&quot;LOCALAPPDATA&quot;: u'C:/Users/joju/AppData/Local',&quot;LOGONSERVER&quot;: u'\\SMDC',&quot;NUKE_8V6&quot;: u'yes',&quot;NUKE_9V3&quot;: u'yes',&quot;NUKE_9V4&quot;: u'yes',&quot;NUKE_9V5&quot;: u'yes',&quot;NUKE_9V6&quot;: u'yes',&quot;NUKE_9V7&quot;: u'yes',&quot;NUKE_PATH&quot;: u'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',&quot;NUKE_TEMP_DIR&quot;: u'c:/kuk',&quot;NUMBER_OF_PROCESSORS&quot;: u'8',&quot;OPTICAL_FLARES_LICENSE_PATH&quot;: u'S:/pipeline/programfiles/opticalflares_license/render',&quot;OPTICAL_FLARES_PRESET_PATH&quot;: u'T:/assetLibrary/nuke/OpticalFlares',&quot;OS&quot;: u'Windows_NT',&quot;PATH&quot;: u'S:/pipeline/programfiles/arnold/Arnold-4.1.2.0-win64/bin;S:/pipeline/plugins/plugins_2014-win64/xgen/bin;C:/Program Files/Autodesk/Maya2014/bin;C:/Program Files/Autodesk/Maya2014/libC:/Python26/Lib/site-packages/PyQt4/bin;c:/program files/graphicsmagick-1.3.19-q16;C:/Python26xxx/Lib/site-packages/PyQt4;C:/Python27/Lib/site-packages/PyQt4;C:/Program Files (x86)/CollabNet/Subversion Client;C:/Python26/Lib/site-packages/PyQt4/bin;C:/Windows/system32;C:/Windows;C:/Windows/System32/Wbem;C:/Windows/System32/WindowsPowerShell/v1.0/;C:/Program Files/Intel/DMIX;C:/Program Files (x86)/Intel/Services/IPT/;C:/Program Files (x86)/NTRU Cryptosystems/NTRU TCG Software Stack/bin/;C:/Program Files/NTRU Cryptosystems/NTRU TCG Software Stack/bin/;C:/Program Files/Dell/Dell Data Protection/Access/Advanced/Wave/Gemalto/Access Client/v5/;C:/Program Files (x86)/Common Files/Roxio Shared/OEM/DLLShared/;C:/Program Files (x86)/Common Files/Roxio Shared/OEM/DLLShared/;C:/Program Files (x86)/Common Files/Roxio Shared/OEM/12.0/DLLShared/;C:/Program Files (x86)/Roxio/OEM/AudioCore/;C:/Program Files/TortoiseSVN/bin;C:/Program Files/pfx/qube/lib;C:/qvisten_pipeline/rv-win64-x86-3.10.10/bin;C:/Program Files (x86)/Universal Extractor;C:/Program Files (x86)/Universal Extractor/bin;C:/Program Files/Nuke7.0v4;S:/pipeline/programfiles/arnold/Arnold-4.0.16.0-win64/bin;C:/Program Files (x86)/Autodesk/Backburner/;C:/Program Files (x86)/Git/cmd;C:/Program Files (x86)/pfx/qube/bin/;C:/Program Files (x86)/pfx/qube/lib/;C:/Program Files/TortoiseGit/bin;C:/Program Files (x86)/QuickTime/QTSystem/;C:/Program Files/pfx/qube/bin/;C:/Program Files/pfx/qube/lib/;C:/Program Files (x86)/Mercurial;S:/pipeline/programfiles/rv/rv-win64-x86-3.12.15/bin;c:/python26;c:/python26/scripts;C:/qvisten_pipeline/programfiles/rv/bin;',&quot;PATHEXT&quot;: u'.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC',&quot;PROCESSOR_ARCHITECTURE&quot;: u'x86',&quot;PROCESSOR_ARCHITEW6432&quot;: u'AMD64',&quot;PROCESSOR_IDENTIFIER&quot;: u'Intel64 Family 6 Model 42 Stepping 7, GenuineIntel',&quot;PROCESSOR_LEVEL&quot;: u'6',&quot;PROCESSOR_REVISION&quot;: u'2a07',&quot;PROGRAMDATA&quot;: u'C:/ProgramData',&quot;PROGRAMFILES&quot;: u'C:/Program Files (x86)',&quot;PROGRAMFILES(X86)&quot;: u'C:/Program Files (x86)',&quot;PROGRAMW6432&quot;: u'C:/Program Files',&quot;PSMODULEPATH&quot;: u'C:/Windows/system32/WindowsPowerShell/v1.0/Modules/',&quot;PUBLIC&quot;: u'C:/Users/Public',&quot;PYTHON_QT_LIBRARY&quot;: u'PyQt4',&quot;PYTHONPATH&quot;: u'C:/Program Files (x86)/pfx/qube/api/python/;C:/Program Files/pfx/qube/api/python/',&quot;QB_DIR&quot;: u'C:/Program Files/pfx/qube/',&quot;QBDIR&quot;: u'C:/Program Files/pfx/qube/',&quot;QT_QPA_PLATFORM_PLUGIN_PATH&quot;: u'C:/qvisten_pipeline/python/py27-x64/PyQt5/PyQt5/plugins/platforms',&quot;QUBEGUI_DEFAULTPREFS&quot;: u'S:/installers/render_setup/qube_default_settings.conf',&quot;QUBEGUI_STUDIOPREFS&quot;: u'S:/pipeline/qube/preferences/qube_guiPreferences.conf',&quot;RVL_SERVER&quot;: u'QLICENSE',&quot;SCRIPTS&quot;: u'S:/pipeline/qscripts/',&quot;SCRIPTSVERSION&quot;: u'1',&quot;SYSTEMDRIVE&quot;: u'C:',&quot;SYSTEMROOT&quot;: u'C:/Windows',&quot;TCL_LIBRARY&quot;: u'C:/Python26/tcl/tcl8.5',&quot;TEMP&quot;: u'C:/Users/joju/AppData/Local/Temp',&quot;TIX_LIBRARY&quot;: u'C:/Python26/tcl/tix8.4.3',&quot;TK_LIBRARY&quot;: u'C:/Python26/tcl/tk8.5',&quot;TMP&quot;: u'C:/Users/joju/AppData/Local/Temp',&quot;USERDNSDOMAIN&quot;: u'QVISTEN.NO',&quot;USERDOMAIN&quot;: u'QVISTEN',&quot;USERNAME&quot;: u'jo',&quot;USERPROFILE&quot;: u'C:/Users/joju',&quot;VBOX_INSTALL_PATH&quot;: u'C:/Program Files/Oracle/VirtualBox/',&quot;WINDIR&quot;: u'C:/Windows',&quot;WINDOWS_TRACING_FLAGS&quot;: u'3',&quot;WINDOWS_TRACING_LOGFILE&quot;: u'C:/BVTBin/Tests/installpackage/csilogfile.log',&quot;WINGHOME&quot;: u'C:/Program Files (x86)/Wing IDE 5.0'}</em><a class="headerlink" href="#qshot.lib.qpath.qpath_orig.PathStr.environ" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">environ</tt><em class="property"> = {&quot;ALLUSERSPROFILE&quot;: u'C:/ProgramData',&quot;APPDATA&quot;: u'C:/Users/joju/AppData/Roaming',&quot;COMMONPROGRAMFILES&quot;: u'C:/Program Files (x86)/Common Files',&quot;COMMONPROGRAMFILES(X86)&quot;: u'C:/Program Files (x86)/Common Files',&quot;COMMONPROGRAMW6432&quot;: u'C:/Program Files/Common Files',&quot;COMPUTERNAME&quot;: u'STASJON70',&quot;COMSPEC&quot;: u'C:/Windows/system32/cmd.exe',&quot;FOUNDRY_LICENSE&quot;: u'\\qlicense\license\foundry_client.lic',&quot;FP_NO_HOST_CHECK&quot;: u'NO',&quot;GENARTS_LICENSE&quot;: u'2703&#64;qlicense',&quot;HIERO_PLUGIN_PATH&quot;: u'C:/qvisten_pipeline/pyblish/lib/pyblish-x/integrations/hiero;C:/qvisten_pipeline/qshot_alpha/qshot/programs/hiero',&quot;HOMEDRIVE&quot;: u'U:',&quot;HOMEPATH&quot;: u'\\',&quot;HOMESHARE&quot;: u'\\qlib\Home\jo',&quot;HOUDINI_PATH&quot;: u'&amp;;C:/qvisten_pipeline/pyblish/lib/pyblish-x/integrations/houdini;',&quot;LOCALAPPDATA&quot;: u'C:/Users/joju/AppData/Local',&quot;LOGONSERVER&quot;: u'\\QDC',&quot;NUKE_8V6&quot;: u'yes',&quot;NUKE_9V3&quot;: u'yes',&quot;NUKE_9V4&quot;: u'yes',&quot;NUKE_9V5&quot;: u'yes',&quot;NUKE_9V6&quot;: u'yes',&quot;NUKE_9V7&quot;: u'yes',&quot;NUKE_PATH&quot;: u'C:/qvisten_pipeline/pyblish/lib/pyblish-x/integrations/nuke;',&quot;NUKE_TEMP_DIR&quot;: u'c:/kuk',&quot;NUMBER_OF_PROCESSORS&quot;: u'8',&quot;OPTICAL_FLARES_LICENSE_PATH&quot;: u'S:/pipeline/programfiles/opticalflares_license/render',&quot;OPTICAL_FLARES_PRESET_PATH&quot;: u'T:/assetLibrary/nuke/OpticalFlares',&quot;OS&quot;: u'Windows_NT',&quot;PATH&quot;: u'C:/Python26/Lib/site-packages/PyQt4;C:/Program Files (x86)/CollabNet/Subversion Client;C:/Program Files (x86)/Common Files/Roxio Shared/OEM/12.0/DLLShared/;C:/Program Files (x86)/Common Files/Roxio Shared/OEM/DLLShared/;C:/Program Files (x86)/Intel/Services/IPT/;C:/Program Files (x86)/NTRU Cryptosystems/NTRU TCG Software Stack/bin/;C:/Program Files (x86)/Roxio/OEM/AudioCore/;C:/Program Files/Dell/Dell Data Protection/Access/Advanced/Wave/Gemalto/Access Client/v5/;C:/Program Files/Intel/DMIX;C:/Program Files/NTRU Cryptosystems/NTRU TCG Software Stack/bin/;C:/Program Files/TortoiseSVN/bin;C:/Program Files/pfx/qube/lib;C:/ProgramData/Oracle/Java/javapath;C:/Python26/Lib/site-packages/PyQt4/bin;C:/Python26xxx/Lib/site-packages/PyQt4;C:/Python27/Lib/site-packages/PyQt4;C:/Windows;C:/Windows/System32/Wbem;C:/Windows/System32/WindowsPowerShell/v1.0/;C:/Windows/system32;C:/qvisten_pipeline/rv-win64-x86-3.10.;c:/program files/graphicsmagick-1.3.19-q16;C:/Program Files/Git/cmd;C:/Program Files/pfx/qube/bin/;C:/Program Files/pfx/qube/lib/;C:/Program Files (x86)/QuickTime/QTSystem/;C:/Program Files/TortoiseGit/bin;C:/Program Files/Ferro Software/FtpUse;C:/Program Files (x86)/Mercurial;S:/pipeline/programfiles/rv/rv-win64-x86-3.12.15/bin;c:/python26;c:/python26/scripts;c:/python26;c:/python27/scripts;C:/qvisten_pipeline/programfiles/rv/bin',&quot;PATHEXT&quot;: u'.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC',&quot;PROCESSOR_ARCHITECTURE&quot;: u'x86',&quot;PROCESSOR_ARCHITEW6432&quot;: u'AMD64',&quot;PROCESSOR_IDENTIFIER&quot;: u'Intel64 Family 6 Model 42 Stepping 7, GenuineIntel',&quot;PROCESSOR_LEVEL&quot;: u'6',&quot;PROCESSOR_REVISION&quot;: u'2a07',&quot;PROGRAMDATA&quot;: u'C:/ProgramData',&quot;PROGRAMFILES&quot;: u'C:/Program Files (x86)',&quot;PROGRAMFILES(X86)&quot;: u'C:/Program Files (x86)',&quot;PROGRAMW6432&quot;: u'C:/Program Files',&quot;PSMODULEPATH&quot;: u'C:/Windows/system32/WindowsPowerShell/v1.0/Modules/',&quot;PUBLIC&quot;: u'C:/Users/Public',&quot;PYTHONPATH&quot;: u'C:/qvisten_pipeline/pyblish/lib/pyblish-x/integrations/maya;C:/qvisten_pipeline/pyblish/pythonpath;',&quot;QB_DIR&quot;: u'C:/Program Files/pfx/qube/',&quot;QBDIR&quot;: u'C:/Program Files/pfx/qube/',&quot;QT_QPA_PLATFORM_PLUGIN_PATH&quot;: u'C:/qvisten_pipeline/python/py27-x64/PyQt5/PyQt5/plugins/platforms',&quot;QUBEGUI_DEFAULTPREFS&quot;: u'S:/installers/render_setup/qube_default_settings.conf',&quot;QUBEGUI_STUDIOPREFS&quot;: u'S:/pipeline/qube/preferences/qube_guiPreferences.conf',&quot;RVL_SERVER&quot;: u'QLICENSE',&quot;SCRIPTS&quot;: u'S:/pipeline/qscripts/',&quot;SCRIPTSVERSION&quot;: u'1',&quot;SYSTEMDRIVE&quot;: u'C:',&quot;SYSTEMROOT&quot;: u'C:/Windows',&quot;TCL_LIBRARY&quot;: u'C:/Python26/tcl/tcl8.5',&quot;TEMP&quot;: u'C:/Users/joju/AppData/Local/Temp',&quot;TIX_LIBRARY&quot;: u'C:/Python26/tcl/tix8.4.3',&quot;TK_LIBRARY&quot;: u'C:/Python26/tcl/tk8.5',&quot;TMP&quot;: u'C:/Users/joju/AppData/Local/Temp',&quot;USERDNSDOMAIN&quot;: u'QVISTEN.NO',&quot;USERDOMAIN&quot;: u'QVISTEN',&quot;USERNAME&quot;: u'jo',&quot;USERPROFILE&quot;: u'C:/Users/joju',&quot;VBOX_INSTALL_PATH&quot;: u'C:/Program Files/Oracle/VirtualBox/',&quot;WINDIR&quot;: u'C:/Windows',&quot;WINDOWS_TRACING_FLAGS&quot;: u'3',&quot;WINDOWS_TRACING_LOGFILE&quot;: u'C:/BVTBin/Tests/installpackage/csilogfile.log',&quot;WINGHOME&quot;: u'C:/Program Files (x86)/Wing IDE 5.0'}</em><a class="headerlink" href="#qshot.lib.qpath.qpath_orig.PathStr.environ" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -2346,7 +3158,7 @@ Example: Path(&#8216;/usr/lib/libpython.so&#8217;).parent =&gt; Path(&#8216;/usr
 <p>The first item in the list will be a path. Its value will be either
 os.curdir, os.pardir, empty, or the root directory of this path (for
 example, &#8216;/&#8217; or &#8216;C:\&#8217;). The other items in the list will be strings.</p>
-<p>path.joinpath(<a href="#id23"><span class="problematic" id="id24">*</span></a>result) will yield the original path.</p>
+<p>path.joinpath(<a href="#id25"><span class="problematic" id="id26">*</span></a>result) will yield the original path.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Path</span><span class="p">(</span><span class="s">&#39;s:/scripts/qScripts&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">splitall</span><span class="p">()</span>
 <span class="go">[Path(u&#39;s:/&#39;), u&#39;scripts&#39;, u&#39;qScripts&#39;]</span>
 </pre></div>
@@ -2468,7 +3280,7 @@ Linux.:</p>
 <span class="go">[Path(&#39;&#39;), Path(&#39;a/b/c&#39;)] # linux</span>
 </pre></div>
 </div>
-<p>We&#8217;ve kept the standard splitdrive command as <a href="#id25"><span class="problematic" id="id26">``</span></a>Path.splitdrive`, to
+<p>We&#8217;ve kept the standard splitdrive command as <a href="#id27"><span class="problematic" id="id28">``</span></a>Path.splitdrive`, to
 avoid changing the behaviour of the standard function, even though
 they overlap.</p>
 </dd></dl>
@@ -2867,7 +3679,7 @@ age or older.</p>
 <p class="first admonition-title">Note</p>
 <p class="last">This compares the actual files, regardless of naming and path.
 To compare two path strings to see if they point to the same item,
-use <a href="#id53"><span class="problematic" id="id54">|equal|</span></a>.</p>
+use <a href="#id75"><span class="problematic" id="id76">|equal|</span></a>.</p>
 </div>
 </dd></dl>
 
@@ -2989,8 +3801,8 @@ This does not walk recursively into subdirectories
 (but see path.walkdirs).</p>
 <p>With the optional &#8216;pattern&#8217; argument, this only lists
 directories whose names match the given pattern.  For
-example, d.dirs(&#8216;build-<a href="#id27"><span class="problematic" id="id28">*</span></a>&#8216;).</p>
-<p>Returns <a href="#id55"><span class="problematic" id="id56">|FileList|</span></a> object.</p>
+example, d.dirs(&#8216;build-<a href="#id29"><span class="problematic" id="id30">*</span></a>&#8216;).</p>
+<p>Returns <a href="#id77"><span class="problematic" id="id78">|FileList|</span></a> object.</p>
 </dd></dl>
 
 <dl class="method">
@@ -3021,8 +3833,8 @@ checking each item on disk to see if it is a file.</li>
 </tr>
 </tbody>
 </table>
-<p>Returns <a href="#id57"><span class="problematic" id="id58">|FileList|</span></a> of <tt class="docutils literal"><span class="pre">unicode</span></tt> or <a href="#id59"><span class="problematic" id="id60">|Path|</span></a> objects. Returns empty list if result is None.</p>
-<p>Note that this is significantly slower than <a href="#id61"><span class="problematic" id="id62">|Path.listdir|</span></a>, as we have to access
+<p>Returns <a href="#id79"><span class="problematic" id="id80">|FileList|</span></a> of <tt class="docutils literal"><span class="pre">unicode</span></tt> or <a href="#id81"><span class="problematic" id="id82">|Path|</span></a> objects. Returns empty list if result is None.</p>
+<p>Note that this is significantly slower than <a href="#id83"><span class="problematic" id="id84">|Path.listdir|</span></a>, as we have to access
 each child item in the file system to see if it is a file or folder. To speed
 things up, call with <tt class="docutils literal"><span class="pre">guess=True</span></tt>, to only return files whose last two or
 three characters are a suffix - ie <em>myFile.jpg</em> versus <em>myFolder</em>. For folders
@@ -3032,7 +3844,7 @@ Path objects. This makes a big difference on large collections of files.</p>
 <p>By default, listing 20 000 files may take 11 seconds. With <tt class="docutils literal"><span class="pre">fast</span></tt>, it may
 take 9 seconds; with <tt class="docutils literal"><span class="pre">guess</span></tt>, 3.4 seconds; and with <tt class="docutils literal"><span class="pre">fast</span></tt> and
 <tt class="docutils literal"><span class="pre">guess</span></tt>, 2.25 seconds.</p>
-<p>This does not list contents of subdirectories. Use <a href="#id63"><span class="problematic" id="id64">|path.walkfiles|</span></a> for that.</p>
+<p>This does not list contents of subdirectories. Use <a href="#id85"><span class="problematic" id="id86">|path.walkfiles|</span></a> for that.</p>
 </dd></dl>
 
 <dl class="method">
@@ -3046,7 +3858,7 @@ take 9 seconds; with <tt class="docutils literal"><span class="pre">guess</span>
 <dt id="qshot.lib.qpath.qpath_orig.WalkList.listdir">
 <tt class="descname">listdir</tt><big>(</big><em>pattern=None</em>, <em>types=None</em>, <em>fast=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.qpath.qpath_orig.WalkList.listdir" title="Permalink to this definition">¶</a></dt>
 <dd><p>List of items in this directory.</p>
-<p>Use <a href="#id65"><span class="problematic" id="id66">|files|</span></a> or <a href="#id67"><span class="problematic" id="id68">|dirs|</span></a> if you want a listing of just files or
+<p>Use <a href="#id87"><span class="problematic" id="id88">|files|</span></a> or <a href="#id89"><span class="problematic" id="id90">|dirs|</span></a> if you want a listing of just files or
 just subdirectories.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -3062,7 +3874,7 @@ standard <tt class="docutils literal"><span class="pre">fmatch</span></tt> wildc
 </tr>
 </tbody>
 </table>
-<p>Returns <a href="#id69"><span class="problematic" id="id70">|FileList|</span></a> of <a href="#id71"><span class="problematic" id="id72">|Path|</span></a> objects. Returns empty list if result is None.</p>
+<p>Returns <a href="#id91"><span class="problematic" id="id92">|FileList|</span></a> of <a href="#id93"><span class="problematic" id="id94">|Path|</span></a> objects. Returns empty list if result is None.</p>
 </dd></dl>
 
 <dl class="method">
@@ -3088,7 +3900,7 @@ directory is returned just before all its children.</p>
 <li><strong>pattern</strong> (<em>str</em>) &#8211; fnmatch whether filename matches pattern (<tt class="docutils literal"><span class="pre">*,</span> <span class="pre">?,</span> <span class="pre">[abc],</span> <span class="pre">[!abc]</span></tt>).
 Pass list to match on multiple patterns.</li>
 <li><strong>errors</strong> (<em>str</em>) &#8211; How to handle errors.
-<a href="#id29"><span class="problematic" id="id30">*</span></a><tt class="docutils literal"><span class="pre">strict</span></tt> (default) - Raise Exception.
+<a href="#id31"><span class="problematic" id="id32">*</span></a><tt class="docutils literal"><span class="pre">strict</span></tt> (default) - Raise Exception.
 * <tt class="docutils literal"><span class="pre">warn</span></tt> - Print warning.
 * <tt class="docutils literal"><span class="pre">ignore</span></tt> - Continue silently.</li>
 <li><strong>regex</strong> (<em>str</em>) &#8211; Match path with regular expression.</li>
@@ -3159,7 +3971,7 @@ risk.</p>
 <dd><p><strong>DEPRECATED</strong>. iterator over files in D, recursively.</p>
 <p>The optional argument, pattern, limits the results to files
 with names that match the pattern.  For example,
-mydir.walkfiles(&#8216;<a href="#id31"><span class="problematic" id="id32">*</span></a>.tmp&#8217;) yields only files with the .tmp
+mydir.walkfiles(&#8216;<a href="#id33"><span class="problematic" id="id34">*</span></a>.tmp&#8217;) yields only files with the .tmp
 extension.</p>
 </dd></dl>
 

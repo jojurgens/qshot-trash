@@ -90,7 +90,7 @@ Yes, yes, I'm sure there's a better way
 
 """
 
-if 0 and 'qshot-dev' in __file__:
+if 1 and 'qshot-dev' in __file__:
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
@@ -99,11 +99,17 @@ if 0 and 'qshot-dev' in __file__:
 	QUERY_CALLBACK = None
 
 	def do_execute(self, cursor, statement, parameters, context=None):
+		boring_statement = any([q in statement
+		                        for q in ('SHOW VARIABLES LIKE', 'SELECT DATABASE',
+		                                  'SHOW VARIABLES LIKE', 'show collation where',
+		                                  'SELECT CAST', 'SELECT CONNECTION_ID',
+		                                  'SHOW PROCESSLIST', 'INSERT INTO sessions')])
 		try:
 			statement_str = (statement % parameters).replace('`','')
 			if ECHO:
-				if 'count(*)' not in statement_str:
+				if not boring_statement:
 					print '\n', statement_str + ';'
+					statement_str
 		except:
 			statement_str = 'TypeError: not all arguments converted during string formatting'
 

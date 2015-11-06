@@ -9,7 +9,6 @@ import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
-import qshot.sql.helpers as _sqh
 import qshot.api.db as db
 import qshot.api.query as _api_query
 import qshot.api.query_condition as _api_query_condition
@@ -67,6 +66,7 @@ def find(entity_type,
          load_id        = None,
          extract_thumbnails = None,
          caller = 'api.find',
+         query_name = '',
 
          *expressions,
          **kwargs
@@ -126,8 +126,9 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
-		      'columns', 'column_names', 'group_by', 'order_by', 'caller','project',
-		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
+		      'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
+	          'project', 'joinedload', 'expressions', 'linked',
+	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -160,6 +161,10 @@ def _return_entitylist(entity_type, queryset,
 
 
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
+	if isinstance(magic, (int, long)):
+		if fancyfilters or conditions or text_search:
+			raise qshot.ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
+		return ['id','is',magic], None, None
 	if isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
 		conditions   = magic.pop('conditions', None)

@@ -1,5 +1,5 @@
 # -*- coding: utf-
-# 2.3.9
+# 3.0
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -24,8 +24,6 @@ QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 import qshot.startup
 
-# ------------------------------------------------------------------------------
-
 _tm = time.time()
 import qshot
 import qshot.startup
@@ -41,6 +39,9 @@ import qshot.icons2 as qicons
 import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
+
+from qshot.lib.dicts import DictMixin
+import qshot.qgrid.config as qgrid_config
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
@@ -69,8 +70,8 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 	signal_view_doubleclicked = QtCore.pyqtSignal(object, object)
-	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.setProject; not used anywhere
-	signal_data_loaded        = QtCore.pyqtSignal(list)
+	signal_project_changed    = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
+	signal_data_loaded         = QtCore.pyqtSignal(list)
 
 	def __init__(self,
 	             parent=None,
@@ -101,14 +102,9 @@ class QshotWindow(qtwindow.MainWindow):
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
 
-		if kwargs:
-			print 'QshotWindow kwargs:', kwargs
-
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		self._hotkeyActions = None
-		self.no_chrome = False
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
@@ -121,6 +117,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'TaskStatus': [],
+		                                                      'QTake': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -133,8 +130,8 @@ class QshotWindow(qtwindow.MainWindow):
 				loadEntity = entity[0]
 				loadEntity['entity_type'] = loadEntity[0]
 
-		# Popup info widget. This is stored all over the place;
-		# app wide should just be stored with other open windows
+		# Popup info widget. This is stored all over the place app wide -
+		# should just be stored with other open windows
 		self.popup = None
 
 		# CONFIG
@@ -145,6 +142,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
+		# show tooltips when hovering, even if window doesnt have focus
+		self.setAttribute(Qt.WA_AlwaysShowToolTips)
+
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 
@@ -165,15 +166,13 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		self.wrapper = Wrapper(self)
-		#self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
-
 
 	def setupUi(self, parent):
 		self.__debug('')
 
 		# make sure database connection works. This needs to be done here, because
 		# this method is called as part of calling the QMainWindow.__init__,
-		# and we can't show any error messsage before that has been done
+		# and we can't show any error messsage before QMainWindow.__init__ has been called
 		check_db = misc.test_database_connection(self)
 		if not check_db:
 			SPLASH.hide()
@@ -181,9 +180,11 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 		SPLASH.showMessage('Building GUI', True)
 
-		# execute the auto generated Qt Designer UI file
+		# execute the Qt Designer UI file
 		self.__debug('Execute ui file')
-		self.gui = header.Header(self, self.no_chrome)
+
+		import qshot.gui.header as header # avoid circular?
+		self.gui = header.Header(self)
 		self.gui.signal_command.connect(self._command_delegator)
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
@@ -193,10 +194,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		#-----------------------------------------------------------------------
 		self.restoreWindowSettings()
-		# ----------------------------------------------------------------------+
-
-		if self.no_chrome:
-			self.setFrameless()
 
 
 	def setup_pages(self):
@@ -230,18 +227,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
-
-		if not CONFIG.DEMO:
-			self.gui.url.hide()
-####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pageLoader.go(-1))
-####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pageLoader.go(1))
-####			self.gui.previousButton.setIcon(qicons.gui.transparent.getQIcon())
-####			self.gui.nextButton.setIcon(qicons.gui.transparent.getQIcon())
-####			self.gui.previousButton_2.setIcon(qicons.arrow.thin_left_12.getQIcon())
-####			self.gui.nextButton_2.setIcon(qicons.arrow.thin_right_12.getQIcon())
+		self.gui.url.hide()
 
 	def __build(self): pass
 
+	# Calling _afterShow() will initiate loading of pages. This may fail, but
+	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors2
 	def show(self):
 		self.__debug('')
@@ -250,11 +241,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._beforeShow()
 		self.showNormal()
 		self._afterShow()
-##		try:
-##			self._afterShow()
-##		except Exception as e:
-##			# Calling _afterShow() will initiate loading of pages. This may fail, but
-##			# we still want to actually show the window, so raise afterwards
 
 
 	def _beforeShow(self):
@@ -266,6 +252,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.move(self.pos().x() + randint(1, 200),
 			          self.pos().y() + randint(1, 100))
 			#delattr(self.config_global, 'OVERRIDE_offset_window')
+
 
 	def _afterShow(self):
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
@@ -279,7 +266,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# Repaint the window in order to show it before load starts -
 		# QtGui.QApplication may cause crashing
-		self.repaint()
+		#self.repaint()
+		QtGui.QApplication.processEvents()
 
 		page = self.currentPage()
 		if hasattr(page, '_initialLoad'):
@@ -291,9 +279,9 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoadDone = True
 
 
-
 	def restart(self):
 		misc.restart_command(self)
+
 
 	def __signals(self): pass
 
@@ -699,7 +687,7 @@ class QshotWindow(qtwindow.MainWindow):
 			reload(take_actions)
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
-			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH.append(weakref.proxy(gui))
+			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
 
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
@@ -774,54 +762,6 @@ class QshotWindow(qtwindow.MainWindow):
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
 
-	# NO CHROME SHIT
-
-	def toggleMaximize(self, restorePosition=True):
-		"""Maximize window; taking Windows taskbar into account."""
-		# TODO: move to qt.window
-		desktop = QtGui.QApplication.desktop()
-		geometry = desktop.screenGeometry(self.gui.widget)
-		availableGeometry = desktop.availableGeometry(self.gui.widget)
-
-		if self._unMaximisedSize:
-			siz = self._unMaximisedSize
-			self.resize(siz[0], siz[1])
-			if restorePosition:
-				self.move(siz[2], siz[3])
-			self._unMaximisedSize = None
-		else:
-			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.resize(availableGeometry.width(), availableGeometry.height())
-			self.move(geometry.x(), geometry.y())
-
-	def paintEvent(self, event):
-		'''Draw border around window if no chrome'''
-		# hasnt this been moved to qt.window.MainWindow?
-
-		super(QshotWindow, self).paintEvent(event)
-		if self.no_chrome:
-			rect = self.rect()
-			x,y,w,h,l,r = rect.x(), rect.y(), rect.width(), rect.height(), \
-				rect.left(), rect.right()
-			painter = QtGui.QPainter()
-
-			painter.begin(self)
-
-			border_color = [(30,30,30),(130,130,130)][config_gui.SCHEME=='light']
-			pen = QtGui.QPen(QtGui.QColor(*border_color))
-			pen.setWidth(1)
-			painter.setPen(pen)
-
-			painter.drawLine(x, y, x, h) # left
-			painter.drawLine(w-1, y, w-1, h) # right
-			painter.drawLine(x, h-1, w, h-1) # bottom
-
-			painter.save()
-			painter.restore()
-
-
-
-
 _INSTANCE = None
 
 def main(exec_=True, show=None, junior=False, args=None):
@@ -858,14 +798,14 @@ def main(exec_=True, show=None, junior=False, args=None):
 		gui.show()
 		app.exec_()
 		"""
-		gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
+		gui = QshotWindow.launch(dark = 'dark' in config_gui.SCHEME,
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = SYS_EXIT,
 		                         junior = 'junior' in args or junior,
 		                         clear_settings='clear_settings' in args)
+
 	return gui
-id
 
 
 class PageLoader(object):

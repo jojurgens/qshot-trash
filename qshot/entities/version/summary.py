@@ -73,6 +73,10 @@ def get_version_summary2(v):
 		size_pretty = pathstr.size_pretty('', v['size'])
 
 
+	v['_html_summary_data'] = {
+	    'age': h.time_ago(v['newest']).replace(' ago','')
+	}
+
 	summary_frames = [
                 table_row('Length',     v['length']),
                 table_row('Size',       size_pretty),
@@ -89,6 +93,7 @@ def get_version_summary2(v):
                 table_row('Newest', v['newest_str'])
                 ]
 	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
+
 	return v
 
 
@@ -163,8 +168,12 @@ def get_tooltip(version):
 		more_data = execute('SELECT _filetypes, _render_passes, path_root, path_base, '
 		                    'source_in, source_out '
 		                    'FROM Version WHERE id=%i' % version['id'])
-		version.update(more_data[0])
-	data = version.copy()
+		version.update_data(more_data[0])
+
+	if isinstance(version, dict):
+		data = version.copy()
+	else:
+		data = version.__dict__.copy()
 
 	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['summary_dates'] = data['_html_summary_dates']\

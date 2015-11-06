@@ -18,6 +18,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
+import qshot.help as qhelp
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
@@ -59,11 +60,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_version_actions()
 		self.setup_path_actions()
 		self.addSeparator()
-		
+
 		self.addActions_export()
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
-		makeAction(editMenu, "Delete Shot", self.retire, qicons2.actions.kill)
+		makeAction(editMenu, "Delete Shot",
+		           self.retire,
+		           qicons2.actions.kill,
+		           tooltip = qhelp.delete_shot)
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
@@ -71,15 +75,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    qicons2.actions.search)
 
 	def addActions_export(self):
-		return
+		if 'qshot-dev' not in __file__:
+			return
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
 		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
 		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
 		self.addAction(xmenu.menuAction())
-		makeAction(xmenu, "MovieDrop...",
-		           lambda: shot_actions.showExportMovieWindow(self),
-		           icon = qicons2.apps.quicktime)
+##		makeAction(xmenu, "MovieDrop...",
+##		           lambda: shot_actions.showExportMovieWindow(self),
+##		           icon = qicons2.apps.quicktime)
 		makeAction(xmenu, "Batch Export Selected to Quicktime",
 		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
 		           icon = qicons2.apps.qube)
@@ -106,6 +111,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		makeAction(editMenu, 'Renumber Shots...',
 	               lambda: shot_actions.rename_shots(self),
 	               qicons.view.stack_123.getQIcon())
+		editMenu.addSeparator()
+		makeAction(editMenu, 'Apply Audio...',
+	               lambda: shot_actions.apply_audio(self),
+	               qicons.filetypes.wav.getQIcon(),
+		           tooltip = ("Apply a single audio file to selected shots,\n"
+		                      "and set 'Audio offset' to match 'Edit In'"))
+
 		return editMenu
 
 
@@ -313,7 +325,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.projectpaths = self._ProjectPaths(d['projectname'],
 		                                       d['seqname'], d['code'],
 		                                       shotdir=d['path_root'])
-		#self.imseqpaths = prp.GetImageSequence(d['projectname'], d['seqname'], d['code'])
 
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3

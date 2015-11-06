@@ -54,7 +54,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                lambda x: export_quicktime(self),
 			                icon = qicons.apps.quicktime)
 
-		self.setup_thumbnail_actions()
+		self._addThumbnailMenu()
 
 
 	##	#submenu.setTitle('Set Status')
@@ -65,10 +65,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('View', lambda x: view(self))
-		self.makeAction("Open Cache Folder # er2921", lambda x: open_cachefile_parent(self))
-
 		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
+
+		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self))
+
 		self.addSeparator()
 
 		show_in_project_gallery = [x['show_in_project_gallery']
@@ -151,11 +152,11 @@ def open_sourcefile(self, parentdir=False):
 				if parentdir and path.parent.exists():
 					open_folders.append(path.parent)
 					totally_missing_opening_parent.append(path)
-				else:					
+				else:
 					path = Path(row.sourcedata['path']) # fail on R:/
 					missing_warning.append(path)
 					open_files.append(path)
-				
+
 	for f in open_files:
 		if f=='.':
 			continue
@@ -165,7 +166,7 @@ def open_sourcefile(self, parentdir=False):
 			f.startfile()
 	for f in open_folders:
 		f.startfile()
-		
+
 	missing_message = ''
 	if totally_missing:
 		totally_missing = ', '.join(totally_missing)
@@ -174,7 +175,7 @@ def open_sourcefile(self, parentdir=False):
 	if totally_missing_opening_parent:
 		totally_missing_opening_parent = ', '.join(totally_missing_opening_parent)
 		missing_message = totally_missing_opening_parent+" could not be found; opening parent folder.\n"
- 
+
 	if missing_warning:
 		missing_message += ', '.join(missing_warning)
 

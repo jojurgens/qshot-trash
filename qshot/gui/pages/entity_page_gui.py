@@ -179,7 +179,6 @@ class EntityPage_Gui(object):
 	def ENTITY_LIST2(self):
 		return self.DADDY.ENTITY_LIST2
 
-
 	def _build_pagelayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
@@ -357,7 +356,7 @@ class EntityPage_Gui(object):
 			if CONFIG.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
-			_loggers.timing('Build subtabs', 'EntityTabWidget done', tm)
+			_loggers.timing('Build SubTabs', '_build_subtabs', tm)
 			return sub_tabs
 
 
@@ -443,9 +442,7 @@ class EntityPage_Gui(object):
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.projectname,
-			                                DADDY = self.DADDY,
-			                                junior = _JUNIOR_SOLAN_HACK)
+			                                self.project, self)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
 			tab_details.TAB_NAME = 'entityForm'

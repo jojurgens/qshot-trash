@@ -1,10 +1,14 @@
 # -*- coding: utf-8-*-
 import qshot
 import qshot.config as CONFIG
+import qshot.api.db as db
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 import qshot.api._base as base
 Note = m.Note
+import qshot.sql.events as events
+import qshot.sql.config as config
+import qshot.api.note as api_note
+from qshot.lib.helpers import assert_raises
 
 _logger = base.register_logger(base.get_logname(__file__))
 DEBUG = _logger.debug
@@ -31,7 +35,7 @@ def create(
 	project = base.resolve_entity('Project', project)
 
 	if assert_unique and project.id is not None:
-		assets_w_same_code = sqh.execute(
+		assets_w_same_code = db.execute(
 		    "SELECT id, code from Sequence where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise base.UniqueNameError("A Sequence named '%s' already exists on project '%s'"
@@ -55,11 +59,6 @@ def create(
 
 # ------------------------------------------------------------------------------
 
-import qshot.sql.helpers as sqh
-import qshot.sql.events as events
-import qshot.sql.config as config
-import qshot.api.note as api_note
-from qshot.lib.helpers import assert_raises
 
 def _mysql_test_assets_w_same_code():
 	events.NO_EVENTS2 = True

@@ -127,9 +127,11 @@ class ScribbleArea(QtGui.QWidget):
 		#self.ScribbleWindow.resize(w, h)
 
 		#pixmap = pixmap.scaled(MAX_W, MAX_H)
-		pixmap = pixmap.scaled(w*2, h*2).scaled(w, h,
-		                                        Qt.KeepAspectRatio ,
-		                                        Qt.SmoothTransformation)
+		# HACK: Dont scale if it's already an annotated Qshot image
+		if '_annotated' not in fileName:			
+			pixmap = pixmap.scaled(w*2, h*2).scaled(w, h,
+				                                    Qt.KeepAspectRatio ,
+				                                    Qt.SmoothTransformation)
 		#prinxt 'pixmap', pixmap.width(),pixmap.height()
 
 		w += 18

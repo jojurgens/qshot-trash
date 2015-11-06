@@ -5,11 +5,14 @@ import os, sys, socket
 mysql_db = 'qshot'
 mysql_test_database = False
 TEST_DB = False
+if 'qshot-dev' not in __file__ and 'qshot_beta' not in __file__:
+	TEST_DB = False
 TEST_CARL = False
+	
 
 USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = False
 
-if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
+if os.getenv('USERDOMAIN', '').lower() == 'knu2t': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'
@@ -21,7 +24,7 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_hostname = '80.241.87.189'
 	mysql_user = 'Qvisten'
 	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
-	mysql_port = 3307
+	mysql_port = 3306
 	mysql_test_database = False
 	print 'QVISTEN USER'
 elif USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED\

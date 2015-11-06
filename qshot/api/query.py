@@ -53,14 +53,19 @@ class QuerySet(object):
 	             order_by = None,
 
 	             caller = None,
+	             query_name = '',
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs', 'precommit'):
+		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs', 'precommit', 'called_from'):
 			if x in kwargs:
 				raise_debug_error(x)
+
+		self._query_name = query_name or caller
+		if not self._query_name:
+			self._query_name
 
 		if not columns:
 			columns = []
@@ -117,7 +122,7 @@ class QuerySet(object):
 					# Used by EntityList._fetch_many_to_many()
 					joins2.append(fancyfilters.pop(i))
 				elif '>' in f[0]:
-					raise ArgumentError('>')
+					#raise ArgumentError('>')
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
@@ -591,7 +596,7 @@ def validate_fancyfilters(fancyfilters):
 ##			import fnmatch
 ##			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
 ##			if fnmatch.fnmatch(text, 'select * from * where *'):
-##				ids = sqh.execute(text_search)
+##				ids = qh.execute(text_search)
 ##				ids = map(int, [x['id'] for x in ids])
 ##				if conditions:
 ##					conditions['conditions'].append(['id', 'is', ids])

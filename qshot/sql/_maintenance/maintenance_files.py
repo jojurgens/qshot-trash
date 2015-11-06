@@ -2,17 +2,29 @@
 # -*- coding: utf-8-*-
 
 import time
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
-SKIP_PROJECTS = ('pelle2 solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
-                 'hakkebakke_pilot '
-                 'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck '
-                 'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds '
-                 'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster').split(' ')
+SKIP_PROJECTS = ()
+##('pelle2 solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
+##                 'hakkebakke_pilot '
+##                 'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck '
+##                 'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds '
+##                 'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster').split(' ')
 
 TIMING = {}
 
@@ -33,7 +45,7 @@ def _print(what, key, project, path):
 		print ' '.join([what, key, str(project.id)])
 
 @timing
-def cleanup_project_files():
+def cleanup_project_paths():
 	projects = m.Project.find()
 	for pr in projects:
 ##		if pr.path_online:
@@ -43,7 +55,7 @@ def cleanup_project_files():
 ##		pr.path_online_exists = None
 ##		continue
 
-		for key in ('movie', 'online', 'root'):
+		for key in ('root',):#'movie', 'online', 'offline', 'root'):
 			path = pr['path_'+key]
 			if path and path.startswith('//'):
 				pr['path_'+key] = path.replace('/','\\')
@@ -52,16 +64,18 @@ def cleanup_project_files():
 			if path in (None, '', '.'):
 				#_print('nada',key,pr, path)
 				if pr['path_'+key+'_exists'] is not None:
+					_print('nada',key,pr, path)
 					pr['path_'+key+'_exists'] = None
-				continue
 
-			if path.exists():
-				#_print('exists',key,pr, path)
-				pr['path_'+key+'_exists'] = True
+			elif path.exists():
+				if not pr['path_'+key+'_exists']:
+					_print('exists',key,pr, path)
+					pr['path_'+key+'_exists'] = True
 			else:
-				_print('missing',key,pr, path)
-				pr['path_'+key+'_exists'] = False
+				if pr['path_'+key+'_exists'] is not False:
+					_print('missing',key,pr, path)
+					pr['path_'+key+'_exists'] = False
 	m.Project.commit()
 
 if __name__=='__main__':
-	cleanup_project_files()
+	cleanup_project_paths()

@@ -83,7 +83,8 @@ def open_dir(entity_type, entity, projectpaths=None, callback=None):
 		else:
 			raise OSError(path)
 
-	path.startfile()
+	if path not in ('','.',None):
+		path.startfile()
 
 	if callback:
 		return callback(entity_type, entity, projectpaths, path, True)

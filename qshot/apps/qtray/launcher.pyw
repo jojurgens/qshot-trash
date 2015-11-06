@@ -16,6 +16,35 @@ import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 
+try:
+	import imp
+	x = imp.load_module('qtray_maya_versions',
+	                    *imp.find_module('qtray_maya_versions',
+	                                    [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
+	MAYA_VERSIONS = x.MAYA_VERSIONS
+
+except:
+	MAYA_VERSIONS = [
+		    ['Maya 2016',      r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'],
+		    ['separator',      'separator'],
+		    ['Odd',            r'N:\Odd\maya2016_odd.bat'],
+		    ['Kongsberg KDA',  r'P:\kongsberg_kda\maya2016_kongsberg_kda.bat'],
+		    ['separator',      'separator'],
+		    ['Knutsen',        r'N:\knutsen\maya2014_Knutsen.bat'],
+		    ['Knutsen/Arnold', r'N:\knutsen\maya2014_Knutsen_with_License.bat'],
+		    ['separator',      'separator'],
+		    ['Maya 2014',      r'C:\Program Files\Autodesk\Maya2014\bin\maya.exe'],
+		    ['Qscripts Beta',  r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_beta.bat'],
+		    ['No Scripts',     r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat'],
+		    ['Bug SHitbang',   r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat']]
+
+##for i, (name, path) in enumerate(MAYA_VERSIONS):
+##	if name == 'separator':
+##		MAYA_VERSIONS[i] = ['-',[None,None]]
+##	else:
+##		MAYA_VERSIONS[i] = [name, [qicons.logos.maya, path]]
+
+
 if qshot.USERNAME in ('jo','joju', 'alexander'):
 	import qshot.apps.qtray.ui.launcher2_ui as ui
 else:
@@ -64,43 +93,16 @@ PROGRAMS  = {
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
-		        'Qshot Beta':   [qicons.launcher.qshot,
+		        'Qshot 3 Alpha':[qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
-		        'Qshot Alpha':   [qicons.launcher.qshot,
+		        'Qshot Dev':   [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
 		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
-##		        'Qshot 2.2.4':  [qicons.launcher.qshot,
-##		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
-##		        'Qshot 2.2.9':  [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.0':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_0\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.2':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.3':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.4':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
-##		        'Qshot 2.3.7 (old)':    [qicons.launcher.qshot,
-##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_7\qshot\MAIN.pyw"]
-		        'Qshot 2.3.9 (old)':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\deploy\qshot_2_3_9\qshot\MAIN.pyw"]
+		        'Qshot 2.5.1':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\deploy\qshot_2_5_1\qshot\MAIN.pyw"]
 		        },
-		    'maya': {
-		        'Maya 2014': [qicons.logos.maya,
-		                      r'C:\Program Files\Autodesk\Maya2014\bin\maya.exe'],
-		        'Knutsen':   [qicons.logos.maya,
-                              r"N:\knutsen\maya2014_Knutsen.bat"],
-		        'Knutsen/Arnold': [qicons.logos.maya,
-                                   r"N:\knutsen\maya2014_Knutsen_with_License.bat"],
-		        'Qscripts Beta': [qicons.logos.maya,
-                                  r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_beta.bat"],
-		        'Qscripts Alpha': [qicons.logos.maya,
-                                   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_jj.bat"],
-                'No Scripts': [qicons.logos.maya,
-                               r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat"],
-		        },
+		    'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
 		    'qube': {
 		        'WranglerView': [qicons.logos.qube,
 		                          'sldslklskd'],
@@ -203,13 +205,13 @@ class QLaunch(_base):
 	def _setup_qshot_menu(self):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.3.9 (old)']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.5.1']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
-	       and qshot.USERNAME in ('jo','joju','carl', 'martin.a'):
-			qshot_versions.insert(2, 'Qshot Beta')
+	       and qshot.USERNAME in ('jo','joju'):
+			qshot_versions.insert(2, 'Qshot 3 Alpha')
 		if Path('c:/qvisten_pipeline/qshot-dev').exists()\
 	       and qshot.USERNAME in ('jo','joju'):
-			qshot_versions.insert(3, 'Qshot Alpha')
+			qshot_versions.insert(3, 'Qshot Dev')
 		for i, version in enumerate(qshot_versions):
 			if version=='-':
 				self.menu_qshot.addSeparator()
@@ -229,12 +231,13 @@ class QLaunch(_base):
 
 	def _setup_maya_menu(self):
 		self.menu_maya = QtGui.QMenu(self)
-		for version in ['Maya 2014', 'Knutsen', 'Knutsen/Arnold',
-	                    'Qscripts Beta', 'Qscripts Alpha', 'No Scripts']:
-			icon, path = self.config['maya'][version]
-			action = qth.makeAction(self.menu_maya, version, icon=icon)
-			action.triggered[bool].connect(lambda x, v=version: \
-		                                   self.set_app_version('maya', v))
+		for name, path in MAYA_VERSIONS:
+			if name in ('-', 'separator'):
+				self.menu_maya.addSeparator()
+			else:
+				action = qth.makeAction(self.menu_maya, name, icon=qicons.logos.maya)
+				action.triggered[bool].connect(lambda x, v=name: \
+					                           self.set_app_version('maya', v))
 		self.set_app_version('maya', self.versions['maya'])
 		self.gui.l_maya.setMenu(self.menu_maya)
 
@@ -496,7 +499,7 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Create Project'])
 
 		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot-dev\qshot\entities\config\page\config_page.pyw"),
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
 		               icon=qicons.actions.config_dark)
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)

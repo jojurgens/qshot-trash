@@ -484,6 +484,7 @@ if __name__ == '__main__':
                      force = None,
                      notoc = None),	             
 	             [('qshot/api', 'qshot.api'),
+	              ('qshot/apps/schedule', 'qshot.apps.schedule'),
 	              ('qshot/lib', 'qshot.lib'),
 	              ('qshot/lib/qpath', 'qshot.qpath'),
 	              ('qshot/programs/dragon', 'qshot.programs.dragon'),
@@ -505,12 +506,12 @@ if __name__ == '__main__':
 	             [('qrender', 'qrender'),
 	              ('qrender.submit', 'qrender.submit')])
 
-	recurse_tree(r'C:\qvisten_pipeline\qload', [],
+	recurse_tree(r'C:\qvisten_pipeline\qload\qload', [],
                  sdict(
                      dryrun = None,
                      suffix = 'rst',
                      destdir = destdir,
-                     header = 'QRender',
+                     header = 'QLoad',
                      maxdepth = 1,
                      force = None,
                      notoc = None),

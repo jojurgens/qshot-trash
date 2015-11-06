@@ -13,7 +13,9 @@ qshot.lib.edl
    ../modules/qshot.lib.edl.apply_sequences
    ../modules/qshot.lib.edl.EDL
    ../modules/qshot.lib.edl.timecode
-   ../modules/qshot.lib.edl.utilapply_sequences
+   ../modules/qshot.lib.edl.util
+   
+apply_sequences
 ---------------
 
 

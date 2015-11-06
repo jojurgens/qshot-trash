@@ -16,6 +16,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
+import qshot.api.db as db
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.qt.widgets.misc import FlatHoverButt
@@ -262,7 +263,7 @@ class TearOffableTabWidget(_tearOffableTabWidget_base):
 ##
 ##		quitAction = menu.addAction("Quit")
 ##
-##		action = menu.exec_(self.mapToGlobal(position))
+##		action = menu.exec_(self.mapToGlobal(position))a
 ##		if action == quitAction:
 ##			QtGui.QApplication.quit()
 
@@ -282,11 +283,14 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
-		super(EntityTabWidget, self).__init__(parent, self._WIDGETNAMEX, **kwargs)
+
+		super(EntityTabWidget, self).__init__(parent,
+		                                      objectName=self._WIDGETNAMEX)
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+
+		#self.setStyleSheet(scheme.css.TABWIDGET_STYLESHIT)
 ##		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
 ##            border-top: 1px solid rgb(KAKKA);
 ##            margin: 0px,0px,0px,10px;
@@ -328,7 +332,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
 
-		loggers.timing('EntityTabWidget', 'build tabs', tm)
 
 ##		# preselect tabs
 ##		if page_type == 'Project':
@@ -354,7 +357,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
-                      u'solan2_animatic35', u'test_project', 'hakkebakke', 
+                      u'solan2_animatic35', u'test_project', 'hakkebakke',
 	                  'hakkebakke_purgatory']
 
 
@@ -432,7 +435,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if not visibleTabs \
 		   or isinstance(visibleTabs, LazyWidget) \
-		   or self.height() < 100:
+		   or self.height() < 50 \
+		   or self.width() < 50:
 			self.__debug('no entity_tabs visible')
 			return
 
@@ -563,6 +567,50 @@ class EntityTabWidget(TearOffableTabWidget):
 			LOAD(page_type, None, data)
 		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
+	def setDefaultSize(self, width, height):
+		print 'SET DEFAULT SIZE', width, height
+		if width:
+			self.setMinimumWidth(width)
+			self.setMaximumWidth(width)
+		else:
+			self.setMinimumWidth(0)
+			self.setMaximumWidth(0)
+
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+		else:
+			self.setMinimumHeight(16777215)
+			self.setMaximumHeight(16777215)
+
+	def showEvent(self, event):
+		if not hasattr(self, 'hasState'):
+			return super(EntityTabWidget, self).showEvent(event)
+
+		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
+		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter
+		frame = pageLayout.centerSplitter_topWidget
+		if not self.hasState():
+			splitterHeight = splitter.height()
+			frame.setMinimumHeight(splitterHeight-350)
+			frame.setMaximumHeight(splitterHeight-350)
+			print 'SET INITIAL HEIGHT', splitterHeight-350
+
+		super(EntityTabWidget, self).showEvent(event)
+
+		if not self.hasState():
+			def doooobi():
+				print 'SubTabs SPLITTER BOOM---------------------------------------'
+				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
+				#QtGui.QApplication.processEvents()
+				sizes = splitter.sizes()
+				print 'sizes',sizes, '-', splitterHeight-350
+				frame.setMinimumHeight(16777215)
+				frame.setMaximumHeight(16777215)
+				splitter.setSizes(sizes)
+				print 'badabing----------------------------------------------------'
+			QtCore.QTimer.singleShot(3000, doooobi)
+
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	_widget_namex = 'SET IN SUBCLASS'
@@ -630,7 +678,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		    is_subtab = True
 		)
 		self.build() # bug737 lazy showEvent buyild not working
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		loggers.timing('Build EntityTab', self.objectName(), tm)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 
@@ -873,9 +921,16 @@ class TabConfig(object):
 		self.daddy.addLazyTab(QTakeTab, 'QTake', 'QTake',
 		                      qicons2.qshot.take.getQIcon())
 
-	def _addFitteTab(self):
-		self.daddy.addLazyTab(CockWidget, 'FuckBrain', 'FuckBrain',
-		                      qicons2.icons.bug.getQIcon())
+	def _addWhateverTab(self):
+		if self.config_page['page_type'] == 'Config':
+			import qshot.entities.config.page.config_page as page
+			self.daddy.addLazyTab(page.EditDataWidget,
+			                      'Edit', 'Edit',
+				                  qicons2.actions.edit_document.getQIcon())
+		else:
+			self.daddy.addLazyTab(CockWidget,
+			                      'AnalSverd', 'AnalSverd',
+			                      qicons2.icons.bug.getQIcon())
 
 	def _addMovieTab(self):
 		# Not lazy enough - shouldnt need to import module yet
@@ -920,7 +975,7 @@ class SidebarRight(EntityTabWidget):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
 
-			self.TABS.append(['AnalSverd', self._addFitteTab])
+			self.TABS.append(['AnalSverd', self._addWhateverTab])
 
 
 	def _getTabConfig(self):
@@ -1082,7 +1137,6 @@ class SeqList_on_AssPage(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		import qshot.sql.helpers as sqh
 		ids = map(str, [x['id'] for x in data])
 		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
 			SHITTY_HACK = """
@@ -1111,7 +1165,7 @@ class SeqList_on_AssPage(EntityTab):
 		print SHITTY_HACK
 		print
 		print
-		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		filters = {'conditions': {'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
 		                          'operator': 'and'}}
 		self.content.loadManager.load(
@@ -1131,8 +1185,6 @@ class SeqTab_Linked_Assets(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		import qshot.sql.helpers as sqh
-		ids = map(str, [x['id'] for x in data])
 		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
 			raise Exception('not on knutsen')
 
@@ -1149,7 +1201,7 @@ class SeqTab_Linked_Assets(EntityTab):
 	          AND Shot_1.sequence_id IN (%s)
 	        GROUP BY Shot_1.sequence_id, Asset.id""" % (data[0]['project_id'], ', '.join(ids))
 
-		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
@@ -1167,14 +1219,13 @@ class ShotList_on_AssPage(EntityTab):
 
 	def load(self, data):
 		# VERSION TAB REFACTOR THIS, MAN!
-		import qshot.sql.helpers as sqh
 		ids = map(str, [a['id'] for a in data])
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
 WHERE `Asset`.retired = 0
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
-		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		if not SHITTY_HACK_result \
 		   or all([a['shot_id'] is None for a in SHITTY_HACK_result]):
 			self.content.clear()
@@ -1572,7 +1623,7 @@ class ProjectUsersTab(_base):
 		self.setLayout(layout)
 		layout.setMargin(0)
 		layout.addWidget(self.content.widget)
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
 
 	def load(self, project_id):
 		import qshot.sql.model as m
@@ -1609,7 +1660,7 @@ class ProjectFileSizes(_base):
 
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self.webView)
-		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self.objectName(), tm)
 
 	def clear(self):
 		self.webView.setUrl(QtCore.QUrl(

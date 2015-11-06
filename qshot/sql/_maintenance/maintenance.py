@@ -74,7 +74,7 @@ for seq in seqs.records:
 import time
 import datetime
 from qshot import Path
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.api._base as api
@@ -90,7 +90,7 @@ SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny
 
 _SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
 
-SKIP_PROJECT_IDS = [e['id'] for e in sqh.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
+SKIP_PROJECT_IDS = [e['id'] for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
 
 def timing(func):
@@ -199,7 +199,7 @@ def cleanup_projectname(events=False, commit=True):
 				                  % (entity_type, projectname, id))
 			print '\n'.join(statements)
 			if commit:
-				sqh.execute('\n'.join(statements))
+				db.execute('\n'.join(statements))
 
 	for table in m._PROJECTABLE:
 		clean(table)
@@ -276,7 +276,7 @@ def project_tasks_query(projectname, precommit=True):
 		projects_query = projects_query.replace('GROUP BY',
 		                        "WHERE projectname NOT IN (%s)\n\tGROUP BY" % str(SKIP_PROJECTS)[1:-1])
 
-	projects = sqh.execute(projects_query, scoped_session=precommit)
+	projects = db.execute(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
 	return projects_query, projects, project_ids
 
@@ -552,7 +552,7 @@ def cleanup_files(projectname, commit=True, events=False):
 def note_set_links(projectname='', skip_projects=None,
                    commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
-##	event_id = sqh.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
+##	event_id = db.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
 ##	                       as_dict=False)
 ##	event_id = event_id.fetchone()[0]
 
@@ -655,7 +655,7 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 
 
 ##if __name__=='__main__':
-##	PROJECTS = sqh.execute(('SELECT projectname FROM Asset '
+##	PROJECTS = db.execute(('SELECT projectname FROM Asset '
 ##	    'WHERE path_root IS NOT NULL GROUP BY projectname ORDER BY projectname'))
 ##	for prj in PROJECTS:
 ##		cleanup_files(prj['projectname'])
@@ -714,11 +714,8 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 ##				for v in versions_by_step[v.step]:
 ##					v.version_count = len(versions_by_step[v.step])
 ##					v.master = v.id==master['id']
-
-	import qshot.sql.model as m
-	import qshot.sql.helpers as sqh
 	if not projectnames:
-		projects = sqh.execute("SELECT projectname FROM `Version` GROUP BY projectname")
+		projects = db.execute("SELECT projectname FROM `Version` GROUP BY projectname")
 		# WHERE projectname != 'pelle2' AND projectname != 'solan'
 		projects = [pr['projectname'] for pr in projects]
 	else:
@@ -745,9 +742,9 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 @timing
 def solan_puppet_count():
 	print 'solan_puppet_count'
-	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired=0')
+	all_shots = db.execute('SELECT id FROM Shot where project_id=409 and retired=0')
 	all_shots = [x['id'] for x in all_shots]
-	puppet_count = sqh.execute(
+	puppet_count = db.execute(
 	    """SELECT Shot.id AS shot_id, COUNT(Asset_1.id) AS puppet_count
 	       FROM Shot
 	       LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
@@ -771,8 +768,8 @@ def solan_puppet_count():
 			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
 			                       'WHERE id=%i' % shot_id)
 
-	print sqh.execute(';\n'.join(shots_w_puppets.values()))
-	print sqh.execute(';\n'.join(no_pupp_for_you))
+	print db.execute(';\n'.join(shots_w_puppets.values()))
+	print db.execute(';\n'.join(no_pupp_for_you))
 
 
 def set_solan_animator_dop(print_=False): # test/refactor api on this!
@@ -1044,7 +1041,7 @@ def _update_raw(changes, columns, table, commit):
 			statements.append(statement)
 	print '\n'.join(statements)
 	if commit:
-		sqh.execute('\n'.join(statements))
+		db.execute('\n'.join(statements))
 
 def _update_declarative(changes, entity_type, columns, result, commit, events):
 	ids = sorted(set([c['id'] for c in changes]))

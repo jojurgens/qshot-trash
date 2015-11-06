@@ -12,14 +12,14 @@ class Config(object):
 		self.config = {}
 		tm = time.time()
 		result = db.execute("SELECT * FROM config WHERE retired=0",
-		                    caller='Config')
+		                    query_name = 'api.config.Config #98788')
 		#print 'Config Query', round(time.time()-tm, 3)
 		for res in result:
 			self._do_ding_dong(res)
 		self.all = result
 
-		for k, v in self.config.items():
-			setattr(self, k, v)
+##		for k, v in self.config.items():
+##			setattr(self, k, v)
 
 	def __getitem__(self, code):
 		return getattr(self, code)
@@ -31,7 +31,7 @@ class Config(object):
 		print (qshot.ROOT+'/entities/config/page/config_page.pyw')
 		os.startfile(qshot.ROOT+'/entities/config/page/config_page.pyw')
 
-	def add(self, code, value, datatype='str', category='', projectname=''):
+	def add(self, code, value, datatype='str', category='', project=None):
 		args = locals().copy()
 		del(args['self'])
 		import qshot.sql.model as m
@@ -44,7 +44,7 @@ class Config(object):
 		entry
 
 	#@classmethod
-	def get(self, projectname_or_code, code=None, default=qshot.NO_VALUE):
+	def get(self, projectname_or_code, code=None, default=qshot.NULL, value_only=True):
 		if projectname_or_code and not code:
 			code = projectname_or_code
 			projectname = code
@@ -59,9 +59,12 @@ class Config(object):
 		else:
 			value = self.projects.get(projectname, {}).get(code)
 		if not value:
-			if default != qshot.NO_VALUE:
+			if default != qshot.NULL:
 				return default
 			return self.config[code]
+
+		if value_only:
+			return value['value']
 		return value
 
 	#@classmethod
@@ -75,20 +78,23 @@ class Config(object):
 					entries['default'] = [entry, entry['value']][value_only]
 		return entries
 
-	def get_userprefs(self, username=''):
+	def get_userprefs(self, username='', values_only=False):
 		import os
 		import qshot
 		username = username or qshot.LoggedInUser._USERNAME
 		if username=='joju':
 			username = 'jo'
-		prefs = {}
-		for x in self.all:
-			if x['projectname'] == 'UserPrefs' and x['category']=='default':
-				prefs[x['code']] = x['value']
-		for x in self.all:
-			if x['projectname'] == 'UserPrefs' and x['category']==username:
-				prefs[x['code']] = x['value']
-		return prefs
+
+		# first fill defaults
+		prefs = dict((x['code'],x) for x in self.all
+		             if x['type']=='user' and not x['username'])
+
+		# add user specific settings
+		prefs.update((x['code'],x) for x in self.all
+		             if x['type']=='user' and x['username']==username)
+
+		if values_only:
+			return map(self._do_ding_dong, [x['code'] for x in prefs])
 
 
 
@@ -99,7 +105,7 @@ class Config(object):
 			if res['datatype'] == 'bool':
 				res['value'] = res['value'] == '1'
 			if res['datatype'] == 'list':
-				res['value'] = res['value'].split('#')
+				res['value'] = res['value'].split(',')
 				for i, v in enumerate(res['value']):
 					if all([x.isdigit() for x in v]):
 						res['value'][i] = int(v)
@@ -126,11 +132,13 @@ class Config(object):
 
 if __name__=='__main__':
 	pcache = Config()
-	pcache['rv_play_quicktime_in_rv']
+	pcache.get('rv_play_quicktime_in_rv')
 	pcache.get_all('take_tail')
 	pcache.get_userprefs('jo')
 	print pcache.get(None, 'project_types')
+	print pcache.get('project_types')
 	print pcache.get('project_techniques')
+	pass
 ##	get_active_projects            = pcache.get_active_projects()
 ##	get_active_projects2           = pcache.get_active_projects2()
 ##	get_active_projects_with_tasks = pcache.get_active_projects_with_tasks()

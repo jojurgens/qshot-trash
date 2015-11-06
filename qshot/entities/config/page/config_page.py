@@ -46,12 +46,34 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
+##	def __init__(self, *args, **kwargs):
+##		kwargs['config_page'] = {'project': {}}
+##		super(Page, self).__init__(*args, **kwargs)
+		                             
+
 	def _afterBuild(self):
 		#super(Page, self).build(*args, **kwargs)
 		self.toolBar.filters_changed.connect(self.filterData)
+		
+		self.config_page['project'] = {'project': {}} # hack
+		self._sidePanelLalaalal = self.GUI._buildSidePanel()
+
+	def editPanel(self):
+		return self._sidePanelLalaalal.tabs['Edit']
 
 	def filterData(self, filters):
 		self.GRID.LOADER.load(filters)
+
+	def _after_grid_selection_changed_DATA(self, view, rows,
+	                                       thisSuckerIsCalledByDetailsTab=False):
+		if rows:
+			data = rows[0].sourcedata
+			if data['datatype'] == 'list':
+				self.editPanel().load(data['value'].split(','))
+				return
+		self.editPanel().clear()
+		
+			
 
 	def _command_delegator(self, what, args):
 		if what == 'duplicate_entry':
@@ -92,7 +114,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		                 config_global = self.config_global,
 		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
 		self.page.build()
-		self.applyColorScheme()
+##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
 ##		self.view().doubleClicked.connect(self._onDoubleClicked)
@@ -106,6 +128,7 @@ class ConfigWindow(QtGui.QMainWindow):
 ##			from qshot.qt.widgets.editDataTable import GAbbaGabba
 ##			self.editWidget = GAbbaGabba(self.view(), value)
 ##			self.editWidget.show()
+
 	def view(self):
 		return self.page.GRID.view2()
 
@@ -129,13 +152,18 @@ class ConfigWindow(QtGui.QMainWindow):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
 
-	def applyColorScheme(self):
-		#scheme.applyScheme(self.page.widget)
-		w = 55
-		b = 50
-		colorScheme = scheme.DarkScheme()
-		colorScheme.applyStyle(self.page.widget)
+##	def applyColorScheme(self):
+##		#scheme.applyScheme(self.page.widget)
+##		w = 55
+##		b = 50
+##		colorScheme = scheme.DarkScheme()
+##		colorScheme.applyStyle(self.page.widget)
 
+
+from qshot.qt.widgets.editDataTable import GAbbaGabba
+class EditDataWidget(GAbbaGabba):
+	def __init__(self, parent, **swallow):
+		super(EditDataWidget, self).__init__(parent)
 
 def standaloneCutlist():
 	tm_build = time.time()
@@ -159,4 +187,5 @@ def standaloneCutlist():
 
 if __name__=='__main__':
 	gui = standaloneCutlist()
+	scheme.applyScheme(gui)
 	APP.exec_()

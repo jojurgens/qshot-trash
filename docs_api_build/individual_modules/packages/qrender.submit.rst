@@ -14,13 +14,13 @@ qrender.submit
    ../modules/qrender.submit.maya_submit_arnold
    ../modules/qrender.submit.maya_submit_arnold_helpers
    ../modules/qrender.submit.renderargs
-   ../modules/qrender.submit.renderpaths - Copy
    ../modules/qrender.submit.renderpaths
-   ../modules/qrender.submit.renderpaths2
    ../modules/qrender.submit.shared
    ../modules/qrender.submit.submit
    ../modules/qrender.submit.submit_nuke
-   ../modules/qrender.submit.submit_scriptbase
+   ../modules/qrender.submit.submit_script
+   
+base
 ----
 
 
@@ -60,31 +60,11 @@ renderargs
     :show-inheritance:
 
 
-renderpaths - Copy
-------------------
-
-
-.. automodule:: qrender.submit.renderpaths - Copy
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
 renderpaths
 -----------
 
 
 .. automodule:: qrender.submit.renderpaths
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-renderpaths2
-------------
-
-
-.. automodule:: qrender.submit.renderpaths2
     :members:
     :undoc-members:
     :show-inheritance:

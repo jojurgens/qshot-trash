@@ -38,7 +38,7 @@ def get_edlfiles(projectname):
 		edl_dir = r'N:/solan/editorial/reels/edl'
 
 	if not os.path.exists(edl_dir):
-		edl_dir = "C:/Users/joju/SkyDrive/pipeline/qshot_storage/edl/%s_reels"%projectname
+		edl_dir = "C:/Users/joju/SkyDrive/pipeline/qshasdot_storage/edl/%s_reels"%projectname
 	edl_dir = Path(edl_dir)
 	if not edl_dir.exists():
 		return []

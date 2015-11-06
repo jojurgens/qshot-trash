@@ -1,6 +1,5 @@
 import time
 import qshot
-import qshot.sql.helpers as sqh
 import qshot.sql.session as session
 import qshot.configg.gui as CONFIG2
 import qshot.api.db as db
@@ -95,6 +94,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 	#if not filters['all']:
 		#if filters['author'] and filters['tasks']:
 		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
+
 	if filters['sent']:
 		#query += "AND Note.author='%s')\n" % user
 		query += equals_or_like('Note.author', user)
@@ -124,7 +124,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 	if filters['active_projects']:
-		query += "\tAND Project_1.status = 'active'\n"
+		query += "\tAND Project_1.status = 'active'\n AND Project_1.id NOT IN (978,408,409)"
 
 	if filters['text_search']:
 		import qshot.api.scratch as api_scratch
@@ -170,8 +170,8 @@ WHERE `Note`.retired = 0
 GROUP BY Note.id"""
 
 def _do_query(widget, query, scoped_session):
-	#result = sqh.execute(query, scoped_session=scoped_session)
-	result = db.execute(query)
+	result = db.execute(query,
+	                    query_name = 'note_page_scratch.load')
 ##	print '-'*80
 ##	print query
 ##	print 'filters:', filters
@@ -183,7 +183,7 @@ def _do_query(widget, query, scoped_session):
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 	if widget:
-		widget.GRID._afterLoad(result, caller='NooNONONONON.load')
+		widget.GRID._afterLoad(result, caller='note_page_scratch.load')
 	return result
 
 
@@ -203,7 +203,7 @@ def get_user_note_count(mark_as_read=False):
 	note_ids = map(int, [n['id'] for n in notes])
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
-	user_record = sqh.execute(query,
+	user_record = db.execute(query,
 		                      print_query=CONFIG2.print_calls['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
@@ -218,10 +218,10 @@ def get_user_note_count(mark_as_read=False):
 		#id = user_record[0]['id']
 		id = user._USERNAME
 		print "UPDATE User SET _read_notes = '{value}' WHERE  shortname='{id}'".format(**locals())
-		FAEN = sqh.execute(
+		FAEN = db.execute(
 		    "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()),
 		    scoped_session=True)
-		updated_data = sqh.execute(
+		updated_data = db.execute(
 		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 		    scoped_session=True)
 		updated_data = eval(updated_data[0]['_read_notes'])

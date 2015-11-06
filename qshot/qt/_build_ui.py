@@ -4,9 +4,9 @@ import os
 from PyQt4 import QtCore, QtGui, uic
 from qshot.lib.qpath import Path
 
-PYUIC = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
-if not os.path.exists(PYUIC):
-	PYUIC = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
+##PYUIC = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
+##if not os.path.exists(PYUIC):
+PYUIC = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
 
 
 def build(uidir):

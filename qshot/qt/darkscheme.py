@@ -13,6 +13,7 @@ from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
 COLORS = look['colors']
 
 
+
 class DarkScheme(object):
 	"""Applies a dark color scheme to widget. The scheme is fairy similar to that used in Autodesk Maya.
 	:param baseColor: This is the main background color.
@@ -28,25 +29,17 @@ class DarkScheme(object):
 	"""
 	#__debug = register_logger(_LOGNAME+'.DarkScheme').debug
 
-	def __init__(self, colorConfig=None, lazy=False, style='Plastique', spread=1):
+	def __init__(self, colorConfig=None, lazy=False, spread=1):
 		# self.__debug('')
 		self.colorConfig = colorConfig or look['colors']
-		self.style = style
 		self.palette = QPalette()
-		kwargs = {}
 		self.spread = spread
 		if not lazy:
-			self.generateScheme(True, style)
-
-##		#from qshot.qt.QtGui import QApplication
-##		import qshot.configg.colors.dark as dark
-##		QtGui.QApplication.setStyleSheet(QApplication.instance(), dark.CHECKBOX_STYLESHEET)
-
+			self.generateScheme(True)
 
 	def lightness(self, color):
-		"""Returns simple averaged lightness of a QColor
-		Newer Qt Versions implement this as part of QColor
-		Reimplemented for backwards-compatibility
+		"""Returns simple averaged lightness of a QColor. Newer Qt Versions
+		implement this as part of QColor. Reimplemented for backwards-compatibility
 		"""
 		hsv = color.toHsv()
 		return hsv.valueF()
@@ -77,7 +70,7 @@ class DarkScheme(object):
 			return QBrush(color)
 
 
-	def generateScheme(self, apply=True, style='Plastique', palette=None):
+	def generateScheme(self, apply=True, palette=None):
 		"""Generate color palette
 		By default the generated palette is also applied to the whole application
 		To override supply the apply=False argument
@@ -87,9 +80,6 @@ class DarkScheme(object):
 			return
 		if palette:
 			self.palette = palette
-
-		#if style:
-		QApplication.setStyle(style)
 
 		BASE_COLOR = self.getColor('base')
 		BAS_BRIGHTNESS = BASE_COLOR.red()
@@ -121,7 +111,7 @@ class DarkScheme(object):
 ##		else:
 ##			HIGHLIGHTEDTEXT_COLOR = (240,1, 1)
 
-			
+
 		setBrush = self.palette.setBrush
 
 		# Base
@@ -201,36 +191,36 @@ class DarkScheme(object):
 		DEMO_COLORS = False
 		setBrush(QPalette.Light, #   QBrush(BASE_COLOR.lighter(SPREAD)))
 		                      self.makeBrush('BINGBANGBOING','base', 'lighter', SPREAD))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Light, QBrush(QColor('pink')))
 
 		# Between Button and Light.
 		setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Midlight, QBrush(QColor('red')))
 
-		# Darker than Button 
+		# Darker than Button
 		# Not used much, really ugly on Shot Details tab, so make it same as windfow
 ##		setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
 		setBrush(QPalette.Dark,     self.makeBrush('window'))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Dark,     QBrush(QColor('blue')))
 
 		# Between Button and Dark
 		# Disabled menu arrow?
 		setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Mid,      QBrush(QColor('yellow')))
 
 		# A very dark color. By default, the shadow color is Qt::black.
 		# Unfocused grid/seqlist, line around combo, button, checkBox
 		setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Shadow,   QBrush(QColor('teal')))
 
 		# SeqList, Gallery focused
 		setBrush(QPalette.Highlight, self.makeBrush('highlight'))
-		if DEMO_COLORS: 
+		if DEMO_COLORS:
 			setBrush(QPalette.Highlight,   QBrush(QColor('orange')))
 		#setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
 
@@ -325,11 +315,11 @@ class DarkScheme(object):
 		target.setPalette(self.palette)
 
 
-def applyScheme(gui, dark=True, style='Plastique'):
+def applyScheme(gui, dark=True, style=look['style']):
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()
-	colorScheme = DarkScheme(style=style)
+	colorScheme = DarkScheme()
 	print '\nScheme', round(time.time()-tm, 3)
 	tm = time.time()
 	if dark:
@@ -348,12 +338,16 @@ def applyScheme(gui, dark=True, style='Plastique'):
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
+		if style:
+			QApplication.setStyle(style)
+
 		print '\nApply', round(time.time()-tm, 3)
 		if CUSTOM_STYLESHEETS:
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
-			QtGui.QApplication.instance().setStyleSheet(stylesheet)
+			if stylesheet:
+				QtGui.QApplication.instance().setStyleSheet(stylesheet)
 			print '\nStylesheet', round(time.time()-tm, 3)
 
 	return colorScheme

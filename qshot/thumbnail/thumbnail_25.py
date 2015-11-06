@@ -22,7 +22,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.lib.image as image
-from qshot._shameful_hacks import is_local
+import qshot._shameful_hacks as shame
 
 # imports from same folder - sys.path hack
 sys.path.insert(0, Path(__file__).parent)
@@ -62,8 +62,8 @@ class MakeThumbnailFilmstrip_25(object):
 	             path = '',
 	             ext = '',
 	             rotate = 0,
-	             create_thumbnail = True,
-	             create_filmstrip = True,
+	             create_thumbnail = None,
+	             create_filmstrip = None,
 	             commit = True,
 
 	             fit = '', # MERGE
@@ -71,8 +71,9 @@ class MakeThumbnailFilmstrip_25(object):
 	             ):
 		self.commit = commit
 		self.rotate = rotate
-
-		if not create_thumbnail and not create_filmstrip:
+		#if refresh:
+		#	raise NotImplementedError('refresh')
+		if (create_thumbnail, create_filmstrip, refresh) == (False, False, False):
 			raise qshot.ArgumentError('create_thumbnail and create_filmstrip are both False')
 
 		# get database record (if passed entity isn't one already)
@@ -91,16 +92,26 @@ class MakeThumbnailFilmstrip_25(object):
 		self.is_movie = self.ext in qpath.FILETYPES_MOVIE
 
 		# ----------------------------------------------------------------------
-		# Return if thumbnail and filmstrip are up to date
-		self.create_thumbnail, self.create_filmstrip = \
-		    self._check_have_something_to_do(refresh, create_thumbnail, create_filmstrip)
+		# todo: Figure this out:
+		# ALWAYS refresh if `refresh` arg is True, regardless of create_thumbnail
+		# and create_filmstrip? What if we only want to update newest.
+		# Should have check for source frames etc?
+		if refresh:
+			self.create_thumbnail, self.create_filmstrip = True, True
+		else:
+			# Return if thumbnail and filmstrip are up to date
+			self.create_thumbnail, self.create_filmstrip = \
+			    self._check_have_something_to_do(refresh, create_thumbnail, create_filmstrip)
+		del(refresh, create_filmstrip, create_thumbnail)
 
-		if (self.create_thumbnail, self.create_filmstrip) == (False, False):
+		if not self.create_thumbnail and not self.create_filmstrip:
 			return
-		del(create_filmstrip, create_thumbnail)
 		# ----------------------------------------------------------------------
 
 		tmm = time.time()
+
+		# cheap sm hacking (use Dragon's hq frames, and set rotate)
+		self.do_shit_diddle_diddle()
 
 		# GONNA REFACTOR FILENAME AND FOLDER
 		self.targetdir, self.path_thumbnail, self.path_filmstrip = \
@@ -117,13 +128,14 @@ class MakeThumbnailFilmstrip_25(object):
 			self._database_entry()
 			self.main()
 
+
 	def main(self):
 		ent = self.entity
 		if self.create_filmstrip and len(self.frames) > 1\
 		   or self.create_thumbnail and self.frames:
-			print '-'*80
-			print self.frames[0]
-			print self.targetdir
+			print ('-'*100) + '\nCreate filmstrip/thumbnail'
+			print '   ',self.frames[0]
+			print '   ',self.targetdir
 		self.targetdir.mkdir()
 
 		if self.create_filmstrip and len(self.frames) > 1:
@@ -131,7 +143,8 @@ class MakeThumbnailFilmstrip_25(object):
 			# MAKE FILMSTRIP - MONTAGE COMMAND                                 #
 			# -----------------------------------------------------------------#
 			self.frames = self._do_create_filmstrip(self.frames, self.path,
-		                                  self.rotate, self.entry, self.path_filmstrip)
+			                                        self.rotate, self.entry,
+			                                        self.path_filmstrip)
 
 
 		if self.create_thumbnail and self.frames:
@@ -197,7 +210,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 
 	def _check_have_something_to_do(self, refresh, create_thumbnail, create_filmstrip):
-		if refresh:
+		if create_thumbnail in (False, True) and create_filmstrip in (False, True):
+			pass
+		elif refresh:
 			create_thumbnail = create_thumbnail
 			create_filmstrip = create_filmstrip
 		else:
@@ -207,7 +222,7 @@ class MakeThumbnailFilmstrip_25(object):
 			create_filmstrip = not is_up_to_date_25('filmstrip', self.entity)
 
 		if self.entity_type in ('Assetfile','Gallery') and not self.is_movie:
-			self.create_filmstrip = False # noooo
+			create_filmstrip = False # noooo
 
 		return create_thumbnail, create_filmstrip
 
@@ -253,9 +268,9 @@ class MakeThumbnailFilmstrip_25(object):
 
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
 			self.montage_result = _filmstrip_montage_25(self.entry, w, h,
-			                                         self.frames,
-			                                         self.path_filmstrip,
-			                                         rotate=self.rotate)
+			                                            self.frames,
+			                                            self.path_filmstrip,
+			                                            rotate=self.rotate)
 
 			if not Path(self.montage_result).exists():
 				time.sleep(1)
@@ -287,19 +302,17 @@ class VersionThumbStrip(MakeThumbnailFilmstrip_25):
 		ext = ext or Path(self.entity.pathXX()).ext[1:]
 		return path, ext.lower()
 
-	def _get_thumbnail_path(self):
-		# todooodelidoo: Reuse whatever self.path is set on thumbnail
-		# TODO 2015-04-21: Extract frame functionality and checking and gaps etc
-		#                  to another function
-		targetdir = storage_path(self.entity.projectname, self.entity_type,
-		                         'thumbnail', self.entity.id)
 
-		if self.entity.shot_id:
-			path_thumbnail = str(targetdir) + self.entity.shot.code + '_thumbnail_%i.jpg'
-			path_filmstrip = str(targetdir) + self.entity.shot.code + '_filmstrip_%i.jpg'
-		else:
-			path_thumbnail = str(targetdir) + self.entity.take.code + '_thumbnail_%i.jpg'
-			path_filmstrip = str(targetdir) + self.entity.take.code + '_filmstrip_%i.jpg'
+	def _get_thumbnail_path(self):
+		# hacketyboing: use shotname or takename as filename for thumb
+		ent = self.entity
+		code = ent.shot.code if ent.shot_id else ent.take.code
+		thumbpaths = shame.thumbnail_path_2015(self.entity_type, ent.projectname,
+		                                       ent.id, '', code)
+
+		targetdir = thumbpaths['path'].parent
+		path_thumbnail = thumbpaths['path'].replace('_%i.{0}', '_thumbnail_%i.jpg')
+		path_filmstrip = thumbpaths['path'].replace('_%i.{0}', '_filmstrip_%i.jpg')
 		return targetdir, path_thumbnail, path_filmstrip
 
 
@@ -377,8 +390,10 @@ def _filmstrip_montage_25(pth, w,h, frames, path_filmstrip, rotate=0):
 	frames = frames[:]
 	if '%' in path_filmstrip:
 		path_filmstrip = path_filmstrip % w
+	#import qshot.api.version as api_version
+	#version_type = api_version.version_type(frames[0])
 
-	if pth and 'solan' in pth['source']:
+	if pth and 'solan' in pth['source'] or 'hakkebakke' in pth['source']:
 		# goddamn aspect ratio - i give up
 		##	if 'comp' in pth['source']:
 		##		for i,f in enumerate(frames):
@@ -386,7 +401,7 @@ def _filmstrip_montage_25(pth, w,h, frames, path_filmstrip, rotate=0):
 		##			frames[i] = f+'[1998x1178+0+0]'
 		##			#frames[i] = f+'[1998x1080+0+1]'
 		if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-			if '/solan/' in frames[0] or '_exr' in frames[0] or 'plate' in frames[0]:
+			if 'hq' not in frames[0]:
 				for i,f in enumerate(frames):
 					# Solan shoot - original resolution is 2103x1401
 					# To get a 16:9 thumbnail, use 2103x1183 and crop 109 above and below
@@ -517,21 +532,24 @@ def CREATE_THUMB_STRIP_25(entity_type,
 	tm = time.time()
 	if not isinstance(entities, (list, tuple)):
 		entities = [entities]
-
+	result = []
 	for entity in entities:
 		if entity_type=='Version':
-			VersionThumbStrip('Version', entity,
-			                  refresh = refresh,
-			                  print_ = print_,
-			                  rotate = rotate)
+			thumb = VersionThumbStrip('Version', entity,
+			                          refresh = refresh,
+			                          print_ = print_,
+			                          rotate = rotate)
 		else:
-			MakeThumbnailFilmstrip_25(entity_type, entity,
-				                      refresh = refresh,
-				                      print_ = print_,
-				                      rotate = rotate)
+			thumb = MakeThumbnailFilmstrip_25(entity_type, entity,
+			                                  refresh = refresh,
+			                                  print_ = print_,
+			                                  rotate = rotate)
+		if thumb.create_thumbnail or thumb.create_filmstrip:
+			result.append(thumb)
 
 	#if print_:
 	print 'Thumbnails total time: %s sec' % round(time.time()-tm, 3)
+	return result
 
 
 def __x(): pass
@@ -540,7 +558,6 @@ def __CREATE_THUMBNAIL_ONLY(): pass
 
 def create_thumbnail_25(entity_type='',
                         entity=None,
-                        entity_id=None,
                         source='',
                         target = '',
                         fit='width',
@@ -560,19 +577,18 @@ def create_thumbnail_25(entity_type='',
 
 	 * note_edit_scratch.save_thumbnail()
 	"""
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	if entity:
-		entity_type = entity['entity_type']
-		entity_id = entity['id']
+	#LOG('%s, %s, %s' % (entity_type, id, source))
+	#if entity:
+	entity_type = entity['entity_type']
+	#	entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
-##	try:
-##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
-##	except:
-##		thumbdir
-	target = thumbdir + thumbfile % target_width
+	thumbpath = shame.thumbnail_path_2015(entity['entity_type'],
+	                                      entity['projectname'],
+	                                      entity['id'],
+	                                      source)
+	target = thumbpath['path'] % target_width
 
 	try:
 		# TODO: Do æøå handling here!
@@ -669,7 +685,7 @@ def create_thumbnail_25(entity_type='',
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = copy_source_image_25(entity_type, entity_id, source)
+		source_copy = shame.copy_source_image_th25(entity_type, entity_id, source)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		entity._thumbnail = str(thumbnail_data)
@@ -710,7 +726,6 @@ def create_thumbnail_25(entity_type='',
 	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
 
-
 def get_dimensions_25(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
@@ -720,6 +735,9 @@ def get_dimensions_25(imagepath):
 		return 0, 0
 	return info['width'], info['height']
 
+def copy_source_image_th25(*args, **kwargs):
+	return shame.copy_source_image_th25(*args, **kwargs)
+
 # maybe optional? use Qt if iamge is already loaded in gui
 ##	pixmap = QtGui.QPixmap(imagepath)
 ##	width = pixmap.width()
@@ -728,39 +746,16 @@ def get_dimensions_25(imagepath):
 
 
 
-
-def copy_source_image_25(entity_type, entity_id, source):
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup
-
-
-
 def __REFRESH(): pass
 
 
 
 
-def refresh_thumbnails(entity_type, entities, fit=None, rotate=None,
-                       refresh_thumbnail=True, refresh_filmstrip=True):
+def refresh_thumbnails(entity_type, entities,
+                       fit = None,
+                       rotate = None,
+                       refresh_thumbnail = None,
+                       refresh_filmstrip = None):
 	# get entities from database
 	tm = time.time()
 	RESULT = []
@@ -769,7 +764,7 @@ def refresh_thumbnails(entity_type, entities, fit=None, rotate=None,
 	# Returned entities are any shots that have their own thumbnails; NOT versions
 	if entity_type in ('Shot','Version'):
 		entities = _refresh_version_thumbnails(entity_type, entities, rotate,
-	                                       refresh_filmstrip, refresh_thumbnail)
+		                                       refresh_filmstrip, refresh_thumbnail)
 	# The rest isnt implemented yet
 	return
 
@@ -873,18 +868,45 @@ def _refresh_version_thumbnails(entity_type, entities, rotate,
 				versions.append(x['version_latest'])
 			else:
 				shots_wo_versions.append(x)
+	else:
+		versions = entities
 
 	# refresh versions
 	if versions:
 		versions = api.resolve('Version', versions)
+		errors = []
 		for v in versions:
-			VersionThumbStrip('Version', v,
-			                  refresh = True,
-			                  rotate = rotate,
-			                  create_thumbnail=refresh_thumbnail,
-			                  create_filmstrip=refresh_filmstrip)
+			try:
+				VersionThumbStrip('Version', v,
+					              rotate = rotate,
+					              create_thumbnail = refresh_thumbnail,
+					              create_filmstrip = refresh_filmstrip)
+			except Exception as err:
+				errors.append((v['code'], unicode(err)))
 
-	return shots_wo_versions
+		if errors:
+			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
+			                          for x in errors])
+			print error_text
+			raise type(err), err, sys.exc_info()[2]
+##			QtGui.QMessageBox.critical(self.parent(),
+##			                              'Scan Takes Error',
+##			                              'Errors occurred:<br><br>'+error_text,
+##							  QtGui.QMessageBox.Ok)
+##		if results:
+##			text = []
+##			for t, lines in results.items():
+##				text.append(t)
+##				text.append('\n'.join(lines))
+##			QtGui.QMessageBox.information(self, 'Refreshed %i Takes' % len(results),
+##			                              '\n'.join(text),
+##			                              QtGui.QMessageBox.Ok)
+##		else:
+##			QtGui.QMessageBox.information(self, 'Refreshed Takes',
+##			                              'No Changes',
+##			                              QtGui.QMessageBox.Ok)
+
+##	return shots_wo_versions + versions
 
 def __COMMANDS(): pass
 

@@ -83,15 +83,16 @@ class ToolBar(QtGui.QToolBar):
 
 	@qshot.catch_errors
 	def _addTitleLabel(self):
-		pagetype = self.config_page['page_type']
-		if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):	
-			if pagetype=='Assetfile':
-				pagetype = 'Gallery '
-			else:
-				pagetype += 's '
-			lab = QtGui.QLabel(pagetype)
-			lab.setStyleSheet('font-weight:bold')
-			self.mainLayout.addWidget(lab)
+		if 'page_type' in self.config_page:
+			pagetype = self.config_page['page_type']
+			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):	
+				if pagetype=='Assetfile':
+					pagetype = 'Gallery '
+				else:
+					pagetype += 's '
+				lab = QtGui.QLabel(pagetype)
+				lab.setStyleSheet('font-weight:bold')
+				self.mainLayout.addWidget(lab)
 
 	@qshot.catch_errors
 	def _addDebugLabel(self): # not in use

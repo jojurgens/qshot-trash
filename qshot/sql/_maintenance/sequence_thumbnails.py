@@ -33,7 +33,7 @@ def go_baby(projectname):
 		Path(filmstrip_path).parent.mkdir()
 
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
-		
+
 		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
 		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
 
@@ -47,5 +47,6 @@ def go_baby(projectname):
 		seq.commit()
 
 if __name__=='__main__':
-	go_baby('hakkebakke')
+	go_baby('odd')
+	#go_baby('hakkebakke')
 	print 'Done'

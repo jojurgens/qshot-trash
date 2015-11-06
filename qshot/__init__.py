@@ -30,37 +30,30 @@ _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 _FILE = open(_version, 'r')
 _text = _FILE.read().split('\n')
 _FILE.close()
+
+__author__ = 'Jo Jurgens'
+__email__ = 'jo@qvisten.no'
 __version__	 = _text[0]
 __detailed_version__  = _text[1]
 __version_number__  = _text[2].split(':')[-1]
 __doc_version__  = _text[2].split(':')[-1]
 __release_date__  = _text[3].split(':')[-1]
-##except:
-##	__version__ = '3.0'
-##	__detailed_version__  = '3.0'
-##	__doc_version__ = '3.0'
-##	__api_version__  = 30001
-##del(_version)
-
 __packagename__ = 'Qshot'
 __previous_version__ = '3.0'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
-
 __id_previous__ = ['qshot', __previous_version__]
 
 if 'python' not in EXECUTABLE:
 	__id__ = ['qshot-'+EXECUTABLE, '3.0']
 	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
-__author__ = 'Jo Jurgens'
-__email__ = 'jo@qvisten.no'
 
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'qshot-dev' in _pth:
-	__qscripts_version__ = 'beta'
+	__qscripts_version__ = 'dev'
 
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
@@ -68,8 +61,8 @@ def __SCRIPT_PATHS(): pass
 rootdir = _os.path.dirname(__file__).replace('\\','/')
 shitdir = _os.path.dirname(rootdir)
 testdir = shitdir + '/tests'
-#rootdir_qshot_releases = _os.path.dirname(_os.path.dirname(rootdir))
-#rootdir_qscripts = _os.path.dirname(_os.path.dirname(rootdir_qshot_releases))
+#rootdir_qshot_releases = opd(opd(rootdir))
+#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
@@ -116,19 +109,17 @@ def catch_errors(func):
 
 ROLLBAR = False
 def attach_rollbar(swallow_stdout=True):
+	return
 	global ROLLBAR
 	ROLLBAR = True
 	try:
 		environment = get_environment()
-		version = __detailed_version__
-		#if 'qshot-dev' in __file__:
-		#	version += ' dev'
-		version = '2.5_beta_2'
-		
+		version = __version__
+
 		if ROOT_EXTERNAL not in _sys.path:
 			_sys.path.append(ROOT_EXTERNAL)
 		import rollbar
-		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 	except Exception as err:
 		print repr(err)
 		rollbar = None
@@ -136,10 +127,8 @@ def attach_rollbar(swallow_stdout=True):
 
 	def excepthook(exctype, value, traceback):
 		print '-'*100
-		print 'FAIL'#, repr(err)
+		print 'FAIL'
 		print exctype, value, traceback
-		#for x in traceback:
-		#	print x
 		print '-'*100
 		print rollbar.report_exc_info((exctype, value, traceback),
 		                              extra_data=environment)
@@ -189,8 +178,17 @@ def __CONSTANTS(): pass
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
-class NULL:
-	pass
+
+class _NULL(object):
+	def __nonzero__(self):
+		return False
+	def __repr__(self):
+		return 'NULL'
+NULL = _NULL()
+if NULL:
+	print 'NULL 1'
+else:
+	print 'NADA'
 
 DEBUG = {}
 MODULES = {}
@@ -266,7 +264,6 @@ def log(level, text):
 # api functions
 def _find(wat, *args, **kwargs):
 	import qshot.api
-	qshot.api.RETURN_TYPE = 2
 	import qshot.api.find as api_find
 	if wat=='find':
 		return api_find.find(*args, **kwargs)
@@ -290,7 +287,6 @@ def userprefs(username=''): # nooooo
 		import qshot.api.config as _api_config
 		SETTINGS = _api_config.Config()
 	return SETTINGS.get_userprefs(username)
-
 
 def _pprintTooltip(widget, data, hello):
 	import pprint
@@ -327,7 +323,6 @@ def get_page_module(page_type, projectname, what, default=None):
 		                         *imp.find_module(module_name, [project_override_dir]))
 		MODULES['%s-%s' % (projectname, module_name)] = module
 		return module
-
 	module = None
 	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)

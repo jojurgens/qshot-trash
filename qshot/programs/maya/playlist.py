@@ -5,6 +5,8 @@ import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as seqSetup
 import qshot.icons2 as qicons
+from qshot import loggers
+LOG = loggers.register_logger('qshot.maya.playlist')
 
 import apps.maya.debug.refresh_modules as rfr
 reload(qmc)
@@ -16,13 +18,16 @@ def refresh():
 BALLS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/%s.png'
 
 def qPlayList(junior=True):
+	script = os.path.dirname(__file__).replace('\\','/')+'/shotPlaylistPanel.mel'
+	LOG.debug('Start qPlaylistWindow (%s)' % script)
+	
 	if not p.mel.exists('qPlaylistWindow'):
-		p.mel.source(os.path.dirname(__file__).replace('\\','/')+'/shotPlaylistPanel.mel')
+		p.mel.source(script)
 	p.mel.qPlaylistWindow(junior)
 
 
 def playlistTimeChanged_callback():
-	print "playlistTimeChanged_callback"
+	LOG.info("playlistTimeChanged_callback")
 
 	shots = p.sequenceManager(listShots=1) or []
 	localShots = qmc.getCurrentShots(False)
@@ -64,7 +69,7 @@ def playlistTimeChanged_callback():
 		#	pass
 
 def _updateRightAway(shot):
-	#prinxt '_updateRightAway', shot
+	LOG.info("_updateRightAway %s" % shot)
 	#try:
 	p.symbolButton('localTimeHighlight_'+str(shot), e=True, vis=False)
 	p.symbolButton('globalTimeHighlight_'+str(shot), e=True, vis=False)
@@ -77,6 +82,7 @@ def _updateRightAway(shot):
 
 
 def timeline_popup(which, shot, popup, widget):
+	LOG.info("_updateRightAway %s" % shot)
 	shot = p.PyNode(shot)
 	p.popupMenu(popup, e=1, dai=True)
 	p.setParent(popup, menu=True)
@@ -97,21 +103,25 @@ def timeline_popup(which, shot, popup, widget):
 
 
 def setTimelineStart(*x):
+	LOG.info("setTimelineStart %s" % x)
 	p.playbackOptions(min=start, ast=start)
 	playlistTimeChanged_callback()
 
 
 def setTimelineEnd(*x):
+	LOG.info("setTimelineEnd %s" % x)
 	p.playbackOptions(max=end, aet=end)
 	playlistTimeChanged_callback()
 
 def selectAudio(shot):
+	LOG.info("selectAudio %s" % shot)
 	shotNode = p.PyNode(shot)
 	connections = shotNode.audioPath.listConnections()
 	if connections:
 		p.select(connections[0])
 
 def setSequenceAudio(*x):
+	LOG.info("setSequenceAudio %s" % x)
 	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
 	if len(audioNodes) != 1:
 		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
@@ -122,6 +132,7 @@ def setSequenceAudio(*x):
 
 
 def connectAudio(shotName):
+	LOG.info("connectAudio %s" % connectAudio)
 	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
 	if len(audioNodes) != 1:
 		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
@@ -131,6 +142,7 @@ def connectAudio(shotName):
 
 
 def connectSelected(*x):
+	LOG.info("connectSelected")
 	selection = p.ls(sl=True)
 	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
 	shotNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
@@ -142,6 +154,7 @@ def connectSelected(*x):
 
 connectSelected
 def shotPlaylistSetCameraField(shot, optionMenu):
+	LOG.info("shotPlaylistSetCameraField")
 	"""
 	WTF, 2014 versionnot working at home. ::
 

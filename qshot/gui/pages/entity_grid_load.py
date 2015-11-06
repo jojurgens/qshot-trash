@@ -59,9 +59,9 @@ class GridLoader(object):
 		                 new_rows=select_rows)
 		#self.current_load_id = time.time()
 
-		if CONFIG.debug['print_query_timing']:
-			print ('-'*80) + '# 8787'
-			CONFIG.debug['load_time_total'] = time.time()
+##		if CONFIG.debug['print_query_timing']:
+##			print ('-'*80) + '# 8787'
+		CONFIG.debug['load_time_total'] = time.time()
 
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
 			if filters not in (None, qshot.NO_VALUE)\
@@ -76,7 +76,10 @@ class GridLoader(object):
 
 		else:
 			tm = time.time()
-			entity_list = self.GET_FUCKSHIT(filters, limit=limit, loadObject=loadObject)
+			entity_list = self.GET_FUCKSHIT(filters,
+			                                limit = limit,
+			                                loadObject = loadObject,
+			                                query_name = 'GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
 			if entity_list2 == 'FUCK OFF': # take hack
 				print Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
@@ -125,8 +128,10 @@ class GridLoader(object):
 		except:
 			reader_call_balooba = 'loadprog %s ' % entity_type
 		entity_list = self.GET_FUCKSHIT(filters,
-		                                caller=caller,
-		                                reader_call_balooba=reader_call_balooba)
+		                                caller = caller,
+				                        query_name = ('GridLoader._loadProgressively %s'\
+		                                              % self.pageType),
+		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
 
 		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
@@ -191,21 +196,19 @@ class GridLoader(object):
 				                                  time_load=time_load, time_build=time_build)
 				tm = time.time()
 
-			#if not INSTALOAD_TASKS:
-
 			if not self._instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
 				                                 caller='Grid._loadProgressively')
 
 				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
-				                            'fetch %i tasks'  % len(tasks), tm, time_load=time_load)
+				                            'fetch %i tasks'  % tasks['count'], tm, time_load=time_load)
 
 				# inject tasks
-				parent.inject_column('tasks', tasks)
+				parent.inject_column('tasks', tasks['tasks_by_entity'])
 
 				tm, time_build, message = PRTIME('loadProgressive injected tasks', self.pageType,
-				                                 'inject %i tasks' % len(tasks), tm, time_build=time_build)
+				                                 'inject %i tasks' % tasks['count'], tm, time_build=time_build)
 				self._loadlog(message)
 
 			if CONFIG.debug['print_query_timing']:
@@ -322,7 +325,7 @@ class GridLoader(object):
 			self.__info(message)
 
 
-	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL,
+	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
 	                 caller='', reader_call_balooba='', loadObject=None):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
@@ -342,10 +345,10 @@ class GridLoader(object):
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
 		                                  self.projectname,
 		                                  filters,
+		                                  query_name=query_name,
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
-		                                  #LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
-		                                  caller=caller,
+		                                  caller = caller,
 		                                  reader_call_balooba=reader_call_balooba,
 		                                  loadObject=None)
 
@@ -437,8 +440,6 @@ class GridLoader(object):
 		""" REALLY not sure about whether to keep EntityList.
 		This most likely will fail somewhere, hoho"""
 		entitylist = extract_entitylist(entitylist)
-
-		#parent.view().setEnabled(True)
 
 		if not entitylist:
 			if inject:

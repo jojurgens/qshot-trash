@@ -93,15 +93,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qrender.html">QRender</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="">qrender</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qrender.config">config</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qrender.config2">config2</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.healthcheck">healthcheck</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.loggers">loggers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qrender.util">util</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="qrender.submit.html">qrender.submit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qrender.gui.html">qrender.gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qrender.applications.arnold.html">qrender.applications.arnold</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../package_qrender.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
@@ -159,8 +156,9 @@
 <ul class="simple">
 </ul>
 </div>
-<hr class="docutils" />
-<span class="target" id="module-qrender.config"></span><dl class="data">
+<div class="section" id="module-qrender.config">
+<span id="config"></span><h2>config<a class="headerlink" href="#module-qrender.config" title="Permalink to this headline">¶</a></h2>
+<dl class="data">
 <dt id="qrender.config.default_manager">
 <tt class="descclassname">qrender.config.</tt><tt class="descname">default_manager</tt><em class="property"> = 'qube'</em><a class="headerlink" href="#qrender.config.default_manager" title="Permalink to this definition">¶</a></dt>
 <dd><p>Plugin error handling
@@ -210,6 +208,7 @@ Error: file: N:/pelle2/footage/q999.9_s999.9_pelle1Tests/cache/camera.ma line 8:
 <tt class="descclassname">qrender.config.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.config.refresh" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
+</div>
 <div class="section" id="module-qrender.config2">
 <span id="config2"></span><h2>config2<a class="headerlink" href="#module-qrender.config2" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
@@ -280,77 +279,6 @@ case we want to implement more logic later.</p>
 <dl class="function">
 <dt id="qrender.config2.regex_outputpaths">
 <tt class="descclassname">qrender.config2.</tt><tt class="descname">regex_outputpaths</tt><big>(</big><em>jobtype</em><big>)</big><a class="headerlink" href="#qrender.config2.regex_outputpaths" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
-<div class="section" id="module-qrender.healthcheck">
-<span id="healthcheck"></span><h2>healthcheck<a class="headerlink" href="#module-qrender.healthcheck" title="Permalink to this headline">¶</a></h2>
-<dl class="function">
-<dt id="qrender.healthcheck.gethosts">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">gethosts</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.healthcheck.gethosts" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.getname">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">getname</tt><big>(</big><em>what</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.getname" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit</tt><big>(</big><em>rendertype</em>, <em>host=''</em>, <em>name=''</em>, <em>scene=''</em>, <em>range=''</em>, <em>movie=False</em>, <em>imageformat='png'</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit_aftereffects">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit_aftereffects</tt><big>(</big><em>host</em>, <em>name=''</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit_aftereffects" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit_arnold_only">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit_arnold_only</tt><big>(</big><em>hosts=None</em>, <em>scene=''</em>, <em>name=''</em>, <em>movie=False</em>, <em>framerange='1-20'</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit_arnold_only" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit_ass_arnold">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit_ass_arnold</tt><big>(</big><em>hosts=None</em>, <em>scene=''</em>, <em>name=''</em>, <em>movie=False</em>, <em>framerange='1-20'</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit_ass_arnold" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit_nuke">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit_nuke</tt><big>(</big><em>hosts</em>, <em>name=''</em>, <em>previous=None</em>, <em>sapphire=False</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit_nuke" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit_renderblast">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit_renderblast</tt><big>(</big><em>hosts=None</em>, <em>scene=''</em>, <em>name=''</em>, <em>movie=False</em>, <em>framerange='1-20'</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit_renderblast" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.healthcheck.submit_rvio">
-<tt class="descclassname">qrender.healthcheck.</tt><tt class="descname">submit_rvio</tt><big>(</big><em>host</em>, <em>name=''</em><big>)</big><a class="headerlink" href="#qrender.healthcheck.submit_rvio" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
-<div class="section" id="module-qrender.loggers">
-<span id="loggers"></span><h2>loggers<a class="headerlink" href="#module-qrender.loggers" title="Permalink to this headline">¶</a></h2>
-<dl class="function">
-<dt id="qrender.loggers.get_logname">
-<tt class="descclassname">qrender.loggers.</tt><tt class="descname">get_logname</tt><big>(</big><em>path</em><big>)</big><a class="headerlink" href="#qrender.loggers.get_logname" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.loggers.info">
-<tt class="descclassname">qrender.loggers.</tt><tt class="descname">info</tt><big>(</big><em>obj</em>, <em>locals_=None</em><big>)</big><a class="headerlink" href="#qrender.loggers.info" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.loggers.loc">
-<tt class="descclassname">qrender.loggers.</tt><tt class="descname">loc</tt><big>(</big><em>locals_</em><big>)</big><a class="headerlink" href="#qrender.loggers.loc" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qrender.loggers.register_logger">
-<tt class="descclassname">qrender.loggers.</tt><tt class="descname">register_logger</tt><big>(</big><em>name</em><big>)</big><a class="headerlink" href="#qrender.loggers.register_logger" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>

@@ -6,8 +6,80 @@ released:2025-10-07
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
+
+
+2.5.2 beta 3 2015-11-05
+
+* Qtray/QLaunch:
+  Read Maya versions from config file
+  Replace Menu.startfile with os.startfile
+  Moved restart_command() into TrayIcon class
+* Fixed Odd bid days in 3.0 branch; paint assigned days (round float)
+* SQL
+  Validate Shot.audio
+  Force test-database off if not qshot-dev
+* SM crop filmstrip
+* Removed CONFIG.THUMBNAILS_REFACTOR_2_5, TOTAL_THUMBNAIL_REFACTOR
+* API retire Take
+* TAKE: Show user feedback & errors when running scan_take - dont die on all if one take dies
+
+
+2.5.2 beta 2 2015-11-03
+* Fix adding more thumbnailBoxes to NoteEdit when we run out
+* TAKE scan_scene - use thumbnail3.MakeThumbnail
+* More moving attachments
+* Fixed Rv overlay
+* projectpaths - everyone use projectpaths_new
+* time_pretty - datetime to delta
+* Note attachment button tooltip
+* Task xsheet task add status ip
+* Button stylesheet
+* 2.5 GUI FIXES - tiny Odd gui; button stylesheet
+* Tiny monitor layout (hide header)
+* Merge branch 'ShotForm' into 2_3_3
+  Splitter - hacky setting initial size
+  StatefulWidget - improve setObjectName(), renamed methods (more QT'ish), improve StatefulSplitter
+  EntityPage - improve setObjectname(); deprecated CONFIG.NEW_WIDGETNAME_HACKS, EntityPage._NAME_REALLY_REALLY
+  resizable preview mostly works
+  Refactor/clean setting StatefulWidget objectName/_WIDGETNAMEX
+  tits tits tits
+  boobs are fun
+
+2.5.2 beta 1 - 2015-10-30
+
+* Thumbnail refactor - updated all (hopefully) scripts to use qshot_storage2
+* Moving a million thumbnails
+* Angel's shotgroup html thing, now also single shots
+* Added help module; backported QMenu action tooltips
+* PathJunior - fuckit
+* Odd ShotDetails: 
+  Trying new layout with resizable movie area
+  Show correct step movie, use projectpaths_new
+  Boxes on left
+* export_shots_to_mov_gui - save settings; added create/update/overwrite options
+* MovieDrop bugfixes - standalone seems to work
+* Add import_animatic_03
+  Deprecate lots of old Solan stuff
+* SQL maintenance GIGA update, almost everything works with odd/hakke 
+* ScheduleBoard
+  tooltip and show seconds
+  joinedload assets
+  empty unit row takes less space
+* Added projectpaths_new
+* Deprecated GetImageSequence; only used a few places
+* take.paths: Renamed 'root' to 'dgn_parent'
+* Deleted scan_folders3.py
+* Ugly cheap Version rightclick thumbnail hack. Dont use tooltip
+* Path: copy_to(), move_to() fail if passing whole filename, ie copying to dir w same name as file
+* Note query - active projects, skip knutsen/solan2
+* Moving Assetfile cache files
+* Added Odd steps; show icons
+* SideBar.setHeightFromItemCount
+* Version sidebar hack - show Render step, not Light
+
+
 2.5.1-v2 2015-10-21
-* Fixed stupiod sys.argv error on shutdown
+* Fixed stupid sys.argv error on shutdown
 * Deprecate config['has_takes'], just check project technique
 * FILTERS: Repaired Take camera/shoot filter boxes
 * LOOK: Use css for checkBoxes

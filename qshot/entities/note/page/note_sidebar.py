@@ -32,7 +32,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.loggers
@@ -50,7 +50,7 @@ PEKKA = False
 NEW_STYLE_BOXES = False
 
 
-_projects = sqh.execute(
+_projects = db.execute(
     """SELECT project.id, project.code, project.project_type
     FROM project
     INNER JOIN Task
@@ -59,7 +59,9 @@ _projects = sqh.execute(
        AND  Task.project_id=Project.id
        AND (Project.status='active' OR Project.code='%s')
     GROUP BY Project.id
-    ORDER BY Project.name"""% INCLUDE_BUNNY)
+    ORDER BY Project.name"""% INCLUDE_BUNNY,
+    query_name = 'note_sidebar._projects'
+)
 
 PROJECTS = []
 

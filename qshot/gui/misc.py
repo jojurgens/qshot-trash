@@ -4,7 +4,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.actions as actions
@@ -235,7 +235,6 @@ class ConfigMenu(QtGui.QMenu):
 	signal_show_task_history = QtCore.pyqtSignal(str)
 	signal_show_editorial_history = QtCore.pyqtSignal(str)
 	show_about_qshot = QtCore.pyqtSignal()
-	_tearOff = False # stylesheet issue
 	signal_command = QtCore.Signal(str, object)
 
 
@@ -247,7 +246,7 @@ class ConfigMenu(QtGui.QMenu):
 		self._DICT = self.__dict__
 		self._app_id = app_id
 		self.report_window = None
-		self.setTearOffEnabled(self._tearOff)
+		self.setTearOffEnabled(True)
 		self.add_items()
 
 
@@ -312,25 +311,26 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self.__debug('')
 		settings = self.get_settings()
+		import socket
+		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
+			qth.makeAction(self, 'Qshot Junior',
+				           self.show_junior,
+			               checkable=True,)
+			self.addSeparator()
+
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
 				           self.show_shell,
-				            qicons.icons.command_prompt_16)
+			               qicons.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
 			               self.show_logwindow,
 			               qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
 
-			qth.makeAction(self, 'DictEditor',
-			               self.show_dicteditor,
-			               qshot.shitdir + '/external/spyderlib-dictedit.png')
-
-			def api_docs():
-				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-			qth.makeAction(self, 'Api Docs...',
-			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
-			               qicons.icons.kukmerke)
-
+			qth.makeAction(self, 'Page Test',
+				           lambda: runPageTest(self.parent()))
+			qth.makeAction(self, 'Switch CSS',
+						   lambda: self.switchCSS())
 			self.addSeparator()
 
 		def _show_editorial_history(*x):
@@ -349,7 +349,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
-		history.setTearOffEnabled(self._tearOff)
+		history.setTearOffEnabled(True)
 		self.addMenu(history)
 		qth.makeAction(history, 'Show Task History (Odd)',
 		               lambda *x: self.signal_show_task_history.emit('odd'))
@@ -363,7 +363,7 @@ class ConfigMenu(QtGui.QMenu):
 ##		self.addSeparator()
 ##		apps = QtGui.QMenu(self)
 ##		apps.setTitle('Apps')
-##		apps.setTearOffEnabled(self._tearOff)
+##		apps.setTearOffEnabled(True)
 ##		self.addMenu(apps)
 
 ##		qth.makeAction(apps, 'MovieDrop',
@@ -377,7 +377,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
-		schedule.setTearOffEnabled(self._tearOff)
+		schedule.setTearOffEnabled(True)
 		self.addMenu(schedule)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
@@ -450,25 +450,15 @@ class ConfigMenu(QtGui.QMenu):
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
 
-##	def add_theme_menu(self):
-##		submenu = QtGui.QMenu(self)
-##		submenu.setTitle('Theme')
-##		submenu.setTearOffEnabled(True)
-##
-##		self.addAction(submenu.menuAction())
-##
-##		def setTheme(what):
-##
-##		qth.makeAction(submenu, 'Light',
-##	               lambda *x: setTheme('light'))
-##		qth.makeAction(submenu, 'Dark (default)',
-##	               lambda *x: setTheme('dark'))
-##		qth.makeAction(submenu, 'Very Dark',
-##		               lambda *x: setTheme('veryDark'))
-##		qth.makeAction(submenu, 'Too Dark',
-##		               lambda *x: setTheme('veryDark'))
-##		qth.makeAction(submenu, 'Ugly',
-##		               lambda *x: setTheme('ugly'))
+
+
+	def switchCSS(self):
+		if not hasattr(self, 'DARKERSTYLE'):
+			self.DARKERSTYLE = True
+		import qshot.configg.colors.dark as dark
+		css = dark.default_stylesheet(not self.DARKERSTYLE)
+		self.DARKERSTYLE = not self.DARKERSTYLE
+		QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
 
 
 	def add_debug_menu(self):
@@ -480,6 +470,36 @@ class ConfigMenu(QtGui.QMenu):
 	def mainWindow(self):
 		return self.parent()
 
+	def show_junior(self, *x):
+		window = self.mainWindow()
+		lay = window.gui.button_open_projectdir.parent().layout()
+		lay.addWidget(window.gui.toolButton)
+		window.gui.toolButton.setStyleSheet('color:white')
+		window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
+
+		if not getattr(self, 'JUNIOR_HACK', False):
+			window.gui.top_navBar_scrollArea.hide()
+			self.JUNIOR_HACK = True
+		else:
+			window.gui.top_navBar_scrollArea.show()
+			self.JUNIOR_HACK = False
+
+		page = window.currentPage()
+		try:
+			det = page.detailsTab()
+			det2 = page.tab_details
+			det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
+			det2.gui.widget_2.setContentsMargins(0,0,0,0)
+			det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
+			det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
+		except:
+			pass
+		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
+##		except:
+##			pass
+
+
+
 
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent):
@@ -487,33 +507,26 @@ class DebugMenu(QtGui.QMenu):
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
+		self.DARKERSTYLE = True
 
 		parent.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
-		qth.makeAction(submenu, 'Click Grid Test (100)',
-		               lambda: runClickTest(parent.parent(), 100))
+		qth.makeAction(submenu, 'Switch CSS',
+		               lambda: parent.switchCSS())
+
 		qth.makeAction(submenu, 'Click Grid Test (1000)',
 		               lambda: runClickTest(parent.parent(), 1000))
-		qth.makeAction(submenu, 'Click Grid Test (10000)',
-		               lambda: runClickTest(parent.parent(), 10000))
-		qth.makeAction(submenu, 'Click Grid Test (1000000)',
-		               lambda: runClickTest(parent.parent(), 1000000))
-
-##		qth.makeAction(submenu, 'Double Click Grid Test (100)',
-##		               lambda: runClickTest(parent.parent(), 100, True))
-##		qth.makeAction(submenu, 'Click Grid Test (1000)',
-##		               lambda: runClickTest(parent.parent(), 1000, True))
 
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
-		
+
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
-		
+
 ##		qth.makeAction(submenu, 'ObjBrowser',
 ##		               self.objBrowser,
 ##		               qshot.shitdir + '/external/cmdprompt.png')
@@ -582,41 +595,33 @@ class DebugMenu(QtGui.QMenu):
 		raise OverflowError('Oh my GODD!')
 
 	def addToolTips(self):
+		def widgetShortName(w):
+			return str(w)[1:].split(' ')[0]\
+			       .replace('PyQt4.QtGui.','')\
+			       .replace('PySide.QtGui.','')\
+			       .replace('qshot.','')
 		widgets = self.parent().parent().findChildren(QtGui.QWidget)
 		for w in widgets:
-			widgetName = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
+			widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
 			objectName = w.objectName()
-			if objectName:
-				w.setToolTip('%s\n%s' % (objectName, widgetName))
-			else:
-				w.setToolTip(widgetName)
+
+			daddies = []
+			daddy = w
+			i = 0
+			while i < 20 and daddy is not None:
+				daddy = daddy.parent()
+				if daddy is not None:
+					daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
+					i += 1
+
+			tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
+			tooltip += '<br>'.join(daddies)
+			w.setToolTip(tooltip)
 
 
 	def showTimingInfo(self):
-		import pprint
-		from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
-
-		text = []
-		for k in sorted(TIMING):
-			if k=='path':
-				continue
-			if isinstance(TIMING[k], float):
-				tm = str(round(TIMING[k], 4)).rjust(8)
-			else:
-				tm = str(TIMING[k]).rjust(8)
-			text.append('%s - %s' % (tm, k))
-
-		text.append('\n')
-
-		for k in sorted(TIMING_PIXMAPS):
-			tm = str(round(TIMING_PIXMAPS[k], 4)).rjust(5)
-			text.append('%s - %s' % (tm, k))
-		text = '\n'.join(text)
-
-		dialog = Message(self, 'Environment', text)
-		dialog.resize(600, 646)
-		dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
-		dialog.show()	
+		import qshot.loggers as loggers
+		loggers.showTimingInfo(self)
 
 
 	def showPaletteEditor(self, *x):
@@ -1026,7 +1031,6 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 		    'width': column_widths.get(code, 50)
 		})
 
-	import qshot.sql.helpers as sqh
 	if column:
 		column = " AND attribute_name='%s' " % column
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
@@ -1034,7 +1038,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	         "WHERE entity_type='%s' AND entity_id=%s %s "
 	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "ORDER BY ID desc") % (entity_type, entity_id, column)
-	data = sqh.execute(query)
+	data = db.execute(query)
 
 	for d in data:
 		for k in ('old_value','new_value'):
@@ -1264,6 +1268,12 @@ class FontSizeMenu(QtGui.QMenu):
 ##	self
 ##def _BookmarkMenu__editBookmarks(self):
 ##	self
+
+##		self.history_menu = HistoryMenu(self._parent)
+##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
+##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
+##		self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
+##		self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
 """
 
 
@@ -1345,7 +1355,7 @@ def runClickTest(window, clicks=100, doubleClick=False):
 	rows_y = [0]
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
-		
+
 	if qshot.QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
 	else:
@@ -1357,12 +1367,12 @@ def runClickTest(window, clicks=100, doubleClick=False):
 			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
 		else:
 			QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
-			
+
 		if y==len(rows_y)-1:
 			y = 0
 		else:
 			y += 1
 		QtGui.QApplication.processEvents()
 		print i, view.selectedIndexes()
-		
-				 
+
+

@@ -9,7 +9,7 @@ from darkscheme import DarkScheme, applyScheme
 import qshot.configg.gui as config_gui
 
 MOVE_WINDOW = False
-DEFAULT_STYLE = 'Plastique'
+DEFAULT_STYLE = config_gui.look['style']
 if QtGui.qt5:
 	DEFAULT_STYLE = 'Fusion'
 
@@ -45,7 +45,7 @@ def _showWidget(widget=None, parent=None):
 ##def mayaWindow():
 ##	if 'maya' not in sys.executable.lower():
 ##		return None
-##		
+##
 ##	# PySide
 ##	import qshot
 ##	import maya.OpenMayaUI as apiUI
@@ -131,10 +131,8 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
-		#else:
 
-		app.setStyle(DEFAULT_STYLE)
-		widget.colorScheme = applyScheme(widget, dark, style='')
+		widget.colorScheme = applyScheme(widget, dark)
 
 		if show:
 			_showWidget(widget, parent)

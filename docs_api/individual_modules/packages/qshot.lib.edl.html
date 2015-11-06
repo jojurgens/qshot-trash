@@ -33,7 +33,7 @@
     <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
         <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
         <link rel="next" title="qshot.lib" href="qshot.lib.html"/>
-        <link rel="prev" title="qshot.api" href="qshot.api.html"/> 
+        <link rel="prev" title="qshot.apps.schedule" href="qshot.apps.schedule.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -91,8 +91,10 @@
 <li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="">qshot.lib.edl</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#edl">EDL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.edl.apply_sequences">apply_sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#id1">EDL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.edl.timecode">timecode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.edl.util">util</a></li>
@@ -178,8 +180,9 @@ shots with timecode data that can be used with qBrain and ShotGun.</p>
 <ul class="simple">
 </ul>
 </div>
-<hr class="docutils" />
-<span class="target" id="module-qshot.lib.edl.apply_sequences"></span><dl class="function">
+<div class="section" id="module-qshot.lib.edl.apply_sequences">
+<span id="apply-sequences"></span><h2>apply_sequences<a class="headerlink" href="#module-qshot.lib.edl.apply_sequences" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
 <dt id="qshot.lib.edl.apply_sequences.apply_sequences">
 <tt class="descclassname">qshot.lib.edl.apply_sequences.</tt><tt class="descname">apply_sequences</tt><big>(</big><em>seqlist</em>, <em>shotlist</em><big>)</big><a class="headerlink" href="#qshot.lib.edl.apply_sequences.apply_sequences" title="Permalink to this definition">¶</a></dt>
 <dd><p>When given a CutList with a list of shots <em>and</em> one containing cuts
@@ -205,6 +208,7 @@ seq2: shot3, shot4
 <p>Raises <tt class="docutils literal"><span class="pre">ValueError</span></tt> if any shot in list overlaps between two different sequences</p>
 </dd></dl>
 
+</div>
 <div class="section" id="id1">
 <h2>EDL<a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h2>
 <span class="target" id="module-qshot.lib.edl.EDL"></span><p>Reads an edl and converts to list of separate edits, with in/out data etc.</p>
@@ -356,7 +360,7 @@ If <tt class="docutils literal"><span class="pre">black</span></tt>, black clips
 
 <dl class="data">
 <dt id="qshot.lib.edl.EDL.GLOBALS">
-<tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">GLOBALS</tt><em class="property"> = &lt;qshot.lib.edl.EDL._globalSettings object at 0x06CF4C10&gt;</em><a class="headerlink" href="#qshot.lib.edl.EDL.GLOBALS" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.lib.edl.EDL.</tt><tt class="descname">GLOBALS</tt><em class="property"> = &lt;qshot.lib.edl.EDL._globalSettings object at 0x089EE290&gt;</em><a class="headerlink" href="#qshot.lib.edl.EDL.GLOBALS" title="Permalink to this definition">¶</a></dt>
 <dd><p>Most systems:
 Non-dropframe: 1:00:00:00 - colon in last position
 Dropframe: 1:00:00;00 - semicolon in last position
@@ -616,7 +620,7 @@ are included in the new EditList.</p>
         <a href="qshot.lib.html" class="btn btn-neutral float-right" title="qshot.lib" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="qshot.api.html" class="btn btn-neutral" title="qshot.api" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="qshot.apps.schedule.html" class="btn btn-neutral" title="qshot.apps.schedule" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   

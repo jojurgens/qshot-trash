@@ -63,11 +63,9 @@ def main(no_chrome=True, dark=True):
 
 
 if __name__=='__main__':
-	if os.path.exists('C:/qvisten_pipeline/qshot/ENABLE_QSHOT_ERROR_REPORTING.txt'):
-		try:
-			rollbar = qshot.attach_rollbar()
-			qshot.gui.main.main()
-		except Exception as err:
-			print err
-			main()
-	main()
+	try:
+		rollbar = qshot.attach_rollbar()
+		qshot.gui.main.main()
+	except Exception as err:
+		print err
+		main()

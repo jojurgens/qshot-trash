@@ -6,21 +6,25 @@ from qshot.api._base import m, sqh, resolve
 import qshot.api.find as api_find
 import qshot.api.query as api_query
 import qshot.config as CONFIG
+from qshot import Path
 
-
-def get_path(version, fullres=False, splitroot=False):
+def get_path(version, fullres=False,
+             splitroot = False,
+             take_proxy ='1k',
+             take_fullres = 'jpg',
+             check_exists = False):
 	# todo: misc overriding project root location though env vars
 	if not version['project']:
-		return ''
+		raise Exception('missing project')
 	project_root = version['project']['path_root']
 	if version['path_root'] and version['projectname']=='solan2' \
        and 'animatic' in version['path_root']:
 		#2014-08-20 solan hack
 		project_root = version['path_root']
 
-	if version['path_root'] and version['projectname']=='solan2' \
+	if version['path_root'] and version['project']['technique']=='Stop Motion' \
        and version.path_base and (version.path_base.startswith('//')
-                               or version.path_base.startswith('\\\\')):
+	                              or version.path_base.startswith('\\\\')):
 		# local_shooting HACK - oh man, how ugly
 		project_root = ''
 
@@ -57,7 +61,19 @@ def get_path(version, fullres=False, splitroot=False):
 	else:
 		result = ''
 
+	if '.dgn' in result	and not fullres and take_proxy=='1k':
+		path = Path(result)
+		name = '_'.join(path.parent.name.split('_')[:-1])
+		hq_path = Path(path.up(2), name+'_feed/hq/', path.name)
+		if check_exists:
+			if hq_path.parent.exists():
+				result = hq_path
+		else:
+			result = hq_path
+
 	if splitroot:
+		if ':' in result:
+			raise Exception('9w3uidfoeidfoddfsoidf0oweiodw320')
 		return project_root, result
 	else:
 		return result

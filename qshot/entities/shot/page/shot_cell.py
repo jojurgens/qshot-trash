@@ -25,7 +25,7 @@ class ShortNameDelegate(delegates.BaseDelegate):
 			'blue': [(112,159,255),    (0,96,255)],
 			'fuchsia': [(201, 137, 255), (172,32,207)]
 			}
-	
+
 		color = data._rowSourceData['_color']
 		if not color:
 			fontColor = QtGui.QColor(220,220,220)
@@ -42,19 +42,19 @@ class ShortNameDelegate(delegates.BaseDelegate):
 	              horizontal_align=None, vertical_align=Qt.AlignTop):
 		rect = option.rect
 		height = rect.height()
-	
+
 		painter.save()
 		try:
 			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
 		except:
 			painter.setPen(fontColor)
-	
+
 		font = QtGui.QFont('Trebuchet')
 		font.setBold(True)
 		font.setLetterSpacing(font.AbsoluteSpacing, 1.2)
 		#font.setPixelSize(16)
 		painter.setFont(font)
-	
+
 		#text += ' ' + data._rowSourceData['_color']
 		painter.drawText(rect.x() + 2 + margin_left,
 			             rect.y() + 2,
@@ -81,81 +81,6 @@ class PriorityColorDelegate(delegates.BaseDelegate):
 		else:
 			backgroundColor = Color2((120,120,120)).qbrush
 
-		return fontColor, backgroundColor
-
-
-class FuckYouRasmusDelegate(delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(22,22,22)
-
-		if data['value'] ==  'c: 1, f: 1':
-			backgroundColor = Color2((100,200,85)).qbrush
-		elif data['value'] ==  'c: 0, f: 0':
-			backgroundColor = Color2((120,220,85)).qbrush
-		elif data['value'] == 'c: 1, f: 0':
-			backgroundColor = Color2((255,91,90)).qbrush
-		elif data['value'] == 'c: 0, f: 1':
-			backgroundColor = Color2((144,144, 255)).qbrush
-		elif data['value'] == 'NEW':
-			backgroundColor = Color2((255,210,0)).qbrush
-		else:
-			return super(FuckYouRasmusDelegate, self).getColors(painter, option, index, data)
-
-		return fontColor, backgroundColor
-
-
-class FuckYouMaipoDelegate(delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		fontColor, backgroundColor = \
-		    super(FuckYouMaipoDelegate, self).getColors(
-		        painter, option, index, data, alternatingRowColors, hover)
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(1,1,1)
-		value = data['value']
-		value = value.lower() if value else ''
-
-		if value ==  'new shot':
-			backgroundColor = Color2((255,189,68)).qbrush
-		elif value == 'anim':#,'comp') or 'comp' in value:
-			backgroundColor = Color2((240,95,95)).qbrush
-		elif 'comp' in value:
-			backgroundColor = Color2((112,195,95)).qbrush
-		elif value == 'ignore':
-			backgroundColor = Color2((120,120,120)).qbrush
-		elif value =='hold':
-			backgroundColor = Color2((211,190,159)).qbrush
-		elif value =='slowdown':
-			backgroundColor = Color2((121,189,168)).qbrush
-		elif value =='speedup':
-			backgroundColor = Color2((122,171,200)).qbrush
-		elif value =='reversed':
-			backgroundColor = Color2((162,176,209)).qbrush
-		elif value =='edit':
-			backgroundColor = Color2((155,121,221)).qbrush
-
-		return fontColor, backgroundColor
-
-
-class FuckYouShortcutDelegate(delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(40,40,40)
-
-		if data['value'] ==  '2':
-			backgroundColor = Color2((154,219,255)).qbrush
-		elif data['value'] ==  '3':
-			backgroundColor = Color2((255,228,154)).qbrush
-		elif data['value'] ==  '4':
-			backgroundColor = Color2((255,203,245)).qbrush
-		else:
-			backgroundColor = Color2((120,120,120)).qbrush
 		return fontColor, backgroundColor
 
 

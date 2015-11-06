@@ -1,7 +1,7 @@
 """Exlusive collections of entities. Each entity can belong to ONE group"""
 import qshot
+import qshot.api.db as db
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 import qshot.api._base as api
 from qshot.sql.helpers import print_query
 import qconfig.naming as qnaming
@@ -31,7 +31,7 @@ def get_name(id):
 	"""Returns the name of a single shotgroup"""
 	querystr =  ("SELECT id, code, name FROM Shotgroup "
 	             "WHERE retired=0 and id=%i") % id
-	group = sqh.execute(querystr, scoped_session=True)
+	group = db.execute(querystr, scoped_session=True)
 	if group:
 		return group[0]['name']
 	else:

@@ -175,21 +175,31 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 def export_quicktime(entity_type,
                      entities,
                      create_new = True,
-                     update_existing = True,
-                     update_same = False,
+                     update_changed = True,
+                     overwrite_unchanged = False,
                      batch = None,
                      qube = True,
                      error_callback = None,
                      playback_settings = _OPTIONS, ):
-	if batch is None:
-		batch = len(entities)>1
+	#print """import qshot.apps.export_shots_to_mov
 	kwargs = locals().copy()
 	kwargs.pop('entities')
+	prnt = dict((k, kwargs[k]) for k in ('entity_type batch qube create_new '
+	                                     'update_changed overwrite_unchanged').split(' '))
+	prnt['entities'] = '<%i entities>' % len(entities)	
+	PRINT('\nexport_quicktime(**%s)' % prnt)
+
+	if batch is None:
+		batch = len(entities)>1
+
 	if not entities:
-		print 'ERROR: No shots specified'
+		if overwrite_unchanged:
+			print 'ERROR: No shots specified'
+		else:
+			print 'Everything up to date'			
 		return {'new': [], 'update': [], 'same': []}
 
-	del(entity_type, create_new, update_existing, update_same, batch, qube,
+	del(entity_type, create_new, update_changed, overwrite_unchanged, batch, qube,
 	    error_callback, playback_settings)
 	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
 
@@ -217,10 +227,10 @@ def export_quicktime(entity_type,
 		movs = []
 		if NEW and kwargs['create_new']:
 			movs.extend(NEW)
-		if UPDATE and kwargs['update_existing']:
+		if UPDATE and kwargs['update_changed']:
 			movs.extend(UPDATE)
-		if SAME and kwargs['update_same']:
-			movs.extend(UPDATE)
+		if SAME and kwargs['overwrite_unchanged']:
+			movs.extend(SAME)
 		# SUBMIT BATCH
 		do_submit('batch', projectname, project_id, movs)
 	else:
@@ -231,14 +241,14 @@ def export_quicktime(entity_type,
 			for x in NEW:
 				did_what.append('NEW '+x['movie'])
 
-		if UPDATE and kwargs['update_existing']:
+		if UPDATE and kwargs['update_changed']:
 			# QUBE SUBMIT UPDATE
 			do_submit('update', projectname, project_id, UPDATE,
 				      kwargs['batch'], kwargs['qube'])
 			for x in UPDATE:
 				did_what.append('UPDATE '+x['movie'])
 
-		if SAME and kwargs['update_same']:
+		if SAME and kwargs['overwrite_unchanged']:
 			# QUBE SUBMIT OVERWRITE
 			do_submit('overwrite', projectname, project_id, SAME,
 				      kwargs['batch'], kwargs['qube'])
@@ -250,9 +260,12 @@ def export_quicktime(entity_type,
 
 	print('\n'.join(did_what))
 	print('-'*80)
-	print('Created %i new movies' % len(result['new']))
-	print('Updated %i outdated movies' % len(result['update']))
-	print('Resubmitted %i identical movies' % len(result['same']))
+	if kwargs['create_new']:
+		print('Created %i new movies' % len(result['new']))
+	if kwargs['update_changed']:
+		print('Updated %i outdated movies' % len(result['update']))
+	if kwargs['overwrite_unchanged']:
+		print('Resubmitted %i identical movies' % len(result['same']))
 	FLUSH()
 	return result
 
@@ -374,20 +387,33 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 ##	activity.commit()
 
 
-def export_shot(project, steps, seqs=None, shots=None,
-                create_new=True, update_existing=True, update_same=True,
-                qube=QUBE):
+def main(project, steps, seqs=None, shots=None,
+         create_new=True, update_changed=True, overwrite_unchanged=True,
+         qube=QUBE):
+	    
 	if isinstance(shots, basestring):
 		shots = [shots]
 
+	PRINT('-'*200)
+	PRINT("""import qshot.apps.export_shots_to_mov.export_shots_to_mov2 as ex
+ex.main(project = '{project}', 
+        steps = {steps},
+        seqs = {seqs},
+        shots = {shots},
+        create_new = {create_new},
+        update_changed = {update_changed},
+        overwrite_unchanged = {overwrite_unchanged},
+        qube = {qube})\n""".format(**locals()))
+
 	shotrecords = get_shots(project, steps, seqs, shots)
+
 	return export_quicktime('Shot', shotrecords,
-	                        create_new, update_existing, update_same,
+	                        create_new, update_changed, overwrite_unchanged,
 	                        batch=None, qube = qube)
 
 
 
-
+# odd  layout  x  x  True  True  False
 if __name__=='__main__':
 	FLUSH()
 	if 0:
@@ -396,9 +422,13 @@ if __name__=='__main__':
 		STEPS = ['layout']
 		SEQNAMES = []
 		SHOTNAMES = []
-		result = export_shot(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
+		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
 	else:
-		project, steps, seqs, shots = sys.argv[1:]
+		# when am i going to learn argparse?
+		project, steps, seqs, shots, create, update, overwrite = sys.argv[1:]
+		create = create in ('1','True')
+		update = update in ('1','True')
+		overwrite = overwrite in ('1','True')
 		steps = [x.strip() for x in steps.split(',')]
 		if seqs=='x':
 			seqs = []
@@ -409,4 +439,4 @@ if __name__=='__main__':
 		else:
 			shots = [x.strip() for x in shots.split(',')]
 
-		result = export_shot(project, steps, seqs, shots)
+		result = main(project, steps, seqs, shots, create, update, overwrite)

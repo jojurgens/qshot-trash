@@ -26,6 +26,38 @@ import qshot.ui.icons_gui.gui_qrc
 
 class SaveError(BaseException):
 	pass
+##import qshot.qt
+##class OddStatefulSplitter(QtGui.StatefulSplitter):
+##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
+##	_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
+
+def resizeButtFucker(self):
+	w,h = self.width(), self.height()-10
+
+
+##	w,h = self.rect().width(), self.rect().height()-10
+##	w,h = self.viewport().width(), self.viewport().height()
+##	w,h = self.viewport().width(), self.viewport().height()
+
+	#vis = self.visibleRegion().boundingRect()
+	#w,h = vis.width(), vis.height()
+	h2 = int(w / 1.777777)
+	if h2 > h:
+		w2 = int(h * 1.777777)
+		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+		self.thumbSucker.resize(w2, h)
+		self.thumbSucker.setMaximumWidth(w2)
+		self.thumbSucker.setMaximumHeight(h)
+		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
+	else:
+		#print 'FUCK YOUR UGLY FACE',  w, h
+		self.thumbSucker.resize(w, h2)
+	self.resized.emit()
+
+def _delayedResizeEvent(self):
+	if self.webView.isVisible():
+		#if QtGui.QApplication.mouseButtons() != Qt.LeftButton:
+		self.webView.set_webview(None, True)
 
 
 def _after_grid_selection_changed(self, view, rows):
@@ -300,7 +332,6 @@ def save(self, widget, colname, value):
 		_entity = self.current_entity['ID']
 		vaffel = dict((k,v) for k,v in self.__dict__.items()
 					  if isinstance(v, (basestring, int, long, float, bool)))
-		del(k,v)
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
@@ -332,7 +363,7 @@ def _refresh_tags_after_save(self, value):
 		combo.blockSignals(False)
 
 		# reset completer
-		self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+		self.form._setup_completers(refresh=True, which=['tags'])
 
 
 

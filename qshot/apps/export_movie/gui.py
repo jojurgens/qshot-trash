@@ -96,7 +96,8 @@ for c in COLUMNS:
 	c.update({
 	    'nicename': ' '.join(x.capitalize() for x in c['name'].split('_')),
 	    'editable': c.get('editable', False),
-	    'html':True, 'wordwrap': True})
+	    'html':True, 
+	    'wordwrap': True})
 del(c)
 
 
@@ -745,7 +746,7 @@ class ExportMovieWindow(MainWindow):
 			else:
 				selected_rows = [x.sourcedata['image_sequence']\
 						          for x in self.view().getSelected()\
-						          if not x.item.isGroupingRow]
+						          if not x.treeItemx.isGroupingRow]
 				shotdata = []
 				for s in self.shots:
 					if not isinstance(s, dict):

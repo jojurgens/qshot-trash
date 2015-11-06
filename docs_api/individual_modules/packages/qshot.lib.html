@@ -91,19 +91,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="">qshot.lib</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.dicts">dicts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.prettytable">prettytable</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.qrender_util">qrender_util</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.refresh">refresh</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How It works</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#caveats">Caveats</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#questions">Questions</a></li>
-</ul>
-</li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.lib.windows_console">windows_console</a></li>
@@ -172,8 +167,9 @@
 <ul class="simple">
 </ul>
 </div>
-<hr class="docutils" />
-<span class="target" id="module-qshot.lib.dicts"></span><p>Custom dict class where everything is always returned alphabetized case insensitively by key.</p>
+<div class="section" id="module-qshot.lib.dicts">
+<span id="dicts"></span><h2>dicts<a class="headerlink" href="#module-qshot.lib.dicts" title="Permalink to this headline">¶</a></h2>
+<p>Custom dict class where everything is always returned alphabetized case insensitively by key.</p>
 <p>This is about three times slower than calling standard dicts, so avoid for
 <em>really</em> intensive stuff. When creating 100 000 instances, we get the following results:</p>
 <ul class="simple">
@@ -213,6 +209,54 @@
 </pre></div>
 </div>
 <dl class="class">
+<dt id="qshot.lib.dicts.BasicDict">
+<em class="property">class </em><tt class="descclassname">qshot.lib.dicts.</tt><tt class="descname">BasicDict</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<p>A class that emulates most - but not all - of the functionality of a
+standard dict. Keys are sorted (</p>
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.clear">
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.clear" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.get">
+<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=&lt;object object at 0x01D914C0&gt;</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.items">
+<tt class="descname">items</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.items" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.keys">
+<tt class="descname">keys</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.keys" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.pop">
+<tt class="descname">pop</tt><big>(</big><em>key</em>, <em>default=&lt;object object at 0x01D914C0&gt;</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.pop" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.setdefault">
+<tt class="descname">setdefault</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.setdefault" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.update">
+<tt class="descname">update</tt><big>(</big><em>other</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.update" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.dicts.BasicDict.values">
+<tt class="descname">values</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.dicts.BasicDict.values" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
 <dt id="qshot.lib.dicts.DictMixin">
 <em class="property">class </em><tt class="descclassname">qshot.lib.dicts.</tt><tt class="descname">DictMixin</tt><a class="headerlink" href="#qshot.lib.dicts.DictMixin" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.lib.dicts.DictMixin_python_orig" title="qshot.lib.dicts.DictMixin_python_orig"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin_python_orig</span></tt></a></p>
@@ -230,11 +274,6 @@
 <dl class="method">
 <dt id="qshot.lib.dicts.DictMixin.get">
 <tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=-6666666</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.DictMixin.get" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.dicts.DictMixin.has_key">
-<tt class="descname">has_key</tt><big>(</big><em>key</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.DictMixin.has_key" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -387,7 +426,7 @@ this order. This works similarly to the array type in PHP.</p>
 <p>Custom dict class where everything is always returned alphabetized by key.</p>
 <dl class="method">
 <dt id="qshot.lib.dicts.sdict.keys">
-<tt class="descname">keys</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.dicts.sdict.keys" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">keys</tt><big>(</big><em>lowercase=True</em><big>)</big><a class="headerlink" href="#qshot.lib.dicts.sdict.keys" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns case insensitive sorted list of keys.</p>
 </dd></dl>
 
@@ -398,6 +437,7 @@ this order. This works similarly to the array type in PHP.</p>
 
 </dd></dl>
 
+</div>
 <div class="section" id="module-qshot.lib.error_handling">
 <span id="error-handling"></span><h2>error_handling<a class="headerlink" href="#module-qshot.lib.error_handling" title="Permalink to this headline">¶</a></h2>
 <p>Based on <tt class="docutils literal"><span class="pre">print_exc_plus()</span></tt></p>
@@ -667,7 +707,7 @@ relative to the current one. Default is current week.</p>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.extract_sys_argv">
-<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">extract_sys_argv</tt><big>(</big><em>lst</em>, <em>dct=None</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">extract_sys_argv</tt><big>(</big><em>args=None</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
 <dd><p>Ugly hack to extract keyword arguments from commandline call.</p>
 <div class="highlight-python"><div class="highlight"><pre>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
 {&#39;arg1&#39;: &#39;val1&#39;, &#39;arg2&#39;: &#39;val2&#39;}
@@ -932,373 +972,6 @@ pil.</p>
 <dd></dd></dl>
 
 </div>
-<div class="section" id="module-qshot.lib.prettytable">
-<span id="prettytable"></span><h2>prettytable<a class="headerlink" href="#module-qshot.lib.prettytable" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qshot.lib.prettytable.PrettyTable">
-<em class="property">class </em><tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">PrettyTable</tt><big>(</big><em>field_names=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.add_column">
-<tt class="descname">add_column</tt><big>(</big><em>fieldname</em>, <em>column</em>, <em>align='c'</em>, <em>valign='t'</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.add_column" title="Permalink to this definition">¶</a></dt>
-<dd><p>Add a column to the table.</p>
-<p>Arguments:</p>
-<p>fieldname - name of the field to contain the new column of data
-column - column of data, should be a list with as many elements as the
-table has rows
-align - desired alignment for this column - &#8220;l&#8221; for left, &#8220;c&#8221; for centre and &#8220;r&#8221; for right
-valign - desired vertical alignment for new columns - &#8220;t&#8221; for top, &#8220;m&#8221; for middle and &#8220;b&#8221; for bottom</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.add_row">
-<tt class="descname">add_row</tt><big>(</big><em>row</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.add_row" title="Permalink to this definition">¶</a></dt>
-<dd><p>Add a row to the table</p>
-<p>Arguments:</p>
-<p>row - row of data, should be a list with as many elements as the table
-has fields</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.align">
-<tt class="descname">align</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.align" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.attributes">
-<tt class="descname">attributes</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.attributes" title="Permalink to this definition">¶</a></dt>
-<dd><p>A dictionary of HTML attribute name/value pairs to be included in the &lt;table&gt; tag when printing HTML</p>
-<p>Arguments:</p>
-<p>attributes - dictionary of attributes</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.border">
-<tt class="descname">border</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.border" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls printing of border around table</p>
-<p>Arguments:</p>
-<p>border - print a border around the table (True or False)</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.clear" title="Permalink to this definition">¶</a></dt>
-<dd><p>Delete all rows and field names from the table, maintaining nothing but styling options</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.clear_rows">
-<tt class="descname">clear_rows</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.clear_rows" title="Permalink to this definition">¶</a></dt>
-<dd><p>Delete all rows from the table but keep the current field names</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.copy">
-<tt class="descname">copy</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.copy" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.del_row">
-<tt class="descname">del_row</tt><big>(</big><em>row_index</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.del_row" title="Permalink to this definition">¶</a></dt>
-<dd><p>Delete a row to the table</p>
-<p>Arguments:</p>
-<p>row_index - The index of the row you want to delete.  Indexing starts at 0.</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.end">
-<tt class="descname">end</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.end" title="Permalink to this definition">¶</a></dt>
-<dd><p>End index of the range of rows to print</p>
-<p>Arguments:</p>
-<p>end - index of last data row to include in output PLUS ONE (list slice style)</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.field_names">
-<tt class="descname">field_names</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.field_names" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.fields">
-<tt class="descname">fields</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.fields" title="Permalink to this definition">¶</a></dt>
-<dd><p>List or tuple of field names to include in displays</p>
-<p>Arguments:</p>
-<p>fields - list or tuple of field names to include in displays</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.float_format">
-<tt class="descname">float_format</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.float_format" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls formatting of floating point data
-Arguments:</p>
-<p>float_format - floating point format string</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.format">
-<tt class="descname">format</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.format" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls whether or not HTML tables are formatted to match styling options</p>
-<p>Arguments:</p>
-<p>format - True or False</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.get_html_string">
-<tt class="descname">get_html_string</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.get_html_string" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return string representation of HTML formatted version of table in current state.</p>
-<p>Arguments:</p>
-<p>start - index of first data row to include in output
-end - index of last data row to include in output PLUS ONE (list slice style)
-fields - names of fields (columns) to include
-header - print a header showing field names (True or False)
-border - print a border around the table (True or False)
-hrules - controls printing of horizontal rules after rows.  Allowed values: ALL, FRAME, HEADER, NONE
-vrules - controls printing of vertical rules between columns.  Allowed values: FRAME, ALL, NONE
-int_format - controls formatting of integer data
-float_format - controls formatting of floating point data
-padding_width - number of spaces on either side of column data (only used if left and right paddings are None)
-left_padding_width - number of spaces on left hand side of column data
-right_padding_width - number of spaces on right hand side of column data
-sortby - name of field to sort rows by
-sort_key - sorting key function, applied to data points before sorting
-attributes - dictionary of name/value pairs to include as HTML attributes in the &lt;table&gt; tag
-xhtml - print &lt;br/&gt; tags if True, &lt;br&gt; tags if false</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.get_string">
-<tt class="descname">get_string</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.get_string" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return string representation of table in current state.</p>
-<p>Arguments:</p>
-<p>start - index of first data row to include in output
-end - index of last data row to include in output PLUS ONE (list slice style)
-fields - names of fields (columns) to include
-header - print a header showing field names (True or False)
-border - print a border around the table (True or False)
-hrules - controls printing of horizontal rules after rows.  Allowed values: ALL, FRAME, HEADER, NONE
-vrules - controls printing of vertical rules between columns.  Allowed values: FRAME, ALL, NONE
-int_format - controls formatting of integer data
-float_format - controls formatting of floating point data
-padding_width - number of spaces on either side of column data (only used if left and right paddings are None)
-left_padding_width - number of spaces on left hand side of column data
-right_padding_width - number of spaces on right hand side of column data
-vertical_char - single character string used to draw vertical lines
-horizontal_char - single character string used to draw horizontal lines
-junction_char - single character string used to draw line junctions
-sortby - name of field to sort rows by
-sort_key - sorting key function, applied to data points before sorting
-reversesort - True or False to sort in descending or ascending order
-print empty - if True, stringify just the header for an empty table, if False return an empty string</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.header">
-<tt class="descname">header</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.header" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls printing of table header with field names</p>
-<p>Arguments:</p>
-<p>header - print a header showing field names (True or False)</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.header_style">
-<tt class="descname">header_style</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.header_style" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls stylisation applied to field names in header</p>
-<p>Arguments:</p>
-<p>header_style - stylisation to apply to field names in header (&#8220;cap&#8221;, &#8220;title&#8221;, &#8220;upper&#8221;, &#8220;lower&#8221; or None)</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.horizontal_char">
-<tt class="descname">horizontal_char</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.horizontal_char" title="Permalink to this definition">¶</a></dt>
-<dd><p>The charcter used when printing table borders to draw horizontal lines</p>
-<p>Arguments:</p>
-<p>horizontal_char - single character string used to draw horizontal lines</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.hrules">
-<tt class="descname">hrules</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.hrules" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls printing of horizontal rules after rows</p>
-<p>Arguments:</p>
-<p>hrules - horizontal rules style.  Allowed values: FRAME, ALL, HEADER, NONE</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.int_format">
-<tt class="descname">int_format</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.int_format" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls formatting of integer data
-Arguments:</p>
-<p>int_format - integer format string</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.junction_char">
-<tt class="descname">junction_char</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.junction_char" title="Permalink to this definition">¶</a></dt>
-<dd><p>The charcter used when printing table borders to draw line junctions</p>
-<p>Arguments:</p>
-<p>junction_char - single character string used to draw line junctions</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.left_padding_width">
-<tt class="descname">left_padding_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.left_padding_width" title="Permalink to this definition">¶</a></dt>
-<dd><p>The number of empty spaces between a column&#8217;s left edge and its content</p>
-<p>Arguments:</p>
-<p>left_padding - number of spaces, must be a positive integer</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.max_width">
-<tt class="descname">max_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.max_width" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.padding_width">
-<tt class="descname">padding_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.padding_width" title="Permalink to this definition">¶</a></dt>
-<dd><p>The number of empty spaces between a column&#8217;s edge and its content</p>
-<p>Arguments:</p>
-<p>padding_width - number of spaces, must be a positive integer</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.print_empty">
-<tt class="descname">print_empty</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.print_empty" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls whether or not empty tables produce a header and frame or just an empty string</p>
-<p>Arguments:</p>
-<p>print_empty - True or False</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.reversesort">
-<tt class="descname">reversesort</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.reversesort" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls direction of sorting (ascending vs descending)</p>
-<p>Arguments:</p>
-<p>reveresort - set to True to sort by descending order, or False to sort by ascending order</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.right_padding_width">
-<tt class="descname">right_padding_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.right_padding_width" title="Permalink to this definition">¶</a></dt>
-<dd><p>The number of empty spaces between a column&#8217;s right edge and its content</p>
-<p>Arguments:</p>
-<p>right_padding - number of spaces, must be a positive integer</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.PrettyTable.set_style">
-<tt class="descname">set_style</tt><big>(</big><em>style</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.set_style" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.sort_key">
-<tt class="descname">sort_key</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.sort_key" title="Permalink to this definition">¶</a></dt>
-<dd><p>Sorting key function, applied to data points before sorting</p>
-<p>Arguments:</p>
-<p>sort_key - a function which takes one argument and returns something to be sorted</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.sortby">
-<tt class="descname">sortby</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.sortby" title="Permalink to this definition">¶</a></dt>
-<dd><p>Name of field by which to sort rows</p>
-<p>Arguments:</p>
-<p>sortby - field name to sort by</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.start">
-<tt class="descname">start</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.start" title="Permalink to this definition">¶</a></dt>
-<dd><p>Start index of the range of rows to print</p>
-<p>Arguments:</p>
-<p>start - index of first data row to include in output</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.valign">
-<tt class="descname">valign</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.valign" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.vertical_char">
-<tt class="descname">vertical_char</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.vertical_char" title="Permalink to this definition">¶</a></dt>
-<dd><p>The charcter used when printing table borders to draw vertical lines</p>
-<p>Arguments:</p>
-<p>vertical_char - single character string used to draw vertical lines</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.lib.prettytable.PrettyTable.vrules">
-<tt class="descname">vrules</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.vrules" title="Permalink to this definition">¶</a></dt>
-<dd><p>Controls printing of vertical rules between columns</p>
-<p>Arguments:</p>
-<p>vrules - vertical rules style.  Allowed values: FRAME, ALL, NONE</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.lib.prettytable.TableHandler">
-<em class="property">class </em><tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">TableHandler</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">HTMLParser.HTMLParser</span></tt></p>
-<dl class="method">
-<dt id="qshot.lib.prettytable.TableHandler.generate_table">
-<tt class="descname">generate_table</tt><big>(</big><em>rows</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.generate_table" title="Permalink to this definition">¶</a></dt>
-<dd><p>Generates from a list of rows a PrettyTable object.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.TableHandler.handle_data">
-<tt class="descname">handle_data</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.handle_data" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.TableHandler.handle_endtag">
-<tt class="descname">handle_endtag</tt><big>(</big><em>tag</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.handle_endtag" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.TableHandler.handle_starttag">
-<tt class="descname">handle_starttag</tt><big>(</big><em>tag</em>, <em>attrs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.handle_starttag" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.lib.prettytable.TableHandler.make_fields_unique">
-<tt class="descname">make_fields_unique</tt><big>(</big><em>fields</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.make_fields_unique" title="Permalink to this definition">¶</a></dt>
-<dd><p>iterates over the row and make each field unique</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.prettytable.from_csv">
-<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_csv</tt><big>(</big><em>fp</em>, <em>field_names=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_csv" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.prettytable.from_db_cursor">
-<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_db_cursor</tt><big>(</big><em>cursor</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_db_cursor" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.prettytable.from_html">
-<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_html</tt><big>(</big><em>html_code</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_html" title="Permalink to this definition">¶</a></dt>
-<dd><p>Generates a list of PrettyTables from a string of HTML code. Each &lt;table&gt; in
-the HTML becomes one PrettyTable object.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.prettytable.from_html_one">
-<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_html_one</tt><big>(</big><em>html_code</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_html_one" title="Permalink to this definition">¶</a></dt>
-<dd><p>Generates a PrettyTables from a string of HTML code which contains only a
-single &lt;table&gt;</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.prettytable.main">
-<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">main</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.main" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
 <div class="section" id="module-qshot.lib.qrender_util">
 <span id="qrender-util"></span><h2>qrender_util<a class="headerlink" href="#module-qshot.lib.qrender_util" title="Permalink to this headline">¶</a></h2>
 <p>Various utility functions for submitting renders. Note that more such
@@ -1370,234 +1043,6 @@ digit when given a range string.:</p>
 </div>
 </dd></dl>
 
-</div>
-<div class="section" id="module-qshot.lib.refresh">
-<span id="refresh"></span><h2>refresh<a class="headerlink" href="#module-qshot.lib.refresh" title="Permalink to this headline">¶</a></h2>
-<p>Live updating of objects in system from module reloads.</p>
-<p>The main function exposed by this module is:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">refresh</span><span class="p">(</span><span class="n">logger</span><span class="o">=</span><span class="bp">None</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Check for edited python files for modules that are live in the
-system.  If one or more are found, reload the module in such
-a way that its new class and function definitions are used
-by all pre-existing objects in the system.  This differs from
-a simple reload(module) which makes no attempt to provide the
-freshly loaded implementations of classes to objects created
-with a previous (outdated) version of the class.</p>
-<p>This feature allows you to make edits to a module
-while a program is running and not have to restart the
-program to get the new behavior in the system.  It is
-particularly handy when working on large GUI applications
-where you want to update the core code in the system
-without a lengthy restart.</p>
-<p>Example:</p>
-<div class="highlight-python"><div class="highlight"><pre># foo.py
-class Foo:
-    def method(self):
-        print &quot;hello&quot;
-
-$ python
-&gt;&gt;&gt; from foo import Foo
-&gt;&gt;&gt; obj = Foo()
-&gt;&gt;&gt; obj.method()
-hello
-#&lt;edit file&gt;
-# foo.py
-class Foo:
-    def method(self):
-        print &quot;goodbye&quot;
-#&lt;end edit&gt;
-&gt;&gt;&gt; import refresh
-&gt;&gt;&gt; refresh.refresh()
-# obj will now have the behavior of the updated Foo classes.
-&gt;&gt;&gt; obj.method()
-goodbye
-</pre></div>
-</div>
-<div class="section" id="how-it-works">
-<h3>How It works<a class="headerlink" href="#how-it-works" title="Permalink to this headline">¶</a></h3>
-<p>In python, classes and functions are mutable objects.  Importing
-a module instantiates an instance of all the classes and functions
-defined in the module.</p>
-<p>Any objects instantiated from the classes have a obj.__class__
-attribute the points to the class they are based upon.  When
-you call a method on the object in your code like so:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">obj</span><span class="o">.</span><span class="n">method</span><span class="p">()</span>
-</pre></div>
-</div>
-<p>python actually calls the method othe __class__ object like so:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">obj</span><span class="o">.</span><span class="n">__class__</span><span class="o">.</span><span class="n">method</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>with obj passed in as the &#8220;self&#8221; argument.  This indirection allows
-us to dynamically change the implementation of method().</p>
-<p>When you edit a python module and then reload it in a python session,
-any classes within the module are reinstantiated within that module
-and any newly created objects created with a call to module.class()
-will have the behavior and methods of your freshly edited code.  But
-what about objects that are already &#8220;live&#8221; in the system that were
-created with a previous version of module.class?  Their __class__
-attribute is still pointing at the old version of the class, and so
-they will have the old behavior.  The quickest way to fix this is
-to find the old class object in the system and replace its attributes
-and methods with those of the freshly imported class.  This will
-instantly give all old objects in the system the new behavior.</p>
-<p>Functions are updated in a similar way.  All old versions of
-functions have their internals (func_code, etc.) replaced with
-those of the freshly loaded implementation.</p>
-</div>
-<div class="section" id="caveats">
-<h3>Caveats<a class="headerlink" href="#caveats" title="Permalink to this headline">¶</a></h3>
-<p>Their are multiple issues with trying insert a new class definition
-back into classes.  Doing this clobbers and class scope variables that
-were set at runtime.  Also, this implementation cleans out old classes
-completely before inserting new method/attributes.  That means that
-any methods dynamically added to a class are also clobbered.  There
-are ways to potentially get around this, but it isn&#8217;t clear that
-it is worth the effort (at least for Enthought applications) as such
-tricks are not used very often in classes that are often edited.  When
-you do (or anytime you notice suspicious behavior), restart your
-application.</p>
-<p>Enthought people: While refresh() can save you time for working with
-applications, ALWAYS do a fresh restart and check that everything is
-working properly before checking edited code in.</p>
-</div>
-<div class="section" id="questions">
-<h3>Questions<a class="headerlink" href="#questions" title="Permalink to this headline">¶</a></h3>
-<ul>
-<li><p class="first">Check out why traits classes aren&#8217;t cleaned up correctly.</p>
-</li>
-<li><p class="first">Should we get rid of functions/classes that were in old version of module
-but aren&#8217;t in new one?  This could prevent problems with stale functions
-left around that really weren&#8217;t meant to be, but it might also delete
-functions that &#8220;hooked&#8221; into a module...</p>
-<p>fix me: I think we should to prevent refactor errors.</p>
-</li>
-</ul>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">copyright:</th><td class="field-body">2005, Enthought, Inc.</td>
-</tr>
-<tr class="field-even field"><th class="field-name">author:</th><td class="field-body">Eric Jones</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">license:</th><td class="field-body">BSD</td>
-</tr>
-</tbody>
-</table>
-<dl class="class">
-<dt id="qshot.lib.refresh.Refresher">
-<em class="property">class </em><tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">Refresher</tt><big>(</big><em>logger=None</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.Refresher" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
-<p>Implementation of refresh().  See referesher.refresh() function for
-more information.</p>
-<dl class="method">
-<dt id="qshot.lib.refresh.Refresher.refresh">
-<tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.refresh.Refresher.refresh" title="Permalink to this definition">¶</a></dt>
-<dd><p>Find all out-of-date modules and reload functions and classes.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.filter_classes">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">filter_classes</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.filter_classes" title="Permalink to this definition">¶</a></dt>
-<dd><p>Filter items for all class objects (not instances mind you)</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.filter_functions">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">filter_functions</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.filter_functions" title="Permalink to this definition">¶</a></dt>
-<dd><p>Filter items for all function objects (not instances mind you)</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.filter_functions_and_classes">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">filter_functions_and_classes</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.filter_functions_and_classes" title="Permalink to this definition">¶</a></dt>
-<dd><p>Filter items for all class and functions objects.</p>
-<p>Returns two lists: (functions, classes)</p>
-<p>This function is faster than calling filter_functions
-and filter_classes separately because it only traverses
-the entire list once to create a sub-list containing
-both functions and classes.  This (usually much shorter)
-sublist is then traversed again to divide it into functions
-and classes</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.function_and_class_names_in_file">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">function_and_class_names_in_file</tt><big>(</big><em>file_name</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.function_and_class_names_in_file" title="Permalink to this definition">¶</a></dt>
-<dd><p>Find the names of classes contained within a file.</p>
-<p>fix me: This currently only finds top level classes.  Nested
-classes are ignored. ?? Does this really matter much ??</p>
-<p>Example:</p>
-<div class="highlight-python"><div class="highlight"><pre># foo.py
-class Foo:
-    pass
-
-class Bar:
-    pass
-
-&gt;&gt;&gt; import enthought.util.refresh
-&gt;&gt;&gt; refresh.function_and_class_names_in_file(&#39;foo.py&#39;)
-[], [&#39;Foo&#39;, &#39;Bar&#39;]
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.function_and_class_names_in_module">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">function_and_class_names_in_module</tt><big>(</big><em>mod</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.function_and_class_names_in_module" title="Permalink to this definition">¶</a></dt>
-<dd><p>Parse .py file associated with module for class names (full path).</p>
-<p>The returned list contains class names without their module name
-prefix.  For example if the foo module contains a Bar class, this
-method would return [&#8216;Bar&#8217;]</p>
-<p>Nested classes are not currently supported.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.new_functions_and_classes_for_module">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">new_functions_and_classes_for_module</tt><big>(</big><em>mod</em>, <em>logger=None</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.new_functions_and_classes_for_module" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return a list of the new class within a module</p>
-<p>Note that this reloads the module in the process.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.out_of_date_modules">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">out_of_date_modules</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.refresh.out_of_date_modules" title="Permalink to this definition">¶</a></dt>
-<dd><p>Find loaded modules that have been modified since they were loaded.</p>
-<p>Searches the modules in sys.modules looks for py files that have
-a newer timestamp than the associated pyc file.  Extension modules
-are ignored.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.refresh">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">refresh</tt><big>(</big><em>logger=None</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.refresh" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reload edited modules &amp; update existing objects to new versions</p>
-<p>Check for edited python files for modules that are live in the
-system.  If one or more are found, reload the module in such a way
-that its new class and function definitions are used by all
-pre-existing objects in the system.  This differs from a simple
-reload(module) which makes no attempt to provide the freshly loaded
-implementations of classes to objects created with a
-previous (outdated) version of the class.</p>
-<p>This feature allows you to make edits to a module while a program is
-running and not have to restart the program to get the new behavior in
-the system.  It is particularly handy when working on large GUI
-applications where you want to update the core code in the system
-without a lengthy restart.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.lib.refresh.source_file_for_module">
-<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">source_file_for_module</tt><big>(</big><em>module</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.source_file_for_module" title="Permalink to this definition">¶</a></dt>
-<dd><p>Find the .py file that cooresponds to the module.</p>
-</dd></dl>
-
-</div>
 </div>
 <div class="section" id="module-qshot.lib.timedate">
 <span id="timedate"></span><h2>timedate<a class="headerlink" href="#module-qshot.lib.timedate" title="Permalink to this headline">¶</a></h2>

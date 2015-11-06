@@ -9,6 +9,7 @@ import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.gui.menus
+import qshot.help as help
 
 
 # task menu, version menu, are almost the same
@@ -24,16 +25,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Jump to ShotList",
 				            self.jump_to_shotlist,
 				            icon = qicons2.arrow.thin_left_12)
+
 			self.makeAction("Load All Shot versions",
 				            self.loadSiblings,
 				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
 		self.makeAction("Move Files",
 	                    lambda *x: self.purgeMove('move'),
-	                    icon = qicons2.actions.move_files)
+	                    icon = qicons2.actions.move_files,
+		                tooltip = help.version_move_files)
 		self.makeAction("Purge Files",
 	                    lambda *x: self.purgeMove('purge'),
-	                    icon = qicons2.actions.kill)
+	                    icon = qicons2.actions.kill,
+		                tooltip = help.version_purge_files)
 		self.addSeparator()
 ##		self.makeAction('Rvio: Exr to jpg',
 ##		                lambda *x: self.rvio_command('exr_to_jpg'),

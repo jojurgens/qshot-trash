@@ -192,7 +192,7 @@ class VersionFilesScanner():
 	#frames = {}
 	#all_files = []
 
-	#sqh.execute("SELECT id,code,path_base,path_Root from Version WHERE step='comp' and projectname='solan2' and retired=0
+	#db.execute("SELECT id,code,path_base,path_Root from Version WHERE step='comp' and projectname='solan2' and retired=0
 	STATEMENT = ("INSERT INTO `qshot3`.`versionfiles` (`path_root`, `path_base`, `code`, "
 	             "`created`, `modified`, `filetype`, `size`, `size_mb`, `last_seen`, `version_id`, `seqname`) "
 	             "VALUES "
@@ -206,15 +206,15 @@ class VersionFilesScanner():
 
 	def run(self, commit=True):
 		self.sequences = db.execute(("SELECT id,code from Sequence WHERE projectname='solan2' "
-			                          " AND retired=0 AND code NOT IN ('q200.0', 'q201.0', 'q202.0', 'q203.0', 'q204.0', 'q205.0', 'q666.6') "
-			                          " ORDER BY code"))
+		                             " AND retired=0 AND code NOT IN ('q200.0', 'q201.0', 'q202.0', 'q203.0', 'q204.0', 'q205.0', 'q666.6') "
+		                             " ORDER BY code"))
 		for seq in self.sequences:
 			self.do_sequence(seq, commit)
 
 
 	def do_sequence(self, sequence, commit=True):
 		versions = db.execute(("SELECT * From Version WHERE projectname='solan2' "
-				                " AND code LIKE '{0}%' and step='comp'").format(sequence['code']))
+		                       " AND code LIKE '{0}%' and step='comp'").format(sequence['code']))
 		for version in versions:
 			if not version['path_root']:
 				continue
@@ -306,20 +306,20 @@ SPEED TEST
 	tt = TIMES[version['code']] = {'version': version['code'], 'files': len(frames)}
 	tm = time.time()
 	for f in frames:
-		sqh.execute(f, precommit=True)
+		db.execute(f, precommit=True)
 	tt['single/commit'] = round(time.time()-tm, 3)
 
 	tm = time.time()
 	for f in frames:
-		sqh.execute(f, precommit=False)
+		db.execute(f, precommit=False)
 	tt['single/none'] = round(time.time()-tm, 3)
 
 	tm = time.time()
-	sqh.execute('; '.join(frames), precommit=True)
+	db.execute('; '.join(frames), precommit=True)
 	tt['batch/commit'] = round(time.time()-tm, 3)
 
 	tm = time.time()
-	sqh.execute('; '.join(frames), precommit=False)
+	db.execute('; '.join(frames), precommit=False)
 	tt['batch/none'] = round(time.time()-tm, 3)
 
 import qshot.lib.prettytable as pt

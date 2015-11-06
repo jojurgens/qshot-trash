@@ -27,6 +27,7 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
+import qshot.api.cache as api_cache
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.entity_grid_load as entity_grid_load
 import qshot.gui.pages._stuff as _stuff
@@ -288,7 +289,6 @@ class EntityPage(object):
 	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
-
 	_PAGES_BY_NAMES = {}
 	def __init__(self, parent,
 	             project = None,
@@ -331,9 +331,6 @@ class EntityPage(object):
 
 		if not app_id:
 			app_id = config_global['app_id']
-
-		if project and not isinstance(project, dict):
-			raise TypeError('project')
 
 		self._app_id = app_id
 		self.project = project
@@ -555,9 +552,22 @@ class EntityPage(object):
 			return self
 		if self.hasMainTabs():
 			return self.tab_details
-			
-			
-			
+	def __setObjectName(self, project, projectname, widget_name): # FROM 2.5
+		if project:
+			self._NAME = '%s-%s' % (projectname, self.page_type)
+		else:
+			self._NAME = 'x-%s' % (self.page_type)
+		#if widget_name:
+		#	print 'widget_name passed',widget_name
+
+		if self._NAME in self._PAGES_BY_NAMES:
+			print 'widget name %s already registered'
+		else:
+			self._PAGES_BY_NAMES[self._NAME] = self
+
+	def objectName(self):
+		return self._NAME
+
 			
 			
 	def __data():pass
@@ -1083,10 +1093,15 @@ class EntityPage(object):
 		else:
 			w,h, fit = 320, 180, '16:9'
 
-		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
-		                                   fit=fit, widget=self, fancy_return=True,
-		                                   target_width=w,target_height=h)
-		self.reloadGrid('_on_received_drop')
+		import qshot._shameful_hacks as shame
+		# qshot.gui.thumbnail.save_thumbnail
+		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
+		                                     self, self.page_type,
+		                                     self.projectname, id,
+		                                     dropped[0],
+		                                     fit=fit, widget=self, fancy_return=True,
+		                                     target_width=w,target_height=h)
+		self.reloadGrid(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists below as well
@@ -1466,6 +1481,13 @@ class EntityPage(object):
 
 
 	def cmd_thumbnail_command(self, what):
+		if what == 'refresh_filmstrip_only':
+			entities = self.get_selected_entities()
+			import qshot.thumbnail.thumbnail_25 as thumbnail_25
+			thumbnail_25.refresh_thumbnails(self.page_type, entities,
+			                                refresh_thumbnail=False, refresh_filmstrip=True)
+			self.reloadGrid('refresh_filmstrip_only')
+
 		if what in ('clear', 'clear_thumbnail'):
 			entities = self.get_selected_entities()
 			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch

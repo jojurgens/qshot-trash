@@ -20,7 +20,8 @@ class _TaskMixin(object):
 	"""Inherited by Entity and EntityList classes that need tasks - such as
 	ShotList/ShotEntity, AssetList/AssetEntity, etc"""
 
-	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
+	# todo: handle when wmpty shotlist, no tasks, etc
+	def fetch_tasks(self, columns='all', print_=False):
 		if print_:
 			print 'FETCH TASKS: '
 		etype = self.entity_type.lower()
@@ -28,27 +29,29 @@ class _TaskMixin(object):
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
-		tasks_by_shot =\
-		    read._fetch_linked_tasks(self.entity_type, entities, inject=False,
-		                             caller = '_TaskMixin.fetch_tasks',
-		                             AND_THEN_SOME_MORE_COLUMNS = AND_THEN_SOME_MORE_COLUMNS,
-		                             _return_locals = True)
+
+		taskresult = read._fetch_linked_tasks(self.entity_type, entities,
+		                                        caller = '_TaskMixin.fetch_tasks',
+		                                         columns = columns,
+		                                         _return_locals = True)
 		TM = time.time()
-		tasks = []
-		for fiskefett in tasks_by_shot.values():
-			tasks.extend(fiskefett)
+##		tasks = []
+##		for fiskefett in tasks_by_shot['data'].values():
+##			tasks.extend(fiskefett)
 
 		tm = time.time()
-		all_tasks = TaskList()._inject_data(tasks)
+		all_tasks = TaskList()._inject_data(taskresult['data'])
 		if print_:
 			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		enttype = self.entity_type.lower()
-		_base.merge_one_to_many(one_list=entities, one_key='tasks',
-		                        many_list=all_tasks, many_key=enttype,
-		                        match_on=enttype+'_id')
+		_base.merge_one_to_many(one_list = entities,
+		                        one_key = 'tasks',
+		                        many_list = all_tasks,
+		                        many_key = enttype,
+		                        match_on = enttype+'_id')
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
@@ -60,6 +63,8 @@ class _TaskMixin(object):
 
 			if 'qshot-dev' in tasks:
 				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
+				x.RESULT_fetch_linked_tasks  = taskresult
+
 		if print_:
 			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
 			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
@@ -184,21 +189,21 @@ class ShotEntity(Entity, _TaskMixin):
 		if step:
 			tasks = self.get_tasks_by_step(step)
 		else:
-			tasks = self.get_tasks_by_status(status)			
+			tasks = self.get_tasks_by_status(status)
 		if len(tasks)>1:
 			raise qshot.FindOneError('Found %i tasks with step %s on %s'\
 			                         % (len(tasks), step, self))
 		if tasks:
 			return tasks[0]
 		return None
-	
+
 	def get_task_by_step(self, step):
 		return self._get_task(step, None)
 
 	def get_task_by_status(self, status):
 		return self._get_task(None, status)
-		
-		
+
+
 
 
 class ShotList(EntityList, _TaskMixin):
@@ -291,21 +296,30 @@ class VersionEntity(Entity):
 
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
-		self.PATH = vmodel.pathXX(self.__dict__)
+		self.path_proxy = self.path() # backw compatibility
+		self.path_fullres = self.path(True) # backw compatibility
 
 
 	def path(self, fullres=False, splitroot=False):
 		import qshot.api.version as api_version
+		#self.PATH = vmodel.pathXX(self.__dict__)
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
-			
+
+##	@property
+##	def path_proxy(self):
+##		return self.path()
+##
+##	@property
+##	def path_fullres(self):
+##		return self.path(fullres=True)
 
 	def edit_info(self, separator=''):
 		from qshot.lib.edl import f2t
 		data = dict(
 		    code     = self.code,
-		    v_in     = self.source_in,        
+		    v_in     = self.source_in,
 		    v_out    = self.source_out,
-		    tc_v_in  = f2t(self.source_in), 
+		    tc_v_in  = f2t(self.source_in),
 		    tc_v_out = f2t(self.source_out),
 		    v_length = self.length
 		)
@@ -342,6 +356,24 @@ class VersionEntity(Entity):
 		if separator:
 			text += '\n'+separator*50
 		return text
+
+	@classmethod
+	def find(cls, *args):
+		if len(args) not in (1,2):
+			raise qshot.ArgumentError('id or code, projectname')
+		if len(args) == 1 and isinstance(args[0], basestring):
+			raise qshot.ArgumentError('id or code, projectname')
+		return _api_find.find_one(cls.entity_type, *args)
+
+##	def play(self):
+##		import qshot.programs.rv.rv as qrv
+##		rv = qrv.play_entity(self)
+##		rv.play()
+
+
+if __name__=='__main__':
+	version = VersionEntity.find(39384)
+	version.path()
 
 
 class VersionList(EntityList):

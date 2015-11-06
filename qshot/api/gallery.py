@@ -15,8 +15,8 @@ if __name__=='__main__':
 import time
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
-import qshot.api.thumbnail as api_thumbnail
 from qshot._shameful_hacks import is_local
+import qshot._shameful_hacks as shame
 from qshot import Path
 
 def _log(level, text, verbosity, start_time=0):
@@ -31,14 +31,15 @@ LATEST_SHITBANG_VERSION = True
 
 def __qshot_3_0(): pass
 
-def find(conditions, show_latest_version=False):
+def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
 	#import qshot.api.query
 	#queryset = qshot.api.query.QuerySet('Assetfile',  conditions)
 
 	tm = time.time()
 	import qshot.api.find as api_find
 
-	find = api_find.fancyfind('Assetfile', conditions=conditions)
+	find = api_find.fancyfind('Assetfile',
+	                          conditions=conditions, query_name=query_name)
 	result = find.execute(True)
 
 	for i, e in enumerate(result):
@@ -204,8 +205,9 @@ def create(entity, dropped,
 			if 1:
 				thumbnail_source = _get_thumbnail_source(f, record, filetype, start_time, verbosity)
 
-				args = dict(entity_type='Assetfile',
-				            entity_id=record.id,
+				args = dict(entity_type = 'Assetfile',
+				            entity_id = record.id,
+				            projectname = projectname,
 				            source = thumbnail_source,
 				            fit = 'square',
 				            caller = caller,
@@ -213,11 +215,11 @@ def create(entity, dropped,
 
 				if errors=='strict':
 					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
-					thumb = api_thumbnail.create(**args)
+					thumb = shame.thumbnail_route_saves_hackbang('gallery_create', **args)
 				else:
 					try:
 						_log(1, '\nthumbnail.create(**(%s))\n'%str(args), verbosity, start_time)
-						thumb = api_thumbnail.create(**args)
+						shame.thumbnail_route_saves_hackbang('gallery_create', **args)
 					except Exception as err:
 						print 'THUMBNAIL ERROR 9895:', err
 						thumb = None
@@ -397,14 +399,16 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			thumbnail_source_copy = \
-			    _do_copy_source_image('Assetfile', record.id, thumbnail_source)
+			    shame.copy_source_image_th25('Assetfile',
+			                                 record.projectname, record.id, thumbnail_source)
 			thumb['thumbnail_source'] = thumbnail_source_copy
 
 		# Copy movies to storage if theyre smaller than 100 mb (Make
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = _do_copy_source_image('Assetfile', record.id, f)
+			source_copy = shame.copy_source_image_th25('Assetfile',
+			                                           record.projectname, record.id, f)
 			record.path = source_copy
 			#if is_local(f):
 			record.path_origin = f#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
@@ -412,7 +416,8 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 	else:
 		# copy file to cache
 		_log(2, '_do_copy_source_image()', verbosity, start_time)
-		source_copy = _do_copy_source_image('Assetfile', record.id, f)
+		source_copy = shame.copy_source_image_th25('Assetfile',
+		                                    record.projectname, record.id, f)
 		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
 		if is_local(f):
 			_log(1, 'Source file is local', verbosity, start_time)
@@ -424,30 +429,6 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		else:
 			record.path_origin = record.path
 			record.path = source_copy
-
-
-def _do_copy_source_image(entity_type, entity_id, source):
-	#LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup
 
 
 

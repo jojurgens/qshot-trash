@@ -1,5 +1,5 @@
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 
 
 from qshot.loggers import register_logger
@@ -18,7 +18,7 @@ def select(table, columns, where, group_by='', order_by='code'):
 	if order_by:
 		query += ' ORDER BY '+order_by
 	print query
-	return sqh.execute(query)
+	return db.execute(query)
 
 
 def set_value(entity_type, ids, key, value):
@@ -80,7 +80,7 @@ def _asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	query = ('SELECT `{col}` AS value, COUNT(`{col}`) AS count FROM Asset '
              'WHERE projectname="{prj}" {predicate} and retired = 0 GROUP BY `{c}`')\
         .format(col=column, prj=projectname, predicate=predicate)
-	shit = sqh.execute(query)
+	shit = db.execute(query)
 	return shit
 
 
@@ -109,7 +109,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			query = ('SELECT tagstr, id FROM Asset '
 					 'WHERE projectname="%s" AND retired = 0 '
 					 'GROUP BY `tagstr`') % projectname
-		tagstrs = sqh.execute(query)
+		tagstrs = db.execute(query, query_name = 'requests._asset_sidebar__get_stuff')
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:
@@ -141,5 +141,5 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
 				 'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = sqh.execute(query)
+	shit = db.execute(query, query_name = '_asset_sidebar__get_stuff')
 	return shit

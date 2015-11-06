@@ -3,7 +3,7 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 import qshot.api._base as base
 Note = m.Note
 
@@ -50,7 +50,7 @@ def create(
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise Exception('Cannot check uniqueness of asset name when no project '
 			                'specified, or project hasn\'t been comitted yet')
-		assets_w_same_code = sqh.execute(
+		assets_w_same_code = db.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise base.UniqueNameError("An Asset named '%s' already exists on project '%s'"
@@ -109,15 +109,16 @@ class AssetCache(object):
 		"""Get code, type and id of all assets belonging to given project. Project
 		may be passed as name or id"""
 		if isinstance(projectname, (int,long)):
-			projectname = sqh.execute("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
+			projectname = db.execute("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
 
 		if not self._project_assets:
 			self._project_assets = {}
 
 		if not self._project_assets or projectname not in self._project_assets:
 			self._project_assets[projectname] = \
-			    sqh.execute(("SELECT code, type, id FROM asset "
-			                 "WHERE projectname = '%s' AND retired=0") % projectname)
+			    db.execute(("SELECT code, type, id FROM asset"
+			                 " WHERE projectname = '%s' AND retired=0") % projectname,
+			               query_name = 'AssetCache.get_assets_in_project')
 		return self._project_assets[projectname]
 
 	def get_projects_with_subtypes(self, refresh=False): # unittest 237239
@@ -129,9 +130,11 @@ class AssetCache(object):
 		"""
 		if not self._projects_with_subtypes or refresh:
 			tm = time.time()
-			result = sqh.execute(
-			    ('SELECT projectname FROM Asset WHERE subtype IS NOT NULL   AND subtype!="" '
-			     'GROUP BY projectname'''))
+			result = db.execute(('SELECT projectname FROM Asset'
+			                     ' WHERE subtype IS NOT NULL AND subtype!=""'
+			                     ' GROUP BY projectname'),
+			                    query_name = 'AssetCache.get_projects_with_subtypes')
+
 			self._projects_with_subtypes = [x['projectname'] for x in result]
 			print 'AssetCache - get_projects_with_subtypes', round(time.time()-tm, 3)
 		return self._projects_with_subtypes
@@ -145,10 +148,12 @@ class AssetCache(object):
 
 		if not self._projects_with_descriptions or refresh:
 			tm = time.time()
-			result = sqh.execute(
-			    ('SELECT projectname FROM Asset'
-			     ' WHERE description IS NOT NULL AND description != "" AND projectname!="knutsen"'
-			     ' GROUP BY projectname'''))
+			result = db.execute(('SELECT projectname FROM Asset'
+			                     ' WHERE description IS NOT NULL'
+			                     ' AND description != "" AND projectname!="knutsen"'
+			                     ' GROUP BY projectname'''),
+			                    query_name = 'AssetCache.get_projects_with_descriptions')
+
 			self._projects_with_descriptions = [x['projectname'] for x in result]
 			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
@@ -158,11 +163,12 @@ class AssetCache(object):
 		"""Returns list of all asset subtypes on all projects."""
 		if not self._subtypes or refresh:
 			tm = time.time()
-			result = sqh.execute('''SELECT subtype FROM Asset
-			        WHERE subtype NOT IN ('', 'Background Characters', 'LAUSUNGER',
-			           'Object Characters', 'Old School Characters', 'Character', 'Stationary')
-			           AND subtype IS NOT NULL
-			        GROUP BY subtype ORDER BY subtype''')
+			result = db.execute('''SELECT subtype FROM Asset
+			                       WHERE subtype NOT IN ('', 'Background Characters', 'LAUSUNGER',
+			                                             'Object Characters', 'Old School Characters', 'Character', 'Stationary')
+			                       AND subtype IS NOT NULL
+			                       GROUP BY subtype ORDER BY subtype''',
+			                     query_name = 'AssetCache.get_subtypes')
 			self.subtypes = [x['subtype'] for x in result]
 			print 'AssetCache - get_subtypes', round(time.time()-tm, 3)
 		return self.subtypes
@@ -173,9 +179,10 @@ class AssetCache(object):
 		on all projects."""
 		if not self._techniques or refresh:
 			tm = time.time()
-			result = sqh.execute(('SELECT technique FROM asset '
+			result = db.execute(('SELECT technique FROM asset '
 			                      'WHERE technique IS NOT NULL AND technique!="" '
-			                      'GROUP BY technique ORDER BY technique'))
+			                      'GROUP BY technique ORDER BY technique'),
+			                     query_name = 'AssetCache.get_techniques')
 			self._techniques = [x['technique'] for x in result]
 			print 'AssetCache - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
