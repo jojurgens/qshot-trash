@@ -10,7 +10,7 @@ del(imp, startup)
 from qshot import Path
 import qshot.api.db as db
 
-if __main__:
+if __name__=='__main__':
 	check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='odd'  AND LINK_TYPE='Shot' GROUP BY CODE")
 	dupes = []
 	for c in check_dupes:
@@ -35,14 +35,17 @@ NAME = 'Aktivitet Navn'
 USER = 'Ansatt'
 DATE = 'Dato'
 HOURS = 'Timer'
-STEPS = ['anim','light','comp']
+DEFAULT_STEPS = ['anim','light','comp']
 #-------------------------------------------------------------------------------
 
 SEQUENCE = ''#'q016.5'
 
-def read_csv(path):
-	"""Read a Tripletex csv dump and exctract task, user and hours from it.
-	The data we want looks like this: ::
+def read_tripletex_csv(path, steps=None):
+	"""
+	Read a csv exported from the Tripletex time loging system, and exctract
+	task, user and hours from it.
+
+	The original data looks like this: ::
 
 
 		{'Aktivitet Navn': 'anim_q001.0',
@@ -79,17 +82,23 @@ def read_csv(path):
 		'total_hours': 25.0}}} # total hours for this seq/step
 
 	"""
-	f = open(path, 'rt')
+	if steps is None:
+		steps = DEFAULT_STEPS
+	elif isinstance(steps, basestring):
+		steps = steps.split(',')
 
+	f = open(path, 'rt')
 	reader = csv.reader(f, dialect='TripleShit')
+
 	rows = [row for row in reader]
 	data = []
 	headers = rows[0]
 	ignore_rows = []
+
 	for row in rows[1:]:
 		# only include rows where the activity name are {task_step}_{sequence}
 		name_column = headers.index(NAME)
-		if any ([x+'_q' in row[name_column] for x in STEPS]):
+		if any ([x+'_q' in row[name_column] for x in steps]):
 			data.append(dict(zip(headers, row)))
 		else:
 			ignore_rows.append(dict(zip(headers, row)))
@@ -106,7 +115,7 @@ def read_csv(path):
 			continue
 
 		# Get the first name of each user
-		full_name  = row['full_name'] = row[USER]##.partition(' ')[2]
+		full_name  = row['full_name'] = row[USER]
 		username = full_name.split(' ')[0]
 
 		# Each sequence has an entry that contains each Tripletex logged day for
@@ -154,27 +163,15 @@ def read_csv(path):
 
 	return seqs
 
-if __name__=='__main__':
-	import time
-	import qshot.sql.model as m
 
-##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
-##		                            m.Task.link_type=='shot',
-##	                                m.Task.step.in_(['light','anim','comp']),
-##	                                m.Task.status=='fin')
-##	for t in not_in_tripletext:
-##		t.remaining = 0.0,
-##		print t, t.remaining
-##
-##	t.commit()
+def apply_tripletex_data_to_tasks(projectname, tripletex_data):
+	from qshot.api.find import find
 
-	seqs = read_csv("S:/Schedule/Timeoversikt.csv")
 	changes = {}
 	# Fetch shots and tasks from database.
-	# To only load specific shots/seqs, add m.Shot.code=='xx' or m.Shot.seqname=='xx'
-	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-	                    m.Shot.code.like(SEQUENCE+'%'),
-	                    joinedload=['tasks'])
+	shots = find('Shot', project=projectname)
+	shots.fetch_tasks()
+
 	for s in shots:
 		# Get the Tripletex entry for each shot's sequence
 		seq_entry = seqs.get(s.seqname, {})
@@ -250,5 +247,22 @@ if __name__=='__main__':
 	activity.add_to_session()
 	activity.commit()
 	m.Task.commit()
+
+if __name__=='__main__':
+	import time
+
+##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
+##		                            m.Task.link_type=='shot',
+##	                                m.Task.step.in_(['light','anim','comp']),
+##	                                m.Task.status=='fin')
+##	for t in not_in_tripletext:
+##		t.remaining = 0.0,
+##		print t, t.remaining
+##
+##	t.commit()
+
+	seqs1 = read_tripletex_csv("S:/Schedule/Timeoversikt.csv")
+	seqs2 = read_tripletex_csv("S:/Schedule/Timeoversikt.csv", ['anim'])
+	apply_tripletex_data_to_tasks('knutsen', seqs2)
 	print '\nDone'
 	time.sleep(1)
