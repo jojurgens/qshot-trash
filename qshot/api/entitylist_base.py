@@ -494,6 +494,9 @@ class EntityList(_List_BaseClass, _basebase):
 						row['project'] = self.projectcache.get(row['project_id'])
 					else:
 						row['project'] = None
+					if 'projectname' not in row and row['project']:
+							row['projectname'] = row['project']['code']
+
 
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
