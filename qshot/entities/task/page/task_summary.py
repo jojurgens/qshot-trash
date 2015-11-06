@@ -148,9 +148,10 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 				self.__dict__['value_display'] = task['code']
 			else:
 				self.__dict__['value_display'] = 'no shitfuck'
-
 				return
-		elif not task:
+		elif task:
+			self.value_display = task['code']
+		else:
 			return
 
 		if task['projectname'] in ('solan2','hakkebakke') \
@@ -158,7 +159,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			self.pixmap = None
 		elif task['status']:
 			status_icon = self.getStatusIcon(task['status'])
-			self.PIXMAP(status_icon)
+			self.pixmap = self.PIXMAP(status_icon)
 		else:
 			self.pixmap = None
 
@@ -231,7 +232,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 			return
 
 
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
 ##		if CONFIG.IS_DEV:
 ##			has_data = False
@@ -575,23 +576,6 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##	import datetime.datetime as dt
 ##	self.signal_set_task_multiple_values.emit(values)
 
-
-
-def add_BREAKDOWN_days_fucketi(self):
-	# solan breakdown hack 986598
-	from qshot.qt import QtGui
-	import qshot.qt.qthelpers as qth
-
-	self.parent_menu.addSeparator()
-	active_users_subMenu = QtGui.QMenu(self.parent_menu)
-	active_users_subMenu.setTitle('Breakdown Day')
-	active_users_subMenu.setIcon(qicons2.view.calendar.getQIcon())
-	self.parent_menu.addMenu(active_users_subMenu)
-
-	for i in range(1,40):
-		qth.makeAction(active_users_subMenu,
-	                   'Day %i' % i,
-	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
 
 
 def _build_datewidget(self):
