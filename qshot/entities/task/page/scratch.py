@@ -483,6 +483,8 @@ def _build_datewidget(self):
 		#start_date, due_date = None, None
 
 		if len(self.selected)==1:
+			if not self.data.get('tasks'):
+				return
 			step = self.columnConfig.step
 			_DATA = self.data.get('ID')
 			tasks = [t for t in self.data['tasks']

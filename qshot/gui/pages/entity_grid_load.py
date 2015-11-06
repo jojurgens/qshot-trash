@@ -93,13 +93,16 @@ class GridLoader(object):
 			if self.page_type == 'Sequence':
 				# @project_config.has_tasks
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-				                        'knutsen', 'solan2',
-				                        'solan2_animatic3', 'kutoppen', 'pelle2',
-				                        'pelle2_animatic1', 'slipphaminn'):
+				                        'knutsen', 'solan2','hakkebakke','odd',
+				                        'kongsberg_kda', 'solan2_animatic3',
+				                        'kutoppen', 'pelle2', 'pelle2_animatic1',
+				                        'slipphaminn'):
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
+##					for e in entity_list:
+##						e['tasks'] = []
 
 ##			elif self.page_type == 'Asset':
 ##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
@@ -250,14 +253,14 @@ class GridLoader(object):
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					if sets:
 						locations[id] = sets[0]['code']
-					#else:	
-					#	location['id'] = 
+					#else:
+					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 				self.inject_column('location', locations)
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, callback)
 
-		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
+		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke', 'odd'): # 2.5
 			def callback(data):
 				self.inject_column('shot_count', data)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
