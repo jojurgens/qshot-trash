@@ -409,13 +409,26 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__signal('GridContextMenu emit '+what)
 		signal.emit(*args)
 
-	def entities(self):
-		items = parent.getItems()
-		return [x.sourcedata for x in items]
-
 	def selectedEntities(self):
 		if self.selected:
 			return [x.sourcedata for x in self.selected]
+
+	def selectedRows(self):
+		return self.selected
+
+
+
+	def entities(self):
+		# 3.0 
+		# items = parent.getItems()
+		# return [x.sourcedata for x in items]
+		return self.parent().CONTROLLER.sourceData()
+##		# this cocksucker doesnt work when things are grouped
+##		v = self.parent()
+##		entities = [x._sourceData_ for x in v.getItems()]
+##		print '\n'.join([e['code'] for e in entities])
+##		return entities
+
 
 	def firstEntity(self):
 		if self.first:
@@ -426,15 +439,20 @@ class ViewContextMenu(QtGui.QMenu):
 		tip = action.toolTip()
 		if tip and tip != action.text():
 			pos = QtGui.QCursor.pos()
-			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
-			actionGeo = self.actionGeometry(action)
-			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = action.parent().actionGeometry(action)
+			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
 			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#offsetPos = QtCore.QPoint(
 			if 'qshot-dev' in __file__ and tip:
-				QtGui.QToolTip.showText(pos, tip,
-				                        self, self.actionGeometry(action))
+				if tip != action.text() and tip+'...' != action.text():
+					#print tip , action.text()
+					QtGui.QToolTip.showText(pos, tip,
+							                action.parent(),
+							                action.parent().actionGeometry(action))
 
+
+				
 class ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
@@ -586,24 +604,10 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.setCursor(Qt.ArrowCursor)
 
 
-	def selectedEntities(self):
-		return [x.sourcedata for x in self.selected]
 
-	def selectedRows(self):
-		return self.selected
-
-	def entities(self):
 		# 3.0
 		# items = parent.getItems()
 		# return [x.sourcedata for x in items]
-		return self.parent().CONTROLLER.sourceData()
-##		# this cocksucker doesnt work when things are grouped
-##		v = self.parent()
-##		entities = [x._sourceData_ for x in v.getItems()]
-##		print '\n'.join([e['code'] for e in entities])
-##		return entities
-
-
 	def firstEntity(self):
 		if self.first:
 			return self.first.soucedata
@@ -611,21 +615,6 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 
-	def showActionToolTip(self, action):
-		tip = action.toolTip()
-		if tip and tip != action.text():
-			pos = QtGui.QCursor.pos()
-			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
-			actionGeo = action.parent().actionGeometry(action)
-			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
-			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-			#offsetPos = QtCore.QPoint(
-			if 'qshot-dev' in __file__ and tip:
-				if tip != action.text() and tip+'...' != action.text():
-					#print tip , action.text()
-					QtGui.QToolTip.showText(pos, tip,
-							                action.parent(),
-							                action.parent().actionGeometry(action))
 
 
 
