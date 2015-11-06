@@ -178,8 +178,17 @@ def __CONSTANTS(): pass
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
-class NULL:
-	pass
+
+class _NULL(object):
+	def __nonzero__(self):
+		return False
+	def __repr__(self):
+		return 'NULL'
+NULL = _NULL()
+if NULL:
+	print 'NULL 1'
+else:
+	print 'NADA'
 
 DEBUG = {}
 MODULES = {}
