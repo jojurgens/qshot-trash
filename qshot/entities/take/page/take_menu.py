@@ -173,30 +173,41 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	# moved in 3.0
 	# compat
 	def scan_scene(self, *x):
-##		if 'qshot-dev' in __file__:
-##			import qshot.sm.footage.scan_footage as scan
-##		else:
-##			import qshot.programs.dragon.scan_scene as scan
-
 		import qshot.sm.footage.scan_footage as scan
-		results =  {}
-		for row in self.selected:
-			take, changed = scan.scan_takedir(row.sourcedata)
-			if changed:
-				results[take.code] = changed
-			self.signal__reload_data.emit()
+		errors = []
+		for t in self.selected:
+			try:
+				take, changed = scan.scan_takedir(row.sourcedata)
+				if changed:
+					results[take.code] = changed
+				self.signal__reload_data.emit()
+			except Exception as err:
+				errors.append((t.sourcedata['code'], unicode(err)))
+			except BaseException as err:
+				errors.append((t.sourcedata['code'], unicode(err)))
+
+		if errors:
+			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
+			                          for x in errors])
+			QtGui.QMessageBox.critical(self.parent(),
+			                              'Scan Takes Error',
+			                              'Errors occurred:<br><br>'+error_text,
+							  QtGui.QMessageBox.Ok)
 		if results:
 			text = []
 			for t, lines in results.items():
 				text.append(t)
 				text.append('\n'.join(lines))
-			QtGui.QMessageBox.information(self, 'Refreshed Takes',
+			QtGui.QMessageBox.information(self, 'Refreshed %i Takes' % len(results),
 			                              '\n'.join(text),
 			                              QtGui.QMessageBox.Ok)
 		else:
 			QtGui.QMessageBox.information(self, 'Refreshed Takes',
 			                              'No Changes',
 			                              QtGui.QMessageBox.Ok)
+
+		if errors:
+			raise type(err), err, sys.exc_info()[2]
 
 
 	def refresh_thumbnails(self, *x):

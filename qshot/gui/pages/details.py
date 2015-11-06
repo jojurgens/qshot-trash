@@ -7,7 +7,6 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.configg.gui as guiconfig
 import qshot.qt.delayedSignalProxy
 import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
@@ -16,7 +15,7 @@ import qshot.gui.pages.details_scratch as scratch
 import qshot.entities.shot.page.shot_actions as shat
 
 
-from qshot.loggers import register_logger, get_logname, LOGLEVEL
+from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 RELOAD = CONFIG.debug['reload_details_scratch']
@@ -44,8 +43,7 @@ class Details(QtGui.QWidget):
 
 	__critical = register_logger(_LOGNAME+'.Details').critical
 	__debug = register_logger(_LOGNAME+'.Details').debug
-	__debug8 = (register_logger(_LOGNAME+'.Details').debug if LOGLEVEL<9 else lambda *x: x)
-	__debug7 = (register_logger(_LOGNAME+'.Details').debug if LOGLEVEL<8 else lambda *x: x)
+	__debug2 = register_logger(_LOGNAME+'.Details').warn
 
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
@@ -118,9 +116,12 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
-		self.__debug8('Details._setupUi')
+		self.__debug('Details._setupUi')
 		if self.projectname == 'odd':
-			import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
+			if CONFIG.SHITBANG_SPLITTER:
+				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
+			else:
+				import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
 
@@ -212,10 +213,21 @@ class Details(QtGui.QWidget):
 			if isinstance(w, QtGui.QWidget):
 				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
 
+		import qshot.configg.gui
+		if qshot.configg.gui.SCHEME == 'light':
+			for w in self.gui.__dict__.values():
+				if isinstance(w, QtGui.QWidget):
+					styleSheet = w.styleSheet()
+					if 'rgb(70, 70, 70)' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
+					if 'rgb(57, 57, 57);' in styleSheet:
+						w.setStyleSheet(
+							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
+
 		return self.gui
 
 	def _setupSplitters(self):
-		self.__debug8('')
 		self.gui.TOP_SHITBANG._setup(self, self.gui.previewSplitter)
 
 		if hasattr(self.gui, 'previewSplitter'):
@@ -244,7 +256,6 @@ class Details(QtGui.QWidget):
 
 
 	def _build_entity_subpage(self):
-		self.__debug8('')
 		import qshot.gui.pages.entity_tabs as entity_tabs
 		self._WIDGETNAMEX = 'sdjksjdkjskjdksjjdskdjksj'
 
@@ -316,7 +327,6 @@ class Details(QtGui.QWidget):
 
 
 	def showEvent(self, event):
-		self.__debug('')
 		super(Details, self).showEvent(event)
 ##		if UI2:
 ##			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
@@ -403,7 +413,7 @@ QPushButton::menu-indicator {
 		self.form.load([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
-			self.__debug7('set gridCombo')
+			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
 		# 3i93jd QuickScrub
@@ -412,7 +422,6 @@ QPushButton::menu-indicator {
 	set_entity = load
 
 	def showWebView(self, rows=None):
-		self.__debug('')
 		if UI2:
 			self.__debug('DetailsTab.showWebView')
 			rows = rows or self.initial_values
@@ -420,11 +429,9 @@ QPushButton::menu-indicator {
 			self.gui.webView.load(rows)
 
 	def showThumbnail(self):
-		self.__debug('')
 		self.thumbController.show()
 
 	def setThumbnail__HACK(self, entity):
-		self.__debug('')
 		# goddamn bizarrro bug 2015-09-21
 		if not entity['thumbnail'] and entity['_thumbnail']:
 			try:
@@ -440,12 +447,14 @@ QPushButton::menu-indicator {
 ##		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
-		self.__debug('')
 		self.thumbController.setThumbnail(entity)
 
 
 	def clear(self): # from messy home version. test this!
-		self.__debug('')
+		self.__debug('DetailsTab.clear_form')
+##		super(DetailsTab, self).clear()
+
+		self.__debug('DetailsTab.clear clear webview')
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
@@ -453,14 +462,13 @@ QPushButton::menu-indicator {
 		self.form.clear()
 
 	def clearGrid(self):
-		self.__debug('')
 		self.entity_page.clear()
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
 		if reloadGrid and self.current_entity:
-			self.GRID.LOADER.reload(select_rows=[self.current_entity['id']],
-			                        caller=caller)
+			self.GRID.reload(select_rows=[self.current_entity['id']],
+			                 caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
@@ -515,8 +523,7 @@ QPushButton::menu-indicator {
 
 
 	def select_rows_like_daddy(self):
-		self.__debug8('')
-		selected_in_daddy_grid = self.DADDY.DADDY.selectedEntities(quiet=True)
+		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])
@@ -532,7 +539,6 @@ QPushButton::menu-indicator {
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		"""Called when Controller.shotlist signal_injectedColumn is emitted"""
-		self.__debug(colname)
 		if colname=='thumbnail' and self.current_entity:
 			self.setThumbnail__HACK(self.current_entity)
 		else:
@@ -542,7 +548,6 @@ QPushButton::menu-indicator {
 		"""Called when Controller.signal_delayedLoad is emitted - for example when
 		shot.assets have been fetched, in which case we'll fill the Puppet, Set
 		and Prop widgets."""
-		self.__debug('')
 		if self.current_entity:
 			currentEntityAssets = data.get(self.current_entity['id'], [])
 			scratch.setValue_assetBoxes(self, currentEntityAssets)
@@ -576,7 +581,6 @@ QPushButton::menu-indicator {
 	def __gui_misc(): pass
 
 	def _receive_command_from_view(self, what, kwargs):
-		self.__debug(what)
 		if what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **kwargs)
@@ -596,7 +600,6 @@ QPushButton::menu-indicator {
 		return scratch.wheelEvent(self, event)
 
 	def _on_hotkey_pressed(self, hotkey):
-		self.__debug('')
 		return scratch._on_hotkey_pressed(self, hotkey)
 
 
@@ -625,7 +628,6 @@ QPushButton::menu-indicator {
 ##			#self.gui.webView.show()
 
 	def _command_delegator(self, what, args):
-		self.__debug(what)
 		if what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
@@ -651,8 +653,7 @@ DetailsTab = Details
 class _FormBase(object):
 	__critical = register_logger(_LOGNAME+'._FormBase').critical
 	__debug = register_logger(_LOGNAME+'._FormBase').debug
-	__debug8 = (register_logger(_LOGNAME+'.Details').debug if LOGLEVEL<9 else lambda *x: x)
-	__debug7 = (register_logger(_LOGNAME+'.Details').debug if LOGLEVEL<8 else lambda *x: x)
+	__debug2 = register_logger(_LOGNAME+'._FormBase').warn
 
 	def __init__(self, daddy, pconfig):
 		self.__debug('_FormBase.__init__')
@@ -664,7 +665,6 @@ class _FormBase(object):
 		self._saved_popupmessage = None
 
 	def main(self):
-		self.__debug8('')
 		self._setupUi()
 		self._connect_slots()
 		self._setup_completers()
@@ -685,7 +685,8 @@ class _FormBase(object):
 
 
 	def load(self, sourcedata):
-		self.__debug('set values on %i rows'%len(sourcedata))
+		self.__debug('_FormBase.load')
+		self.__debug('set values on %i sourcedata'%len(sourcedata))
 
 		self.set_dirty(False, '_load_form')
 ##		self.DADDY._sig_hide_info_popup.emit()
@@ -734,9 +735,9 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self.__debug7('set_widget_value %s %s' % (widget.objectName(), value))
+			self.__debug('set_widget_value %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self.__debug7('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
+			self.__debug('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -788,10 +789,10 @@ class _FormBase(object):
 			widget = getattr(self.gui, 'f_'+widget)
 		if isinstance(widget, QtGui.QRadioButton):
 			return
-		#try:
-		self.__debug7('set_widget_value_qtake %s %s' % (widget.objectName(), value))
-		#except UnicodeDecodeError:
-		#	self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
+		try:
+			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), value))
+		except UnicodeDecodeError:
+			self.__debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -863,8 +864,8 @@ class _FormBase(object):
 			if hasattr(widget, 'setDirty'):
 				widget.setDirty(False)
 
-	def __is_dirty(self, widgets=None):
-		self.__debug7('')
+	def is_dirty(self, widgets=None):
+		self.__debug('')
 		#LOG('')
 		if self.DADDY.setting_initial_values:
 			return
@@ -880,7 +881,7 @@ class _FormBase(object):
 		return False
 
 	def isDirty(self, widgets=None):
-		self.__debug7('')
+		self.__debug('')
 		if self.DADDY.setting_initial_values:
 			return
 
@@ -894,15 +895,18 @@ class _FormBase(object):
 
 
 	def set_dirty(self, dirty=None, caller=''):
-		self.__debug7('set_dirty %s %s' % (dirty, caller))
+		self.__debug('')
 		if dirty is None:
 			dirty = self.is_dirty()
+
+		self.__debug2('set_dirty %s %s' % (dirty, caller))
 ##		if dirty:
 ##			self.DADDY._sig_hide_info_popup.emit()
 
 
 	def check_for_unsaved_changes(self):
-		self.__debug8('')
+		self.__debug('')
+		#self.__debug2('dirty: %s'%self.dirty)
 		if not AUTO_SAVE and self.dirty:
 			#projectss = ['project','projects'][
 			message = ('You have made changes to the previously selected item(s).\n'
@@ -917,7 +921,6 @@ class _FormBase(object):
 
 
 	def show_message(self, lines, timeout=1000, force=False):
-		self.__debug7('')
 		if 'qshot-dev' not in __file__:
 			return
 		# DEPRECATE OR MOVE
@@ -969,12 +972,9 @@ class _FormBase(object):
 class Form(_FormBase):
 	__critical = register_logger(_LOGNAME+'.Form').critical
 	__debug = register_logger(_LOGNAME+'.Form').debug
-	__debug8 = (register_logger(_LOGNAME+'.Details').debug if LOGLEVEL<9 else lambda *x: x)
-	__debug7 = (register_logger(_LOGNAME+'.Details').debug if LOGLEVEL<8 else lambda *x: x)
-
+	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
-		self.__debug8('')
 		for thing in ('clear','same','reject','missing','copy'):
 			getattr(self.gui, 'breakdown_'+thing).setVisible(False)
 
@@ -1026,31 +1026,9 @@ class Form(_FormBase):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
 
-		# set box colors
-		if guiconfig.SCHEME == 'light':
-			for w in self.gui.__dict__.values():
-				if isinstance(w, QtGui.QWidget):
-					styleSheet = w.styleSheet()
-					if 'rgb(70, 70, 70)' in styleSheet:
-						w.setStyleSheet(
-							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
-					if 'rgb(57, 57, 57);' in styleSheet:
-						w.setStyleSheet(
-							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
-
-		if guiconfig.SCHEME == 'darker' or 1:
-			for name, widget in self.gui.__dict__.items():
-				if name.startswith('box_'):
-					widget.setStyleSheet('background-color: rgb(60, 60, 60);')
-				if name.startswith('f_')\
-				   and not isinstance(widget, (QtGui.QLabel, QtGui.QComboBox)):
-					#if widget.styleSheet()=='background-color: rgb(57, 57, 57);':
-					widget.setStyleSheet('background-color: rgb(50, 50, 50);')
-
 
 
 	def _fill_combos(self):
-		self.__debug7('')
 		def fillCombo(combo, data):
 			combo.blockSignals(True)
 			combo.clear()
@@ -1072,7 +1050,6 @@ class Form(_FormBase):
 		# right clicking a shot
 		#take_subtab_page = self.DADDY.DADDY.sub_tabs.tabs['Take'].content
 		#take_subtab_page.show_create_gui2(self.DADDY.current_entity)
-		self.__debug('')
 		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
 		                            {'shot_record': self.DADDY.current_entity,
 		                             'hello': '2303je309',
@@ -1081,12 +1058,10 @@ class Form(_FormBase):
 	def __events(): pass
 
 	def _on_take_edited(self, *x):
-		self.__debug('')
 		scr.on_take_created(self, *x)
 
 
 	def _connect_slots(self):
-		self.__debug7('')
 		DADDY = self.DADDY
 
 		self._connect_help(DADDY)
@@ -1142,7 +1117,7 @@ class Form(_FormBase):
 
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
-		self.__debug7('Connect edited signals on widgets to self.set_dirty')
+		self.__debug('Connect edited signals on widgets to self.set_dirty')
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
@@ -1197,7 +1172,8 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self, refresh=False, caller='Details._setup_completers'):
+	def _setup_completers(self, refresh=False, which=None,
+	                      caller='Details._setup_completers'):
 		if refresh:
 			# hack diddle diddle
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
@@ -1206,35 +1182,35 @@ class Form(_FormBase):
 		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
-##		self.gui.f_sm_notes.setCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY)
-##		#              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
-##		self.gui.f_sm_passes.setCompleter(self.pconfig.PASSES
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
-##		self.gui.f_sm_prop_anim.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
-##		self.gui.f_sm_prop_anim.setup(self.pconfig.PROPS,
-##		                              'Shot',
-##		                              minimumWidth=200,
-##		                              caller=caller)
-##		self.gui.f_sm_puppet.setup(self.pconfig.PUPPETS,
-##		                           'Shot',
-##		                           minimumWidth=70,
-##		                           caller=caller)
-##		if hasattr(self.gui, 'f_assets_set'):
-##			self.gui.f_assets_set.setCompleter(self.pconfig.SETS,
-##			                                  'Shot',
-##			                                  minimumWidth=70,
-##			                                  caller=caller)
+		class CompleterData(object):
+			def __init__(self, what, project_id, pconfig):
+				self.project_id = project_id
+				self.what = what
+				self.pconfig = pconfig
 
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
-##		self.gui.f_sm_moco.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
-##		self.gui.f_sm_rig.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
+			def words(self):
+				if self.what == 'tags':
+					from qshot.api.cache import Tags
+					return Tags.get('Shot', self.project_id, refresh=True)
+				elif self.what=='prop':
+					return self.pconfig.PROPS
+				elif self.what=='puppet':
+					return self.pconfig.PUPPETS
+				elif self.what=='set':
+					return self.pconfig.SETS
 
-		self.gui.f_tagstr.setup('Shot', self.DADDY.project['id'],
-		                        caller=caller)
+		pid = self.DADDY.project['id'],
+		if not which or 'tags' in which:
+			tagstr_data = CompleterData('tags', pid, None)
+			self.gui.f_tagstr.setCompleter(None, tagstr_data)
 
+		if not which or 'prop' in which:
+			self.gui.f_sm_prop_anim.setCompleter(None,
+			                            CompleterData('prop', pid, self.pconfig))
+
+		if not which or 'puppet' in which:
+			self.gui.f_sm_puppet.setCompleter(None,
+			                            CompleterData('prop', pid, self.pconfig))
 
 
 	def _on_widget_lost_focus(self, widget, value):
@@ -1257,7 +1233,6 @@ class Form(_FormBase):
 
 	def load(self, sourcedata):
 		super(Form, self).load(sourcedata)
-		self.__debug('')
 		ent = sourcedata[0]
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
@@ -1280,7 +1255,6 @@ class Form(_FormBase):
 			self.DADDY.showThumbnail() # always hide webview when loading new entity
 
 	def clear(self, save=False):
-		self.__debug('')
 		super(Form, self).clear(save)
 		self.gui.thumbSucker23._thumbnail = None
 		self.gui.thumbSucker23.repaint()
@@ -1348,7 +1322,6 @@ class Form(_FormBase):
 
 	def add_puppet(self, widget):
 		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
-		self.__debug('')
 		if isinstance(widget, QtGui.QComboBox):
 			name = qth.getValue(widget)
 			widget.blockSignals(True)
@@ -1366,7 +1339,6 @@ class Form(_FormBase):
 
 
 	def clearForm(self, *x): # carl only
-		self.__debug('')
 		for ent in self.DADDY.GRID.views().getSelected():
 			ent = ent.sourcedata
 			id   = ent['id']

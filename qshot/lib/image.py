@@ -20,14 +20,8 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import os, time
-from qshot.lib.qpath import Path
-##try: # avoid sphinx errors
-##	import PIL
-##	from PIL import Image
-##except:
-##	pass
+from qshot import Path
 
-#from qbrain.core.config.paths import app
 
 '''
    * Convert 1 **png** image (1920x1280) 100 times to a 1280x720 jpg:
@@ -43,24 +37,6 @@ from qshot.lib.qpath import Path
 	 * PIL: Sorry, can't do
 	 * IMK: 46 seconds
 '''
-
-##def exr2png(source, dest, scale=None):
-##	'''Converts an exr file to png, using djv.'''
-##	# We don't use ImageMagick for this, as it doesnt support exr on Windows.
-##	"""import os
-##	from qpath import Path
-##	from qlib.process import process2
-##	source = Path(r'P:\supersma\footage\q008.0_vinterVignet_2011\q008.0_s004.0_outro\output_render\v005\q008.0_s004.0_light-beauty.0156.exr')
-##	dest = source.replace('.exr', '.png').append_date(now=True)
-##	djv_convert = r'S:\pipeline\programfiles\video\djv-0.8.3-pre2_winxp-x86\bin\djv_convert.exe'
-##	cmd = (r'"%s" ' % source +\
-##		   r'"%s" ' % dest +\
-##		   '-pixel RGB U8')# -scale 0.5 -load openexr gamma 0.45 -save openexr compression rle
-##	print djv_convert + ' ' + cmd
-##	print process2(djv_convert + ' ' + cmd)"""
-##
-##def exr2jpg():
-##	pass
 
 """
 
@@ -91,14 +67,14 @@ def identify(img, errors='strict'):
 	aspect_str = '%s.%s' % (str(aspect).split('.')[0],
 	                          str(aspect).split('.')[1][:3])
 	shitfuck = {
-	    'format': result[0].lower(),
+	    'format':     result[0].lower(),
 	    'dimensions': result[1],
-	    'width': width,
-	    'height': height,
-	    'aspect': aspect,
+	    'width':      width,
+	    'height':     height,
+	    'aspect':     aspect,
 	    'aspect_str': aspect_str,
-	    'depth': result[3],
-	    'filesize': result[5]
+	    'depth':      result[3],
+	    'filesize':   result[5]
 	}
 	return shitfuck
 
@@ -273,43 +249,6 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 
 	return dest
 
-##http://www.imagemagick.org/discourse-server/viewtopic.php?f=22&t=18514
-##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
-##TM = time.time()
-##for f in sourcedir.listdir('*.png'):
-##	tm = time.time()
-##	convert(f, destdir/f.stem+'.png', prnt=False)
-##	prinxt 'png',sec2str(time.time()-tm)
-##pngtot = time.time()-TM
-##
-##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
-##TM = time.time()
-##for f in sourcedir.listdir('*.png'):
-##	tm = time.time()
-##	convert(f, destdir/f.stem+'.jpg', prnt=False)
-##	prinxt 'jpg',sec2str(time.time()-tm)
-##jpgtot = time.time()-TM
-##
-##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
-##TM = time.time()
-##for f in sourcedir.listdir('*.png'):
-##	tm = time.time()
-##	convert(f, destdir/f.stem+'.tif', c='lzw', prnt=False)
-##	prinxt 'tif',sec2str(time.time()-tm)
-##tiftot = time.time()-TM
-##
-##prinxt 'png', pngtot
-##prinxt 'jpg', jpgtot
-##prinxt 'tif', tiftot
-##
-####TM = time.time()
-####for f in sourcedir.listdir('*.png'):
-####	tm = time.time()
-####	convert(f, destdir/f.stem+'.tga', prnt=False)
-####	prinxt 'tga',sec2str(time.time()-tm)
-####prinxt 'png', pngtot
-####prinxt 'tga',time.time()-TM
-
 
 
 def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
@@ -367,3 +306,5 @@ def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
 
 if __name__=='__main__':
 	print identify(r"C:\Users\Public\Documents\Unity Projects\3-5_AngryBots\Assets\Scenes\Escape\LightmapFar-0.exr")
+
+# magnet:?xt=urn:btih:202937c88d4c47cc67c0f2ba68429e04b809df0b&dn=Homeland.S05E05.WEB-DL.x264-FUM%5Bettv%5D&tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A80&tr=udp%3A%2F%2Fopen.demonii.com%3A1337&tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969&tr=udp%3A%2F%2Fexodus.desync.com%3A6969

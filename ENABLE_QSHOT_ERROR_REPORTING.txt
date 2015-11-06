@@ -1,3 +1,0 @@
-When this file is located in the c:/qvisten_pipeline/qshot folder, various
-debugging functionality will be enabled in Qshot. Please remove it to disable
-this functionality.

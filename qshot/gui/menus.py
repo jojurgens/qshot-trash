@@ -10,6 +10,7 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.api.config as config_api
+import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
@@ -160,21 +161,23 @@ class ViewContextMenu(QtGui.QMenu):
 				return 'Version: %s - (%s old)' \
 				       % (data['version_latest']['code'], data['version_latest']['_html_summary_data']['age'])
 
+		thumbnailSubmenu = CONFIG2.thumbnails_always_submenu\
+		    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 		if self.first.columnConfig['datatype'] == 'filmstrip':
-			try:
-				self.addAction(versiontext())
-				self.addSeparator()
-			except:
-				pass
-			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
+##			try:
+##				self.addAction(versiontext())
+##				self.addSeparator()
+##			except:
+##				pass
+			self._addThumbnailMenu()
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
-			try:
-				self.addAction(versiontext())
-				self.addSeparator()
-			except:
-				pass
-			self.setup_thumbnail_actions(submenu=True)
+##			try:
+##				self.addAction(versiontext())
+##				self.addSeparator()
+##			except:
+##				pass
+			self._addThumbnailMenu()
 			self.addSeparator()
 
 		if CONFIG.MENU_SHOW_RV_ACTIONS\
@@ -220,7 +223,10 @@ class ViewContextMenu(QtGui.QMenu):
 		if entity_type in CONFIG2.pages['has_retire']\
 		   and entity_type not in CONFIG2.pages['has_editMenu']:
 			self.addSeparator()
-			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
+			self.makeAction("Delete "+entity_type,
+			                self.retire,
+			                qicons2.actions.kill,
+			                tooltip = qhelp.delete_entity)
 
 		if isinstance(self.parent(), QtGui.QListView):
 			if self.entity_type=='Task':
@@ -354,34 +360,16 @@ class ViewContextMenu(QtGui.QMenu):
 				    qicons.film.play_darktheme)
 
 
-	def setup_thumbnail_actions(self, refresh=True, submenu=True):
+	def _addThumbnailMenu(self, refresh=True):
 		self.__debug('')
 		self.thumbnailMenu = ThumbnailMenu(self)
 		self.thumbnailMenu.setTitle('Thumbnails')
+
+		#subMenu = CONFIG2.thumbnails_always_submenu\
+		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
+
 		self.addMenu(self.thumbnailMenu)
 
-	"""
-	def use_as_seqthumb(self, treeItem):
-		self.__debug('')
-		# MOVE THIS DAMN SHIT SOMEWEHERE!
-		self.setCursor(Qt.BusyCursor)
-		data = treeItem.sourcedata
-		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
-		#del(thumb[
-
-
-		import qshot.sql.model as m
-		shot = m.Shot.find_one(m.Shot.id==data['id'])
-		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
-		import qshot.reader2
-		latest_version = qshot.reader2.add_master_version_to_shot([shot])
-		seq._thumbnail = latest_version.values()[0]['_thumbnail']
-		seq.session.commit()
-
-		self.signal_set_dirty.emit({'page_type': 'Sequence',
-		                            'projectname': data['projectname']})
-		self.setCursor(Qt.ArrowCursor)
-	"""
 ##	def make_folder_action2(self, parent, name, key,
 ##	                        path = '',
 ##		                    open_parent = False,
@@ -605,6 +593,9 @@ class ThumbnailMenu(QtGui.QMenu):
 		return self.selected
 
 	def entities(self):
+		# 3.0
+		# items = parent.getItems()
+		# return [x.sourcedata for x in items]
 		return self.parent().CONTROLLER.sourceData()
 ##		# this cocksucker doesnt work when things are grouped
 ##		v = self.parent()
@@ -613,18 +604,175 @@ class ThumbnailMenu(QtGui.QMenu):
 ##		return entities
 
 
+	def firstEntity(self):
+		if self.first:
+			return self.first.soucedata
+		return {}
+
+
+
 	def showActionToolTip(self, action):
 		tip = action.toolTip()
 		if tip and tip != action.text():
 			pos = QtGui.QCursor.pos()
-			menuGlobalPos = self.mapToGlobal(QtCore.QPoint(0, 0))
-			actionGeo = self.actionGeometry(action)
-			actionGeo = self.mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
+			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+			actionGeo = action.parent().actionGeometry(action)
+			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
 			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#offsetPos = QtCore.QPoint(
 			if 'qshot-dev' in __file__ and tip:
-				QtGui.QToolTip.showText(pos, tip,
-				                        self, self.actionGeometry(action))
+				if tip != action.text() and tip+'...' != action.text():
+					#print tip , action.text()
+					QtGui.QToolTip.showText(pos, tip,
+							                action.parent(),
+							                action.parent().actionGeometry(action))
+
+
+
+class ThumbnailMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ThumbnailMenu, self).__init__(parent)
+		DADDY = parent
+		subMenu = self
+		self._actions = {}
+
+		# this was extracted from main menu class, so still using some
+		# functionality from DADDY, cause I'm lazy
+		self.entity_type = DADDY.entity_type
+		self.first = DADDY.first
+
+		if self.entity_type=='Shot':
+			makeAction(self, 'Use as Sequence Thumbnail',
+				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
+				        qicons.gui.jpg,
+				        enabled=DADDY.single)
+			self.addSeparator()
+
+		if self.entity_type=='Sequence':
+			def refresh_seqthumbs(*x):
+				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
+				os.startfile(py)
+
+			self._actions['refresh_all_sequence_thumbnails'] = \
+			    makeAction(self, 'Refresh All Sequence Thumbnails',
+			           refresh_seqthumbs,
+				            qicons.gui.thumbnail_refresh,
+				            enabled=True)
+		else:
+
+			self._actions['refresh_thumbnail'] = \
+			    makeAction(self, 'Refresh Thumbnail',
+			           lambda x: DADDY.signal_refresh_thumbnails.emit(None),
+			           qicons.gui.thumbnail_refresh,
+			           enabled=True)
+
+			if self.entity_type in ('Shot','Version','Take'):
+				self._actions['refresh_filmstrip_only'] = \
+			    makeAction(self, 'Refresh FilmStrip Only',
+				           lambda x: DADDY.signal_thumbnail_command.emit('refresh_filmstrip_only'),
+				           qicons.gui.thumbnail_refresh,
+				           enabled=True)
+
+		makeAction(self, 'Clear Thumbnail',
+		           lambda x: DADDY.signal_thumbnail_command.emit('clear_thumbnail'),
+		           qicons2.actions.kill,
+		           enabled=True)
+
+		if self.entity_type == 'Version':
+			makeAction(self, 'Clear Filmstrip',
+			           lambda x: DADDY.signal_thumbnail_command.emit('clear_filmstrip'),
+			           qicons2.actions.kill,
+			           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Folder',
+		           self.open_thumbnail_parent,
+		           qicons.folder_open,
+		           enabled=True)
+
+
+		self.addSeparator()
+		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
+			makeAction(self, 'Thumbnail: Fit All',
+			           lambda x: DADDY.signal_refresh_thumbnails.emit('longest'),
+			           qicons.gui.thumbnail_fit_square,
+			           enabled=1)
+
+			makeAction(self, 'Thumbnail: Fit Width',
+				            lambda x: DADDY.signal_refresh_thumbnails.emit('width'),
+				            qicons.gui.thumbnail_fit_width,
+				            enabled=1)
+
+			makeAction(self, 'Thumbnail: Fit Height',
+				            lambda x: DADDY.signal_refresh_thumbnails.emit('height'),
+				            qicons.gui.thumbnail_fit_height,
+				            enabled=1)
+			self.addSeparator()
+
+			makeAction(self, 'Screengrab to Thumbnail',
+				       lambda x: DADDY.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
+				       r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
+			self.addSeparator()
+
+##		if self.entity_type == 'Version':
+##			makeAction(self, u'Rotate -90°',
+##			           lambda x: self.signal_thumbnail_command.emit('rotate_minus_90'),
+##			           qicons.gui.thumbnail_refresh, enabled=True)
+##			makeAction(self, u'Rotate +90°',
+##			           lambda x: self.signal_thumbnail_command.emit('rotate_plus_90'),
+##			           qicons.gui.thumbnail_refresh, enabled=True)
+##			makeAction(self, u'Rotate 180°',
+##			           lambda x: self.signal_thumbnail_command.emit('rotate_180'),
+##			           qicons.gui.thumbnail_refresh, enabled=True)
+
+	def open_thumbnail_parent(self, what):
+		thumbnail = self.first.sourcedata['thumbnail']
+		DADDY = self.parent()
+
+		if thumbnail == 'deferred':
+			print 'thumbnail still deferred'
+			import datetime # *may* need it for thummbnail eval
+			thumbnail = eval(self.first.sourcedata['_thumbnail'])
+
+		#pth = self.first.sourcedata['thumbnail']
+		if thumbnail:
+			pth = thumbnail.get('thumbnail_path')
+			if pth:
+				pth = os.path.dirname(pth)
+			if not pth:
+				# this is sent all the way up to mainWindow, which took forever, and it
+				# completely pointless, since grid already has a similar method
+				DADDY.signal_command.emit('popupMessage',
+				                          {'message': 'This entity has no thumbnail',
+				                           'timeout': 1000,
+				                           'point': self._mouseClickPosition})
+
+			elif not os.path.exists(pth):
+				DADDY.signal_command.emit('popupMessage',
+				                          {'message': 'Could not find thumbnail folder',
+				                           'timeout': 1000,
+				                           'point': self._mouseClickPosition})
+			else:
+				os.startfile(pth)
+
+
+	def use_as_seqthumb(self, treeItem):
+		self.__debug('')
+		# MOVE THIS DAMN SHIT SOMEWEHERE!
+		self.setCursor(Qt.BusyCursor)
+		data = treeItem.sourcedata
+		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
+		#del(thumb[
+		import qshot.sql.model as m
+		shot = m.Shot.find_one(m.Shot.id==data['id'])
+		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
+		import qshot.reader2
+		latest_version = qshot.reader2.add_master_version_to_shot([shot])
+		seq._thumbnail = latest_version.values()[0]['_thumbnail']
+		seq.session.commit()
+		self.signal_set_dirty.emit({'page_type': 'Sequence',
+		                            'projectname': data['projectname']})
+		self.setCursor(Qt.ArrowCursor)
+
 
 
 class SelectionMenu(QtGui.QMenu):

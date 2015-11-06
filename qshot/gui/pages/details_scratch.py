@@ -330,7 +330,6 @@ def save(self, widget, colname, value):
 		_entity = self.current_entity['ID']
 		vaffel = dict((k,v) for k,v in self.__dict__.items()
 					  if isinstance(v, (basestring, int, long, float, bool)))
-		del(k,v)
 		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
@@ -362,7 +361,7 @@ def _refresh_tags_after_save(self, value):
 		combo.blockSignals(False)
 
 		# reset completer
-		self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+		self.form._setup_completers(refresh=True, which=['tags'])
 
 
 

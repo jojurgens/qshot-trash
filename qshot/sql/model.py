@@ -753,6 +753,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):
 			value = ''
+		else:
+			value = value.replace('\\','/').replace('"','')
 		return value
 
 	@sq.orm.validates('sequence')

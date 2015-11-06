@@ -18,6 +18,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
+import qshot.help as qhelp
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
@@ -63,7 +64,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addActions_export()
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
-		makeAction(editMenu, "Delete Shot", self.retire, qicons2.actions.kill)
+		makeAction(editMenu, "Delete Shot",
+		           self.retire,
+		           qicons2.actions.kill,
+		           tooltip = qhelp.delete_shot)
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
@@ -107,6 +111,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		makeAction(editMenu, 'Renumber Shots...',
 	               lambda: shot_actions.rename_shots(self),
 	               qicons.view.stack_123.getQIcon())
+		editMenu.addSeparator()
+		makeAction(editMenu, 'Apply Audio...',
+	               lambda: shot_actions.apply_audio(self),
+	               qicons.filetypes.wav.getQIcon(),
+		           tooltip = ("Apply a single audio file to selected shots,\n"
+		                      "and set 'Audio offset' to match 'Edit In'"))
+
 		return editMenu
 
 

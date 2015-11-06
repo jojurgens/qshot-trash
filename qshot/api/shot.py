@@ -164,6 +164,32 @@ def linked_master_versions(shots, step='date',
 
 
 
+
+
+def apply_audio(shots, audiopath):
+	raise NotImplementedError('audio')
+	shots = base.resolve('Shot', shots)
+	for s in shots:
+		s.audio = audiopath
+		s.audio_offset = s.edit_in
+
+
+if __name__=='__main__':
+	from qshot.sql.model import Sequence, sqh
+	seqs = Sequence.query(joinedload=['shots'], order_by=[Sequence.code])\
+	                .filter(Sequence.projectname=='odd')
+	sqh.print_query(seqs)
+	for seq in seqs:
+		audio_offset = 0
+		shots = sorted(seq.shots, key=lambda s: s.code)
+		for shot in shots:
+			shot.audio = r'N:\Odd\editorial\sequences\{seq.code}\audio\{seq.code}_v001.wav'.format(seq=seq)
+			print shot, audio_offset
+			shot.audio_offset = audio_offset
+			audio_offset += shot.cut_duration
+	Sequence.commit()
+	
+
 if __name__=='__main__':
 	shots = api_find.fancyfind('Shot', projectname='solan2')
 	shots.fetch_versions()

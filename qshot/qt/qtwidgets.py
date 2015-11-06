@@ -60,8 +60,6 @@ class _Base(object):
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
 
-
-
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
 			self._debugColor = debugColor
@@ -305,6 +303,41 @@ class FlatHoverButt2(PushButton):
 		#self.setFlat(False)
 
 
+class PushButton(QtGui.QPushButton, _Base):
+	def __init__(self, parent,
+	             text = '',
+	             icon = None,
+	             flat = False,
+	             clicked = None,
+	             checkable = False,
+	             checked = False,
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             fixedSize = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             noFocus = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green'):
+		QtGui.QPushButton.__init__(self, parent)
+		args = locals().copy();del(args['self'])
+		_Base.__init__(self, **args)
+
+		self.setCheckable(checkable)
+		self.setChecked(False)
+		self.setFlat(flat)
+		if clicked:
+			self.clicked[bool].connect(clicked)
 if __name__=='__main__':
 	app = q.QApplication([])
 	def callback():

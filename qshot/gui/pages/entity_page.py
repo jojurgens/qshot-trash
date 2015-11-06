@@ -552,14 +552,13 @@ class EntityPage(object):
 			return self
 		if self.hasMainTabs():
 			return self.tab_details
-			
 	def __setObjectName(self, project, projectname, widget_name): # FROM 2.5
 		if project:
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 		else:
 			self._NAME = 'x-%s' % (self.page_type)
-		if widget_name:
-			print 'widget_name passed',widget_name
+		#if widget_name:
+		#	print 'widget_name passed',widget_name
 
 		if self._NAME in self._PAGES_BY_NAMES:
 			print 'widget name %s already registered'
@@ -569,8 +568,6 @@ class EntityPage(object):
 	def objectName(self):
 		return self._NAME
 
-			
-			
 			
 			
 	def __data():pass
@@ -1484,6 +1481,13 @@ class EntityPage(object):
 
 
 	def cmd_thumbnail_command(self, what):
+		if what == 'refresh_filmstrip_only':
+			entities = self.get_selected_entities()
+			import qshot.thumbnail.thumbnail_25 as thumbnail_25
+			thumbnail_25.refresh_thumbnails(self.page_type, entities,
+			                                refresh_thumbnail=False, refresh_filmstrip=True)
+			self.reloadGrid('refresh_filmstrip_only')
+
 		if what in ('clear', 'clear_thumbnail'):
 			entities = self.get_selected_entities()
 			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch

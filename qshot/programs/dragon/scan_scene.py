@@ -23,6 +23,7 @@ from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
+import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
@@ -213,11 +214,11 @@ def _resolve_things(takedata, vrb, st):
 		assert isinstance(shot, m.Shot)
 	except:
 		project = api.resolve('Project',
-			                  takedata['projectname'])
+	                      takedata['projectname'])
 		shot = api.resolve('Shot',
-			               takedata['shotname'],
-			               project,
-			               joinedload=['sequence', 'tasks'])
+	                       takedata['shotname'],
+	                       project,
+	                       joinedload=['sequence', 'tasks'])
 
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
@@ -580,14 +581,19 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		filmstrip.filmstrip_command(project,
-		                            print_= False,
-		                            refresh = True,
-		                            rotate = rotate,
-		                            versions = db_versions,
-		                            subprocess = False,
-		                            communicate='who gives a shit')
-		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
+		for version in db_versions:
+			thumbnail3.MakeThumbnail(version,
+			                         refresh=True,
+			                         rotate = rotate)
+
+##		filmstrip.filmstrip_command(project,
+##		                            print_= False,
+##		                            refresh = True,
+##		                            rotate = rotate,
+##		                            versions = db_versions,
+##		                            subprocess = False,
+##		                            communicate='who gives a shit')
+##		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
 		log('commit TAKE: %s' % (TAKE))

@@ -102,9 +102,6 @@ class QshotWindow(qtwindow.MainWindow):
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
 
-		if kwargs:
-			print 'QshotWindow kwargs:', kwargs
-
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
 
 		self._hotkeyActions = None
@@ -120,6 +117,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'TaskStatus': [],
+		                                                      'QTake': [],
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
@@ -689,7 +687,7 @@ class QshotWindow(qtwindow.MainWindow):
 			reload(take_actions)
 			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
 			import weakref
-			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH.append(weakref.proxy(gui))
+			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['QTake'].append(weakref.proxy(gui))
 
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
