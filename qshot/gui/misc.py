@@ -1266,6 +1266,12 @@ class FontSizeMenu(QtGui.QMenu):
 ##	self
 ##def _BookmarkMenu__editBookmarks(self):
 ##	self
+
+##		self.history_menu = HistoryMenu(self._parent)
+##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
+##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
+##		self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
+##		self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
 """
 
 

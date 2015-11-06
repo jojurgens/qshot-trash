@@ -51,7 +51,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
-		self._whatev = _GuiWhatever(self, self)
 
 		self.headerButtons = _HeaderButtons(self)
 
@@ -76,7 +75,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		except:
 			pass
 		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
-		self._whatev.fistfuck()
 
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
@@ -361,17 +359,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
-		#self._whatev.leftLinkButton(self.qshotButton)
-		#self.linkButton.hide()
-
-		#else:
-		#	self.qshotButton.hide()
-
-
-##		if qshot.EXECUTABLE=='maya':
-##			self.top_navBar_scrollArea.hide()
-##			self.widget.setMaximumHeight(29)
-
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
@@ -425,15 +412,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		elif 'kongsberg' in project['code']:
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
 		else:
-			#self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
-		if SOLAN_KNUTSEN_HEADERCOLOR:
-			if project['code'] == 'solan2':
-				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')
-			elif project['code'] == 'knutsen':
-				self.subTopBar.setStyleSheet('background-color: rgb(43,43,143);')
-			else:
-				self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)
@@ -711,27 +690,6 @@ class _HeaderButtons(object):
 		self._projectMenu.exec_(event.globalPos())
 
 
-class _GuiWhatever(object):
-	def __init__(self, parent, owner):
-		self.parent = parent
-		self.owner = owner
-
-	def leftLinkButton(self, button):
-		button.setMenu(linksMenu(self.parent))
-		button.setText('')
-		button.setFixedWidth(50)
-		button.setIcon(qicons.icons.link.QIcon)
-
-	def fistfuck(self):
-		self = self.parent
-		self.urlMenu = UrlMenu(self.centralwidget)
-		if hasattr(self, 'linkButton'):
-			self.linkButton.setMenu(self.urlMenu)
-			self.urlMenu.copyLink_all.connect(     lambda: self.copyPasteUrlCommand('copyLink_all'))
-			self.urlMenu.copyLink_selected.connect(lambda: self.copyPasteUrlCommand('copyLink_selected'))
-			self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
-
-
 class _PagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
 		super(_PagesMenu, self).__init__(parent)
@@ -776,22 +734,3 @@ class UrlMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
 		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
-
-
-
-
-# DEPRECATED:
-
-
-##		self._setup_bookmarks_menu()
-##
-##	def _setup_bookmarks_menu(self):
-##		self._bookmarkMenu = BookmarkMenu(self.centralwidget, self._parent)
-##		self.pushButton.setMenu(self._bookmarkMenu)
-
-
-##		self.history_menu = HistoryMenu(self._parent)
-##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
-##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-		#self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
-		#self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())

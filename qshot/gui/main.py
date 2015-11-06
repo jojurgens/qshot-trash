@@ -168,17 +168,13 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		self.wrapper = Wrapper(self)
-##		self.setWindowFlags(QtCore.Qt.FramelessWindowHint|QtCore.Qt.CustomizeWindowHint)#|QtCore.Qt.Tool
-##		from PyQt5 import QtWinExtras
-##		QtWinExtras.QtWin.extendFrameIntoClientArea(self, 0,0,0,0)
-##		QtWinExtras.QtWin.enableBlurBehindWindow(self)
 
 	def setupUi(self, parent):
 		self.__debug('')
 
 		# make sure database connection works. This needs to be done here, because
 		# this method is called as part of calling the QMainWindow.__init__,
-		# and we can't show any error messsage before that has been done
+		# and we can't show any error messsage before QMainWindow.__init__ has been called
 		check_db = misc.test_database_connection(self)
 		if not check_db:
 			SPLASH.hide()
@@ -186,7 +182,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 		SPLASH.showMessage('Building GUI', True)
 
-		# execute the auto generated Qt Designer UI file
+		# execute the Qt Designer UI file
 		self.__debug('Execute ui file')
 
 		import qshot.gui.header as header # avoid circular?
@@ -233,18 +229,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
-
-		if not CONFIG.DEMO:
-			self.gui.url.hide()
-####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pageLoader.go(-1))
-####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pageLoader.go(1))
-####			self.gui.previousButton.setIcon(qicons.gui.transparent.getQIcon())
-####			self.gui.nextButton.setIcon(qicons.gui.transparent.getQIcon())
-####			self.gui.previousButton_2.setIcon(qicons.arrow.thin_left_12.getQIcon())
-####			self.gui.nextButton_2.setIcon(qicons.arrow.thin_right_12.getQIcon())
+		self.gui.url.hide()
 
 	def __build(self): pass
 
+	# Calling _afterShow() will initiate loading of pages. This may fail, but
+	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors2
 	def show(self):
 		self.__debug('')
@@ -253,11 +243,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._beforeShow()
 		self.showNormal()
 		self._afterShow()
-##		try:
-##			self._afterShow()
-##		except Exception as e:
-##			# Calling _afterShow() will initiate loading of pages. This may fail, but
-##			# we still want to actually show the window, so raise afterwards
 
 
 	def _beforeShow(self):
@@ -269,6 +254,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.move(self.pos().x() + randint(1, 200),
 			          self.pos().y() + randint(1, 100))
 			#delattr(self.config_global, 'OVERRIDE_offset_window')
+
 
 	def _afterShow(self):
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
@@ -282,7 +268,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# Repaint the window in order to show it before load starts -
 		# QtGui.QApplication may cause crashing
-		self.repaint()
+		#self.repaint()
+		QtGui.QApplication.processEvents()
 
 		page = self.currentPage()
 		if hasattr(page, '_initialLoad'):
@@ -294,9 +281,9 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoadDone = True
 
 
-
 	def restart(self):
 		misc.restart_command(self)
+
 
 	def __signals(self): pass
 
