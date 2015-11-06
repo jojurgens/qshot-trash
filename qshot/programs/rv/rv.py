@@ -586,20 +586,35 @@ class PlayList(sdict):
 			args['outres'] = self.set_maximum_size(args)
 
 		# add overlay if maybe
-# 3.0 version
-		ar22222gs['overlay'] = ''
-		if len(self.args['INPUT']) == 1 and '_entity' in self.args['INPUT'][0]:
-			shot = self.args['INPUT'][0]['_entity']
-			version = self.args['INPUT'][0]['_version']
-			if 'solan2' in shot['projectname']:
-				args['overlay'] = self.add_overlay__solan(shot, version)
-				
-# 2.5 version
-			if 'knutsen' in shot['projectname']:
-				args['overlay'] = self.add_overlay__knutsen(shot, version)
-				
-		if shot.get('rvio_overlay'):
-			self.add_overlay(shot)
+		"""
+		# add overlay if maybe
+		# 3.0 version
+				ar22222gs['overlay'] = ''
+				if len(self.args['INPUT']) == 1 and '_entity' in self.args['INPUT'][0]:
+					shot = self.args['INPUT'][0]['_entity']
+					version = self.args['INPUT'][0]['_version']
+					if 'solan2' in shot['projectname']:
+						args['overlay'] = self.add_overlay__solan(shot, version)
+						
+		# 2.5 version
+					if 'knutsen' in shot['projectname']:
+						args['overlay'] = self.add_overlay__knutsen(shot, version)
+						
+				if shot.get('rvio_overlay'):
+			         self.add_overlay(shot)
+		"""
+		#	self.add_overlay(shot)
+
+		# maybe this is right - not sure
+##		if 'knutsen' in shot['projectname']:
+##			args['overlay'] = self.add_overlay__knutsen(shot, version)
+##		if shot['projectname'] in ('solan2','hakkebakke'):
+##			args['overlay'] = self.add_overlay__solan(shot, version)
+##		elif shot.get('rvio_overlay'):
+##			self.add_overlay(shot)
+##		else:
+##			args['overlay'] = ''
+		args['overlay'] = ''
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
