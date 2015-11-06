@@ -1,3 +1,8 @@
+"""A collection of Qt widgets that save and restore their state automatically.
+The saving is done by qshot.gui.main_config, while the settings are applied
+when the widgets are built *or is it shown_ dont remember)
+"""
+
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
@@ -7,6 +12,12 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 STATEFUL_WIDGETS = []
+
+# ------------------------------------------------------------------------------
+
+# Tried having a base class, and then have the widgets inherit the
+# corresponding QtGui widget *and* the base class. But couldn't get that to
+# work in PyQt5, so just gluing the following methods to each stateful class
 
 def _statefulWidget_init(self, parent, _WIDGETNAMEX='', config_page=None):
 	self.DICT = self.__dict__
@@ -69,6 +80,8 @@ def _statefulWidget_applySettings(self):
 	except Exception as err:
 		return False
 
+# ------------------------------------------------------------------------------
+
 
 
 if 1:#not QtGui.qt5:
@@ -98,8 +111,6 @@ if 1:#not QtGui.qt5:
 				                 QtGui.QBrush(QtGui.QColor(*color)))
 			self.setPalette(palette)
 
-
-	##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
 
 	class StatefulSplitter(QtGui.QSplitter):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
@@ -184,10 +195,7 @@ if 1:#not QtGui.qt5:
 			self.applySettings()
 			super(StatefulTabWidget, self).showEvent(event)
 
-"""
-PyQt5 doesnt seem to work with dual inheritance, so cant just have a
-StateFul base class that all stateful cklasses inherit from
-"""
+# Attach various methods - see explanation of PyQt5 probolems above
 for klass in (StatefulFrame, StatefulFrame, StatefulScrollArea,
               StatefulSplitter, StatefulTabWidget):
 

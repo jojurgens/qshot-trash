@@ -12,7 +12,8 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 _MAINTAB_DOCUMENTMODE = True
 TIP = CONFIG._set_tooltip
-_DEBUG = 1
+
+_DEBUG = False
 _DEBUG_COLORS = False
 
 import qshot.qt.color as c
@@ -492,9 +493,6 @@ class SidebarWidget(qWidget):
 			self._buildSearchField(config_page)
 			self.search_layout.addWidget(self.search_lineedit_UGLY)
 
-			if CONFIG.DEMO:
-				self._buildBookmarkButtonDemo()
-
 
 	def _buildSearchField(self, config_page):
 		# HACK $$af213: The search lineEdit and button are built by
@@ -519,27 +517,6 @@ class SidebarWidget(qWidget):
 
 		if not self.config_page['has_text_search']:
 			self.search_lineedit_UGLY.setDisabled(True)
-
-
-	def _buildBookmarkButtonDemo(self):
-		bookmarks_button = QtGui.QPushButton('')
-		TIP(bookmarks_button, 'debug:2092')
-
-		bookmarks_button.setMaximumWidth(16)
-		bookmarks_button.setMaximumHeight(16)
-		bookmarks_button.setFlat(True)
-		bookmarks_button.setIcon(qicons.view.bookmark.getQIcon())
-		qHbox.addWidget(bookmarks_button)
-
-		menu = QtGui.QMenu()
-		qth.makeAction(menu, 'Save Filters...')
-		qth.makeAction(menu, 'Edit Saved Filters...')
-		menu.addSeparator()
-		qth.makeAction(menu, 'My Tasks')
-		qth.makeAction(menu, 'My happy filter')
-		qth.makeAction(menu, 'Some shit I saved')
-
-		bookmarks_button.setMenu(menu)
 
 def spacer(layout, width, height):
 	spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
@@ -601,10 +578,6 @@ if __name__=='__main__':
 				widget = PageLayout(None, 'test',
 				                    classes={'subtabs': SubTabs}, widget_name='WidgetName')
 				self.setCentralWidget(widget)
-
-				#subtabs = SubTabs()
-				#widget.centerSplitter_bottomWidget.addWidget(subtabs)
-				#widget.setLayout(widget.mainLayout)
 
 		Demo.launch(dark=True)
 

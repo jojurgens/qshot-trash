@@ -267,7 +267,7 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 	import sys
 	import dark_stylesheet as css
 	import qshot.ui.icons_gui.gui_qrc
-	reload(css)
+	#return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
 	if darkstyle:
 		try:
 			if qshot.QT_VERSION == 'PyQt5':

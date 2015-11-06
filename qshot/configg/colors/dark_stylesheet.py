@@ -400,7 +400,7 @@ QComboBox:on
 */
 
 QComboBox:editable{
-    background-color: rgb(55,55,55);
+    background-color: [BASE];
 }
 
 QComboBox:disabled{

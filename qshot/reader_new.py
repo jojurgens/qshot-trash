@@ -69,7 +69,8 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 
 
 def add_master_version_to_shot(entities, step,
-                               inject=False, inject_thumbnail=None,
+                               inject=False,
+                               inject_thumbnail=None,
                                columns = False,
                                caller = ''):
 	"""Called by find_shots"""
@@ -77,7 +78,7 @@ def add_master_version_to_shot(entities, step,
 
 	# careful with argument order; ShotQueryResult.fetch_master_versions is different
 	if 'ShotQueryResult.fetch_master_versions' not in caller:
-		caller # breakpoints
+		caller # breakpoint
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
 	if not entities:
@@ -88,13 +89,14 @@ def add_master_version_to_shot(entities, step,
 		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
 
 	if isinstance(step, dict):
-		# oh what the fuck fuck
-		# todo: solve this!
-		if 'code' in step:
-			step = step['code']
-		else:
-			print 'qshot.reader - step what the fuck 2', step
-			return {}
+		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
+##		# oh what the fuck fuck
+##		# todo: solve this!
+##		if 'code' in step:
+##			step = step['code']
+##		else:
+##			print 'qshot.reader - step what the fuck 2', step
+##			return {}
 
 	ids = [s['id'] for s in entities]
 
@@ -105,12 +107,14 @@ def add_master_version_to_shot(entities, step,
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
 
-	elist = find('Version', columns = columns,
+	elist = find('Version',
+	             columns = columns,
 	            query_name = 'add_master_version_to_shot',
 	            **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
-##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
+	# ho ho hum; make sure we only got ONE version per entity - if not, that
+	# should be fixed in Qshot gui
 ##	more_than_one_version_for_shot = {}
 ##	for v in versions:
 ##		more_than_one_version_for_shot.setdefault(v['shot_id'], [])

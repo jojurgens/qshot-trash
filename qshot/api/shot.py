@@ -130,6 +130,8 @@ def linked_master_versions(shots, step='date',
                            inject = True,
                            inject_thumbnail = None,
                            caller = ''): # not in use yet
+	"""Fetches the latest version for each shot and adds it shot shot.version_latest."""
+
 	caller += 'ShotQueryResult.fetch_master_versions > '
 	import qshot.reader_new as read
 	return read.add_master_version_to_shot(self.raw, step, inject,

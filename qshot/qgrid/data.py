@@ -90,7 +90,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			self.setCellData()
 
 	def __repr__(self):
-		return "%s('%s')" % (self.__class__.__name__, self._columnConfig['code'])
+		return "<%s('%s') at %s>" % (self.__class__.__name__,
+		                           self._columnConfig['code'],
+		                           str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@property
 	def _column(self):
