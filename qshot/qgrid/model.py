@@ -77,27 +77,9 @@ class TreeItem(object):
 		self._asDict_ = {}
 		self._sourceData_ = {}
 
-	def replacePlaceHolderCell(self, rowNum, colNum):
-		tm = time.time()
-		row = self.DATA.rows[rowNum]
-		c = row.LAZY[colNum]
-		cellClass = c['class']
-		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-                         c['columnConfig'],
-                         gridConfig = c['gridConfig'],
-                         requestRefreshCallback = c['requestRefreshCallback'],
-                         sourceData = c['sourceData'],
-                         controller = c['controller'])
-		row[c['key']] = cell
-		data = cell
-		self.itemData[colNum] = cell
-		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
-		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
-		return cell
-
 	def get(self, colname, secretArgument=None):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-		#print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
+		#print 'TreeItem.get() is deprecated; use TreeItem.itemGetCell()'
 		if secretArgument!=666:
 			secretArgument
 		if self.isGroupingRow:
@@ -105,7 +87,7 @@ class TreeItem(object):
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
 		return entry and entry[0] or {}
 
-	def getCell(self, column):
+	def itemGetCell(self, column):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
 		if isinstance(column, QtCore.QModelIndex):
 			return self.itemData[column.column()]
@@ -140,12 +122,12 @@ class TreeItem(object):
 		return self.get(key).get('value')
 
 	def getRowCellValue(self, key, eager=False):
-		# This should work like TreeItem.getCell(), but we get it from the Row class. Misc.'''
-		value = self.rowObject.getCellValue(key, eager=eager)
+		# This should work like TreeItem.itemGetCell(), but we get it from the Row class. Misc.'''
+		value = self.rowObject.rowGetCellValue(key, eager=eager)
 		#assert self.getValue(key) == value,
 		return value
 
-	def getRowCell(self, key, eager=False):
+	def getRowCell(self, key, eager=False, caller=''):
 		"""
 		Gets the cell from the Row instance. This automatically replaces
 		PlaceHolder cells with real cells. It is called by:
@@ -155,7 +137,29 @@ class TreeItem(object):
 		* FilmStripDelegate_paintFilmStrip
 		* FilmStripDelegate.thumbBox_paintText
 		"""
-		return self.rowObject.getCell(key, eager=eager)
+		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
+
+
+##	def item_replacePlaceHolderCell(self, rowNum, colNum):
+##		tm = time.time()
+##		row = self.DATA.rows[rowNum]
+##		assert isinstance(row, qshot.qgrid.data.Row)
+##		return row._replacePlaceHolderCell(
+##		c = row.LAZY[colNum]
+##		cellClass = c['class']
+##		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+##                         c['columnConfig'],
+##                         gridConfig = c['gridConfig'],
+##                         requestRefreshCallback = c['requestRefreshCallback'],
+##                         sourceData = c['sourceData'],
+##                         controller = c['controller'])
+##		row[c['key']] = cell
+##		data = cell
+##		self.itemData[colNum] = cell
+##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
+##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
+##		return cell
+
 
 	def getDisplayValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is displayed in the gui.'''
@@ -371,7 +375,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		data = item.data(colNum)
 		# fastgrid
 		if qsconfig.FASTGRID and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
-			data = item.replacePlaceHolderCell(index.row(), index.column())
+			data = item.getRowCell(index.column(), eager=True, caller='Model.data>')
+##			assert isinstance(row, qshot.qgrid.data.Row)
+##			row = self.DATA.rows[index.row()]
+##			assert isinstance(row, qshot.qgrid.data.Row)
+##			#data = item.item_replacePlaceHolderCell(index.row(), index.column())
+##			#cell = item.getRowCell(
 
 ##				row = self.DATA.rows[index.row()]
 ##				c = row.LAZY[colNum]
@@ -459,7 +468,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return False
 
 		treeItem = self.getItem(index) # TreeItem
-		cell = treeItem.getCell(index)
+		cell = treeItem.itemGetCell(index)
 		cellData = self.getItem(index).itemData[index.column()]
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 2'

@@ -405,11 +405,12 @@ if 1:
 			return None, None, None,None,None
 		item = index.internalPointer()
 		if QCONFIG.FASTGRID:
-			cell = item.getRowCell('thumbnail', eager=True)##_rowSourceData['thumbnail']
+			cell = item.getRowCell('thumbnail', eager=True,
+			                       caller='filmstrip._getData.')
 			#if not cell: # maybe lazy
 			#	return item, None, None, None
 		else:
-			cell = item.getCell('thumbnail')##_rowSourceData['thumbnail']
+			cell = item.itemGetCell('thumbnail')##_rowSourceData['thumbnail']
 		rowSourceData = cell._rowSourceData
 
 		if cell.value == 'deferred':

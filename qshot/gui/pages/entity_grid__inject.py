@@ -41,7 +41,7 @@ def inject_column(self, key, injectData, load_id):
 			row = rows_by_id[ID]
 
 			# get cell in qgrid row (may not exist yet, if lazy loading rows)
-			# row.getCell() will return placeholder dict if row is still lazy
+			# row.growGetCell() will return placeholder dict if row is still lazy
 			#cell = rows_by_id[ID].getCellXXX(key)
 			cell = rows_by_id[ID].get(key)
 

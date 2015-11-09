@@ -38,31 +38,40 @@ class Row(DictMixin):
 	def __repr__(self):
 		return object.__repr__(self)
 
-	def get(self, key, default=-666):
+	# note: The method names are stupid, I know, but it makes it easier to
+	# locate usage of them when searching
+	def rowGet(self, key, default=-666):
 		if key in ('',' '):
 			return PLACEHOLDER
 		if key not in self.__dict__ and default==-666:
 			raise KeyError(key)
 		return self.__dict__.get(key, default)
 
-	def getCell(self, key, eager=False):
-		cell = self.__dict__.get(key)
+	def rowGetCell(self, key, eager=False, caller=''):
+		if isinstance(key, int):
+			key = self._columns._columns_[key].code
+		tm = time.time()
+##		self.DATA.rows[rowNum]
+##		assert isinstance(row, qshot.qgrid.data.Row)
+##		return row._replacePlaceHolderCell(
+##		c = row.LAZY[colNum]
+		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):
 			if eager:
-				cell = self.replacePlaceHolderCell(key)
+				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
 			else:
 				return None
 		return cell
 
-	def getCellValue(self, key, eager=False):
-		cell = self.getCell(key, eager)
+	def rowGetCellValue(self, key, eager=False):
+		cell = self.rowGetCell(key, eager)
 		if not cell:
 			return self.LAZY[0]['rowSourceData'][key]
 		return cell.value
 
-	def replacePlaceHolderCell(self, column):
+	def _replacePlaceHolderCell(self, colname, caller=''):
 		tm = time.time()
-		c = dict((x['key'], x) for x in self.LAZY)[column]
+		c = dict((x['key'], x) for x in self.LAZY)[colname]
 		#row = self.DATA.rows[rowNum]
 		#c = row.LAZY[colNum]
 		cellClass = c['class']
@@ -478,10 +487,6 @@ class DisplayData(QtCore.QObject):
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM
 		return row
-
-##	def getCell(self, rowNum, colName):
-##		row = self.rows[rowNum]
-##		cell =
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):

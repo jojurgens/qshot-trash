@@ -96,7 +96,7 @@ class GridInject(object):
 		for grid in grids:
 			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
 			if CONFIG.FASTGRID:
-				rows_by_id = dict((row.getCellValue('id'), row) for row in grid.data())
+				rows_by_id = dict((row.rowGetCellValue('id'), row) for row in grid.data())
 			else:
 				rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
 
@@ -273,7 +273,7 @@ class GridInject(object):
 			key # breakpoint
 
 		if CONFIG.FASTGRID:
-			rows_by_id = dict((row.getCellValue('id'), row) for row in self.data())
+			rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 		else:
 			rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
