@@ -176,6 +176,7 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path='
 	shots = find('Shot', project=projectname)
 	shots.fetch_tasks()
 
+	UPDATES = []
 	for s in shots: # s = shots[0]
 		"""
 		Get the Tripletex entry for each shot's sequence. Each entry shows all
@@ -213,6 +214,9 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path='
 
 				if worked != task.worked:
 					step_changes.append('Change task.worked from %s to %s' % (task.worked, worked))
+					UPDATES.append({'entity_type': 'Task',
+					                'id': task.id,
+					                'worked': worked})
 					task.worked = worked
 
 				# On tasks that have no worked days, we should still have bid_days
@@ -228,11 +232,12 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path='
 
 				if task.remaining != remaining:
 					step_changes.append('Change task.remaining from %s to %s' % (task.remaining, remaining))
-					task.remaining = remaining
+					UPDATES.append({'entity_type': 'Task',
+					                'id': task.id,
+					                'remaining': remaining})
 
 				metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
 				task._metadata = str(metadata)
-##				combined_work = []
 
 			elif task:
 				# No Tripletex data exists, so just copy Task.bid_days value to
@@ -242,7 +247,9 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path='
 				# seq/step in Tripletex
 				if task.remaining != task.bid_days and task.status not in ('fin','omt'):
 					step_changes.append('Copy bid_days to remaining (%s)' % task.bid_days)
-					task.remaining = task.bid_days
+					UPDATES.append({'entity_type': 'Task',
+					                'id': task.id,
+					                'remaining': task.bid_days})
 
 			if step_changes:
 				changes[task.code[:6]+'_'+task.step] = step_changes
@@ -272,7 +279,8 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path='
 	                              'changes': changes})
 	activity.add_to_session()
 	activity.commit()
-	m.Task.commit()
+
+	db.batch_update2(UPDATES)
 
 if __name__=='__main__':
 	import time
