@@ -381,7 +381,7 @@ class EntityPage(object):
 		self._afterBuild()
 		self._built = True
 		self.wrapper = Wrapper(self)
-		
+
 	def _debug_info(self):
 		self
 
@@ -568,8 +568,8 @@ class EntityPage(object):
 	def objectName(self):
 		return self._NAME
 
-			
-			
+
+
 	def __data():pass
 
 
@@ -631,12 +631,12 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-
+	@qshot.catch_errors2
 	def clear_subtabs(self):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
-		if self.GUI.detailsTabActive() and self.isMainTab():
+		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
 
@@ -775,10 +775,9 @@ class EntityPage(object):
 			self.view2().setCursor(Qt.ArrowCursor)
 
 			if hasattr(self, 'clear_subtabs'):
-				try:
-					self.clear_subtabs()
-				except Exception as err:
-					print 'ERROR: self.clear_subtabs', err
+				self.clear_subtabs()
+				#except Exception as err:
+				#	print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			#detailsTab = self.GUI.detailsTab()
@@ -994,7 +993,7 @@ class EntityPage(object):
 		Loads the DetailsTab if required, The same signal is picked up by
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
-		sourceRows = [r.sourcedata for r in items]
+		sourceRows = [r.sourcedata for r in items if r.sourcedata]
 		if self.GUI.details and self.GUI.details.isVisible()\
 		  and self.page_type!='Project': # Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db

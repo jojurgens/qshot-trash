@@ -124,13 +124,12 @@ class Entity(_basebase):
 
 	def __init__(self, data):
 		self.__dict__ = data
-		self._columns = data.keys()
+		self._KoLuMnS = data.keys()
 		if hasattr(self, 'projectname'):
 			self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		else:
-			self.NAME = '%s/%s' % (self.code, self.id)
+			self.NAME = '%s %s/%s' % (self.entity_type, self.code, self.id)
 		self.entity_type = self.entity_type
-		self._path = None
 
 	def __repr__(self):
 		classname = self.__class__.__name__
@@ -156,7 +155,14 @@ class Entity(_basebase):
 		return key in self.__dict__
 
 	def __iter__(self):
-		for k in self._columns:
+		columns = self._KoLuMnS
+		#schema = self._schema
+		keys = sorted(self.__dict__.keys())
+		for k in keys:
+			if k in ('NAME','_KoLuMnS'):
+				continue
+			elif k not in columns:
+				raise KeyError(k)
 			yield (k, self.__dict__[k])
 
 	def items(self):

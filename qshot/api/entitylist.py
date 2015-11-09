@@ -175,14 +175,16 @@ class ShotEntity(Entity, _TaskMixin):
 
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
-		FUCKERS = {}
-		if data['projectname'] == 'knutsen':
-			for k in data.keys():
-				if any([k.startswith(x) for x in ('sm_','vfx_','sched_','shoot_')]):
-					del(data[k])
-			if k not in self._schema:
-				FUCKERS[k] = data.pop(k)
-		self._fuckers = FUCKERS
+# unbelievably incompetent:
+##		FUCKERS = {}
+####		if data['projectname'] == 'knutsen':
+####			for k in data.keys():
+####				if any([k.startswith(x) for x in ('sm_','vfx_','sched_','shoot_')]):
+####					del(data[k])
+##		for k in data.keys():
+##			if k not in self._schema and k not in ('_columns','NAME','entity_type'):
+##				FUCKERS[k] = data.pop(k)
+##		self._fuckers = FUCKERS
 
 	def _get_task(self, step, status):
 		"""Get *single* task of given step."""
@@ -302,6 +304,7 @@ class VersionEntity(Entity):
 
 	def path(self, fullres=False, splitroot=False):
 		import qshot.api.version as api_version
+		return 'fuck you oh so much you cuntfuck'
 		#self.PATH = vmodel.pathXX(self.__dict__)
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 

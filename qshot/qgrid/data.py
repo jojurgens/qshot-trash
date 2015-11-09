@@ -14,7 +14,7 @@ _LOGNAME = get_logname(__file__)
 
 
 class Row(DictMixin):
-	def __init__(self, data):
+	def __init__(self, data, columns):
 		try:
 			self.__dict__ = data
 			self._sourceData = data.copy() # this will be changed, dont use it
@@ -22,13 +22,13 @@ class Row(DictMixin):
 			self.__dict__ = data.__dict__ # if Entity - eg UserEntity
 			self._sourceData = data.__dict__.copy()
 
+		self._columns = columns
 		self._lazyColumns = {}
 		self.LAZY = []
 
-	#def __setattribute__(self, key, value):
-	#	key
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
+
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
@@ -437,7 +437,7 @@ class DisplayData(QtCore.QObject):
 
 		row = rowdata.copy()
 		#if SPEEDY_GONZALES:
-		row = Row(row)
+		row = Row(row, self.columns)
 		TIMING['rowdata.copy'] += time.time()-tm
 
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch

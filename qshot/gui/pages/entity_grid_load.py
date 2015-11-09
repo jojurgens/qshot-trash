@@ -12,6 +12,7 @@ PRTIME= loggers.print_timing
 _LOGNAME = loggers.get_logname(__file__)
 
 LOAD_LOGGING = True
+PRINT_TIMING_OH_YEAH = True
 
 
 class GridLoader(object):
@@ -57,10 +58,7 @@ class GridLoader(object):
 		                 maintain_selection=maintain_selection,
 		                 clear_subtabs=clear_subtabs,
 		                 new_rows=select_rows)
-		#self.current_load_id = time.time()
 
-##		if CONFIG.debug['print_query_timing']:
-##			print ('-'*80) + '# 8787'
 		CONFIG.debug['load_time_total'] = time.time()
 
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
@@ -135,8 +133,8 @@ class GridLoader(object):
 		entity_list = extract_entitylist(entity_list)
 
 		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
-		                                '202: fetched %i {0}s'.format(entity_type.lower())
-		                                % len(entity_list), tm, time_load=time_load)
+		                                '_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
+		                                tm, time_load=time_load, print_=PRINT_TIMING_OH_YEAH)
 		self._loadlog(message)
 
 		if not entity_list:
@@ -165,8 +163,9 @@ class GridLoader(object):
 				e['tasks'] =  tasks.get(e['id'])
 
 				tm, time_load, message = PRTIME('loadProgressive instaTasks', self.pageType,
-				                                'fetched %i tasks (none-deferred)' \
-				                                % len(tasks), tm, time_load=time_load)
+				                                '_loadProgressively-2: %i tasks' % len(entity_list),
+				                                tm, time_load=time_load,
+				                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
 		else:
 			for e in entity_list:
@@ -176,9 +175,10 @@ class GridLoader(object):
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
-
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
+		QtGui.QApplication.processEvents()
+
 
 		tm, time_build, message = PRTIME('loadProgressive build',
 		                                 self.pageType, 'build %i rows'
@@ -202,7 +202,9 @@ class GridLoader(object):
 				                                 caller='Grid._loadProgressively')
 
 				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
-				                            'fetch %i tasks'  % tasks['count'], tm, time_load=time_load)
+				                            '_loadProgressively-3: %i tasks' % tasks['count'],
+				                            tm, time_load=time_load,
+				                            print_=PRINT_TIMING_OH_YEAH)
 
 				# inject tasks
 				parent.inject_column('tasks', tasks['tasks_by_entity'])
@@ -264,9 +266,6 @@ class GridLoader(object):
 		self._loadlog('')
 		tm = time.time()
 		columns = read3.LOAD_COLUMNS['Version']['main']
-##		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
-##	                                         columns = columns,
-##	                                         inject = False)
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
 		                                            inject_thumbnail = False,
@@ -276,7 +275,9 @@ class GridLoader(object):
 
 		if LOAD_LOGGING:
 			tm, time_load, message = PRTIME('loadProgressive versions', self.pageType,
-			                                'fetch %i versions'  % len(versions), tm, time_load=time_load)
+			                                'fetch %i versions'  % len(versions),
+			                                tm, time_load=time_load,
+			                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
 			#parent.__info(message)
 
@@ -523,7 +524,7 @@ class GridLoader(object):
 			print 'data_loaded processEvents <start>'
 			#print '\n' * 10
 
-		QtGui.QApplication.processEvents()
+		#QtGui.QApplication.processEvents()
 
 		if CONFIG.debug['print_query_timing']:
 			print 'data_loaded processEvents DONE', round(time.time()-tm, 3)

@@ -362,9 +362,6 @@ class Controller(QtCore.QObject):
 		if not rows:
 			return
 
-		#for x in rows:
-		#	print x.row(), x.column(), x.internalPointer().getCell('code')['value']
-
 		if which == 'next':
 			newRow = rows[-1].row()+1
 			if newRow >= self.model().rowCount():

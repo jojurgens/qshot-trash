@@ -163,9 +163,13 @@ class DragDropMixin(QtCore.QObject):
 
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			if item and item.columnConfig(indexAt)\
-			   and item.columnConfig(indexAt).singleClick:
-				self.edit(indexAt)
+			if item:# and item.columnConfig(indexAt):
+				colConfig = item.columnConfig(indexAt)
+				if colConfig.code == 'PLACEHOLDER':
+					colConfig = item.columnConfig(indexAt)
+					raise TypeError('placeholder')
+				elif colConfig.singleClick:
+					self.edit(indexAt)
 
 
 	def _mouseMoveEvent(self, event):

@@ -146,44 +146,44 @@ if 1:
 
 		"""
 		ITERS = 1000
-		tm = time.time()
-		for i in range(ITERS):
-				x = index.internalPointer().itemData[index.column()]
-				#index.model().data(index, Qt.DisplayRole)
-		print round(time.time()-tm, 3), 'index.internalPointer().itemData[index.column()]'
+		tm = time.time ()
+		for i in range (ITERS):
+				x = in dex.internalPointer().itemData[index.column()]
+				#index .model().data(index, Qt.DisplayRole)
+		print round(ti me.time()-tm, 3), 'index.internalPointer().itemData[index.column()]'
 		# 0.051
 
-		tm = time.time()
-		for i in range(ITERS):
-				self.getData(index, True)
-		print round(time.time()-tm, 3), 'self.getData()'
+		tm = time.time ()
+		for i in range (ITERS):
+				self.g etData(index, True)
+		print round(ti me.time()-tm, 3), 'self.getData()'
 
-		tm = time.time()
-		for i in range(ITERS):
-			index.model().data(index, Qt.DisplayRole)
-		print round(time.time()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
+		tm = time.time ()
+		for i in range (ITERS):
+			index.mode l().data(index, Qt.DisplayRole)
+		print round(ti me.time()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
 
-		tm = time.time()
-		for i in range(ITERS):
-				index.column()
-		print round(time.time()-tm, 3), 'index.column()'
+		tm = time.time ()
+		for i in range (ITERS):
+				index. column()
+		print round(ti me.time()-tm, 3), 'index.column()'
 
-		tm = time.time()
-		for i in range(ITERS):
-				self.getData(index, False)
-		print round(time.time()-tm, 3), 'self.getData()'
+		tm = time.time ()
+		for i in range (ITERS):
+				self.g etData(index, False)
+		print round(ti me.time()-tm, 3), 'self.getData()'
 
-		tm = time.time()
-		for i in range(ITERS):
-				self.getData(index, True)
-		print round(time.time()-tm, 3), 'self.getData()'
+		tm = time.time ()
+		for i in range (ITERS):
+				self.g etData(index, True)
+		print round(ti me.time()-tm, 3), 'self.getData()'
 
-		0.001 index.internalPointer().itemData[index.column()]
-		0.001 self.getData()
-		0.008 index.model().data(index, Qt.DisplayRole)
-		0.0 index.column()
-		0.016 self.getData() # all
-		0.001 self.getData()
+		0.001 index.in ternalPointer().itemData[index.column()]
+		0.001 self.get Data()
+		0.008 index.mo del().data(index, Qt.DisplayRole)
+		0.0 index.colu mn()
+		0.016 self.get Data() # all
+		0.001 self.get Data()
 		"""
 
 		if ___t:
