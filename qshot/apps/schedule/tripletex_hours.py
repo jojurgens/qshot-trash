@@ -9,6 +9,7 @@ startup.startup()
 del(imp, startup)
 from qshot import Path
 import qshot.api.db as db
+import qshot.sql.model as m
 
 if __name__=='__main__':
 	check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='odd'  AND LINK_TYPE='Shot' GROUP BY CODE")
@@ -49,7 +50,7 @@ def read_tripletex_csv(path, steps=None):
 
 
 		{'Aktivitet Navn': 'anim_q001.0',
-		 'Ansatt': 'Olve Askim',
+		 'Ansatt': 'Ollie Johnston',
 		 'Dato': '2014-06-27',
 		 'Prosjektnummer': '003',
 		 'Timer': '0,75'}
@@ -97,8 +98,10 @@ def read_tripletex_csv(path, steps=None):
 
 	for row in rows[1:]:
 		# only include rows where the activity name are {task_step}_{sequence}
-		name_column = headers.index(NAME)
-		if any ([x+'_q' in row[name_column] for x in steps]):
+		key = row[headers.index(NAME)].lower()
+		if 'anim' in key and 'animatic' not in key:
+			key
+		if any([key.startswith(x+'_q') for x in steps]):
 			data.append(dict(zip(headers, row)))
 		else:
 			ignore_rows.append(dict(zip(headers, row)))
@@ -109,7 +112,7 @@ def read_tripletex_csv(path, steps=None):
 
 		# Figure out the Qshot task and step from the name of the task in
 		# Tripletex. For sequences, this is written as 'anim_q001', 'comp_q002' etc
-		step  = row[NAME].split('_')[0]
+		step  = row[NAME].split('_')[0].lower()
 		seq   = row[NAME].split('_')[1]
 		if SEQUENCE and seq != SEQUENCE:
 			continue
@@ -164,64 +167,87 @@ def read_tripletex_csv(path, steps=None):
 	return seqs
 
 
-def apply_tripletex_data_to_tasks(projectname, tripletex_data):
+def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path=''):
 	from qshot.api.find import find
+	assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 	changes = {}
 	# Fetch shots and tasks from database.
 	shots = find('Shot', project=projectname)
 	shots.fetch_tasks()
 
-	for s in shots:
-		# Get the Tripletex entry for each shot's sequence
-		seq_entry = seqs.get(s.seqname, {})
+	for s in shots: # s = shots[0]
+		"""
+		Get the Tripletex entry for each shot's sequence. Each entry shows all
+		the hours worked and all the artists for each step on the sequence, and is
+		formatted like this:
+
+		  {'anim': {'days':[{'activity':'anim_q001.0', 'date':'2014-06-27', 'hours':'0.75', 'text':'2014-06-27 - Ollie Johnston:0.8 hours', 'user':'Ollie Johnston'},...],
+          'summary': [{'actual_days':2, 'days':0.4, 'start':'2014-06-27', 'end':'2014-07-07', 'user':'Olve'}],
+          'text': ['2014-06-27 - Ollie Johnston:0.8 hours', '2014-07-07 - Ollie Johnston:2.0 hours'],
+          'total_hours':2.75,
+          'users':{'Olve':{'days':[{'activity':'anim_q001.0'...,
+                           'total_hours':2.75}}},
+		  'total_hours':0}
+
+		Note that we will set the *same* values for each step's task on all shots
+		in the sequence - since we're trackin work on a sequence by sequence basis,
+		while the actual tasks are on a shot by shot basis. We should support both
+		sequence based and shot-based workflows at some point in the future
+		"""
+		seq_entry = tripletex_data.get(s.seqname, {})
 
 		tasks = dict((t.step, t) for t in s.tasks)
-		for step in ('anim','light','comp'):
-			# ge the Tripletex entry for this step
+		for step in steps:
+			# get the Tripletex entry for this step
 			step_entry = seq_entry.get(step)
+			step_changes = []
 
-			# get the qshot task for this shot/step
+			# Get the qshot task for this shot/step
 			task = tasks.get(step)
-			if task and step_entry:
 
-				worked = round(step_entry['total_hours']/7.5,1)
+			if task and step_entry:
+				# The tripletex parser sums the hours on all entries per seq to
+				# get the total days worked on each step
+				worked = round(step_entry['total_hours']/7.5, 1)
 
 				if worked != task.worked:
-##					old_value = round(task.worked, 1) if task.worked else None
-					changes[task.code[:6]+'_'+task.step] = ('Change task.worked from %s to %s'\
-					                                        % (task.worked, worked))
+					step_changes.append('Change task.worked from %s to %s' % (task.worked, worked))
 					task.worked = worked
 
-##				print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
+				# On tasks that have no worked days, we should still have bid_days
+				# (initial/default number of days alotted to task).
 				if not task.bid_days or not task.worked:
 					continue
 
+				# Calculate work remaining on task. This is done by taking the
+				# logged days and subtracting it from the bid days. If the number
+				# of days exceed the bid days, it means the task is overdue and
+				# it will be marked as such in the gui
 				remaining = round(task.bid_days - task.worked, 1)
 
 				if task.remaining != remaining:
-##					changes[task.code[:6]+'_'+task.step] = ('Change task.remaining from %s to %s'\
-##					                                        % (task.remaining, remaining))
+					step_changes.append('Change task.remaining from %s to %s' % (task.remaining, remaining))
 					task.remaining = remaining
 
 				metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
-
 				task._metadata = str(metadata)
+##				combined_work = []
 
-				combined_work = []
 			elif task:
-				# No tripletex data exists, so just copy bid_days value to remaining,
-				# since appearently no work has been done.
+				# No Tripletex data exists, so just copy Task.bid_days value to
+				# Task.remaining, since appearently no work has been done.
 				# Do not do this if the task is final/omit - usually this happens with
 				# tasks that were finished before we started logging hours on each
 				# seq/step in Tripletex
-				t = task #t, t.remaining, t.bid_days
-				if t.remaining != t.bid_days and t.status not in ('fin','omt'):
+				if task.remaining != task.bid_days and task.status not in ('fin','omt'):
+					step_changes.append('Copy bid_days to remaining (%s)' % task.bid_days)
+					task.remaining = task.bid_days
 
-					t.remaining = t.bid_days
-					changes[t.code[:6]+'_'+t.step] = 'Copy bid_days to remaining (%s)' % t.bid_days
+			if step_changes:
+				changes[task.code[:6]+'_'+task.step] = step_changes
 
-	date = Path(r"S:\Schedule\Timeoversikt.csv").created().datetime
+	date = Path(csv_path).created().datetime
 
 	if changes:
 		print 'CHANGES:'
@@ -237,8 +263,8 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data):
 	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 	                      name = 'Tripletex update task',
 	                      project_id = shots[0].project_id,
-	                      projectname = 'knutsen',
-	                      text = ('Exported from Tripletex %s. %i changes.'
+	                      projectname = projectname,
+	                      text = ('Exported from Tripletex %s - %i changes.'
 	                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
 	                                 len(changes))),
 	                      data = {'source': "S:/Schedule/Timeoversikt.csv",
@@ -261,8 +287,7 @@ if __name__=='__main__':
 ##
 ##	t.commit()
 
-	seqs1 = read_tripletex_csv("S:/Schedule/Timeoversikt.csv")
-	seqs2 = read_tripletex_csv("S:/Schedule/Timeoversikt.csv", ['anim'])
-	apply_tripletex_data_to_tasks('knutsen', seqs2)
+	seqs = read_tripletex_csv("S:/Schedule/tripletex_odd_shots.csv", ['anim'])
+	apply_tripletex_data_to_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
 	print '\nDone'
 	time.sleep(1)
