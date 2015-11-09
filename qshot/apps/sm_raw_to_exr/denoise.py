@@ -65,24 +65,24 @@ CHUNKS = 3
 
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
-def get_framerage(take, paths):
+def get_framerange(take, paths):
 	"""If this is a X2/X3/etc take, check the real frame range on disk, as the
 	DOP may have chosen to only shoot a subrange of the take with multiple
 	exposures"""
 	import qshot.lib.helpers as h
 	files = paths['exposure_dir'].files('*.cr2')
 	framenums = map(int, [f.splitnum()[1] for f in files])
-	framerages = h.group_ranges(framenums)
-	return framerages
+	frameranges = h.group_ranges(framenums)
+	return frameranges
 
 # G:/hakkebakke/footage/q006.5/shots/q006.5_s034.0/take/q006-5_s034-0.dgn/q006-5_s034-0_Take_anim1-t1/q006-5_s034-0_anim1-t1_X1
 
 FIVE_K = False
 def submit_denoise(take, paths, exposure=1):
-	framerages = get_framerage(take, paths)
+	frameranges = get_framerange(take, paths)
 	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
+	nukefile =paths['comp_template_nuke9'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if FIVE_K:
 		# HACK HACK HACK
@@ -92,24 +92,25 @@ def submit_denoise(take, paths, exposure=1):
 	output.parent.mkdir()
 
 	jobs = []
-	for framerage in framerages:
+	for framerange in frameranges:
 		cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 		q200 = 'q200' in take['code']
-		chunks = 3#[CHUNKS,3][q200]
-		if len(framerage)==1:
-			RAGE = str(framerage[0]) # RAGE is not a typo!
-		else:
-			RAGE = '%i-%i' % (framerage[0], framerage[-1])
 
-		if len(framerages) > 1:
-			jobname += ' frames %s' % RAGE
+		chunks = 3
+		if len(framerange)==1:
+			framerange_str = str(framerange[0])
+		else:
+			framerange_str = '%i-%i' % (framerange[0], framerange[-1])
+
+		if len(frameranges) > 1:
+			jobname += ' frames %s' % framerange_str
 
 		args = {
 			    'name':           jobname,
-			    'agenda':         qb.genchunks(chunks, RAGE),
+			    'agenda':         qb.genchunks(chunks, framerange_str),
 			    'agenda_timeout': 60,
 			    'retrysubjob':    [5,0][q200],
 			    'retrywork':      [5,0][q200],
@@ -130,14 +131,14 @@ def submit_denoise(take, paths, exposure=1):
 			        'script':         nukefile,
 			        'rangeChunkSize': chunks,
 			        'rangeExecution': 'chunks:%i'%chunks,
-			        'range':          RAGE,
+			        'range':          framerange_str,
 			        'allNodes_Write': 'WriteEXR,WriteJPEG'
 			        }
 		env = {
             'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
             'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
-            'NUKE_STARTFRAME':  str(framerage[0]),
-            'NUKE_ENDFRAME':    str(framerage[-1]),
+            'NUKE_STARTFRAME':  str(framerange[0]),
+            'NUKE_ENDFRAME':    str(framerange[-1]),
             'NUKE_OUTPUT_EXR':  str(output)+'.exr',
             'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
             'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
@@ -148,7 +149,15 @@ def submit_denoise(take, paths, exposure=1):
 		package.update(env)
 		args['package'] = package
 		args['env'] = env
+
+
+		for damnit in (args, package, env):
+			for k, v in damnit.items():
+				if isinstance(v, unicode):
+					damnit[k] = str(v)
+
 		jobs.append(qb.submit(args)[0])
+
 	return jobs
 
 
@@ -230,19 +239,24 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 			exposures = [1]
 
 	jobs = []
-	# G:\hakkebakke\footage\q006.5\shots\q006.5_s034.0\take\q006-5_s034-0.dgn\q006-5_s034-0_Take_anim1-t1\q006-5_s034-0_anim1-t1_X1
-	# G:\hakkebakke\footage\q006.5\shots\q006.5_s034.0\take\q006-5_s034-0.dgn\q006-5_s034-0.dgn\q006-5_s034-0_Take_anim1-t1\q006-5_s034-0_anim1-t1_X1
+	rvio=False
+	qshot=False
+
 	for exposure in exposures:
 		args = take.copy()
 		args['exposure_num'] = exposure
-		paths = take_paths.get_paths(get**args)
+		paths = take_paths.get_paths(**args)
 		movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
 
-		audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
-		audio = audio.replace('[Vo|VoMu]', 'VoMuFx')
+		try:
+			audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
+			audio = audio.replace('[Vo|VoMu]', 'VoMuFx')
 
-		audio_offset = take['shots'][0]['audio_offset'] or 0
-		audio_offset = audio_offset / -24
+			audio_offset = take['shots'][0]['audio_offset'] or 0
+			audio_offset = audio_offset / -24
+		except:
+			audio = ''
+			audio_offset = 0
 
 		exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
 
@@ -275,21 +289,78 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 	return jobs
 
 if __name__=='__main__':
-	import qshot.api.find as api_find
-	takes = api_find.fancyfind('Take', id=[4310, 4334])
-	for take in takes.data:
-		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
 
-##	takes = api_find.fancyfind('Take',
-##                               projectname='hakkebakke',
-##                               status = ['Resized','Denoised'],
-##                               joinedload=['shots'])
+	TAKE = {'animator': u'Kristian',
+	        'aperture': u'11',
+	        'aspect': None,
+	        'audio': u'G:/hakkebakke/editorial/sequences/q007.0/audio/shots/q007.0_s008.0_v003_Vo.wav',
+	        'audio_offset': 0,
+	        'camera': u'02 - Canon 7d',
+	        'camera_assistant': None,
+	        'camera_motion': None,
+	        'code': u'q007.0_s008.0_anim1_t1',
+	        'comment': u'\n',
+	        'created': True,
+	        'created_by_id': None,
+	        'created_by_str': u'Unit',
+	        'cut_in': 11,
+	        'cut_out': 27,
+	        'description': None,
+	        'entity_type': 'Take',
+	        'exposures': 1,
+	        'head': None,
+	        'id': 4377,
+	        'image_quality': u'RAW + Large Fine JPG',
+	        'iso': u'160',
+	        'layer': u'anim1',
+	        'length_full': None,
+	        'length_real': 28,
+	        'length_xsheet': 28,
+	        'lens': u'60 JH',
+	        'lighting_camera': u'Janne',
+	        'local_purged': True,
+	        'local_shoot': True,
+	        'machine': u'Smunit08',
+	        'main': True,
+	        'moved': True,
+	        'name': u'q007.0_s008.0_anim1_t1',
+	        'path_base': None,
+	        'project': {'code': u'hakkebakke',
+	                    'path_root': 'G:/hakkebakke',
+	                    'id': 958,},
+	        'project_id': 958,
+	        'projectname': u'hakkebakke',
+	        'retired': False,
+	        'rotate': None,
+	        'seqname': u'q007.0',
+	        'sequence_id': 2603,
+	        'shotname': u'q007.0_s008.0',
+
+	        'shutter': u"0''8",
+	        'status': u'Shoot Done',
+	        'tagstr': u'',
+	        'tail': None,
+	        'takenum': 1,
+	        'updated_by_id': None,
+	        'updated_by_str': u'Jo'}
+
+	submit(TAKE, nuke=True, rvio=False, qshot=False)#rvio='anim' in take['code'], qshot=True)
+##if __name__=='__main__':
+##	import qshot.api.find as api_find
+##	takes = api_find.fancyfind('Take', id=[4310, 4334])
 ##	for take in takes.data:
-##		if take['code'].startswith('q002.0') or take['code'].startswith('q009.0'):
-##			continue
-##		#if take['code'] in CLEAN or take['code'] in ANIM:
-##		#	continue
-##		print '-*-'*50
-##		print take['code']
 ##		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
-##		#submit(takes.data[0], nuke=True, rvio='anim' in take['code'], qshot=False)
+##
+####	takes = api_find.fancyfind('Take',
+####                               projectname='hakkebakke',
+####                               status = ['Resized','Denoised'],
+####                               joinedload=['shots'])
+####	for take in takes.data:
+####		if take['code'].startswith('q002.0') or take['code'].startswith('q009.0'):
+####			continue
+####		#if take['code'] in CLEAN or take['code'] in ANIM:
+####		#	continue
+####		print '-*-'*50
+####		print take['code']
+####		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
+####		#submit(takes.data[0], nuke=True, rvio='anim' in take['code'], qshot=False)

@@ -262,6 +262,9 @@ def get_paths(projectname = '',
 
 	args['xml']            = args['take_dir'] + '/take.xml'
 
+	#if projectname=='solan2':
+	args['comp_template_nuke9'] = 'C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk'
+
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
