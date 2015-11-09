@@ -216,7 +216,7 @@ def submit_denoise(takes):
 			errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
 			continue
 
-		take_db = scan.scan_takedir(take)
+##		take_db = scan.scan_takedir(take)
 ##		jobs = [take['id']]
 		jobs = denoise.submit(take)
 		result.extend(map(str, jobs))
