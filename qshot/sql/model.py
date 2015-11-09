@@ -1662,29 +1662,29 @@ class Retired(_b.EntityBase, DeclarativeBase):
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
 	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
-	code        = sq.Column(sq.String(2048),default='', info={'no_events': True})
-	name        = sq.Column(sq.String(2048),default='', info={'no_events': True})
+	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
+	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
-	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	project_id  = sq.Column(sq.Integer,                 info={'no_events': True})
+	projectname = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(16),              info={'no_events': True})
-	entity_code = sq.Column(sq.String(256), default='', info={'no_events': True})
-	entity_id   = sq.Column(sq.Integer,                 info={'no_events': True})
+	entity_type = sq.Column(sq.String(16),               info={'no_events': True})
+	entity_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	sequence_code= sq.Column(sq.String(64), default='')
-	sequence_id  = sq.Column(sq.Integer, nullable=True)
-	shotname    = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	version_code= sq.Column(sq.String(256), default='', info={'no_events': True})
-	version_id  = sq.Column(sq.Integer,                 info={'no_events': True})
-	event_id    = sq.Column(sq.Integer,                 info={'no_events': True})
+	sequence_code= sq.Column(sq.String(64),  default='')
+	sequence_id  = sq.Column(sq.Integer,     nullable=True)
+	shotname    = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	take_code   = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	take_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	version_code= sq.Column(sq.String(256),  default='', info={'no_events': True})
+	version_id  = sq.Column(sq.Integer,                  info={'no_events': True})
+	event_id    = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	group       = sq.Column(sq.String(256),   info={'no_events': True})
-	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
-	data        = sq.Column(sq.PickleType,    info={'no_events': True})
+	group       = sq.Column(sq.String(256),              info={'no_events': True})
+	text        = sq.Column(sq.Unicode(6666),            info={'no_events': True})
+	data        = sq.Column(sq.PickleType,               info={'no_events': True})
 
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):

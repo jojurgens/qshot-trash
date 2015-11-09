@@ -462,7 +462,7 @@ class EntityList(_List_BaseClass, _basebase):
 		                                         _timing=self._timing)
 
 		self._raw = self._connection.execute(self._querystring,
-		                                     query_name = self._queryset._query_name)
+		                                     query_name = query_name or self._queryset._query_name)
 		self._add_some_shit_and_make_nice(map_to_entity)
 
 		if expire:

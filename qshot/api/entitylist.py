@@ -254,6 +254,15 @@ class ShotList(EntityList, _TaskMixin):
 			dur += x.cut_duration
 		return int(dur)
 
+	"""
+	def sequence_dict(self):
+		""Orders shots in ``ShotList`` into dict keyed by sequence name""
+		c = dict((s.seqname,[]) for s in shots)
+		for s in shots:
+			seqs[s.seqname].append(s)
+		seqs = dict((q, sorted(s, key=lambda x: x.code)) for q,s in seqs.items())
+	"""
+
 
 
 class MovieEntity(Entity):

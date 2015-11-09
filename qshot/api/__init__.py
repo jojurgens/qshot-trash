@@ -1,6 +1,15 @@
 RETURN_TYPE = 2
 LAZY_EXECUTE = True
 
+def find(*args, **kwargs):
+    import qshot.api.find
+    return qshot.api.find(*args, **kwargs)
+
+def find_one(*args, **kwargs):
+    import qshot.api.find
+    return qshot.api.find_one(*args, **kwargs)
+
+
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
                            'Project.name', 'Project.project_type', 'Project.technique')
 
