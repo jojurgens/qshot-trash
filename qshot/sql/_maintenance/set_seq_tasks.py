@@ -379,7 +379,8 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('hakkebakke')
+	#run('hakkebakke')
+	run('odd')
 
 
 

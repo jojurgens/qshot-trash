@@ -126,7 +126,7 @@ def attach_rollbar(swallow_stdout=True):
 	try:
 		environment = get_environment()
 		version = __version__
-		version = '2.5.2-beta'
+		version = '2.5.2'
 
 		if ROOT_EXTERNAL not in _sys.path:
 			_sys.path.append(ROOT_EXTERNAL)
