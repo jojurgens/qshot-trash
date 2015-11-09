@@ -18,11 +18,11 @@ import qshot.qgrid.delegates
 from qshot.qt.color import Color2
 class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
+		cell = cell or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = \
-		    super(TakeColorDelegate, self).getColors(painter, option, index, data)
+		    super(TakeColorDelegate, self).getColors(painter, option, index, cell)
 
-		columnCode = data._columnConfig['code']
+		columnCode = cell._columnConfig['code']
 
 		if columnCode == 'layer':
 			fontColor = Color2((51,204,102)).qcolor
@@ -42,11 +42,11 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 		super(VersionMasterDelegate, self).__init__(*args, **kwargs)
 
 	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		icon = self._icons[1 if data.value else 0]
+		cell = self.getData(index, True)
+		icon = self._icons[1 if cell.value else 0]
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
 		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option,
-		                                          index, data, icon)
+		                                          index, cell, icon)
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 

@@ -455,7 +455,7 @@ class ImageDelegate(BaseDelegate):
 
 	def paint(self, painter, option, index, pth=None):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		cell = index.internalPointer().itemData[index.column()]
+		cell = self.getData(index, True)
 
 		if cell['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index, cell)
@@ -824,8 +824,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def paint(self, painter, option, index):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
-
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		item, cell = self.getData(index)
 
 		if item.isGroupingRow:
 			self._paintGroupRow(option, painter)
@@ -839,7 +838,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				                 alternatingRowColors=False, hover=True)
 			return
 
-		#img = item.getCell(imageColumns[0]['name'])['value'] or ''
+		#img = item.itemGetCell(imageColumns[0]['name'])['value'] or ''
 ##		if isinstance(img, dict):
 ##			# moviedrop bug
 ##			if 'thumbnail_path' not in img and 'thumbnail' in img:
@@ -863,7 +862,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			if img and img not in self.pixmaps:
 				pixmap = QtGui.QPixmap(img)
 				self.pixmaps[img] = [pixmap, pixmap.width()]
-			"""
+
 
 ##			if self.FISKEFEST:
 ##				html = self._get_html__infoBox(img, item, doc)
@@ -879,7 +878,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 ##				if sourcedata:
 			#if 1:
-
+"""
 
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
@@ -895,7 +894,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				print '        total', round(self._TIMING['total'], 3)
 				print '        paint', round(self._TIMING['paint'], 3)
 				print '  total+paint', round(self._TIMING['total+paint'], 3)
-
+		"""
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
 ##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
@@ -918,6 +917,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if 'jsj' in __file__:
 ##				relo ad(scratch)
 ##			scratch.doRemainingThing(**locals())
+"""
 
 
 ##	def UGLY_FILMSTRIP_HACK(self, index, item, imageColumns):
@@ -1120,8 +1120,8 @@ class CheckBoxDelegate(ImageDelegate):
 		super(CheckBoxDelegate, self).paint(painter, option, index, icon)
 
 	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+		cell = index.internalPointer().itemData[index.column()]
+		if cell['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 
 		return QtCore.QSize(1, 20)

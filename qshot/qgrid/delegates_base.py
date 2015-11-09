@@ -310,17 +310,26 @@ class EditDelegate_mixin(object):
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def getData(self, index, cellOnly=False):
-		if cellOnly:
-			return index.internalPointer().itemData[index.column()]
-		rowNum = index.row()
-		colNum = index.column()
-		data = self.parent().CONTROLLER.DATA
-		if isinstance(data, tuple):
-			raise TypeError("data = item.itemData[index.column()] = data[0](*data[1])")
-		displayValue = index.model().data(index, Qt.DisplayRole)
+		"""Equivalent to
+		``data = data or index.internalPointer().itemData[index.column()]``,
+		but also replaces placeHolder cells."""
+##		rowNum = index.row()
+##		colNum = index.column()
+##		data = self.parent().CONTROLLER.DATA
+##		if isinstance(data, tuple):
+##			raise TypeError("data = item.itemData[index.column()] = data[0](*data[1])")
+
 		item = index.internalPointer()
-		cell = item.itemData[index.column()]
-		return rowNum, colNum, item, cell, displayValue
+		# cell = item.itemData[index.column()]
+		cell = item.getRowCell(index.column(), eager=True)
+##		if not cell:+
+##			cell = item.getRowCell(index.column(), eager=True)
+##			return rowNum, colNum, item, None, 'wtf'
+##		#displayValue = index.model().data(index, Qt.DisplayRole)
+		if cellOnly:
+			return cell
+		else:
+			return item, cell
 
 
 	def paint(self, painter, option, index):
@@ -329,7 +338,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		# Avoid ugly stipled selection border
 		option.state &= ~QtGui.QStyle.State_HasFocus
 
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		item, cell = self.getData(index)
+##		if not cell:
+##			painter.drawText(option.rect, Qt.AlignLeft | Qt.AlignTop,
+##			                        'Fuck you 389378')
+##			return
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, cell)
@@ -337,7 +350,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 
-		self.paintText(painter, option, index, cell, fontColor, displayValue)
+		self.paintText(painter, option, index, cell, fontColor, cell.value_display)
 		self.drawGrid(painter, option, index) # blur
 		#option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		if TIMING:

@@ -20,14 +20,12 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##			font = painter.font()
 ##			font.setUnderline(True)
 ##			painter.setFont(font)
-
-
-		painter.save()
-
-		cell = index.internalPointer().itemData[index.column()]
+		item, cell = self.getData(index)
 
 		if cell['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, cell)
+
+		painter.save()
 		self.paintBackground(painter, option, index, cell)
 
 		if cell.get('pixmap'):

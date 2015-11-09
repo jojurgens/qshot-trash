@@ -87,7 +87,7 @@ class StatusCell(Cell):
 class StatusDelegate(BaseDelegate):
 	def paint(self, painter, option, index, data=None, pth=''):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		data = data or index.internalPointer().itemData[index.column()]
+		cell = self.getData(index, True)
 
 		if data['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, data)

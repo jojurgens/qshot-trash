@@ -1515,9 +1515,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.setActiveCell(index)
 
 		if CHECKBOX_BETA:
-			data = index.internalPointer().itemData[index.column()]
-			if data['datatype']=='bool':
-				data['value'] = not data['value']
+			cell = index.internalPointer().itemData[index.column()]
+			if cell.datatype=='bool':
+				cell.value = not data['value']
 			self.model().layoutChanged.emit()
 
 		row,col = index.row(), index.column()
@@ -1599,7 +1599,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			}
 			args.update(col.get('cellDelegateArgs',{}))
 
-			# todo: using both datatype and delegate is messy
+			# fixme: using both datatype and delegate is messy
 			# eg {datatype':'entity',html:True}
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](**args)
@@ -1624,7 +1624,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				 or col['html']\
 				 or (col.get('delegate')=='html' or col.get('wordwrap'))\
 				 and (col['datatype'] not in ('entity', 'entitylist')):
-				# todo: clean up html delegate mess
+				# fixme: clean up html delegate mess
 				# silly: neeed to assert that this aint another delgate class (Entity)
 				delegate = delegates.HtmlDelegate(**args)
 

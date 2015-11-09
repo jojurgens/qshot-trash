@@ -210,10 +210,16 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		r = option.rect
+		cell = self.getData(index, True)
+##		if not cell:
+##			painter.drawText(option.rect, Qt.AlignLeft | Qt.AlignTop,
+##			                        'Fuck you 989899')
+##			return
+
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
-		r = option.rect
+
 		task = cell.value
 		entity_type = cell._rowSourceData['entity_type']
 

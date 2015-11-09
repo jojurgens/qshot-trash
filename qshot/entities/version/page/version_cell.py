@@ -293,7 +293,7 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 	_icons = {}
 
 	def paint(self, painter, option, index):
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		cell = self.getData(index, True)
 
 		step = (cell._rowSourceData['step'] \
 		        if cell._rowSourceData['master'] else 'none')
