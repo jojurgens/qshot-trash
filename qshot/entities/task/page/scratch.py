@@ -300,7 +300,7 @@ if 1:
 
 def _paint_days_remaining(self, painter, option, task, r):
 	if task['remaining'] is not None:
-		value = str(task['remaining'])
+		value = '{0:.1f}'.format(task['remaining'])
 		what = 'left'
 	elif task['bid_days']:
 		#value = '{0:.1f} - {0}'.format(task['bid_days'])
@@ -483,6 +483,8 @@ def _build_datewidget(self):
 		#start_date, due_date = None, None
 
 		if len(self.selected)==1:
+			if not self.data.get('tasks'):
+				return
 			step = self.columnConfig.step
 			_DATA = self.data.get('ID')
 			tasks = [t for t in self.data['tasks']
