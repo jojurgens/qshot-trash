@@ -56,9 +56,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 
-		self.makeAction('Refresh Thumbnail',
-				        self.refresh_thumbnails,
-				        icon = qicons.gui.thumbnail_refresh)
+##		self.makeAction('Refresh Thumbnail',
+##				        self.refresh_thumbnails,
+##				        icon = qicons.gui.thumbnail_refresh)
+
+		self.makeAction('Check Conform',
+				        self.check_conform,
+				        icon = qicons.actions.renumber,
+		                tooltip = qshot.help.take_check_conform)
 
 ##		self.makeAction('Set as Main Take',
 ##		                self.set_as_main_take,
@@ -208,6 +213,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
+	def check_conform(self):
+		take_actions.check_conform(self.parent(), self.selectedEntities())
+
 
 	def after_save_callback_hack(self, grid, data, **kwargs):
 		self

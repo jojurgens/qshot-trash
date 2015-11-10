@@ -1,5 +1,8 @@
 import time
 import qshot.config as CONFIG
+import qshot.programs.dragon.paths as dragpaths
+import qshot.programs.dragon.commands as take_commands
+
 """Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""
 def show_gui(parent, **args):
 	tm = time.time()
@@ -33,10 +36,9 @@ def show_gui(parent, **args):
 
 def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
 	tm = time.time()
-	import qshot.programs.dragon.commands as dragon_commands
 
 	if shot_record:
-		args = dragon_commands.extract_args_from_shot(shot_record)
+		args = take_commands.extract_args_from_shot(shot_record)
 		print 'resolved shot', round(time.time()-tm, 3)
 	else:
 		args = {}
@@ -54,9 +56,8 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 	or from the Take subtab.
 	If this is called from main take page, that is the parent."""
 	tm = time.time()
-	import qshot.programs.dragon.commands as dragon_commands
 	if shot_record:
-		args = dragon_commands.extract_args_from_shot(shot_record)
+		args = take_commands.extract_args_from_shot(shot_record)
 		print 'resolved shot', round(time.time()-tm, 3)
 	else:
 		args = {}
@@ -235,7 +236,6 @@ def submit_denoise(takes):
 def open_shot_folder(parent, takes):
 	from qshot import Path
 	from qshot.qt import QtGui
-	import qshot.programs.dragon.paths as dragpaths
 
 	paths = dragpaths.get_paths(**takes[0])
 
@@ -259,3 +259,26 @@ def open_shot_folder(parent, takes):
 			path.startfile()
 	else:
 		path.startfile()
+
+
+def check_conform(parent, takes):
+	from qshot.qt import QtGui
+	conformed = []
+	not_conformed = []
+
+	for take in takes:
+		if take_commands.needs_conform(take):
+			conformed.append(take['code'])
+		else:
+			not_conformed.append(take['code'])
+
+	message = ''
+	if not_conformed:
+		message = '<b>Not conformed:</b><br>' + '<br>'.join(not_conformed)
+	if conformed:
+		if message:
+			message += '<br><br>'
+		message += '<b>Conformed:</b><br>' + '<br>'.join(conformed)
+
+	QtGui.QMessageBox.information(parent, 'Conform Check',
+	                              message, QtGui.QMessageBox.Ok)

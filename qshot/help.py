@@ -16,6 +16,12 @@ The update process is usually run automatically
 every 5 minutes, so you only need to do this if Qshot
 isn't updating the take data"""[1:]
 
+take_check_conform = """
+Compares the number of frames in the Xsheet to the number
+of files on disk. If the number is the same, the take is
+considered to be conformed - whether or not conform has
+actually been run inside Dragonframe."""[1:]
+
 take_open_dragon_folder = """
 Open the DragonFrame dgn folder - from the
 shooting folder on the SMunit, or from the
