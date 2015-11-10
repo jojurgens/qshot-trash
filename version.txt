@@ -1,11 +1,14 @@
 2.5.2
-2.5.2
+2.5.2-2
 doc:2.5.2
-released:2015-11-09 15:36:38
+released:2015-11-11
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.5.2-2 - 2015-11-11
+Scan denoise versions (Qube submit)
 
 
 2.5.2 2015-11-09
