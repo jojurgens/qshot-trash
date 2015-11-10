@@ -54,7 +54,7 @@ def find_takes(shots):
 					scan_takedir(takedata)
 
 
-def scan_takedir(takedata,
+def scan_takedir(take,
                  refresh_thumbnail = False,
                  commit = True,
                  start_time = 0,
@@ -74,12 +74,13 @@ def scan_takedir(takedata,
 ##		                       database_records['take'])
 ##		code, takedata = TAKE.code, TAKE.extract()
 ##	else:
-	TAKE = api.resolve('Take', takedata, joinedload=['project','shots'])
+	TAKE = api.resolve('Take', take, joinedload=['project','shots'])
 	takedata = TAKE.extract()
 	project = TAKE.project
 	shot = TAKE.shots[0]
-		
-##		# Fetch Project, Shot and Take database records	
+	del(take)
+
+##		# Fetch Project, Shot and Take database records
 ##		if resolve_refactor:
 ##			project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
 ##		else:
@@ -87,7 +88,7 @@ def scan_takedir(takedata,
 
 ##	if not TAKE.id:
 ##		# Hmm, this is run WHILE take is created. Stupid and clumsy
-##		# Set the machine the take is shot on	
+##		# Set the machine the take is shot on
 ##		TAKE.code = api_take.get_code(shotname, layer, takenum, exposure)
 ##		TAKE.name = TAKE.code
 ##
@@ -256,46 +257,17 @@ def _resolve_things(takedata, vrb, st):
 		    project, shot, code, commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
-# 2.3.7 - probably not used
-def _resolve_things_REFACTOR(takedata, vrb, st):
+
+def _resolve_things_REFACTOR(take, vrb, st):
 	# Get project and shot from database
-	if isinstance(takedata, dict) and 'id' in takedata:
-		TAKE = api.resolve('Take', takedata)
-		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
-	elif 'model.Take' in str(type(takedata)):
-		_log1(3, 'Take is already database record', vrb, st)
-		TAKE = takedata
-		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+	if isinstance(take, (int, long))\
+	   or isinstance(take, dict) and 'id' in take:
+		take = api.resolve('Take', take, joinedload=['project','shots'])
 
-	project = api.resolve('Project',
-	                      takedata.get('projectname',takedata.get('project')))
-	shot = api.resolve('Shot',
-		               takedata.get('shotname',takedata.get('shot')),
-	                   project,
-	                   joinedload=['sequence', 'tasks'])
+	elif not 'model.Take' in str(type(take)):
+		raise Exception('failed to resolve take argument')
 
-	_log1(3, u'Found project: ' + repr(project), vrb, st)
-	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
-
-
-	if isinstance(takedata, dict):
-		TAKE = api.resolve('Take', takedata.get('take',
-		                                takedata.get('takename',
-		                                    takedata.get('code'))),
-		                   project)
-		code = TAKE.code
-		takedata = TAKE.extract()
-	else:
-		code = api_take.get_code(**takedata)
-		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(project, shot, code, commit=False)
-		takedata = TAKE.extract()
-	return project, shot, code, TAKE, takedata
-
-
-# /2.3.7
-
+	return take.project, take.shots[0], take
 
 ##def DIRHACK(exposure, takedata):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
@@ -415,74 +387,33 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 
 
 # improved a lot in 2.3.7
-def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
-                    start_time=0, verbosity=3, local_shoot=None,
-                    thumbnail_subprocess=False):
-	print 'scan_denoisedir(**%s)' % str(locals())
+def scan_platedir(take, refresh_thumbnail=True, commit=True,
+                  start_time=0, verbosity=3, local_shoot=None,
+                  thumbnail_subprocess=False):
+	print 'scan_platedir(**%s)' % str(locals())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
+	project, shot, TAKE = _resolve_things_REFACTOR(take, vrb, st)
+	del(take)
+
+	paths = take_paths.get_paths(**TAKE.__dict__)
 	exposure_dir = paths['plate_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	db_versions = _create_version(project, shot, TAKE, takedata,
+	#exposure_dir = exposure_dir.replace('v001','v002')
+
+	if not exposure_dir.exists():
+		return TAKE
+
+	db_versions = _create_version(project, shot, TAKE, TAKE,
 	                              paths['plate_dir'],
 	                              'denoise', vrb, st)
 
 	if not db_versions:
-		return
+		return TAKE
 
-	# NOT if missing frames, you fuck
-	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
+	if TAKE.status in ('Shoot Done','shoot_done'):
 		TAKE.status = 'Denoised'
-		TAKE.commit()
-
-	# never rotate denoise thumbnail
-	#if db_versions:
-	if refresh_thumbnail or not db_versions[0]._thumbnail:
-		_create_thumbnail(project, TAKE, db_versions,
-			              refresh_thumbnail = True,
-			              thumbnail_subprocess = True,
-			              start_time = st,
-			              verbosity = vrb,
-			              rotate = 0)
-	TAKE.commit()
-	return TAKE
-
-
-# improved a lot in 2.3.7
-def scan_cleanupdir(takedata, refresh_thumbnail=False, commit=True,
-                    start_time=0, verbosity=3, local_shoot=None,
-                    thumbnail_subprocess=False):
-	print 'scan_cleanupdir(**%s)' % str(locals())
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
-
-	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
-	exposure_dir = paths['plate_dir']
-	exposure_dir = exposure_dir.replace('v001','v002')
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	if not exposure_dir.exists():
-		return TAKE
-	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              exposure_dir,
-	                              'cleanup', vrb, st)
-
-	if not db_versions:
-		return TAKE
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
-	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized','Denoised'):
-		TAKE.status = 'Cleanup'
 		TAKE.commit()
 
 	if refresh_thumbnail or not db_versions[0]._thumbnail:
@@ -551,7 +482,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 		for v in db_versions_new:
 			v.add_to_session()
 		db_versions_new[0].commit()
-	if step!='shoot':
+	if step!='shoot': # only shoot versions should need rotate; the others are auto rotated by Nuke
 		for v in db_versions:
 			v.rotate = 0
 	very_cheap_exposure_hack(db_versions)
@@ -594,7 +525,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 ##		when to do it inside qShot."""
 
 	# bug???
-	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
+	# cant run in subprocess if setting thumbnauil on record (needs to add it to THIS session)
 	# or is take using version thumbnail, cant remember
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
@@ -615,17 +546,45 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		_log1(1, 'Thumbnail done', verbosity, start_time)
 
 if __name__=='__main__':
+	what, projectname, shots, takes = sys.argv[1:]
+##	if shots != 'x':
+##		shots = map(int, [x.strip() for x in shots.split(',') if x.strip()])
+##	else:
+##		takes = map(int, [x.strip() for x in sys.argv[2].split(',') if x.strip()]) # [4377, 4391]
+
+	if shots:
+		shotnames = [x.strip() for x in shots.split(',') if x.strip()]
+		from qshot.sql.model import Shot
+		shots = Shot.find(Shot.code.in_(shotnames),
+		                  Shot.projectname==projectname,
+		                  joinedload=['takes'])
+		import itertools
+		takes = itertools.chain(*[s.takes for s in shots])
+	else:
+		sjdhahdjadhfljasldjfhlasjhfljhsdljh
+
+
 	if sys.argv[1] == 'take':
-		takes = map(int, [x.strip() for x in sys.argv[2].split(',') if x.strip()])
 		for t in takes:
 			scan_takedir(t)
+	elif sys.argv[1] in ('plate', 'denoise','cleanup'):
+		for t in takes:
+			scan_platedir(t,
+			              #step = (sys.argv[1]
+			              #        if sys.argv in ('denoise','cleanup') else ''),
+			              refresh_thumbnail = None,
+			              commit = True)
+##			              denoise_only = sys.argv[1] == 'denoise',
+##			              cleanup_only=False)
+	else:
+		raise Exception('First argument must be take, plate, denoise or cleanup')
 
 ##if __name__=='__main__':
 ##	"""
 ##	Stupid argument hack cause Im to lazy to learn argparse:
 ##	$scan_scene.py -what doFuckSHit -project hakkebakke -shots 'a,b,c,d' -takes [1,2,3,4]
 ##	Result:
-##	 {'project': 'hakkebakke', 'what': 'doFuckSHit', 
+##	 {'project': 'hakkebakke', 'what': 'doFuckSHit',
 ##	  'takes': [1, 2, 3, 4], 'shots': ['a', 'b', 'c', 'd']}
 ##	"""
 ##	# of screw this: ONLY allow passing ids
