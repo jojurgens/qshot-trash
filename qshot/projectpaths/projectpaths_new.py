@@ -177,6 +177,13 @@ class ProjectPaths(object):
 	def get(self, what, seqname='', shotname='', assetname='', step='',
 	        version='', size='', local=None, quiet=False, **kwargs):
 		kwargs.update(locals())
+		self.seqname, self.shotname, self.step = seqname, shotname, step
+
+		if 'qshot-dev' not in __file__:
+			self.assetname = assetname
+			self.size = size
+			self.version = version
+
 		del(kwargs['self'], kwargs['kwargs'])
 
 		if what == 'movie_shot':
@@ -470,7 +477,8 @@ class ProjectPaths(object):
 	def output_comp(self): return self.get('output_light')
 
 	@property
-	def movie_shot(self): return self.editorial.movie_shot
+	def movie_shot(self):
+		return self.editorial.movie_shot
 
 
 from socket import gethostname
@@ -511,6 +519,9 @@ class Editorial(PATH):
 
 	@property
 	def movie_shot(self):
+		if '' in (self.seqname, self.shotname, self.step):
+			print 'ERROR: seqname, shotname, step not set'
+			return 'ERROR: seqname, shotname, step not set'
 		return self.get_movie_shot(self.seqname, self.shotname, self.step)
 
 
