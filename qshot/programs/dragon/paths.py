@@ -248,9 +248,8 @@ def get_paths(projectname = '',
 	# filenames
 	args['frame_name']     = '{exposure_name}_%04d.%s'.format(**args)
 	args['frame']          = '{exposure_dir}/{frame_name}'.format(**args)
-
+	args['frame_x']        =  args['frame'].replace('X1','X%i')
 	args['frame_name_x']   =  args['frame_name'].replace('X1','X%i')
-	args['frame']          =  args['frame'].replace('X1','X%i')
 
 	args['frame_feed_name']= 'feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_feed']     = '{feed_dir}/{frame_feed_name}'.format(**args)
@@ -271,13 +270,16 @@ def get_paths(projectname = '',
 	#if projectname=='solan2':
 	args['comp_template_nuke9'] = 'C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk'
 
+	#if projectname=='solan2':
+
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-##	for k in ('seq-name',
-##	          'shotname',):
-##		args.pop(k)
+	for k in ('seq-name',
+	          'shotname',
+	          'tm'):
+		args.pop(k)
 
 ##	if dragon_only:
 ##		print 'deprecated argument: dragon_only'

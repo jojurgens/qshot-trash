@@ -337,6 +337,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		elif '/qshot/' not in __file__:
 ##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
 
+
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)
@@ -347,6 +348,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 		self.horizontalLayout_3.insertWidget(1, bugButton)
+
 
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())

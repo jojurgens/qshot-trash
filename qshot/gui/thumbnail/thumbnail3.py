@@ -87,15 +87,15 @@ class MakeThumbnail(object):
 		else:
 			self.length = None
 		# removed if ent.thumbnail
-		if entity.id == 39636:
-			entity
+
+
 		thumbnail_uptodate = not refresh and is_up_to_date('thumbnail', ent, print_)
 		filmstrip_uptodate = not refresh and is_up_to_date('filmstrip', ent, print_)
 		if not thumbnail_uptodate:
 			self.create_thumbnail = True
 		if not filmstrip_uptodate:
 			self.create_filmstrip = True
-		if not create_thumbnail and not create_filmstrip:
+		if not self.create_thumbnail and not self.create_filmstrip:
 			return
 		if 'render_outline' in ent.code and thumbnail_uptodate:
 			return

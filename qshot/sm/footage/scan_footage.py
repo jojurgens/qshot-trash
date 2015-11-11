@@ -27,11 +27,16 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
+import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 import qshot.loggers as loggers
 logname = loggers.get_logname(__file__)
-log = loggers.register_logger(logname).debug
+_debug= loggers.register_logger(logname).debug
+
+def log(x):
+	_debug(x)
+	print x
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
@@ -157,22 +162,18 @@ def scan_takedir(take,
 			except Exception as err:
 				print 'maybe refresh thumbnails', err
 			print '#4 refresh_thumbnail', refresh_thumbnail
+
 			if refresh_thumbnail is True:
-				"""
-				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-									  start_time=0, verbosity=3, rotate=False,
-									  thumbnail_subprocess = True):
-				"""
 				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
 				                  thumbnail_subprocess=thumbnail_subprocess)
 
-##	try:
-##		import qshot.sql.helpers as sqh
-##		sqh.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
-##		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
-##	except:
-##		pass
+	try:
+		import qshot.sql.helpers as sqh
+		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot';")
+		sqh.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot'")
+	except:
+		pass
 	return TAKE
 
 def _set_status_and_shootdates(TAKE, shot, DATA, filecount):
@@ -258,11 +259,15 @@ def _resolve_things(takedata, vrb, st):
 	return project, shot, code, TAKE, takedata
 
 
-def _resolve_things_REFACTOR(take, vrb, st):
+def _resolve_things_REFACTOR(take, projectname, vrb, st):
 	# Get project and shot from database
 	if isinstance(take, (int, long))\
 	   or isinstance(take, dict) and 'id' in take:
 		take = api.resolve('Take', take, joinedload=['project','shots'])
+
+	elif isinstance(take, basestring):
+		take = api.resolve('Take', take, projectname,
+		                   joinedload=['project','shots'])
 
 	elif not 'model.Take' in str(type(take)):
 		raise Exception('failed to resolve take argument')
@@ -370,24 +375,10 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 			print err
 
 		return DATA
-##	"""
-##	AttributeError("'int' object has no attribute 'lower'",)
-##	Path(u'C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn/q036-0_s037-0_Take_anim1-t1/take.xml')
-##
-##	"""
-##
-##	if 'qshot-dev' in __file__:
-##		return read()
-##	else:
-##		try:
-##			return read()
-##		except Exception as err:
-##			#_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
-##			print 'xml decode error: %s' % repr(err)
 
 
 # improved a lot in 2.3.7
-def scan_platedir(take, refresh_thumbnail=True, commit=True,
+def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
                   thumbnail_subprocess=False):
 	print 'scan_platedir(**%s)' % str(locals())
@@ -395,7 +386,7 @@ def scan_platedir(take, refresh_thumbnail=True, commit=True,
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
-	project, shot, TAKE = _resolve_things_REFACTOR(take, vrb, st)
+	project, shot, TAKE = _resolve_things_REFACTOR(take, projectname, vrb, st)
 	del(take)
 
 	paths = take_paths.get_paths(**TAKE.__dict__)
@@ -489,7 +480,6 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	return db_versions
 
 
-# 2.3.7
 def very_cheap_exposure_hack(db_versions):
 	changed = False
 	for v in db_versions:
@@ -516,43 +506,31 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
 
-##	#thumbnail = db_versions[0].thumbnail
-##	# hacky: create thumbnails for each second shot
-##
-##	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
-##	"""Only create thumbnail on first frame shot, and NOT filmstrip
-##		Dragon hangs while this is done, so better to let the animator decide
-##		when to do it inside qShot."""
+	# bug??? Cant run in subprocess if setting thumbnail on record (needs to
+	# add it to THIS session) or is take using version thumbnail, cant remember
 
-	# bug???
-	# cant run in subprocess if setting thumbnauil on record (needs to add it to THIS session)
-	# or is take using version thumbnail, cant remember
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
+
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		filmstrip.filmstrip_command(project,
-		                            print_= False,
-		                            refresh = True,
-		                            rotate = rotate,
-		                            versions = db_versions,
-		                            subprocess = False,
-		                            communicate='who gives a shit')
+		thumbnail3.do_filmstrip_lalala(project,
+		                               versions = db_versions,
+		                               rotate = rotate)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
 		log('commit TAKE: %s' % (TAKE))
 		TAKE.commit()
+
 		_log1(1, 'Thumbnail done', verbosity, start_time)
 
-if __name__=='__main__':
-	what, projectname, shots, takes = sys.argv[1:]
-##	if shots != 'x':
-##		shots = map(int, [x.strip() for x in shots.split(',') if x.strip()])
-##	else:
-##		takes = map(int, [x.strip() for x in sys.argv[2].split(',') if x.strip()]) # [4377, 4391]
 
-	if shots:
+if __name__=='__main__':
+	print '\n%s\n' % ' '.join(['"%s"' % x for x in sys.argv])
+	what, projectname, shots, takes, uuid = sys.argv[1:]
+
+	if shots != 'x':
 		shotnames = [x.strip() for x in shots.split(',') if x.strip()]
 		from qshot.sql.model import Shot
 		shots = Shot.find(Shot.code.in_(shotnames),
@@ -561,15 +539,16 @@ if __name__=='__main__':
 		import itertools
 		takes = itertools.chain(*[s.takes for s in shots])
 	else:
-		sjdhahdjadhfljasldjfhlasjhfljhsdljh
+		takes = [x.strip() for x in takes.split(',') if x.strip()]
 
 
-	if sys.argv[1] == 'take':
+	if what == 'take':
 		for t in takes:
 			scan_takedir(t)
-	elif sys.argv[1] in ('plate', 'denoise','cleanup'):
+
+	elif what in ('plate', 'denoise','cleanup'):
 		for t in takes:
-			scan_platedir(t,
+			scan_platedir(t, projectname,
 			              #step = (sys.argv[1]
 			              #        if sys.argv in ('denoise','cleanup') else ''),
 			              refresh_thumbnail = None,
@@ -578,21 +557,3 @@ if __name__=='__main__':
 ##			              cleanup_only=False)
 	else:
 		raise Exception('First argument must be take, plate, denoise or cleanup')
-
-##if __name__=='__main__':
-##	"""
-##	Stupid argument hack cause Im to lazy to learn argparse:
-##	$scan_scene.py -what doFuckSHit -project hakkebakke -shots 'a,b,c,d' -takes [1,2,3,4]
-##	Result:
-##	 {'project': 'hakkebakke', 'what': 'doFuckSHit',
-##	  'takes': [1, 2, 3, 4], 'shots': ['a', 'b', 'c', 'd']}
-##	"""
-##	# of screw this: ONLY allow passing ids
-##	from qshot.lib.helpers import extract_sys_argv
-##	args = extract_sys_argv()
-##	print __file__, args
-##	if args['shots']:
-##		raise NotImplementedError('shots')
-##	if isinstance(takes, str):
-##		takes = {
-##	scan_takedir
