@@ -74,9 +74,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction('Imagemagick Resize',
 						    self.convert_take,
 						    icon = qicons2.qshot.processing)
+
 		self.makeAction('Submit Nuke Denoise',
 				        self.submit_denoise,
-				        icon = qicons2.apps.nuke)
+				        icon = qicons2.apps.qube,
+		                tooltip = qshot.help.take_submit_denoise)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -85,7 +87,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction('Copy to Server',
 		                self.move_to_server,
-		                icon = qicons.actions.move_files)
+		                icon = qicons.actions.move_files,
+		                tooltip = qshot.help.take_copy_take)
 
 		# BeyondCompare
 		self.makeAction('Compare Local/Server',

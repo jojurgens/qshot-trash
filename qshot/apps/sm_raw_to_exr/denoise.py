@@ -61,16 +61,14 @@ from qshot import Path
 USERNAME = os.getenv('USERNAME',os.getenv('USER'))
 UUID = str(uuid.uuid1())
 CHUNKS = 3
-
-
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 FIVE_K = False
 
-def submit_denoise(take, paths, exposure=1):
+def submit_denoise(take, paths, exposure=1, renderargs=None):
 	frameranges = get_framerange(take, paths)
 	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-	nukefile = paths['comp_template_nuke9'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
+	nukefile = paths['comp_template'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if FIVE_K:
 		# HACK HACK HACK
@@ -99,18 +97,13 @@ def submit_denoise(take, paths, exposure=1):
 		args = {
 			    'name':           jobname,
 			    'agenda':         qb.genchunks(chunks, framerange_str),
-			    'agenda_timeout': 120,
-			    'retrysubjob':    0,#[5,0][q200],
-			    'retrywork':      0,#[5,0][q200],
 			    'cpus':           6,
 			    'prototype':      'cmdrange',
 			    'priority':       35,
 			    'groups':         'nuke',
-			    'omitgroups':     'hq',
-			    'label':          UUID,
-			    'prod_show':      'hakkebakke',
+			    'omithosts':      'sm02', # smunit11 smunit05
 			    'hostorder':      '+host.cores.avail1',
-			    'reservations':  'host.processors=1+,global.nuke=1',
+			    'reservations':   'host.processors=1+,global.nuke=1',
 		        'package': {
 			        'executable':     nuke_exe,
 			        'cmdline':        cmd,
@@ -119,11 +112,15 @@ def submit_denoise(take, paths, exposure=1):
 			        'rangeChunkSize': chunks,
 			        'rangeExecution': 'chunks:%i'%chunks,
 			        'range':          framerange_str,
-			        'allNodes_Write': 'WriteEXR,WriteJPEG'
+			        'allNodes_Write': 'WriteEXR,WriteJPEG',
+##		            'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
+##		            'regex_outputPaths': r'Writing (.*).jpeg took [0-9.\-]+ seconds',
+		            'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
+
 			        },
 		        'env': {
 		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
-		            'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
+		            'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
 		            'NUKE_STARTFRAME':  str(framerange[0]),
 		            'NUKE_ENDFRAME':    str(framerange[-1]),
 		            'NUKE_OUTPUT_EXR':  str(output)+'.exr',
@@ -132,19 +129,31 @@ def submit_denoise(take, paths, exposure=1):
 		            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
 		            'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
 		            'NUKE_DISABLE_NODES': ['','Reformat1'][FIVE_K],
-		            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic'}
+		            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic'},
 		}
-		args['package']['env'] = args['env']
+		args['notes'] = ('{NUKE_INPUT}\n\n'
+		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
+		                 'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
+
+		_add_to_args(args, renderargs)
+
+		job = qb.submit(args)[0]
+		jobs.append(job)
+	return jobs
 
 
-		for damnit in (args, args['package'], args['env']):
+def _add_to_args(args, default_renderargs):
+		for k,v in default_renderargs.items():
+			if k!='piss' and k not in args:
+				args[k] = v
+		for k,v in default_renderargs['piss'].items():
+			args['package'][k] = v
+			args[k] = v
+
+		for damnit in (args, args['package'], args.get('env',{})):
 			for k, v in damnit.items():
 				if isinstance(v, unicode):
 					damnit[k] = str(v)
-		job = qb.submit(args)[0]
-		jobs.append(job)
-
-	return jobs
 
 
 def get_framerange(take, paths):
@@ -161,65 +170,68 @@ def get_framerange(take, paths):
 
 
 def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
-                 dependency=None, exposure=1):
+                 dependencies=None, exposure=1, renderargs=None):
 	audio_string = ''
 	if audio:
 		audio_string = ' %s -ao %s ' % (audio, audio_offset)
-	RVIO_MOV = (r'"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" '
-		         r'[ "{exr_path}"  -crop 0 131 2102 1267 {audio_string} ] '
-		         r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  '
-	             '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
-		         r'-o "{movie_path}"').format(**locals())
-	print 'rvio command:\n%s\n' % RVIO_MOV
+	rvio_command = (r'"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" '
+	                r'[ "{exr_path}"  -crop 0 131 2102 1267 {audio_string} ] '
+	                r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  '
+	                '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
+	                r'-o "{movie_path}"').format(**locals())
+	print 'rvio command:\n%s\n' % rvio_command
 	Path(movie_path).parent.mkdir()
 
 	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
 	args = {
 	    'name':           jobname,
 		'cpus':           1,
-	    'agenda_timeout': 120,
-	    'retrysubjob':    5,
-	    'retrywork':      5,
 		'prototype':      'cmdline',
 	    'priority':       30,
 	    'groups':         'sm',
-	    'label':          UUID,
-	    'prod_show':      'hakkebakke',
 		'reservations':  'host.processors=1+,global.rvio=1',
-	    'package': {'cmdline': str(RVIO_MOV),
+	    'package': {'cmdline': str(rvio_command),
 	                '-v': 1,  # verbose
 		            'executable':        'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe',
 		            'rangeExecution':    'individual',
 		            'simpleCmdType':     'RV (rvio)',
+	                'regex_errors':      rconfig.get_regex_errors('rvio'),
 		            'regex_errors':      rconfig.get_regex_errors('rvio'),
 		            'regex_highlights':  rconfig.regex_highlights['rvio'],
-		            'regex_outputPaths': rconfig.regex_outputPaths['rvio']
-		        }}
-	if dependency:
-		args['dependency'] =  'link-complete-job-%s' % dependency
+		            'regex_outputPaths': r'^(W|w)riting (.*mov)$'
+		        },
+	    'notes': ('{exr_path}\n\n'
+	              'OUTPUT:\n{movie_path}\n\n'
+	              'COMMAND:\n{rvio_command}').format(**locals())
+	    }
+	if dependencies:
+		args['dependency'] =  'link-complete-job-%s' % dependencies
+		args['notes'] += '\n\ndependency: %i' % dependencies
+
+	_add_to_args(args, renderargs)
+
 	return qb.submit(args)[0]
 
 
-def submit_qshot(projectname, take_name, step='denoise', dependencies=None, exposure=1):
+def submit_qshot(projectname, take_name, step='denoise',
+                 dependencies=None, exposure=1, renderargs=None,
+                 parent_jobs=None):
 	uuid = UUID
-	cmdline = (qshot.QSHOT_SERVER + "qshot/programs/dragon/scan_scene.py "
-	           '{projectname} {take_name} denoise {uuid}').format(**locals())
+
+	cmdline = (r"c:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py "
+	           'denoise {projectname} x {take_name} {uuid}/{parent_jobs}').format(**locals())
 	jobname = str('hakke: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
-	    'name':          jobname,
-		'cpus': 1,
-	    'agenda_timeout': 120,
-	    'retrysubjob':    5,
-	    'retrywork':      5,
-		'prototype':     'cmdline',
-	    'priority':       20,
-	    'groups':         'sm',
-	    'label':          UUID,
-	    'prod_show':      'hakkebakke',
-		'package': { 'cmdline': str(cmdline),
-	                '-v': 1,  # verbose
-		            'rangeExecution': 'individual'
+	    'name':      jobname,
+		'cpus':      1,
+		'prototype': 'cmdline',
+	    'priority':  20,
+	    'groups':    'sm',
+	    #'notes':     cmdline,
+		'package':   {'cmdline': str(cmdline),
+	                  '-v': 1,  # verbose
+	                  'rangeExecution': 'individual'
 		        }}
 	if dependencies:
 		if not isinstance(dependencies, list):
@@ -227,6 +239,10 @@ def submit_qshot(projectname, take_name, step='denoise', dependencies=None, expo
 		args['dependency'] = ''
 		for dep in dependencies:
 			args['dependency'] +=  'link-complete-job-%s,' % dep
+		#args['notes'] += '\n\ndependency: %s' % dependencies
+
+	_add_to_args(args, renderargs)
+
 	return qb.submit(args)[0]
 
 
@@ -237,9 +253,24 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 		else:
 			exposures = [1]
 
+	default_render_args = {'omitgroups':     'hq',
+	                       #'omithosts':       'stasjon61',
+	                       'agenda_timeout': 120,
+	                       'retrysubjob':    0,
+	                       'retrywork':      0,
+	                       'label':          UUID,
+	                       'piss': {
+	                           'prod_show':      str(take['projectname']),
+	                           'prod_seq':       str(take['seqname']),
+	                           'prod_shot':      str(take['shotname']),
+	                           'prod_dept':      'denoise',
+	                           'prod_custom3':   'Take:%i' % take['id'],
+	                           'prod_custom4':   'Shot:%i' % take.get('Shot>id')}}
+
 	jobs = []
-	rvio=False
-	qshot=False
+##	nuke = False
+##	rvio=False
+##	qshot=False
 
 	for exposure in exposures:
 		args = take.copy()
@@ -248,43 +279,65 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 		movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
 
 		try:
-			audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
-			audio = audio.replace('[Vo|VoMu]', 'VoMuFx')
+			audio = take['shots'][0]['audio']
+			if ':' not in audio:
+				audio = '%s/%s' % (take['project']['path_root'], take['shots'][0]['audio'])
+			audio = audio.replace('[Vo|VoMu]', 'VoMu')
 
 			audio_offset = take['shots'][0]['audio_offset'] or 0
 			audio_offset = audio_offset / -24
 		except:
-			audio = ''
-			audio_offset = 0
+			audio, audio_offset = '', 0
+
+		if not Path(audio).exists():
+			audio, audio_offset = '', 0
 
 		exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
 
 		if nuke:
-			jobs_nuke = submit_denoise(take, paths, exposure=exposure)
+			# SUBMIT NUKE JOB
+			jobs_nuke = submit_denoise(take, paths, exposure, default_render_args)
 			if jobs_nuke in (False, []):
 				continue
 			jobs.extend([j['id'] for j in jobs_nuke])
 			job_nuke = jobs_nuke[0]
-
-			if exposure == 1: # todo: what if x2 s main?
-				if rvio and 'anim1' in take['code']:
-					job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
-						                     audio, audio_offset, job_nuke['id'])
-					jobs.append(job_rvio['id'])
-				if qshot:
-					job_qshot = submit_qshot('hakkebakke', take['code'],
-						                     dependencies=job_nuke['id'],
-						                     exposure=exposure)
-					jobs.append(job_qshot['id'])
+			nuke_job_id = job_nuke['id']
 		else:
-			if rvio and exposure == 1 and 'anim1' in take['code']:
+			nuke_job_id = None
+
+
+		if exposure == 1: # todo: what if x2 s main?
+			if rvio and 'anim1' in take['code']:
+				# SUBMIT RVIO JOB
 				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
-					                     audio, audio_offset)
-				jobs.append(job_rvio['id'])
-			if not q200 and qshot:
+			                             audio, audio_offset,
+				                         dependencies = nuke_job_id,
+			                             renderargs = default_render_args)
+				rvio_job_id = job_rvio['id']
+				jobs.append(rvio_job_id)
+			else:
+				rvio_job_id = None
+
+
+			if qshot:
+				# SUBMIT QSHOT JOB
 				job_qshot = submit_qshot('hakkebakke', take['code'],
-				                         exposure=exposure)
+			                             dependencies = nuke_job_id,
+			                             exposure = exposure,
+			                             renderargs = default_render_args,
+				                         parent_jobs = ('nuke:%s/rvio:%s'
+				                                        % (nuke_job_id,rvio_job_id)))
 				jobs.append(job_qshot['id'])
+##		else:
+##			if rvio and exposure == 1 and 'anim1' in take['code']:
+##				# SUBMIT RVIO JOB (no Nuke job)
+##				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
+##					                     audio, audio_offset)
+##				jobs.append(job_rvio['id'])
+##			if not q200 and qshot:
+##				job_qshot = submit_qshot('hakkebakke', take['code'],
+##				                         exposure=exposure)
+##				jobs.append(job_qshot['id'])
 	return jobs
 
 if __name__=='__main__':
