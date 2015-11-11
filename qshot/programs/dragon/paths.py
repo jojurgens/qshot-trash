@@ -248,9 +248,8 @@ def get_paths(projectname = '',
 	# filenames
 	args['frame_name']     = '{exposure_name}_%04d.%s'.format(**args)
 	args['frame']          = '{exposure_dir}/{frame_name}'.format(**args)
-
+	args['frame_x']        =  args['frame'].replace('X1','X%i')
 	args['frame_name_x']   =  args['frame_name'].replace('X1','X%i')
-	args['frame']          =  args['frame'].replace('X1','X%i')
 
 	args['frame_feed_name']= 'feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_feed']     = '{feed_dir}/{frame_feed_name}'.format(**args)
