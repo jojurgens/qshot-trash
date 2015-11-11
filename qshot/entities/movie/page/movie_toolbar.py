@@ -29,7 +29,7 @@ class ToolBar(ToolBar):
 	def scan_movies(self, *x):
 		from qshot import Path
 		cmd = ('%s %s/api/movie.py %s'
-		       % (qshot.PYTHON, qshot.rootdir, self.config_page['projectname']))
+		       % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
 
@@ -42,7 +42,7 @@ class ToolBar(ToolBar):
 	def convert_quicktimes(self, *x):
 		from qshot import Path
 		cmd = (r'%s %s/apps/export_shots_to_mov/export_shots_to_mov_command.py %s'
-		       % (qshot.PYTHON, qshot.rootdir, self.config_page['projectname']))
+		       % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print cmd
 		print bat

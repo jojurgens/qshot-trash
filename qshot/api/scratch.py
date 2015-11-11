@@ -6,7 +6,7 @@ import qshot.sql.model as m
 # 2.2.7-hotfix
 def solan_quicklink(shot_query, condition):
 	import datetime as dt
-	from qshot.api.query import get_days_in_week
+	from query import get_days_in_week
 
 	what = condition[2]
 	if what in ('monday','tuesday','wed','wednesday','thursday','friday','saturday','sunday'):
@@ -215,12 +215,12 @@ q082_007
 """
 
 
-def text_search(self, entity_type, text, hacky_args=None):	
+def text_search(self, entity_type, text, hacky_args=None):
 ##	if text.startswith('id:'):
 ##		value = int(text.split(':')[1].strip())
 ##		self.query = self.query.filter(self.table.id==value)
 ##		return self.query
-		                               
+
 	q = self.query
 	text_orig = text
 ##	text = text.replace(' ', ',').replace('\n', ',')

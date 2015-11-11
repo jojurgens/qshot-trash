@@ -187,7 +187,7 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
 		return entries
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def build(self):
 		super(Box_Shoot, self).build()
 		for row in self.rows():
@@ -216,7 +216,7 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 		    ['shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER]]
 		return entries
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def build(self):
 		super(Box_Camera, self).build()
 		for entry in self.rows():

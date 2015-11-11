@@ -9,11 +9,11 @@ import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
-import qshot.api.db as db
-import qshot.api.query as _api_query
-import qshot.api.query_condition as _api_query_condition
+import db as db
+import query as _api_query
+import query_condition as _api_query_condition
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.api.cache as api_cache
+import cache as api_cache
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -151,7 +151,7 @@ def _return_entitylist(entity_type, queryset,
                        initial_args, columns,
                        load_id, extract_thumbnails):
 
-	import qshot.api.entitylist as entitylist # avoid circular import
+	import entitylist as entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	if load_id:
 		load_id
@@ -216,7 +216,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 		if v != _NO_VALUE:
 			if k == 'project':
 				raise DeprecationWarning('project')
-				#import qshot.api.query_helpers as _qh
+				#import query_helpers as _qh
 				#project_id = _qh.resolve_project_argument(v)
 				#QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
 			elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
@@ -282,7 +282,7 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 
 	if entity_type=='Take':# and ARGS.get('master_versions'):
 		import qshot.api
-		if qshot.api.RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
+		if RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
 			from sqlalchemy.orm import joinedload
 			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
 	return queryset

@@ -1,8 +1,8 @@
 """Exlusive collections of entities. Each entity can belong to ONE group"""
 import qshot
-import qshot.api.db as db
+import db as db
 import qshot.sql.model as m
-import qshot.api._base as api
+import _base as api
 from qshot.sql.helpers import print_query
 import qconfig.naming as qnaming
 

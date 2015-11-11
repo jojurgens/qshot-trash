@@ -1,16 +1,16 @@
 import time
 import qshot
-from qshot.api.entitylist_base import EntityList, Entity
-import qshot.api._base as _base
-import qshot.api.find as _api_find
-import qshot.api.db as _db
+from entitylist_base import EntityList, Entity
+import _base as _base
+import find as _api_find
+import db as _db
 import qshot.entities.version.model as vmodel
 
 __all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList GalleryEntity GalleryList '
            'MovieEntity MovieList NoteEntity NoteList ProjectEntity ProjectList '
            'SequenceEntity SequenceList ShotEntity ShotList TakeEntity TakeList '
            'TaskEntity TaskList UserEntity UserList VersionEntity VersionList').split(' ')
-# import qshot.api.entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
+# import entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
 
 
 
@@ -102,7 +102,7 @@ class _ShotMixin(object):
 				                    other_side, 'sequence', 'sequence_id')
 			return other_side
 		else:
-			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'qshot.api.entitylist.ShotList'>s
+			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'entitylist.ShotList'>s
 			return self._fetch_many_to_many('Shot', ShotList, back_merge=False)
 
 
@@ -148,8 +148,8 @@ class AssetList(EntityList, _TaskMixin, _ShotMixin):
 	__entity_class__ = AssetEntity
 
 ##	def fetch_shots(self):
-##		import qshot.api.entitylist_scratch
-##		return qshot.api.entitylist_scratch._fetch_many_to_many(self)
+##		import entitylist_scratch
+##		return entitylist_scratch._fetch_many_to_many(self)
 
 def __seq_shot_take_version(): pass
 
@@ -283,8 +283,8 @@ class MovieEntity(Entity):
 	def set_movie_info(self):
 		"""Uses MediaInfo to store various information about the movie. Equivalent
 		to ``api.movie.set_movie_info``."""
-		import qshot.api.movie
-		qshot.api.movie.set_movie_info(self)
+		import movie
+		movie.set_movie_info(self)
 
 
 class MovieList(EntityList):
@@ -297,8 +297,8 @@ class MovieList(EntityList):
 	def set_movie_info(self):
 		"""Uses MediaInfo to store various information about the movies in list.
 		Same as ``api.movie.set_movie_info``."""
-		import qshot.api.movie
-		qshot.api.movie.set_movie_info(self)
+		import movie
+		movie.set_movie_info(self)
 
 class VersionEntity(Entity):
 	entity_type = 'Version'
@@ -309,10 +309,11 @@ class VersionEntity(Entity):
 		self.path_fullres = self.path(True) # backw compatibility
 
 
+	@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
-		import qshot.api.version as api_version
+		import version as api_version
 		#self.PATH = vmodel.pathXX(self.__dict__)
-		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+		#return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 
 ##	@property
 ##	def path_proxy(self):

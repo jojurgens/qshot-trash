@@ -15,7 +15,7 @@ import qshot
 import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, _or
-from qshot.api._base import resolve
+from _base import resolve
 from qshot.programs.dragon.paths import get_paths
 
 
@@ -259,8 +259,8 @@ def find_outdated_movies(projectname, step):
 _DECLARATIVE = True
 def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	"""Hack to set version on movie and movie_path on version"""
-	import qshot.api.find as api_find
-	import qshot.api.db as api_db
+	import find as api_find
+	import db as api_db
 	movie_step = step
 ##	SOLAN_HACK = step in ('denoise','cleanup')
 ##	if SOLAN_HACK: # special solan2 hackety
@@ -365,9 +365,9 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 
 def _copy_info_lalala():
 	import qshot.api
-	qshot.api.RETURN_TYPE = 2
-	from qshot.api.find import find
-	import qshot.api.db as db
+	RETURN_TYPE = 2
+	from find import find
+	import db as db
 
 	updates = []
 	movies = find('Movie')#, seqname='q002.0', projectname='solan2')

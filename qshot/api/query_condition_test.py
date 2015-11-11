@@ -163,8 +163,8 @@ def test_any_or_none():
 		querystr = q._queryset.format_query(False)
 		return querystr.replace(r"\'\'", "''").replace('`Shot`','Shot')\
 		       .replace('"Shot"','Shot')
-	from qshot.api.find import find
-	from qshot.api.entitylist import ShotEntity
+	from find import find
+	from entitylist import ShotEntity
 	from qshot.lib.helpers import assert_raises, run_test
 
 	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', None)

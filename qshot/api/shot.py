@@ -2,16 +2,15 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.api as api
-import qshot.api.db as db
-import qshot.api._base as _base
-import qshot.api.find as api_find
-import qshot.api._base as base
+import db as db
+import _base as _base
+import find as api_find
+import _base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
-import qshot.api.query as api_query
-import qshot.api.find as api_find
+import query as api_query
+import find as api_find
 import qshot.config_tasks as config_tasks
 
 ENTITY_TYPE = 'Shot'
@@ -82,7 +81,7 @@ def linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to
 	``shot.tasks`` on each shot. Returns  a ``TaskList`` of all matching tasks found."""
 	import qshot.reader2 as read
-	from qshot.api.entitylist import TaskList
+	from entitylist import TaskList
 
 	tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
 	TM = time.time()
@@ -188,7 +187,7 @@ if __name__=='__main__':
 			shot.audio_offset = audio_offset
 			audio_offset += shot.cut_duration
 	Sequence.commit()
-	
+
 
 if __name__=='__main__':
 	shots = api_find.fancyfind('Shot', projectname='solan2')

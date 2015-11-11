@@ -17,13 +17,12 @@ __critical = register_logger(_LOGNAME).critical
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
-import qshot.api.query_helpers as qh
+import query_helpers as qh
 import qshot.sql.model as m
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
-import qshot.api as api_init # bah
-import qshot.api._base as api
-import qshot.api.scratch as api_scratch
+import _base as api_nase
+import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
@@ -94,7 +93,7 @@ class QuerySet(object):
 		self.entity_type = entity_type
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
-			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
+			print 'query.QuerySet(**%s)' % pprint.pformat(self.args)
 
 		# raise if wrongness
 		if not isinstance(conditions, (list, tuple, dict)):
@@ -183,7 +182,7 @@ class QuerySet(object):
 			for i, c in enumerate(conditions['conditions']):
 				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
 					solan_cond = conditions['conditions']#.pop(i)
-					import qshot.api.scratch as scratch
+					import scratch as scratch
 					reload(scratch)
 					if linked and linked.get('Task',{})\
 					                    .get('operator_above_hackyschmack') is not None:
@@ -196,7 +195,7 @@ class QuerySet(object):
 ##		if REFACTOR_RELATION_SHIT:
 ##			self.__FANCY_NEW_QUERY(conditions)
 ##		else:
-		import qshot.api.query_condition as query_condition
+		import query_condition as query_condition
 		try:
 			if conditions not in (None, qshot.NO_VALUE, {}, -1):
 				for cond in conditions['conditions']:
@@ -272,7 +271,7 @@ class QuerySet(object):
 		if project == _default_projects['no_project']['code']:
 			return self
 		elif project==_default_projects['qvisten_assets']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
+			expression = AND(NOT(m.Asset.projectname.in_(api_nase._ASSETLIB_IGNORE)),
 			                 m.Asset.tagstr!='char',
 			                 m.Asset.tagstr.notlike('char#%'),
 			                 m.Asset.tagstr.notlike('%#char#%'),
@@ -280,7 +279,7 @@ class QuerySet(object):
 			self.query = self.query.filter(expression)
 			return self
 		elif project==_default_projects['qvisten_characters']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
+			expression = AND(NOT(m.Asset.projectname.in_(api_nase._ASSETLIB_CHAR_IGNORE)),
 			                 OR(m.Asset.tagstr=='char',
 			                    m.Asset.tagstr.like('char#%'),
 			                    m.Asset.tagstr.like('%#char#%'),
@@ -439,7 +438,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    goddamn_linked_task_cocksucker=False):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
-	import qshot.api.query_condition as query_condition
+	import query_condition as query_condition
 	table = m.TABLES[entity_type]
 
 	none_user_clauses = []
@@ -549,7 +548,7 @@ def validate_fancyfilters(fancyfilters):
 
 
 ##	def __FANCY_NEW_QUERY(self, conditions):
-##		import qshot.api.query_condition as query_condition
+##		import query_condition as query_condition
 ##		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 ##			#for cond in conditions['conditions']:
 ##			# hack bang bang

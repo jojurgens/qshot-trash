@@ -10,7 +10,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 	# todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 import qshot
-from qshot.api._base import resolve_entity, resolve_entities
+from _base import resolve_entity, resolve_entities
 from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired

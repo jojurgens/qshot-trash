@@ -2,9 +2,9 @@ import os, time
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 import qshot.sql.model as m
-from qshot.api._base import m, sqh, resolve
-import qshot.api.find as api_find
-import qshot.api.query as api_query
+from _base import m, sqh, resolve
+import find as api_find
+import query as api_query
 import qshot.config as CONFIG
 from qshot import Path
 

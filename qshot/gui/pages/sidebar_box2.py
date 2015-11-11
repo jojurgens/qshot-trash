@@ -299,7 +299,7 @@ class Box_FilterRows(Box2):
 ##		return super(Box_FilterRows, self).saveBoxSettings(data)
 
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def applyBoxSettings(self): # Box_FilterRows
 		self._debug2('')
 		settings = self.boxSettings()

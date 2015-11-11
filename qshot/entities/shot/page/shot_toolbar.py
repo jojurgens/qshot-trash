@@ -113,11 +113,11 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 						           lambda: shot_actions.showScheduleBoard(window),
 						           qicons.view.calendar.getQIcon())
 					actions._showTaskStatusAction(self, 'menu',
-					                                 'Shot', 'hakkebakke', 
+					                                 'Shot', 'hakkebakke',
 					                                 text='Task Status',
 					                                 mainWindow=mainWindow)
 					actions._showTaskStatusAction(self, 'menu',
-					                                 'Weekly', 'hakkebakke', 
+					                                 'Weekly', 'hakkebakke',
 					                                 text='Weekly Output',
 					                                 mainWindow=mainWindow)
 
@@ -153,7 +153,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		if projectname=='odd':
 			self.status_gui_button =\
-			    actions._showTaskStatusAction(self, 'button', 
+			    actions._showTaskStatusAction(self, 'button',
 			                                  'Shot', projectname)
 		super(ToolBar, self).add_items()
 
@@ -256,7 +256,7 @@ class EntityButtonMenu(QtGui.QMenu):
 
 
 	def show_weekly_output(self):
-		os.startfile(qshot.rootdir+'/apps/task_status_solan.pyw')
+		os.startfile(qshot.ROOT+'/apps/task_status_solan.pyw')
 
 	def show_cutpage(self):
 		os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")

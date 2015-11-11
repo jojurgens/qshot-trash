@@ -37,8 +37,7 @@ import time
 import datetime as dt
 import qshot
 import qshot.config as CONFIG
-import qshot.api.query as api_query
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.config_tasks as cnft
@@ -102,10 +101,9 @@ if 1:
 			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
-			result = api_find.fancyfind('Sequence', filters,
-			                            projectname=projectname,
-			                            query_name=query_name)
-##						               query_name = 'GET_FUCKSHIT Sequence')
+			result = api.find('Sequence', filters,
+			                  projectname=projectname,
+			                  query_name=query_name)
 			result.execute(True, caller)
 
 		# TAKE
@@ -141,7 +139,7 @@ if 1:
 		else:
 			if isinstance(filters, int):
 				raise TypeError('filters is int')
-			queryset = api_query.QuerySet(entity_type,
+			queryset = api.query.QuerySet(entity_type,
 			                              query_name=query_name,
 			                              project = projectname,
 		                                  **filters)
@@ -158,7 +156,6 @@ if 1:
 		return result
 
 def get_dbconfig(filters, loadObject):
-	from qshot.api.db import execute
 	query = 'SELECT * FROM Config WHERE retired=0'
 	predicates = []
 	if filters and filters.get('text'):

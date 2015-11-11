@@ -3,8 +3,8 @@ import qshot
 import qshot.config as CONFIG
 from qshot.loggers import TIMING_QUERY
 from qshot.lib.dicts import BasicDict
-import qshot.api as api
-import qshot.api.db as db
+import _base
+import db as db
 
 class CachedEntity(BasicDict):
 	def __repr__(self):
@@ -153,7 +153,7 @@ _PRINT_QUERY_TIMING = True
 whore = str.capitalize
 class ProjectCache(object):
 	__shared_state__ = {}
-	_columns = api.DEFAULT_PROJECT_COLUMNS
+	_columns = _base.DEFAULT_PROJECT_COLUMNS
 
 	projects            = {}
 	"""booger"""
@@ -197,7 +197,7 @@ class ProjectCache(object):
 	@property
 	def project_config(self):
 		if not self._project_config:
-			import qshot.api.project as api_project
+			import project as api_project
 			self.__class__._project_config = api_project.ProjectConfig()
 		return self._project_config
 
@@ -207,7 +207,7 @@ class ProjectCache(object):
 	@classmethod
 	def _add_shit(cls, projects):
 		if not cls._project_config:
-			import qshot.api.project as api_project
+			import project as api_project
 			cls._project_config = api_project.ProjectConfig()
 		for p in projects:
 			cnf = cls._project_config.projects

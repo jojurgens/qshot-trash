@@ -1,6 +1,6 @@
 import qshot
-import qshot.api.db as db
-from qshot.api._base import _auto_session, m, UniqueNameError
+import db as db
+from _base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 

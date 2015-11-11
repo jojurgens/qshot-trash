@@ -419,7 +419,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def entities(self):
-		# 3.0 
+		# 3.0
 		# items = parent.getItems()
 		# return [x.sourcedata for x in items]
 		return self.parent().CONTROLLER.sourceData()
@@ -452,7 +452,7 @@ class ViewContextMenu(QtGui.QMenu):
 							                action.parent().actionGeometry(action))
 
 
-				
+
 class ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
@@ -478,7 +478,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
+				py = qshot.ROOT + '/sql/_maintenance/sequence_thumbnails.py'
 				os.startfile(py)
 
 			makeAction(self, 'Refresh All Sequence Thumbnails',
@@ -639,7 +639,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
+				py = qshot.ROOT + '/sql/_maintenance/sequence_thumbnails.py'
 				os.startfile(py)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \

@@ -1,7 +1,7 @@
 import os, time
 import qshot
-import qshot.api.db as db
-import qshot.api._base as api_base
+import db as db
+import _base as api_base
 import qshot.sql.model as m
 
 

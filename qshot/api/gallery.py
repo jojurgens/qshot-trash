@@ -13,7 +13,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import time
-from qshot.api._base import resolve
+from _base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
 import qshot._shameful_hacks as shame
@@ -22,9 +22,9 @@ from qshot import Path
 def _log(level, text, verbosity, start_time=0):
 	if level <= verbosity:
 		if start_time:
-			print '[qshot.api.gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
+			print '[gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
 		else:
-			print '[qshot.api.gallery] ' + text
+			print '[gallery] ' + text
 
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
@@ -32,11 +32,11 @@ LATEST_SHITBANG_VERSION = True
 def __qshot_3_0(): pass
 
 def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
-	#import qshot.api.query
-	#queryset = qshot.api.query.QuerySet('Assetfile',  conditions)
+	#import query
+	#queryset = query.QuerySet('Assetfile',  conditions)
 
 	tm = time.time()
-	import qshot.api.find as api_find
+	import find as api_find
 
 	find = api_find.fancyfind('Assetfile',
 	                          conditions=conditions, query_name=query_name)
@@ -83,9 +83,9 @@ def create(entity, dropped,
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
-	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
-	caller += 'qshot.api.gallery.create() > '
-	print('qshot.api.gallery.create(**{%s})'%locals())
+	_log(1, 'gallery.create(**{%s})'%locals(), verbosity, start_time)
+	caller += 'gallery.create() > '
+	print('gallery.create(**{%s})'%locals())
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this

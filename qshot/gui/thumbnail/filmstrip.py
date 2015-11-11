@@ -12,7 +12,7 @@ import qshot.config as CONFIG
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
-from qshot.api._base import resolve_entity
+import qshot.api as api
 import qshot.sql.model as m
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
@@ -442,8 +442,7 @@ def do_filmstrip_lalala(projectname,
                         create_filmstrip = True):
 	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2(), thumbnail_scratch.refresh_thumbnails()"""
 	if versions:
-		from qshot.api._base import resolve
-		versions = resolve('Version', versions)
+		versions = api.resolve('Version', versions)
 	else:
 		raise Exception('do_filmstrip_lalala called without versions')
 ##		if refresh:

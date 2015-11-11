@@ -8,7 +8,7 @@ def purge(widget, entities):
 	                                   QtGui.QMessageBox.No)
 	if reply==QtGui.QMessageBox.Yes:
 		ids = [x['id'] for x in entities]
-		purgepy = qshot.rootdir + '/entities/version/purge.py'
+		purgepy = qshot.ROOT + '/entities/version/purge.py'
 		bat = Path('R:/purgatory/history/purge_versions.bat')
 		bat.write(purgepy + ' ' + ' '.join(map(str, ids)))
 		bat.startfile()

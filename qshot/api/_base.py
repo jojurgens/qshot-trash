@@ -12,15 +12,65 @@ del(imp, startup, x)
 
 
 __all__ = ['check_unique_code',
-           'resolve', 
+           'resolve',
            'resolve_columns',
            'resolve_entities',
            'resolve_entity',
            'resolve_table',
-           'resolve_user', 
+           'resolve_user',
            'merge_one_to_many']
 
-# import qshot.api._base as xx; print [x for x in dir(xx) if not x.startswith('_')]
+RETURN_TYPE = 2
+
+DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
+                           'Project.name', 'Project.project_type', 'Project.technique')
+
+class Keywords:
+	is_ = 'is'
+	isnot = 'is_not'
+	is_not = isnot
+	contains = 'contains'
+	not_contains = 'not_contains'
+
+	all_ = 'all'
+	any_ = 'any'
+
+	conditions = 'conditions'
+	operator = 'operator'
+
+	no_value = '$NULL'
+	any_value = '$ANY'
+
+	like_operators = ('startswith', 'not_startswith', 'contains',
+                      'not_contains', 'endswith', 'not_endswith')
+
+
+"""
+	A ``condition`` is a ``condition_group`` dict, containing
+	an ``operator`` and a ``condition_list``: ::
+
+	    {'operator': 'and',
+		'conditions': [['status', 'is', ['rdy']],
+	                   ['usernames', 'is', [u'Jo']]]}
+
+	A ``condition_list`` can contain other ``condition_group`` entries,
+	or individual ``condition_expression`` lists:
+
+	"""
+
+_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
+                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
+
+_ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
+                         'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+                         'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+                         'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
+
+
+
+# import _base as xx; print [x for x in dir(xx) if not x.startswith('_')]
 """
 By default, qshot will use a MySql server, but with these examples, we'll use
 an in-memory SqLite database. This database only exists while the script is run,
@@ -230,7 +280,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	   >>> resolve_entity('Asset', 'rabbit')
 	   Traceback (most recent call last):
-	   qshot.api._base.FindOneError: Found more than one record matching clause Asset.code==rabbit
+	   _base.FindOneError: Found more than one record matching clause Asset.code==rabbit
 	   >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
 	   Asset(code='rabbit', id=1367)
 	   >>>
@@ -249,7 +299,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	   >>> resolve_entity('User', 'jo jurgens')
 	   User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
 	   >>> resolve_entity('User', 'jo@qvisten.no')
-	   qshot.api._base.FindOneError: No user named 'jo@qvisten.no' could be found
+	   _base.FindOneError: No user named 'jo@qvisten.no' could be found
 
 	:param mixed records:
 	  NOT IMPLEMENTED!
@@ -318,7 +368,7 @@ def _find_one(table, key, value, project_id=None,
 			query = query.filter(table.project_id==project_id)
 		result = query.all()
 	else:
-		import qshot.api.db as db
+		import db as db
 		connection = connection or db.ConnectionWrapper()
 		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
 		if project_id:
@@ -390,8 +440,8 @@ def merge_one_to_many(one_list, one_key, many_list, many_key, match_on):
 
 	   merge_one_to_many2(shots, 'versions', versions, 'shot', 'shot_id')
 	"""
-	if qshot.api.RETURN_TYPE == 2:
-		import qshot.api.entitylist as ent
+	if RETURN_TYPE == 2:
+		import entitylist as ent
 		if not isinstance(one_list, (ent.EntityList, list, tuple, set))\
 		   or not isinstance(many_list, (ent.EntityList, list, tuple, set)):
 			raise TypeError('Expected list/EntityList')

@@ -125,7 +125,7 @@ else:
 						     Qt.AlignRight | Qt.AlignTop,
 						     qshot.__detailed_version__.replace('_',' '))
 			y += 17
-			
+
 			import database_config
 			if database_config.mysql_test_database:
 				painter.drawText(x + w - 80, y,  75, 15,
@@ -139,11 +139,11 @@ else:
 				pass
 			else:
 				from qshot import Path
-				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
+				dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
 				painter.drawText(x + w - 80, y,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
 					             dev)
-								 
+
 
 			if X.get('drawLogo') is not False:
 				font = QtGui.QFont('Verdana')
@@ -182,7 +182,7 @@ else:
 ##		else:
 ##			_splash_pix = QtGui.QPixmap()
 
-	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
+	#_splash_mask = QtGui.QPixmap(qshot.ROOT_qshot_releases + '/splash/mask.png')
 
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())

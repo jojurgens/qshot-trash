@@ -9,7 +9,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-import qshot.api._base as api
+import _base as api
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
 import qshot.lib.image as image

@@ -243,7 +243,7 @@ class Details(QtGui.QWidget):
 					self.gui.TOP_SHITBANG.setDefaultSize(None,250)
 				else:
 					self.gui.TOP_SHITBANG.setDefaultSize(None,350)
-			applySavedSettings = previewSplitter._settings_apply()
+			applySavedSettings = previewSplitter.applySettings()
 
 		if hasattr(self.gui, 'formSplitter'):
 			formSplitter = self.gui.formSplitter
@@ -252,7 +252,7 @@ class Details(QtGui.QWidget):
 			else:
 				formSplitter.handle(0).setPaintaDoodle((250,250,250))
 			formSplitter._setWidgetName(self.objectName()+'/splitter2')
-			applySavedSettings = formSplitter._settings_apply()
+			applySavedSettings = formSplitter.applySettings()
 
 
 	def _build_entity_subpage(self):
@@ -523,7 +523,7 @@ QPushButton::menu-indicator {
 
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
+		selected_in_daddy_grid = self.DADDY.selectedEntities(quiet=True)
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])

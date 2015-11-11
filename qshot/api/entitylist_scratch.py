@@ -1,7 +1,7 @@
-from qshot.api.entitylist import *
-from qshot.api.find import find as _find
+from entitylist import *
+from find import find as _find
 from qshot.sql.model import TABLES_JOIN
-import qshot.api.db as db
+import db as db
 
 if 1:
 
@@ -9,14 +9,14 @@ if 1:
 		tm = time.time()
 		this_by_id = dict((s.id,s) for s in self)
 		this_ids = this_by_id.keys()
-		return_class = ENTITY_TYPES[other_type][0]	 # eg <class 'qshot.api.entitylist.ShotList'>s
+		return_class = ENTITY_TYPES[other_type][0]	 # eg <class 'entitylist.ShotList'>s
 		if not this_ids:
 			return return_class(empty=True)
 
 		tm = time.time()
 		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (Shot.assets)
 		here_backref  = other_type.lower()+'s'        # eg 'shots'  (Asset.shots)
-		# link table	
+		# link table
 		jointable     = TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
 		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
@@ -91,8 +91,6 @@ if 1:
 ##				ORPHANS3.append(t)
 ##
 
-		import qshot.api.db as db
-
 		tm = time.time()
 		this_ids = map(str, this_ids)
 		relations = db.execute('SELECT * FROM x_Shot_Take WHERE Shot_id in (%s)' \
@@ -154,7 +152,7 @@ if 1:
 ##				t.shot = s
 
 if __name__=='__main__':
-	from qshot.api.find import find
+	from find import find
 
 	assets = find('Asset', projectname='solan2', code='builder')
 	ass_shots = assets.fetch_shots()

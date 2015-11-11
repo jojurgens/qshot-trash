@@ -225,7 +225,7 @@ class TaskFilters(QtGui.QWidget):
 	def hasFilters(self):
 		return len(self.getCondition('has_filters'))>0
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def getSettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		#qsettings.setValue('widgets///'+self.objectName(), {})
@@ -243,7 +243,7 @@ class TaskFilters(QtGui.QWidget):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def applySettings(self, settings=None): # TaskFilters
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()

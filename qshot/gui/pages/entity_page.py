@@ -381,7 +381,7 @@ class EntityPage(object):
 		self._afterBuild()
 		self._built = True
 		self.wrapper = Wrapper(self)
-		
+
 	def _debug_info(self):
 		self
 
@@ -568,8 +568,8 @@ class EntityPage(object):
 	def objectName(self):
 		return self._NAME
 
-			
-			
+
+
 	def __data():pass
 
 
@@ -1129,7 +1129,7 @@ class EntityPage(object):
 		if self._built:
 			# save current project's view settings???
 			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
-			self._view_settings_apply()
+			self._view_settings_apply() # this not exist
 
 
 	def _on_deselected(self):

@@ -160,7 +160,7 @@ class StatusBox(sidebar.FilterBox):
 		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
 		                                       settings=settings)
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def applyBoxSettings(self): # version.Status
 		super(StatusBox, self).applyBoxSettings()
 		settings = self.boxSettings()

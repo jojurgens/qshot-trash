@@ -1,8 +1,8 @@
 import sys
 import qshot
-# Make sure that *our* version of SqlALchemy is imported
-if 'sqlalchemy' not in sys.path[0]:
-	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
+### Make sure that *our* version of SqlALchemy is imported
+##if 'sqlalchemy' not in sys.path[0]:
+##	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_

@@ -162,7 +162,7 @@ class ViewButtonRow(QtGui.QFrame):
 		class ViewSlider(QtGui.QSlider):
 			viewSlider_mousePressed = QtCore.Signal()
 			def __init__(self, parent):
-				super(ViewSlider, self).__init__(parent)				
+				super(ViewSlider, self).__init__(parent)
 				self.setMinimumWidth(40)
 				self.setMaximumWidth(100)
 				self.setMinimum(20)
@@ -324,7 +324,7 @@ class ViewWidgetMenu(QtGui.QMenu):
 
 
 def set_view_icon(button, icon_on, icon_disabled='', size=ICON_SIZE):
-	icondir = qshot.rootdir + '/qgrid/icons/' + ('10/','16/')[size=='large']
+	icondir = qshot.ROOT + '/qgrid/icons/' + ('10/','16/')[size=='large']
 	icon = qicons.Icon(icondir+icon_on)
 	if config_gui.SCHEME=='light':
 		image = icon.getQImage()

@@ -10,14 +10,14 @@ import qshot.loggers as loggers
 
 _UNITTEST_SQLITE_SESSION = None
 
+__all__= ['ConnectionWrapper', 'connect', 'execute', 'batch_update', 'batch_update2',
+          'execute_update']
+
 def PRINT(text, do_it=PRINT_TIMING):
 	if not isinstance(do_it, bool):
 		raise TypeError('do_it must be bool')
 	if do_it:
 		print(text)
-
-__all__ = ['batch_update', 'batch_update2', 'ConnectionWrapper',
-           'execute_update', 'connect']
 
 def batch_update(entity_type,
                  changes,
@@ -37,7 +37,7 @@ def batch_update(entity_type,
 		result = _update_raw(entity_type, changes)
 
 	if activity:
-		import qshot.api.activity as api_activity
+		import activity as api_activity
 		if isinstance(activity, (list, tuple)):
 			api_activity.create_batch_update_activity(changes, result, *activity)
 		else:
@@ -102,7 +102,7 @@ def _update_declarative(entity_type, changes, events, commit):
 	"""Perform given changes, using qshot.sqlmodel/SqlAlchemy."""
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
-	import qshot.api._base as api
+	import _base as api
 	import qshot.sql.model as m
 	import qshot.sql.events
 	table = m.TABLES[kwargs['entity_type']]
@@ -220,9 +220,9 @@ def execute_update(statements, close=True):
 
 
 def duplicate(entry):
-	import qshot.api._base
+	import _base
 	import qshot.sql.model as m
-	entry = qshot.api._base.resolve('Config', entry)
+	entry = _base.resolve('Config', entry)
 
 	data = {}
 	for k in entry.columns():
@@ -529,8 +529,8 @@ def print_query(query):
 
 if __name__=='__main__':
 	import time
-	from qshot.api.all import find
-	import qshot.api.db as api_db
+	from all import find
+	import db as api_db
 	from qshot.sql.model import Movie,Version
 
 	def __print_timing(x):

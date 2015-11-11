@@ -4,7 +4,7 @@ from qshot import sdict
 from qshot.sql.model import Activity
 from qshot.sql.helpers import execute
 import qshot.sql.events
-from qshot.api.cache import ProjectCache
+from cache import ProjectCache
 
 ACTIONS = {
 ##    'project_gallery-add': [
@@ -345,7 +345,7 @@ def _add_shot_data(activity, shot):
 	return data
 
 if __name__=='__main__':
-	import qshot.api.db as db
+	import db as db
 	db.execute('DELETE FROM Activity', _kdowbfpo2bfol=True)
 
 	shot_created('hakkebakke')

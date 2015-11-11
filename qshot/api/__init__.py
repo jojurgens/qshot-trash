@@ -1,60 +1,65 @@
+import time
 RETURN_TYPE = 2
 LAZY_EXECUTE = True
+_TM_TOTAL = time.time()
 
-def find(*args, **kwargs):
-    import qshot.api.find
-    return qshot.api.find(*args, **kwargs)
+def _print_time(x, tm):
+    print '{0:<4}/{1:<4}: {2}'.format(round(time.time()-tm,3),
+                                      round(time.time()-_TM_TOTAL,3),
+                                      x)
+    return time.time()
 
-def find_one(*args, **kwargs):
-    import qshot.api.find
-    return qshot.api.find_one(*args, **kwargs)
+tm = time.time()
 
+import qshot.sql.model as model
+import qshot.sql.model as m
+tm = _print_time('sql.model', tm)
 
-DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
-                           'Project.name', 'Project.project_type', 'Project.technique')
+from _base import *
+tm = _print_time('_base', tm)
 
-class Keywords:
-    is_ = 'is'
-    isnot = 'is_not'
-    is_not = isnot
-    contains = 'contains'
-    not_contains = 'not_contains'
+import db
+from db import ConnectionWrapper, connect, execute, batch_update
+tm = _print_time('db', tm)
 
-    all_ = 'all'
-    any_ = 'any'
+from query import *
+import query
+tm = _print_time('query', tm)
 
-    conditions = 'conditions'
-    operator = 'operator'
+import find
+from find import *
+import entitylist
+from entitylist import *
+tm = _print_time('find/entitylist', tm)
 
-    no_value = '$NULL'
-    any_value = '$ANY'
+import activity
+import asset
+import cache
+import config
+import gallery
+import movie
+import note
+import playlist
+import project
+import retire
+import requests
+import sequence
+import shot
+import shotgroup
+import take
+import task
+import user
+import version
+_print_time('rest of the shit', tm)
 
-    like_operators = ('startswith', 'not_startswith', 'contains',
-                      'not_contains', 'endswith', 'not_endswith')
+os = sys = time = x = AND = OR = NOT = DELETES = api_cache = 0
+del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm)
 
+if __name__=='__main__':
+    import all
+    for x in dir(all):
+        print x
+    import sys
+    print sys.argv
 
-"""
-	A ``condition`` is a ``condition_group`` dict, containing
-	an ``operator`` and a ``condition_list``: ::
-
-	    {'operator': 'and',
-		'conditions': [['status', 'is', ['rdy']],
-	                   ['usernames', 'is', [u'Jo']]]}
-
-	A ``condition_list`` can contain other ``condition_group`` entries,
-	or individual ``condition_expression`` lists:
-
-	"""
-
-_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
-                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                    'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
-
-_ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
-                         'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                         'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-                         'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
-#from qshot.api._base import *
-#from qshot.api.db import *
-#from qshot.api.find import *
+    print find(*sys.argv[1:])
