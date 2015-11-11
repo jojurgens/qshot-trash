@@ -17,8 +17,12 @@ if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
-from qshot.startup import (USERNAME, HOSTNAME, EXECUTABLE, NO_SPLASHSCREEN, LoggedInUser, _SESSION,
-                           get_environment, _set_session_data, _save_session_info, _update_session_info)
+from qshot.startup import (LoggedInUser, get_environment,
+                           USERNAME, HOSTNAME, EXECUTABLE,
+                           _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
+                           NO_SPLASHSCREEN,  )
+rootdir = ROOT
+
 
 DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
 
@@ -58,17 +62,17 @@ if 'qshot-dev' in _pth:
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
-rootdir = _os.path.dirname(__file__).replace('\\','/')
-shitdir = _os.path.dirname(rootdir)
-testdir = shitdir + '/tests'
-#rootdir_qshot_releases = opd(opd(rootdir))
-#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
-ROOT = rootdir
-ROOT_PACKAGE = shitdir
-ROOT_EXTERNAL = shitdir + '/external'
-PYTHON = 'C:/python26/python.exe'
-QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
-_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
+##rootdir = _os.path.dirname(__file__).replace('\\','/')
+##shitdir = _os.path.dirname(rootdir)
+##testdir = shitdir + '/tests'
+###rootdir_qshot_releases = opd(opd(rootdir))
+###rootdir_qscripts = opd(opd(rootdir_qshot_releases))
+##ROOT = rootdir
+##ROOT_PACKAGE = shitdir
+##ROOT_EXTERNAL = shitdir + '/external'
+##PYTHON = 'C:/python26/python.exe'
+##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
+##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -93,19 +97,32 @@ class FindOneError(Exception):
 	pass
 
 
+_DIE_ON_ALL = False
+
 def catch_errors(func):
 	def wrapper(*args, **kw):
+		if _DIE_ON_ALL:
+			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
-##			if DEV:
-##				# re-raise the original exception
-##				raise type(e), e, _sys.exc_info()[2]
 			print 'CAUGHT ERROR: '+repr(e)
-			raise type(e), e, _sys.exc_info()[2]
+			return
+			#raise type(e), e, _sys.exc_info()[2]
+		return res
+	return wrapper
+
+def swallow(func):
+	def wrapper(*args, **kw):
+		if _DIE_ON_ALL:
+			return func(*args, **kw)
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
 			return
 		return res
 	return wrapper
+
 
 ROLLBAR = False
 def attach_rollbar(swallow_stdout=True):
@@ -147,28 +164,6 @@ def attach_rollbar(swallow_stdout=True):
 			_sys.stdout = SwallowStdOut()
 		_sys.excepthook = excepthook
 	return rollbar
-
-def catch_errors2(func):
-	def wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as e:
-			print 'CAUGHT ERROR: '+repr(e)
-			#raise type(e), e, _sys.exc_info()[2]
-			return
-		return res
-	return wrapper
-
-def swallow(func):
-##	if 'qshot-dev' in __file__:
-##		res = func(*args, **kw)
-	def wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as err:
-			return
-		return res
-	return wrapper
 
 
 # ------------------------------------------------------------------------------
@@ -242,9 +237,7 @@ def playblast():
 
 
 def qshot(*args, **kwargs):
-	if 'maya' in _sys.executable:
-		_sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
-		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
+	startup.startup()
 	import qshot.gui.main
 	gui.main.main(*args, **kwargs)
 
@@ -313,7 +306,7 @@ def get_page_module(page_type, projectname, what, default=None):
 	# have a file named asset_entitytab in order to override the EntityTabs on
 	# the asset page; but we can't override the EntityTabs for every page in the
 	# current project
-	project_override_dir = (rootdir + '/projects/%s/gui' % projectname)
+	project_override_dir = (ROOT + '/projects/%s/gui' % projectname)
 	module_name = '%s_%s' % (page_type, what)
 	if Path(project_override_dir, module_name+'.py').exists():
 		key = '%s-%s' % (projectname, module_name)
