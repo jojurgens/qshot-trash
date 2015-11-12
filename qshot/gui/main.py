@@ -47,7 +47,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _loggers.timing('Startup', 'Main Imports', _tm)
 
-# Don't execute sys.exit when closing window if running profiler
+# Don't execute sys.exit when closing if running profiler
 SYS_EXIT = 'cProfile' not in sys.argv
 
 # ==============================================================================

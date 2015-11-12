@@ -191,21 +191,24 @@ class TreeItem(object):
 			raise TypeError('Argument must be QModelIndex, column number or column code')
 
 	#@_assertModelIndex
-	def columnConfig(self, what):
+	def columnConfig(self, key=None, caller=''):
 		if self.isGroupingRow:
 			return None
-		return self.cell(what)._columnConfig
+		cell = self.rowObject.rowGetCell(key, eager=False) #, caller=caller+'TreeItem.columnConfig>')
+		if not cell:
+			cell = self.rowObject.rowGetCell(key, eager=False)
+		return cell._columnConfig
 
 	def value(self, modelIndex):
-		#raise Exception('deprecated?')
+		raise Exception('deprecated?')
 		return self.itemData[modelIndex.column()].value
 
 	def toDict(self): # not touched
 		'''Returns dict of cells keyed by column name'''
 		return dict([(cell._column['name'],cell) for cell in self.itemData])
 
-	def sourceData(self):
-		return self.itemData[0]._rowSourceData
+##	def sourceData(self):
+##		return self.itemData[0]._rowSourceData
 
 	def sourceData_JUST_ONE(self):
 		return self.itemData[0]._rowSourceData

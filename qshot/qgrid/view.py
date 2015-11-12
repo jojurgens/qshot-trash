@@ -464,7 +464,7 @@ class DragDropMixin(QtCore.QObject):
 		itemAt = indexAt.internalPointer()
 		if not itemAt:
 			return False
-		columnConfig = itemAt.columnConfig(indexAt)
+		columnConfig = itemAt.columnConfig(indexAt, caller='View.isDraggable')
 		if not columnConfig:
 			return
 		if columnConfig.draggable:
@@ -1075,20 +1075,25 @@ class ViewBase(DragDropMixin):
 			# jammen faen da
 			# item.columnConfig(index)
 
+			try:
+				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			except AttributeError:
+				columnConfig = -111 # visualIndex or something?
+
 			rows.append(sdict(
 				#item =      item,
 				#row =      item,
 				treeItemx = item,
 				#index =    index,
 				#currentIndex = currentIndex,
-				rownum =   index.row(),
+				#rownum =   index.row(),
 				colnum =   colnum,
-				rowdata =  item.itemData,
-				sourcedata = {},
+				#rowdata =  item.itemData,
+				sourcedata = item.rowObject._rowSourceData,
 				columnConfig = columnConfig,
-				celldata = item.itemData[colnum]
+				#celldata = item.itemData[colnum]
 			))
-			rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
+			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
 			self.__debug('getSelected %i rows'%len(rows))
 
 		self.TIMER_GET_SELECTED += (time.time()-tm)
@@ -1185,8 +1190,9 @@ class ViewBase(DragDropMixin):
 				# https://rollbar.com/flipthefrog/Qshot/items/327/
 				# set some dbug vars so we can know where we are in Rollbar
 				errmess = repr(err)
-				selected_ID = selected[0]['sourcedata']['ID']
-				selected_data = selected[0]['sourcedata']['ID']
+				selected_ID = selected[0]['sourcedata']
+				selected_ID = selected_ID.get('ID', '%s/%s' \
+				                    % (selected_ID['code'],selected_ID['id']))
 				menu = first.columnConfig.cellContextMenu(self)
 
 		elif self._classes.get('GridContextMenuX'):

@@ -1056,12 +1056,11 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		if item.isGroupingRow:
 			return QtCore.QSize(self.totalWidth-4, 4)
 
-		rowdata = item.sourceData()
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
-		projectname = rowdata.get('projectname')
-		entity_type = rowdata.get('entity_type')
+		projectname = item.itemRowSourceData.get('projectname')
+		entity_type = item.itemRowSourceData.get('entity_type')
 
 		if entity_type=='Version':
 			# such an ugly hack, should move to totalHeight and then totally extract

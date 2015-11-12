@@ -17,10 +17,10 @@ class Row(DictMixin):
 	def __init__(self, data, columns):
 		try:
 			self.__dict__ = data
-			self._sourceData = data.copy() # this will be changed, dont use it
+			self._rowSourceData = data.copy() # this will be changed, dont use it
 		except TypeError:
 			self.__dict__ = data.__dict__ # if Entity - eg UserEntity
-			self._sourceData = data.__dict__.copy()
+			self._rowSourceData = data.__dict__.copy()
 
 		self._columns = columns
 		self._lazyColumns = {}
@@ -48,6 +48,8 @@ class Row(DictMixin):
 		return self.__dict__.get(key, default)
 
 	def rowGetCell(self, key, eager=False, caller=''):
+		if isinstance(key, QtCore.QModelIndex):
+			key = key.column()
 		if isinstance(key, int):
 			key = self._columns._columns_[key].code
 		tm = time.time()
@@ -55,6 +57,7 @@ class Row(DictMixin):
 ##		assert isinstance(row, qshot.qgrid.data.Row)
 ##		return row._replacePlaceHolderCell(
 ##		c = row.LAZY[colNum]
+
 		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):
 			if eager:
@@ -406,7 +409,8 @@ class DisplayData(QtCore.QObject):
 		if highlighted:
 			def restore_color():
 				setHighlight(False)
-				self.emitLayoutChanged.emit()
+				# todo 2015-11-09: should Data class really have signals?
+				self.emitLayoutChanged.emit() # sho
 				#if callable(callback):
 				#	callback()
 			QtCore.QTimer.singleShot(1500, restore_color)

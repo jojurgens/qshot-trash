@@ -55,9 +55,9 @@ class GridLoader(object):
 			self._current_filters = filters
 
 		self._beforeLoad(clear=clear,
-		                 maintain_selection=maintain_selection,
-		                 clear_subtabs=clear_subtabs,
-		                 new_rows=select_rows)
+		                 maintain_selection = maintain_selection,
+		                 clear_subtabs = clear_subtabs,
+		                 new_rows = select_rows)
 
 		CONFIG.debug['load_time_total'] = time.time()
 

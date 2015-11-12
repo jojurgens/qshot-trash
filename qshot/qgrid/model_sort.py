@@ -206,14 +206,14 @@ if 1:
 		parent = self.rows[groupValue]
 		return parent
 
-	def setupModelData_addRow(self, rowObject, parent, columnNames, isGroupingRow, groupSortValue):#, key):
+	def setupModelData_addRow(self, rowObject, parent, columnNames,
+	                          isGroupingRow, groupSortValue):#, key):
 		'''Called by setupModelData. Called with data dict for row and parent
 		TreeNode. Data may be string (if grouping row) or dict.'''
 
 ##		if qshot.loggers.annoying_logging['Model.setupModelData_addRow']:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
-
 ##		len_treeItem     = rowObject and len(rowObject) or 0
 ##		len_columnNames = columnNames and len(columnNames) or 0
 ##		self.log2(a='rowObject<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
@@ -225,6 +225,7 @@ if 1:
 				              count = 1,
 				              columnCount = self.rootItem.columnCount())
 		child = parent.lastChild()
+		child.rowObject = rowObject
 
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
@@ -236,6 +237,7 @@ if 1:
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
 		child.rowObject = rowObject
+		child.itemRowSourceData = rowObject._rowSourceData
 		return child
 
 
