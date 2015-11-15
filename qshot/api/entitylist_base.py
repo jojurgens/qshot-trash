@@ -170,13 +170,15 @@ class Entity(_basebase):
 		"""Similar to ``dict.update``"""
 		self.__dict__.update(data)
 
-	def get(self, key, default=666.666):
-		if key not in self.__dict__:
-			if default != 666.666:
-				return default
-			raise KeyError(key)
-		else:
-			return self.__dict__[key]
+##	def get(self, key, default=_qshot.NULL):
+##		if key not in self.__dict__:
+##			if default != _qshot.NULL:
+##				return default
+##			raise KeyError(key)
+##		else:
+##			return self.__dict__[key]
+	def get(self, key, default=None):
+		return self.__dict__.get(key, default)
 
 	@property
 	def thumbnail(self):
@@ -195,8 +197,10 @@ class _List_BaseClass(object):
 	def __gt__(self, other): return self.data >  self.__cast(other)
 	def __ge__(self, other): return self.data >= self.__cast(other)
 	def __cast(self, other):
-		if isinstance(other, UserList): return other.data
-		else: return other
+		if isinstance(other, (_List_BaseClass, UserList.UserList)):
+			return other.data
+		else:
+			return other
 	def __cmp__(self, other):
 		return cmp(self.data, self.__cast(other))
 	__hash__ = None # Mutable sequence, so not hashable
