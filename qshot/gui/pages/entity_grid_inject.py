@@ -152,6 +152,8 @@ class GridInject(object):
 
 						# inject the updated task into grid, and highlight if
 						# more than one is being updated
+						if cell.__class__.__name__ == 'PlaceHolderCell':
+							raise TypeError('PlaceHolderCell')
 						cell.inject(t, self.model(), highlight=highlight)
 						del(saved_tasks[t['id']])
 

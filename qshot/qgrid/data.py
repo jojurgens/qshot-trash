@@ -15,12 +15,12 @@ _LOGNAME = get_logname(__file__)
 
 class Row(DictMixin):
 	def __init__(self, data, columns):
-		try:
-			self.__dict__ = data
-			self._rowSourceData = data.copy() # this will be changed, dont use it
-		except TypeError:
-			self.__dict__ = data.__dict__ # if Entity - eg UserEntity
-			self._rowSourceData = data.__dict__.copy()
+		if isinstance(data, dict):
+			self.__dict__ = data.copy()
+			self._rowSourceData = data # this will be changed, dont use it
+		else:
+			self.__dict__ = data.__dict__.copy() # if Entity - eg UserEntity
+			self._rowSourceData = data
 
 		self._columns = columns
 		self._lazyColumns = {}
@@ -36,7 +36,7 @@ class Row(DictMixin):
 		return len(self.__dict__)
 
 	def __repr__(self):
-		return object.__repr__(self)
+		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
 
 	# note: The method names are stupid, I know, but it makes it easier to
 	# locate usage of them when searching
@@ -330,6 +330,7 @@ class DisplayData(QtCore.QObject):
 			'timecodes': []
 		}
 		self.DIE = False
+		self.DICT = self.__dict__
 		self.controller = controller
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
@@ -439,7 +440,11 @@ class DisplayData(QtCore.QObject):
 		SPEEDY_GONZALES = (qshotConfig.FASTGRID
 		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
 
-		row = rowdata.copy()
+		row = rowdata#.copy()
+####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
+####		rowdata['  ORIGINAL rowdata'] = (h.address(rowdata), h.address(row))
+##		row['  copy of orig rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
+##		rowdata['  ORIGINAL rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 		#if SPEEDY_GONZALES:
 		row = Row(row, self.columns)
 		TIMING['rowdata.copy'] += time.time()-tm
@@ -456,7 +461,7 @@ class DisplayData(QtCore.QObject):
 								        'rowNum': i,
 								        'key': cn,
 
-								        'rowSourceData': rowdata,
+								        'rowSourceData': rowdata, # not a copy
 								        '_columnConfig': columnConfig,
 								        'columnConfig': columnConfig,
 								        'requestRefreshCallback': self.requestRefreshCallback,
@@ -503,27 +508,16 @@ class DisplayData(QtCore.QObject):
 
 
 	def find(self, key, value):
-		rows = []
-		for row in self.rows:
-			# TEMP HACKS
-			if key == 'code' and not isinstance(row['code'], dict) and 'shotname' in row:
-				if row['code']==value:
-					rows.append(row)
-			elif row[key]['value']==value:
-				rows.append(row)
+		rows = [x for x in self.rows if x._rowSourceData[key] == value]
 		return rows
 
 
-	def find_one(self, key, value, errors='strict'):
+	def find_one(self, key, value):
 		rows = self.find(key, value)
 		if len(rows) > 1:
-			if errors == 'strict':
-				raise Exception('Found %i rows matching criteria' % len(rows))
-			return None
+			raise Exception('Found %i rows matching criteria' % len(rows))
 		if not rows:
-			if errors == 'strict':
-				raise Exception('Found no rows matching criteria')
-			return None
+			raise Exception('Found no rows matching criteria')
 
 		return rows[0]
 

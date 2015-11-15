@@ -5,6 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.reader_new as read3
+import qshot.lib.helpers as h
 from qshot.gui.splashscreen import SPLASH
 
 import qshot.loggers as loggers
@@ -79,8 +80,9 @@ class GridLoader(object):
 			                                loadObject = loadObject,
 			                                query_name = 'GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
+#			if isinstance(entity_list2, basestring):
 			if entity_list2 == 'FUCK OFF': # take hack
-				print Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				raise Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 
 			if loadObject:
@@ -131,6 +133,9 @@ class GridLoader(object):
 		                                              % self.pageType),
 		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
+		for e in entity_list:
+			e['  _loadProgressively 1'] = {entity_list.__class__.__name__: '%s - %s' % (id(entity_list),h.address(entity_list)),
+			                               e.__class__.__name__:  '%s - %s' % (id(e),h.address(e))}
 
 		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
 		                                '_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
@@ -198,7 +203,7 @@ class GridLoader(object):
 
 			if not self._instaLoadTasks():
 				tm = time.time()
-				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+				tasks = read._fetch_linked_tasks(entity_type, entity_list,
 				                                 caller='Grid._loadProgressively')
 
 				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
@@ -586,6 +591,7 @@ class GridLoader(object):
 		raise Exception('self.parent.inject2;')
 
 def extract_entitylist(entitylist):
+	return entitylist
 	if 'entitylist' in str(type(entitylist)):
 		extract = []
 		for i, x in enumerate(entitylist):
