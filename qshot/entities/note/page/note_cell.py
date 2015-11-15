@@ -154,13 +154,11 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		item = index.internalPointer()#.itemData[index.column()]
+		item, cell = self.getData(index)
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		cell = item.itemData[index.column()]
-		rowdata = item._sourceData_
-		kuk = cell.value_display
+		rowdata = item.itemRowSourceData
 
 		self.paintBackground(painter, option, index, cell)
 

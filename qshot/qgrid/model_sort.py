@@ -238,6 +238,7 @@ if 1:
 			child.groupSortValue = groupSortValue
 		child.rowObject = rowObject
 		child.itemRowSourceData = rowObject._rowSourceData
+		child._sourceData_ = rowObject._rowSourceData
 		return child
 
 

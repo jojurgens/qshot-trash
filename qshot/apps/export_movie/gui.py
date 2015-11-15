@@ -96,7 +96,7 @@ for c in COLUMNS:
 	c.update({
 	    'nicename': ' '.join(x.capitalize() for x in c['name'].split('_')),
 	    'editable': c.get('editable', False),
-	    'html':True, 
+	    'html':True,
 	    'wordwrap': True})
 del(c)
 
@@ -416,7 +416,7 @@ class ExportMovieWindow(MainWindow):
 	def on_doubleclicked(self, viewType, index):
 		if viewType=='grid':
 			item = index.internalPointer()
-			cell = item.cell(index)
+			cell = item.getRowCell(index)
 			if not cell._columnConfig.editable:
 				self.play(True)
 ##		else:

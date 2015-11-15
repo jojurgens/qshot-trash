@@ -921,7 +921,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 
 
 ##	def UGLY_FILMSTRIP_HACK(self, index, item, imageColumns):
-##		data = item.cell(index)
+##		data = item.getRowCell(index)
 ##		if imageColumns[0].code in data._rowSourceData:
 ##			sourcedata = data._rowSourceData[imageColumns[0].code]
 ##
