@@ -237,7 +237,6 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 	   multiple shots from different projects with the same name, whereas asking
 	   a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
-
 	if argument in (None, '', -1):
 		return argument
 	elif argument in ([], (), set()):
@@ -306,12 +305,18 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	  Try to find entity in a previously fetched list of entities.
 	  This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
+	import entitylist # avoid circular
+	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
+
+	if isinstance(patterns, entitylist.EntityList):
+		return table.find(table.id.in_([x.id for x in pattern]),
+		                  joinedload=joinedload)
+
 	if not isinstance(patterns, (list, tuple)):
 		patterns = [patterns]
 	resolved = []
-	table = m.TABLES[entity_type]
 
 	project_id = None
 	if project:
@@ -329,6 +334,9 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			# argument already is record
 			if pattern.__tablename__ != entity_type:
 				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
+			resolved.append(pattern)
+
+		elif isinstance(pattern, entitylist.Entity):
 			resolved.append(pattern)
 
 		elif isinstance(pattern, (int, long)):
