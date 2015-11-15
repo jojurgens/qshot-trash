@@ -372,8 +372,8 @@ class _TaskSummaryMenu_base(object):
 		self.__debug('')
 
 		entities = []
-		for ent in self.selected:
-			ent = ent['sourcedata']
+		for item in self.selectedItems:
+			ent = item.itemRowSourceData
 			if 'tasks' in ent:
 				tasks_by_step = dict((t['step'], t) for t in ent['tasks'])
 			else:
@@ -500,9 +500,10 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 		self.parent_menu = self
 		self.DICT = self.__dict__
 		self.selected = selected
+		self.selectedItems = parent.getSelectedItems()
 		self.single = len(selected)==1
 		self.first = selected and selected[0] or {}
-		self.first = selected and selected[0] or {}
+		self.firstItem = self.selectedItems and self.selectedItems[0] or None
 		self.columnConfig = columnConfig
 
 		if self.first:

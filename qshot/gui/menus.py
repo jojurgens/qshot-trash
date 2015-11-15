@@ -65,8 +65,10 @@ class ViewContextMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 
 		self.selected = parent.getSelected()
+		self.selectedItems = parent.getSelectedItems()
 		self.single = len(self.selected)==1
 		self.first = self.selected and self.selected[0] or {}
+		self.firstItem = self.selectedItems and self.selectedItems[0] or None
 		self.something_selected = len(self.selected)>0
 
 		if self.first: # hack
