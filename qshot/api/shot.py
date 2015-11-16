@@ -31,7 +31,7 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
-	return api_find.fancyfind('Shot', *args, **kwargs)
+	return api.find('Shot', *args, **kwargs)
 
 
 def create(
@@ -114,7 +114,7 @@ def linked_tasks(shots): # not in use yet
 	return all_tasks
 
 def linked_versions(shots): # not in use yet
-	versions = api_find.find('Version',
+	versions = api.find('Version',
 	                         ['shot_id', 'is', [s['id'] for s in self.shit]])
 	versions_by_shot = {}
 	for v in versions.shit:
@@ -142,7 +142,7 @@ def linked_master_versions(shots, step='date',
 ##		super(ShotQueryResult, self).__init__(*args, **kwargs)
 ##
 ##	def fetch_versions(self):
-##		versions = api_find.find('Version',
+##		versions = api.find('Version',
 ##		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
 ##		versions_by_shot = {}
 ##		for v in versions.shit:
@@ -190,7 +190,7 @@ if __name__=='__main__':
 
 
 if __name__=='__main__':
-	shots = api_find.fancyfind('Shot', projectname='solan2')
+	shots = api.find('Shot', projectname='solan2')
 	shots.fetch_versions()
 	shots.expire()
 	shots

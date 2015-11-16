@@ -35,7 +35,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 ##	if project == 'solan2':
 ##		shots = [row.sourcedata for row in rows]
-##		#from qshot.api.find import fancyfind
+##		#import qshot.api as api
 ##		shot_ids = [s['id'] for s in shots]
 ##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
 ##		from qshot.sql.model import Shot

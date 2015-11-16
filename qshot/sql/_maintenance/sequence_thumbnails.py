@@ -1,13 +1,13 @@
 from qshot import Path
 import datetime
-from qshot.api.find import fancyfind
+import qshot.api as api
 import qshot.reader_new as read3
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.gui.thumbnail.thumbnail as thumbnail
 
 def go_baby(projectname):
-	seqs = fancyfind('Sequence', project=projectname,
-		             joinedload=['shots'])
+	seqs = api.find('Sequence', project=projectname,
+	                joinedload=['shots'])
 	for seq in seqs.records:
 		if not seq._thumbnail:
 			continue

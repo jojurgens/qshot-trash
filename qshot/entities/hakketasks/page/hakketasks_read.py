@@ -1,7 +1,7 @@
-import qshot.api.find as api_find
+import qshot.api as api
 
 def read():
-	tasks = api_find.find('Task', projectname='hakkebakke')
+	tasks = api.find('Task', projectname='hakkebakke')
 	tasks = tasks.execute()
 
 	tasks_by_asset = dict((t['asset_id'],{}) for t in tasks)

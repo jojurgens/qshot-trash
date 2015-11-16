@@ -6,9 +6,9 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.api.entitylist as entitylist # api.RETURN_TYPE = 2
-from qshot.api.find import fancyfind
+import qshot.api as api
 
 """
 CHECK
@@ -123,7 +123,7 @@ def check_version_length():
 		print '-'*80
 		print step.upper()
 		print
-		shots = api_find.find('Shot', projectname='knutsen')#, seqname='q002.0')
+		shots = api.find('Shot', projectname='knutsen')#, seqname='q002.0')
 		assert isinstance(shots, entitylist.ShotList)
 		versions = shots.fetch_master_versions(step)
 
@@ -168,7 +168,7 @@ Clenup render is named wrong, so Qshot cant find it
 ##startup.startup()
 ##del(imp, startup)
 ##
-##from qshot.api.find import fancyfind
+##import qshot.api as api
 ##import sqlalchemy.orm as orm
 ##def shot_shots():
 ##	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['step', 'is', 'shoot'],

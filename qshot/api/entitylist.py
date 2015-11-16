@@ -214,8 +214,8 @@ class ShotList(EntityList, _TaskMixin):
 
 	def fetch_versions(self):
 		ids = [s['id'] for s in self]
-		versions = api_find.find('Version',
-		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
+		versions = api.find('Version',
+		                    ['shot_id', 'is', [s['id'] for s in self.shit]])
 		versions_by_shot = {}
 		for v in versions.shit:
 			versions_by_shot.setdefault(v['shot_id'], [])
@@ -373,7 +373,7 @@ class VersionEntity(Entity):
 			raise qshot.ArgumentError('id or code, projectname')
 		if len(args) == 1 and isinstance(args[0], basestring):
 			raise qshot.ArgumentError('id or code, projectname')
-		return _api_find.find_one(cls.entity_type, *args)
+		return _api.find_one(cls.entity_type, *args)
 
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv
@@ -436,7 +436,7 @@ class VersionList(EntityList):
 		ids = [x['id'] for x in self._raw]
 		if not ids: # BUG f387: Match against empty list
 			return MovieList(empty=True)
-		movies = _api_find.find('Movie', version_id=ids).execute()
+		movies = _api.find('Movie', version_id=ids).execute()
 		_base.merge_one_to_many(self._raw, 'movie',
 		                        movies._raw, 'version', 'version_id')
 		for x in self._raw:
@@ -562,7 +562,7 @@ def _get_class(entity_type, entitylist=True):
 		return entityclass or Entity
 
 if __name__=='__main__':
-	seq = _api_find.find_one('Sequence', projectname='knutsen', code='q025.0')
+	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
 	pth = seq.path
 	tasks =  assets.fetch_tasks()
 	assets[1]
@@ -570,7 +570,7 @@ if __name__=='__main__':
 		print s['code']
 	assets
 ##if __name__=='__main__':
-##	assets = _api_find.find('Asset', projectname='knutsen',
+##	assets = _api.find('Asset', projectname='knutsen',
 ##	                       type='char')
 ##	tasks =  assets.fetch_tasks()
 ##	assets[1]
@@ -579,7 +579,7 @@ if __name__=='__main__':
 ##	assets
 
 ##if __name__=='__main__':
-##	shots = _api_find.find('Shot', projectname='knutsen',
+##	shots = _api.find('Shot', projectname='knutsen',
 ##	                       seqname='q002.0')
 ##	shot_tasks =  shots.fetch_tasks()
 ##	shots[1]

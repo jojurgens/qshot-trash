@@ -268,10 +268,10 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	tm = time.time()
 
 	tm = time.time()
-	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
+	versions = api.find('Version', projectname=projectname, step=step).execute2()
 	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	tm = time.time()
-	movies   = api_find.find('Movie',   projectname=projectname, step=movie_step)
+	movies   = api.find('Movie',   projectname=projectname, step=movie_step)
 	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
 
 	moviedict = dict((x['code'], x) for x in movies)

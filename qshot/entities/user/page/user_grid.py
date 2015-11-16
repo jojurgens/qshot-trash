@@ -3,13 +3,13 @@ import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.entity_grid
+import qshot.api as api
 
 
 class Grid(qshot.gui.pages.entity_grid.Grid):
 
 	def GET_FUCKSHIT(self, filters, load_id=None, limit='NOT IMPLEMENTED'):
-		import qshot.api.find as api_find
-		find = api_find.fancyfind('User')
+		find = api.find('User')
 
 		if filters.get('conditions'):
 			# HACKY SCHMACKY

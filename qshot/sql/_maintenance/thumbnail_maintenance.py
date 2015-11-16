@@ -13,7 +13,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot import Path
 import qshot.config
 qshot.config.RAISE_ON_THUMBNAIL_FAIL = True
-from qshot.api.find import fancyfind
+import qshot.api as api
 import qshot.api.thumbnail2 as api_thumbnail
 from qshot.sql.model import Version
 from qshot import Path
@@ -21,9 +21,9 @@ LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
     .append_date(now=True, format='%Y-%m-%d')
 
 def create_missing_filmstrips(projectname):
-	versions = fancyfind('Version', projectname=projectname)
+	versions = api.find('Version', projectname=projectname)
 ##	                     _thumbnail=None)#, step='denoise'
-##	versions = Version.find(Version.projectname==projectname, 
+##	versions = Version.find(Version.projectname==projectname,
 ##	                        Version.step=='denoise',
 ##	                        Version.code.like('q011.0%'))
 	missing_filmstrips = []

@@ -202,7 +202,7 @@ def show_multi_edit_gui(parent_menu):
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api as api
-	import qshot.api.find as api_find
+	import qshot.api as api
 	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
@@ -214,8 +214,8 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	                        load_id = load_id,
 ##	                        return_new = True)
 
-	result_takes = api_find.fancyfind('Take', filters,
-	                                  load_id=load_id, caller='load_takes')
+	result_takes = api.find('Take', filters,
+	                        load_id=load_id, caller='load_takes')
 
 	for take in result_takes.data:
 		take['_thumbnail'] = 'deferred'
@@ -246,11 +246,11 @@ def load_takes(self, projectname, filters, step, load_id):
 		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
 	# todo 2.4 - fetching both shoot and denoise here
-	result_versions = api_find.fancyfind('Version',
-		                            fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
-	                                                ['step', 'is', ['shoot','denoise']]],
-		                            load_id = load_id,
-		                            column_names = columns)
+	result_versions = api.find('Version',
+	                           fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
+	                                           ['step', 'is', ['shoot','denoise']]],
+	                           load_id = load_id,
+	                           column_names = columns)
 
 	versions = {}
 	for v in result_versions.data:

@@ -5,8 +5,7 @@ import _setup_testdata
 import qshot.api
 qshot.api.RETURN_TYPE = 2
 import qshot.sql.model_sqlite as m
-import qshot.api.find as ff
-import qshot.api.query as api_query
+import qshot.api as api
 import qshot.api.query_condition as query_condition
 
 from qshot.lib.helpers import assert_raises, run_test
@@ -33,28 +32,28 @@ class test_Api_Query(unittest.TestCase):
 	def test_1like(self):
 		# this test doesnt belong here at all
 		prj = self.project.id #['project_id','is',self.project.id]
-		q = ff.find('Shot', ['code','startswith','a'], project=prj)
+		q = api.find('Shot', ['code','startswith','a'], project=prj)
 		assert "code LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc']
 
-		q = ff.find('Shot', ['code','not_startswith','a'], project=prj)
+		q = api.find('Shot', ['code','not_startswith','a'], project=prj)
 		assert "code NOT LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bac', 'bc', 'c']
 
-		q = ff.find('Shot', ['code','contains','a'], project=prj)
+		q = api.find('Shot', ['code','contains','a'], project=prj)
 		assert "code LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc', 'bac']
 
-		q = ff.find('Shot', ['code','not_contains','a'], project=prj)
+		q = api.find('Shot', ['code','not_contains','a'], project=prj)
 		assert "code NOT LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bc', 'c']
 
-		q = ff.find('Shot', [['code','endswith','c'],
+		q = api.find('Shot', [['code','endswith','c'],
 		                     ['project_id','is', prj]], project=prj)
 		assert "code LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['abc', 'bac', 'bc', 'c']
 
-		q = ff.find('Shot', [['code','not_endswith','c']], project=prj)
+		q = api.find('Shot', [['code','not_endswith','c']], project=prj)
 		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab']
 
@@ -62,14 +61,14 @@ class test_Api_Query(unittest.TestCase):
 	def test_pass_project_and_fancyfilters(self):
 		prj = self.project
 		fltr = ['code','is','abc']
-		q1 = ff.find('Shot', fltr, project = prj)
-		q2 = ff.find('Shot', [fltr], project = prj)
-		q3 = ff.find('Shot', fltr, project = prj.id)
-		q4 = ff.find('Shot', fltr, project = {'id': prj.id})
-		q5 = ff.find('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
+		q1 = api.find('Shot', fltr, project = prj)
+		q2 = api.find('Shot', [fltr], project = prj)
+		q3 = api.find('Shot', fltr, project = prj.id)
+		q4 = api.find('Shot', fltr, project = {'id': prj.id})
+		q5 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
 
-		q6 = ff.find('Shot', fltr, project = prj.code)
-		q7 = ff.find('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
+		q6 = api.find('Shot', fltr, project = prj.code)
+		q7 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
 		for q in (q1,q2,q3,q4):
 			assert ('WHERE "Shot".retired = 0 AND "Shot".code = \'abc\' '

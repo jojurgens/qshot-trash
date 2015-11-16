@@ -108,8 +108,8 @@ def add_master_version_to_shot(entities, step,
 
 	elist = api.find('Version',
 	                 columns = columns,
-	                query_name = 'add_master_version_to_shot',
-	                **fancyfind_args)
+	                 query_name = 'add_master_version_to_shot',
+	                 **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
 	# ho ho hum; make sure we only got ONE version per entity - if not, that
@@ -253,11 +253,11 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 
 	tm = time.time()
 	versions = api.find('Version',
-	                         conditions = conditions,
-	                         project = project,
-	                         linked = linked,
-	                         query_name = 'READ_find_versions',
-	                         text_search = text_search)
+	                    conditions = conditions,
+	                    project = project,
+	                    linked = linked,
+	                    query_name = 'READ_find_versions',
+	                    text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
 

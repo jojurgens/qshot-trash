@@ -132,8 +132,8 @@ if 1:
 
 		# MOVIE
 		elif entity_type=='Movie':
-			result = api_find.find('Movie', filters,
-			                       query_name=query_name)
+			result = api.find('Movie', filters,
+			                  query_name=query_name)
 
 		# OTHERS
 		else:

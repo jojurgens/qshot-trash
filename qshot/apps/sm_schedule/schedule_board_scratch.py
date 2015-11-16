@@ -1,5 +1,5 @@
 from qshot.qt import Qc,Qg,Qt
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 import qshot.config_tasks as cnf_tasks
 reload(cnf_tasks)
@@ -103,10 +103,10 @@ def get_overdue_shots():
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api_find.find('Shot',
-	                      linked=LINKED,
-	                      goddamn_linked_task_cocksucker=True,
-	                      joinedload=['tasks'])#'takes',
+	shots = api.find('Shot',
+	                 linked=LINKED,
+	                 goddamn_linked_task_cocksucker=True,
+	                 joinedload=['tasks'])#'takes',
 	changes = [] # shots['codes'] =
 	shots['query'].print_query()
 	#def has_shoot_task(s):

@@ -582,7 +582,7 @@ def move_shots(widget):
 	today = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
 	#qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
-	import qshot.api.find as api_find
+	import qshot.api as api
 	LINKED = {'Task': {'conditions': [{'conditions': [
 		                                     ['status', 'is', ['apr', 'ip', 'rdy']],
 		                                     ['step', 'is', 'shoot'],
@@ -593,7 +593,7 @@ def move_shots(widget):
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
+	shots = api.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
 
 	changes = [] # shots['codes'] =
 	overdue = sorted( [s for s in shots['records'] if s.sched_date and s.sched_date < today])

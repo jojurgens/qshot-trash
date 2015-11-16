@@ -19,7 +19,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
 		self._loadlog2("User>LoadManager.load() - caller: %s" % caller)
-		import qshot.api.find as api_find
+		import qshot.api as api
 		query = api.find('User')
 		assert query._raw is None
 		# todo 2015-07-05: make sure this is lazy executed

@@ -1,4 +1,4 @@
-#__all__ = ['find', 'fancyfind', 'find_one', 'repr_']
+__all__ = ['fancyfind', 'find', 'find_one', 'repr_']
 
 import time
 import datetime as _dt

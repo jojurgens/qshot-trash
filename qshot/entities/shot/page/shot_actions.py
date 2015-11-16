@@ -7,6 +7,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
+import qshot.api as api
 
 
 def makeActionShit(parent, what, *callbackArgs):
@@ -85,11 +86,10 @@ class open_takefolder(qshot.Command):
 		entity = self.parent.first.sourcedata
 
 		if entity['entity_type'] == 'Shot':
-			from qshot.api.find import fancyfind
 			filters = [['shots>Shot.id', 'is', [entity['id']]],
 			           ['status', 'is_not', 'planned']]
-			takequery = fancyfind('Take', fancyfilters=filters)
-			#take = fancyfind('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
+			takequery = api.find('Take', fancyfilters=filters)
+			#take = api.find('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
 			if not takequery.records:
 				self.warning('This shot has no takes')
 				return None

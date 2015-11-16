@@ -59,7 +59,7 @@ if 1:
 		this_by_id = dict((s.id,s) for s in self)
 		this_ids = this_by_id.keys()
 		#from qshot.sql.model
-	##	takes1 = api_find.fancyfind('Take',
+	##	takes1 = api.find('Take',
 	##	                           ['shots>Shot.id', 'is', this_ids])
 
 		tm = time.time()

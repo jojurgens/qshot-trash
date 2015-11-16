@@ -54,7 +54,7 @@ def batch_update(entity_type,
 ##			result['records'] = entities_by_id.values()
 ##		else:
 ##			ids = list(set([x['id'] for x in changes]))
-##			result['records'] = api_find.fancyfind(entity_type, id=ids).records
+##			result['records'] = api.find(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
 
 

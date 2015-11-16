@@ -7,7 +7,7 @@ BETA = qshot.__version__.startswith('2.4')
 import qshot.scratch
 import qshot.config as CONFIG
 if BETA:
-	import qshot.api.find as api_find
+	import qshot.api as api
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
@@ -179,7 +179,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			STEP = 'date'#self.step
 
 		if BETA:
-			entities = api_find.fancyfind('Shot', sequence_id=[e['id'] for e in entities])
+			entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
 			entities._SHITFUCK_ITER_HACK = True
 			entities.execute(True, 'get_playlist_from_shotlist')
 			entities.fetch_master_versions(STEP)
@@ -599,7 +599,7 @@ class PlayList(sdict):
 			if 'knutsen' in shot['projectname']:
 				args['overlay'] = self.add_overlay__knutsen(shot, version)
 
-		if shot.get('rvio_overlay'):
+		if shot.get('rvio_overlay', None):
 			self.add_overlay(shot)
 
 		# maybe this is right - not sure

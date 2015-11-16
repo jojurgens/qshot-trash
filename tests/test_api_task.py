@@ -4,7 +4,7 @@ import unittest, time
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.retire as retire
 from qshot.lib.helpers import assert_raises, run_test
@@ -107,7 +107,7 @@ class test_Api_Task(unittest.TestCase):
 		setup_data(self)
 
 	def find(self, *args, **kwargs):
-		entlist = api_find.find(*args, **kwargs)
+		entlist = api.find(*args, **kwargs)
 		# execute() doesnt work with sqlite
 		records = entlist.records
 		raw = entlist.execute()._raw

@@ -9,13 +9,13 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 
-from qshot.api.find import fancyfind
+import qshot.api as api
 
 """
 TAKE > SHOT ERRORS
 """
 def check_version_length():
-	takes = fancyfind('Take', projectname='solan2', joinedload=['versions','shots'])
+	takes = api.find('Take', projectname='solan2', joinedload=['versions','shots'])
 	for t in takes.data:
 		shoot    = [v for v in t['versions'] if v['step'] == 'shoot']
 		denoised = [v for v in t['versions'] if v['step'].lower() == 'denoise']
@@ -57,7 +57,7 @@ if __name__=='__main__':
 ##startup.startup()
 ##del(imp, startup)
 ##
-##from qshot.api.find import fancyfind
+##import qshot.api as api
 ##import sqlalchemy.orm as orm
 ##def shot_shots():
 ##	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['step', 'is', 'shoot'],
@@ -67,7 +67,7 @@ if __name__=='__main__':
 ##		                                     'operator': 'and'}],
 ##		                        'operator': 'all'}}
 ##
-####	shots = fancyfind('Shot', linked=LINKED_ARGS)
+####	shots = api.find('Shot', linked=LINKED_ARGS)
 ####	q = shots._queryset.query
 ####	q = q.options(orm.subqueryload('takes').subqueryload('versions'))
 ####	shots._queryset.query = q
@@ -78,7 +78,7 @@ if __name__=='__main__':
 ####
 ####	print '-'*80
 ####
-##	shots = fancyfind('Shot', linked=LINKED_ARGS)
+##	shots = api.find('Shot', linked=LINKED_ARGS)
 ##	q = shots._queryset.query
 ##	q = q.options(orm.joinedload('takes').joinedload('versions'))
 ##	shots._queryset.query = q

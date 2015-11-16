@@ -38,8 +38,8 @@ def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
 	tm = time.time()
 	import find as api_find
 
-	find = api_find.fancyfind('Assetfile',
-	                          conditions=conditions, query_name=query_name)
+	find = api.find('Assetfile',
+	                conditions=conditions, query_name=query_name)
 	result = find.execute(True)
 
 	for i, e in enumerate(result):
