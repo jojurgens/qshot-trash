@@ -364,13 +364,10 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 
 
 def _copy_info_lalala():
-	import qshot.api
-	RETURN_TYPE = 2
-	from find import find
-	import db as db
+	import _all as api
 
 	updates = []
-	movies = find('Movie')#, seqname='q002.0', projectname='solan2')
+	movies = api.find('Movie')#, seqname='q002.0', projectname='solan2')
 	for mm in movies:
 		info = mm.info
 		if info:
@@ -395,10 +392,10 @@ def _copy_info_lalala():
 ##					print 'PRINT ERROR'
 
 
-	db.batch_update('Movie', updates,
-	                declarative=False,
-	                callback=activity,
-	                events=False)
+	api.db.batch_update('Movie', updates,
+	                    declarative=False,
+	                    callback=activity,
+	                    events=False)
 
 
 ##if __name__=='__main__':

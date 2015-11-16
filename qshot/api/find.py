@@ -280,11 +280,11 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 
 	queryset.query = q
 
-	if entity_type=='Take':# and ARGS.get('master_versions'):
-		import qshot.api
-		if RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
-			from sqlalchemy.orm import joinedload
-			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
+##	if entity_type=='Take':# and ARGS.get('master_versions'):
+##		import qshot.api
+##		if RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
+##			from sqlalchemy.orm import joinedload
+##			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
 	return queryset
 
 

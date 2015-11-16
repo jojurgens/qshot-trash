@@ -18,6 +18,7 @@ from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
 import qshot._shameful_hacks as shame
 from qshot import Path
+import _all as api
 
 def _log(level, text, verbosity, start_time=0):
 	if level <= verbosity:
@@ -36,7 +37,6 @@ def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
 	#queryset = query.QuerySet('Assetfile',  conditions)
 
 	tm = time.time()
-	import find as api_find
 
 	find = api.find('Assetfile',
 	                conditions=conditions, query_name=query_name)
