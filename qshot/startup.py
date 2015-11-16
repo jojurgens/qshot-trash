@@ -79,7 +79,7 @@ def startup(): # print '\n'.join(sys.path)
 	for i, p in enumerate(sys.path):
 		if 'qshot' in p and ROOT not in p:
 			sys.path.pop(i)
-		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, ROOT_EXTERNAL + '\\sqlalchemy'):
+		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, (ROOT_EXTERNAL + os.sep + 'sqlalchemy')):
 			if p==x:
 				sys.path.pop(i)
 

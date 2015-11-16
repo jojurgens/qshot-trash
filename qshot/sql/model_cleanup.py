@@ -21,10 +21,6 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-import qshot
-# Make sure that *our* version of SqlALchemy is imported
-if 'sqlalchemy' not in sys.path[0]:
-	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 # ------------------------------------------------------------------------------
 
 import datetime as dt
