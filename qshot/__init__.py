@@ -5,13 +5,6 @@ HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
 import sys as _sys
 
-# Set the default Qt version. This will be switched automatically to PySide
-# inside Maya/Nuke when Qt is imported. To force using PySide with
-# standalone Python, change this here
-QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'WARNING: PySide for Python 2.6 is not reccomended'
-
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass
@@ -22,6 +15,20 @@ from qshot.startup import (LoggedInUser, get_environment,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            NO_SPLASHSCREEN,  )
 rootdir = ROOT
+
+# Set the default Qt version. This will be switched automatically to PySide
+# inside Maya/Nuke when Qt is imported. To force using PySide with standalone
+# Python, change this here
+QT_VERSION = 'PyQt4'
+if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	print 'WARNING: PySide for Python 2.6 is not reccomended'
+if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+	QT_VERSION = 'PySide'
+	if USERNAME in ('jo','joju'):
+		QT_VERSION = 'PyQt4'
+
+
+# ==============================================================================
 
 
 DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features

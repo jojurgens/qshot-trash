@@ -91,11 +91,6 @@ import qshot
 import sys, os
 import __main__
 
-##is_maya_nuke_hiero = any([x in sys.executable.lower() \
-##                          for x in ('maya', 'hiero', 'nuke')])
-##if is_maya_nuke_hiero:
-##	qshot.QT_VERSION = 'PySide'
-##	import shiboken # Maya WTF 2303ji3
 if qshot.QT_VERSION == 'PyQt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 
