@@ -111,9 +111,11 @@ def __entities(): pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
+
 class ProjectList(EntityList):
 	entity_type = 'Project'
 	__entity_class__ = ProjectEntity
+
 
 class UserEntity(Entity):
 	entity_type = 'User'
@@ -212,16 +214,39 @@ class ShotList(EntityList, _TaskMixin):
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
+	def _fetcjh_o2m(self, entity_type):
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		entities = _api.find(entity_type,
+		                     shot_id = [s['id'] for s in self],
+		                     order_by = order_by[entity_type])
+		entities_by_shot = {}
+		for x in entities:
+			entities_by_shot.setdefault(x.shot_id, [])
+			entities_by_shot[x['shot_id']].append(x)
+			x['shot'] = self.by_id[x.shot_id]
+		for s in self:
+			# only do this if no filters
+			s[entity_type.lower()+'s'] = entities_by_shot.get(s['id'], [])
+		return entities
+
 	def fetch_versions(self):
+		return self._fetcjh_o2m('Version')
 		ids = [s['id'] for s in self]
-		versions = _api.find('Version',
-		                     ['shot_id', 'is', [s['id'] for s in self.shit]])
-		versions_by_shot = {}
-		for v in versions.shit:
-			versions_by_shot.setdefault(v['shot_id'], [])
-			versions_by_shot[v['shot_id']].append(v)
-		for s in self.shit:
-			s['versions'] = versions_by_shot.get(s['id'], [])
+##		entities = _api.find('Version', ['shot_id', 'is', ids],
+##		                     order_by=['newest'])
+##		entities_by_shot = {}
+##		for x in entities:
+##			entities_by_shot.setdefault(x.shot_id, [])
+##			entities_by_shot[x['shot_id']].append(x)
+##			x['shot'] = self.by_id[x.shot_id]
+##		for s in self:
+##			# only do this if no filters
+##			s['versions'] = entities_by_shot.get(s['id'], [])
+##		return entities
+
+	def fetch_movies(self):
+		return self._fetcjh_o2m('Movie')
 
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
