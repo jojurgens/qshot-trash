@@ -20,8 +20,8 @@ tm = time.time()
 import qshot.api.all as api
 print 'Import api:', round(time.time()-tm, 3)
 from qshot.api._base import resolve_user
-from qshot.api.find import find
-import qshot.api.db as db
+import qshot.api as api
+import qshot.api import db
 
 IGNORE_STEPS = ['edit'] # set to [] if not ignoring anything
 
@@ -132,7 +132,7 @@ hours per frame:{hours_per_frame}\n""".format(**total)
 
 
 def set_bid_days(projectname, steps=None):
-	shots = find('Shot', project=projectname)
+	shots = api.find('Shot', project=projectname)
 ##	             columns=['code','id','seqname','projectname','project_id','cut_duration'])
 	tasks = shots.fetch_tasks()
 
@@ -157,7 +157,7 @@ def set_bid_days(projectname, steps=None):
 	"""
 
 	# UPDATE PER SEQ/USER
-	users = find('User')
+	users = api.find('User')
 	seqs  = shots.fetch_sequences()
 
 	"""

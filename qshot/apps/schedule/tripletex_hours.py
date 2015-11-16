@@ -168,12 +168,13 @@ def read_tripletex_csv(path, steps=None):
 
 
 def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path=''):
-	from qshot.api.find import find
+	import qshot.api as api
 	assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 	changes = {}
 	# Fetch shots and tasks from database.
-	shots = find('Shot', project=projectname)
+	shots = api.find('Shot', project=projectname)
+	isinstance(shots, api.ShotList)
 	shots.fetch_tasks()
 
 	UPDATES = []

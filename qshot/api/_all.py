@@ -28,7 +28,7 @@ from _base import *
 tm = _print_time('_base', tm)
 
 import db
-from db import ConnectionWrapper, connect, execute, batch_update
+from db import *
 tm = _print_time('db', tm)
 
 from query import *
