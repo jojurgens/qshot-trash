@@ -1,8 +1,8 @@
 import time
 import qshot
 from entitylist_base import EntityList, Entity
-import _base as _base
-import find as _api_find
+import _all as _api
+import _base
 import db as _db
 import qshot.entities.version.model as vmodel
 
@@ -214,8 +214,8 @@ class ShotList(EntityList, _TaskMixin):
 
 	def fetch_versions(self):
 		ids = [s['id'] for s in self]
-		versions = api.find('Version',
-		                    ['shot_id', 'is', [s['id'] for s in self.shit]])
+		versions = _api.find('Version',
+		                     ['shot_id', 'is', [s['id'] for s in self.shit]])
 		versions_by_shot = {}
 		for v in versions.shit:
 			versions_by_shot.setdefault(v['shot_id'], [])
@@ -309,11 +309,11 @@ class VersionEntity(Entity):
 		self.path_fullres = self.path(True) # backw compatibility
 
 
-	@qshot.catch_errors
+	#@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
-		import version as api_version
-		#self.PATH = vmodel.pathXX(self.__dict__)
-		#return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+		import version
+		#self._VERSION_MODEL_PATH = vmodel.pathXX(self.__dict__)
+		return version.get_path(self, fullres=fullres, splitroot=splitroot)
 
 ##	@property
 ##	def path_proxy(self):

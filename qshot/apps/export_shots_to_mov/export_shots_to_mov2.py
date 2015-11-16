@@ -130,7 +130,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	"""Returns list of shots for given project, with 'latest_version' on each
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
-	#from qshot.api.entitylist import VersionList
+
 	import qshot.reader_new as read
 	tm = time.time()
 	if seqnames and shotnames:
@@ -177,8 +177,8 @@ def export_quicktime(entity_type,
                      create_new = True,
                      update_changed = True,
                      overwrite_unchanged = False,
-                     batch = None,
-                     qube = True,
+                     batch = BATCH,
+                     qube = QUBE,
                      error_callback = None,
                      playback_settings = _OPTIONS, ):
 	#print """import qshot.apps.export_shots_to_mov
@@ -289,11 +289,11 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
 	session = rv.Rv(playlist,
-		             rvpush_operation = 'set',
-		             rvpush_tag = str(int(time.time())),
-		             outfps = 24,
-	                 force_size_hack = force_size_hack,
-		             **options)
+	                rvpush_operation = 'set',
+	                rvpush_tag = str(int(time.time())),
+	                outfps = 24,
+	                force_size_hack = force_size_hack,
+	                **options)
 ##		session.play()
 
 	outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
@@ -389,7 +389,7 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 
 def main(project, steps, seqs=None, shots=None,
          create_new=True, update_changed=True, overwrite_unchanged=True,
-         qube=QUBE):
+         batch=BATCH, qube=QUBE):
 
 	if isinstance(shots, basestring):
 		shots = [shots]
@@ -409,7 +409,7 @@ ex.main(project = '{project}',
 
 	return export_quicktime('Shot', shotrecords,
 	                        create_new, update_changed, overwrite_unchanged,
-	                        batch=None, qube = qube)
+	                        batch, qube)
 
 
 
