@@ -335,7 +335,6 @@ class NoteEditArea(QtGui.QScrollArea):
 ##			entity_type = self.config_page['page_type']
 
 
-##		steps2 = config_tasks.get_steps2(entity_type, projectname)
 		steps3 = config_tasks.get_steps3(entity_type, projectname)
 
 		current_combo_value = self.gui.step_combo.get_value()
@@ -437,14 +436,14 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, attachment)
 
-	def delete_attachment(self, attachment):	
+	def delete_attachment(self, attachment):
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, delete=True)
 		self.signal_request_reload.emit(note_id)
 		self.setCursor(Qt.ArrowCursor)
 
-	def revert_annotations(self, attachment):	
+	def revert_annotations(self, attachment):
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)

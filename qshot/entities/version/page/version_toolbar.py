@@ -22,7 +22,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	signal_toolbar_step_selected = QtCore.pyqtSignal(list)
 	#set_playback_option = QtCore.pyqtSignal(str, str)
 
-	_steps = config_tasks.Steps()
+	#_steps = config_tasks.Steps()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
