@@ -256,6 +256,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 	default_render_args = {'omitgroups':     'hq',
 	                       #'omithosts':       'stasjon61',
 	                       'agenda_timeout': 120,
+	                       'timeout':        120,
 	                       'retrysubjob':    0,
 	                       'retrywork':      0,
 	                       'label':          UUID,

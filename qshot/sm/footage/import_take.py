@@ -24,8 +24,17 @@ import qshot.programs.dragon.paths as take_paths
 
 def import_take(take, sourcedir):
 	"""
-	* Just copy backup frames - too much hassle to rename
-	* Don't bother with thumbnails, they're recreated by Dragon
+	Copies and renames the content of a DragonFrame folder into a corresponding
+	Qshot take folder. The take must have been created in Qshot.
+
+	Copies the contents of
+	  * feed
+	  * feed/hq
+	  * X1, X2 etc
+
+	Limitations:
+	  * Manually copy backup frames - too much hassle to rename
+	  * Don't bother with thumbnails, they're recreated by Dragon
 	"""
 	paths = take_paths.get_paths('hakkebakke', 'q012.5', 'q012.5_s030.0', 'anim1', 2)
 	exposures = len(Path(sourcedir).dirs('*X*'))
@@ -47,8 +56,6 @@ def import_take(take, sourcedir):
 	if paths['xml'].exists():
 		paths['xml'].rename(paths['xsheet']+'.backup')
 	Path(sourcedir, 'take.xml').copy(paths['xml'])
-
-
 
 
 	if feed:
@@ -82,7 +89,6 @@ def import_take(take, sourcedir):
 
 	for exposure in exposures:
 		x_num = int(exposure[-1])
-		isinstance(exposure, Path)
 
 		targetdir = paths['exposure_dir'][-2] + str(x_num)
 		sourcefiles = exposure.files(['*.cr2','*.jpg','*.nef'])
@@ -97,7 +103,10 @@ def import_take(take, sourcedir):
 
 
 if __name__=='__main__':
-
-	paths = take_paths.get_paths('hakkebakke', 'q012.5', 'q012.5_s030.0', 'anim1', 2)
+	paths = take_paths.get_paths({'projectname': 'hakkebakke',
+	                              'seqname': 'q012.5',
+	                              'shotname': 'q012.5_s030.0',
+	                              'layer': 'anim1',
+	                              'takenum': 2})
 	# source takedir (the one containing backup, feed, x1, etc)
 	sourcedir = Path(r'\\Smunit12\qvisten\hakkebakke\shooting\q012-5_s030-0.dgn\q012-5_s030-0_Take_02')

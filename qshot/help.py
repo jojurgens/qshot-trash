@@ -1,57 +1,82 @@
 _DEV = 'qshot_dev' in __file__
 
+#--------------------------------------------------
 take_beyond_compare = """
-Compare the contents of the local shoot folder with what's
-on the server. You need to install BeyondCompare for this to work."""[1:]
+Compare the contents of the local shoot folder with
+what's on the server. You need to install BeyondCompare
+for this to work."""[1:]
 
 if _DEV:
 	take_beyond_compare += '\n\nself.beyond_compare > qshot.sm.footage.move_takes.beyond_compare()'
 
+#--------------------------------------------------
 take_refresh_take_data = """
-Count files on disk and extract the number of frames
+Count files on disk and get the number of frames
 currently in the Xsheet. Also generates thumbnail
 the first time it is run on a take.
 
-The update process is usually run automatically
-every 5 minutes, so you only need to do this if Qshot
-isn't updating the take data"""[1:]
+The update process is run automatically every
+5 minutes, so you only need to do this if Qshot
+ isn't updating the info."""[1:]
 
+#--------------------------------------------------
+take_submit_denoise = """
+Submit a denoise job to Qube, using Nuke 9 with J-Ops.
+The frames are are resampled to 2k."""[1:]
+
+#--------------------------------------------------
 take_check_conform = """
-Compares the number of frames in the Xsheet to the number
-of files on disk. If the number is the same, the take is
-considered to be conformed - whether or not conform has
-actually been run inside Dragonframe."""[1:]
+Compares the number of frames in the Xsheet to the
+number of files on disk. If the number is the same,
+Qshot considers it as conformed - whether or not
+conform has actually been run inside Dragonframe."""[1:]
 
+#--------------------------------------------------
 take_open_dragon_folder = """
-Open the DragonFrame dgn folder - from the
-shooting folder on the SMunit, or from the
+Open the DragonFrame dgn folder. This will open the
+shooting folder on the SMunit, or the version on the
 server if the take has been copied/moved there."""[1:]
 
-version_move_files = """
-Move all files belonging to this version to the archive server.
-The files will no longer be backed up, so only do this with material
-you're relatively certain that you can live without if they're lost.
-However, unlike purged versions, the material *will* be archived on
-tape when the project is done"""[1:]
+#--------------------------------------------------
+take_copy_take = """
+Copy the take from the local shooting folder to its
+permanent location on the server. The local version
+of takes are deleted manually at a later date.
 
+Please note that if you do any further shooting on
+takes that have been copied to the server, this may
+cause a lot of problems. Talk to Jo first if you
+absolutely have to. (Creating new local takes is okay)"""[1:]
+
+#--------------------------------------------------
+version_move_files = """
+Move all version files to the archive server. The files will
+no longer be backed up, so only do this with material you're
+relatively certain that you can live without if they're lost.
+However - unlike purged versions - the material *will* be
+archived on tape when the project is done"""[1:]
+
+#--------------------------------------------------
 version_purge_files = """
 Move all files belonging to this version to the archive server.
 The files will no longer be backed up, and will be permanently
 deleted at some point during production. They will *not* be
 archived on tape"""[1:]
 
+#--------------------------------------------------
 delete_entity = """
-Remove the selected entities from the database. Files on disk
-are not affected. This can NOT be undone.
+Remove the selected entities from the database. Files on
+disk are not affected. This can NOT be undone.
 
 Any child entities will also be removed. For example, when
-deleting shots - tasks, notes, gallery items and versions linked
-to that shot will be deleted. When deleting sequences, all shots
-will be deleted as well."""[1:]
+deleting shots - tasks, notes, gallery items and versions
+linked to that shot will be deleted. When deleting sequences,
+all shots will be deleted as well."""[1:]
 
+#--------------------------------------------------
 delete_shot = """
-Remove the selected entities from the database. Files on disk
-are not affected. Tasks, notes, gallery items and versions
-linked to the shots will also be deleted.
+Remove the selected entities from the database. Files on
+disk are not affected. Tasks, notes, gallery items and
+versions linked to the shots will also be deleted.
 
 This can NOT be undone!"""[1:]

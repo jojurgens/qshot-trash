@@ -52,10 +52,10 @@ def go_baby(projects, steps=None, shotnames=None,
 		for project in projects:
 			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')
 			import qshot.config as CONFIG
-			import qshot.gui.thumbnail.thumbnail3 as filmstrip
+			import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 			if found_versions:
-				filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
-				                              versions=found_versions)
+				thumbnail3.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
+				                               versions=found_versions)
 
 	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
