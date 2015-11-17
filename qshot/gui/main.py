@@ -279,6 +279,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoadDone = True
 
 
+
 	def restart(self):
 		misc.restart_command(self)
 

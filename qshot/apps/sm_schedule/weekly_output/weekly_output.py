@@ -12,6 +12,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot import Path
 from qshot.sql.helpers import execute
 HERE = Path(__file__).parent
+WEEKS = 11
 
 def query(final):
 	if final:
@@ -41,7 +42,7 @@ GROUP BY shoot_week""" % statuses
 
 def get_data(records):
 	data = []
-	for i in range(1,5):
+	for i in range(1,WEEKS):
 		if i in records:
 			row = records[i]
 			data.append('{{week:{Week}, y:  {Seconds}, shots: {Shot Count}}},'.format(**row))

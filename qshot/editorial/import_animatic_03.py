@@ -303,6 +303,13 @@ def _find_movie(moviepath):
 			return f
 	#return _find_movie(moviepath.replace('animatic1','amimatic'), retry+1)
 
+def check_cut_duration():
+	shots = m.Shot.find(m.Shot.projectname=='hakkebakke')
+	for s in shots:
+		if s.cut_duration != s.cut_out - s.cut_in + 1\
+		   and (s.cut_out, s.cut_in) != (0,0):
+			raise Exception('cut_duration')
+
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
 	importer = ImportSequence(project,
@@ -312,3 +319,4 @@ if __name__=='__main__':
 	importer.main(move_to_shotfolders = False,
 	              auto_name_shots = False,
 	              overwrite_data = True)
+	check_cut_duration()

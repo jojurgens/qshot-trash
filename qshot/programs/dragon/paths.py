@@ -248,9 +248,15 @@ def get_paths(projectname = '',
 	# filenames
 	args['frame_name']     = '{exposure_name}_%04d.%s'.format(**args)
 	args['frame']          = '{exposure_dir}/{frame_name}'.format(**args)
+
+	args['frame_x']        =  args['frame'].replace('X1','X%i')
+	args['frame_name_x']   =  args['frame_name'].replace('X1','X%i')
+
 	args['frame_feed_name']= 'feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_feed']     = '{feed_dir}/{frame_feed_name}'.format(**args)
+
 	args['frame_hq']       = '{hq_dir}/{exposure_name}_%04d.%s'.format(**args)
+	args['frame_hq_x']     =  args['frame_hq'].replace('X1','X%i')
 
 	args['plate_dir']      = '{shot_dir}/plate/{layer}_t{takenum}/v001'.format(**args)
 	args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
@@ -262,13 +268,19 @@ def get_paths(projectname = '',
 
 	args['xml']            = args['take_dir'] + '/take.xml'
 
+	#if projectname=='solan2':
+	args['comp_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+
+	#if projectname=='solan2':
+
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-##	for k in ('seq-name',
-##	          'shotname',):
-##		args.pop(k)
+	for k in ('seq-name',
+	          'shotname',
+	          'tm'):
+		args.pop(k)
 
 ##	if dragon_only:
 ##		print 'deprecated argument: dragon_only'

@@ -123,7 +123,7 @@ else:
 		#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			painter.drawText(x + w - 80, y + 5,  75, 15,
 						     Qt.AlignRight | Qt.AlignTop,
-						     qshot.__detailed_version__.replace('_',' '))
+						     qshot.__version__.replace('_',' '))
 			y += 17
 
 			import database_config

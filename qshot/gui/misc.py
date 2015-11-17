@@ -15,16 +15,21 @@ _LOG = register_logger(_LOGNAME).debug
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-	project = rows[0]['sourcedata']['project']['code']
-	shotnames = [row['sourcedata']['code'] for row in rows]
-	shotnames = ','.join(shotnames)
 
-	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
-	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, shotnames)
-	if project in ('solan2','hakkebakke'):
-		pyfile2 = qshot.ROOT + r"/programs/dragon/scan_scene_command.py"
-		command += '\n%s denoise_shot solan2 %s' % (pyfile2,shotnames)
-		command += '\n%s cleanup_shot solan2 %s' % (pyfile2,shotnames)
+	args = {'python': qshot.PYTHON,
+	        'root': qshot.ROOT,
+	        'projectname': rows[0]['sourcedata']['projectname'],
+	        'steps': steps,
+	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
+	if args['projectname'] in ('solan2','hakkebakke'):
+		args['steps'] = 'comp'
+
+	command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+	          ' {projectname} {steps} {shotnames}').format(**args)
+
+	if args['projectname']  in ('solan2','hakkebakke'):
+		command += ('\n{python} {root}/sm/footage/scan_footage.py '
+		           'denoise {projectname} {shotnames} x').format(**args)
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
