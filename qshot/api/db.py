@@ -99,7 +99,7 @@ def _update_raw(entity_type, changes):
 	return statement
 
 def _update_declarative(entity_type, changes, events, commit):
-	"""Perform given changes, using qshot.sqlmodel/SqlAlchemy."""
+	"""Perform given changes, using qshot.sql.model."""
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
 	import _base as api

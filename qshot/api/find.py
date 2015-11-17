@@ -11,7 +11,6 @@ import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
 import db as db
 import query as _api_query
-import query_condition as _api_query_condition
 from sqlalchemy.sql.expression import _BinaryExpression
 import cache as api_cache
 
@@ -274,7 +273,8 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		date_query = _api_query_condition.DateQuery(q, ARGS['dates'])
+		import query_condition
+		date_query = query_condition.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query._api_query
 

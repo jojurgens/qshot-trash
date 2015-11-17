@@ -21,7 +21,7 @@ import query_helpers as qh
 import qshot.sql.model as m
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
-import _base as api_nase
+import _base as api_base
 import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
@@ -271,7 +271,7 @@ class QuerySet(object):
 		if project == _default_projects['no_project']['code']:
 			return self
 		elif project==_default_projects['qvisten_assets']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_nase._ASSETLIB_IGNORE)),
+			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_IGNORE)),
 			                 m.Asset.tagstr!='char',
 			                 m.Asset.tagstr.notlike('char#%'),
 			                 m.Asset.tagstr.notlike('%#char#%'),
@@ -279,7 +279,7 @@ class QuerySet(object):
 			self.query = self.query.filter(expression)
 			return self
 		elif project==_default_projects['qvisten_characters']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_nase._ASSETLIB_CHAR_IGNORE)),
+			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_CHAR_IGNORE)),
 			                 OR(m.Asset.tagstr=='char',
 			                    m.Asset.tagstr.like('char#%'),
 			                    m.Asset.tagstr.like('%#char#%'),

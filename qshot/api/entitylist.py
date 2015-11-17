@@ -355,9 +355,10 @@ class VersionEntity(Entity):
 
 	#@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
-		import version
-		#self._VERSION_MODEL_PATH = vmodel.pathXX(self.__dict__)
-		return version.get_path(self, fullres=fullres, splitroot=splitroot)
+		import version as api_version
+		import qshot.entities.version.model as vmodel
+		self.PATH = vmodel.pathXX(self.__dict__)
+		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 
 ##	@property
 ##	def path_proxy(self):

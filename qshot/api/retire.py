@@ -262,7 +262,8 @@ def retire_shot(rec, commit=True):
 def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
-	shot = resolve_entity('Shot', shot, joinedload=['versions','tasks','sequence'])
+	shot = resolve_entity('Shot', shot,
+	                      joinedload=['versions','tasks','takes','sequence'])
 
 	if shot.seqname in purgeseqs:
 		purgeseq = purgeseqs[shot.seqname]
@@ -282,11 +283,13 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 	for x in shot.takes:
 		x.project = purgeproject
 		x.sequence = purgeseq
+	for x in shot.notes:
+		x.project = purgeproject
 	m.Shot.commit()
 
 
 ##if __name__=='__main__':
-##	for x in [24510, 24511, 24512, 24513, 24514, 24515, 24516, 24517, 24518, 24519, 24520, 24521]:
+##	for x in [25019]:
 ##		purge_shot(x)
 
 def retire_task(rec, commit=True):
