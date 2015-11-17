@@ -76,6 +76,8 @@ class GridLoader(object):
 		else:
 			tm = time.time()
 			entity_list = self.GET_FUCKSHIT(filters,
+##					for e in entity_list:
+##						e['tasks'] = []
 			                                limit = limit,
 			                                loadObject = loadObject,
 			                                query_name = 'GridLoader.load %s' % self.pageType)

@@ -26,11 +26,16 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
+import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 import qshot.loggers as loggers
 logname = loggers.get_logname(__file__)
-log = loggers.register_logger(logname).debug
+_debug= loggers.register_logger(logname).debug
+
+def log(x):
+	_debug(x)
+	print x
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	print('qshot/scan_take', level, text, verbosity, start_time)
@@ -162,18 +167,19 @@ def scan_takedir(takedata,
 			except Exception as err:
 				print 'maybe refresh thumbnails', err
 			print '#4 refresh_thumbnail', refresh_thumbnail
+
 			if refresh_thumbnail is True:
 				CHANGED.append('Generated thumbnail')
 				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
 				                  thumbnail_subprocess=thumbnail_subprocess)
 
-##	try:
-##		import qshot.sql.helpers as sqh
-##		sqh.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
-##		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
-##	except:
-##		pass
+	try:
+		import qshot.sql.helpers as sqh
+		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot';")
+		sqh.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot'")
+	except:
+		pass
 	return TAKE, CHANGED
 
 def _set_status_and_shootdates(TAKE, shot, DATA, filecount):
@@ -258,8 +264,8 @@ def _resolve_things(takedata, vrb, st):
 		    project, shot, code, commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
-# 2.3.7 - probably not used
-def _resolve_things_REFACTOR(takedata, vrb, st):
+
+def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
 	# Get project and shot from database
 	if isinstance(takedata, dict) and 'id' in takedata:
 		TAKE = api.resolve('Take', takedata)
@@ -275,11 +281,8 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 		               takedata.get('shotname',takedata.get('shot')),
 	                   project,
 	                   joinedload=['sequence', 'tasks'])
-
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
-
-
 	if isinstance(takedata, dict):
 		TAKE = api.resolve('Take', takedata.get('take',
 		                                takedata.get('takename',
@@ -290,14 +293,10 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 	else:
 		code = api_take.get_code(**takedata)
 		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
+
 		TAKE = api_take.create_if(project, shot, code, commit=False)
 		takedata = TAKE.extract()
 	return project, shot, code, TAKE, takedata
-
-
-# /2.3.7
-
 
 ##def DIRHACK(exposure, takedata):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
@@ -400,91 +399,36 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 			print err
 
 		return DATA
-##	"""
-##	AttributeError("'int' object has no attribute 'lower'",)
-##	Path(u'C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn/q036-0_s037-0_Take_anim1-t1/take.xml')
-##
-##	"""
-##
-##	if 'qshot-dev' in __file__:
-##		return read()
-##	else:
-##		try:
-##			return read()
-##		except Exception as err:
-##			#_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
-##			print 'xml decode error: %s' % repr(err)
 
 
 # improved a lot in 2.3.7
-def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
-                    start_time=0, verbosity=3, local_shoot=None,
-                    thumbnail_subprocess=False):
-	print 'scan_denoisedir(**%s)' % str(locals())
+def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
+                  start_time=0, verbosity=3, local_shoot=None,
+                  thumbnail_subprocess=False):
+	print 'scan_platedir(**%s)' % str(locals())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
+	project, shot, TAKE = _resolve_things_REFACTOR(take, projectname, vrb, st)
+	del(take)
+
+	paths = take_paths.get_paths(**TAKE.__dict__)
 	exposure_dir = paths['plate_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	db_versions = _create_version(project, shot, TAKE, takedata,
+	#exposure_dir = exposure_dir.replace('v001','v002')
+
+	if not exposure_dir.exists():
+		return TAKE
+
+	db_versions = _create_version(project, shot, TAKE, TAKE,
 	                              paths['plate_dir'],
 	                              'denoise', vrb, st)
 
 	if not db_versions:
-		return
+		return TAKE
 
-	# NOT if missing frames, you fuck
-	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
+	if TAKE.status in ('Shoot Done','shoot_done'):
 		TAKE.status = 'Denoised'
-		TAKE.commit()
-
-	# never rotate denoise thumbnail
-	#if db_versions:
-	if refresh_thumbnail or not db_versions[0]._thumbnail:
-		_create_thumbnail(project, TAKE, db_versions,
-			              refresh_thumbnail = True,
-			              thumbnail_subprocess = True,
-			              start_time = st,
-			              verbosity = vrb,
-			              rotate = 0)
-	TAKE.commit()
-	return TAKE
-
-
-# improved a lot in 2.3.7
-def scan_cleanupdir(takedata, refresh_thumbnail=False, commit=True,
-                    start_time=0, verbosity=3, local_shoot=None,
-                    thumbnail_subprocess=False):
-	print 'scan_cleanupdir(**%s)' % str(locals())
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
-
-	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
-	exposure_dir = paths['plate_dir']
-	exposure_dir = exposure_dir.replace('v001','v002')
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	if not exposure_dir.exists():
-		return TAKE
-	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              exposure_dir,
-	                              'cleanup', vrb, st)
-
-	if not db_versions:
-		return TAKE
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
-	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized','Denoised'):
-		TAKE.status = 'Cleanup'
 		TAKE.commit()
 
 	if refresh_thumbnail or not db_versions[0]._thumbnail:
@@ -553,14 +497,13 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 		for v in db_versions_new:
 			v.add_to_session()
 		db_versions_new[0].commit()
-	if step!='shoot':
+	if step!='shoot': # only shoot versions should need rotate; the others are auto rotated by Nuke
 		for v in db_versions:
 			v.rotate = 0
 	very_cheap_exposure_hack(db_versions)
 	return db_versions
 
 
-# 2.3.7
 def very_cheap_exposure_hack(db_versions):
 	changed = False
 	for v in db_versions:
@@ -587,18 +530,11 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
 
-##	#thumbnail = db_versions[0].thumbnail
-##	# hacky: create thumbnails for each second shot
-##
-##	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
-##	"""Only create thumbnail on first frame shot, and NOT filmstrip
-##		Dragon hangs while this is done, so better to let the animator decide
-##		when to do it inside qShot."""
+	# bug??? Cant run in subprocess if setting thumbnail on record (needs to
+	# add it to THIS session) or is take using version thumbnail, cant remember
 
-	# bug???
-	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
-	# or is take using version thumbnail, cant remember
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
+
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
@@ -609,28 +545,39 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		TAKE._thumbnail = db_versions[0]._thumbnail
 		log('commit TAKE: %s' % (TAKE))
 		TAKE.commit()
+
 		_log1(1, 'Thumbnail done', verbosity, start_time)
 
+
 if __name__=='__main__':
-	if sys.argv[1] == 'take':
-		takes = map(int, [x.strip() for x in sys.argv[2].split(',') if x.strip()])
+	print '\n%s\n' % ' '.join(['"%s"' % x for x in sys.argv])
+	what, projectname, shots, takes, uuid = sys.argv[1:]
+
+	if shots != 'x':
+		shotnames = [x.strip() for x in shots.split(',') if x.strip()]
+		from qshot.sql.model import Shot
+		shots = Shot.find(Shot.code.in_(shotnames),
+		                  Shot.projectname==projectname,
+		                  joinedload=['takes'])
+		import itertools
+		takes = itertools.chain(*[s.takes for s in shots])
+	else:
+		takes = [x.strip() for x in takes.split(',') if x.strip()]
+
+
+	if what == 'take':
 		for t in takes:
 			scan_takedir(t)
 
-##if __name__=='__main__':
-##	"""
-##	Stupid argument hack cause Im to lazy to learn argparse:
-##	$scan_scene.py -what doFuckSHit -project hakkebakke -shots 'a,b,c,d' -takes [1,2,3,4]
-##	Result:
-##	 {'project': 'hakkebakke', 'what': 'doFuckSHit',
-##	  'takes': [1, 2, 3, 4], 'shots': ['a', 'b', 'c', 'd']}
-##	"""
-##	# of screw this: ONLY allow passing ids
-##	from qshot.lib.helpers import extract_sys_argv
-##	args = extract_sys_argv()
-##	print __file__, args
-##	if args['shots']:
-##		raise NotImplementedError('shots')
-##	if isinstance(takes, str):
-##		takes = {
-##	scan_takedir
+	elif what in ('plate', 'denoise','cleanup'):
+		for t in takes:
+			scan_platedir(t, projectname,
+			              #step = (sys.argv[1]
+			              #        if sys.argv in ('denoise','cleanup') else ''),
+			              refresh_thumbnail = None,
+			              commit = True)
+##			              denoise_only = sys.argv[1] == 'denoise',
+##			              cleanup_only=False)
+	else:
+		raise Exception('First argument must be take, plate, denoise or cleanup')
+##	 {'project': 'hakkebakke', 'what': 'doFuckSHit', 

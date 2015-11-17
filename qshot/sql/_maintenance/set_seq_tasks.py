@@ -140,7 +140,7 @@ def do_the_shit(TASKS, commit=False):
 		for step_code in sorted(seqtasks_all.keys()):
 			#if projectname=='solan2' and step_code not in ('shoot','clean','cleanup','comp'):
 			#	continue
-			if step_code in ('fx','editorial','xsheet'):
+			if step_code in ('fx','editorial','xsheet','edit'):
 				# should look up some central config
 				continue
 			stepdata = seqtasks_all[step_code]
@@ -481,7 +481,7 @@ def run(projectname, *args, **kwargs):
 
 if __name__=='__main__':
 	#run('knutsen')
-	run('solan2')
+	run('odd')
 
 
 
