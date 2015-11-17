@@ -65,7 +65,7 @@ ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
 ##if os.path.exists(r"C:\Python26\qshot.exe"):
 ##	PYTHON_QSHOT = r"C:\Python26\qshot.exe"
 
-def startup(): # print '\n'.join(sys.path)
+def startup(): # print '\n'.join(sorted(sys.path))
 	global _QSHOT_STARTUP_DONE
 	if _QSHOT_STARTUP_DONE:
 		return
@@ -75,7 +75,6 @@ def startup(): # print '\n'.join(sys.path)
 				sys.path[i] = x.replace('/','\\')
 
 	# remove any occurence of qshot from sys,path, in order to reset it
-	# oh shit on me, is this why?
 	for i, p in enumerate(sys.path):
 		if 'qshot' in p and ROOT not in p:
 			sys.path.pop(i)
@@ -85,7 +84,7 @@ def startup(): # print '\n'.join(sys.path)
 
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
-	sys.path.insert(3, ROOT_EXTERNAL + '\\sqlalchemy')
+	sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
 
 ##	for i, p in enumerate(sys.path):
 ##		if os.path.basename(p) == 'qscripts'  and p != qscripts_dir:
@@ -100,8 +99,11 @@ def startup(): # print '\n'.join(sys.path)
 	#print '-'*80
 	#sys
 	if EXECUTABLE == 'maya':
-		maya_startup()
+		_maya_startup()
+	if EXECUTABLE in ('nuke','hiero'):
+		_foundry_startup()
 
+	sys.path = [x for x in sys.path if x]
 	_QSHOT_STARTUP_DONE = True
 
 
@@ -111,13 +113,13 @@ def startup(): # print '\n'.join(sys.path)
 ##else:
 ##	MAYA_SITE_PACKAGES = None
 
-def maya_startup():
+def _maya_startup():
 	import maya.mel as mel
-	for x in enumerate(sys.path):
+	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',
 		         r'C:\qvisten_pipeline\python\py27-x64',
 		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014'):
-			sys.path.pop(x)
+			sys.path.pop(i)
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
 
@@ -126,6 +128,14 @@ def maya_startup():
 		ovr.performFileDropAction()
 		print 'performFileDropAction:',mel.eval('whatIs performFileDropAction'),'# 39831'
 		#print qshotDrop
+
+def _foundry_startup():
+	for i, x in enumerate(sys.path):
+		if 'qscripts' in x and 'nuke' not in x:
+			print 'sys.path.pop(%i) - %s' % (i,x)
+			sys.path.pop(i)
+	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
+	sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
 ##	if not any(['py27-x64' in x for x in sys.path]):
 

@@ -775,7 +775,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 
 
 	global _INSTANCE
-	if 'maya' in sys.executable.lower():
+	if not qshot.STANDALONE:
 		if _INSTANCE:
 			_INSTANCE.show()
 		else:
@@ -786,6 +786,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
+			return gui
 	else:
 		# Just testing alternative style. Not compatible at all
 		# https://github.com/ColinDuquesnoy/QDarkStyleSheet
@@ -805,7 +806,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 		                         junior = 'junior' in args or junior,
 		                         clear_settings='clear_settings' in args)
 
-	return gui
+
 
 
 class PageLoader(object):

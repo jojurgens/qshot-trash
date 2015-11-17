@@ -11,7 +11,7 @@ def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
-                           USERNAME, HOSTNAME, EXECUTABLE,
+                           USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            NO_SPLASHSCREEN,  )
 rootdir = ROOT
@@ -26,7 +26,6 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
 	if USERNAME in ('jo','joju'):
 		QT_VERSION = 'PyQt4'
-
 
 # ==============================================================================
 
@@ -244,9 +243,27 @@ def playblast():
 
 
 def qshot(*args, **kwargs):
+	reload(startup)
 	startup.startup()
 	import qshot.gui.main
-	gui.main.main(*args, **kwargs)
+	return gui.main.main(*args, **kwargs)
+
+def wing():
+	import os, sys
+	if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
+	else:
+		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+	try:
+		import wingdbstub
+		wingdbstub.kEmbedded = 1
+
+		Ensure = wingdbstub.Ensure
+		Ensure()
+		print "Wing'a Ding Ding", __file__
+	except Exception as err:
+		print 'Connecting to WingIde failed:'
+		print repr(err)
 
 
 def moviedrop(startfile=True):
