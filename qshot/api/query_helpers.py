@@ -1,7 +1,7 @@
 import time
 import re
 import qshot.sql.model as m
-from qshot.api.scratch import *
+from scratch import *
 
 
 def __check_records(records):
@@ -32,7 +32,7 @@ def __check_records(records):
 # Not in use - use api.scratch
 def solan_quicklink(shot_query, condition):
 	import datetime as dt
-	from qshot.api.query import get_days_in_week
+	from query import get_days_in_week
 
 	what = condition[2]
 	if what in ('monday','tuesday','wed','wednesday','thursday','friday','saturday','sunday'):
@@ -171,7 +171,7 @@ def text_search(self, entity_type, text):
 
 
 
-import qshot.api._base as api_base
+import _base as api_base
 def make_project_clause(table, project):
 	'''Constructs a project clause. This assumes that given table
 	is linked to ``sql.model.Project``, using ``project_id`` as foreign key.
@@ -208,7 +208,7 @@ def make_project_clause(table, project):
 		projects = m.Project.query().filter(m.Project.code == project).all()
 ##		if if CONFIG.FANCY_PRINT:  # 2.x unimportant
 ##			print 'STUPID project query',round(time.time()-tm, 3)
-##		#from qshot.api.find import execute_query
+##		#from find import execute_query
 		if projects:
 			condition = cls__project_id == projects[0].id
 	elif isinstance(project, m.Project):
@@ -225,7 +225,7 @@ def resolve_project_argument(project):
 	if isinstance(project, (int,long)):
 		return project
 	if isinstance(project, basestring):
-		from qshot.api.find import execute_query
+		from find import execute_query
 		project_id = execute_query("SELECT id from Project where code='%s'" % project)
 		if not project_id:
 			raise ArithmeticError('found nada')

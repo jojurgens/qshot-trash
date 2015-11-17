@@ -38,7 +38,7 @@ class SideBar(shot_sidebar.SideBar):
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
 				if x['code']=='light':
-					steps3[i] = cnf_tasks.STEPS['render']
+					steps3[i] = cnf_tasks.STEPS3.get('Shot', step='render')
 
 		steps3 = [(st.name, st.icon) for st in steps3]
 
@@ -160,7 +160,7 @@ class StatusBox(sidebar.FilterBox):
 		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
 		                                       settings=settings)
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def applyBoxSettings(self): # version.Status
 		super(StatusBox, self).applyBoxSettings()
 		settings = self.boxSettings()

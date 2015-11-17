@@ -3,13 +3,13 @@ import PySide.QtCore as QtCore
 import PySide.QtGui as QtGui
 from nukescripts import panels
 
-if __name__=='__main__':
-    sys.path.insert(0, r'C:\qvisten_pipeline\qshot-dev')
-
-if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
-    sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
-    import MySQLdb
-    import _pyqt
+##if __name__=='__main__':
+##    sys.path.insert(0, r'C:\qvisten_pipeline\qshot-dev')
+##
+##if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
+##    sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
+##    import MySQLdb
+##    import _pyqt
 
 import qshot.gui.main
 
@@ -36,10 +36,10 @@ class NukeQshotWidget(QtGui.QWidget):
     def __init__(self, parent=None):
         super(NukeQshotWidget, self).__init__()
         self.QSHOT = qshot.gui.main.QshotWindow()
-        
+
         lay = QtGui.QVBoxLayout(self)
         #
-        #for x in (self, lay, self.QSHOT.centralWidget(), 
+        #for x in (self, lay, self.QSHOT.centralWidget(),
         #          self.QSHOT.centralWidget().layout()):
         try:
             self.setContentsMargins(0,0,0,0)

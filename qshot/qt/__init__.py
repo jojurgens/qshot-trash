@@ -71,15 +71,27 @@ import __main__
 ##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
 ##		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
 
+
+"""
+NUKE
+
+import wing
+wing.Ensure()
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot_64')
+sys.path.insert(1, r'C:\qvisten_pipeline\python\py27-x64')
+sys.path.insert(2, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+import PyQt4
+import MySQLdb
+
+import qshot
+qshot.qshot()
+
+"""
 import qshot
 import sys, os
 import __main__
 
-is_maya_nuke_hiero = any([x in sys.executable.lower() \
-                          for x in ('maya', 'hiero', 'nuke')])
-if is_maya_nuke_hiero:
-	qshot.QT_VERSION = 'PySide'
-elif qshot.QT_VERSION == 'PyQt5':
+if qshot.QT_VERSION == 'PyQt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 
 if qshot.QT_VERSION == 'PyQt4':

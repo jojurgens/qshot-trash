@@ -8,13 +8,15 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
+import qshot.lib.timedate as timedate
+import qshot.qgrid.delegates
+import qshot.entities.task.page.task_menu as task_menu
+
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-import qshot.entities.task.page.task_menu as task_menu
-import qshot.lib.timedate as timedate
+
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
-
 DURATION_STR = True
 DONT_CREATE_IF_NO_TASK = False
 

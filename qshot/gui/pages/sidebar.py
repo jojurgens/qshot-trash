@@ -495,7 +495,7 @@ class FilterBox(Box):
 		self._debug('')
 		super(FilterBox, self).destroy()
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def saveBoxSettings(self, caller=None, settings=None): # FilterBox
 		self._debug('')
 		if caller and not isinstance(caller, basestring):
@@ -514,7 +514,7 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def applyBoxSettings(self): # FilterBox
 		self._debug('')
 		qsettings = self.boxSettings()

@@ -2,9 +2,9 @@ import os, time
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 import qshot.sql.model as m
-from qshot.api._base import m, sqh, resolve
-import qshot.api.find as api_find
-import qshot.api.query as api_query
+from _base import m, sqh, resolve
+import find as api_find
+import query as api_query
 import qshot.config as CONFIG
 from qshot import Path
 
@@ -39,8 +39,17 @@ def get_path(version, fullres=False,
 		else:
 			path = os.path.normpath(os.path.join(project_root, version.path_base))
 
-	if fullres:
-		if 'dpx' in version._filetypes:
+	if version._filetypes and ',' not in version._filetypes:
+		# if only jpg/png exists, that is what will be returned for fullres
+		result = path[:-2] + version._filetypes
+
+	elif fullres:
+		if version._filetypes and ',' not in version._filetypes:
+			# if only jpg/png exists, that is what will be returned
+			result = path[:-2] + version._filetypes
+		elif 'dpx' in version._filetypes:
+			# todo: what if there are several fullres formats - exr AND dpx
+			#       maybe have a seting for which format to prefer in such cases
 			result = path[:-2]+'dpx'
 		elif 'exr' in version._filetypes:
 			result = path[:-2]+'exr'
@@ -48,16 +57,21 @@ def get_path(version, fullres=False,
 			result = path[:-2]+'tif'
 		else:
 			result = path # error!
+
 	elif 'jpg' in version._filetypes:
 		result = path[:-2]+'jpg'
+
 	elif 'jpeg' in version._filetypes:
 		result = path[:-2]+'jpeg'
+
 	elif 'png' in version._filetypes:
 		result = path[:-2]+'png'
+
 	elif version._filetypes:
 		# couldnt find any proxy image format; just use whatever is there
 		# todo: what if there are several fullres formats - exr AND dpx
 		result = path[:-2]+version.filetypes[0]
+
 	else:
 		result = ''
 

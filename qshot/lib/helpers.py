@@ -301,7 +301,7 @@ def str_plural(word):
 
 	return '%ss' % word
 
-def wordwrap(text, width):
+def wordwrap(text, width=79):
 	"""
 	A word-wrap function that preserves existing line breaks and most spaces in
 	the text. Expects that existing line breaks are posix newlines (\n).

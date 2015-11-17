@@ -3,8 +3,7 @@ import qshot
 from qshot.sql import whore
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and
-import qshot.api.query as api_query
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.configg.gui as CONFIG2
 _PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
@@ -15,6 +14,8 @@ _CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
 def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
 	_CRITICAL(unicode(filters))
 	initial_args = locals().copy()
+	if return_query:
+		raise Exception('return_query')
 
 	query = m.Project.query().order_by(m.Project.code)
 	filters = filters or {}
@@ -81,15 +82,5 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
 
-
-	if return_query:
-		raise Exception('return_query')
-		return query
-
-	queryset = api_query.QuerySet('Project', expressions=expressions,
-	                              query_name=query_name)
-
-	#projects = query.all()
-	projects = api_find._return_entitylist('Project', queryset,
-	                                       initial_args, [], None, False)
+	projects = api.find('Project', query_name=query_name, *expressions)
 	return projects

@@ -11,7 +11,7 @@ from qshot import sdict, odict
 from qshot.sql.model import Task, User, Asset
 from qshot.config_tasks import Steps3
 import qshot.config_tasks as cnft
-from qshot.api.find import find
+import qshot.api as api
 import qshot.api.cache as api_cache
 
 STATUS = {
@@ -64,8 +64,8 @@ class TaskList(object):
 			#api3_assets.fetch_shots()
 			# Fetch all tasks with assets
 			#qshot 3 api version
-			api3_tasks = find('Task', [['project_id','is',self.project['id']],
-			                           ['asset_id', 'is_not','$NULL']])
+			api3_tasks = api.find('Task', [['project_id','is',self.project['id']],
+			                               ['asset_id', 'is_not','$NULL']])
 			api3_assets = api3_tasks.fetch_assets()
 			api3_assets.fetch_shots()
 

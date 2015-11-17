@@ -2,8 +2,8 @@
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import qshot.api.db as db
-import qshot.api._base as base
+import db as db
+import _base as base
 Note = m.Note
 from qshot import Path
 
@@ -360,7 +360,7 @@ def find_notes_by_linked_entity(link_type, parent_entity,
                                 replies = True,
                                 load_parent_entities = "NOT IMPLEMENTED",
                                 caller='', return_query=False):
-	import qshot.api.note as api_note
+	import note as api_note
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	#LOG(str(locals()))
 	if link_type=='Cut':

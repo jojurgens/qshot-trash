@@ -463,6 +463,7 @@ QTabWidget::pane {
 QTabBar
 {
     border-bottom: 1px solid [DARK_TAB_LINE];
+    background-color: [BASE]; /*55*/
     qproperty-drawBase: 0;
     left: 5px; /* move to the right by 5px */
 }

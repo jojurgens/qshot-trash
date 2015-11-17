@@ -7,7 +7,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot import Path
 import qshot.api._base as api
 import qshot.sql.model as m
-from qshot.api.find import fancyfind
+import qshot.api as api
 import qshot.programs.dragon.paths as takepaths
 
 """
@@ -33,7 +33,7 @@ DIFF C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn
 
 COMMIT = True
 #
-takes = fancyfind('Take', moved=True)#, m.Take.code.like('q002.0_s007.0%'), moved=True)
+takes = api.find('Take', moved=True)#, m.Take.code.like('q002.0_s007.0%'), moved=True)
 for take in takes.records:
 	if not take.moved:
 		take

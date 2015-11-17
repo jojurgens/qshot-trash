@@ -29,7 +29,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def get_info(self):
 		if not self.ENTITY_LIST2:
 			return ''

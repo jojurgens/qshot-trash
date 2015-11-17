@@ -2,7 +2,7 @@
 import os
 import nuke
 from qshot import Path
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.programs.dragon.paths as take_paths
 
 IS_GUI = os.getenv('QUBE', False)
@@ -53,8 +53,8 @@ def load_footage(comp=None, specific_qreads=None): # Executed when a Solan clean
 
 	shotname = filepath.name[:13]
 	# Fetch takes and versions for current shot
-	takes = api_find.fancyfind('Take', projectname='solan2',
-	                           shotname=shotname, joinedload=['versions'])
+	takes = api.find('Take', projectname='solan2',
+	                 shotname=shotname, joinedload=['versions'])
 
 	ok, qreads, n = [], {}, None
 	for n in nuke.allNodes('qRead2'):

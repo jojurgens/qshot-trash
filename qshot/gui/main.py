@@ -233,7 +233,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
-	@qshot.catch_errors2
+	@qshot.swallow
 	def show(self):
 		self.__debug('')
 		if hasattr(self, 'DATABASE_ERROR'):
@@ -519,7 +519,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.hide()
 		else:
 			event.accept()
-			qshot._update_session_info('result', 'closed')
+			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
 			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
 				sys.exit(0)
@@ -775,7 +775,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 
 
 	global _INSTANCE
-	if 'maya' in sys.executable.lower():
+	if not qshot.STANDALONE:
 		if _INSTANCE:
 			_INSTANCE.show()
 		else:
@@ -786,6 +786,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
+			return gui
 	else:
 		# Just testing alternative style. Not compatible at all
 		# https://github.com/ColinDuquesnoy/QDarkStyleSheet
@@ -805,7 +806,7 @@ def main(exec_=True, show=None, junior=False, args=None):
 		                         junior = 'junior' in args or junior,
 		                         clear_settings='clear_settings' in args)
 
-	return gui
+
 
 
 class PageLoader(object):

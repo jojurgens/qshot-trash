@@ -1,17 +1,14 @@
 import time
 from UserList import UserList
 import qshot as _qshot
-import qshot.api as _api_init
-import qshot.api.db as _db
-from qshot.api.find import find as _find
-import qshot.api.cache as api_cache
+import db as _db
+from find import find as _find
+import cache as api_cache
 from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 import qshot.config_tasks as config_tasks
 
-import qshot.api as _api
-_api.RETURN_TYPE  = 2
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
 
@@ -472,7 +469,7 @@ class EntityList(_List_BaseClass, _basebase):
 		                                         _timing=self._timing)
 
 		self._raw = self._connection.execute(self._querystring,
-		                                     query_name = self._queryset._query_name)
+		                                     query_name = query_name or self._queryset._query_name)
 		self._add_some_shit_and_make_nice(map_to_entity)
 
 		if expire:
@@ -495,7 +492,7 @@ class EntityList(_List_BaseClass, _basebase):
 			row['entity_type'] = self.entity_type
 		if self._raw:# and 'project_id' in self._raw[0].keys():
 			# THIS IS GODDAMN FUCKING STUPID
-			import qshot.api.cache as api_cache
+			import cache as api_cache
 			tmxx = time.time()
 			for row in self._raw:
 				if self.entity_type != 'Project'\

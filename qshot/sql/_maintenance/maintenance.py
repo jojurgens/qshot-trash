@@ -36,7 +36,7 @@ DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','
 """
 from qshot import Path
 import datetime
-from qshot.api.find import fancyfind
+import qshot.api as api
 import qshot.reader2 as read
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.gui.thumbnail.thumbnail as thumbnail
@@ -78,7 +78,7 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.api._base as api
-import qshot.api.find as api_find
+import qshot.api as api
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
@@ -174,9 +174,9 @@ def cleanup_projectname(events=False, commit=True):
 		changed = 0
 		if table.__tablename__ == 'media':
 			return
-		result = api_find.fancyfind(table.__tablename__,
-		                            table.projectname == None,
-		                            m._not(table.project_id.in_(SKIP_PROJECT_IDS)))
+		result = api.find(table.__tablename__,
+		                  table.projectname == None,
+		                  m._not(table.project_id.in_(SKIP_PROJECT_IDS)))
 		entities = result.execute()
 		#entities = table.find(m._not(table.projectname.in_(SKIP_PROJECTS)))
 		#print 'cleanup_projectname', table.__tablename__, len(entities)
@@ -331,17 +331,16 @@ def task_set_thumbnail_shot(projectname='',
 	# new style, just get specified or active minus skip_projects
 	project_ids = [x.id for x in get_projects(projectname, skip_projects)]
 
-	query_shot = api_find.fancyfind('Shot',
-	                                project_id=project_ids)
+	query_shot = api.find('Shot', project_id=project_ids)
 ##	print 'QUERY 2:\n%s\n\n' % sqh.format_query(query_shot)
 	shots = query_shot.execute()
 
-	query_tasks = api_find.fancyfind('Task',
-	                                 m.Task.shot_id != None,
-	                                 project_id=project_ids)
+	query_tasks = api.find('Task',
+	                       m.Task.shot_id != None,
+	                       project_id=project_ids)
 	tasks = query_tasks.execute()
 
-	query_versions = api_find.fancyfind('Version',
+	query_versions = api.find('Version',
 	                                    m.Version.shot_id != None,
 	                                    project_id=project_ids)
 	versions = query_versions.execute()
@@ -461,10 +460,10 @@ def note_set_thumbnail(notes=None,
 		notes = api.resolve('Note', notes, precommit=False)
 	else:
 		project_ids = [x.id for x in get_projects(projectname, skip_projects)]
-		notes = api_find.fancyfind('Note',
-		                           #m.Note.projectname=='big_buck_bunny',
-				                   m.Note.project_id.in_(project_ids),
-		                           joinedload=['tasks','assets','shots'])
+		notes = api.find('Note',
+		                 #m.Note.projectname=='big_buck_bunny',
+		                 m.Note.project_id.in_(project_ids),
+		                 joinedload=['tasks','assets','shots'])
 	tm = time.time()
 	tm
 	note_records = notes.records
@@ -778,7 +777,7 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	qshot.api.RETURN_TYPE = 2
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
-	import qshot.api.find as api_find
+	import qshot.api as api
 	LINKED = {'Task': {'conditions': [{'conditions': [
 		                                     ['status', 'is', ['apr', 'ip', 'fin', 'hld', 'rdy']],
 		                                     ['step', 'is', 'shoot'],
@@ -789,10 +788,10 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api_find.fancyfind('Shot',
-	                           linked=LINKED,
-	                           #seqname='q002.0',
-	                           goddamn_linked_task_cocksucker=True)
+	shots = api.find('Shot',
+	                 linked=LINKED,
+	                 #seqname='q002.0',
+	                 goddamn_linked_task_cocksucker=True)
 	if shots._raw is not None:
 		raise Exception('Already executed')
 	tm = time.time()
@@ -813,7 +812,7 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	for shot in shot_records:
 		take_dates = []
 		##		shot_id = shot.id
-		##		takes = api_find.fancyfind('Take',
+		##		takes = api.find('Take',
 		##		                           ['shots>Shot.id', 'is', [shot_id]],
 		##		                           precommit=False) # precommit no good
 		##		takes = takes.execute(True)
@@ -864,7 +863,7 @@ def set_solan_shoot_week(print_=False): # test/refactor api on this!
 	qshot.api.RETURN_TYPE = 2
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
-	import qshot.api.find as api_find
+	import qshot.api as api
 	LINKED = {'Task': {
 	                'operator':'all',
 	                   'conditions': [{
@@ -882,13 +881,13 @@ def set_solan_shoot_week(print_=False): # test/refactor api on this!
 
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
-	shots = api_find.fancyfind('Shot',code='sdkjksjdksjkdjsd')
+	shots = api.find('Shot',code='sdkjksjdksjkdjsd')
 	tm = time.time()
-	shots = api_find.fancyfind('Shot',
-	                           [['shoot_week','is','$NULL'],
-	                            ['seqname','is_not','q200.0']],
-	                           linked=LINKED,
-	                           goddamn_linked_task_cocksucker=True)
+	shots = api.find('Shot',
+	                 [['shoot_week','is','$NULL'],
+	                  ['seqname','is_not','q200.0']],
+	                 linked=LINKED,
+	                 goddamn_linked_task_cocksucker=True)
 	print 'BUILD QUERY',round(time.time()-tm, 3)
 	if shots._raw is not None:
 		raise Exception('Already executed')
@@ -947,8 +946,8 @@ def version_set_shotseqname(projectname):
 
 def __find_dupe_tasks():
 	projects_query, projects, project_ids = project_tasks_query('')
-	all_tasks = api_find.fancyfind('Task', m.Task.shot_id != None,
-	                               project_id=project_ids).execute()
+	all_tasks = api.find('Task', m.Task.shot_id != None,
+	                     project_id=project_ids).execute()
 	tasks = {}
 	for t in all_tasks:
 		key = (t['shot_id'], t['step'])
@@ -1022,7 +1021,7 @@ def update(entity_type, changes,
 			result['records'] = entities_by_id.values()
 		else:
 			ids = list(set([x['id'] for x in changes]))
-			result['records'] = api_find.fancyfind(entity_type, id=ids).records
+			result['records'] = api.find(entity_type, id=ids).records
 			print [r._thumbnail for r in result['records']]
 	return result
 
@@ -1045,7 +1044,7 @@ def _update_raw(changes, columns, table, commit):
 
 def _update_declarative(changes, entity_type, columns, result, commit, events):
 	ids = sorted(set([c['id'] for c in changes]))
-	query = api_find.fancyfind(entity_type, id=ids)
+	query = api.find(entity_type, id=ids)
 	entities_by_id = dict((t.id,t) for t in query.records)
 
 	for change in changes:
@@ -1075,7 +1074,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##for change in changes:
 ##	table.__table__.update().where(table.id==change['id'])\
 ##	    .values(_thumbnail = 'asdasdasd')#k: value,
-##result['records'] = api_find.fancyfind(entity_type, id=ids).records
+##result['records'] = api.find(entity_type, id=ids).records
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':

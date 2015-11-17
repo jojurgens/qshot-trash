@@ -1,6 +1,6 @@
 import qshot.gui.pages.entity_grid as grid
 import qshot.config as CONFIG
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 

@@ -47,11 +47,6 @@ This session is in 'prepared' state; no further SQL can be emitted within this t
 '''
 import sys
 import qshot
-
-# Make sure that *our* version of SqlALchemy is imported
-if 'sqlalchemy' not in sys.path[0]:
-	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
-
 import sqlalchemy
 import sqlalchemy.orm
 import qshot.sql.config as config
@@ -90,7 +85,7 @@ Yes, yes, I'm sure there's a better way
 
 """
 
-if 1 and 'qshot-dev' in __file__:
+if 1:# and 'qshot-dev' in __file__:
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany

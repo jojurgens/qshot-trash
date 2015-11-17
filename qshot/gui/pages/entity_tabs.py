@@ -16,6 +16,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
+import qshot.api as api
 import qshot.api.db as db
 from qshot import Path
 from qshot.configg.gui import look
@@ -1284,10 +1285,9 @@ class LinkedTasksTab(EntityTab):
 		                                     initialView='gridView', sortBy='SORT_FIELD')
 
 	def load(self, data):
-		# todo: move these queries to reader, and use new style fancyfind
+		# todo: move these queries to reader, and use new style api.find
 		self.__debug(self._WIDGETNAMEX)
 		from qshot.sql.model import Task, _or
-		from qshot.api.find import fancyfind
 
 ##		ids = [e['id'] for e in data]
 ##		page_type = self.parent_page_config['page_type']
@@ -1331,40 +1331,40 @@ class LinkedTasksTab(EntityTab):
 
 			elif data['link_type'] == 'Asset':
 				#ids = set([e['asset_id'] for e in data])
-				result = fancyfind('Task', Task.asset_id==data['asset_id'])
+				result = api.find('Task', Task.asset_id==data['asset_id'])
 
 			elif data['link_type'] == 'Shot':
-				result = fancyfind('Task', Task.shot_id==data['shot_id'])
+				result = api.find('Task', Task.shot_id==data['shot_id'])
 
 
 
 
 		elif page_type=='Asset':
-			result = fancyfind('Task', Task.asset_id.in_(ids))
+			result = api.find('Task', Task.asset_id.in_(ids))
 
 
 		elif page_type=='Shot':
-			result = fancyfind('Task', Task.shot_id.in_(ids))
+			result = api.find('Task', Task.shot_id.in_(ids))
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = fancyfind('Task', _or(Task.asset_id.in_(asset_ids),
+				result = api.find('Task', _or(Task.asset_id.in_(asset_ids),
 				                               Task.shot_id.in_(shot_ids)))
 			elif asset_ids:
-				result = fancyfind('Task', Task.asset_id.in_(asset_ids))
+				result = api.find('Task', Task.asset_id.in_(asset_ids))
 			elif shot_ids:
-				result = fancyfind('Task', Task.shot_id.in_(shot_ids))
+				result = api.find('Task', Task.shot_id.in_(shot_ids))
 
 		elif page_type=='Movie':
 			shot_ids = set([x['shot_id'] for x in data])
-			result = fancyfind('Task', Task.shot_id.in_(shot_ids))
+			result = api.find('Task', Task.shot_id.in_(shot_ids))
 
 		elif page_type=='Version':
 			shot_ids = set([x['shot_id'] for x in data])
-			result = fancyfind('Task', Task.shot_id.in_(shot_ids))
+			result = api.find('Task', Task.shot_id.in_(shot_ids))
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'

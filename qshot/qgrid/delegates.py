@@ -503,7 +503,7 @@ class ImageDelegate(BaseDelegate):
 
 
 	def sizeHint(self, option, index):
-		cell = index.internalPointer().itemData[index.column()]
+		cell = self.getData(index, True)
 		if cell['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 

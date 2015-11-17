@@ -42,7 +42,7 @@ CHUNKS = 10
 """
 GUI DENOISE
 
-from qshot.api.find import fancyfind
+import qshot.api as api
 take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='hakkebakke').data[0]
 import qshot.programs.dragon.paths as take_paths
 
@@ -280,12 +280,12 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 	return jobs
 
 if __name__=='__main__':
-	import qshot.api.find as api_find
-	takes = api_find.fancyfind('Take', id=[4310, 4334])
+	import qshot.api as api
+	takes = api.find('Take', id=[4310, 4334])
 	for take in takes.data:
 		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
 
-##	takes = api_find.fancyfind('Take',
+##	takes = api.find('Take',
 ##                               projectname='hakkebakke',
 ##                               status = ['Resized','Denoised'],
 ##                               joinedload=['shots'])

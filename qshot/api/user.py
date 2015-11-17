@@ -1,6 +1,6 @@
 import qshot.lib.helpers as _h
-from qshot.api._base import m as _m
-from qshot.api._base import UniqueNameError
+from _base import m as _m
+from _base import UniqueNameError
 User = _m.User
 
 ##def create_user(firstname, lastname='', code='', assert_unique=True, commit=True, **kwargs):

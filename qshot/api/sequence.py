@@ -1,13 +1,13 @@
 # -*- coding: utf-8-*-
 import qshot
 import qshot.config as CONFIG
-import qshot.api.db as db
+import db as db
 import qshot.sql.model as m
-import qshot.api._base as base
+import _base as base
 Note = m.Note
 import qshot.sql.events as events
 import qshot.sql.config as config
-import qshot.api.note as api_note
+import note as api_note
 from qshot.lib.helpers import assert_raises
 
 _logger = base.register_logger(base.get_logname(__file__))

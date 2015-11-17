@@ -368,7 +368,7 @@ class CutListWindow(QtGui.QMainWindow):
 		#super(CutListWindow, self).closeEvent(event)
 		sys.exit(0)
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def restoreSettings(self):
 		#self.config_global.restore()
 		splitter = self.page.notePanel().parent().parent().parent().parent().parent()

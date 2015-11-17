@@ -4,7 +4,7 @@ import unittest
 import _setup_testdata
 import qshot.api
 import qshot.sql.model_sqlite as m
-import qshot.api.find as ff
+import qshot.api as ff
 
 from qshot.lib.helpers import assert_raises, run_test
 
@@ -17,7 +17,7 @@ class test_Api_Fetch(unittest.TestCase):
 		_setup_testdata.shots_with_tasks(self.data)
 
 	def test_shot_get_single_task(self):
-		shots = ff.find('Shot', project=self.data['project'])
+		shots = api.find('Shot', project=self.data['project'])
 		assert all(['tasks' not in s for s in shots])
 
 		tasks = shots[0].get_tasks_by_step('anim')
@@ -27,18 +27,18 @@ class test_Api_Fetch(unittest.TestCase):
 		       == [False, True, True, True, True, True, True, True, True, True]
 
 	def test_shot__sequences(self):
-		shots = ff.find('Shot', project=self.data['project'])
+		shots = api.find('Shot', project=self.data['project'])
 		seqs = shots.fetch_sequences()
 		assert seqs[0].id == self.data['seq1'].id
 		assert seqs[1].id == self.data['seq2'].id
 
 	def test_1_fetch_tasks(self):
-		shots = ff.find('Shot', project=self.data['project'])
+		shots = api.find('Shot', project=self.data['project'])
 		tasks = shots.fetch_tasks()
 		tasks
 
 	def test_1_fetch_tasks2(self):
-		shots = ff.find('Shot', project=self.data['project'])
+		shots = api.find('Shot', project=self.data['project'])
 		tasks = shots.fetch_tasks()
 		tasks
 

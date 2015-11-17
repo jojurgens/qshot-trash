@@ -1,7 +1,7 @@
 import os, socket
 import qshot
 from qshot.sql.model import Project, Shot, Take, Activity
-import qshot.api._base as api_base
+import _base as api_base
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
@@ -25,7 +25,7 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
                 local_shoot = local_shoot)
 	if local_shoot:
 		take.machine = hostname
-		
+
 	take_columns = take.columns()
 	for k,v in kwargs.items():
 		if k not in take_columns:
@@ -33,13 +33,13 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 
 	take.add_to_session()
 	created = True
-	#take.NEW = created 
+	#take.NEW = created
 
 	take.commit()
 
 ##	import socket, os
 ##	hostname = socket.gethostname().capitalize()
-##	
+##
 ##	if created:
 ##		# goddamnit
 ##		take.machine = hostname

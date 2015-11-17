@@ -3,8 +3,8 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import qshot.api.db as db
-import qshot.api._base as base
+import db as db
+import _base as base
 Note = m.Note
 
 _logger = base.register_logger(base.get_logname(__file__))

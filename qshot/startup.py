@@ -1,5 +1,17 @@
 import os, sys
 import socket as _socket
+__all__ = ['USERNAME',
+           'HOSTNAME',
+           'EXECUTABLE',
+           'NO_SPLASHSCREEN',
+           'LoggedInUser',
+           'get_environment',
+           'ROOT',
+           'ROOT_PACKAGE',
+           'ROOT_EXTERNAL',
+           'get_environment',
+          '_set_session_data',
+          ]
 
 
 HOSTNAME = _socket.gethostname().lower()
@@ -7,6 +19,8 @@ USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 STANDALONE = True
 NO_SPLASHSCREEN = False
+_QSHOT_STARTUP_DONE = False
+
 EXECUTABLE = 'python26-32'
 if '2.7' in sys.version:
 	if '64-bit' in sys.version:
@@ -20,6 +34,26 @@ for k in ('maya','hiero','nuke','rv'):
 		STANDALONE = False
 		NO_SPLASHSCREEN = False
 
+ROOT = os.path.dirname(__file__)
+ROOT_PACKAGE = os.path.dirname(ROOT)
+ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
+
+##if os.name=='nt':
+##	ROOT = ROOT.replace('/','\\')
+##	ROOT_PACKAGE = ROOT_PACKAGE.replace('/','\\')
+##	ROOT_EXTERNAL = ROOT_EXTERNAL.replace('/','\\')
+
+
+### get rid of legacy shit
+##REMOVE_FROM_SYS_PATH = [
+##    r'S:\pipeline\external\python\PyQt\win64',
+##    r'S:\pipeline\external\python\site-packages-64',
+##
+##REMOVE_FROM_SYS_PATH__maya_foundry_rv = [
+##    r'C:\Python27\Lib\site-packages',
+##    'c:\python26\lib\site-packages',
+##    'c:\python26_x64\lib\site-packages',
+
 ##PYTHON_QTRAY   = r"C:\Python26\pythonw.exe"
 ##PYTHON_QLAUNCH = r"C:\Python26\pythonw.exe"
 ##PYTHON_QSHOT   = r"C:\Python26\pythonw.exe"
@@ -31,49 +65,82 @@ for k in ('maya','hiero','nuke','rv'):
 ##if os.path.exists(r"C:\Python26\qshot.exe"):
 ##	PYTHON_QSHOT = r"C:\Python26\qshot.exe"
 
-def startup():
-	dirname = os.path.dirname
-	qshot_dir = dirname(dirname(__file__))
-	qscripts_dir = dirname(dirname(dirname(qshot_dir)))
+def startup(): # print '\n'.join(sorted(sys.path))
+	global _QSHOT_STARTUP_DONE
+	if _QSHOT_STARTUP_DONE:
+		return
+	if os.name=='nt':
+		for i, x in enumerate(sys.path):
+			if '/' in x:
+				sys.path[i] = x.replace('/','\\')
 
+	# remove any occurence of qshot from sys,path, in order to reset it
 	for i, p in enumerate(sys.path):
-		if 'qshot' in p:
+		if 'qshot' in p and ROOT not in p:
 			sys.path.pop(i)
+		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, (ROOT_EXTERNAL + os.sep + 'sqlalchemy')):
+			if p==x:
+				sys.path.pop(i)
 
-	sys.path.insert(0, qshot_dir)
+	sys.path.insert(1, ROOT_PACKAGE)
+	sys.path.insert(2, ROOT_EXTERNAL)
+	sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
 
-	for i, p in enumerate(sys.path):
-		if os.path.basename(p) == 'qscripts'  and p != qscripts_dir:
-			sys.path[i] = qscripts_dir
-			break
-	if not any([(os.path.basename(x) == 'qscripts') for x in sys.path]):
-		# oh what the fuck, this no good with new folder strucvture
-		if qscripts_dir != 'C:\\':
-			sys.path.insert(1, qscripts_dir)
+##	for i, p in enumerate(sys.path):
+##		if os.path.basename(p) == 'qscripts'  and p != qscripts_dir:
+##			sys.path[i] = qscripts_dir
+##			break
+##	if not any([(os.path.basename(x) == 'qscripts') for x in sys.path]):
+##		# oh what the fuck, this no good with new folder structure
+##		if qscripts_dir != 'C:\\':
+##			sys.path.insert(1, qscripts_dir)
 	#print '-'*80
 	#print '\n'.join(sys.path)
 	#print '-'*80
 	#sys
 	if EXECUTABLE == 'maya':
-		maya_startup()
+		_maya_startup()
+	if EXECUTABLE in ('nuke','hiero'):
+		_foundry_startup()
+
+	sys.path = [x for x in sys.path if x]
+	_QSHOT_STARTUP_DONE = True
 
 
-if 'maya' in sys.executable.lower():
-	# temp hack: force using Maya's PySide
-	MAYA_SITE_PACKAGES = r'%sPython\Lib\site-packages' % sys.executable.split('bin')[0]
-else:
-	MAYA_SITE_PACKAGES = None
+##if 'maya' in sys.executable.lower():
+##	# temp hack: force using Maya's PySide
+##	MAYA_SITE_PACKAGES = r'%sPython\Lib\site-packages' % sys.executable.split('bin')[0]
+##else:
+##	MAYA_SITE_PACKAGES = None
 
-def maya_startup():
+def _maya_startup():
 	import maya.mel as mel
+	for i, x in enumerate(sys.path):
+		if x in (r'C:\Python27\Lib\site-packages',
+		         r'C:\qvisten_pipeline\python\py27-x64',
+		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014'):
+			sys.path.pop(i)
+	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
+	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
 
 	if 'scripts/others' in mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
 		print 'performFileDropAction:',mel.eval('whatIs performFileDropAction'),'# 39831'
 		#print qshotDrop
-	if not any(['py27-x64' in x for x in sys.path]):
-		sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
+
+def _foundry_startup():
+	for i, x in enumerate(sys.path):
+		if 'qscripts' in x and 'nuke' not in x:
+			print 'sys.path.pop(%i) - %s' % (i,x)
+	for i, x in enumerate(sys.path):
+		if 's:\\pipeline' in x.lower() and 'nuke' not in x:
+			print 'sys.path.pop(%i) - %s' % (i,x)
+			sys.path.pop(i)
+	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
+	sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+
+##	if not any(['py27-x64' in x for x in sys.path]):
 
 # ------------------------------------------------------------------------------
 
@@ -266,7 +333,7 @@ def _save_session_info():
 	            ('connection_id', sess.SESSION._CONNECTION_ID),
 	            ('connection_opened', str(sess.SESSION._OPENED)),
 	            ('eventlog_connection_id', sess.EVENTLOG_SESSION._CONNECTION_ID),
-	            ('path', qshot.rootdir),
+	            ('path', qshot.ROOT),
 	            ('result', '')]
 	cols, values = [],[]
 	for col, value in shitbang:

@@ -242,6 +242,8 @@ class Step(str):
 	__str__ = __repr__
 
 	def __getitem__(self, key):
+		if isinstance(key, int):
+			return str(self)[key]
 		return self.__dict__[key]
 
 	def __setitem__(self, key, value):
@@ -254,7 +256,7 @@ class Step(str):
 		return str.__add__(other, self.code)
 
 
-class Steps(sdict):
+class _Steps(sdict):
 	class NoneStep(object):
 		code = None
 		icon = None
@@ -296,29 +298,7 @@ class Steps(sdict):
 		return [v for k,v in self.__dict__.items() if not k.startswith('_')]
 
 
-class Steps2(Steps):
-	__stupidshit__need_to_know_what_entity_step_is_used_on = {
-	    'Shot': [
-	        'animatic', 'animatic1', 'animatic2', 'animatic3',
-	        'setup', 'layout','block','anim','light','render',CLEAN, VFX,'comp'
-	    ],
-	    'Asset': ['design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
-	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress',
-	              'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
-	              'john_wright','pedri','semafor']
-	}
-	def __init__(self, *args, **kwargs):
-		print 'Deprecated Steps2'
-		super(Steps2, self).__init__(*args, **kwargs)
-
-	def get(self, entity_type):
-		jaddajadda_fix_this = []
-		for k in self.__stupidshit__need_to_know_what_entity_step_is_used_on[entity_type]:
-			jaddajadda_fix_this.append(self.__dict__[k])
-		return jaddajadda_fix_this
-
-
-class Steps3(Steps):
+class Steps3(_Steps):
 	def __init__(self, steps=None):
 		self['Asset'] = odict()
 		self['Shot'] = odict()
@@ -348,7 +328,7 @@ class Steps3(Steps):
 			return getattr(self, 'Shot')
 		return getattr(self, key)
 
-	def get(self, entity_type, projectcode=-1, playable=False):
+	def get(self, entity_type, projectcode=-1, playable=False, step=''):
 		if projectcode == 'projectcode' and entity_type=='Asset':
 			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
@@ -400,6 +380,13 @@ class Steps3(Steps):
 				raise TypeError('%s (%s) is not Step instance' \
 				                % (st, str(type(st)).split("'")[1].split("'")[0]))
 
+		if step:
+			steps = [x for x in steps if x.code==step]
+			if steps:
+				return steps[0]
+			else:
+				raise KeyError(step)
+
 		return steps
 
 	def get_NEW_steps(self, entity_type, steps, playable):
@@ -448,27 +435,6 @@ def sort_tasks_by_step(entities):
 			key = 666, i, 0
 		sortdict[key] = e
 	return [sortdict[k] for k in sorted(sortdict.keys())]
-
-
-##def get_steps(entity_type, projectname, playable=False):
-##	if not entity_type and not projectname:
-##		return STEPS.all()
-##
-##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-##	if steps is False:
-##		return []
-##	if not steps:
-##		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
-##	if playable:
-##		steps = [s for s in steps if s in CONFIG.playable_steps]
-##	return steps[:]
-##
-##
-##def get_steps2(entity_type, projectname, playable=False):
-##	steps = get_steps(entity_type, projectname, playable)
-##	if steps is False:
-##		return []
-##	return [STEPS[st] for st in steps]
 
 
 def get_steps3(entity_type, projectname, playable=False):
@@ -638,16 +604,12 @@ def get_status_color(status, projectname=''):
 if __name__=='__main__':
 	sta = get_statuses('Task','odd','projection')
 
-STATUSES =  GALLERY_STATUSES =  STEPS =  STEPS2 =  STEPS3 = None
+STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None
 tm = time.time()
 STATUSES = Statuses()
 tm = _loggers._time_load('  config_tasks.STATUSES', tm)
 GALLERY_STATUSES = GalleryStatuses()
 tm = _loggers._time_load('  config_tasks.GALLERY_STATUSES', tm)
-STEPS = Steps()
-tm = _loggers._time_load('  config_tasks.STEPS', tm)
-STEPS2 = Steps2()
-tm = _loggers._time_load('  config_tasks.STEPS2', tm)
 STEPS3 = Steps3()
 tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 

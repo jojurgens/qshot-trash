@@ -36,11 +36,6 @@ x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-
-import qshot
-# Make sure that *our* version of SqlALchemy is imported
-if 'sqlalchemy' not in sys.path[0]:
-	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 # ------------------------------------------------------------------------------
 
 import datetime as dt
@@ -722,11 +717,26 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		sm_exposures      = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 		sm_schedule       = _DEFERRED(sq.Column(sq.Unicode(32), nullable=True))
 		sm_special_props  = _DEFERRED(sq.Column(sq.Unicode(1), nullable=True))
-		splitscreen    = _DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
-		sm_match    = _DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
+		splitscreen       = _DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
+		sm_match          = _DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
 		sm_take_count     = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 		vfx_denoise       = _DEFERRED(sq.Column(sq.Integer, nullable=True))
-		#sm_unit           = _DEFERRED(sq.Column(sq.Unicode(1111), nullable=True))
+		#sm_unit          = _DEFERRED(sq.Column(sq.Unicode(1111), nullable=True))
+
+	_duplicate = {
+	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
+	               'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
+	               'id','project_id','projectname','retired','shortname','seqname',
+	               'sequence_id','sm_prop_anim','sm_prop_special','sm_puppet','sm_puppet_count',
+	               'title','updated_at','updated_by_id','updated_by_str',
+	               'xsheet_audio_offset','xsheet_created'],
+	    'merge': ['description','dialogue','dialogue_english','has_dialogue','location',
+	             'path_root','rotate','scene_id','scenename','sched_anim','sched_date',
+	             'sched_dop','sched_unit','shoot_finished','shoot_started','shoot_week',
+	             'shotgroup_id','sm_anim','sm_camera','sm_mattepaint','sm_moco','sm_notes',
+	             'sm_passes','sm_rig','sm_set','sm_vfx','status','tagstr','time_of_day',],
+	    'anytrue': ['vfx_5k','vfx_backdrop','vfx_cg','vfx_chromakey','vfx_comp','vfx_deflicker','vfx_mattepainting','vfx_prep',
+	               'vfx_rigremoval','vfx_roto','vfx_setextension','vfx_tracking']}
 
 
 ##	@sq.orm.validates('project')
@@ -1537,6 +1547,7 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 	step       = sq.Column(sq.String(32), info={'no_events': True})
 	status     = sq.Column(sq.String(32))
+	is_master  = sq.Column(sq.Boolean,    default=False)
 	link_type  = sq.Column(sq.String(32), info={'no_events': True})
 	file_date  = sq.Column(sq.DateTime)
 	file_exists= sq.Column(sq.Boolean)
@@ -1662,29 +1673,29 @@ class Retired(_b.EntityBase, DeclarativeBase):
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
 	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
-	code        = sq.Column(sq.String(2048),default='', info={'no_events': True})
-	name        = sq.Column(sq.String(2048),default='', info={'no_events': True})
+	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
+	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
-	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	project_id  = sq.Column(sq.Integer,                 info={'no_events': True})
+	projectname = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(16),              info={'no_events': True})
-	entity_code = sq.Column(sq.String(256), default='', info={'no_events': True})
-	entity_id   = sq.Column(sq.Integer,                 info={'no_events': True})
+	entity_type = sq.Column(sq.String(16),               info={'no_events': True})
+	entity_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	sequence_code= sq.Column(sq.String(64), default='')
-	sequence_id  = sq.Column(sq.Integer, nullable=True)
-	shotname    = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
-	version_code= sq.Column(sq.String(256), default='', info={'no_events': True})
-	version_id  = sq.Column(sq.Integer,                 info={'no_events': True})
-	event_id    = sq.Column(sq.Integer,                 info={'no_events': True})
+	sequence_code= sq.Column(sq.String(64),  default='')
+	sequence_id  = sq.Column(sq.Integer,     nullable=True)
+	shotname    = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	shot_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	take_code   = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	take_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+	version_code= sq.Column(sq.String(256),  default='', info={'no_events': True})
+	version_id  = sq.Column(sq.Integer,                  info={'no_events': True})
+	event_id    = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	group       = sq.Column(sq.String(256),   info={'no_events': True})
-	text        = sq.Column(sq.Unicode(6666), info={'no_events': True})
-	data        = sq.Column(sq.PickleType,    info={'no_events': True})
+	group       = sq.Column(sq.String(256),              info={'no_events': True})
+	text        = sq.Column(sq.Unicode(6666),            info={'no_events': True})
+	data        = sq.Column(sq.PickleType,               info={'no_events': True})
 
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):

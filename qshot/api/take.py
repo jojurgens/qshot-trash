@@ -1,6 +1,6 @@
 import qshot
 from qshot.sql.model import Project, Shot, Take, Activity
-import qshot.api._base as api_base
+import _base as api_base
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
@@ -16,11 +16,11 @@ def create_if(project, shot, code, commit=True, data=None):
 		take = Take(code, project)
 		take.add_to_session()
 		created = True
-	take.NEW = created 
+	take.NEW = created
 
 	import socket, os
 	hostname = socket.gethostname().capitalize()
-	
+
 	if created:
 		# goddamnit
 		take.machine = hostname

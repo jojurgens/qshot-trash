@@ -17,7 +17,7 @@ qshot.api.RETURN_TYPE = 2
 import qshot.apps.export_shots_to_mov.submit as submit
 import qshot.api.entitylist as _entitylist
 #from qshot.api.find import find
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.api.movie as api_movie
 import qshot.api.db as api_db
 import qshot.sql.model as m
@@ -65,7 +65,7 @@ def get_shots(projectname, step, seqname='', shotnames=None):
 		else:
 			args['magic'] = ['code','contains', [s+'%' for s in shotnames]]
 
-	versions = api_find.find('Version', **args)
+	versions = api.find('Version', **args)
 	versions
 
 	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))

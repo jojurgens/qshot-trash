@@ -47,7 +47,7 @@ FLUSH()
 import qshot.api.entitylist as _entitylist
 FLUSH()
 #from qshot.api.find import find
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.api.movie as api_movie
 import qshot.api.db as api_db
 import qshot.sql.model as m
@@ -91,7 +91,7 @@ _OPTIONS = {'audio_offset': 0,
 ##	elif shotnames:
 ##		filters.append(['shotname','is', shotnames])
 ##
-##	versions = api_find.find('Version', filters)
+##	versions = api.find('Version', filters)
 ##	versions
 ##
 ##	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
@@ -130,7 +130,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	"""Returns list of shots for given project, with 'latest_version' on each
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
-	#from qshot.api.entitylist import VersionList
+
 	import qshot.reader_new as read
 	tm = time.time()
 	if seqnames and shotnames:
@@ -146,8 +146,8 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		filters.append(['code','is', shotnames])
 
 	tm = time.time()
-	shots = api_find.find('Shot', filters)
-	PRINT('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1], 
+	shots = api.find('Shot', filters)
+	PRINT('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
 	                                     round(time.time()-tm, 3)))
 
 	tm = time.time()
@@ -158,13 +158,13 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		read.add_master_version_to_shot(_step_shots,
 		                                step,
 		                                inject=True)
-		
+
 		for s in _step_shots:
 			if s.version_latest:
 				shots_w_versions.append(s)
 				_found += 1
-	
-		PRINT('Found %i %s versions: %s sec' % (_found, step, 
+
+		PRINT('Found %i %s versions: %s sec' % (_found, step,
 		                                        round(time.time()-tm, 3)))
 
 	for s in shots_w_versions:
@@ -177,8 +177,8 @@ def export_quicktime(entity_type,
                      create_new = True,
                      update_changed = True,
                      overwrite_unchanged = False,
-                     batch = None,
-                     qube = True,
+                     batch = BATCH,
+                     qube = QUBE,
                      error_callback = None,
                      playback_settings = _OPTIONS, ):
 	#print """import qshot.apps.export_shots_to_mov
@@ -186,7 +186,7 @@ def export_quicktime(entity_type,
 	kwargs.pop('entities')
 	prnt = dict((k, kwargs[k]) for k in ('entity_type batch qube create_new '
 	                                     'update_changed overwrite_unchanged').split(' '))
-	prnt['entities'] = '<%i entities>' % len(entities)	
+	prnt['entities'] = '<%i entities>' % len(entities)
 	PRINT('\nexport_quicktime(**%s)' % prnt)
 
 	if batch is None:
@@ -196,7 +196,7 @@ def export_quicktime(entity_type,
 		if overwrite_unchanged:
 			print 'ERROR: No shots specified'
 		else:
-			print 'Everything up to date'			
+			print 'Everything up to date'
 		return {'new': [], 'update': [], 'same': []}
 
 	del(entity_type, create_new, update_changed, overwrite_unchanged, batch, qube,
@@ -289,11 +289,11 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	                                                  PAGE_TYPE='Shot',
 	                                                  OPTIONS=playback_settings)
 	session = rv.Rv(playlist,
-		             rvpush_operation = 'set',
-		             rvpush_tag = str(int(time.time())),
-		             outfps = 24,
-	                 force_size_hack = force_size_hack,
-		             **options)
+	                rvpush_operation = 'set',
+	                rvpush_tag = str(int(time.time())),
+	                outfps = 24,
+	                force_size_hack = force_size_hack,
+	                **options)
 ##		session.play()
 
 	outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
@@ -389,14 +389,14 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 
 def main(project, steps, seqs=None, shots=None,
          create_new=True, update_changed=True, overwrite_unchanged=True,
-         qube=QUBE):
-	    
+         batch=BATCH, qube=QUBE):
+
 	if isinstance(shots, basestring):
 		shots = [shots]
 
 	PRINT('-'*200)
 	PRINT("""import qshot.apps.export_shots_to_mov.export_shots_to_mov2 as ex
-ex.main(project = '{project}', 
+ex.main(project = '{project}',
         steps = {steps},
         seqs = {seqs},
         shots = {shots},
@@ -409,7 +409,7 @@ ex.main(project = '{project}',
 
 	return export_quicktime('Shot', shotrecords,
 	                        create_new, update_changed, overwrite_unchanged,
-	                        batch=None, qube = qube)
+	                        batch, qube)
 
 
 

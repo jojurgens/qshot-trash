@@ -11,8 +11,7 @@ import time, sys, os
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
-	if p.optionVar.get('qscripts_logging'):
-		LOGGING = True
+	LOGGING = p.optionVar.get('qscripts_logging', False)
 else:
 	LOGGING = False #'qshot-dev' in __file__
 

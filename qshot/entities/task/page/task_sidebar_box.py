@@ -9,8 +9,8 @@ from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STA
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
-import qshot.api.cache as api_cache
-PROJECTCACHE = api_cache.ProjectCache()
+import qshot.api as api
+PROJECTCACHE = api.cache.ProjectCache()
 
 import qshot.loggers as loggers
 from qshot.loggers import register_logger, get_logname
@@ -554,8 +554,6 @@ class BuildBoxQuery(object):
 				self.filters['conditions']['conditions'].append(
 				    ['link_type', 'is', 'Shot'])
 
-		import qshot.api.find as api_find
-
 		args = dict(conditions = self.filters['conditions'],
 		            columns = columns,
 		            group_by = group_by,
@@ -564,7 +562,7 @@ class BuildBoxQuery(object):
 		# this included exclude_omitted = False
 		# why would we do that?
 
-		query_result = api_find.fancyfind('Task', **args)
+		query_result = api.find('Task', **args)
 
 		if self._debug_printing:
 			query_result.print_query()

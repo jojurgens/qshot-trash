@@ -62,7 +62,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 # QUERY CONDITION
 
 
-##from qshot.api.config import *
+##from config import *
 
 """
 api suggestions
@@ -252,7 +252,7 @@ user, country = session.query(User, Country.country).join(Country).filter(User.u
 """
 import sqlalchemy.orm
 import qshot.sql.model as m
-import qshot.api._base as base
+import _base as base
 
 def retire(entity_type, ids):
 	table = n.TABLES[entity_type]

@@ -1,10 +1,11 @@
 import qshot.sql.model as m
-import qshot.api.db as db
+import db as db
+import _base
 
 
 from qshot.loggers import register_logger
-__debug = register_logger('qshot.api.requests').debug
-__critical = register_logger('qshot.api.requests').critical
+__debug = register_logger('requests').debug
+__critical = register_logger('requests').critical
 
 def select(table, columns, where, group_by='', order_by='code'):
 	if 'retired' not in where.lower():
@@ -87,13 +88,11 @@ def _asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	ignore_projects = ''
 	if projectname.lower() in ('qvisten','qvisten characters'):
-		import qshot.api as api_init
 		if projectname.lower() == 'qvisten':
-			ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_IGNORE])
+			ignore_projects =  ','.join(['"%s"'%p for p in _base._ASSETLIB_IGNORE])
 			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
 		elif projectname.lower() == 'qvisten characters':
-			import qshot.api as api_init
-			ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_CHAR_IGNORE])
+			ignore_projects =  ','.join(['"%s"'%p for p in _base._ASSETLIB_CHAR_IGNORE])
 			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
 
 	if column == 'tags':

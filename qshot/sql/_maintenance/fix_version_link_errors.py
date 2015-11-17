@@ -1,5 +1,4 @@
-from qshot.api.find import find
-from qshot.api.db import execute, batch_update
+from qshot.api import find, execute, batch_update
 
 if __name__=='__main__':
 	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired FROM Version WHERE retired=0')

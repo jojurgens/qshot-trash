@@ -8,7 +8,7 @@ import qshot.loggers
 import qshot.config as QCONFIG
 #from _import_modules import *
 
-icondir = qshot.rootdir + '/qgrid/icons/10/'
+icondir = qshot.ROOT + '/qgrid/icons/10/'
 _view_IcOnS = {
     'sidebar': icondir+'sidebar.png',
     'columns': icondir+'columns-darkbg.png',

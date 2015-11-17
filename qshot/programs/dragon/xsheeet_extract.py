@@ -5,10 +5,10 @@ x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+import qshot.api as api
 
 if __name__=='__main__':
-	from qshot.api.find import fancyfind, m
-	shots = fancyfind('Shot', 
+	shots = api.find('Shot',
 	                  projectname='hakkebakke',
 ##		              dialogue==''None,
 		              linked = {

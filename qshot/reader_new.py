@@ -28,8 +28,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import time
 import qshot
-from qshot.api.find import find
-import qshot.api.find as api_find
+import qshot.api as api
 import qshot.api.db as db
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
@@ -107,10 +106,10 @@ def add_master_version_to_shot(entities, step,
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
 
-	elist = find('Version',
-	             columns = columns,
-	            query_name = 'add_master_version_to_shot',
-	            **fancyfind_args)
+	elist = api.find('Version',
+	                 columns = columns,
+	                 query_name = 'add_master_version_to_shot',
+	                 **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
 	# ho ho hum; make sure we only got ONE version per entity - if not, that
@@ -209,29 +208,29 @@ def __speedtest_debug_version_query(fancyfind_args):
 	                ]
 
 	# test same with specified column names
-	fancyquery2 = find('Version',
-	                   column_names = column_names,
-	                   **fancyfind_args)
+	fancyquery2 = api.find('Version',
+	                       column_names = column_names,
+	                       **fancyfind_args)
 	tm_columns = time.time()
 	versions = fancyquery2.execute(query_name = 'add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
 
 
 	# test same with specified column names
-	fancyquery4 = find('Version',
-	                   column_names = ['Version.shot_id','Version._thumbnail'],
-	                   **fancyfind_args)
+	fancyquery4 = api.find('Version',
+	                       column_names = ['Version.shot_id','Version._thumbnail'],
+	                       **fancyfind_args)
 	tm_two = time.time()
 	versions = fancyquery4.execute('versions')
 	tm_two =  time.time()-tm_two
 
 	tm_all1 = time.time()
-	fancyquery = find('Version',  **fancyfind_args)
+	fancyquery = api.find('Version',  **fancyfind_args)
 	fancyquery.execute(query_name = 'add_master_version_to_shot')
 	tm_all1 = time.time()-tm_all1
 
 	tm_all2 = time.time()
-	fancyquery = find('Version',  **fancyfind_args)
+	fancyquery = api.find('Version',  **fancyfind_args)
 	fancyquery.execute(query_name = 'add_master_version_to_shot')
 	tm_all2 = time.time()-tm_all2
 
@@ -248,19 +247,17 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 	if uid:
 		raise Exception('uid')
 
-	import qshot.api.version as api_version
-	import qshot.api.find as api_find
 	import qshot.entities.version.summary as summary
 	if linked:
 		raise Exception('linked')
 
 	tm = time.time()
-	versions = api_find.find('Version',
-	                         conditions = conditions,
-	                         project = project,
-	                         linked = linked,
-	                         query_name = 'READ_find_versions',
-	                         text_search = text_search)
+	versions = api.find('Version',
+	                    conditions = conditions,
+	                    project = project,
+	                    linked = linked,
+	                    query_name = 'READ_find_versions',
+	                    text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
 
@@ -319,7 +316,7 @@ def find_shots(conditions = None,
 		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
 
 	# do query
-	shotlist = find('Shot', **args)
+	shotlist = api.find('Shot', **args)
 
 	for entity in shotlist:
 		entity.update_data({
@@ -370,10 +367,10 @@ def find_tasks(filters, limit=None, query_name=''):
 	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
 
-	result = find('Task',
-	              caller='Main Grid.load',
-	              query_name=query_name,
-	              **filters)
+	result = api.find('Task',
+	                  caller='Main Grid.load',
+	                  query_name=query_name,
+	                  **filters)
 
 	if CONFIG.TASK_LIMIT_BANG:
 		if limit and result.count > limit: # ugly

@@ -77,3 +77,13 @@ assert sorted([('1.2a','xx'),
 
 if __name__=='__main__':
 	launch()
+	
+	
+"""
+if __name__=='__main__':
+    qshotdir = os.path.dirname(__file__)
+    paths = [p.strip() for p in os.getenv('PYTHONPATH').split(';') if 'qshot' not in p and p.strip()]
+    paths.insert(0, qshotdir)
+    os.system('setx PYTHONPATH %s' % ';'.join(paths))
+    os.startfile(qshotdir + '\\qshot\\main.pyw')
+"""

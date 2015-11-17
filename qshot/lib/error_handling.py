@@ -296,7 +296,7 @@ def send_mail(subject='', message='', recipients=None,
 	tempfile = Path().tempfile(suffix='.qshot_bug_report').write(mail, pickle=True)
 	import subprocess
 	#import qlib.mail
-	mail_py = Path(qshot.rootdir, 'lib/mail_command.py')
+	mail_py = Path(qshot.ROOT, 'lib/mail_command.py')
 	cmd = '"%s" "%s"'%(mail_py, tempfile)
 	#print cmd
 	#process = subprocess.Popen(['"%s\\qmail.py"'%qlib.mail.__path__[0], tempfile.str], shell=0)

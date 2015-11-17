@@ -5,8 +5,8 @@ from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
 from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
-from qshot.api import Keywords as kw
-import qshot.api.query as api_query
+from _base import Keywords as kw
+import query as api_query
 
 
 def _get_and_or(condition):

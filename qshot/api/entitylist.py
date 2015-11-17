@@ -1,16 +1,16 @@
 import time
 import qshot
-from qshot.api.entitylist_base import EntityList, Entity
-import qshot.api._base as _base
-import qshot.api.find as _api_find
-import qshot.api.db as _db
+from entitylist_base import EntityList, Entity
+import _all as _api
+import _base
+import db as _db
 import qshot.entities.version.model as vmodel
 
 __all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList GalleryEntity GalleryList '
            'MovieEntity MovieList NoteEntity NoteList ProjectEntity ProjectList '
            'SequenceEntity SequenceList ShotEntity ShotList TakeEntity TakeList '
            'TaskEntity TaskList UserEntity UserList VersionEntity VersionList').split(' ')
-# import qshot.api.entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
+# import entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
 
 
 
@@ -102,7 +102,7 @@ class _ShotMixin(object):
 				                    other_side, 'sequence', 'sequence_id')
 			return other_side
 		else:
-			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'qshot.api.entitylist.ShotList'>s
+			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'entitylist.ShotList'>s
 			return self._fetch_many_to_many('Shot', ShotList, back_merge=False)
 
 
@@ -111,9 +111,30 @@ def __entities(): pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
+
+	def get_steps(self, entity_type, playable_only=False):
+		"""
+		Returns a list of ``qshot.config_tasks.Step`` instances for the
+		pipeline steps that are in use for given ``entity_type`` on this project.
+		::
+
+		  >>> api.find_one('Project', code='big_buck_bunny').get_steps('Asset')
+		  [design, model, uv, shading, texture, rig, facerig, customrig, skin]
+		  ...
+		  >>> api.find_one('Project', code='big_buck_bunny').get_steps('Shot')
+		  [setup, block, anim, light, vfx, comp]
+		"""
+		if playable_only and entity_type == 'Asset':
+			raise qshot.ArgumentError('Asset steps have no playable setting')
+		import qshot.config_tasks
+		return qshot.config_tasks.STEPS3.get(entity_type, self.code, playable_only)
+
+
+
 class ProjectList(EntityList):
 	entity_type = 'Project'
 	__entity_class__ = ProjectEntity
+
 
 class UserEntity(Entity):
 	entity_type = 'User'
@@ -148,8 +169,8 @@ class AssetList(EntityList, _TaskMixin, _ShotMixin):
 	__entity_class__ = AssetEntity
 
 ##	def fetch_shots(self):
-##		import qshot.api.entitylist_scratch
-##		return qshot.api.entitylist_scratch._fetch_many_to_many(self)
+##		import entitylist_scratch
+##		return entitylist_scratch._fetch_many_to_many(self)
 
 def __seq_shot_take_version(): pass
 
@@ -214,16 +235,39 @@ class ShotList(EntityList, _TaskMixin):
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
+	def _fetcjh_o2m(self, entity_type):
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		entities = _api.find(entity_type,
+		                     shot_id = [s['id'] for s in self],
+		                     order_by = order_by[entity_type])
+		entities_by_shot = {}
+		for x in entities:
+			entities_by_shot.setdefault(x.shot_id, [])
+			entities_by_shot[x['shot_id']].append(x)
+			x['shot'] = self.by_id[x.shot_id]
+		for s in self:
+			# only do this if no filters
+			s[entity_type.lower()+'s'] = entities_by_shot.get(s['id'], [])
+		return entities
+
 	def fetch_versions(self):
+		return self._fetcjh_o2m('Version')
 		ids = [s['id'] for s in self]
-		versions = api_find.find('Version',
-		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
-		versions_by_shot = {}
-		for v in versions.shit:
-			versions_by_shot.setdefault(v['shot_id'], [])
-			versions_by_shot[v['shot_id']].append(v)
-		for s in self.shit:
-			s['versions'] = versions_by_shot.get(s['id'], [])
+##		entities = _api.find('Version', ['shot_id', 'is', ids],
+##		                     order_by=['newest'])
+##		entities_by_shot = {}
+##		for x in entities:
+##			entities_by_shot.setdefault(x.shot_id, [])
+##			entities_by_shot[x['shot_id']].append(x)
+##			x['shot'] = self.by_id[x.shot_id]
+##		for s in self:
+##			# only do this if no filters
+##			s['versions'] = entities_by_shot.get(s['id'], [])
+##		return entities
+
+	def fetch_movies(self):
+		return self._fetcjh_o2m('Movie')
 
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
@@ -256,6 +300,15 @@ class ShotList(EntityList, _TaskMixin):
 			dur += x.cut_duration
 		return int(dur)
 
+	"""
+	def sequence_dict(self):
+		""Orders shots in ``ShotList`` into dict keyed by sequence name""
+		c = dict((s.seqname,[]) for s in shots)
+		for s in shots:
+			seqs[s.seqname].append(s)
+		seqs = dict((q, sorted(s, key=lambda x: x.code)) for q,s in seqs.items())
+	"""
+
 
 
 class MovieEntity(Entity):
@@ -276,8 +329,8 @@ class MovieEntity(Entity):
 	def set_movie_info(self):
 		"""Uses MediaInfo to store various information about the movie. Equivalent
 		to ``api.movie.set_movie_info``."""
-		import qshot.api.movie
-		qshot.api.movie.set_movie_info(self)
+		import movie
+		movie.set_movie_info(self)
 
 
 class MovieList(EntityList):
@@ -290,8 +343,8 @@ class MovieList(EntityList):
 	def set_movie_info(self):
 		"""Uses MediaInfo to store various information about the movies in list.
 		Same as ``api.movie.set_movie_info``."""
-		import qshot.api.movie
-		qshot.api.movie.set_movie_info(self)
+		import movie
+		movie.set_movie_info(self)
 
 class VersionEntity(Entity):
 	entity_type = 'Version'
@@ -302,6 +355,7 @@ class VersionEntity(Entity):
 		self.path_fullres = self.path(True) # backw compatibility
 
 
+	#@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
 		import qshot.api.version as api_version
 		return 'fuck you oh so much you cuntfuck'
@@ -366,7 +420,7 @@ class VersionEntity(Entity):
 			raise qshot.ArgumentError('id or code, projectname')
 		if len(args) == 1 and isinstance(args[0], basestring):
 			raise qshot.ArgumentError('id or code, projectname')
-		return _api_find.find_one(cls.entity_type, *args)
+		return _api.find_one(cls.entity_type, *args)
 
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv
@@ -429,7 +483,7 @@ class VersionList(EntityList):
 		ids = [x['id'] for x in self._raw]
 		if not ids: # BUG f387: Match against empty list
 			return MovieList(empty=True)
-		movies = _api_find.find('Movie', version_id=ids).execute()
+		movies = _api.find('Movie', version_id=ids).execute()
 		_base.merge_one_to_many(self._raw, 'movie',
 		                        movies._raw, 'version', 'version_id')
 		for x in self._raw:
@@ -555,7 +609,7 @@ def _get_class(entity_type, entitylist=True):
 		return entityclass or Entity
 
 if __name__=='__main__':
-	seq = _api_find.find_one('Sequence', projectname='knutsen', code='q025.0')
+	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
 	pth = seq.path
 	tasks =  assets.fetch_tasks()
 	assets[1]
@@ -563,7 +617,7 @@ if __name__=='__main__':
 		print s['code']
 	assets
 ##if __name__=='__main__':
-##	assets = _api_find.find('Asset', projectname='knutsen',
+##	assets = _api.find('Asset', projectname='knutsen',
 ##	                       type='char')
 ##	tasks =  assets.fetch_tasks()
 ##	assets[1]
@@ -572,7 +626,7 @@ if __name__=='__main__':
 ##	assets
 
 ##if __name__=='__main__':
-##	shots = _api_find.find('Shot', projectname='knutsen',
+##	shots = _api.find('Shot', projectname='knutsen',
 ##	                       seqname='q002.0')
 ##	shot_tasks =  shots.fetch_tasks()
 ##	shots[1]

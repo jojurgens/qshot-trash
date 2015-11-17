@@ -2,7 +2,7 @@ import time
 import datetime as dt
 import qshot.api
 qshot.api.RETURN_TYPE = 2
-from qshot.api.find import find
+from qshot.api import find
 import qshot.api.db as db
 import qshot.api.entitylist as entitylist
 import qshot.api.shot as api_shot

@@ -631,7 +631,7 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-	@qshot.catch_errors2
+	@qshot.swallow
 	def clear_subtabs(self):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
@@ -1128,7 +1128,7 @@ class EntityPage(object):
 		if self._built:
 			# save current project's view settings???
 			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
-			self._view_settings_apply()
+			self._view_settings_apply() # this not exist
 
 
 	def _on_deselected(self):

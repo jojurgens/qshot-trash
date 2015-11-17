@@ -2,30 +2,26 @@ import os, sys
 TABLES_JOIN = {} # filled by qshot.sql.helpers.setup_many_to_many()
 TABLES = {} # filled by qshot.sql.model
 
-if 'Maya2014' in sys.executable:
-	# temp hack
-	if os.path.exists(r'C:\Users\joju\SkyDrive\python\site-packages-py27-64'):
-		sys.path.insert(0, r'C:\Users\joju\SkyDrive\python\site-packages-py27-64')
-	else:
-		sys.path.insert(0, r'S:\pipeline\external\python\site-packages-py27-64')
-elif 'nuke' in sys.executable.lower():
-	sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten')
-else:
-	import qshot
-	if 'external/sqlalchemy' not in sys.path[0]:
-		if os.name=='nt':
-			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy').replace('/','\\'))
-		else:
-			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy'))
+##if 'Maya2014' in sys.executable:
+##	# temp hack
+##	if os.path.exists(r'C:\Users\joju\SkyDrive\python\site-packages-py27-64'):
+##		sys.path.insert(0, r'C:\Users\joju\SkyDrive\python\site-packages-py27-64')
+##	else:
+##		sys.path.insert(0, r'S:\pipeline\external\python\site-packages-py27-64')
+##elif 'nuke' in sys.executable.lower():
+##	sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten')
+##else:
+##	import qshot
+##	if 'external/sqlalchemy' not in sys.path[0]:
+##		if os.name=='nt':
+##			sys.path.insert(0, (qshot.ROOT_EXTERNAL+'/external/sqlalchemy').replace('/','\\'))
+##		else:
+##			sys.path.insert(0, (qshot.ROOT_EXTERNAL+'/external/sqlalchemy'))
 
-# Make sure that *our* version of SqlALchemy is imported
-if 'sqlalchemy' not in sys.path[0]:
-	import qshot
-	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
-	import sqlalchemy
 
 def whore(x):
 	return x.capitalize()
+
 def cap(x):
 	return x.capitalize()
 capitalize = cap

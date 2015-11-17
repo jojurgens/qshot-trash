@@ -2,6 +2,8 @@ import time
 from qshot.qt import QtCore
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
+import qshot.api as api
+import qshot.sql.model as m
 ##import qshot.gui.pages.version.version_columnconfig as columnconfig
 ##import qshot.gui.pages.version.version_toolbar as version_toolbar
 import qshot.loggers as loggers
@@ -17,9 +19,9 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
 		self._loadlog2("User>LoadManager.load() - caller: %s" % caller)
-		import qshot.api.find as api_find
-		import qshot.sql.model as m
-		query = api_find.fancyfind('User')
+		import qshot.api as api
+		query = api.find('User')
+		assert query._raw is None
 		# todo 2015-07-05: make sure this is lazy executed
 
 		filters = filters or self.page.getUserFilters()
@@ -45,9 +47,10 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 			if not filters.get('long_gone'):
 				query._queryset.add_filter(m.User.long_gone==False)
 
-		result = query.execute(True)
+		assert query._raw is None
+		#query.execute(True)
 
-		self.page.GRID.LOADER._afterLoad(result._raw)
+		self.page.GRID.LOADER._afterLoad(query)
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'

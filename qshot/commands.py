@@ -141,8 +141,8 @@ def get_asset_steps(projectname):
 	steps = cnf.get_steps3('Asset', 'knutsen')
 
 def find_asset(projectname, assetname, data_only=True):
-	import qshot.api.find as api_find
-	asset = api_find.find('Asset', projectname=projectname, code=assetname)
+	import qshot.api as api
+	asset = api.find('Asset', projectname=projectname, code=assetname)
 
 	if data_only:
 		return asset.execute2(True).raw

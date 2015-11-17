@@ -4,12 +4,12 @@ import qshot
 from qshot import NULL
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.api._base as base
+import _base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.api.db as db
-import qshot.api.find as api_find
-import qshot.api.query as api_query
+import db as db
+import find as api_find
+import query as api_query
 import qshot.config_tasks as config_tasks
 Task = m.Task
 

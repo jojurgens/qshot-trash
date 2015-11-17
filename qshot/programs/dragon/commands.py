@@ -17,6 +17,7 @@ import qshot.programs.dragon.create_take as create_take
 import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
 from qshot.sql.model import Shot
+import qshot.api as api
 
 def _error_callback(x):
 	print x
@@ -27,7 +28,7 @@ def _too_bool(x):
 	if x in ('1','True'):
 		return True
 	return x
-	
+
 # 2.3.7
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,
@@ -76,7 +77,7 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	created = []
 	for cut in cutlist:
-		paths = take_paths.get_paths(projectname, seqname, 
+		paths = take_paths.get_paths(projectname, seqname,
 		                             get_audio=False,
 		                             **cut)
 
@@ -103,7 +104,7 @@ def create_xsheets(projectname, seqname, callback=None,
 		return created
 	else:
 		return paths['xsheet']
-		
+
 
 ### 2.3.7
 ##def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
@@ -156,7 +157,6 @@ def create_xsheets(projectname, seqname, callback=None,
 
 def extract_args_from_shot(shot):
 	"""Extracts the arguments required by CreateTakeGui from a shot"""
-	import qshot.api._base as api
 	shot = api.resolve('Shot', shot)
 	ARGS = dict(projectname = shot['projectname'],
                 seqname     = shot['seqname'],
@@ -186,7 +186,6 @@ class FinishShoot(object):
 
 	def __init__(self, shot, callback=None, widget=None, lazy=False):
 		from qshot.qt import QtGui
-		import qshot.api._base as api
 		from qshot.configg.step_status_config import STATUS_CODES_NAMES
 		self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
 		self.callback = callback
@@ -364,7 +363,6 @@ def set_take_status(take, status, shot=None, widget=None):
 	"""Auto-set status on take. If Dragonframe scene folder exists,
 	set it to Ready; or to In Progress if the folder contains frames."""
 	changed_shot = None
-	import qshot.api._base as api
 	take = api.resolve('Take', take)
 	if not isinstance(status, basestring):
 		try:
@@ -410,7 +408,6 @@ def set_take_status(take, status, shot=None, widget=None):
 #228b status
 def approve_take(take, widget=None, ask=True):
 	from qshot.qt import QtGui
-	import qshot.api._base as api
 	#shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
 	take = api.resolve('Take', take)
 	shot = take.shots[0]

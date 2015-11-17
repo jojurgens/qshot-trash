@@ -221,7 +221,7 @@ def _map_users_to_qshot(users):
 	    'matches': {},
 	    'spiceworks_orphans': {}}
 
-	from qshot.api.find import find
+	from qshot.api import find
 	dbusers = find('User')
 	dbusers = dict((u.email, u) for u in dbusers)
 	for usr in users:

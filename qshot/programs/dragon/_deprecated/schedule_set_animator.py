@@ -3,7 +3,7 @@ qshot.LoggedInUser.set_user('qshot sm_set_animator'+qshot.__version__)
 import qshot.sql.events
 #qshot.sql.events.NO_EVENTS = True
 if __name__=='__main__':
-	import qshot.api.find as api_find
+	import qshot.api as api
 	LINKED = {'Task': {'conditions': [{'conditions': [
 		                                     ['status', 'is', ['apr', 'ip', 'fin', 'rdy']],
 		                                     ['step', 'is', 'shoot'],
@@ -14,15 +14,15 @@ if __name__=='__main__':
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
+	shots = api.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
 
 	changes = []
 	for shot in shots['records']:
 		if not shot.lighting_camera:
 			#if not shot.sched_anim:
 			take_dates = []
-			takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]],
-				                  joinedload=['versions'])
+			takes = api.find('Take', ['shots>Shot.id', 'is', [shot.id]],
+			                 joinedload=['versions'])
 			#for take in takes['records']:
 			animtakes = [t for t in takes['records'] if t.layer=='anim1']
 			if animtakes:

@@ -35,7 +35,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 ##	if project == 'solan2':
 ##		shots = [row.sourcedata for row in rows]
-##		#from qshot.api.find import fancyfind
+##		#import qshot.api as api
 ##		shot_ids = [s['id'] for s in shots]
 ##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
 ##		from qshot.sql.model import Shot
@@ -269,7 +269,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		import qshot.loggers
 		qshot.loggers.LOGGING = True
-		os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
+		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
 
 	def show_shell(self, *x):
 		self.__debug('')
@@ -325,7 +325,7 @@ class ConfigMenu(QtGui.QMenu):
 
 			qth.makeAction(self, 'Show Log Window',
 			               self.show_logwindow,
-			               qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
+			               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
 
 			qth.makeAction(self, 'Page Test',
 				           lambda: runPageTest(self.parent()))
@@ -494,7 +494,7 @@ class ConfigMenu(QtGui.QMenu):
 			det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
 		except:
 			pass
-		window.currentPage().page_layout.kakkakak.setContentsMargins(0, 0, 0, 0)
+		window.currentPage().GUI.pageLayout.kakkakak.setContentsMargins(0, 0, 0, 0)
 ##		except:
 ##			pass
 
@@ -525,19 +525,19 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
-		               qshot.shitdir + '/external/cmdprompt.png')
+		               qicons.icons.command_prompt_16)
 
 ##		qth.makeAction(submenu, 'ObjBrowser',
 ##		               self.objBrowser,
-##		               qshot.shitdir + '/external/cmdprompt.png')
+##		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                parent.show_logwindow,
-	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
+	                qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
 	                   parent.show_dicteditor,
-		               qshot.shitdir + '/external/spyderlib-dictedit.png')
+		               qshot.ROOT_EXTERNAL + '/spyderlib-dictedit.png')
 
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
@@ -692,6 +692,7 @@ def on_saved_bug_report(mainwindow, note_id):
 ##	sys.exit(0)
 
 def restart_command(window, exit=True, pyw=True):
+	import qshot.startup
 	window.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
 	QtGui.QApplication.processEvents()
@@ -699,7 +700,7 @@ def restart_command(window, exit=True, pyw=True):
 		qsettings = window.config_global.save()
 		if not exit and not qshot.DEV:
 			qsettings.setValue('OVERRIDE_offset_window', True)
-		qshot._update_session_info('result','restart')
+		qshot.startup._update_session_info('result','restart')
 	except:
 		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
@@ -1102,7 +1103,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.shitdir + '/docs/index.html'
+		url = qshot.ROOT_PACKAGE + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 	def _swallow(self, *args, **kwargs):
@@ -1310,6 +1311,7 @@ def runPageTest(window):
 
 	def testProject():
 		page = window.setPage('Project')
+		#if hasattr(box, 'sidebar'):
 		box = page.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
 		QtGui.QApplication.processEvents()
