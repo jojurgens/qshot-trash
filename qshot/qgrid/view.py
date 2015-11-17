@@ -464,9 +464,8 @@ class DragDropMixin(QtCore.QObject):
 		itemAt = indexAt.internalPointer()
 		if not itemAt:
 			return False
+
 		columnConfig = itemAt.columnConfig(indexAt, caller='View.isDraggable')
-		if not columnConfig:
-			return
 		if columnConfig.draggable:
 			# whole cell is draggable
 			return True
@@ -1071,27 +1070,29 @@ class ViewBase(DragDropMixin):
 				continue
 			colnum = currentIndex.column()
 			# this fails if grouping, i think
-			columnConfig = item.itemData[colnum]._column
+			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
 			# jammen faen da
 			# item.columnConfig(index)
 
-			try:
-				columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-			except AttributeError:
-				columnConfig = -111 # visualIndex or something?
+			#try:
+			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			#except AttributeError:
+			#	columnConfig = -111 # visualIndex or something?
 
+			cell = item.getRowCell(colnum)
 			rows.append(sdict(
 				#item =      item,
 				#row =      item,
 				treeItemx = item,
+			    celldata   = cell,
 				#index =    index,
 				#currentIndex = currentIndex,
-				#rownum =   index.row(),
+				rownum =   index.row(),
 				colnum =   colnum,
 				#rowdata =  item.itemData,
-				sourcedata = item.rowObject._rowSourceData,
-				columnConfig = columnConfig,
-				#celldata = item.itemData[colnum]
+				sourcedata = item.itemRowSourceData,
+				columnConfig = item.columnConfig(colnum, caller='View.getSelected'),
+				#celldata = item.getRowCell[colnum]
 			))
 			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
 			self.__debug('getSelected %i rows'%len(rows))
@@ -1516,7 +1517,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if item.isGroupingRow:
 			return()
 
-		columnConfig = item.cell(index)._columnConfig
+		columnConfig = item.columnConfig(index)
 		if columnConfig.get('showMenuOnSingleClick'):
 			self.contextMenu(None)
 			return
@@ -1546,7 +1547,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if item.isGroupingRow:
 			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
 			return
-		columnConfig = item.cell(index)._columnConfig
+		columnConfig = item.columnConfig(index)
 		if columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
