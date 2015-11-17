@@ -20,7 +20,7 @@ class _TaskMixin(object):
 	"""Inherited by Entity and EntityList classes that need tasks - such as
 	ShotList/ShotEntity, AssetList/AssetEntity, etc"""
 
-	# todo: handle when wmpty shotlist, no tasks, etc
+	# todo: handle when empty shotlist, no tasks, etc
 	def fetch_tasks(self, columns='all', print_=False):
 		if print_:
 			print 'FETCH TASKS: '

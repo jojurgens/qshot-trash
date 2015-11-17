@@ -487,7 +487,8 @@ class _TaskSummaryMenu_base(object):
 
 
 #class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
-class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
+class TaskSummaryMenu(_TaskSummaryMenu_base,
+                      qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(dict)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 

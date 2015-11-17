@@ -1187,7 +1187,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		# VERSION TAB REFACTOR THIS, MAN!
 		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
 			raise Exception('not on knutsen')
-
+		ids = [x['id'] for x in data]
 		SHITTY_HACK	= """
 	        SELECT Asset.id AS asset_id,
 	               Asset.code AS asset_code,

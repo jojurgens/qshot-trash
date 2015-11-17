@@ -18,7 +18,7 @@ import qshot.qgrid.delegates
 from qshot.qt.color import Color2
 class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		cell = cell or index.internalPointer().itemData[index.column()]
+		item, cell = c2ell or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = \
 		    super(TakeColorDelegate, self).getColors(painter, option, index, cell)
 

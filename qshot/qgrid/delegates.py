@@ -833,9 +833,9 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		imageColumnKey = [c.code for c in index.model().COLUMNS
 		                  if c['datatype'] in ('image','filmstrip')]
 		img = item.getRowCellValue(imageColumnKey[0], eager=True)
+
 		if not img or img == 'deferred':
-			self.paintBackground(painter, option, index, drawTopGridLine=True,
-				                 alternatingRowColors=False, hover=True)
+			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
 			return
 
 		#img = item.itemGetCell(imageColumns[0]['name'])['value'] or ''

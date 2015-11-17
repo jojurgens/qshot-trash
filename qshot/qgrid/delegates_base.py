@@ -186,7 +186,7 @@ class EditDelegate_mixin(object):
 		if item.columnConfig(index).code == 'value' \
 		   and item._sourceData_['entity_type'] == 'Config'\
 		   and item._sourceData_['datatype'] == 'list':
-			value = item.value(index).split(',')
+			value = item.getRowCellValue(index).split(',')
 			from qshot.qt.widgets.editDataTable import GAbbaGabba
 			self.editWidget = GAbbaGabba(parent, value)
 			self.editWidget.show()

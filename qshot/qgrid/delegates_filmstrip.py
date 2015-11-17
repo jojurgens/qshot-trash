@@ -404,13 +404,8 @@ if 1:
 		if not index.isValid():
 			return None, None, None,None,None
 		item = index.internalPointer()
-		if QCONFIG.FASTGRID:
-			cell = item.getRowCell('thumbnail', eager=True,
-			                       caller='filmstrip._getData.')
-			#if not cell: # maybe lazy
-			#	return item, None, None, None
-		else:
-			cell = item.itemGetCell('thumbnail')##_rowSourceData['thumbnail']
+		cell = item.getRowCell('thumbnail', eager=True,
+	                           caller='filmstrip._getData.')
 		rowSourceData = cell._rowSourceData
 
 		if cell.value == 'deferred':
@@ -820,21 +815,9 @@ if 1:
 		                        rect.height())
 		textPoint = QtCore.QPoint(rect.x() + borderX1,
 		                          imageHeight + 2)
+
 		item = index.internalPointer()
-		if QCONFIG.FASTGRID:
-			text = item.getRowCellValue('code')
-		else:
-			# RULLETRAPPEN HACK
-			if 'entity_type' in item._sourceData_:
-				if item._sourceData_['entity_type'] == 'Version':
-					text = item.getValue('code')
-				else:
-					text = (item.get('name') or item.get('code'))['value']
-			elif 'imseq_name' in item._sourceData_:
-				# moviedrop hack
-				text = item.getValue('code')
-			else:
-				text = 'bug #3831'
+		text = item.getRowCellValue('code')
 
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,
