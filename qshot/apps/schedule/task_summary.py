@@ -47,7 +47,7 @@ def task_summary(task, webpage=False):
 		# standard tooltip
 		html = u'''
 			<table border="0"><!-- 23r23r -->
-			<tr>{tdr}{f}Status3: {/f}</td><td> {status_icon} {status_name} </td></tr>
+			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
 			<!-- xxx -->
 			<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
 			<tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
@@ -96,6 +96,8 @@ def task_summary(task, webpage=False):
 		html += '<hr>' + statuses
 
 	tooltip = html.format(**data)
+	if 'qshot-dev' in __file__:
+		html += '<br>#393jkd'
 	return tooltip
 
 

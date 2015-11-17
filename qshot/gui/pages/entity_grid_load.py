@@ -79,13 +79,16 @@ class GridLoader(object):
 			if self.page_type == 'Sequence':
 				# @project_config.has_tasks
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-				                        'knutsen', 'solan2',
-				                        'solan2_animatic3', 'kutoppen', 'pelle2',
-				                        'pelle2_animatic1', 'slipphaminn'):
+				                        'knutsen', 'solan2','hakkebakke','odd',
+				                        'kongsberg_kda', 'solan2_animatic3',
+				                        'kutoppen', 'pelle2', 'pelle2_animatic1',
+				                        'slipphaminn'):
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
+##					for e in entity_list:
+##						e['tasks'] = []
 
 ##			elif self.page_type == 'Asset':
 ##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])

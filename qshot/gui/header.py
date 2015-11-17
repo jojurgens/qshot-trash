@@ -269,6 +269,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			buttonLayout.addWidget(newButtn)
 
+
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)

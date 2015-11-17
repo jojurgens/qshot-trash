@@ -311,6 +311,10 @@ class DictMixin(DictMixin_python_orig):
 			return self.__dict__.get(key, default)
 		return self.__dict__.get(key)
 
+	def pprint(self):
+		from pprint import pformat
+		print pformat(self.__dict__)
+
 
 
 class sdict(DictMixin):

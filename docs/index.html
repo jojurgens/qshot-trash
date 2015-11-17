@@ -103,21 +103,34 @@ FISK FJERT KUK
 <p>&nbsp;</p>
 
 </p>
-<h1><strong>Qshot 2.5</strong>.2 beta 2</h1>
-<p>Lots and lots of bug fixes, and a few nice new things:</p>
-<p> Redesigned the Shot Details page on Odd</p>
+<h1><strong>Qshot 2.5</strong>.2</h1>
+<h3>Sequence Status </h3>
+<p><img src="images/seqStatus_seqlist.png" alt="" width="233" height="165"  style="padding-right:15px;"  align=left>Brough back the sequence statuses, as they were used on Solan 2 and Knutsen. This gives you a very quick overview of the status of every sequence, both in the Sequence page and the sequence list on the Shot page.</p>
+<p>Qshot calculates a status for every sequence based on the status of all its shots.</p>
+<p>Sequences that contain any task that is currentoly set to <em><img src="../icons/shotgun/status/icon_rev.png" alt="" width="14" height="14"></em> To Approval, will show up as such.</p>
+<p>Sequences where work has started, but no tasks are curremtly in progress, are set to <img src="../icons/qshot/status/paused.png" alt="" width="14" height="14"> Paused.</p>
+<p><img src="images/seqStatus_seqpage.png" width="200" height="129"   style="padding-right:15px;"  align=right>Sequences where any task is currently active, show up as <img src="../icons/shotgun/status/icon_ip.png" alt="" width="14" height="14"> In Progress.</p>
+<p>Aditionally, you can view auto-calulated statuses for all task steps on each sequence in the Sequence page. If you hover your mouse over a task, you'll see more info in the tooltip.</p>
+<p><img src="images/seqStatus_stepMenu.png" width="150" height="72"   style="padding-right:15px;"  align=left></p>
+<p>By default, the sequence list shows a summary of the task status for all task steps. But you can set it to only show the status for one specific step (<em>not working on Hakkebakke just yet</em>).</p>
+<h3><br>
+This and that </h3>
+<p><img src="images/rv_hud.jpg" alt="" width="466" height="163"><br>
+Updated the Rv Overlay functionality, so that it works with Odd and Hakkebakke. Press <img src="images/z.png" alt="" width="30" height="30"> in Rv to see it.</p>
+<p>Redesigned the Shot Details page on Odd.</p>
 <p><img src="images/reszequicktime.png" width="267" height="71"> <br>
 Resize Quicktime preview in Shot Details page.</p>
 <p>Also fixed Quicktime playback on Odd, so that it will show the latest version (if a Quicktime exists for it), rather than just Layout</p>
-<p><img src="images/rv_hud.jpg" width="466" height="163"><br>
-Updated the Rv Overlay functionality, so that it works with Odd and Hakkebakke. Press <img src="images/z.png" width="30" height="30"> in Rv to see it.</p>
 <p>Major changes behind the scenes to make it possible to use Qshot outside Qvisten.</p>
-<p>&nbsp;</p>
+<p>Major improvements to the system that generates thumbnails.</p>
+<p>
+<div style="clear:both">
+</p>
 <h1><strong>Qshot 2.5</strong>.1</h1>
 <h3>Task Status/Weekly Output</h3>
 <p><img src="images/taskstatus_hakke.jpg" width="400" height="403"></p>
 <p>Updated the Task Status Window from Knutsen/Solan to work with Odd and Hakkebakke. <br>
-You can open this from the Shot menu on Hakkebakke<img src="images/taskstatusbutton1.png" width="80" height="67">, or the click the <img src="images/taskstatusbutton2.png" width="140" height="26">Task Status button in the shot toolbar.</p>
+You can open this from the Shot menu on Hakkebakke<img src="images/taskstatusbutton1.png" width="80" height="67">, or the click the <img src="images/taskstatusbutton2.png" width="66" height="26">Task Status button in the shot toolbar.</p>
 <p>The window is synchronized with Qshot, so that if you click a row in any of the tabs (except Weekly Output) Qshot will load the shots/assets that have the task status you selected (as long as the corresponding page is selected in Qshot) </p>
 <h3>Asset Colors</h3>
 <p><img src="images/asset_tooltip.png" width="250" height="151" style="padding-right:15px;"  align=left >Asset names have different colors, showing whether they are <span style="color:#eff4a7">Character/Puppet,</span> <span style="color:#94d39b">Prop</span> or <span style="color:#adc9ea">Set</span>. </p>
