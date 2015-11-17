@@ -14,7 +14,7 @@ del(imp, startup)
 
 import qshot.programs.nuke.qread as qr
 nuke = qr.nuke
-from qshot.programs.nuke.unittest_version import VERSION
+from qshot.programs.nuke._test_data import VERSION
 
 TEST_FILES_ON_DISK = os.getenv('USERDOMAIN', '')=='QVISTEN'
 

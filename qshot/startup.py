@@ -133,6 +133,9 @@ def _foundry_startup():
 	for i, x in enumerate(sys.path):
 		if 'qscripts' in x and 'nuke' not in x:
 			print 'sys.path.pop(%i) - %s' % (i,x)
+	for i, x in enumerate(sys.path):
+		if 's:\\pipeline' in x.lower() and 'nuke' not in x:
+			print 'sys.path.pop(%i) - %s' % (i,x)
 			sys.path.pop(i)
 	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
 	sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')

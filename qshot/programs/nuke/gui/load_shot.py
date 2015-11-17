@@ -49,28 +49,26 @@ IS_NUKE = 'nuke' in sys.executable.lower()
 IS_NUKE2 = IS_NUKE
 DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
 
-def wing():
-	if DEV:
-		try:
-			import wing
-			wing.Ensure()
-		except Exception as err:
-			print err
+##def wing():
+##	if DEV:
+##		try:
+##			import wing
+##			wing.Ensure()
+##		except Exception as err:
+##			print err
 
-sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
-
-# import PySide, with fallback to PyQt in standalone
-if IS_NUKE:
-	from PySide import QtCore, QtGui
-	QtCore.pyqtSignal = QtCore.Signal
-	QtCore.pyqtSlot = QtCore.Slot
-	QtCore.QString = unicode
-	QtCore.Slot = QtCore.pyqtSlot
-	QtCore.pyqtProperty = QtCore.Property
-	QtCore.PYSIDE = True
-else:
-	from qshot.qt import QtCore, QtGui
-	QtCore.PYSIDE = False
+### import PySide, with fallback to PyQt in standalone
+##if IS_NUKE:
+##	from PySide import QtCore, QtGui
+##	QtCore.pyqtSignal = QtCore.Signal
+##	QtCore.pyqtSlot = QtCore.Slot
+##	QtCore.QString = unicode
+##	QtCore.Slot = QtCore.pyqtSlot
+##	QtCore.pyqtProperty = QtCore.Property
+##	QtCore.PYSIDE = True
+##else:
+##	from qshot.qt import QtCore, QtGui
+##	QtCore.PYSIDE = False
 try:
 	import nuke
 except:
@@ -83,9 +81,9 @@ import qshot.icons2 as qicons
 import qshot.projectpaths.projectpaths as prp
 import qshot.programs.nuke.qread as qread
 import qshot.programs.nuke.main as qnuke
+from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
-
 import qshot.sql.model as m
 
 if DEV:
@@ -337,7 +335,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_open_shotdir.setEnabled(False)
 
 			#self.button_open_nukefile.setEnabled(compfile_exists)
-			
+
 			self.button_load_footage.setEnabled(shot_set and IS_NUKE2 and self.assert_comp(False))
 ##        if 'template' in nuke.root().knob('name').value().lower():
 ##            self.button_clear.setEnabled(True)

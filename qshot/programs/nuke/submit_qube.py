@@ -79,6 +79,7 @@ from qshot.programs.nuke.main import get_nuke_version
 import qshot.programs.nuke.hacks as nuke_hacks
 import qshot.programs.nuke as qnuke
 import qrender.submit.shared as shared
+import qshot._shameful_hacks as shame
 
 
 #import qshot.loggers as loggers
@@ -259,7 +260,7 @@ def has_local_paths():
 
 	def check_nodes(nodetype):
 		nodes = [n for n in nuke.allNodes(nodetype) if not n['disable'].value()]
-		local_nodes = [n['name'].value() for n in nodes if nuke_hacks.is_local_drive(n['file'].value())]
+		local_nodes = [n['name'].value() for n in nodes if shame.is_local(n['file'].value())]
 		empty_nodes = [n['name'].value() for n in nodes if not n['file'].value()]
 		return nodes, local_nodes, empty_nodes
 
