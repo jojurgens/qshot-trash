@@ -100,10 +100,12 @@ def get_column_metadata(class_, colname, detailed=True):
 			else:
 				primary_join_second = [primaryjoin[1].table.key, primaryjoin[1].key]
 
-			primaryjoin_str = '%s > %s' % (primary_join_first, primary_join_second)
+			primaryjoin_str = '%s.%s>%s.%s' % (primary_join_first[0], primary_join_first[1],
+			                                   primary_join_second[0], primary_join_second[1])
 
 			relationship = {
 				'primaryjoin': [primary_join_first, primary_join_second],
+				'_primaryjoin': str(primaryjoin_str),
 				'backref': None,
 				'back_populates': str(prop.back_populates) if prop.back_populates else None,
 				'secondary': str(prop.secondary) if prop.secondary is not None else None
@@ -233,10 +235,14 @@ def cleanup(data):
 			del(entry['uselist'])
 		if not entry['relationship']:
 			del(entry['relationship'])
+		if not entry['primaryjoin']:
+			if entry['type'] == 'RelationshipProperty':
+				entry
 		else:
 			for k,v in entry['relationship'].items():
 				if v is None:
 					del(entry['relationship'][k])
+		del(entry['primaryjoin'])
 
 		for k,v in entry.items():
 			if v is None:
@@ -258,10 +264,45 @@ if __name__=='__main__':
 			data[t] = cleanup(entry)
 	import pprint
 	from qshot import Path
-	Path(r'C:\qvisten_pipeline\qshot-dev\qshot\sql\schema.py')\
-	    .write('SCHEMA = '+pprint.pformat(data))
-	shot = get_table_metadata(m.Shot)
-	task = get_table_metadata(m.Task)
+	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
+	        'SCHEMA = ' +\
+	        pprint.pformat(data) +\
+"""\n
+if __name__ == '__main__':
+	import sys
+	def print_schema(schema):
+		from qshot.lib.prettytable import PrettyTable
+		headers = 'name type length info uselist collection many_to_many primaryjoin'.split(' ')
+		tbl = PrettyTable(headers)
+		tbl.sortby = "name"
+		for h in headers:
+			tbl.align[h] = 'l'
+		tbl.align['length'] = 'r'
+
+		for x in schema.values():
+			row = [x.get(k, '') for k in headers[:-1]]
+			for i, c in enumerate(row):
+				if c in (None,{},False):
+					row[i] = ''
+				if c is True:
+					row[i] = 'x'
+				if c=='RelationshipProperty':
+					row[i] = 'Relationship'
+			if x['type'] == 'RelationshipProperty':
+				row.append(x['relationship']['primaryjoin'])
+			else:
+				row.append('')
+
+			tbl.add_row(row)
+		print(tbl)
+	if len(sys.argv)>1:
+		print_schema(SCHEMA[sys.argv[1]])
+	else:
+		for k in sorted(SCHEMA.keys()):
+			print_schema(SCHEMA[k])""")
+	print Path(Path(__file__).up(2), 'schema.py').write(text)
+##	shot = get_table_metadata(m.Shot)
+##	task = get_table_metadata(m.Task)
 
 ##		import pprint
 ##		print pprint.pformat(get_column_metadata(m.Asset, 'code'))
