@@ -17,6 +17,8 @@ __all__ = ['USERNAME',
 HOSTNAME = _socket.gethostname().lower()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
+DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
+
 STANDALONE = True
 NO_SPLASHSCREEN = False
 _QSHOT_STARTUP_DONE = False

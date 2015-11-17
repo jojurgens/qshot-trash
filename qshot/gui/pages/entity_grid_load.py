@@ -336,12 +336,9 @@ class GridLoader(object):
 
 		if self.pageType=='Take':
 			# totally lame, but load_takes() needs `self`, fix later
-			import qshot.scratch as scratch
-			if CONFIG.debug['reload_take_find']:
-				reload(scratch)#
-			scratch.load_takes(self, self.projectname, filters,
-			                   step = parent.__dict__.get('STEPSTEPSTEP'),
-			                   load_id = None)
+			qshot.reader2.load_takes(self, self.projectname, filters,
+			                         step = parent.__dict__.get('STEPSTEPSTEP'),
+			                         load_id = None)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,

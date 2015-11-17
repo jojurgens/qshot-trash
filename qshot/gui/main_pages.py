@@ -256,6 +256,7 @@ class PageManager(QtGui.QWidget):
 		if page_type=='Take' and project['technique'] != 'Stop Motion':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
+
 		self.__debug('')
 
 		previous_page = self.currentPage()
