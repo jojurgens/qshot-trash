@@ -241,8 +241,9 @@ class Step(str):
 		return self.code
 	__str__ = __repr__
 
-	def __getitem__(self, key):
-		return self.__dict__[key]
+##	def __getitem__(self, key):
+##		if isinstance(key,
+##		return self.__dict__[key]
 
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
