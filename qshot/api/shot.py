@@ -2,15 +2,10 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import db as db
-import _base as _base
-import find as api_find
-import _base as base
+import _all as api
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
-import query as api_query
-import find as api_find
 import qshot.config_tasks as config_tasks
 
 ENTITY_TYPE = 'Shot'
@@ -47,8 +42,8 @@ def create(
 
 	if not code:
 		raise ValueError('Code field is empty')
-	project = base.resolve_entity('Project', project)
-	sequence = base.resolve_entity('Sequence', sequence, project)
+	project = api.resolve_entity('Project', project)
+	sequence = api.resolve_entity('Sequence', sequence, project)
 	args['project'] = project
 	args['sequence'] = sequence
 
@@ -57,10 +52,10 @@ def create(
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise Exception('Cannot check uniqueness of asset name when no project '
 			                'specified, or project hasn\'t been comitted yet')
-		assets_w_same_code = db.execute(
+		assets_w_same_code = api.db.execute(
 		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"
+			raise api.UniqueNameError("A Shot named '%s' already exists in project '%s'"
 			                           % (code, project.code))
 
 	ARGS = {}
@@ -167,29 +162,85 @@ def linked_master_versions(shots, step='date',
 
 def apply_audio(shots, audiopath):
 	raise NotImplementedError('audio')
-	shots = base.resolve('Shot', shots)
+	shots = api.resolve('Shot', shots)
 	for s in shots:
 		s.audio = audiopath
 		s.audio_offset = s.edit_in
 
 
+
+
+def _merge_shots(shots, code, version):
+	from qshot.sql.schema import SCHEMA
+	import itertools
+	shots = api.resolve('Shot', shots)
+	version = api.resolve('Version', version)
+	first, last = shots[0], shots[-1]
+
+	#version = sorted(shots[inherit_version_index].versions, key=lambda x: x.mewest)
+
+	new_shot = m.Shot(code,
+	                  project   = first.project,
+	                  sequence  = first.sequence,
+	                  cut_in    = first.cut_in,
+	                  cut_out   = last.cut_out,
+	                  edit_in   = first.edit_in,
+	                  edit_out  = last.edit_out,
+	                  cut_order = first.cut_order,
+	                  _thumbnail = version._thumbnail)
+	assets = []
+	for s in shots:
+		assets.extend(s.assets)
+	#assets = list(itertools.chain([list(x.assets) for x in shots]))
+	new_shot.assets = list(set(assets))
+
+	new_version = m.Version(code + version.code[13:],
+	                        name = version.name,
+	                        shot = new_shot,
+	                        project = new_shot.project,
+	                        sequence = new_shot.sequence,
+	                        source_in = new_shot.cut_in,
+	                        source_out = new_shot.cut_out,
+	                        _thumbnail = version._thumbnail)
+	version_exclude = ['_thumbnail', 'code','created_at', 'created_by_id',
+	                   'created_by_str', 'project_id', 'projectname', 'retired',
+	                   'sequence_id', 'shot_id', 'shotname', 'source_in', 'source_out',
+	                   'seqname', 'take_id', 'updated_at', 'updated_by_id', 'updated_by_str']
+
+	for k in ['_errors', '_filetypes', '_id_passes', '_metadata', '_render_passes',
+	          'age_difference', 'audio', 'audio_offset', 'comment', 'current', 'days',
+	          'equal_length', 'layer', 'length', 'master', 'missing_frameranges',
+	          'movie_path', 'name', 'newest', 'oldest', 'overshoot', 'path_base',
+	          'path_root', 'rotate', 'size', 'status', 'step', ]:
+		if k not in version_exclude:
+			setattr(new_version, k, getattr(version, k))
+
+	new_shot.add_to_session()
+	new_shot.commit()
+
 if __name__=='__main__':
-	from qshot.sql.model import Sequence, sqh
-	seqs = Sequence.query(joinedload=['shots'], order_by=[Sequence.code])\
-	                .filter(Sequence.projectname=='odd')
-	sqh.print_query(seqs)
-	for seq in seqs:
-		audio_offset = 0
-		shots = sorted(seq.shots, key=lambda s: s.code)
-		for shot in shots:
-			shot.audio = r'N:\Odd\editorial\sequences\{seq.code}\audio\{seq.code}_v001.wav'.format(seq=seq)
-			print shot, audio_offset
-			shot.audio_offset = audio_offset
-			audio_offset += shot.cut_duration
-	Sequence.commit()
+	merge_shots([25036, 25037, 25038], 'q009.7_s074.5', 39210)
+
+
+
+##if __name__=='__main__':
+##	from qshot.sql.model import Sequence, sqh
+##	seqs = Sequence.query(joinedload=['shots'], order_by=[Sequence.code])\
+##	                .filter(Sequence.projectname=='odd')
+##	sqh.print_query(seqs)
+##	for seq in seqs:
+##		audio_offset = 0
+##		shots = sorted(seq.shots, key=lambda s: s.code)
+##		for shot in shots:
+##			shot.audio = r'N:\Odd\editorial\sequences\{seq.code}\audio\{seq.code}_v001.wav'.format(seq=seq)
+##			print shot, audio_offset
+##			shot.audio_offset = audio_offset
+##			audio_offset += shot.cut_duration
+##	Sequence.commit()
 
 
 if __name__=='__main__':
+
 	shots = api.find('Shot', projectname='solan2')
 	shots.fetch_versions()
 	shots.expire()
