@@ -73,59 +73,24 @@ class TreeItem(object):
 		self.itemData = data
 		self.childItems = []
 		self.DATA = displayData
+		self.rowObject = None
 
-		self._asDict_ = {}
-		self._sourceData_ = {}
+		import data
+		isinstance(self.rowObject, data.Row)
 
-	def get(self, colname, secretArgument=None):
-		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-		#print 'TreeItem.get() is deprecated; use TreeItem.itemGetCell()'
-		if secretArgument!=666:
-			secretArgument
-		if self.isGroupingRow:
-			return {}
-		entry = [e for e in self.itemData if e._columnConfig.code == colname]
-		return entry and entry[0] or {}
+	def setData(self, column, value):
+		# self.log3(loc=locals())
+		if column < 0 or column >= len(self.itemData):
+			raise Exception('column < 0 or column >= len(self.itemData)')
 
-	def itemGetCell(self, column):
-		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-		if isinstance(column, QtCore.QModelIndex):
-			return self.itemData[column.column()]
-##			column = self.COLUMNS.getColName(index.column())
-		elif isinstance(column, int):
-##			column = self.COLUMNS.getColName(column)
-			return self.itemData[column]
-
-		# hmmm - bug 2014-10-29
-		# what exactly should we do when this is called on a groupingRow?
-		# it fails anyway, so whatever
-		for e in self.itemData:
-			# todo: Make sure lazyCells are instanced
-			if not isinstance(e, qshot.qgrid.data.PlaceHolderCell)\
-				and not e['isGroupingRow']\
-			    and e._columnConfig.code == column:
-					return e
-
-		#entry = [e for e in self.itemData \
-		#        if not e['isGroupingRow'] and e._columnConfig.code == column]
-		return {}
-
-	def getValue(self, key):
-		'''Gets the value for the current column. This is usually the same as the
-		original source data, and equivalent to calling ``self.get(key)['value']``.
-
-		Note that the value is not necessarily the same as ``value_display``
-		(whatever is shown in the gui) or ``value_sort``. Use ``getDisplayValue()``
-		and ``getSortlayValue()`` for those.
-
-		This does not work with sourcedata keys that are not defined as a column.'''
-		return self.get(key).get('value')
+		self.itemData[column] = value
+		return True # does original Qt method do this?
 
 	def getRowCellValue(self, key, eager=False):
-		# This should work like TreeItem.itemGetCell(), but we get it from the Row class. Misc.'''
-		value = self.rowObject.rowGetCellValue(key, eager=eager)
-		#assert self.getValue(key) == value,
-		return value
+		'''Gets the value for the current column. This is usually the same as the
+		original source data. It is *not* necessarily the same as ``value_display``
+		(the value that is shown in the gui) or ``value_sort``.'''
+		return self.rowObject.rowGetCellValue(key, eager=eager)
 
 	def getRowCell(self, key, eager=False, caller=''):
 		"""
@@ -136,88 +101,24 @@ class TreeItem(object):
 		* FilmStripDelegate._getData
 		* FilmStripDelegate_paintFilmStrip
 		* FilmStripDelegate.thumbBox_paintText
+		oh, and a lot more by now
 		"""
 		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
 
+	def sourceData(self):
+		assert self.itemRowSourceData is self.rowObject._rowSourceData
+		return self.itemRowSourceData
 
-##	def item_replacePlaceHolderCell(self, rowNum, colNum):
-##		tm = time.time()
-##		row = self.DATA.rows[rowNum]
-##		assert isinstance(row, qshot.qgrid.data.Row)
-##		return row._replacePlaceHolderCell(
-##		c = row.LAZY[colNum]
-##		cellClass = c['class']
-##		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-##                         c['columnConfig'],
-##                         gridConfig = c['gridConfig'],
-##                         requestRefreshCallback = c['requestRefreshCallback'],
-##                         sourceData = c['sourceData'],
-##                         controller = c['controller'])
-##		row[c['key']] = cell
-##		data = cell
-##		self.itemData[colNum] = cell
-##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
-##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
-##		return cell
-
-
-	def getDisplayValue(self, key, default=qshot.NO_VALUE):
-		'''Get the text that is displayed in the gui.'''
-		if key not in self.toDict():
-			if default != qshot.NO_VALUE:
-				return default
-			else:
-				raise KeyError('Model.getDisplayValue(%s)' % key)
-		return self.get(key).get('value_display')
-
-	def __getSortValue(self, key, default=qshot.NO_VALUE):
-		'''Get the text that is used when sorting the column.'''
-		if key not in self.toDict():
-			if default != qshot.NO_VALUE:
-				return default
-			else:
-				raise KeyError('Model.getSortValue(%s)' % key)
-		return self.get(key).get('value_sort')
-
-	def cell(self, what):
-		#raise DeprecationWarning('TreeItem.cell')
-		if isinstance(what, QtCore.QModelIndex):
-			return what.internalPointer().itemData[what.column()]
-		elif isinstance(what, int):
-			return self.itemData[what]
-		elif isinstance(what, basestring):
-			return self.toDict()[what]
-		else:
-			raise TypeError('Argument must be QModelIndex, column number or column code')
-
-	#@_assertModelIndex
 	def columnConfig(self, key=None, caller=''):
 		if self.isGroupingRow:
 			return None
-		cell = self.rowObject.rowGetCell(key, eager=False) #, caller=caller+'TreeItem.columnConfig>')
-		if not cell:
-			cell = self.rowObject.rowGetCell(key, eager=False)
-		return cell._columnConfig
-
-	def value(self, modelIndex):
-		raise Exception('deprecated?')
-		return self.itemData[modelIndex.column()].value
-
-	def toDict(self): # not touched
-		'''Returns dict of cells keyed by column name'''
-		return dict([(cell._column['name'],cell) for cell in self.itemData])
-
-##	def sourceData(self):
-##		return self.itemData[0]._rowSourceData
-
-	def sourceData_JUST_ONE(self):
-		return self.itemData[0]._rowSourceData
+		return self.DATA.columns.get(key)
 
 	# --------------------------------------------------------------------------
 	# --------------------------------------------------------------------------
 	# --------------------------------------------------------------------------
 
-	def data(self, column): # qt unchanged
+	def __data(self, column): # qt unchanged
 		# self.log3(loc=locals())
 		return self.itemData[column]
 
@@ -302,23 +203,6 @@ class TreeItem(object):
 
 		return True
 
-	def setData(self, column, value): # qt unchanged
-		# self.log3(loc=locals())
-		if column < 0 or column >= len(self.itemData):
-			return False
-
-		self.itemData[column] = value
-		if isinstance(value, dict):
-			value
-
-		# grouping trouble #4934
-		if value['isGroupingRow']:
-			self._sourceData = None
-		else:
-			self._sourceData_ = value._rowSourceData
-
-		return True
-
 
 
 class TreeModelCore(QtCore.QAbstractItemModel):
@@ -375,36 +259,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			item = self.rootItem
 		#-----------------------------------------------------------------------
 
-		data = item.data(colNum)
-		# fastgrid
-		if qsconfig.FASTGRID and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
-			data = item.getRowCell(index.column(), eager=True, caller='Model.data>')
-##			assert isinstance(row, qshot.qgrid.data.Row)
-##			row = self.DATA.rows[index.row()]
-##			assert isinstance(row, qshot.qgrid.data.Row)
-##			#data = item.item_replacePlaceHolderCell(index.row(), index.column())
-##			#cell = item.getRowCell(
+		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
 
-##				row = self.DATA.rows[index.row()]
-##				c = row.LAZY[colNum]
-##				cellClass = c['class']
-####				cell = cellClass(i, cn, rowdata, columnConfig,
-####				                    gridConfig = self.gridConfig,
-####				                    requestRefreshCallback = self.requestRefreshCallback,
-####				                    sourceData = self.sourceData,
-####				                    controller = self.controller)
-##				cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-##				                 c['columnConfig'],
-##				                 gridConfig = c['gridConfig'],
-##				                 requestRefreshCallback = c['requestRefreshCallback'],
-##				                 sourceData = c['sourceData'],
-##				                 controller = c['controller'])
-##				row[c['key']] = cell
-##				data = cell
-##				item.itemData[colNum] = cell
-		# /fastgrid
-
-		if not data:
+		if not cell:
 			if role == Qt.DisplayRole:
 				_timing('data', tm) if TIMING else None
 				return '...'
@@ -419,12 +276,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			if guiConfig.fancy_tooltip2:
 				self.areaTip.showItemTip(self.VIEW, index)
 			elif guiConfig.fancy_tooltip2:
-				if data['_columnConfig']['showTooltip']:
+				if cell['_columnConfig']['showTooltip']:
 					_timing('data', tm) if TIMING else None
 					return data['tooltip']
-			elif data['tooltip']:
+			elif cell['tooltip']:
 				_timing('data', tm) if TIMING else None
-				return data['tooltip']
+				return cell['tooltip']
 			else:
 				_timing('data', tm) if TIMING else None
 				return ''
@@ -432,11 +289,11 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
 			_timing('data', tm) if TIMING else None
-			return data['value_display']
+			return cell.value_display
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
-			value = data.get('value_edit', data.get('value'))
+			value = cell.get('value_edit', cell.get('value'))
 			return value
 
 		_timing('data', tm) if TIMING else None
@@ -461,18 +318,18 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 1'
 
-		if role == Qt.FontRole: # why? probably bullshit
-			font = QtGui.QFont()
-			font.setPointSize(26)
-			font.setBold(True)
-			return font
+##		if role == Qt.FontRole: # why? probably bullshit
+##			font = QtGui.QFont()
+##			font.setPointSize(26)
+##			font.setBold(True)
+##			return font
 
 		if role != Qt.EditRole:
 			return False
 
 		treeItem = self.getItem(index) # TreeItem
-		cell = treeItem.itemGetCell(index)
-		cellData = self.getItem(index).itemData[index.column()]
+		cell = treeItem.getRowCell(index)
+		#cellData = self.getItem(index).itemData[index.column()]
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 2'
 
@@ -486,7 +343,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 4'
 
-		if cellData['value_edit'] == newValue:
+		if cell.value_edit == newValue:
 			return False
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 5'
@@ -495,7 +352,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# Emit the data changed signal, which will be picked up by someone...?
 		self.__signal('emit DATA_EDITED')
-		self.DATA_EDITED.emit(cellData._columnConfig,  cellData._rowSourceData,
+		self.DATA_EDITED.emit(cell._columnConfig,  cell._rowSourceData,
 				              newValue, int(time.time()))
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 6'
@@ -504,7 +361,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# task deprecate
 		# TODO: Set value here; Wait for signal when thing is saved for real
-		if cellData._columnConfig.datatype not in ('task', 'task2'):
+		if cell._columnConfig.datatype not in ('task', 'task2'):
 			# todo: Need setValue method on cell that can take value as argument
 			cell.value = newValue
 			cell.setCellData()
