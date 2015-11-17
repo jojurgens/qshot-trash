@@ -52,11 +52,6 @@ class Row(DictMixin):
 			key = key.column()
 		if isinstance(key, int):
 			key = self._columns._columns_[key].code
-		tm = time.time()
-##		self.DATA.rows[rowNum]
-##		assert isinstance(row, qshot.qgrid.data.Row)
-##		return row._replacePlaceHolderCell(
-##		c = row.LAZY[colNum]
 
 		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):
@@ -78,11 +73,6 @@ class Row(DictMixin):
 		#row = self.DATA.rows[rowNum]
 		#c = row.LAZY[colNum]
 		cellClass = c['class']
-##				cell = cellClass(i, cn, rowdata, columnConfig,
-##				                    gridConfig = self.gridConfig,
-##				                    requestRefreshCallback = self.requestRefreshCallback,
-##				                    sourceData = self.sourceData,
-##				                    controller = self.controller)
 		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
                          c['columnConfig'],
                          gridConfig = c['gridConfig'],
@@ -90,21 +80,10 @@ class Row(DictMixin):
                          sourceData = c['sourceData'],
                          controller = c['controller'])
 		self[c['key']] = cell
-##		data = cell
-##		self.itemData[colNum] = cell
+
 ##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
 ##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
 		return cell
-
-##	def getCellXXX(self, key, default=-666):
-##		if key in ('',' '):
-##			raise Exception(PLACEHOLDER)
-##		#if key not in self.__dict__ and default==-666:
-##		#	raise KeyError(key)
-##		value = self.__dict__.get(key, default)
-##		if isinstance(value, PlaceHolderCell):
-##			value = self._lazyColumns[key]
-##		return value
 
 
 
@@ -206,17 +185,6 @@ class Cell(DictMixin):
 	def setCellData(self):
 		tm = time.time()
 		self.value_edit = self.value
-##		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
-##			values = []
-##			# VERY TEMP HACK!!! asset page sequence field
-##			for seq in self.value:
-##				code = seq['code']
-##				if code.endswith('.0'):
-##					seq['name'] = 'q'+str(int(code[1:4]))
-##				else:
-##					seq['name'] = 'q'+str(float(code[1:]))
-##
-##			#names = [q['code'] for q in self.value]
 
 		if isinstance(self.value,basestring):
 			self.value_display = self.value
@@ -489,10 +457,7 @@ class DisplayData(QtCore.QObject):
 				if isinstance(v, Cell):
 					# no idea about this
 					raise Exception('original source data has been modified')
-##		for r in row.values():
-##			if isinstance(r, dict):
-##				# no idea about this
-##				raise TypeError('expected cell, got dict')
+
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM
 		return row
