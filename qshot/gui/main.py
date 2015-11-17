@@ -868,10 +868,6 @@ class PageLoader(object):
 	def setPage(self, pageType, project=None, setProject=True,
 	            caller='PageLoader', addToHistory=True, **kwargs):
 		"""Now, THIS is the way to do it"""
-		if pageType == 'Take': # merge june
-			pageType = 'Shot'
-			print 'TAKE PAGE NO WORKIE'
-
 		if caller=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:

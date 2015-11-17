@@ -1564,7 +1564,7 @@ class EntityPage(object):
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
 			for r in rows:
-				takedata = r.sourcedata
+				takedata = r.sourcedata.__dict__
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				paths.append(takedir)
 

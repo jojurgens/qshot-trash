@@ -227,14 +227,14 @@ def submit_denoise(takes):
 # def compare_local_server(take):
 
 # def scan_scene(takes, widget=None):
-		
-		
+
+
 
 def open_shot_folder(parent, takes):
 	from qshot import Path
 	from qshot.qt import QtGui
 
-	paths = dragpaths.get_paths(**takes[0])
+	paths = dragpaths.get_paths(**takes[0].__dict__)
 
 	path = Path(paths['shot_dir'])
 	if not path.exists():
