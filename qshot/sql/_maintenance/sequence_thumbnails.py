@@ -3,7 +3,7 @@ import datetime
 from qshot.api.find import fancyfind
 import qshot.reader2 as read
 import qshot.gui.thumbnail.filmstrip as filmstrip
-import qshot.gui.thumbnail.thumbnail as thumbnail
+import qshot._shameful_hacks as shame
 
 def go_baby(projectname):
 	seqs = fancyfind('Sequence', project=projectname,
@@ -26,16 +26,16 @@ def go_baby(projectname):
 			if len(shot_thumbnails)<3:
 				continue
 
-		thumbdir, thumbfile, sizes = thumbnail.thumbnail_path('Sequence',seq.id,[320])
+		thumbpath = shame.thumbnail_path_2015('Sequence', seq.projectname, seq.id)
 		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
-		filmstrip_path  = Path(thumbdir, thumbfile).parent
-		filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
-		Path(filmstrip_path).parent.mkdir()
+		filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
+		#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
+		filmstrip_path.parent.mkdir()
 
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
-		
+
 		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
-		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
+		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path % 320)
 
 		seq_thumbnail['filmstrip_frames'] = len(sourcefiles)
 		seq_thumbnail['filmstrip_gapsize'] = None
@@ -48,5 +48,5 @@ def go_baby(projectname):
 
 if __name__=='__main__':
 	go_baby('odd')
-	#go_baby('hakkebakke')
+	go_baby('hakkebakke')
 	print 'Done'
