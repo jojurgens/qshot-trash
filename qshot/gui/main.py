@@ -474,7 +474,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, add_to_history=True, clear=False,
-	            processEvents=None, select_initial_entity=None, caller='MainWindow'):
+	            select_initial_entity=None, caller='MainWindow'):
 		kwargs = locals().copy(); del(kwargs['self'])
 		return self.pageLoader.setPage(**kwargs)
 

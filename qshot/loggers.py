@@ -109,7 +109,8 @@ TIMING_DELEGATES = {
         'paint-5':0,
         'paint-6':0,
         'paint-7':0,
-        'paint-8':0,
+        'paint-8 grid':0,
+        'paint-9 notesIcon':0,
     }
 }
 
