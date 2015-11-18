@@ -259,15 +259,18 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			item = self.rootItem
 		#-----------------------------------------------------------------------
 
+		if item.isGroupingRow:
+			return item.rowObject.value
+
 		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
 
 		if not cell:
 			if role == Qt.DisplayRole:
 				_timing('data', tm) if TIMING else None
-				return '...'
+				return 'fuck whaaaaaat'
 			if role == Qt.EditRole:
 				_timing('data', tm) if TIMING else None
-				return ''
+				return 'fuck whaaaaaat'
 			_timing('data', tm) if TIMING else None
 			return None
 

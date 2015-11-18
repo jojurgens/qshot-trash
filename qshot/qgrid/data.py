@@ -89,6 +89,15 @@ class Row(DictMixin):
 		return cell
 
 
+class GroupingRow(DictMixin):
+	def __init__(self, data):
+		self.__dict__ = data
+		self._rowSourceData = self.__dict__
+
+	def rowGet(self, key):
+		return self.__dict__
+
+
 
 TIMING = qshot.loggers.TIMING['qgrid.data']
 

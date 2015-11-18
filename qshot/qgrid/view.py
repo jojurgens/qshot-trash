@@ -462,7 +462,7 @@ class DragDropMixin(QtCore.QObject):
 			return True
 
 		itemAt = indexAt.internalPointer()
-		if not itemAt:
+		if not itemAt or itemAt.isGroupingRow:
 			return False
 
 		columnConfig = itemAt.columnConfig(indexAt, caller='View.isDraggable')

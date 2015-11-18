@@ -24,7 +24,7 @@ if 1:
 		if not self.DATA:
 			return
 
-		parent = self.rootItem # rootItem = header
+		parent = self.rootItem # rootItem is the header row
 		parents = [self.rootItem]
 		columnNames = self.COLUMNS.getColumnNames()
 		assert columnNames == parent.itemData
@@ -56,13 +56,15 @@ if 1:
 					# OTHER GROUPING
 					colConfig = self.COLUMNS[GROUP_COLNAME]
 
-					groupValue = row[GROUP_COLNAME].get('value_grouping')\
-					    or row[GROUP_COLNAME]['value_display']
-
 					# fastgrid
+					# Lazy cell may not have been been evaluated yet. Eager load it if needed.
+					groupCell = row.rowGetCell('title', eager=True)
+
+					groupValue = (groupCell.get('value_grouping')\
+					              or groupCell.value_display)
+
 					if groupValue == '[e413-x2]':
-						row.replacePlaceHolderCell(GROUP_COLNAME)
-						#self.replacePlaceHolderCell(row, GROUP_COLNAME)
+						raise Exception('[e413-x2]')
 					# /fastgrid
 
 					if colConfig.datatype == 'datetime':
@@ -186,21 +188,20 @@ if 1:
 		            'textColor': None,
 		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 		    }
-			rowData = {}
+			import qshot.qgrid.data
+			groupRow = qshot.qgrid.data.GroupingRow(groupCellData)
 
-			for col in columnNames:
-				rowData[col] = groupCellData
+##			for col in columnNames:
+##				rowObject[col] = groupCellData
 
-			row = self.setupModelData_addRow(
-		                        rowData = rowData,
+			item = self.setupModelData_addRow(
+		                        rowData = groupRow,
 		                        parent = parents[-1],
 		                        columnNames = columnNames,
 		                        isGroupingRow = True,
 			                    groupSortValue = groupSortValue)
 
-			self.rows[groupValue] = row
-
-			del(groupText, groupCellData, rowData, row, col)
+			self.rows[groupValue] = item
 
 		# Make subsequent rows children of the group row
 		parent = self.rows[groupValue]
