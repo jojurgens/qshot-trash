@@ -118,7 +118,7 @@ def window():
 	tm_build = time.time()
 	gui = HakkeWindow()
 	#gui.show()
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	#tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()

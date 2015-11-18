@@ -7,44 +7,16 @@ from qshot import Path
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
+import qshot.loggers
 DRAW_FILMSTRIP_DATA = False
 
 import qshot.scratch
 SOLAN = False
-TIMING = {
-    'calls_paintFilmStrip': 0,
-    'total': 0,
-    'get_thumbnail_size': 0,
-    'init_pixmap': 0,
-    'init_pixmap_count': 0,
-    #'index>item>data': 0,
-    'A': 0,
-    'B': 0,
-    'C': 0,
-    'D': 0,
-    'E': 0,
-    'drawPixmap': 0,
-    'pixmap_width': 0,
-    'scale': 0
-}
+TIMING         = qshot.loggers.TIMING_DELEGATES['filmstrip']
+_TIMING2       = qshot.loggers.TIMING_DELEGATES['filmstrip2']
+TIMING_PIXMAPS = qshot.loggers.TIMING_DELEGATES['filmstrip_pixmaps']
+___t           = qshot.loggers.TIMING_DELEGATES['filmstrip_timing']
 
-TIMING_PIXMAPS = {
-    'init_pixmap': 0,
-    'init_pixmap_count': 0,
-    'scale_1': 0,
-    'scale_2': 0,
-    'scale_count': 0
-}
-
-_TIMING2 = {
-    'index>item>data': [],
-    'index>item>data2': []
-}
-
-___t = True
-
-##TIMING = None
-##TIMING_PIXMAPS = None
 
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
 QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]

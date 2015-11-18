@@ -603,7 +603,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			def doooobi():
 				print 'SubTabs SPLITTER BOOM---------------------------------------'
 				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-				#QtGui.QApplication.processEvents()
+				#QtGui.QApplication.pro2cessEvents()
 				sizes = splitter.sizes()
 				print 'sizes',sizes, '-', splitterHeight-350
 				frame.setMinimumHeight(16777215)

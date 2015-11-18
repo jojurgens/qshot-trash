@@ -195,7 +195,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 ##		self.box.clear()
 ##		self.box.hide()
 ##		self.box.clear()
-##		QtGui.QApplication.processEvents()
+##		QtGui.QApplication.pro2cessEvents()
 ##		self.state = 'no_notes'
 		return
 	else:

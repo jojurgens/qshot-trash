@@ -353,7 +353,7 @@ def _exclude_existing(entity, files):
 	return records, existing
 
 
-	#QtGui.QApplication.processEvents()
+	#QtGui.QApplication.pro2cessEvents()
 
 ##		    'thumbnail_origin': str(f).replace('//','/'),
 ##		    'thumbnail_source': str(source_backup).replace('//','/'),
@@ -372,7 +372,7 @@ def _exclude_existing(entity, files):
 ##		save_thumbnail(None, 'AF', f.id, f.path,
 ##		               fit='square', widget=None)
 ##		self.load([entity], force=True, clear=False)
-##		QtGui.QApplication.processEvents()
+##		QtGui.QApplication.pro2cessEvents()
 
 def is_local(f):
 	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
@@ -645,7 +645,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 			table = m.TABLES[entity_type]
 			ENTITY = table.query().filter(table.id==id).one()
 
-			source_copy = shame.copy_source_image_th25(entity_type, projectname, 
+			source_copy = shame.copy_source_image_th25(entity_type, projectname,
 			                                           ENTITY.id, source)
 			thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 

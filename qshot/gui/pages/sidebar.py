@@ -666,7 +666,7 @@ class CustomSearchWidget(QtGui.QWidget):
 ##            self.lineEdit.hide()
 ##            self.checkBox.hide()
 ##            qth.setValue(self.lineEdit, '', True)
-##            QtGui.QApplication.processEvents() # 2015-02-01
+##            QtGui.QApplication.pro2cessEvents() # 2015-02-01
 ##            self._emit_filters_changed()
 
 		self.checkBox.clicked.connect(self.clearCustomSearch)

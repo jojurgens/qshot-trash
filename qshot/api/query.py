@@ -74,9 +74,10 @@ class QuerySet(object):
 			for i,c in enumerate(columns):
 				if isinstance(c, basestring):
 					columns[i] = COLUMNS[c]
+
 		if column_names:
 			for col in column_names: # breakpoint 2015-10-07
-				columns.append(COLUMNS[col])
+				columns.append(COLUMNS['Version'][col])
 				raise Exception('column_names')
 
 		if not conditions:
@@ -608,8 +609,6 @@ def validate_fancyfilters(fancyfilters):
 ##					= None, None, None, None, None, None, None
 
 
-
-
 COLUMNS = {
     'Version.id': m.Version.id,
     'Version.code': m.Version.code,
@@ -617,19 +616,21 @@ COLUMNS = {
     'Version.project_id': m.Version.project_id,
     'Version.step': m.Version.step,
     'Version.status': m.Version.status,
-    'Version.newest': m.Version.newest,
+    'Version._filetypes': m.Version._filetypes,
     'Version.shot_id': m.Version.shot_id,
     'Version.take_id': m.Version.take_id,
+    'Version._thumbnail': m.Version._thumbnail,
+    'Version.path_root': m.Version.path_root,
+    'Version.path_base': m.Version.path_base,
+
+    'Version.newest': m.Version.newest,
     'Version.oldest': m.Version.oldest,
     'Version.days': m.Version.days,
-    'Version._thumbnail': m.Version._thumbnail,
     'Version.missing_frameranges': m.Version.missing_frameranges,
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
     'Version.length': m.Version.length,
-    'Version._filetypes': m.Version._filetypes,
-    'Version.path_root': m.Version.path_root,
-    'Version.path_base': m.Version.path_base,
+
     'Version.audio': m.Version.audio,
     'Version.audio_offset': m.Version.audio_offset,
     'Version.source_in': m.Version.source_in,

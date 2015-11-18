@@ -181,17 +181,17 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
-		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],
-		    ['machine',     'Machine',      ['is','is_not'], machines],
-		    ['moved',       'Moved',        ['is','is_not'], ['yes','no']],
-		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
+		    self._addRow('main',        'Main Take',    ['yes','no']),
+		    self._addRow('machine',     'Machine',      machines),
+		    self._addRow('moved',       'Moved',        ['yes','no']),
+		    self._addRow('local_purged','Loc. Purged',  ['yes','no'])]
 		return entries
 
-	@qshot.swallow
-	def build(self):
-		super(Box_Shoot, self).build()
-		for row in self.rows():
-			_buildComboWidget(*row)
+##	@qshot.swallow
+##	def build(self):
+##		super(Box_Shoot, self).build()
+##		for row in self.rows():
+##			self._buildComboWidget(*row)
 
 
 class Box_Camera(sidebar_box2.Box_FilterRows):
@@ -209,18 +209,18 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 		                      "GROUP BY aperture ORDER BY aperture")
 		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
 		entries = [
-		    ['lighting_camera', 'DOP',     ['is','is_not'], ['Janne', 'Morten.S']],
-		    ['camera',          'Camera',  ['is','is_not'], ['%02d - Canon 7d' % i for i in range(2, 18)]],
-		    ['lens',            'Lens',    ['is','is_not'], lens],
-		    ['aperture',        'Aperture',['is','is_not'], aperture],
-		    ['shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER]]
+		    self._addRow('lighting_camera', 'DOP',     ['Janne', 'Morten.S']),
+		    self._addRow('camera',          'Camera',  ['%02d - Canon 7d' % i for i in range(2, 18)]),
+		    self._addRow('lens',            'Lens',    lens),
+		    self._addRow('aperture',        'Aperture',aperture),
+		    self._addRow('shutter',         'Shutter', take_config.SHUTTER)]
 		return entries
 
-	@qshot.swallow
-	def build(self):
-		super(Box_Camera, self).build()
-		for entry in self.rows():
-			_buildComboWidget(*entry)
+##	@qshot.swallow
+##	def build(self):
+##		super(Box_Camera, self).build()
+##		for entry in self.rows():
+##			self._buildComboWidget(*entry)
 
 
 if __name__ == '__main__':

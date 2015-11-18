@@ -244,7 +244,7 @@ class PageManager(QtGui.QWidget):
 
 
 	def setPageXXX(self, project, page_type, after_switch_args=None,
-	             add_to_history=True, clear=False, processEvents=None,
+	             add_to_history=True, clear=False,
 	             select_initial_entity=None, caller=''):
 		self.__debug('')
 		if caller != 'MainWindow':
@@ -256,6 +256,7 @@ class PageManager(QtGui.QWidget):
 		if page_type=='Take' and project['technique'] != 'Stop Motion':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
+
 		self.__debug('')
 
 		previous_page = self.currentPage()
@@ -283,9 +284,6 @@ class PageManager(QtGui.QWidget):
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
-
-		if processEvents:
-			raise DeprecationWarning('processEvents')
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
@@ -323,9 +321,6 @@ class PageManager(QtGui.QWidget):
 		if clear:
 			page.clear()
 		self.stackedLayout.currentWidget().show()
-
-		if processEvents is not False:
-			QtGui.QApplication.processEvents() # so that page becoms visible as fast as possible, or maybe not
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)

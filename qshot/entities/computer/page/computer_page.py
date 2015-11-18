@@ -16,7 +16,7 @@ if __name__=='__main__':
 
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 
 import qshot.icons2 as qicons
 #import qshot.api.db as db
@@ -125,7 +125,7 @@ def window():
 	tm_build = time.time()
 	gui = Window()
 	#gui.show()
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	#tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()

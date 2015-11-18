@@ -36,6 +36,9 @@ class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 DEV = 'qshot-dev' in __file__
 
 class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+	iconOn  = qicons.gui.checkbox_12_green
+	iconOff = qicons.gui.transparent
+	"""
 	_icons = {}
 	def __init__(self, *args, **kwargs):
 		self._icons = [qicons.gui.transparent, qicons.gui.checkbox_12_green]
@@ -47,6 +50,7 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
 		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option,
 		                                          index, cell, icon)
+	"""
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 

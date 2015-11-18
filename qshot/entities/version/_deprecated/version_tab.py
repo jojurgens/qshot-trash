@@ -39,7 +39,7 @@ class VersionTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def clear(self):
 		self.content.views().clear()
-		QtGui.QApplication.processEvents()
+		#QtGui.QApplication.processEvents()
 
 
 class VersionSubPanel(QtGui.QFrame):

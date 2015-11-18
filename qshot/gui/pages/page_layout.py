@@ -251,7 +251,7 @@ class PageLayout(qWidget):
 					                                            self.config_page['name']+'/splitter_center',
 					                                            initialSize = (None, 100),
 					                                            stretchFactor = [(0,1),(1,0)])
-						TIP(self.centerSplitter, 'DONT FUCKING KNOW')
+						TIP(self.centerSplitter, 'centerSplitter')
 
 						if WITH(self.centerSplitter):
 							import qshot

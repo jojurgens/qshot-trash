@@ -336,7 +336,7 @@ class Details(QtGui.QWidget):
 ##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
 ##				                                  self.gui.TOP_SHITBANG,
 ##				                                  self.get_preview_area_size())
-		#QtGui.QApplication.processEvents()
+		#QtGui.QApplication.pro2cessEvents()
 		#self.resizeEvent()
 
 	def __load(): pass
