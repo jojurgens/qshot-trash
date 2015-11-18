@@ -19,7 +19,7 @@ class GridInject(object):
 			if key=='path_thumbnail':
 				key = 'thumbnail'
 			row  = rows_by_id[int(ID['id'])]
-			cell = row.get(key)
+			cell = row.rowGet(key)
 			if cell:
 				cell.inject(value, self.model())
 
@@ -114,7 +114,7 @@ class GridInject(object):
 				else:
 					row_sourceData[key] = value
 				row  = rows_by_id[int(ID)]
-				cell = row.get(key)
+				cell = row.rowGet(key)
 				if cell:
 					cell.inject(value, self.model())
 
@@ -201,7 +201,7 @@ class GridInject(object):
 			for row in rows:
 				# Inject the actual cell that was changed
 				entity[colname] = record[colname]
-				cell = row.get(colname) # cell data
+				cell = row.rowGet(colname)
 				if cell:
 					cell.inject(record[colname], self.model(), highlight=highlight)
 
@@ -215,7 +215,7 @@ class GridInject(object):
 					for c in self.columns().getColumnNames():
 						if c in entity and c in record\
 						   and entity[c] != record[c]:
-							cell = row.get(c) # cell data
+							cell = row.rowGet(c)
 							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
 								continue
 							cell.inject(record[c], self.model(), False)
@@ -247,7 +247,7 @@ class GridInject(object):
 ##			value = data.get(ent['id'], [])
 ##			#ent[key]= data.get(ent['id'], [])
 ##			row     = rows_by_id[ent['id']]
-##			cell    = row.get(key)
+##			cell    = row.rowGet(key)
 
 
 	def inject_column(self, key, data, load_id=None, highlight=False):
@@ -285,7 +285,7 @@ class GridInject(object):
 				continue
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-			cell    = row.get(key)
+			cell    = row.rowGet(key)
 			ent[key]= data.get(ID)
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
@@ -299,7 +299,7 @@ class GridInject(object):
 				cell.inject_take_shitbang(data.get(ID, []))
 # should we just disable this? it cocks up assets
 ##			else:
-##				__current_value = row.get(key)
+##				__current_value = row.rowGet(key)
 ##				value = data.get(ID, [])
 ##				row[key] = value
 
@@ -309,7 +309,7 @@ class GridInject(object):
 				# set the value, in order for the sorting and grouping to work
 				row['tasks'] = value
 				for task in row['tasks']:
-					taskcell = row.get('task:'+task['step'])
+					taskcell = row.rowGet('task:'+task['step'])
 					if taskcell:
 						taskcell.setCellData(task)
 			else:
@@ -360,7 +360,7 @@ class GridInject(object):
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(e['id'], []))
 			else:
-				__current_value = row.get(key)
+				__current_value = row.rowGet(key)
 				value = data.get(e['id'], [])
 				row[key] = value
 
@@ -369,7 +369,7 @@ class GridInject(object):
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
 				for task in row['tasks']:
-					taskcell = row.get('task:'+task['step'])
+					taskcell = row.rowGet('task:'+task['step'])
 					if taskcell:
 						taskcell.setCellData(task)
 

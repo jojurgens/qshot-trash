@@ -38,6 +38,9 @@ class Row(DictMixin):
 	def __repr__(self):
 		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
 
+	def get(self, key, x=0):
+		raise AttributeError('use rowGet')
+
 	# note: The method names are stupid, I know, but it makes it easier to
 	# locate usage of them when searching
 	def rowGet(self, key, default=-666):

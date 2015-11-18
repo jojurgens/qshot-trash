@@ -230,7 +230,7 @@ if 1:
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
 			# ie self.rootItems[0].childData = [Data, Data]
-			cell = rowObject.get(key) # qgrid.data.Row
+			cell = rowObject.rowGet(key) # qgrid.data.Row
 			child.setData(num, cell) # qgrid.data.Cell
 
 		child.isGroupingRow = isGroupingRow
@@ -359,7 +359,7 @@ if 1:
 		#if fnmatch(GROUP_COLNAME, '*:*/*:*'):
 		# some stupid bug, think its when calling from grouping submenu
 		step, what = GROUP_COLNAME.split(':')[1].split('/')
-		cell = row.get('task:'+step)
+		cell = row.rowGet('task:'+step)
 
 		if not cell:
 			groupValue = 'No Task'

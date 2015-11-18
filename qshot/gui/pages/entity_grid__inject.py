@@ -68,7 +68,7 @@ def inject_column(self, key, injectData, load_id):
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(injectData.get(ID, []))
 			else:
-				__current_value = row.get(key)
+				__current_value = row.rowGet(key)
 				value = injectData.get(ID, [])
 				row[key] = value
 
@@ -80,7 +80,7 @@ def inject_column(self, key, injectData, load_id):
 				# set the value, in order for the sorting and grouping to work
 				for task in row['tasks']:
 					row['--inject_column>task'] = []
-					taskcell = row.get('task:'+task['step'], None)
+					taskcell = row.rowGet('task:'+task['step'], None)
 					if taskcell:
 						import qshot.lib.helpers as h
 						address = h.address(taskcell)
