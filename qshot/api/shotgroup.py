@@ -5,6 +5,7 @@ import qshot.sql.model as m
 import _base as api
 from qshot.sql.helpers import print_query
 import qconfig.naming as qnaming
+from qconfig.naming import shotnum
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
@@ -95,7 +96,6 @@ def update_name(group, commit=True):
 ##			s.shotgroup_name =
 
 
-from qconfig.naming import shotnum
 ##def add_entity(group, shot, commit=True):
 ##	group = api.resolve('Shotgroup', group)
 ##	shot = api.resolve('Shot', shot)

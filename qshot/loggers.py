@@ -12,6 +12,8 @@ import time, sys, os
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = p.optionVar.get('qscripts_logging', False)
+elif 'nuke' in sys.executable.lower():
+	LOGGING = True
 else:
 	LOGGING = False #'qshot-dev' in __file__
 
@@ -320,9 +322,14 @@ def loc(locals_):
 
 
 def get_logname(path):
-	path = path.replace('\\','/').split('/qshot/')[-1]
-	path = path.split('.py')[0]
-	return 'qshot.'+path.replace('/','.')
+	path2 = path.replace('\\','/').split('/qshot/')[-1]
+	path2 = path2.split('/qscripts/')[-1]
+	path2 = path2.split('/site-packages/')[-1]
+	path2 = path2.split('.py')[0]
+	if 'qshot' in path:
+		return 'qshot.'+path2.replace('/','.')
+	if 'qscripts' in path:
+		return 'qscripts.'+path2.replace('/','.')
 
 
 def _make_sidebar_loggers(name): # qshot only

@@ -10,7 +10,7 @@ import qshot.qt.qthelpers as qth
 _LOGNAME = get_logname(__file__)
 
 class ProjectMenu(QtGui.QMenu):
-	changed = QtCore.pyqtSignal(dict)
+	changed = QtCore.pyqtSignal(object)
 	project_menu_changed = QtCore.pyqtSignal(dict)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
