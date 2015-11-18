@@ -13,7 +13,7 @@ if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = p.optionVar.get('qscripts_logging', False)
 else:
-	LOGGING = False #'qshot-dev' in __file__
+	LOGGING = True #'qshot-dev' in __file__
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we

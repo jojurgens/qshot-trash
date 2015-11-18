@@ -37,8 +37,8 @@ class ShortNameDelegate(delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
-	def paintText(self, painter, option, index,
-	              fontColor, data, text, margin_left=0, margin_right=0,
+	def paintText(self, painter, option, index, cell,
+	              fontColor, text, margin_left=0, margin_right=0,
 	              horizontal_align=None, vertical_align=Qt.AlignTop):
 		rect = option.rect
 		height = rect.height()

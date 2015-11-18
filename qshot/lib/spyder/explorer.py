@@ -71,7 +71,7 @@ str_lower = to_text_string.lower
 if FONTAWESOME:
 	try:
 		print 'main imports', round(time.time()-_tm, 3)
-		_tm = time.time()		
+		_tm = time.time()
 		import qshot.lib.spyder.icon_manager as ima
 		print 'Import icon_manager', round(time.time()-_tm, 3)
 	except:
@@ -166,7 +166,7 @@ class DirView(QTreeView):
 	def mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
 		super(DirView, self).mousePressEvent(event)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ?
 
 		# store index of clicked row. This will be used by mouseMoveEvent to initilize dragging
 		self.is_dragging = False

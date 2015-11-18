@@ -31,7 +31,7 @@ class ThumbnailWidget(QtGui.QWidget):
 		"""
 		QtGui.QWidget.__init__(self, parent)
 		set_windows_app_id('ThumbnailWidget')
-		
+
 
 		self._ui = Ui_ThumbnailWidget()
 		self._ui.setupUi(self)
@@ -277,7 +277,7 @@ class ThumbnailWidget(QtGui.QWidget):
 			win.setGeometry(1000000, 1000000, win_geom.width(), win_geom.height())
 
 			# make sure this event is processed:
-			QtCore.QCoreApplication.processEvents()
+			QtCore.QCoreApplication.processEvents() # ok
 			QtCore.QCoreApplication.sendPostedEvents(None, 0)
 			QtCore.QCoreApplication.flush()
 
@@ -312,7 +312,7 @@ class ThumbnailWidget(QtGui.QWidget):
 			screenshot_thread.start()
 			while not screenshot_thread.isFinished():
 				screenshot_thread.wait(100)
-				QtGui.QApplication.processEvents()
+				QtGui.QApplication.processEvents() # ok
 
 			er = screenshot_thread.get_error()
 			if er:
@@ -326,7 +326,7 @@ class ThumbnailWidget(QtGui.QWidget):
 			# restore the window:
 			if win:
 				win.setGeometry(win_geom)
-				QtCore.QCoreApplication.processEvents()
+				QtCore.QCoreApplication.processEvents() # ok
 
 ##            # remove the temporary file:
 ##            if path and os.path.exists(path):

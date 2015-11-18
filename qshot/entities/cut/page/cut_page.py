@@ -439,7 +439,7 @@ def cutlistWindow(SPLASH=None):
 	tm_build = time.time()
 	gui = CutListWindow()
 	#gui.show()
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()

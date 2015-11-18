@@ -230,7 +230,7 @@ class ThumbnailController(object):
 ##		if hasattr(panel.gui.thumbSucker23, 'initialShowHack'):
 ##			panel.gui.thumbSucker23.fitHeight()
 ##		else:
-##			QtGui.QApplication.processEvents()
+##			QtGui.QApplication.pro2cessEvents()
 ####			panel.gui.thumbSucker23.fitHeight()
 
 		panel.gui.thumbSucker23.initialShowHack = True

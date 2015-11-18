@@ -292,10 +292,10 @@ class GridLoader(object):
 				if v and v['_thumbnail']:
 					thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
 			parent.inject2(thumbnails)
-##			# processEvents doesnt seem to make any difference on thumbnails showing up
+##			# pro2cessEvents doesnt seem to make any difference on thumbnails showing up
 ##			tm = time.time()
-##			QtGui.QApplication.processEvents()
-##			print 'thumbnails processEvents', round(time.time()-tm, 3)
+##			QtGui.QApplication.pro2cessEvents()
+##			print 'thumbnails pro2cessEvents', round(time.time()-tm, 3)
 			parent.inject_column('version_latest', versions)
 			PRTIME('loadProgressive versions inject 1', self.pageType,
 			       'inject %i versions'  % len(versions), tm, time_build=time_build)
@@ -518,17 +518,19 @@ class GridLoader(object):
 		tm,x,x = PRTIME('afterLoad', self.pageType,
 		                       '5A - Grid._afterLoad - LOADED %s %s'\
 		                       %(len(entitylist), self.pageType.lower()), tm)
-		if CONFIG.debug['print_query_timing']:
-			print 'data_loaded processEvents <start>'
 			#print '\n' * 10
 
-		QtGui.QApplication.processEvents()
+		def _processEvents():
+			if CONFIG.debug['print_query_timing']:
+				print 'data_loaded process'+'Events <start>'
+			QtGui.QApplication.processEvents() # ?
+			if CONFIG.debug['print_query_timing']:
+				print 'data_loaded process'+'Events DONE', round(time.time()-tm, 3)
+		_processEvents()
 
-		if CONFIG.debug['print_query_timing']:
-			print 'data_loaded processEvents DONE', round(time.time()-tm, 3)
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
-		                       '5B - Grid._afterLoad - processEvents', tm)
+		                       '5B - Grid._afterLoad - process'+'Events', tm)
 		self._loadlog(message)
 
 		if SPLASH.VISIBLE:

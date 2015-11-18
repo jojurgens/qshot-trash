@@ -1044,7 +1044,7 @@ class Form(QtCore.QObject, details._FormBase):
 ##			self.gui.b_sync_server.hide()
 ##		else:
 ##			self.gui.b_sync_server.show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):

@@ -557,10 +557,6 @@ def load_takes(self, projectname, filters, step, load_id):
 	self.parent.inject2(thumbnails, load_id=load_id)
 	__tm_inject = time.time()-__tm_inject
 
-##	__tm_processEvents = time.time()
-##	QtGui.QApplication.processEvents()
-##	__tm_processEvents = time.time()-__tm_processEvents
-
 
 ##	SHIT = {
 ##	    'query take':      round(result_takes._timing['execute'],3),

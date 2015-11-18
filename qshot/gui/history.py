@@ -353,7 +353,7 @@ def show_history(what, standalone=False, projectname=''):
 
 	window.resize(1200, 900)
 	window.show()
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	gui.load()
 
 	if standalone:

@@ -468,6 +468,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def add_debug_menu(self):
 		submenu = DebugMenu(self)
+		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
 	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
@@ -548,9 +549,8 @@ class DebugMenu(QtGui.QMenu):
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons.icons.kukmerke)
 
-		shitACtion = qth.makeAction(self, 'Shitbang',
+		self.shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
-		shitACtion.setShortcut('F2')
 
 
 
@@ -700,7 +700,7 @@ def restart_command(window, exit=True, pyw=True):
 	import qshot.startup
 	window.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	try:
 		qsettings = window.config_global.save()
 		if not exit and not qshot.DEV:
@@ -1303,7 +1303,7 @@ def runPageTest(window):
 		page = window.setPage(typ)
 		view = page.GRID.view2()
 		view.selectRows(0)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		QTest.mouseClick(view, Qt.RightButton)
 		#except:
 		#	pass
@@ -1311,7 +1311,7 @@ def runPageTest(window):
 			view = page.GRID.view2()
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
 				page.sub_tabs.setCurrentWidget(tab)
-				QtGui.QApplication.processEvents()
+				QtGui.QApplication.processEvents() # ok
 				time.sleep(0.3)
 
 	def testProject():
@@ -1319,7 +1319,7 @@ def runPageTest(window):
 		#if hasattr(box, 'sidebar'):
 		box = page.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		setPage('Project')
 
 	testProject()
@@ -1335,7 +1335,7 @@ def runPageTest(window):
 		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		page._pageWindows['createEntity'][-1].close()
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
@@ -1379,7 +1379,7 @@ def runClickTest(window, clicks=100, doubleClick=False):
 			y = 0
 		else:
 			y += 1
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		print i, view.selectedIndexes()
 
 
