@@ -254,7 +254,8 @@ if 1:
 					value = data[numcol].get_sort_value('assignees', '')
 			else:
 				value = data[numcol].get('value_sort', data[numcol]['value'])
-				#print value, data[numcol]['value'], data[numcol]['value_display']
+				if isinstance(value, list):
+					value = data[numcol].get('value_display')
 
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					value = ''
