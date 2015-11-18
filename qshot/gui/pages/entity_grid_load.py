@@ -311,14 +311,8 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					import qshot.api
-					if qshot.api.RETURN_TYPE==1:
-						# With old style api, version is a dict
-						for k, v in version.items():
-							shots_by_id[shot_id]['Version>'+k] = v
-					else:
-						for c in version._columns:
-							shots_by_id[shot_id]['Version>'+c] = version[c]
+					for c in version._KoLuMnS:
+						shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
 					if version['_thumbnail']:
