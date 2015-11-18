@@ -118,10 +118,7 @@ class Details(QtGui.QWidget):
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 		if self.projectname == 'odd':
-			if CONFIG.SHITBANG_SPLITTER:
-				import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
-			else:
-				import qshot.ui.sm.shot_form_odd_ui as shot_form_ui
+			import qshot.ui.sm.shot_form_odd2_ui as shot_form_ui
 		else:
 			import qshot.ui.sm.shot_form_ui as shot_form_ui
 
