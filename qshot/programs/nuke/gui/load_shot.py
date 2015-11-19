@@ -198,6 +198,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.projectComboBox)
 		self.projectComboBox.addItem('kongsberg_ics')
 		self.projectComboBox.addItem('knutsen')
+		self.projectComboBox.addItem('odd')
 
 
 		pos += 1

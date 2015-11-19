@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -183,14 +184,19 @@ class Ui_MainWindow(object):
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Trebuchet MS"))
 		font.setPointSize(16)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.l_qlaunch.setFont(font)
 		self.l_qlaunch.setStyleSheet(_fromUtf8("color: rgb(225, 225, 225)"))
 		self.l_qlaunch.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.l_qlaunch.setObjectName(_fromUtf8("l_qlaunch"))
 
 		self.horizontalLayout_7.addWidget(self.l_qlaunch)
+		self.label = QtGui.QLabel(self.widget)
+		self.label.setStyleSheet(_fromUtf8("color: rgb(255, 255, 255);"))
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.horizontalLayout_7.addWidget(self.label)
 		spacerItem = QtGui.QSpacerItem(143, 30, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_7.addItem(spacerItem)
 		self.verticalLayout_22 = QtGui.QVBoxLayout()
@@ -797,20 +803,21 @@ class Ui_MainWindow(object):
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
-		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "QLaunch", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_qlaunch.setText(QtGui.QApplication.translate("MainWindow", "QLaunch", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_qshot.setText(QtGui.QApplication.translate("MainWindow", "Qshot", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_13.setText(QtGui.QApplication.translate("MainWindow", "MovieDrop", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_5.setText(QtGui.QApplication.translate("MainWindow", "Conform", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_12.setText(QtGui.QApplication.translate("MainWindow", "Qtake", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_16.setText(QtGui.QApplication.translate("MainWindow", "Status", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_17.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_maya.setText(QtGui.QApplication.translate("MainWindow", "Maya", None, QtGui.QApplication.UnicodeUTF8))
-		self.ll_nuk_3.setText(QtGui.QApplication.translate("MainWindow", "Rv", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_nuke.setText(QtGui.QApplication.translate("MainWindow", "Nuke", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_qube.setText(QtGui.QApplication.translate("MainWindow", "Qube", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_nukex.setText(QtGui.QApplication.translate("MainWindow", "QubeLocker", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_qwiki.setText(QtGui.QApplication.translate("MainWindow", "Qwiki", None, QtGui.QApplication.UnicodeUTF8))
+		MainWindow.setWindowTitle(_translate("MainWindow", "QLaunch", None))
+		self.l_qlaunch.setText(_translate("MainWindow", "QLaunch", None))
+		self.label.setText(_translate("MainWindow", "beta", None))
+		self.l_qshot.setText(_translate("MainWindow", "Qshot", None))
+		self.label_13.setText(_translate("MainWindow", "MovieDrop", None))
+		self.label_5.setText(_translate("MainWindow", "Conform", None))
+		self.label_12.setText(_translate("MainWindow", "Qtake", None))
+		self.label_16.setText(_translate("MainWindow", "Status", None))
+		self.label_17.setText(_translate("MainWindow", "Tools", None))
+		self.l_maya.setText(_translate("MainWindow", "Maya", None))
+		self.ll_nuk_3.setText(_translate("MainWindow", "Rv", None))
+		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
+		self.l_qube.setText(_translate("MainWindow", "Qube", None))
+		self.l_nukex.setText(_translate("MainWindow", "QubeLocker", None))
+		self.l_qwiki.setText(_translate("MainWindow", "Qwiki", None))
 
 from qshot.qt.widgets.filmstrip import FilmStripButton
 

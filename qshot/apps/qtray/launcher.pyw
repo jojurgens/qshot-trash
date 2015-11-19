@@ -63,7 +63,10 @@ QSHOT = qshot.ROOT
 OMNIBAR = False
 
 PROGRAMS  = {
-		    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist', 'Nuke 9 (no scripts/plugins)', '-', 'Nuke Studio'],
+		    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
+                              'Nuke 9 (no scripts/plugins)',
+                              '-', 'Nuke Studio',
+                              '-', 'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta'],
 		    'nuke_default': 'Nuke 9',
             'nuke': {
 ##		        'Nuke 7':  [qicons.logos.nuke7,
@@ -75,35 +78,57 @@ PROGRAMS  = {
 ##		        'NukeX 8': [
 ##                    qicons.logos.nuke8,
 ##                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
-		        'Nuke 9':  [
-                    qicons.logos.nuke9,
-                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
-		        'NukeX 9': [
-                    qicons.logos.nukeX9,
-                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukex'],
-		        'NukeX 9 Assist': [
-                    qicons.logos.nuke9,
-                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukeassist'],
-		        'Nuke 9 (no scripts/plugins)': [
-                    qicons.logos.nuke9grey,
-                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --safe -V'],
-		        'Nuke Studio': [
-                    qicons.logos.nukeStudio,
-                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --studio'],
+
+
+		        'Nuke 9':  {
+                    'icon': qicons.logos.nuke9,
+                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'},
+
+		        'NukeX 9': {
+                        'icon': qicons.logos.nukeX9,
+                        'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukex'},
+
+		        'NukeX 9 Assist': {
+                    'icon': qicons.logos.nuke9,
+                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukeassist'},
+
+		        'Nuke 9 (no scripts/plugins)': {
+                    'buttonLabel': 'N Default',
+                    'icon': qicons.logos.nuke9grey,
+                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --safe -V'},
+
+		        'Nuke Studio': {
+                    'buttonLabel': 'N Studio',
+                    'icon': qicons.logos.nukeStudio,
+                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --studio'},
+
+                'Nuke 9/Qshot 3 beta': {
+                    'buttonLabel': 'N9-beta',
+                    'icon': qicons.logos.nuke9,
+                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat'},
+
+		        'NukeX 9/Qshot 3 beta': {
+                    'buttonLabel': 'N9X-beta',
+                    'icon': qicons.logos.nukeX9,
+                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat --nukex'},
 		        },
+
+
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
 		        'Qshot 3 Alpha':[qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
-		        'Qshot Dev':   [qicons.launcher.qshot,
-		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
+		        'Qshot Dev':    [qicons.launcher.qshot,
+                                 r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
 		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
-		        'Qshot 2.5.1':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\deploy\qshot_2_5_1\qshot\MAIN.pyw"]
+		        'Qshot 2.5.1':  [qicons.launcher.qshot,
+                                "S:\pipeline\qscripts\deploy\qshot_2_5_1\qshot\MAIN.pyw"]
 		        },
+
 		    'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
+
 		    'qube': {
 		        'WranglerView': [qicons.logos.qube,
 		                          'sldslklskd'],
@@ -249,10 +274,20 @@ class QLaunch(_base):
 			if version == '-':
 				self.menu_nuke.addSeparator()
 				continue
-			icon, path = self.config['nuke'][version]
-			action = qth.makeAction(self.menu_nuke, version, icon=icon)
+			cnf = self.config['nuke'][version]
+			if isinstance(cnf, list):
+				icon, path = cnf
+				label = version
+				action = qth.makeAction(self.menu_nuke, version, icon=icon)
+				action.triggered[bool].connect(lambda x, v=version: \
+					                           self.set_app_version('nuke', v))
+			else:
+				action = qth.makeAction(self.menu_nuke,
+				                        cnf.get('menuLabel', version),
+				                        icon=cnf['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
 		                                   self.set_app_version('nuke', v))
+
 		self.set_app_version('nuke', self.versions['nuke'])
 		self.gui.l_nuke.setMenu(self.menu_nuke)
 
@@ -274,13 +309,11 @@ class QLaunch(_base):
 			self.versions['nuke'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('nuke', version)
-			self.gui.b_nuke.setIcon(self.config['nuke'][version][0].getQIcon())
-			label = version
-			if label  == 'Nuke 9 (no scripts/plugins)':
-				label = 'N Default'
-			if label  == 'Nuke Studio':
-				label = 'N Studio'
-			self.gui.l_nuke.setText(label)
+			# set icon and label on button
+			cnf = self.config['nuke'][version]
+			self.gui.b_nuke.setIcon(cnf['icon'].getQIcon())
+			self.gui.l_nuke.setText(cnf.get('buttonLabel', version))
+
 		if what == 'maya':
 			self.versions['maya'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
@@ -310,7 +343,7 @@ class QLaunch(_base):
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
-		self.startfile(puke[1], write_bat=True)
+		self.startfile(puke['execute'], write_bat=True)
 		if POPUPWIDGET:
 			self.hide()
 
