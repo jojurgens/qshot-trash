@@ -1,7 +1,7 @@
 import sys, time
 import datetime as dt
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.db as db
@@ -72,46 +72,46 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 ##			for label, files, what, icon, nuke in [
 ##			    ('Launch Nuke Comp','open_nukecomp' comp_files,
-##			     qicons2.logos.nuke8, qicons2.apps.nuke_green),
+##			     qicons.logos.nuke8, qicons.apps.nuke_green),
 ##			    ('Launch Nuke Cleanup','open_nukecomp' comp_files)]:
 			if comp_files:
 				nukeMenu = QtGui.QMenu(self)
 				nukeMenu.setTitle('Launch Nuke Comp')
-				nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
+				nukeMenu.setIcon(qicons.logos.nuke8.QIcon)
 				menu.addMenu(nukeMenu)
-				nukeActions(nukeMenu, 'open_nukecomp', qicons2.logos.nuke8, comp_files,
+				nukeActions(nukeMenu, 'open_nukecomp', qicons.logos.nuke8, comp_files,
 				            ((8,False, False), (8,True,False), None,
 				             (9,False, False), (9,True,False)))
 			else:
 				qth.makeAction(menu, "Create Nuke Comp",
 				               lambda *x: solan_create_compshit('comp', data, paths),
-				               icon = qicons2.apps.nuke_new)
+				               icon = qicons.apps.nuke_new)
 
 			if cleanup_files:
 				nukeMenu = QtGui.QMenu(self)
 				nukeMenu.setTitle('Launch Nuke Cleanup')
-				nukeMenu.setIcon(qicons2.apps.nuke_green.QIcon)
+				nukeMenu.setIcon(qicons.apps.nuke_green.QIcon)
 				menu.addMenu(nukeMenu)
-				nukeActions(nukeMenu, 'open_nukecomp', qicons2.apps.nuke_green, cleanup_files,
+				nukeActions(nukeMenu, 'open_nukecomp', qicons.apps.nuke_green, cleanup_files,
 				            ((8,False, False), (8,True,False), None,
 				             (9,False, False), (9,True,False), (9,False,True)))
 			else:
 				qth.makeAction(menu, "Create Nuke Cleanup",
 				               lambda *x: solan_create_compshit('cleanup', data, paths),
-				               icon = qicons2.apps.nuke_green_new)
+				               icon = qicons.apps.nuke_green_new)
 
 			menu.addSeparator()
 			qth.makeAction(menu, "Open Comp Folder",
 			               lambda *x: solan_nukeshit('open_compdir', paths),
-			               icon = qicons2.folders.folder_nuke,
+			               icon = qicons.folders.folder_nuke,
 			               enabled = comp_dir_exists)
 			qth.makeAction(menu, "Open Comp Output",
 			               lambda *x: solan_nukeshit('open_comp_outdir', paths),
-			               icon = qicons2.folders.folder_imseq,
+			               icon = qicons.folders.folder_imseq,
 			               enabled = paths['output_comp_root'].exists())
 			qth.makeAction(menu, "Open Plate Folder",
 			               lambda *x: solan_nukeshit('open_platedir', paths),
-			               icon = qicons2.folders.folder_imseq,
+			               icon = qicons.folders.folder_imseq,
 			               enabled = paths['plate_dir'].parent.parent.exists())
 
 			if parent_menu_entity_type=='Task':
@@ -120,7 +120,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 					scene_dir_exists = paths['scene_dir'].exists()
 				qth.makeAction(menu, "Open Take Folder",
 				               lambda *x: solan_nukeshit('open_takedir', paths),
-				               icon = qicons2.apps.dragon_framefolder_16,
+				               icon = qicons.apps.dragon_framefolder_16,
 				               enabled = scene_dir_exists)
 			menu.addSeparator()
 		return data
@@ -194,7 +194,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
 				                self.jump_to_shotlist,
-				                icon = qicons2.arrow.thin_right_12)
+				                icon = qicons.arrow.thin_right_12)
 
 		if data['link_type']=='Shot' and data['projectname']=='solan2':
 			sm_comp_actions('Task', self, data)
@@ -272,12 +272,12 @@ class _TaskSummaryMenu_base(object):
 ##			import qshot.entities.shot.page.shot_actions as shot_actions
 ##			qth.makeAction(self, 'Approve Shoot',
 ##			               lambda *x: shot_actions.approve_shoot(self),
-##			               qicons2.shotgun.apr,
+##			               qicons.shotgun.apr,
 ##			               enabled=len(self.selected)==1)
 ##
 ##			qth.makeAction(self, 'Finish Shoot',
 ##			               lambda *x: shot_actions.finish__shoot(self),
-##			               qicons2.qshot.sg_task,
+##			               qicons.qshot.sg_task,
 ##			               enabled=len(self.selected)==1)
 ##			return
 
@@ -313,7 +313,7 @@ class _TaskSummaryMenu_base(object):
 ##			qth.makeAction(self,
 ##	                       'Set breakdown date to today',
 ##	                       set_breakdown_date,
-##	                       qicons2.view.calendar)
+##	                       qicons.view.calendar)
 
 
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
@@ -330,7 +330,7 @@ class _TaskSummaryMenu_base(object):
 ##			self.emit_signal(None, None, x)
 ##		submenu = QtGui.QMenu(self)
 ##		submenu.setTitle("Dates")
-##		submenu.setIcon(qicons2.view.calendar.getQIcon())
+##		submenu.setIcon(qicons.view.calendar.getQIcon())
 ##		self.addMenu(submenu)
 ##
 ##		if self.data['entity_type']=='Task':
@@ -452,7 +452,7 @@ class _TaskSummaryMenu_base(object):
 			action = qth.makeAction(self.parent_menu,
 			                        usr['shortname'],
 			                        lambda x, id=usr['id']: self.emit_signal('artist', id),
-			                        qicons2.shotgun.HumanUser)
+			                        qicons.shotgun.HumanUser)
 
 		self.parent_menu.addSeparator()
 		active_users_subMenu = QtGui.QMenu(self.parent_menu)
@@ -469,7 +469,7 @@ class _TaskSummaryMenu_base(object):
 				qth.makeAction(active_users_subMenu,
 				               usr['shortname'],
 				               lambda x, id=usr['id']: self.emit_signal('artist', id),
-				               qicons2.shotgun.HumanUser)
+				               qicons.shotgun.HumanUser)
 
 		for usr in users.inactive:
 			if usr['id'] not in task_user_ids:

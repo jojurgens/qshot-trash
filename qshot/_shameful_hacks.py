@@ -12,43 +12,47 @@ from qshot import Path
 import qshot.lib.helpers as h
 STORAGE_SERVER = 'S:/pipeline/qshot_storage2'
 
-def thumbnail_path_2015(entity_type, projectname, id, 
+def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):
 	assert entity_type in m.TABLES.keys()
 	assert projectname not in m.TABLES.keys()
 	assert isinstance(id, (int,long))
 	thumbdir = Path(STORAGE_SERVER + 'thumbnails/{entity_type}/{id}/'.format(**locals()))
-		
+
 	if entity_type in ('Note', 'Assetfile'):
 		if not source:
 			raise Exception('Need source argument when entity_type is Note or Asetfile')
-		thumbname = Path(source).stem 
+		thumbname = Path(source).stem
 		thumbname = h.str_safe(thumbname) + '_%i.{0}'
 	elif filename:
 		thumbname = h.str_safe(filename) + '_%i.{0}'
 	else:
 		thumbname = 'thumbnail_%i.{0}'
-		
+
 	data = {
 	    'root': Path(STORAGE_SERVER + '/thumbnails'),
 	    'base': ('{projectname}/{entity_type}/{id}/{thumbname}'\
-	             .format(projectname=projectname, entity_type=entity_type, 
+	             .format(projectname=projectname, entity_type=entity_type,
 	                     thumbname=thumbname, id=id)),
 	    #'ext':  ext,
 	    #'sizes': sizes,
-	    'cache': thumbnail_source_backup(entity_type, projectname, id, source, annotated)
+	    #'cache': thumbnail_source_backup(entity_type, projectname, id, source, annotated)
 	}
+	if source:
+		data['cache'] = thumbnail_source_backup(entity_type, projectname, id, source, annotated)
+	else:
+		data['cache'] = None
 	data['path'] = data['root'] + '/' + data['base']
 	return data
 
 
 def thumbnail_route_saves_hackbang(what, *args, **kwargs):
-	
-	if what == 'note_dropped_attachment':		
+
+	if what == 'note_dropped_attachment':
 		import qshot.thumbnail.entity_types as th25_entity_types
 		return th25_entity_types.save_note_thumbnail_th25(*args, **kwargs)
 
-	elif what == 'note_annotated_attachment':		
+	elif what == 'note_annotated_attachment':
 		import qshot.thumbnail.entity_types as th25_entity_types
 		return th25_entity_types.save_note_thumbnail_th25(*args, **kwargs)
 
@@ -80,13 +84,13 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 			source = Path(source)
 			base, ext = source.splitext()
 			source_backup = base + '_annotated' + ext
-		else:			
+		else:
 			source_backup = Path('S:/pipeline/qshot_storage2/attachments',
-				                 projectname, entity_type, entity_id, 
+				                 projectname, entity_type, entity_id,
 			                     h.str_safe(Path(source).name))
 	elif entity_type != 'Version':
 		source_backup = Path('S:/pipeline/qshot_storage2/thumbnail_source',
-		                     projectname, entity_type, entity_id, 
+		                     projectname, entity_type, entity_id,
 		                     h.str_safe(Path(source).name))
 	else:
 		source_backup
@@ -117,7 +121,7 @@ def copy_source_image_th25(entity_type, projectname, entity_id, source):
 ##def _do_copy_source_image(entity_type, projectname, entity_id, source):
 ##	#LOG('%s, %s, %s' % (entity_type, id, source))
 ##	source = Path(source)
-##	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, 
+##	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname,
 ##	                                       entity_id, source)
 ##
 ##	if entity_type == 'Assetfile':
