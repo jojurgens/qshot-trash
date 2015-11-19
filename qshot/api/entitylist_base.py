@@ -7,6 +7,7 @@ import cache as api_cache
 from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
+from qshot.sql.schema import SCHEMA
 import qshot.config_tasks as config_tasks
 
 DEFAULT_EXPIRE = False
@@ -17,9 +18,9 @@ class _basebase(object):
 	@property
 	def _table(self):
 		return m.TABLES[self.entity_type]
-	@property
-	def _schema(self):
-		return m.TABLES[self.entity_type].get_column_info()
+##	@property
+##	def _schema(self):
+##		return m.TABLES[self.entity_type].get_column_info()
 
 	_projectcache = None
 	@property
@@ -117,16 +118,70 @@ class _basebase(object):
 		return TAKES
 
 class Entity(_basebase):
-	entity_type = None
+	# Permitted columns that are not part of the schema
+	# These are included when itering and such
+	_custom_columns = [
+	    'thumbnail',
+	    'versions',
+	    'tasks',
+	    'assets',
+
+	    'audio_offset_frames',
+	    'seconds',
+	    'version_latest',
+
+	    # version
+	    'age',
+	    'path_proxy',
+	    'path_fullres',
+	]
+
+	# Permitted columns that are not returned when itering
+	_extra_shitbang = [
+	    '_schema',
+	    'NAME',
+	    '_KoLuMnS',
+
+	    '  _loadProgressively 1',
+
+	    'oldest_str',
+	    'newest_str',
+	    '_html_summary_dates',
+	    '_html_summary_frames',
+	    '_html_summary_data',
+	    '_html_summary_frames',
+	]
+
 
 	def __init__(self, data):
-		self.__dict__ = data
-		self._KoLuMnS = data.keys()
+		for k, v in data.items():
+			self.__dict__[k] = v
+		self.__dict__['_KoLuMnS'] = data.keys()
 		if hasattr(self, 'projectname'):
-			self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
+			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		else:
-			self.NAME = '%s %s/%s' % (self.entity_type, self.code, self.id)
-		self.entity_type = self.entity_type
+			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
+		self.__dict__['_schema'] = SCHEMA[self.entity_type]
+		#self.entity_type = self.entity_type
+
+	def __setattr__(self, key, value):
+		if key == '__dict__':
+			self.__dict__ = value
+		if key not in self._schema \
+		   and key not in self._custom_columns \
+		   and key not in self._extra_shitbang:
+			raise KeyError(key)
+		self.__dict__[key] = value
+
+		if key in self._schema or key in self._custom_columns:
+			self._KoLuMnS.append(key)
+	__setitem__ = __setattr__
+
+	def __getitem__(self, key):
+		if key in self.__dict__:
+			return self.__dict__[key]
+		else:
+			raise AttributeError(key)
 
 	def __repr__(self):
 		classname = self.__class__.__name__
@@ -139,27 +194,14 @@ class Entity(_basebase):
 			return '<%s %s (%s)>' \
 				   % (classname, self.code, self.id)
 
-	def __getitem__(self, key):
-		if key in self.__dict__:
-			return self.__dict__[key]
-		else:
-			raise AttributeError(key)
-
-	def __setitem__(self, key, value):
-		self.__dict__[key] = value
-
 	def __contains__(self, key):
 		return key in self.__dict__
 
 	def __iter__(self):
 		columns = self._KoLuMnS
 		#schema = self._schema
-		keys = sorted(self.__dict__.keys())
-		for k in keys:
-			if k in ('NAME','_KoLuMnS'):
-				continue
-			elif k not in columns:
-				raise KeyError(k)
+		#keys = sorted(self.__dict__.keys())
+		for k in self._KoLuMnS:
 			yield (k, self.__dict__[k])
 
 	def items(self):
@@ -176,13 +218,6 @@ class Entity(_basebase):
 		"""Similar to ``dict.update``"""
 		self.__dict__.update(data)
 
-##	def get(self, key, default=_qshot.NULL):
-##		if key not in self.__dict__:
-##			if default != _qshot.NULL:
-##				return default
-##			raise KeyError(key)
-##		else:
-##			return self.__dict__[key]
 	def get(self, key, default=None):
 		return self.__dict__.get(key, default)
 
