@@ -1,53 +1,37 @@
-#! C:/qvisten_pipeline/programfiles/Nuke8/nuke-8.0.v6.dll -nx
-version 8.0 v6
+#! C:/qvisten_pipeline/programfiles/Nuke9/nuke-9.0.8.dll -nx
+version 9.0 v8
 define_window_layout_xml {<?xml version="1.0" encoding="UTF-8"?>
 <layout version="1.0">
-    <window x="0" y="0" w="1580" h="1165" screen="0">
+    <window x="-8" y="-8" w="1936" h="1186" maximized="1" screen="2">
         <splitter orientation="1">
-            <split size="1113"/>
-            <splitter orientation="1">
-                <split size="42"/>
-                <dock id="" hideTitles="1" activePageId="Toolbar.1">
-                    <page id="Toolbar.1"/>
-                </dock>
-                <split size="1067"/>
-                <splitter orientation="2">
-                    <split size="368"/>
-                    <splitter orientation="1">
-                        <split size="532"/>
-                        <dock id="" activePageId="Viewer.1">
-                            <page id="Viewer.1"/>
-                        </dock>
-                        <split size="531"/>
-                        <dock id="" activePageId="DAG.1">
-                            <page id="DAG.1"/>
-                        </dock>
-                    </splitter>
-                    <split size="732"/>
-                    <dock id="" activePageId="Script Editor.1">
-                        <page id="Script Editor.1"/>
-                        <page id="Error Console.1"/>
-                    </dock>
-                </splitter>
-            </splitter>
-            <split size="447"/>
+            <split size="40"/>
+            <dock id="" hideTitles="1" activePageId="Toolbar.1">
+                <page id="Toolbar.1"/>
+            </dock>
+            <split size="1257" stretch="1"/>
             <splitter orientation="2">
-                <split size="873"/>
-                <dock id="" activePageId="Properties.1">
-                    <page id="Properties.1"/>
+                <split size="658"/>
+                <dock id="" activePageId="Viewer.1">
+                    <page id="Viewer.1"/>
                 </dock>
-                <split size="227"/>
-                <dock id="" activePageId="Error Console.2">
-                    <page id="Error Console.2"/>
+                <split size="463"/>
+                <dock id="" activePageId="DAG.1">
+                    <page id="DAG.1"/>
+                    <page id="Curve Editor.1"/>
+                    <page id="DopeSheet.1"/>
                 </dock>
             </splitter>
+            <split size="615"/>
+            <dock id="" activePageId="Properties.1" focus="true">
+                <page id="Properties.1"/>
+            </dock>
         </splitter>
     </window>
 </layout>
 }
 Root {
  inputs 0
- name S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke/gizmos/qRead2.nk
+ name C:/qvisten_pipeline/qshot_64/qshot/programs/nuke/startup/gizmos/qRead2.nk
 }
 Group {
  inputs 0
@@ -92,7 +76,7 @@ Group {
  addUserKnob {22 q_refresh l INVISIBLE +INVISIBLE T "this = nuke.thisNode()\nthis.knob('q_footage_loaded').setValue(0)\nimport qnuke.qread\nreload(qnuke.qread)\nqnuke.qread.set_reader_paths(this)" +STARTLINE}
  addUserKnob {22 clear_file_paths l clear T "nuke.thisNode().knob('file').setValue('')\nnuke.thisNode().knob('proxy').setValue('')\nnuke.thisNode().knob('q_footage_loaded').setValue(0)\nnuke.thisNode()\['postage_stamp'].setValue(0)" +STARTLINE}
  addUserKnob {6 q_footage_loaded l "Footage Loaded" -STARTLINE}
- addUserKnob {26 qread_version l "" t "2.0.1 (Nov 12)\nInitial release\n\n2.0.2 (Nov 14)\nClear Postage Stamp when clicking Clear button" +STARTLINE T "Solan Qread Version 2.02, November 14 2014"}
+ addUserKnob {26 qread_version l "" t "2.0.1 (Nov 12, 2014)\nInitial release\n\n2.0.2 (Nov 14, 2014)\nClear Postage Stamp when clicking Clear button" +STARTLINE T "Solan/Hakke Qread Version 2.02, November 14 2014"}
 }
  Read {
   inputs 0
