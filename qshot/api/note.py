@@ -224,10 +224,14 @@ def attach_image(note, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = _save_note_thumbnail(note, path)
-
-	attachment.append([thumb])
-	note.attachment = str(attachment)
+	try:
+		thumb = _save_note_thumbnail(note, path)
+		attachment.append([thumb])
+		note.attachment = str(attachment)
+	except Exception as err:
+		note.content += 'ATTACH IMAGE FAILED: '+repr(err)
+		note.commit()
+		raise type(err), err, sys.exc_info()[2]
 	note.commit()
 	return thumb
 
@@ -266,10 +270,11 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 
 
 def _save_note_thumbnail(note, path): # bitch2
-	import qshot.gui.thumbnail.thumbnail as thumbnail
-	if not note_id:
+	# called by bug_report_scratch > api_note.attach_image
+	import qshot.gui.thu2mbnail.thumbnail as thumbnail
+	if not note.id:
 		import uuid
-		note_id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
+		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
 	thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],
 	                                 note['id'], path,
 	                                 fit='none', fancy_return=True,
@@ -277,8 +282,10 @@ def _save_note_thumbnail(note, path): # bitch2
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = thumbnail.copy_source_image('Note', note_id,
-	                                          thumb['thumbnail_origin'])
+	import qshot._shameful_hacks as shame
+	source_copy = shame.copy_source_image_th25('Note',
+	                                           note.project, note.id,
+	                                           thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function

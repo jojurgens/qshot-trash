@@ -185,6 +185,7 @@ def init(database = config.DATABASE,
 
 	else:
 		mysql_url = database_config.mysql_url
+		#mysql_url = 'mysql://DONT_CONNECT_HACK:hahaha@80.241.87.189:3306/qshot'
 		if test_db:
 			mysql_url = mysql_url.replace('qshot', 'testdb')
 		elif 'qshot%s'%DB_NUM not in mysql_url:
@@ -294,6 +295,58 @@ are faster.
 """
 EVENTLOG_SESSION = init(event_logging=False)
 
+def _save_session_info():
+	"""Saves connection_id, time connection was established, etc.
+	Not terribly useful any longer, since we're deprecating long running connections."""
+	import time
+	import qshot
+	tm = time.time()
+	env = get_environment()
+	import qshot.api.db as db
+	import qshot.sql.session as sess
+	shitbang = [('code', 'qshot'),
+	            ('version', qshot.__detailed_version__),
+	            #('error_log', ERROR_LOG),
+	            ('hostname', _SESSION['hostname']),
+	            ('username', os.getenv('USERNAME', os.getenv('USER'))),
+	            ('started', str(_SESSION['started'])),
+	            ('connection_id', sess.SESSION._CONNECTION_ID),
+	            ('connection_opened', str(sess.SESSION._OPENED)),
+	            ('eventlog_connection_id', sess.EVENTLOG_SESSION._CONNECTION_ID),
+	            ('path', qshot.ROOT),
+	            ('result', '')]
+	cols, values = [],[]
+	for col, value in shitbang:
+		cols.append(col)
+		if isinstance(value, basestring):
+			values.append("'%s'" % value)
+		else:
+			values.append(str(value))
+	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
+	    % (','.join(cols), ','.join(values))
+	try:
+		result = db.execute(statement, query_name = '_save_session_info')
+	except Exception as err:
+		print 'Save db session error:',repr(err)
+		print '   '+statement
+		return
+	#print round(time.time()-tm, 3), result.lastrowid, statement
+
+	_SESSION['id'] = result
+	return result
+
+def _update_session_info(column, value):
+	try:
+		import qshot.api.db as db
+		closed = ''
+		if value in ('closed','restart'):
+			closed = ", closed='%s'" % dt.datetime.now()
+			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
+			    % (column, value, closed, _SESSION['id'])
+		print statement
+		db.execute(statement)
+	except:
+		pass
 
 if __name__=='__main__':
 	setup_database()

@@ -9,7 +9,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import _base as api
+import _all as api
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
 import qshot.lib.image as image

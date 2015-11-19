@@ -464,7 +464,8 @@ def execute(statement,
 		    .strip().split(' ')[0].split('\t')[0]
 
 	if operation.strip() not in ('select','update','insert')\
-	   and not (operation == 'delete' and _kdowbfpo2bfol):
+	   and not (operation == 'delete' and _kdowbfpo2bfol)\
+	   and statement != 'SHOW PROCESSLIST':
 		raise Exception('security through stupidity')
 
 	tm = time.time()
