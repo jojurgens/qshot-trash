@@ -834,7 +834,7 @@ class QreadGui(QtGui.QMainWindow):
 ##				prinxt message
 ##				errors.append(message)
 
-			QtGui.QApplication.processEvents()
+			QtGui.QApplication.processEvents() # hmmm
 
 		message = ''
 		if self._submit_errors:
@@ -962,7 +962,7 @@ class ProgressBarWin(QtGui.QDialog):
 		self.pushButton.clicked[bool].connect(self.cancel)
 
 		self.show()
-		#self.app.processEvents()
+		#self.app.pro2cessEvents()
 
 	def setupUi(self, Dialog):
 
@@ -1011,12 +1011,12 @@ class ProgressBarWin(QtGui.QDialog):
 	def setText(self, text):
 		#return
 		self.label.setText(text)
-		#QtGui.QApplication.processEvents()
+		#QtGui.QApplication.pro2cessEvents()
 
 	def setValue(self, value):
 		self.progressBar.setValue(value)
 		#self.progressBar.update()
-		#QtGui.QApplication.processEvents()
+		#QtGui.QApplication.pro2cessEvents()
 
 
 

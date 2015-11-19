@@ -102,7 +102,7 @@ class LoadManager(object):
 		                                   self.page.widget.topLevelWidget())
 		windowTitle = mainWindow.windowTitle().split(' #')[0]
 		mainWindow.setWindowTitle(windowTitle+' # '+self.loadId)
-		QtGui.QApplication.processEvents()
+		#QtGui.QApplication.processEvents()
 
 
 	def megaLoad(self, *args, **kwargs):
@@ -1191,13 +1191,13 @@ class EntityPage(object):
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
 
-			# very very cheap hack to have all ui elements in place immediately,
-			# not after load has finished
+			# Very cheap hack to have all ui elements in place immediately,
+			# not after grid loading has finished
 			tm = ttm()
 			self.widget.hide()
-			QtGui.QApplication.processEvents()
+			QtGui.QApplication.processEvents() # ok
 			self.widget.show()
-			QtGui.QApplication.processEvents()
+			QtGui.QApplication.processEvents() # ok
 
 			self._initialLoad()
 
@@ -1564,7 +1564,7 @@ class EntityPage(object):
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
 			for r in rows:
-				takedata = r.sourcedata
+				takedata = r.sourcedata.__dict__
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				paths.append(takedir)
 

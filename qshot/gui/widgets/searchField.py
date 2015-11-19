@@ -17,12 +17,12 @@ class SearchField(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 	def clear(self, blockSignals=False):
 		self.setHighlight(False)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		super(SearchField, self).clear(blockSignals)
 
 	def reset(self):
 		self.setHighlight(False)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		super(SearchField, self).reset()
 
 

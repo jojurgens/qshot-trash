@@ -15,7 +15,7 @@ if 'maya' in sys.executable.lower():
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = False #'qshot-dev' in __file__
+	LOGGING = True #'qshot-dev' in __file__
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
@@ -70,6 +70,51 @@ TIMING = {
 TIMING_QUERY = []
 TIMING_QUERY2 = []
 TIMING_LOAD = []
+TIMING_DELEGATES = {
+    'filmstrip_timing': True,
+    'filmstrip': {
+        'calls_paintFilmStrip': 0,
+        'total': 0,
+        'get_thumbnail_size': 0,
+        'init_pixmap': 0,
+        'init_pixmap_count': 0,
+        #'index>item>data': 0,
+        'A': 0,
+        'B': 0,
+        'C': 0,
+        'D': 0,
+        'E': 0,
+        'drawPixmap': 0,
+        'pixmap_width': 0,
+        'scale': 0},
+    'filmstrip2': {
+        'index>item>data': [],
+        'index>item>data2': []
+    },
+    'filmstrip_pixmaps': {
+        'init_pixmap': 0,
+        'init_pixmap_count': 0,
+        'scale_1': 0,
+        'scale_2': 0,
+        'scale_count': 0
+        },
+    'task_summary': {
+        'paint_total': 0,
+        'paint_days_remaining': 0,
+        'paint_dates': 0,
+        'paint-1a':0,
+        'paint-1b':0,
+        'paint-1c':0,
+        'paint-2 paintBackground':0,
+        'paint-3':0,
+        'paint-4':0,
+        'paint-5':0,
+        'paint-6':0,
+        'paint-7':0,
+        'paint-8 grid':0,
+        'paint-9 notesIcon':0,
+    }
+}
 
 INCLUDE = []
 EXCLUDE = []
@@ -345,7 +390,6 @@ if LOGGING or ALWAYS_CREATE_LOGGERS:
 	setup()
 
 def showTimingInfo(parent):
-	import pprint
 	from qshot.qt import QtGui,Qt,QtCore
 	from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
 
@@ -370,34 +414,7 @@ def showTimingInfo(parent):
 	dialog.resize(1800, 900)
 	import copy
 	timing = copy.deepcopy(TIMING)
-	lines = []
-	for category, entries in timing.items():
-		if isinstance(entries, dict):
-			for k,v in entries.items():
-				if isinstance(v, float):
-					entries[k] = round(v, 3)
-		elif isinstance(entries, list):
-			for i, entry in enumerate(entries):
-				if isinstance(entry, tuple):
-					entry = entries[i] = list(entry)
-				if isinstance(entry, list) and isinstance(entry[1], float):
-					entry[1] = round(entry[1], 3)
-
-	fuckyou = pprint.pformat(timing)
-	fuckyou = fuckyou.replace("',", ":")\
-                    .replace("['", "")\
-                    .replace("['", "")\
-                    .replace("[u'", '')\
-                    .replace("['", ' ')\
-                    .replace("[':", ':')\
-                    .replace("[", ' ')\
-                    .replace("{", " ")\
-                    .replace("'", " ")\
-                    .replace(" :", ": ")\
-                    .replace("],", "")\
-                    .replace("]", "")\
-                    .replace("[", "")\
-                    .replace("}", "")
+	fuckyou = _delegate_timing(TIMING_DELEGATES)
 
 	timing_query = copy.deepcopy(TIMING_QUERY2)
 	for i, entry in enumerate(timing_query):
@@ -428,6 +445,39 @@ def showTimingInfo(parent):
 	dialog.show()
 	return dialog
 
+def _delegate_timing(data):
+	import pprint
+	data  = data.copy()
+	del(data['filmstrip2'], data['filmstrip_timing'])
+	lines = []
+	for category, entries in data.items():
+		if isinstance(entries, dict):
+			for k,v in entries.items():
+				if isinstance(v, float):
+					entries[k] = round(v, 3)
+		elif isinstance(entries, list):
+			for i, entry in enumerate(entries):
+				if isinstance(entry, tuple):
+					entry = entries[i] = list(entry)
+				if isinstance(entry, list) and isinstance(entry[1], float):
+					entry[1] = round(entry[1], 3)
+
+	fuckyou = pprint.pformat(data)
+	fuckyou = fuckyou.replace("',", ":")\
+                    .replace("['", "")\
+                    .replace("['", "")\
+                    .replace("[u'", '')\
+                    .replace("['", ' ')\
+                    .replace("[':", ':')\
+                    .replace("[", ' ')\
+                    .replace("{", " ")\
+                    .replace("'", " ")\
+                    .replace(" :", ": ")\
+                    .replace("],", "")\
+                    .replace("]", "")\
+                    .replace("[", "")\
+                    .replace("}", "")
+	return fuckyou
 ##if __name__=='__main__':
 ##	logger = register_logger('debug')
 ##	logger.debug('hello')

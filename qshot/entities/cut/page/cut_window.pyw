@@ -26,7 +26,7 @@ from qshot.entities.cut.page.cut_page import cutlistWindow
 
 if __name__=='__main__':
 	#app = QtGui.QApplication([])
-	#app.processEvents()
+	#app.pro2cessEvents()
 	gui = cutlistWindow(SPLASH)
 	sys.exit(APP.exec_())
 	sys.exit(APP.exec_())

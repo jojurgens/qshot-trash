@@ -49,12 +49,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##	def __init__(self, *args, **kwargs):
 ##		kwargs['config_page'] = {'project': {}}
 ##		super(Page, self).__init__(*args, **kwargs)
-		                             
+
 
 	def _afterBuild(self):
 		#super(Page, self).build(*args, **kwargs)
 		self.toolBar.filters_changed.connect(self.filterData)
-		
+
 		self.config_page['project'] = {'project': {}} # hack
 		self._sidePanelLalaalal = self.GUI._buildSidePanel()
 
@@ -72,8 +72,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				self.editPanel().load(data['value'].split(','))
 				return
 		self.editPanel().clear()
-		
-			
+
+
 
 	def _command_delegator(self, what, args):
 		if what == 'duplicate_entry':
@@ -171,7 +171,7 @@ def standaloneCutlist():
 	tm_build = time.time()
 	gui = ConfigWindow()
 	#gui.show()
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	#tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()

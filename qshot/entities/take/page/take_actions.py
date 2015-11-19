@@ -1,5 +1,8 @@
 import time
 import qshot.config as CONFIG
+import qshot.programs.dragon.paths as dragpaths
+import qshot.programs.dragon.commands as take_commands
+
 """Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""
 def show_gui(parent, **args):
 	tm = time.time()
@@ -26,10 +29,9 @@ def show_gui(parent, **args):
 
 def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
 	tm = time.time()
-	import qshot.programs.dragon.commands as dragon_commands
 
 	if shot_record:
-		args = dragon_commands.extract_args_from_shot(shot_record)
+		args = take_commands.extract_args_from_shot(shot_record)
 		print 'resolved shot', round(time.time()-tm, 3)
 	else:
 		args = {}
@@ -47,9 +49,8 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 	or from the Take subtab.
 	If this is called from main take page, that is the parent."""
 	tm = time.time()
-	import qshot.programs.dragon.commands as dragon_commands
 	if shot_record:
-		args = dragon_commands.extract_args_from_shot(shot_record)
+		args = take_commands.extract_args_from_shot(shot_record)
 		print 'resolved shot', round(time.time()-tm, 3)
 	else:
 		args = {}
@@ -184,7 +185,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	return gui
 
 
-def submit_denoise(takes, widget=None, callback=None):
+def submit_denoise(takes):
 	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
@@ -208,65 +209,32 @@ def submit_denoise(takes, widget=None, callback=None):
 			errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
 			continue
 
-		take_db = scan.scan_takedir(take)
+##		take_db = scan.scan_takedir(take)
 		jobs = denoise.submit(take)
 		result.extend(map(str, jobs))
 
 	# callback
-	if not result:
-		result_text = 'No jobs submitted'
-	else:
-		result_text = ('Submitted %i Qube job%s: %s'\
-	               % (len(result), ['s',''][len(result)==1], ', '.join(result)))
-	if errors:
-		result_text += '\n\n' + '\n'.join(errors)
+	if result:
+		result = ('Submitted %i Qube job(s) %s'\
+		          % (len(result), ', '.join(result)))
 
-	if widget:
-		import qshot.qt.all as q
-		mbox = q.QMessageBox.warning if errors else q.QMessageBox.information
-		mbox(widget, 'Submit Denoise', result_text, q.QMessageBox.Ok)
-
-	return {'errors': result, 'result_text':result_text, 'errors':errors}
+	return result, '\n'.join(errors)
 
 
-def move_to_server(takes, widget=None):
-	import qshot.programs.dragon.move_takes_qube as move
-	shotnames = set([e['code'][:13] for e in takes])
-	count = len(shotnames)
-	for shotname in shotnames:
-		move.submit_move_job(shotname)
-	if widget:
-		import qshot.qt.all as qt
-		message = 'Submitted %i move job%s' % (count, ['','s'][count>1])
-		if 'qshot-dev' in __file__:
-			message += '\n\n'+move.__file__.replace('.pyc','.py')
-		qt.QMessageBox.information(widget, 'Move Takes',
-		                           message, qt.QMessageBox.Ok)
+
+
 # def move_to_server(takes, widget=None):
-def compare_local_server(take):
-	import qshot.programs.dragon.move_takes as move_takes
-	move_takes.beyond_compare(take['projectname'],'',
-                              take['shotname'],
-                              take['machine'])
+# def compare_local_server(take):
 
-def scan_scene(takes, widget=None):
-	import qshot.programs.dragon.scan_scene as scan
-	for t in entities:
-		scan.scan_takedir(t,
-	                      refresh_thumbnail=False)
-		if widget:
-			widget.signal__reload_data.emit()
-	else:
-		path.startfile()
-		
-		
+# def scan_scene(takes, widget=None):
+
+
 
 def open_shot_folder(parent, takes):
 	from qshot import Path
 	from qshot.qt import QtGui
-	import qshot.programs.dragon.paths as dragpaths
 
-	paths = dragpaths.get_paths(**takes[0])
+	paths = dragpaths.get_paths(**takes[0].__dict__)
 
 	path = Path(paths['shot_dir'])
 	if not path.exists():
@@ -288,3 +256,26 @@ def open_shot_folder(parent, takes):
 			path.startfile()
 	else:
 		path.startfile()
+
+
+def check_conform(parent, takes):
+	from qshot.qt import QtGui
+	conformed = []
+	not_conformed = []
+
+	for take in takes:
+		if take_commands.needs_conform(take):
+			conformed.append(take['code'])
+		else:
+			not_conformed.append(take['code'])
+
+	message = ''
+	if not_conformed:
+		message = '<b>Not conformed:</b><br>' + '<br>'.join(not_conformed)
+	if conformed:
+		if message:
+			message += '<br><br>'
+		message += '<b>Conformed:</b><br>' + '<br>'.join(conformed)
+
+	QtGui.QMessageBox.information(parent, 'Conform Check',
+	                              message, QtGui.QMessageBox.Ok)

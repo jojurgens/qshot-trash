@@ -149,7 +149,7 @@ class ResizableFrame(QtGui.QFrame):
 					                 event.x(),
 					                 self.height());
 					#self._dragStartGeometry = self.geometry()
-##					QtGui.QApplication.processEvents()
+##					QtGui.QApplication.pro2cessEvents()
 ##				self._dragStartWidth = self.width()
 
 			elif self._startPos == 'top' and self._up:

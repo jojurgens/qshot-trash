@@ -15,16 +15,21 @@ _LOG = register_logger(_LOGNAME).debug
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-	project = rows[0]['sourcedata']['project']['code']
-	shotnames = [row['sourcedata']['code'] for row in rows]
-	shotnames = ','.join(shotnames)
 
-	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
-	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, shotnames)
-	if project in ('solan2','hakkebakke'):
-		pyfile2 = qshot.ROOT + r"/programs/dragon/scan_scene_command.py"
-		command += '\n%s denoise_shot solan2 %s' % (pyfile2,shotnames)
-		command += '\n%s cleanup_shot solan2 %s' % (pyfile2,shotnames)
+	args = {'python': qshot.PYTHON,
+	        'root': qshot.ROOT,
+	        'projectname': rows[0]['sourcedata']['projectname'],
+	        'steps': steps,
+	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
+	if args['projectname'] in ('solan2','hakkebakke'):
+		args['steps'] = 'comp'
+
+	command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+	          ' {projectname} {steps} {shotnames}').format(**args)
+
+	if args['projectname']  in ('solan2','hakkebakke'):
+		command += ('\n{python} {root}/sm/footage/scan_footage.py '
+		           'denoise {projectname} {shotnames} x').format(**args)
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
@@ -463,6 +468,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def add_debug_menu(self):
 		submenu = DebugMenu(self)
+		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
 	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
@@ -543,9 +549,8 @@ class DebugMenu(QtGui.QMenu):
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons.icons.kukmerke)
 
-		shitACtion = qth.makeAction(self, 'Shitbang',
+		self.shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
-		shitACtion.setShortcut('F2')
 
 
 
@@ -695,7 +700,7 @@ def restart_command(window, exit=True, pyw=True):
 	import qshot.startup
 	window.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-	QtGui.QApplication.processEvents()
+	QtGui.QApplication.processEvents() # ok
 	try:
 		qsettings = window.config_global.save()
 		if not exit and not qshot.DEV:
@@ -1298,7 +1303,7 @@ def runPageTest(window):
 		page = window.setPage(typ)
 		view = page.GRID.view2()
 		view.selectRows(0)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		QTest.mouseClick(view, Qt.RightButton)
 		#except:
 		#	pass
@@ -1306,7 +1311,7 @@ def runPageTest(window):
 			view = page.GRID.view2()
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
 				page.sub_tabs.setCurrentWidget(tab)
-				QtGui.QApplication.processEvents()
+				QtGui.QApplication.processEvents() # ok
 				time.sleep(0.3)
 
 	def testProject():
@@ -1314,7 +1319,7 @@ def runPageTest(window):
 		#if hasattr(box, 'sidebar'):
 		box = page.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		setPage('Project')
 
 	testProject()
@@ -1330,7 +1335,7 @@ def runPageTest(window):
 		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		page._pageWindows['createEntity'][-1].close()
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
@@ -1374,7 +1379,7 @@ def runClickTest(window, clicks=100, doubleClick=False):
 			y = 0
 		else:
 			y += 1
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		print i, view.selectedIndexes()
 
 

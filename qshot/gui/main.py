@@ -267,7 +267,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# Repaint the window in order to show it before load starts -
 		# QtGui.QApplication may cause crashing
 		#self.repaint()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok (crash?)
 
 		page = self.currentPage()
 		if hasattr(page, '_initialLoad'):
@@ -277,6 +277,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
 			page._initialLoadDone = True
+
 
 
 	def restart(self):
@@ -473,7 +474,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, add_to_history=True, clear=False,
-	            processEvents=None, select_initial_entity=None, caller='MainWindow'):
+	            select_initial_entity=None, caller='MainWindow'):
 		kwargs = locals().copy(); del(kwargs['self'])
 		return self.pageLoader.setPage(**kwargs)
 
@@ -717,7 +718,7 @@ class QshotWindow(qtwindow.MainWindow):
 				                                           highlightColor = (56,132,54))
 				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
 
-			QtGui.QApplication.processEvents()
+			QtGui.QApplication.processEvents() # ok
 
 		elif what in ('popupMessage', 'show_info_popup'):
 			self.show_info_popup(**args)
@@ -867,10 +868,6 @@ class PageLoader(object):
 	def setPage(self, pageType, project=None, setProject=True,
 	            caller='PageLoader', addToHistory=True, **kwargs):
 		"""Now, THIS is the way to do it"""
-		if pageType == 'Take': # merge june
-			pageType = 'Shot'
-			print 'TAKE PAGE NO WORKIE'
-
 		if caller=='PagesMenu':
 			self.w.gui.setCheckedLink('Pages', True)
 		else:

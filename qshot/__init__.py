@@ -13,8 +13,9 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN,  )
+                           NO_SPLASHSCREEN, DEV)
 rootdir = ROOT
+_startup.startup()
 
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
@@ -30,13 +31,7 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 # ==============================================================================
 
 
-DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
-
-if EXECUTABLE == 'maya':
-	_startup.maya_startup()
-
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
-#try:
 _FILE = open(_version, 'r')
 _text = _FILE.read().split('\n')
 _FILE.close()
@@ -103,7 +98,7 @@ class FindOneError(Exception):
 	pass
 
 
-_DIE_ON_ALL = False
+_DIE_ON_ALL = True
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
@@ -280,11 +275,10 @@ def log(level, text):
 # api functions
 def _find(wat, *args, **kwargs):
 	import qshot.api
-	import qshot.api.find as api_find
 	if wat=='find':
-		return api_find.find(*args, **kwargs)
+		return api.find(*args, **kwargs)
 	else:
-		return api_find.find_one(*args, **kwargs)
+		return api.find_one(*args, **kwargs)
 
 def find(*args, **kwargs):
 	return _find('find', *args, **kwargs)

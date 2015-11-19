@@ -1,6 +1,6 @@
 import datetime as dt
 import os, time
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
@@ -14,7 +14,7 @@ import qshot.entities.task.page.task_menu as task_menu
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-
+TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DURATION_STR = True
@@ -168,6 +168,9 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		self._cellTime = time.time()-tm
 		self.__class__._cellTimeTotal +=  time.time()-tm
 
+##		TIMING['setCellData_calls'] += 1
+##		TIMING['setCellData'] += self._cellTime
+
 
 	def set_tooltip(self, task):
 		if not task:
@@ -181,8 +184,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		#	return self.tooltip
 		return self.set_tooltip(self.value)
 
+	#def _setFontColor(self, painter, *args):
+
 
 	def get_sort_value(self, what, default=''):
+		tm = time.time()
 		if not self.value:
 			return default
 
@@ -206,55 +212,54 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
+	_colors = {
+	    'grey': None,
+	    'fontQColor': None
+	}
+	def __init__(self, *args, **kwargs):
+		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
+		if not self._colors['grey']:
+			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
+			self._colors['grey']          = QtGui.QColor(*grey).toRgb()
+			self._colors['fontQColor']    = self._CACHED_COLORS['fontQColor'].toRgb()
+			self._colors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
+			self._colors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
+
 	def createEditor(self, parent, option, index):
 		self.__debug('')
 		return
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
+		tm = tm1 = time.time()
 		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		TIMING['paint-1a'] += time.time()-tm1
+		tm1 = time.time()
+
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
+
 		r = option.rect
 		task = cell.value
 		entity_type = cell._rowSourceData['entity_type']
+		TIMING['paint-1b'] += time.time()-tm1
+		tm1 = time.time()
 
 		if not task:
-			self.paintEmptyCell(painter, option, index, cell)
-			if PAINT_EMPTY and \
-			   (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
-			    in ('jo','joju','georg')):
-				painter.setPen(QtGui.QColor(32,95,66).toRgb())
-				painter.drawText(r.x() + 5,
-								 r.y() + 2,
-								 r.width() - 30,
-								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 'None')
+			self.paintEmptyCell(painter, option, index, cell, r)
 			return
 
+		TIMING['paint-1c'] += time.time()-tm1
+		tm1 = time.time()
 
 		self.paintBackground(painter, option, index, cell)
 
-##		if CONFIG.IS_DEV:
-##			has_data = False
-##			for k in ('duration_str', 'start_date', 'due_date',
-##					  'usernames', 'status', 'worked'):
-##				if task[k]:
-##					has_data = True
-##					break
-##
-##			if not has_data:
-##				painter.setPen(QtGui.QColor(122,122,1).toRgb())
-##				painter.drawText(r.x() + 5,
-##								 r.y() + 2,
-##								 r.width() - 30,
-##								 r.height() - 2,
-##								 Qt.AlignLeft | Qt.AlignTop,
-##								 str(cell['value']['id']))
-##				return
+		TIMING['paint-2 paintBackground'] += time.time()-tm1
+		tm1 = time.time()
 
-		#painter.save()
+		if self._paint_id_on_empty_tasks(task, painter, cell, r):
+			return
+
 		due = task.get('due_date')
 		status = task.get('status')
 
@@ -268,6 +273,9 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 				show_time_range = True
 			else:
 				show_time_range = show_dates(status, task.get('start_date'), due)
+
+		TIMING['paint-3'] += time.time()-tm1
+		tm1 = time.time()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 		"""
@@ -288,61 +296,34 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##					return
 		"""
 
-		if cell.get('pixmap'):
-			if r.width() > 30:
-				painter.drawPixmap((option.rect.left() + 2),
-								   option.rect.y()+2, cell['pixmap'])
-			else:
-				# draw icon centered
-				painter.drawPixmap((option.rect.left() + 6),
-								   option.rect.y()+2, cell['pixmap'])
+		self._paintStatusIcon(cell, r, option, painter)
+
+		TIMING['paint-3'] += time.time()-tm1
+		tm1 = time.time()
 
 		painter.setPen(self._CACHED_COLORS['fontColor'])
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
-
-##		grey = QtGui.QColor(120,120,120)
-
-
-##		GREY = {
-##			'default': (166,166,166),
-##			'blue': (99,99,99),
-##			'blueSelected':  (155,155,155),
-##		}
-##
-##		if cell._rowSourceData['projectname'] == 'solan2':
-##			GREY = {
-##				'default': (188,188,188),
-##				'blue': (200,200,200),
-##				'blueSelected': (200,200,200)
-##			}
-		GREY = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
 		scheme = 'default'
-##		if CONFIG2.PRETTY_BLUE:
-##			scheme = 'blue'
-##			if (option.state & QtGui.QStyle.State_Selected):
-##				scheme = 'blueSelected'
 
-		if cell.highlighted:
-			grey = QtGui.QColor(66,66,66)
+		TIMING['paint-4'] += time.time()-tm1
+		tm1 = time.time()
 
 		if r.width() > 30:
 			if status in ('fin','omt'):
-				fontColor = QtGui.QColor(*GREY)
-				#if cell._rowSourceData['projectname'] == 'solan2'
-				painter.setPen(fontColor.toRgb())
+				painter.setPen(self._colors['grey'])
 			else:
 				GREY_WTG = False
 				try:
 					if status in ('wtg','rdy', '', None) and due != THIS_WEEK[1]:
-						fontColor = QtGui.QColor(*GREY)
+						fontColor = self._colors['grey']
 						GREY_WTG = True
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
 					   and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
-						fontColor = QtGui.QColor(*GREY)
+						fontColor = self._colors['grey']
 						GREY_WTG = True
 
 				if not GREY_WTG:
@@ -350,8 +331,11 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 					font.setBold(True)
 					painter.setFont(font)
 					bold = True
-					fontColor = self._CACHED_COLORS['fontQColor']
-				painter.setPen(fontColor.toRgb())
+					painter.setPen(self._colors['fontQColor'])
+
+
+			TIMING['paint-5'] += time.time()-tm1
+			tm1 = time.time()
 
 			has_notes = True if task['note_count'] else False
 			if cell['value']['step'] == 'shoot'\
@@ -386,9 +370,13 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 								 Qt.AlignLeft | Qt.AlignTop,
 								 cell['value']['usernames'])
 
+			TIMING['paint-6'] += time.time()-tm1
+			tm1 = time.time()
+
 		if bold: # restore none-bold font
 			font = QtGui.QFont()
 			painter.setFont(font)
+		TIMING['paint-7'] += time.time()-tm1
 
 		# draw the date
 		#if (due or duration) and status not in ('fin','omt'):
@@ -402,44 +390,98 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		elif PAINT_DAYS_REMAINING:
 			self._paint_days_remaining(painter, option, task, r)
 
+		tm1 = time.time()
+
 		#painter.restore()
 		self.drawGrid(painter, option, index)
+		TIMING['paint-8 grid'] += time.time()-tm1
+		tm1 = time.time()
 		#return True
 
 		if task['note_count']:
-			#count = randint(1,10)
-			#fontColor = QtGui.QColor('grey')
-			#painter.setPen(fontColor.toRgb())
-			if task['note_count']['open']:
-				if task['note_count']['open_todo']:
-					note_icon = qicons2.qshot.note_yellow_10.getQPixmap()
+			self._paint_notes_icon(task, r, notes_new_line, option, painter)
+		TIMING['paint-9 notesIcon'] += time.time()-tm1
+
+		tm1 = time.time()
+		TIMING['paint_total'] += time.time()-tm
+
+	def paintEmptyCell(self, painter, option, index, cell, r):
+		super(TaskSummaryDelegate, self).paintEmptyCell(painter, option, index, cell)
+		if PAINT_EMPTY and \
+	       (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
+	        in ('jo','joju','georg')):
+			painter.setPen(self._colors['sillyGeorg'])
+			painter.drawText(r.x() + 5,
+		                     r.y() + 2,
+		                     r.width() - 30,
+		                     r.height() - 2,
+		                     Qt.AlignLeft | Qt.AlignTop,
+		                     'None')
+
+	def _paintStatusIcon(self, cell, r, option, painter):
+			if cell.get('pixmap'):
+				if r.width() > 30:
+					painter.drawPixmap((option.rect.left() + 2),
+									   option.rect.y()+2, cell['pixmap'])
 				else:
-					note_icon = qicons2.qshot.note_10.getQPixmap()
+					# draw icon centered
+					painter.drawPixmap((option.rect.left() + 6),
+									   option.rect.y()+2, cell['pixmap'])
+
+	def _paint_notes_icon(self, task, r, notes_new_line, option, painter):
+		#count = randint(1,10)
+		#fontColor = QtGui.QColor('grey')
+		#painter.setPen(fontColor.toRgb())
+		if task['note_count']['open']:
+			if task['note_count']['open_todo']:
+				note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+			else:
+				note_icon = qicons.qshot.note_10.getQPixmap()
 
 
-				if r.height() < notes_new_line:
-					painter.drawPixmap((r.x()+option.rect.width() - 9),
-									   option.rect.y()+3, note_icon)
+			if r.height() < notes_new_line:
+				painter.drawPixmap((r.x()+option.rect.width() - 9),
+			                       option.rect.y()+3, note_icon)
 
-	##
-	##				painter.drawText(r.x(),
-	##					             r.y() + 2,
-	##					             r.width() - 1,
-	##					             r.height() - 2,
-	##					             Qt.AlignRight | Qt.AlignTop,
-	##					             str(task['note_count']))
-				else:
-					painter.drawPixmap((r.x()+5),
-									   option.rect.y()+23, note_icon)
-					painter.drawText(r.x()+name_offset,
-									 r.y() + 20,
-									 r.width() - 1,
-									 r.height() - 2,
-									 Qt.AlignLeft | Qt.AlignTop,
-									 '2/'+str(task['note_count'])+' notes')
+##
+##				painter.drawText(r.x(),
+##					             r.y() + 2,
+##					             r.width() - 1,
+##					             r.height() - 2,
+##					             Qt.AlignRight | Qt.AlignTop,
+##					             str(task['note_count']))
+			else:
+				painter.drawPixmap((r.x()+5),
+			                       option.rect.y()+23, note_icon)
+				painter.drawText(r.x()+name_offset,
+			                     r.y() + 20,
+			                     r.width() - 1,
+			                     r.height() - 2,
+			                     Qt.AlignLeft | Qt.AlignTop,
+			                     '2/'+str(task['note_count'])+' notes')
+
+	def _paint_id_on_empty_tasks(self, task, painter, cell, r):
+		if CONFIG.IS_DEV:
+			has_data = False
+			for k in ('duration_str', 'start_date', 'due_date',
+		              'usernames', 'status', 'worked'):
+				if task.get(k):
+					has_data = True
+					break
+
+			if not has_data:
+				painter.setPen(QtGui.QColor(122,122,1).toRgb())
+				painter.drawText(r.x() + 5,
+			                     r.y() + 2,
+			                     r.width() - 30,
+			                     r.height() - 2,
+			                     Qt.AlignLeft | Qt.AlignTop,
+			                     str(cell['value']['id']))
+				return True
 
 
 	def _paint_days_remaining(self, painter, option, task, r):
+		tm = time.time()
 		if task['remaining'] is not None:
 			value = str(task['remaining'])
 			what = 'left'
@@ -451,14 +493,15 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		if value.endswith('.0'):
 			value = value[:-2]
 
-		fontColor = QtGui.QColor(150,150,150)
-		painter.setPen(fontColor.toRgb())
+		painter.setPen(self._colors['daysRemaining'])
 
 		painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
 	                     Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
+		TIMING['paint_days_remaining'] += time.time()-tm
 
 
 	def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
+		tm = time.time()
 		#text = ''
 	##	if not DURATION_STR:
 	##		if duration:
@@ -559,6 +602,8 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 	                     Qt.AlignLeft | Qt.AlignTop, date)
 		painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
 	                     Qt.AlignLeft | Qt.AlignTop, date_pretty)
+
+		TIMING['paint_dates'] += time.time()-tm
 		#sourcedata = data.sourceData
 
 ##	if data.value['link_type'] == 'Sequence':
@@ -588,14 +633,13 @@ def _build_datewidget(self):
 		self.emit_signal(None, None, x)
 	submenu = QtGui.QMenu(self)
 	submenu.setTitle("Dates")
-	submenu.setIcon(qicons2.view.calendar.getQIcon())
+	submenu.setIcon(qicons.view.calendar.getQIcon())
 	self.addMenu(submenu)
 
 	if self.data['entity_type']=='Task':
 		self.form = Ui_Form(submenu, **self.data)
 	elif self.columnConfig.step=='breakdown':
 		import qshot.entities.task.page.task_menu as task_menu
-		reload(task_menu)
 
 		try:
 			kwargs = dict((str(k), v) for k,v in self.data.items())

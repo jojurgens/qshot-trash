@@ -36,17 +36,20 @@ class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 DEV = 'qshot-dev' in __file__
 
 class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
-	_icons = {}
-	def __init__(self, *args, **kwargs):
-		self._icons = [qicons.gui.transparent, qicons.gui.checkbox_12_green]
-		super(VersionMasterDelegate, self).__init__(*args, **kwargs)
+	iconOn  = qicons.gui.checkbox_12_green
+	iconOff = qicons.gui.transparent
 
-	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		icon = self._icons[1 if data.value else 0]
-		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option,
-		                                          index, data, icon)
+##	_icons = {}
+##	def __init__(self, *args, **kwargs):
+##		self._icons = [qicons.gui.transparent, qicons.gui.checkbox_12_green]
+##		super(VersionMasterDelegate, self).__init__(*args, **kwargs)
+##
+##	def paint(self, painter, option, index):
+##		data = index.internalPointer().itemData[index.column()]
+##		icon = self._icons[1 if data.value else 0]
+##		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
+##		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option,
+##		                                          index, icon)
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 

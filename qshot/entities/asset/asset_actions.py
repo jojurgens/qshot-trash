@@ -197,7 +197,6 @@ def add_to_svn(svn_add):
 def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	if widget:
 		widget.setCursor(Qt.BusyCursor)
-		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:

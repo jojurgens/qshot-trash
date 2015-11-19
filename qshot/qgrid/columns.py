@@ -164,8 +164,8 @@ class ColumnConfig(object):
 			# aren't included for some reason
 			setattr(self, k, v)
 """
-	
-	
+
+
 class Column(DictMixin):
 	"""
 	=====================      =======    =======    ============================================================

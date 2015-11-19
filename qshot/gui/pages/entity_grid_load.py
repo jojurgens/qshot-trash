@@ -77,6 +77,8 @@ class GridLoader(object):
 		else:
 			tm = time.time()
 			entity_list = self.GET_FUCKSHIT(filters,
+##					for e in entity_list:
+##						e['tasks'] = []
 			                                limit = limit,
 			                                loadObject = loadObject,
 			                                query_name = 'GridLoader.load %s' % self.pageType)
@@ -290,10 +292,10 @@ class GridLoader(object):
 				if v and v['_thumbnail']:
 					thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
 			parent.inject2(thumbnails)
-##			# processEvents doesnt seem to make any difference on thumbnails showing up
+##			# pro2cessEvents doesnt seem to make any difference on thumbnails showing up
 ##			tm = time.time()
-##			QtGui.QApplication.processEvents()
-##			print 'thumbnails processEvents', round(time.time()-tm, 3)
+##			QtGui.QApplication.pro2cessEvents()
+##			print 'thumbnails pro2cessEvents', round(time.time()-tm, 3)
 			parent.inject_column('version_latest', versions)
 			PRTIME('loadProgressive versions inject 1', self.pageType,
 			       'inject %i versions'  % len(versions), tm, time_build=time_build)
@@ -334,12 +336,9 @@ class GridLoader(object):
 
 		if self.pageType=='Take':
 			# totally lame, but load_takes() needs `self`, fix later
-			import qshot.scratch as scratch
-			if CONFIG.debug['reload_take_find']:
-				reload(scratch)#
-			scratch.load_takes(self, self.projectname, filters,
-			                   step = parent.__dict__.get('STEPSTEPSTEP'),
-			                   load_id = None)
+			qshot.reader2.load_takes(self, self.projectname, filters,
+			                         step = parent.__dict__.get('STEPSTEPSTEP'),
+			                         load_id = None)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
@@ -519,17 +518,19 @@ class GridLoader(object):
 		tm,x,x = PRTIME('afterLoad', self.pageType,
 		                       '5A - Grid._afterLoad - LOADED %s %s'\
 		                       %(len(entitylist), self.pageType.lower()), tm)
-		if CONFIG.debug['print_query_timing']:
-			print 'data_loaded processEvents <start>'
 			#print '\n' * 10
 
-		QtGui.QApplication.processEvents()
+		def _processEvents():
+			if CONFIG.debug['print_query_timing']:
+				print 'data_loaded process'+'Events <start>'
+			QtGui.QApplication.processEvents() # ?
+			if CONFIG.debug['print_query_timing']:
+				print 'data_loaded process'+'Events DONE', round(time.time()-tm, 3)
+		_processEvents()
 
-		if CONFIG.debug['print_query_timing']:
-			print 'data_loaded processEvents DONE', round(time.time()-tm, 3)
 
 		tm,xx,message = PRTIME('afterLoad', self.pageType,
-		                       '5B - Grid._afterLoad - processEvents', tm)
+		                       '5B - Grid._afterLoad - process'+'Events', tm)
 		self._loadlog(message)
 
 		if SPLASH.VISIBLE:

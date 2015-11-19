@@ -9,6 +9,8 @@ import qshot.qt.all as q
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
+from qshot import Path
+QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -17,6 +19,7 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.take.page.take_actions as take_actions
+import qshot.entities.take.page.take_actions as ac
 import qshot.help
 import qshot.entities.take.page.take_actions as ac
 
@@ -49,29 +52,33 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('Refresh Take Data', 
-		                lambda: ac.scan_scene(self.selectedEntities(), self),# compat
+				        self.scan_scene,
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 
-		self.makeAction('Refresh Thumbnail',
-				        self.refresh_thumbnails,
-				        icon = qicons.gui.thumbnail_refresh)
+##		self.makeAction('Refresh Thumbnail',
+##				        self.refresh_thumbnails,
+##				        icon = qicons.gui.thumbnail_refresh)
+
+		self.makeAction('Check Conform',
+				        self.check_conform,
+				        icon = qicons.actions.renumber,
+		                tooltip = qshot.help.take_check_conform)
 
 ##		self.makeAction('Set as Main Take',
 ##		                self.set_as_main_take,
 ##		                icon = qicons.gui.checkbox_12_green)
 		self.addSeparator()
 
-		self.makeAction('Submit Nuke Denoise',
-		                lambda: ac.submit_denoise(self.selectedEntities(), self),
-		                icon = qicons2.apps.nuke)
 		if TAKE_RESIZE:
 			self.makeAction('Imagemagick Resize',
 						    self.convert_take,
 						    icon = qicons2.qshot.processing)
+
 		self.makeAction('Submit Nuke Denoise',
 				        self.submit_denoise,
-				        icon = qicons2.apps.nuke)
+				        icon = qicons2.apps.qube,
+		                tooltip = qshot.help.take_submit_denoise)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -79,14 +86,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.addSeparator()
 		self.makeAction('Copy to Server',
-		                lambda: ac.move_to_server(self.selectedEntities(), self),# compat
-		                icon = qicons.actions.move_files)
+		                self.move_to_server,
+		                icon = qicons.actions.move_files,
+		                tooltip = qshot.help.take_copy_take)
 
 		# BeyondCompare
 ##		if 'qshot-dev' in __file__:
 ##			tip += '\n\nself.beyond_compare > qshot.sm.footage.move_takes.beyond_compare()'
 		self.makeAction('Compare Local/Server',
-		                lambda: ac.compare_local_server(self.firstEntity()),# compat
+		                self.beyond_compare,
 		                icon = qicons.apps.beyond_compare,
 		                tooltip = qshot.help.take_beyond_compare)
 		self.addSeparator()
@@ -215,6 +223,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
+	def check_conform(self):
+		take_actions.check_conform(self.parent(), self.selectedEntities())
+
 
 	def after_save_callback_hack(self, grid, data, **kwargs):
 		self
