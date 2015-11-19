@@ -75,9 +75,9 @@ import qrender
 import qrender.config as qrender_config
 import qrender.config2 as renderconfig
 from qshot import Path
-from qshot.programs.nuke.main import get_nuke_version
-import qshot.programs.nuke.hacks as nuke_hacks
+##from qshot.programs.nuke.main import get_nuke_version
 import qshot.programs.nuke as qnuke
+import qshot.programs.nuke.hacks as nuke_hacks
 import qrender.submit.shared as shared
 import qshot._shameful_hacks as shame
 
