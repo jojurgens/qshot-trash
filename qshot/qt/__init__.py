@@ -139,6 +139,13 @@ else:
 	               __file_original__)
 del(PyQt_or_PySide)
 
+"""Init Statuses
+
+This is only done here, so that we dont waste time (0.2 sec) on it
+while just importing the API"""
+import qshot.config_tasks as _cnft
+_cnft.STATUSES._init()
+
 def set_windows_app_id(name):
 	"""
 	Don't group windows under one Python icon in Windows Taskbar.

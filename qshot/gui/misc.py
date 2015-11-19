@@ -834,7 +834,7 @@ def show_database_queries(parent):
 	return db_widget
 
 def test_database_connection(parent):
-	from qshot.sql.helpers import execute
+	from qshot.api.db import execute
 	try:
 		execute('SHOW PROCESSLIST', scoped_session=True)
 		return True

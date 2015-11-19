@@ -169,8 +169,9 @@ class Entity(_basebase):
 			self.__dict__ = value
 		if key not in self._schema \
 		   and key not in self._custom_columns \
-		   and key not in self._extra_shitbang:
-			raise KeyError(key)
+		   and key not in self._extra_shitbang \
+		   and key not in ('_fuckers','PATH'):
+			print KeyError(key)
 		self.__dict__[key] = value
 
 		if key in self._schema or key in self._custom_columns:
