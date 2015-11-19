@@ -61,7 +61,7 @@ class LazyWidget(QtGui.QWidget):
 			else:
 				layout.addWidget(self.child_widget.widget)
 			if load:
-				self.child_widget._initial_load(force=True)
+				self.child_widget._initialLoad(force=True)
 
 		return self.child_widget
 

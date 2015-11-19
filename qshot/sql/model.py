@@ -30,12 +30,11 @@ _INCLUDE_DEPRECATED = False
 import os, time
 import datetime
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp,sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
 import datetime as dt

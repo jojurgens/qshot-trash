@@ -1223,10 +1223,10 @@ class EntityPage(object):
 
 		if force or self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True:
-			self.loadManager.megaLoad(None, caller='_initial_load()')
+			self.loadManager.megaLoad(None, caller='_initialLoad()')
 			self.config_page['auto_load'] = -1 # deprecate?
 		if self.sidebar and self.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, caller='_initial_load() - hasFilters')
+			self.loadManager.megaLoad(None, caller='_initialLoad() - hasFilters')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
