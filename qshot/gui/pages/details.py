@@ -476,7 +476,7 @@ QPushButton::menu-indicator {
 		caller += 'Details.reloadPanels >'
 		if reloadGrid and self.current_entity:
 			self.GRID.reload(select_rows=[self.current_entity['id']],
-			                 _caller=caller)
+			                 caller=caller)
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
@@ -510,7 +510,7 @@ QPushButton::menu-indicator {
 
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
-		self.GRID._on_data_loaded(sourcedata)
+		self.GRID._afterLoad(sourcedata)
 		self.GRID.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
 		# scroll to row
@@ -1061,7 +1061,7 @@ class Form(_FormBase):
 		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
 		                            {'shot_record': self.DADDY.current_entity,
 		                             'hello': '2303je309',
-		                             'called_from': 'details.Form'})
+		                             'caller': 'details.Form'})
 
 	def __events(): pass
 
@@ -1370,7 +1370,7 @@ class Form(_FormBase):
 
 		self.clear()
 		self.DADDY.current_entity = None
-		self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+		self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
 		self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
 			                                          emit_selection_changed=True)
 		current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \

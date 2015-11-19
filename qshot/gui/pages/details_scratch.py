@@ -390,7 +390,7 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 def wheelEvent(self, event):
 	LOG('')
 	# Cheap hack to ensure that anything currently being edited is saved
-	self.gui.gridCombo.combo.setFocus(True)
+	self.gui.gridCombo.combo.setFocus() # PySide incompatibility, dont use True?
 	if event.modifiers() == Qt.ControlModifier:
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down':
@@ -436,7 +436,7 @@ def Form_copy_solan_data(self, entities=None):
 			self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
@@ -472,7 +472,7 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 		self.clear()
 
 	self.DADDY.current_entity = None
-	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
 	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
                                                   emit_selection_changed=True)
 	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \

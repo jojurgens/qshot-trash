@@ -71,7 +71,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				if STOP_MOTION:
 					qth.makeAction(self, 'Qtake...',
 				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-				                                                     {'called_from': 'shot toolbar'}),
+				                                                     {'caller': 'shot toolbar'}),
 				               qicons.film.camera_negative)
 					self.addSeparator()
 	##				qth.makeAction(self, 'Open Shot Folder',
@@ -96,11 +96,11 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 						           lambda: shot_actions.showScheduleBoard(window),
 						           qicons.view.calendar.getQIcon())
 					actions._showTaskStatusAction(self, 'menu',
-					                                 'Shot', 'hakkebakke', 
+					                                 'Shot', 'hakkebakke',
 					                                 text='Task Status',
 					                                 mainWindow=mainWindow)
 					actions._showTaskStatusAction(self, 'menu',
-					                                 'Weekly', 'hakkebakke', 
+					                                 'Weekly', 'hakkebakke',
 					                                 text='Weekly Output',
 					                                 mainWindow=mainWindow)
 
@@ -137,7 +137,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		if projectname=='odd':
 			self.status_gui_button =\
-			    actions._showTaskStatusAction(self, 'button', 
+			    actions._showTaskStatusAction(self, 'button',
 			                                  'Shot', projectname)
 		super(ToolBar, self).add_items()
 

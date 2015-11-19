@@ -94,13 +94,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
 
 
-##	def _initial_load(self):
+##	def _initialLoad(self):
 ##		if self.page_type != 'Shot':
-##			# seq page etc, just call EntityPage._initial_load, which will then call Grid.load
-##			super(Page, self)._initial_load()
+##			# seq page etc, just call EntityPage._initialLoad, which will then call Grid.load
+##			super(Page, self)._initialLoad()
 ##
 ##		self.__debug('')
-##		self.load(_caller='_initial_load')
+##		self.load(caller='_initialLoad')
 ##		box = self.sidebar.boxes['seqlist']
 ##		seqs = box.get_sequences()
 ##
@@ -109,14 +109,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
 ##			if len(seqs) < 15:
 ##				box.select_all(blockSignals=True)
-##				self.load(_caller='_auto_load')
+##				self.load(caller='_auto_load')
 ##			elif seqs:
 ##				# this messes up in Take
 ##				if self.page_type == 'Take':
 ##					self
 ##				if not hasattr(box.content, '_shit_has_been_selected_hack'):
 ##					box.content.select_items([seqs[0]['code']])
-##				self.load(_caller='_auto_load')
+##				self.load(caller='_auto_load')
 
 	#---------------------------------------------------------------------------
 
@@ -242,7 +242,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():	
+		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)

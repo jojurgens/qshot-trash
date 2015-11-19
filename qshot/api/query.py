@@ -1,3 +1,4 @@
+__all__ = ['QuerySet', 'DateQuery', 'get_days_in_month', 'get_days_in_week']
 import time
 import pprint
 import datetime as dt
@@ -8,7 +9,7 @@ _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
-from sqlalchemy import or_, and_
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
@@ -87,7 +88,7 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		if not kwargs.get('called_from'):
+		if not kwargs.get('caller'):
 			kwargs # 2.x unimportant
 		columns = columns or []
 		if column_names:
@@ -366,7 +367,7 @@ class QuerySet(object):
 					self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
 				else:
 					# bang in bong
-					self.query = self.query.filter(or_(*[CLS.sequence_id==id for id in seq_ids]))
+					self.query = self.query.filter(OR(*[CLS.sequence_id==id for id in seq_ids]))
 
 			elif seqnames:
 				if CLS.__tablename__ != 'Shot':
@@ -374,7 +375,7 @@ class QuerySet(object):
 				if len(seqnames)==1:
 					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
 				elif len(seqnames)>1:
-					self.query = self.query.filter(or_(*[m.Shot.seqname==seqname for seqname in seqnames]))
+					self.query = self.query.filter(OR(*[m.Shot.seqname==seqname for seqname in seqnames]))
 
 
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
@@ -511,7 +512,7 @@ class QuerySet(object):
 		elif project=='Qvisten Characters':
 			self.query = self.query\
 		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
-		                m.or_(m.Asset.tagstr=='char',
+		                m.OR(m.Asset.tagstr=='char',
 		                      m.Asset.tagstr.like('char#%'),
 		                      m.Asset.tagstr.like('%#char#%'),
 		                      m.Asset.tagstr.like('%#char')))
@@ -690,9 +691,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(*aliases).filter(m.OR(*none_user_clauses))
 			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(m.Task, table.tasks).filter(m.OR(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)

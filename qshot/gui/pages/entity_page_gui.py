@@ -461,10 +461,10 @@ class EntityPage_Gui(object):
 		# if this has a parent grid, reroute requests for refresh to the parent
 		if self._parentPage:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+			                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self.reloadGrid(_caller='button', busyCursor=False))
+			                                   self.reloadGrid(caller='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))

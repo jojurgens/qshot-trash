@@ -28,21 +28,21 @@ class SideBar(shot_sidebar.SideBar):
 		# ----------------------------------------------------------------------
 		# Step
 		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
-		
+
 		# HACK @049231 - show render step, not light
 		if not any([x['code']=='render' for x in steps3])\
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
 				if x['code']=='light':
 					steps3[i] = cnf_tasks.STEPS['render']
-					
+
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		self.boxes['step'] = sidebar.FilterBox(self, 'step',
 		                                       objectName = self._WIDGETNAMEX+'/box/step',
 		                                       values = steps3,
-		                                       setHeightFromItemCount=True)	
-	
+		                                       setHeightFromItemCount=True)
+
 		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 
 		# ----------------------------------------------------------------------
@@ -52,7 +52,7 @@ class SideBar(shot_sidebar.SideBar):
 				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
 				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
 			all_layers = sqh.execute(query)
-			layer_count = 0				
+			layer_count = 0
 
 			layers = []
 			for lay in all_layers:
@@ -102,8 +102,8 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['tasks'].setTitle('Shot Tasks')
 
 
-	def get_filters(self, called_from='?'):
-		filters = super(SideBar, self).get_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = super(SideBar, self).get_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 

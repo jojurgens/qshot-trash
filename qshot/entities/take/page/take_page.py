@@ -41,10 +41,10 @@ class Page(shot_page.Page):
 		self._create_take_guis = []
 
 
-	def _initial_load(self):
+	def _initialLoad(self):
 		"""Buggy cocksucker - load a lot of takes if no filters"""
 		if self.sidebar.has_filters():
-			self.load(None, _caller='TakePage._initial_load()')
+			self.load(None, caller='TakePage._initialLoad()')
 
 
 	# removed in 3.0
@@ -73,7 +73,7 @@ class Page(shot_page.Page):
 			return self.show_error('No shot selected', title='Error')
 		take_actions.quick_create(shots[0], text,
 		                          lambda x: self.show_error2('Error', x))
-		self.GRID.reload(_caller='cmd_quick_create')
+		self.GRID.reload(caller='cmd_quick_create')
 
 
 	def cmd_create(self): # deprecate

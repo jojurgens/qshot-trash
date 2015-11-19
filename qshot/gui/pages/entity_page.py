@@ -355,7 +355,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if hasattr(self, 'tab_details') and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.reloadGrid(_caller='_on_switch_tabs')
+					self.reloadGrid(caller='_on_switch_tabs')
 					self.tab_details.DIRTY = False
 
 
@@ -443,10 +443,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
-		def _on_data_loaded(*x):
-			self.__log.debug('EntityPage > call self.GRID._on_data_loaded')
-			self.GRID._on_data_loaded(*x)
-		self.widget.data_loaded.connect(_on_data_loaded) # when is this used?
+		def _afterLoad(*x):
+			self.__log.debug('EntityPage > call self.GRID._afterLoad')
+			self.GRID._afterLoad(*x)
+		self.widget.data_loaded.connect(_afterLoad) # when is this used?
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()
@@ -523,8 +523,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         maintain_selection=True, _caller='EntityPage'):
-		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+	         maintain_selection=True, caller='EntityPage'):
+		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
 
 		if hasattr(self, 'step'):
@@ -535,7 +535,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		               clear=clear,
 		               force=force,
 		               inject=inject,
-		               _caller=_caller)
+		               caller=caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
@@ -584,13 +584,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.sub_tabs.clear()
 
 
-	def get_filters(self, called_from='?'):
+	def get_filters(self, caller='?'):
 		self.__log.debug('')
-		called_from += '/EntityPage.get_filters'
+		caller += '/EntityPage.get_filters'
 		if self.sidebar:
-			return self.sidebar.get_filters(called_from)
+			return self.sidebar.get_filters(caller)
 		elif hasattr(self.toolBar, 'get_filters'):
-			return self.toolBar.get_filters(called_from)
+			return self.toolBar.get_filters(caller)
 
 
 	@property
@@ -834,11 +834,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				# Shot Task Version NO.
 				# Asset yes
 				self.__log.critical('no filters - show everything')
-				self.load(filters=None, _caller='_on_sidebar_filters_changed')
+				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self.views().clear()
 		else:
-			self.load(filters=filters, _caller='_on_sidebar_filters_changed')
+			self.load(filters=filters, caller='_on_sidebar_filters_changed')
 
 
 	def _on_show_contextmenu(self, menu):
@@ -965,14 +965,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.reloadGrid(_caller='_on_received_drop')
+				self.reloadGrid(caller='_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.reloadGrid(_caller='_on_received_drop')
+				self.reloadGrid(caller='_on_received_drop')
 				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
@@ -987,7 +987,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 				                                           sourcedata['code']), 3000)
-				self.reloadGrid(_caller='_on_received_drop')
+				self.reloadGrid(caller='_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -1008,7 +1008,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		                                     dropped[0],
 		                                     fit=fit, widget=self, fancy_return=True,
 		                                     target_width=w,target_height=h)
-		self.reloadGrid(_caller='_on_received_drop')
+		self.reloadGrid(caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists below as well
@@ -1095,7 +1095,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			QtGui.QApplication.processEvents()
 			print 'force widget position hack', round(ttm()-tm, 3)
 
-			self._initial_load()
+			self._initialLoad()
 			if CONFIG.debug['print_build_timing']:
 				print 'initial load done'
 
@@ -1115,24 +1115,24 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			if not window._shown:
 				return False
 		except:
-			print '_initial_load: window._shown failed'
+			print '_initialLoad: window._shown failed'
 		return True
 
 
-	def _initial_load(self):
+	def _initialLoad(self):
 		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
 		(signal_window_shown signal)"""
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
-			          _caller='_initial_load()')
+			          caller='_initialLoad()')
 
 		if self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True \
 		   or (self.config_page.get('auto_load_if_filters') is True\
 		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_initial_load()')
+			self.load(None, caller='_initialLoad()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 

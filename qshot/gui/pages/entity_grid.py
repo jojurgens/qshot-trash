@@ -107,13 +107,13 @@ class Grid(entity_grid_inject.GridInject,
 	         inject = None,
 		     maintain_selection = True,
 	         clear_subtabs = True,
-	         _caller = '',
+	         caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		#print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		#print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -158,10 +158,10 @@ class Grid(entity_grid_inject.GridInject,
 			   or filters.keys() == ['uid']:
 				#self.CONTROLLER.clear()
 				return
-			self._load_progressively(self.page_type, filters,
+			self._loadProgressively(self.page_type, filters,
 			                         emit_selection_changed=emit_selection_changed)
 		elif self.page_type == 'Asset':
-			self._load_progressively(self.page_type, filters,
+			self._loadProgressively(self.page_type, filters,
 			                         emit_selection_changed=emit_selection_changed)
 
 		else:
@@ -190,14 +190,14 @@ class Grid(entity_grid_inject.GridInject,
 			                            % (len(entity_list2), self.page_type.lower()), tm)
 
 			# Load search results in grid
-			self._on_data_loaded(entity_list2,
+			self._afterLoad(entity_list2,
 			                     caller='Grid.load',
 		                         emit_selection_changed=emit_selection_changed)
 			self._print_timing('Grid.load: loaded %i %ss'
 			                       % (len(entity_list2), self.page_type.lower()), tm)
 
 
-	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
+	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
@@ -206,12 +206,12 @@ class Grid(entity_grid_inject.GridInject,
 		shot = 1
 		try:
 			seqs = ','.join([x['code'] for x in filters.get('sequences',[])])
-			called_from = 'loadprog %s %s' % (entity_type, seqs)
+			caller = 'loadprog %s %s' % (entity_type, seqs)
 		except:
-			called_from = 'loadprog %s ' % entity_type
+			caller = 'loadprog %s ' % entity_type
 
 		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY,
-		                                called_from=called_from)
+		                                caller=caller)
 		entity_dict = dict((e['code'],e) for e in entity_list) # debug
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
@@ -245,7 +245,7 @@ class Grid(entity_grid_inject.GridInject,
 			self.DADDY.clear()
 			return
 
-		self._on_data_loaded(entity_list, caller='Grid._load_progressively',
+		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                     emit_selection_changed=emit_selection_changed)
 
 		if LOAD_LOGGING:
@@ -321,14 +321,14 @@ class Grid(entity_grid_inject.GridInject,
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def callback(data):
-				self.inject_column('assets', data)	
+				self.inject_column('assets', data)
 				locations = {}
 				for id, shotassets in data.items():
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					if sets:
 						locations[id] = sets[0]['code']
-					#else:	
-					#	location['id'] = 
+					#else:
+					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 				self.inject_column('location', locations)
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
@@ -347,7 +347,7 @@ class Grid(entity_grid_inject.GridInject,
 
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, called_from=''):
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, caller=''):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
@@ -370,11 +370,11 @@ class Grid(entity_grid_inject.GridInject,
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
 		                                  LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
-		                                  called_from = called_from)
+		                                  caller = caller)
 
 
 	"""Dont make new load_id when just reloading""" # ???
-	def reload(self, _caller='',
+	def reload(self, caller='',
 	           clear = False,
 	           filters = None,
 	           force_load = None, # decrepating
@@ -394,7 +394,7 @@ class Grid(entity_grid_inject.GridInject,
 		self.__debug('')
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
-		_caller = ('reload', 'reload called by '+_caller)[_caller!='']
+		caller = ('reload', 'reload called by '+caller)[caller!='']
 		filters = filters or self._current_filters
 		if filters==qshot.NO_VALUE:
 			filters
@@ -413,7 +413,7 @@ class Grid(entity_grid_inject.GridInject,
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
-		self.load(filters, _caller=_caller, force=True, clear=clear,
+		self.load(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
 		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
@@ -449,9 +449,9 @@ class Grid(entity_grid_inject.GridInject,
 			self.DADDY.clear_subtabs()
 
 
-	def _on_data_loaded(self, entitylist=None, inject=False, LOAD_ID=None,
+	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
 	                    emit_selection_changed=False, caller='?'):
-		self.__critical('%s._on_data_loaded() - %s entities; called from %s' \
+		self.__critical('%s._afterLoad() - %s entities; called from %s' \
 				        % (self.__class__.__name__, len(entitylist), caller))
 		self.view2().setEnabled(True)
 
@@ -504,44 +504,44 @@ class Grid(entity_grid_inject.GridInject,
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-		tm, xx, message = self._print_timing2('1 - Grid._on_data_loaded - update entity_list', tm)
+		tm, xx, message = self._print_timing2('1 - Grid._afterLoad - update entity_list', tm)
 		self.__info(message)
 
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView')
+		self.__debug('Grid._afterLoad > CONTROLLER.updateView')
 		self.CONTROLLER.updateView(entitylist,
 				                   emit_layout_changed = True,
 				                   inject = inject)
-		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
+		self.__debug('Grid._afterLoad > CONTROLLER.updateView DONE')
 
 ##		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
 ##			print 'WARNING 9856: Controller data mismatch'
 
-##		tm, xx = self._print_timing('2 - Grid._on_data_loaded - called controller.updateView', tm)
+##		tm, xx = self._print_timing('2 - Grid._afterLoad - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
-####		#tm, xx = self._print_timing('3 - Grid._on_data_loaded - called controller.updateView', tm)
+####		#tm, xx = self._print_timing('3 - Grid._afterLoad - called controller.updateView', tm)
 
 
 		if self._selected_rows:
-			self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
+			self.__debug('Grid._afterLoad > CONTROLLER.updateView DONE')
 			self.select_rows_by_id(self._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
-			tm,xx,message = self._print_timing2('4 - Grid._on_data_loaded - select_rows_by_id', tm)
+			tm,xx,message = self._print_timing2('4 - Grid._afterLoad - select_rows_by_id', tm)
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
-		self.__debug('Grid._on_data_loaded > processEvents start')
+		self.__debug('Grid._afterLoad > processEvents start')
 		QtGui.QApplication.processEvents()
-		self.__debug('Grid._on_data_loaded > processEvents done')
+		self.__debug('Grid._afterLoad > processEvents done')
 
-		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
+		tm,xx,message = self._print_timing2('5 - Grid._afterLoad - LOADED %s %s'\
 		                                    %(len(entitylist), self.page_type.lower()), tm)
 		self.__info(message)
 

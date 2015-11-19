@@ -91,8 +91,8 @@ class SideBar(shot_sidebar.SideBar):
 ##				lambda b=box: b.clear_selection(False))
 
 
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
+	def get_filters(self, caller='?'):
+		filters = self.get_standard_filters(caller)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
@@ -171,7 +171,7 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
 		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
-		            
+
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],
@@ -216,7 +216,7 @@ class Box_Camera(shot_sidebar.Box_FilterRows):
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409, 
+	                        'project': {'code':'solan2','id':409,
 	                                    'technique':'Stop Motion'},
 	                        'name':'solan2',
 	                        'page_type':'Shot'},

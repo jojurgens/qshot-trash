@@ -25,7 +25,7 @@ NO_VALUE = qshot.NO_VALUE
 
 def fancyfind(*args, **kwargs):
 	kwargs['return2'] = True
-	kwargs.setdefault('called_from', 'fancyfilters')
+	kwargs.setdefault('caller', 'fancyfilters')
 	return find(*args, **kwargs)
 
 def find(entity_type,

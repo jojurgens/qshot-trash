@@ -132,7 +132,7 @@ def restrict_to_active_projects():
 	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
 	return projects
 
-def get_filters(self, called_from, **gui_values):
+def get_filters(self, caller, **gui_values):
 	DEBUG('')
 	import qshot.entities.task.page.task_sidebar as task_sidebar
 

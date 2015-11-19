@@ -167,11 +167,11 @@ class SideBar(stateful.StatefulScrollArea):
 					self.accordions[code].setShowClearButton(state, repaint=True)
 
 
-	def get_standard_filters(self, called_from=''):
-		if not isinstance(called_from, basestring):
-			raise TypeError('called_from')
+	def get_standard_filters(self, caller=''):
+		if not isinstance(caller, basestring):
+			raise TypeError('caller')
 		self.__critical('%s-SideBar.get_filters() - called from %s' \
-		             % (self.config_page['page_type'], called_from))
+		             % (self.config_page['page_type'], caller))
 
 		ID = int(time.time())
 		self.LOAD_IDS.append(time.time())
@@ -422,8 +422,8 @@ class FilterBox(Box):
 	             values = None,
 	             height = None,
 	             show_count = False,
-	             objectName = '', 
-	             setHeightFromItemCount = False, 
+	             objectName = '',
+	             setHeightFromItemCount = False,
 	             **swallow):
 		self.__debug('')
 		if name and not objectName:
