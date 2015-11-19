@@ -144,7 +144,7 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 			else:
 				app.exec_()
 
-		return widget # caller class instance
+	return widget # caller class instance
 
 
 if __name__=='__main__':

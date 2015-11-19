@@ -192,7 +192,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			entities.fetch_master_versions(STEP)
 		else:
 			entities = qshot.reader2.get_shots_in_sequences(
-		        entities, versions=True, step=STEP)
+			                                 entities, versions=True, step=STEP)
+			# 2.5.2 add tasks
+			qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
+
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13

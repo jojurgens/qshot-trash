@@ -164,7 +164,7 @@ class GridLoader(object):
 			tm = time.time()
 			self.__debug('fetch tasks right away; sorting by '+\
 			              self.parent.model().modelSortConfig['name'].split(':')[-1])
-			tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])

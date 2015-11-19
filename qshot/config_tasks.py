@@ -145,16 +145,22 @@ class Statuses(sdict):
 
 	_none = NoneStatus()
 
-	_statuses = STATUS_CODES_NAMES
+	_statuses_ = STATUS_CODES_NAMES
 	_projects = {}
 	_tasks = []
+	_inited = []
 
 	def __init__(self, statuses=None, version=1):
-		statuses =  statuses or self._statuses
+
+		self._statuses = statuses or self.__class__._statuses_
+		self._version = version
+
+	def _init(self):
+		statuses = self._statuses
 		self._status_by_code, self._status_by_name, self._status_by_weight = {}, {}, []
 		for i, s in enumerate(statuses):
 			kwargs = len(s)==3 and s[2] or {}
-			if version==2:
+			if self._version==2:
 				s = Status2(code=s[0], name=s[1], weight=i+1, **kwargs)
 			else:
 				s = Status(code=s[0], name=s[1], weight=i+1, **kwargs)
@@ -169,14 +175,21 @@ class Statuses(sdict):
 
 		self.__dict__.update(self._status_by_code)
 		self.__dict__.update(self._status_by_name)
+		self.__class__._inited = True
 
 	def get_statuses(self, statuses):
+		if not self._inited:
+			self.init()
 		return [getattr(self, st) for st in statuses]
 
 	def get_icons(self, statuses):
+		if not self._inited:
+			self.init()
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
+		if not self._inited:
+			self.init()
 		if default is None:
 			default = self._none
 		return self.__dict__.get(key, default)
@@ -459,6 +472,9 @@ import time
 ##STATUS_TOTAL_TIME = 0
 # todo: gettings task statuses over and over again. Need to chache it
 def get_statuses(entity_type, projectname, step='', caller=''):
+	if not STATUSES._inited:
+		STATUSES._init()
+
 ##	global STATUS_TOTAL_TIME
 	tm = time.time()
 	#print 'get_statuses', caller
@@ -506,8 +522,13 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	return status_list
 
 
-def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
+def get_cached_statuses(entity_type, projectname):
+	# NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
+	if not STATUSES._inited:
+		STATUSES._init()
 	## first see if a specific list of statuses have been defined for entities of given type on given project
+	if not STATUSES._init:
+		STATUSES._init()
 	cached_statuses = STATUSES.__class__._projects
 	status_list = cached_statuses.get(projectname, {}).get(entity_type, [])
 	if status_list:
@@ -533,6 +554,8 @@ def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really 
 	return status_list
 
 def map_statuslist(status_list, step='', unique=False):
+	if not STATUSES._inited:
+		STATUSES._init()
 	for i, st in enumerate(status_list):
 		if isinstance(st, str) and st in STATUSES and unique:
 			#if unique: # copy existing status to make new unique one
@@ -601,9 +624,6 @@ def get_status_color(status, projectname=''):
 	else:
 		return _scheme.look['colors']['text']
 
-if __name__=='__main__':
-	sta = get_statuses('Task','odd','projection')
-
 STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None
 tm = time.time()
 STATUSES = Statuses()
@@ -615,7 +635,10 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 
 
+
 if __name__=='__main__':
+	sta = get_statuses('Task','odd','projection')
+
 	#all_statuses  = get_statuses('', '',  '')
 	#all_steps  = get_steps('', '',  '')
 	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')

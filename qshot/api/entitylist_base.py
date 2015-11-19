@@ -230,7 +230,18 @@ class Entity(_basebase):
 		return self._thumbnail
 
 class _List_BaseClass(object):
-	def __repr__(self): return repr(self.data)
+	def __repr__(self):
+		txt = []
+		for x in self.data:
+			try:
+				txt.append(repr(x))
+			except:
+				txt.append(str(type(x)) + ' unicode error')
+
+##		if len(self.data) > 100:
+##			return '
+		return repr(txt)
+
 	def __lt__(self, other): return self.data <  self.__cast(other)
 	def __le__(self, other): return self.data <= self.__cast(other)
 	def __eq__(self, other): return self.data == self.__cast(other)

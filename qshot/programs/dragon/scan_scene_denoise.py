@@ -500,7 +500,7 @@ if __name__=='__main__':
 				print take#.status = 'Resized'
 		else:
 			#paths = take_paths.get_paths(**take.DATA)
-			print 'NADA', paths['plate_dir']
+			print 'plate_dir doesnt exist', paths['plate_dir']
 			if take.status=='Denoised':
 				print take#take.status = 'Resized'
 

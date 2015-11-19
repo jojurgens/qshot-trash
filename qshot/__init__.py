@@ -102,14 +102,13 @@ _DIE_ON_ALL = True
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if _DIE_ON_ALL:
-			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)
 		except Exception as e:
 			print 'CAUGHT ERROR: '+repr(e)
+			if _DIE_ON_ALL:
+				raise type(e), e, _sys.exc_info()[2]
 			return
-			#raise type(e), e, _sys.exc_info()[2]
 		return res
 	return wrapper
 

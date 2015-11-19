@@ -424,21 +424,6 @@ def find_playlist(filters):
 def shot_fetch_assets(shots, callback):
 	shot_ids = ','.join([str(x['id']) for x in shots])
 	tm = time.time()
-##	query = """
-##SELECT Asset_1.id AS "Asset.id",
-##       Asset_1.code AS "Asset.code",
-##       Asset_1.type AS "Asset.type",
-##       Shot.id AS "Shot.id",
-##       Shot.code AS "Shot.code"
-##FROM Shot
-##LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
-##                 INNER JOIN Asset AS Asset_1
-##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id)
-##	        ON Shot.id = x_Shot_Asset_1.Shot_id
-##WHERE Shot.retired = 0
-##  AND Asset_1.retired = 0
-##  AND Shot.id IN (%s) """ % shot_ids
-
 	query = """
 SELECT Asset_1.id AS "Asset.id",
        Asset_1.code AS "Asset.code",
@@ -462,16 +447,15 @@ WHERE Shot.retired = 0
 		assets.setdefault(x['Shot.id'], [])
 		assets[x['Shot.id']].append({
 		    'entity_type': 'Asset',
-		    'hello': 'w30ejke309',
-		    'id': x['Asset.id'],
-		    'code': x['Asset.code'],
-		    'shortname': x['Asset.shortname'],
-		    'type': x['Asset.type']})
+		    'hello':       'w30ejke309',
+		    'id':           x['Asset.id'],
+		    'code':         x['Asset.code'],
+		    'shortname':    x['Asset.shortname'],
+		    'type':         x['Asset.type']})
 
 	tm, time_load, message = PRTIME('shot_fetch_assets', 'Shot',
                                     '203: fetched %i assets' % len(assets),
                                     tm, time_load=None, print_=True)
-
 
 	callback(assets)
 

@@ -212,7 +212,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	__nag     = qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
-	DATA_EDITED = QtCore.pyqtSignal(object, dict, object, int)
+	DATA_EDITED = QtCore.pyqtSignal(object, object, object, int)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing
 
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
