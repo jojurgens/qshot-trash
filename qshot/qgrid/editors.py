@@ -5,6 +5,7 @@ Todo: Complete rewrite (none-GPL)
 """
 
 from qshot.qt import QtCore, QtGui, Qt
+from qshot.configg.colors.dark_stylesheet import DARK_SCROLLBAR_MINIMAL
 
 
 ##def set_background_color_palette(widget, background_color):
@@ -31,7 +32,6 @@ from qshot.qt import QtCore, QtGui, Qt
 ##        widget.setPalette( palette )
 ##    else:
 ##        widget.setPalette( QtGui.QApplication.palette() )
-
 
 class EditorMixin(object):
 
@@ -134,17 +134,17 @@ class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 	def getValue(self):
 		return self.text()
 
-	def paintEvent(self, event):
-		super(TextLineEditor, self).paintEvent(event)
-		painter = QtGui.QPainter(self)
-		#painter.drawLine(10, 10, 200, 10)
-		if self.isReadOnly():
-			import qshot.icons2 as qicons2
-			pixmap = qicons2.shotgun.na.getQPixmap()
-			rect = self.rect()
-			iconRect = QtCore.QRect(rect.x()+rect.width()-14, rect.y()+2,
-				                    12, 12)
-			painter.drawPixmap(iconRect, pixmap)
+def paintEvent(self, event):
+	super(TextLineEditor, self).paintEvent(event)
+	painter = QtGui.QPainter(self)
+	#painter.drawLine(10, 10, 200, 10)
+	if self.isReadOnly():
+		import qshot.icons2 as qicons2
+		pixmap = qicons2.shotgun.na.getQPixmap()
+		rect = self.rect()
+		iconRect = QtCore.QRect(rect.x()+rect.width()-14, rect.y()+2,
+	                            12, 12)
+		painter.drawPixmap(iconRect, pixmap)
 
 
 
@@ -157,7 +157,8 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 			self.setReadOnly(True)
 		else:
 			self.textChanged.connect(self._onTextChanged)
-		self.resize(222,222)
+		self.resize(222,222) # huh?
+		self.setStyleSheet(DARK_SCROLLBAR_MINIMAL)
 
 	def _onTextChanged(self, *x):
 		self._editing = True

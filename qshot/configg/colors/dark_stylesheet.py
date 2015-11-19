@@ -211,11 +211,6 @@ QScrollBar:horizontal
     background-color: [window]; /* #2A2929*/
 }
 
-QScrollBar:horizontal QTreeView
-{
-    background-color: [base]; /* #2A2929*/
-}
-
 QScrollBar::handle:horizontal
 {
     background-color: rgb(78,78,78);/*dritten*/
@@ -343,6 +338,30 @@ QScrollBar::up-arrow:vertical, QScrollBar::down-arrow:vertical
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical
 {
     background: none;
+}
+"""
+
+DARK_SCROLLBAR_MINIMAL = """
+QScrollBar:vertical
+{
+    width: 10px;
+    margin: 0px 0px 0px 0px;
+}
+/*
+QScrollBar::sub-line,QScrollBar::add-line{
+    background-color: pink;}
+*/
+QScrollBar::up-arrow, QScrollBar::down-arrow{
+    background-color: transparent;
+    border: 1px solid transparent;
+    margin: 0px 0px 0px 0px;
+}
+QScrollBar::add-page, QScrollBar::sub-page{
+    background-color: rgb(40,40,40);
+}
+QScrollBar::handle{
+    background-color: rgb(170,70.70)
+    min-height: 25px;
 }
 """
 
