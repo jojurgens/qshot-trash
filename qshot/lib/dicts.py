@@ -244,6 +244,7 @@ class DictMixin_python_orig(object):
 
 
 class DictMixin(DictMixin_python_orig):
+	_marker = object
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -309,8 +310,8 @@ class DictMixin(DictMixin_python_orig):
 		from copy import deepcopy
 		return deepcopy(self)
 
-	def get(self, key, default = -6666666):
-		if default != -6666666:
+	def get(self, key, default = _marker):
+		if default != self._marker:
 			return self.__dict__.get(key, default)
 		return self.__dict__.get(key)
 
@@ -429,7 +430,7 @@ class sdict(DictMixin):
 				if len(keys_sorted) == len(set(keys_sorted)):
 					return [k[1] for k in keys_sorted]
 		return keys
-			
+
 
 		return [k[1] for k in keys]
 

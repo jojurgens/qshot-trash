@@ -1056,10 +1056,10 @@ class ViewBase(DragDropMixin):
 	TIMER_GET_SELECTED = 0
 
 	def getSelected(self):
-		# TODO: ? Get selected column number. This remains the same when columns are reordered. Maybe it's SelectionModel, dunno
+		# TODO: ? Get selected column number. This remains the same when columns
+		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
-		#return []
-		#print 'getSelected',
+
 		tm = time.time()
 		indexes = self.selectionModel().selectedRows()
 		currentIndex = self.selectionModel().currentIndex()
