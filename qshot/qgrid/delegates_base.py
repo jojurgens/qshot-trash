@@ -102,8 +102,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'fontQColor':      Color2(gridColors['text']).qcolor,
 		      'textDimmed':      QtGui.QColor(175,175,175),
 
-		      'rowLightRefactor': Color2(gridColors['rowDark']),
-		      'rowDarkRefactor':  Color2(gridColors['rowLight']),
+		      'rowLightRefactor': Color2(gridColors['rowLight']),
+		      'rowDarkRefactor':  Color2(gridColors['rowDark']),
 		      'gridLines':        Color2(gridColors['gridLines']),
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
@@ -678,7 +678,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	_groupRow_textOffset_left = 5
 	_groupRow_textOffset_top = 10
 	_groupRow_height = 35
-	_groupRow_color = (50,50,50)
+	_groupRow_color = (45,45,45)
 	_groupRow_lineColor = (72,100,178)
 
 	def paintGroupRow(self, painter, option, index, cell):

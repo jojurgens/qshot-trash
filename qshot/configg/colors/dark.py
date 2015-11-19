@@ -59,8 +59,8 @@ look = sdict(**{
 
         'grid': {
             'gridLines':   (55,55,55),
-	        'rowDark':     (65,65,65),
-	        'rowLight':    (57,57,57),
+	        'rowLight':     (65,65,65),
+	        'rowDark':    (57,57,57),
 	        #'rowSelected': (61,81,53),
 	        #'rowSelectedBlue': (57,102,157),
 	        'rowSelected': (255,1,255),

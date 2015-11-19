@@ -5,7 +5,7 @@ import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-#CONFIG.tag_separator = '#'):
+from qshot.configg.gui import COLORS
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -218,6 +218,7 @@ class Column(qshot.qgrid.columns.Column):
 		    'cellDelegateClass': Delegate,
 		    'editable': True,
 		    'singleClick': False,
+		    'html': True,
 		    'width': 80,
 		    'ASSET_COLUMN_HACK': False,
 		    'cellDelegateArgs': {
@@ -308,7 +309,7 @@ class AssetListCell(qshot.qgrid.data.Cell):
 
 
 
-class Delegate(qshot.qgrid.delegates.BaseDelegate, scratch.Delegate):
+class Delegate(qshot.qgrid.delegates.HtmlDelegate, scratch.Delegate):
 	_cachedTags = {}
 	#_completerClass = DictionaryCompleter
 	_editorClass = Editor
