@@ -97,6 +97,7 @@ class _ShotParentMixin(object):
 		if not hasattr(self, '_shots'):
 			self._shots = self.fetch_shots()
 		return self._shots
+
 	def fetch_shots(self, connection=None):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
@@ -144,6 +145,7 @@ class ProjectList(EntityList):
 
 class UserEntity(Entity):
 	entity_type = 'User'
+
 class UserList(EntityList):
 	entity_type = 'User'
 	__entity_class__ = UserEntity
@@ -195,6 +197,7 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
 	__entity_class__ = SequenceEntity
+
 
 
 
@@ -341,7 +344,7 @@ class MovieList(EntityList):
 
 class VersionEntity(Entity):
 	entity_type = 'Version'
-	_metadata = {'custom_columns': ['thumbnail', 'age', 'path_proxy', 'path_fullres', ]}
+	_meta = {'custom_columns': ['thumbnail', 'age', 'path_proxy', 'path_fullres', ]}
 	#             'virtual_columns': ['shot','take','sequence']}
 
 	def __init__(self, *args, **kwargs):
@@ -622,6 +625,9 @@ def _get_class(entity_type, entitylist=True):
 
 if __name__=='__main__':
 	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	take = takes[0]
+	versions = take.versions
+	versions[0].take
 	versions = takes.fetch_versions()
 	takes
 	# SEQ, Seq>tasks

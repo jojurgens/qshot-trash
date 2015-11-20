@@ -1,14 +1,13 @@
+import os,sys,time
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp, os, sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
-	# todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
+
+# todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 import qshot
 from _base import resolve_entity, resolve_entities
 from qshot.sql.model import *

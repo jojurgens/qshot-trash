@@ -1,12 +1,9 @@
-import os, time
+import os
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot
-import qshot.sql.model as m
-from _base import m, sqh, resolve
-import find as api_find
-import query as api_query
-import qshot.config as CONFIG
-from qshot import Path
+from qshot import Path as _Path
+import qshot.config_tasks as _config_tasks
+
+__all__ = ['get_path', 'sort_by_step']
 
 def get_path(version, fullres=False,
              splitroot = False,
@@ -76,9 +73,9 @@ def get_path(version, fullres=False,
 		result = ''
 
 	if '.dgn' in result	and not fullres and take_proxy=='1k':
-		path = Path(result)
+		path = _Path(result)
 		name = '_'.join(path.parent.name.split('_')[:-1])
-		hq_path = Path(path.up(2), name+'_feed/hq/', path.name)
+		hq_path = _Path(path.up(2), name+'_feed/hq/', path.name)
 		if check_exists:
 			if hq_path.parent.exists():
 				result = hq_path

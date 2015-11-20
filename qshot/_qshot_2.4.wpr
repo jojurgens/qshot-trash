@@ -1825,7 +1825,7 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'include_hidden': False,
                         'recursive': True,
                         'watch_for_changes': True},
-                       {'dirloc': loc('file:s:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke'),
+                       {'dirloc': loc('file:S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke'),
                         'excludes': [u'ToolSets',
                                      u'gizmos'],
                         'filter': '*',
@@ -1979,6 +1979,14 @@ proj.file-type = 'shared'
 proj.launch-config = {loc('api/movie.py'): ('project',
         (u'odd',
          '')),
+                      loc('apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
+        'roject',
+        (u'solan2 comp q126.0_s067.0 1',
+         '')),
+                      loc('apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\
+        'roject',
+        (u'hakkebakke  shoot,comp,denoise,cleanup,vfx,animatic  x  q008.7_s042.0,q008.7_s043.0,q008.7_s044.0,q008.7_s045.0,q008.7_s046.0,q008.7_s047.0,q008.7_s048.0,q008.7_s049.0,q008.7_s050.0,q008.7_s051.0,q008.7_s052.0,q008.7_s053.0,q008.7_s054.0,q008.7_s055.0,q008.7_s056.0,q008.7_s057.0,q008.7_s058.0,q008.7_s059.0,q008.7_s060.0,q008.7_s061.0,q008.7_s062.0,q008.7_s063.0,q008.7_s064.0',
+         '')),
                       loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
         'roject',
         (u'knutsen',
@@ -1986,12 +1994,4 @@ proj.launch-config = {loc('api/movie.py'): ('project',
                       loc('programs/dragon/scan_scene_command.py'): ('projec'\
         't',
         (u'cleanup_shot solan2 "q004.0_s049.0, q004.0_s051.0, q004.0_s052.0, q004.0_s053.0, q006.0_s002.0, q006.0_s004.0, q006.0_s006.0, q006.0_s008.0, q006.0_s010.0, q006.0_s012.0, q006.0_s020.0, q006.0_s022.0, q006.0_s023.0, q006.0_s024.0, q006.0_s028.0, q009.0_s021.0, q012.0_s004.0, q013.0_s003.0, q016.0_s002.0, q016.0_s009.0, q016.0_s011.0, q021.0_s001.0, q021.0_s003.0, q023.0_s001.0, q031.0_s001.5, q033.0_s002.0, q033.0_s007.0, q033.0_s009.0, q033.0_s012.0, q033.0_s023.5, q036.0_s009.5, q036.0_s015.0, q036.0_s017.0, q036.0_s022.0, q036.0_s028.0, q036.0_s030.0, q036.0_s031.0, q036.0_s033.0, q036.0_s036.0, q036.0_s038.0, q038.0_s002.0, q039.0_s004.0, q040.0_s004.0, q042.0_s008.0, q042.0_s011.0, q042.0_s014.0, q042.0_s015.0, q043.0_s003.0, q050.0_s002.0, q051.0_s003.0, q051.0_s005.0, q052.0_s006.0, q055.0_s005.0, q056.0_s001.0, q057.0_s003.0"',
-         '')),
-                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
-        'roject',
-        (u'solan2 comp q126.0_s067.0 1',
-         '')),
-                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\
-        'roject',
-        (u'hakkebakke  shoot,comp,denoise,cleanup,vfx,animatic  x  q008.7_s042.0,q008.7_s043.0,q008.7_s044.0,q008.7_s045.0,q008.7_s046.0,q008.7_s047.0,q008.7_s048.0,q008.7_s049.0,q008.7_s050.0,q008.7_s051.0,q008.7_s052.0,q008.7_s053.0,q008.7_s054.0,q008.7_s055.0,q008.7_s056.0,q008.7_s057.0,q008.7_s058.0,q008.7_s059.0,q008.7_s060.0,q008.7_s061.0,q008.7_s062.0,q008.7_s063.0,q008.7_s064.0',
          ''))}

@@ -1,17 +1,3 @@
-# fail rb16 rb25
-if __name__=='__main__':
-	import os, sys, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
-
-	print '\n'.join(sys.path)
-	print '-'*80
-# ------------------------------------------------------------------------------
-
 import time
 from _base import resolve
 from qshot.sql.model import Assetfile as AF

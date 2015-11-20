@@ -144,11 +144,10 @@ def get_master_version(take):
 
 
 if __name__=='__main__':
-	takes = api.find('Take', projectname='solan2', shotname='q124.0_s001.0')
-	versions = takes.versions
-	take = takes[0]
-	take.master_version()
-	get_master_version(takes[0])
+	versions = api.find('Version', projectname='hakkebakke', shotname='q008.7_s062.0')
+	takes = api.find('Take', projectname='hakkebakke', shotname='q008.7_s062.0')
+	takes[0].master_version()
+	takes
 ##if __name__=='__main__':
 ##	from qshot.sql.model import set_sqlite_session
 ##	set_sqlite_session()

@@ -1,16 +1,3 @@
-# spnxk epub: withsidebar
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup, x)
-# ------------------------------------------------------------------------------
-
-
 __all__ = ['check_unique_code',
            'resolve',
            'resolve_columns',
@@ -18,7 +5,7 @@ __all__ = ['check_unique_code',
            'resolve_entity',
            'resolve_table',
            'resolve_user',
-           'merge_one_to_many']
+           'merge_parents_children']
 
 RETURN_TYPE = 2
 
@@ -42,7 +29,7 @@ class Keywords:
 	any_value = '$ANY'
 
 	like_operators = ('startswith', 'not_startswith', 'contains',
-                      'not_contains', 'endswith', 'not_endswith')
+		              'not_contains', 'endswith', 'not_endswith')
 
 
 """
@@ -217,9 +204,9 @@ def resolve(entity_type, argument,
 ##		                        declarative=declarative)
 ##	else:
 	entities = resolve_entities(entity_type, argument, project=project,
-                                records=records, errors=errors,
-                                joinedload=joinedload, precommit=precommit,
-                                declarative=declarative, connection=connection)
+		                        records=records, errors=errors,
+		                        joinedload=joinedload, precommit=precommit,
+		                        declarative=declarative, connection=connection)
 	if isinstance(argument, (list, tuple, set)):
 		return entities
 	if entities:
@@ -243,7 +230,7 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 		raise TypeError('Expected a single entity, got list')
 
 	entities = resolve_entities(entity_type, argument, project, records,
-	                            errors, joinedload, precommit, declarative, connection)
+		                        errors, joinedload, precommit, declarative, connection)
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
@@ -312,7 +299,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	if isinstance(patterns, entitylist.EntityList):
 		return table.find(table.id.in_([x.id for x in pattern]),
-		                  joinedload=joinedload)
+				          joinedload=joinedload)
 
 	if not isinstance(patterns, (list, tuple)):
 		patterns = [patterns]
@@ -324,8 +311,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			project_id = project
 		else:
 			project = resolve_entity('Project', project,
-			                         declarative=declarative,
-			                         connection=connection)
+						             declarative=declarative,
+						             connection=connection)
 			project_id = project['id']
 
 	# todo: do one query to get everything, not for each pattern
@@ -342,14 +329,14 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		elif isinstance(pattern, (int, long)):
 			# assuming that pattern is an actual database id
 			resolved.append( _find_one(table, table.id, pattern, project_id,
-			                           errors, joinedload, precommit, declarative, connection) )
+						               errors, joinedload, precommit, declarative, connection) )
 
 		elif isinstance(pattern, dict):
 			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
 			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-			                           errors, joinedload, precommit, declarative, connection) )
+						               errors, joinedload, precommit, declarative, connection) )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
@@ -357,7 +344,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				resolved.append(usr)
 			else:
 				resolved.append(_find_one(table, table.code, pattern, project_id,
-				                          errors, joinedload, precommit, declarative, connection) )
+								          errors, joinedload, precommit, declarative, connection) )
 
 
 		else:
@@ -389,10 +376,10 @@ def _find_one(table, key, value, project_id=None,
 	if len(result) != 1:
 		equals = ['=','=='][declarative]
 		clauses = '%s%s%s' % (key, equals,
-		                "'%s'"%value if isinstance(value, basestring) else value)
+				              "'%s'"%value if isinstance(value, basestring) else value)
 		if project_id:
 			clauses = '%s, %s.project_id%s%s' % (clauses, table.__tablename__,
-			                                       equals, project_id)
+						                         equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
 				raise FindNothing('Found no records matching clause' + clauses)
@@ -402,7 +389,7 @@ def _find_one(table, key, value, project_id=None,
 
 		elif len(result) > 1:
 			raise FindOneError(('Found more than one record matching clause `%s`. '
-			                    'Try specifying the parent project as well' % clauses))
+						        'Try specifying the parent project as well' % clauses))
 	return result[0]
 
 
@@ -443,46 +430,43 @@ def resolve_user(pattern, records=None, errors='strict'):
 	return user
 
 
-def merge_one_to_many(one_list, one_key, many_list, many_key, match_on):
-	""" eg ::
+def merge_parents_children(parents, attr_on_parent, children, attr_on_child, match_on):
+	# eg:
+	#  'attr_on_parent': '_shots',
+	#  'parents': ['<SequenceEntity 08_a-team (big_buck_bunny/469)>', '<SequenceEntity 09_tree_trunk (big_buck_bunny/470)>'],
+	# {'attr_on_child': '_sequence',
+	#  'children': ['<ShotEntity 08_a-team_001 (big_buck_bunny/1757)>', '<ShotEntity...],
+	#  'match_on': 'sequence_id'}
 
-	   merge_one_to_many2(shots, 'versions', versions, 'shot', 'shot_id')
+	import entitylist as ent
+	if not isinstance(parents, (ent.EntityList, list, tuple, set))\
+	   or not isinstance(children, (ent.EntityList, list, tuple, set)):
+		raise TypeError('Expected list/EntityList')
+
 	"""
-	if RETURN_TYPE == 2:
-		import entitylist as ent
-		if not isinstance(one_list, (ent.EntityList, list, tuple, set))\
-		   or not isinstance(many_list, (ent.EntityList, list, tuple, set)):
-			raise TypeError('Expected list/EntityList')
-	elif not isinstance(one_list, (list, tuple, set)) \
-	    or not isinstance(many_list, (list, tuple, set)):
-		raise TypeError('Expected list')
-	many_dict = {}
-	for x in many_list:
-		many_dict.setdefault(x[match_on], [])
-		many_dict[x[match_on]].append(x)
+	dict of children grouped by parent's id (taken from child's `match_on` value)
+	For example, when matching shots to sequences, `match_on` is Shot.sequence_id:
 
-	for x in one_list:
-		other_side = many_dict.get(x['id'], [])
-		if one_key:
-			x[one_key] = many_dict.get(x['id'], [])
-		if many_key:
-			for y in other_side:
-				y[many_key] = x
+	  {469: [<ShotEntity 08_a-team_001 (big_buck_bunny/1757)>,
+	          <ShotEntity 08_a-team_002 (big_buck_bunny/1758)> ...
+	   470: [<ShotEntity 09_tree_trunk_001 (big_buck_bunny/1777)>,
+	  	     <ShotEntity 09_tree_trunk_002 (big_buck_bunny/1778)>,
+	"""
+	children_grouped_by_parent = {}
+	for x in children:
+		# eg x = Shot, match_on=sequence_id
+		children_grouped_by_parent.setdefault(x[match_on], [])
+		children_grouped_by_parent[x[match_on]].append(x)
 
-
-def _merge_one_to_one_MOTHERFUCKER1(first_key, second_key, match_on, first_list, second_list):
-	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
-	for x in first_list:
-		x[first_key] = x[first_key][0] if x[first_key] else None
-
-##def merge_one_to_one(first_key, second_key, match_on, first_list, second_list):
-##	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
-##	for x in first_list:
-##		if isinstance(x[first_key], list):
-##			x[first_key] = x[first_key][0] if x[first_key] else None
-##	for x in first_list:
-##		if isinstance(x[first_key], list):
-##			x[first_key] = x[first_key][0] if x[first_key] else None
+	for parent in parents:
+		# For each parent entity, find children with matching id -
+		# eg if parent is Sequence, find shots with matching sequence_id
+		parents_children = children_grouped_by_parent.get(parent['id'], [])
+		if attr_on_parent:
+			parent[attr_on_parent] = children_grouped_by_parent.get(parent['id'], [])
+		if attr_on_child:
+			for child in parents_children:
+				child[attr_on_child] = parent
 
 
 def check_unique_code(entities):
@@ -494,14 +478,6 @@ def check_unique_code(entities):
 		if len(values)>1:
 			dupes.append((key,values))
 	return dupes
-
-##if __name__=='__main__':
-##	shots    = find('Shot', projectname = 'knutsen')
-##	versions = find('Version', projectname = 'knutsen')
-##
-##	merge_one_to_many('MOVIES', 'SHOT', 'shot_id', shots.raw, movies.raw)
-##	merge_one_to_one('MASTER_VERSION', 'SHOT', 'shot_id', shots.raw, master_versions1)
-
 
 
 if __name__=='__main__':

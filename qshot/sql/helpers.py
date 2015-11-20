@@ -366,6 +366,7 @@ def format_query(statement, bind=None, pretty=True):
 				lines[i] = '\t'+l
 
 		return '\n'.join(lines)
+	#text = text.replace('"','') # hahahah - make me puke, mama
 	return text
 
 
