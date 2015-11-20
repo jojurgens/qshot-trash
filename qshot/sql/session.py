@@ -85,7 +85,7 @@ Yes, yes, I'm sure there's a better way
 
 """
 
-if 1:# and 'qshot-dev' in __file__:
+if 0:# and 'qshot-dev' in __file__:
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
@@ -229,11 +229,11 @@ def init(database = config.DATABASE,
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 
-	if database == 'sqlite' and event_logging:
-		# store the main session (not the EventLog session),
-		# so that all queries go to the same session
-		import qshot.api.db
-		qshot.api.db._UNITTEST_SQLITE_SESSION = session
+##	if database == 'sqlite' and event_logging:
+##		# store the main session (not the EventLog session),
+##		# so that all queries go to the same session
+##		import qshot.api.db
+##		qshot.api.db._UNITTEST_SQLITE_SESSION = session
 
 	return session
 

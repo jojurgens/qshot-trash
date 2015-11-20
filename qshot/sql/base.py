@@ -18,6 +18,7 @@ import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 EXCEPTION_CALLBACK = None # shitty hacking
+
 ##if sq.__version__.startswith('0.7'):
 ##	version = float(sq.__version__[2:])
 ##	if version < 7.5:
@@ -356,7 +357,11 @@ class Base(object):
 
 	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
-		#self._ADDED_HACK.append(self)
+##		if hasattr(qshot, '_UNITTEST_SQLITE_SESSION'):
+##			if 'sqlite' not in str(self.session._ENGINE):
+##				raise Exception('Session is not SqLite: %s' % self.session._ENGINE)
+##		#else:
+##		#	raise Exception('fuck you: %s' % self.session._ENGINE)
 		self.session.add(self)
 		if commit:
 			self.commit()

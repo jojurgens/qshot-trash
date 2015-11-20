@@ -2,17 +2,25 @@
 
 import unittest
 import _setup_testdata
-import qshot.api
+import qshot.api as api
 import qshot.sql.model_sqlite as m
-import qshot.api as ff
+import qshot.sql.model as m
 
 from qshot.lib.helpers import assert_raises, run_test
 
 
 class test_Api_Fetch(unittest.TestCase):
+	def __init__(self, x):
+		super(test_Api_Fetch, self).__init__(x)
+		self.data = _setup_testdata.project_seq_shots()
+		_setup_testdata.shots_with_tasks(self.data)
 
-	def setUp(self):
-		m.set_sqlite_session()
+
+	def startSession(self):
+		"""Sets upos a clean SqLite database and ads test data. We don't need to
+		run this with every test method; only after running method that change the
+		data"""
+		#m.set_sqlite_session()
 		self.data = _setup_testdata.project_seq_shots()
 		_setup_testdata.shots_with_tasks(self.data)
 
@@ -35,12 +43,12 @@ class test_Api_Fetch(unittest.TestCase):
 	def test_1_fetch_tasks(self):
 		shots = api.find('Shot', project=self.data['project'])
 		tasks = shots.fetch_tasks()
-		tasks
 
 	def test_1_fetch_tasks2(self):
 		shots = api.find('Shot', project=self.data['project'])
 		tasks = shots.fetch_tasks()
-		tasks
+
+
 
 
 def run():

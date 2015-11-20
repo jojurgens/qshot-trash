@@ -1,13 +1,15 @@
+"""
+Careful with the import order here, this module MUST be imported BEFORE the api is imported.
+"""
+import qshot
+qshot._UNITTEST_SQLITE_SESSION = True
 import qshot.sql.config as _config
 import qshot.sql.events as _events
-import qshot.api.db
 _config.DATABASE = 'sqlite'
 _config.IN_MEMORY = True
 
-from qshot.sql.model import *
 
-# hack to start the session
-#Project.find()
+from qshot.sql.model import *
 
 
 def set_sqlite_session(database = 'sqlite',
@@ -37,5 +39,10 @@ def set_sqlite_session(database = 'sqlite',
 	# TODOTODOTODO: Events MUST work with sqlite unittesting
 	_events.NO_EVENTS2 = events
 
+	import qshot.sql.events
+	qshot.sql.events.NO_EVENTS2 = True
+	qshot.sql.events.EventLog._SESSION = SESSION
+
+	import qshot.api.db
 	qshot.api.db._UNITTEST_SQLITE_SESSION = SESSION
 	return SESSION

@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 
 import unittest
-import database_config
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events

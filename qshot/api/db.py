@@ -283,11 +283,7 @@ class ConnectionWrapper(object): # waste of time
 		if second_statement_hahaa != 1:
 			raise TypeError(second_statement_hahaa)
 
-		if _UNITTEST_SQLITE_SESSION: # _UNITTEST_SQLITE_SESSION._ENGINE > Engine(sqlite:///:memory:)
-			self.result = _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
-		elif self.session:
-			self.result = _execute_sqlalchemy_session(self.session, querystring)
-		else:
+		if not self.session and not _UNITTEST_SQLITE_SESSION:
 			if not self.connection:
 				self.connect()
 
@@ -299,14 +295,22 @@ class ConnectionWrapper(object): # waste of time
 			if self._auto_close:
 				self.connection.close()
 				self.connection = None
-			return result
+		else:
+			if _UNITTEST_SQLITE_SESSION:
+				# _UNITTEST_SQLITE_SESSION._ENGINE > Engine(sqlite:///:memory:)
+				result = _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
+			elif self.session:
+				result = _execute_sqlalchemy_session(self.session, querystring)
+			else:
+				return result
 
-		for k,v in kwargs.items():
-			for res in self.result:
-				res[k] = v
-
-		PRINT('db execute total: %s' % self._timing['execute total'])
-		return self.result
+			# Inject any data passed by kwargs. Note that this is normally done by
+			# db.execute(); this point is only reached when doing SqLite testing or
+			# reusing an existing SqlALchemy session
+			for k,v in kwargs.items():
+				for res in self.result:
+					res[k] = v
+		return result
 
 ##	def _execute_mysqldb(self, querystring):
 ##		"""Execute a query string using MySQLdb directly."""
