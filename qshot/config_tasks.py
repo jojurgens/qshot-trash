@@ -268,6 +268,14 @@ class Step(str):
 	def __radd__(self, other):
 		return str.__add__(other, self.code)
 
+	def __lt__(self, other):
+		"""Steps are weighted from first to last in pipeline. The first step has the lowest weight"""
+		return self.weight < other.weight
+
+
+
+
+
 
 class _Steps(sdict):
 	class NoneStep(object):
@@ -341,7 +349,7 @@ class Steps3(_Steps):
 			return getattr(self, 'Shot')
 		return getattr(self, key)
 
-	def get(self, entity_type, projectcode=-1, playable=False, step=''):
+	def get(self, entity_type, projectcode=None, playable=False, step=''):
 		if projectcode == 'projectcode' and entity_type=='Asset':
 			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
@@ -638,12 +646,18 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 if __name__=='__main__':
 	sta = get_statuses('Task','odd','projection')
+	steps = get_steps3('Shot', '',  '')
+	layout = [x for x in steps if x=='layout'][0]
+	anim = [x for x in steps if x=='anim'][0]
+	comp = [x for x in steps if x=='comp'][0]
+	assert sorted([anim, comp, layout]) == [layout, anim, comp]
 
 	#all_statuses  = get_statuses('', '',  '')
 	#all_steps  = get_steps('', '',  '')
 	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
+	sortsteps = sorted(steps)
 
-	all_steps_4    = get_steps3('Asset', '',  '')
+	all_steps_4    = get_steps3('S', '',  '')
 	hakke_steps_4  = get_steps3('Asset', 'hakkebakke',  '')
 	print hakke_steps_4
 	print '+'+hakke_steps[0]

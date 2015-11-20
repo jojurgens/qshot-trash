@@ -175,3 +175,20 @@ def _add_version_data(v):
 	v['summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 	return v
 
+
+def sort_by_step(versions, master_only=False):
+	"""Sorts ``versions`` by step order (lowest to highest), then by date (oldest to newest).
+	If ``master_only`, only returns master versions."""
+	by_step = {}
+	for v in versions:
+		if master_only and not v.master:
+			continue
+		if v.step:
+			step = _config_tasks.STEPS3.get('Shot', step=v.step)
+			by_step[(step, v.newest)] = v
+	response = [by_step[x] for x in sorted(by_step.keys())]
+	return response
+
+
+
+
