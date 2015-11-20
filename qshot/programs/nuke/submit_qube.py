@@ -105,6 +105,15 @@ def submit_from_nuke(nukefile='',
                      submitted_from='',
                      gui = IS_NUKE,
                      UNITTEST = False):
+	# Add our version of qube's api.
+	# The default QUbe install only includes the api for one version of Python.
+	# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
+	if r'C:\qvisten_pipeline\python\qube_api' not in sys.path:
+		sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+
+	# import qube api
+	import qb
+	
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
@@ -113,8 +122,6 @@ def submit_from_nuke(nukefile='',
 	print __file__
 	print ('submitNuke_render(**%s)' % locals())
 
-	# import qube api
-	import apps.qube as qb
 
 ##	if neatvideo is None:
 ##		neatvideo = has_neatvideo()
