@@ -120,66 +120,99 @@ class _basebase(object):
 class Entity(_basebase):
 	# Permitted columns that are not part of the schema
 	# These are included when itering and such
-	_custom_columns = [
-	    'thumbnail',
-##	    'versions',
-##	    'tasks',
-##	    'assets',
 
-	    'audio_offset_frames',
-	    'seconds',
-	    'version_latest'
-	]
+##	#_virtual_columns = []
+##	_custom_columns = [
+##	    'thumbnail',
+####	    'versions',
+####	    'tasks',
+####	    'assets',
+##
+##	    'audio_offset_frames',
+##	    'seconds',
+##	    'version_latest'
+##	]
 
-	# Permitted columns that are not returned when itering
-	_extra_shitbang = [
-	    '_schema',
-	    'NAME',
-	    '_KoLuMnS',
 
-	    '  _loadProgressively 1',
-
-	    'oldest_str',
-	    'newest_str',
-	    '_html_summary_dates',
-	    '_html_summary_frames',
-	    '_html_summary_data',
-	    '_html_summary_frames',
-	]
+	#_metadata = None
 
 
 	def __init__(self, data):
 		for k, v in data.items():
 			self.__dict__[k] = v
-		self.__dict__['_schema'] = SCHEMA[self.entity_type]
-		self.__dict__['_KoLuMnS'] = dict((k, self._schema.get(k, None))
+		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
+		schema = SCHEMA[self.entity_type]
+		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
 		                                  for k in data.keys())
 		self.__dict__['_UnKn0Wn_bOogErs'] = []
 		if hasattr(self, 'projectname'):
 			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		else:
 			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
-		#self.entity_type = self.entity_type
+
+		if not hasattr(self, '_metadata'):
+			self.__class__._metadata = {}
+		self._metadata.setdefault('entity_type', self.entity_type)
+		self._metadata.setdefault('virtual_columns', [])
+		self._metadata.setdefault('custom_columns', [])
+
+		if 'class' not in self._metadata:
+			self._metadata.update({
+			    'class': self.__class__,
+			    'schema': schema,
+			    'entity_type': self.entity_type,
+			    'extra_shitbang': [
+			        #'_schema',
+			        'NAME',
+			        '_KoLuMnS',
+
+			        '  _loadProgressively 1',
+
+			        'oldest_str',
+			        'newest_str',
+			        '_html_summary_dates',
+			        '_html_summary_frames',
+			        '_html_summary_data',
+			        '_html_summary_frames',
+			    ]})
+##		if self._metadata['virtual_columns']:
+##			self.__dict__.update(dict(('_'+x,None) for x in self._metadata['virtual_columns']))
+
+##			self.__class__._metadata = {
+##			    'class': self.__class__,
+##			    'virtual_columns': getattr(self, '_virtual_columns', []),
+##			    'custom_columns': getattr(self, '_custom_columns', [])}
+
+
 
 	def __setattr__(self, key, value):
+		"""A lot of denig stuff that has no real value. This is just to track
+		which attrs are set when"""
 		if key == '__dict__':
 			self.__dict__ = value
-		if key not in self._schema \
-		   and key not in self._custom_columns \
-		   and key not in self._extra_shitbang \
+		meta = self._metadata
+		if key not in meta['schema'] \
+		   and key not in meta['custom_columns'] \
+		   and key not in meta['extra_shitbang'] \
 		   and key not in ('_fuckers','PATH'):
 			print KeyError(key)
 		self.__dict__[key] = value
 
-		if key in self._schema:
-			if 'relationship' in self._schema[key]:
+		if key in meta['schema']:
+			if 'relationship' in meta['schema'][key]:
 				self._KoLuMnS[key] = 'relationship'
 			else:
-				self._KoLuMnS[key] = self._schema[key]
-		elif key in self._custom_columns:
+				self._KoLuMnS[key] = meta['schema'][key]
+
+		elif key in meta['custom_columns']:
 			self._KoLuMnS[key] = None
-		elif key not in self._extra_shitbang:
+
+		elif key not in meta['extra_shitbang']:
 			self._UnKn0Wn_bOogErs.append((key, value))
+
+	def _setattr(self, key, value):
+		self.__dict__[key] = value
+		self._KoLuMnS[key] = 'setattr'
 
 	__setitem__ = __setattr__
 
@@ -574,8 +607,8 @@ class EntityList(_List_BaseClass, _basebase):
 				if not isinstance(x, self.__entity_class__):
 					self._raw[i] = self.__entity_class__(x)
 
-		self.by_id = {}
-		self.by_code = {}
+		self._by_id = {}
+		self._by_code_ = {}
 		# if we're doing none standard queries, like counting results for use in
 		# filter boxes, id and code may not be included
 		has_code = all(['code' in x for x in self._raw])
@@ -583,9 +616,11 @@ class EntityList(_List_BaseClass, _basebase):
 
 		for i, x in enumerate(self._raw):
 			if has_id:
-				self.by_id[x['id']] = x
+				self._by_id[x['id']] = x
 			if has_code:
-				self.by_id[x['code']] = x
+				# This dict *may* be incomplete, if multiple members have same code
+				# no worries; it's only used for debug (haha)
+				self._by_code_[x['code']] = x
 
 
 

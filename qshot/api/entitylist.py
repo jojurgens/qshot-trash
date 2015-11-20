@@ -201,7 +201,7 @@ class ShotEntity(Entity, _TaskMixin):
 			for k in data.keys():
 				if any([k.startswith(x) for x in ('sm_','vfx_','sched_','shoot_')]):
 					del(data[k])
-			if k not in self._schema:
+			if k not in self._metadata['schema']:
 				FUCKERS[k] = data.pop(k)
 		self._fuckers = FUCKERS
 
@@ -243,7 +243,7 @@ class ShotList(EntityList, _TaskMixin):
 		for x in entities:
 			entities_by_shot.setdefault(x.shot_id, [])
 			entities_by_shot[x['shot_id']].append(x)
-			x['shot'] = self.by_id[x.shot_id]
+			x['shot'] = self._by_id[x.shot_id]
 		for s in self:
 			# only do this if no filters
 			s[entity_type.lower()+'s'] = entities_by_shot.get(s['id'], [])
@@ -335,13 +335,26 @@ class MovieList(EntityList):
 
 class VersionEntity(Entity):
 	entity_type = 'Version'
-	_custom_columns = [
-	    'thumbnail', 'shot', 'take', 'age', 'path_proxy', 'path_fullres', ]
+	_metadata = {'custom_columns': ['thumbnail', 'age', 'path_proxy', 'path_fullres', ]}
+	#             'virtual_columns': ['shot','take','sequence']}
 
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
 		self.path_proxy = self.path() # backw compatibility
 		self.path_fullres = self.path(True) # backw compatibility
+		self
+
+	@property
+	def shot(self):
+		if not self.shot_id:
+			return None
+		elif hasattr(self, '_shot'):
+			self._shot = _api.find_one('Shot', id=self.shot_id)
+		return self._shot
+
+	@property
+	def take(self):
+		return self._take
 
 
 	#@qshot.catch_errors
@@ -350,14 +363,6 @@ class VersionEntity(Entity):
 		import qshot.entities.version.model as vmodel
 		self.PATH = vmodel.pathXX(self.__dict__)
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
-
-##	@property
-##	def path_proxy(self):
-##		return self.path()
-##
-##	@property
-##	def path_fullres(self):
-##		return self.path(fullres=True)
 
 	def edit_info(self, separator=''):
 		from qshot.lib.edl import f2t
@@ -512,6 +517,10 @@ class VersionList(EntityList):
 class TakeEntity(Entity):
 	entity_type = 'Take'
 
+	@property
+	def versions(self):
+		return self._versions
+
 class TakeList(EntityList):
 	entity_type = 'Take'
 	__entity_class__ = TakeEntity
@@ -529,13 +538,20 @@ class TakeList(EntityList):
 		for x in entities:
 			entities_by_parent_id.setdefault(x[pk], [])
 			entities_by_parent_id[x[pk]].append(x)
-			x[etyp] = self.by_id[x[pk]]
+			x._setattr('_'+etyp, self._by_id[x[pk]])
 
 		for s in self:
 			# only do this if no filters
-			s[other_type.lower()+'s'] = entities_by_parent_id.get(s['id'], [])
+			otherside_entities = entities_by_parent_id.get(s['id'], [])
+			s._setattr('_'+other_type.lower()+'s', otherside_entities)
 
 		return entities
+
+##	def versions(self):
+##		if hasattr(self._versions):
+##			return self._versions
+##		else:
+##			return self.fetch_versions()
 
 	def fetch_versions(self):
 		return self._fetcjh_o2m('Version')
@@ -625,7 +641,8 @@ def _get_class(entity_type, entitylist=True):
 
 if __name__=='__main__':
 	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
-	takes.fetch_versions()
+	versions = takes.fetch_versions()
+	takes
 	# SEQ, Seq>tasks
 ##	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
 ##	pth = seq.path
