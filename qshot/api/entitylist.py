@@ -516,10 +516,14 @@ class VersionList(EntityList):
 
 class TakeEntity(Entity):
 	entity_type = 'Take'
-
 	@property
 	def versions(self):
 		return self._versions
+
+	def master_version(self):
+		return api.take.get_master_version(self)
+##		master_versions = [x for x in self.versions  if x.master]
+##		return api.version.sort_by_step(master_versions)[-1]
 
 class TakeList(EntityList):
 	entity_type = 'Take'
@@ -552,6 +556,12 @@ class TakeList(EntityList):
 ##			return self._versions
 ##		else:
 ##			return self.fetch_versions()
+
+	@property
+	def versions(self):
+		if not hasattr(self, '_versions'):
+			self._versions = self.fetch_versions()
+		return self._versions
 
 	def fetch_versions(self):
 		return self._fetcjh_o2m('Version')

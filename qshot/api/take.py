@@ -1,6 +1,6 @@
 import qshot
-from qshot.sql.model import Project, Shot, Take, Activity
-import _base as api_base
+import qshot.sql.model as m #import Project, Shot, Take, Activity
+import _all as api
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
@@ -9,17 +9,17 @@ def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 def create_if(project, shot, code, commit=True, data=None):
 	"""Create a single take if it doesn't exist. If it does, just return it."""
 
-	project = api_base.resolve('Project', project)
-	take = api_base.resolve('Take', code, project, errors='ignore')
+	project = api.resolve('Project', project)
+	take = api.resolve('Take', code, project, errors='ignore')
 	created = False
 	if not take:
-		take = Take(code, project)
+		take = m.Take(code, project)
 		take.add_to_session()
 		created = True
 	take.NEW = created
 
 	import socket, os
-	hostname = socket.gethostname().capitalize()
+	hostname = socket.gethostname().c_apitalize()
 
 	if created:
 		# goddamnit
@@ -110,7 +110,7 @@ def update(take,
            _thumbnail   = qshot.NULL,
 ##           xml          = qshot.NULL,
            commit = True):
-	take = api_base.resolve('Take', take)
+	take = api.resolve('Take', take)
 	if status != qshot.NULL:
 		status
 	#print '\n\nUPDATE TAKE', take
@@ -137,13 +137,25 @@ def update(take,
 	return take
 
 
+def get_master_version(take):
+
+	master_versions = [x for x in take.versions  if x.master]
+	return api.version.sort_by_step(master_versions)[-1]
+
+
 if __name__=='__main__':
-	from qshot.sql.model import set_sqlite_session
-	set_sqlite_session()
-	project = Project('test')
-	shot = Shot('shot1', project=project)
-	project.add_to_session()
-	take = create_if(project='test', shot='shot1', layer='anim')
-	take2 = create_if(project='test', shot='shot1', layer='anim')
-	assert take is take2
-	assert take.code == 'shot1_anim_t1_x1'
+	takes = api.find('Take', projectname='solan2', shotname='q124.0_s001.0')
+	versions = takes.versions
+	take = takes[0]
+	take.master_version()
+	get_master_version(takes[0])
+##if __name__=='__main__':
+##	from qshot.sql.model import set_sqlite_session
+##	set_sqlite_session()
+##	project = Project('test')
+##	shot = Shot('shot1', project=project)
+##	project.add_to_session()
+##	take = create_if(project='test', shot='shot1', layer='anim')
+##	take2 = create_if(project='test', shot='shot1', layer='anim')
+##	assert take is take2
+##	assert take.code == 'shot1_anim_t1_x1'
