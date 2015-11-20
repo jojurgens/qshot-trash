@@ -122,18 +122,13 @@ class Entity(_basebase):
 	# These are included when itering and such
 	_custom_columns = [
 	    'thumbnail',
-	    'versions',
-	    'tasks',
-	    'assets',
+##	    'versions',
+##	    'tasks',
+##	    'assets',
 
 	    'audio_offset_frames',
 	    'seconds',
-	    'version_latest',
-
-	    # version
-	    'age',
-	    'path_proxy',
-	    'path_fullres',
+	    'version_latest'
 	]
 
 	# Permitted columns that are not returned when itering
@@ -156,12 +151,14 @@ class Entity(_basebase):
 	def __init__(self, data):
 		for k, v in data.items():
 			self.__dict__[k] = v
-		self.__dict__['_KoLuMnS'] = data.keys()
+		self.__dict__['_schema'] = SCHEMA[self.entity_type]
+		self.__dict__['_KoLuMnS'] = dict((k, self._schema.get(k, None))
+		                                  for k in data.keys())
+		self.__dict__['_UnKn0Wn_bOogErs'] = []
 		if hasattr(self, 'projectname'):
 			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		else:
 			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
-		self.__dict__['_schema'] = SCHEMA[self.entity_type]
 		#self.entity_type = self.entity_type
 
 	def __setattr__(self, key, value):
@@ -174,8 +171,16 @@ class Entity(_basebase):
 			print KeyError(key)
 		self.__dict__[key] = value
 
-		if key in self._schema or key in self._custom_columns:
-			self._KoLuMnS.append(key)
+		if key in self._schema:
+			if 'relationship' in self._schema[key]:
+				self._KoLuMnS[key] = 'relationship'
+			else:
+				self._KoLuMnS[key] = self._schema[key]
+		elif key in self._custom_columns:
+			self._KoLuMnS[key] = None
+		elif key not in self._extra_shitbang:
+			self._UnKn0Wn_bOogErs.append((key, value))
+
 	__setitem__ = __setattr__
 
 	def __getitem__(self, key):
@@ -232,6 +237,10 @@ class Entity(_basebase):
 
 class _List_BaseClass(object):
 	def __repr__(self):
+##		if not self._raw:
+##			return '<%s at %s> (query not executed)'\
+##			       % (self.__class__.__name__,
+##			          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 		txt = []
 		for x in self.data:
 			try:
