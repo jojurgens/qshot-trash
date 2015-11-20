@@ -252,17 +252,6 @@ class ShotList(EntityList, _TaskMixin):
 	def fetch_versions(self):
 		return self._fetcjh_o2m('Version')
 		ids = [s['id'] for s in self]
-##		entities = _api.find('Version', ['shot_id', 'is', ids],
-##		                     order_by=['newest'])
-##		entities_by_shot = {}
-##		for x in entities:
-##			entities_by_shot.setdefault(x.shot_id, [])
-##			entities_by_shot[x['shot_id']].append(x)
-##			x['shot'] = self.by_id[x.shot_id]
-##		for s in self:
-##			# only do this if no filters
-##			s['versions'] = entities_by_shot.get(s['id'], [])
-##		return entities
 
 	def fetch_movies(self):
 		return self._fetcjh_o2m('Movie')
@@ -346,6 +335,8 @@ class MovieList(EntityList):
 
 class VersionEntity(Entity):
 	entity_type = 'Version'
+	_custom_columns = [
+	    'thumbnail', 'shot', 'take', 'age', 'path_proxy', 'path_fullres', ]
 
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
@@ -520,9 +511,35 @@ class VersionList(EntityList):
 
 class TakeEntity(Entity):
 	entity_type = 'Take'
+
 class TakeList(EntityList):
 	entity_type = 'Take'
 	__entity_class__ = TakeEntity
+
+	def _fetcjh_o2m(self, other_type):
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		etyp = self.entity_type.lower()
+		pk = etyp+'_id'
+		entities = _api.find(other_type,
+		                     order_by = order_by[other_type],
+		                     **{pk: [s['id'] for s in self]})
+
+		entities_by_parent_id = {}
+		for x in entities:
+			entities_by_parent_id.setdefault(x[pk], [])
+			entities_by_parent_id[x[pk]].append(x)
+			x[etyp] = self.by_id[x[pk]]
+
+		for s in self:
+			# only do this if no filters
+			s[other_type.lower()+'s'] = entities_by_parent_id.get(s['id'], [])
+
+		return entities
+
+	def fetch_versions(self):
+		return self._fetcjh_o2m('Version')
+
 
 def __gallery_task_note_tag(): pass
 
@@ -607,27 +624,30 @@ def _get_class(entity_type, entitylist=True):
 		return entityclass or Entity
 
 if __name__=='__main__':
-	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
-	pth = seq.path
+	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	takes.fetch_versions()
+	# SEQ, Seq>tasks
+##	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
+##	pth = seq.path
+##	tasks =  assets.fetch_tasks()
+##	assets[1]
+##	for s in assets:
+##		print s['code']
+##
+	# ASSET, Asset>shots
+	assets = _api.find('Asset', projectname='knutsen',
+	                       type='char')
 	tasks =  assets.fetch_tasks()
 	assets[1]
 	for s in assets:
 		print s['code']
 	assets
-##if __name__=='__main__':
-##	assets = _api.find('Asset', projectname='knutsen',
-##	                       type='char')
-##	tasks =  assets.fetch_tasks()
-##	assets[1]
-##	for s in assets:
-##		print s['code']
-##	assets
 
-##if __name__=='__main__':
-##	shots = _api.find('Shot', projectname='knutsen',
-##	                       seqname='q002.0')
-##	shot_tasks =  shots.fetch_tasks()
-##	shots[1]
-##	for s in shots:
-##		print s['code']
-##	shots
+	# SHOT>Shot.tasks
+	shots = _api.find('Shot', projectname='knutsen',
+	                       seqname='q002.0')
+	shot_tasks =  shots.fetch_tasks()
+	shots[1]
+	for s in shots:
+		print s['code']
+	shots
