@@ -86,11 +86,17 @@ class _TaskMixin(object):
 
 
 
-class _ShotMixin(object):
+class _ShotParentMixin(object):
+	"""Mixin for classes that can be parents of shots"""
 	# Project.fetch_shots()
 	# Sequence.fetch_shots()
 	# Scene.fetch_shots()
 
+	@property
+	def shots(self):
+		if not hasattr(self, '_shots'):
+			self._shots = self.fetch_shots()
+		return self._shots
 	def fetch_shots(self, connection=None):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
@@ -343,18 +349,22 @@ class VersionEntity(Entity):
 		self.path_proxy = self.path() # backw compatibility
 		self.path_fullres = self.path(True) # backw compatibility
 		self
+	@property
+	def sequence(self):
+		return self._fetch_niggah_daddy('Sequence')
 
 	@property
 	def shot(self):
-		if not self.shot_id:
-			return None
-		elif hasattr(self, '_shot'):
-			self._shot = _api.find_one('Shot', id=self.shot_id)
-		return self._shot
+		return self._fetch_niggah_daddy('Shot')
 
 	@property
 	def take(self):
-		return self._take
+		return self._fetch_niggah_daddy('Take')
+##		if not self.shot_id:
+##			return None
+##		elif hasattr(self, '_shot'):
+##			self._shot = _api.find_one('Shot', id=self.shot_id)
+##		return self._shot
 
 
 	#@qshot.catch_errors
@@ -475,12 +485,14 @@ class VersionList(EntityList):
 
 class TakeEntity(Entity):
 	entity_type = 'Take'
+
 	@property
 	def versions(self):
-		return self._versions
+		# fetch not implemented, MUST run TakeList.versions first
+		return self._fetch_children('Version')
 
 	def master_version(self):
-		return api.take.get_master_version(self)
+		return _api.take.get_master_version(self)
 ##		master_versions = [x for x in self.versions  if x.master]
 ##		return api.version.sort_by_step(master_versions)[-1]
 
