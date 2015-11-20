@@ -149,7 +149,7 @@ class UserList(EntityList):
 	__entity_class__ = UserEntity
 
 
-class AssetEntity(Entity, _TaskMixin, _ShotMixin):
+class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
 
 	@property
@@ -170,7 +170,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotMixin):
 		return self._path
 
 
-class AssetList(EntityList, _TaskMixin, _ShotMixin):
+class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
 	__entity_class__ = AssetEntity
 
@@ -180,7 +180,7 @@ class AssetList(EntityList, _TaskMixin, _ShotMixin):
 
 def __seq_shot_take_version(): pass
 
-class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
+class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
 
 	@property
@@ -191,7 +191,8 @@ class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
 			self._path = seqp.SeqPath(projectname = project['code'],
 			                          code = self['code'])
 		return self._path
-class SequenceList(EntityList, _TaskMixin, _ShotMixin):
+
+class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
 	__entity_class__ = SequenceEntity
 
@@ -207,7 +208,7 @@ class ShotEntity(Entity, _TaskMixin):
 			for k in data.keys():
 				if any([k.startswith(x) for x in ('sm_','vfx_','sched_','shoot_')]):
 					del(data[k])
-			if k not in self._metadata['schema']:
+			if k not in self._meta['schema']:
 				FUCKERS[k] = data.pop(k)
 		self._fuckers = FUCKERS
 
@@ -257,7 +258,6 @@ class ShotList(EntityList, _TaskMixin):
 
 	def fetch_versions(self):
 		return self._fetcjh_o2m('Version')
-		ids = [s['id'] for s in self]
 
 	def fetch_movies(self):
 		return self._fetcjh_o2m('Movie')
@@ -348,7 +348,7 @@ class VersionEntity(Entity):
 		Entity.__init__(self, *args, **kwargs)
 		self.path_proxy = self.path() # backw compatibility
 		self.path_fullres = self.path(True) # backw compatibility
-		self
+
 	@property
 	def sequence(self):
 		return self._fetch_niggah_daddy('Sequence')

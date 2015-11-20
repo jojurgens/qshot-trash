@@ -134,7 +134,7 @@ class Entity(_basebase):
 ##	]
 
 
-	#_metadata = None
+	#_meta = None
 
 
 	def __init__(self, data):
@@ -150,14 +150,14 @@ class Entity(_basebase):
 		else:
 			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
 
-		if not hasattr(self, '_metadata'):
-			self.__class__._metadata = {}
-		self._metadata.setdefault('entity_type', self.entity_type)
-		self._metadata.setdefault('virtual_columns', [])
-		self._metadata.setdefault('custom_columns', [])
+		if not hasattr(self, '_meta'):
+			self.__class__._meta = {}
+		self._meta.setdefault('entity_type', self.entity_type)
+		self._meta.setdefault('virtual_columns', [])
+		self._meta.setdefault('custom_columns', [])
 
-		if 'class' not in self._metadata:
-			self._metadata.update({
+		if 'class' not in self._meta:
+			self._meta.update({
 			    'class': self.__class__,
 			    'schema': schema,
 			    'entity_type': self.entity_type,
@@ -175,10 +175,10 @@ class Entity(_basebase):
 			        '_html_summary_data',
 			        '_html_summary_frames',
 			    ]})
-##		if self._metadata['virtual_columns']:
-##			self.__dict__.update(dict(('_'+x,None) for x in self._metadata['virtual_columns']))
+##		if self._meta['virtual_columns']:
+##			self.__dict__.update(dict(('_'+x,None) for x in self._meta['virtual_columns']))
 
-##			self.__class__._metadata = {
+##			self.__class__._meta = {
 ##			    'class': self.__class__,
 ##			    'virtual_columns': getattr(self, '_virtual_columns', []),
 ##			    'custom_columns': getattr(self, '_custom_columns', [])}
@@ -190,7 +190,7 @@ class Entity(_basebase):
 		which attrs are set when"""
 		if key == '__dict__':
 			self.__dict__ = value
-		meta = self._metadata
+		meta = self._meta
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
@@ -451,7 +451,10 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
-			return self._iter_or_len_or_fuck(True)[key]
+			raw = self._iter_or_len_or_fuck(True)
+			if not raw:
+				raise Exception('no shit found')
+			return raw[key]
 		else:
 			raise AttributeError(key)
 
@@ -500,8 +503,6 @@ class EntityList(_List_BaseClass, _basebase):
 				raise QueryError('Query has expired')
 			#if self._config['auto_execute']:
 			self.execute()
-			#else:
-			#	raise QueryError('Query has not been executed')
 		return self._raw
 
 	def __limit(self, limit):
