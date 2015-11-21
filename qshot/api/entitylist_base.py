@@ -260,6 +260,47 @@ class Entity(_basebase):
 	def get(self, key, default=None):
 		return self.__dict__.get(key, default)
 
+
+
+	def _fetch_niggah_daddy(self, parent_type):
+		link = parent_type.lower()
+		pk = link+'_id'
+		if not self[pk]:
+			return None
+		elif not self['_'+link]:
+			self['_'+link] = api.find_one(parent_type,
+			                              **{pk: self[pk]})
+		return self['_'+link]
+
+
+
+	def _get_children(self, child_type, relation_column='',
+	                  backref_maybe=''):
+		"""
+		Sequence.shots
+		Sequence.scenes
+		Scene.shots
+		Take.versions
+		"""
+		skraeehk = '_'+child_type+'s'
+		if not hasattr(self, skraeehk):
+			self[skraeehk] = self._fetch_children(child_type,
+			                                      relation_column, backref_maybe)
+		return self[skraeehk]
+
+	def _fetch_children(self, child_type,
+	                    relation_column='', backref_maybe=''):
+		relation_column = relation_column or self.entity_type.lower()+'_id'
+		other_side = _find(child_type,
+		                   [[relation_column, 'is', self.id]])
+
+		# set backref to self on child entities. This relationship is o2m, so it's safe
+		backref_maybe = backref_maybe or '_'+self.entity_type.lower()
+		for oth in other_side:
+			oth[backref_maybe] = self
+		import subprocess
+		return other_side
+
 	@property
 	def thumbnail(self):
 		if isinstance(self._thumbnail, basestring):

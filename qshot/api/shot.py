@@ -90,8 +90,8 @@ def linked_tasks(shots): # not in use yet
 	tm = time.time()
 
 	# merge tasks and shots so that tasks have a shot entry and shots have a task list
-	_base.merge_one_to_many(self, 'tasks',
-	                        all_tasks, 'shot', 'shot_id')
+	_base.merge_parents_children(self, 'tasks',
+                            all_tasks, 'shot', 'shot_id')
 	print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 	tm = time.time()
 
