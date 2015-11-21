@@ -22,8 +22,8 @@ class CustomJSONEncoder(JSONEncoder):
 				if obj.utcoffset() is not None:
 					obj = obj - obj.utcoffset()
 				millis = int(
-					calendar.timegm(obj.timetuple()) * 1000 +
-					obj.microsecond / 1000
+				    calendar.timegm(obj.timetuple()) * 1000 +
+				    obj.microsecond / 1000
 				)
 				return millis
 			iterable = iter(obj)
@@ -73,11 +73,11 @@ def shots1():
 @app.route('/shots2')
 def shots2():
 	shots = qreader.find_shots(conditions={'conditions': [
-	                                           {'conditions': [['shoot_week', 'is', u'8']],
-	                                            'operator': 'all',
-	                                            'uid': 1414459566,
-	                                            'what': 'shot_solan_filters'}],
-	                            'operator': 'all'})
+	    {'conditions': [['shoot_week', 'is', u'8']],
+	     'operator': 'all',
+	     'uid': 1414459566,
+	     'what': 'shot_solan_filters'}],
+	                                       'operator': 'all'})
 	return unicode(shots)
 
 @app.route('/shot/<code>')

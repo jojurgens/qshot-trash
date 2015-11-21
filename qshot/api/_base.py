@@ -29,7 +29,7 @@ class Keywords:
 	any_value = '$ANY'
 
 	like_operators = ('startswith', 'not_startswith', 'contains',
-		              'not_contains', 'endswith', 'not_endswith')
+	                  'not_contains', 'endswith', 'not_endswith')
 
 
 """
@@ -204,9 +204,9 @@ def resolve(entity_type, argument,
 ##		                        declarative=declarative)
 ##	else:
 	entities = resolve_entities(entity_type, argument, project=project,
-		                        records=records, errors=errors,
-		                        joinedload=joinedload, precommit=precommit,
-		                        declarative=declarative, connection=connection)
+	                            records=records, errors=errors,
+	                            joinedload=joinedload, precommit=precommit,
+	                            declarative=declarative, connection=connection)
 	if isinstance(argument, (list, tuple, set)):
 		return entities
 	if entities:
@@ -230,7 +230,7 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 		raise TypeError('Expected a single entity, got list')
 
 	entities = resolve_entities(entity_type, argument, project, records,
-		                        errors, joinedload, precommit, declarative, connection)
+	                            errors, joinedload, precommit, declarative, connection)
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
@@ -299,7 +299,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	if isinstance(patterns, entitylist.EntityList):
 		return table.find(table.id.in_([x.id for x in pattern]),
-				          joinedload=joinedload)
+		                  joinedload=joinedload)
 
 	if not isinstance(patterns, (list, tuple)):
 		patterns = [patterns]
@@ -311,8 +311,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			project_id = project
 		else:
 			project = resolve_entity('Project', project,
-						             declarative=declarative,
-						             connection=connection)
+			                         declarative=declarative,
+			                         connection=connection)
 			project_id = project['id']
 
 	# todo: do one query to get everything, not for each pattern
@@ -329,14 +329,14 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		elif isinstance(pattern, (int, long)):
 			# assuming that pattern is an actual database id
 			resolved.append( _find_one(table, table.id, pattern, project_id,
-						               errors, joinedload, precommit, declarative, connection) )
+			                           errors, joinedload, precommit, declarative, connection) )
 
 		elif isinstance(pattern, dict):
 			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
 			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-						               errors, joinedload, precommit, declarative, connection) )
+			                           errors, joinedload, precommit, declarative, connection) )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
@@ -344,7 +344,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				resolved.append(usr)
 			else:
 				resolved.append(_find_one(table, table.code, pattern, project_id,
-								          errors, joinedload, precommit, declarative, connection) )
+				                          errors, joinedload, precommit, declarative, connection) )
 
 
 		else:
@@ -376,10 +376,10 @@ def _find_one(table, key, value, project_id=None,
 	if len(result) != 1:
 		equals = ['=','=='][declarative]
 		clauses = '%s%s%s' % (key, equals,
-				              "'%s'"%value if isinstance(value, basestring) else value)
+		                      "'%s'"%value if isinstance(value, basestring) else value)
 		if project_id:
 			clauses = '%s, %s.project_id%s%s' % (clauses, table.__tablename__,
-						                         equals, project_id)
+			                                     equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
 				raise FindNothing('Found no records matching clause' + clauses)
@@ -389,7 +389,7 @@ def _find_one(table, key, value, project_id=None,
 
 		elif len(result) > 1:
 			raise FindOneError(('Found more than one record matching clause `%s`. '
-						        'Try specifying the parent project as well' % clauses))
+			                    'Try specifying the parent project as well' % clauses))
 	return result[0]
 
 

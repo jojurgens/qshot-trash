@@ -12,24 +12,23 @@ DEBUG = _logger.debug
 CRITICAL = _logger.critical
 
 
-def create(
-        subject        = '',
-        content        = '',
-    	author         = '',
-        #written_by     = '',
-        data           = None,
-        status         = '',
-        closed         = False,
-        type           = '',
-        step            = '',
-        project        = None,
-        assets         = None,
-        shots          = None,
-        tasks          = None,
-        ticket         = False,
+def create(subject        = '',
+           content        = '',
+           author         = '',
+           #written_by     = '',
+           data           = None,
+           status         = '',
+           closed         = False,
+           type           = '',
+           step            = '',
+           project        = None,
+           assets         = None,
+           shots          = None,
+           tasks          = None,
+           ticket         = False,
 
-        auto_create_tasks = False, # project, shot, asset, task
-        commit = True):
+           auto_create_tasks = False, # project, shot, asset, task
+           commit = True):
 	'''Creates a Note.
 
 	:param str subject: Required.
@@ -353,7 +352,7 @@ class NoteList(UserList):
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-			                         % ','.join(map(str,notedict.keys())),
+		                             % ','.join(map(str,notedict.keys())),
 		                             query_name = 'NoteList.fetch_replies')
 		for rep in replies:
 			note = notedict[rep['note_id']]

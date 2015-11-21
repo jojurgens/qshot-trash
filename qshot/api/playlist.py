@@ -9,12 +9,12 @@ def create(name, entries, commit=True):
 ##			name += ' + %i more' % (len(shotcodes)-1)
 
 	playlist = Playlist(code = name.lower(),
-		                #type = 'collection',
-		                name = name,
-		                length = 0,
-		                count = 0,
-		                project = entries[0][0].project,
-		                #shots = [e[0] for e in entries],
+	                    #type = 'collection',
+	                    name = name,
+	                    length = 0,
+	                    count = 0,
+	                    project = entries[0][0].project,
+	                    #shots = [e[0] for e in entries],
 	                    #versions = versions)
 	                    )
 	for entry in entries:
@@ -53,8 +53,8 @@ def find(shots, type='', _joinedload='playlistentries>shot>versions'):
 	from sqlalchemy.orm import joinedload
 	shot_ids = [s.id for s in shots]
 	query = Playlist.query()\
-	               .join(Playlistentry, Playlist.playlistentries)\
-	                   .filter(Playlistentry.shot_id.in_(shot_ids))
+	                .join(Playlistentry, Playlist.playlistentries)\
+	                .filter(Playlistentry.shot_id.in_(shot_ids))
 	if type:
 		query = query.filter(Playlist.type==type)
 
@@ -86,13 +86,13 @@ if __name__=='__main__':
 	entries = {'anim':[],'render':[],'comp':[]}
 	for step in entries.keys():
 		for shotname in ('q005.0_s001.0', 'q005.0_s007.0', 'q005.0_s010.0',
-			             'q005.0_s020.0', 'q005.0_s030.0'):
+		                 'q005.0_s020.0', 'q005.0_s030.0'):
 			shot = shots[shotname]
 			versions   = [v for v in shot.versions if v.step==step]
 			if versions:
 				# todo: how to handle when no corresponding version
 				entries[step].append((shot,
-					                 sorted(versions, key=lambda x: x.code[0])[-1]))
+				                      sorted(versions, key=lambda x: x.code[0])[-1]))
 
 		playlist = create('q5_playlist_01_'+step, entries[step])
 

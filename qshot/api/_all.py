@@ -5,8 +5,8 @@ _TM_TOTAL = time.time()
 
 def _print_time(x, tm):
 	print '{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
-                                      round(time.time()-_TM_TOTAL,3),
-                                      x)
+	                                    round(time.time()-_TM_TOTAL,3),
+	                                    x)
 	return time.time()
 
 tm = time.time()

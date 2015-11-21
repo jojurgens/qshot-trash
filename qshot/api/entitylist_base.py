@@ -92,7 +92,7 @@ class _basebase(object):
 		ids_str = ','.join(map(str, this_ids))
 
 		relations = _db.execute('SELECT * FROM %s WHERE %s in (%s)' \
-		                       % (jointable, here_id, ids_str))
+		                        % (jointable, here_id, ids_str))
 		print '    %s RELATIONS: %s sec' % (other_type, round(time.time()-tm, 3))
 
 		tm = time.time()
@@ -143,7 +143,7 @@ class Entity(_basebase):
 		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
 		schema = SCHEMA[self.entity_type]
 		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
-		                                  for k in data.keys())
+		                                 for k in data.keys())
 		self.__dict__['_UnKn0Wn_bOogErs'] = []
 		if hasattr(self, 'projectname'):
 			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
@@ -228,10 +228,10 @@ class Entity(_basebase):
 			classname = 'Entity (%s)' % self.entity_type
 		if hasattr(self, 'projectname'):
 			return '<%s %s (%s/%s)>' \
-				   % (classname, self.code, self.projectname, self.id)
+			       % (classname, self.code, self.projectname, self.id)
 		else:
 			return '<%s %s (%s)>' \
-				   % (classname, self.code, self.id)
+			       % (classname, self.code, self.id)
 
 	def __contains__(self, key):
 		return key in self.__dict__
@@ -592,7 +592,7 @@ class EntityList(_List_BaseClass, _basebase):
 					else:
 						row['project'] = None
 					if 'projectname' not in row and row['project']:
-							row['projectname'] = row['project']['code']
+						row['projectname'] = row['project']['code']
 
 
 

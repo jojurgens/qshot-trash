@@ -55,8 +55,7 @@ class QuerySet(object):
 	             query_name = '',
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
-	             **kwargs
-                ):
+	             **kwargs):
 		#__debug('1: %s, %s' % (projectname, seqname
 		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs', 'precommit', 'called_from'):
 			if x in kwargs:
@@ -126,9 +125,9 @@ class QuerySet(object):
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
-			        'operator': 'and',
-			        'conditions': fancyfilters
-			        }
+			    'operator': 'and',
+			    'conditions': fancyfilters
+			}
 		elif isinstance(fancyfilters, dict):
 			conditions = fancyfilters
 		elif fancyfilters:
@@ -187,8 +186,8 @@ class QuerySet(object):
 					reload(scratch)
 					if linked and linked.get('Task',{})\
 					                    .get('operator_above_hackyschmack') is not None:
-							query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
-							self.query = self.query.union(query_2)
+						query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
+						self.query = self.query.union(query_2)
 					else:
 						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
 
@@ -203,8 +202,8 @@ class QuerySet(object):
 					# hack bang bang
 					if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
 						self.query = query_condition.relational_clause(entity_type,
-					                                                   self.query,
-					                                                   cond['conditions'][0])
+						                                               self.query,
+						                                               cond['conditions'][0])
 						# 9786976
 						cond['conditions'] = 'RELATIONAL CONDITION HACK'
 		except:
@@ -301,7 +300,7 @@ class QuerySet(object):
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
 		if linked and linked.get('Task'):
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
-		                                                self.query, linked['Task'],
+			                                            self.query, linked['Task'],
 			                                            goddamn_linked_task_cocksucker=goddamn_linked_task_cocksucker)
 		else:
 			raise NotImplementedError('tasks only')
@@ -643,15 +642,15 @@ if __name__=='__main__':
 	# seriously, does this make any fifference at all
 	ARGS = {'entity_type': 'Shot',
 	        'goddamn_linked_task_cocksucker': False,
-	         'exclude_omitted': True,
-	         'joinedload': [],
-	         'linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
-	                                                            ['step', 'is', 'anim'],
-	                                                            ['projectname', 'is', u'big_buck_bunny'],
-	                                                            ['link_type', 'is', 'Shot']],
-	                                             'operator': 'and'}],
-	                             'operator': 'all'}},
-	         'project': u'big_buck_bunny'}
+	        'exclude_omitted': True,
+	        'joinedload': [],
+	        'linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
+	                                                           ['step', 'is', 'anim'],
+	                                                           ['projectname', 'is', u'big_buck_bunny'],
+	                                                           ['link_type', 'is', 'Shot']],
+	                                            'operator': 'and'}],
+	                            'operator': 'all'}},
+	        'project': u'big_buck_bunny'}
 	query1_no_join_grouped = QuerySet(**ARGS)
 	query1_no_join_grouped = query1_no_join_grouped.all()
 

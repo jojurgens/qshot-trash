@@ -311,7 +311,7 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 					code = mov['shotname'] + '_comp_v001'
 				elif step == 'comp':
 					if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
-						                   u'q043.0_s002.0','q003.0_s001.0']:
+					                       u'q043.0_s002.0','q003.0_s001.0']:
 						# v002 v003 shots
 						continue
 					else:
@@ -350,7 +350,7 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 		if ver['movie_path'] != mov['path_base']:
 			print ver, mov
 			updates_version.append({'id': ver['id'],
-		                            'movie_path': mov['path_base']})
+			                        'movie_path': mov['path_base']})
 
 	def activity(changes=None, result=None, **kwargs):
 		changes
@@ -417,8 +417,8 @@ if __name__=='__main__':
 		if 'solan' in projectname:
 			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
-					          or_(Movie.info_date==None,
-					              Movie.info_date < Movie.file_date),
+			                  or_(Movie.info_date==None,
+			                      Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
 			_batch_update_knutsen(projectname)
@@ -432,8 +432,8 @@ if __name__=='__main__':
 		_batch_update_knutsen()
 		#print 'Set info on %i movies' % len(movs)
 		movs = Movie.find(Movie._info==None,
-			              or_(Movie.info_date==None,
-			                  Movie.info_date < Movie.file_date))
+		                  or_(Movie.info_date==None,
+		                      Movie.info_date < Movie.file_date))
 
 	set_movie_info(movs)
 	print 'Done'

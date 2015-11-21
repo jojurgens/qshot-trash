@@ -15,12 +15,12 @@ def get_path(version, fullres=False,
 		raise Exception('missing project')
 	project_root = version['project']['path_root']
 	if version['path_root'] and version['projectname']=='solan2' \
-       and 'animatic' in version['path_root']:
+	   and 'animatic' in version['path_root']:
 		#2014-08-20 solan hack
 		project_root = version['path_root']
 
 	if version['path_root'] and version['project']['technique']=='Stop Motion' \
-       and version.path_base and (version.path_base.startswith('//')
+	   and version.path_base and (version.path_base.startswith('//')
 	                              or version.path_base.startswith('\\\\')):
 		# local_shooting HACK - oh man, how ugly
 		project_root = ''
@@ -94,39 +94,39 @@ def get_path(version, fullres=False,
 def extract_edit_info(version):
 	from qshot.lib.edl import f2t
 	data = dict(
-        code     = version.code,
-        v_in     = version.source_in,
-        v_out    = version.source_out,
-        tc_v_in  = f2t(version.source_in),
-        tc_v_out = f2t(version.source_out),
-        v_length = version.length
-    )
+	    code     = version.code,
+	    v_in     = version.source_in,
+	    v_out    = version.source_out,
+	    tc_v_in  = f2t(version.source_in),
+	    tc_v_out = f2t(version.source_out),
+	    v_length = version.length
+	)
 	if 'shot' in version:
 		v,s = version, version.shot
 		data.update(dict(s_in        = s.cut_in,
-	                     s_out       = s.cut_out,
-	                     edit_in     = s.edit_in,
-	                     edit_out    = s.edit_out,
-	                     tc_edit_in  = f2t(s.edit_in or 0),
-	                     tc_edit_out = f2t(s.edit_out or 0),
-	                     tc_s_in     = f2t(s.cut_in or 0),
-	                     tc_s_out    = f2t(s.cut_out or 0)))
+		                 s_out       = s.cut_out,
+		                 edit_in     = s.edit_in,
+		                 edit_out    = s.edit_out,
+		                 tc_edit_in  = f2t(s.edit_in or 0),
+		                 tc_edit_out = f2t(s.edit_out or 0),
+		                 tc_s_in     = f2t(s.cut_in or 0),
+		                 tc_s_out    = f2t(s.cut_out or 0)))
 		text = \
-	    """{code}
+		    """{code}
 Shot/Version Start: {s_in}/{v_in} - {tc_s_in} / {tc_v_in}
 Shot/Version End:   {s_out}/{v_out} - {tc_s_out} / {tc_v_out}
 Shot Edit In:       {edit_in} - {tc_edit_in}
 Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(**data)
 		if v.length is not None \
-	       and s.cut_duration is not None \
-	       and v.length != s.cut_duration:
+		   and s.cut_duration is not None \
+		   and v.length != s.cut_duration:
 			text += '\n\tShot/Version Length: {0}/{1} - DIFFERENCE: {2}'.format(s.cut_duration, v.length,
-		                                                                        (v.length-s.cut_duration))
+			                                                                    (v.length-s.cut_duration))
 		else:
 			text += '\n\tLength: %s' % s.cut_duration
 	else:
 		text = \
-	    """{code}
+		    """{code}
 Version Start:  {v_in} - {tc_v_in}
 Version End:    {v_out} - {tc_v_out}
 Version Length: {v_length}""".format(**data)
@@ -149,26 +149,26 @@ def _add_version_data(v):
 
 
 	summary_frames = [
-	            table_row('Size',       v['size']),
-	            table_row('Length',     v['length']),
-	            table_row('Missing',    v['missing_frameranges'] or 0),
-	            #table_row('Equal Length',      ('no','yes')[v.equal_length]),
-	            #table_row('Overshoot',         ('no','yes')[v.overshoot is True])
-	    ]
+	    table_row('Size',       v['size']),
+	    table_row('Length',     v['length']),
+	    table_row('Missing',    v['missing_frameranges'] or 0),
+	    #table_row('Equal Length',      ('no','yes')[v.equal_length]),
+	    #table_row('Overshoot',         ('no','yes')[v.overshoot is True])
+	]
 	v['summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
 	summary_dates = [
-	            table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
-	            table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
-	            table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y')),
+	    table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
+	    table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
+	    table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y')),
 
-	##	        table_row('Oldest frame', '%s (%s)'\
-	##	                  % (v.oldest.strftime('%b %d, %y'), h.time_ago(v.oldest))),
-	##	        table_row('Newest frame', '%s (%s)'\
-	##	                  % (v.newest.strftime('%b %d, %y'), h.time_ago(v.newest))),
-	            #table_row('Days',  v.days),
-	            table_row('Range', '%s days' % v['age_difference']),
-	            ]
+	    ##	        table_row('Oldest frame', '%s (%s)'\
+	    ##	                  % (v.oldest.strftime('%b %d, %y'), h.time_ago(v.oldest))),
+	    ##	        table_row('Newest frame', '%s (%s)'\
+	    ##	                  % (v.newest.strftime('%b %d, %y'), h.time_ago(v.newest))),
+	    #table_row('Days',  v.days),
+	    table_row('Range', '%s days' % v['age_difference']),
+	]
 	v['summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 	return v
 

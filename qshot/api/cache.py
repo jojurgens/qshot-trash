@@ -356,8 +356,8 @@ class ProjectCache(object):
 	def count_users(self, refresh=False):
 		if not self._count_users:
 			result = _execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
-			                     'FROM `x_project_user` GROUP BY Project_id'),
-			                    query_name = 'ProjectCache.count_users')
+			                   'FROM `x_project_user` GROUP BY Project_id'),
+			                  query_name = 'ProjectCache.count_users')
 			self._count_users = dict((e['id'], e['entity_count']) for e in result)
 		return self._count_users
 

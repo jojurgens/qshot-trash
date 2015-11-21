@@ -140,16 +140,16 @@ def retire_asset(rec, commit=True):
 	rec = resolve_entity('Asset', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
-		             entity_id = rec.id,
-		             code = rec.code,
-		             projectname = rec.projectname,
-		             data = {'project_id': rec.project_id,
-		                     'tasks':  [x.id for x in rec.tasks],
-		                     'notes':  [x.id for x in rec.notes],
-		                     'scenes': [x.id for x in rec.scenes],
-		                     'files': [x.id for x in rec.files],
-		                     'shots':  [x.id for x in rec.shots],
-		                     'environment': qshot.get_environment() })
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'project_id': rec.project_id,
+	                         'tasks':  [x.id for x in rec.tasks],
+	                         'notes':  [x.id for x in rec.notes],
+	                         'scenes': [x.id for x in rec.scenes],
+	                         'files': [x.id for x in rec.files],
+	                         'shots':  [x.id for x in rec.shots],
+	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
 	prnt(rec)
 
@@ -199,17 +199,17 @@ def retire_sequence(rec, commit=True):
 	rec = resolve_entity('Sequence', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
-		             entity_id = rec.id,
-		             code = rec.code,
-		             projectname = rec.projectname,
-		             data = {'project_id': rec.project_id,
-		                     'tasks':  [x.id for x in rec.tasks],
-		                     'notes':  [x.id for x in rec.notes],
-		                     'scenes': [x.id for x in rec.scenes],
-		                     'assets': [x.id for x in rec.assets],
-		                     'shots':  [x.id for x in rec.shots],
-		                     'environment': qshot.get_environment()
-		                     })
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'project_id': rec.project_id,
+	                         'tasks':  [x.id for x in rec.tasks],
+	                         'notes':  [x.id for x in rec.notes],
+	                         'scenes': [x.id for x in rec.scenes],
+	                         'assets': [x.id for x in rec.assets],
+	                         'shots':  [x.id for x in rec.shots],
+	                         'environment': qshot.get_environment()
+	                         })
 	retire.add_to_session()
 	prnt(rec)
 
@@ -227,15 +227,15 @@ def retire_sequence(rec, commit=True):
 def retire_shot(rec, commit=True):
 	rec = resolve_entity('Shot', rec)
 	retire = Retired(entity_type = rec.__tablename__,
-		             entity_id = rec.id,
-		             code = rec.code,
-		             projectname = rec.projectname,
-		             data = {'sequence_id': rec.sequence_id,
-		                     'tasks': [x.id for x in rec.tasks],
-		                     'notes': [x.id for x in rec.notes],
-		                     'versions': [x.id for x in rec.versions],
-		                     'project_id': rec.project_id,
-		                     'environment': qshot.get_environment() })
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'sequence_id': rec.sequence_id,
+	                         'tasks': [x.id for x in rec.tasks],
+	                         'notes': [x.id for x in rec.notes],
+	                         'versions': [x.id for x in rec.versions],
+	                         'project_id': rec.project_id,
+	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
 	prnt(rec)
 
@@ -294,17 +294,17 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 def retire_task(rec, commit=True):
 	rec = resolve_entity('Task', rec)
 	retire = Retired(entity_type=rec.__tablename__,
-		             entity_id = rec.id,
-		             code = rec.code,
-		             projectname = rec.projectname,
-		             data = {'asset_id': rec.asset_id,
-		                     'shot_id': rec.shot_id,
-		                     'sequence_id': rec.sequence_id,
-		                     'usernames': rec.usernames,
-		                     'users': [usr.id for usr in rec.users],
-		                     'notes': [n.id for n in rec.notes],
-		                     'project_id': rec.project_id,
-		                     'environment': qshot.get_environment() })
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'asset_id': rec.asset_id,
+	                         'shot_id': rec.shot_id,
+	                         'sequence_id': rec.sequence_id,
+	                         'usernames': rec.usernames,
+	                         'users': [usr.id for usr in rec.users],
+	                         'notes': [n.id for n in rec.notes],
+	                         'project_id': rec.project_id,
+	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
 	prnt(rec)
 
@@ -333,15 +333,15 @@ def retire_task(rec, commit=True):
 def retire_note(rec, commit=True):
 	rec = resolve_entity('Note', rec)
 	retire = Retired(entity_type=rec.__tablename__,
-		             entity_id = rec.id,
-		             code = rec.code,
-		             projectname = rec.projectname,
-		             data = {'author': rec.author,
-		                     'shots':  [x.id for x in rec.shots],
-		                     'assets': [x.id for x in rec.assets],
-		                     'tasks':  [x.id for x in rec.tasks],
-		                     'project_id': rec.project_id,
-		                     'environment': qshot.get_environment() })
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'author': rec.author,
+	                         'shots':  [x.id for x in rec.shots],
+	                         'assets': [x.id for x in rec.assets],
+	                         'tasks':  [x.id for x in rec.tasks],
+	                         'project_id': rec.project_id,
+	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
 	prnt(rec)
 
@@ -361,14 +361,14 @@ def retire_note(rec, commit=True):
 def retire_version(rec, commit=True):
 	rec = resolve_entity('Version', rec)
 	retire = Retired(entity_type=rec.__tablename__,
-		             entity_id = rec.id,
-		             code = rec.code,
-		             projectname = rec.projectname,
-		             data = {'sequence_id': rec.sequence_id,
-		                     'shot_id': rec.shot_id,
-		                     'take_id': rec.take_id,
-		                     'project_id': rec.project_id,
-		                     'environment': qshot.get_environment() })
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'sequence_id': rec.sequence_id,
+	                         'shot_id': rec.shot_id,
+	                         'take_id': rec.take_id,
+	                         'project_id': rec.project_id,
+	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
 	prnt(rec)
 
@@ -388,15 +388,15 @@ def retire_take(rec, commit=True, totally=True):
 	rec = resolve_entity('Take', rec)
 	if totally:
 		retire = Retired(entity_type = rec.__tablename__,
-				         entity_id = rec.id,
-				         code = rec.code,
-				         projectname = rec.projectname,
-				         data ={'shots': [x.id for x in rec.shots],
-				                'sequence': rec.sequence_id,
-				                #'notes': [x.id for x in rec.notes],
-				                'versions': [x.id for x in rec.versions],
-				                'project_id': rec.project_id,
-				                'environment': qshot.get_environment() })
+		                 entity_id = rec.id,
+		                 code = rec.code,
+		                 projectname = rec.projectname,
+		                 data ={'shots': [x.id for x in rec.shots],
+		                        'sequence': rec.sequence_id,
+		                        #'notes': [x.id for x in rec.notes],
+		                        'versions': [x.id for x in rec.versions],
+		                        'project_id': rec.project_id,
+		                        'environment': qshot.get_environment() })
 		retire.add_to_session()
 	prnt(rec)
 
@@ -443,28 +443,28 @@ def retire_message(entity_type, code, wrap_length=79):
 	#this_these = ['this','these'][len(code)>1]
 	#names = ', '.join(code)
 	message = (
-		"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
-		"<br>This can NOT be undone. "
-		"<br><br>"
-		"Any {children} linked to {this_these} {type} will be deleted as well."
-		"<br><br>"
-		"No files will be deleted on disk; it is only the database entries that are removed.")
+	    "Are you sure you want to delete the {type}{s} <b>{names}</b>? "
+	    "<br>This can NOT be undone. "
+	    "<br><br>"
+	    "Any {children} linked to {this_these} {type} will be deleted as well."
+	    "<br><br>"
+	    "No files will be deleted on disk; it is only the database entries that are removed.")
 	if entity_type == 'Version':
 		message = (
-			"Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone. "
-			"<br><br>"
-			"No files will be deleted on disk; it is only the database entries that are removed.<br><br>"
-			"Note that if the files remain on disk, this Version may pop up again automatically at a later point."
+		    "Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone. "
+		    "<br><br>"
+		    "No files will be deleted on disk; it is only the database entries that are removed.<br><br>"
+		    "Note that if the files remain on disk, this Version may pop up again automatically at a later point."
 		)
 	if entity_type in ('User','Note'):
 		message = "Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone."
 		if entity_type == 'Note':
 			entity_type += ("<br><br>Doing this will remove the note for good. "
-						    "This is not the same as closing a note.")
+			                "This is not the same as closing a note.")
 	if entity_type == 'Sequence':
 		message += ("<br><br>Doing this will DELETE ALL SHOTS that are linked to {this_these} "
-				    "sequence{s}, and all tasks, notes and versions that are linked "
-				    "to those shots.")
+		            "sequence{s}, and all tasks, notes and versions that are linked "
+		            "to those shots.")
 
 ## "The {type} will be unlinked from any {parents} it is currently linked to. "
 ##	parents = {'Asset': 'project, sequence and scenes',
@@ -472,15 +472,15 @@ def retire_message(entity_type, code, wrap_length=79):
 ##	           'Take': 'shots',
 ##	           }
 	children ={'Asset': 'tasks and notes',
-		       'Sequence': 'shots, tasks and notes',
-		       'Shot': 'versions, tasks and notes',
-		       'Take': 'versions',}
+	           'Sequence': 'shots, tasks and notes',
+	           'Shot': 'versions, tasks and notes',
+	           'Take': 'versions',}
 	message = message.format(type = entity_type.lower(),
-		                     this_these = ['this','these'][len(code)>1],
-		                     s = ['','s'][len(code)>1],
-		                     names = ', '.join(code),
-		                     code = code,
-		                     children = children.get(entity_type,''))
+	                         this_these = ['this','these'][len(code)>1],
+	                         s = ['','s'][len(code)>1],
+	                         names = ', '.join(code),
+	                         code = code,
+	                         children = children.get(entity_type,''))
 	return wordwrap(message, wrap_length)
 
 ##if __name__=='__main__':
@@ -546,12 +546,12 @@ if __name__=='__main__':
 def restore_shots():
 	from qshot.sql.model import Shot, Version, Retired, or_
 	retards = Retired.query().filter(Retired.projectname=='hakkebakke',
-		                             Retired.entity_type=='Shot',
-		                             Retired.code.in_(['q003.0_s009.0','q003.0_s008.0',
-		                                               'q003.0_s007.0','q003.0_s006.0',
-		                                               'q003.0_s005.0','q003.0_s004.0',
-		                                               'q003.0_s003.0','q003.0_s002.0',
-		                                               'q003.0_s001.0','q001.0_s002.0']))
+	                                 Retired.entity_type=='Shot',
+	                                 Retired.code.in_(['q003.0_s009.0','q003.0_s008.0',
+	                                                   'q003.0_s007.0','q003.0_s006.0',
+	                                                   'q003.0_s005.0','q003.0_s004.0',
+	                                                   'q003.0_s003.0','q003.0_s002.0',
+	                                                   'q003.0_s001.0','q001.0_s002.0']))
 	for r in retards:
 		print (r.projectname, r.entity_type, r.code)
 

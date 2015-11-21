@@ -12,12 +12,11 @@ DEBUG = _logger.debug
 CRITICAL = _logger.critical
 
 
-def create(
-       code    = '',
-       project = None,
-       assert_unique = True,
-       commit = True,
-       **kwargs):
+def create(code    = '',
+           project = None,
+           assert_unique = True,
+           commit = True,
+           **kwargs):
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thumbnails,

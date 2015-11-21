@@ -45,7 +45,7 @@ def batch_update(entity_type,
 
 	if callback:
 		callback(entity_type=entity_type,  changes=changes,
-                 declarative=declarative, events=events, result=result)
+		         declarative=declarative, events=events, result=result)
 	return result
 
 
@@ -85,11 +85,11 @@ def _update_raw(entity_type, changes):
 			if k ('id','entity_type') or k.startswith('__'):# not in columns:
 				continue
 			statement = ('UPDATE {tablename} SET '
-		                 '{column}="{value}" '
-		                 'WHERE id={id}').format(tablename = entity_type,
-		                                          column = k,
-			                                      value = value,
-		                                          id = change['id'])
+			             '{column}="{value}" '
+			             'WHERE id={id}').format(tablename = entity_type,
+			                                     column = k,
+			                                     value = value,
+			                                     id = change['id'])
 			statements.append(statement)
 	execute_update(statements)
 
@@ -255,9 +255,9 @@ class ConnectionWrapper(object): # waste of time
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
 	def __init__(self,
-		         connection = None,
+	             connection = None,
 	             session = None,
-		         _timing = None,
+	             _timing = None,
 	             auto_close = True):
 
 		if session:
@@ -443,7 +443,7 @@ def execute(statement,
 			query_name = caller
 		else:
 			query_name = statement.replace('\t',' ') \
-						    .replace('\n',' ')
+			    .replace('\n',' ')
 			if query_name.lower().startswith('select'):
 				query_name = ("\nSELECT ... " + \
 				              query_name.split('FROM ')[-1][:100])

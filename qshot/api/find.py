@@ -83,7 +83,7 @@ def find(entity_type,
 		expressions.append(magic)
 	elif magic is not None:
 		fancyfilters, conditions, text_search = \
-			_resolve_magic_argument(magic, fancyfilters, conditions, text_search)
+		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all'
@@ -125,7 +125,7 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
-		      'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
+	          'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'linked',
 	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
@@ -188,8 +188,8 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 			conditions['conditions'].append(project_condition)
 		else:
 			conditions = {'operator': 'all',
-				          'conditions': [project_condition,
-				                         conditions]}
+			              'conditions': [project_condition,
+			                             conditions]}
 	elif fancyfilters:
 		fancyfilters = _api_query.validate_fancyfilters(fancyfilters)
 		for ff in fancyfilters:
@@ -241,11 +241,11 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						if value is None:
 							print ValueError("None value; should use '$NULL'")
 						QUERY_ARGS['expressions'].append(
-					        _or(instrumented_attribute==None,
-					              instrumented_attribute==''))
+						    _or(instrumented_attribute==None,
+						        instrumented_attribute==''))
 					else:
 						QUERY_ARGS['expressions'].append(
-					        instrumented_attribute==value)
+						    instrumented_attribute==value)
 
 
 def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
@@ -259,10 +259,10 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 	# This ONLY works for one2many, eg tasks
 	if isinstance(ARGS.get('asset'), (int,long)):
 		QUERY_ARGS['expressions'].append(
-			TABLE.asset_id == ARGS['asset'])
+		    TABLE.asset_id == ARGS['asset'])
 	elif isinstance(ARGS.get('shot'), (int,long)):
 		QUERY_ARGS['expressions'].append(
-			TABLE.shot_id == ARGS['shot'])
+		    TABLE.shot_id == ARGS['shot'])
 
 
 def _do_query(entity_type, QUERY_ARGS, ARGS):
@@ -305,7 +305,7 @@ def _cleanup_(func):
 
 def repr_(entity):
 	print "%s(code='%s', id=%s)" \
-		  % (entity['entity_type'], entity['code'][:20], entity['id'])
+	      % (entity['entity_type'], entity['code'][:20], entity['id'])
 
 
 

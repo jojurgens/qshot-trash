@@ -78,9 +78,11 @@ def _asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	else:
 		predicate = ''
 
-	query = ('SELECT `{col}` AS value, COUNT(`{col}`) AS count FROM Asset '
-             'WHERE projectname="{prj}" {predicate} and retired = 0 GROUP BY `{c}`')\
-        .format(col=column, prj=projectname, predicate=predicate)
+	query = ('SELECT `{col}` AS value, '
+	         'COUNT(`{col}`) AS count FROM Asset '
+	         'WHERE projectname="{prj}" {predicate} '
+	         'AND retired = 0 GROUP BY `{c}`')\
+	    .format(col=column, prj=projectname, predicate=predicate)
 	shit = db.execute(query)
 	return shit
 
@@ -98,16 +100,16 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	if column == 'tags':
 		if projectname.lower() == 'qvisten':
 			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE retired = 0 %s'
-					 'GROUP BY `tagstr`') % ignore_projects
+			         'WHERE retired = 0 %s'
+			         'GROUP BY `tagstr`') % ignore_projects
 		elif projectname.lower() == 'qvisten characters':
 			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE retired = 0 %s AND type = "char"'
-					 'GROUP BY `tagstr`') % ignore_projects
+			         'WHERE retired = 0 %s AND type = "char"'
+			         'GROUP BY `tagstr`') % ignore_projects
 		else:
 			query = ('SELECT tagstr, id FROM Asset '
-					 'WHERE projectname="%s" AND retired = 0 '
-					 'GROUP BY `tagstr`') % projectname
+			         'WHERE projectname="%s" AND retired = 0 '
+			         'GROUP BY `tagstr`') % projectname
 		tagstrs = db.execute(query, query_name = 'requests._asset_sidebar__get_stuff')
 		tags = {}
 		for entry in tagstrs:
@@ -134,11 +136,11 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 
 	if projectname.lower() in ('qvisten', 'qvisten characters'):
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-				 'WHERE retired=0 {ignore_projects} {predicate}  AND type!="Char Subasset" GROUP BY `{c}`')\
-			.format(c=column, predicate=predicate, ignore_projects=ignore_projects)
+		         'WHERE retired=0 {ignore_projects} {predicate}  AND type!="Char Subasset" GROUP BY `{c}`')\
+		    .format(c=column, predicate=predicate, ignore_projects=ignore_projects)
 	else:
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-				 'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
+		         'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
 	shit = db.execute(query, query_name = '_asset_sidebar__get_stuff')
 	return shit

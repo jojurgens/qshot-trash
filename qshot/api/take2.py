@@ -19,10 +19,10 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 	created = False
 
 	take = Take(code, project,
-                shots = [shot],
-                layer = layer,
-                takenum = takenum,
-                local_shoot = local_shoot)
+	            shots = [shot],
+	            layer = layer,
+	            takenum = takenum,
+	            local_shoot = local_shoot)
 	if local_shoot:
 		take.machine = hostname
 
@@ -58,20 +58,21 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 	activity_data = take.extract()
 	activity_data['qshot_environment'] = qshot.get_environment(False)
 
-	activity = Activity('Created Take: %s/%s (%i)' \
-                        % (shot.projectname, code, take.id),
-                        name = 'Created Take: %s, take %s' % (activity_data['layer'], activity_data['takenum']),
-                        project_id = shot.project_id,
-                        projectname = shot.projectname,
-                        shotname = shot.code,
-                        shot_id = shot.id,
-                        take_code = take.code,
-                        take_id = take.id,
-                        entity_code = take.code,
-                        entity_type = 'Take',
-                        entity_id = take.id,
-                        text = text,
-                        data = activity_data)
+	activity = Activity(code = ('Created Take: %s/%s (%i)' \
+	                            % (shot.projectname, code, take.id)),
+	                    name = ('Created Take: %s, take %s' \
+	                            % (activity_data['layer'], activity_data['takenum'])),
+	                    project_id = shot.project_id,
+	                    projectname = shot.projectname,
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    take_code = take.code,
+	                    take_id = take.id,
+	                    entity_code = take.code,
+	                    entity_type = 'Take',
+	                    entity_id = take.id,
+	                    text = text,
+	                    data = activity_data)
 	activity.created_by_str = username
 	activity.add_to_session()
 	activity.commit()
@@ -91,7 +92,7 @@ def update(take,
 
            layer        = qshot.NULL,
            takenum      = qshot.NULL,
-##           exposure_num = qshot.NULL,
+           # exposure_num = qshot.NULL,
            exposures    = qshot.NULL,
            status       = qshot.NULL,
            created      = qshot.NULL,
@@ -118,13 +119,13 @@ def update(take,
            aspect       = qshot.NULL,
            rotate       = qshot.NULL,
            comment      = qshot.NULL,
-##           path_root    = qshot.NULL,
+          # path_root    = qshot.NULL,
            audio        = qshot.NULL,
            audio_offset = qshot.NULL,
            local_shoot  = qshot.NULL,
            moved        = qshot.NULL,
            _thumbnail   = qshot.NULL,
-##           xml          = qshot.NULL,
+           # xml          = qshot.NULL,
            commit = True):
 	take = api_base.resolve('Take', take)
 	if status != qshot.NULL:

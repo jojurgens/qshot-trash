@@ -19,8 +19,8 @@ def create(first, *others):
 		group = first.shot_group
 	else:
 		group = m.Shotgroup(code='%s/%s' % (first.projectname, first.code),
-		                               project = first.project,
-		                               shots=[first])
+		                    project = first.project,
+		                    shots=[first])
 		group.add_to_session()
 	group.shots.extend(others)
 	update_name(group, False)
