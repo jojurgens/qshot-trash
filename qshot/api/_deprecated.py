@@ -524,3 +524,75 @@ class QuerySet:
 ##	linked_notes
 
 
+
+
+# query.
+
+##	for i, ff in enumerate(fancyfilters):
+##		if len(ff)==1:
+##			operators = {'=':'is', '!=':'is_not']
+##			for k1, k2 in operators.
+##			if '=' in ff:
+##				col,val = [s.strip() for s in ff.split('=')]
+##				fancyfilters[i] = [col, 'is',
+
+
+##	def __FANCY_NEW_QUERY(self, conditions):
+##		import query_condition as query_condition
+##		if conditions not in (None, qshot.NO_VALUE, {}, -1):
+##			#for cond in conditions['conditions']:
+##			# hack bang bang
+##			relational_clauses = {}
+##
+##			def recurse_conditions(condition):
+##				"""Remove all relational clauses from conditions.
+##				We'll add these to the query separately"""
+##				if 'conditions' in condition:
+##					return recurse_conditions(condition['conditions'])
+##				else:
+##					for cond2 in condition:
+##						if 'conditions' in cond2:
+##							return recurse_conditions(cond2['conditions'])
+##						if isinstance(cond2, list) and isinstance(cond2[0], dict):
+##							return recurse_conditions(cond2['conditions'])
+##
+##						col, operator, values = cond2
+##						if col == 'assets':
+##							relational_clauses.setdefault(col, [])
+##							relational_clauses['assets'].append(cond2)
+##							cond2 = cond2[:]
+##							# stupid ugly hack - just rename the column for
+##							# relational clauses, so that query_condition.do_condition skips them
+##							cond2[0] = 'RELATIONAL HACK'
+####							self.query = query_condition.relational_clause(entity_type,
+####						                                                   self.query,
+####						                                                   cond['conditions'][0])
+##			recurse_conditions(conditions)
+##
+##			# do the straight one-relational conditions
+##			tm = time.time()
+##			vanilla_clauses = query_condition.do_condition(self.table, conditions)
+##			print 'vanilla clauses', round(time.time()-tm, 3)
+##			tm = time.time()
+##			self.query = self.query.filter(vanilla_clauses)
+##			print 'vanilla query', round(time.time()-tm, 3)
+
+##def cheap_sql_statement_hack(text_search):
+##	if text_search:
+##		# Dirt cheap hack to execute SQL queries directly from find lineEdit
+##		# in Qshot gui. Always includes project, but excludes other filters
+##		def cheap_sql_statement_hack(text_search):
+##			import fnmatch
+##			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
+##			if fnmatch.fnmatch(text, 'select * from * where *'):
+##				ids = qh.execute(text_search)
+##				ids = map(int, [x['id'] for x in ids])
+##				if conditions:
+##					conditions['conditions'].append(['id', 'is', ids])
+##				else:
+##					conditions = {'operator': 'and',
+##						          'conditions': [['id', 'is', ids]]}
+##				text_search = ''
+##				# delete most args to avoid adding them to query. Silly - should just do query here
+##				fancyfilters, include_ids, expressions, linked, text_search, text_search, sequences\
+##					= None, None, None, None, None, None, None

@@ -91,11 +91,6 @@ def find(entity_type,
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
 
-
-# Merge fancyfilters into conditions - but why here?
-# NO YOU SHITHEAD, DONT DO IT
-##	conditions = _api_query._merge_fancyfilters_w_conditions(conditions, fancyfilters)
-
 	if project not in (None,'',_NO_VALUE):
 		conditions, fancyfilters = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
@@ -279,12 +274,6 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 		q = date_query._api_query
 
 	queryset.query = q
-
-##	if entity_type=='Take':# and ARGS.get('master_versions'):
-##		import qshot.api
-##		if RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes
-##			from sqlalchemy.orm import joinedload
-##			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
 	return queryset
 
 

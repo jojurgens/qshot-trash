@@ -345,64 +345,7 @@ class _List_BaseClass(object):
 	__hash__ = None # Mutable sequence, so not hashable
 	def __contains__(self, item):
 		return item in self.data
-##	def __len__(self): return len(self.data)
 	def __getitem__(self, i): return self.data[i]
-##	def __setitem__(self, i, item): self.data[i] = item
-##	def __delitem__(self, i): del self.data[i]
-
-
-##	def __getslice__(self, i, j):
-##		i = max(i, 0)
-##		j = max(j, 0)
-##		new = self.__class__(None, None, None, None, None)
-##		new._raw = self._DATA()[i:j]
-##		return new
-
-#	def __getslice__(self, i, j):
-#		i = max(i, 0); j = max(j, 0)
-#		return self.__class__(self.data[i:j])
-
-#	def __setslice__(self, i, j, other):
-#		i = max(i, 0); j = max(j, 0)
-#		if isinstance(other, UserList):
-#			self.data[i:j] = other.data
-#		elif isinstance(other, type(self.data)):
-#			self.data[i:j] = other
-#		else:
-#			self.data[i:j] = list(other)
-
-#	def __delslice__(self, i, j):
-#		i = max(i, 0); j = max(j, 0)
-#		del self.data[i:j]
-
-###	def __add__(self, other):
-##		if isinstance(other, UserList):
-##			return self.__class__(self.data + other.data)
-##		elif isinstance(other, type(self.data)):
-##			return self.__class__(self.data + other)
-##		else:
-##			return self.__class__(self.data + list(other))
-##	def __radd__(self, other):
-##		if isinstance(other, UserList):
-##			return self.__class__(other.data + self.data)
-##		elif isinstance(other, type(self.data)):
-##			return self.__class__(other + self.data)
-##		else:
-##			return self.__class__(list(other) + self.data)
-##	def __iadd__(self, other):
-##		if isinstance(other, UserList):
-##			self.data += other.data
-##		elif isinstance(other, type(self.data)):
-##			self.data += other
-##		else:
-##			self.data += list(other)
-##		return self
-##	def __mul__(self, n):
-##		return self.__class__(self.data*n)
-##	__rmul__ = __mul__
-##	def __imul__(self, n):
-##		self.data *= n
-##		return self
 
 	def _type_check(self, other):
 		if isinstance(other, (list,set,tuple)):

@@ -537,12 +537,6 @@ class TakeList(EntityList):
 
 		return entities
 
-##	def versions(self):
-##		if hasattr(self._versions):
-##			return self._versions
-##		else:
-##			return self.fetch_versions()
-
 	@property
 	def versions(self):
 		if not hasattr(self, '_versions'):
@@ -590,10 +584,6 @@ class NoteList(EntityList):
 	__entity_class__ = NoteEntity
 
 	"""Just trying out"""
-##	def __init__(self, data):
-##		super(NoteList, self).__init__(data)
-##		import datetime as dt
-##		self._object_created = dt.datetime.now()
 
 	def fetch_replies(self, connection=None):
 		if not self._raw:

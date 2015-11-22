@@ -25,8 +25,6 @@ import _base as api_base
 import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
-
-REFACTOR_RELATION_SHIT = False#'qshot-dev' in __file__
 PRINT = False
 
 class QuerySet(object):
@@ -155,7 +153,6 @@ class QuerySet(object):
 		if kwargs.get('with_path'): # Assetlib hack
 			self.query = self.query.filter(m.Asset.path_root != None)
 
-		#self._cheap_seqLink_HACK(conditions, entity_type)
 		QUERY_BF_LINKED_HACKKK = self.query
 
 		if linked:
@@ -192,9 +189,6 @@ class QuerySet(object):
 						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
 
 		# ----------------------------------------------------------------------
-##		if REFACTOR_RELATION_SHIT:
-##			self.__FANCY_NEW_QUERY(conditions)
-##		else:
 		import query_condition as query_condition
 		try:
 			if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -538,104 +532,36 @@ def validate_fancyfilters(fancyfilters):
 	if not isinstance(fancyfilters, list):
 		raise TypeError('fancyfilters argument must be a list')
 	return fancyfilters
-##	for i, ff in enumerate(fancyfilters):
-##		if len(ff)==1:
-##			operators = {'=':'is', '!=':'is_not']
-##			for k1, k2 in operators.
-##			if '=' in ff:
-##				col,val = [s.strip() for s in ff.split('=')]
-##				fancyfilters[i] = [col, 'is',
-
-
-##	def __FANCY_NEW_QUERY(self, conditions):
-##		import query_condition as query_condition
-##		if conditions not in (None, qshot.NO_VALUE, {}, -1):
-##			#for cond in conditions['conditions']:
-##			# hack bang bang
-##			relational_clauses = {}
-##
-##			def recurse_conditions(condition):
-##				"""Remove all relational clauses from conditions.
-##				We'll add these to the query separately"""
-##				if 'conditions' in condition:
-##					return recurse_conditions(condition['conditions'])
-##				else:
-##					for cond2 in condition:
-##						if 'conditions' in cond2:
-##							return recurse_conditions(cond2['conditions'])
-##						if isinstance(cond2, list) and isinstance(cond2[0], dict):
-##							return recurse_conditions(cond2['conditions'])
-##
-##						col, operator, values = cond2
-##						if col == 'assets':
-##							relational_clauses.setdefault(col, [])
-##							relational_clauses['assets'].append(cond2)
-##							cond2 = cond2[:]
-##							# stupid ugly hack - just rename the column for
-##							# relational clauses, so that query_condition.do_condition skips them
-##							cond2[0] = 'RELATIONAL HACK'
-####							self.query = query_condition.relational_clause(entity_type,
-####						                                                   self.query,
-####						                                                   cond['conditions'][0])
-##			recurse_conditions(conditions)
-##
-##			# do the straight one-relational conditions
-##			tm = time.time()
-##			vanilla_clauses = query_condition.do_condition(self.table, conditions)
-##			print 'vanilla clauses', round(time.time()-tm, 3)
-##			tm = time.time()
-##			self.query = self.query.filter(vanilla_clauses)
-##			print 'vanilla query', round(time.time()-tm, 3)
-
-##def cheap_sql_statement_hack(text_search):
-##	if text_search:
-##		# Dirt cheap hack to execute SQL queries directly from find lineEdit
-##		# in Qshot gui. Always includes project, but excludes other filters
-##		def cheap_sql_statement_hack(text_search):
-##			import fnmatch
-##			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
-##			if fnmatch.fnmatch(text, 'select * from * where *'):
-##				ids = qh.execute(text_search)
-##				ids = map(int, [x['id'] for x in ids])
-##				if conditions:
-##					conditions['conditions'].append(['id', 'is', ids])
-##				else:
-##					conditions = {'operator': 'and',
-##						          'conditions': [['id', 'is', ids]]}
-##				text_search = ''
-##				# delete most args to avoid adding them to query. Silly - should just do query here
-##				fancyfilters, include_ids, expressions, linked, text_search, text_search, sequences\
-##					= None, None, None, None, None, None, None
 
 
 COLUMNS = {
-    'Version.id': m.Version.id,
-    'Version.code': m.Version.code,
+    'Version.id':          m.Version.id,
+    'Version.code':        m.Version.code,
     'Version.projectname': m.Version.projectname,
-    'Version.project_id': m.Version.project_id,
-    'Version.step': m.Version.step,
-    'Version.status': m.Version.status,
-    'Version._filetypes': m.Version._filetypes,
-    'Version.shot_id': m.Version.shot_id,
-    'Version.take_id': m.Version.take_id,
-    'Version._thumbnail': m.Version._thumbnail,
-    'Version.path_root': m.Version.path_root,
-    'Version.path_base': m.Version.path_base,
+    'Version.project_id':  m.Version.project_id,
+    'Version.step':        m.Version.step,
+    'Version.status':      m.Version.status,
+    'Version._filetypes':  m.Version._filetypes,
+    'Version.shot_id':     m.Version.shot_id,
+    'Version.take_id':     m.Version.take_id,
+    'Version._thumbnail':  m.Version._thumbnail,
+    'Version.path_root':   m.Version.path_root,
+    'Version.path_base':   m.Version.path_base,
 
-    'Version.newest': m.Version.newest,
-    'Version.oldest': m.Version.oldest,
-    'Version.days': m.Version.days,
+    'Version.newest':      m.Version.newest,
+    'Version.oldest':      m.Version.oldest,
+    'Version.days':        m.Version.days,
     'Version.missing_frameranges': m.Version.missing_frameranges,
-    'Version.days': m.Version.days,
-    'Version.size': m.Version.size,
-    'Version.length': m.Version.length,
+    'Version.days':        m.Version.days,
+    'Version.size':        m.Version.size,
+    'Version.length':      m.Version.length,
 
-    'Version.audio': m.Version.audio,
+    'Version.audio':        m.Version.audio,
     'Version.audio_offset': m.Version.audio_offset,
-    'Version.source_in': m.Version.source_in,
-    'Version.source_out': m.Version.source_out,
-    'Version.rotate': m.Version.rotate,
-    'Version.movie_path': m.Version.movie_path
+    'Version.source_in':    m.Version.source_in,
+    'Version.source_out':   m.Version.source_out,
+    'Version.rotate':       m.Version.rotate,
+    'Version.movie_path':   m.Version.movie_path
 }
 
 if __name__=='__main__':

@@ -74,17 +74,11 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __init__(self,
 	             parent=None,
-	             #classes = None,
 	             projectname='',
 	             seqname='',
 	             step='',
-	             #columns=None,
-	             #FUCK_YEAH = False,
-	             #no_chrome = False,
-	             #error_log = '',
 	             clear_settings = False,
 	             loadEntity = None,
-
 	             junior = False,
 
 	             **kwargs):
@@ -220,7 +214,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-##		self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_show_message.connect(self.show_message2)
 		self.pages.signal_show_info_popup.connect(self.show_info_popup)
 
@@ -394,11 +387,6 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
 
-##		    ('Alt+1',      lambda: self.currentPage().set_step(1), 'Select first pipeline step in step menu'),
-##		    ('Alt+2',      lambda: self.currentPage().set_step(2), 'Select second pipeline step in step menu'),
-##		    ('Alt+3',      lambda: self.currentPage().set_step(3), 'Select third pipeline step in step menu'),
-##		    ('-','-','-'),
-
 		    ('Alt+A',      lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Alt+Q',      lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Alt+S',      lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -459,11 +447,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.currentPage())
-
-##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
-##		super(QshotWindow, self).mousePressEvent(event)
-##		if self.gui.launcher and self.gui.launcher.isVisible():
-##			self.gui.launcher.hide()
 
 	def __pages(self):
 		pass
@@ -883,10 +866,9 @@ class PageLoader(object):
 		except:
 			pass
 		page = self.w.pages.setPageXXX(project, pageType, caller=caller, **kwargs)
-##
+
 		if addToHistory:
 			self._addToHistory(pageType, project)
-##		print 'FAIL'#, repr(err)
 		try:
 			window = page.sub_tabs._window
 			if window.showHideHack:
@@ -894,8 +876,8 @@ class PageLoader(object):
 		except:
 			pass
 		return page
-##		                              extra_data=environment)
-##
+
+
 	def _addToHistory(self, pageType, project):
 		# this may have some issues with double entries, but i dont remember how it works
 		#if pages.history_current != -1:
@@ -922,10 +904,8 @@ class PageLoader(object):
 		self.__debug('history_go')
 		if (self.history_current, where) == (-1, 1):
 			return
-##	try:
+
 		page, project = self.history[self.history_current + where]
-##	except:
-		#	return
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
 		self.setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where
@@ -1026,11 +1006,6 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
-##		import cProfile
-##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
-##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
-##	else:
 		gui = main(junior=False)
 
 ##if __name__=='__main__':

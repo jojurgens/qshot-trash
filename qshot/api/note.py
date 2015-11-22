@@ -309,33 +309,6 @@ def _save_note_thumbnail(note, path): # bitch2
 		print err
 	return thumb
 
-##def filepath_unicode_check(widget, path):
-##	#LOG('')
-##	try:
-##		str(path)
-##	except:
-##		if any([x in path.lower() for x in (u'æ',u'ø',u'å')]):
-##			message =  u'The imågæ ør følder påth cøntåins illægål chåråctærs'
-##		else:
-##			message =  (u'The image or folder path contains illegal characters.<br>'
-##			            'Only use A to Z, underscore, hyphen and numbers')
-##
-##		try:
-##			chars = []
-##			for x in path:
-##				try:
-##					str(x)
-##					chars.append(x)
-##				except:
-##					chars.append(u'<font color=orange>%s</font>'%x)
-##			message += '<br><br>' + ''.join(chars)
-##		except:
-##			pass
-##
-##		QtGui.QMessageBox.critical(widget, "You KNOW that's not allowed!",
-##		                           message, QtGui.QMessageBox.Ok)
-##		return False
-##	return True
 
 from UserList import UserList
 class NoteList(UserList):

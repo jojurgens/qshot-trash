@@ -48,17 +48,6 @@ _INCLUDE_DEPRECATED = False
 def commit():
 	_b.EntityBase.commit()
 
-def _local_paths_hack(key, data):
-	return data	 # oh man
-	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
-		from qshot.config import FEATURE, COMMERCIAL
-		if data[key]:
-			data[key] = data[key].replace('N:/', FEATURE)
-			data[key] = data[key].replace('n:/', FEATURE)
-			data[key] = data[key].replace('P:/', COMMERCIAL)
-			data[key] = data[key].replace('p:/', COMMERCIAL)
-	return data
-
 
 class Project(_b.EntityBase, DeclarativeBase):
 	"""
@@ -223,8 +212,6 @@ such as *char, prop, set, vehicle* and *setdress*.
 """
 
 	__tablename__ =  cap('Asset')
-
-	#shots2 = association_proxy('shot_links', 'shot')
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
 	type        = sq.Column(sq.Unicode(256), default=u'',
@@ -434,22 +421,6 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			data['asset'] = self.asset.extract(extract_thumbnails)
 		return data
 
-##	@sq.orm.validates('project')
-##	def _validate_project(self, key, value):
-##		self.projectname = value.code
-##		return value
-
-
-
-##Project.files = sq.orm.relationship(cap('Assetfile'),
-##                                  back_populates = 'asset',
-##                                  lazy=True)
-##Assetfile.asset = sq.orm.relationship(cap('Asset'),
-##                                      back_populates='files',
-##                                      primaryjoin='Assetfile.asset_id==Asset.id',
-##                                      lazy=False)
-##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
-
 # ==============================================================================
 
 class Config(_b.EntityBase, DeclarativeBase):
@@ -482,15 +453,6 @@ class Element(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 # ==============================================================================
 
-"""
-
-ALTER TABLE `qshot3`.`sequence` ADD COLUMN `int_ext` VARCHAR(16) NULL AFTER `seconds`;
-ALTER TABLE `qshot3`.`sequence` ADD COLUMN `movie_date` DATETIME NULL;
-ALTER TABLE `qshot3`.`sequence` ADD COLUMN `fps` VARCHAR(6666);
-ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
-
-
-"""
 class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
@@ -554,9 +516,6 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
 		return value.replace('\\','/').replace('"','')
-
-##	animatic_2     = sq.Column(sq.VARCHAR(256))
-##	animatic_3     = sq.Column(sq.VARCHAR(256))
 
 # ==============================================================================
 
@@ -722,27 +681,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	    'anytrue': ['vfx_5k','vfx_backdrop','vfx_cg','vfx_chromakey','vfx_comp','vfx_deflicker','vfx_mattepainting','vfx_prep',
 	               'vfx_rigremoval','vfx_roto','vfx_setextension','vfx_tracking']}
 
-
-##	@sq.orm.validates('project')
-##	def _validate_sequence(self, key, value):
-##		self.seqname = value and value.code or None
-##		return value
-
-
-##	@sq.orm.validates('shortname')
-##	def _validate_shortname(self, key, value):
-##		tm = time.time()
-##		s2_names = [x[0] for x in
-##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2', Shot.retired=0).all()]
-##		s3_names = [x[0] for x in
-##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2_animatic35', Shot.retired=0).all()]
-##		names = s2_names + s3_names
-##		print 'validate', round(time.time()-tm, 3)
-##		if value in names:
-##			print 'no no no'
-##			return None
-##		return value
-
 	@sq.orm.validates('audio')
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):
@@ -796,30 +734,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if isinstance(value, (int,long)) and value < 0:
 			value = None
 		return value
-
-##	@sq.orm.validates('shotgroup_id')
-##	def _validate_shots(self, key, value):
-##		import qshot.scratch
-##		reload(qshot.scratch)
-##		return qshot.scratch.shotgroup_name_hack(self, key, value)
-##
-##
-##	def shotgroup_name_hack(self, key, value):
-##		import qshot.sql.model as m
-##		if value:
-##			group = m.Shotgroup.find_one(m.Shotgroup.id==value)
-##			self.shotgroup_name = group.name
-##		else:
-##			self.shotgroup_name = None
-##		return value
-
-##	@sq.orm.validates('tagstr')
-##	def _validate_sequence(self, key, value):
-##		if value:
-##			if not value.endswith(','):
-##				value += ','
-##			value = value.replace(', ',',')
-##		return value
 
 	@property
 	def seconds(self):
@@ -879,15 +793,6 @@ class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)
 	shotnames = sq.Column(sq.String(256))
-
-
-##	def update_name(self):
-##		shotcodes = [s.code for s in self.shots]
-##		if not name:
-##			name = shotcodes[0]
-##			if len(shotcodes) > 1:
-##				name += ' + %i more' % (len(shotcodes)-1)
-##		self.name = name
 
 sqh.setup_one_to_many(Shotgroup,  Shot)
 
@@ -1235,67 +1140,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 ##	overrides = sq.orm.synonym('_overrides', descriptor=overrides)
 
 
-##	@sq.orm.validates('main')
-##	def _validate_main(self, key, value):
-##		import qshot.scratch
-##		reload(qshot.scratch)
-##		qshot.scratch.set_main_take(self)
-
-"""
-SELECT id, projectname, CODE, local_shoot, machine, moved FROM Take WHERE local_shoot IS NULL
-
-UPDATE Take SET local_shoot=0 WHERE local_shoot IS NULL;
-UPDATE Take SET moved=0 WHERE moved IS NULL;
-UPDATE Take SET machine='' WHERE machine IS NULL;
-"""
-
-##	@sq.orm.validates('animator', 'lighting_camera')
-##	def _validate_anm_dop(self, key, value):
-##		shot = self.shots[0]
-##		tasks = [t for t in self.shots[0].tasks
-
-
-##	#@property
-##	def xml(self, path_root=''):
-##		return os.path.dirname(self.path(path_root)) + '/take.xml'
-##
-##	def path(self, path_root=''):
-##		if not path_root:
-##			path_root = self.project.path_root
-##		return path_root + '/' + self.path_base
-##
-##
-##	__metashit = {
-##	    'extract': {
-##	        #'properties': ['xml'],
-##	        'functions': ['path']
-##	    }
-##	}
-##
-##	def extract(self, extract_thumbnails=True):
-##		data = super(Take, self).extract(extract_thumbnails)
-####		for k in self.__metashit['extract']['properties']:
-####			data[k] = getattr(self, k)
-##		for k in self.__metashit['extract']['functions']:
-##			data[k] = getattr(self, k)()
-
-##	@property
-##	def thumbnail(self):
-##		import datetime
-##		from qshot import Path
-##		if self._thumbnail:
-##			return eval(self._thumbnail)
-##		return {}
-
-
-##class Takeframe(_b.EntityBase, DeclarativeBase):
-##	__tablename__ =  cap('Takeframe')
-##
-##	code      = sq.Column(sq.String(64))
-##	path_base = sq.Column(sq.String(256))
-##	s = sq.Column(sq.String(256))
-
-
 # ==============================================================================
 
 
@@ -1376,26 +1220,6 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			self.link_type = key.split('_')[0].capitalize()
 		return value
 
-
-##	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-##	@sq.orm.validates('asset','asset_id')
-##	def _validate_asset(self, key, value):
-##		self.link_type = ('','Asset')[value not in (None,'')]
-##		return value
-##
-##	@sq.orm.validates('shot','shot_id')
-##	def _validate_shot(self, key, value):
-##		self.link_type = ('','Shot')[value not in (None,'')]
-##		return value
-##
-##	@sq.orm.validates('sequence','sequence_id')
-##	def _validate_sequence(self, key, value):
-##		if not value and self.link_type=='Sequence':
-##			self.link_type = ''
-##		elif value:
-##			self.link_type = 'Sequence'
-##		return value
-
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
@@ -1430,63 +1254,6 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
 			if getattr(self, k.lower()+'_id'):
 				return getattr(self, k.lower())
-
-
-
-##class Taskfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-##
-##	step       = sq.Column(sq.String(32), info={'no_events': True})
-##	status     = sq.Column(sq.String(32))
-##	link_type  = sq.Column(sq.String(32), info={'no_events': True})
-##	file_date  = sq.Column(sq.DateTime)
-##	file_exists= sq.Column(sq.Boolean)
-##	path_root  = sq.Column(sq.String(64))
-##	path_base  = sq.Column(sq.String(256))
-##	size_bytes = sq.Column(sq.BigInteger) # long enough for ya?
-##	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
-##	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
-##	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-##
-##	width      = sq.Column(sq.Integer)
-##	height     = sq.Column(sq.Integer)
-##
-##	path_root  = sq.Column(sq.String(64))
-##	path_base  = sq.Column(sq.String(256))
-##
-##	asset      = sq.relationship("Asset", backref=sq.backref("taskfiles", uselist=True))
-##	asset_id   = sq.Column(sq.Integer, sq.ForeignKey('Asset.id'))
-##	sequence   = sq.relationship("Sequence", backref=sq.backref("taskfiles", uselist=True))
-##	sequence_id= sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
-##	scene      = sq.relationship("Sequence", backref=sq.backref("taskfiles", uselist=True))
-##	sequence   = sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
-##	shot       = sq.relationship("Shot", backref=sq.backref("taskfiles", uselist=True))
-##	shot_id    = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
-##
-##	version    = sq.relationship("Version",
-##	                             backref=sq.backref("taskfiles", uselist=True))
-##	shot_id   = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-
-
-"""
-from qshot.sql.model import Shot, Task, sqh, func
-from sqlalchemy.orm import aliased
-a_task = aliased(Task)
-shots = Shot.query(Task.step, Task.status,
-                   func.count(Task.step),
-                   func.count(Task.status),
-                   func.sum(Shot.cut_duration))\
-    .join(Task, Shot.tasks)\
-    .filter(Shot.projectname=='knutsen')\
-    .group_by(Task.step, Task.status)
-sqh.print_query(shots)
-query_result = shots.all()
-result = [dict(zip(['step','status','count_step','count_status','frames'], x)) \
-          for x in query_result]
-
-for row in result:
-	print row
-result
-"""
 ##class TaskStatistics(_b.Base):
 ##
 ##	link_type   = sq.Column(sq.String(32))
@@ -1521,7 +1288,6 @@ class Tag(_b.Base, DeclarativeBase):
 
 # ==============================================================================
 
-# @2.4
 class Movie(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.SequenceLink_mixin,
@@ -1611,22 +1377,6 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 class Versionfiles(DeclarativeBase):
-	"""
-	CREATE TABLE `Versionfiles` (
-	    id INTEGER NOT NULL AUTO_INCREMENT,
-		path_root VARCHAR(128),
-		path_base VARCHAR(256),
-		code VARCHAR(128),
-		created DATETIME,
-		modified DATETIME,
-		filetype VARCHAR(16),
-		size INTEGER,
-		size_mb FLOAT,
-		last_seen DATETIME,
-		version_id INTEGER,
-		PRIMARY KEY (id)
-	)
-	"""
 	__tablename__ = 'Versionfiles'
 	id = sq.Column(sq.Integer, primary_key=True)
 	path_root = sq.Column(sq.String(128), default='')
@@ -1734,10 +1484,12 @@ def __relations():pass
 Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
 Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
 Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
+
 # Version/Sequence
 Sequence.versions = sq.orm.relationship(cap('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
 Version.sequence = sq.orm.relationship(cap('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
 Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
+
 # Version/Take
 Take.versions = sq.orm.relationship(cap('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
 Version.take  = sq.orm.relationship(cap('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
@@ -1847,15 +1599,6 @@ for table in TASKABLE_ENTITIES:
 	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy='select'))
 del(Name, name, table)
 
-"""setattr(Task, name,       sq.orm.relationship(Name,
-	                                              back_populates='tasks',
-	                                              lazy=lazy,
-	                                              primaryjoin='Task.{name}_id=={Name}.id'.format(**locals())))
-
-
-
-"""
-
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -1885,19 +1628,13 @@ TABLES = {
     'Version': Version,
     'Take': Take
 }
-##TABLES = {}
-##for k, v in globals().items():
-##	if isinstance(v, _b.EntityBase):
-##		#and k not in ('_b.Base', '_b.EntityBase', 'DeclarativeBase',
-##	    #                                       '_b.ProjectLink_mixin, _b.SequenceLink_mixin'):
-##		TABLES[k] = v
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 
 # ------------------------------------------------------------------------------
 
 def __events(): pass
-# install events
+
 def _install_events():
 	for cls in (TABLES.values()):
 		for k in cls.__table__._columns._data.keys():
@@ -1905,11 +1642,8 @@ def _install_events():
 			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
 				sqlalchemy.event.listen(col, 'set', _events.set,
 				                        retval=True, active_history=False, propagate=True)
-##			if hasattr(col, 'info') and col.info.get('no_events') is True:
-##				print 'No events', col
 
 _install_events()
-
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
