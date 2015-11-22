@@ -1,14 +1,13 @@
 import time, sys
 import datetime as dt
-import database_config as db
+import database_config as dbconfig
+SQLITE = dbconfig.DATABASE == 'sqlite'
 import MySQLdb
 import MySQLdb.cursors
 import qshot
 import qshot._config.debugging as dbg
 PRINT_TIMING = dbg.print_sql_timing
 import qshot.loggers as loggers
-
-_UNITTEST_SQLITE_SESSION = None
 
 __all__= ['ConnectionWrapper', 'connect', 'execute', 'batch_update', 'batch_update2',
           'execute_update']
@@ -189,34 +188,23 @@ def _update_declarative(entity_type, changes, events, commit):
 
 def execute_update(statements, close=True):
 	kwargs = {
-	    'host': db.mysql_hostname,
-	    'port': db.mysql_port,
-	    'user': db.mysql_user,
-	    'passwd': db.mysql_password,
+	    'host': dbconfig.mysql_hostname,
+	    'port': dbconfig.mysql_port,
+	    'user': dbconfig.mysql_user,
+	    'passwd': dbconfig.mysql_password,
 	    'db': 'qshot3'}
 	PRINT('SQL START')
 	connection = MySQLdb.connect(**kwargs)
 	cursor = connection.cursor()
 	tm = time.time()
 	for statement in statements:
-		result = cursor.execute(statement)
+		result = EXECUTE(cursor, statement)
 	PRINT('EXECUTE SQL', round(time.time()-tm, 3))
 	tm = time.time()
 	connection.commit()
 	PRINT('COMMIT', round(time.time()-tm, 3))
 	connection.close()
 	return result
-
-##def select(statement, close=True, connection=None, **kwargs):
-##	if connection:
-##		raise NotImplementedError
-##	connection = ConnectionWrapper()
-##	if close:
-##		connection.close()
-##	for k,v in kwargs.items():
-##		for res in connection.result:
-##			res[k] = v
-##	return connection.result
 
 
 def duplicate(entry):
@@ -261,9 +249,10 @@ class ConnectionWrapper(object): # waste of time
 	             auto_close = True):
 
 		if session:
-			import sqlalchemy.orm.session
-			if not isinstance(session, sqlalchemy.orm.session.Session):
-				raise TypeError('session must be instance of sqlalchemy.orm.session.Session')
+			raise DeprecationWarning('sqlalchemy.session')
+##			import sqlalchemy.orm.session
+##			if not isinstance(session, sqlalchemy.orm.session.Session):
+##				raise TypeError('session must be instance of sqlalchemy.orm.session.Session')
 		if connection:
 			import MySQLdb.connections
 			if not isinstance(session, MySQLdb.connections.Connection):
@@ -272,90 +261,31 @@ class ConnectionWrapper(object): # waste of time
 		self._timing = _timing or {}
 		self._auto_close = auto_close
 		self.result = None
-##		self._execute__errorcheck()
-		self.connection = connection # MySQLdb
-		self.session = session # SqlAlchemy
+		self.connection = connection
 
-	def execute(self, query='', second_statement_hahaa=1, query_name='', **kwargs):
+	def execute(self, query='', query_name='', **kwargs):
 		tm = time.time()
 		querystring = self._compile_sqlalchemy_query(query)
 
-		if second_statement_hahaa != 1:
-			raise TypeError(second_statement_hahaa)
+		if not self.connection:
+			self.connect()
 
-		if not self.session and not _UNITTEST_SQLITE_SESSION:
-			if not self.connection:
-				self.connect()
-
-			querystring = querystring.replace('"Asset".','Asset.')
-			result = execute(querystring,
-			                 query_name=query_name,
-			                 inject = kwargs,
-			                 cursor = self.cursor())
-			if self._auto_close:
-				self.connection.close()
-				self.connection = None
-		else:
-			if _UNITTEST_SQLITE_SESSION:
-				# _UNITTEST_SQLITE_SESSION._ENGINE > Engine(sqlite:///:memory:)
-				result = _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
-			elif self.session:
-				result = _execute_sqlalchemy_session(self.session, querystring)
-			else:
-				return result
-
-			# Inject any data passed by kwargs. Note that this is normally done by
-			# db.execute(); this point is only reached when doing SqLite testing or
-			# reusing an existing SqlALchemy session
-			for k,v in kwargs.items():
-				for res in self.result:
-					res[k] = v
+		querystring = querystring.replace('"Asset".','Asset.')
+		result = execute(querystring,
+	                     query_name=query_name,
+	                     inject = kwargs,
+	                     cursor = self.cursor())
+		if not SQLITE and self._auto_close:
+			self.connection.close()
+			self.connection = None
 		return result
 
-##	def _execute_mysqldb(self, querystring):
-##		"""Execute a query string using MySQLdb directly."""
-##		#print 'host', db.mysql_hostname
-##		self._timing = self._timing or {}
-##		tm_total = time.time()
-##
-##		tm = time.time()
-##		querystring = querystring.replace('"Asset".','Asset.') # huh
-##		result = execute(querystring,
-##		                 cursor = self.cursor())
-####		self.cursor().execute(querystring,
-####		                      connection = self.c
-####		self._timing['cursor.execute'] = round(time.time()-tm, 4)
-##
-####		tm = time.time()
-####		result = self.cursor().fetchall()
-####		self._timing['cursor.fetchall'] = round(time.time()-tm, 4)
-##
-##
-####		if not DICT_CURSOR:
-####			result2 = []
-####			tm = time.time()
-####			columns = [x[0] for x in self._cursor.description]
-####			for row in result:
-####				entry = {}
-####				for y, k in enumerate(columns):
-####					entry[k] = columns[y]
-####				result2.append(entry)
-####			result = result2
-####
-####			print ' -: TO DICT',round(time.time()-tm, 4), len(result)
-##
-##		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
-##
-##		if self._auto_close:
-##			self.connection.close()
-##			self.connection = None
-##
-##		return list(result)
 
 	def connect(self):
-		"""
-		Connecting with MySQLdb is slightly faster than using an SqlALchemy session.
-		At least I think so"""
+		"""Connecting with MySQLdb is slightly faster than using an SqlALchemy
+		session. At least I think so"""
+		if SQLITE:
+			return
 		tm = time.time()
 		self.connection = connect()
 		#self.cursor().execute('SELECT 1')
@@ -364,6 +294,8 @@ class ConnectionWrapper(object): # waste of time
 
 
 	def cursor(self):
+		if SQLITE:
+			return
 		if not self.connection:
 			self.connection = self.connect()
 
@@ -395,10 +327,10 @@ class ConnectionWrapper(object): # waste of time
 
 def connect(dictcursor=True):
 	kwargs = {
-	    'host':        db.mysql_hostname,
-	    'port':        db.mysql_port,
-	    'user':        db.mysql_user,
-	    'passwd':      db.mysql_password,
+	    'host':        dbconfig.mysql_hostname,
+	    'port':        dbconfig.mysql_port,
+	    'user':        dbconfig.mysql_user,
+	    'passwd':      dbconfig.mysql_password,
 	    'use_unicode': True,
 	    'charset':    'utf8',
 	    'db':         'qshot3'}
@@ -409,7 +341,6 @@ def connect(dictcursor=True):
 	return connection
 
 def execute(statement,
-            second_statement_hahaa = 1,
             query_name = '',
             connection = None,
             cursor = None,
@@ -433,8 +364,19 @@ def execute(statement,
 	 * INSERT: Last row id
 	 * UPDATE: Number of rows affected
 	 """
-	if second_statement_hahaa != 1:
-		raise TypeError(second_statement_hahaa)
+	def EXECUTE(cursor, x):
+		tm = time.time()
+		if SQLITE:
+			from qshot.sql.session import SESSION
+			resultproxy = SESSION.execute(x)
+			timing['execute'] = time.time() - tm
+			return resultproxy.cursor
+		else:
+			cursor = cursor or connection.cursor()
+			result = cursor.execute(x)
+			timing['execute'] = time.time() - tm
+			return cursor
+
 	timing = timing or {}
 	timing['time_total'] = time.time()
 
@@ -451,11 +393,8 @@ def execute(statement,
 	if query_name is not None and not isinstance(query_name, basestring):
 		raise TypeError(query_name)
 
-	if _UNITTEST_SQLITE_SESSION:
-		return _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, statement)
-
 	existing_connection = connection is not None
-	if not connection and not cursor:
+	if not SQLITE and (not connection and not cursor):
 		tm = time.time()
 		connection = connect()
 		timing['connect'] = time.time() - tm
@@ -473,24 +412,24 @@ def execute(statement,
 		raise Exception('security through stupidity')
 
 	tm = time.time()
-	cursor = cursor or connection.cursor()
-	cursor.execute("SET NAMES 'utf8'")
+	if not SQLITE:
+		cursor = EXECUTE(cursor, "SET NAMES 'utf8'")
+
 	timing['start'] = time.time() - tm
 
 	if isinstance(statement, (list,tuple)):
 		for x in statement:
-			cursor.execute(x)
+			cursor = EXECUTE(cursor, x)
 	else:
-		tm = time.time()
-		cursor.execute(statement)
-		timing['execute'] = time.time() - tm
+		cursor = EXECUTE(cursor, statement)
 
 	if commit or (operation != 'select' and commit is not False):
 		tm = time.time()
 		connection.commit()
 		timing['commit'] = time.time() - tm
 
-	if connection and not existing_connection:#close or 'maya' in sys.executable.lower():
+	if not SQLITE \
+	   and connection and not existing_connection:#close or 'maya' in sys.executable.lower():
 		tm = time.time()
 		connection.close()
 		timing['close'] = time.time() - tm
@@ -519,13 +458,6 @@ def execute(statement,
 		timing['time_total'] = time.time() - timing['time_total']
 		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 		return cursor.rowcount
-
-
-#x = execute("UPDATE `qshot3`.`versionfiles` SET `path_root` = 'wasdasd' WHERE `id` = '2969'")
-
-def _execute_sqlalchemy_session(session, querystring):
-	import qshot.sql.helpers as sqh
-	return sqh.execute(querystring, session=session)
 
 def print_query(query):
 	import qshot.sql.helpers as sqh

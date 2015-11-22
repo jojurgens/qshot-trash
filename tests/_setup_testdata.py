@@ -1,7 +1,9 @@
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 
 def two_projects_with_assets(commit=True):
-	projectA, projectB = m.Project('projectA'),m.Project('projectB')
+	print 'setupData1', m.Project.session
+	projectA, projectB = (m.Project('projectA', status='active'),
+	                      m.Project('projectB', status='active'))
 	def ass(project, code, subtype=None, description=None):
 		a = m.Asset(code,
 			            project=project,
@@ -24,6 +26,7 @@ def two_projects_with_assets(commit=True):
 	return projectA, projectB
 
 def project_seq_shots(commit=True):
+	print 'setupData2', m.Project.session
 	project = m.Project('project')
 	project.add_to_session()
 
@@ -42,7 +45,7 @@ def project_seq_shots(commit=True):
 	return {
 	    'project': project,
 	    'seq1': seq1, 'seq2': seq2,
-	    'shots1': shots1, 
+	    'shots1': shots1,
 	    'shots2': shots2}
 
 def shots_with_tasks(data, commit=True):
@@ -60,7 +63,7 @@ def shots_with_tasks(data, commit=True):
 	                           (data['shots1'][2], 'light','wtg'),
 	                           (data['shots1'][2], 'comp', 'wtg')]:
 		taskname = shot.code+'_'+step
-		data['tasks'][taskname] = m.Task(taskname, step=step, status=status, 
+		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
 		                                     shot=shot, project=data['project'])
 	if commit:
 		m.Project.commit()

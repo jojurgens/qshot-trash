@@ -7,28 +7,10 @@ __all__ = ['AND', 'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Base',
            'Versionfiles'] + ['commit', 'unicode_hell']
 # import qshot.sql.model as xx; print [x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])]
 
-"""
-DEPRECATE COLUMNS
-
-Activity.projectname, project_id
-Asset.set_reuse
-
-Movie.date
-Movie.exists
-
-Projecdt.timetracker_id, timetracker_active
-
-UPDATE Task SET retired=1 WHERE shot_id is NULL and asset_id is null and sequence_id is null and project_id IS NULL and retired=0;
-UPDATE Task SET retired=1 WHERE shot_id IS NULL AND asset_id IS NULL AND sequence_id IS NULL AND retired=0 AND projectname!='solan';
-SELECT * FROM Task WHERE asset_id IS NOT NULL AND link_type IS NULL OR lionk_type
-UPDATE Task SET link_type='Sequence'  WHERE link_type ='' AND sequence_id IS NOT NULL
-UPDATE Task SET link_type=''  WHERE link_type IS NULL
-
-
-"""
-_INCLUDE_DEPRECATED = False
+# ------------------------------------------------------------------------------
 import os, time
 import datetime
+import datetime as dt
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -37,7 +19,6 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
@@ -58,7 +39,11 @@ import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
 
 from qshot.entities.version.model import Version
+
 _DEFERRED = sq.deferred
+_INCLUDE_DEPRECATED = False
+
+# ------------------------------------------------------------------------------
 
 def commit():
 	_b.EntityBase.commit()
@@ -1960,3 +1945,23 @@ if __name__=='__main__':
 	s.commit()
 	s
 
+
+"""
+DEPRECATE COLUMNS
+
+Activity.projectname, project_id
+Asset.set_reuse
+
+Movie.date
+Movie.exists
+
+Projecdt.timetracker_id, timetracker_active
+
+UPDATE Task SET retired=1 WHERE shot_id is NULL and asset_id is null and sequence_id is null and project_id IS NULL and retired=0;
+UPDATE Task SET retired=1 WHERE shot_id IS NULL AND asset_id IS NULL AND sequence_id IS NULL AND retired=0 AND projectname!='solan';
+SELECT * FROM Task WHERE asset_id IS NOT NULL AND link_type IS NULL OR lionk_type
+UPDATE Task SET link_type='Sequence'  WHERE link_type ='' AND sequence_id IS NOT NULL
+UPDATE Task SET link_type=''  WHERE link_type IS NULL
+
+
+"""
