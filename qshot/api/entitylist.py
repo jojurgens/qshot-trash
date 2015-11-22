@@ -22,7 +22,7 @@ class _TaskMixin(object):
 
 	_debug_task_property = True
 	@property
-	def tasks(self):
+	def tasks(self): # unittest @iwueiwu
 		if self._debug_task_property:
 			raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
 		if not hasattr(self, '_tasks'):
@@ -31,23 +31,25 @@ class _TaskMixin(object):
 		return self._tasks
 
 	# todo: handle when empty shotlist, no tasks, etc
-	def fetch_tasks(self, columns='all', print_=False):
-		if print_:
-			print 'FETCH TASKS: '
+	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
+		TM = tm = time.time()
 
 		taskresult = read._fetch_linked_tasks(self.entity_type, entities,
 		                                      caller = '_TaskMixin.fetch_tasks',
 		                                      columns = columns,
 		                                      _return_locals = True)
-		TM = time.time()
 
-		tm = time.time()
 		all_tasks = TaskList()._inject_data(taskresult['data'])
+
+		if _inject_debug_data:
+			all_tasks._inject_debug_data = _inject_debug_data
+			for t in all_tasks:
+				t._inject_debug_data = _inject_debug_data
 		if print_:
 			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
@@ -55,22 +57,11 @@ class _TaskMixin(object):
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		enttype = self.entity_type.lower()
 		_base.merge_parents_children(parents        = entities,
-		                             attr_on_parent = '_tasks',
-		                             children       = all_tasks,
+		                             attr_on_parent = 'tasks',
+		                             children       = all_tasks,#taskresult['data'],
 		                             attr_on_child  = enttype,
 		                             match_on       = enttype+'_id')
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
-		tm = time.time()
-
-		# map the 'tasks' entries on each shot to TaskList
-		for x in entities:
-			tasks = x._tasks
-			x._tasks = TaskList()
-			x._tasks._inject_data(tasks, make_nice=True)
-
-			if 'qshot-dev' in tasks:
-				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
-				x.RESULT_fetch_linked_tasks  = taskresult
 
 		if print_:
 			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
@@ -80,15 +71,13 @@ class _TaskMixin(object):
 
 	def get_tasks_by_step(self, step):
 		"""Get list of tasks with given step."""
-		if 'tasks' not in self:
-			self.fetch_tasks()
+		self._debug_task_property = False
 		return [t for t in self.tasks if t.step==step]
 
 
 	def get_tasks_by_status(self, status):
 		"""Get list of tasks with given status."""
-		if 'tasks' not in self:
-			self.fetch_tasks()
+		self._debug_task_property = False
 		return [t for t in self.tasks if t.status==status]
 
 
@@ -152,7 +141,7 @@ class ProjectEntity(Entity):
 
 class ProjectList(EntityList):
 	entity_type = 'Project'
-	__entity_class__ = ProjectEntity
+	# __entity_class__ = ProjectEntity
 
 
 class UserEntity(Entity):
@@ -160,7 +149,7 @@ class UserEntity(Entity):
 
 class UserList(EntityList):
 	entity_type = 'User'
-	__entity_class__ = UserEntity
+	# __entity_class__ = UserEntity
 
 
 class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
@@ -186,7 +175,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
-	__entity_class__ = AssetEntity
+	# __entity_class__ = AssetEntity
 
 ##	def fetch_shots(self):
 ##		import entitylist_scratch
@@ -208,7 +197,7 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
-	__entity_class__ = SequenceEntity
+	# __entity_class__ = SequenceEntity
 
 
 
@@ -251,7 +240,7 @@ class ShotEntity(Entity, _TaskMixin):
 
 class ShotList(EntityList, _TaskMixin):
 	entity_type = 'Shot'
-	__entity_class__ = ShotEntity
+	# __entity_class__ = ShotEntity
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
@@ -343,7 +332,7 @@ class MovieEntity(Entity):
 
 class MovieList(EntityList):
 	entity_type = 'Movie'
-	__entity_class__ = MovieEntity
+	# __entity_class__ = MovieEntity
 
 	def __init__(self, *args, **kwargs):
 		super(MovieList, self).__init__(*args, **kwargs)
@@ -366,15 +355,15 @@ class VersionEntity(Entity):
 
 	@property
 	def sequence(self):
-		return self._fetch_niggah_daddy('Sequence')
+		return self._fetch_parent('Sequence')
 
 	@property
 	def shot(self):
-		return self._fetch_niggah_daddy('Shot')
+		return self._fetch_parent('Shot')
 
 	@property
 	def take(self):
-		return self._fetch_niggah_daddy('Take')
+		return self._fetch_parent('Take')
 ##		if not self.shot_id:
 ##			return None
 ##		elif hasattr(self, '_shot'):
@@ -413,7 +402,7 @@ if __name__=='__main__':
 
 class VersionList(EntityList):
 	entity_type = 'Version'
-	__entity_class__ = VersionEntity
+	# __entity_class__ = VersionEntity
 
 	def __init__(self, *args, **kwargs):
 		EntityList.__init__(self, *args, **kwargs)
@@ -513,7 +502,7 @@ class TakeEntity(Entity):
 
 class TakeList(EntityList):
 	entity_type = 'Take'
-	__entity_class__ = TakeEntity
+	# __entity_class__ = TakeEntity
 
 	def _fetcjh_o2m(self, other_type):
 		order_by = {'Version': 'newest',
@@ -554,15 +543,21 @@ class GalleryEntity(Entity):
 	entity_type = 'Assetfile'
 class GalleryList(EntityList):
 	entity_type = 'Assetfile'
-	__entity_class__ = GalleryEntity
 
 
 class TaskEntity(Entity):
 	entity_type = 'Task'
 
+	@property
+	def asset(self): return self._fetch_parent('Asset', True, 'Task.asset')
+	@property
+	def sequence(self): return self._fetch_parent('Sequence', True, 'Task.sequence')
+	@property
+	def shot(self): return self._fetch_parent('Shot', True, 'Task.shot')
+
 class TaskList(EntityList):
 	entity_type = 'Task'
-	__entity_class__ = TaskEntity
+	# __entity_class__ = TaskEntity
 
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
@@ -581,7 +576,7 @@ class NoteEntity(Entity):
 
 class NoteList(EntityList):
 	entity_type = 'Note'
-	__entity_class__ = NoteEntity
+	# __entity_class__ = NoteEntity
 
 	"""Just trying out"""
 
@@ -614,6 +609,10 @@ ENTITY_TYPES = {
     'Task':     [TaskList,     TaskEntity],
     'Take':     [TakeList,     TakeEntity]
 }
+
+for _x, (_elist, _ent) in ENTITY_TYPES.items():
+	_elist.__entity_class__   = _ent
+	_ent.__entitylist_class__ = _elist
 
 def _get_class(entity_type, entitylist=True):
 	if entity_type in ENTITY_TYPES:

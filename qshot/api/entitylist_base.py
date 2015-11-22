@@ -3,6 +3,7 @@ from UserList import UserList
 import qshot as _qshot
 import db as _db
 from find import find as _find
+from find import find_one as _find_one
 import cache as api_cache
 from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
@@ -15,6 +16,7 @@ AUTO_EXECUTE = True
 
 
 class _basebase(object):
+	_call_counter = 0
 	@property
 	def _table(self):
 		return m.TABLES[self.entity_type]
@@ -118,26 +120,10 @@ class _basebase(object):
 		return TAKES
 
 class Entity(_basebase):
-	# Permitted columns that are not part of the schema
-	# These are included when itering and such
-
-##	#_virtual_columns = []
-##	_custom_columns = [
-##	    'thumbnail',
-####	    'versions',
-####	    'tasks',
-####	    'assets',
-##
-##	    'audio_offset_frames',
-##	    'seconds',
-##	    'version_latest'
-##	]
-
-
-	#_meta = None
-
 
 	def __init__(self, data):
+		self.__class__._call_counter += 1
+
 		for k, v in data.items():
 			self.__dict__[k] = v
 		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
@@ -197,27 +183,57 @@ class Entity(_basebase):
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
-		   and key not in ('_fuckers','PATH'):
+		   and key not in ('_fuckers','PATH','_inject_debug_data'):
 			print KeyError(key)
 		self.__dict__[key] = value
 
 		if key in meta['schema']:
-			if 'relationship' in meta['schema'][key]:
-				self._KoLuMnS[key] = 'relationship'
+			if 'relationship' in meta['schema'][key]\
+			   and key!='project':
+				raise Exception('RELATIONSHIP ATTR')
 			else:
 				self._KoLuMnS[key] = meta['schema'][key]
+
+		elif key[1:] in meta['schema'] \
+		    and meta['schema'][key[1:]]['type'] == 'RelationshipProperty':
+			self._KoLuMnS[key] = 'relationship'
 
 		elif key in meta['custom_columns']:
 			self._KoLuMnS[key] = None
 
-		elif key not in meta['extra_shitbang']:
+		elif key not in meta['extra_shitbang'] and key not in ('_fuckers','PATH','_inject_debug_data'):
 			self._UnKn0Wn_bOogErs.append((key, value))
 
 	def _setattr(self, key, value):
 		self.__dict__[key] = value
 		self._KoLuMnS[key] = 'setattr'
 
+	def set_relationship_attr(self, key, value, use_list=False):
+		if use_list:
+			if not value:
+				elist = []
+			else:
+				import qshot.api as api
+				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
+				if not isinstance(value, entitylist_class):
+					for i, ent in enumerate(value):
+						if not isinstance(ent, entity_class):
+							value[i] = entity_class(ent)
+				elist = value[0].__entitylist_class__()
+				elist._inject_data(value)
+			self.__dict__['_'+key] = elist
+			self._KoLuMnS[key] = 'set_relationship_attr'
+			return elist
+		else:
+			self.__dict__['_'+key] = value
+			self._KoLuMnS[key] = 'set_relationship_attr'
+			return value
+
 	__setitem__ = __setattr__
+
+##	def inject_buggers(self, data):
+##		for k,v in data.items():
+##			self.__setattr__(k, v)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -246,6 +262,13 @@ class Entity(_basebase):
 		for k in self._KoLuMnS:
 			yield (k, self.__dict__[k])
 
+	def __eq__(self, other):
+		"""Entity instances are considered to be equal if they are of same type and
+		have same id. They don't need to be the *same* instance, and so may hold
+		different data, depending on what has been fetched from database."""
+		return self.entity_type == other.entity_type\
+		       and self.id == other.id
+
 	def items(self):
 		"""Dict-like method. Yields key and value"""
 		for k,v in self:
@@ -264,16 +287,22 @@ class Entity(_basebase):
 		return self.__dict__.get(key, default)
 
 
+	def _fetch_parent(self, parent_type, use_cache=False, caller=''):
+		"""
+		Task.shot
+		"""
+		link_name = parent_type.lower()
+		schema = self._meta['schema'][link_name]
+		assert schema['type'] == 'RelationshipProperty'
+		assert schema['collection'] == 'list'
+		assert not schema.get('many_to_many') == 'list'
 
-	def _fetch_niggah_daddy(self, parent_type):
-		link = parent_type.lower()
-		pk = link+'_id'
-		if not self[pk]:
-			return None
-		elif not self['_'+link]:
-			self['_'+link] = api.find_one(parent_type,
-			                              **{pk: self[pk]})
-		return self['_'+link]
+		if not use_cache or not hasattr(self, '_'+link_name):
+			parent_ent = _find_one(parent_type,
+			                       id=self[link_name+'_id'])
+			self.set_relationship_attr(link_name, parent_ent, use_list=False)
+			return parent_ent
+		return self['_'+link_name]
 
 
 
@@ -395,6 +424,7 @@ class EntityList(_List_BaseClass, _basebase):
 		if empty:
 			self._records, self._raw = [], []
 			return
+		self.__class__._call_counter +=1
 		#if not queryset:
 ##		if isinstance(queryset, list):
 ##			self._raw = queryset[:]

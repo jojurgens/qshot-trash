@@ -32,18 +32,10 @@ class test_Api_Fetch(unittest.TestCase):
 			SESSION['session'] = m.set_sqlite_session()
 			assert qshot.sql.session.SESSION is SESSION['session']
 
-		SESSION['data'] = _setup_testdata.project_seq_shots()
-		_setup_testdata.shots_with_tasks(SESSION['data'])
+		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
+		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)
+		_setup_testdata.assets_with_tasks(SESSION['data'])
 
-	def test_shot_get_single_task(self):
-		shots = api.find('Shot', project=self.data['project'])
-		assert all(['tasks' not in s for s in shots])
-
-		tasks = shots[0].get_tasks_by_step('anim')
-		assert len(tasks)==1
-		assert tasks[0].code == 'seq1_shot1_anim'
-		assert ['tasks' not in s for s in shots] \
-		       == [False, True, True, True, True, True, True, True, True, True]
 
 	def test_shot__sequences(self):
 		shots = api.find('Shot', project=self.data['project'])
@@ -52,10 +44,37 @@ class test_Api_Fetch(unittest.TestCase):
 		assert seqs[1].id == self.data['seq2'].id
 
 
-	def test_1_fetch_tasks(self):
+	def test_shot_get_single_task(self):
 		shots = api.find('Shot', project=self.data['project'])
-		tasks = shots.fetch_tasks()
+		assert all(['tasks' not in s for s in shots])
+
+		tasks = shots[0].get_tasks_by_step('anim')
+		assert len(tasks)==1
+		assert tasks[0].code == 'seq1_shot1_anim'
+		assert ['_tasks' not in s for s in shots] \
+		       == [False, True, True, True, True, True, True, True, True, True]
+
+
+	def test_fetch_tasks_on_shotlist(self): # unittest @iwueiwu
+		# get shots
+		for x,(y,v) in api.ENTITY_TYPES.items():
+			y._call_counter = 0
+			v._call_counter = 0
+		api.ShotEntity._call_counter
+		shots = api.find('Shot', project=self.data['project']) # x = shots[0]
+		assert all(['_tasks' not in x.__dict__ for x in shots])
+		assert all(['tasks'  not in x._KoLuMnS for x in shots])
+
+		assert shots._call_counter == 1, shots[0]._call_counter == 10
+
+		# then get tasks
+		_inject_debug_data = object()
+		tasks = shots.fetch_tasks(_inject_debug_data=_inject_debug_data)
+		assert tasks._call_counter == 4 # one TaskList returned by fetch_tasks(); 3 shots have tasks
 		assert len(tasks) == 11
+
+		assert all(['_tasks' in x.__dict__ for x in shots])
+		assert all(['tasks' in x._KoLuMnS for x in shots])
 
 		shots2 = api.find('Shot', project=self.data['project'])
 		shots2._debug_task_property = False
@@ -66,12 +85,78 @@ class test_Api_Fetch(unittest.TestCase):
 		assert tasks[0] is not tasks2[0]
 		assert tasks[0].id == tasks2[0].id
 
-		oneshot = api.find('Shot', project=self.data['project'])[0]
+
+	def test_fetch_tasks_on_assetlist(self): # same as above, but with assets
+		assets = api.find('Asset', project=self.data['project']) # x = assets[0]
+		assert all(['_tasks' not in x.__dict__ for x in assets])
+		assert all(['tasks'  not in x._KoLuMnS for x in assets])
+
+		# then get tasks
+		_inject_debug_data = object()
+		tasks = assets.fetch_tasks(_inject_debug_data=_inject_debug_data)
+		assert len(tasks) == 9
+
+		assert all(['_tasks' in x.__dict__ for x in assets])
+		assert all(['tasks' in x._KoLuMnS for x in assets])
+
+		assets2 = api.find('Asset', project=self.data['project'])
+		assets2._debug_task_property = False
+		tasks2 = assets2.tasks
+		assert len(tasks2) == 9
+
+		assert len(tasks) == len(tasks2)
+		assert tasks[0] is not tasks2[0]
+		assert tasks[0].id == tasks2[0].id
+
+
+	def test_1fetch_tasks_on_shot(self):
+		oneshot = api.find('Shot', id=self.data['shots1'][0].id)
 		oneshot._debug_task_property =  False
-		assert len(oneshot.tasks) == 3
+		tasks1 = oneshot.fetch_tasks()
+
+		oneshot2 = api.find('Shot', id=self.data['shots1'][0].id)
+		oneshot2._debug_task_property =  False
+		tasks2 = oneshot2.tasks
+		assert tasks1[0].id == tasks2[0].id
+		assert tasks1[0] is not tasks2[0]
+		oneshot2._debug_task_property =  False
+		assert tasks2[0] is oneshot2.tasks[0]
+
+	def test_1fetch_tasks_on_asset(self): # same as above, but with assets
+		# repeat, with assets
+		oneasset = api.find('Asset', id=self.data['assets']['bobby'].id)
+		oneasset._debug_task_property =  False
+		tasks1 = oneasset.fetch_tasks()
+
+		oneasset2 = api.find('Asset', id=self.data['assets']['bobby'].id)
+		oneasset2._debug_task_property =  False
+		tasks2 = oneasset2.tasks
+		assert tasks1[0].id == tasks2[0].id
+		assert tasks1[0] is not tasks2[0]
+		oneasset2._debug_task_property =  False
+		assert tasks2[0] is oneasset2.tasks[0]
 
 
-		shot1 = api.find_one('Shot')
+	def test_fetched_task__backref_shot(self):
+		shot = api.find_one('Shot', id=self.data['shots1'][0].id)
+		shot._debug_task_property =  False
+		tasks = shot.tasks
+		assert	all([t._shot==shot for t in tasks])
+
+
+	def test_task_fetch_backref(self):
+		data = {'shot': self.data['shots1'][0],
+		        'shot_task': self.data['tasks']['seq1_shot1_anim'],
+		        'asset': self.data['assets']['billy'],
+		        'asset_task': self.data['tasks']['billy_design']}
+		for ptype in ('shot','asset'):
+			task = api.find_one('Task', id=data[ptype+'_task'].id)
+			parent = getattr(task, ptype)
+			assert parent is getattr(task, ptype)
+			assert parent is getattr(task, '_'+ptype)
+			assert parent is not data[ptype] # not persistent
+			assert '_tasks' not in parent # task hasnt been added parent._tasks
+
 
 
 

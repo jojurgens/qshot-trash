@@ -64,12 +64,46 @@ def shots_with_tasks(data, commit=True):
 	                           (data['shots1'][2], 'anim', 'ip'),
 	                           (data['shots1'][2], 'light','wtg'),
 	                           (data['shots1'][2], 'comp', 'wtg')]:
+		# data['shots1'][3/4] has no tasks!
 		taskname = shot.code+'_'+step
 		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
 		                                     shot=shot, project=data['project'])
 	if commit:
 		m.Project.commit()
 	return data
+
+def assets_with_tasks(data, commit=True):
+	data = data or project_seq_shots(commit=False)
+	data['assets'] = {
+	    'billy':   m.Asset('billy',type='char', project=data['project']),
+	    'bobby':   m.Asset('bobby',type='char', project=data['project']),
+	    'benny':   m.Asset('benny',type='char', project=data['project']),
+
+	    'chair' :  m.Asset('chair' ,type='prop', project=data['project']),
+	    'table' :  m.Asset('table' ,type='prop', project=data['project']),
+	    'bottle':  m.Asset('bottle',type='prop', project=data['project']),
+
+	    'house'  : m.Asset('house'  ,type='prop', project=data['project']),
+	    'kitchen': m.Asset('kitchen',type='prop', project=data['project'])}
+
+	for ass, step, status in [(data['assets']['billy'], 'design', 'fin'),
+	                          (data['assets']['billy'], 'model',  'fin'),
+	                          (data['assets']['billy'], 'rig',    'ip'),
+
+	                          (data['assets']['bobby'], 'design', 'fin'),
+	                          (data['assets']['bobby'], 'model',  'fin'),
+	                          (data['assets']['billy'], 'rig',    'ip'),
+
+	                          (data['assets']['house'], 'design', 'fin'),
+	                          (data['assets']['house'], 'model',  'ip'),
+	                          (data['assets']['house'], 'rig',    'omt')]:
+		taskname = ass.code+'_'+step
+		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
+		                                 asset=ass, project=data['project'])
+
+	if commit:
+		m.Asset.commit()
+
 
 
 
