@@ -55,10 +55,12 @@ def shots_with_tasks(data, commit=True):
 	                           (data['shots1'][0], 'light','fin'),
 	                           (data['shots1'][0], 'comp', 'ip'),
 
+	                           (data['shots1'][1], 'layout', 'fin'),
 	                           (data['shots1'][1], 'anim', 'fin'),
 	                           (data['shots1'][1], 'light','rdy'),
 	                           (data['shots1'][1], 'comp', 'wtg'),
 
+	                           (data['shots1'][1], 'layout', 'fin'),
 	                           (data['shots1'][2], 'anim', 'ip'),
 	                           (data['shots1'][2], 'light','wtg'),
 	                           (data['shots1'][2], 'comp', 'wtg')]:
@@ -68,7 +70,6 @@ def shots_with_tasks(data, commit=True):
 	if commit:
 		m.Project.commit()
 	return data
-
 
 
 

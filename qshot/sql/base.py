@@ -165,7 +165,6 @@ class Base(object):
 	def __getitem__(self, key):
 		return getattr(self, key)
 
-
 	def __setitem__(self, key, value):
 		columns = self.__table__.columns._data
 		column = self.__table__.columns._data.get(key)
@@ -174,14 +173,13 @@ class Base(object):
 		else:
 			setattr(self, key, value)
 
+
 	def get(self, key, default=None):
 		'''Safely get relatives *without* firing any requests'''
 		return self.__dict__.get(key, default)
 
-
 	@sq.orm.reconstructor
 	def init_on_load(self):
-		"""http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization"""
 		self.DATA = self.__dict__
 
 	@property

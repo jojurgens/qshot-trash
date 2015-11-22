@@ -165,8 +165,11 @@ class Entity(_basebase):
 			        #'_schema',
 			        'NAME',
 			        '_KoLuMnS',
+			        '_tasks',
+			        'entity_type',
 
 			        '  _loadProgressively 1',
+			        '_debug_task_property',
 
 			        'oldest_str',
 			        'newest_str',

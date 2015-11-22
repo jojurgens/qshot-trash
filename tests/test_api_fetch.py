@@ -51,13 +51,27 @@ class test_Api_Fetch(unittest.TestCase):
 		assert seqs[0].id == self.data['seq1'].id
 		assert seqs[1].id == self.data['seq2'].id
 
+
 	def test_1_fetch_tasks(self):
 		shots = api.find('Shot', project=self.data['project'])
 		tasks = shots.fetch_tasks()
+		assert len(tasks) == 11
 
-	def test_1_fetch_tasks2(self):
-		shots = api.find('Shot', project=self.data['project'])
-		tasks = shots.fetch_tasks()
+		shots2 = api.find('Shot', project=self.data['project'])
+		shots2._debug_task_property = False
+		tasks2 = shots2.tasks
+		assert len(tasks2) == 11
+
+		assert len(tasks) == len(tasks2)
+		assert tasks[0] is not tasks2[0]
+		assert tasks[0].id == tasks2[0].id
+
+		oneshot = api.find('Shot', project=self.data['project'])[0]
+		oneshot._debug_task_property =  False
+		assert len(oneshot.tasks) == 3
+
+
+		shot1 = api.find_one('Shot')
 
 
 

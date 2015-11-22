@@ -20,7 +20,17 @@ class _TaskMixin(object):
 	"""Inherited by Entity and EntityList classes that need tasks - such as
 	ShotList/ShotEntity, AssetList/AssetEntity, etc"""
 
-	# todo: handle when wmpty shotlist, no tasks, etc
+	_debug_task_property = True
+	@property
+	def tasks(self):
+		if self._debug_task_property:
+			raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
+		if not hasattr(self, '_tasks'):
+			self._tasks = self.fetch_tasks()
+		self._debug_task_property = True
+		return self._tasks
+
+	# todo: handle when empty shotlist, no tasks, etc
 	def fetch_tasks(self, columns='all', print_=False):
 		if print_:
 			print 'FETCH TASKS: '
@@ -35,9 +45,6 @@ class _TaskMixin(object):
 		                                      columns = columns,
 		                                      _return_locals = True)
 		TM = time.time()
-##		tasks = []
-##		for fiskefett in tasks_by_shot['data'].values():
-##			tasks.extend(fiskefett)
 
 		tm = time.time()
 		all_tasks = TaskList()._inject_data(taskresult['data'])
@@ -47,19 +54,19 @@ class _TaskMixin(object):
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		enttype = self.entity_type.lower()
-		_base.merge_children_with_parent(one_list = entities,
-		                                 one_key = 'tasks',
-		                                 many_list = all_tasks,
-		                                 many_key = enttype,
-		                                 match_on = enttype+'_id')
+		_base.merge_parents_children(parents        = entities,
+		                             attr_on_parent = '_tasks',
+		                             children       = all_tasks,
+		                             attr_on_child  = enttype,
+		                             match_on       = enttype+'_id')
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
 		# map the 'tasks' entries on each shot to TaskList
 		for x in entities:
-			tasks = x.tasks
-			x.tasks = TaskList()
-			x.tasks._inject_data(tasks, make_nice=True)
+			tasks = x._tasks
+			x._tasks = TaskList()
+			x._tasks._inject_data(tasks, make_nice=True)
 
 			if 'qshot-dev' in tasks:
 				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
@@ -70,11 +77,13 @@ class _TaskMixin(object):
 			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 		return all_tasks
 
+
 	def get_tasks_by_step(self, step):
 		"""Get list of tasks with given step."""
 		if 'tasks' not in self:
 			self.fetch_tasks()
 		return [t for t in self.tasks if t.step==step]
+
 
 	def get_tasks_by_status(self, status):
 		"""Get list of tasks with given status."""
@@ -105,7 +114,7 @@ class _ShotParentMixin(object):
 				other_side = self._fetch_other_side('Shot', ShotList)
 				# Merge sequence and shots, so that each shot has a sequence entry,
 				# and each sequence has shots entry
-				# >>> merge_children_with_parent(one_list, one_key, many_list, many_key, match_on)
+				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
 				_base.merge_parents_children(self, '_shots',
 				                             other_side, '_sequence', 'sequence_id')
 				return other_side
@@ -271,7 +280,7 @@ class ShotList(EntityList, _TaskMixin):
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
 		    'Sequence', SequenceList, 'sequence_id')
-		_base.merge_children_with_parent(other_side, None, self, 'sequence', 'sequence_id')
+		_base.merge_parents_children(other_side, None, self, 'sequence', 'sequence_id')
 		return other_side
 
 
@@ -444,7 +453,7 @@ class VersionList(EntityList):
 		# Merge versions and shot, so that each version has a shot entry.
 		# DO NOT do the same on the shot side, since we can't be certain that we
 		# have all versions
-		_base.merge_children_with_parent(other_side, None,
+		_base.merge_parents_children(other_side, None,
 		                                 self, 'shot', 'shot_id')
 		return other_side
 
@@ -453,7 +462,7 @@ class VersionList(EntityList):
 		if not ids: # BUG f387: Match against empty list
 			return MovieList(empty=True)
 		movies = _api.find('Movie', version_id=ids).execute()
-		_base.merge_children_with_parent(self._raw, 'movie',
+		_base.merge_parents_children(self._raw, 'movie',
 		                                 movies._raw, 'version', 'version_id')
 		for x in self._raw:
 			if x['movie']:
@@ -479,7 +488,7 @@ class VersionList(EntityList):
 ##		# Merge versions and shot, so that each version has a shot entry.
 ##		# DO NOT do the same on the shot side, since we can't be certain that we
 ##		# have all versions
-##		_base.merge_children_with_parent(other_side, None,
+##		_base.merge_parents_children(other_side, None,
 ##		                        self._raw, 'shot', 'shot_id')
 ##		#by_code = dict((v['code'],v) for v in self._raw)
 ##		for v in self._raw:
@@ -569,7 +578,7 @@ class TaskList(EntityList):
 
 	def fetch_assets(self):
 		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
-		_base.merge_children_with_parent(other_side, 'tasks', self, 'asset', 'asset_id')
+		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
 		return other_side
 
 
