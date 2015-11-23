@@ -235,6 +235,9 @@ class ShotEntity(Entity, _TaskMixin):
 	def get_task_by_status(self, status):
 		return self._get_task(None, status)
 
+	def takes(self):
+		return self._fetch_children('Take')
+
 
 
 

@@ -105,7 +105,29 @@ def assets_with_tasks(data, commit=True):
 		m.Asset.commit()
 
 
+def takes_with_versions(data, commit=False):
+	data = data or project_seq_shots(commit=False)
+	shot = data['shots1'][0]
+	data['takes'] = {
+	    'anim1_t1':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1, main=True),
+	    'anim1_t2':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1, status='rej'),
+	    'anim2_t1':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1),
+	    'clean1_t1': m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1)}
 
+	def make_version(layer, takenum, step, **kwargs):
+		return m.Version(shot.code+'_%s_t%i_%s' % (layer, takenum, step),
+		                 take = data['takes']['%s_t%i' % (layer, takenum)],
+		                 shot=shot, project=data['project'], **kwargs)
+	data['versions'] = {
+	    'anim1_t1_shoot':   make_version('anim1', 1, 'shoot', master=True),
+	    'anim1_t1_denoise': make_version('anim1', 1, 'denoise', master=True),
+	    'anim2_t1_shoot':   make_version('anim1', 2, 'shoot'),
+	    'anim1_t2_shoot':   make_version('anim2', 1, 'shoot'),
+	    'anim1_t2_denoise': make_version('anim2', 1, 'denoise'),
+	    'anim1_t2_cleanup': make_version('anim2', 1, 'cleanup'),
+	    'clean1_t1_shoot':  make_version('clean1', 1, 'shoot')}
+	if commit:
+		m.Take.commit()
 
 if __name__=='__main__':
 	shots_with_tasks()

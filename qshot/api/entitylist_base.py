@@ -67,7 +67,7 @@ class _basebase(object):
 		return other_side
 
 
-	def _fetch_many_to_many(self, other_type='Shot', return_class=None, back_merge=False):
+	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
 		tm = time.time()
 		if isinstance(self, EntityList):
 			this_by_id = dict((s.id,s) for s in self)
@@ -330,7 +330,6 @@ class Entity(_basebase):
 		backref_maybe = backref_maybe or '_'+self.entity_type.lower()
 		for oth in other_side:
 			oth[backref_maybe] = self
-		import subprocess
 		return other_side
 
 	@property

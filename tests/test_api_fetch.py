@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 import os,sys
 SESSION = {}
-SQLITE = False
+SQLITE = 1
 if SQLITE:
 	os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
@@ -14,10 +14,10 @@ import qshot.sql.session
 
 from qshot.lib.helpers import assert_raises, run_test
 
-class test_Api_Fetch(unittest.TestCase):
+class _fetchtst(unittest.TestCase):
 
 	def __init__(self, x):
-		super(test_Api_Fetch, self).__init__(x)
+		super(_fetchtst, self).__init__(x)
 		if not SESSION:
 			self.startSession()
 		self.data = SESSION['data']
@@ -35,7 +35,17 @@ class test_Api_Fetch(unittest.TestCase):
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
 		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)
 		_setup_testdata.assets_with_tasks(SESSION['data'])
+		_setup_testdata.takes_with_versions(SESSION['data'])
 
+
+class test_Api_Take_fetch(_fetchtst):
+	def test_takelist_versions(self):
+		shot = api.find_one('Shot', id=self.data['shots1'][0].id)
+		shot._fetch_many_to_many('Take')
+
+
+
+class test_Api_Task_fetch(_fetchtst):
 
 	def test_shot__sequences(self):
 		shots = api.find('Shot', project=self.data['project'])
@@ -109,7 +119,7 @@ class test_Api_Fetch(unittest.TestCase):
 		assert tasks[0].id == tasks2[0].id
 
 
-	def test_1fetch_tasks_on_shot(self):
+	def test_fetch_tasks_on_shot(self):
 		oneshot = api.find('Shot', id=self.data['shots1'][0].id)
 		oneshot._debug_task_property =  False
 		tasks1 = oneshot.fetch_tasks()
@@ -122,7 +132,8 @@ class test_Api_Fetch(unittest.TestCase):
 		oneshot2._debug_task_property =  False
 		assert tasks2[0] is oneshot2.tasks[0]
 
-	def test_1fetch_tasks_on_asset(self): # same as above, but with assets
+
+	def test_fetch_tasks_on_asset(self): # same as above, but with assets
 		# repeat, with assets
 		oneasset = api.find('Asset', id=self.data['assets']['bobby'].id)
 		oneasset._debug_task_property =  False
@@ -159,29 +170,9 @@ class test_Api_Fetch(unittest.TestCase):
 
 
 
-
-
-##class test_Api_Fetch(unittest.TestCase):
-##	def test__ShotMixin_shots(self):
-##		seqs = api.find('Sequence', projectname='big_buck_bunny')
-##		all_shots = seqs.shots
-##		assert len(all_shots) == 31
-##		all_shots[0].code == '08_a-team_001'
-##		assert all_shots[0]._sequence.id == seqs[0].id
-##
-##		seq1 = api.find('Sequence', projectname='big_buck_bunny')
-##		seq1_shots = seq1.shots
-##
-##		assets = api.find_one('Asset', projectname='big_buck_bunny',type='char')
-##		asset.shots
-##		seq1_shots
-##
-##
-
-
-
 def run():
-	run_test(test_Api_Fetch)
+	run_test(test_Api_Take_fetch)
+	run_test(test_Api_Task_fetch)
 
 if __name__=='__main__':
 	run()

@@ -1115,6 +1115,8 @@ class Take(_b.EntityBase, DeclarativeBase,
 	def _validate_main(self, key, value):
 		if hasattr(self, 'NO_VALIDATION'):
 			return value
+		if not self.id:
+			return value
 		parent_shot = self.shots[0]
 		for take in parent_shot.takes:
 			if take is not self:
