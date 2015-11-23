@@ -61,7 +61,7 @@ class MovieView(QtWebKit.QWebView):
 
 		html = """
 	        <body bgcolor="#444444"
-		          style="font-size:small; color:rgb(200,200,200)"
+		          style="font-size:small; color:rgb(200,200,200); font-family:arial"
 		          padding=0 border=0 margin=0>
 	        <embed src="file:///{movie_path}"
 	               width="{width}" height="{height}"
