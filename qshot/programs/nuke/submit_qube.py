@@ -182,6 +182,7 @@ def submit_from_nuke(nukefile='',
 	qube_args = {
 	    'agenda':    qb.genchunks(10, framerange_str),
 		'cpus':      renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
+	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
