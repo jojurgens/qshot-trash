@@ -124,7 +124,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
-		_local_paths_hack('path_root', data)
+		#_local_paths_hack('path_root', data)
 		return data
 
 	@sq.orm.validates('path_tape')

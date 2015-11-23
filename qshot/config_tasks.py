@@ -179,35 +179,48 @@ class Statuses(sdict):
 
 	def get_statuses(self, statuses):
 		if not self._inited:
-			self.init()
+			self._init()
 		return [getattr(self, st) for st in statuses]
 
 	def get_icons(self, statuses):
 		if not self._inited:
-			self.init()
+			self._init()
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
 		if not self._inited:
-			self.init()
+			self._init()
 		if default is None:
 			default = self._none
 		return self.__dict__.get(key, default)
 
 
+##class GalleryStatuses(Statuses):
+##	_statuses = [
+##		('rev',  'To Approval'),
+##	    ('view', 'View'),
+##	    ('vwd',  'Viewed'),
+##		('apr',  'Approved'),
+##		('rej',  'Rejected'),
+##		('ign',  'Ignore'),
+##	]
+##	def statuses(self):
+##		statuses = []
+##		for k in self._statuses:
+##			statuses.append(self[k[0]])
+##		return statuses
+
 class GalleryStatuses(Statuses):
-	_statuses = [
-		('rev',  'To Approval'),
-	    ('view', 'View'),
-	    ('vwd',  'Viewed'),
-		('apr',  'Approved'),
-		('rej',  'Rejected'),
-		('ign',  'Ignore'),
-	]
+	_gallery_statuses = ['rev',
+	                     'view',
+	                     'vwd',
+	                     'apr',
+	                     'rej',
+	                     'ign']
 	def statuses(self):
 		statuses = []
-		for k in self._statuses:
-			statuses.append(self[k[0]])
+		for k in self._gallery_statuses:
+			statuses.append(STATUSES.get(k))
 		return statuses
 
 # ------------------------------------------------------------------------------
@@ -645,6 +658,7 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 
 if __name__=='__main__':
+
 	sta = get_statuses('Task','odd','projection')
 	steps = get_steps3('Shot', '',  '')
 	layout = [x for x in steps if x=='layout'][0]
