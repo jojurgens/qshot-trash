@@ -187,6 +187,9 @@ class Huds(object):
 					label = k.capitalize()
 				d[label] = (self.entity.get(k) or '').replace("Morten.S","Morten")
 			return self.compile('hud_bottom_right', d)
+##		tasks = {}
+##		shottasks = self.entity.get('tasks', [])
+##		if not shottasks or shottasks == 'deferred_load':
 		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
 
 		shoot = tasks.get('shoot')

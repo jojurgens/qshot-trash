@@ -248,6 +248,7 @@ def get_paths(projectname = '',
 	# filenames
 	args['frame_name']     = '{exposure_name}_%04d.%s'.format(**args)
 	args['frame']          = '{exposure_dir}/{frame_name}'.format(**args)
+
 	args['frame_x']        =  args['frame'].replace('X1','X%i')
 	args['frame_name_x']   =  args['frame_name'].replace('X1','X%i')
 
@@ -268,7 +269,9 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	#if projectname=='solan2':
-	args['comp_template'] = "G:/hakkebakke/footage/templates/solan2_denoise_template_J_OPS_v001.nk"
+	args['comp_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+
+	#if projectname=='solan2':
 
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:

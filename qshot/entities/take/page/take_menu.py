@@ -56,9 +56,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 
-		self.makeAction('Refresh Thumbnail',
-				        self.refresh_thumbnails,
-				        icon = qicons.gui.thumbnail_refresh)
+##		self.makeAction('Refresh Thumbnail',
+##				        self.refresh_thumbnails,
+##				        icon = qicons.gui.thumbnail_refresh)
+
+		self.makeAction('Check Conform',
+				        self.check_conform,
+				        icon = qicons.actions.renumber,
+		                tooltip = qshot.help.take_check_conform)
 
 ##		self.makeAction('Set as Main Take',
 ##		                self.set_as_main_take,
@@ -69,9 +74,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction('Imagemagick Resize',
 						    self.convert_take,
 						    icon = qicons2.qshot.processing)
+
 		self.makeAction('Submit Nuke Denoise',
 				        self.submit_denoise,
-				        icon = qicons2.apps.nuke)
+				        icon = qicons2.apps.qube,
+		                tooltip = qshot.help.take_submit_denoise)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -80,7 +87,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction('Copy to Server',
 		                self.move_to_server,
-		                icon = qicons.actions.move_files)
+		                icon = qicons.actions.move_files,
+		                tooltip = qshot.help.take_copy_take)
 
 		# BeyondCompare
 		self.makeAction('Compare Local/Server',
@@ -208,6 +216,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
+	def check_conform(self):
+		take_actions.check_conform(self.parent(), self.selectedEntities())
+
 
 	def after_save_callback_hack(self, grid, data, **kwargs):
 		self
