@@ -287,49 +287,48 @@ class Entity(_basebase):
 		return self.__dict__.get(key, default)
 
 
-	def _fetch_parent(self, parent_type, use_cache=False, caller=''):
+	def _get_parent(self, parent_type, use_cache=True, caller=''):
 		"""
 		Task.shot
 		"""
-		link_name = parent_type.lower()
-		schema = self._meta['schema'][link_name]
+		link_column = parent_type.lower()
+		schema = self._meta['schema'][link_column]
 		assert schema['type'] == 'RelationshipProperty'
 		assert schema['collection'] == 'list'
 		assert not schema.get('many_to_many') == 'list'
 
-		if not use_cache or not hasattr(self, '_'+link_name):
+		if not use_cache or not hasattr(self, '_'+link_column):
 			parent_ent = _find_one(parent_type,
-			                       id=self[link_name+'_id'])
-			self.set_relationship_attr(link_name, parent_ent, use_list=False)
+			                       id=self[link_column+'_id'])
+			self.set_relationship_attr(link_column, parent_ent, use_list=False)
 			return parent_ent
-		return self['_'+link_name]
+		return self['_'+link_column]
 
-
-
-	def _get_children(self, child_type, relation_column='',
-	                  backref_maybe=''):
-		"""
-		Sequence.shots
-		Sequence.scenes
-		Scene.shots
-		Take.versions
-		"""
-		skraeehk = '_'+child_type+'s'
-		if not hasattr(self, skraeehk):
-			self[skraeehk] = self._fetch_children(child_type,
-			                                      relation_column, backref_maybe)
-		return self[skraeehk]
 
 	def _fetch_children(self, child_type,
-	                    relation_column='', backref_maybe=''):
-		relation_column = relation_column or self.entity_type.lower()+'_id'
+	                    relation_column='',
+	                    use_cache = False,
+	                    set_attribute = True,
+	                    set_backref  =True,
+	                    backref_attribute=''):
+		link_column = child_type.lower() + 's'                                  # versions
+		relation_column = relation_column or self.entity_type.lower()+'_id'     # take_id
+
+		if use_cache and hasattr(self, '_'+link_column):
+			return self['_'+link_column]
+
 		other_side = _find(child_type,
 		                   [[relation_column, 'is', self.id]])
 
-		# set backref to self on child entities. This relationship is o2m, so it's safe
-		backref_maybe = backref_maybe or '_'+self.entity_type.lower()
-		for oth in other_side:
-			oth[backref_maybe] = self
+		if set_attribute:
+			self.set_relationship_attr(link_column, other_side)                 # Take.versions
+
+		# set backref to self on child entities.
+		# This relationship is o2m, so it's safe
+		if set_backref is not False:
+			backref_attribute = backref_attribute or self.entity_type.lower()   # take
+			for oth in other_side:
+				oth.set_relationship_attr(backref_attribute, self)              # Version.take = self
 		return other_side
 
 	@property

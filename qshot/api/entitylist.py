@@ -358,20 +358,15 @@ class VersionEntity(Entity):
 
 	@property
 	def sequence(self):
-		return self._fetch_parent('Sequence')
+		return self._get_parent('Sequence')
 
 	@property
 	def shot(self):
-		return self._fetch_parent('Shot')
+		return self._get_parent('Shot')
 
 	@property
 	def take(self):
-		return self._fetch_parent('Take')
-##		if not self.shot_id:
-##			return None
-##		elif hasattr(self, '_shot'):
-##			self._shot = _api.find_one('Shot', id=self.shot_id)
-##		return self._shot
+		return self._get_parent('Take')
 
 
 	#@qshot.catch_errors
@@ -495,8 +490,7 @@ class TakeEntity(Entity):
 
 	@property
 	def versions(self):
-		# fetch not implemented, MUST run TakeList.versions first
-		return self._fetch_children('Version')
+		return self._fetch_children('Version', use_cache=True)
 
 	def master_version(self):
 		return _api.take.get_master_version(self)
@@ -520,12 +514,12 @@ class TakeList(EntityList):
 		for x in entities:
 			entities_by_parent_id.setdefault(x[pk], [])
 			entities_by_parent_id[x[pk]].append(x)
-			x._setattr('_'+etyp, self._by_id[x[pk]])
+			x.set_relationship_attr(etyp, self._by_id[x[pk]])
 
-		for s in self:
+		for x in self:
 			# only do this if no filters
-			otherside_entities = entities_by_parent_id.get(s['id'], [])
-			s._setattr('_'+other_type.lower()+'s', otherside_entities)
+			otherside_entities = entities_by_parent_id.get(x['id'], [])
+			x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
 
 		return entities
 
@@ -552,11 +546,11 @@ class TaskEntity(Entity):
 	entity_type = 'Task'
 
 	@property
-	def asset(self): return self._fetch_parent('Asset', True, 'Task.asset')
+	def asset(self): return self._get_parent('Asset', True, 'Task.asset')
 	@property
-	def sequence(self): return self._fetch_parent('Sequence', True, 'Task.sequence')
+	def sequence(self): return self._get_parent('Sequence', True, 'Task.sequence')
 	@property
-	def shot(self): return self._fetch_parent('Shot', True, 'Task.shot')
+	def shot(self): return self._get_parent('Shot', True, 'Task.shot')
 
 class TaskList(EntityList):
 	entity_type = 'Task'
@@ -631,8 +625,18 @@ if __name__=='__main__':
 	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
 	take = takes[0]
 	versions = take.versions
-	versions[0].take
-	versions = takes.fetch_versions()
+	assert versions[0].take is take
+
+	version = _api.find_one('Version', id=versions[0].id)
+	assert version is not versions[0]
+	take2 = version.take
+	assert take.id == take2.id
+	assert take is not take2
+
+	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	takes.versions
+
+
 	takes
 	# SEQ, Seq>tasks
 ##	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')

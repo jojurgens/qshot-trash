@@ -3,7 +3,7 @@ Contains scripts for converting raw frames to exr, using Adobe DNG
 Converter and ImageMagick. This is deprecated, as doing the whole thing with
 Nuke is more practical, now that Nuke supports raw.
 """
-
+# 3.0
 import os, sys, time, imp, uuid, socket
 if socket.gethostname()=='knut' and '-dev' in __file__:
 	class FakeQube:
@@ -38,7 +38,6 @@ from qshot import Path
 USERNAME = os.getenv('USERNAME',os.getenv('USER'))
 UUID = str(uuid.uuid1())
 CHUNKS = 10
-
 """
 GUI DENOISE
 
@@ -69,8 +68,6 @@ nuke.scriptClear()
 nuke.scriptOpen('C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk')
 
 """
-<<<<<<< HEAD
-=======
 
 
 import os, sys, time, imp, uuid
@@ -97,22 +94,14 @@ from qshot import Path
 USERNAME = os.getenv('USERNAME',os.getenv('USER'))
 UUID = str(uuid.uuid1())
 CHUNKS = 3
->>>>>>> compatibility
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 FIVE_K = False
-<<<<<<< HEAD
-def submit_denoise(take, paths, exposure=1):
-	framerages = get_framerage(take, paths)
-	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
-	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
-=======
 
 def submit_denoise(take, paths, exposure=1, renderargs=None):
 	frameranges = get_framerange(take, paths)
 	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 	nukefile = paths['comp_template'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
->>>>>>> compatibility
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if FIVE_K:
 		# HACK HACK HACK
@@ -128,16 +117,10 @@ def submit_denoise(take, paths, exposure=1, renderargs=None):
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 		q200 = 'q200' in take['code']
-<<<<<<< HEAD
-		chunks = [CHUNKS,3][q200]
-		if len(framerage)==1:
-			RAGE = str(framerage[0]) # RAGE is not a typo!
-=======
 
 		chunks = 1
 		if len(framerange)==1:
 			framerange_str = str(framerange[0])
->>>>>>> compatibility
 		else:
 			framerange_str = '%i-%i' % (framerange[0], framerange[-1])
 
@@ -303,8 +286,37 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 		else:
 			exposures = [1]
 
-	default_render_args = {'omitgroups':     'hq',
-	                       #'omithosts':       'stasjon61',
+
+	"""
+	Ok, here's what's up with that job:
+
+	you need to set the job's job['timeout'] and/or job['agenda_timeout'] values
+	for the subjob and/or work, it looks like they're both "-1" (unset) in the
+	job archive you sent me (so I have no idea how they ever worked, must be
+	some other magic somewhere.
+
+	Then you need to add a callback for the subjobs and/or the work (the
+	agenda), it looks like you had a callback for the work (but not the subjob,
+	which is not strictly necessary), and it had the trigger but not the 'code':
+	"""
+	callbacks = []
+
+	# Callback: Subjob Timeout
+	cb = {}
+	cb['language'] = 'qube'
+	cb['triggers'] = 'timeout-subjob-self-*'
+	cb['code']     = 'fail-subjob-self'
+	callbacks.append(cb)
+
+	# Callback: Agenda/Frame Timeout
+	cb = {}
+	cb['language'] = 'qube'
+	cb['triggers'] = 'timeout-work-self-*'
+	cb['code']     = 'fail-work-self'
+	callbacks.append(cb)
+
+	default_render_args = {'callbacks':      callbacks,
+	                       'omitgroups':     'hq',
 	                       'agenda_timeout': 120,
 	                       'timeout':        120,
 	                       'retrysubjob':    0,
@@ -392,17 +404,13 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 	return jobs
 
 if __name__=='__main__':
-<<<<<<< HEAD
+	"""
 	import qshot.api as api
 	takes = api.find('Take', id=[4310, 4334])
 	for take in takes.data:
 		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
+	"""
 
-##	takes = api.find('Take',
-##                               projectname='hakkebakke',
-##                               status = ['Resized','Denoised'],
-##                               joinedload=['shots'])
-=======
 
 	TAKE = {'id': 4357,
 	        'code': 'q006.5_s048.0_anim1_t1',
@@ -418,7 +426,6 @@ if __name__=='__main__':
 ##if __name__=='__main__':
 ##	import qshot.api.find as api_find
 ##	takes = api_find.fancyfind('Take', id=[4310, 4334])
->>>>>>> compatibility
 ##	for take in takes.data:
 ##		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
 ##
