@@ -323,15 +323,20 @@ def _create_take_action(menu):
 
 def solan_search_for_comp_versions(menu):
 	import qshot.entities.task.page.task_menu as task_menu
-	nukeMenu = QtGui.QMenu(menu)
-	if nukeMenu:
-		nukeMenu.setTitle('Comp')
-		nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
-		menu.addMenu(nukeMenu)
-		task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
-		makeActionShit(nukeMenu, 'sm_search_for_comp_versions', menu)
+	if qshot.EXECUTABLE == 'nuke':
+		menu.addSeparator()
+		nukeMenu = menu
+	else:
+		nukeMenu = QtGui.QMenu(menu)
+		if nukeMenu:
+			nukeMenu.setTitle('Comp')
+			nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
+			menu.addMenu(nukeMenu)
 
-		makeActionShit(nukeMenu, 'submit_pushin_crop', menu)
+	task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
+	makeActionShit(nukeMenu, 'sm_search_for_comp_versions', menu)
+
+	makeActionShit(nukeMenu, 'submit_pushin_crop', menu)
 
 ##	qth.makeAction(menu, 'Copy Shit',
 ##	               lambda *x: copy_shit(menu),

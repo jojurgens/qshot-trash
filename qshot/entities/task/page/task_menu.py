@@ -114,6 +114,17 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 			               icon = qicons.folders.folder_imseq,
 			               enabled = paths['plate_dir'].parent.parent.exists())
 
+			if qshot.EXECUTABLE == 'nuke':
+				self.addSeparator()
+				qth.makeAction(menu, "Load Footage",
+					           lambda *x: load_footage(self),
+					           icon = qicons.logos.nuke8)
+				qth.makeAction(menu, "Open Template",
+					           lambda *x: open_template('comp'),
+					           icon = qicons.logos.nuke8)
+
+
+
 			if parent_menu_entity_type=='Task':
 				scene_dir_exists = True
 				if 'smunit' not in paths['scene_dir']:
@@ -178,6 +189,16 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 			raise ArithmeticError(what)
 
 	_add_solan_comp_shit(self, data)
+
+	def load_footage(self):
+		data = self.firstEntity()
+		import qshot.sm.nuke.load_takes_comp as load
+		reload(load)
+		load.main(data['projectname'], data['code'])
+
+	def open_template(self, what='comp'):
+		import nuke
+		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
 
 # task menu, version menu, are almost the same
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):

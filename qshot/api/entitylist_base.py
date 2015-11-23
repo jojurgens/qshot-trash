@@ -266,6 +266,8 @@ class Entity(_basebase):
 		"""Entity instances are considered to be equal if they are of same type and
 		have same id. They don't need to be the *same* instance, and so may hold
 		different data, depending on what has been fetched from database."""
+		if not isinstance(other, self.__class__):
+			return False
 		return self.entity_type == other.entity_type\
 		       and self.id == other.id
 
