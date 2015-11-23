@@ -71,9 +71,7 @@ except:
 
 import qshot
 import qconfig
-import qrender
-import qrender.config as qrender_config
-import qrender.config2 as renderconfig
+import qrender.config2 as qrender_config2
 from qshot import Path
 from qshot.programs.nuke.main import get_nuke_version
 import qshot.programs.nuke.hacks as nuke_hacks
@@ -137,7 +135,7 @@ def submit_from_nuke(nukefile='',
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 
 	name       = get_jobname(name, nukefile)
-##	jobtype    = renderconfig.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
+##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
 	if framerange[0]==framerange[1]:
@@ -181,7 +179,8 @@ def submit_from_nuke(nukefile='',
 
 	qube_args = {
 	    'agenda':    qb.genchunks(10, framerange_str),
-		'cpus':      renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
+		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
+	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
@@ -197,18 +196,17 @@ def submit_from_nuke(nukefile='',
 		    'range':          framerange_str,
 		    'executeNodes':    writeNodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
-		    #'regex_errors': renderconfig.get_regex_errors('nuke'),
-		    #'regex_highlights': renderconfig.get_regex_highlights('nuke'),
+		    #'regex_errors': qrender_config2.get_regex_errors('nuke'),
+		    #'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
 
 	for i in (1,2): # why running this twice?
-		getset = renderconfig.get_setting
-		qube_args.update({'priority':     getset(jobtype, 'priority', **qube_args)})
-		qube_args.update({'groups':       'nuke'}) # getset(jobtype, 'groups', **qube_args)
+		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
+		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
 		qube_args.update({'omitgroups':   ['sm','hq']['solan2' in nukefile]})
-		qube_args.update({'reservations': getset(jobtype, 'reservations', **qube_args)})
+		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
