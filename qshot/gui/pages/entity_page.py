@@ -1535,7 +1535,7 @@ class EntityPage(object):
 		if self.page_type in ('Shot', 'Version'):
 			if self.project['technique'] == 'Stop Motion':
 				import qshot.entities.take.page.take_actions as take_actions
-				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
+				take_actions.open_shot_folder(self.widget, self.selectedEntities())
 				return
 			missing = []
 			def callback(missing, entity_type, entity, projectpaths, path, result):

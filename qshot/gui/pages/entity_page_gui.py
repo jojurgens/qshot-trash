@@ -490,9 +490,6 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
-
-
-
 	def _build_note_panel(self):
 		'''Todo: Make this page and project dependent'''
 		self.__log.debug('')
@@ -791,6 +788,10 @@ class EntityPage_Gui(object):
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
+
+	# get stuff from Page object
+	def selectedEntities(self, *args, **kwargs):
+		return self.page.selectedEntities()
 
 
 
