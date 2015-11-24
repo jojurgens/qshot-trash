@@ -9,16 +9,16 @@ import qshot.config as CONFIG
 from qshot import Path
 
 
-def makeActionShit(parent, what, *callbackArgs):
-	ac = ACTION_JACKSONS[what]
-	kwargs = {}
-	for k in ('icon', 'enabled', 'checkable', 'checked', 'visible', 'actionGroup'):
-		if k in ac:
-			kwargs[k] = ac[k]
-	action = qth.makeAction(parent, ac['label'],
-	                        callback = lambda *x: ac['callback'](*callbackArgs),
-	                        **kwargs)
-	return action
+##def makeActionShit(parent, what, *callbackArgs):
+##	ac = ACTION_JACKSONS[what]
+##	kwargs = {}
+##	for k in ('icon', 'enabled', 'checkable', 'checked', 'visible', 'actionGroup'):
+##		if k in ac:
+##			kwargs[k] = ac[k]
+##	action = qth.makeAction(parent, ac['label'],
+##	                        callback = lambda *x: ac['callback'](*callbackArgs),
+##	                        **kwargs)
+##	return action
 
 
 class showScheduleBoard(qshot.Command):
@@ -318,24 +318,13 @@ def _create_take_action(menu):
 		                     qicons.qshot.sg_task)
 	menu.addSeparator()
 
-	solan_search_for_comp_versions(menu)
+	#solan_search_for_comp_versions(menu)
+
+	import qshot.sm.nuke.nuke_sm_actions as nukeactions
+	nukeactions.buildMenu(menu, menu.first.sourcedata)
+
 	menu.addSeparator()
 
-def solan_search_for_comp_versions(menu):
-	import qshot.entities.task.page.task_menu as task_menu
-	nukeMenu = QtGui.QMenu(menu)
-	if nukeMenu:
-		nukeMenu.setTitle('Comp')
-		nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
-		menu.addMenu(nukeMenu)
-		task_menu.sm_comp_actions('Shot', nukeMenu, menu.first.sourcedata)
-		makeActionShit(nukeMenu, 'sm_search_for_comp_versions', menu)
-
-		makeActionShit(nukeMenu, 'submit_pushin_crop', menu)
-
-##	qth.makeAction(menu, 'Copy Shit',
-##	               lambda *x: copy_shit(menu),
-##	               qicons.actions.move_files)# 2.37 pushCrop
 
 def copy_shit(menu):
 	import qshot.scratch
