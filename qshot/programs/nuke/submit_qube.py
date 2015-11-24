@@ -71,6 +71,7 @@ except:
 
 import qshot
 import qconfig
+import qrender.config as qrender_config1
 import qrender.config2 as qrender_config2
 from qshot import Path
 ##from qshot.programs.nuke.main import get_nuke_version
@@ -187,7 +188,6 @@ def submit_from_nuke(nukefile='',
 ##	       'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP').format(**locals())
 
 	qube_args = {
-	    'agenda':    qb.genchunks(10, framerange_str),
 		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
 	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
@@ -210,11 +210,17 @@ def submit_from_nuke(nukefile='',
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
+	for k, v in qrender_config1.qube_defaults.items():
+		if k not in qube_args:
+			qube_args[k] = qrender_config1.qube_defaults[k]
 
+
+	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
+	               else 'sm')
 	for i in (1,2): # why running this twice?
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-		qube_args.update({'omitgroups':   ['sm','hq']['solan2' in nukefile]})
+		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 
 	for k,v in qube_args.items():
@@ -248,11 +254,12 @@ def submit_from_nuke(nukefile='',
 			print 'mkdir', Path(w).parent.mkdir()
 
 	if gui:
-		del(qube_args['agenda'])#, qube_args['package']['cmdline'])
 		launchgui(submitDict=qube_args)
 	elif UNITTEST:
 		return qube_args
 	else:
+		import qb
+		qube_args['agenda'] = qb.genchunks(10, framerange_str),
 		jobs = qb.submit(qube_args)
 		return jobs
 
