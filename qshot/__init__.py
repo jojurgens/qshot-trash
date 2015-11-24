@@ -10,7 +10,7 @@ STARTED = _datetime.datetime.now()
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
-USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
+USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 
 ##import uuid as _uuid
 ##UUID = str(_uuid.uuid1())
