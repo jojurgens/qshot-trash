@@ -14,9 +14,4 @@ import os, sys
 ##		print '%s: %s' % (k, os.environ[k])
 ##print '-'*80
 
-import main as main
-from main import *
-import qread
-import hacks
-
 print '[nuke startup] - Imported qshot.nuke from', os.path.dirname(__file__)

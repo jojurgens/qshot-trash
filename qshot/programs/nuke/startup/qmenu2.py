@@ -11,8 +11,7 @@ def qmenu(menu=None):
 	menu.addCommand('Load Hakke Takes...',
 		            'import qmenu2; qmenu2.load_shot()')
 
-global _SHOT_INPUT_TEXT
-_SHOT_INPUT_TEXT = 'q000.0_s000.0'
+_SHOT_INPUT_TEXT = {'shot':'q000.0_s000.0'}
 
 def load_shot(*x):
 	from qshot.qt import QtGui,QtCore,Qt
@@ -30,7 +29,7 @@ def load_shot(*x):
 	shotname, ok = QtGui.QInputDialog.getText(None, "Load Hakke Takes",
 		                                  "Enter shotname:",
 		                                  QtGui.QLineEdit.Normal,
-		                                  _SHOT_INPUT_TEXT)
+		                                  _SHOT_INPUT_TEXT['shot'])
 
 	if ok:
 		if len(shotname)!=13:
@@ -43,5 +42,4 @@ def load_shot(*x):
 		import qshot.api as api
 		#shot = api.find_one('Shot', projectname='hakkebakke', code=shot)
 		load.main('hakkebakke', shotname, force=True)
-	global _SHOT_INPUT_TEXT
-	_SHOT_INPUT_TEXT = shotname
+	_SHOT_INPUT_TEXT['shot'] = shotname

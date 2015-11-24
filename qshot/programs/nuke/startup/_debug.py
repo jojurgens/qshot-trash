@@ -42,22 +42,24 @@ _dummy_nuke = _DummyNuke()
 
 
 def wing():
-	'''Set up WingIDE as Python debugger'''
-	import os, sys
-	if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-	else:
-		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-	try:
-		import wingdbstub
-		wingdbstub.kEmbedded = 1
+	if DEV:
+		'''Set up WingIDE as Python debugger'''
+		import os, sys
+		if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
+		else:
+			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+		try:
+			import wingdbstub
+			wingdbstub.kEmbedded = 1
 
-		Ensure = wingdbstub.Ensure
-		Ensure()
-		print "Wing'a Ding Ding", __file__
-	except Exception as err:
-		print 'Connecting to WingIde failed:'
-		print repr(err)
+			Ensure = wingdbstub.Ensure
+			Ensure()
+			print "Wing'a Ding Ding", __file__
+		except Exception as err:
+			print 'Connecting to WingIde failed:'
+			print repr(err)
+
 
 
 

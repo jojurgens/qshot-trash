@@ -23,8 +23,8 @@ class _TaskMixin(object):
 	_debug_task_property = True
 	@property
 	def tasks(self): # unittest @iwueiwu
-		if self._debug_task_property:
-			raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
+		#if self._debug_task_property:
+		#	raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
 		if not hasattr(self, '_tasks'):
 			self._tasks = self.fetch_tasks()
 		self._debug_task_property = True
