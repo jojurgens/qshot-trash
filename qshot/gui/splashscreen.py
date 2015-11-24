@@ -38,7 +38,7 @@ else:
 			if really_show:
 				super(Splash, self).showMessage(message,
 								                QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-								                QtCore.Qt.gray)
+								                QtCore.Qt.white)
 
 			# add time passed since LAST record was added
 			tm = time.time()
@@ -55,7 +55,7 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(255,255,252))
+			pen = QtGui.QPen(QtGui.QColor(1,1,1))
 			painter.setPen(pen)
 			font = QtGui.QFont('Arial')
 			font.setBold(True)
@@ -66,15 +66,15 @@ else:
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			#painter.drawText(x + w - 80, y + h -15,  75, 15,
 			#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
-			painter.drawText(x + w - 140, y + 5,  140, 15,
+			painter.drawText(x + w - 80, y + 5,  80, 15,
 						     Qt.AlignRight | Qt.AlignTop,
-						     "2.5.3 Bleeding Ass Beta")
+						     "2.5.3 Beta")
 			y += 17
 
 			import database_config
 			if database_config.mysql_test_database:
-				painter.drawText(x + w - 80, y,  75, 15,
-					             Qt.AlignRight | Qt.AlignTop,
+				painter.drawText(x + w - 80, y,  70, 15,
+					             Qt.AlignLeft | Qt.AlignTop,
 					             'test db')
 				y += 17
 
