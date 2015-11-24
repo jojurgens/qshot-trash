@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import os
 import nuke
+import qshot
 from qshot import Path
 import qshot.api as api
 import qshot.programs.dragon.paths as take_paths
@@ -50,17 +51,6 @@ def main(projectname='hakkebakke', shotname='',
 	         if str(t['status']).lower() != 'planned'\
 	         and t['status'] != 'omt' \
 	         and t.versions]
-
-##	# for each take, get the latest master version
-##	takes_versions = {}
-##	for take in takes:
-##		# sort versions by step
-##		# todo: maybe check if latest is indeed master
-##		versions = api.version.sort_by_step(take.versions)
-##		key = '%s/t%i' % (take.layer, take.takenum, take
-##		takes_versions[key] = versions
-##
-##		versions = take.versions
 
 	ok, qreads, n = [], {}, None
 	for n in nuke.allNodes('qRead2'):
@@ -207,7 +197,7 @@ def load_qread(qread, take, exposure, ok, force=False):
 
 def get_paths(take, errors):
 	try:
-		paths = take_paths.get_paths(**take.copy_data()) # sorted(paths.keys())
+		paths = take_paths.get_paths(**qshot._entity_dict(take)) # sorted(paths.keys())
 	except Exception as err:
 		errors.append(u'Failed to resolve file paths on take %s.\nThe error was:\n%s'\
 		              % (take['code'], repr(err)))
@@ -256,7 +246,7 @@ def set_write_paths(comp, takes, shotname):
 
 
 def get_plate_path(take, exposure):
-	args = take.copy_data()
+	args = qshot._entity_dict(take)
 	args['exposure_num'] = exposure
 	paths = take_paths.get_paths(**args)
 	plate_path = paths['plate_dir'] / paths['plate_name']
@@ -289,8 +279,6 @@ def get_plate_path(take, exposure):
 ##	if args['NUKE_LUT']:
 ##		gradeNode = [n for n in nuke.allNodes() if n.name()=='solan_grade_v001_1'][0]
 ##		gradeNode['Grade'].setValue(args['NUKE_LUT'])
-
-
 
 
 def log(message):

@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.config as CONFIG
 import qshot.programs.dragon.paths as dragpaths
 import qshot.programs.dragon.commands as take_commands
@@ -233,8 +234,8 @@ def submit_denoise(takes):
 def open_shot_folder(parent, takes):
 	from qshot import Path
 	from qshot.qt import QtGui
-
-	paths = dragpaths.get_paths(**takes[0].__dict__)
+	take = qshot._entity_dict(takes[0])
+	paths = dragpaths.get_paths(**take)
 
 	path = Path(paths['shot_dir'])
 	if not path.exists():

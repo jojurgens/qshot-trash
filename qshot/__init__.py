@@ -454,6 +454,11 @@ class Command(object):
 		self.raise_exception(x)
 
 
+def _entity_dict(entity):
+	if isinstance(entity, dict):
+		return entity
+	return entity.copy_data()
+
 if __name__=='__main__':
 	print get_environment()['text']
 	find('Asset', projectname='knutsen', code='amanda')
