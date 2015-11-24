@@ -78,6 +78,7 @@ import qshot.programs.nuke as qnuke
 import qshot.programs.nuke.hacks as nuke_hacks
 import qrender.submit.shared as shared
 import qshot._shameful_hacks as shame
+import qshot.projectpaths.resolve_path as resolve_path
 
 
 #import qshot.loggers as loggers
@@ -111,7 +112,7 @@ def submit_from_nuke(nukefile='',
 
 	# import qube api
 	import qb
-	
+
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
@@ -357,10 +358,12 @@ def get_writeNodes(selected_only=False):
 		return
 	return allEnabledWrites
 
-def get_jobname(name, nukefile):
+def get_jobname(name, nukefile, projectname=''):
 	if not name:
 		name = Path(nukefile).stem
-	return shared.get_jobname(name, projectname=qnuke.get_projectname(), jobtype='nuke')
+	if not projectname:
+		projectname = resolve_path.resolve_path('project', nukefile)
+	return shared.get_jobname(name, projectname=projectname, jobtype='nuke')
 
 
 def get_framerange(start=None, end=None, UNITTEST=False):
