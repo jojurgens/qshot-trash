@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.paths as take_paths
@@ -16,9 +17,20 @@ class NukeActions(QtCore.QObject):
 		self.DICT = self.__dict__
 
 	def build(self):
+		if qshot.EXECUTABLE == 'nuke':
+			self.nukeCommands()
 		self.createOrLaunchComp()
 		self.createOrLaunchCleanup()
 		self.commands()
+
+	def nukeCommands(self):
+		qth.makeAction(self.menu, "Load Footage",
+	                   lambda *x: load_footage(self),
+	                   icon = qicons.logos.nuke8)
+		qth.makeAction(self.menu, "Open Template",
+	                   lambda *x: open_template('comp'),
+	                   icon = qicons.logos.nuke8)
+		self.menu.addSeparator()
 
 	def refresh(self, shot):
 		self.shot = dict((str(k),v) for k,v in shot.items())
@@ -144,6 +156,17 @@ class NukeActions(QtCore.QObject):
 		                nukeX=args['nukeX'], assist=args['assist'])
 
 
+	def load_footage(self):
+		import qshot.sm.nuke.load_takes_comp as load
+		reload(load)
+		load.main(self.shot['projectname'], self.shot['code'])
+
+	def open_template(self, what='comp'):
+		import nuke
+		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
+
+
+
 
 def create_nuke_files(what, data, paths, **args):
 	from qshot import Path, LoggedInUser
@@ -159,7 +182,6 @@ def create_nuke_files(what, data, paths, **args):
 	templates[-1].copy(target)
 	target.touch()
 	return target
-
 
 def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
 	if what in ('startfile'):
