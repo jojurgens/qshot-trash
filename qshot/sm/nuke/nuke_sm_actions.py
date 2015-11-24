@@ -25,10 +25,10 @@ class NukeActions(QtCore.QObject):
 
 	def nukeCommands(self):
 		qth.makeAction(self.menu, "Load Footage",
-	                   lambda *x: load_footage(self),
+	                   lambda *x: self.load_footage(),
 	                   icon = qicons.logos.nuke8)
 		qth.makeAction(self.menu, "Open Template",
-	                   lambda *x: open_template('comp'),
+	                   lambda *x: self.open_template('comp'),
 	                   icon = qicons.logos.nuke8)
 		self.menu.addSeparator()
 
@@ -159,7 +159,7 @@ class NukeActions(QtCore.QObject):
 	def load_footage(self):
 		import qshot.sm.nuke.load_takes_comp as load
 		reload(load)
-		load.main(self.shot['projectname'], self.shot['code'])
+		load.main(self.shot['projectname'], self.shot['code'], force=True)
 
 	def open_template(self, what='comp'):
 		import nuke

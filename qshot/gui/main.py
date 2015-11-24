@@ -82,6 +82,9 @@ class QshotWindow(qtwindow.MainWindow):
 	             junior = False,
 
 	             **kwargs):
+		if not parent and qshot.EXECUTABLE=='nuke':
+			# attach to Nuke window
+			parent = QtGui.QApplication.activeWindow()
 		self.__debug('START')
 		self.DICT = self.__dict__
 		qshot.qt.set_windows_app_id('Qshot')
@@ -249,7 +252,8 @@ class QshotWindow(qtwindow.MainWindow):
 	def _afterShow(self):
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
-		del(self.BUILDING_WINDOW)
+		if hasattr(self, 'BUILDING_WINDOW'):
+			del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
 		if hasattr(self.gui.noteCountLabel, '_noteCount') \

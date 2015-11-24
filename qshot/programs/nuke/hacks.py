@@ -5,6 +5,7 @@ except:
 
 import qread as qr
 import qshot.projectpaths as prp
+from qshot import Path
 reload(prp)
 
 def helpWindow():
@@ -61,3 +62,22 @@ def create_output_dir(pth):
 		return pth
 	os.makedirs(pth)
 	return pth
+
+
+def open_nukefile(pth='', backup=False, remove_nuke_backup=False):
+	# todo: extract to function
+	#self.__debug('')
+	pth = Path(pth)# or Path(self.nukefile)
+
+	if remove_nuke_backup:
+		self._make_backup(pth+'~', True)
+		self._make_backup(pth+'.autosave', True)
+
+	if backup:
+		self._make_backup(pth, False)
+
+	#nuke.scriptClear()
+	try:
+		nuke.scriptOpen(pth)
+	except RuntimeError as err:
+		nuke.message(repr(err))

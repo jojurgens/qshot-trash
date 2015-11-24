@@ -311,7 +311,7 @@ class GridLoader(object):
 						for k, v in version.items():
 							shots_by_id[shot_id]['Version>'+k] = v
 					else:
-						for c in version._columns:
+						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:

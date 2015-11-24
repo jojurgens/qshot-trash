@@ -187,7 +187,7 @@ def _merge_shots(shots, code, version):
 	new_shot.commit()
 
 if __name__=='__main__':
-	merge_shots([25036, 25037, 25038], 'q009.7_s074.5', 39210)
+	_merge_shots([24646, 24647], 'q008.7_s043.5', 38915)
 
 
 if __name__=='__main__':

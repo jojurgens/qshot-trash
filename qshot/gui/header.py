@@ -333,7 +333,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if c in self.__dict__:
 				self.__dict__[c].hide()
 
-		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','nuke','rv'):
+		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
 			self.top_navBar_scrollArea.hide()
 			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
 				hideTabs = hideTabs = ('Overview', 'Asset', 'Assetfile', 'Playlist', 'Cut', 'Movie')
