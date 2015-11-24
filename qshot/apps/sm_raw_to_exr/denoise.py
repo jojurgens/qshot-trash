@@ -1,7 +1,5 @@
-"""
-Contains scripts for converting raw frames to exr, using Adobe DNG
-Converter and ImageMagick. This is deprecated, as doing the whole thing with
-Nuke is more practical, now that Nuke supports raw.
+# 2.5.2
+# to execute inside Nuke:
 """
 # 3.0
 import os, sys, time, imp, uuid, socket
@@ -18,7 +16,6 @@ else:
 	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
 	import apps.qube as qb
 	sys.path.pop(0)
-
 try:
 	from qrender import config as rconfig
 except:
@@ -38,7 +35,6 @@ from qshot import Path
 USERNAME = os.getenv('USERNAME',os.getenv('USER'))
 UUID = str(uuid.uuid1())
 CHUNKS = 10
-"""
 GUI DENOISE
 
 import qshot.api as api
@@ -152,6 +148,7 @@ def submit_denoise(take, paths, exposure=1, renderargs=None):
 
 			        },
 		        'env': {
+		            'NAP_TIME': '600',
 		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
 		            'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
 		            'NUKE_STARTFRAME':  str(framerange[0]),
@@ -317,10 +314,10 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 
 	default_render_args = {'callbacks':      callbacks,
 	                       'omitgroups':     'hq',
-	                       'agenda_timeout': 120,
-	                       'timeout':        120,
-	                       'retrysubjob':    0,
-	                       'retrywork':      0,
+	                       'agenda_timeout': 30,
+	                       'timeout':        -1,
+	                       'retrysubjob':    -1,
+	                       'retrywork':      -1,
 	                       'label':          UUID,
 	                       'piss': {
 	                           'prod_show':      str(take['projectname']),

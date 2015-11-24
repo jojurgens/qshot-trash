@@ -44,10 +44,10 @@ except:
 ##		MAYA_VERSIONS[i] = [name, [qicons.logos.maya, path]]
 
 
-if qshot.USERNAME in ('jo','joju', 'alexander'):
-	import qshot.apps.qtray.ui.launcher2_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher_ui as ui
+##if qshot.USERNAME in ('jo','joju', 'alexander'):
+##	import qshot.apps.qtray.ui.launcher2_ui as ui
+##else:
+import qshot.apps.qtray.ui.launcher_ui as ui
 
 
 PYTHON = 'c:/python26/python.exe'

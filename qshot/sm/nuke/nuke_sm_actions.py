@@ -1,0 +1,240 @@
+from qshot.qt import QtGui,QtCore,Qt
+import qshot.qt.qthelpers as qth
+import qshot.programs.dragon.paths as take_paths
+import qshot.icons2 as qicons
+from qshot import Path
+
+
+class NukeActions(QtCore.QObject):
+	def __init__(self, parent, parent_menu_entity_type, lazy=False):
+		super(NukeActions, self).__init__(parent)
+		self.menu = parent
+		self.shot = None
+		self.comp_files = None
+		self.cleanup_files = None
+		self.parent_menu_entity_type = parent_menu_entity_type
+		self.DICT = self.__dict__
+
+	def build(self):
+		self.createOrLaunchComp()
+		self.createOrLaunchCleanup()
+		self.commands()
+
+	def refresh(self, shot):
+		self.shot = dict((str(k),v) for k,v in shot.items())
+		#shot['shotname'] = shot['code'][:13]
+		#shot['seqname'] = shot['code'][:6]
+
+		try:
+			self.paths = take_paths.get_paths(**self.shot)
+		except Exception as err:
+			qth.makeAction(self.menu,
+			               "Error 38382: "+repr(err), enabled=False)
+			return
+
+		comp_files, clnp_files = [],[]
+		self.comp_dir_exists = self.paths['comp_dir'].exists()
+
+		if self.comp_dir_exists:
+			comp_files = [f for f in self.paths['comp_dir'].files('*.nk')
+			              if 'cleanup' not in f]# and 'carl' not in f.lower() and 'eva' not in f.lower()]
+			clnp_files = [f for f in self.paths['comp_dir'].files('*.nk')
+			              if 'cleanup' in f]#  if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
+
+		self.comp_files = comp_files
+		self.cleanup_files = clnp_files
+
+	def createOrLaunchComp(self):
+		label = 'Launch Nuke Comp'
+		icon = qicons.logos.nuke8
+		if not self.comp_files:
+			icon = qicons.apps.nuke_new
+			label = 'Create/Launch Nuke Comp'
+		nukeMenu = QtGui.QMenu(self.menu)
+		nukeMenu.setTitle(label)
+		nukeMenu.setIcon(icon.QIcon)
+		self.menu.addMenu(nukeMenu)
+
+		#if not self.comp_files:
+		self._makePathAction(nukeMenu, 'comp', icon,
+	                        self.comp_files,
+	                        ((9,False, False), (9,True,False), (9,False,True)))
+
+
+	def createOrLaunchCleanup(self):
+		label = 'Launch Nuke Cleanup'
+		icon = qicons.apps.nuke_green
+		if not self.cleanup_files:
+			icon = qicons.apps.nuke_green_new
+			label = 'Create/Launch Nuke Cleanup'
+		nukeMenu = QtGui.QMenu(self.menu)
+		nukeMenu.setTitle(label)
+		nukeMenu.setIcon(icon.QIcon)
+		self.menu.addMenu(nukeMenu)
+
+		#if not self.comp_files:
+		self._makePathAction(nukeMenu, 'cleanup', icon,
+	                        self.cleanup_files,
+	                        ((9,False, False), (9,True,False), (9,False,True)))
+
+	def commands(self):
+		menu = self.menu
+		menu.addSeparator()
+		qth.makeAction(menu, "Open Comp Folder",
+	                   lambda *x: _open_commands('open_compdir', self.paths),
+	                   icon = qicons.folders.folder_nuke,
+	                   enabled = self.comp_dir_exists)
+		qth.makeAction(menu, "Open Comp Output",
+	                   lambda *x: _open_commands('open_comp_outdir', self.paths),
+	                   icon = qicons.folders.folder_imseq,
+	                   enabled = self.paths['output_comp_root'].exists())
+		qth.makeAction(menu, "Open Plate Folder",
+	                   lambda *x: _open_commands('open_platedir', self.paths),
+	                   icon = qicons.folders.folder_imseq,
+	                   enabled = self.paths['plate_dir'].parent.parent.exists())
+
+		if self.parent_menu_entity_type=='Task':
+			scene_dir_exists = True
+			if 'smunit' not in self.paths['scene_dir']:
+				scene_dir_exists = self.paths['scene_dir'].exists()
+			qth.makeAction(menu, "Open Take Folder",
+		                   lambda *x: _open_commands('open_takedir', self.paths),
+		                   icon = qicons.apps.dragon_framefolder_16,
+		                   enabled = scene_dir_exists)
+
+
+	def _makePathAction(self, parentMenu, step, icon, files, nuke_versions):
+		for v in nuke_versions:
+			if not v:
+				parentMenu.addSeparator()
+			else:
+				args = {'step': step,
+				        'widget': parentMenu,
+				        'nuke_version': v[0],
+				        'nukeXstr': ['','X'][v[1]],
+				        'nukeX': v[1],
+				        'paths': self.paths,
+				        'files': files,
+				        'filepath': files[-1] if files else [],
+				        'assist': v[2]}
+				if args['assist']:
+					label = 'Nuke {nuke_version} Assist'.format(**args)
+				else:
+					label = 'Nuke{nukeXstr} {nuke_version}'.format(**args)
+				if not files:
+					qth.makeAction(parentMenu, label,
+						lambda x, args=args, m=parentMenu: self._createAndLaunch(m, **args),
+						icon = icon)
+				else:
+					args['files'] = files[-1]
+					qth.makeAction(parentMenu, label,
+						lambda x, args=args: _open_commands('startfile', **args),
+						icon = icon)
+
+	def _createAndLaunch(self, parentMenu, step, **args):
+##		reply = QtGui.QMessageBox.question(parentMenu,
+##	                            'File does not exist',
+##	                            'Do you want to create the Nuke file now?',
+##	                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##	                            QtGui.QMessageBox.No)
+##		if reply==QtGui.QMessageBox.No:
+##			return
+		nukefile = create_nuke_files(step, self.shot, **args)
+		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
+		                nukeX=args['nukeX'], assist=args['assist'])
+
+
+
+def create_nuke_files(what, data, paths, **args):
+	from qshot import Path, LoggedInUser
+	signature = LoggedInUser.signature or ''
+	shotname = data.get('shotname', data['code'])
+	if what == 'comp':
+		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
+		target = paths['comp_dir'] / shotname+'_comp_v001_%s.nk' % signature
+	else:
+		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_cleanup_template_v0*.nk')
+		target = paths['comp_dir'] / shotname+'_cleanup_v001_%s.nk' % signature
+
+	templates[-1].copy(target)
+	target.touch()
+	return target
+
+
+def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
+	if what in ('startfile'):
+		launch_nukefile(filepath, nuke_version, nukeX, assist)
+	elif what=='open_compdir':
+		open_dir(filepath['comp_dir'])
+	elif what=='open_comp_outdir':
+		open_dir(filepath['output_comp_root'])
+	elif what=='open_platedir':
+		open_dir(filepath['plate_dir'].parent.parent)
+	elif what=='open_takedir':
+		open_dir(filepath['scene_dir'])
+	else:
+		raise ArithmeticError(what)
+
+def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swallow):
+	try:
+		# this no workie
+		mainWindow = [x for x in QtGui.QApplication.instance().topLevelWidgets()
+		              if isinstance(x, QtGui.QMainWindow)]
+		if mainWindow:
+			mainWindow[0].setCursor(Qt.BusyCursor)
+			#QtGui.QApplication.processEvents()
+			QtCore.QTimer.singleShot(3000,
+			                    lambda: mainWindow[0].setCursor(Qt.ArrowCursor))
+	except AttributeError:
+		pass # probably not running in gui in the first place
+
+	args = {'nukeX': ['', ' --nukex '][nukeX],
+	        'assist': ['', ' --nukeassist '][assist],
+	        'filepath': filepath}
+	cmd = """
+@echo off
+::NUKE
+set NUKE_PATH=S:\pipeline\qscripts\qScripts_current\qscripts\apps\nuke2
+set FOUNDRY_LICENSE=\\qlicense\license\foundry_client.lic
+set FN_DISABLE_LICENSE_DIALOG=1
+IF DEFINED nuke_9v8 ( echo "Qshot 3 beta." ) ELSE (
+C:\Windows\SysWOW64\Robocopy.exe "\\qfile01\pipeline\pipeline\programfiles\applications\Nuke9.0v8" "C:\qvisten_pipeline\programfiles\Nuke9" /E /DCOPY:T /xo /purge
+setx nuke_9v8 yes
+)
+"C:\qvisten_pipeline\programfiles\Nuke9\Nuke9.0.exe" {nukeX}{assist} "{filepath}
+""".format(**args)
+
+	bat = Path().tempfile(suffix='.bat').write(cmd)
+	import subprocess
+	cmd = (r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat '
+	       '{nukeX}{assist} "{filepath}"').format(**args)
+	subprocess.Popen(cmd)
+
+def open_dir(path):
+	if not path.exists():
+		reply = QtGui.QMessageBox.question(parent(),
+	                        'Folder Missing',
+	                        'The folder %s could does not exist. Do you want to create it?'%path,
+	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                        QtGui.QMessageBox.No)
+		if reply==QtGui.QMessageBox.Yes:
+			path.mkdir()
+		else:
+			return
+	path.startfile()
+
+
+def buildMenu(parent, shot, subMenu=False):
+	if subMenu:
+		nukeMenu = QtGui.QMenu(menu)
+		nukeMenu.setTitle('Comp')
+		nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
+		menu.addMenu(nukeMenu)
+	else:
+		nukeMenu = parent
+	nukeMenu._nukeActions = NukeActions(nukeMenu, 'Shot')
+	nukeMenu._nukeActions.refresh(shot)
+	nukeMenu._nukeActions.build()
+
+##	makeActionShit(nukeMenu, 'sm_search_for_comp_versions', parent)
+##	makeActionShit(nukeMenu, 'submit_pushin_crop', parent)
