@@ -63,7 +63,7 @@ def submit_denoise(take, paths, exposure=1, renderargs=None):
 	frameranges = get_framerange(take, paths)
 	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-	nukefile = paths['comp_template'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
+	nukefile = paths['nuke_denoise_template'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if FIVE_K:
 		# HACK HACK HACK
