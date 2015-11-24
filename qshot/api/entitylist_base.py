@@ -281,6 +281,9 @@ class Entity(_basebase):
 		entity = self.__class__(data)
 		return entity
 
+	def copy_data(self):
+		return self.__dict__.copy()
+
 	def update_data(self, data):
 		"""Similar to ``dict.update``"""
 		self.__dict__.update(data)
