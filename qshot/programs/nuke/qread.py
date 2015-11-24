@@ -1,12 +1,6 @@
 """
-::
-
-  if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
-      sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
-	  sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
-  import qshot.programs.nuke.gui.load_shot as qload
-  reload(qload)
-  qload.QreadGui()
+Auto load 3d footage into a Nuke template file. Used on Pelle 2, Knutsen,
+Kongsberg etc. *Not* used on stop motion.
 """
 import os
 DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
@@ -39,7 +33,7 @@ else:
 	import dummy_nuke as nuke
 	import dummy_nuke as nukescripts
 
-from main import get_projectname, get_shotname, get_seqname
+from hacks import get_projectname, get_shotname, get_seqname
 from qshot.lib.qpath import Path
 # ------------------------------------------------------------------------------
 
@@ -673,6 +667,49 @@ def duplicate_node(node, to_file = None):
 
 	return new_node
 
+
+### ------------------------------------------------------------------------------
+### whatever, dude. just get it to work, fix later
+##
+##def get_projectname():
+##	'''Returns project name. Uses environment variable if ``NUKE_PROJECTNAME``
+##	is set. Otherwise, extracts name from current Nuke file's path.'''
+##	if os.getenv('NUKE_PROJECTNAME'):
+##		return os.getenv('NUKE_PROJECTNAME')
+##	else:
+##		try:
+##			return nuke.root()['name'].value().split('/')[1]
+##		except:
+##			return ''
+##
+##
+##def get_seqname():
+##	'''Returns sequence name. Uses environment variable if ``NUKE_SEQNAME``
+##	is set. Otherwise, extracts name from current Nuke file's path.'''
+##	if os.getenv('NUKE_SEQNAME'):
+##		return os.getenv('NUKE_SEQNAME')
+##	else:
+##		try:
+##			pth = nuke.root()['name'].value()
+##			filename = os.path.basename(pth)
+##			return filename.split('_')[0]
+##		except:
+##			return ''
+##
+##
+##def get_shotname():
+##	'''Returns shot name. Uses environment variable if ``NUKE_SHOTNAME``
+##	is set. Otherwise, extracts name from current Nuke file's path.'''
+##	if os.getenv('NUKE_SHOTNAME'):
+##		return os.getenv('NUKE_SHOTNAME')
+##	else:
+##		try:
+##			pth = nuke.root()['name'].value()
+##			filename = os.path.basename(pth)
+##			chunks = filename.split('_')
+##			return '%s_%s' % (chunks[0], chunks[1])
+##		except:
+##			return ''
 
 if __name__=='__main__':
 	qread = Qread(**{'lazy': True, 'seqname': u'q001.0', 'highres_format': '', 'prnt': False,
