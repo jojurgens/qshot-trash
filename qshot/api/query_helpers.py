@@ -100,8 +100,8 @@ def text_search(self, entity_type, text):
 		# shortname search
 		# todo: Project config for shortnames; dont include q s
 		if len(text)==3\
-		and text[0] not in ('q','s')\
-		and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
+		   and text[0] not in ('q','s')\
+		   and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
 			q = q.filter(m.Shot.shortname==text)
 
 		# qvisten specific
@@ -127,31 +127,29 @@ def text_search(self, entity_type, text):
 
 
 			if self.args.get('project') == 'solan2':
-				q = q.filter(m._or(
-					        m.Shot.code.like(text),
-					        m.Shot.title.like(text),
-					        m.Shot.description.like(text),
-##					        m.Shot.location.like(text),
-##					        m.Shot.time_of_day.like(text),
+				q = q.filter(m._or(m.Shot.code.like(text),
+				                   m.Shot.title.like(text),
+				                   m.Shot.description.like(text)))
+
+##					               m.Shot.location.like(text),
+##					               m.Shot.time_of_day.like(text),
 ##
-##					        m.Shot.sm_notes.like(text),
-##					        m.Shot.sm_anim.like(text),
-##					        m.Shot.sm_puppet.like(text),
-##					        m.Shot.sm_rig.like(text),
-##					        m.Shot.sm_vfx.like(text),
-##					        m.Shot.sm_set.like(text),
-##					        m.Shot.sm_camera.like(text),
-##					        m.Shot.sm_moco.like(text),
-##					        m.Shot.sm_prop_anim.like(text),
-##					        m.Shot.sm_prop_special.like(text)
-				))
+##					               m.Shot.sm_notes.like(text),
+##					               m.Shot.sm_anim.like(text),
+##					               m.Shot.sm_puppet.like(text),
+##					               m.Shot.sm_rig.like(text),
+##					               m.Shot.sm_vfx.like(text),
+##					               m.Shot.sm_set.like(text),
+##					               m.Shot.sm_camera.like(text),
+##					               m.Shot.sm_moco.like(text),
+##					               m.Shot.sm_prop_anim.like(text),
+##					               m.Shot.sm_prop_special.like(text)
 			else:
-				q = q.filter(m._or(
-					        m.Shot.code.like(text),
-					        m.Shot.title.like(text),
-					        m.Shot.description.like(text),
-					        m.Shot.location.like(text),
-					        m.Shot.time_of_day.like(text)))
+				q = q.filter(m._or(m.Shot.code.like(text),
+				                   m.Shot.title.like(text),
+				                   m.Shot.description.like(text),
+				                   m.Shot.location.like(text),
+				                   m.Shot.time_of_day.like(text)))
 
 
 

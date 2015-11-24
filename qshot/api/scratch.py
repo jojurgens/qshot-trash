@@ -255,9 +255,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 			else:
 				text = '%'+text+'%'
 
-			q = q.filter(m._or(
-				m.Asset.code.like(text),
-				m.Asset.description.like(text)))
+			q = q.filter(m._or(m.Asset.code.like(text),
+			                   m.Asset.description.like(text)))
 
 	elif entity_type=='Task':
 		text = text.replace('*','%')
@@ -271,16 +270,15 @@ def text_search(self, entity_type, text, hacky_args=None):
 		if shotname_expanded:
 			q = q.filter(m.Shot.code.like(shotname_expanded+'%'))
 		elif len(text)==3\
-			 and text[0] not in ('q','s')\
-			 and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
+		     and text[0] not in ('q','s')\
+		     and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
 			q = q.filter(m.Shot.shortname==text)
 		else:
 			text = text.replace('*','%').replace('%%','%')
 			#if self.args.get('project') == 'solan2':
-			q = q.filter(m._or(
-				m.Shot.code.like(text),
-				m.Shot.title.like(text),
-				m.Shot.description.like(text)))
+			q = q.filter(m._or(m.Shot.code.like(text),
+			                   m.Shot.title.like(text),
+			                   m.Shot.description.like(text)))
 ##					        m.Shot.location.like(text),
 ##					        m.Shot.time_of_day.like(text),
 ##
@@ -312,10 +310,10 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = text.replace('%%','%')
 
 		q = q.filter(m._or(m.Version.code.like(text),
-				           m.Version.name.like(text),
-				           m.Version._errors.like(text),
-				           m.Version.comment.like(text),
-				           m.Version.path_root.like(text)))
+		                   m.Version.name.like(text),
+		                   m.Version._errors.like(text),
+		                   m.Version.comment.like(text),
+		                   m.Version.path_root.like(text)))
 
 	return q
 ##if __name__=='__main__':

@@ -1,7 +1,9 @@
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 
 def two_projects_with_assets(commit=True):
-	projectA, projectB = m.Project('projectA'),m.Project('projectB')
+	print 'setupData1', m.Project.session
+	projectA, projectB = (m.Project('projectA', status='active'),
+	                      m.Project('projectB', status='active'))
 	def ass(project, code, subtype=None, description=None):
 		a = m.Asset(code,
 			            project=project,
@@ -24,6 +26,7 @@ def two_projects_with_assets(commit=True):
 	return projectA, projectB
 
 def project_seq_shots(commit=True):
+	print 'setupData2', m.Project.session
 	project = m.Project('project')
 	project.add_to_session()
 
@@ -42,7 +45,7 @@ def project_seq_shots(commit=True):
 	return {
 	    'project': project,
 	    'seq1': seq1, 'seq2': seq2,
-	    'shots1': shots1, 
+	    'shots1': shots1,
 	    'shots2': shots2}
 
 def shots_with_tasks(data, commit=True):
@@ -52,22 +55,79 @@ def shots_with_tasks(data, commit=True):
 	                           (data['shots1'][0], 'light','fin'),
 	                           (data['shots1'][0], 'comp', 'ip'),
 
+	                           (data['shots1'][1], 'layout', 'fin'),
 	                           (data['shots1'][1], 'anim', 'fin'),
 	                           (data['shots1'][1], 'light','rdy'),
 	                           (data['shots1'][1], 'comp', 'wtg'),
 
+	                           (data['shots1'][1], 'layout', 'fin'),
 	                           (data['shots1'][2], 'anim', 'ip'),
 	                           (data['shots1'][2], 'light','wtg'),
 	                           (data['shots1'][2], 'comp', 'wtg')]:
+		# data['shots1'][3/4] has no tasks!
 		taskname = shot.code+'_'+step
-		data['tasks'][taskname] = m.Task(taskname, step=step, status=status, 
+		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
 		                                     shot=shot, project=data['project'])
 	if commit:
 		m.Project.commit()
 	return data
 
+def assets_with_tasks(data, commit=True):
+	data = data or project_seq_shots(commit=False)
+	data['assets'] = {
+	    'billy':   m.Asset('billy',type='char', project=data['project']),
+	    'bobby':   m.Asset('bobby',type='char', project=data['project']),
+	    'benny':   m.Asset('benny',type='char', project=data['project']),
+
+	    'chair' :  m.Asset('chair' ,type='prop', project=data['project']),
+	    'table' :  m.Asset('table' ,type='prop', project=data['project']),
+	    'bottle':  m.Asset('bottle',type='prop', project=data['project']),
+
+	    'house'  : m.Asset('house'  ,type='prop', project=data['project']),
+	    'kitchen': m.Asset('kitchen',type='prop', project=data['project'])}
+
+	for ass, step, status in [(data['assets']['billy'], 'design', 'fin'),
+	                          (data['assets']['billy'], 'model',  'fin'),
+	                          (data['assets']['billy'], 'rig',    'ip'),
+
+	                          (data['assets']['bobby'], 'design', 'fin'),
+	                          (data['assets']['bobby'], 'model',  'fin'),
+	                          (data['assets']['billy'], 'rig',    'ip'),
+
+	                          (data['assets']['house'], 'design', 'fin'),
+	                          (data['assets']['house'], 'model',  'ip'),
+	                          (data['assets']['house'], 'rig',    'omt')]:
+		taskname = ass.code+'_'+step
+		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
+		                                 asset=ass, project=data['project'])
+
+	if commit:
+		m.Asset.commit()
 
 
+def takes_with_versions(data, commit=False):
+	data = data or project_seq_shots(commit=False)
+	shot = data['shots1'][0]
+	data['takes'] = {
+	    'anim1_t1':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1, main=True),
+	    'anim1_t2':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1, status='rej'),
+	    'anim2_t1':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1),
+	    'clean1_t1': m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1)}
+
+	def make_version(layer, takenum, step, **kwargs):
+		return m.Version(shot.code+'_%s_t%i_%s' % (layer, takenum, step),
+		                 take = data['takes']['%s_t%i' % (layer, takenum)],
+		                 shot=shot, project=data['project'], **kwargs)
+	data['versions'] = {
+	    'anim1_t1_shoot':   make_version('anim1', 1, 'shoot', master=True),
+	    'anim1_t1_denoise': make_version('anim1', 1, 'denoise', master=True),
+	    'anim2_t1_shoot':   make_version('anim1', 2, 'shoot'),
+	    'anim1_t2_shoot':   make_version('anim2', 1, 'shoot'),
+	    'anim1_t2_denoise': make_version('anim2', 1, 'denoise'),
+	    'anim1_t2_cleanup': make_version('anim2', 1, 'cleanup'),
+	    'clean1_t1_shoot':  make_version('clean1', 1, 'shoot')}
+	if commit:
+		m.Take.commit()
 
 if __name__=='__main__':
 	shots_with_tasks()

@@ -1,29 +1,3 @@
-from qshot.sql.model import *
-import qshot.sql.model as m
-
-def duplicate(link_to_type, link_to_id, record):
-	#if link_to_type == record['link_type']:
-	#	raise Exception('Item is already linked to )
-	record = base.resolve_entity('Assetfile', record)
-	link_to = base.resolve(link_to_type, link_to_id)
-	new_record = Assetfile()
-	data = {}
-	for c in record.columns().keys():
-		if c in ('id', 'link_type') or c.startswith('created_'):
-			continue
-		data[c] = getattr(record, c)
-		setattr(new_record, c, getattr(record, c))
-	new_record.link_type = link_to_type
-	if link_to_type == 'Project': # just to be on the safe side
-		new_record.project = link_to
-	if link_to_type == 'Asset': # ditto
-		new_record.asset = link_to
-	if link_to_type == 'Sequence': # etc
-		new_record.sequence = link_to
-	if link_to_type == 'Shot': # ibid
-		new_record.shot = link_to # SHOT NOT IMPLEMENTED
-
-
 """
 SELECT post.*,
        count(like.id) AS num_likes
@@ -56,3 +30,47 @@ use a blank any() for that.
 filter(Reservation.newhosts.any()) /
 filter(~Reservation.newhosts.any())
 """
+
+
+
+"""
+from qshot.sql.model import Shot, Task, sqh, func
+from sqlalchemy.orm import aliased
+a_task = aliased(Task)
+shots = Shot.query(Task.step, Task.status,
+                   func.count(Task.step),
+                   func.count(Task.status),
+                   func.sum(Shot.cut_duration))\
+    .join(Task, Shot.tasks)\
+    .filter(Shot.projectname=='knutsen')\
+    .group_by(Task.step, Task.status)
+sqh.print_query(shots)
+query_result = shots.all()
+result = [dict(zip(['step','status','count_step','count_status','frames'], x)) \
+          for x in query_result]
+
+for row in result:
+	print row
+result
+"""
+
+if 1:
+	query = Note.query()\
+	    .join(table.notes)\
+	    .filter(table.id==linked_id)
+
+	"""
+	# Every derived table must have its own alias
+	aNote = m.sq.orm.aliased(Note)
+	aReply = m.sq.orm.aliased(m.Reply)
+	query = aNote.query()\
+	    .join(table.notes)\
+	    .filter(table.id==linked_id)
+	rquery = aReply.query().join(query).filter(aReply.note_id==aNote.id)
+	m.sqh.print_query(rquery)
+	rquery.all()
+	if return_query:
+		return query
+	"""
+	if return_query:
+		return query

@@ -1,4 +1,6 @@
+import __main__
 import os, sys
+import datetime as dt
 import socket as _socket
 __all__ = ['USERNAME',
            'HOSTNAME',
@@ -21,9 +23,8 @@ DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
 
 STANDALONE = True
 NO_SPLASHSCREEN = False
-_QSHOT_STARTUP_DONE = False
-
 EXECUTABLE = 'python26-32'
+
 if '2.7' in sys.version:
 	if '64-bit' in sys.version:
 		EXECUTABLE = 'python27-64'
@@ -67,9 +68,9 @@ ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
 ##if os.path.exists(r"C:\Python26\qshot.exe"):
 ##	PYTHON_QSHOT = r"C:\Python26\qshot.exe"
 
+
 def startup(): # print '\n'.join(sorted(sys.path))
-	global _QSHOT_STARTUP_DONE
-	if _QSHOT_STARTUP_DONE:
+	if getattr(__main__, '__QSHOT_STARTED__', False):
 		return
 	if os.name=='nt':
 		for i, x in enumerate(sys.path):
@@ -106,7 +107,7 @@ def startup(): # print '\n'.join(sorted(sys.path))
 		_foundry_startup()
 
 	sys.path = [x for x in sys.path if x]
-	_QSHOT_STARTUP_DONE = True
+	__main__.__QSHOT_STARTED__ = dt.datetime.now()
 
 
 ##if 'maya' in sys.executable.lower():

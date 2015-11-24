@@ -1,13 +1,11 @@
 import os, sys
 print sys.executable
-print __file__
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -90,7 +88,7 @@ class Menu(object):
 			except:
 				pass
 
-		restart = self.menuItem(self.menu, 'Restart', 
+		restart = self.menuItem(self.menu, 'Restart',
 		                        lambda *x: self.restart(),
 		                        qicons.actions.refresh)
 		if qshot.USERNAME in ('jo,', 'joju'):

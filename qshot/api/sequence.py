@@ -15,12 +15,11 @@ DEBUG = _logger.debug
 CRITICAL = _logger.critical
 
 # used by qshot.gui.create_entities.CreateSequence
-def create(
-       project     = '',
-       code        = '',
-       description = '',
-       assert_unique = True,
-       commit = True):
+def create(project     = '',
+           code        = '',
+           description = '',
+           assert_unique = True,
+           commit = True):
 	'''Create an Sequence record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thunbnails,

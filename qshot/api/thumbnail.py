@@ -1,13 +1,13 @@
 # -*- coding: utf-8-*-
 
 import os,sys,time
-
+# ------------------------------------------------------------------------------
 if __name__=='__main__':
-	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
 
 import _all as api
 import qshot.sql.model as m
@@ -129,16 +129,16 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data = {}
 
 	thumbnail_data.update({
-        'thumbnail_path': convert,
-        'thumbnail_fit': fit,
-        'thumbnail_date': Path(convert).modified().str,
-        'thumbnail_sizes': [size],
-        'thumbnail_origin': str(source).replace('//','/'),
-        'thumbnail_source': str(source).replace('//','/'),
-        'thumbnail_source_dimensions': (source_width, source_height),
-        'thumbnail_source_filesize': source.size_kb(),
-        'thumbnail_source_date': source.modified().str
-    })
+	    'thumbnail_path': convert,
+	    'thumbnail_fit': fit,
+	    'thumbnail_date': Path(convert).modified().str,
+	    'thumbnail_sizes': [size],
+	    'thumbnail_origin': str(source).replace('//','/'),
+	    'thumbnail_source': str(source).replace('//','/'),
+	    'thumbnail_source_dimensions': (source_width, source_height),
+	    'thumbnail_source_filesize': source.size_kb(),
+	    'thumbnail_source_date': source.modified().str
+	})
 
 	if save_to_database:
 		if entity:
@@ -167,8 +167,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	# todo: original source data reader class
 	for x in ('thumbnail', 'filmstrip'):
 		thumbnail_data[x] = dict((k.replace(x+'_',''),v)\
-			                     for k, v in thumbnail_data.items() \
-			                     if k.startswith(x+'_'))
+		                         for k, v in thumbnail_data.items() \
+		                         if k.startswith(x+'_'))
 
 	if callback:
 		callback([ENTITY.ID, 'thumbnail', str(thumbnail_data)],
@@ -227,10 +227,10 @@ def convert_image(source, target, fit='16:9',
 			else:
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
-						          '-crop 320x320+0+0 {rotate} ').format(**locals())
+					              '-crop 320x320+0+0 {rotate} ').format(**locals())
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
-						          flagstring = flagstring, overwrite = True, errors=errors)
+					              flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
 					w, h = target_width, target_height
@@ -238,14 +238,14 @@ def convert_image(source, target, fit='16:9',
 			w2, h2 = w*2, h*2
 			if h < w:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize {w}x {rotate} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize {w}x {rotate} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 			else:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize x{h} {rotate} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize x{h} {rotate} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
@@ -304,12 +304,12 @@ def convert_image(source, target, fit='16:9',
 			FLAGSTRING = FLAGSTRING.format(**locals())
 
 			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '320x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
+			              #define = 'jpeg:size=640x480',
+			              flagstring = FLAGSTRING,
+			              #thumbnail = '320x', -extent {extent}
+			              #gravity = 'center',
+			              #extent = '150^x180',
+			              overwrite = True,
 			              mogrify=False)
 			return target
 
@@ -472,14 +472,14 @@ def __fix_photoshop_thumbnails():
 		if not ent['path']:
 			continue
 		create(self = None,
-		               entity_type = 'Assetfile',
-		               id = ent['id'],
-		               source = ent['path'],
-		               fit = 'square',
-		               target_width = 320,
-		               target_height = 320,
-		               format = 'png',
-		               ENTITY=ent)
+		       entity_type = 'Assetfile',
+		       id = ent['id'],
+		       source = ent['path'],
+		       fit = 'square',
+		       target_width = 320,
+		       target_height = 320,
+		       format = 'png',
+		       ENTITY=ent)
 
 
 def clear_thumbnails(SELF, entities):

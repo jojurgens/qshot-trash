@@ -50,8 +50,8 @@ def create(entity, step,
 		code = entity.code+'_'+step.lower()
 
 	task = Task(code = code,
-                project = entity.project,
-                step = step)
+	            project = entity.project,
+	            step = step)
 	update(task, artist=artist, status=status, commit=commit, **kwargs)
 
 	#setattr(task, entity.entity_type.lower(), )
@@ -63,7 +63,7 @@ def create(entity, step,
 
 	task.add_to_session()
 	update(task, status, artist, code, bid_days, duration, progress,
-           worked, start_date, due_date, commit=False)
+	       worked, start_date, due_date, commit=False)
 	if commit:
 		task.commit()
 	return task
@@ -97,7 +97,7 @@ def update(tasks,
 		columns = m.Task.columns()
 		if any([x for x in values if x not in columns]):
 			message = ('Unknown column(s): '+\
-			         ', '.join([x for x in values if x not in columns]))
+			           ', '.join([x for x in values if x not in columns]))
 			raise KeyError(message)
 
 	updated = []
@@ -164,7 +164,7 @@ def update(tasks,
 		Task.session.commit() # RAISE DATABASE HERE
 
 		message = 'Saved %i task%s in %s seconds\n' \
-			% (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
+		    % (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
 		__critical(message)
 		print message
 
@@ -188,7 +188,7 @@ if SET_TASK_DURATION:
 			duration = '1d'
 		else:
 			duration = h.time_pretty(task.due_date-task.start_date,
-				                     shortnames=True, h=False, m=False, s=False)
+			                         shortnames=True, h=False, m=False, s=False)
 		task.duration_str = duration
 
 		if commit:
@@ -283,12 +283,12 @@ def create_if(entity, step, **kwargs):
 ##		raise ArithmeticError('More than one entity type')
 
 def __get_tasks_by_status(project,
-                       link_type = '',
-                       statuses = None,
-                       not_started = False,
-                       in_progress = False,
-                       playable = False,
-                       final = False):
+                          link_type = '',
+                          statuses = None,
+                          not_started = False,
+                          in_progress = False,
+                          playable = False,
+                          final = False):
 	if statuses and any([not_started, in_progress, final]):
 		raise qshot.ArgumentError('dhasdcjhadchad')
 	if not statuses and not any([not_started, in_progress, final]):
@@ -590,12 +590,12 @@ if __name__=='__main__':
 	           'operator': 'and'})
 
 	t2 = {'conditions': [['projectname', 'is', [u'knutsen']],
-                ['status', 'is', ['ip']],
-                {'conditions': [['step', 'is', ['shading']],
-                                ['link_type', 'is', 'Asset']],
-                 'operator': 'and'},
-                ['link_type', 'is', 'Asset'],
-                ['usernames', 'is', [u'Heidi']]],
+	                     ['status', 'is', ['ip']],
+	                     {'conditions': [['step', 'is', ['shading']],
+	                                     ['link_type', 'is', 'Asset']],
+	                      'operator': 'and'},
+	                     ['link_type', 'is', 'Asset'],
+	                     ['usernames', 'is', [u'Heidi']]],
 	      'operator': 'and'}
 	print 'SHOW PROCESSLIST:',
 	db.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)

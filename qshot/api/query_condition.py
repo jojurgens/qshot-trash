@@ -54,7 +54,7 @@ def do_condition(E, condition):
 			# recurse each entry
 			# What a magnificent collection of cheap hacks:
 			if (isinstance(cond, dict)\
-			   and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
+			    and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
 			   or (isinstance(cond, list)\
 			       and (cond[0] == 'SOLAN_QUCKLINK_HACK'\
 			            or '>#>' in cond[0])):
@@ -330,16 +330,16 @@ def tag_hack(field, comparison, value):
 	if len(value)==1:
 		v = value[0]
 		return m.OR(field==v,
-		             field.like('%#{0}#%'.format(v)),
-		             field.like('%#{0}'.format(v)),
-		             field.like('{0}#%'.format(v)))
+		            field.like('%#{0}#%'.format(v)),
+		            field.like('%#{0}'.format(v)),
+		            field.like('{0}#%'.format(v)))
 	else:
 		clauses = []
 		for v in value:
 			clauses.extend([field==v,
-			               field.like('%#{0}#%'.format(v)),
-			               field.like('%#{0}'.format(v)),
-			               field.like('{0}#%'.format(v))])
+			                field.like('%#{0}#%'.format(v)),
+			                field.like('%#{0}'.format(v)),
+			                field.like('{0}#%'.format(v))])
 	return m.OR(*clauses)
 
 ##def clean_condition(conditions):
@@ -413,7 +413,7 @@ def one_to_many(table, colname, operator, value):
 												 ['Sequence', 'id']],
 								 'secondary': None},
 				'type': 'RelationshipProperty'},
-          'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
+				'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
 
 		  Sequence.'shots': {
 				'collection': 'list',
@@ -449,47 +449,46 @@ def one_to_many(table, colname, operator, value):
 	return OR(*[column==id for id in ids])
 
 
-
 """
-		if isinstance(value, (list,tuple)):
-			if any([isinstance(v, (list, tuple)) for v in value]):
-				raise FilterError('filters contain list inside a list')
-			values = []
-			for v in value:
-				try:
-					# sooooo hacky
-					if v.code:
-						v = v.code
-				except:
-					pass
-				if isinstance(v, dict):
-					values = v['code'] # haha
-				else:
-					for v in values:
-						if v == 'none':
-							if comparison == 'is':
-								value.append(AND(field == '', field == None))
-							else:
-								value.append(AND(field != '', field != None))
-						else:
-							values.append(v)
-
-			if len(values)==1:
-				if comparison =='is':
-					clause = field==values[0]
-				elif comparison =='is_not':
-					clause = NOT(field==values[0])
-				else:
-					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
-
+	if isinstance(value, (list,tuple)):
+		if any([isinstance(v, (list, tuple)) for v in value]):
+			raise FilterError('filters contain list inside a list')
+		values = []
+		for v in value:
+			try:
+				# sooooo hacky
+				if v.code:
+					v = v.code
+			except:
+				pass
+			if isinstance(v, dict):
+				values = v['code'] # haha
 			else:
-				if comparison == 'is':
-					clause = field.in_(values)
-				elif comparison == 'is_not':
-					clause = NOT(field.in_(values))
-"""
-	#sqh.print_query(shot_query)
+				for v in values:
+					if v == 'none':
+						if comparison == 'is':
+							value.append(AND(field == '', field == None))
+						else:
+							value.append(AND(field != '', field != None))
+					else:
+						values.append(v)
 
+		if len(values)==1:
+			if comparison =='is':
+				clause = field==values[0]
+			elif comparison =='is_not':
+				clause = NOT(field==values[0])
+			else:
+				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
+
+		else:
+			if comparison == 'is':
+				clause = field.in_(values)
+			elif comparison == 'is_not':
+				clause = NOT(field.in_(values))
+
+	#sqh.print_query(shot_query)
+"""
 
 class DateQuery(api_query.QuerySet):
 	"""Used for Task date queries -  change this to work with all tables"""

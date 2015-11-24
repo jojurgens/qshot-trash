@@ -1,13 +1,12 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import os,sys
 # ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-del(imp, startup)
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 """
 UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';

@@ -37,9 +37,6 @@ if __name__=='__main__':
 		    #'movie_age': shot.movie.modified_age
 		}
 		cutlist.append(cut)
-	#cache = Path('N:/rulletrappen/footage/.config/cutlist_test.pcw')
-	#cache.write(cutlist, pickle=True)
-	#cutlist = cache.read(pickle=True)
 
 	ARGS = dict(projectname='solan2',
 	            #seqname='q019.0',

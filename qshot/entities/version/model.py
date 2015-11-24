@@ -39,10 +39,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
-	#thm        = sq.Column(sq.Integer, default=0)
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
-	#path_thumbnail = sq.Column(sq.VARCHAR(256))
-	#path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
@@ -56,12 +53,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	equal_length = sq.deferred(sq.Column(sq.Boolean))
 	overshoot    = sq.deferred(sq.Column(sq.Boolean))
 
-##	movie        = sq.Column(sq.VARCHAR(256))
-##	movie_date   = sq.Column(sq.DateTime)
-
 	comment    = sq.Column(sq.VARCHAR(2048))
-
-	#_path           = sq.Column(sq.VARCHAR(256))
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
 	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
@@ -69,8 +61,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	                                                    'no_events': True})
 	_metadata = sq.deferred(sq.Column(sq.VARCHAR(1000),
 	                                  info={'no_events': True, 'eval': 'dict'}))
-
-	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
 	missing_frameranges = sq.Column(sq.String(1000))
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
@@ -127,22 +117,14 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		import qconfig.naming
 		return qconfig.naming.get_versionname_from_path(path)
 
-	@classmethod
-	def get_main_path(cls, path=None):
-		'''Default when setting name is to use the main path of the filename,
-		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
-		becomes ``shot1-v001``.
-		''' # todo: is this used?
-		#return qconfig.naming.get_version code_from_path(path)
-		_qpath.Path(path).parent.str.split(':/')[-1]
-
-
-##	@sq.orm.validates('_path')
-##	def _validate_path(self, key, value):
-##		self.main_path = self.get_main_path(value)
-##		if not self.code:
-##			self.code = self.get_name_from_path(value)
-##		return value
+##	@classmethod
+##	def get_main_path(cls, path=None):
+##		'''Default when setting name is to use the main path of the filename,
+##		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
+##		becomes ``shot1-v001``.
+##		''' # todo: is this used?
+##		#return qconfig.naming.get_version code_from_path(path)
+##		_qpath.Path(path).parent.str.split(':/')[-1]
 
 
 	@sq.orm.validates('shots')
@@ -179,9 +161,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 				                       or self.path_base.startswith('\\\\')):
 				# local_shooting HACK - oh man, how ugly
 				project_root = ''
-			#from qshot.sql.model import _local_paths_hack
-			#project_root = _local_paths_hack('x', {'x': project_root})['x']
-			#project_root = ''
 
 			if not self.path_base:
 				return ''
@@ -236,9 +215,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 				                       or self.path_base.startswith('\\\\')):
 				# local_shooting HACK - oh man, how ugly
 				project_root = ''
-			#from qshot.sql.model import _local_paths_hack
-			#project_root = _local_paths_hack('x', {'x': project_root})['x']
-			#project_root = ''
 
 			if not self.path_base:
 				return ''
@@ -267,21 +243,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 			return ''
 
-
-##	@classmethod
-##	def fancy_find(cls, shots=None, step='', status='', return_query=False, key=''):
-##		import qshot.sql.find as find
-##		return find.find_versions(shots=shots, step=step, status=status,
-##		                          return_query=return_query, key=key)
-
-
-	#@property
-
-	# NEED SETTERS!
-##	@property
-##	def missing_frames(self):
-##		return self._missing_frames and map(int, self._mi.split(',')) or []
-
 	@property
 	def errors(self):
 		if not self._errors:
@@ -301,9 +262,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses
 		return self._render_passes and self._render_passes.split(',') or []
-##	@property
-##	def versions(self):
-##		return self._versions and self._versions.split(',') or []
 
 	@property
 	def parent(self):
@@ -340,9 +298,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		                           or self.path_base.startswith('\\\\')):
 			# local_shooting HACK - oh man, how ugly
 			project_root = ''
-		#from qshot.sql.model import _local_paths_hack
-		#project_root = _local_paths_hack('x', {'x': project_root})['x']
-		#project_root = ''
 
 		if not self.path_base:
 			return ''
@@ -373,31 +328,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 
 def pathXX(version, fullres=False):
-	# todo: misc overriding project root location though env vars
-##	if 'project' not in version:
-##		if version['projectname'] == 'knutsen':
-##			project_root = 'N:/knutsen'
-##	else:
 	if not version['project']:
 		raise KeyError('Version.project')
 	project_root = version['project']['path_root']
-
-##	project_root = version['project']['path_root']
-##	if 'path_root' in version\
-##	and version['path_root']\
-##	and version['project']['code']=='solan2' \
-##       and 'animatic' in version['path_root']:
-##		#2014-08-20 solan hack
-##		project_root = version['path_root']
-##
-##	if version['path_root'] and version['project']['code']=='solan2' \
-##       and version['path_base'].startswith('//') or version['path_base'].startswith('\\\\'):
-##		# local_shooting HACK - oh man, how ugly
-##		project_root = ''
-##	#from qshot.sql.model import _local_paths_hack
-##	#project_root = _local_paths_hack('x', {'x': project_root})['x']
-##	#project_root = ''
-
 	if not version['path_base']:
 		return ''
 
@@ -424,18 +357,3 @@ def pathXX(version, fullres=False):
 		return path[:-2]+version['_filetypes'].split(',')[0]
 
 	return ''
-##		data['filetypes'] = data.pop('filetypes')
-##		data['errors'] = data.pop('_errors')
-##		data['id_passes'] = data.pop('_id_passes')
-##		data['render_passes'] = data.pop('_id_passes')
-##import time
-##from qshot import Path
-##def a(x):
-##	p = Path('x')
-##	return x + 1
-##tm = time.time()
-##x = 0
-##for i in range(1000):
-##	for y in range(6):
-##		x = a(x)
-##print time.time()-tm

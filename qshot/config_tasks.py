@@ -179,35 +179,48 @@ class Statuses(sdict):
 
 	def get_statuses(self, statuses):
 		if not self._inited:
-			self.init()
+			self._init()
 		return [getattr(self, st) for st in statuses]
 
 	def get_icons(self, statuses):
 		if not self._inited:
-			self.init()
+			self._init()
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
 		if not self._inited:
-			self.init()
+			self._init()
 		if default is None:
 			default = self._none
 		return self.__dict__.get(key, default)
 
 
+##class GalleryStatuses(Statuses):
+##	_statuses = [
+##		('rev',  'To Approval'),
+##	    ('view', 'View'),
+##	    ('vwd',  'Viewed'),
+##		('apr',  'Approved'),
+##		('rej',  'Rejected'),
+##		('ign',  'Ignore'),
+##	]
+##	def statuses(self):
+##		statuses = []
+##		for k in self._statuses:
+##			statuses.append(self[k[0]])
+##		return statuses
+
 class GalleryStatuses(Statuses):
-	_statuses = [
-		('rev',  'To Approval'),
-	    ('view', 'View'),
-	    ('vwd',  'Viewed'),
-		('apr',  'Approved'),
-		('rej',  'Rejected'),
-		('ign',  'Ignore'),
-	]
+	_gallery_statuses = ['rev',
+	                     'view',
+	                     'vwd',
+	                     'apr',
+	                     'rej',
+	                     'ign']
 	def statuses(self):
 		statuses = []
-		for k in self._statuses:
-			statuses.append(self[k[0]])
+		for k in self._gallery_statuses:
+			statuses.append(STATUSES.get(k))
 		return statuses
 
 # ------------------------------------------------------------------------------
@@ -267,6 +280,14 @@ class Step(str):
 
 	def __radd__(self, other):
 		return str.__add__(other, self.code)
+
+	def __lt__(self, other):
+		"""Steps are weighted from first to last in pipeline. The first step has the lowest weight"""
+		return self.weight < other.weight
+
+
+
+
 
 
 class _Steps(sdict):
@@ -341,7 +362,7 @@ class Steps3(_Steps):
 			return getattr(self, 'Shot')
 		return getattr(self, key)
 
-	def get(self, entity_type, projectcode=-1, playable=False, step=''):
+	def get(self, entity_type, projectcode=None, playable=False, step=''):
 		if projectcode == 'projectcode' and entity_type=='Asset':
 			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
@@ -637,13 +658,20 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 
 if __name__=='__main__':
+
 	sta = get_statuses('Task','odd','projection')
+	steps = get_steps3('Shot', '',  '')
+	layout = [x for x in steps if x=='layout'][0]
+	anim = [x for x in steps if x=='anim'][0]
+	comp = [x for x in steps if x=='comp'][0]
+	assert sorted([anim, comp, layout]) == [layout, anim, comp]
 
 	#all_statuses  = get_statuses('', '',  '')
 	#all_steps  = get_steps('', '',  '')
 	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
+	sortsteps = sorted(steps)
 
-	all_steps_4    = get_steps3('Asset', '',  '')
+	all_steps_4    = get_steps3('S', '',  '')
 	hakke_steps_4  = get_steps3('Asset', 'hakkebakke',  '')
 	print hakke_steps_4
 	print '+'+hakke_steps[0]

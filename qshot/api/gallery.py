@@ -1,17 +1,3 @@
-# fail rb16 rb25
-if __name__=='__main__':
-	import os, sys, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
-
-	print '\n'.join(sys.path)
-	print '-'*80
-# ------------------------------------------------------------------------------
-
 import time
 from _base import resolve
 from qshot.sql.model import Assetfile as AF
@@ -261,7 +247,7 @@ def check_unc(f):
 	if f.startswith('//'):
 		f = f.replace('\\','/')
 	if f.startswith('\\\\')\
-       and '\\qvisten\\' not in f.lower():
+	   and '\\qvisten\\' not in f.lower():
 		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 	return True
 def exclude_existing(entity, files):
@@ -417,7 +403,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# copy file to cache
 		_log(2, '_do_copy_source_image()', verbosity, start_time)
 		source_copy = shame.copy_source_image_th25('Assetfile',
-		                                    record.projectname, record.id, f)
+		                                           record.projectname, record.id, f)
 		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
 		if is_local(f):
 			_log(1, 'Source file is local', verbosity, start_time)

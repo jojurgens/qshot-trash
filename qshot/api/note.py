@@ -12,24 +12,23 @@ DEBUG = _logger.debug
 CRITICAL = _logger.critical
 
 
-def create(
-        subject        = '',
-        content        = '',
-    	author         = '',
-        #written_by     = '',
-        data           = None,
-        status         = '',
-        closed         = False,
-        type           = '',
-        step            = '',
-        project        = None,
-        assets         = None,
-        shots          = None,
-        tasks          = None,
-        ticket         = False,
+def create(subject        = '',
+           content        = '',
+           author         = '',
+           #written_by     = '',
+           data           = None,
+           status         = '',
+           closed         = False,
+           type           = '',
+           step            = '',
+           project        = None,
+           assets         = None,
+           shots          = None,
+           tasks          = None,
+           ticket         = False,
 
-        auto_create_tasks = False, # project, shot, asset, task
-        commit = True):
+           auto_create_tasks = False, # project, shot, asset, task
+           commit = True):
 	'''Creates a Note.
 
 	:param str subject: Required.
@@ -310,33 +309,6 @@ def _save_note_thumbnail(note, path): # bitch2
 		print err
 	return thumb
 
-##def filepath_unicode_check(widget, path):
-##	#LOG('')
-##	try:
-##		str(path)
-##	except:
-##		if any([x in path.lower() for x in (u'æ',u'ø',u'å')]):
-##			message =  u'The imågæ ør følder påth cøntåins illægål chåråctærs'
-##		else:
-##			message =  (u'The image or folder path contains illegal characters.<br>'
-##			            'Only use A to Z, underscore, hyphen and numbers')
-##
-##		try:
-##			chars = []
-##			for x in path:
-##				try:
-##					str(x)
-##					chars.append(x)
-##				except:
-##					chars.append(u'<font color=orange>%s</font>'%x)
-##			message += '<br><br>' + ''.join(chars)
-##		except:
-##			pass
-##
-##		QtGui.QMessageBox.critical(widget, "You KNOW that's not allowed!",
-##		                           message, QtGui.QMessageBox.Ok)
-##		return False
-##	return True
 
 from UserList import UserList
 class NoteList(UserList):
@@ -353,7 +325,7 @@ class NoteList(UserList):
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-			                         % ','.join(map(str,notedict.keys())),
+		                             % ','.join(map(str,notedict.keys())),
 		                             query_name = 'NoteList.fetch_replies')
 		for rep in replies:
 			note = notedict[rep['note_id']]

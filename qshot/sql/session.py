@@ -1,10 +1,7 @@
 # @sx
 import os, sys, time
 import datetime as dt
-import warnings # avoid annoying decrepation warning from MySqlDb in Python 2.6
-warnings.filterwarnings('ignore', '.*the sets module is deprecated.*',
-                        DeprecationWarning, 'MySQLdb')
-
+import warnings
 # ------------------------------------------------------------------------------
 # set sys.path
 import os, imp
@@ -57,35 +54,37 @@ TEST_DB = False
 CHARSET = '?charset=utf8'
 
 USE_DEBUG_SESSION = True
+CONNECTION_POOLING = True
+
+class SessionError(BaseException):
+	pass
 
 
 # ------------------------------------------------------------------------------
-"""
-Hook into SqlAlchemy's standard ``do_execute`` method, in order to add
-optional printing and tracking of all queries.
 
-Note that doing this, instead of passing``echo=True``
-...
-huh, did he die? 2014-07-18
+if 0:# and 'qshot-dev' in __file__:
+	"""
+	Hook into SqlAlchemy's standard ``do_execute`` method, in order to add
+	optional printing and tracking of all queries.
 
-To enable printing: ::
+	Note that doing this, instead of passing``echo=True``
+	...
+	huh, did he die? 2014-07-18
 
-  import qshot.sql.session
-  qshot.sql.session.ECHO = True
+	To enable printing: ::
 
-To install a custom callback: ::
+	  import qshot.sql.session
+	  qshot.sql.session.ECHO = True
 
-    import qshot.sql.session
-	def on_execute(statement_str, statement, parameters, result):
-        # do something
-  qshot.sql.session.CALLBACK = on_execute
+	To install a custom callback: ::
 
-Yes, yes, I'm sure there's a better way
+		import qshot.sql.session
+		def on_execute(statement_str, statement, parameters, result):
+			# do something
+	  qshot.sql.session.CALLBACK = on_execute
 
-
-"""
-
-if 1:# and 'qshot-dev' in __file__:
+	Yes, yes, I'm sure there's a better way
+	"""
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
@@ -147,12 +146,12 @@ if 1:# and 'qshot-dev' in __file__:
 # ------------------------------------------------------------------------------
 
 
-def setup_database(database = config.DATABASE,
-                   in_memory = config.IN_MEMORY,
-                   dbpath = config.SQLITE_PATH,
-                   echo = True,
-                   create = True,
-                   test_db = False):
+def setup_database(database  = database_config.DATABASE,
+                   in_memory = database_config.IN_MEMORY,
+                   dbpath    = database_config.SQLITE_PATH,
+                   echo      = False,
+                   create    = False,
+                   test_db   = False,):
 
 	import qshot.sql.model
 	session = init(database, in_memory, dbpath, echo,
@@ -160,24 +159,22 @@ def setup_database(database = config.DATABASE,
 	return session
 
 
-CONNECTION = {}
-
-def init(database = config.DATABASE,
-         in_memory = config.IN_MEMORY,
-         dbpath = config.SQLITE_PATH,
-         echo = False,
-         create = False,
-         test_db = False,
+def init(database  = database_config.DATABASE,
+         in_memory = database_config.IN_MEMORY,
+         dbpath    = database_config.SQLITE_PATH,
+         echo      = False,
+         create    = False,
+         test_db   = False,
          event_logging = True):
 
 	engine = None
 	if database == 'sqlite':
-		url_sqlite = 'sqlite:///'+dbpath
 		if in_memory:
 			# broken
 			engine = sqlalchemy.create_engine('sqlite:///:memory:')
 			create = True
 		else:
+			url_sqlite = 'sqlite:///' + dbpath
 			create = True#not os.path.exists(dbpath)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 			#if not os.path.exists(dbpath):
@@ -193,7 +190,7 @@ def init(database = config.DATABASE,
 		# +'?charset=utf8'
 
 		import qshot.config
-		if qshot.config.CONNECTION_POOLING:
+		if CONNECTION_POOLING:
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
 		else:
@@ -229,16 +226,7 @@ def init(database = config.DATABASE,
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 
-	if database == 'sqlite' and event_logging:
-		# store the main session (not the EventLog session),
-		# so that all queries go to the same session
-		import qshot.api.db
-		qshot.api.db._UNITTEST_SQLITE_SESSION = session
-
 	return session
-
-class SessionError(BaseException):
-	pass
 
 def fetch_all(query): # NOT IN USE
 	try:
@@ -255,13 +243,8 @@ def fetch_all(query): # NOT IN USE
 			raise DatabaseError(err)
 	return result
 
-"""
-The main session
-"""
-SESSION = init()
 
-
-def _init_events():
+def _init_events(): # huh?
 	import qshot.config
 	if qshot.config.SESSION_EVENTS:
 		from distutils.version import LooseVersion
@@ -282,18 +265,8 @@ def _init_events():
 				"OperationalError(1241, 'Operand should contain 1 column(s)')"
 				if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 					print 'CONNECTION ERROR'
-try:
-	_init_events()
-except:
-	print 'SQL SESSION INIT EVENTS FAILED'
 
 
-
-"""
-The eventlog session. This is in a separate session so that main session commits
-are faster.
-"""
-EVENTLOG_SESSION = init(event_logging=False)
 
 def _save_session_info():
 	"""Saves connection_id, time connection was established, etc.
@@ -347,6 +320,22 @@ def _update_session_info(column, value):
 		db.execute(statement)
 	except:
 		pass
+
+
+
+# The main session
+SESSION = init()
+
+try:
+	_init_events()
+except:
+	print 'SQL SESSION INIT EVENTS FAILED'
+
+# The eventlog session. This is in a separate session so that main session
+# commits are faster. Probably completely pointless.
+EVENTLOG_SESSION = init(event_logging=False)
+
+
 
 if __name__=='__main__':
 	setup_database()

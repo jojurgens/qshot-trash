@@ -22,27 +22,27 @@ ACTIONS = {
 ##    'shot-change_length': {
 ##        'name': 'Changed Length'
 
-    'shot_created': {
-        'name': 'Created Shot',
-        'code': 'created shot {projectname}/{code} ({id})',
-        'text': ('Length: {cut_duration} - '
-                 'Cut: {cut_in}-{cut_out} - '
-                 'Edit: {edit_in}-{edit_out}')
+'shot_created': {
+    'name': 'Created Shot',
+    'code': 'created shot {projectname}/{code} ({id})',
+    'text': ('Length: {cut_duration} - '
+             'Cut: {cut_in}-{cut_out} - '
+             'Edit: {edit_in}-{edit_out}')
     },
-    'shot_renamed': {
-        'name': 'Renamed Shot',
-        'code': 'renamed Shot {projectname}/{code} ({id})',
-        'text': 'From {old_value} to {new_value}'
+'shot_renamed': {
+    'name': 'Renamed Shot',
+    'code': 'renamed Shot {projectname}/{code} ({id})',
+    'text': 'From {old_value} to {new_value}'
     },
-    'shot_length_changed': {
-        'name': 'Changed Length',
-        'code': 'shot changed length {id}',
-        'text': 'From {old_value} to {new_value}',
+'shot_length_changed': {
+    'name': 'Changed Length',
+    'code': 'shot changed length {id}',
+    'text': 'From {old_value} to {new_value}',
     },
-    'version_created': {
-        'name': 'Created Version ({step})',
-        'code': 'created Version {projectname}/{code} ({id})',
-        'text': '{step} - {length} frames, Newest frame: {newest_str}',
+'version_created': {
+    'name': 'Created Version ({step})',
+    'code': 'created Version {projectname}/{code} ({id})',
+    'text': '{step} - {length} frames, Newest frame: {newest_str}',
     },
 
 }
@@ -159,16 +159,16 @@ def shot_created(projectname):
 			# probably retired
 			continue # shot = execute("SELECT * FROM Shot WHERE id=%i" % shot_id)
 
-		activity = 	Activity(action['code'].format(projectname=shot.projectname,
-		                            code=event['entity_name'], id=shot_id),
+		code = action['code'].format(projectname=shot.projectname,
+		                             code=event['entity_name'], id=shot_id),
+		activity = 	Activity(code,
 		                    group = action_name,
-	                         _thumbnail = versions.get(shot.id, ''),
-	                         name = action['name'],
-	                         event_id = event['id'],
-	                         text = ('Length: {cut_duration} - '
-	                                 'Cut: {cut_in}-{cut_out} - '
-	                                 'Edit: {edit_in}-{edit_out}'),
-	                         )
+		                    _thumbnail = versions.get(shot.id, ''),
+		                    name = action['name'],
+		                    event_id = event['id'],
+		                    text = ('Length: {cut_duration} - '
+		                            'Cut: {cut_in}-{cut_out} - '
+		                            'Edit: {edit_in}-{edit_out}'))
 		data = _add_shot_data(activity, shot)
 
 		activity.data = data
@@ -222,10 +222,10 @@ def shot_renamed(projectname, events=False):
 			continue
 
 		activity = 	Activity(code,
-	                         name = action['name'],
-	                         group = action_name,
-	                         event_id = event['id'],
-	                         text = text)
+		                        name = action['name'],
+		                        group = action_name,
+		                        event_id = event['id'],
+		                        text = text)
 		data = _add_shot_data(activity, shot)
 
 		activity.created_by_str = event['user']
@@ -263,19 +263,19 @@ def version_created(projectname):
 
 
 			activity = 	Activity(action['code'].format(**version),
-		                        name = ACTIONS['version_created']['name'].format(**version),
-		                        _thumbnail  = version._thumbnail,
-		                        entity_type = 'Version',
-		                        entity_code = version.code,
-		                        entity_id   = version.id,
-		                        project_id  = version.project_id,
-		                        projectname = version.projectname,
-		                        shotname    = version.shotname,
-		                        shot_id     = version.shot_id,
-		                        version_code= version.code,
-		                        version_id  = version.id,
-		                        text        = ACTIONS['version_created']['text'],
-		                        data        = data)
+			                        name = ACTIONS['version_created']['name'].format(**version),
+			                        _thumbnail  = version._thumbnail,
+			                        entity_type = 'Version',
+			                        entity_code = version.code,
+			                        entity_id   = version.id,
+			                        project_id  = version.project_id,
+			                        projectname = version.projectname,
+			                        shotname    = version.shotname,
+			                        shot_id     = version.shot_id,
+			                        version_code= version.code,
+			                        version_id  = version.id,
+			                        text        = ACTIONS['version_created']['text'],
+			                        data        = data)
 
 			activity.created_by_str = version.created_by_str
 			activity.created_at = version.created_at
@@ -307,16 +307,16 @@ def shot_length_changed(projectname):
 ##		print text.format(**event)+'\n'
 		projectcache = ProjectCache()
 		activity = 	Activity(code,
-	                        name = 'Changed Length',
-	                        entity_type = 'Shot',
-	                        entity_code = event['entity_name'],
-	                        entity_id   = event['entity_id'],
-	                        project_id  = projectcache.get_project(projectname)['id'],
-	                        projectname = projectname,
-	                        shotname    = event['entity_name'],
-	                        shot_id     = event['entity_id'],
-	                        text        = ACTION['text'],
-	                        data        = event)
+		                        name = 'Changed Length',
+		                        entity_type = 'Shot',
+		                        entity_code = event['entity_name'],
+		                        entity_id   = event['entity_id'],
+		                        project_id  = projectcache.get_project(projectname)['id'],
+		                        projectname = projectname,
+		                        shotname    = event['entity_name'],
+		                        shot_id     = event['entity_id'],
+		                        text        = ACTION['text'],
+		                        data        = event)
 		activity.created_by_str = event['user']
 		activity.created_at = event['created_at']
 		activity.add_to_session()
@@ -339,8 +339,8 @@ def _add_shot_data(activity, shot):
 	data = {}
 	for k, v in shot.items():
 		if k in ('_thumbnail audio audio_offset created_at created_by_id'
-                 ' created_by_str cut_duration cut_in cut_order cut_out'
-                 ' edit_in edit_out id projectname seconds seqname').split(' '):
+		         ' created_by_str cut_duration cut_in cut_order cut_out'
+		         ' edit_in edit_out id projectname seconds seqname').split(' '):
 			data[k] = v
 	return data
 

@@ -29,13 +29,12 @@ def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the ti
 	return api.find('Shot', *args, **kwargs)
 
 
-def create(
-       code        = '',
-       project = None,
-       sequence = None,
-       assert_unique = True,
-       commit = True,
-       **kwargs):
+def create(code        = '',
+           project = None,
+           sequence = None,
+           assert_unique = True,
+           commit = True,
+           **kwargs):
 
 	args = kwargs.copy()
 	args['code'] = code
@@ -56,7 +55,7 @@ def create(
 		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise api.UniqueNameError("A Shot named '%s' already exists in project '%s'"
-			                           % (code, project.code))
+			                          % (code, project.code))
 
 	ARGS = {}
 	columns = m.Shot.columns()
@@ -91,7 +90,7 @@ def linked_tasks(shots): # not in use yet
 	tm = time.time()
 
 	# merge tasks and shots so that tasks have a shot entry and shots have a task list
-	_base.merge_one_to_many(self, 'tasks',
+	_base.merge_parents_children(self, 'tasks',
                             all_tasks, 'shot', 'shot_id')
 	print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 	tm = time.time()
@@ -110,7 +109,7 @@ def linked_tasks(shots): # not in use yet
 
 def linked_versions(shots): # not in use yet
 	versions = api.find('Version',
-	                         ['shot_id', 'is', [s['id'] for s in self.shit]])
+	                    ['shot_id', 'is', [s['id'] for s in self.shit]])
 	versions_by_shot = {}
 	for v in versions.shit:
 		versions_by_shot.setdefault(v['shot_id'], [])
@@ -129,35 +128,7 @@ def linked_master_versions(shots, step='date',
 	caller += 'ShotQueryResult.fetch_master_versions > '
 	import qshot.reader_new as read
 	return read.add_master_version_to_shot(self.raw, step, inject,
-                                           inject_thumbnail, columns, caller)
-
-
-##class ShotQueryResult(api_find.QueryResult2):
-##	def __init__(self, *args, **kwargs):
-##		super(ShotQueryResult, self).__init__(*args, **kwargs)
-##
-##	def fetch_versions(self):
-##		versions = api.find('Version',
-##		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
-##		versions_by_shot = {}
-##		for v in versions.shit:
-##			versions_by_shot.setdefault(v['shot_id'], [])
-##			versions_by_shot[v['shot_id']].append(v)
-##		for s in self.shit:
-##			s['versions'] = versions_by_shot.get(s['id'], [])
-##
-##	def fetch_master_versions(self, step='date',
-##	                          columns = None,
-##	                          inject = True,
-##	                          inject_thumbnail = None,
-##	                          caller = ''):
-##		caller += 'ShotQueryResult.fetch_master_versions > '
-##		import qshot.reader_new as read
-##		return read.add_master_version_to_shot(self.raw, step, inject,
-##		                                       inject_thumbnail, columns, caller)
-
-
-
+	                                       inject_thumbnail, columns, caller)
 
 
 def apply_audio(shots, audiopath):
@@ -166,9 +137,6 @@ def apply_audio(shots, audiopath):
 	for s in shots:
 		s.audio = audiopath
 		s.audio_offset = s.edit_in
-
-
-
 
 def _merge_shots(shots, code, version):
 	from qshot.sql.schema import SCHEMA
@@ -220,23 +188,6 @@ def _merge_shots(shots, code, version):
 
 if __name__=='__main__':
 	merge_shots([25036, 25037, 25038], 'q009.7_s074.5', 39210)
-
-
-
-##if __name__=='__main__':
-##	from qshot.sql.model import Sequence, sqh
-##	seqs = Sequence.query(joinedload=['shots'], order_by=[Sequence.code])\
-##	                .filter(Sequence.projectname=='odd')
-##	sqh.print_query(seqs)
-##	for seq in seqs:
-##		audio_offset = 0
-##		shots = sorted(seq.shots, key=lambda s: s.code)
-##		for shot in shots:
-##			shot.audio = r'N:\Odd\editorial\sequences\{seq.code}\audio\{seq.code}_v001.wav'.format(seq=seq)
-##			print shot, audio_offset
-##			shot.audio_offset = audio_offset
-##			audio_offset += shot.cut_duration
-##	Sequence.commit()
 
 
 if __name__=='__main__':

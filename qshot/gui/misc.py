@@ -783,6 +783,9 @@ def setup_fullscreen_button(self):
 
 
 def show_database_connections(parent):
+	import database_config
+	if database_config.DATABASE=='sqlite':
+		return
 	_LOG('show_database_connections')
 	from qshot.sql.helpers import execute
 	processlist = execute('SHOW PROCESSLIST')
@@ -834,6 +837,9 @@ def show_database_queries(parent):
 	return db_widget
 
 def test_database_connection(parent):
+	import database_config
+	if database_config.DATABASE=='sqlite':
+		return True
 	from qshot.api.db import execute
 	try:
 		execute('SHOW PROCESSLIST', scoped_session=True)

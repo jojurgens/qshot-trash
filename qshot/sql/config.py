@@ -1,12 +1,6 @@
 import os
 AUTO_ADD = True
 AUTO_COMMIT = True
-DATABASE = 'mysql'
-IN_MEMORY = True # sqlite only
-SQLITE_PATH = os.path.dirname(__file__).replace('\\','/')+'/test.sqlite'
-
-UNITTEST_SQLITE = True
-UNITTEST_IN_MEMORY = True
 
 PRINT_SESSION_ID = False
 

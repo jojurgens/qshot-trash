@@ -20,87 +20,95 @@ class _TaskMixin(object):
 	"""Inherited by Entity and EntityList classes that need tasks - such as
 	ShotList/ShotEntity, AssetList/AssetEntity, etc"""
 
+	_debug_task_property = True
+	@property
+	def tasks(self): # unittest @iwueiwu
+		if self._debug_task_property:
+			raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
+		if not hasattr(self, '_tasks'):
+			self._tasks = self.fetch_tasks()
+		self._debug_task_property = True
+		return self._tasks
+
 	# todo: handle when empty shotlist, no tasks, etc
-	def fetch_tasks(self, columns='all', print_=False):
-		if print_:
-			print 'FETCH TASKS: '
+	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
+		TM = tm = time.time()
 
 		taskresult = read._fetch_linked_tasks(self.entity_type, entities,
-		                                        caller = '_TaskMixin.fetch_tasks',
-		                                         columns = columns,
-		                                         _return_locals = True)
-		TM = time.time()
-##		tasks = []
-##		for fiskefett in tasks_by_shot['data'].values():
-##			tasks.extend(fiskefett)
+		                                      caller = '_TaskMixin.fetch_tasks',
+		                                      columns = columns,
+		                                      _return_locals = True)
 
-		tm = time.time()
 		all_tasks = TaskList()._inject_data(taskresult['data'])
+
+		if _inject_debug_data:
+			all_tasks._inject_debug_data = _inject_debug_data
+			for t in all_tasks:
+				t._inject_debug_data = _inject_debug_data
 		if print_:
 			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		enttype = self.entity_type.lower()
-		_base.merge_one_to_many(one_list = entities,
-		                        one_key = 'tasks',
-		                        many_list = all_tasks,
-		                        many_key = enttype,
-		                        match_on = enttype+'_id')
+		_base.merge_parents_children(parents        = entities,
+		                             attr_on_parent = 'tasks',
+		                             children       = all_tasks,#taskresult['data'],
+		                             attr_on_child  = enttype,
+		                             match_on       = enttype+'_id')
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
-		tm = time.time()
-
-		# map the 'tasks' entries on each shot to TaskList
-		for x in entities:
-			tasks = x.tasks
-			x.tasks = TaskList()
-			x.tasks._inject_data(tasks, make_nice=True)
-
-			if 'qshot-dev' in tasks:
-				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
-				x.RESULT_fetch_linked_tasks  = taskresult
 
 		if print_:
 			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
 			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 		return all_tasks
 
+
 	def get_tasks_by_step(self, step):
 		"""Get list of tasks with given step."""
-		if 'tasks' not in self:
-			self.fetch_tasks()
+		self._debug_task_property = False
 		return [t for t in self.tasks if t.step==step]
+
 
 	def get_tasks_by_status(self, status):
 		"""Get list of tasks with given status."""
-		if 'tasks' not in self:
-			self.fetch_tasks()
+		self._debug_task_property = False
 		return [t for t in self.tasks if t.status==status]
 
 
 
 
 
-class _ShotMixin(object):
+class _ShotParentMixin(object):
+	"""Mixin for classes that can be parents of shots"""
 	# Project.fetch_shots()
 	# Sequence.fetch_shots()
 	# Scene.fetch_shots()
 
+	@property
+	def shots(self):
+		if not hasattr(self, '_shots'):
+			self._shots = self.fetch_shots()
+		return self._shots
+
 	def fetch_shots(self, connection=None):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
-			other_side = self._fetch_other_side('Shot', ShotList)
-			# Merge sequence and shots, so that each shot has a sequence entry,
-			# and each sequence has shots entry
-			# >>> merge_one_to_many(one_list, one_key, many_list, many_key, match_on)
-			_base.merge_one_to_many(self, 'shots',
-				                    other_side, 'sequence', 'sequence_id')
-			return other_side
+			if isinstance(self, EntityList):
+				other_side = self._fetch_other_side('Shot', ShotList)
+				# Merge sequence and shots, so that each shot has a sequence entry,
+				# and each sequence has shots entry
+				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
+				_base.merge_parents_children(self, '_shots',
+				                             other_side, '_sequence', 'sequence_id')
+				return other_side
+			else:
+				return self._fetch_children('Shot')
 		else:
 			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'entitylist.ShotList'>s
 			return self._fetch_many_to_many('Shot', ShotList, back_merge=False)
@@ -133,17 +141,18 @@ class ProjectEntity(Entity):
 
 class ProjectList(EntityList):
 	entity_type = 'Project'
-	__entity_class__ = ProjectEntity
+	# __entity_class__ = ProjectEntity
 
 
 class UserEntity(Entity):
 	entity_type = 'User'
+
 class UserList(EntityList):
 	entity_type = 'User'
-	__entity_class__ = UserEntity
+	# __entity_class__ = UserEntity
 
 
-class AssetEntity(Entity, _TaskMixin, _ShotMixin):
+class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
 
 	@property
@@ -164,9 +173,9 @@ class AssetEntity(Entity, _TaskMixin, _ShotMixin):
 		return self._path
 
 
-class AssetList(EntityList, _TaskMixin, _ShotMixin):
+class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
-	__entity_class__ = AssetEntity
+	# __entity_class__ = AssetEntity
 
 ##	def fetch_shots(self):
 ##		import entitylist_scratch
@@ -174,7 +183,7 @@ class AssetList(EntityList, _TaskMixin, _ShotMixin):
 
 def __seq_shot_take_version(): pass
 
-class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
+class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
 
 	@property
@@ -185,9 +194,11 @@ class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
 			self._path = seqp.SeqPath(projectname = project['code'],
 			                          code = self['code'])
 		return self._path
-class SequenceList(EntityList, _TaskMixin, _ShotMixin):
+
+class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
-	__entity_class__ = SequenceEntity
+	# __entity_class__ = SequenceEntity
+
 
 
 
@@ -226,12 +237,15 @@ class ShotEntity(Entity, _TaskMixin):
 	def get_task_by_status(self, status):
 		return self._get_task(None, status)
 
+	def takes(self):
+		return self._fetch_children('Take')
+
 
 
 
 class ShotList(EntityList, _TaskMixin):
 	entity_type = 'Shot'
-	__entity_class__ = ShotEntity
+	# __entity_class__ = ShotEntity
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
@@ -245,7 +259,7 @@ class ShotList(EntityList, _TaskMixin):
 		for x in entities:
 			entities_by_shot.setdefault(x.shot_id, [])
 			entities_by_shot[x['shot_id']].append(x)
-			x['shot'] = self.by_id[x.shot_id]
+			x['shot'] = self._by_id[x.shot_id]
 		for s in self:
 			# only do this if no filters
 			s[entity_type.lower()+'s'] = entities_by_shot.get(s['id'], [])
@@ -253,18 +267,6 @@ class ShotList(EntityList, _TaskMixin):
 
 	def fetch_versions(self):
 		return self._fetcjh_o2m('Version')
-		ids = [s['id'] for s in self]
-##		entities = _api.find('Version', ['shot_id', 'is', ids],
-##		                     order_by=['newest'])
-##		entities_by_shot = {}
-##		for x in entities:
-##			entities_by_shot.setdefault(x.shot_id, [])
-##			entities_by_shot[x['shot_id']].append(x)
-##			x['shot'] = self.by_id[x.shot_id]
-##		for s in self:
-##			# only do this if no filters
-##			s['versions'] = entities_by_shot.get(s['id'], [])
-##		return entities
 
 	def fetch_movies(self):
 		return self._fetcjh_o2m('Movie')
@@ -272,7 +274,7 @@ class ShotList(EntityList, _TaskMixin):
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
 		    'Sequence', SequenceList, 'sequence_id')
-		_base.merge_one_to_many(other_side, None, self, 'sequence', 'sequence_id')
+		_base.merge_parents_children(other_side, None, self, 'sequence', 'sequence_id')
 		return other_side
 
 
@@ -335,7 +337,7 @@ class MovieEntity(Entity):
 
 class MovieList(EntityList):
 	entity_type = 'Movie'
-	__entity_class__ = MovieEntity
+	# __entity_class__ = MovieEntity
 
 	def __init__(self, *args, **kwargs):
 		super(MovieList, self).__init__(*args, **kwargs)
@@ -348,11 +350,25 @@ class MovieList(EntityList):
 
 class VersionEntity(Entity):
 	entity_type = 'Version'
+	_meta = {'custom_columns': ['thumbnail', 'age', 'path_proxy', 'path_fullres', ]}
+	#             'virtual_columns': ['shot','take','sequence']}
 
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
 		self.path_proxy = self.path() # backw compatibility
 		self.path_fullres = self.path(True) # backw compatibility
+
+	@property
+	def sequence(self):
+		return self._get_parent('Sequence')
+
+	@property
+	def shot(self):
+		return self._get_parent('Shot')
+
+	@property
+	def take(self):
+		return self._get_parent('Take')
 
 
 	#@qshot.catch_errors
@@ -362,57 +378,8 @@ class VersionEntity(Entity):
 		#self.PATH = vmodel.pathXX(self.__dict__)
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 
-##	@property
-##	def path_proxy(self):
-##		return self.path()
-##
-##	@property
-##	def path_fullres(self):
-##		return self.path(fullres=True)
-
 	def edit_info(self, separator=''):
-		from qshot.lib.edl import f2t
-		data = dict(
-		    code     = self.code,
-		    v_in     = self.source_in,
-		    v_out    = self.source_out,
-		    tc_v_in  = f2t(self.source_in),
-		    tc_v_out = f2t(self.source_out),
-		    v_length = self.length
-		)
-		if 'shot' in self:
-			v,s = self, self.shot
-			data.update(dict(s_in        = s.cut_in,
-			                 s_out       = s.cut_out,
-			                 edit_in     = s.edit_in,
-			                 edit_out    = s.edit_out,
-			                 tc_edit_in  = f2t(s.edit_in or 0),
-			                 tc_edit_out = f2t(s.edit_out or 0),
-			                 tc_s_in     = f2t(s.cut_in or 0),
-			                 tc_s_out    = f2t(s.cut_out or 0)))
-			text = \
-			"""{code}
-    Shot/Version Start: {s_in}/{v_in} - {tc_s_in} / {tc_v_in}
-    Shot/Version End:   {s_out}/{v_out} - {tc_s_out} / {tc_v_out}
-    Shot Edit In:       {edit_in} - {tc_edit_in}
-    Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(**data)
-			if v.length is not None \
-			   and s.cut_duration is not None \
-			   and v.length != s.cut_duration:
-				text += '\n\tShot/Version Length: {0}/{1} - DIFFERENCE: {2}'.format(s.cut_duration, v.length,
-				                                                                    (v.length-s.cut_duration))
-			else:
-				text += '\n\tLength: %s' % s.cut_duration
-		else:
-			text = \
-			"""{code}
-    Version Start:  {v_in} - {tc_v_in}
-    Version End:    {v_out} - {tc_v_out}
-    Version Length: {v_length}""".format(**data)
-
-		if separator:
-			text += '\n'+separator*50
-		return text
+		return _api.version.extract_edit_info(self)
 
 	@classmethod
 	def find(cls, *args):
@@ -435,7 +402,7 @@ if __name__=='__main__':
 
 class VersionList(EntityList):
 	entity_type = 'Version'
-	__entity_class__ = VersionEntity
+	# __entity_class__ = VersionEntity
 
 	def __init__(self, *args, **kwargs):
 		EntityList.__init__(self, *args, **kwargs)
@@ -459,7 +426,7 @@ class VersionList(EntityList):
 
 		connection = connection or _db.ConnectionWrapper()
 		statement = 'SELECT * FROM %s WHERE id IN (%s)'\
-		              % (link_type, ','.join(map(str,ids)))
+		    % (link_type, ','.join(map(str,ids)))
 
 		other_side = connection.execute(statement, entity_type=link_type)
 		entitylist = return_class()._inject_data(other_side)
@@ -475,8 +442,8 @@ class VersionList(EntityList):
 		# Merge versions and shot, so that each version has a shot entry.
 		# DO NOT do the same on the shot side, since we can't be certain that we
 		# have all versions
-		_base.merge_one_to_many(other_side, None,
-		                        self, 'shot', 'shot_id')
+		_base.merge_parents_children(other_side, None,
+		                                 self, 'shot', 'shot_id')
 		return other_side
 
 	def fetch_movies(self, connection=None):
@@ -484,8 +451,8 @@ class VersionList(EntityList):
 		if not ids: # BUG f387: Match against empty list
 			return MovieList(empty=True)
 		movies = _api.find('Movie', version_id=ids).execute()
-		_base.merge_one_to_many(self._raw, 'movie',
-		                        movies._raw, 'version', 'version_id')
+		_base.merge_parents_children(self._raw, 'movie',
+		                                 movies._raw, 'version', 'version_id')
 		for x in self._raw:
 			if x['movie']:
 				x['movie'] = x['movie'][0]
@@ -510,7 +477,7 @@ class VersionList(EntityList):
 ##		# Merge versions and shot, so that each version has a shot entry.
 ##		# DO NOT do the same on the shot side, since we can't be certain that we
 ##		# have all versions
-##		_base.merge_one_to_many(other_side, None,
+##		_base.merge_parents_children(other_side, None,
 ##		                        self._raw, 'shot', 'shot_id')
 ##		#by_code = dict((v['code'],v) for v in self._raw)
 ##		for v in self._raw:
@@ -522,9 +489,51 @@ class VersionList(EntityList):
 
 class TakeEntity(Entity):
 	entity_type = 'Take'
+
+	@property
+	def versions(self):
+		return self._fetch_children('Version', use_cache=True)
+
+	def master_version(self):
+		return _api.take.get_master_version(self)
+##		master_versions = [x for x in self.versions  if x.master]
+##		return api.version.sort_by_step(master_versions)[-1]
+
 class TakeList(EntityList):
 	entity_type = 'Take'
-	__entity_class__ = TakeEntity
+	# __entity_class__ = TakeEntity
+
+	def _fetcjh_o2m(self, other_type):
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		etyp = self.entity_type.lower()
+		pk = etyp+'_id'
+		entities = _api.find(other_type,
+		                     order_by = order_by[other_type],
+		                     **{pk: [s['id'] for s in self]})
+
+		entities_by_parent_id = {}
+		for x in entities:
+			entities_by_parent_id.setdefault(x[pk], [])
+			entities_by_parent_id[x[pk]].append(x)
+			x.set_relationship_attr(etyp, self._by_id[x[pk]])
+
+		for x in self:
+			# only do this if no filters
+			otherside_entities = entities_by_parent_id.get(x['id'], [])
+			x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
+
+		return entities
+
+	@property
+	def versions(self):
+		if not hasattr(self, '_versions'):
+			self._versions = self.fetch_versions()
+		return self._versions
+
+	def fetch_versions(self):
+		return self._fetcjh_o2m('Version')
+
 
 def __gallery_task_note_tag(): pass
 
@@ -533,15 +542,21 @@ class GalleryEntity(Entity):
 	entity_type = 'Assetfile'
 class GalleryList(EntityList):
 	entity_type = 'Assetfile'
-	__entity_class__ = GalleryEntity
 
 
 class TaskEntity(Entity):
 	entity_type = 'Task'
 
+	@property
+	def asset(self): return self._get_parent('Asset', True, 'Task.asset')
+	@property
+	def sequence(self): return self._get_parent('Sequence', True, 'Task.sequence')
+	@property
+	def shot(self): return self._get_parent('Shot', True, 'Task.shot')
+
 class TaskList(EntityList):
 	entity_type = 'Task'
-	__entity_class__ = TaskEntity
+	# __entity_class__ = TaskEntity
 
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
@@ -551,7 +566,7 @@ class TaskList(EntityList):
 
 	def fetch_assets(self):
 		other_side = self._fetch_many_other_side('Asset', AssetList, 'asset_id')
-		_base.merge_one_to_many(other_side, 'tasks', self, 'asset', 'asset_id')
+		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
 		return other_side
 
 
@@ -560,13 +575,9 @@ class NoteEntity(Entity):
 
 class NoteList(EntityList):
 	entity_type = 'Note'
-	__entity_class__ = NoteEntity
+	# __entity_class__ = NoteEntity
 
 	"""Just trying out"""
-##	def __init__(self, data):
-##		super(NoteList, self).__init__(data)
-##		import datetime as dt
-##		self._object_created = dt.datetime.now()
 
 	def fetch_replies(self, connection=None):
 		if not self._raw:
@@ -574,7 +585,7 @@ class NoteList(EntityList):
 		notedict = dict((x['id'],x) for x in self._raw)
 		connection = connection or _db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-			                         % ','.join(map(str,notedict.keys())))
+		                             % ','.join(map(str,notedict.keys())))
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note
@@ -598,6 +609,10 @@ ENTITY_TYPES = {
     'Take':     [TakeList,     TakeEntity]
 }
 
+for _x, (_elist, _ent) in ENTITY_TYPES.items():
+	_elist.__entity_class__   = _ent
+	_ent.__entitylist_class__ = _elist
+
 def _get_class(entity_type, entitylist=True):
 	if entity_type in ENTITY_TYPES:
 		listclass, entityclass = ENTITY_TYPES[entity_type]
@@ -609,27 +624,44 @@ def _get_class(entity_type, entitylist=True):
 		return entityclass or Entity
 
 if __name__=='__main__':
-	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
-	pth = seq.path
+	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	take = takes[0]
+	versions = take.versions
+	assert versions[0].take is take
+
+	version = _api.find_one('Version', id=versions[0].id)
+	assert version is not versions[0]
+	take2 = version.take
+	assert take.id == take2.id
+	assert take is not take2
+
+	takes = _api.find('Take', projectname='solan2', shotname='q002.0_s006.0')
+	takes.versions
+
+
+	takes
+	# SEQ, Seq>tasks
+##	seq = _api.find_one('Sequence', projectname='knutsen', code='q025.0')
+##	pth = seq.path
+##	tasks =  assets.fetch_tasks()
+##	assets[1]
+##	for s in assets:
+##		print s['code']
+##
+	# ASSET, Asset>shots
+	assets = _api.find('Asset', projectname='knutsen',
+	                   type='char')
 	tasks =  assets.fetch_tasks()
 	assets[1]
 	for s in assets:
 		print s['code']
 	assets
-##if __name__=='__main__':
-##	assets = _api.find('Asset', projectname='knutsen',
-##	                       type='char')
-##	tasks =  assets.fetch_tasks()
-##	assets[1]
-##	for s in assets:
-##		print s['code']
-##	assets
 
-##if __name__=='__main__':
-##	shots = _api.find('Shot', projectname='knutsen',
-##	                       seqname='q002.0')
-##	shot_tasks =  shots.fetch_tasks()
-##	shots[1]
-##	for s in shots:
-##		print s['code']
-##	shots
+	# SHOT>Shot.tasks
+	shots = _api.find('Shot', projectname='knutsen',
+	                  seqname='q002.0')
+	shot_tasks =  shots.fetch_tasks()
+	shots[1]
+	for s in shots:
+		print s['code']
+	shots

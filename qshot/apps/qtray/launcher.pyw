@@ -1,11 +1,10 @@
 import os, sys, time, subprocess, socket
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -45,10 +44,10 @@ except:
 ##		MAYA_VERSIONS[i] = [name, [qicons.logos.maya, path]]
 
 
-if qshot.USERNAME in ('jo','joju', 'alexander'):
-	import qshot.apps.qtray.ui.launcher2_ui as ui
-else:
-	import qshot.apps.qtray.ui.launcher_ui as ui
+##if qshot.USERNAME in ('jo','joju', 'alexander'):
+##	import qshot.apps.qtray.ui.launcher2_ui as ui
+##else:
+import qshot.apps.qtray.ui.launcher_ui as ui
 
 
 PYTHON = 'c:/python26/python.exe'

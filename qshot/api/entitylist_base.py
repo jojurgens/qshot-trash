@@ -3,6 +3,7 @@ from UserList import UserList
 import qshot as _qshot
 import db as _db
 from find import find as _find
+from find import find_one as _find_one
 import cache as api_cache
 from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
@@ -15,6 +16,7 @@ AUTO_EXECUTE = True
 
 
 class _basebase(object):
+	_call_counter = 0
 	@property
 	def _table(self):
 		return m.TABLES[self.entity_type]
@@ -65,7 +67,7 @@ class _basebase(object):
 		return other_side
 
 
-	def _fetch_many_to_many(self, other_type='Shot', return_class=None, back_merge=False):
+	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
 		tm = time.time()
 		if isinstance(self, EntityList):
 			this_by_id = dict((s.id,s) for s in self)
@@ -92,7 +94,7 @@ class _basebase(object):
 		ids_str = ','.join(map(str, this_ids))
 
 		relations = _db.execute('SELECT * FROM %s WHERE %s in (%s)' \
-		                       % (jointable, here_id, ids_str))
+		                        % (jointable, here_id, ids_str))
 		print '    %s RELATIONS: %s sec' % (other_type, round(time.time()-tm, 3))
 
 		tm = time.time()
@@ -118,64 +120,120 @@ class _basebase(object):
 		return TAKES
 
 class Entity(_basebase):
-	# Permitted columns that are not part of the schema
-	# These are included when itering and such
-	_custom_columns = [
-	    'thumbnail',
-	    'versions',
-	    'tasks',
-	    'assets',
-
-	    'audio_offset_frames',
-	    'seconds',
-	    'version_latest',
-
-	    # version
-	    'age',
-	    'path_proxy',
-	    'path_fullres',
-	]
-
-	# Permitted columns that are not returned when itering
-	_extra_shitbang = [
-	    '_schema',
-	    'NAME',
-	    '_KoLuMnS',
-
-	    '  _loadProgressively 1',
-
-	    'oldest_str',
-	    'newest_str',
-	    '_html_summary_dates',
-	    '_html_summary_frames',
-	    '_html_summary_data',
-	    '_html_summary_frames',
-	]
-
 
 	def __init__(self, data):
+		self.__class__._call_counter += 1
+
 		for k, v in data.items():
 			self.__dict__[k] = v
-		self.__dict__['_KoLuMnS'] = data.keys()
+		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
+		schema = SCHEMA[self.entity_type]
+		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
+		                                 for k in data.keys())
+		self.__dict__['_UnKn0Wn_bOogErs'] = []
 		if hasattr(self, 'projectname'):
 			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		else:
 			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
-		self.__dict__['_schema'] = SCHEMA[self.entity_type]
-		#self.entity_type = self.entity_type
+
+		if not hasattr(self, '_meta'):
+			self.__class__._meta = {}
+		self._meta.setdefault('entity_type', self.entity_type)
+		self._meta.setdefault('virtual_columns', [])
+		self._meta.setdefault('custom_columns', [])
+
+		if 'class' not in self._meta:
+			self._meta.update({
+			    'class': self.__class__,
+			    'schema': schema,
+			    'entity_type': self.entity_type,
+			    'extra_shitbang': [
+			        #'_schema',
+			        'NAME',
+			        '_KoLuMnS',
+			        '_tasks',
+			        'entity_type',
+
+			        '  _loadProgressively 1',
+			        '_debug_task_property',
+
+			        'oldest_str',
+			        'newest_str',
+			        '_html_summary_dates',
+			        '_html_summary_frames',
+			        '_html_summary_data',
+			        '_html_summary_frames',
+			    ]})
+##		if self._meta['virtual_columns']:
+##			self.__dict__.update(dict(('_'+x,None) for x in self._meta['virtual_columns']))
+
+##			self.__class__._meta = {
+##			    'class': self.__class__,
+##			    'virtual_columns': getattr(self, '_virtual_columns', []),
+##			    'custom_columns': getattr(self, '_custom_columns', [])}
+
+
 
 	def __setattr__(self, key, value):
+		"""A lot of debug stuff that has no real value. This is just to track
+		which attrs are set when"""
 		if key == '__dict__':
 			self.__dict__ = value
-		if key not in self._schema \
-		   and key not in self._custom_columns \
-		   and key not in self._extra_shitbang:
-			raise KeyError(key)
+		meta = self._meta
+		if key not in meta['schema'] \
+		   and key not in meta['custom_columns'] \
+		   and key not in meta['extra_shitbang'] \
+		   and key not in ('_fuckers','PATH','_inject_debug_data'):
+			print KeyError(key)
 		self.__dict__[key] = value
 
-		if key in self._schema or key in self._custom_columns:
-			self._KoLuMnS.append(key)
+		if key in meta['schema']:
+			if 'relationship' in meta['schema'][key]\
+			   and key!='project':
+				raise Exception('RELATIONSHIP ATTR')
+			else:
+				self._KoLuMnS[key] = meta['schema'][key]
+
+		elif key[1:] in meta['schema'] \
+		    and meta['schema'][key[1:]]['type'] == 'RelationshipProperty':
+			self._KoLuMnS[key] = 'relationship'
+
+		elif key in meta['custom_columns']:
+			self._KoLuMnS[key] = None
+
+		elif key not in meta['extra_shitbang'] and key not in ('_fuckers','PATH','_inject_debug_data'):
+			self._UnKn0Wn_bOogErs.append((key, value))
+
+	def _setattr(self, key, value):
+		self.__dict__[key] = value
+		self._KoLuMnS[key] = 'setattr'
+
+	def set_relationship_attr(self, key, value, use_list=False):
+		if use_list:
+			if not value:
+				elist = []
+			else:
+				import qshot.api as api
+				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
+				if not isinstance(value, entitylist_class):
+					for i, ent in enumerate(value):
+						if not isinstance(ent, entity_class):
+							value[i] = entity_class(ent)
+				elist = value[0].__entitylist_class__()
+				elist._inject_data(value)
+			self.__dict__['_'+key] = elist
+			self._KoLuMnS[key] = 'set_relationship_attr'
+			return elist
+		else:
+			self.__dict__['_'+key] = value
+			self._KoLuMnS[key] = 'set_relationship_attr'
+			return value
+
 	__setitem__ = __setattr__
+
+##	def inject_buggers(self, data):
+##		for k,v in data.items():
+##			self.__setattr__(k, v)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -189,10 +247,10 @@ class Entity(_basebase):
 			classname = 'Entity (%s)' % self.entity_type
 		if hasattr(self, 'projectname'):
 			return '<%s %s (%s/%s)>' \
-				   % (classname, self.code, self.projectname, self.id)
+			       % (classname, self.code, self.projectname, self.id)
 		else:
 			return '<%s %s (%s)>' \
-				   % (classname, self.code, self.id)
+			       % (classname, self.code, self.id)
 
 	def __contains__(self, key):
 		return key in self.__dict__
@@ -203,6 +261,15 @@ class Entity(_basebase):
 		#keys = sorted(self.__dict__.keys())
 		for k in self._KoLuMnS:
 			yield (k, self.__dict__[k])
+
+	def __eq__(self, other):
+		"""Entity instances are considered to be equal if they are of same type and
+		have same id. They don't need to be the *same* instance, and so may hold
+		different data, depending on what has been fetched from database."""
+		if not isinstance(other, self.__class__):
+			return False
+		return self.entity_type == other.entity_type\
+		       and self.id == other.id
 
 	def items(self):
 		"""Dict-like method. Yields key and value"""
@@ -221,6 +288,51 @@ class Entity(_basebase):
 	def get(self, key, default=None):
 		return self.__dict__.get(key, default)
 
+
+	def _get_parent(self, parent_type, use_cache=True, caller=''):
+		"""
+		Task.shot
+		"""
+		link_column = parent_type.lower()
+		schema = self._meta['schema'][link_column]
+		assert schema['type'] == 'RelationshipProperty'
+		assert schema['collection'] == 'list'
+		assert not schema.get('many_to_many') == 'list'
+
+		if not use_cache or not hasattr(self, '_'+link_column):
+			parent_ent = _find_one(parent_type,
+			                       id=self[link_column+'_id'])
+			self.set_relationship_attr(link_column, parent_ent, use_list=False)
+			return parent_ent
+		return self['_'+link_column]
+
+
+	def _fetch_children(self, child_type,
+	                    relation_column='',
+	                    use_cache = False,
+	                    set_attribute = True,
+	                    set_backref  =True,
+	                    backref_attribute=''):
+		link_column = child_type.lower() + 's'                                  # versions
+		relation_column = relation_column or self.entity_type.lower()+'_id'     # take_id
+
+		if use_cache and hasattr(self, '_'+link_column):
+			return self['_'+link_column]
+
+		other_side = _find(child_type,
+		                   [[relation_column, 'is', self.id]])
+
+		if set_attribute:
+			self.set_relationship_attr(link_column, other_side)                 # Take.versions
+
+		# set backref to self on child entities.
+		# This relationship is o2m, so it's safe
+		if set_backref is not False:
+			backref_attribute = backref_attribute or self.entity_type.lower()   # take
+			for oth in other_side:
+				oth.set_relationship_attr(backref_attribute, self)              # Version.take = self
+		return other_side
+
 	@property
 	def thumbnail(self):
 		if isinstance(self._thumbnail, basestring):
@@ -231,6 +343,10 @@ class Entity(_basebase):
 
 class _List_BaseClass(object):
 	def __repr__(self):
+##		if not self._raw:
+##			return '<%s at %s> (query not executed)'\
+##			       % (self.__class__.__name__,
+##			          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 		txt = []
 		for x in self.data:
 			try:
@@ -258,64 +374,7 @@ class _List_BaseClass(object):
 	__hash__ = None # Mutable sequence, so not hashable
 	def __contains__(self, item):
 		return item in self.data
-##	def __len__(self): return len(self.data)
 	def __getitem__(self, i): return self.data[i]
-##	def __setitem__(self, i, item): self.data[i] = item
-##	def __delitem__(self, i): del self.data[i]
-
-
-##	def __getslice__(self, i, j):
-##		i = max(i, 0)
-##		j = max(j, 0)
-##		new = self.__class__(None, None, None, None, None)
-##		new._raw = self._DATA()[i:j]
-##		return new
-
-#	def __getslice__(self, i, j):
-#		i = max(i, 0); j = max(j, 0)
-#		return self.__class__(self.data[i:j])
-
-#	def __setslice__(self, i, j, other):
-#		i = max(i, 0); j = max(j, 0)
-#		if isinstance(other, UserList):
-#			self.data[i:j] = other.data
-#		elif isinstance(other, type(self.data)):
-#			self.data[i:j] = other
-#		else:
-#			self.data[i:j] = list(other)
-
-#	def __delslice__(self, i, j):
-#		i = max(i, 0); j = max(j, 0)
-#		del self.data[i:j]
-
-###	def __add__(self, other):
-##		if isinstance(other, UserList):
-##			return self.__class__(self.data + other.data)
-##		elif isinstance(other, type(self.data)):
-##			return self.__class__(self.data + other)
-##		else:
-##			return self.__class__(self.data + list(other))
-##	def __radd__(self, other):
-##		if isinstance(other, UserList):
-##			return self.__class__(other.data + self.data)
-##		elif isinstance(other, type(self.data)):
-##			return self.__class__(other + self.data)
-##		else:
-##			return self.__class__(list(other) + self.data)
-##	def __iadd__(self, other):
-##		if isinstance(other, UserList):
-##			self.data += other.data
-##		elif isinstance(other, type(self.data)):
-##			self.data += other
-##		else:
-##			self.data += list(other)
-##		return self
-##	def __mul__(self, n):
-##		return self.__class__(self.data*n)
-##	__rmul__ = __mul__
-##	def __imul__(self, n):
-##		self.data *= n
-##		return self
 
 	def _type_check(self, other):
 		if isinstance(other, (list,set,tuple)):
@@ -365,6 +424,7 @@ class EntityList(_List_BaseClass, _basebase):
 		if empty:
 			self._records, self._raw = [], []
 			return
+		self.__class__._call_counter +=1
 		#if not queryset:
 ##		if isinstance(queryset, list):
 ##			self._raw = queryset[:]
@@ -408,7 +468,10 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
-			return self._iter_or_len_or_fuck(True)[key]
+			raw = self._iter_or_len_or_fuck(True)
+			if not raw:
+				raise Exception('no shit found')
+			return raw[key]
 		else:
 			raise AttributeError(key)
 
@@ -457,8 +520,6 @@ class EntityList(_List_BaseClass, _basebase):
 				raise QueryError('Query has expired')
 			#if self._config['auto_execute']:
 			self.execute()
-			#else:
-			#	raise QueryError('Query has not been executed')
 		return self._raw
 
 	def __limit(self, limit):
@@ -548,7 +609,7 @@ class EntityList(_List_BaseClass, _basebase):
 					else:
 						row['project'] = None
 					if 'projectname' not in row and row['project']:
-							row['projectname'] = row['project']['code']
+						row['projectname'] = row['project']['code']
 
 
 
@@ -564,8 +625,8 @@ class EntityList(_List_BaseClass, _basebase):
 				if not isinstance(x, self.__entity_class__):
 					self._raw[i] = self.__entity_class__(x)
 
-		self.by_id = {}
-		self.by_code = {}
+		self._by_id = {}
+		self._by_code_ = {}
 		# if we're doing none standard queries, like counting results for use in
 		# filter boxes, id and code may not be included
 		has_code = all(['code' in x for x in self._raw])
@@ -573,9 +634,11 @@ class EntityList(_List_BaseClass, _basebase):
 
 		for i, x in enumerate(self._raw):
 			if has_id:
-				self.by_id[x['id']] = x
+				self._by_id[x['id']] = x
 			if has_code:
-				self.by_id[x['code']] = x
+				# This dict *may* be incomplete, if multiple members have same code
+				# no worries; it's only used for debug (haha)
+				self._by_code_[x['code']] = x
 
 
 

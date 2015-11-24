@@ -1,4 +1,4 @@
-import os, socket
+import import os, socket
 import qshot
 from qshot.sql.model import Project, Shot, Take, Activity
 import _base as api_base
@@ -19,10 +19,10 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 	created = False
 
 	take = Take(code, project,
-                shots = [shot],
-                layer = layer,
-                takenum = takenum,
-                local_shoot = local_shoot)
+	            shots = [shot],
+	            layer = layer,
+	            takenum = takenum,
+	            local_shoot = local_shoot)
 	if local_shoot:
 		take.machine = hostname
 
@@ -58,20 +58,21 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 	activity_data = take.extract()
 	activity_data['qshot_environment'] = qshot.get_environment(False)
 
-	activity = Activity('Created Take: %s/%s (%i)' \
-                        % (shot.projectname, code, take.id),
-                        name = 'Created Take: %s, take %s' % (activity_data['layer'], activity_data['takenum']),
-                        project_id = shot.project_id,
-                        projectname = shot.projectname,
-                        shotname = shot.code,
-                        shot_id = shot.id,
-                        take_code = take.code,
-                        take_id = take.id,
-                        entity_code = take.code,
-                        entity_type = 'Take',
-                        entity_id = take.id,
-                        text = text,
-                        data = activity_data)
+	activity = Activity(code = ('Created Take: %s/%s (%i)' \
+	                            % (shot.projectname, code, take.id)),
+	                    name = ('Created Take: %s, take %s' \
+	                            % (activity_data['layer'], activity_data['takenum'])),
+	                    project_id = shot.project_id,
+	                    projectname = shot.projectname,
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    take_code = take.code,
+	                    take_id = take.id,
+	                    entity_code = take.code,
+	                    entity_type = 'Take',
+	                    entity_id = take.id,
+	                    text = text,
+	                    data = activity_data)
 	activity.created_by_str = username
 	activity.add_to_session()
 	activity.commit()
@@ -80,54 +81,54 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 
 
 def update(take,
-           code         = qshot.NO_VALUE,
-           name         = qshot.NO_VALUE,
-           project      = qshot.NO_VALUE,
-           sequence     = qshot.NO_VALUE,
-           shots        = qshot.NO_VALUE,
-           shotname     = qshot.NO_VALUE,
-           versions     = qshot.NO_VALUE,
-           finished     = qshot.NO_VALUE,
+           code         = qshot.NULL,
+           name         = qshot.NULL,
+           project      = qshot.NULL,
+           sequence     = qshot.NULL,
+           shots        = qshot.NULL,
+           shotname     = qshot.NULL,
+           versions     = qshot.NULL,
+           finished     = qshot.NULL,
 
-           layer        = qshot.NO_VALUE,
-           takenum      = qshot.NO_VALUE,
-##           exposure_num = qshot.NO_VALUE,
-           exposures    = qshot.NO_VALUE,
-           status       = qshot.NO_VALUE,
-           created      = qshot.NO_VALUE,
+           layer        = qshot.NULL,
+           takenum      = qshot.NULL,
+           # exposure_num = qshot.NULL,
+           exposures    = qshot.NULL,
+           status       = qshot.NULL,
+           created      = qshot.NULL,
 
-           image_quality= qshot.NO_VALUE,
-           length_full  = qshot.NO_VALUE,
-           length_real  = qshot.NO_VALUE,
-           length_xsheet= qshot.NO_VALUE,
+           image_quality= qshot.NULL,
+           length_full  = qshot.NULL,
+           length_real  = qshot.NULL,
+           length_xsheet= qshot.NULL,
 
-           head         = qshot.NO_VALUE,
-           cut_in       = qshot.NO_VALUE,
-           cut_out      = qshot.NO_VALUE,
-           tail         = qshot.NO_VALUE,
+           head         = qshot.NULL,
+           cut_in       = qshot.NULL,
+           cut_out      = qshot.NULL,
+           tail         = qshot.NULL,
 
-           animator     = qshot.NO_VALUE,
-           lighting_camera = qshot.NO_VALUE,
-           camera_assistant = qshot.NO_VALUE,
-           camera       = qshot.NO_VALUE,
-           lens         = qshot.NO_VALUE,
-           iso          = qshot.NO_VALUE,
-           aperture     = qshot.NO_VALUE,
-           shutter      = qshot.NO_VALUE,
-           camera_motion= qshot.NO_VALUE,
-           aspect       = qshot.NO_VALUE,
-           rotate       = qshot.NO_VALUE,
-           comment      = qshot.NO_VALUE,
-##           path_root    = qshot.NO_VALUE,
-           audio        = qshot.NO_VALUE,
-           audio_offset = qshot.NO_VALUE,
-           local_shoot  = qshot.NO_VALUE,
-           moved        = qshot.NO_VALUE,
-           _thumbnail   = qshot.NO_VALUE,
-##           xml          = qshot.NO_VALUE,
+           animator     = qshot.NULL,
+           lighting_camera = qshot.NULL,
+           camera_assistant = qshot.NULL,
+           camera       = qshot.NULL,
+           lens         = qshot.NULL,
+           iso          = qshot.NULL,
+           aperture     = qshot.NULL,
+           shutter      = qshot.NULL,
+           camera_motion= qshot.NULL,
+           aspect       = qshot.NULL,
+           rotate       = qshot.NULL,
+           comment      = qshot.NULL,
+          # path_root    = qshot.NULL,
+           audio        = qshot.NULL,
+           audio_offset = qshot.NULL,
+           local_shoot  = qshot.NULL,
+           moved        = qshot.NULL,
+           _thumbnail   = qshot.NULL,
+           # xml          = qshot.NULL,
            commit = True):
 	take = api_base.resolve('Take', take)
-	if status != qshot.NO_VALUE:
+	if status != qshot.NULL:
 		status
 	#print '\n\nUPDATE TAKE', take
 	#print "old ap, new ap: '%s' / '%s'" % (take.aperture, aperture)
@@ -137,7 +138,7 @@ def update(take,
 	changed = []
 	for k, v in args.items():
 		current_value = getattr(take, k)
-		if v != qshot.NO_VALUE and v != current_value:
+		if v != qshot.NULL and v != current_value:
 			if v in ('',None) and current_value in ('', None):
 				continue
 			try:

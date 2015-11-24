@@ -1,14 +1,13 @@
-import time
-TM_IMPORT = TM_TOTAL = time.time()
+import os,sys,time
 # ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
+TM_IMPORT = TM_TOTAL = time.time()
 from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
 	import qshot

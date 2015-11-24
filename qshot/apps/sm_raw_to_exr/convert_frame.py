@@ -3,15 +3,14 @@ Contains scripts for converting raw frames to exr, using Adobe DNG
 Converter and ImageMagick. This is deprecated, as doing the whole thing with
 Nuke is more practical, now that Nuke supports raw.
 """
-
-import sys, time, subprocess
-
+import os, sys, time, subprocess
+# ------------------------------------------------------------------------------
 if __name__=='__main__':
-	import os, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
 
 from qshot import Path
 

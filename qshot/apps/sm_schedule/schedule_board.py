@@ -2,14 +2,13 @@
 # -*- coding: utf-8-*-
 import time
 import datetime as dt
-
+import os,sys
 # ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
 from qshot.qt import Qg,Qc,Qt
@@ -630,10 +629,10 @@ class ShotBox(QWidget):
 				text = ['<table>']
 				text = []
 				for ass in assets:
-					#'<img src=":/icons/transparent.png" width=10px>'					             
+					#'<img src=":/icons/transparent.png" width=10px>'
 					text.append(('<b>{code}</b> '
 					             '<font color=grey>({type})</font>').format(**ass.__dict__))
-		
+
 				#text.append('</table>')
 				assets = '<br><i>Assets:</i><br>' + '<br>'.join(text)
 			else:
@@ -809,9 +808,9 @@ class ShotBox(QWidget):
 		pen = Qg.QPen(Qg.QColor(150,150,150)) # Qg.QPalette.Shadow
 		painter.setPen(pen)
 		#if cnf['showThumbnails']:
-		painter.drawText(rect.x()+rect.width()-35, 
+		painter.drawText(rect.x()+rect.width()-35,
 		                 labelRect.y(), 30, 30,
-		                 Qt.AlignRight | Qt.AlignTop, 
+		                 Qt.AlignRight | Qt.AlignTop,
 		                 self._shot['seconds'][:-4])
 
 	def labelRect(self, rect=None):

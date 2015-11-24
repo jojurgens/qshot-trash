@@ -18,6 +18,7 @@ import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 EXCEPTION_CALLBACK = None # shitty hacking
+
 ##if sq.__version__.startswith('0.7'):
 ##	version = float(sq.__version__[2:])
 ##	if version < 7.5:
@@ -164,7 +165,6 @@ class Base(object):
 	def __getitem__(self, key):
 		return getattr(self, key)
 
-
 	def __setitem__(self, key, value):
 		columns = self.__table__.columns._data
 		column = self.__table__.columns._data.get(key)
@@ -173,14 +173,13 @@ class Base(object):
 		else:
 			setattr(self, key, value)
 
+
 	def get(self, key, default=None):
 		'''Safely get relatives *without* firing any requests'''
 		return self.__dict__.get(key, default)
 
-
 	@sq.orm.reconstructor
 	def init_on_load(self):
-		"""http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization"""
 		self.DATA = self.__dict__
 
 	@property
@@ -356,7 +355,11 @@ class Base(object):
 
 	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
-		#self._ADDED_HACK.append(self)
+##		if hasattr(qshot, '_UNITTEST_SQLITE_SESSION'):
+##			if 'sqlite' not in str(self.session._ENGINE):
+##				raise Exception('Session is not SqLite: %s' % self.session._ENGINE)
+##		#else:
+##		#	raise Exception('fuck you: %s' % self.session._ENGINE)
 		self.session.add(self)
 		if commit:
 			self.commit()
