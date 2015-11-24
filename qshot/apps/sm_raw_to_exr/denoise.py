@@ -283,41 +283,11 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 		else:
 			exposures = [1]
 
-
-	"""
-	Ok, here's what's up with that job:
-
-	you need to set the job's job['timeout'] and/or job['agenda_timeout'] values
-	for the subjob and/or work, it looks like they're both "-1" (unset) in the
-	job archive you sent me (so I have no idea how they ever worked, must be
-	some other magic somewhere.
-
-	Then you need to add a callback for the subjobs and/or the work (the
-	agenda), it looks like you had a callback for the work (but not the subjob,
-	which is not strictly necessary), and it had the trigger but not the 'code':
-	"""
-	callbacks = []
-
-	# Callback: Subjob Timeout
-	cb = {}
-	cb['language'] = 'qube'
-	cb['triggers'] = 'timeout-subjob-self-*'
-	cb['code']     = 'fail-subjob-self'
-	callbacks.append(cb)
-
-	# Callback: Agenda/Frame Timeout
-	cb = {}
-	cb['language'] = 'qube'
-	cb['triggers'] = 'timeout-work-self-*'
-	cb['code']     = 'fail-work-self'
-	callbacks.append(cb)
-
-	default_render_args = {'callbacks':      callbacks,
-	                       'omitgroups':     'hq',
-	                       'agenda_timeout': 30,
-	                       'timeout':        -1,
-	                       'retrysubjob':    -1,
-	                       'retrywork':      -1,
+	default_render_args = {'omitgroups':     'hq',
+	                       'agenda_timeout': 120,
+	                       'retrysubjob':     -1,
+	                       'retrywork_delay':  5,
+	                       'retrywork':       -1,
 	                       'label':          UUID,
 	                       'piss': {
 	                           'prod_show':      str(take['projectname']),
@@ -326,6 +296,9 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 	                           'prod_dept':      'denoise',
 	                           'prod_custom3':   'Take:%i' % take['id'],
 	                           'prod_custom4':   'Shot:%i' % take.get('Shot>id')}}
+	for k,v in rconfig.qube_defaults.items():
+		if k not in default_render_args:
+			default_render_args[k] = v
 
 	jobs = []
 ##	nuke = False
