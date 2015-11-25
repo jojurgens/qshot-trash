@@ -36,7 +36,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
 	                    icon = qicons2.actions.nounproject_folder_open)
 		self.addSeparator()
-		self.makeAction('Rv: Wipe Selected',
+		self.makeAction('Compare Selected',
 				        lambda *x: rv_compare(self, 'wipe_selected'),
 				        icon = qicons2.apps.rv,
 		                enabled = len(self.selected)==2,

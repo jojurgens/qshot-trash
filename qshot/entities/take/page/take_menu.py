@@ -51,12 +51,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.setup_folder_actions()
 		self.addSeparator()
-		self.makeAction('Rv: Wipe Selected',
+		self.makeAction('Compare Selected', # Compare, not Wipe. Alvaro got nervous
 				        lambda *x: take_actions.rv_compare(self, 'wipe_selected'),
 				        icon = qicons2.apps.rv,
 		                enabled = len(self.selected)==2,
 		                actionName = 'take_wipe_selected')
-		self.makeAction('Rv: Wipe Denoise/Cleanup',
+		self.makeAction('Compare Denoise/Cleanup',
 				        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
 				        icon = qicons2.apps.rv,
 		                enabled = len(self.selected)==1,
