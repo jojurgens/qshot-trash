@@ -541,16 +541,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def reloadGrid(self, *args, **kwargs):
 		self.GRID.reload(*args, **kwargs)
 
-
-	@qshot.swallow
-	def set_url(self, filters):
-		cnf_page = self.config_page
-		if not cnf_page['is_subtab']:
-			self.config_global['mainwindow_instance'].set_url(
-			    projectname = cnf_page['projectname'],
-			    page_type = cnf_page['page_type'],
-			    filters = filters)
-
 	def _onDataLoaded(self, sourceData):
 		# TODO: DONT RECEIVE SOURCEDATA?
 		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':

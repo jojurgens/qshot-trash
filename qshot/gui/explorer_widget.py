@@ -97,9 +97,6 @@ class AdressBar(QtGui.QToolBar):
 		self.addAction(self.open_folder_action)
 
 
-	def set_url(self, path):
-		self.adress_field.setText(path)
-
 	def _setup_navigation_actions(self):
 		def go_to(slot):
 			# threewidget is hidden when trying to go to folders that dont exist
