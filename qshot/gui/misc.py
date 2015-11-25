@@ -339,7 +339,6 @@ class ConfigMenu(QtGui.QMenu):
 	signal_show_task_history = QtCore.pyqtSignal(str)
 	signal_show_editorial_history = QtCore.pyqtSignal(str)
 	show_about_qshot = QtCore.pyqtSignal()
-	_tearOff = False # stylesheet issue
 	signal_command = QtCore.Signal(str, object)
 
 
@@ -351,7 +350,7 @@ class ConfigMenu(QtGui.QMenu):
 		self._DICT = self.__dict__
 		self._app_id = app_id
 		self.report_window = None
-		self.setTearOffEnabled(self._tearOff)
+		self.setTearOffEnabled(True)
 		self.add_items()
 
 
@@ -458,7 +457,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
-		history.setTearOffEnabled(self._tearOff)
+		history.setTearOffEnabled(True)
 		self.addMenu(history)
 		qth.makeAction(history, 'Show Task History (Odd)',
 		               lambda *x: self.signal_show_task_history.emit('odd'))
@@ -472,7 +471,7 @@ class ConfigMenu(QtGui.QMenu):
 ##		self.addSeparator()
 ##		apps = QtGui.QMenu(self)
 ##		apps.setTitle('Apps')
-##		apps.setTearOffEnabled(self._tearOff)
+##		apps.setTearOffEnabled(True)
 ##		self.addMenu(apps)
 
 ##		qth.makeAction(apps, 'MovieDrop',
@@ -486,7 +485,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
-		schedule.setTearOffEnabled(self._tearOff)
+		schedule.setTearOffEnabled(True)
 		self.addMenu(schedule)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
@@ -675,14 +674,28 @@ class DebugMenu(QtGui.QMenu):
 		raise OverflowError('Oh my GODD!')
 
 	def addToolTips(self):
+		def widgetShortName(w):
+			return str(w)[1:].split(' ')[0]\
+			       .replace('PyQt4.QtGui.','')\
+			       .replace('PySide.QtGui.','')\
+			       .replace('qshot.','')
 		widgets = self.parent().parent().findChildren(QtGui.QWidget)
 		for w in widgets:
-			widgetName = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
+			widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
 			objectName = w.objectName()
-			if objectName:
-				w.setToolTip('%s\n%s' % (objectName, widgetName))
-			else:
-				w.setToolTip(widgetName)
+
+			daddies = []
+			daddy = w
+			i = 0
+			while i < 20 and daddy is not None:
+				daddy = daddy.parent()
+				if daddy is not None:
+					daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
+					i += 1
+
+			tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
+			tooltip += '<br>'.join(daddies)
+			w.setToolTip(tooltip)
 
 	def showPaletteEditor(self, *x):
 		import qshot.qt.darkscheme as scheme
