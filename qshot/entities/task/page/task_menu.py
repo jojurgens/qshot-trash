@@ -249,10 +249,19 @@ class _TaskSummaryMenu_base(object):
 		data = self.first.sourcedata
 
 		# solan comp shit
-		if step in ('comp','cleanup') and data['projectname']=='solan2':
-			task = [t for t in data['tasks'] if t['step'] == step]
-			if task:
-				sm_comp_actions('Task', self, task[0])
+		try:
+			if step in ('comp','cleanup') \
+			   and data['project']['technique']=='Stop Motion':
+				import qshot.sm.nuke.nuke_sm_actions as nukeactions
+				nukeactions.buildMenu(self.parent_menu, data)
+				self.parent_menu
+		except:
+			qth.makeAction(self.parent_menu,
+			               'Comp menu error. Please tell Jo')
+##		if step in ('comp','cleanup') and data['projectname']=='solan2':
+##			task = [t for t in data['tasks'] if t['step'] == step]
+##			if task:
+##				sm_comp_actions('Task', self, task[0])
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
