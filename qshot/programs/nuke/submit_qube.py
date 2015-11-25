@@ -114,6 +114,9 @@ def submit_from_nuke(nukefile = '',
 	print __file__
 	print ('submitNuke_render(**%s)' % locals())
 
+	if not assert_proxy_off():
+		return
+
 
 ##	if neatvideo is None:
 ##		neatvideo = has_neatvideo()
@@ -247,10 +250,14 @@ def submit_from_nuke(nukefile = '',
 			print 'mkdir', Path(w).parent.mkdir()
 
 	if show_submit_gui:
+		nuke.scriptSave()
+		print 'Saved',nukefile
 		launchgui(submitDict=qube_args)
 	elif UNITTEST:
 		return qube_args
 	else:
+		nuke.scriptSave()
+		print 'Saved',nukefile
 		# Add our version of Qube's api.
 		# The default Qube install only includes the api for one version of Python.
 		# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
@@ -264,13 +271,24 @@ def submit_from_nuke(nukefile = '',
 		return jobs
 
 
+def assert_proxy_off():
+	if nuke.root()['proxy'].value():
+		from qshot.qt import QtGui
+		reply = QtGui.QMessageBox.question(QtGui.QApplication.activeWindow(),
+		                'Proxy Mode',
+		                ("Proxy mode is enabled. That won't work on the farm.\n"
+		                 "Do you want to turn off proxy mode and submit the job?"),
+		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+		if reply==QtGui.QMessageBox.Yes:
+			nuke.root()['proxy'].setValue(False)
+		else:
+			nuke.message('Stubborn, eh? Nothing submitted.')
+			return False
+	return True
+
 
 def has_local_paths():
 	'''Returns False and shows error message if read or wite nodes have local path, or proxy mode is on'''
-	if nuke.root()['proxy'].value():
-		nuke.message("Can't submit to the renderfarm when Proxy is on.")
-		return True
-
 	def check_nodes(nodetype):
 		nodes = [n for n in nuke.allNodes(nodetype) if not n['disable'].value()]
 		local_nodes = [n['name'].value() for n in nodes if shame.is_local(n['file'].value())]
