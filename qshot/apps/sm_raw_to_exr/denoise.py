@@ -124,7 +124,9 @@ def submit_denoise(take, paths, exposure=1, renderargs=None):
 		            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
 		            'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
 		            'NUKE_DISABLE_NODES': ['','Reformat1'][FIVE_K],
-		            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic'},
+		            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic',
+		            'qshot_version': qshot.__detailed_version__,
+		            },
 		}
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
@@ -193,7 +195,8 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	                'regex_errors':      rconfig.get_regex_errors('rvio'),
 		            'regex_errors':      rconfig.get_regex_errors('rvio'),
 		            'regex_highlights':  rconfig.regex_highlights['rvio'],
-		            'regex_outputPaths': r'^(W|w)riting (.*mov)$'
+		            'regex_outputPaths': r'^(W|w)riting (.*mov)$',
+	                'qshot_version':     qshot.__detailed_version__,
 		        },
 	    'notes': ('{exr_path}\n\n'
 	              'OUTPUT:\n{movie_path}\n\n'
@@ -224,6 +227,7 @@ def submit_qshot(projectname, take_name, step='denoise',
 	    'priority':  20,
 	    'groups':    'sm',
 	    #'notes':     cmdline,
+	    'env': {'qshot_version': qshot.__detailed_version__},
 		'package':   {'cmdline': str(cmdline),
 	                  '-v': 1,  # verbose
 	                  'rangeExecution': 'individual'
