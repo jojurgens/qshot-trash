@@ -78,7 +78,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Submit Nuke Denoise',
 				        self.submit_denoise,
 				        icon = qicons2.apps.qube,
-		                tooltip = qshot.help.take_submit_denoise)
+		                tooltip = qshot.help.take_submit_denoise,
+		                enabled = qshot.__version__ != '2.5.2')
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -98,8 +99,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 
-		import qshot.entities.shot.page.shot_actions as shot_actions
-		shot_actions.solan_search_for_comp_versions(self)
+		if qshot.__version__ != '2.5.2':
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			shot_actions.solan_search_for_comp_versions(self)
 
 	# moved in 3.0
 	def submit_denoise(self, *x):
