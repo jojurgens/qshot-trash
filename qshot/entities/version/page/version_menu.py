@@ -23,15 +23,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		if not self.parent_is_subtab():
 			self.makeAction("Jump to ShotList",
-				            self.jump_to_shotlist,
+				            lambda *x: self.jump_to_shotlist(),
 				            icon = qicons2.arrow.thin_left_12,
 			                actionName = 'version_jump_to_shotlist')
 
 			self.makeAction("Load All Shot versions",
-				            self.load_siblings,
+				            lambda *x: self.load_siblings(),
 				            icon = qicons2.arrow.thin_down_8,
 			                actionName = 'version_load_all_shotversions')
 		self.addSeparator()
+		self.makeAction("Open Version Folder",
+	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
+	                    icon = qicons2.actions.nounproject_folder_open)
+		self.addSeparator()
+
 		self.makeAction("Move Files",
 	                    lambda *x: self.purgeMove('move'),
 	                    icon = qicons2.actions.move_files,
