@@ -173,6 +173,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 		if not BETA:
 			import qshot.reader2
 		if STEP_when_called_from_another_script:
+			# dont think this is in use - maybe MovieDrop?
 			STEP = STEP_when_called_from_another_script
 		else:
 			print 'force date as playback step with sequence'

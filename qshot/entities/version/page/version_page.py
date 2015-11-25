@@ -32,34 +32,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-
-##	def _on_sidebar_filters_changed(self):
-##		self.__signal('')
-##		filters = self.sidebar.get_fil ters()
-##		if not self.empty_filters(filters):
-##			self.load(filters, caller='_on_sidebar_filters_changed')
-
-##	def _after_build(self):
-##		# GET SEQS *AFTER* BUILDING, SO THAT SEQLIST IS FILLED
-##		self.__debug('')
-##		self.get_sequences(self.projectname)
-
-
-##	def _initialLoad(self):
-##		if not self.sidebar.boxes: # delayed load
-##			self.sidebar.CALLBACK_WHEN_BUILT = self._initialLoad
-##			return
-##		box = self.sidebar.boxes['seqlist']
-##		seqs = box.get_sequences()
-##		if len(seqs) < 15:
-##			box.select_all(blockSignals=True)
-##			self.load(caller='_auto_load')
-##		elif box.content.selectedItems():
-##			# remember EntityList selection hack 38k39x
-##			if not hasattr(box.content, '_shit_has_been_selected_hack'):
-##				box.content.select_items([seqs[0]['code']])
-##			self.load(caller='_auto_load')
-
 	def get_info(self):
 		if not self.ENTITY_LIST2:
 			return ''

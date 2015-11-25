@@ -19,11 +19,6 @@ class Page(shot_page.Page):
 	    }
 	}
 
-##	def _initialLoad(self):
-##		self.load(caller='Sequence._initialLoad')
-##		self.config_page['auto_load'] = -1 # deprecate?
-
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui, QtCore

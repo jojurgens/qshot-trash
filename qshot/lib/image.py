@@ -21,13 +21,7 @@ del(imp, startup)
 
 import os, time
 from qshot import Path
-##try: # avoid sphinx errors
-##	import PIL
-##	from PIL import Image
-##except:
-##	pass
 
-#from qbrain.core.config.paths import app
 
 '''
    * Convert 1 **png** image (1920x1280) 100 times to a 1280x720 jpg:
@@ -43,7 +37,6 @@ from qshot import Path
 	 * PIL: Sorry, can't do
 	 * IMK: 46 seconds
 '''
-
 ##def exr2png(source, dest, scale=None):
 ##	'''Converts an exr file to png, using djv.'''
 ##	# We don't use ImageMagick for this, as it doesnt support exr on Windows.
@@ -91,14 +84,14 @@ def identify(img, errors='strict'):
 	aspect_str = '%s.%s' % (str(aspect).split('.')[0],
 	                          str(aspect).split('.')[1][:3])
 	shitfuck = {
-	    'format': result[0].lower(),
+	    'format':     result[0].lower(),
 	    'dimensions': result[1],
-	    'width': width,
-	    'height': height,
-	    'aspect': aspect,
+	    'width':      width,
+	    'height':     height,
+	    'aspect':     aspect,
 	    'aspect_str': aspect_str,
-	    'depth': result[3],
-	    'filesize': result[5]
+	    'depth':      result[3],
+	    'filesize':   result[5]
 	}
 	return shitfuck
 
@@ -311,7 +304,6 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 ####prinxt 'tga',time.time()-TM
 
 
-
 def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
 	sourcedir, destdir = Path(sourcedir), Path(destdir)
 	source_files = sourcedir.listdir('*.jpg')
@@ -367,3 +359,4 @@ def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
 
 if __name__=='__main__':
 	print identify(r"C:\Users\Public\Documents\Unity Projects\3-5_AngryBots\Assets\Scenes\Escape\LightmapFar-0.exr")
+

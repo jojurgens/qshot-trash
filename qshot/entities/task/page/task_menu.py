@@ -553,6 +553,7 @@ class TaskDateMenu(TaskSummaryMenu):
 		wac.setDefaultWidget(self.form)
 		self.addAction(wac)
 
+
 def tr(x, text, *xxx):
 	return text
 utf8 = unicode

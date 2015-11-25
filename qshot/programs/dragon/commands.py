@@ -27,7 +27,7 @@ def _too_bool(x):
 	if x in ('1','True'):
 		return True
 	return x
-	
+
 # 2.3.7
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,
@@ -76,7 +76,7 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	created = []
 	for cut in cutlist:
-		paths = take_paths.get_paths(projectname, seqname, 
+		paths = take_paths.get_paths(projectname, seqname,
 		                             get_audio=False,
 		                             **cut)
 
@@ -89,7 +89,7 @@ def create_xsheets(projectname, seqname, callback=None,
 			created.append(xml)
 
 	# set xsheet task to ready (create if it doesnt exist)
-	for s in shots:
+	for s in shots: # s = shots[0]
 		xtask = [t for t in s.tasks if t.step=='xsheet']
 		if not xtask:
 			api_task.create(s, 'xsheet', 'rdy', commit=False)
@@ -103,7 +103,7 @@ def create_xsheets(projectname, seqname, callback=None,
 		return created
 	else:
 		return paths['xsheet']
-		
+
 
 ### 2.3.7
 ##def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
