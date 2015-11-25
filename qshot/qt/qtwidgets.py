@@ -8,6 +8,8 @@ class _Base(object):
 	             minimumHeight = None,
 	             maximumWidth = None,
 	             maximumHeight = None,
+	             fixedSize = None,
+	             focusPolicy = Qt.NoFocus,
 	             styleSheet = '',
 	             tip = None,
 	             toolTip = None,
@@ -17,7 +19,7 @@ class _Base(object):
 	             visible = True,
 	             onChanged = None,
 	             parentLayout = None,
-	             **swallow):
+	             **kwargs):
 
 		self.set(self.setObjectName, objectName)
 		self.set(self.setMinimumWidth, minimumWidth)
@@ -36,11 +38,22 @@ class _Base(object):
 		if styleSheet:
 			self.setStyleSheet(styleSheet)
 
-		if parentLayout:
+##		if noFocus 'and hasattr(self, 'setFocusPolicy'):
+##			self.se'tFocusPolicy(Qt.NoFocus)
+
+		if parentLayout is not None:
 			parentLayout.addWidget(self)
 
 		if value is not None:
 			self.setValue(value)
+
+		for key, function in (['text', 'setText'], ['value', 'setValue'],
+		                      ['icon', 'setIcon']):
+			if kwargs.get(key) is not None:
+				getattr(self, function)(kwargs[key])
+
+		if fixedSize:
+			self.setFixedSize(*fixedSize)
 
 	def set(self, func, value):
 		if value is not None:
@@ -188,6 +201,41 @@ class LineEdit(QtGui.QLineEdit, _Base):
 		self.setText(value)
 
 
+class PushButton(QtGui.QPushButton, _Base):
+	def __init__(self, parent,
+	             text = '',
+	             icon = None,
+	             flat = False,
+	             clicked = None,
+	             checkable = False,
+	             checked = False,
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             fixedSize = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             noFocus = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green'):
+		QtGui.QPushButton.__init__(self, parent)
+		args = locals().copy();del(args['self'])
+		_Base.__init__(self, **args)
+
+		self.setCheckable(checkable)
+		self.setChecked(False)
+		self.setFlat(flat)
+		if clicked:
+			self.clicked[bool].connect(clicked)
 
 ##class PushButtton(QtGui.QPushButton, _Base):
 ##	def __init__(self, parent=None, label=None,
