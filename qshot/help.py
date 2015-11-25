@@ -9,6 +9,9 @@ for this to work."""[1:]
 if _DEV:
 	take_beyond_compare += '\n\nself.beyond_compare > qshot.sm.footage.move_takes.beyond_compare()'
 
+
+show_row_history = 'Show database log for selected row'
+show_column_history = 'Show database log for selected row/column'
 #--------------------------------------------------
 take_refresh_take_data = """
 Count files on disk and get the number of frames
@@ -75,8 +78,36 @@ all shots will be deleted as well."""[1:]
 
 #--------------------------------------------------
 delete_shot = """
-Remove the selected entities from the database. Files on
-disk are not affected. Tasks, notes, gallery items and
-versions linked to the shots will also be deleted.
+Remove the selected entities from the database. Files
+on disk are not affected. Tasks, notes, gallery items
+and versions linked to the shots will also be deleted.
 
 This can NOT be undone!"""[1:]
+
+#--------------------------------------------------
+version_load_all_shotversions = """
+Load all versions belonging to the same shot
+as the selected one. This activates 'Custom Filters', which
+can be disabled by pressing Escape, or unchecking
+the checkbox in the left sidebar"""[1:]
+
+
+#--------------------------------------------------
+version_jump_to_shotlist = """
+Go to the Shot page and load the shots
+that are parents of currently selected
+versions. """[1:]
+
+from qshot.lib.helpers import wordwrap
+for k,v in globals().items():
+	if isinstance(v, basestring):
+		globals()[k] = wordwrap(v, 50, True)
+##		print '-'*80
+##		print k
+##		print globals()[k]
+
+##if __name__=='__main__':
+##	from qshot.lib.helpers import wordwrap
+##	print wordwrap(delete_entity, 50, True)
+##	print '-'*80
+##	print wordwrap(delete_entity, 60, True)

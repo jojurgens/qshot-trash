@@ -24,20 +24,22 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not self.parent_is_subtab():
 			self.makeAction("Jump to ShotList",
 				            self.jump_to_shotlist,
-				            icon = qicons2.arrow.thin_left_12)
+				            icon = qicons2.arrow.thin_left_12,
+			                actionName = 'version_jump_to_shotlist')
 
 			self.makeAction("Load All Shot versions",
 				            self.load_siblings,
-				            icon = qicons2.arrow.thin_down_8)
+				            icon = qicons2.arrow.thin_down_8,
+			                actionName = 'version_load_all_shotversions')
 		self.addSeparator()
 		self.makeAction("Move Files",
 	                    lambda *x: self.purgeMove('move'),
 	                    icon = qicons2.actions.move_files,
-		                tooltip = help.version_move_files)
+				        actionName = 'version_move_files')
 		self.makeAction("Purge Files",
 	                    lambda *x: self.purgeMove('purge'),
 	                    icon = qicons2.actions.kill,
-		                tooltip = help.version_purge_files)
+		                actionName = 'version_purge_files')
 		self.addSeparator()
 ##		self.makeAction('Rvio: Exr to jpg',
 ##		                lambda *x: self.rvio_command('exr_to_jpg'),
