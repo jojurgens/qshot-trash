@@ -882,6 +882,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
+		if hasattr(menu, 'signal_command'):
+			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
+
 
 	def _on_view_changed(self):
 		self.__log.debug('')
@@ -1218,6 +1221,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug("%sPage has no steps" % self.page_type)
 
 	def _after_build__apply_settings(self):
+		self.__log.debug('')
 		SPLASH.showMessage('Loading settings 1')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
@@ -1348,8 +1352,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		else:
 			self.widget.signal_command.emit(what, args)
 
+##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
+##			self.cmd_open_dir()
+
 
 	def cmd_refresh_thumbnails(self, fit=None):
+		self.__log.debug('')
 		entities = self.get_selected_entities()
 ##		if CONFIG.THUMBNAIL_CLEANUP:
 		import qshot.api.thumbnail2 as api_thumbnail2
@@ -1360,6 +1368,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def cmd_thumbnail_command(self, what):
+		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
 		if what in ('clear', 'clear_thumbnail'):
 			entities = self.get_selected_entities()
 			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
@@ -1379,6 +1388,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def cmd_open_dir(self, paths=''):
+		self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		if paths and isinstance(paths, basestring):
 			paths = paths,
 
@@ -1405,7 +1415,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				return
 
 		if self.page_type in ('Shot', 'Version'):
-			if self.project['technique'] == 'Stop Motion':
+			if self.page_type == 'Shot' \
+			   and self.project['technique'] == 'Stop Motion':
 				import qshot.entities.take.page.take_actions as take_actions
 				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
 				return
@@ -1466,6 +1477,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			                           QtGui.QMessageBox.Ok)
 
 	def cmd_create(self):
+		self.__log.debug('')
 		def after_save(records):
 			ids = [r.id for r in records]
 			self.reloadGrid(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
