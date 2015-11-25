@@ -59,7 +59,7 @@ if IS_NUKE and not NUKE_PATH:
 		         'Usually, this should be set to\n'
 		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke\n'
 		         'or\n'
-		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke_pelle2.')
+		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke2\n')
 	raise OSError('NUKE_PATH not set')
 
 #-------------------------------------------------------------------------------
@@ -167,6 +167,7 @@ def submit_from_nuke(nukefile = '',
 	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
 	       'show_submit_gui': show_submit_gui,
+	       'qshot_version': qshot.__detailed_version__,
 	       'hello': 'weougrq37849rtpo'
 	       }
 	env.update(get_meta(submitted_from))

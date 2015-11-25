@@ -173,13 +173,13 @@ def create_nuke_files(what, data, paths, **args):
 	signature = LoggedInUser.signature or ''
 	shotname = data.get('shotname', data['code'])
 	if what == 'comp':
-		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
+		template = paths['nuke_comp_template']
 		target = paths['comp_dir'] / shotname+'_comp_v001_%s.nk' % signature
 	else:
-		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_cleanup_template_v0*.nk')
+		template = paths['nuke_cleanup_template']
 		target = paths['comp_dir'] / shotname+'_cleanup_v001_%s.nk' % signature
 
-	templates[-1].copy(target)
+	template.copy(target)
 	target.touch()
 	return target
 

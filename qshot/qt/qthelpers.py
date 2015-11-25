@@ -1,8 +1,5 @@
-try:
-	from qshot.qt import QtCore, QtGui
-except:
-	from PySide import QtCore, QtGui
-
+from qshot.qt import QtCore, QtGui
+import qshot.help
 
 ##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
 ##                checkable=False, checked=False, visible=True):
@@ -54,13 +51,14 @@ def makeBrush(arg):
 
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
-               checkable=False, checked=False, visible=True, actionGroup=None):
+               checkable=False, checked=False, visible=True, actionGroup=None,
+               actionName = None):
 	action = QtGui.QAction(parent)
 ##	try:
 ##		print '   -- makeAction', label
 ##	except:
 ##		print '   -- makeAction - unicode error'
-
+	action._actionName = actionName
 	action.setText(label)
 
 	if callback:
@@ -77,6 +75,10 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	if tooltip:
 		action.setToolTip(tooltip)
 		action.setStatusTip(tooltip)
+	elif actionName and hasattr(qshot.help, actionName):
+		action.setToolTip(getattr(qshot.help, actionName))
+		action.setStatusTip(getattr(qshot.help, actionName))
+
 
 	if not enabled:
 		action.setDisabled(True)

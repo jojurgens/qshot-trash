@@ -269,7 +269,9 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	#if projectname=='solan2':
-	args['comp_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+	args['nuke_denoise_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+	args['nuke_cleanup_template'] = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
+	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
 
 	#if projectname=='solan2':
 

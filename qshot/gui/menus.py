@@ -254,17 +254,16 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.addSeparator()
 		self.makeAction('Show History',
-		                self.SHOW_HISTORY_FUCK_YEAH)
+		                self.SHOW_HISTORY_FUCK_YEAH,
+		                actionName='show_row_history')
+
 		columnName = self.first.columnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-		                self.SHOW_HISTORY_FUCK_YEAH_column)
+		                self.SHOW_HISTORY_FUCK_YEAH_column,
+		                actionName='show_column_history')
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
-
-##	def add_view_menus(self):
-##		import qshot.qgrid.menus as qgrid_menus
-##		qgrid_menus
 
 	def parent_page(self):
 		# hacky
@@ -438,11 +437,28 @@ class ViewContextMenu(QtGui.QMenu):
 	def showActionToolTip(self, action):
 		tip = action.toolTip()
 		if tip and tip != action.text():
+			desktop = QtGui.QApplication.desktop()
+			geometry = desktop.screenGeometry(self)
+
 			pos = QtGui.QCursor.pos()
 			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+
 			actionGeo = action.parent().actionGeometry(action)
 			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
-			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+
+			availableSpace = geometry.width() - (menuGlobalPos.x() + self.width())
+			tipFont = QtGui.QToolTip.font()
+			metrics = QtGui.QFontMetrics(tipFont)
+			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
+			if availableSpace < textWidth:
+				print 'Not enough space for tooltip:', availableSpace, textWidth
+				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
+			else:
+				print 'Got space:', availableSpace
+				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#	# not enough space to the right of the menu
+			#	pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#offsetPos = QtCore.QPoint(
 			if 'qshot-dev' in __file__ and tip:
 				if tip != action.text() and tip+'...' != action.text():

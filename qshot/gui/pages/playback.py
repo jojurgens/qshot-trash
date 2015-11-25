@@ -133,9 +133,14 @@ class PlaybackMixin(object):
 			return
 
 		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
-
-		# bug #383471: Shouldnt playback.do_rv() take step argument?
-		# yes, it should. Maybe some merge error
+		try:
+			if any([x['version_latest'] == 'deferred_load' for x in entities]):
+				QtGui.QMessageBox.warning(self.widget, 'No Versions Loaded',
+					                      'Please wait until the Versions have loaded',
+					                      QtGui.QMessageBox.Ok)
+				return
+		except:
+			pass
 		rrvv = do_rv(self.page_type, entities,
 		             step = getattr(self, 'step', None),
 	                 playback_settings = self.config_global['playback'],

@@ -75,7 +75,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    qicons2.actions.search)
 
 	def addActions_export(self):
-		if 'qshot-dev' not in __file__:
+		if qshot.USERNAME not in ('jo','carl'):
 			return
 		xmenu = QtGui.QMenu(self)
 		xmenu.setTitle('Export')
