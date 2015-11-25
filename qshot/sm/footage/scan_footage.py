@@ -390,30 +390,30 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	del(take)
 
 	paths = take_paths.get_paths(**TAKE.__dict__)
-	exposure_dir = paths['plate_dir']
-	#exposure_dir = exposure_dir.replace('v001','v002')
-
-	if not exposure_dir.exists():
+	platedir = paths['plate_dir'].parent
+	if not platedir.exists():
 		return TAKE
+	for versiondir in platedir.dirs('*v0*'):
+		step = 'denoise' if 'v001' in versiondir else 'cleanup'
 
-	db_versions = _create_version(project, shot, TAKE, TAKE,
-	                              paths['plate_dir'],
-	                              'denoise', vrb, st)
+		db_versions = _create_version(project, shot, TAKE, TAKE,
+			                          versiondir,
+			                          step, vrb, st)
 
-	if not db_versions:
-		return TAKE
+		if not db_versions:
+			return TAKE
 
-	if TAKE.status in ('Shoot Done','shoot_done'):
-		TAKE.status = 'Denoised'
-		TAKE.commit()
+		if TAKE.status in ('Shoot Done','shoot_done'):
+			TAKE.status = 'Denoised'
+			TAKE.commit()
 
-	if refresh_thumbnail or not db_versions[0]._thumbnail:
-		_create_thumbnail(project, TAKE, db_versions,
-			              refresh_thumbnail = True,
-			              thumbnail_subprocess = True,
-			              start_time = st,
-			              verbosity = vrb,
-			              rotate = 0) # never rotate denoise thumbnail
+		if refresh_thumbnail or not db_versions[0]._thumbnail:
+			_create_thumbnail(project, TAKE, db_versions,
+				              refresh_thumbnail = True,
+				              thumbnail_subprocess = True,
+				              start_time = st,
+				              verbosity = vrb,
+				              rotate = 0) # never rotate denoise thumbnail
 	TAKE.commit()
 	return TAKE
 
@@ -538,8 +538,11 @@ if __name__=='__main__':
 		                  joinedload=['takes'])
 		import itertools
 		takes = itertools.chain(*[s.takes for s in shots])
-	else:
+	elif takes != 'x':
 		takes = [x.strip() for x in takes.split(',') if x.strip()]
+	else:
+		from qshot.sql.model import Take
+		takes = Take.find(Take.projectname=='hakkebakke')
 
 
 	if what == 'take':
