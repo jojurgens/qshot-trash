@@ -282,3 +282,45 @@ def check_conform(parent, takes):
 
 	QtGui.QMessageBox.information(parent, 'Conform Check',
 	                              message, QtGui.QMessageBox.Ok)
+
+
+def rv_compare(widget, what):
+	slected = widget.selectedEntities()
+	from qshot.sql.model import Take
+
+	if what=='wipe_denoise_cleanup':
+		take = Take.find_one(Take.id==slected[0]['id'], joinedload=['versions'])
+		denoise = sorted([v for v in take.versions if v.step=='denoise'], key=lambda x: x.newest)
+		cleanup = sorted([v for v in take.versions if v.step=='cleanup'], key=lambda x: x.newest)
+		errors = ''
+		if not denoise and not cleanup:
+			errors = 'No denoise and no cleanup found'
+		elif not denoise:
+			errors = 'No denoise found'
+		elif not cleanup:
+			errors = 'No cleanup found'
+		if errors:
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.warning(widget, 'Error', errors,
+			                          QtGui.QMessageBox.Ok)
+			return
+		first = denoise[0].pathXX()
+		second = cleanup[0].pathXX()
+
+	elif what == 'wipe_selected':
+		first_version = slected[0]['version_latest']
+		second_version = slected[1]['version_latest']
+
+		first = first_version['path_base']
+		second = second_version['path_base']
+
+		if first.endswith('%s'):
+			first = first.replace('%s', ('jpg' if '.dgn' in first else 'jpeg'))
+		if second.endswith('%s'):
+			second = second.replace('%s', ('jpg' if '.dgn' in second else 'jpeg'))
+
+	import subprocess
+	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
+               '"%s" "%s" -wipe') % (first, second)
+	print command
+	subprocess.Popen(command)

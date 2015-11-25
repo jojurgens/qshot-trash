@@ -20,6 +20,7 @@ import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.take.page.take_actions as take_actions
 import qshot.help
+import qshot.programs.rv.rv as rv
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
@@ -50,6 +51,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.setup_folder_actions()
 		self.addSeparator()
+		self.makeAction('Rv: Wipe Selected',
+				        lambda *x: take_actions.rv_compare(self, 'wipe_selected'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==2,
+		                actionName = 'take_wipe_selected')
+		self.makeAction('Rv: Wipe Denoise/Cleanup',
+				        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==1,
+		                actionName = 'take_denoise_cleanup')
+		self.addSeparator()
+
 
 		self.makeAction('Refresh Take Data',
 				        self.scan_scene,

@@ -36,6 +36,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
 	                    icon = qicons2.actions.nounproject_folder_open)
 		self.addSeparator()
+		self.makeAction('Rv: Wipe Selected',
+				        lambda *x: rv_compare(self, 'wipe_selected'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==2,
+		                actionName = 'version_wipe_selected')
+		self.addSeparator()
 
 		self.makeAction("Move Files",
 	                    lambda *x: self.purgeMove('move'),
@@ -146,3 +152,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def parent_is_subtab(self):
 		page = self.parent_page()
 		return page.config_page['is_subtab']
+
+
+def rv_compare(widget, what):
+	slected = widget.selectedEntities()
+	from qshot.sql.model import Version
+	versions = Version.find(Version.id.in_([x['id'] for x in slected]))
+	import subprocess
+	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
+               '"%s" "%s" -wipe') % (versions[0].pathXX(), versions[1].pathXX())
+	print command
+	subprocess.Popen(command)
