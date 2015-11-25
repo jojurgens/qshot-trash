@@ -167,6 +167,7 @@ def submit_from_nuke(nukefile = '',
 	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
 	       'show_submit_gui': show_submit_gui,
+	       'qshot_version': qshot.__detailed_version__,
 	       'hello': 'weougrq37849rtpo'
 	       }
 	env.update(get_meta(submitted_from))
