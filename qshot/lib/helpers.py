@@ -301,13 +301,18 @@ def str_plural(word):
 
 	return '%ss' % word
 
-def wordwrap(text, width):
+def wordwrap(text, width, remove_existing_breaks=False):
 	"""
 	A word-wrap function that preserves existing line breaks and most spaces in
 	the text. Expects that existing line breaks are posix newlines (\n).
 
 	http://code.activestate.com/recipes/148061/
 	"""
+	if remove_existing_breaks:
+		text =  text.replace('\n\n','\r\r')
+		text =  text.replace('\n',' ')
+		text =  text.replace('\r\r','\n\n')
+		text = ' '.join([x.strip() for x in text.split(' ') if x])
 	return reduce(lambda line, word, width=width: '%s%s%s' %
 		          (line,
 		           ' \n'[(len(line)-line.rfind('\n')-1
@@ -796,8 +801,8 @@ if __name__=='__main__':
 ##				for ,  in enumerate():
 ##					if isinstance(list_content, (list,tup;
 ##				expect = [str(type(t)).split("'")[1]
-##				raise TypeError('Expected list of %s; found %s' 
-##				                % (str(type(x)).split("'")[1], 
+##				raise TypeError('Expected list of %s; found %s'
+##				                % (str(type(x)).split("'")[1],
 ##				                   str(type(xx)).split("'")[1]))
 
 ##def typecheck_int_long(x):
