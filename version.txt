@@ -1,11 +1,19 @@
 2.5.2
-2.5.2-d
+2.5.2-e
 doc:2.5.2-3
 released:2015-11-19
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+
+2.5.2-e - 2015-11-25
+* Disable Take Qube denoise submit in 2.5.2
+* Fix EntityPage receive signal_command from contextMenu
+* Fix Open Version dir in Version contextmenu; open actual take version on SM
+* Restored LUT column
+* Swede made his first change - 'max_cpus': -1
 
 2.5.2-d - 2015-11-19
 * Added Odd to Qread projects
