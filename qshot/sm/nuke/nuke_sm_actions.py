@@ -25,11 +25,11 @@ class NukeActions(QtCore.QObject):
 			self.shot = dict((str(k),v) for k,v in shot.items())
 		else:
 			import qshot.sql.model as m
-			if entity['entity_type'] == 'Take':
-				entity = m.Take.find_one(m.Note.id==entity['id'], joinedload=['shots'])
+			table = m.TABLES[entity['entity_type']]
+			if entity['entity_type'] in ('Note', 'Take'):
+				entity = table.find_one(table.id==entity['id'], joinedload=['shots'])
 				self.shot = entity.shots[0].extract()
 			else:
-				table = m.TABLES[entity['entity_type']]
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
 				self.shot = entity.shot.extract()
 

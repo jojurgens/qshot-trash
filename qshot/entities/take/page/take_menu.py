@@ -251,4 +251,3 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				                      'Submitted %i move job%s to Qube' \
 				                      % (len(shotnames), ['','s'][len(shotnames)>1]),
 				                      QtGui.QMessageBox.Ok)
-
