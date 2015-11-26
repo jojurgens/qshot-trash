@@ -2,10 +2,12 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.toolbar3
 import qshot.config as CONFIG
+import qshot.gui.pages.playback as playback
+import qshot.entities.shot.page.shot_toolbar as shot_toolbar
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-class ToolBar(qshot.gui.toolbar3.ToolBar):
+class ToolBar(shot_toolbar.ToolBar):
 	__name__ = 'NoteToolbar'
 	page_type = 'Note'
 
@@ -18,6 +20,9 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 ##
 	def add_items(self):
 		self.__debug('')
+		#self.add_play_button(None, self.mainLayout, label='')
+		self.add_play_selected_button(None, self.mainLayout, label='')
+		self.add_playback_menu()
 
 		STYLESHIT = """
 		QPushButton {

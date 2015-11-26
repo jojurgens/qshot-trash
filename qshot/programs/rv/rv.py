@@ -23,27 +23,43 @@ RV_DEFAULTS = {
     'quality': 0.9,
     'codec': 'avc1'
 }
-
-def get_playlist_from_tasks(tasks, proxy):
-	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
-	import qshot.api
+def get_playlist_from_tasks(tasks, proxy, error_callback=None):
+	entity_type = tasks[0]['entity_type']
 	from qshot.entities.version import version
-
-	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
-	shots = dict((s['id'], s) for s in shots)
+	if entity_type=='Note':
+		# just query notes here to get to shot. Horrible crap hack
+		import qshot.sql.model as m
+		shots = m.Note.find_one(m.Note.id==tasks[0]['id'],
+		                        joinedload=['shots'])
+		shot = shots.shots[0]
+		shot.tasks
+		shot.versions
+		shot = shot.extract()
+	else:
+		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+		import qshot.api
+		shots = qshot.api.find_by_id('Shot',
+		                             shot_ids, ['versions','tasks'], True)
+		shots = dict((s['id'], s) for s in shots)
 
 	versions = []
 	for t in tasks:
-		if t['link_type']=='Asset':
+		if t.get('link_type', t.get('linked_entity_type'))=='Asset':
 			continue
-		shot = shots[t['shot_id']]
-		step = t['step']
+		if entity_type=='Task':
+			shot = shots[t['shot_id']]
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
 		step = t['step'] # 2.3
+		if not step:
+			if error_callback:
+				error_callback('Step not set on selected %s' % entity_type)
+			return False
+
 		if step=='light':
 			step= 'render'
-		latest_version = version.get_latest_version(step, shot['versions'])
+		latest_version = version.get_latest_version(step, shot['versions'],
+		                                            master_only=True)
 
 		if latest_version:
 			latest_version['shot'] = shot
@@ -54,83 +70,145 @@ def get_playlist_from_tasks(tasks, proxy):
 				print 'No matching version found for task', t['code']
 			except UnicodeDecodeError:
 				print 'No matching version found for task', t['id']
+	if not versions:
+		if error_callback:
+			error_callback('Could not find any versions for pipeline step %s' % (step.capitalize()))
+		return False
 
-	return get_playlist(versions, proxy)
-
-def get_playlist(entities, proxy):
-	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	playlist = []
-##	options = self.config_global['playback'].copy()
-##	if self.page_type == 'Sequence':
-##		import qshot.reader2
-##		seq_ids = [e['id'] for e in entities]
-##		seqnames = [e['code'] for e in entities]
-##
-##		entities = qshot.reader2.find_shots(
-##		    project = self.projectname,
-##		    step = 'comp',
-##		    seqnames = [e['code'] for e in entities])
-
-	for e in entities:
-		# todo: head/tail (from version)
-		if e['entity_type']=='Shot':
-			entry = DO_SHOT_BANG(e, options)
-			playlist.append(entry)
-
-		elif e['entity_type'] == 'Version':
-			entry = DO_VERSION_BANG(e)
-			playlist.append(entry)
+	for v in versions:
+		if v['audio']:
+			audio = v['audio']
+			audio_offset = v['audio_offset']
+		elif v.get('shot'):
+			audio = v['shot']['audio']
+			audio_offset = v['shot']['audio_offset'] or 0
+			audio_offset = audio_offset - (v['shot']['cut_in']-v['source_in'])
 		else:
-			raise NotImplementedError(self.page_type)
+			audio, audio_offset = None,None
+		entry = {
+		    '_entity': v['shot'],
+		    '_version': v,
+			'code': v['shot']['code'],
+			'cut_in': v['source_in'],
+			'cut_out': v['source_out'],
+			'source': v['path_proxy'],
+			'audio': audio,
+			'audio_offset_frames': audio_offset,
+			'hello-2sd2': '23-dmk'}
+		playlist.append(entry)
 	return playlist
+##
+##FITTEBOING = True
+##def get_playlist_from_tasks(tasks, proxy):
+##	if FITTEBOING:
+##		return get_playlist_from_tasks_REFACTOR(tasks, proxy)
+##	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+##	import qshot.api
+##	from qshot.entities.version import version
+##
+##	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
+##	shots = dict((s['id'], s) for s in shots)
+##
+##	versions = []
+##	for t in tasks:
+##		if t['link_type']=='Asset':
+##			continue
+##		shot = shots[t['shot_id']]
+##		step = t['step']
+##
+##		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
+##		step = t['step'] # 2.3
+##		if step=='light':
+##			step= 'render'
+##		latest_version = version.get_latest_version(step, shot['versions'])
+##
+##		if latest_version:
+##			latest_version['shot'] = shot
+##			latest_version['TASK'] = t # todo: link versions and tasks?
+##			versions.append(latest_version)
+##		else:
+##			try:
+##				print 'No matching version found for task', t['code']
+##			except UnicodeDecodeError:
+##				print 'No matching version found for task', t['id']
+##
+##	return get_playlist(versions, proxy)
+##
+##def get_playlist(entities, proxy):
+##	"""Extracts Rv playlist data from a list of Shot or Version entities"""
+##	playlist = []
+####	options = self.config_global['playback'].copy()
+####	if self.page_type == 'Sequence':
+####		import qshot.reader2
+####		seq_ids = [e['id'] for e in entities]
+####		seqnames = [e['code'] for e in entities]
+####
+####		entities = qshot.reader2.find_shots(
+####		    project = self.projectname,
+####		    step = 'comp',
+####		    seqnames = [e['code'] for e in entities])
+##
+##	for e in entities:
+##		# todo: head/tail (from version)
+##		if e['entity_type']=='Shot':
+##			entry = DO_SHOT_BANG(e, options)
+##			playlist.append(entry)
+##
+##		elif e['entity_type'] == 'Version':
+##			entry = DO_VERSION_BANG(e)
+##			playlist.append(entry)
+##		else:
+##			raise NotImplementedError(self.page_type)
+##	return playlist
 
 
-# used by task playback - BROKEN
-# is this ever reached?
-def DO_SHOT_BANG(e, options):
-	source = ''
-	version = e.get('version_latest', {})
-	# RAISE IF NO VERSION
-	audio, audio_offset = e['audio'], e['audio_offset']
-	cut_in, cut_out = e['cut_in'], e['cut_out']
-	if version:
-		if options['format']=='fullres':
-			source = version['path_fullres']
-		else:
-			source = version['path_proxy']
-
-		# audio data *may* be stored on Version. Use that if so; otherwise,
-		# use audio on Shot (if available)
-		if version['audio']:
-			audio, audio_offset = e['audio'], e['audio_offset']
-
-		if e['projectname']=='solan':
-			cut_in, cut_out = version['source_in'],version['source_out']
-##			audio, audio_offset = None, None
-
-##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
-##			# OR Version.source_in/out
-##			CUTCOCK = (e['cut_in'], e['cut_out'],
-##		               version['source_in'],version['source_out'])
-
-	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-		cut_in, cut_out = None, None # breakpoint
-
-	if audio_offset is None:
-		audio_offset = 0
-	if ':' not in audio:
-		audio
-	audio_offset += options['audio_offset']
-
-	return {
-		'code': e['code'],
-		'cut_in': cut_in,
-		'cut_out': cut_out,
-		'source': source,
-		'audio': audio,
-		'audio_offset_frames': audio_offset,
-		'hello-get_playlist_from_shotlist': 'ddje9ejk'
-	}
+### used by task playback - BROKEN
+### is this ever reached?
+##def DO_SHOT_BANG(e, options):
+##	source = ''
+##	version = e.get('version_latest', {})
+##	# RAISE IF NO VERSION
+##	audio, audio_offset = e['audio'], e['audio_offset']
+##	cut_in, cut_out = e['cut_in'], e['cut_out']
+##	if version:
+##		if options['format']=='fullres':
+##			source = version['path_fullres']
+##		else:
+##			source = version['path_proxy']
+##
+##		# audio data *may* be stored on Version. Use that if so; otherwise,
+##		# use audio on Shot (if available)
+##		if version['audio']:
+##			audio, audio_offset = e['audio'], e['audio_offset']
+##
+##		if e['projectname']=='solan':
+##			cut_in, cut_out = version['source_in'],version['source_out']
+####			audio, audio_offset = None, None
+##
+####			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
+####			# OR Version.source_in/out
+####			CUTCOCK = (e['cut_in'], e['cut_out'],
+####		               version['source_in'],version['source_out'])
+##
+##	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
+##		cut_in, cut_out = None, None # breakpoint
+##
+##	if audio_offset is None:
+##		audio_offset = 0
+##	if ':' not in audio:
+##		audio
+##	audio_offset += options['audio_offset']
+##
+##	return {
+##		'code': e['code'],
+##		'cut_in': cut_in,
+##		'cut_out': cut_out,
+##		'source': source,
+##		'audio': audio,
+##		'audio_offset_frames': audio_offset,
+##		'hello-get_playlist_from_shotlist': 'ddje9ejk'
+##	}
 
 
 # used by task playback - BROKEN
@@ -707,21 +785,22 @@ class PlayList(sdict):
 ##		for entry in INPUT:
 ##		entity = entry['_entity']
 		takepath = entry['source']
-		if entry['_entity']['entity_type'] == 'Shot':
-			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
-		else:
-			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
+		if '.dng' in takepath:
+			if entry['_entity']['entity_type'] == 'Shot':
+				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
+			else:
+				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
 
-		paths = tpaths.get_paths(**takedata)
-		take_version = self.rv_options['take_version']
-		if take_version == '5k':
-			takepath = paths['frame'].replace('.%s', '.jpg')
-		elif take_version == 'raw':
-			takepath = paths['frame'].replace('.%s', '.cr2')
-		else:
-			takepath = paths['frame_hq'].replace('.%s', '.jpg')
+			paths = tpaths.get_paths(**takedata)
+			take_version = self.rv_options['take_version']
+			if take_version == '5k':
+				takepath = paths['frame'].replace('.%s', '.jpg')
+			elif take_version == 'raw':
+				takepath = paths['frame'].replace('.%s', '.cr2')
+			else:
+				takepath = paths['frame_hq'].replace('.%s', '.jpg')
 
-		entry['source'] = takepath
+			entry['source'] = takepath
 		return entry
 
 

@@ -71,9 +71,9 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		#self.value = d.strftime('%b %d')
 
 		if self._rowSourceData['closed']:
-			self.value_display = '<font color=grey>A%s<br>%s</font>' % (author, datestr)
+			self.value_display = '<font color=grey>%s<br>%s</font>' % (author, datestr)
 		else:
-			self.value_display = '%s<br><font color=grey>B%s</font>' % (author, datestr)
+			self.value_display = '%s<br><font color=grey>%s</font>' % (author, datestr)
 
 		self.value_sort = datestr
 
@@ -193,7 +193,7 @@ class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
 	pass
 class AllShitCell(NoteIconCell):
 	pass
-	
+
 class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 	gridColor = 50
 	_icons = _ICONS
