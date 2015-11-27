@@ -471,7 +471,19 @@ class NoteEditArea(QtGui.QScrollArea):
 
 
 	def setDisabled(self, state):
-		self.gui.scrollAreaWidgetContents.setDisabled(state)
+		self.gui.widget.setDisabled(state)
+		self.gui.noteSaveButtonsWidget.setDisabled(state)
+		self.gui.noteCreateButtonsWidget.setDisabled(state)
+		self.gui.replySaveButtonsWidget.setDisabled(state)
+		self.gui.f_subject.setReadOnly(state)
+		self.gui.f_content.setReadOnly(state)
+		if state:
+			self.gui.f_subject.setStyleSheet('border: 1px solid transparent; color:rgb(180,180,180);')
+			self.gui.f_content.setStyleSheet('border: 1px solid transparent; color:rgb(180,180,180);')
+		else:
+			self.gui.f_subject.setStyleSheet('border: 1px solid transparent;')
+			self.gui.f_content.setStyleSheet('border: 1px solid transparent;')
+
 
 	def setEnabled(self, state):
-		self.gui.scrollAreaWidgetContents.setEnabled(state)
+		self.setDisabled(not state)

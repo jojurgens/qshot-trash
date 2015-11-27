@@ -309,7 +309,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		self.creating_something = ''
 		gui.f_subject.clearFocus()
 		gui.f_content.clearFocus()
-		if STYLESHEET_BORDER:
+		if STYLESHEET_BORDER and not gui.f_subject.isReadOnly():
 			gui.f_subject.setStyleSheet('border: 1px solid transparent')
 			gui.f_content.setStyleSheet('border: 1px solid transparent')
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
