@@ -1,4 +1,5 @@
 import os
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
@@ -241,6 +242,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		if self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
+	@qshot.swallow
 	def setToolTip(self, attached):
 		import pprint
 		import qshot.lib.helpers as h

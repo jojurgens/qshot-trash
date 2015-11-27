@@ -254,11 +254,23 @@ class NoteWidget(QtGui.QWidget):
 		self.show_closed_notes_checkBox.setFocusPolicy(Qt.NoFocus)
 		self.show_closed_notes_checkBox.hide()
 
-		self.retainSpacingLayout = QtGui.QHBoxLayout()
-		self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
-		self.retainSpacingWidget = QtGui.QLabel('')
-		self.retainSpacingLayout.addWidget(self.retainSpacingWidget)
-		self.editAreaLayout.addLayout(self.retainSpacingLayout)
+
+		FITTE = False
+		if FITTE:
+			self.retainSpacingWidget = QtGui.QWidget(self)
+			self.retainSpacingLayout = QtGui.QHBoxLayout()
+			self.retainSpacingWidget.setLayout(self.retainSpacingLayout)
+			self.retainSpacingWidget.setStyleSheet('background-color:green')
+
+			self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
+			self.retainSpacingWidget = QtGui.QLabel('')
+			self.editAreaLayout.addWidget(self.retainSpacingWidget)
+		else:
+			self.retainSpacingLayout = QtGui.QHBoxLayout()
+			self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
+			self.retainSpacingWidget = QtGui.QLabel('pikk')
+			self.retainSpacingLayout.addWidget(self.retainSpacingWidget)
+			self.editAreaLayout.addLayout(self.retainSpacingLayout)
 
 		self.edit_area = self.box = self._build_editbox()
 		self.edit_area.hide()

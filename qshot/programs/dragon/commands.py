@@ -12,8 +12,6 @@ del(imp, startup)
 
 from qshot import Path
 import qshot.config as CONFIG
-import qshot.programs.dragon.export_audio as aud
-import qshot.programs.dragon.create_take as create_take
 import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
 from qshot.sql.model import Shot

@@ -13,7 +13,7 @@ _LOGNAME = get_logname(__file__)
 TIP = CONFIG._set_tooltip
 
 _DEBUG = False
-_DEBUG_COLORS = False
+_DEBUG_COLORS = 1
 
 import qshot.qt.color as c
 _COLORS = {

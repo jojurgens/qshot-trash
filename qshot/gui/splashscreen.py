@@ -66,14 +66,14 @@ else:
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			#painter.drawText(x + w - 80, y + h -15,  75, 15,
 			#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
-			painter.drawText(x + w - 80, y + 5,  80, 15,
+			painter.drawText(x + w - 150, y + 5,  145, 15,
 						     Qt.AlignRight | Qt.AlignTop,
-						     "2.5.3 Beta")
+						     "2.5.3 Beta 2")
 			y += 17
 
 			import database_config
 			if database_config.mysql_test_database:
-				painter.drawText(x + w - 80, y,  70, 15,
+				painter.drawText(x + w - 80, y,  75, 15,
 					             Qt.AlignLeft | Qt.AlignTop,
 					             'test db')
 				y += 17
@@ -109,7 +109,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'boom.jpg'
+		f = 'qshot_2.5.3.jpg'
 		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
