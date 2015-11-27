@@ -86,6 +86,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			audio_offset = audio_offset - (v['shot']['cut_in']-v['source_in'])
 		else:
 			audio, audio_offset = None,None
+
 		entry = {
 		    '_entity': v['shot'],
 		    '_version': v,
@@ -94,8 +95,13 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			'cut_out': v['source_out'],
 			'source': v['path_proxy'],
 			'audio': audio,
+		    'rotate': v['rotate'],
 			'audio_offset_frames': audio_offset,
 			'hello-2sd2': '23-dmk'}
+
+		if v['step'] == 'shoot':
+			entry = _hq_take_hack(None, entry)
+
 		playlist.append(entry)
 	return playlist
 ##
@@ -785,7 +791,7 @@ class PlayList(sdict):
 ##		for entry in INPUT:
 ##		entity = entry['_entity']
 		takepath = entry['source']
-		if '.dng' in takepath:
+		if '.dgn' in takepath:
 			if entry['_entity']['entity_type'] == 'Shot':
 				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
 			else:
@@ -1385,6 +1391,30 @@ keys = (
     ('in_'         , 'cut_in'            , int  , 'Per-source cut-in frame'),
     ('out'         , 'cut_out'           , int  , 'Per-source cut-out frame'),
     ('noMovieAudio', 'no_audio'          , bool , 'Disable source movie\'s baked-in audio'))
+
+
+
+
+def _hq_take_hack(rv_options, entry):
+	import qshot.programs.dragon.paths as tpaths
+	takepath = entry['source']
+	if '.dgn' in takepath:
+		try:
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
+		except:
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
+
+		paths = tpaths.get_paths(**takedata)
+		take_version = rv_options['take_version'] if rv_options else ''
+		if take_version == '5k':
+			takepath = paths['frame'].replace('.%s', '.jpg')
+		elif take_version == 'raw':
+			takepath = paths['frame'].replace('.%s', '.cr2')
+		else:
+			takepath = paths['frame_hq'].replace('.%s', '.jpg')
+
+		entry['source'] = takepath
+	return entry
 
 
 
