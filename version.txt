@@ -1,5 +1,5 @@
 2.5.2
-2.5.2-e
+2.5.2-f
 doc:2.5.2-3
 released:2015-11-19
 
@@ -7,6 +7,8 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+2.5.2-f - 2015-11-27
+* Clean QLaunch - Maya, TaskStatus
 
 2.5.2-e - 2015-11-25
 * Disable Take Qube denoise submit in 2.5.2
