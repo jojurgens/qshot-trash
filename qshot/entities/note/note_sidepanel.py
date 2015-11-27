@@ -236,9 +236,23 @@ class NoteWidget(QtGui.QWidget):
 		self._build_header()
 		self._build_grid()
 
-		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
+		class ClosedNotesCheckBox(QtGui.QCheckBox):
+			def show(self):
+				if self._alwaysHide:
+					super(ClosedNotesCheckBox, self).setVisible(False)
+				else:
+					super(ClosedNotesCheckBox, self).show()
+			def setVisible(self, state):
+				if self._alwaysHide:
+					super(ClosedNotesCheckBox, self).setVisible(False)
+				else:
+					super(ClosedNotesCheckBox, self).setVisible(state)
+
+		self.show_closed_notes_checkBox = ClosedNotesCheckBox('Show Closed Notes')
+		self.show_closed_notes_checkBox._alwaysHide = self.config_page['page_type'] == 'Note'
 		self.show_closed_notes_checkBox.clicked[bool].connect(self.toggleShowClosedNotes)
 		self.show_closed_notes_checkBox.setFocusPolicy(Qt.NoFocus)
+		self.show_closed_notes_checkBox.hide()
 
 		self.retainSpacingLayout = QtGui.QHBoxLayout()
 		self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
