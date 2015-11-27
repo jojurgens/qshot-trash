@@ -181,7 +181,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.show()
 		self.state = 'shown'
 		self.headerWidget.titleLabel.show()
-		self.button_add_note.show()
+		self.openCloseButtons.button_add_note.show()
 		self.button_tools.show()
 		self.spacerWidgetXXXs.show()
 

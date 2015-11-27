@@ -265,7 +265,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.creating_note = on_off
 	self.state = ('read','create_note')[on_off]
 	self.gui.f_subject.CREATING_NOTE_HACK = on_off
-	self.DADDY.openClose_buttonsWidget.setVisible(not on_off)
+	self.DADDY.openCloseButtons.setVisible(not on_off)
 
 	if on_off:
 		self.setEnabled(True)
@@ -279,7 +279,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 			gui.f_content.setStyleSheet('border: 1px solid grey')
 		gui.verticalLayout.setSpacing(6)
 		gui.f_task_id.setText(str(self.linked_entity['id']))
-		self.DADDY.button_close_note.setVisible(False)
+		self.DADDY.openCloseButtons.button_close_note.setVisible(False)
 
 		document = self.gui.f_content.document()
 		document.contentsChanged.connect(lambda: widget_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content))
@@ -348,7 +348,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 
 	if hasattr(self.DADDY, '_set_show_closed_notes_visibility'):
 		self.DADDY._set_show_closed_notes_visibility(not on_off)
-		self.DADDY.button_add_note.setVisible(not on_off)
+		self.DADDY.openCloseButtons.button_add_note.setVisible(not on_off)
 		self.DADDY.button_tools.setVisible(not on_off)
 	else:
 		print 'no _set_show_closed_notes_visibility'
@@ -579,7 +579,7 @@ def NOTEEDIT_cancel_create_note(self):
 	else:
 		self.hide()
 ##	self.set_dirty()
-##	self.DADDY.button_add_note.show()
+##	self.DADDY.openCloseButtons.button_add_note.show()
 	self.set_create_note_mode(False)
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()

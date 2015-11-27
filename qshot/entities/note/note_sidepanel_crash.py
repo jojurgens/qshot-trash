@@ -70,7 +70,7 @@ class NoteWidget(QtGui.QWidget):
 			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
-			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
+			self.openCloseButtons.setStyleSheet('background-color:blue;')
 
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
@@ -201,9 +201,9 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_open_close_buttons(self):
 		self.__debug('')
-		class openClose_buttonsWidgetWidget(QtGui.QWidget):
+		class openCloseButtonsWidget(QtGui.QWidget):
 			def __init__(self, parent):
-				super(openClose_buttonsWidgetWidget, self).__init__(parent)
+				super(openCloseButtonsWidget, self).__init__(parent)
 				DADDY = parent
 				self = self
 				self.setFixedHeight(44)
@@ -255,7 +255,7 @@ class NoteWidget(QtGui.QWidget):
 					button.hide()
 					layout.addWidget(button)
 					setattr(self, name, button)
-					CONFIG._set_tooltip(button, '76451 openClose_buttonsWidgetWidget')
+					CONFIG._set_tooltip(button, '76451 openCloseButtonsWidget')
 
 					minW, maxW = 70, 100
 					button.setMinimumWidth(minW)
@@ -272,10 +272,10 @@ class NoteWidget(QtGui.QWidget):
 					layout.insertWidget(0, QtGui.QLabel('layout'))
 					self.setStyleSheet('background-color:green')
 
-		w = self.openClose_buttonsWidget = openClose_buttonsWidgetWidget(self)
-		self.button_reopen_note = w.reopen_note
-		self.button_close_note  = w.close_note
-		self.button_add_note    = w.add_note
+		w = self.openCloseButtons = openCloseButtonsWidget(self)
+		self.openCloseButtons.button_reopen_note = w.reopen_note
+		self.openCloseButtons.button_close_note  = w.close_note
+		self.openCloseButtons.button_add_note    = w.add_note
 
 	def _build_editbox(self):
 		self.__debug('')
@@ -407,12 +407,12 @@ class NoteWidget(QtGui.QWidget):
 ##		re load(sidepanel_scratch)
 ##		sidepanel_scratch.PANEL__set_close_reopen_button_visibility
 		if not self.box._note_values:
-			self.button_close_note.setVisible(False)
-			self.button_reopen_note.setVisible(False)
+			self.openCloseButtons.button_close_note.setVisible(False)
+			self.openCloseButtons.button_reopen_note.setVisible(False)
 		else:
 			closed = self.box._note_values['closed'] or False
-			self.button_close_note.setVisible(not closed)
-			self.button_reopen_note.setVisible(closed)
+			self.openCloseButtons.button_close_note.setVisible(not closed)
+			self.openCloseButtons.button_reopen_note.setVisible(closed)
 
 	def _show_hide_closed_notes(self, on_off):
 		if RELOAD:reload(sidepanel_scratch)
