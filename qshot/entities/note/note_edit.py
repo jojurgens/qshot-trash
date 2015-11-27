@@ -43,12 +43,6 @@ class NoteEditArea(QtGui.QScrollArea):
 ##	signal _note_opened = QtCore.Signal(list, str)
 	signal_reply_saved = QtCore.Signal(int, int, str)
 
-
-	def setDisabled(self, state):
-		self.gui.scrollAreaWidgetContents.setDisabled(state)
-	def setEnabled(self, state):
-		self.gui.scrollAreaWidgetContents.setEnabled(state)
-
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self.setObjectName('NoteEditArea')
@@ -437,14 +431,14 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, attachment)
 
-	def delete_attachment(self, attachment):	
+	def delete_attachment(self, attachment):
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, delete=True)
 		self.signal_request_reload.emit(note_id)
 		self.setCursor(Qt.ArrowCursor)
 
-	def revert_annotations(self, attachment):	
+	def revert_annotations(self, attachment):
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
@@ -472,6 +466,12 @@ class NoteEditArea(QtGui.QScrollArea):
 			print 'not dirty and self.gui.button_save.isVisible'
 		return dirty
 
-
 	def is_writing_reply(self):
 		return self.gui.frame_add_reply.isVisible()
+
+
+	def setDisabled(self, state):
+		self.gui.scrollAreaWidgetContents.setDisabled(state)
+
+	def setEnabled(self, state):
+		self.gui.scrollAreaWidgetContents.setEnabled(state)

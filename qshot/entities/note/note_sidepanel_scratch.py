@@ -63,7 +63,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 ##	, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
 		return
-	if rows:
+	if len(rows)==1:
 		if isinstance(rows[0], QtCore.QModelIndex):
 			row = rows[0].internalPointer()
 			self.box.load_note_in_form(row.sourceData())
