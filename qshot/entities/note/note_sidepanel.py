@@ -68,7 +68,6 @@ class NoteWidget(QtGui.QWidget):
 		self.editAreaLayout.setContentsMargins(6, 0, 0, 0)# ltrb
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
-		self._build_header()
 		self.build()
 
 		if _DEBUG:
@@ -89,8 +88,8 @@ class NoteWidget(QtGui.QWidget):
 			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
 			self.edit_area.gui.replySaveButtonsWidget.setStyleSheet('background-color: rgb(98, 123, 156);')
 			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
-			self.noteHeaderWidget.setStyleSheet('background-color:yellow')
-			self.noteHeaderWidget.setToolTip('noteHeaderWidget')
+			self.headerWidget.setStyleSheet('background-color:yellow')
+			self.headerWidget.setToolTip('self.headerWidget')
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
 
@@ -115,7 +114,7 @@ class NoteWidget(QtGui.QWidget):
 			return
 
 
-		self.title_label.setText(
+		self.headerWidget.titleLabel.setText(
 			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 				                          self.linked_entity['code']))
 
@@ -225,7 +224,7 @@ class NoteWidget(QtGui.QWidget):
 		LOG(caller)
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
-		self.title_label.setText(' ')
+		self.headerWidget.titleLabel.setText(' ')
 		self.box.set_create_note_mode(False)
 		self.box.hide()
 		self.box.clear()
@@ -268,7 +267,7 @@ class NoteWidget(QtGui.QWidget):
 		else:
 			self.retainSpacingLayout = QtGui.QHBoxLayout()
 			self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
-			self.retainSpacingWidget = QtGui.QLabel('pikk')
+			self.retainSpacingWidget = QtGui.QLabel('retainSpacingWidget')
 			self.retainSpacingLayout.addWidget(self.retainSpacingWidget)
 			self.editAreaLayout.addLayout(self.retainSpacingLayout)
 
@@ -285,7 +284,7 @@ class NoteWidget(QtGui.QWidget):
 				layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
 				if _DEBUG_COLORS:
-					self.setStyleSheet('background-color:yellow')
+					self.setStyleSheet('background-color:red')
 				if _DEBUG:
 					layout.addWidget(QtGui.QPushButton('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
@@ -311,29 +310,8 @@ class NoteWidget(QtGui.QWidget):
 	def _build_header(self):
 		self.__debug('')
 		"""This is attached to the parent window"""
-		self.noteHeaderWidget = QtGui.QWidget(self)
-		#self.noteHeaderWidget.setStyleSheet('background-color:pink')
-		layout = QtGui.QHBoxLayout(self.noteHeaderWidget)
-		self.noteHeaderWidget.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.title_label = note_widgets.EllideLabel(self)
-		self.title_label.setText(' ')
-		self.title_label.setFixedHeight(30)
-		self.title_label.setAlignment(Qt.AlignCenter)
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setBold(True)
-		self.title_label.setFont(font)
-
-		self.tearoffButton = QtGui.QPushButton('')
-		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
-		self.tearoffButton.setFlat(True)
-		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
-
-		layout.addWidget(self.title_label)
-		layout.addWidget(self.tearoffButton)
-		self.editAreaLayout.addWidget(self.noteHeaderWidget)
+		self.headerWidget = NotePanelHeader(self)
+		self.editAreaLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self):
@@ -493,7 +471,7 @@ class NoteWidget(QtGui.QWidget):
 
 ##	def _on_editArea_request_parentgrid_reload(self, note_id):
 ##		self.__signal('')
-##		self.self.reload()
+##		self.reload()
 ##		self.signal_request_parentgrid_reload.emit()
 
 
@@ -590,6 +568,36 @@ class NoteWidget(QtGui.QWidget):
 		def set_focus_to_grid(self):
 			print 'focus', self.GRID.CONTROLLER.VIEW
 			self.GRID.CONTROLLER.VIEW.setFocus()
+
+
+class NotePanelHeader(QtGui.QGroupBox):
+	def __init__(self, parent):
+		super(NotePanelHeader, self).__init__(parent)
+		self = self
+		#self.setFrameShape(QtGui.QFrame.NoFrame)
+		self.setTitle('self.headerWidget')
+		#self.setStyleSheet('background-color:pink')
+		layout = QtGui.QHBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.titleLabel = note_widgets.EllideLabel(self)
+		self.titleLabel.setText('tits')
+		self.titleLabel.setFixedHeight(30)
+		self.titleLabel.setAlignment(Qt.AlignCenter)
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(True)
+		self.titleLabel.setFont(font)
+
+		self.tearoffButton = QtGui.QPushButton('')
+		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
+		self.tearoffButton.setFlat(True)
+		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
+
+		layout.addWidget(self.titleLabel)
+		layout.addWidget(self.tearoffButton)
+
 
 class NoteGrid(grid.Grid):
 	__debug = register_logger(_LOGNAME+'.NoteGrid').debug

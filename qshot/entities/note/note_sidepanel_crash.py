@@ -136,29 +136,29 @@ class NoteWidget(QtGui.QWidget):
 	def _build_header(self):
 		self.__debug('')
 		"""This is attached to the parent window"""
-		self.noteHeaderWidget = QtGui.QWidget(self)
-		#self.noteHeaderWidget.setStyleSheet('background-color:pink')
-		layout = QtGui.QHBoxLayout(self.noteHeaderWidget)
-		self.noteHeaderWidget.setContentsMargins(0,0,0,0)
+		self.headerWidget = QtGui.QWidget(self)
+		#self.headerWidget.setStyleSheet('background-color:pink')
+		layout = QtGui.QHBoxLayout(self.headerWidget)
+		self.headerWidget.setContentsMargins(0,0,0,0)
 		layout.setContentsMargins(0,0,0,0)
 
-		self.title_label = note_widgets.EllideLabel(self)
-		self.title_label.setText(' ')
-		self.title_label.setFixedHeight(30)
-		self.title_label.setAlignment(Qt.AlignCenter)
+		self.headerWidget.titleLabel = note_widgets.EllideLabel(self)
+		self.headerWidget.titleLabel.setText(' ')
+		self.headerWidget.titleLabel.setFixedHeight(30)
+		self.headerWidget.titleLabel.setAlignment(Qt.AlignCenter)
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
-		self.title_label.setFont(font)
+		self.headerWidget.titleLabel.setFont(font)
 
 		self.tearoffButton = QtGui.QPushButton('')
 		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
 		self.tearoffButton.setFlat(True)
 		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
 
-		layout.addWidget(self.title_label)
+		layout.addWidget(self.headerWidget.titleLabel)
 		layout.addWidget(self.tearoffButton)
-		self.editAreaLayout.addWidget(self.noteHeaderWidget)
+		self.editAreaLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self):
@@ -298,7 +298,7 @@ class NoteWidget(QtGui.QWidget):
 
 ##	def _on_editArea_request_parentgrid_reload(self, note_id):
 ##		self.__signal('')
-##		self.self.reload()
+##		self.reload()
 ##		self.signal_request_parentgrid_reload.emit()
 
 	def resizeEvent(self, event):
@@ -344,7 +344,7 @@ class NoteWidget(QtGui.QWidget):
 			return
 
 
-		self.title_label.setText(
+		self.headerWidget.titleLabel.setText(
 			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 				                          self.linked_entity['code']))
 
