@@ -50,6 +50,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
 
+	def reloadGrid(self, *args, **kwargs):
+		self.load(*args, **kwargs)
+
 	def load(self, *args, **kwargs):
 		import qshot.entities.note.page.note_page_scratch as scratch
 		scratch.load(self, *args, **kwargs)

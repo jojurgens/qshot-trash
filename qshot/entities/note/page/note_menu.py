@@ -36,6 +36,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		data = self.first.sourcedata
 
+		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
+		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
+
+		import qshot.gui.widgets as entity_widgets
+		self.stepMenu = entity_widgets.EntityMenu(self)
+		self.stepMenu.setTitle('Set Step')
+		self.addMenu(self.stepMenu)
+		self.stepMenu.signal_entitymenu_saved.connect(
+		    lambda *x: self.signal__reload_data.emit())
+
+		note_widgets_scratch.STEP_MENU_GRID_refresh(self.stepMenu,
+		                                            self.selectedEntities())
+
 		if data['linked_entity_type']=='Shot' \
 		   and data['projectname']=='hakkebakke':
 			import qshot.sm.nuke.nuke_sm_actions as nukeactions
@@ -47,6 +60,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.makeAction("Jump to ShotList",
 					            self.jump_to_shotlist,
 					            icon = qicons.arrow.thin_right_12)
+
 		self.addSeparator()
 
 
