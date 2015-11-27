@@ -65,6 +65,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.note_widget.GRID.load_notes([])
 
 
+	def _on_show_contextmenu(self, menu):
+		super(Page, self)._on_show_contextmenu(menu)
+		menu.signal_note_closed.connect(
+		    lambda *x: self._onNoteOpenClose('closed', *x))
+		menu.signal_note_opened.connect(
+		    lambda *x: self._onNoteOpenClose('opened', *x))
+
+
 	def _onNoteOpenClose(self, what, ids, caller):
 		self.GRID.inject_column('closed',
 		                        dict((x, what=='closed') for x in ids),
@@ -91,8 +99,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
 		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
-		self.note_widget.signal_note_closed.connect(lambda *x: self._onNoteOpenClose('closed', *x))
-		self.note_widget.signal_note_opened.connect(lambda *x: self._onNoteOpenClose('opened', *x))
+		self.note_widget.signal_note_closed.connect(
+		    lambda *x: self._onNoteOpenClose('closed', *x))
+		self.note_widget.signal_note_opened.connect(
+		    lambda *x: self._onNoteOpenClose('opened', *x))
 		return self.note_widget
 
 	def _set_toolbar(self):#, width=None, height=None):
