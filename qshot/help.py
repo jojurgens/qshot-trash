@@ -51,6 +51,19 @@ takes that have been copied to the server, this may
 cause a lot of problems. Talk to Jo first if you
 absolutely have to. (Creating new local takes is okay)"""[1:]
 
+take_wipe_selected = """
+Load two selected takes in Rv with Stack view active.
+Use the wipe tool to switch between the two"""[1:]
+
+take_denoise_cleanup = """
+Load the denoise and cleanup versions of selected take
+in Rv with Stack view active. Use the wipe tool to
+switch between the two"""[1:]
+
+version_wipe_selected = """
+Load two selected versions in Rv with Stack view active.
+Use the wipe tool to switch between the two"""[1:]
+
 #--------------------------------------------------
 version_move_files = """
 Move all version files to the archive server. The files will

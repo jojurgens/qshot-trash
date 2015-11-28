@@ -22,7 +22,7 @@ class ToolBar(tb3.ToolBar):
 
 		def button(parent, text, signal, icon, tip, parentLayout):
 			b = QtGui.QPushButton(parent)
-			b.setText(text)	
+			b.setText(text)
 			b.clicked[bool].connect(signal)
 			b.setToolTip(tip)
 			b.setStatusTip(tip)
@@ -30,25 +30,34 @@ class ToolBar(tb3.ToolBar):
 			parentLayout.addWidget(b)
 			b.setStyleSheet(qgui.buttonStyle())
 			return b
-			
+
 		bts = self.buttons
-		bts['export_audio']   = button(self, 'Export Audio', 
+		tip = 'Export individual audio files for each shot'
+		if 'qshot-dev' in __file__:
+			tip += ('<pre>\nqshot.programs.dragon.actions.ExportAudio > CommandThread >'
+			        '\nqshot.programs.dragon.export_audio.main()</pre>')
+		bts['export_audio']   = button(self, 'Export Audio',
 		                               self._export_audio, qicons2.filetypes.wav,
-		                               'Export individual audio files for each shot', self)
+		                               tip, self)
 
-		bts['create_xsheets'] = button(self, 'Create X-Sheets',  
+		tip = 'Create DragonFrame X-Sheet takes for current sequence'
+		if 'qshot-dev' in __file__:
+			tip += ('<pre>\nqshot.programs.dragon.actions.CreateXsheet >'
+			        '\nqshot.programs.dragon.commands.create_xsheets()</pre>')
+
+		bts['create_xsheets'] = button(self, 'Create X-Sheets',
 		                               self._create_xsheets, qicons2.filetypes.csv,
-		                               'Create DragonFrame X-Sheet takes for current sequence', self)		
+		                               tip, self)
 		self.addWidget(QtGui.QLabel(' '))
 
-		bts['open_audiodir']  = button(self, 'Open Audio Folder',  
+		bts['open_audiodir']  = button(self, 'Open Audio Folder',
 		                               self._open_audiodir, qicons2.folder_open,
-		                               'Open Audio Folder', self)		
+		                               'Open Audio Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
 
-		bts['open_audiodir']  = button(self, 'Open X-Sheet Folder',  
+		bts['open_audiodir']  = button(self, 'Open X-Sheet Folder',
 		                               self._open_xsheets_dir, qicons2.folder_open,
-		                               'Open X-Sheet Folder', self)		
+		                               'Open X-Sheet Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
 
 
@@ -104,7 +113,7 @@ class ToolBar(tb3.ToolBar):
 		dractions.CreateXsheet(self)
 		self.setCursor(Qt.ArrowCursor)
 
-	def _open_audiodir(self, *x):	
+	def _open_audiodir(self, *x):
 		# goodadadadamamam
 		import qshot.sql.model as m
 		seq = m.Sequence.find_one(m.Sequence.projectname=='hakkebakke',
@@ -114,7 +123,7 @@ class ToolBar(tb3.ToolBar):
 		if seq_audio and seq_audio.parent.exists():
 			seq_audio.parent.startfile()
 
-		audio_shot_dir = paths['audio_dir'] / 'shots'	
+		audio_shot_dir = paths['audio_dir'] / 'shots'
 		if paths['audio_dir'] != seq_audio.parent\
 		   and audio_shot_dir.exists():
 				paths['audio_dir'].startfile()

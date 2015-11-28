@@ -587,7 +587,6 @@ class EntityPage(object):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
-
 	@property
 	def ENTITY_LIST2(self):
 		return self.GRID.ENTITY_LIST2
@@ -601,7 +600,6 @@ class EntityPage(object):
 				return len(entity_list)
 			else:
 				return len(entity_list._raw) # query iter
-
 
 	def iter(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -987,6 +985,9 @@ class EntityPage(object):
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
+
+		if hasattr(menu, 'signal_command'):
+			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 
 	def _on_grid_selection_changed_DATA(self, view, items):
@@ -1432,6 +1433,8 @@ class EntityPage(object):
 			window = self.config_global['mainwindow_instance']
 			window._command_delegator(what, args)
 
+##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
+##			self.cmd_open_dir()
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
@@ -1474,13 +1477,15 @@ class EntityPage(object):
 ##		print x
 
 	def cmd_refresh_thumbnails(self, fit=None):
+		self.__log.debug('')
 		entities = self.get_selected_entities()
 		import qshot.thumbnail.thumbnail_25 as thumbnail_25
 		thumbnail_25.refresh_thumbnails(self.page_type, entities, fit)
 		self.reloadGrid('cmd_refresh_thumbnails')
 
 
-	def cmd_thumbnail_command(self, what):
+	def cmd_thumbnail_command(self, what):	
+		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
 		if what == 'refresh_filmstrip_only':
 			entities = self.get_selected_entities()
 			import qshot.thumbnail.thumbnail_25 as thumbnail_25
@@ -1507,6 +1512,7 @@ class EntityPage(object):
 
 
 	def cmd_open_dir(self, paths=''):
+		self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		if paths and isinstance(paths, basestring):
 			paths = paths,
 
@@ -1533,7 +1539,8 @@ class EntityPage(object):
 				return
 
 		if self.page_type in ('Shot', 'Version'):
-			if self.project['technique'] == 'Stop Motion':
+			if self.page_type == 'Shot' \
+			   and self.project['technique'] == 'Stop Motion':
 				import qshot.entities.take.page.take_actions as take_actions
 				take_actions.open_shot_folder(self.widget, self.selectedEntities())
 				return
@@ -1594,6 +1601,7 @@ class EntityPage(object):
 			                           QtGui.QMessageBox.Ok)
 
 	def cmd_create(self):
+		self.__log.debug('')
 		def after_save(records):
 			ids = [r['id'] for r in records]
 			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,

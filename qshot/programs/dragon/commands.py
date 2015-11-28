@@ -90,7 +90,7 @@ def create_xsheets(projectname, seqname, callback=None,
 			created.append(xml)
 
 	# set xsheet task to ready (create if it doesnt exist)
-	for s in shots:
+	for s in shots: # s = shots[0]
 		xtask = [t for t in s.tasks if t.step=='xsheet']
 		if not xtask:
 			api_task.create(s, 'xsheet', 'rdy', commit=False)

@@ -5,6 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 from qshot.loggers import get_logname, register_logger
+import qshot.entities.note.page.note_menu as note_menu
 _LOGNAME = get_logname(__file__)
 
 
@@ -118,8 +119,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	_config_overrides = {
 	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
+	        'GridContextMenuX': note_menu.ViewContextMenu,
+	        'GridContextMenuX_module': note_menu
 	    },
 	    'config': {
 	        'auto_load':   True,

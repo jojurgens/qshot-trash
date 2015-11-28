@@ -162,7 +162,6 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		self.wrapper = Wrapper(self)
-
 	def setupUi(self, parent):
 		self.__debug('')
 

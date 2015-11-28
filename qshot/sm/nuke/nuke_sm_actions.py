@@ -32,10 +32,19 @@ class NukeActions(QtCore.QObject):
 	                   icon = qicons.logos.nuke8)
 		self.menu.addSeparator()
 
-	def refresh(self, shot):
-		self.shot = dict((str(k),v) for k,v in shot.items())
-		#shot['shotname'] = shot['code'][:13]
-		#shot['seqname'] = shot['code'][:6]
+
+	def refresh(self, entity):
+		if entity['entity_type'] == 'Shot':
+			self.shot = dict((str(k),v) for k,v in shot.items())
+		else:
+			import qshot.sql.model as m
+			table = m.TABLES[entity['entity_type']]
+			if entity['entity_type'] in ('Note', 'Take'):
+				entity = table.find_one(table.id==entity['id'], joinedload=['shots'])
+				self.shot = entity.shots[0].extract()
+			else:
+				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
+				self.shot = entity.shot.extract()
 
 		try:
 			self.paths = take_paths.get_paths(**self.shot)

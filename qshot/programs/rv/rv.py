@@ -180,6 +180,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		if not BETA:
 			import qshot.reader2
 		if STEP_when_called_from_another_script:
+			# dont think this is in use - maybe MovieDrop?
 			STEP = STEP_when_called_from_another_script
 		else:
 			print 'force date as playback step with sequence'
@@ -1435,22 +1436,25 @@ def kill(self):
 	'''Kill all running instances of RV Solo.'''
 	os.system("taskkill /im rv.exe /f")
 
-##if __name__=='__main__':
-##	# solan: cut_in is 47, but footage starts on 1
-##	rv = Rv(
-##		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
-##	      'audio_offset_frames': 0,
-##	      'code': u'q002.0_s002.0',
-##	      'cut_in': 47,
-##	      'cut_out': 96,
-##	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
-##	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
-##	      }])
-##	rv.play()
-
-
+def compare(first, second):
+	print ':LHHG'
 
 """
+if __name__=='__main__':
+	# solan: cut_in is 47, but footage starts on 1
+	rv = Rv(
+		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
+	      'audio_offset_frames': 0,
+	      'code': u'q002.0_s002.0',
+	      'cut_in': 47,
+	      'cut_out': 96,
+	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
+	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
+	      }])
+	rv.play()
+
+
+
 {'audio': u'N:/knutsen/editorial/sequences/q002.0/audio/q002.0_v001.wav',
 				   'audio_offset_frames': 0,
 				   'cut_in': 1001,

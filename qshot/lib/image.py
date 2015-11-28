@@ -37,7 +37,6 @@ from qshot import Path
 	 * PIL: Sorry, can't do
 	 * IMK: 46 seconds
 '''
-
 """
 
 OSError: identify.exe: Ignoring incorrect cHRM white(.31269,.32899) r(.63999,.33)g(.21,.71)b(.14999,.05999) when sRGB is also present `S:/pipeline/qshot_storage/thumbnails/Assetfile/4615/thumbnail_320 ... (truncated)
