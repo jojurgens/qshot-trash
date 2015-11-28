@@ -872,8 +872,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
-		if hasattr(menu, 'signal_command'):
-			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
+##		if hasattr(menu, 'signal_command'):
+##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 
 	def _on_view_changed(self):
