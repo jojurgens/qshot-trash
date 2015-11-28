@@ -35,7 +35,7 @@ class NukeActions(QtCore.QObject):
 
 	def refresh(self, entity):
 		if entity['entity_type'] == 'Shot':
-			self.shot = dict((str(k),v) for k,v in shot.items())
+			self.shot = dict((str(k),v) for k,v in entity.items())
 		else:
 			import qshot.sql.model as m
 			table = m.TABLES[entity['entity_type']]

@@ -464,9 +464,10 @@ class EntityPage(object):
 			if CONFIG.EMIT_INDEXES:
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
-				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_command.connect(self._command_delegator)
+
+			if qshot.SIGCMD_FROM_VIEW:
+				self.CONTROLLER.signal_command_view.connect(
+				    lambda *x: self._command_delegator(*x))
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
 
@@ -986,7 +987,7 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
-		if hasattr(menu, 'signal_command'):
+		if not qshot.SIGCMD_FROM_VIEW and hasattr(menu, 'signal_command'):
 			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 
@@ -1484,7 +1485,7 @@ class EntityPage(object):
 		self.reloadGrid('cmd_refresh_thumbnails')
 
 
-	def cmd_thumbnail_command(self, what):	
+	def cmd_thumbnail_command(self, what):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
 		if what == 'refresh_filmstrip_only':
 			entities = self.get_selected_entities()

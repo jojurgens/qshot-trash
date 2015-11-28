@@ -1,5 +1,6 @@
 
 NEW_FILTERS = True
+SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
 HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os

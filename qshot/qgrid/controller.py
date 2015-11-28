@@ -36,9 +36,10 @@ class Controller(QtCore.QObject):
 ##	signal_load_called = QtCore.pyqtSignal(object, dict)
 	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
 
-	signal_command = QtCore.pyqtSignal(str, dict)
-	'''Any kind of command that may be emitted from a context menu. Use this to
-	semnd arbitrary signals from view context menus to any parent gui widget.'''
+	if qshot.SIGCMD_FROM_VIEW:
+		signal_command_view = QtCore.pyqtSignal(str, dict)
+		'''Any kind of command that may be emitted from a context menu. Use this to
+		semnd arbitrary signals from view context menus to any parent gui widget.'''
 
 	signal_dataLoaded = QtCore.pyqtSignal(list)
 	'''Emitted whenever new data has been loaded into the model'''
@@ -458,8 +459,9 @@ class Controller(QtCore.QObject):
 
 		self.mainLayout = self.views.mainLayout
 
-		for view in self.viewManager.views():
-			view.signal_command.connect(self.signal_command)
+		if qshot.SIGCMD_FROM_VIEW:
+			for view in self.viewManager.views():
+				view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
 		if not self.grouping():
 			vm.gridView.hideColumn(' ')
