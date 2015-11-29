@@ -5,7 +5,9 @@
 import os
 import datetime
 import datetime as dt
+
 import qshot
+BETA3 = qshot.__version__.startswith('3')
 from qshot.qt import QtCore, QtGui,Qt
 from qshot import Path
 import qshot.api.note as api_note
@@ -90,7 +92,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		return
 	self.box.check_for_unsaved_changes()
 
+	# self.linked_entity =
 	self.linked_entity = linked_entity
+	assert linked_entity['entity_type'] in ('Shot','Asset') # downgrade!
 	self.box.linked_entity = linked_entity
 
 	if not linked_entity:

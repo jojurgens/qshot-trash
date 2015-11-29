@@ -702,7 +702,9 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
 		if self.hasMainTabs():
-			return self.currentMainTab(errors='strict') is self.currentMainTab()
+			#import qshot.gui.pages.entity_page as entity_page
+			currentTab = self.currentMainTab(errors='strict')
+			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
 
 	def detailsTab(self):

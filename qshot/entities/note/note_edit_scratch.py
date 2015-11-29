@@ -4,7 +4,9 @@
 import os
 import datetime
 import datetime as dt
+
 import qshot
+BETA3 = qshot.__version__.startswith('3')
 from qshot.qt import QtCore, QtGui,Qt
 import qshot.icons2 as qicons
 from qshot import Path
@@ -430,10 +432,11 @@ def NOTEEDIT_save_note(self,
 		DEBUG.append(8)
 
 		# Set ARGS['assets/shots/tasks']
-		if self.linked_entity['entity_type']:
-			ARGS['shots'] = [self.linked_entity['shot']]
-		else:
-			ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+# 3.0 DIFF, DONT KNOW WHAT IT WAS FOR
+##		if self.linked_entity['entity_type']:
+##			ARGS['shots'] = [self.linked_entity['shot']]
+##		else:
+		ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
 		DEBUG.append(9)
 ##		if self.linked_entity['entity_type'] == 'Asset':
 ##			ARGS['assets'] = [self.linked_entity]

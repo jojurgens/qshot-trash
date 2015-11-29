@@ -212,6 +212,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.note_widget.clearNotes()
 			self.note_widget.setDisabled(True)
 		else:
-			self.note_widget.setDisabled(False)
+			self.notePanel().setDisabled(False)
 			super(Page, self)._after_grid_selection_changed_DATA(view, rows,
 			                                                     thisSuckerIsCalledByDetailsTab)
