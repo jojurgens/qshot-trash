@@ -68,15 +68,15 @@ class LazyWidget(_lazyWidgetBase):
 		self._build_method = build_method
 		self._whatsThisShit = whatsThisShit
 
-##	def showEvent(self, event):
-##		super(LazyWidget, self).showEvent(event)
-##		return
-##		if not self._built and self.height() > 0:
-##			self.build()
+	def showEvent(self, event):
+		super(LazyWidget, self).showEvent(event)
+		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
+			self.build()
 
 	def resizeEvent(self, event):
 		super(LazyWidget, self).resizeEvent(event)
-		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
+		if self.isVisible() \
+		   and not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 
 	def build(self):
