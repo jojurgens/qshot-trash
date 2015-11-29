@@ -46,6 +46,7 @@ class SplitTabWidget(QtGui.QSplitter):
         QtGui.QSplitter.__init__(self, parent)#jj
         self.setObjectName(objectName)#jj
         self.DICT = self.__dict__#jj
+        self._tabPosition = None
         self.clear()
 
         QtCore.QObject.connect(QtGui.qApp,
@@ -567,9 +568,9 @@ class SplitTabWidget(QtGui.QSplitter):
         return (icon, text, text_color, w)
 
     def setTabPosition(self, position):
-        split_widget = None
         for tw in self.findChildren(_TabWidget, None):
-            tw.setTabPosition(QtGui.QTabWidget.East)
+            tw.setTabPosition(position)
+        self._tabPosition = position
 
 
     def _hotspot(self, pos):
@@ -770,9 +771,9 @@ class _TabWidget(QtGui.QTabWidget):
 
         # We explicitly pass the parent to the tab bar ctor to work round a bug
         # in PyQt v4.2 and earlier.
-        self.TAB_BAR = _DragableTabBar(self._root, self)
-        self.TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleased(x))
-        self.setTabBar(self.TAB_BAR)
+        TAB_BAR = _DragableTabBar(self._root, self)
+        TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleasedJJhack(x))
+        self.setTabBar(TAB_BAR)
 
         self.setTabsClosable(CLOSABLE)
         self.tabCloseRequested.connect(self._close_tab)
@@ -852,6 +853,7 @@ class _TabWidget(QtGui.QTabWidget):
 class _DragableTabBar(QtGui.QTabBar):
     """ The _DragableTabBar class is a QTabBar that can be dragged around. """
     mouseReleased = QtCore.Signal(object)
+
     def __init__(self, root, parent):
         """ Initialise the instance. """
 

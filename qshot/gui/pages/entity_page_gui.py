@@ -233,7 +233,7 @@ class EntityPage_Gui(object):
 		                                           'app_id': self.config_global['app_id'],
 		                                           'config_global': self.config_global},
 		                                          self)
-		self.sidePanel.setTabPosition(QtGui.QTabWidget.West)
+		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
 
 
