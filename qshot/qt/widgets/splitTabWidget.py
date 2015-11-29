@@ -568,8 +568,13 @@ class SplitTabWidget(QtGui.QSplitter):
         return (icon, text, text_color, w)
 
     def setTabPosition(self, position):
+        from qshot.configg.colors.dark_stylesheet import DARK_TABS
+        style = DARK_TABS.replace('/*xxx*/ border-bottom:',
+                                  '/*xxx*/ border-left:')
+
         for tw in self.findChildren(_TabWidget, None):
             tw.setTabPosition(position)
+            tw.setStyleSheet(style)
         self._tabPosition = position
 
 
