@@ -60,18 +60,19 @@ else:
 		pass
 
 class LazyWidget(_lazyWidgetBase):
-	built = QtCore.Signal(object, object)
+	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
+
 	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent)
 		self._built = False
 		self._build_method = build_method
 		self._whatsThisShit = whatsThisShit
 
-	def showEvent(self, event):
-		super(LazyWidget, self).showEvent(event)
-		return
-		if not self._built and self.height() > 0:
-			self.build()
+##	def showEvent(self, event):
+##		super(LazyWidget, self).showEvent(event)
+##		return
+##		if not self._built and self.height() > 0:
+##			self.build()
 
 	def resizeEvent(self, event):
 		super(LazyWidget, self).resizeEvent(event)
@@ -91,7 +92,8 @@ class LazyWidget(_lazyWidgetBase):
 			#self.setStyleSheet('background-color:yellow')
 			#self.child_widget.setStyleSheet('background-color:green')
 			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
-		self.built.emit(self, self.child_widget)
+			self.signal_lazyWidgetBuilt.emit(self._whatsThisShit[0], self._whatsThisShit[1],
+			                                 self, self.child_widget)
 		return self.child_widget
 
 
@@ -275,6 +277,9 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
+	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
+	"""Emits TabWidget, code, label, LazyWidget, Widget"""
+
 
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, tabConfig=None, **kwargs):
 		self.__debug('')
@@ -380,6 +385,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			#self.lazyTabs[tabname].tabBar().DADDY_HACK = self
 			return self.tabs[tabname]
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
+		def ghgh(*x):
+ 			self.signal_subTabs_lazyWidgetBuilt.emit(*x)
+		lazyWidget.signal_lazyWidgetBuilt.connect(
+		    lambda *x: ghgh(self, *x))
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
@@ -1065,9 +1074,6 @@ class NoteTab(EntityTab):
 				self.reloadGrid(caller, force_load=ids,
 				                emit_selection_changed=True)
 
-			#def request_reload(ids, caller):
-			#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
-			#	self.GRID.load(caller=caller)
 			noteWidget.signal_note_saved.connect(request_reload)
 			noteWidget.GRID.HACK_SHOW_CLOSED_NOTES = True
 			noteWidget.signal_note_closed.connect(request_reload)

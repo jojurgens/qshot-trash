@@ -346,6 +346,10 @@ class EntityPage_Gui(object):
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
+			#def bhsghgdgshdgshgd():
+			#	self._onLazyWidgetBuilt(*x)
+			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
+			    lambda *x: self._onLazyWidgetBuilt(*x))
 ##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 ##			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
@@ -795,6 +799,8 @@ class EntityPage_Gui(object):
 	def selectedEntities(self, *args, **kwargs):
 		return self.page.selectedEntities()
 
+	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
+		self.widget.signal_show_info_popup.emit('#i8349: Built %s' % label, 2000)
 
 
 
