@@ -566,6 +566,12 @@ class SplitTabWidget(QtGui.QSplitter):
 
         return (icon, text, text_color, w)
 
+    def setTabPosition(self, position):
+        split_widget = None
+        for tw in self.findChildren(_TabWidget, None):
+            tw.setTabPosition(QtGui.QTabWidget.East)
+
+
     def _hotspot(self, pos):
         """ Return a tuple of the tab widget, hotspot and hostspot geometry (as
         a tuple) at the given position.

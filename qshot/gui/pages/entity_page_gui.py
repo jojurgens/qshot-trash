@@ -233,6 +233,7 @@ class EntityPage_Gui(object):
 		                                           'app_id': self.config_global['app_id'],
 		                                           'config_global': self.config_global},
 		                                          self)
+		self.sidePanel.setTabPosition(QtGui.QTabWidget.West)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
 
 
@@ -243,14 +244,9 @@ class EntityPage_Gui(object):
 		                              initialSize = (None, 100),
 		                              stretchFactor = [(0,1),(1,0)])
 
-		splitttt = self.page_layout.mainSplitter_right_horSplitter
-		splitttt.addWidget(self.sidePanel)
-
-		#splitttt.insertWidget(0, QtGui.QPushButton('skjdksjkdjskjdksjdkj'))
-		self.page_layout.mainSplitter_rightLayout.addWidget(splitttt)
-
-
-		config = self.config_page
+		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
+		rightSplitter.addWidget(self.sidePanel)
+		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
 
