@@ -685,15 +685,16 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
 	options, playlist = None, None
 	self = 1
-	if BETA and entity_type=='Take':
-		raise NotImplementedError('Take')
-	if entity_type=='Task':
+	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()
 		options.pop('playback_format', None)
 		options = dict((str(k), v) for k,v in options.items())
 
 		playlist = rv.get_playlist_from_tasks(entities,
-	                                          options['format']=='proxy')
+	                                          options['format']=='proxy',
+		                                      error_callback=error_callback)
+		if playlist is False:
+			return False, False
 	else:
 		options, playlist = rv.get_playlist_from_shotlist(None, entities,
 		                                                  PAGE_TYPE=entity_type,
@@ -783,6 +784,8 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
+	if (options, playlist) == (False, False):
+		return False
 
 	rvpush_operation = options.pop('rvpush')
 	if rvpush_operation=='':

@@ -332,7 +332,8 @@ def is_versionname(name, steps=None):
 ##assert is_versionname('q002.0_s001.0_main_v001')
 ##assert is_versionname('q002.0_s001.0_render_v001')
 
-def get_latest_version(step, versions):
+def get_latest_version(step, versions, master_only=False):
+	# Only used by rv.get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
 	versions_all = versions[:]# debug
 	if not versions:
 		return None
@@ -340,11 +341,11 @@ def get_latest_version(step, versions):
 		import qshot.entities.version.version as COCK
 		if step in ('render', 'light', 'comp'):
 			versions = [v for v in versions if COCK.is_versionname(v['code'])]
-	#else:
-	#	versions = [v for v in versions if v.get('is_proper', True)]
 
 	if step:
 		versions_w_step  = [v for v in versions if v['step']==step]
+		if master_only:
+			versions_w_step = [v for v in versions if v['step']==step and v['master']]
 		if not versions_w_step and step in ('layout','block'):
 			# rulletrappen hack 2014-01-07
 			versions_w_step = [v for v in versions if v['step']=='anim']

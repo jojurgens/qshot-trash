@@ -19,7 +19,8 @@ TASKFILTERS = False
 
 
 
-class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
+class ToolBar(tb3.ToolBar,
+              playback.PlaybackButtons):
 	page_type = 'Shot'
 	toolbar_sequence_selected = QtCore.pyqtSignal(str)
 	toolbar_step_selected = QtCore.pyqtSignal(str)

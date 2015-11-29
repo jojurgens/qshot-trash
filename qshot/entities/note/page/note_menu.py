@@ -32,6 +32,35 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
+	#signal_note_saved  = QtCore.pyqtSignal(list, str)
+	signal_note_closed = QtCore.pyqtSignal(list, str)
+	signal_note_opened = QtCore.pyqtSignal(list, str)
+
+
+	def add_items_first(self):
+		slected = self.selectedEntities()
+		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
+		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
+
+		import qshot.gui.widgets as entity_widgets
+		self.stepMenu = entity_widgets.EntityMenu(self)
+		self.stepMenu.setTitle('Set Step')
+		self.addMenu(self.stepMenu)
+		self.stepMenu.signal_entitymenu_saved.connect(
+		    lambda *x: self.signal__reload_data.emit())
+
+		note_widgets_scratch.STEP_MENU_GRID_refresh(self.stepMenu, slected)
+
+		if any([x['closed'] in (None,False,0) for x in slected]):
+			qth.makeAction(self, 'Close Selected',
+			               lambda: self.openCloseCommand('close'))
+		if any([x['closed'] for x in slected]):
+			qth.makeAction(self, 'Reopen Selected',
+			               lambda: self.openCloseCommand('open'))
+		self.addSeparator()
+
+		super(ViewContextMenu, self).add_items_first()
+
 	def add_items(self):
 		self.__debug('')
 		data = self.first.sourcedata
@@ -47,6 +76,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.makeAction("Jump to ShotList",
 					            self.jump_to_shotlist,
 					            icon = qicons.arrow.thin_right_12)
+
 		self.addSeparator()
 
 
@@ -78,3 +108,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def parent_is_subtab(self):
 		page = self.parent_page()
 		return page.config_page['is_subtab']
+
+	def openCloseCommand(self, what):
+		note_ids = [x['id'] for x in self.selectedEntities()]
+		import qshot.api.requests as requests
+		requests.set_value('Note', note_ids, 'closed', what=='close')
+		if what=='open':
+			self.signal_note_opened.emit(note_ids, 'Menu.openCloseCommand')
+		else:
+			self.signal_note_closed.emit(note_ids, 'Menu.openCloseCommand')
+
+
+	def closeSelectedCommand(self):
+		from qshot.sql.model import Note
+		notes = Note.find(Note.id.in_([x.id for x in self.selectedEntities()]))
+		for note in notes:
+			note.closed = True
+		Note.commit()
