@@ -218,10 +218,11 @@ class PageLayout(qWidget):
                              self.splitter_main_vertical,
                              'vertical',
                              tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
-		if self.page.GUI.hasMainTabs():
-			self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
-		                                                 QtGui.QSizePolicy.Fixed,
-		                                                 QtGui.QSizePolicy.Fixed))
+		# space above NotePanel
+##		if self.page.GUI.hasMainTabs():
+##			self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
+##		                                                 QtGui.QSizePolicy.Fixed,
+##		                                                 QtGui.QSizePolicy.Fixed))
 
 
 	def _add_main_tabwidget(self):

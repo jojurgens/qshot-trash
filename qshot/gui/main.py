@@ -105,9 +105,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
 
-##		# DEPRECATED
-##		self.classes = classes or {}
-
 		# Stores child windows that have been opened.
 		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
@@ -147,6 +144,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
@@ -199,25 +197,37 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
 		if CONFIG.EMIT_INDEXES:
-			self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changed_INDEXES)
-			self.pages.signal_after_view_selection_changed_INDEXES.connect(self.on_after_selection_changed_INDEXES)
+			self.pages.signal_view_selection_changed_INDEXES.connect(
+			    lambda *x: self.on_view_selection_changed_INDEXES(*x))
+			self.pages.signal_after_view_selection_changed_INDEXES.connect(
+			    lambda *x: self.on_after_selection_changed_INDEXES(*x))
+
 		if CONFIG.EMIT_DATA:
-			self.pages.signal_view_selection_changed_DATA.connect(self.on_view_selection_changed_DATA)
-			self.pages.signal_after_view_selection_changed_DATA.connect(self.on_after_selection_changed_DATA)
+			self.pages.signal_view_selection_changed_DATA.connect(
+			    lambda *x: self.on_view_selection_changed_DATA(*x))
+			self.pages.signal_after_view_selection_changed_DATA.connect(
+			    lambda *x: self.on_after_selection_changed_DATA(*x))
+
 		if CONFIG.EMIT_VIEW:
-			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
-			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
+			self.pages.signal_view_selection_changed_VIEW.connect(
+			    lambda *x: self.on_view_selection_changed_VIEW(*x))
+			self.pages.signal_after_view_selection_changed_VIEW.connect(
+			    lambda *x: self.on_after_selection_changed_VIEW(*x))
 
-		self.pages.signal_data_loaded.connect(self._afterLoad)
-		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
+		self.pages.signal_data_loaded.connect(
+		    lambda *x: self._afterLoad)
+		self.pages.signal_view_doubleclicked.connect(
+		    lambda *x:self.signal_view_doubleclicked.emit(*x))
 
-		self.pages.signal_go_to_project.connect(self.setProject)
-		self.pages.signal_command.connect(self._command_delegator)
+		self.pages.signal_go_to_project.connect(
+		    lambda *x: self.setProject(*x))
+		self.pages.signal_command.connect(
+		    lambda *x: self._command_delegator(*x))
 
 		# todo: get rid of signal_set_window_title
-		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-		self.pages.signal_show_message.connect(self.show_message2)
-		self.pages.signal_show_info_popup.connect(self.show_info_popup)
+		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
+		self.pages.signal_show_message.connect(lambda *x: self.show_message2)
+		self.pages.signal_show_info_popup.connect(lambda *x: self.show_info_popup(*x))
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))

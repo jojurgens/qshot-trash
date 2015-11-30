@@ -746,7 +746,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def extract(self, extract_thumbnails=True):
 		data = super(Shot, self).extract(extract_thumbnails)
 		data['seconds'] = self.seconds
-		_local_paths_hack('audio', data)
 		return data
 
 	def add_tag(self, value):

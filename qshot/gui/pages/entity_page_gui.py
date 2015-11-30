@@ -236,7 +236,6 @@ class EntityPage_Gui(object):
 		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
 
-
 		import qshot.qt.widgets.stateful as stateful
 		self.page_layout.mainSplitter_right_horSplitter = \
 		    stateful.StatefulSplitter(self.page_layout,

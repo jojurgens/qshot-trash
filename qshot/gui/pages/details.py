@@ -288,7 +288,7 @@ class Details(QtGui.QWidget):
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
-		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
+		self.GRID.CONTROLLER.signal_command_view.connect(self._command_delegator)
 
 		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(
 		    self._on_parent_grid_injected_column)

@@ -290,6 +290,7 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
 	_PAGES_BY_NAMES = {}
+
 	def __init__(self, parent,
 	             project = None,
 	             projectname = '',

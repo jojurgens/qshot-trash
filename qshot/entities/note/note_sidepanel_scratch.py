@@ -77,8 +77,6 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 		self.spacerWidgetXXXs.setVisible(True)
 
 
-
-
 def PANEL_load_notes(self, link_type, linked_entity):
 	# Check visibility state of panel. It may have been auto hidden because nothing
 	# was selected in main grid. If so, we want to show it again and load notes.
