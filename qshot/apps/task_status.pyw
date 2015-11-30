@@ -390,15 +390,7 @@ class StatusGrid(Controller):
 
 
 class StatusWidget(QtGui.QWidget):
-	#__version__ = 'sadasdasdasd'
-	#_app_id = ('StatusWindow', str(__version__))
-	#windowIcon = qicons2.view.columnChart
-
-##	signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
-##	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
-##	signal_afterSelectionChanged_VIEW    = QtCore.pyqtSignal(object)
-
-	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict)
+	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
 	def __init__(self, parent, entity_type, projectname):
 		super(StatusWidget, self).__init__(parent)
@@ -422,8 +414,6 @@ class StatusWidget(QtGui.QWidget):
 			self.setupUi()
 			self._built = True
 			self.parent().setCursor(Qt.ArrowCursor)
-		if _splashscreen:
-			_splashscreen.hide()
 
 
 	def _add_spacer(self, parent, width=1, height=1, expanding=True):
@@ -623,14 +613,6 @@ class StatusWidget(QtGui.QWidget):
 
 	def initSlots(self):
 		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
-
-##		if QCONFIG.EMIT_DATA:
-##		self.grid.signal_afterSelectionChanged_DATA.connect(self.onSelectionChanged)
-##		if QCONFIG.EMIT_INDEXES:
-##			self.grid.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.signal_afterSelectionChanged_INDEXES.emit(*x))
-##		if QCONFIG.EMIT_VIEW:
-##			self.grid.signal_afterSelectionChanged_VIEW.connect(   lambda *x: self.signal_afterSelectionChanged_VIEW.emit(*x))
-
 		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
 
 
@@ -659,7 +641,7 @@ class StatusWidget(QtGui.QWidget):
 ##		self.label_shots.setText('%s shots, '% (str(shots).rjust(5)))
 ##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
 
-	def _afterSelectionChanged(self, view, rows): # @2qr21
+	def _afterSelectionChanged(self, view, rows): # @2qr2-1
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
 		for d in sourcedata:
@@ -703,40 +685,81 @@ TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
     .replace('TEXT_SELECTED', '250,250,250')
 
 
-class StatusWindow(MainWindow):
-	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict)
+class _LazyWidget(QtGui.QFrame):
+	def __init__(self, parent, build_method, whatsThisShit='',
+	             scrollable=False):#, widget_class_, **build_arguments):
+		super(_LazyWidget, self).__init__(parent)
+		self._built = False
+		self._build_method = build_method
+		self._whatsThisShit = whatsThisShit
+		self._scrollable = scrollable
 
-	def __init__(self, parent=None):
+	def showEvent(self, event):
+		super(_LazyWidget, self).showEvent(event)
+		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
+			self.build()
+
+	def resizeEvent(self, event):
+		super(_LazyWidget, self).resizeEvent(event)
+		if self.isVisible() \
+		   and not self._built and self.height() > 100: # and parent stackedlayaout lalala
+			self.build()
+
+	def build(self):
+		SPACE = 0
+		tm = time.time()
+		if not self._built:
+			tm = time.time()
+			self.child_widget = self._build_method()
+			self._built = True
+			layout = QtGui.QVBoxLayout(self)
+			self.setLayout(layout)
+			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
+			layout.addWidget(self.child_widget)
+
+			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+		return self.child_widget
+
+
+
+class StatusWindow(MainWindow):
+	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
+
+	# separate signals emitted by SmScheduleBoard - clean up later
+	signal_loadShot = QtCore.Signal(list)   # @2qr2-2
+	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
+
+	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
 		super(StatusWindow, self).__init__(parent)
-		self.setWindowTitle('Task Status')
-		self.setWindowIcon(qicons2.view.columnChart.QIcon)
-		self._app_id = ('qshot', 'statusWindow')
+		self.setWindowTitle('Schedule/Status')
+		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
+		if defaultWidth and defaultHeight:
+			self.resize(defaultWidth, defaultHeight)
+		self._app_id = ('qshot', 'statusWindow2')
 		w = QtGui.QWidget(self)
 		self.setCentralWidget(w)
 		l = QtGui.QHBoxLayout(w)
 		w.setContentsMargins(0,10,0,5) # ltrb
 		w.setContentsMargins(0,0,0,0)
 
-
 		self.tabWidget = QtGui.QTabWidget(self)
-		#from qshot.configg.gui import scheme
-		#sheet = scheme.TABWIDGET_STYLESHIT.replace('min-width: 8ex;','min-width: 50px;')
 		self.tabWidget.setStyleSheet(_TABWIDGET_STYLESHIT)
 
 		l.addWidget(self.tabWidget)
 		self.tabs = []
 
-	def addTab(self, entity_type, projectname, label):
-		tab = StatusWidget(self.tabWidget, entity_type, projectname)
-		self.tabWidget.addTab(tab, label)
-		self.tabs.append([label, entity_type, projectname, tab])
-		tab.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
 
-	def selectTab(self, entity_type, projectname):
-		for i, (l, e, prj, tab) in enumerate(self.tabs):
-			if e==entity_type and prj==projectname:
-				self.tabWidget.setCurrentIndex(i)
-				break
+	def addTab(self, entity_type, projectname, label):
+		def callback(entity_type, projectname, label):
+			widget = StatusWidget(self.tabWidget, entity_type, projectname)
+			widget.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
+			return widget
+
+		build = lambda e=entity_type, p=projectname, l=label: callback(e, p, l)
+		tab = _LazyWidget(self.tabWidget, build, label)
+		self.tabWidget.addTab(tab, label)
+
 
 	def addSolanWeeklyOutput(self):
 		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
@@ -744,12 +767,48 @@ class StatusWindow(MainWindow):
 		self.tabs.append([' Hakke Output ', 'Weekly', 'hakkebakke', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Hakke Output')
 
+	def addScheduleBoard(self):
+		def callback():
+			self.setCursor(Qt.BusyCursor)
+			import qshot.apps.sm_schedule.schedule_board as schedule_board
+			window = schedule_board.main(self.tabWidget)
+			self.setCursor(Qt.ArrowCursor)
+			window.signal_loadShot.connect(lambda *x: self.signal_loadShot.emit(*x))
+			window.signal_shotUpdated.connect(lambda *x: self.signal_shotUpdated.emit(*x))
+			return window
+
+		lazyWidget = _LazyWidget(self.tabWidget, lambda: callback())
+		self.tabs.append([' Hakke ScheduleBoard ', 'ScheduleBoard',
+		                  'hakkebakke', lazyWidget])
+		self.tabWidget.addTab(lazyWidget, 'Hakke ScheduleBoard')
+
+
+	def selectTab(self, entity_type, projectname):
+		for i, (l, e, prj, tab) in enumerate(self.tabs):
+			if e==entity_type and prj==projectname:
+				self.tabWidget.setCurrentIndex(i)
+				break
+
+	def settingsWrite(self):
+		settings = super(StatusWindow, self).settingsWrite()
+		settings.setValue('selectedTab', self.tabWidget.currentIndex())
+		return settings
+
+	def showEvent(self, event):
+		self.restoreSettings()
+		if _splashscreen:
+			_splashscreen.hide()
+		super(StatusWindow, self).showEvent(event)
+
+	def restoreSettings(self):
+		settings = super(StatusWindow, self).restoreSettings()
+		selectedTab = settings.value('selectedTab', None)
+		self.tabWidget.setCurrentIndex(selectedTab)
 
 def main(parent=None):
-	window = StatusWindow(parent)
-##	tabs = [['Asset', 'knutsen', 'Knutsen Assets'],
-##	        ['Shot',  'knutsen', 'Knutsen Shots'],
-##	        ['Shot',  'solan2',  'Solan Shots', ]]
+	window = StatusWindow(parent,
+	                      defaultWidth=600,
+	                      defaultHeight=800)
 	tabs = [['Asset', 'odd', 'Odd Assets'],
 	        ['Shot',  'odd', 'Odd Shots'],
 	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]
@@ -757,9 +816,10 @@ def main(parent=None):
 	for i, (entity_type, projectname, label) in enumerate(tabs):
 		window.addTab(entity_type, projectname, label)
 	window.addSolanWeeklyOutput()
+	window.addScheduleBoard()
 
-	window.resize(600,800)
-	window.selectTab('Shot', 'solan2')
+	#window.resize(600,800)
+	#window.selectTab('Shot', 'solan2')
 	window.show()
 	return window
 
