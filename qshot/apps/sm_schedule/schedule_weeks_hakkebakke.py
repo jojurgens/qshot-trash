@@ -95,6 +95,64 @@ def get_shots_by_week():
 
 	return shots
 
+
+def get_shots_by_week2(week):
+	"""Returns dict of units/shots keyed by week. This takes a ``week`` number
+	argument, unlike straight old ``get_shots_by_week()``"""
+	weeks = get_weeks()
+	first, last = (weeks[2][week]['Monday']['date'],
+	               weeks[2][week]['Friday']['date'])
+	last += dt.timedelta(days=1)
+
+	#old_week = get_shots_by_week()
+
+	from qshot.sql.model import Shot
+	SHOTS = Shot.find(Shot.sched_unit!=None,
+	                  Shot.sched_date!=None,
+	                  Shot.projectname=='hakkebakke',
+	                  Shot.sched_date >= first,
+	                  Shot.sched_date <= last,
+	                  joinedload=['tasks','assets'])
+	shots = {}
+##	for i in range(1,7):
+##		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},
+##				    'Friday':{},'Saturday':{}}
+
+	for entry in DAYS.values():
+		week, date = entry['week_schedule'],  entry['date']
+		for unit in UNITS:
+			shots.setdefault(week, {})
+			shots[week].setdefault(date, {})
+			shots[week][date].setdefault(unit, [])
+
+	for s in SHOTS:
+		if not s.sched_date:
+			continue
+		shoot_tasks = [t for t in s.tasks if t.step=='shoot']
+		if shoot_tasks:
+			s._SHOOT_TASK = shoot_tasks[0]
+		else:
+			s._SHOOT_TASK = None
+
+		scheduled_date = s.sched_date.strftime('%Y-%m-%d')
+		x = DAYS.get(scheduled_date)
+##		if not x and '2014-12-2' in scheduled_date:
+##			print 'ERROR',  s, scheduled_date
+##			continue
+##		elif 'qsho2t-dev' in __file__:
+		if 'delete' in s.code.lower():
+			print s
+			continue
+		week,day = x['week_schedule'], x['date']
+		shots.setdefault(week, {})
+		shots[week].setdefault(day, {})
+		shots[week][day].setdefault(s.sched_unit,[])
+		shots[week][day][s.sched_unit].append(s)
+		shots[week][day][s.sched_unit] = sorted(shots[week][day][s.sched_unit],
+		                                        key = lambda s: s.sched_date)
+
+	return shots[week]
+
 DAYS, CURRENT_WEEK, days_by_week = get_weeks()
 
 if __name__=='__main__':

@@ -170,10 +170,15 @@ class ScheduleBoard(Qg.QMainWindow):
 			self.gui.weekCombo.addItem('Week %i'%week)
 		self.gui.weekCombo.currentIndexChanged[str].connect(self.setWeek)
 
-		self.gui.chromeButton = Qg.QPushButton('Week Overview')
+		self.gui.chromeButton = Qg.QPushButton('Week Summary')
 		import qshot.icons2 as qicons2
 		self.gui.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
-		self.gui.chromeButton.clicked.connect(self.showWebpage)
+		self.gui.chromeButton.clicked.connect(self.showWeekOverview)
+
+		self.gui.chromeShotCards = Qg.QPushButton('Week ShotCards')
+		import qshot.icons2 as qicons2
+		self.gui.chromeShotCards.setIcon(qicons2.apps.chrome.getQIcon())
+		self.gui.chromeShotCards.clicked.connect(self.showWeekShotCards)
 
 		self.gui.moveShotsButton = Qg.QPushButton(' Move Shots ')
 		self.gui.moveShotsButton.setIcon(qicons.arrow.thin_right_12.QIcon)
@@ -197,25 +202,14 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.weeklyButton.setIcon(qicons2.view.bar_chart_grey.QIcon)
 		self.gui.weeklyButton.clicked.connect(show_weekly_output)
 
-		for b in [self.gui.chromeButton, self.gui.moveShotsButton, self.gui.weeklyButton]:
-			b.setMinimumHeight(25)
-
-		#toolbar = self.gui()
 		layout = self.gui.toolBar#self.gui.toolbarWidget.layout()
-		layout.addWidget(self.gui.weekCombo)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.chromeButton)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.weeklyButton)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.showThumbnails)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.moveShotsButton)
-##		layout.addItem(Qg.QSpacerItem(1, 2, Qg.QSizePolicy.Expanding,
-##			                                  Qg.QSizePolicy.Minimum))
+		for b in [self.gui.weekCombo, self.gui.chromeButton, self.gui.chromeShotCards,
+				  self.gui.moveShotsButton, self.gui.showThumbnails,
+				  self.gui.weeklyButton, self.gui.moveShotsButton]:
+			layout.addWidget(b)
+			layout.addWidget(Qg.QLabel('  '))
 
 
-		return 1
 
 
 	def setWeek(self, week):
@@ -283,7 +277,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		shot.commit()
 		self.reload()
 
-	def showWebpage(self, *x):
+	def showWeekOverview(self, *x):
 		text = []
 		for line1 in self.html:
 			if isinstance(line1, basestring):
@@ -299,6 +293,10 @@ class ScheduleBoard(Qg.QMainWindow):
 		from qshot import Path
 		htm = Path().tempfile(suffix='.html').write('\n'.join(text))
 		htm.startfile()
+
+	def showWeekShotCards(self, *x):
+		import qshot.programs.dragon.shotcards2.weekly_overview as weekly_overview
+		weekly_overview.main(self.commentBox.week, startfile=True)
 
 	def toggleThumbnails(self, show):
 		self.config.update({
