@@ -413,9 +413,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
 				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
 				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_command.connect(self._command_delegator)
+			self.CONTROLLER.signal_command.connect(lambda *x: self._command_delegator(*x))
 
-			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
+			self.CONTROLLER.signal_doubleClick.connect(
+			    lambda *x: self.widget.signal_view_doubleclicked.emit(*x))
 
 			# selection changed slots in this class
 			if CONFIG.EMIT_DATA:
@@ -882,8 +883,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
-		if hasattr(menu, 'signal_command'):
-			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
+##		if hasattr(menu, 'signal_command'):
+##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 
 	def _on_view_changed(self):
