@@ -21,6 +21,7 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
+BETA3 = qshot.__version__.startswith('3')
 
 
 def PANEL_on_hotkey_pressed(self, hotkey):
@@ -75,8 +76,6 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 		self.spacerWidgetXXXs.setVisible(True)
 
 
-
-
 def PANEL_load_notes(self, link_type, linked_entity):
 	# Check visibility state of panel. It may have been auto hidden because nothing
 	# was selected in main grid. If so, we want to show it again and load notes.
@@ -91,6 +90,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	self.box.check_for_unsaved_changes()
 
 	self.linked_entity = linked_entity
+##	if BETA3:
+##		assert linked_entity['entity_type'] in ('Shot','Asset')
+
 	self.box.linked_entity = linked_entity
 
 	if not linked_entity:
@@ -100,9 +102,6 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	else:
 		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
-
-##		self.box.clear()
-##		return
 
 	if link_type == 'Task':
 		# fottland request 2014-09-18

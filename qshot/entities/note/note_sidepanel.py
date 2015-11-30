@@ -17,6 +17,7 @@ import qshot.api.note as api_note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
+BETA3 = qshot.__version__.startswith('3')
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -224,12 +225,17 @@ class NoteWidget(_widgetOrQGroup):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		# 2.5/3.0 diff:
-		notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-		                                             self.linked_entity)
-		notes = [n.extract() for n in notes]
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                             self.linked_entity,
+			                                             caller='PANEL_reload_all',
+			                                             replies=True)
+		else:
+			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                             self.linked_entity)
+			notes = [n.extract() for n in notes]
 
-		# end 2.5/3.0 diff:
+
 		self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
 		# 2014-10-03 - bugfix: reload form after attaching or replying
@@ -321,16 +327,12 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _build_header(self):
 		self.__debug('')
-		"""This is attached to the parent window"""
 		self.headerWidget = NotePanelHeader(self)
 		self.editAreaLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self):
 		self.__debug('')
-##		grid_config = self.config_page['gridConfig'].copy()
-##		grid_config['showGridLines'] = False
-##		grid_config['fiskeFett'] = 38383
 		args = dict(DADDY = self,
 				    parent_widget  = self,
 				    page_type      = 'Note',
@@ -339,20 +341,12 @@ class NoteWidget(_widgetOrQGroup):
 				    app_id         = self.config_page['app_id'],
 				    gridConfig     = {
 				        'showGridLines': False,
-				        'fiskeFett': 38383,
+				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
 		self.GRID = NoteGrid(**args)
 		self.GRID.HACK_SHOW_CLOSED_NOTES = False
-
-		def on_load_callback(closed_notes_count):
-			self.show_closed_notes_checkBox.setText(
-				'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
-
-			# Make sure the Show closed notes checkBox is visible.
-			# It was being hidden by showhide_all() when all notes are closed
-			self.show_closed_notes_checkBox.setVisible(True)
-		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
+		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
 
 		self.GRID.add_view()
 		if CONFIG.NOTE_REDESIGN:
@@ -549,7 +543,6 @@ class NoteWidget(_widgetOrQGroup):
 
 		# Make sure the Show closed notes checkBox is visible.
 		# It was being hidden by showhide_all() when all notes are closed
-		#self.show_closed_notes_checkBox.setVisible(closed_notes_count>0)
 		self.show_closed_notes_checkBox.setVisible(True)
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
@@ -625,7 +618,6 @@ class NoteGrid(grid.Grid):
 	def load(self, notes, select_row=True):
 		print 'DEPRECATEd: NoteGrid.load'
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
-
 
 
 if __name__=='__main__':
