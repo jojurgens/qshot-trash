@@ -329,7 +329,6 @@ class NoteEditArea(QtGui.QScrollArea):
 ##			entity_type = self.config_page['page_type']
 
 
-##		steps2 = config_tasks.get_steps2(entity_type, projectname)
 		steps3 = config_tasks.get_steps3(entity_type, projectname)
 
 		current_combo_value = self.gui.step_combo.get_value()

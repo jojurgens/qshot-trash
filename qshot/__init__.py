@@ -157,7 +157,7 @@ def attach_rollbar(swallow_stdout=True):
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		#return func(*args, **kw)
+		return func(*args, **kw)
 		if 'qshot-dev' in __file__:
 			res = func(*args, **kw)
 		else:

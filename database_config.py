@@ -8,9 +8,9 @@ TEST_DB = False
 if 'qshot-dev' not in __file__ and 'qshot_beta' not in __file__:
 	TEST_DB = False
 TEST_CARL = False
-	
 
-if os.getenv('USERDOMAIN', '').lower() == 'k2ut': # joju at home
+
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'

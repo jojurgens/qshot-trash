@@ -6,8 +6,6 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-#_DEBUG_COLORS = True
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
@@ -18,10 +16,22 @@ import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
 
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
+_DEBUG_COLORS = False
+BETA3 = qshot.__version__.startswith('3')
+REDESIGN = False
+
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 RELOAD = CONFIG.debug['reload_notes']
+QGROUPS = False
+
+if QGROUPS:
+	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
+else:
+	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
+
 
 class Splitarooni(QtGui.QSplitter):
 	def createHandle(self):
@@ -38,24 +48,6 @@ def qvBoxLayout(parent, objectName):
 	lay = QtGui.QVBoxLayout(parent)
 	lay.setObjectName(objectName)
 	return lay
-
-QGROUPS = False
-if QGROUPS:
-	class _widgetOrQGroup(QtGui.QGroupBox):
-		def __init__(self, parent, name=''):
-			super(_widgetOrQGroup, self).__init__(parent)
-			if name:
-				self.setTitle(name)
-				self.setObjectName(name)
-else:
-	class _widgetOrQGroup(QtGui.QWidget):
-		def __init__(self, parent, name=''):
-			super(_widgetOrQGroup, self).__init__(parent)
-			if name:
-				self.setObjectName(name)
-
-		def setTitle(self, x):
-			pass
 
 class NoteWidget(_widgetOrQGroup):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
@@ -99,8 +91,11 @@ class NoteWidget(_widgetOrQGroup):
 			self.setStyleSheet('background-color:darkCyan;')
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.openCloseButtons.setStyleSheet('background-color:blue;')
-			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
+			self.edit_area.gui.widget.setStyleSheet('background-color: darkBlue;')
+			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: yellow;')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
+			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: yellow;')
+			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.frame_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
 			self.edit_area.gui.frame_replies.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
@@ -224,12 +219,17 @@ class NoteWidget(_widgetOrQGroup):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		# 2.5/3.0 diff:
-		notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-		                                             self.linked_entity)
-		notes = [n.extract() for n in notes]
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                             self.linked_entity,
+			                                             caller='PANEL_reload_all',
+			                                             replies=True)
+		else:
+			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                             self.linked_entity)
+			notes = [n.extract() for n in notes]
 
-		# end 2.5/3.0 diff:
+
 		self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
 		# 2014-10-03 - bugfix: reload form after attaching or replying
@@ -319,18 +319,14 @@ class NoteWidget(_widgetOrQGroup):
 		self._add_bottom_shit()
 
 
-	def _build_header(self):
+	def _build_header(self): # gui
 		self.__debug('')
-		"""This is attached to the parent window"""
 		self.headerWidget = NotePanelHeader(self)
 		self.editAreaLayout.addWidget(self.headerWidget)
 
 
-	def _build_grid(self):
+	def _build_grid(self): # gui
 		self.__debug('')
-##		grid_config = self.config_page['gridConfig'].copy()
-##		grid_config['showGridLines'] = False
-##		grid_config['fiskeFett'] = 38383
 		args = dict(DADDY = self,
 				    parent_widget  = self,
 				    page_type      = 'Note',
@@ -339,20 +335,12 @@ class NoteWidget(_widgetOrQGroup):
 				    app_id         = self.config_page['app_id'],
 				    gridConfig     = {
 				        'showGridLines': False,
-				        'fiskeFett': 38383,
+				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
 		self.GRID = NoteGrid(**args)
 		self.GRID.HACK_SHOW_CLOSED_NOTES = False
-
-		def on_load_callback(closed_notes_count):
-			self.show_closed_notes_checkBox.setText(
-				'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
-
-			# Make sure the Show closed notes checkBox is visible.
-			# It was being hidden by showhide_all() when all notes are closed
-			self.show_closed_notes_checkBox.setVisible(True)
-		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
+		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
 
 		self.GRID.add_view()
 		if CONFIG.NOTE_REDESIGN:
@@ -369,7 +357,7 @@ class NoteWidget(_widgetOrQGroup):
 			    self._after_parent_grid_selection_changed_DATA)
 
 
-	def _build_open_close_buttons(self):
+	def _build_open_close_buttons(self): # gui
 		class OpenCloseButtons(_widgetOrQGroup):
 			def __init__(self, parent):
 				super(OpenCloseButtons, self).__init__(parent)
@@ -464,7 +452,7 @@ class NoteWidget(_widgetOrQGroup):
 		else:
 			self.editAreaLayout.addWidget(self.openCloseButtons)
 
-	def _build_editbox(self):
+	def _build_editbox(self): # gui
 		self.__debug('')
 		noteEditArea = note_edit.NoteEditArea(self, self.config_page, self)
 ##		box.DADDY = self
@@ -489,7 +477,7 @@ class NoteWidget(_widgetOrQGroup):
 ##		self.signal_request_parentgrid_reload.emit()
 
 
-	def _add_bottom_shit(self):
+	def _add_bottom_shit(self): # gui
 		self.__debug('')
 		horizontalLayout = QtGui.QHBoxLayout()
 		self.editAreaLayout.addLayout(horizontalLayout)
@@ -549,7 +537,6 @@ class NoteWidget(_widgetOrQGroup):
 
 		# Make sure the Show closed notes checkBox is visible.
 		# It was being hidden by showhide_all() when all notes are closed
-		#self.show_closed_notes_checkBox.setVisible(closed_notes_count>0)
 		self.show_closed_notes_checkBox.setVisible(True)
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
@@ -625,7 +612,6 @@ class NoteGrid(grid.Grid):
 	def load(self, notes, select_row=True):
 		print 'DEPRECATEd: NoteGrid.load'
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
-
 
 
 if __name__=='__main__':

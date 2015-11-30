@@ -328,8 +328,11 @@ def _save_note_thumbnail(note, path): # bitch2
 ##	return True
 
 
-def find_notes_by_linked_entity(link_type, parent_entity, extract=False,
-                                caller='', return_query=False):
+def find_notes_by_linked_entity(link_type, 
+                                parent_entity,
+                                extract=False,
+                                caller='',
+                                return_query=False):
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	#LOG(str(locals()))
 	if link_type=='Cut':
