@@ -13,6 +13,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot.qt import Qg,Qc,Qt
+from qshot.qt import QtGui,QtCore
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
@@ -590,7 +591,8 @@ class UnitBox(Qg.QFrame):
 ##		painter.drawText(RECT.x(), RECT.y(), RECT.width(), 20, Qt.AlignCenter | Qt.AlignTop,
 ##		                 '%s - %s' % (self.unit, self.day))
 
-class ShotBox(QWidget):
+import qshot.qt.tank.playback_label as plb
+class ShotBox(plb.ShotgunPlaybackLabel):
 	signal_add_shot = Qc.Signal(str, int, dict)
 	signal_remove_shot = Qc.Signal(str, int, object)
 	signal_move_shot = Qc.Signal(str, list, object)
@@ -684,11 +686,14 @@ class ShotBox(QWidget):
 	def mousePressEvent(self, event):
 		if Qg.QApplication.mouseButtons() == Qt.RightButton:
 			return super(ShotBox, self).mousePressEvent(event)
-		if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			self.repaint()
+			self.play()
+		elif self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self._shot)
 			# hahahaha:
 			self.topLevelWidget().signal_loadShot.emit([self._shot])
-		if self.isDraggable(event):
+		elif self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
 
@@ -708,12 +713,20 @@ class ShotBox(QWidget):
 				pass#self._accordionWidget.emitItemDragFailed(self)
 		super(ShotBox, self).mousePressEvent(event)
 
+	def mouseReleaseEvent(self, event):
+		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			self.repaint()
+		return super(ShotBox, self).mouseReleaseEvent(event)
+
+
 	def mouseMoveEvent(self, event):
+		localCursor = self.mapFromGlobal(Qg.QCursor.pos())
 		if self._shot:
-			if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			if self.labelRect().contains(localCursor):
 				self.setCursor(Qt.PointingHandCursor)
-			elif self.thumbnailRect(upperEnd=False)\
-			     .contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			elif self.playRect().contains(localCursor):
+				self.setCursor(Qt.PointingHandCursor)
+			elif self.thumbnailRect(upperEnd=False).contains(localCursor):
 				self.setCursor(Qt.OpenHandCursor)
 			else:
 				self.setCursor(Qt.ArrowCursor)
@@ -751,7 +764,25 @@ class ShotBox(QWidget):
 			else:
 				self
 		self._paintBorder(painter, x, y, w)
-		painter.end()
+
+		try:
+			# set up semi transparent backdrop
+			painter.setRenderHint(QtGui.QPainter.Antialiasing)
+
+			# draw image
+			painter.translate((painter.device().width() / 2) - (self._play_icon.width()/2),
+					          (painter.device().height() / 2) - (self._play_icon.height()/2) - 10)
+
+			if self._hover:
+				if Qg.QApplication.mouseButtons() == Qt.LeftButton:
+					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon)
+				else:
+					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon_inactive)
+
+		finally:
+			painter.end()
+
+		super(ShotBox, self).paintEvent(event)
 
 
 	def thumbnailRect(self, rect=None, upperEnd=False):
@@ -759,6 +790,13 @@ class ShotBox(QWidget):
 		return Qc.QRect(rect.x() + self.config['shotBoxSpacing'],
 		                rect.x() + self.config['shotBoxSpacing'],
 		                128, [77,20][upperEnd])
+
+	def playRect(self):
+		rect = self.rect()
+		return QtCore.QRect(rect.x() + (self.width() / 2) - (self._play_icon.width()/2),
+		                    rect.y() + (self.height() / 2) - (self._play_icon.height()/2) - 10,
+		                    41, 41)
+
 
 
 	def _paintBorder(self, painter, x, y, w):
