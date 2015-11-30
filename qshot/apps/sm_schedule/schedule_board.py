@@ -169,7 +169,7 @@ class ScheduleBoard(Qg.QMainWindow):
 			self.gui.weekCombo.addItem('Week %i'%week)
 		self.gui.weekCombo.currentIndexChanged[str].connect(self.setWeek)
 
-		self.gui.chromeButton = Qg.QPushButton()
+		self.gui.chromeButton = Qg.QPushButton('Week Overview')
 		import qshot.icons2 as qicons2
 		self.gui.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
 		self.gui.chromeButton.clicked.connect(self.showWebpage)
@@ -596,7 +596,6 @@ class ShotBox(QWidget):
 	signal_move_shot = Qc.Signal(str, list, object)
 	signal_load_shot = Qc.Signal(str, int, dict)
 
-
 	def __init__(self, parent, day, unit, html, config):
 		super(ShotBox, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -630,10 +629,10 @@ class ShotBox(QWidget):
 				text = ['<table>']
 				text = []
 				for ass in assets:
-					#'<img src=":/icons/transparent.png" width=10px>'					             
+					#'<img src=":/icons/transparent.png" width=10px>'
 					text.append(('<b>{code}</b> '
 					             '<font color=grey>({type})</font>').format(**ass.__dict__))
-		
+
 				#text.append('</table>')
 				assets = '<br><i>Assets:</i><br>' + '<br>'.join(text)
 			else:
@@ -809,9 +808,9 @@ class ShotBox(QWidget):
 		pen = Qg.QPen(Qg.QColor(150,150,150)) # Qg.QPalette.Shadow
 		painter.setPen(pen)
 		#if cnf['showThumbnails']:
-		painter.drawText(rect.x()+rect.width()-35, 
+		painter.drawText(rect.x()+rect.width()-35,
 		                 labelRect.y(), 30, 30,
-		                 Qt.AlignRight | Qt.AlignTop, 
+		                 Qt.AlignRight | Qt.AlignTop,
 		                 self._shot['seconds'][:-4])
 
 	def labelRect(self, rect=None):
@@ -823,6 +822,20 @@ class ShotBox(QWidget):
 			y = rect.y() + cnf['shotBoxSpacing']
 		return Qc.QRect(rect.x() + cnf['shotBoxSpacing'] + 16, y,  self.width(),  16)
 
+	def play(self):
+		import qshot.gui.main_config as main_config
+		import qshot.programs.rv.rv as rv
+		import qshot.reader2 as read2
+
+		self.config_global = main_config.Config(self)
+		self.page_type = 'Shot'
+
+		shotlist = [self._shot.extract().copy()]
+		read2.add_master_version_to_shot(shotlist, inject=True)
+
+		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		rv.Rv(playlist).play()
+
 
 
 
@@ -832,6 +845,9 @@ class ShotMenu1(Qg.QMenu):
 		#box = self.parent()
 		#action = qth.makeAction(self, u"Add shot",
 		#                        lambda *x: self.parent()._emit_add_shot())
+		action = qth.makeAction(self, "Play",
+		                        lambda *x: self.parent().play(),
+		                        qicons.film.play_smallArrow_darktheme)
 		action = qth.makeAction(self, "Move Up",
 		                        lambda *x: self.parent()._emit_move_shot('up'),
 		                        qicons.arrow.thin_up_8)
@@ -841,12 +857,9 @@ class ShotMenu1(Qg.QMenu):
 		action = qth.makeAction(self, "Remove shot",
 		                        lambda *x: self.parent()._emit_remove_shot(),
 		                        qicons.actions.kill)
-##		if 'qshot-dev' in __file__:
 ##			qth.makeAction(self, u"Add Day",
-##			               lambda *x: self.parent()._emit_remove_shot(),
 ##			               qicons.arrow.thin_right_12)
 ##			qth.makeAction(self, u"Remove Day",
-##			               lambda *x: self.parent()._emit_remove_shot(),
 ##			               qicons.arrow.thin_left_12)
 
 class ShotMenu2(Qg.QMenu):
