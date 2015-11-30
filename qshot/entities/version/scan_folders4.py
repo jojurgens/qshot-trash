@@ -23,7 +23,6 @@ if 'maya' not in sys.executable:
 # ------------------------------------------------------------------------------
 
 NEW_FUCKSHITTERS = []
-TEST_ON_LOCAL_DIRS = False
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.imseq as qpath_imseq
 import qshot.entities.version.version as qversion
@@ -56,18 +55,19 @@ def CODE(projectname, step, shotname, path):
 		code = Path(path).name
 		return code, code, ''
 
-	if projectname=='rulletrappen':
-		return CODE2(projectname, step, shotname, path)
+##	if projectname=='rulletrappen':
+##		return CODE2(projectname, step, shotname, path)
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.split('/')[-2]
-	layer = 'main'
-	if '_' in versiondir:
-		layer = '_'.join(versiondir.split('_')[1:])
-	llayer = layer
 
-	# projectconfig NEW LAYER HNAME STYLE 
-	if projectname in ('knutsen', 'kongsberg_ics'):
+	# projectconfig NEW LAYER NAME STYLE
+	if projectname == 'hakkebakke':
+		# old school layer naming - pre-knutsen
+		layer = 'main'
+		if '_' in versiondir: # todo 2015-11-30: split '-v00'
+			layer = '_'.join(versiondir.split('_')[1:])
+	else:
 		layer = extract_layer_name(versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
@@ -76,8 +76,6 @@ def CODE(projectname, step, shotname, path):
 ##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
 ##			print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 
-##	if layer=='main':
-##		print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 	return versiondir, code, layer
 
 
@@ -249,20 +247,7 @@ class SearchShotFolder(object):
 		renderdir = self.get_renderdir()
 		if not renderdir:
 			return None, []
-
-		if TEST_ON_LOCAL_DIRS:
-			renderdir = renderdir.replace('N:', 'D:/sync/N')
-			if not Path(renderdir).exists():
-				return None, []
-			local_dirs = []
-			for i, dr in enumerate(subdirs):
-				dr = dr.replace('N:', 'D:/sync/N')
-				if dr.exists():
-					local_dirs.append(dr.replace('N:', 'D:/sync/N'))
-			subdirs = local_dirs
-		else:
-			subdirs = renderdir.dirs()
-
+		subdirs = renderdir.dirs() #[x for x in renderdir.dirs() if 'outline' in x.lower()]
 		return renderdir, subdirs
 
 
@@ -428,24 +413,40 @@ def extract_filesystem_version(imseqs, step='',
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	id_passes, render_passes, beauty = None, None, None
-	if any(['beauty' in imq['name'] for imq in imseqs]):
+	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
+	# temp fix for outline
+	if any(['beauty' in imq['name'] for imq in imseqs])\
+	   or any(['outline' in imq['name'] for imq in imseqs]):
 		id_passes = {}
 		render_passes = {}
 		beauty = []
 
 		for imq in imseqs:
 			chunks = imq['files'][0].split('.')
-##			# This is just for pelle id passes, so actuallu it's deprecated'
-##			if chunks[-1]=='png' and all([x.isdigit() for x in chunks[-3]]): # name.num.ext
-##				id_passes.setdefault(chunks[-2], [])
-##				id_passes[chunks[-2]].append(imq)
-##			else:
 			passname = chunks[-3].split('-')[-1]
 			if passname=='beauty':
 				beauty.append(imq)
 			else:
 				render_passes.setdefault(passname, [])
 				render_passes[passname].append(imq)
+
+	elif 'qshot-dev' in __file__:
+		# Let's see if we ever hit this
+		id_passes = {}
+		render_passes = {}
+		beauty = []
+
+		for imq in imseqs:
+			chunks = imq['files'][0].split('.')
+			passname = chunks[-3].split('-')[-1]
+			if passname=='beauty':
+				beauty.append(imq)
+			else:
+				render_passes.setdefault(passname, [])
+				render_passes[passname].append(imq)
+		if render_passes:
+			raise Exception('render_passes')
+
 	return render_passes, beauty
 
 if __name__=='__main__':
@@ -832,7 +833,7 @@ def scan_shot(project,
 
 	if len(versions_on_disk)>1:
 		MORE_THAN_ONE.append((shot, versions_on_disk))
-		print 'MORE THAN ONE', shot
+##		print 'MORE THAN ONE', shot
 
 	##	for v in versions_on_disk:
 	##		v._SHOT_OBJ = shot
