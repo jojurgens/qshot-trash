@@ -413,9 +413,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
 				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
 				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_command.connect(self._command_delegator)
+			self.CONTROLLER.signal_command.connect(lambda *x: self._command_delegator(*x))
 
-			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
+			self.CONTROLLER.signal_doubleClick.connect(
+			    lambda *x: self.widget.signal_view_doubleclicked.emit(*x))
 
 			# selection changed slots in this class
 			if CONFIG.EMIT_DATA:
