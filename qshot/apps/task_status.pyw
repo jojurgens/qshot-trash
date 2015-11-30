@@ -732,11 +732,14 @@ class StatusWindow(MainWindow):
 
 	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
 		super(StatusWindow, self).__init__(parent)
+		self.DICT = self.__dict__
+
 		self.setWindowTitle('Schedule/Status')
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:
 			self.resize(defaultWidth, defaultHeight)
-		self._app_id = ('qshot', 'statusWindow2')
+		self._app_id = ('qshot', 'statusWasdinasdow2')
+		self._ignoreSavedTabIndex = False
 		w = QtGui.QWidget(self)
 		self.setCentralWidget(w)
 		l = QtGui.QHBoxLayout(w)
@@ -758,6 +761,7 @@ class StatusWindow(MainWindow):
 
 		build = lambda e=entity_type, p=projectname, l=label: callback(e, p, l)
 		tab = _LazyWidget(self.tabWidget, build, label)
+		self.tabs.append([label, entity_type, projectname, tab])
 		self.tabWidget.addTab(tab, label)
 
 
@@ -783,10 +787,12 @@ class StatusWindow(MainWindow):
 		self.tabWidget.addTab(lazyWidget, 'Hakke ScheduleBoard')
 
 
-	def selectTab(self, entity_type, projectname):
+	def selectTab(self, entity_type, projectname, force=False):
 		for i, (l, e, prj, tab) in enumerate(self.tabs):
 			if e==entity_type and prj==projectname:
 				self.tabWidget.setCurrentIndex(i)
+				if force:
+					self._ignoreSavedTabIndex = True
 				break
 
 	def settingsWrite(self):
@@ -803,9 +809,10 @@ class StatusWindow(MainWindow):
 	def restoreSettings(self):
 		settings = super(StatusWindow, self).restoreSettings()
 		selectedTab = settings.value('selectedTab', None)
-		self.tabWidget.setCurrentIndex(selectedTab)
+		if selectedTab and not self._ignoreSavedTabIndex:
+			self.tabWidget.setCurrentIndex(selectedTab)
 
-def main(parent=None):
+def main(parent=None, show=False):
 	window = StatusWindow(parent,
 	                      defaultWidth=600,
 	                      defaultHeight=800)
@@ -820,7 +827,8 @@ def main(parent=None):
 
 	#window.resize(600,800)
 	#window.selectTab('Shot', 'solan2')
-	window.show()
+	if show:
+		window.show()
 	return window
 
 if __name__=='__main__':

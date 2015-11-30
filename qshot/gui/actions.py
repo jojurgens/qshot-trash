@@ -9,14 +9,22 @@ class showScheduleWindow(qshot.Command):
 	"""
 	Combines shot_actions.showScheduleBoard() and actions.show_task_status_window()
 	"""
-	def main(self, entity_type='', projectname='', what=''):
+	def __init__(self, parent, entity_type='', projectname='', forceTab=False, lazy=False):
+		super(showScheduleWindow, self).__init__(parent, lazy=True)
+		self.entity_type = entity_type
+		self.projectname = projectname
+		self.forceTab = forceTab
+		if not lazy:
+			self.main()
+
+	def main(self):
 		mainWindow = self.parent
 
 		mainWindow.setCursor(Qt.BusyCursor) # no workie
 		QtCore.QTimer.singleShot(5000, lambda: mainWindow.setCursor(Qt.ArrowCursor))
 		import qshot.apps.task_status
 
-		window = qshot.apps.task_status.main(mainWindow)
+		window = qshot.apps.task_status.main(mainWindow, show=False)
 		self.registerGuiToMainWindow('TaskStatus', window)
 
 		# TaskStatus signals
@@ -27,8 +35,9 @@ class showScheduleWindow(qshot.Command):
 		window.signal_loadShot.connect(lambda x: self.shotBoxSelected(x))
 		window.signal_shotUpdated.connect(lambda x: self.shotUpdated(x))
 
-		if entity_type and projectname:
-			window.selectTab(entity_type, projectname)
+		if self.entity_type:
+			window.selectTab(self.entity_type, self.projectname, self.forceTab)
+
 		window.show()
 		mainWindow.setCursor(Qt.ArrowCursor) # no workie
 		return window
@@ -60,45 +69,19 @@ class showScheduleWindow(qshot.Command):
 			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
 
 
-def show_task_status_window(mainWindow, entity_type, projectname):
-	windowList = mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
-
-##	if 'TaskStatus' in windowList:
-##		window = windowList['TaskStatus']
-##	else:
-	import qshot.apps.task_status
-	window = qshot.apps.task_status.main(mainWindow)
-	windowList['TaskStatus'].append(window)
-	window.afterSelectionChanged.connect(
-        lambda *x: mainWindow._command_delegator('TaskStatuSelectionChanged', x)) # @2qr2-1
-
-	#
-	if entity_type and projectname:
-		window.selectTab(entity_type, projectname)
-	window.show()
-
-def onTaskStatusSelectionChangedLaidiDai(entity_type, projectname, steps_statuses):
-	print 'LAIDIDAI', entity_type, projectname, steps_statuses
-
-def _showTaskStatusAction(parent, actionType,
-                          entity_type, projectname, text='', mainWindow=None):
-	mainWindow = mainWindow or parent.mainWindow()
-	if actionType=='button':
+def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
+	if flat:
 		b = widgets.FlatHoverButt(parent)
-		b.clicked.connect(
-            lambda: show_task_status_window(mainWindow, entity_type, projectname))
-		b.setFlat(True)
-		b.setText(text or 'Task Status')
-		if parent:
-			parent.addWidget(b)
 	else:
-		b = QtGui.QAction(parent)
-		b.triggered.connect(
-            lambda: show_task_status_window(mainWindow, entity_type, projectname))
-		b.setText(text or 'Task Status...')
-		if parent:
-			parent.addAction(b)
-	b.setToolTip('Show task status summary')
-	b.setStatusTip('Show task status summary')
-	b.setIcon(qicons2.view.bar_chart_grey.getQIcon())
+		b = QtGui.QPushButton()
+	b.clicked.connect(callback)
+	#b.setFlat(True)
+	b.setText(text)
+	if toolTip:
+		b.setToolTip(toolTip)
+		b.setStatusTip(toolTip)
+	if icon:
+		b.setIcon(icon)
+	if parent and hasattr(parent, 'addWidget'):
+		parent.addWidget(b)
 	return b
