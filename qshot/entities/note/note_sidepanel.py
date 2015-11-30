@@ -17,6 +17,7 @@ import qshot.api.note as api_note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
+BETA3 = qshot.__version__.startswith('3')
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -224,12 +225,17 @@ class NoteWidget(_widgetOrQGroup):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		# 2.5/3.0 diff:
-		notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-			                                         self.linked_entity,
-			                                         caller='PANEL_reload_all',
-			                                         replies=True)
-		# end 2.5/3.0 diff:
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                             self.linked_entity,
+			                                             caller='PANEL_reload_all',
+			                                             replies=True)
+		else:
+			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+			                                             self.linked_entity)
+			notes = [n.extract() for n in notes]
+
+
 		self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
 		# 2014-10-03 - bugfix: reload form after attaching or replying
@@ -321,11 +327,7 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _build_header(self):
 		self.__debug('')
-		"""This is attached to the parent window"""
 		self.headerWidget = NotePanelHeader(self)
-
-
-##		self.tearoffButton.hide()
 		self.editAreaLayout.addWidget(self.headerWidget)
 
 
@@ -339,7 +341,7 @@ class NoteWidget(_widgetOrQGroup):
 				    app_id_REFACTOR_2015 = qshot.__id__,
 				    gridConfig     = {
 				        'showGridLines': False,
-				        'fiskeFett': 234234,
+				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
 		self.GRID = NoteGrid(**args)
@@ -541,7 +543,6 @@ class NoteWidget(_widgetOrQGroup):
 
 		# Make sure the Show closed notes checkBox is visible.
 		# It was being hidden by showhide_all() when all notes are closed
-		#self.show_closed_notes_checkBox.setVisible(closed_notes_count>0)
 		self.show_closed_notes_checkBox.setVisible(True)
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
@@ -604,13 +605,12 @@ class NotePanelHeader(_widgetOrQGroup):
 		layout.addWidget(self.tearoffButton)
 
 
-
 class NoteGrid(grid.Grid):
 	__debug = register_logger(_LOGNAME+'.NoteGrid').debug
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
-		kwargs['gridConfig']['focusShit']=False
+		kwargs['gridConfig']['focusShit'] = False # 3.0
 
 	def load_notes(self, notes, select_row=True):
 		self.__debug('')

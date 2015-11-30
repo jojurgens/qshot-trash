@@ -7,7 +7,6 @@ import datetime
 import datetime as dt
 
 import qshot
-BETA3 = qshot.__version__.startswith('3')
 from qshot.qt import QtCore, QtGui,Qt
 from qshot import Path
 import qshot.api.note as api_note
@@ -23,6 +22,7 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
+BETA3 = qshot.__version__.startswith('3')
 
 
 def PANEL_on_hotkey_pressed(self, hotkey):
@@ -90,9 +90,10 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		return
 	self.box.check_for_unsaved_changes()
 
-	# self.linked_entity =
 	self.linked_entity = linked_entity
-	assert linked_entity['entity_type'] in ('Shot','Asset') # downgrade!
+##	if BETA3:
+##		assert linked_entity['entity_type'] in ('Shot','Asset')
+
 	self.box.linked_entity = linked_entity
 
 	if not linked_entity:
@@ -102,30 +103,24 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	else:
 		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		name = '_'.join(linked_entity['code'].split('_')[:-1])
+		self.headerWidget.titleLabel.setText("Notes on %s \n'%s'" \
+		            % (linked_entity['linked_entity']['entity_type'], name))
+	elif link_type == 'Note':
+		self.headerWidget.titleLabel.setText(
+		    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+		                            linked_entity['link_code']))
 
-##		self.box.clear()
-##		return
+	elif linked_entity['entity_type'] == 'Cut':
+		self.headerWidget.titleLabel.setText(
+		    "Notes on shot \n'%s'" % (linked_entity['shotname']))
+	else:
+		self.headerWidget.titleLabel.setText(
+		    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
+		                            linked_entity['code']))
 
-	try:
-		if link_type == 'Task':
-			# fottland request 2014-09-18
-			name = '_'.join(linked_entity['code'].split('_')[:-1])
-			self.headerWidget.titleLabel.setText("Notes on %s \n'%s'" \
-			            % (linked_entity['linked_entity']['entity_type'], name))
-		elif link_type == 'Note':
-			self.headerWidget.titleLabel.setText(
-			    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-			                            linked_entity['link_code']))
-
-		elif linked_entity['entity_type'] == 'Cut':
-			self.headerWidget.titleLabel.setText(
-			    "Notes on shot \n'%s'" % (linked_entity['shotname']))
-		else:
-			self.headerWidget.titleLabel.setText(
-			    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
-			                            linked_entity['code']))
-	except Exception as err:
-		self.title_label.setText('Error 393012: '+repr(err))
 	if self.DEMO:
 		return
 

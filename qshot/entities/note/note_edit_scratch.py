@@ -6,10 +6,10 @@ import datetime
 import datetime as dt
 
 import qshot
-BETA3 = qshot.__version__.startswith('3')
 from qshot.qt import QtCore, QtGui,Qt
 import qshot.icons2 as qicons
 from qshot import Path
+import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.config as CONFIG
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
@@ -34,6 +34,7 @@ WARN = _logger.warn
 STYLESHEET_BORDER = 1
 SET_STATUS = CONFIG.IS_DEV
 SHOW_RECIPIENTS = False
+BETA3 = qshot.__version__.startswith('3')
 
 def NOTEEDIT_screenGrab(self):
 	LOG('')
