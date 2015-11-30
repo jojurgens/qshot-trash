@@ -1,11 +1,18 @@
 2.5.2
-2.5.2-f
+2.5.2-g
 doc:2.5.2-3
 released:2015-11-19
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.5.2-g - 2015-11-30
+* Stupid double call to signal_command (Morten's rotate bug)
+* Scan versions bugfixes for Odd (outline)
+  Extract passes even if NO beauty pass? Not totally sure
+* Stupid [VoMu] audio bug
+
 
 2.5.2-f - 2015-11-27
 * Clean QLaunch - Maya, TaskStatus
