@@ -6,8 +6,6 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-#_DEBUG_COLORS = True
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
@@ -17,30 +15,17 @@ import qshot.api.note as api_note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
+
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
+_DEBUG_COLORS = False
 BETA3 = qshot.__version__.startswith('3')
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 RELOAD = CONFIG.debug['reload_notes']
-
-class Splitarooni(QtGui.QSplitter):
-	def createHandle(self):
-		class SplitterHandle(QtGui.QSplitterHandle):
-			def __init__(self, orientation,  parent):
-				super(SplitterHandle, self).__init__(orientation, parent)
-				palette = self.palette()
-				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
-				self.setPalette(palette)
-		return SplitterHandle(self.orientation(), self)
-
-
-def qvBoxLayout(parent, objectName):
-	lay = QtGui.QVBoxLayout(parent)
-	lay.setObjectName(objectName)
-	return lay
-
 QGROUPS = False
+
 if QGROUPS:
 	class _widgetOrQGroup(QtGui.QGroupBox):
 		def __init__(self, parent, name=''):
@@ -57,6 +42,23 @@ else:
 
 		def setTitle(self, x):
 			pass
+
+
+class Splitarooni(QtGui.QSplitter):
+	def createHandle(self):
+		class SplitterHandle(QtGui.QSplitterHandle):
+			def __init__(self, orientation,  parent):
+				super(SplitterHandle, self).__init__(orientation, parent)
+				palette = self.palette()
+				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
+				self.setPalette(palette)
+		return SplitterHandle(self.orientation(), self)
+
+
+def qvBoxLayout(parent, objectName):
+	lay = QtGui.QVBoxLayout(parent)
+	lay.setObjectName(objectName)
+	return lay
 
 class NoteWidget(_widgetOrQGroup):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
@@ -100,8 +102,11 @@ class NoteWidget(_widgetOrQGroup):
 			self.setStyleSheet('background-color:darkCyan;')
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.openCloseButtons.setStyleSheet('background-color:blue;')
-			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
+			self.edit_area.gui.widget.setStyleSheet('background-color: darkBlue;')
+			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: yellow;')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
+			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: yellow;')
+			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.frame_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
 			self.edit_area.gui.frame_replies.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')

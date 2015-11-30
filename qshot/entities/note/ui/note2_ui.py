@@ -11,14 +11,14 @@ class Ui_ScrollArea(object):
 	def setupUi(self, ScrollArea):
 		ScrollArea.setObjectName(_fromUtf8("ScrollArea"))
 
-		ScrollArea.resize(493, 691)
+		ScrollArea.resize(460, 711)
 		ScrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		ScrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
 		ScrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		ScrollArea.setWidgetResizable(True)
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 493, 691))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 460, 711))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -105,7 +105,8 @@ class Ui_ScrollArea(object):
 
 		self.verticalLayout_3.addWidget(self.line_23)
 		self.widget = QtGui.QWidget(self.scrollAreaWidgetContents)
-		self.widget.setMinimumSize(QtCore.QSize(0, 0))
+		self.widget.setMinimumSize(QtCore.QSize(0, 49))
+		self.widget.setMaximumSize(QtCore.QSize(16777215, 49))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.widget)
@@ -219,7 +220,7 @@ class Ui_ScrollArea(object):
 		self.type_radioButtons.setObjectName(_fromUtf8("type_radioButtons"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 475, 20))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 442, 20))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -504,7 +505,7 @@ class Ui_ScrollArea(object):
 "                }"))
 		self.button_tools.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_tools.setIcon(icon7)
 		self.button_tools.setFlat(True)
 		self.button_tools.setObjectName(_fromUtf8("button_tools"))

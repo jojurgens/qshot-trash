@@ -103,6 +103,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	else:
 		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
+
 	if link_type == 'Task':
 		# fottland request 2014-09-18
 		name = '_'.join(linked_entity['code'].split('_')[:-1])
@@ -127,18 +128,28 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	if link_type=='Task':
 		# fottland request 2014-09-18
 		# show ALL notes when selecting a task
-		notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-		                                             linked_entity['linked_entity'],
-		                                             caller='NoteWidget.load_notes',
-		                                             replies=True)
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+			                                             linked_entity['linked_entity'],
+			                                             caller='NoteWidget.load_notes',
+			                                             replies=True)
+		else:		
+			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+		                                                 linked_entity['linked_entity'], True,
+		                                                 'NoteWidget.load_notes')
 	elif self.linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
 			notes = [self.linked_entity]
 	else:
-		notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
-		                                             self.linked_entity,
-		                                             caller='NoteWidget.load_notes',
-		                                             replies=True)
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
+			                                             self.linked_entity,
+			                                             caller='NoteWidget.load_notes',
+			                                             replies=True)
+		else:
+			notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
+			                                             self.linked_entity, True,
+			                                             'NoteWidget.load_notes')
 ##	assert len(notes_old)==len(notes)
 
 	if notes:
