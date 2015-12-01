@@ -194,6 +194,10 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.showThumbnails.setChecked(True)
 		self.gui.showThumbnails.clicked.connect(self.toggleThumbnails)
 
+		self.gui.fuckFast = Qg.QCheckBox('Faster Load beta')
+		self.gui.fuckFast.setChecked(True)
+		self.gui.fuckFast.clicked.connect(self.reload)
+
 		def show_weekly_output(*x):
 			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
@@ -205,28 +209,36 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		layout = self.gui.toolBar#self.gui.toolbarWidget.layout()
 		for b in [self.gui.weekCombo, self.gui.chromeButton, self.gui.chromeShotCards,
-				  self.gui.moveShotsButton, self.gui.showThumbnails,
+				  self.gui.moveShotsButton, self.gui.showThumbnails, self.gui.fuckFast,
 				  self.gui.weeklyButton, self.gui.moveShotsButton]:
 			layout.addWidget(b)
 			layout.addWidget(Qg.QLabel('  '))
 
 
-
-
 	def setWeek(self, week):
 		tm = time.time()
-		qth.setValue(self.gui.weekCombo, week, True)
+		self.setCursor(Qt.BusyCursor)
 		if isinstance(week, basestring) and 'Week' in week:
 			week = int(week.split(' ')[1])
+		qth.setValue(self.gui.weekCombo, 'Week %s'%week, True)
+
 		self.setWindowTitle('Schedule Board - Week %i' % week)
 		self.html[0] = '<h3>%s</h3>'%week
 		self.currentWeek = week
 		self.commentBox.setWeek(week)
-		shots = chedule_weeks.get_shots_by_week()
-		self.setValues(shots[week])
+		tm = time.time()
+		if self.gui.fuckFast.isChecked():
+			shots = chedule_weeks.get_shots_by_week(week)
+		else:
+			shots = chedule_weeks.get_shots_by_week_OLD()
+			shots = shots[week]
+		print 'FASTFUCK', round(time.time()-tm, 3)
+
+		self.setValues(shots)
 		for row in self.unit_horizontal_rows.values():
 			row.fitHeight()
 		print 'LOAD', round(time.time()-tm, 3)
+		self.setCursor(Qt.ArrowCursor)
 
 
 	def setValues(self, data):

@@ -46,7 +46,7 @@ def get_weeks(key_by_date=True):
 	return DAYS, CURRENT_WEEK, days_by_week
 
 
-def get_shots_by_week():
+def get_shots_by_week_OLD():
 	"""Returns dict of units/shots keyed by week"""
 	from qshot.sql.model import Shot
 	SHOTS = Shot.find(Shot.sched_unit!=None,
@@ -96,7 +96,7 @@ def get_shots_by_week():
 	return shots
 
 
-def get_shots_by_week2(week):
+def get_shots_by_week(week):
 	"""Returns dict of units/shots keyed by week. This takes a ``week`` number
 	argument, unlike straight old ``get_shots_by_week()``"""
 	weeks = get_weeks()
