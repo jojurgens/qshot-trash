@@ -351,8 +351,9 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		# TaskStatus
-		actions._showTaskStatusAction(self, 'action', 'Shot', 'odd')
-		#self.addSeparator()
+		qth.makeAction(self, 'Schedule/Status',
+		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
+				       qicons.view.calendar)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')

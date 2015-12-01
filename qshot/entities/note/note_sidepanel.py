@@ -15,6 +15,12 @@ import qshot.api.note as api_note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
+BETA3 = qshot.__version__.startswith('3')
+
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
+_DEBUG_COLORS = False
+BETA3 = qshot.__version__.startswith('3')
+REDESIGN = False
 
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 _DEBUG_COLORS = False

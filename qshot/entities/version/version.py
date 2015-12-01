@@ -106,6 +106,12 @@ class FileSystemVersion(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
+	def __repr__(self):
+		try:
+			return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
+		except:
+			return super(FileSystemVersion, self).__repr__()
+
 	def _detect_errors(self):
 		if self.missing_frames:
 			# todo: missing frames in proxy/fullres

@@ -17,7 +17,7 @@ reload(qlog)
 debug = qlog.register_logger('qread').debug
 
 
-PROJECTNAME = 'knutsen'
+PROJECTNAME = 666
 SET_RENDER_INFO = False
 
 import time
@@ -171,7 +171,17 @@ class Qread(object):
 		debug('set_all_reader_paths')
 		# match layers to readNodes
 
+<<<<<<< HEAD
 		# dict of readNodes, keyed by layer/renderpass
+=======
+		"""
+		readnodes - dict keyed by layer/renderpass:
+
+		{('main', 'background'): [<qRead_Background at 0x00000000468F18B0>],
+		 ('main', 'color_aov'): [<qRead_Color at 0x00000000468F1750>]
+		 ('outline', 'outline'): [<qRead_Outline_Modo at 0x00000000468F1870>]} etc
+		 """
+>>>>>>> 2_3_3
 		readnodes = get_readnodes(by_layer=False,
 		                          warnings=self.warnings,
 		                          errors=self.errors)
@@ -183,8 +193,8 @@ class Qread(object):
 
 		# for version, look for corresponding read nodes and try to load them
 		#each layer, try to load any existing layer node with each pass
-		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
-			# fix for stupid Knutsen layer/pass system. fix on next movie
+		for (layer, rpass), nodes in readnodes.items():
+			# Stupid fix for stupid Knutsen layer/pass system
 			if layer in ('fx','fix','custom'):
 				readnodes[rpass] = nodes
 
@@ -203,6 +213,7 @@ class Qread(object):
 					layers_w_read[(layer, rpass)] = [layerVersions, read]
 				else:
 					layers_no_read.append(layerVersions)
+					print("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 					self.warnings.append("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 
 		for (layer, rpass), (layerVersions, reads) in layers_w_read.items():
@@ -505,14 +516,21 @@ def get_writenodes():
 
 
 def get_versions(projectname, shotname, as_list=False):
+	"""Fetch all versions for given shot from database. Return dict with lists
+	of versions keyed by layer"""
 	debug('')
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
 	query = m.Version.query()\
                         .filter(m.Version.projectname==projectname,
                                 m.Version.step=='render',
+<<<<<<< HEAD
                                 m._or(~m.Version.status.in_(['purge','purged','omt']),
 	                                 m.Version.status==None),
+=======
+                                m.or_(~m.Version.status.in_(['purge','purged','omt']),
+	                                  m.Version.status==None),
+>>>>>>> 2_3_3
                                 m.Version.code.like(shotname+'%'))\
                         .order_by(m.Version.newest)
 	print '\n'+'='*80

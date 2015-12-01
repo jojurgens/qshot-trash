@@ -370,9 +370,10 @@ class Command(object):
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, lazy=False):
+	def __init__(self, parent=None, lazy=False, **kwargs):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.parent = parent
+		self.args = kwargs
 		if not lazy:
 			#self.before()
 			self.main()
@@ -381,6 +382,8 @@ class Command(object):
 			if self._report:
 				self.report()
 
+	def main(self, *args, **kwargs):
+		raise Exception('The main() method must be implemented on the subclass')
 
 	def warning(self, message):
 		from qshot.qt import QtGui
@@ -436,8 +439,10 @@ class Command(object):
 
 		rollbar.report_message(message, level, None, extra_data)
 
+
 	def raise_exception(self, err):
 		raise type(err), err, _sys.exc_info()[2]
+
 
 	def show_traceback(self, x):
 		from qshot.qt import QtGui
@@ -453,6 +458,10 @@ class Command(object):
 		crui.AngryBobby(self.parent, 'Fail fail fail',
 				        message, more_text='\n'.join(stack))
 		self.raise_exception(x)
+
+	def registerGuiToMainWindow(self, what, gui):
+		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
+		windowList[what].append(gui)
 
 
 def _entity_dict(entity):

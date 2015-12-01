@@ -108,7 +108,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('cut_order',     '',           'int',     True   , {'hidden': True,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
+		                                                         'private': not SM,
 		                                                         'cellClass': qgrid.HideZeroCell,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,

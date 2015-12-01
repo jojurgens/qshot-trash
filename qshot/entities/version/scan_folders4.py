@@ -59,13 +59,14 @@ def CODE(projectname, step, shotname, path):
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.split('/')[-2]
-	layer = 'main'
-	if '_' in versiondir:
-		layer = '_'.join(versiondir.split('_')[1:])
-	llayer = layer
 
-	# projectconfig NEW LAYER HNAME STYLE 
-	if projectname in ('knutsen', 'kongsberg_ics'):
+	# projectconfig NEW LAYER NAME STYLE
+	if projectname == 'hakkebakke':
+		# old school layer naming - pre-knutsen
+		layer = 'main'
+		if '_' in versiondir: # todo 2015-11-30: split '-v00'
+			layer = '_'.join(versiondir.split('_')[1:])
+	else:
 		layer = extract_layer_name(versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
@@ -74,8 +75,6 @@ def CODE(projectname, step, shotname, path):
 ##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
 ##			print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 
-##	if layer=='main':
-##		print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 	return versiondir, code, layer
 
 
@@ -223,7 +222,7 @@ class SearchShotFolder(object):
 		renderdir = self.get_renderdir()
 		if not renderdir:
 			return None, []
-		subdirs = renderdir.dirs()
+			subdirs = renderdir.dirs()
 		return renderdir, subdirs
 
 
@@ -393,7 +392,10 @@ def extract_filesystem_version(imseqs, step='',
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	id_passes, render_passes, beauty = None, None, None
-	if any(['beauty' in imq['name'] for imq in imseqs]):
+	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
+	# temp fix for outline
+	if any(['beauty' in imq['name'] for imq in imseqs])\
+	   or any(['outline' in imq['name'] for imq in imseqs]):
 		id_passes = {}
 		render_passes = {}
 		beauty = []
@@ -406,6 +408,24 @@ def extract_render_passes(imseqs):
 			else:
 				render_passes.setdefault(passname, [])
 				render_passes[passname].append(imq)
+
+	elif 'qshot-dev' in __file__:
+		# Let's see if we ever hit this
+		id_passes = {}
+		render_passes = {}
+		beauty = []
+
+		for imq in imseqs:
+			chunks = imq['files'][0].split('.')
+			passname = chunks[-3].split('-')[-1]
+			if passname=='beauty':
+				beauty.append(imq)
+			else:
+				render_passes.setdefault(passname, [])
+				render_passes[passname].append(imq)
+		if render_passes:
+			raise Exception('render_passes')
+
 	return render_passes, beauty
 
 ##if __name__=='__main__':

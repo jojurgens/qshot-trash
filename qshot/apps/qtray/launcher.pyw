@@ -24,29 +24,18 @@ try:
 
 except:
 	MAYA_VERSIONS = [
-		    ['Maya 2016',      r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'],
-		    ['separator',      'separator'],
-		    ['Odd',            r'N:\Odd\maya2016_odd.bat'],
-		    ['Kongsberg KDA',  r'P:\kongsberg_kda\maya2016_kongsberg_kda.bat'],
-		    ['separator',      'separator'],
-		    ['Knutsen',        r'N:\knutsen\maya2014_Knutsen.bat'],
-		    ['Knutsen/Arnold', r'N:\knutsen\maya2014_Knutsen_with_License.bat'],
-		    ['separator',      'separator'],
-		    ['Maya 2014',      r'C:\Program Files\Autodesk\Maya2014\bin\maya.exe'],
-		    ['Qscripts Beta',  r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_beta.bat'],
-		    ['No Scripts',     r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat'],
-		    ['Bug SHitbang',   r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat']]
+	    ['Maya 2016',      r"S:\pipeline\programfiles\maya2016_current.bat"],
+	    ['separator',      'separator'],
+	    ['Odd',            r'N:\Odd\maya2016_odd.bat'],
+	    ['Kongsberg KDA',  r'P:\kongsberg_kda\maya2016_kongsber_kda.bat'],
+	    ['separator',      'separator'],
+	    ['Knutsen',        r'N:\knutsen\maya2014_Knutsen.bat'],
+	    ['Knutsen/Arnold', r'N:\knutsen\maya2014_Knutsen_with_License.bat'],
+	    ['separator',      'separator'],
+	    ['Maya 2014',      r"S:\pipeline\programfiles\maya2014_current.bat"],
+	    ['Qscripts Beta',  r"s:\pipeline\programfiles\maya2016_beta.bat"],
+	    ['No Scripts',     r"s:\pipeline\programfiles\maya2016_no_scripts.bat"]]
 
-##for i, (name, path) in enumerate(MAYA_VERSIONS):
-##	if name == 'separator':
-##		MAYA_VERSIONS[i] = ['-',[None,None]]
-##	else:
-##		MAYA_VERSIONS[i] = [name, [qicons.logos.maya, path]]
-
-
-##if qshot.USERNAME in ('jo','joju', 'alexander'):
-##	import qshot.apps.qtray.ui.launcher2_ui as ui
-##else:
 import qshot.apps.qtray.ui.launcher_ui as ui
 
 
@@ -194,7 +183,7 @@ class QLaunch(_base):
 				print 'Fail:', thing, err
 				pass
 
-		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','taskstatus',
+		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
 		              'moviedrop', 'create_project', 'qsubmit','conform',):
 			button = getattr(self.gui, 'b_'+thing, None)
 			if button:
