@@ -13,6 +13,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot.qt import Qg,Qc,Qt
+from qshot.qt import QtGui,QtCore
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
@@ -169,10 +170,15 @@ class ScheduleBoard(Qg.QMainWindow):
 			self.gui.weekCombo.addItem('Week %i'%week)
 		self.gui.weekCombo.currentIndexChanged[str].connect(self.setWeek)
 
-		self.gui.chromeButton = Qg.QPushButton()
+		self.gui.chromeButton = Qg.QPushButton('Week Summary')
 		import qshot.icons2 as qicons2
 		self.gui.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
-		self.gui.chromeButton.clicked.connect(self.showWebpage)
+		self.gui.chromeButton.clicked.connect(self.showWeekOverview)
+
+		self.gui.chromeShotCards = Qg.QPushButton('Week ShotCards')
+		import qshot.icons2 as qicons2
+		self.gui.chromeShotCards.setIcon(qicons2.apps.chrome.getQIcon())
+		self.gui.chromeShotCards.clicked.connect(self.showWeekShotCards)
 
 		self.gui.moveShotsButton = Qg.QPushButton(' Move Shots ')
 		self.gui.moveShotsButton.setIcon(qicons.arrow.thin_right_12.QIcon)
@@ -196,25 +202,14 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.weeklyButton.setIcon(qicons2.view.bar_chart_grey.QIcon)
 		self.gui.weeklyButton.clicked.connect(show_weekly_output)
 
-		for b in [self.gui.chromeButton, self.gui.moveShotsButton, self.gui.weeklyButton]:
-			b.setMinimumHeight(25)
-
-		#toolbar = self.gui()
 		layout = self.gui.toolBar#self.gui.toolbarWidget.layout()
-		layout.addWidget(self.gui.weekCombo)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.chromeButton)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.weeklyButton)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.showThumbnails)
-		layout.addWidget(Qg.QLabel('  '))
-		layout.addWidget(self.gui.moveShotsButton)
-##		layout.addItem(Qg.QSpacerItem(1, 2, Qg.QSizePolicy.Expanding,
-##			                                  Qg.QSizePolicy.Minimum))
+		for b in [self.gui.weekCombo, self.gui.chromeButton, self.gui.chromeShotCards,
+				  self.gui.moveShotsButton, self.gui.showThumbnails,
+				  self.gui.weeklyButton, self.gui.moveShotsButton]:
+			layout.addWidget(b)
+			layout.addWidget(Qg.QLabel('  '))
 
 
-		return 1
 
 
 	def setWeek(self, week):
@@ -282,7 +277,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		shot.commit()
 		self.reload()
 
-	def showWebpage(self, *x):
+	def showWeekOverview(self, *x):
 		text = []
 		for line1 in self.html:
 			if isinstance(line1, basestring):
@@ -298,6 +293,10 @@ class ScheduleBoard(Qg.QMainWindow):
 		from qshot import Path
 		htm = Path().tempfile(suffix='.html').write('\n'.join(text))
 		htm.startfile()
+
+	def showWeekShotCards(self, *x):
+		import qshot.programs.dragon.shotcards2.weekly_overview as weekly_overview
+		weekly_overview.main(self.commentBox.week, startfile=True)
 
 	def toggleThumbnails(self, show):
 		self.config.update({
@@ -590,12 +589,12 @@ class UnitBox(Qg.QFrame):
 ##		painter.drawText(RECT.x(), RECT.y(), RECT.width(), 20, Qt.AlignCenter | Qt.AlignTop,
 ##		                 '%s - %s' % (self.unit, self.day))
 
-class ShotBox(QWidget):
+import qshot.qt.tank.playback_label as plb
+class ShotBox(plb.ShotgunPlaybackLabel):
 	signal_add_shot = Qc.Signal(str, int, dict)
 	signal_remove_shot = Qc.Signal(str, int, object)
 	signal_move_shot = Qc.Signal(str, list, object)
 	signal_load_shot = Qc.Signal(str, int, dict)
-
 
 	def __init__(self, parent, day, unit, html, config):
 		super(ShotBox, self).__init__(parent)
@@ -630,10 +629,10 @@ class ShotBox(QWidget):
 				text = ['<table>']
 				text = []
 				for ass in assets:
-					#'<img src=":/icons/transparent.png" width=10px>'					             
+					#'<img src=":/icons/transparent.png" width=10px>'
 					text.append(('<b>{code}</b> '
 					             '<font color=grey>({type})</font>').format(**ass.__dict__))
-		
+
 				#text.append('</table>')
 				assets = '<br><i>Assets:</i><br>' + '<br>'.join(text)
 			else:
@@ -685,11 +684,14 @@ class ShotBox(QWidget):
 	def mousePressEvent(self, event):
 		if Qg.QApplication.mouseButtons() == Qt.RightButton:
 			return super(ShotBox, self).mousePressEvent(event)
-		if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			self.repaint()
+			self.play()
+		elif self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self._shot)
 			# hahahaha:
 			self.topLevelWidget().signal_loadShot.emit([self._shot])
-		if self.isDraggable(event):
+		elif self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
 
@@ -709,12 +711,20 @@ class ShotBox(QWidget):
 				pass#self._accordionWidget.emitItemDragFailed(self)
 		super(ShotBox, self).mousePressEvent(event)
 
+	def mouseReleaseEvent(self, event):
+		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			self.repaint()
+		return super(ShotBox, self).mouseReleaseEvent(event)
+
+
 	def mouseMoveEvent(self, event):
+		localCursor = self.mapFromGlobal(Qg.QCursor.pos())
 		if self._shot:
-			if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			if self.labelRect().contains(localCursor):
 				self.setCursor(Qt.PointingHandCursor)
-			elif self.thumbnailRect(upperEnd=False)\
-			     .contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			elif self.playRect().contains(localCursor):
+				self.setCursor(Qt.PointingHandCursor)
+			elif self.thumbnailRect(upperEnd=False).contains(localCursor):
 				self.setCursor(Qt.OpenHandCursor)
 			else:
 				self.setCursor(Qt.ArrowCursor)
@@ -752,7 +762,25 @@ class ShotBox(QWidget):
 			else:
 				self
 		self._paintBorder(painter, x, y, w)
-		painter.end()
+
+		try:
+			# set up semi transparent backdrop
+			painter.setRenderHint(QtGui.QPainter.Antialiasing)
+
+			# draw image
+			painter.translate((painter.device().width() / 2) - (self._play_icon.width()/2),
+					          (painter.device().height() / 2) - (self._play_icon.height()/2) - 10)
+
+			if self._hover:
+				if Qg.QApplication.mouseButtons() == Qt.LeftButton:
+					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon)
+				else:
+					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon_inactive)
+
+		finally:
+			painter.end()
+
+		super(ShotBox, self).paintEvent(event)
 
 
 	def thumbnailRect(self, rect=None, upperEnd=False):
@@ -760,6 +788,13 @@ class ShotBox(QWidget):
 		return Qc.QRect(rect.x() + self.config['shotBoxSpacing'],
 		                rect.x() + self.config['shotBoxSpacing'],
 		                128, [77,20][upperEnd])
+
+	def playRect(self):
+		rect = self.rect()
+		return QtCore.QRect(rect.x() + (self.width() / 2) - (self._play_icon.width()/2),
+		                    rect.y() + (self.height() / 2) - (self._play_icon.height()/2) - 10,
+		                    41, 41)
+
 
 
 	def _paintBorder(self, painter, x, y, w):
@@ -809,9 +844,9 @@ class ShotBox(QWidget):
 		pen = Qg.QPen(Qg.QColor(150,150,150)) # Qg.QPalette.Shadow
 		painter.setPen(pen)
 		#if cnf['showThumbnails']:
-		painter.drawText(rect.x()+rect.width()-35, 
+		painter.drawText(rect.x()+rect.width()-35,
 		                 labelRect.y(), 30, 30,
-		                 Qt.AlignRight | Qt.AlignTop, 
+		                 Qt.AlignRight | Qt.AlignTop,
 		                 self._shot['seconds'][:-4])
 
 	def labelRect(self, rect=None):
@@ -823,6 +858,20 @@ class ShotBox(QWidget):
 			y = rect.y() + cnf['shotBoxSpacing']
 		return Qc.QRect(rect.x() + cnf['shotBoxSpacing'] + 16, y,  self.width(),  16)
 
+	def play(self):
+		import qshot.gui.main_config as main_config
+		import qshot.programs.rv.rv as rv
+		import qshot.reader2 as read2
+
+		self.config_global = main_config.Config(self)
+		self.page_type = 'Shot'
+
+		shotlist = [self._shot.extract().copy()]
+		read2.add_master_version_to_shot(shotlist, inject=True)
+
+		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+		rv.Rv(playlist).play()
+
 
 
 
@@ -832,6 +881,9 @@ class ShotMenu1(Qg.QMenu):
 		#box = self.parent()
 		#action = qth.makeAction(self, u"Add shot",
 		#                        lambda *x: self.parent()._emit_add_shot())
+		action = qth.makeAction(self, "Play",
+		                        lambda *x: self.parent().play(),
+		                        qicons.film.play_smallArrow_darktheme)
 		action = qth.makeAction(self, "Move Up",
 		                        lambda *x: self.parent()._emit_move_shot('up'),
 		                        qicons.arrow.thin_up_8)
@@ -841,12 +893,9 @@ class ShotMenu1(Qg.QMenu):
 		action = qth.makeAction(self, "Remove shot",
 		                        lambda *x: self.parent()._emit_remove_shot(),
 		                        qicons.actions.kill)
-##		if 'qshot-dev' in __file__:
 ##			qth.makeAction(self, u"Add Day",
-##			               lambda *x: self.parent()._emit_remove_shot(),
 ##			               qicons.arrow.thin_right_12)
 ##			qth.makeAction(self, u"Remove Day",
-##			               lambda *x: self.parent()._emit_remove_shot(),
 ##			               qicons.arrow.thin_left_12)
 
 class ShotMenu2(Qg.QMenu):
