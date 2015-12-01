@@ -859,7 +859,7 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('popupMessage', 'show_info_popup'):
 			self.show_info_popup(**args)
 
-		elif what == 'TaskStatuSelectionChanged': # @2qr21
+		elif what == 'TaskStatuSelectionChanged': # @2qr2-1
 			entity_type, projectname, steps_statuses = args
 			page = self.current_page()
 			if page.page_type == entity_type and page.projectname==projectname\
@@ -909,12 +909,12 @@ def main(*args, **kwargs):
 			_INSTANCE.show()
 		else:
 			import weakref
-			gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+			gui = QshotWindow.launch(dark=True,
 			                         sysexit = 'cProfile' not in args,
 			                         clear_settings='clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
-		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+		gui = QshotWindow.launch(dark=True,
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings='clear_settings' in args,

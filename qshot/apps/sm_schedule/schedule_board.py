@@ -73,10 +73,10 @@ THUMBNAIL = {
 
 class ScheduleBoard(Qg.QMainWindow):
 	shown = Qc.Signal()
-	signal_loadShot = Qc.Signal(list)
-	signal_shotUpdated = Qc.Signal(dict)
+	signal_loadShot = Qc.Signal(list)    # @2qr2-2
+	signal_shotUpdated = Qc.Signal(dict) # @2qr2-2
 
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, setFixedWidth=True):
 		super(ScheduleBoard, self).__init__(parent)
 		self.thumbnails = False
 		self._shown = False
@@ -101,7 +101,8 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.setupUi(self)
 		self.gui.scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
 		self.gui.scrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-		self.setFixedWidth(880)
+##		if setFixedWidth:
+		self.gui.shitWidget.setFixedWidth(860)
 
 		toolbar = self._buildToolbar()
 
@@ -193,6 +194,11 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.showThumbnails.setChecked(True)
 		self.gui.showThumbnails.clicked.connect(self.toggleThumbnails)
 
+		self.gui.fuckFast = Qg.QCheckBox('Faster Load beta')
+		self.gui.fuckFast.setChecked(True)
+		self.gui.fuckFast.clicked.connect(self.reload)
+		self.gui.fuckFast.hide()
+
 		def show_weekly_output(*x):
 			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
@@ -204,28 +210,36 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		layout = self.gui.toolBar#self.gui.toolbarWidget.layout()
 		for b in [self.gui.weekCombo, self.gui.chromeButton, self.gui.chromeShotCards,
-				  self.gui.moveShotsButton, self.gui.showThumbnails,
+				  self.gui.moveShotsButton, self.gui.showThumbnails, self.gui.fuckFast,
 				  self.gui.weeklyButton, self.gui.moveShotsButton]:
 			layout.addWidget(b)
 			layout.addWidget(Qg.QLabel('  '))
 
 
-
-
 	def setWeek(self, week):
 		tm = time.time()
-		qth.setValue(self.gui.weekCombo, week, True)
+		self.setCursor(Qt.BusyCursor)
 		if isinstance(week, basestring) and 'Week' in week:
 			week = int(week.split(' ')[1])
+		qth.setValue(self.gui.weekCombo, 'Week %s'%week, True)
+
 		self.setWindowTitle('Schedule Board - Week %i' % week)
 		self.html[0] = '<h3>%s</h3>'%week
 		self.currentWeek = week
 		self.commentBox.setWeek(week)
-		shots = chedule_weeks.get_shots_by_week()
-		self.setValues(shots[week])
+		tm = time.time()
+		if self.gui.fuckFast.isChecked():
+			shots = chedule_weeks.get_shots_by_week(week)
+		else:
+			shots = chedule_weeks.get_shots_by_week_OLD()
+			shots = shots[week]
+		print 'FASTFUCK', round(time.time()-tm, 3)
+
+		self.setValues(shots)
 		for row in self.unit_horizontal_rows.values():
 			row.fitHeight()
 		print 'LOAD', round(time.time()-tm, 3)
+		self.setCursor(Qt.ArrowCursor)
 
 
 	def setValues(self, data):
@@ -689,8 +703,9 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 			self.play()
 		elif self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self._shot)
-			# hahahaha:
-			self.topLevelWidget().signal_loadShot.emit([self._shot])
+			hahahaha_what_a_lazy_bastard = \
+			    self.parent().parent().parent().parent().parent().parent().parent().parent()
+			hahahaha_what_a_lazy_bastard.signal_loadShot.emit([self._shot])
 		elif self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
@@ -987,9 +1002,8 @@ class CommentBox(Qg.QWidget):
 		self.saveButton.hide()
 		self.cancelButton.hide()
 
-
-
-def main(parent=None, standalone=False, showImmediately=False):
+def main(parent=None, standalone=False, showImmediately=False,
+         show=True, defaultWidth=900, defaultHeight=1000):
 	#shot = chedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	if standalone:
@@ -998,7 +1012,8 @@ def main(parent=None, standalone=False, showImmediately=False):
 	widget = ScheduleBoard(parent)
 	widget.setWindowTitle('Schedule Board')
 	widget.setWindowIcon(qicons2.view.calendar_color.getQIcon())
-	widget.resize(800,1000)
+	if defaultWidth:
+		widget.resize(defaultWidth,defaultHeight)
 	if showImmediately:
 		widget.show()
 
@@ -1009,7 +1024,8 @@ def main(parent=None, standalone=False, showImmediately=False):
 	else:
 		widget.setWeek('Week 1')
 	#widget.setWindowIcon(qicons2.launcher.calendar.getQIcon())
-	widget.show()
+	if show:
+		widget.show()
 	if standalone:
 		app.exec_()
 	return widget
