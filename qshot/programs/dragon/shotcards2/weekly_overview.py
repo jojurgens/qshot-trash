@@ -143,11 +143,10 @@ import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as schedhakke
 tm = time.time()
 html_head, html_card = TEMPLATE.split('<!-- card start-->')
 html_card = html_card.split('<!-- card end-->')[0]
-print 'TEMPLATE', round(time.time()-tm, 3)
 
-week = 10
+
 def get_shots_by_unit(week):
-    shots = schedhakke.get_shots_by_week2(10)
+    shots = schedhakke.get_shots_by_week(10)
 
     shots_by_unit = {}
     for date, units in shots.items():
@@ -158,54 +157,60 @@ def get_shots_by_unit(week):
                 shots_by_unit[unit][date] = [s.extract() for s in shots]
     return shots_by_unit
 
-tm = time.time()
-shots_by_unit = get_shots_by_unit(week)
-print 'FETCH SHOTS', round(time.time()-tm, 3)
+def main(week, startfile=True):
+    tm = time.time()
+    shots_by_unit = get_shots_by_unit(week)
+    print 'FETCH SHOTS', round(time.time()-tm, 3)
 
-# wtf
-##card_htmlfile = Path(__file__).parent / 'shotcard.html'
-##card_html = card_htmlfile.readshots_by_unit = getattr
-html_head, html_card = TEMPLATE.split('<!-- card start-->')
-html_card = html_card.split('<!-- card end-->')[0]
+    # wtf
+##    card_htmlfile = Path(__file__).parent / 'shotcard.html'
+##    card_html = card_htmlfile.readshots_by_unit = getattr
+    html_head, html_card = TEMPLATE.split('<!-- card start-->')
+    html_card = html_card.split('<!-- card end-->')[0]
 
-sorted_list = []
-pages = []
-def add_page(pages, unit, week, force=False):
-    if force or not pages or len(pages[-1]['shots'])==3:
-        pages.append({'unit':unit,
-                      'shots':[],
-                      'html':['<h1>Unit %i - Week %i</h1>' % (unit, week)]})
+    sorted_list = []
+    pages = []
+    def add_page(pages, unit, week, force=False):
+        if force or not pages or len(pages[-1]['shots'])==3:
+            pages.append({'unit':unit,
+                          'shots':[],
+                          'html':['<h1>Unit %i - Week %i</h1>' % (unit, week)]})
 
-for unit in sorted(shots_by_unit):
-    add_page(pages, unit, week, force=True)
-    for date in sorted(shots_by_unit[unit]):
-        shots = shots_by_unit[unit][date]
-        if shots:
-            pages[-1]['html'].append('<h4>%s</h4>' % date.strftime('%A'))
-            for shot in shots:
-                add_page(pages, unit, week)
-                card_data = shotcard.do_shot(shot)
-                pages[-1]['shots'].append(shot)
-                pages[-1]['html'].append(html_card.format(**card_data))
-##                HTML.append('<h3>Unit %i - Week %i<h3>' % (unit, week))
+    for unit in sorted(shots_by_unit):
+        add_page(pages, unit, week, force=True)
+        for date in sorted(shots_by_unit[unit]):
+            shots = shots_by_unit[unit][date]
+            if shots:
+                pages[-1]['html'].append('<h4>%s</h4>' % date.strftime('%A'))
+                for shot in shots:
+                    add_page(pages, unit, week)
+                    card_data = shotcard.do_shot(shot)
+                    pages[-1]['shots'].append(shot)
+                    pages[-1]['html'].append(html_card.format(**card_data))
+##                    HTML.append('<h3>Unit %i - Week %i<h3>' % (unit, week))
 ##
-##            found_some.append([unit, date, shot])
-##    if found_some:
-##        for unit, date, shot in found_some:
-##            print 'Week %i - Unit %i, %s, %s' % (week, unit, date.strftime('%A'), shot.code)
-##            html = shotcard.do_shot(shot.extract())
-##            sorted_list.append([week, unit, date.strftime('%A'), shot.code, html])
-##        print '-' * 80
+##                found_some.append([unit, date, shot])
+##        if found_some:
+##            for unit, date, shot in found_some:
+##                print 'Week %i - Unit %i, %s, %s' % (week, unit, date.strftime('%A'), shot.code)
+##                html = shotcard.do_shot(shot.extract())
+##                sorted_list.append([week, unit, date.strftime('%A'), shot.code, html])
+##            print '-' * 80
 
-HTML = []
-for page in pages:
-    HTML.extend(page['html'])
-    HTML.append('<hr>')
+    HTML = []
+    for page in pages:
+        HTML.extend(page['html'])
+        HTML.append('<hr>')
 
-from qshot import Path
-HTML = html_head + '\n'.join(HTML)
-Path(r'c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shotcards2\weekly_overview.html')\
-    .write(HTML).startfile()
+    from qshot import Path
+    HTML = html_head + '\n'.join(HTML)
+    f = Path(__file__).parent / 'weekly_overview.html'
+    f.write(HTML)
+    if startfile:
+        f.startfile()
+    return f
+
+
 
 
 
