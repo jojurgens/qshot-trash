@@ -45,7 +45,7 @@ def _showWidget(widget=None, parent=None):
 def mayaWindow():
 	if 'maya' not in sys.executable.lower():
 		return None
-		
+
 	# PySide
 	import qshot
 	import maya.OpenMayaUI as apiUI
@@ -141,6 +141,11 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
 		if show:
 			_showWidget(widget, parent)
+
+
+		if 'coverage' in sys.argv:
+			app.exec_()
+			return widget
 
 		# from orig:
 		if not child: # how to know if this belongs to a running app instance? query for other app children?
