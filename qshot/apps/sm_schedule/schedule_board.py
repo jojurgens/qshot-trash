@@ -197,6 +197,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.fuckFast = Qg.QCheckBox('Faster Load beta')
 		self.gui.fuckFast.setChecked(True)
 		self.gui.fuckFast.clicked.connect(self.reload)
+		self.gui.fuckFast.hide()
 
 		def show_weekly_output(*x):
 			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui

@@ -150,7 +150,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _change_task_status2(self, steps_statuses,
-		                     blockSignals=False): # @2qr21
+		                     blockSignals=False): # @2qr2-1
 		"""Only used by task_status window"""
 		self.__debug('')
 		self.boxes['seqlist'].clear_selection(blockSignals=True)
