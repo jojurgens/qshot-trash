@@ -463,3 +463,39 @@ if __name__=='__main__':
 	widget.show()
 
 	app.exec_()
+
+
+def _check_subject_text(self):
+	"""Renamed from NOTEEDIT_check_subject_text
+	Clean up contents of subject line. Applies color warning when text is too long. I think"""
+	#LOG('')
+	text = self.gui.f_subject.toPlainText() # stupid: make it QLineEdit
+	if '\n' in text or '\t' in text or text.startswith(' '):
+		text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
+
+		textCursor = self.gui.f_subject.textCursor()
+		textCursor_position = textCursor.position()
+##		print 'textCursor_position', textCursor_position
+
+		if text.startswith(' '):
+			if textCursor_position==1:
+				textCursor_position = 0
+			text = text[1:]
+
+		self.gui.f_subject.setPlainText(text)
+
+		textCursor.setPosition(textCursor_position)#, QtGui.QTextCursor.KeepAnchor)
+		self.gui.f_subject.setTextCursor(textCursor)
+
+		return
+
+	if len(text)>self.subject_max_length:
+		self.gui.f_subject.setStyleSheet('color: red}')
+		show_popup_message(self, 'subject_length_warning',
+		                   "Subject line shouldn't be more than %i characters"%self.subject_max_length,
+		                   timeout = 2000,
+		                   move_to = self.gui.f_subject)
+	else:
+		self.gui.f_subject.setStyleSheet('')
+		if self.popups['subject_length_warning']:
+			self.popups['subject_length_warning'].hide()

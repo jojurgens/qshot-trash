@@ -21,7 +21,6 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
-STYLESHEET_BORDER = 1
 BETA3 = qshot.__version__.startswith('3')
 
 
@@ -61,7 +60,7 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 ##		self.addAction(action)
 
 def PANEL__after_parent_grid_selection_changed(self, view, rows):
-	saved_changes = note_edit_scratch.NOTEEDIT_check_for_unsaved_changes(self.box)
+	saved_changes = self.box.check_for_unsaved_changes()
 ##	, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
 		return
@@ -133,7 +132,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 			                                             linked_entity['linked_entity'],
 			                                             caller='NoteWidget.load_notes',
 			                                             replies=True)
-		else:		
+		else:
 			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
 		                                                 linked_entity['linked_entity'], True,
 		                                                 'NoteWidget.load_notes')
@@ -159,7 +158,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		self.box.clear(self.box)
 		self.GRID.load_notes(notes)
 		self.box.set_create_note_mode(False) # shows Add Note button
-##		NOTEEDIT_set_mode(self.box, 'view', True)
+##		set_mode(self.box, 'view', True)
 		showhide_all(self)
 		self.linked_entity
 	self.box.gui.f_task_id.setText(str(linked_entity['id']))

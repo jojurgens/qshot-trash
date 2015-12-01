@@ -20,6 +20,11 @@ BETA3 = qshot.__version__.startswith('3')
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 _DEBUG_COLORS = False
 BETA3 = qshot.__version__.startswith('3')
+REDESIGN = True
+
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
+_DEBUG_COLORS = False
+BETA3 = qshot.__version__.startswith('3')
 REDESIGN = False
 
 from qshot.loggers import get_logname, register_logger
@@ -75,9 +80,10 @@ class NoteWidget(_widgetOrQGroup):
 			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.noteWidgetLayout)
 
-		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame')
+		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame', (0,0,0,0))
 		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
-		self.editAreaLayout.setContentsMargins(6, 0, 0, 0)# ltrb
+		self.editAreaLayout.setContentsMargins(6, 6, 0, 0)# ltrb
+		self.editAreaLayout.setSpacing(0)
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
 		self.build()
@@ -250,10 +256,18 @@ class NoteWidget(_widgetOrQGroup):
 		self.box.clear()
 
 
-	def build(self):
+	def build(self): # gui
 		self.__debug('')
-		self._build_header()
-		self._build_grid()
+		self.headerWidget = NotePanelHeader(self)
+		self.GRID = self._build_grid()
+
+		if self.config_page['page_type'] != 'Note':
+			splitterTopFrame = _widgetOrQGroup(self, 'splitterTopFrame', (0,0,0,0))
+			splitterTopLayout = QtGui.QVBoxLayout()
+			splitterTopFrame.setLayout(splitterTopLayout)
+			splitterTopLayout.addWidget(self.headerWidget)
+			splitterTopLayout.addWidget(self.GRID.CONTROLLER.gridView)
+			#splitterTopFrame.setStyleSheet('background-color:orange')
 
 		class ClosedNotesCheckBox(QtGui.QCheckBox):
 			def show(self):
@@ -267,24 +281,34 @@ class NoteWidget(_widgetOrQGroup):
 				else:
 					super(ClosedNotesCheckBox, self).setVisible(state)
 
-		self.show_closed_notes_checkBox = ClosedNotesCheckBox('Show Closed Notes')
-		self.show_closed_notes_checkBox._alwaysHide = self.config_page['page_type'] == 'Note'
-		self.show_closed_notes_checkBox.clicked[bool].connect(self.toggleShowClosedNotes)
-		self.show_closed_notes_checkBox.setFocusPolicy(Qt.NoFocus)
-		self.show_closed_notes_checkBox.hide()
+		cb = self.show_closed_notes_checkBox = \
+		    ClosedNotesCheckBox('Show Closed Notes')
+		cb._alwaysHide = self.config_page['page_type'] == 'Note'
+		cb.clicked[bool].connect(self.toggleShowClosedNotes)
+		cb.setFocusPolicy(Qt.NoFocus)
+		cb.hide()
+		if REDESIGN:
+			checkBoxLayout = QtGui.QHBoxLayout()
+			checkBoxLayout.setContentsMargins(0,5,0,0)
+			checkBoxLayout.addWidget(self.show_closed_notes_checkBox)
+			checkBoxLayout.addWidget(QtGui.QCheckBox('piss'))
+			splitterTopLayout.addLayout(checkBoxLayout)
 
+			line = QtGui.QLineEdit(self)
+			line.setPlaceholderText('Write Note...')
+			self.editAreaLayout.addWidget(line)
+		else:
+			w = self.retainSpacingWidget = _widgetOrQGroup(self, 'retainSpacing')
+			l = self.retainSpacingLayout = QtGui.QHBoxLayout()
+			w.setContentsMargins(0,0,0,0)
+			l.setContentsMargins(0,0,0,0)
+			w.setMinimumHeight(20)
+			self.retainSpacingWidget.setLayout(self.retainSpacingLayout)
+			#self.retainSpacingWidget.setStyleSheet('background-color:green')
 
-		w = self.retainSpacingWidget = _widgetOrQGroup(self, 'retainSpacing')
-		l = self.retainSpacingLayout = QtGui.QHBoxLayout()
-		w.setContentsMargins(0,0,0,0)
-		l.setContentsMargins(0,0,0,0)
-		w.setMinimumHeight(20)
-		self.retainSpacingWidget.setLayout(self.retainSpacingLayout)
-		#self.retainSpacingWidget.setStyleSheet('background-color:green')
-
-		self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
-		self.retainSpacingBooger = QtGui.QLabel('')
-		self.editAreaLayout.addWidget(self.retainSpacingWidget)
+			self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
+			self.retainSpacingBooger = QtGui.QLabel('')
+			self.editAreaLayout.addWidget(self.retainSpacingWidget)
 
 		self.edit_area = self.box = self._build_editbox()
 		self.edit_area.hide()
@@ -298,8 +322,8 @@ class NoteWidget(_widgetOrQGroup):
 				self.setMinimumHeight(150)
 				layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
-				if _DEBUG_COLORS:
-					self.setStyleSheet('background-color:red')
+				#if _DEBUG_COLORS:
+				self.setStyleSheet('background-color:red')
 				spacerItem = QtGui.QSpacerItem(1, 1,
 				                               QtGui.QSizePolicy.Expanding,
 				                               QtGui.QSizePolicy.Expanding)
@@ -308,14 +332,28 @@ class NoteWidget(_widgetOrQGroup):
 		self.spacerWidgetXXXs = SpacerWidget(self, 'SpacerWidget')
 		self.editAreaLayout.addWidget(self.spacerWidgetXXXs)
 
-		self.splitter = Splitarooni(self)
-		self.splitter.GRID = self.GRID.CONTROLLER.gridView
-		self.splitter.setOrientation(QtCore.Qt.Vertical)
-		self.noteWidgetLayout.addWidget(self.splitter)
+		if self.config_page['page_type'] == 'Note':
+			self.noteWidgetLayout.addWidget(self.headerWidget)
+			self.noteWidgetLayout.addWidget(self.note_edit_0_frame)
+		else:
+			class Splitarooni(QtGui.QSplitter):
+				def createHandle(self):
+					class SplitterHandle(QtGui.QSplitterHandle):
+						def __init__(self, orientation,  parent):
+							super(SplitterHandle, self).__init__(orientation, parent)
+							palette = self.palette()
+							palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
+							self.setPalette(palette)
+					return SplitterHandle(self.orientation(), self)
 
-		self.splitter.addWidget(self.GRID.CONTROLLER.gridView)
-		self.splitter.addWidget(self.note_edit_0_frame)
-		self.splitter.setStretchFactor(1,100)
+			self.splitter = Splitarooni(self)
+			self.splitter.GRID = self.GRID.CONTROLLER.gridView
+			self.splitter.setOrientation(QtCore.Qt.Vertical)
+			self.noteWidgetLayout.addWidget(self.splitter)
+
+			self.splitter.addWidget(splitterTopFrame)
+			self.splitter.addWidget(self.note_edit_0_frame)
+			self.splitter.setStretchFactor(1,100)
 
 		self._add_bottom_shit()
 
@@ -333,12 +371,16 @@ class NoteWidget(_widgetOrQGroup):
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
 				    name           = 'TaskNotes',
-				    app_id         = self.config_page['app_id'],
 				    gridConfig     = {
 				        'showGridLines': False,
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
+		if BETA3:
+			args['app_id_REFACTOR_2015'] = qshot.__id__
+		else:
+			args['app_id'] = qshot.__id__
+
 		self.GRID = NoteGrid(**args)
 		self.GRID.HACK_SHOW_CLOSED_NOTES = False
 		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
@@ -356,6 +398,7 @@ class NoteWidget(_widgetOrQGroup):
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
 			    self._after_parent_grid_selection_changed_DATA)
+		return self.GRID
 
 
 	def _build_open_close_buttons(self): # gui
@@ -580,12 +623,13 @@ class NotePanelHeader(_widgetOrQGroup):
 		#self.setStyleSheet('background-color:pink')
 		layout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
+		#layout.setContentsMargins(0,0,0,0)
 
 		self.titleLabel = note_widgets.EllideLabel(self)
 		self.titleLabel.setText('tits')
 		self.titleLabel.setFixedHeight(30)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
+
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
@@ -595,6 +639,7 @@ class NotePanelHeader(_widgetOrQGroup):
 		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
 		self.tearoffButton.setFlat(True)
 		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
+		self.tearoffButton.hide() # not working
 
 		layout.addWidget(self.titleLabel)
 		layout.addWidget(self.tearoffButton)
@@ -605,6 +650,7 @@ class NoteGrid(grid.Grid):
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
+		kwargs['gridConfig']['focusShit'] = False # 3.0
 
 	def load_notes(self, notes, select_row=True):
 		self.__debug('')
