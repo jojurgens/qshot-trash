@@ -13,6 +13,7 @@ _LOGNAME = 'qgui.widgets'
 
 class EntityMenu(QtGui.QMenu):
 	signal_entitymenu_changed = QtCore.pyqtSignal(object)
+	signal_entitymenu_saved = QtCore.pyqtSignal(object)
 
 ##	def __init__(self, parent):
 ##		super(EntityMenu, self).__init__(parent)

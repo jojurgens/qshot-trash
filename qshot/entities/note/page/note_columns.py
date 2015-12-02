@@ -4,6 +4,7 @@ from qshot.qgrid.columns import Column
 import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.entities.qgrid
+import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.qgrid.delegates
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -25,7 +26,7 @@ class EntityColumn(qshot.qgrid.columns.Column): # same'ish as TaskCodeColumn
 
 
 
-class ColumnConfig(object):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def _config(self, junior=False):
 
@@ -155,6 +156,7 @@ class ColumnConfig(object):
 				self.columns.append(entry)
 				#entry.width = _widths.get(code, 50)
 
+		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 

@@ -172,15 +172,15 @@ class EntityPage_Gui(object):
 			else:
 				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
-			layout.insertWidget(0, notewidget.noteHeaderWidget)
-##			notewidget.noteHeaderWidget.setFixedHeight(27)
+			layout.insertWidget(0, notewidget.headerWidget)
+##			notewidget.self.headerWidget.setFixedHeight(27)
 ##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 
 			TAB.addTab(notewidget,
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
 
-			notewidget.tearoffButton.clicked.connect(TAB.tearOff)
+			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if config['has_movie']:
 			import qshot.entities.movie.page.movie_widgets as movie_widgets

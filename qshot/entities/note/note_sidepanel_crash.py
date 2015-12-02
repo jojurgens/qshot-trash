@@ -70,7 +70,7 @@ class NoteWidget(QtGui.QWidget):
 			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
-			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
+			self.openCloseButtons.setStyleSheet('background-color:blue;')
 
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
@@ -136,29 +136,29 @@ class NoteWidget(QtGui.QWidget):
 	def _build_header(self):
 		self.__debug('')
 		"""This is attached to the parent window"""
-		self.noteHeaderWidget = QtGui.QWidget(self)
-		#self.noteHeaderWidget.setStyleSheet('background-color:pink')
-		layout = QtGui.QHBoxLayout(self.noteHeaderWidget)
-		self.noteHeaderWidget.setContentsMargins(0,0,0,0)
+		self.headerWidget = QtGui.QWidget(self)
+		#self.headerWidget.setStyleSheet('background-color:pink')
+		layout = QtGui.QHBoxLayout(self.headerWidget)
+		self.headerWidget.setContentsMargins(0,0,0,0)
 		layout.setContentsMargins(0,0,0,0)
 
-		self.title_label = note_widgets.EllideLabel(self)
-		self.title_label.setText(' ')
-		self.title_label.setFixedHeight(30)
-		self.title_label.setAlignment(Qt.AlignCenter)
+		self.headerWidget.titleLabel = note_widgets.EllideLabel(self)
+		self.headerWidget.titleLabel.setText(' ')
+		self.headerWidget.titleLabel.setFixedHeight(30)
+		self.headerWidget.titleLabel.setAlignment(Qt.AlignCenter)
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
-		self.title_label.setFont(font)
+		self.headerWidget.titleLabel.setFont(font)
 
 		self.tearoffButton = QtGui.QPushButton('')
 		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
 		self.tearoffButton.setFlat(True)
 		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
 
-		layout.addWidget(self.title_label)
+		layout.addWidget(self.headerWidget.titleLabel)
 		layout.addWidget(self.tearoffButton)
-		self.editAreaLayout.addWidget(self.noteHeaderWidget)
+		self.editAreaLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self):
@@ -201,9 +201,9 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_open_close_buttons(self):
 		self.__debug('')
-		class openClose_buttonsWidgetWidget(QtGui.QWidget):
+		class openCloseButtonsWidget(QtGui.QWidget):
 			def __init__(self, parent):
-				super(openClose_buttonsWidgetWidget, self).__init__(parent)
+				super(openCloseButtonsWidget, self).__init__(parent)
 				DADDY = parent
 				self = self
 				self.setFixedHeight(44)
@@ -255,7 +255,7 @@ class NoteWidget(QtGui.QWidget):
 					button.hide()
 					layout.addWidget(button)
 					setattr(self, name, button)
-					CONFIG._set_tooltip(button, '76451 openClose_buttonsWidgetWidget')
+					CONFIG._set_tooltip(button, '76451 openCloseButtonsWidget')
 
 					minW, maxW = 70, 100
 					button.setMinimumWidth(minW)
@@ -272,10 +272,10 @@ class NoteWidget(QtGui.QWidget):
 					layout.insertWidget(0, QtGui.QLabel('layout'))
 					self.setStyleSheet('background-color:green')
 
-		w = self.openClose_buttonsWidget = openClose_buttonsWidgetWidget(self)
-		self.button_reopen_note = w.reopen_note
-		self.button_close_note  = w.close_note
-		self.button_add_note    = w.add_note
+		w = self.openCloseButtons = openCloseButtonsWidget(self)
+		self.openCloseButtons.button_reopen_note = w.reopen_note
+		self.openCloseButtons.button_close_note  = w.close_note
+		self.openCloseButtons.button_add_note    = w.add_note
 
 	def _build_editbox(self):
 		self.__debug('')
@@ -298,7 +298,7 @@ class NoteWidget(QtGui.QWidget):
 
 ##	def _on_editArea_request_parentgrid_reload(self, note_id):
 ##		self.__signal('')
-##		self.self.reload()
+##		self.reload()
 ##		self.signal_request_parentgrid_reload.emit()
 
 	def resizeEvent(self, event):
@@ -344,7 +344,7 @@ class NoteWidget(QtGui.QWidget):
 			return
 
 
-		self.title_label.setText(
+		self.headerWidget.titleLabel.setText(
 			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 				                          self.linked_entity['code']))
 
@@ -407,12 +407,12 @@ class NoteWidget(QtGui.QWidget):
 ##		re load(sidepanel_scratch)
 ##		sidepanel_scratch.PANEL__set_close_reopen_button_visibility
 		if not self.box._note_values:
-			self.button_close_note.setVisible(False)
-			self.button_reopen_note.setVisible(False)
+			self.openCloseButtons.button_close_note.setVisible(False)
+			self.openCloseButtons.button_reopen_note.setVisible(False)
 		else:
 			closed = self.box._note_values['closed'] or False
-			self.button_close_note.setVisible(not closed)
-			self.button_reopen_note.setVisible(closed)
+			self.openCloseButtons.button_close_note.setVisible(not closed)
+			self.openCloseButtons.button_reopen_note.setVisible(closed)
 
 	def _show_hide_closed_notes(self, on_off):
 		if RELOAD:reload(sidepanel_scratch)

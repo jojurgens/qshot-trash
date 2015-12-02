@@ -23,7 +23,7 @@ reload(qlog)
 debug = qlog.register_logger('qread').debug
 
 
-PROJECTNAME = 'knutsen'
+PROJECTNAME = 666
 SET_RENDER_INFO = False
 
 import time
@@ -61,7 +61,7 @@ VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
 LOWRES_OUTPUT_PATH  = ''
 
-class Qread(object):	
+class Qread(object):
 	def __init__(self,
 	             projectname='',
 	             seqname='',
@@ -75,7 +75,7 @@ class Qread(object):
 		         lowres_output_path = '',
 		         prnt = True,
 		         lazy=True):
-		debug('')	
+		debug('')
 		args = locals().copy()
 		del(args['self'])
 		print '\n%s\nQread(**%s)' % ('.'*80, args)
@@ -125,7 +125,7 @@ class Qread(object):
 	def _get_args(self, args):
 		"""Set various arguments. These are passed to the class constructor, or
 		set with environment varaibles"""
-		debug('')	
+		debug('')
 
 		defaults = (
 			('highres_format', HIGHRES_FORMAT),
@@ -155,7 +155,7 @@ class Qread(object):
 
 
 	def apply(self, quiet=False): # do the magic
-		debug('APPLY')	
+		debug('APPLY')
 		print '3922: apply()'
 		all_versions = get_versions(self.projectname, self.shotname)
 		self.set_all_reader_paths(all_versions, quiet=quiet)
@@ -174,23 +174,29 @@ class Qread(object):
 
 
 	def set_all_reader_paths(self, versions, quiet=False):
-		debug('set_all_reader_paths')	
+		debug('set_all_reader_paths')
 		# match layers to readNodes
 
-		# dict of readNodes, keyed by layer/renderpass
-		readnodes = get_readnodes(by_layer=False, 
-		                          warnings=self.warnings, 
+		"""
+		readnodes - dict keyed by layer/renderpass:
+
+		{('main', 'background'): [<qRead_Background at 0x00000000468F18B0>],
+		 ('main', 'color_aov'): [<qRead_Color at 0x00000000468F1750>]
+		 ('outline', 'outline'): [<qRead_Outline_Modo at 0x00000000468F1870>]} etc
+		 """
+		readnodes = get_readnodes(by_layer=False,
+		                          warnings=self.warnings,
 		                          errors=self.errors)
 		custom_readnodes = {}
 
 		# versions are lists, keyed by layer
 		# Just use the last one in each list - todo: use Master attr
 		#layerVersions = []
-		
+
 		# for version, look for corresponding read nodes and try to load them
 		#each layer, try to load any existing layer node with each pass
-		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
-			# fix for stupid Knutsen layer/pass system. fix on next movie
+		for (layer, rpass), nodes in readnodes.items():
+			# Stupid fix for stupid Knutsen layer/pass system
 			if layer in ('fx','fix','custom'):
 				readnodes[rpass] = nodes
 
@@ -209,13 +215,14 @@ class Qread(object):
 					layers_w_read[(layer, rpass)] = [layerVersions, read]
 				else:
 					layers_no_read.append(layerVersions)
+					print("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 					self.warnings.append("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 
 		for (layer, rpass), (layerVersions, reads) in layers_w_read.items():
 			for read in reads:
 				self.set_reader_paths(read, layerVersions, rpass)
-			
-##			
+
+##
 ##			if layer in readnodes:
 ##				layers_w_read[layer] = [layerVersions, readnodes[layer]]
 ##			elif layer in readnodes_by_layer.keys():
@@ -241,7 +248,7 @@ class Qread(object):
 	   'fx': []}
 
 	def create_orphan_readnode(self, layername, versions):
-		debug('create_orphan_readnode '+layername)	
+		debug('create_orphan_readnode '+layername)
 		customLayer = layername.split('_')[0]
 		#tplReads = [node[0] for xy, node in get_readnodes().items() if xy[0]==customLayer]
 		templateReadNode = [n for n in nuke.allNodes('DeepRead')\
@@ -288,7 +295,7 @@ class Qread(object):
 
 		# let's just assume these fuckers are exr
 		path = version.pathXX('exr').replace('\\','/')
-		
+
 		# kongsberg hack hack hack
 		path = path.replace('-beauty', '-'+rpass)
 
@@ -511,6 +518,8 @@ def get_writenodes():
 
 
 def get_versions(projectname, shotname, as_list=False):
+	"""Fetch all versions for given shot from database. Return dict with lists
+	of versions keyed by layer"""
 	debug('')
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
@@ -518,7 +527,7 @@ def get_versions(projectname, shotname, as_list=False):
                         .filter(m.Version.projectname==projectname,
                                 m.Version.step=='render',
                                 m.or_(~m.Version.status.in_(['purge','purged','omt']),
-	                                 m.Version.status==None),
+	                                  m.Version.status==None),
                                 m.Version.code.like(shotname+'%'))\
                         .order_by(m.Version.newest)
 	print '\n'+'='*80
@@ -552,7 +561,7 @@ def set_focus_locator(seq, shot, warnings=None, errors=None):
 	path_axis = ''
 	path_camera = 'P:/kongsberg_ics/footage/{seq}/anim/cache/camera_{shot}_anim.fbx'.format(**locals())
 
-	
+
 	def nodeCheck(nodeType, nodes):
 		if not nodes:
 			nuke.message('No '+nodeType)
@@ -642,7 +651,7 @@ def duplicate_node(node, to_file = None):
 	file instead of duplicated in the tree
 	"""
 	debug('')
-	
+
 	# Store selection
 	orig_selection = nuke.selectedNodes()
 

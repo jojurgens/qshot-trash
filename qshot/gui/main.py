@@ -659,7 +659,7 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
+			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
 				sys.exit(0)
 
 
@@ -859,7 +859,7 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('popupMessage', 'show_info_popup'):
 			self.show_info_popup(**args)
 
-		elif what == 'TaskStatuSelectionChanged': # @2qr21
+		elif what == 'TaskStatuSelectionChanged': # @2qr2-1
 			entity_type, projectname, steps_statuses = args
 			page = self.current_page()
 			if page.page_type == entity_type and page.projectname==projectname\
@@ -909,12 +909,12 @@ def main(*args, **kwargs):
 			_INSTANCE.show()
 		else:
 			import weakref
-			gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+			gui = QshotWindow.launch(dark=True,
 			                         sysexit = 'cProfile' not in args,
 			                         clear_settings='clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
-		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+		gui = QshotWindow.launch(dark=True,
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings='clear_settings' in args,
@@ -927,4 +927,20 @@ if __name__=='__main__':
 ##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
 ##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
 ##	else:
+	if 'coverage' in sys.argv:
+		from qshot import Path
+		import coverage
+		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
+
 	main(*sys.argv)
+
+	if 'coverage' in sys.argv:
+		print 'Writing coverage report'
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()

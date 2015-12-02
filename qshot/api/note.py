@@ -186,12 +186,15 @@ def check_sticky_count(assets, shots, tasks, error_callback=None):
 		if any([n.type=='sticky' for n in entity_notes]):
 			raise Exception('Each shot may only have a single sticky note')
 
-def set_step(note, step, commit=True):
-	note = base.resolve('Note', note)
+def set_step(notes, step, commit=True):
+	if not isinstance(notes, (list, tuple)):
+		notes = [notes]
+	notes = base.resolve('Note', notes)
 	if step and not isinstance(step, basestring):
 		step = step['code']
-
-	note.set_task_step(step)
+	for note in notes:
+		if note.step != step:
+			note.set_task_step(step)
 	if commit:
 		note.commit()
 	return note
@@ -325,8 +328,11 @@ def _save_note_thumbnail(note, path): # bitch2
 ##	return True
 
 
-def find_notes_by_linked_entity(link_type, parent_entity, extract=False,
-                                caller='', return_query=False):
+def find_notes_by_linked_entity(link_type, 
+                                parent_entity,
+                                extract=False,
+                                caller='',
+                                return_query=False):
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	#LOG(str(locals()))
 	if link_type=='Cut':
