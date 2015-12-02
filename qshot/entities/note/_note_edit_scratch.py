@@ -36,7 +36,7 @@ SET_STATUS = CONFIG.IS_DEV
 SHOW_RECIPIENTS = False
 BETA3 = qshot.__version__.startswith('3')
 
-def NOTEEDIT_screenGrab(self):
+def __NOTEEDIT_screenGrab(self):
 	LOG('')
 	def callback(slef, what, path):
 		slef._on_received_drop(path)
@@ -46,15 +46,8 @@ def NOTEEDIT_screenGrab(self):
 	                                callback=lambda what, path: callback(self, what, path),
 	                                noteButton=True)
 
-class _NoteEditArea_base(QtGui.QScrollArea):
-	signal_request_reload = QtCore.Signal(int)
-	signal_reply_saved = QtCore.Signal(int, int, str)
-##	signal _note_saved = QtCore.Signal(list, str)
-##	signal _note_closed = QtCore.Signal(list, str)
-##	signal _note_opened = QtCore.Signal(list, str)
 
-
-def find_note(*args, **kwargs):
+def __find_note(*args, **kwargs):
 	LOG('')
 	return m.Note.find_one(*args, **kwargs)
 
@@ -96,7 +89,7 @@ def __DATA_save_dropped_attachment(self, path):
 
 
 
-def filepath_unicode_check(widget, path):
+def __filepath_unicode_check(widget, path):
 	"""Check if path contains none-ASCII characters. Displays a QMessageBox
 	error if ``widget`` is passed, otherwise raises an exception"""
 	LOG('')

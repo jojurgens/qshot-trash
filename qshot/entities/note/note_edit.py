@@ -16,10 +16,12 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+
+import qshot.api.note as api_note
 import qshot.entities.user.find as user_find
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-import qshot.api.note as api_note
-import qshot.entities.note.note_edit_scratch as scratch
+import qshot.entities.note.page.note_cell as note_cell
+import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot._shameful_hacks as shame
@@ -38,29 +40,21 @@ def _hideEvent_(class_, slef, event):
 	if class_ is None:
 		class_ = slef.__class__
 	event.ignore()
-##	super(class_, slef).hideEvent(event)
 
 
 def find_note(*args, **kwargs):
 	return m.Note.find_one(*args, **kwargs)
 
 
-class NoteEditArea(scratch._NoteEditArea_base):
+class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
 
 	subject_max_length = 40
 
-##	signal_request_reload = QtCore.Signal(int)
-####	signal _note_saved = QtCore.Signal(list, str)
-####	signal _note_closed = QtCore.Signal(list, str)
-####	signal _note_opened = QtCore.Signal(list, str)
-##	signal_reply_saved = QtCore.Signal(int, int, str)
-
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
-		self.setObjectName('NoteEditArea')
-
 		self.__debug('')
+		self.setObjectName('NoteEditArea')
 
 		self.box = box = self
 		self.DADDY = daddy
@@ -273,7 +267,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 			note = api_note.create(**data)
 			debughack.append(4); DEBUG['paste_note']=locals()
 
-			scratch.m.Note.commit()
+			m.Note.commit()
 			debughack.append(5); DEBUG['paste_note']=locals()
 
 			step = ''
@@ -285,10 +279,10 @@ class NoteEditArea(scratch._NoteEditArea_base):
 			if attachments:
 				for att in attachments:
 					path = att[-1]['thumbnail_source']
-					scratch.DATA_save_dropped_attachment(self, path)
+					self._on_received_drop(path)
 					debughack.append(7); DEBUG['paste_note']=locals()
 
-			scratch.set_create_note_mode(self, False, hide_reply_boxes=True)
+			self.set_create_note_mode(False, hide_reply_boxes=True)
 			debughack.append(8); DEBUG['paste_note']=locals()
 
 		try:
@@ -626,8 +620,6 @@ class NoteEditArea(scratch._NoteEditArea_base):
 	def setEnabled(self, state):
 		self.setDisabled(not state)
 
-
-
 	def __load(): pass
 
 
@@ -664,7 +656,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
-			note = scratch.find_note(m.Note.id==note['id'],
+			note = find_note(m.Note.id==note['id'],
 			                         joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
@@ -696,8 +688,8 @@ class NoteEditArea(scratch._NoteEditArea_base):
 ##		# get that goddamn textbox to set its height properly
 		icon_type, icon_status, icon_step = None, None, None
 		if note:
-			icon_type = scratch._ICONS['type'].get(note['type'])
-			icon_status = scratch._ICONS['status'].get(note['status'])
+			icon_type = note_cell._ICONS['type'].get(note['type'])
+			icon_status = note_cell._ICONS['status'].get(note['status'])
 			if note['step']:
 				icon_step = qicons.qshot.get(note['step'])
 				if not icon_step:
@@ -797,6 +789,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 			gui.f_id.setText(str(reply['id']))
 			widget_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content)
 
+
 	def clear(self, totally=True):
 		"""Renamed from NOTEEDIT_clear"""
 		self.__debug('')
@@ -826,7 +819,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 			return
 
 		note_id = self._note_values['id']
-		if not scratch.filepath_unicode_check(self, path):
+		if not notepanel_scratch.filepath_unicode_check(self, path):
 			return
 
 		self.setCursor(Qt.BusyCursor)
@@ -856,9 +849,8 @@ class NoteEditArea(scratch._NoteEditArea_base):
 	def __create(): pass
 
 	def add_note(self):
-##		self.set_create_note_mode(True)
-		if RELOAD:reload(scratch)
 		self.set_create_note_mode(True)
+
 
 	def add_reply(self):
 		"""Renamed from scratch.add_reply"""
@@ -866,6 +858,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 		scroll = self.verticalScrollBar()
 		self.gui.add_reply_textedit.setPlainText('')
 		scroll.setSliderPosition(scroll.maximum())
+
 
 	def cancel_add_reply(self):
 		"""Renamed from NOTEEDIT_reply_cancel"""
@@ -891,7 +884,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 			# update existing note
 			creating_new = False
 			DEBUG.append(1)
-			note = scratch.scratch.find_note(m.Note.id==self._note_values.get('id'))
+			note = find_note(m.Note.id==self._note_values.get('id'))
 			DEBUG.append(2)
 
 			if type != -1:
@@ -1023,7 +1016,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 ##			if self.config_page['page_type']=='Note':
 ##				self.signal_request_parentgrid_reload.emit(note.id)
 ##			else:
-		self.DADDY.GRID.load(current_notes, select_row=False)
+		self.DADDY.GRID.load_notes(current_notes, select_row=False)
 		if not self.JUST_SHUT_THE_FUCK_UP:
 			self.DADDY.GRID.select_rows_by_id([note.id])
 
@@ -1080,7 +1073,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 			                content = reply_text,
 			                author = qshot.LoggedInUser.name.capitalize())
 
-			note = scratch.find_note(m.Note.id==note_id)
+			note = find_note(m.Note.id==note_id)
 			note.replies.append(reply)
 			reply.commit()
 			return reply.id
@@ -1108,7 +1101,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 		# append it to the end of the list
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
-		note = scratch.find_note(m.Note.id==note_id)
+		note = find_note(m.Note.id==note_id)
 
 		all_attachments = eval(note.attachment)
 		specific_attachment_to_update = attachment
@@ -1258,7 +1251,7 @@ class NoteEditArea(scratch._NoteEditArea_base):
 				button.setToolTip(attached)
 
 		self.shitty_height_hack()
-
+"""
 def __NOTEEDIT_cancel_create_note(self):
 	qth.setValue(self.gui.f_subject, '', True)
 	qth.setValue(self.gui.f_content, '', True)
@@ -1314,7 +1307,7 @@ def __load_imageViewer(self, images, startAt):
 		self.imageViewer.raise_()
 		self.imageViewer._imageViewer.fitToWindow(force=True)
 		self.imageViewer.show()
-
+"""
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):
 	#LOG('')

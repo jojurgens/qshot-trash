@@ -24,7 +24,7 @@ CRITICAL = _logger.critical
 BETA3 = qshot.__version__.startswith('3')
 
 
-def PANEL_on_hotkey_pressed(self, hotkey):
+def __PANEL_on_hotkey_pressed(self, hotkey):
 	if hotkey=='Ctrl+S':
 		if self.box.is_writing_note():
 			self.box.save_note()
@@ -59,7 +59,7 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 ##		action.triggered.connect(callback)
 ##		self.addAction(action)
 
-def PANEL__after_parent_grid_selection_changed(self, view, rows):
+def __PANEL__after_parent_grid_selection_changed(self, view, rows):
 	saved_changes = self.box.check_for_unsaved_changes()
 ##	, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
@@ -75,8 +75,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 		self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
 		self.spacerWidgetXXXs.setVisible(True)
 
-
-def PANEL_load_notes(self, link_type, linked_entity):
+def __PANEL_load_notes(self, link_type, linked_entity):
 	# Check visibility state of panel. It may have been auto hidden because nothing
 	# was selected in main grid. If so, we want to show it again and load notes.
 	# On the other hand, it may be hidden because user has minimized dock or
@@ -165,7 +164,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 
 
 
-def showhide_all(self, writing_note=False, writing_reply=False):
+def __showhide_all(self, writing_note=False, writing_reply=False):
 	LOG('')
 ##	self.headerWidget.titleLabel.hide()
 ##	if show and self.isHidden():
@@ -212,47 +211,47 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.box.show()
 
 
-def grid_load(self, notes, filter_hack=True, select_row=True):
-	LOG('')
-##	if filter_hack:
-##		self.HACK__UNFILTERED_NOTES = notes
+	def __grid_load(self, notes, filter_hack=True, select_row=True):
+		LOG('')
+	##	if filter_hack:
+	##		self.HACK__UNFILTERED_NOTES = notes
 
-	closed_notes_count = 0
-##	self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
+		closed_notes_count = 0
+	##	self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
 
-	filtered_notes = []
-	for i, note in enumerate(notes):
-		# very very hacky!
-		if note['closed']:
-			closed_notes_count += 1
-			if not self.HACK_SHOW_CLOSED_NOTES:
-				continue
-		filtered_notes.append(note)
-##		if isinstance(notes[i]['created_at'], dt.datetime):
-##			notes[i]['created_at'] = notes[i]['created_at'].strftime('%b %d')
+		filtered_notes = []
+		for i, note in enumerate(notes):
+			# very very hacky!
+			if note['closed']:
+				closed_notes_count += 1
+				if not self.HACK_SHOW_CLOSED_NOTES:
+					continue
+			filtered_notes.append(note)
+	##		if isinstance(notes[i]['created_at'], dt.datetime):
+	##			notes[i]['created_at'] = notes[i]['created_at'].strftime('%b %d')
 
 
-	self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
-	self.ENTITY_LIST2 = filtered_notes
-	if filtered_notes:
-		self._afterLoad(filtered_notes, caller='NONONONONONO.grid_load')
-	else:
-		self.CONTROLLER.clear()
-		return
+		self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
+		self.ENTITY_LIST2 = filtered_notes
+		if filtered_notes:
+			self._afterLoad(filtered_notes, caller='NONONONONONO.grid_load')
+		else:
+			self.CONTROLLER.clear()
+			return
 
-	view = self.view2()
-	rows = view.getRows(indexes=True)
-	if rows:
-		if select_row:
-			#activeRows = [row for row in rows \
-			#              if not rows[0].internalPointer().getCell('closed').get('value')]
-			#if activeRows:
-			# this will emit the signal that will then clear the grid
-			# when grouping is on. Obscure shit
-			isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
-			view.selectRows([rows[-1]],
-		                blockSignals=isGrouping)
-##		self._emit_layoutChanged
+		view = self.view2()
+		rows = view.getRows(indexes=True)
+		if rows:
+			if select_row:
+				#activeRows = [row for row in rows \
+				#              if not rows[0].internalPointer().getCell('closed').get('value')]
+				#if activeRows:
+				# this will emit the signal that will then clear the grid
+				# when grouping is on. Obscure shit
+				isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+				view.selectRows([rows[-1]],
+					        blockSignals=isGrouping)
+	##		self._emit_layoutChanged
 
 
 

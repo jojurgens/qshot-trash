@@ -117,9 +117,9 @@ class LoadManager(object):
 			reload(note_sidepanel_scratch)#
 
 		self.__log.debug('call load on NotePanel')
-		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
-	                                            self.page.page_type,
-	                                            sourcedata)
+		self.page.note_widget.load(self.page.page_type, sourcedata)
+
+
 	def loadCutInfo(self, sourcedata):
 		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
 
