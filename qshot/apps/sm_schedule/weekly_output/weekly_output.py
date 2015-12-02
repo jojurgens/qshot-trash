@@ -12,7 +12,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot import Path
 from qshot.sql.helpers import execute
 HERE = Path(__file__).parent
-WEEKS = 11
+WEEKS = 16
 
 def query(final):
 	if final:
