@@ -1,3 +1,6 @@
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
 import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
@@ -6,16 +9,22 @@ class test_Model_Note(unittest.TestCase):
 
 	def test_note__link_tasks_to_note(self):
 		#p = m.Project.find_one(m.Project.code=='test_project')
-		ass = m.Asset('ass')
+		ass = m.Asset('ass1')
 		#ass.add_to_session()
-		task1,task2,task3 = map(lambda i: m.Task(code=str(i), step='anim', asset=ass), range(3))
-		task4 = m.Task('4', step='comp')
+		task1 = m.Task(code='1', step='design', asset=ass)
+		task2 = m.Task(code='2', step='design', asset=ass)
+		task3 = m.Task(code='3', step='design', asset=ass)
+		task4 = m.Task('orphan', step='comp')
+
+		# must be committed, or task.entity won't work
+		ass.add_to_session()
+		ass.commit()
 
 		note1 = m.Note()
 		note1.link_tasks_to_note([task1,task2])
 		note1.link_tasks_to_note([task3], append=True)
 
-		assert note1.step == 'anim'
+		assert note1.step == 'design'
 		assert note1.linked_entity_type == 'Asset'
 
 		assert note1.tasks == [task1,task2,task3]
@@ -28,6 +37,9 @@ class test_Model_Note(unittest.TestCase):
 			raise Exception('Should have raised')
 		except:
 			pass
+
+##if __name__=='__main__':
+##	test_Model_Note().test_note__link_tasks_to_note()
 
 def run():
 	run_test(test_Model_Note)

@@ -1,5 +1,8 @@
 # -*- coding: utf-8-*-
 
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
@@ -28,7 +31,8 @@ class test_Api_Retire(unittest.TestCase):
 		    'q1_s2_anim': m.Task('q1_s2_anim', shot=self.shots['q1_s1'], step='anim'),
 		    'q1_s2_rndr': m.Task('q1_s2_rndr', shot=self.shots['q1_s1'], step='render')
 		}
-
+		self.project.add_to_session()
+		self.project.commit()
 		self.notes = {}
 		for prefix, task_code in [('x', 'q1_s1_anim'), ('y', 'q1_s1_anim'),
 		                          ('', 'q1_s1_render')]:
