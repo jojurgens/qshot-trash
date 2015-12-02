@@ -135,6 +135,9 @@ class Controller(QtCore.QObject):
 	             columnWidth_overrideShitbang = qshot.NO_VALUE,
 	             alwaysHideColumns = qshot.NO_VALUE,
 		         fiskeFett = qshot.NO_VALUE,
+
+	             # compat
+	             focusShit = False
 		         ):
 		"""
 		:param dict columnWidth_overrideShitbang: Override default column widths.

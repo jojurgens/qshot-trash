@@ -659,7 +659,7 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			event.accept()
 			qshot._update_session_info('result', 'closed')
-			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
+			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
 				sys.exit(0)
 
 
@@ -927,4 +927,20 @@ if __name__=='__main__':
 ##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
 ##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
 ##	else:
+	if 'coverage' in sys.argv:
+		from qshot import Path
+		import coverage
+		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
+
 	main(*sys.argv)
+
+	if 'coverage' in sys.argv:
+		print 'Writing coverage report'
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()
