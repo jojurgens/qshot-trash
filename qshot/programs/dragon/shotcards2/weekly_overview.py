@@ -139,10 +139,18 @@ import time
 import shotcard
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as schedhakke
 
-
 tm = time.time()
 html_head, html_card = TEMPLATE.split('<!-- card start-->')
 html_card = html_card.split('<!-- card end-->')[0]
+
+
+header = """
+<div style="border: 1px solid black;
+            width:710px;
+            margin:10px;
+            background-color:lightGreen">
+<h3>&nbsp Unit %i - Week %i<h3>
+</div>"""
 
 
 def get_shots_by_unit(week):
@@ -174,14 +182,14 @@ def main(week, startfile=True):
         if force or not pages or len(pages[-1]['shots'])==3:
             pages.append({'unit':unit,
                           'shots':[],
-                          'html':['<h1>Unit %i - Week %i</h1>' % (unit, week)]})
+                          'html':[header % (unit, week)]})
 
     for unit in sorted(shots_by_unit):
         add_page(pages, unit, week, force=True)
         for date in sorted(shots_by_unit[unit]):
             shots = shots_by_unit[unit][date]
             if shots:
-                pages[-1]['html'].append('<h4>%s</h4>' % date.strftime('%A'))
+                pages[-1]['html'].append('<div style="margin-left:10px"><h4>%s</h4></div>' % date.strftime('%A'))
                 for shot in shots:
                     add_page(pages, unit, week)
                     card_data = shotcard.do_shot(shot)
@@ -211,6 +219,6 @@ def main(week, startfile=True):
     return f
 
 
-
-
+if __name__=='__main__':
+    main(10)
 

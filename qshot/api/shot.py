@@ -290,12 +290,17 @@ def _check_records(records):
 
 
 def apply_audio(shots, audiopath):
-	raise NotImplementedError('audio')
+	#raise NotImplementedError('audio')
 	shots = base.resolve('Shot', shots)
+	audio_initial_offset = shots[0].edit_in
 	for s in shots:
 		s.audio = audiopath
-		s.audio_offset = s.edit_in
+		s.audio_offset = s.edit_in - audio_initial_offset
+	shots[0].commit()
 
+if __name__=='__main__':
+	apply_audio([25723, 25724, 25725, 25726],
+	            'N:/Odd/editorial/sequences/q003.0/audio/q003.0_v001.wav')
 
 if __name__=='__main__':
 	from qshot.sql.model import Sequence, sqh

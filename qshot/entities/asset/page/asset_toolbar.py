@@ -1,5 +1,6 @@
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.actions as actions
+import qshot.icons as qicons
 
 
 class ToolBar(tb3.ToolBar):
@@ -16,4 +17,4 @@ class ToolBar(tb3.ToolBar):
 				                           forceTab = True)
 			self.status_gui_button = \
 			    actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
-			                              qicons2.view.bar_chart_grey.QIcon, flat=False)
+			                              qicons.view.bar_chart_grey.QIcon, flat=False)
