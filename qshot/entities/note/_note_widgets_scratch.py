@@ -30,7 +30,7 @@ def THUMBNAIL_onClicked(self):
 ##		self.imageViewer.switchImage(self.THUMBNAIL[-1]['path'])
 """
 
-def THUMBNAIL_resizeThumbnail(self):
+def __THUMBNAIL_resizeThumbnail(self):
 	# BUG: When resizing Note panel, only the FIRST picture box is called, so
 	# the remaining boxes arent resized. Just skip this for now.
 	if not hasattr(self, 'PIXMAP'):
@@ -94,35 +94,10 @@ def THUMBNAIL_scribble(self):
 	self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
 """
 
-_textedit_grow = 15
-def TEXTEDIT_on_textedit_sizechange(textedit):
-	LOG('')
-	doc_height = textedit.document().size().height()
-	grow = 18
-##		if doc_height==1:
-##			doc_height = 2
-##		elif doc_height < 4:
-##			grow = 17
-##		if doc_height > 10:
-##			grow = 14
-##		if doc_height > 30:
-##			grow = 13
-	if doc_height==1:
-		doc_height = 2
-	elif doc_height < 4:
-		grow = 20
-	if doc_height > 10:
-		grow = 15
-	if doc_height > 30:
-		grow = 14
-	new_height = doc_height * grow
-##	if self.heightMin <= docHeight <= self.heightMax:
-##	self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
-	textedit.setFixedHeight(new_height + textedit.contentsMargins().top()*2)
 
 
 
-def STEP_MENU_refresh(self, note):
+def __STEP_MENU_refresh(self, note):
 ##	entity_ = note['step']
 	if 'project' in note:
 		projectname = note['project']['code']
@@ -144,7 +119,7 @@ def STEP_MENU_refresh(self, note):
 	menu.signal_entitymenu_changed.connect(lambda step: _set_step_button_icon(self, steps, step))
 ##	menu.show()
 
-def STEP_MENU_GRID_refresh(menu, notes):
+def __STEP_MENU_GRID_refresh(menu, notes):
 	menu.clear()
 	if not all([x['projectname']==notes[0]['projectname'] for x in notes])\
 	   or not all([x['linked_entity_type']==notes[0]['linked_entity_type'] for x in notes]):
@@ -163,19 +138,7 @@ def STEP_MENU_GRID_refresh(menu, notes):
 	return menu
 
 
-def set_step(self, note, step):
-	import qshot.api.note as note_api
-	note_api.set_step(note, step)
-	self.signal_request_reload.emit(note['id'])
-
-def set_step_multi(menu, notes, step):
-	assert isinstance(notes, (list,tuple))
-	import qshot.api.note as note_api
-	note_api.set_step(notes, step)
-	menu.signal_entitymenu_saved.emit(notes)
-
-
-def _set_step_button_icon(self, steps, current_step):
+def __set_step_button_icon(self, steps, current_step):
 	if not current_step:
 		self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
 	else:
@@ -186,7 +149,7 @@ def _set_step_button_icon(self, steps, current_step):
 			self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
 
 
-def droppableFrame_dropEvent(self, e):
+def __droppableFrame_dropEvent(self, e):
 	LOG('')
 
 	mime = e.mimeData()
@@ -207,7 +170,7 @@ def droppableFrame_dropEvent(self, e):
 
 
 
-def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
+def __IMAGEVIEWER_do_load_shitbang(self, startAt, images):
 	LOG('')
 	"""Note: Just setting self.imageViewer=None after closing caused crashing. So we
 	preserve the existing widget for reuse"""

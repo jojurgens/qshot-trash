@@ -15,7 +15,9 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
+import qshot.gui.widgets as entity_widgets
 import qshot.config as CONFIG
+import qshot.config_tasks as config_tasks
 
 import qshot.api.note as api_note
 import qshot.entities.user.find as user_find
@@ -23,7 +25,6 @@ from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.entities.note.note_widgets as note_widgets
-import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot._shameful_hacks as shame
 
 from qshot.loggers import get_logname, register_logger
@@ -81,10 +82,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
 			self.gui = gui = ui.Ui_Form()
 		else:
-			import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
+			import qshot.entities.note.ui.note2_ui as ui # avoid circular
 			self.gui = gui = ui.Ui_ScrollArea()
-		gui.setupUi(box)
-		box.gui = gui
+
+		gui.setupUi(self)
+		self.gui = gui
 
 		if not CONFIG.NOTE_HORIZONTAL:
 ##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
@@ -273,7 +275,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			step = ''
 			if hasattr(self, '_copied_note'):
 				step = self._copied_note['step']
-			self._reload_grid_after_save(self, True, note, step)
+			self._reload_grid_after_save(True, note, step)
 			debughack.append(6); DEBUG['paste_note']=locals()
 
 			if attachments:
@@ -339,7 +341,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.DADDY.openCloseButtons.button_close_note.setVisible(False)
 
 			document = self.gui.f_content.document()
-			document.contentsChanged.connect(lambda: widget_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content))
+			document.contentsChanged.connect(
+			    lambda: notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content))
 
 			for pix in self.picture_boxes:
 				pix.hide()
@@ -715,7 +718,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##			self.gui.step_button.setIcon(icon_step.getQIcon())
 ##		else:
 ##			self.gui.step_button.setIcon(QtGui.QIcon())
-		widget_scratch.STEP_MENU_refresh(self, note)
+		self._refresh_step_menu(note)
 
 		if note.get('replies'):
 			self.load_replies(note['replies'])
@@ -787,7 +790,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			gui.f_content.setPlainText(reply['content'])
 			gui.f_note_id.setText(str(reply['note_id']))
 			gui.f_id.setText(str(reply['id']))
-			widget_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content)
+			notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content)
 
 
 	def clear(self, totally=True):
@@ -809,42 +812,28 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			qth.setValue(self.box.gui.f_task_id, '')
 
 
-	def _on_received_drop(self, path):
-		"""Renamed from DATA_save_dropped_attachment"""
-		self.__debug('')
-		if not self._note_values or not self._note_values['id']:
-			QtGui.QMessageBox.information(self, 'Note not saved',
-				                          'Notes must be saved before images can be added to them',
-				                          QtGui.QMessageBox.Ok)
-			return
+	def _refresh_step_menu(self, note):
+		"""Renamed from STEP_MENU_refresh"""
+		##	entity_ = note['step']
+		if 'project' in note:
+			projectname = note['project']['code']
+		else:
+			projectname = note['projectname']
 
-		note_id = self._note_values['id']
-		if not notepanel_scratch.filepath_unicode_check(self, path):
-			return
+		steps = config_tasks.get_steps3(note['linked_entity_type'],
+	                                    projectname)
+		current_step = [st for st in steps if st.code == note['step']]
+		if current_step:
+			current_step = current_step[0]
 
-		self.setCursor(Qt.BusyCursor)
+		menu = entity_widgets.EntityMenu(self.gui.step_button)
+		menu.add_items(steps, 'name', True, current_step)
+		self.gui.step_button.setMenu(menu)
+		notepanel_scratch._set_step_button_icon(self, steps, current_step)
 
-		note = find_note(m.Note.id==note_id)
+		menu.signal_entitymenu_changed.connect(lambda step: notepanel_scratch.set_step(self, note, step))
+		menu.signal_entitymenu_changed.connect(lambda step: notepanel_scratch._set_step_button_icon(self, steps, step))
 
-		attachment = note.attachment or []
-		if attachment:
-			if isinstance(attachment, basestring):
-				attachment = eval(attachment)
-
-		for i, attach in enumerate(attachment):
-			if Path(attach[0]['thumbnail_origin']).exists():
-				if Path(path).same(attach[0]['thumbnail_origin']):
-					print 'Image already added:',path
-
-		thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment',
-			                                         note, self, path)
-
-		attachment.append([thumb])
-		note.attachment = str(attachment)
-		note.commit()
-
-		self.signal_request_reload.emit(note_id)
-		self.setCursor(Qt.ArrowCursor)
 
 	def __create(): pass
 
@@ -1091,6 +1080,76 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if CONFIG.SET_FOCUS_NOTE_GRID:
 			self.DADDY.set_focus_to_grid()
 
+	def __attachments(): pass
+
+
+	def _load_images(self, note):
+		"""Renamed from NOTEEDIT_load_images"""
+		self.__debug('')
+		for box in self.picture_boxes:
+			box.hide()
+
+		if note['attachment']:
+			if isinstance(note['attachment'], basestring):
+				try:
+					note['attachment'] = eval(note['attachment'])
+				except:
+					# only happened during debug
+					pass
+			for i, attached in enumerate(note['attachment']):
+				if i == len(self.picture_boxes):
+					# we've run out of boxes; add another one
+					self._add_picturebox(i)
+				button = self.picture_boxes[i]
+				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
+				button.THUMBNAIL = attached
+				button.THUMBNAILSSSS = note['attachment']
+				button.PIXMAP = pixmap
+				button.resizeThumbnail()
+				button.setIcon(QtGui.QIcon(pixmap))
+				button.show()
+				button.setToolTip(attached)
+
+		self.shitty_height_hack()
+
+
+	def _on_received_drop(self, path):
+		"""Renamed from DATA_save_dropped_attachment"""
+		self.__debug('')
+		if not self._note_values or not self._note_values['id']:
+			QtGui.QMessageBox.information(self, 'Note not saved',
+				                          'Notes must be saved before images can be added to them',
+				                          QtGui.QMessageBox.Ok)
+			return
+
+		note_id = self._note_values['id']
+		if not notepanel_scratch.filepath_unicode_check(self, path):
+			return
+
+		self.setCursor(Qt.BusyCursor)
+
+		note = find_note(m.Note.id==note_id)
+
+		attachment = note.attachment or []
+		if attachment: # if note has existing attachments, add this one to the list
+			if isinstance(attachment, basestring):
+				attachment = eval(attachment)
+
+		for i, attach in enumerate(attachment):
+			if Path(attach[0]['thumbnail_origin']).exists():
+				if Path(path).same(attach[0]['thumbnail_origin']):
+					print 'Image already added:',path
+
+		thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment',
+			                                         note, self, path)
+
+		attachment.append([thumb])
+		note.attachment = str(attachment)
+		note.commit()
+
+		self.signal_request_reload.emit(note_id)
+		self.setCursor(Qt.ArrowCursor)
 
 	def save_annotated_image(self, scribbleWindow, attachment):
 		"""Renamed from NOTEEDIT_save_annotated_image"""
@@ -1180,9 +1239,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.setCursor(Qt.ArrowCursor)
 
 
-	def __misc(): pass
-
-
 	def screenGrab(self, *x):
 		"""Renamed from NOTEEDIT_screenGrab"""
 		self.__debug('')
@@ -1193,6 +1249,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.tankthumb = tankthumb.main(None,
 			                            callback=lambda what, path: callback(self, what, path),
 			                            noteButton=True)
+
+
+	def __misc(): pass
 
 
 	def is_writing_note(self):
@@ -1220,37 +1279,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		margin = 40
 		self.box.gui.frame_edit_note.setFixedHeight(
 	                                      textedit_height + image_heights + margin)
-
-
-	def _load_images(self, note):
-		"""Renamed from NOTEEDIT_load_images"""
-		self.__debug('')
-		for box in self.picture_boxes:
-			box.hide()
-
-		if note['attachment']:
-			if isinstance(note['attachment'], basestring):
-				try:
-					note['attachment'] = eval(note['attachment'])
-				except:
-					# only happened during debug
-					pass
-			for i, attached in enumerate(note['attachment']):
-				if i == len(self.picture_boxes):
-					# we've run out of boxes; add another one
-					self._add_picturebox(i)
-				button = self.picture_boxes[i]
-				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
-				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
-				button.THUMBNAIL = attached
-				button.THUMBNAILSSSS = note['attachment']
-				button.PIXMAP = pixmap
-				button.resizeThumbnail()
-				button.setIcon(QtGui.QIcon(pixmap))
-				button.show()
-				button.setToolTip(attached)
-
-		self.shitty_height_hack()
 """
 def __NOTEEDIT_cancel_create_note(self):
 	qth.setValue(self.gui.f_subject, '', True)
@@ -1291,7 +1319,7 @@ def __on_double_clicked(self, parent, view, index):
 			startAt = i
 		images.append(img)
 
-##	widget_scratch.IMAGEVIEWER_do_load_shitbang(self, startAt, images)
+##	IMAGEVIEWER_do_load_shitbang(self, startAt, images)
 def __load_imageViewer(self, images, startAt):
 	if not self.imageViewer:
 		import qshot.qt.imageviewer as imageviewer
@@ -1307,6 +1335,28 @@ def __load_imageViewer(self, images, startAt):
 		self.imageViewer.raise_()
 		self.imageViewer._imageViewer.fitToWindow(force=True)
 		self.imageViewer.show()
+
+def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
+	LOG('')
+	""Note: Just setting self.imageViewer=None after closing caused crashing. So we
+	preserve the existing widget for reuse""
+
+	if not self.imageViewer:
+		import qshot.qt.imageviewer as imageviewer
+
+		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
+		                                          closeOnEscapePressed=True)
+		self.imageViewer.show()
+	else:
+##		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.images = images
+		self.imageViewer.startAt = startAt
+		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.raise_()
+		self.imageViewer._imageViewer.fitToWindow(force=True)
+		self.imageViewer.show()
+
+
 """
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):

@@ -3,34 +3,12 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
-import qshot.entities.note.note_widgets_scratch as widget_scratch
 import qshot.icons2 as qicons
 
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_notes']
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
-
-
-class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
-	def __init__(self, parent, name='', contentsMargin=False):
-		super(_widgetOrQGroup_GROUP, self).__init__(parent)
-		if name:
-			self.setTitle(name)
-			self.setObjectName(name)
-		if contentsMargin:
-			self.setContentsMargins(*contentsMargin)
-
-class _widgetOrQGroup_WIDGET(QtGui.QWidget):
-	def __init__(self, parent, name='', contentsMargin=False):
-		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
-		if name:
-			self.setObjectName(name)
-		if contentsMargin:
-			self.setContentsMargins(*contentsMargin)
-
-	def setTitle(self, x):
-		pass
 
 class PlainTextEdit(QtGui.QPlainTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
@@ -134,12 +112,11 @@ class MenuButton(QtGui.QMenu):
 			qth.makeAction(self, 'm-4456')
 
 	def on_changed(self, code):
-		if RELOAD:reload(widget_scratch)
 		kwargs = {self.what: code} # step, type, status
 
 		import qshot.entities.note.note_edit_scratch as note_edit_scratch
 		if RELOAD: reload(note_edit_scratch)
-		note_edit_scratch.NOTEEDIT_save_note(self.parent(), **kwargs)
+		self.parent().save_note(**kwargs)
 
 		if self.what=='step':
 			values_by_code = dict((s.code,s) for s in self.values)
@@ -171,8 +148,22 @@ class DroppableFrame(QtGui.QFrame):
 		super(slef.__class__, slef).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
-		if RELOAD:reload(widget_scratch)
-		widget_scratch.droppableFrame_dropEvent(self, e)
+		#self.__debug('')
+		mime = e.mimeData()
+		if mime.hasUrls():
+			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
+			print 'DROPEVENT', map(unicode, urls)
+			for url in urls:
+				self.receivedDrop.emit(url)
+		elif mime.hasFormat('application/qgrid_dragdrop'):
+			import cPickle
+			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
+			print 'DROPEVENT application/qgrid_dragdrop'
+			import pprint
+			print pprint.pformat(sourcedata)
+
+			e.ignore()
+		super(self.__class__, self).dropEvent(e)
 
 	def resizeEvent(self, event):
 		super(DroppableFrame, self).resizeEvent(event)
@@ -292,10 +283,43 @@ class ThumbnailButton(QtGui.QPushButton):
 
 
 	def resizeThumbnail(self):
+		"""Renamed from THUMBNAIL_resizeThumbnail"""
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.
-		if RELOAD:reload(widget_scratch)
-		widget_scratch.THUMBNAIL_resizeThumbnail(self)
+		if not hasattr(self, 'PIXMAP'):
+			return
+		pixmap = self.PIXMAP
+		w, h = pixmap.width(), pixmap.height()
+		if (w,h) == (0,0):
+			print 'Image has no size'
+			return
+		aspect = w/h
+		frame_width = self.parent().width()
+		max_width = frame_width - 20
+		scale_factor = float(w) / float(max_width)
+		max_height = float(h) / scale_factor
+		max_width, max_height = map(int, (max_width, max_height))
+	##	prinxt max_width, max_height, '-', scale_factor
+	##	if w < 300:
+		if max_width > 320:
+			max_width = 320
+		if max_height > 320:
+			max_height = 320
+	##	if max_width < 220:
+	##		max_width = 220
+	##	if max_height < 220:
+	##		max_height = 220
+		self.setFixedWidth(max_width)
+		self.setFixedHeight(max_height)
+		self.setIconSize(QtCore.QSize(max_width, max_height))
+		self._dimensions = {
+	        'thumbnail': (w, h),
+	        'pixmap': (max_width, max_height),
+	        'button': (self.width(),self.height()),
+	        'result': (max_width, max_height)
+	    }
+	##	print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
+
 
 	def enterEvent(self, event):
 		self.mouseIsOver = True

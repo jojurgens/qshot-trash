@@ -39,8 +39,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
 		slected = self.selectedEntities()
-		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
-		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
+		import qshot.entities.note.notepanel_scratch as notepanel_scratch
 
 		import qshot.gui.widgets as entity_widgets
 		self.stepMenu = entity_widgets.EntityMenu(self)
@@ -49,7 +48,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.stepMenu.signal_entitymenu_saved.connect(
 		    lambda *x: self.signal__reload_data.emit())
 
-		note_widgets_scratch.STEP_MENU_GRID_refresh(self.stepMenu, slected)
+		notepanel_scratch.STEP_MENU_GRID_refresh(self.stepMenu, slected)
 
 		if any([x['closed'] in (None,False,0) for x in slected]):
 			qth.makeAction(self, 'Close Selected',

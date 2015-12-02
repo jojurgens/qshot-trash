@@ -112,10 +112,6 @@ class LoadManager(object):
 
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
-		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-		if CONFIG.debug['reload_notes']:
-			reload(note_sidepanel_scratch)#
-
 		self.__log.debug('call load on NotePanel')
 		self.page.note_widget.load(self.page.page_type, sourcedata)
 

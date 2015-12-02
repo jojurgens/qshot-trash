@@ -9,12 +9,11 @@ import qshot.configg.gui as qgui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
-import qshot.entities.note.note_edit as note_edit
 from qshot.sql.model import Note
 import qshot.api.note as api_note
+import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_widgets as note_widgets
-import qshot.entities.note.note_widgets_scratch as widget_scratch
-import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
+import qshot.entities.note.notepanel_scratch as notepanel_scratch
 BETA3 = qshot.__version__.startswith('3')
 
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
@@ -34,9 +33,9 @@ RELOAD = CONFIG.debug['reload_notes']
 QGROUPS = False
 
 if QGROUPS:
-	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
+	_widgetOrQGroup = notepanel_scratch._widgetOrQGroup_GROUP
 else:
-	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
+	_widgetOrQGroup = notepanel_scratch._widgetOrQGroup_WIDGET
 
 
 class Splitarooni(QtGui.QSplitter):
@@ -596,7 +595,7 @@ class NoteWidget(_widgetOrQGroup):
 ##		QtGui.QScrollArea(self)
 ##		kukfitte(box, self)
 		self.editAreaLayout.addWidget(noteEditArea)
-		noteEditArea.signal_request_reload.connect(self.reloadNotes)
+		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 		return noteEditArea
 
 ##		box.signal_note_saved.connect(lambda: self.emit_signal(self.signal_note_saved))
@@ -728,8 +727,6 @@ class NoteWidget(_widgetOrQGroup):
 	def __state(): pass
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
-##		re load(sidepanel_scratch)
-##		sidepanel_scratch.PANEL__set_close_reopen_button_visibility
 		if not self.box._note_values:
 			self.openCloseButtons.button_close_note.setVisible(False)
 			self.openCloseButtons.button_reopen_note.setVisible(False)
