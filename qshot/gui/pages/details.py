@@ -34,12 +34,7 @@ class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
-
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
-##	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
-##	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
-##	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
-##	_sig_hide_info_popup = QtCore.pyqtSignal()
 
 	__critical = register_logger(_LOGNAME+'.Details').critical
 	__debug = register_logger(_LOGNAME+'.Details').debug
@@ -54,18 +49,12 @@ class Details(QtGui.QWidget):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
-##		self.page_type = page_type
 		self.projectname = projectname
-##		self.SIDEBAR = False
 		self._standalone = standalone
 		self.DADDY = DADDY
 		self.config_page = self.DADDY.config_page
-		#self.__CURRENT_ENTITY = None
 		self.current_entity = None
 		self._current_quicktime = None
-##		self._webView_current_size = [0,0]
-##		self._is_showing_webview = False
-##		self._thumbnail_current_size = [0,0]
 		self._junior = junior
 		self._junior = False # was a stupid idea
 		self.pconfig = getPageConfig(projectname)
@@ -97,8 +86,6 @@ class Details(QtGui.QWidget):
 			self.DADDY.GRID.LOADER = self.DADDY.GRID # compatibility hack
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
-
-		print self
 
 	def __repr__(self):
 		rpr = super(Details, self).__repr__()
@@ -149,13 +136,6 @@ class Details(QtGui.QWidget):
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
 		self.gui.webView.linkToFormHack(self)
-
-##		def change_size_bababa(size):
-##			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##			                        self.gui.TOP_SHITBANG,
-##			                        size)
-##
-##		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
@@ -318,7 +298,6 @@ class Details(QtGui.QWidget):
 			layout.addWidget(self.entity_page.toolBar)
 			layout.addLayout(self.gui.grid_mainLayout)
 		else:
-			#self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
 			self.DADDY.sidebar.mainLayout.insertWidget(2, self.entity_page.GRID.CONTROLLER.VIEW)
 			self.DADDY.sidebar.mainLayout.setContentsMargins(20,10,0,0)# ltrb
 			self.DADDY.sidebar.mainLayout.setSpacing(10)
@@ -332,20 +311,6 @@ class Details(QtGui.QWidget):
 ##	        self._after_grid_selection_changed)
 
 		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
-
-
-	def showEvent(self, event):
-		super(Details, self).showEvent(event)
-##		if UI2:
-##			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-##				details_moviepanel._resize_thumb_webview(self,
-##				                                         self.get_preview_area_size())
-##			else:
-##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##				                                  self.gui.TOP_SHITBANG,
-##				                                  self.get_preview_area_size())
-		#QtGui.QApplication.processEvents()
-		#self.resizeEvent()
 
 	def __load(): pass
 
@@ -450,9 +415,6 @@ QPushButton::menu-indicator {
 
 		self.setThumbnail(entity)
 		self.showThumbnail()
-##		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##		                                  self.gui.TOP_SHITBANG,
-##		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
 		self.thumbController.setThumbnail(entity)
@@ -460,9 +422,6 @@ QPushButton::menu-indicator {
 
 	def clear(self): # from messy home version. test this!
 		self.__debug('DetailsTab.clear_form')
-##		super(DetailsTab, self).clear()
-
-		self.__debug('DetailsTab.clear clear webview')
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
@@ -609,31 +568,6 @@ QPushButton::menu-indicator {
 
 	def _on_hotkey_pressed(self, hotkey):
 		return scratch._on_hotkey_pressed(self, hotkey)
-
-
-##	def get_preview_area_size(self):
-##		size = self.config_page['config_global'].playback['quicktime']
-##		if size.get('size_tiny')==True:
-##			return 'tiny'
-##		elif size.get('size_small')==True:
-##			return 'tiny'
-##		return 'auto'
-
-##	def resizeEvent(self, event):
-##		super(Details, self).resizeEvent(event)
-##		if UI2:
-##			self._resized.emit()
-##			if hasattr(self.gui, 'thumbSucker23'):
-##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##					                    self.gui.TOP_SHITBANG,
-##					                    self.get_preview_area_size())
-
-##	def _delayed_resizeEvent(self):
-##		if hasattr(self.gui, 'webView'):
-##			if self.gui.webView.isVisible():
-##				self.gui.webView.set_webview(resize_only=True,
-##				                             size=self.get_preview_area_size())
-##			#self.gui.webView.show()
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
@@ -933,8 +867,6 @@ class _FormBase(object):
 			return
 		# DEPRECATE OR MOVE
 		from qshot.qt.gpl.message import PopupMessageWidget
-		#if not hasattr(self.DADDY, '_saved_popupmessage'):
-		#	return
 		if self._saved_popupmessage:
 			self._saved_popupmessage.hide()
 		w = self.gui.widget
@@ -1189,12 +1121,6 @@ class Form(_FormBase):
 		for pu in self.pconfig.PUPPETS:
 			puppet_names.extend(pu.split(' '))
 
-##		self.gui.f_sm_notes.setCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY)
-##		#              details_widgets.DictionaryCompleter(self.pconfig.NOTE+puppet_names+self.pconfig.PROPS, self.DADDY))
-##		self.gui.f_sm_passes.setCompleter(self.pconfig.PASSES
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PASSES, self.DADDY))
-##		self.gui.f_sm_prop_anim.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PROPS, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(self.pconfig.PROPS,
 		                                     'Shot',
 		                                     minimumWidth=200,
@@ -1208,12 +1134,6 @@ class Form(_FormBase):
 			                                  'Shot',
 			                                  minimumWidth=70,
 			                                  caller=caller)
-
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS, self.DADDY))
-##		self.gui.f_sm_moco.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.MOCO, self.DADDY))
-##		self.gui.f_sm_rig.setCompleter(
-##	                  details_widgets.DictionaryCompleter(self.pconfig.PUPPETS+self.pconfig.PROPS, self.DADDY))
 
 		self.gui.f_tagstr.setCompleter(None,  'Shot', caller=caller)
 
