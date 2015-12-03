@@ -10,7 +10,7 @@ maya_overrides.performFileDropAction()
 """
 
 if 'maya' in sys.executable:
-	import pymel.all as p
+	import pymel.core as pc
 else:
 	class FakePymel(object):
 		def createReference(self, path, namespace):
@@ -20,8 +20,8 @@ else:
 		def confirmDialog(self, t, m):
 			print 'COMFIRMDIALOG: %s\n%s' % (t, m)
 
-	p = FakePymel()
-	p.mel = FakePymel()
+	pc = FakePymel()
+	pc.mel = FakePymel()
 
 
 def performFileDropAction():
@@ -38,7 +38,7 @@ def performFileDropAction():
 	# Add rollback
 
 	# replace the default mel function
-	p.mel.eval(r"""
+	pc.mel.eval(r"""
 	global proc int performFileDropAction (string $theFile){
 		print ("ReceivedDrop: "+$theFile);
 	    python("import qshot.programs.maya.maya_overrides as maya_overrides");
@@ -101,8 +101,8 @@ def qshotDrop(mimedata):
 						                 '-options "{options}"'
 						                 '"{path}"').format(**entry))
 						#"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
-						#prinxt "p.createReference('{path}', namespace={namespace}')".format(**entry)
-						#p.createReference(entry['path'], namespace=entry['namespace'])
+						#prinxt "pc.createReference('{path}', namespace={namespace}')".format(**entry)
+						#pc.createReference(entry['path'], namespace=entry['namespace'])
 
 					elif operation == 'open':
 						#entry['forced'] = ['', '-f']['forced' in args]
@@ -123,12 +123,12 @@ def qshotDrop(mimedata):
 
 			print '-'*80
 			print '\n'.join(commands)
-			p.mel.evalDeferred(';'.join(commands), lp=True)
+			pc.mel.evalDeferred(';'.join(commands), lp=True)
 			if errors:
 				message = '%i error%s ocurred:\n%s'\
 				 % (len(errors), ('','s')[len(errors)>1],
 				 '\n'.join(errors))
-				p.confirmDialog(t='Qshot Drag Drop Errors', m=message)
+				pc.confirmDialog(t='Qshot Drag Drop Errors', m=message)
 			return 1
 	"""except Exception as err:
 		try:
@@ -139,7 +139,7 @@ def qshotDrop(mimedata):
 	return 0
 
 
-##p.mel.eval("""
+##pc.mel.eval("""
 ##global proc int performFileDropAction (string $theFile){
 ##	prinxt ("ReceivedDrop: "+$theFile);
 ##	python "import qshot.programs.maya.maya_overrides
