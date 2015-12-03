@@ -100,9 +100,9 @@ class _basebase(object):
 		tm = time.time()
 		if isinstance(self, EntityList):
 			for s in self:
-				setattr(s, here_backref, [])
+				s.set_relationship_attr(here_backref, []) # breakpoint 2015-12-01
 		else:
-			setattr(self, here_backref, [])
+			self.set_relationship_attr(here_backref, [])
 
 		#shot_take_relations = dict((s.id, []) for s in self)
 		TAKES = []
@@ -175,7 +175,7 @@ class Entity(_basebase):
 
 
 	def __setattr__(self, key, value):
-		"""A lot of denig stuff that has no real value. This is just to track
+		"""A lot of debug stuff that has no real value. This is just to track
 		which attrs are set when"""
 		if key == '__dict__':
 			self.__dict__ = value
