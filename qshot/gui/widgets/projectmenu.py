@@ -11,7 +11,7 @@ _LOGNAME = get_logname(__file__)
 
 class ProjectMenu(QtGui.QMenu):
 	changed = QtCore.pyqtSignal(object)
-	project_menu_changed = QtCore.pyqtSignal(dict)
+	project_menu_changed = QtCore.pyqtSignal(object)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
 

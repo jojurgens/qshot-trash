@@ -784,17 +784,6 @@ def main(exec_=True, show=None, junior=False, args=None):
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
 			return gui
 	else:
-		# Just testing alternative style. Not compatible at all
-		# https://github.com/ColinDuquesnoy/QDarkStyleSheet
-		"""
-		app = QtGui.QApplication.instance()
-		sys.path.append(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet')
-		import qdarkstyle
-		app.setStyleSheet(qdarkstyle.load_stylesheet(pyside=True))
-		gui = QshotWindow()
-		gui.show()
-		app.exec_()
-		"""
 		gui = QshotWindow.launch(dark = 'dark' in config_gui.SCHEME,
 		                         exec_ = exec_,
 		                         show = show,

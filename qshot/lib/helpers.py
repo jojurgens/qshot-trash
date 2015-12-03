@@ -129,7 +129,6 @@ def range_str(*numbers):
 	'1-5, 10-11'
 	>>> range_str(1,6, [2,3], [5, [11,10]])
 	'1-3, 5-6, 10-11'
-
 	'''
 	numbers = flatten(numbers)
 	numbers = sorted(set(numbers))
@@ -223,7 +222,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 	text = text.replace('  ', replace)
 	#text = text = replace(' ', '_')
 
-	text = strip_silly(text)
+	text = strip_silly(text, scandinavian=scandinavian)
 	safe_text = []
 	for c in text:
 		if c in safe_chars:
@@ -285,6 +284,7 @@ def plural(value, word, plural=None):
 			return str(value)+' '+str_plural(word)
 	return word
 #re.findall('[A-Z][^A-Z]*', typ)
+
 def str_plural(word):
 	_word = word.lower()
 	if _word.endswith('y') and word[-2].lower() in ('a','e','i','o','u','y'):

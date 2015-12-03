@@ -203,6 +203,7 @@ def isdeleted(widget):
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:
+		from PySide import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
 		uifile.open(QtCore.QFile.ReadOnly)
