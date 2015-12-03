@@ -27,9 +27,7 @@ EXCLUDE = []
 
 def time_build(*x):
 	pass # 2.4 compatibility
-	
-	
-	
+
 def _log_time(x):
 	pass
 def _log_startup(x):

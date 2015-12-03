@@ -160,7 +160,6 @@ def get_shots_by_unit(week):
     for date, units in shots.items():
         for unit, shots in units.items():
             if shots:
-                print unit, shots
                 shots_by_unit.setdefault(unit, {})
                 shots_by_unit[unit][date] = [s.extract() for s in shots]
     return shots_by_unit
@@ -189,26 +188,16 @@ def main(week, startfile=True):
         for date in sorted(shots_by_unit[unit]):
             shots = shots_by_unit[unit][date]
             if shots:
-                pages[-1]['html'].append('<div style="margin-left:10px"><h4>%s</h4></div>' % date.strftime('%A'))
+                pages[-1]['html'].append('<br><div style="margin-left:12px; color: blue"><b>%s</b></div>' % date.strftime('%A'))
                 for shot in shots:
                     add_page(pages, unit, week)
                     card_data = shotcard.do_shot(shot)
                     pages[-1]['shots'].append(shot)
                     pages[-1]['html'].append(html_card.format(**card_data))
-##                    HTML.append('<h3>Unit %i - Week %i<h3>' % (unit, week))
-##
-##                found_some.append([unit, date, shot])
-##        if found_some:
-##            for unit, date, shot in found_some:
-##                print 'Week %i - Unit %i, %s, %s' % (week, unit, date.strftime('%A'), shot.code)
-##                html = shotcard.do_shot(shot.extract())
-##                sorted_list.append([week, unit, date.strftime('%A'), shot.code, html])
-##            print '-' * 80
-
     HTML = []
     for page in pages:
         HTML.extend(page['html'])
-        HTML.append('<hr>')
+        HTML.append('<hr style="page-break-after:always; background-color: solid transparent">')
 
     from qshot import Path
     HTML = html_head + '\n'.join(HTML)
