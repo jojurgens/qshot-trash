@@ -186,8 +186,8 @@ class EntityPage_Gui(object):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
-			           qicons.apps.dragon_head16.getQIcon(),
-			           'DragonFrame Debug')
+			           qicons.apps.quicktime_grey.getQIcon(),
+			           'Movie')
 
 		if self.projectname in ('solan2','hakkebakke')\
 		   and self.page_type=='Shot'\
