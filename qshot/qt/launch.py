@@ -137,6 +137,11 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 		if show:
 			_showWidget(widget, parent)
 
+
+		if 'coverage' in sys.argv:
+			app.exec_()
+			return widget
+
 		# from orig:
 		if exec_ and not child: # how to know if this belongs to a running app instance? query for other app children?
 			if sysexit:

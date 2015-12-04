@@ -517,7 +517,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
+			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
 				sys.exit(0)
 
 	def settingsWrite(self):
@@ -1008,25 +1008,25 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-		gui = main(junior=False)
+##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+##		import cProfile
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##	else:
+	if 'coverage' in sys.argv:
+		from qshot import Path
+		import coverage
+		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
 
-##if __name__=='__main__':
-##	COVERAGE = 1
-##	if COVERAGE:
-##		import coverage
-##		from qshot import Path
-##		cov_dir = Path(__file__).parent.parent / 'coverage'
-##		cov_dir.mkdir()
-##		cov_dir = str(cov_dir)
-##		cov = coverage.coverage()
-##		cov.start()
-##	app = QtGui.QApplication([])
-##	gui = QshotWindow()
-##	gui.show()
-##	app.exec_()
-##
-##	if COVERAGE:
-##		cov.stop()
-##		cov.html_report(directory=cov_dir,
-##		                omit=r'C:\qvisten_pipeline\qshot-dev\external*')
-##		Path(cov_dir, 'index.html').startfile()
+	main(*sys.argv)
+
+	if 'coverage' in sys.argv:
+		print 'Writing coverage report'
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()

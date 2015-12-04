@@ -13,7 +13,7 @@ from qshot.api.find import fancyfind
 import qshot.programs.dragon.paths as takepaths
 
 def move(projectname, seqname, shotname):
-	shot = fancyfind('Shot', project=projectname, code=shotname, 
+	shot = fancyfind('Shot', project=projectname, code=shotname,
 	                 joinedload=['takes']).records[0]
 	shot_takes = [t for t in shot.takes if t.status.lower() not in ('omt','planned')]
 
@@ -76,7 +76,7 @@ def submit_move_job(projectname, shotname):
 	sys.path.pop(0)
 	this_file = __file__.replace('.pyc','.py')
 	args = {
-		    'name': '%s move %s' % ([projectname,'hakke'][projectname=='hakkebakke'], 
+		    'name': '%s move %s' % ([projectname,'hakke'][projectname=='hakkebakke'],
 	                                shotname),
 		    'cpus':          1,
 		    'prototype':     'cmdline',
@@ -91,7 +91,7 @@ def submit_move_job(projectname, shotname):
 	            'submitted_from': this_file + ' (03jkd02'}
 		}
 	args = dict((k, str(v) if isinstance(v, unicode) else v) for k,v in args.items())
-	args['package'] = dict((k, str(v) if isinstance(v, unicode) else v) 
+	args['package'] = dict((k, str(v) if isinstance(v, unicode) else v)
 	                       for k,v in args['package'].items())
 
 	job = qb.submit(args)
@@ -109,6 +109,10 @@ def beyond_compare(projectname, seqname, shotname, machine):
 	local_dir = local_paths['scene_dir']
 	servr_dir = servr_paths['scene_dir']
 	exe = r"C:\Program Files (x86)\Beyond Compare 4\BComp.exe"
+	if not Path(exe).exists():
+		exe = r"C:\Program Files\Beyond Compare 4\BComp.exe"
+	if not Path(exe).exists():
+		raise OSError(exe)
 	command = r'"{exe}" "{local_dir}" "{servr_dir}"'.format(**locals())
 	subprocess.Popen(command)
 

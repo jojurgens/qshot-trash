@@ -181,10 +181,12 @@ def apply_cutdata_to_shot(shot, cut, audio_path):
 			changed.append([shot, k,v])
 ##	shot.audio =    audio_path
 ##	shot.audio_offset = cut.edit_in.frame
-	if changed:
-		print '%s/%s source in/out: %s/%s, edit in/out: %s/%s' % (shot.code, cut.clip_name,
-			                                                      cut.source_in.frame, cut.source_out.frame,
-			                                                      cut.edit_in.frame, cut.edit_out.frame)
+	#if changed and (shot.cut_duration != cut.edit_length):
+	print (('%s/%s source in/out: %s/%s, edit in/out: %s/%s - '
+           'length: %s > %s') % (shot.code, cut.clip_name,
+                               cut.source_in.frame, cut.source_out.frame,
+                               cut.edit_in.frame, cut.edit_out.frame,
+                               shot.cut_duration, cut.edit_length))
 
 
 def create_version(shot, cut, paths):
@@ -319,8 +321,8 @@ def check_cut_duration():
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
 	importer = ImportSequence(project,
-	                          'q001.0',
-	                          edit_version = 'v002_s1s2',
+	                          'q014.3',
+	                          edit_version = 'v004',
 	                          custom_edit_name= True)
 	raw_input('Happy monkey?')
 	importer.main(move_to_shotfolders = False,
