@@ -146,10 +146,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def beyond_compare(self):
 		take = self.first.sourcedata
 		import qshot.sm.footage.move_takes as move_takes
-		move_takes.beyond_compare(take['projectname'],'',
-				                  take['shotname'],
-				                  take['machine'])
-
+		try:
+			move_takes.beyond_compare(take['projectname'],'',
+				                      take['shotname'],
+				                      take['machine'])
+		except OSError:
+			msgBox = QtGui.QMessageBox(self)
+			msgBox.setWindowTitle('Goddamn')
+			msgBox.setTextFormat(Qt.RichText)
+			msgBox.setText(('Beyond Compare is not installed. Download from '
+			                '<a href="http://www.scootersoftware.com/download.php" style="color:lightBlue">'
+			                'http://www.scootersoftware.com/download.php</a>'))
+			msgBox.exec_()
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
