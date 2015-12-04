@@ -148,7 +148,7 @@ header = """
 <div style="border: 1px solid black;
             width:710px;
             margin:10px;
-            background-color:lightGreen">
+            background-color:#90ee90">
 <h3>&nbsp Unit %i - Week %i<h3>
 </div>"""
 
@@ -188,7 +188,7 @@ def main(week, startfile=True):
         for date in sorted(shots_by_unit[unit]):
             shots = shots_by_unit[unit][date]
             if shots:
-                pages[-1]['html'].append('<br><div style="margin-left:12px; color: blue"><b>%s</b></div>' % date.strftime('%A'))
+                pages[-1]['html'].append('<br><div style="margin-left:12px; color: #0000ff"><b>%s</b></div>' % date.strftime('%A'))
                 for shot in shots:
                     add_page(pages, unit, week)
                     card_data = shotcard.do_shot(shot)
