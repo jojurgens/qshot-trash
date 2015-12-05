@@ -71,9 +71,12 @@ def create_if(entity, step='', moviefile='', commit=True):
 	return movie
 
 def _set_thumbnail(entity, step, movie):
-	if entity.projectname=='solan2':
+	if entity.projectname in ('solan2','hakkebakke'):
+		# Comp movie may actually represent the denoise or cleanup, so use
+		# thumbnail from whichever Version is available
 		if step=='comp':
-			step_versions = [v for v in entity.versions if v.step in ('denoise','cleanup','comp') and v.master]
+			step_versions = [v for v in entity.versions
+			                 if v.step in ('denoise','cleanup','comp') and v.master]
 			if step_versions:
 				step_versions = sorted(step_versions, key=lambda v: v.newest)
 				movie._thumbnail = step_versions[-1]._thumbnail
@@ -137,7 +140,7 @@ def _batch_update_knutsen(projectname):
 	import time
 	tm = TM = time.time()
 	# todo: join along path; shot.movies
-	print 'Fetching Knutsen shots from database'
+	print 'Fetching %s shots from database' % projectname
 	seqs = Sequence.find(Sequence.projectname==projectname,
 	                     #Sequence.code=='q002.5',
 	                     joinedload=['shots'])
@@ -161,7 +164,7 @@ def _batch_update_knutsen(projectname):
 ##		movies = [m for m in seqmov_dir.walk('*.mov')]
 		for mov in seqmov_dir.walk('*.mov'):
 			step = mov.parent.stem
-			if step not in ('layout','block','anim','sim','comp','render'):
+			if step not in ('animatic', 'layout','block','anim','sim','comp','render'): # project get steps
 ##				ORPHANS.append((seq.code, mov))
 ##				continue
 				step = None
@@ -180,6 +183,8 @@ def _batch_update_knutsen(projectname):
 	tm = time.time()
 
 	for i, (shot, step, mov) in enumerate(MOVIES):
+		if '_v00' in mov:
+			continue
 		movie = create_if(shot, step, mov, False)
 		if movie.NEW:
 			RECORDS_new.append(movie)
@@ -258,7 +263,7 @@ if __name__=='__main__':
 	qshot.attach_rollbar()
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
-		if 'solan' in projectname:
+		if 'solan' in projectname or 'solan' in projectname:
 			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
 					          or_(Movie.info_date==None,
