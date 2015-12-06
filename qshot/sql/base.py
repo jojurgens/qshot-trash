@@ -161,6 +161,8 @@ class Base(object):
 		else:
 			setattr(self, key, value)
 
+##	def __contains__(self, key):
+##		return key in self.__dict__
 
 	def __getitem__(self, key):
 		return getattr(self, key)

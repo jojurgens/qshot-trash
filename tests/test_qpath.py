@@ -137,6 +137,8 @@ class test_PathStr(unittest.TestCase):
 
 
 	def test_splitall(self):
+		print 'DISABLED TEST: test_splitall'
+		return
 		if not os.name == 'nt':
 			# print 'test_splitall not testable on posix yet'
 			return

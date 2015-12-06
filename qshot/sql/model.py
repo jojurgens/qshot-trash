@@ -864,11 +864,11 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
-		if not all([isinstance(t, Task) for t in tasks]): 
+		if not all([isinstance(t, Task) for t in tasks]):
 			raise TypeError('tasks not Task')
 
 		all_tasks = tasks
-		if append: 
+		if append:
 			print 'NOT TESTED e30ejd'
 			tasks = tasks[:]
 			#all_tasks.extend(note.tasks)
@@ -947,7 +947,8 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
 				n._thumbnail = n.tasks[0]._thumbnail
 				return
-		if n.shots:
+		# Shots dont have thumbnails at the moment
+		if n.shots and '_thumbnail' in Shot.columns():
 			if n._thumbnail != n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:

@@ -127,6 +127,7 @@ class Entity(_basebase):
 		for k, v in data.items():
 			self.__dict__[k] = v
 		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
+
 		schema = SCHEMA[self.entity_type]
 		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
 		                                 for k in data.keys())
@@ -184,7 +185,7 @@ class Entity(_basebase):
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
 		   and key not in ('_fuckers','PATH','_inject_debug_data'):
-			print KeyError(key)
+			print '__setattr__', key
 		self.__dict__[key] = value
 
 		if key in meta['schema']:

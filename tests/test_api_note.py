@@ -75,7 +75,7 @@ class test_Api_Note(unittest.TestCase):
 		assert_raises(ValueError,  api_note.create, 'x',
 		              error_message='Note must be linked to an asset or a shot')
 
-	def test_add_note_to_entitity_without_project(self):
+	def test_1add_note_to_entitity_without_project(self):
 
 		project = m.Project('p')
 		shot1 = m.Shot('s1')

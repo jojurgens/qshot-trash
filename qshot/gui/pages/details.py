@@ -305,7 +305,8 @@ class Details(QtGui.QWidget):
 ##		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
 ##	        self._after_grid_selection_changed)
 
-		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
+		self.GRID.CONTROLLER.signal_command_view.connect(
+		    self._receive_command_from_view)
 
 	def __load(): pass
 
@@ -376,6 +377,7 @@ QPushButton::menu-indicator {
 		self.current_entity = entity
 		self.__critical('load entity in Shot Form: '+entity['code'])
 
+# 2015-12-06 - shot entities dont have thumbnail
 		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
 			self.setThumbnail__HACK(entity)
 		self.form.load([entity])
@@ -1207,7 +1209,8 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
+				'{cut_duration} fr/{seconds}'.format(
+			        **qshot._entity_dict(sourcedata[0])))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None
