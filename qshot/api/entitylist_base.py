@@ -188,11 +188,11 @@ class Entity(_basebase):
 		self.__dict__[key] = value
 
 		if key in meta['schema']:
-			if 'relationship' in meta['schema'][key]\
-			   and key!='project':
-				raise Exception('RELATIONSHIP ATTR')
-			else:
-				self._KoLuMnS[key] = meta['schema'][key]
+##			if 'relationship' in meta['schema'][key]\
+##			   and key!='project':
+##				raise Exception('RELATIONSHIP ATTR')
+##			else:
+			self._KoLuMnS[key] = meta['schema'][key]
 
 		elif key[1:] in meta['schema'] \
 		    and meta['schema'][key[1:]]['type'] == 'RelationshipProperty':

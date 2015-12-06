@@ -16,7 +16,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
 	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
-	signal_data_loaded = pyqtSignal(list)
+	signal_data_loaded                          = pyqtSignal(object)
 
 	signal_set_window_title = QtCore.pyqtSignal(str)
 	signal_set_url          = QtCore.pyqtSignal(dict)

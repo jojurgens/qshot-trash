@@ -99,7 +99,7 @@ if 1:
 	def set_take(self, what, data, step=''):
 		DEBUG(what)
 		import qshot.programs.dragon.paths as take_paths
-		paths = take_paths.get_paths(**data[0])
+		paths = take_paths.get_paths(**qshot._entity_dict(data[0]))
 		return self.chdir(paths['take_dir'], False)
 
 	def set_assetfile(self, what, data, step=''):

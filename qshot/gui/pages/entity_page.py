@@ -631,12 +631,12 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-
+	#@qshot.swallow
 	def clear_subtabs(self):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
-		if self.GUI.detailsTabActive() and self.isMainTab():
+		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
 
@@ -775,10 +775,9 @@ class EntityPage(object):
 			self.view2().setCursor(Qt.ArrowCursor)
 
 			if hasattr(self, 'clear_subtabs'):
-				try:
-					self.clear_subtabs()
-				except Exception as err:
-					print 'ERROR: self.clear_subtabs', err
+				self.clear_subtabs()
+				#except Exception as err:
+				#	print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			#detailsTab = self.GUI.detailsTab()

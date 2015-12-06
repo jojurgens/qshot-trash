@@ -376,6 +376,7 @@ QPushButton::menu-indicator {
 		self.current_entity = entity
 		self.__critical('load entity in Shot Form: '+entity['code'])
 
+# 2015-12-06 - shot entities dont have thumbnail
 		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
 			self.setThumbnail__HACK(entity)
 		self.form.load([entity])

@@ -39,6 +39,7 @@ import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
 
+import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
 
@@ -160,6 +161,8 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		self.wrapper = Wrapper(self)
+
+
 	def setupUi(self, parent):
 		self.__debug('')
 
@@ -519,6 +522,7 @@ class QshotWindow(qtwindow.MainWindow):
 			# SYS_EXIT 3.0
 			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
 				sys.exit(0)
+
 
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled

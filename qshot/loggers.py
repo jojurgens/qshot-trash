@@ -15,7 +15,7 @@ if 'maya' in sys.executable.lower():
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = True #'qshot-dev' in __file__
+	LOGGING = 'qshot-dev' in __file__
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
@@ -148,7 +148,8 @@ def timing(what, text, tm): # 2.4 only
 	_log_time(message)
 	return time.time()
 
-def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_load=None):
+def print_timing(what, page_type, text, tm, bugfix='',
+                 time_build=None, time_load=None, print_=False):
 	if bugfix:
 		bugfix
 
@@ -164,6 +165,8 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 
 	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 	message = '    '+page_type+' load:  %s - %s' % (timed1, text)
+	if print_:
+		print message
 ##	if CONFIG.debug['print_query_timing']:
 ##		print message
 	TIMING_LOAD.append(message)

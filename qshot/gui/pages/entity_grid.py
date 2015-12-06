@@ -20,7 +20,6 @@ class Grid(entity_grid_inject.GridInject):
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
-
 	def __init__(self,
 	             DADDY = None,
 	             page_type = '',
@@ -31,7 +30,12 @@ class Grid(entity_grid_inject.GridInject):
 	             classes = None,
 	             gridConfig = None
 	             ):
-		self.DADDY = DADDY
+		self._DADDY = DADDY # never accessed?
+		self._pageGui = DADDY
+		if hasattr(DADDY, 'DADDY'):
+			self._parentPage = DADDY.DADDY
+		else:
+			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
 		self.gridConfig = gridConfig
 		self.page_type = page_type
 		self.projectname = projectname
@@ -88,10 +92,8 @@ class Grid(entity_grid_inject.GridInject):
 
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
-			try:
-				self.DADDY.widget.model_sorted.emit(*x) # does nothing
-			except:
-				pass
+			if hasattr(self._DADDY.widget, 'model_sorted'):
+				self._DADDY.widget.model_sorted.emit(*x) # does nothing
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:
@@ -116,7 +118,7 @@ class Grid(entity_grid_inject.GridInject):
 ##		elif not isinstance(rowdata, list):
 ##			raise TypeError('rowdata must be list')
 ##		if rowdata and isinstance(rowdata[0], list) and len(rowdata)==1:
-##			rowdata = rowdata[0]	
+##			rowdata = rowdata[0]
 
 		# validate_save entity_type  key
 		#               Asset        code
@@ -199,7 +201,7 @@ class Grid(entity_grid_inject.GridInject):
 			                     highlight=highlight)
 
 		#try:
-		self.DADDY.widget.setCursor(Qt.ArrowCursor)
+		self._DADDY.widget.setCursor(Qt.ArrowCursor)
 		#except:
 		#	self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 

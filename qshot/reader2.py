@@ -287,18 +287,21 @@ def _fetch_linked_tasks(link_type,
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
+		if '_note_count' in t:
+			note_count = (eval(t['_note_count'])
+			              if t['_note_count'] else None)
+		else:
+			note_count = None
+
 		t.update({
 		    'entity_type': 'Task',
 		    'hello':       '393012',
-		    'note_count':   (eval(t['_note_count'])
-		                     if t['_note_count'] else None),
+		    'note_count':   note_count,
 		    'projectname':  parent_entity['projectname'],
 		    'project':      parent_entity['project'],
 		    'link_type':    link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
-
-
-		    '---------'+link_type.lower(): parent_entity # shot, sequence, asset, etc
+		    '------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
 		tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)

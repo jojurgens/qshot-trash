@@ -5,6 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.reader_new as read3
+import qshot.lib.helpers as h
 from qshot.gui.splashscreen import SPLASH
 
 import qshot.loggers as loggers
@@ -12,6 +13,7 @@ PRTIME= loggers.print_timing
 _LOGNAME = loggers.get_logname(__file__)
 
 LOAD_LOGGING = True
+PRINT_TIMING_OH_YEAH = True
 
 
 class GridLoader(object):
@@ -54,13 +56,10 @@ class GridLoader(object):
 			self._current_filters = filters
 
 		self._beforeLoad(clear=clear,
-		                 maintain_selection=maintain_selection,
-		                 clear_subtabs=clear_subtabs,
-		                 new_rows=select_rows)
-		#self.current_load_id = time.time()
+		                 maintain_selection = maintain_selection,
+		                 clear_subtabs = clear_subtabs,
+		                 new_rows = select_rows)
 
-##		if CONFIG.debug['print_query_timing']:
-##			print ('-'*80) + '# 8787'
 		CONFIG.debug['load_time_total'] = time.time()
 
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
@@ -181,6 +180,8 @@ class GridLoader(object):
 
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
+		QtGui.QApplication.processEvents()
+
 
 		tm, time_build, message = PRTIME('loadProgressive build',
 		                                 self.pageType, 'build %i rows'
@@ -266,9 +267,6 @@ class GridLoader(object):
 		self._loadlog('')
 		tm = time.time()
 		columns = read3.LOAD_COLUMNS['Version']['main']
-##		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
-##	                                         columns = columns,
-##	                                         inject = False)
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
 		                                            inject_thumbnail = False,
@@ -305,14 +303,8 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					import qshot.api
-					if qshot.api.RETURN_TYPE==1:
-						# With old style api, version is a dict
-						for k, v in version.items():
-							shots_by_id[shot_id]['Version>'+k] = v
-					else:
-						for c in version._KoLuMnS:
-							shots_by_id[shot_id]['Version>'+c] = version[c]
+					for c in version._KoLuMnS:
+						shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
 					if version['_thumbnail']:

@@ -583,7 +583,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 	path_root  = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
-	_thumbnail = sq.Column(sq.VARCHAR(1500))
+	#_thumbnail = sq.Column(sq.VARCHAR(1500))
 
 	sm_passes          = sq.Column(sq.Unicode(800),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(1000), default=u'')
@@ -864,11 +864,11 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
-		if not all([isinstance(t, Task) for t in tasks]): 
+		if not all([isinstance(t, Task) for t in tasks]):
 			raise TypeError('tasks not Task')
 
 		all_tasks = tasks
-		if append: 
+		if append:
 			print 'NOT TESTED e30ejd'
 			tasks = tasks[:]
 			#all_tasks.extend(note.tasks)
