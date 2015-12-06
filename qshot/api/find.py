@@ -171,6 +171,12 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	return fancyfilters, conditions, text_search
 
 def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters):
+	if project == 'HACK SHIT':
+		# This happens when page isn't a project page - such as Task page.
+		# TODO 2015-12-06: Should we stop passing project separately? Might end up
+		# with too many project clauses in queries
+		return conditions, fancyfilters
+
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
 	if not project:
