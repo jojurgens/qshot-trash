@@ -1,4 +1,4 @@
-
+QGRID_ENTITY = True
 NEW_FILTERS = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
@@ -119,7 +119,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-_DIE_ON_ALL2 = False
+_DIE_ON_ALL2 = True
 def swallow(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL2:
