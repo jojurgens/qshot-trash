@@ -989,7 +989,8 @@ class SeqList_on_AssPage(EntityTab):
 			    LEFT OUTER JOIN `x_Sequence_Asset` AS `x_Sequence_Asset_1` ON `Asset`.id = `x_Sequence_Asset_1`.`Asset_id`
 			    LEFT OUTER JOIN `Sequence` AS `Sequence_1` ON `Sequence_1`.id = `x_Sequence_Asset_1`.`Sequence_id`
 			    WHERE `Asset`.retired = 0
-			      AND `Asset`.id IN (%s)""" % ', '.join(ids)
+			      AND `Asset`.id IN (%s)
+			      AND `Sequence_1`.retired = 0""" % ', '.join(ids)
 		else:
 			SHITTY_HACK	= """
 				SELECT Asset.id AS asset_id,
@@ -1002,12 +1003,12 @@ class SeqList_on_AssPage(EntityTab):
 				WHERE `Asset`.retired = 0
 				  AND `Asset`.project_id = %s
 				  AND `Asset`.id IN (%s)
+			      AND `Shot_1`.retired = 0
+			      AND `Shot_1`.sequence_id IS NOT NULL
 				GROUP BY Shot_1.sequence_id, `Asset`.id""" % (data[0]['project_id'], ', '.join(ids))
-		print SHITTY_HACK
-		print
-		print
 		SHITTY_HACK_result = db.execute(SHITTY_HACK)
-		filters = {'conditions': {'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
+		seq_ids = [d['sequence_id'] for d in SHITTY_HACK_result]
+		filters = {'conditions': {'conditions': [['id', 'is', seq_ids]],
 				                  'operator': 'and'}}
 		self.content.loadManager.load(
 			filters, clear=False, caller='Linked_Asset_to_Seqs')
