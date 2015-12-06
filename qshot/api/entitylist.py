@@ -204,6 +204,11 @@ class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 
 class ShotEntity(Entity, _TaskMixin):
 	entity_type = 'Shot'
+	_meta = {
+	    'custom_columns': ['audio_offset_frames',
+	                       'version_latest',
+	                       'seconds']
+	}
 
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
@@ -546,6 +551,9 @@ class GalleryList(EntityList):
 
 class TaskEntity(Entity):
 	entity_type = 'Task'
+	_meta = {
+	    'custom_columns': ['note_count']
+	}
 
 	@property
 	def asset(self): return self._get_parent('Asset', True, 'Task.asset')
@@ -553,6 +561,14 @@ class TaskEntity(Entity):
 	def sequence(self): return self._get_parent('Sequence', True, 'Task.sequence')
 	@property
 	def shot(self): return self._get_parent('Shot', True, 'Task.shot')
+
+	"""Not sure where thumbnails are decoded - clean up later"""
+##	@property
+##	def thumbnail(self):
+##		if self._thumbnail_ and isinstance('_thumbnail_', dict):
+##			self._thumbnail_ = eval(self._thumbnail_)
+##		return self._thumbnail_
+
 
 class TaskList(EntityList):
 	entity_type = 'Task'
@@ -658,8 +674,8 @@ if __name__=='__main__':
 	assets
 
 	# SHOT>Shot.tasks
-	shots = _api.find('Shot', projectname='knutsen',
-	                  seqname='q002.0')
+	shots = _api.find_one('Shot', projectname='knutsen',
+	                  code='q002.0_s001.0')
 	shot_tasks =  shots.fetch_tasks()
 	shots[1]
 	for s in shots:
