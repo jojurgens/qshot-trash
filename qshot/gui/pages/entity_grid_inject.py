@@ -88,10 +88,12 @@ class GridInject(object):
 			changed # breakpoint
 
 		grids = [self]
-		if hasattr(self.DADDY, 'tab_details') \
-		   and hasattr(self.DADDY.tab_details, 'GRID'):
+		detailsTabGrid = None
+		if hasattr(self._pageGui, 'tab_details') \
+		   and hasattr(self._pageGui.tab_details, 'GRID'):
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			grids.append(self.DADDY.tab_details.GRID)
+			grids.append(self._pageGui.tab_details.GRID)
+			detailsTabGrid = grids[-1]
 
 		for grid in grids:
 			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
@@ -118,10 +120,9 @@ class GridInject(object):
 				if cell:
 					cell.inject(value, self.model())
 
-		if hasattr(self.DADDY, 'tab_details') \
-		   and hasattr(self.DADDY.tab_details, 'GRID'):
+		if detailsTabGrid:
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			self.DADDY.tab_details.setThumbnail(None)
+			detailsTabGrid.setThumbnail(None)
 
 		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
 

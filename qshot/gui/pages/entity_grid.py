@@ -30,8 +30,9 @@ class Grid(entity_grid_inject.GridInject):
 	             classes = None,
 	             gridConfig = None
 	             ):
-		self.DADDY = DADDY
-		if hasattr(self.DADDY, 'DADDY'):
+		self._DADDY = DADDY # never accessed?
+		self._pageGui = DADDY
+		if hasattr(DADDY, 'DADDY'):
 			self._parentPage = DADDY.DADDY
 		else:
 			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
@@ -94,7 +95,7 @@ class Grid(entity_grid_inject.GridInject):
 			try:
 				self.DADDY.widget.model_sorted.emit(*x) # does nothing
 			except:
-				pass
+				self.DADDY.widget.model_sorted
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:
