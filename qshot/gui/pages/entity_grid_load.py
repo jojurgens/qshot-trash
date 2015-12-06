@@ -177,8 +177,11 @@ class GridLoader(object):
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
-					#raise Exception('not supposed to happen 2015-07-06')
-					e['tasks'] =  'deferred_load'
+					if isinstance(e, dict):
+						# Using plain dicts, not Entity - havent quite decided yet
+						e['tasks']= 'deferred_load' # @ent_or_dict
+					else:
+						e
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid

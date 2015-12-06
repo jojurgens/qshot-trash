@@ -208,7 +208,7 @@ class Entity(_basebase):
 		self.__dict__[key] = value
 		self._KoLuMnS[key] = 'setattr'
 
-	def set_relationship_attr(self, key, value, use_list=False):
+	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
 		if use_list:
 			if not value:
 				elist = []
@@ -225,7 +225,10 @@ class Entity(_basebase):
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
-			self.__dict__['_'+key] = value
+			if inject_hack_shit:# @ent_or_dict
+				self.__dict__[key] = value
+			else:
+				self.__dict__['_'+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 

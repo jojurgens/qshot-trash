@@ -674,12 +674,14 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
 
 		if qsconfig.ASSTOOL_TEST:
-			HIHIHIJHIHIHI = self.parent().ACTIVE_ITEM == [index.row(), index.column()]
+			view = self.parent()
+			if hasattr(view, 'ACTIVE_ITEM'):
+				HIHIHIJHIHIHI = self.parent().ACTIVE_ITEM == [index.row(), index.column()]
 
-			if HIHIHIJHIHIHI:
-				if columnCode.startswith('task:'):
-					backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
-					return fontColor, backgroundColor
+				if HIHIHIJHIHIHI:
+					if columnCode.startswith('task:'):
+						backgroundColor = QtGui.QBrush(QtGui.QColor(28, 130, 123))
+						return fontColor, backgroundColor
 
 		return fontColor, backgroundColor.qbrush
 

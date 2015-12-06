@@ -285,8 +285,25 @@ class GridInject(object):
 				continue
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-			cell    = row.rowGet(key)
-			ent[key]= data.get(ID)
+
+			cell    = row.rowGet(key, None)
+			if not cell:
+				# 2015-12-06 issue - bbb sequence results contains tasks, but columns not defined
+				return
+
+			# todo 2015-12-05 - how to know if we're setting a relationship column,
+			# or just boring text/number/bool
+			if isinstance(ent, dict): # @ent_or_dict
+				# Using plain dicts, not Entity - havent quite decided yet
+				ent[key]= data.get(ID)
+			else:
+				if key == 'tasks':
+					ent.set_relationship_attr(key, data.get(ID), use_list=False)
+				elif key == 'assets':
+					ent.set_relationship_attr(key, data.get(ID),
+						                      use_list=False, inject_hack_shit=True)
+				else:
+					ent[key]= data.get(ID)
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
@@ -309,7 +326,9 @@ class GridInject(object):
 				# set the value, in order for the sorting and grouping to work
 				row['tasks'] = value
 				for task in row['tasks']:
-					taskcell = row.rowGet('task:'+task['step'])
+					# Cant't be sure grid columns are defined for all tasks that
+					# exist in db - so do nothing of no corresponding cell found
+					taskcell = row.rowGet('task:'+task['step'], None)
 					if taskcell:
 						taskcell.setCellData(task)
 			else:
