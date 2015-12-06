@@ -389,18 +389,19 @@ def find_tasks(filters, limit=None, query_name=''):
 	tasks = result.execute()
 	print 'find_tasks: execute', round(time.time()-tm, 3)
 	tm = time.time()
-	for record in tasks:
-		record['entity_type'] = 'Task'
-
-		for k,v in record.items():
-			kk = k[1:]
-			if kk == 'thumbnail':
-				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
-				if CONFIG.LOAD_SETTINGS['tasks']\
-				   and (defer == 'all' or defer <= len(raw_result)):
-					record[kk] = 'deferred'
-				else:
-					record[kk] = base.extract_thumbnail(v)
-	print 'find_tasks: extract', round(time.time()-tm, 3)
+##	for task in tasks:
+##		task.__dict__['_thumbnail_'] = task.__dict__.pop('_thumbnail')
+##		record['entity_type'] = 'Task'
+##
+##		for k,v in record.items():
+##			kk = k[1:]
+##			if kk == 'thumbnail':
+##				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
+##				if CONFIG.LOAD_SETTINGS['tasks']\
+##				   and (defer == 'all' or defer <= len(raw_result)):
+##					record[kk] = 'deferred'
+##				else:
+##					record[kk] = base.extract_thumbnail(v)
+##	print 'find_tasks: extract', round(time.time()-tm, 3)
 
 	return result
