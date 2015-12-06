@@ -273,9 +273,15 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				#if v['shot_id'] in shots_on_versions:
-				v['shot'] = shots_on_versions.get(v['shot_id'])
-				v['shot']['entity_type'] = 'Shot'
+				if isinstance(v, dict): # @ent_or_dict
+					v['shot'] = shots_on_versions.get(v['shot_id'])
+					v['shot']['entity_type'] = 'Shot'
+				else:
+					v.set_relationship_attr('shot',
+					                        shots_on_versions.get(v['shot_id']),
+					                        inject_hack_shit = True)
+					v['shot']['entity_type'] = 'Shot'
+
 		else:
 			for v in versions:
 				v['shot'] = None

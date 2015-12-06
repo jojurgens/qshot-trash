@@ -209,6 +209,8 @@ class Entity(_basebase):
 		self._KoLuMnS[key] = 'setattr'
 
 	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
+		if use_list and inject_hack_shit:
+			raise Exception('use_list and inject_hack_shit')
 		if use_list:
 			if not value:
 				elist = []

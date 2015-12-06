@@ -170,15 +170,17 @@ class EntityTabWidget(SplitTabWidget):
 	def _mouseReleasedJJhack(self, pos):
 		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
 			if self.width() < 40:
+				self.__debug('expand subTabs')
 				splitter = self.parent().parent().parent()
 				splitter.setSizes([splitter.width()-300, 300])
 				#daddy.setMinimumWidth(200)
-				#QtGui.QApplication.processEvents()
+				QtGui.QApplication.processEvents()
 				#daddy.setMinimumWidth(0)
 		elif self.height() < 40:
+			self.__debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
-			#QtGui.QApplication.processEvents()
+			QtGui.QApplication.processEvents()
 			#daddy.setMinimumHeight(0)
 
 	def _getTabConfig(self):
@@ -205,6 +207,7 @@ class EntityTabWidget(SplitTabWidget):
 
 
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
+		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
@@ -325,7 +328,8 @@ class EntityTabWidget(SplitTabWidget):
 						['step', 'is', steps]],
 					'operator': 'and'}}
 				_HELLO = 14
-				self.LOAD(tab.content.load, filters, clear=False, caller='EntityTabWidget')
+				self.LOAD(tab.content.loadManager.megaLoad,
+				          filters, clear=False, caller='EntityTabWidget')
 
 			elif tab_name == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
@@ -530,8 +534,12 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).showEvent(event)
 		if not self._built:#and self.height()>0:
 			#self.build() # bug737 lazy showEvent buyild not working
-			if hasattr(self.content, 'toolBar'):
-				tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
+			try:
+				if hasattr(self.content, 'toolBar'):
+					tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
+			except Exception as err:
+				print 'ERROR: view_buttons_controller.on_first_show()'
+
 		self._built = True
 
 	def build(self):

@@ -20,7 +20,6 @@ class Grid(entity_grid_inject.GridInject):
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
-
 	def __init__(self,
 	             DADDY = None,
 	             page_type = '',
@@ -32,6 +31,10 @@ class Grid(entity_grid_inject.GridInject):
 	             gridConfig = None
 	             ):
 		self.DADDY = DADDY
+		if hasattr(self.DADDY, 'DADDY'):
+			self._parentPage = DADDY.DADDY
+		else:
+			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
 		self.gridConfig = gridConfig
 		self.page_type = page_type
 		self.projectname = projectname
@@ -116,7 +119,7 @@ class Grid(entity_grid_inject.GridInject):
 ##		elif not isinstance(rowdata, list):
 ##			raise TypeError('rowdata must be list')
 ##		if rowdata and isinstance(rowdata[0], list) and len(rowdata)==1:
-##			rowdata = rowdata[0]	
+##			rowdata = rowdata[0]
 
 		# validate_save entity_type  key
 		#               Asset        code
