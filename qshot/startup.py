@@ -78,12 +78,13 @@ def startup(): # print '\n'.join(sorted(sys.path))
 				sys.path[i] = x.replace('/','\\')
 
 	# remove any occurence of qshot from sys,path, in order to reset it
+	syspath = sys.path[:]
 	for i, p in enumerate(sys.path):
 		if 'qshot' in p and ROOT not in p:
 			sys.path.pop(i)
 		for x in (ROOT_PACKAGE, ROOT_EXTERNAL, (ROOT_EXTERNAL + os.sep + 'sqlalchemy')):
-			if p==x:
-				sys.path.pop(i)
+			if p !=x :
+				syspath.append(p)
 
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
@@ -137,7 +138,7 @@ def _foundry_startup():
 		if 'qscripts' in x and 'nuke' not in x:
 			print 'sys.path.pop(%i) - %s' % (i,x)
 	for i, x in enumerate(sys.path):
-		if 's:\\pipeline' in x.lower() and 'nuke' not in x:
+		if 's:\\pipeline' in x.lower() and 'nuke' not in x.lower():
 			print 'sys.path.pop(%i) - %s' % (i,x)
 			sys.path.pop(i)
 	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')

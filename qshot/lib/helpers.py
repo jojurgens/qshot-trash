@@ -129,7 +129,6 @@ def range_str(*numbers):
 	'1-5, 10-11'
 	>>> range_str(1,6, [2,3], [5, [11,10]])
 	'1-3, 5-6, 10-11'
-
 	'''
 	numbers = flatten(numbers)
 	numbers = sorted(set(numbers))
@@ -223,7 +222,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 	text = text.replace('  ', replace)
 	#text = text = replace(' ', '_')
 
-	text = strip_silly(text)
+	text = strip_silly(text, scandinavian=scandinavian)
 	safe_text = []
 	for c in text:
 		if c in safe_chars:
@@ -285,6 +284,7 @@ def plural(value, word, plural=None):
 			return str(value)+' '+str_plural(word)
 	return word
 #re.findall('[A-Z][^A-Z]*', typ)
+
 def str_plural(word):
 	_word = word.lower()
 	if _word.endswith('y') and word[-2].lower() in ('a','e','i','o','u','y'):
@@ -301,13 +301,18 @@ def str_plural(word):
 
 	return '%ss' % word
 
-def wordwrap(text, width=79):
+def wordwrap(text, width=79, remove_existing_breaks=False):
 	"""
 	A word-wrap function that preserves existing line breaks and most spaces in
 	the text. Expects that existing line breaks are posix newlines (\n).
 
 	http://code.activestate.com/recipes/148061/
 	"""
+	if remove_existing_breaks:
+		text =  text.replace('\n\n','\r\r')
+		text =  text.replace('\n',' ')
+		text =  text.replace('\r\r','\n\n')
+		text = ' '.join([x.strip() for x in text.split(' ') if x])
 	return reduce(lambda line, word, width=width: '%s%s%s' %
 		          (line,
 		           ' \n'[(len(line)-line.rfind('\n')-1
@@ -804,8 +809,8 @@ if __name__=='__main__':
 ##				for ,  in enumerate():
 ##					if isinstance(list_content, (list,tup;
 ##				expect = [str(type(t)).split("'")[1]
-##				raise TypeError('Expected list of %s; found %s' 
-##				                % (str(type(x)).split("'")[1], 
+##				raise TypeError('Expected list of %s; found %s'
+##				                % (str(type(x)).split("'")[1],
 ##				                   str(type(xx)).split("'")[1]))
 
 ##def typecheck_int_long(x):

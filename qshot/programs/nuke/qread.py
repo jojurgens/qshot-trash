@@ -1,12 +1,6 @@
 """
-::
-
-  if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
-      sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
-	  sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
-  import qshot.programs.nuke.gui.load_shot as qload
-  reload(qload)
-  qload.QreadGui()
+Auto load 3d footage into a Nuke template file. Used on Pelle 2, Knutsen,
+Kongsberg etc. *Not* used on stop motion.
 """
 import os
 DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
@@ -23,7 +17,7 @@ reload(qlog)
 debug = qlog.register_logger('qread').debug
 
 
-PROJECTNAME = 'knutsen'
+PROJECTNAME = 666
 SET_RENDER_INFO = False
 
 import time
@@ -39,7 +33,7 @@ else:
 	import dummy_nuke as nuke
 	import dummy_nuke as nukescripts
 
-from main import get_projectname, get_shotname, get_seqname
+from hacks import get_projectname, get_shotname, get_seqname
 from qshot.lib.qpath import Path
 # ------------------------------------------------------------------------------
 
@@ -177,7 +171,17 @@ class Qread(object):
 		debug('set_all_reader_paths')
 		# match layers to readNodes
 
+<<<<<<< HEAD
 		# dict of readNodes, keyed by layer/renderpass
+=======
+		"""
+		readnodes - dict keyed by layer/renderpass:
+
+		{('main', 'background'): [<qRead_Background at 0x00000000468F18B0>],
+		 ('main', 'color_aov'): [<qRead_Color at 0x00000000468F1750>]
+		 ('outline', 'outline'): [<qRead_Outline_Modo at 0x00000000468F1870>]} etc
+		 """
+>>>>>>> 2_3_3
 		readnodes = get_readnodes(by_layer=False,
 		                          warnings=self.warnings,
 		                          errors=self.errors)
@@ -189,8 +193,8 @@ class Qread(object):
 
 		# for version, look for corresponding read nodes and try to load them
 		#each layer, try to load any existing layer node with each pass
-		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
-			# fix for stupid Knutsen layer/pass system. fix on next movie
+		for (layer, rpass), nodes in readnodes.items():
+			# Stupid fix for stupid Knutsen layer/pass system
 			if layer in ('fx','fix','custom'):
 				readnodes[rpass] = nodes
 
@@ -209,6 +213,7 @@ class Qread(object):
 					layers_w_read[(layer, rpass)] = [layerVersions, read]
 				else:
 					layers_no_read.append(layerVersions)
+					print("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 					self.warnings.append("Found no matching read node for layer/pass '%s/%s'" % (layer, rpass))
 
 		for (layer, rpass), (layerVersions, reads) in layers_w_read.items():
@@ -511,14 +516,21 @@ def get_writenodes():
 
 
 def get_versions(projectname, shotname, as_list=False):
+	"""Fetch all versions for given shot from database. Return dict with lists
+	of versions keyed by layer"""
 	debug('')
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
 	query = m.Version.query()\
                         .filter(m.Version.projectname==projectname,
                                 m.Version.step=='render',
+<<<<<<< HEAD
                                 m._or(~m.Version.status.in_(['purge','purged','omt']),
 	                                 m.Version.status==None),
+=======
+                                m.or_(~m.Version.status.in_(['purge','purged','omt']),
+	                                  m.Version.status==None),
+>>>>>>> 2_3_3
                                 m.Version.code.like(shotname+'%'))\
                         .order_by(m.Version.newest)
 	print '\n'+'='*80
@@ -673,6 +685,49 @@ def duplicate_node(node, to_file = None):
 
 	return new_node
 
+
+### ------------------------------------------------------------------------------
+### whatever, dude. just get it to work, fix later
+##
+##def get_projectname():
+##	'''Returns project name. Uses environment variable if ``NUKE_PROJECTNAME``
+##	is set. Otherwise, extracts name from current Nuke file's path.'''
+##	if os.getenv('NUKE_PROJECTNAME'):
+##		return os.getenv('NUKE_PROJECTNAME')
+##	else:
+##		try:
+##			return nuke.root()['name'].value().split('/')[1]
+##		except:
+##			return ''
+##
+##
+##def get_seqname():
+##	'''Returns sequence name. Uses environment variable if ``NUKE_SEQNAME``
+##	is set. Otherwise, extracts name from current Nuke file's path.'''
+##	if os.getenv('NUKE_SEQNAME'):
+##		return os.getenv('NUKE_SEQNAME')
+##	else:
+##		try:
+##			pth = nuke.root()['name'].value()
+##			filename = os.path.basename(pth)
+##			return filename.split('_')[0]
+##		except:
+##			return ''
+##
+##
+##def get_shotname():
+##	'''Returns shot name. Uses environment variable if ``NUKE_SHOTNAME``
+##	is set. Otherwise, extracts name from current Nuke file's path.'''
+##	if os.getenv('NUKE_SHOTNAME'):
+##		return os.getenv('NUKE_SHOTNAME')
+##	else:
+##		try:
+##			pth = nuke.root()['name'].value()
+##			filename = os.path.basename(pth)
+##			chunks = filename.split('_')
+##			return '%s_%s' % (chunks[0], chunks[1])
+##		except:
+##			return ''
 
 if __name__=='__main__':
 	qread = Qread(**{'lazy': True, 'seqname': u'q001.0', 'highres_format': '', 'prnt': False,

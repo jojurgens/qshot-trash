@@ -1,4 +1,5 @@
 import os
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
@@ -9,6 +10,27 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_notes']
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
+
+
+class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
+	def __init__(self, parent, name='', contentsMargin=False):
+		super(_widgetOrQGroup_GROUP, self).__init__(parent)
+		if name:
+			self.setTitle(name)
+			self.setObjectName(name)
+		if contentsMargin:
+			self.setContentsMargins(*contentsMargin)
+
+class _widgetOrQGroup_WIDGET(QtGui.QWidget):
+	def __init__(self, parent, name='', contentsMargin=False):
+		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
+		if name:
+			self.setObjectName(name)
+		if contentsMargin:
+			self.setContentsMargins(*contentsMargin)
+
+	def setTitle(self, x):
+		pass
 
 class PlainTextEdit(QtGui.QPlainTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
@@ -241,7 +263,10 @@ class ThumbnailButton(QtGui.QPushButton):
 		if self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
+	@qshot.swallow
 	def setToolTip(self, attached):
+		if isinstance(attached, basestring):
+			return super(ThumbnailButton, self).setToolTip(attached)
 		import pprint
 		import qshot.lib.helpers as h
 		import datetime as dt

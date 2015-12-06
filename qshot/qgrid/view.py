@@ -1218,10 +1218,12 @@ class ViewBase(DragDropMixin):
 
 		self.showingContextMenu.emit(menu)
 
-		if hasattr(menu, 'signal_command'):
-			menu.signal_command.connect(self.signal_command)
-		else:
-			menu # breakpoint 2015-05-25
+		if qshot.SIGCMD_FROM_VIEW:
+			if hasattr(menu, 'signal_command'):
+				menu.signal_command.connect(
+				    lambda *x: self.signal_command_view.emit(*x))
+			else:
+				menu # breakpoint 2015-05-25
 
 		menu.exec_(globalPosition)
 
@@ -1368,7 +1370,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
 
-	signal_command = QtCore.pyqtSignal(str, dict)
+	if qshot.SIGCMD_FROM_VIEW:
+		signal_command_view = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
 	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 
@@ -1931,7 +1934,8 @@ class ListView(QtGui.QListView, ViewBase):
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
 
-	signal_command = QtCore.pyqtSignal(str, dict)
+	if qshot.SIGCMD_FROM_VIEW:
+		signal_command_view = QtCore.pyqtSignal(str, dict)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)

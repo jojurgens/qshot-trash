@@ -76,6 +76,7 @@ class PageManager(QtGui.QWidget):
 
 	signal_data_loaded                          = QtCore.pyqtSignal(object)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
+
 	if CONFIG.EMIT_INDEXES:
 		signal_view_selection_changed_INDEXES    = QtCore.pyqtSignal(object, object, list)
 		signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
@@ -201,11 +202,12 @@ class PageManager(QtGui.QWidget):
 	        lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
 
 
-
-
 	def emit_signal(self, name, signal, *args):
+		try:
+			self.__debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
+		except:
+			self.__debug(u'EMIT %s' % name)
 		signal.emit(*args)
-		self.__debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
 
 
 	def _get_module(self, entity_type, projectname):

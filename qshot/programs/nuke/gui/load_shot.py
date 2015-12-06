@@ -91,7 +91,8 @@ if DEV:
 	reload(qth)
 	reload(prp)
 
-PROJECTNAME = 'kongsberg_ics'
+PROJECTNAME = 666
+
 class LoadShot(object):
 	def __init__(self, projectname, seqname, shotname):
 		self.projectname = projectname
@@ -197,6 +198,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.projectComboBox.addItem('kongsberg_ics')
 		self.projectComboBox.addItem('knutsen')
 		self.projectComboBox.addItem('odd')
+		self.projectComboBox.setCurrentIndex(2)
 
 
 		pos += 1
@@ -638,21 +640,22 @@ class QreadGui(QtGui.QMainWindow):
 
 	def cmd_load_footage(self):
 		self.__debug('')
-		seqname = qth.getValue(self.sequencesComboBox)
-		shotname = qth.getValue(self.shotsComboBox)
+		projectname = qth.getValue(self.projectComboBox)
+		seqname     = qth.getValue(self.sequencesComboBox)
+		shotname    = qth.getValue(self.shotsComboBox)
 
 		if not self.assert_comp():
 			return
 		if not seqname or not shotname:
 			nuke.message('Select a sequence and shot first, silly man')
 			return
-		self.load_footage(seqname, shotname)
+		self.load_footage(projectname, seqname, shotname)
 
 
-	def load_footage(self, seqname, shotname, batch=False):
+	def load_footage(self, projectname, seqname, shotname, batch=False):
 		self.__debug('')
 		reload(qread)
-		self.READ = qread.Qread(PROJECTNAME, seqname, shotname)
+		self.READ = qread.Qread(projectname, seqname, shotname)
 		self.READ.reset()
 		if 'qshot-dev' in __file__:
 			self.READ.apply(quiet=True)

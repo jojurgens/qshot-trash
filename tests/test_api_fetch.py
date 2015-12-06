@@ -1,5 +1,8 @@
 # -*- coding: utf-8-*-
 import os,sys
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 SESSION = {}
 SQLITE = 1
 if SQLITE:

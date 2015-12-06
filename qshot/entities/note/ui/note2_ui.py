@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -10,14 +11,14 @@ class Ui_ScrollArea(object):
 	def setupUi(self, ScrollArea):
 		ScrollArea.setObjectName(_fromUtf8("ScrollArea"))
 
-		ScrollArea.resize(468, 691)
+		ScrollArea.resize(460, 711)
 		ScrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		ScrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
 		ScrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		ScrollArea.setWidgetResizable(True)
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 468, 691))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 460, 711))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -103,28 +104,38 @@ class Ui_ScrollArea(object):
 		self.line_23.setObjectName(_fromUtf8("line_23"))
 
 		self.verticalLayout_3.addWidget(self.line_23)
+		self.widget = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self.widget.setMinimumSize(QtCore.QSize(0, 49))
+		self.widget.setMaximumSize(QtCore.QSize(16777215, 49))
+		self.widget.setObjectName(_fromUtf8("widget"))
+
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.widget)
+		self.verticalLayout_4.setSpacing(0)
+		self.verticalLayout_4.setMargin(0)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setSpacing(0)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		spacerItem = QtGui.QSpacerItem(3, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		spacerItem = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem)
-		self.f_author = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.f_author = QtGui.QLabel(self.widget)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(11)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.f_author.setFont(font)
 		self.f_author.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.f_author.setObjectName(_fromUtf8("f_author"))
 
 		self.horizontalLayout_2.addWidget(self.f_author)
-		spacerItem1 = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		spacerItem1 = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem1)
-		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		spacerItem2 = QtGui.QSpacerItem(13, 17, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem2)
-		self.f_created_at = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.f_created_at = QtGui.QLabel(self.widget)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		self.f_created_at.setFont(font)
@@ -135,43 +146,43 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_2.addWidget(self.f_created_at)
 		spacerItem3 = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem3)
-		self.button_status = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.button_status = QtGui.QPushButton(self.widget)
 		self.button_status.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_status.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_status.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_status.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_apr.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/shotgun/status/icon_apr.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_status.setIcon(icon)
 		self.button_status.setFlat(True)
 		self.button_status.setObjectName(_fromUtf8("button_status"))
 
 		self.horizontalLayout_2.addWidget(self.button_status)
-		self.button_type = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.button_type = QtGui.QPushButton(self.widget)
 		self.button_type.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_type.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_type.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_type.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/medicine.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/medicine.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_type.setIcon(icon1)
 		self.button_type.setFlat(True)
 		self.button_type.setObjectName(_fromUtf8("button_type"))
 
 		self.horizontalLayout_2.addWidget(self.button_type)
-		self.step_button = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.step_button = QtGui.QPushButton(self.widget)
 		self.step_button.setMinimumSize(QtCore.QSize(20, 0))
 		self.step_button.setMaximumSize(QtCore.QSize(20, 15))
 		self.step_button.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.step_button.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.step_button.setIcon(icon2)
 		self.step_button.setFlat(True)
 		self.step_button.setObjectName(_fromUtf8("step_button"))
 
 		self.horizontalLayout_2.addWidget(self.step_button)
-		self.to_button = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.to_button = QtGui.QPushButton(self.widget)
 		self.to_button.setMinimumSize(QtCore.QSize(20, 0))
 		self.to_button.setMaximumSize(QtCore.QSize(20, 15))
 		self.to_button.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -181,26 +192,26 @@ class Ui_ScrollArea(object):
 		self.to_button.setObjectName(_fromUtf8("to_button"))
 
 		self.horizontalLayout_2.addWidget(self.to_button)
-		self.to_label = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.to_label = QtGui.QLabel(self.widget)
 		self.to_label.setObjectName(_fromUtf8("to_label"))
 
 		self.horizontalLayout_2.addWidget(self.to_label)
-		self.to_combo = EntityCombo(self.scrollAreaWidgetContents)
+		self.to_combo = EntityCombo(self.widget)
 		self.to_combo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.to_combo.setObjectName(_fromUtf8("to_combo"))
 
 		self.horizontalLayout_2.addWidget(self.to_combo)
-		self.step_label = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.step_label = QtGui.QLabel(self.widget)
 		self.step_label.setObjectName(_fromUtf8("step_label"))
 
 		self.horizontalLayout_2.addWidget(self.step_label)
-		self.step_combo = EntityCombo(self.scrollAreaWidgetContents)
+		self.step_combo = EntityCombo(self.widget)
 		self.step_combo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.step_combo.setObjectName(_fromUtf8("step_combo"))
 
 		self.horizontalLayout_2.addWidget(self.step_combo)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
-		self.type_radioButtons = QtGui.QScrollArea(self.scrollAreaWidgetContents)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_2)
+		self.type_radioButtons = QtGui.QScrollArea(self.widget)
 		self.type_radioButtons.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.type_radioButtons.setFrameShape(QtGui.QFrame.NoFrame)
 		self.type_radioButtons.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -209,7 +220,7 @@ class Ui_ScrollArea(object):
 		self.type_radioButtons.setObjectName(_fromUtf8("type_radioButtons"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 450, 20))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 442, 20))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -248,7 +259,8 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_13.addWidget(self.type_info)
 		self.type_radioButtons.setWidget(self.scrollAreaWidgetContents_3)
-		self.verticalLayout_3.addWidget(self.type_radioButtons)
+		self.verticalLayout_4.addWidget(self.type_radioButtons)
+		self.verticalLayout_3.addWidget(self.widget)
 		self.frame_edit_note = DroppableFrame(self.scrollAreaWidgetContents)
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		sizePolicy.setHorizontalStretch(0)
@@ -272,8 +284,8 @@ class Ui_ScrollArea(object):
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.f_subject.setFont(font)
 		self.f_subject.setMouseTracking(True)
 		self.f_subject.setAcceptDrops(False)
@@ -334,7 +346,6 @@ class Ui_ScrollArea(object):
 		self.noteSaveButtonsWidget.setObjectName(_fromUtf8("noteSaveButtonsWidget"))
 
 		self.horizontalLayout = QtGui.QHBoxLayout(self.noteSaveButtonsWidget)
-		self.horizontalLayout.setMargin(0)
 		self.horizontalLayout.setMargin(0)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -453,7 +464,6 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_5 = QtGui.QHBoxLayout(self.noteCreateButtonsWidget)
 		self.horizontalLayout_5.setMargin(0)
-		self.horizontalLayout_5.setMargin(0)
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		spacerItem6 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -495,7 +505,7 @@ class Ui_ScrollArea(object):
 "                }"))
 		self.button_tools.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-2.3.3/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_tools.setIcon(icon7)
 		self.button_tools.setFlat(True)
 		self.button_tools.setObjectName(_fromUtf8("button_tools"))
@@ -532,7 +542,7 @@ class Ui_ScrollArea(object):
 " }"))
 		self.button_screenGrab.setText(_fromUtf8(""))
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-2.3.3/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_screenGrab.setIcon(icon8)
 		self.button_screenGrab.setFlat(True)
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
@@ -618,7 +628,6 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.replySaveButtonsWidget)
 		self.horizontalLayout_6.setMargin(0)
-		self.horizontalLayout_6.setMargin(0)
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
 		spacerItem7 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -695,7 +704,6 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout(self.putWidgetShitHere)
 		self.horizontalLayout_4.setMargin(0)
-		self.horizontalLayout_4.setMargin(0)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.verticalLayout_3.addWidget(self.putWidgetShitHere)
@@ -719,28 +727,28 @@ class Ui_ScrollArea(object):
 		QtCore.QMetaObject.connectSlotsByName(ScrollArea)
 
 	def retranslateUi(self, ScrollArea):
-		ScrollArea.setWindowTitle(QtGui.QApplication.translate("ScrollArea", "ScrollArea", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_author.setText(QtGui.QApplication.translate("ScrollArea", "{author}", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_created_at.setText(QtGui.QApplication.translate("ScrollArea", "{created_at}", None, QtGui.QApplication.UnicodeUTF8))
-		self.to_label.setText(QtGui.QApplication.translate("ScrollArea", "To :", None, QtGui.QApplication.UnicodeUTF8))
-		self.step_label.setText(QtGui.QApplication.translate("ScrollArea", " Step:  ", None, QtGui.QApplication.UnicodeUTF8))
-		self.type_todo.setText(QtGui.QApplication.translate("ScrollArea", "To Do", None, QtGui.QApplication.UnicodeUTF8))
-		self.type_sticky.setText(QtGui.QApplication.translate("ScrollArea", "Sticky", None, QtGui.QApplication.UnicodeUTF8))
-		self.type_info.setText(QtGui.QApplication.translate("ScrollArea", "Comment", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_subject.setPlainText(QtGui.QApplication.translate("ScrollArea", "{f_subject}", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_content.setPlainText(QtGui.QApplication.translate("ScrollArea", "a\n"
+		ScrollArea.setWindowTitle(_translate("ScrollArea", "ScrollArea", None))
+		self.f_author.setText(_translate("ScrollArea", "{author}", None))
+		self.f_created_at.setText(_translate("ScrollArea", "{created_at}", None))
+		self.to_label.setText(_translate("ScrollArea", "To :", None))
+		self.step_label.setText(_translate("ScrollArea", " Step:  ", None))
+		self.type_todo.setText(_translate("ScrollArea", "To Do", None))
+		self.type_sticky.setText(_translate("ScrollArea", "Sticky", None))
+		self.type_info.setText(_translate("ScrollArea", "Comment", None))
+		self.f_subject.setPlainText(_translate("ScrollArea", "{f_subject}", None))
+		self.f_content.setPlainText(_translate("ScrollArea", "a\n"
 "b\n"
 "c\n"
-"d", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_cancel.setText(QtGui.QApplication.translate("ScrollArea", "Cancel", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_revert.setText(QtGui.QApplication.translate("ScrollArea", "Revert", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_save.setText(QtGui.QApplication.translate("ScrollArea", "Save", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_reply_add.setText(QtGui.QApplication.translate("ScrollArea", "Add Reply", None, QtGui.QApplication.UnicodeUTF8))
-		self.reply_label.setText(QtGui.QApplication.translate("ScrollArea", "Reply:", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_reply_cancel.setText(QtGui.QApplication.translate("ScrollArea", "Cancel", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_reply_save.setText(QtGui.QApplication.translate("ScrollArea", "Save", None, QtGui.QApplication.UnicodeUTF8))
-		self.label.setText(QtGui.QApplication.translate("ScrollArea", "Tip: Use Control-N, Control-S and Control-R", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("ScrollArea", "to create, save and reply to notes quickly", None, QtGui.QApplication.UnicodeUTF8))
+"d", None))
+		self.button_cancel.setText(_translate("ScrollArea", "Cancel", None))
+		self.button_revert.setText(_translate("ScrollArea", "Revert", None))
+		self.button_save.setText(_translate("ScrollArea", "Save", None))
+		self.button_reply_add.setText(_translate("ScrollArea", "Add Reply", None))
+		self.reply_label.setText(_translate("ScrollArea", "Reply:", None))
+		self.button_reply_cancel.setText(_translate("ScrollArea", "Cancel", None))
+		self.button_reply_save.setText(_translate("ScrollArea", "Save", None))
+		self.label.setText(_translate("ScrollArea", "Tip: Use Control-N, Control-S and Control-R", None))
+		self.label_2.setText(_translate("ScrollArea", "to create, save and reply to notes quickly", None))
 
 from qshot.gui.widgets.combos import EntityCombo
 from qshot.entities.note.note_widgets import PlainTextEdit, DroppableFrame, ThumbnailButton

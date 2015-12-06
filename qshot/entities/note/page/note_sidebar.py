@@ -21,12 +21,12 @@ del(imp, startup)
 
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.accordion as accordion
+from qshot.qt.widgets.separator import Separator
 accordion.AccordionWidget.NoDragDrop = True
+import qshot.icons2 as qicons
 
 from qshot import odict
-import qshot.icons2 as qicons
 import qshot.loggers as loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui

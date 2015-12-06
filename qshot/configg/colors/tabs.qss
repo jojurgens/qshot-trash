@@ -1,0 +1,126 @@
+
+QTabWidget{
+    border: 1px solid red;
+}
+
+QTabWidget::pane {
+    border: 1px transparent nada;
+    border-radius: 3px;
+    padding: 0px;
+}
+
+QTabBar{
+    /*xxx*/ border-bottom: 1px solid rgb(75,75,75); /*yyy*/
+    background-color: [BASE]; /*55*/
+    qproperty-drawBase: 0;
+    left: 5px; /* move to the right by 5px */
+}
+
+/* TAB BAR COMMON */
+QTabBar::tab {
+    background-color: [WINDOW];
+    color: rgb(250,250,250);
+    border: 1px solid rgb(75,75,75);
+    padding: 5px;
+}
+
+QTabBar::tab:!selected {
+    background-color: [BASE];
+    border: 1px transparent nada;
+    color: rgb(240,240,240);
+}
+
+QTabBar::tab:!selected:hover {
+    background-color: #48576b;
+}
+
+/* TOP TABS */
+QTabBar::tab:top {
+    border-bottom: 1px transparent piss;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+}
+
+QTabBar::tab:top:!selected{
+    border-bottom: 1px solid rgb(75,75,75);
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+}
+
+/* RIGHT TABS */
+QTabBar::tab:right {
+    border-right: 1px transparent yellow;
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+
+QTabBar::tab:right:!selected{
+    border-right: 1px solid rgb(75,75,75);
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+}
+
+QTabBar QToolButton::right-arrow:enabled {
+     image: url(:/qss_icons/rc/right_arrow.png);
+}
+
+ QTabBar QToolButton::left-arrow:enabled {
+     image: url(:/qss_icons/rc/left_arrow.png);
+}
+
+QTabBar QToolButton::right-arrow:disabled {
+     image: url(:/qss_icons/rc/right_arrow_disabled.png);
+}
+
+ QTabBar QToolButton::left-arrow:disabled {
+     image: url(:/qss_icons/rc/left_arrow_disabled.png);
+}
+
+
+QTabBar::close-button  {
+    image: url(:/qss_icons/rc/close.png);
+    background: transparent;
+}
+
+QTabBar::close-button:hover{
+    image: url(:/qss_icons/rc/close-hover.png);
+    background: transparent;
+}
+
+QTabBar::close-button:pressed {
+    image: url(:/qss_icons/rc/close-pressed.png);
+    background: transparent;
+}
+
+
+
+
+
+
+
+
+/* BOTTOM TABS - not fully implemented */
+QTabBar::tab:bottom {
+    border-top: 1px transparent black;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+QTabBar::tab:bottom:!selected{
+    border-top: 1px transparent #4A4949;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+/* LEFT TABS - not fully implemented */
+QTabBar::tab:left {
+    border-left: 1px transparent yellow;
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+QTabBar::tab:left:!selected{
+    border-left: 1px solid rgb(75,75,75);
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+}

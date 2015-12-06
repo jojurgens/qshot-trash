@@ -29,7 +29,9 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	if args['projectname']  in ('solan2','hakkebakke'):
 		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'denoise {projectname} {shotnames} x').format(**args)
+		           'denoise {projectname} {shotnames} x x').format(**args)
+		command += ('\n{python} {root}/sm/footage/scan_footage.py '
+		           'cleanup {projectname} {shotnames} x x').format(**args)
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
@@ -349,8 +351,9 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		# TaskStatus
-		actions._showTaskStatusAction(self, 'action', 'Shot', 'odd')
-		#self.addSeparator()
+		qth.makeAction(self, 'Schedule/Status',
+		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
+				       qicons.view.calendar)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')

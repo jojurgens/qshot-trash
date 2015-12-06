@@ -746,7 +746,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def extract(self, extract_thumbnails=True):
 		data = super(Shot, self).extract(extract_thumbnails)
 		data['seconds'] = self.seconds
-		_local_paths_hack('audio', data)
 		return data
 
 	def add_tag(self, value):
@@ -865,16 +864,18 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
-		#if not isinstance(tasks,
+		if not all([isinstance(t, Task) for t in tasks]): 
+			raise TypeError('tasks not Task')
+
 		all_tasks = tasks
-		if append:
+		if append: 
+			print 'NOT TESTED e30ejd'
+			tasks = tasks[:]
 			#all_tasks.extend(note.tasks)
 			all_tasks.extend([t for t in self.tasks if t not in tasks])
 
-		task_step = [t.step for t in all_tasks]
-		task_step = list(set(task_step))
-		if len(task_step) != 1:
-			raise Exception('tasks with different step')
+		if len(set([t.step for t in all_tasks])) != 1:
+			raise Exception('Tasks with different step')
 
 		task_entities = [t.entity for t in all_tasks]
 		task_entities = list(set(task_entities))
@@ -887,12 +888,13 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			raise Exception('no matching tasks')
 
 		if append:
-			self.tasks.extend([t for t in tasks if t not in self.tasks])
+			print 'NOT TESTED e30ejd'
+			self.tasks.extend([t for t in tasks if t not in self.tasks]) # new ones first or last?
 		else:
 			self.tasks = tasks
 
 		self.linked_entity_type = task_entity_type[0]
-		self.step = task_step[0]
+		self.step = tasks[0].step
 
 		del(self.DONT_SET_THUMBNAIL)
 		self.set_thumbnail()

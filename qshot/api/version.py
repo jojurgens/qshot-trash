@@ -91,7 +91,7 @@ def get_path(version, fullres=False,
 
 
 
-def extract_edit_info(version):
+def extract_edit_info(version, separator=''):
 	from qshot.lib.edl import f2t
 	data = dict(
 	    code     = version.code,

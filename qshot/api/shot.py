@@ -132,11 +132,14 @@ def linked_master_versions(shots, step='date',
 
 
 def apply_audio(shots, audiopath):
-	raise NotImplementedError('audio')
+	#raise NotImplementedError('audio')
 	shots = api.resolve('Shot', shots)
+
+	audio_initial_offset = shots[0].edit_in
 	for s in shots:
 		s.audio = audiopath
-		s.audio_offset = s.edit_in
+		s.audio_offset = s.edit_in - audio_initial_offset
+	shots[0].commit()
 
 def _merge_shots(shots, code, version):
 	from qshot.sql.schema import SCHEMA
@@ -187,7 +190,7 @@ def _merge_shots(shots, code, version):
 	new_shot.commit()
 
 if __name__=='__main__':
-	merge_shots([25036, 25037, 25038], 'q009.7_s074.5', 39210)
+	_merge_shots([24646, 24647], 'q008.7_s043.5', 38915)
 
 
 if __name__=='__main__':

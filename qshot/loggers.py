@@ -64,7 +64,8 @@ TIMING = {
 	    'init': 0,
 	    'build': 0,
 	    'calls': 0
-	}
+	},
+    'subTabs': {}
 }
 
 TIMING_QUERY = []

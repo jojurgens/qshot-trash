@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import os
 import nuke
+import qshot
 from qshot import Path
 import qshot.api as api
 import qshot.programs.dragon.paths as take_paths
@@ -19,8 +20,8 @@ DEBUG = _logger.debug
 INFO  = _logger.info
 
 def main(projectname='hakkebakke', shotname='',
-         comp=None, specific_qreads=None, autoload=False, force=False): 
-	"""Auto executed when a Solan cleanup or comp file is loaded. 
+         comp=None, specific_qreads=None, autoload=False, force=False):
+	"""Auto executed when a Solan cleanup or comp file is loaded.
 	If footage hasnt already been loaded into default readNodes; loads takes and
 	sets the output paths on the writeNodes
 	"""
@@ -29,7 +30,7 @@ def main(projectname='hakkebakke', shotname='',
 	print '\n[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
-	
+
 	shotname = shotname or filepath.name[:13]
 
 	if comp is None: # BUG: comp variable isnt used!
@@ -50,19 +51,6 @@ def main(projectname='hakkebakke', shotname='',
 	         if str(t['status']).lower() != 'planned'\
 	         and t['status'] != 'omt' \
 	         and t.versions]
-		
-	
-
-##	# for each take, get the latest master version
-##	takes_versions = {}
-##	for take in takes:
-##		# sort versions by step
-##		# todo: maybe check if latest is indeed master
-##		versions = api.version.sort_by_step(take.versions)
-##		key = '%s/t%i' % (take.layer, take.takenum, take
-##		takes_versions[key] = versions
-##		
-##		versions = take.versions
 
 	ok, qreads, n = [], {}, None
 	for n in nuke.allNodes('qRead2'):
@@ -77,6 +65,7 @@ def main(projectname='hakkebakke', shotname='',
 
 	# for each take, try to find matching readonode
 	del(n)
+	clear_all()
 
 	errors = []
 	warnings = []
@@ -152,7 +141,16 @@ def find_higher_version(plate_path):
 			highest_version = plate_path.replace('v001', 'v%03d' % i).replace('X1','X1_v002')
 	return highest_version
 
-
+def clear_all():
+	for n in nuke.allNodes('qRead2'):
+		n['file'].setValue('')
+		n['proxy'].setValue('')
+		n['q_footage_loaded'].setValue(0)
+		n['postage_stamp'].setValue(0)
+	for n in [n for n in nuke.allNodes() if n.name()=='qWrite_master']:
+		n['file'].setValue('')
+	for n in [n for n in nuke.allNodes() if n.name()=='qWrite_jpeg']:
+		n['file'].setValue('')
 
 
 def load_qread(qread, take, exposure, ok, force=False):
@@ -166,7 +164,7 @@ def load_qread(qread, take, exposure, ok, force=False):
 			print 'Footage already loaded on %s; aborting' % take
 			return
 
-	plate_path = get_plate_path(take.__dict__, exposure)
+	plate_path = get_plate_path(take, exposure)
 	plate_path = find_higher_version(plate_path)
 
 	ok.append('%s: %s\n%s' % (qread.name(), take['code'], plate_path.replace('%04d.%s','#.exr')))
@@ -199,7 +197,7 @@ def load_qread(qread, take, exposure, ok, force=False):
 
 def get_paths(take, errors):
 	try:
-		paths = take_paths.get_paths(**take.__dict__) # sorted(paths.keys())
+		paths = take_paths.get_paths(**qshot._entity_dict(take)) # sorted(paths.keys())
 	except Exception as err:
 		errors.append(u'Failed to resolve file paths on take %s.\nThe error was:\n%s'\
 		              % (take['code'], repr(err)))
@@ -248,7 +246,7 @@ def set_write_paths(comp, takes, shotname):
 
 
 def get_plate_path(take, exposure):
-	args = take.copy()
+	args = qshot._entity_dict(take)
 	args['exposure_num'] = exposure
 	paths = take_paths.get_paths(**args)
 	plate_path = paths['plate_dir'] / paths['plate_name']
@@ -281,8 +279,6 @@ def get_plate_path(take, exposure):
 ##	if args['NUKE_LUT']:
 ##		gradeNode = [n for n in nuke.allNodes() if n.name()=='solan_grade_v001_1'][0]
 ##		gradeNode['Grade'].setValue(args['NUKE_LUT'])
-
-
 
 
 def log(message):

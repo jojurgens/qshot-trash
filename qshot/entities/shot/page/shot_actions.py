@@ -10,61 +10,6 @@ from qshot import Path
 import qshot.api as api
 
 
-##def makeActionShit(parent, what, *callbackArgs):
-##	ac = ACTION_JACKSONS[what]
-##	kwargs = {}
-##	for k in ('icon', 'enabled', 'checkable', 'checked', 'visible', 'actionGroup'):
-##		if k in ac:
-##			kwargs[k] = ac[k]
-##	action = qth.makeAction(parent, ac['label'],
-##	                        callback = lambda *x: ac['callback'](*callbackArgs),
-##	                        **kwargs)
-##	return action
-
-
-class showScheduleBoard(qshot.Command):
-	def main(self):
-		import qshot.apps.sm_schedule.schedule_board as board
-		window = self.parent
-		window.setCursor(Qt.BusyCursor) # no workie
-		QtGui.QApplication.processEvents()
-		QtCore.QTimer.singleShot(5000, lambda: window.setCursor(Qt.ArrowCursor))
-
-		schdboard = board.main()
-		schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
-		schdboard.signal_loadShot.connect(lambda x: self.shotBoxSelected(x))
-		schdboard.signal_shotUpdated.connect(lambda x: self.shotUpdated(x))
-
-		child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
-		child_guis['sm_schedule_board'].append(schdboard) # deleteLater?
-
-	def shotPage(self):
-		page = self.parent.page()
-		if page.page_type == 'Shot' and page.projectname == 'hakkebakke':
-			return page
-
-	def shotBoxSelected(self, shots):
-		shot = shots[0]
-		if not shot:
-			return
-		page = self.parent.page()
-		if page.page_type == 'Shot' and page.projectname == 'hakkebakke'\
-			and shot['id'] in [x['id'] for x in page.ENTITY_LIST2]:
-				page.GRID.select_rows_by_id([shot['id']],
-				                             emit_selection_changed=True)
-
-		else:
-			args = {'sequences': [shot.seqname],
-			        'shot_ids': [shot.id]}
-			self.parent._command_delegator('jump_to', args)
-
-	def shotUpdated(self, args):
-		shotPage = self.shotPage()
-		if shotPage:
-			shotPage.GRID.inject_column('sched_date', {args['id']: args['sched_date']})
-			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
-
-
 class open_takefolder(qshot.Command):
 	_extra_report_data = ['entity_info', 'takefolder']
 

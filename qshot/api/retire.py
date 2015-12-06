@@ -288,7 +288,7 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 
 
 ##if __name__=='__main__':
-##	for x in [25019]:
+##	for x in [24510, 24511, 24512, 24513, 24514, 24515, 24516, 24517, 24518, 24519, 24520, 24521]:
 ##		purge_shot(x)
 
 def retire_task(rec, commit=True):

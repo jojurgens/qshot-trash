@@ -233,8 +233,8 @@ class EntityPage_Gui(object):
 		                                           'app_id': self.config_global['app_id'],
 		                                           'config_global': self.config_global},
 		                                          self)
+		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
-
 
 		import qshot.qt.widgets.stateful as stateful
 		self.page_layout.mainSplitter_right_horSplitter = \
@@ -243,14 +243,9 @@ class EntityPage_Gui(object):
 		                              initialSize = (None, 100),
 		                              stretchFactor = [(0,1),(1,0)])
 
-		splitttt = self.page_layout.mainSplitter_right_horSplitter
-		splitttt.addWidget(self.sidePanel)
-
-		#splitttt.insertWidget(0, QtGui.QPushButton('skjdksjkdjskjdksjdkj'))
-		self.page_layout.mainSplitter_rightLayout.addWidget(splitttt)
-
-
-		config = self.config_page
+		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
+		rightSplitter.addWidget(self.sidePanel)
+		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
 
@@ -346,6 +341,10 @@ class EntityPage_Gui(object):
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
+			#def bhsghgdgshdgshgd():
+			#	self._onLazyWidgetBuilt(*x)
+			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
+			    lambda *x: self._onLazyWidgetBuilt(*x))
 ##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 ##			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
@@ -488,9 +487,6 @@ class EntityPage_Gui(object):
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
 		return self.tab_details
-
-
-
 
 
 	def _build_note_panel(self):
@@ -705,7 +701,9 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
 		if self.hasMainTabs():
-			return self.currentMainTab(errors='strict') is self.currentMainTab()
+			#import qshot.gui.pages.entity_page as entity_page
+			currentTab = self.currentMainTab(errors='strict')
+			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
 
 	def detailsTab(self):
@@ -792,6 +790,12 @@ class EntityPage_Gui(object):
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
 
+	# get stuff from Page object
+	def selectedEntities(self, *args, **kwargs):
+		return self.page.selectedEntities()
+
+	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
+		self.widget.signal_show_info_popup.emit('#i8349: Built %s' % label, 2000)
 
 
 

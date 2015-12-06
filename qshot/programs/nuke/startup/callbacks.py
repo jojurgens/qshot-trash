@@ -95,10 +95,10 @@ def load_template_shit():
 	if template:
 		if template[0]['q_footage_loaded'].value():
 			print 'Qshot template: Footage already loaded'
-	else:
-		import qshot.sm.nuke.load_takes_comp as load
-		reload(load)
-		load.main()
+		else:
+			import qshot.sm.nuke.load_takes_comp as load
+			reload(load)
+			load.main()
 
 def install():
 	LOG.debug('install callbacks')

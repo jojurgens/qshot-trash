@@ -50,6 +50,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.setup_folder_actions()
 		self.addSeparator()
+		self.makeAction('Compare Selected', # Compare, not Wipe. Alvaro got nervous
+				        lambda *x: take_actions.rv_compare(self, 'wipe_selected'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==2,
+		                actionName = 'take_wipe_selected')
+		self.makeAction('Compare Denoise/Cleanup',
+				        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==1,
+		                actionName = 'take_denoise_cleanup')
+		self.addSeparator()
+
 
 		self.makeAction('Refresh Take Data', 
 				        self.scan_scene,
@@ -134,10 +146,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def beyond_compare(self): # compat
 		take = self.first.sourcedata
 		import qshot.sm.footage.move_takes as move_takes
-		move_takes.beyond_compare(take['projectname'],'',
-				                  take['shotname'],
-				                  take['machine'])
-
+		try:
+			move_takes.beyond_compare(take['projectname'],'',
+				                      take['shotname'],
+				                      take['machine'])
+		except OSError:
+			msgBox = QtGui.QMessageBox(self)
+			msgBox.setWindowTitle('Goddamn')
+			msgBox.setTextFormat(Qt.RichText)
+			msgBox.setText(('Beyond Compare is not installed. Download from '
+			                '<a href="http://www.scootersoftware.com/download.php" style="color:lightBlue">'
+			                'http://www.scootersoftware.com/download.php</a>'))
+			msgBox.exec_()
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]

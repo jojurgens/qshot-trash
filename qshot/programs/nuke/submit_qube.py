@@ -40,7 +40,7 @@ sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 import os, sys
 import pprint
 
-USERNAME = os.getenv('USER', os.getenv('USERNAME'))
+USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 IS_NUKE = 'nuke' in sys.executable.lower()
 
 if IS_NUKE:
@@ -59,7 +59,7 @@ if IS_NUKE and not NUKE_PATH:
 		         'Usually, this should be set to\n'
 		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke\n'
 		         'or\n'
-		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke_pelle2.')
+		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke2\n')
 	raise OSError('NUKE_PATH not set')
 
 #-------------------------------------------------------------------------------
@@ -71,13 +71,15 @@ except:
 
 import qshot
 import qconfig
+import qrender.config as qrender_config1
 import qrender.config2 as qrender_config2
 from qshot import Path
 ##from qshot.programs.nuke.main import get_nuke_version
-import qshot.programs.nuke as qnuke
-import qshot.programs.nuke.hacks as nuke_hacks
+##import qshot.programs.nuke as qnuke
+##import qshot.programs.nuke.hacks as nuke_hacks
 import qrender.submit.shared as shared
 import qshot._shameful_hacks as shame
+import qshot.projectpaths.resolve_path as resolve_path
 
 
 #import qshot.loggers as loggers
@@ -92,26 +94,18 @@ Nuke jobs also submitted from
 
 C:\qvisten_pipeline\qshot\qshot\apps\sm_nuke\submit_qube.py
 """
-def submit_from_nuke(nukefile='',
-                     name='',
-                     start=None,
-                     end=None,
-                     executeNodes='',
-                     selected_only = False,
-                     sapphire=None,
-                     neatvideo=None,
-                     submitted_from='',
-                     gui = IS_NUKE,
+def submit_from_nuke(nukefile = '',
+                     name = '',
+                     start = None,
+                     end = None,
+                     executeNodes = '',
+                     selected_only  =  False,
+                     sapphire = None,
+                     neatvideo = None,
+                     submitted_from = '',
+                     show_submit_gui = IS_NUKE,
+                     show_result_dialog = False,
                      UNITTEST = False):
-	# Add our version of qube's api.
-	# The default QUbe install only includes the api for one version of Python.
-	# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
-	if r'C:\qvisten_pipeline\python\qube_api' not in sys.path:
-		sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-
-	# import qube api
-	import qb
-	
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
@@ -172,7 +166,8 @@ def submit_from_nuke(nukefile='',
 	       'goddamnit_1_qconfig': foundry_license,
 	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
-	       'gui': gui,
+	       'show_submit_gui': show_submit_gui,
+	       'qshot_version': qshot.__detailed_version__,
 	       'hello': 'weougrq37849rtpo'
 	       }
 	env.update(get_meta(submitted_from))
@@ -186,7 +181,6 @@ def submit_from_nuke(nukefile='',
 ##	       'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP').format(**locals())
 
 	qube_args = {
-	    'agenda':    qb.genchunks(10, framerange_str),
 		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
 	    'max_cpus':  -1, #If this is the only job, use all available licenses. SwedishComment
 		'name':      name,
@@ -209,11 +203,17 @@ def submit_from_nuke(nukefile='',
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
+	for k, v in qrender_config1.qube_defaults.items():
+		if k not in qube_args:
+			qube_args[k] = qrender_config1.qube_defaults[k]
 
+
+	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
+	               else 'sm')
 	for i in (1,2): # why running this twice?
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
-		qube_args.update({'omitgroups':   ['sm','hq']['solan2' in nukefile]})
+		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
 
 	for k,v in qube_args.items():
@@ -225,7 +225,7 @@ def submit_from_nuke(nukefile='',
 			qube_args['package'][k] = str(v)
 
 	for k,v in qube_args['env'].items():
-		# gui submits can only take str, so standardise to that
+		# show_submit_gui submits can only take str, so standardise to that
 		# also, stupid Qube doesnt support unicode
 		if v in (None, ''):
 			raise ValueError("env.%s: environment values can't be empty" % k)
@@ -246,13 +246,21 @@ def submit_from_nuke(nukefile='',
 		for w in writepaths:
 			print 'mkdir', Path(w).parent.mkdir()
 
-	if gui:
-		del(qube_args['agenda'])#, qube_args['package']['cmdline'])
+	if show_submit_gui:
 		launchgui(submitDict=qube_args)
 	elif UNITTEST:
 		return qube_args
 	else:
+		# Add our version of Qube's api.
+		# The default Qube install only includes the api for one version of Python.
+		# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
+		if r'C:\qvisten_pipeline\python\qube_api' not in sys.path:
+			sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+		import qb
+		qube_args['agenda'] = qb.genchunks(10, framerange_str)
 		jobs = qb.submit(qube_args)
+		if show_result_dialog:
+			nuke.message('Submitted job %i' % jobs[0]['id'])
 		return jobs
 
 
@@ -357,10 +365,13 @@ def get_writeNodes(selected_only=False):
 		return
 	return allEnabledWrites
 
-def get_jobname(name, nukefile):
+def get_jobname(name, nukefile, projectname=''): # hackety hop
 	if not name:
 		name = Path(nukefile).stem
-	return shared.get_jobname(name, projectname=qnuke.get_projectname(), jobtype='nuke')
+	if not projectname:
+		projectname = resolve_path.resolve_path('project', nukefile)
+	return 'hakke: %s (nuke, %s)' % (name,USERNAME)
+	#return get_jobname(name, projectname=projectname, jobtype='nuke')
 
 
 def get_framerange(start=None, end=None, UNITTEST=False):

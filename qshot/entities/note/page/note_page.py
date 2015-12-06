@@ -5,6 +5,9 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 from qshot.loggers import get_logname, register_logger
+import qshot.entities.note.page.note_menu as note_menu
+import qshot.entities.note.page.note_toolbar as note_toolbar
+import qshot.gui.pages.playback
 _LOGNAME = get_logname(__file__)
 
 
@@ -112,14 +115,15 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(qshot.gui.pages.entity_page.EntityPage,
+           qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Note'
 	_guiClass = EntityPage_Gui
 
 	_config_overrides = {
 	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
+	        'GridContextMenuX': note_menu.ViewContextMenu,
+	        'GridContextMenuX_module': note_menu
 	    },
 	    'config': {
 	        'auto_load':   True,
@@ -142,8 +146,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
 	#def reloadGrid(self, *args, **kwargs):
-	#	self.loadManager.reloadGrid(*args, **kwargs)
-
+##		gui.f_task_id.setEnabled(False)
 	#def loadGrid(self, *args, **kwargs):
 	#	import qshot.entities.note.page.note_page_scratch as scratch
 	#	scratch.load(self, *args, **kwargs)
@@ -160,9 +163,55 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self._notePanel.GRID.load_notes([])
 
 
+	def _on_show_contextmenu(self, menu):
+		super(Page, self)._on_show_contextmenu(menu)
+		menu.signal_note_closed.connect(
+		    lambda *x: self._onNoteOpenClose('closed', *x))
+		menu.signal_note_opened.connect(
+		    lambda *x: self._onNoteOpenClose('opened', *x))
 
-##	def _on_grid_selection_changed(self, view, rows):
-##		if len(rows) != 1:
-##			self.note_edit_widget.clear()
-##		#else:
-##		#	self.note_edit_widget.load_note_in_form(rows[0].sourcedata)
+
+
+
+	""" 2.5
+		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
+		self.note_widget.GRID.HACK_SHOW_CLOSED_NOTES = True
+		self.note_widget.signal_note_closed.connect(
+		    lambda *x: self._onNoteOpenClose('closed', *x))
+		self.note_widget.signal_note_opened.connect(
+		    lambda *x: self._onNoteOpenClose('opened', *x))
+		return self.note_widget
+
+
+	def _set_toolbar(self):#, width=None, height=None):
+		self.__debug('')
+		toolbar = note_toolbar.ToolBar(self.widget,
+		                               page_type = self.page_type,
+		                               project = {'code': self.projectname},
+		                               config_global = self.config_global,
+		                               config_page = self.config_page,
+		                               view_controller = self.CONTROLLER)
+
+		# set the view buttons state (grid, thumbs, cards)
+		if hasattr(toolbar, 'view_buttons'):
+			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
+			                                    blockSignals=True)
+
+		#-----------------------------------------------------------------------
+		# only difference w original method. Call load on page instead of reload on grid
+		#-----------------------------------------------------------------------
+		toolbar.signal_reload_grid.connect(self.reload)
+		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
+		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
+		return toolbar
+
+	"""
+	def _after_grid_selection_changed_DATA(self, view, rows,
+	                                       thisSuckerIsCalledByDetailsTab=False):
+		if len(rows) > 1:
+			self.note_widget.clearNotes()
+			self.note_widget.setDisabled(True)
+		else:
+			self.notePanel().setDisabled(False)
+			super(Page, self)._after_grid_selection_changed_DATA(view, rows,
+			                                                     thisSuckerIsCalledByDetailsTab)

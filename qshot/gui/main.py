@@ -82,6 +82,9 @@ class QshotWindow(qtwindow.MainWindow):
 	             junior = False,
 
 	             **kwargs):
+		if not parent and qshot.EXECUTABLE=='nuke':
+			# attach to Nuke window
+			parent = QtGui.QApplication.activeWindow()
 		self.__debug('START')
 		self.DICT = self.__dict__
 		qshot.qt.set_windows_app_id('Qshot')
@@ -101,9 +104,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
-
-##		# DEPRECATED
-##		self.classes = classes or {}
 
 		# Stores child windows that have been opened.
 		# Todo 2015-05-13: How to store page and project specific things
@@ -144,6 +144,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
@@ -159,7 +160,6 @@ class QshotWindow(qtwindow.MainWindow):
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		self.wrapper = Wrapper(self)
-
 	def setupUi(self, parent):
 		self.__debug('')
 
@@ -197,25 +197,37 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
 		if CONFIG.EMIT_INDEXES:
-			self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changed_INDEXES)
-			self.pages.signal_after_view_selection_changed_INDEXES.connect(self.on_after_selection_changed_INDEXES)
+			self.pages.signal_view_selection_changed_INDEXES.connect(
+			    lambda *x: self.on_view_selection_changed_INDEXES(*x))
+			self.pages.signal_after_view_selection_changed_INDEXES.connect(
+			    lambda *x: self.on_after_selection_changed_INDEXES(*x))
+
 		if CONFIG.EMIT_DATA:
-			self.pages.signal_view_selection_changed_DATA.connect(self.on_view_selection_changed_DATA)
-			self.pages.signal_after_view_selection_changed_DATA.connect(self.on_after_selection_changed_DATA)
+			self.pages.signal_view_selection_changed_DATA.connect(
+			    lambda *x: self.on_view_selection_changed_DATA(*x))
+			self.pages.signal_after_view_selection_changed_DATA.connect(
+			    lambda *x: self.on_after_selection_changed_DATA(*x))
+
 		if CONFIG.EMIT_VIEW:
-			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
-			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
+			self.pages.signal_view_selection_changed_VIEW.connect(
+			    lambda *x: self.on_view_selection_changed_VIEW(*x))
+			self.pages.signal_after_view_selection_changed_VIEW.connect(
+			    lambda *x: self.on_after_selection_changed_VIEW(*x))
 
-		self.pages.signal_data_loaded.connect(self._afterLoad)
-		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
+		self.pages.signal_data_loaded.connect(
+		    lambda *x: self._afterLoad)
+		self.pages.signal_view_doubleclicked.connect(
+		    lambda *x:self.signal_view_doubleclicked.emit(*x))
 
-		self.pages.signal_go_to_project.connect(self.setProject)
-		self.pages.signal_command.connect(self._command_delegator)
+		self.pages.signal_go_to_project.connect(
+		    lambda *x: self.setProject(*x))
+		self.pages.signal_command.connect(
+		    lambda *x: self._command_delegator(*x))
 
 		# todo: get rid of signal_set_window_title
-		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-		self.pages.signal_show_message.connect(self.show_message2)
-		self.pages.signal_show_info_popup.connect(self.show_info_popup)
+		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
+		self.pages.signal_show_message.connect(lambda *x: self.show_message2)
+		self.pages.signal_show_info_popup.connect(lambda *x: self.show_info_popup(*x))
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
@@ -249,7 +261,8 @@ class QshotWindow(qtwindow.MainWindow):
 	def _afterShow(self):
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
-		del(self.BUILDING_WINDOW)
+		if hasattr(self, 'BUILDING_WINDOW'):
+			del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
 		if hasattr(self.gui.noteCountLabel, '_noteCount') \
@@ -504,7 +517,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if not (len(sys.argv)>1 and 'profile' in sys.argv[1].lower()):
+			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
 				sys.exit(0)
 
 	def settingsWrite(self):
@@ -771,17 +784,6 @@ def main(exec_=True, show=None, junior=False, args=None):
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
 			return gui
 	else:
-		# Just testing alternative style. Not compatible at all
-		# https://github.com/ColinDuquesnoy/QDarkStyleSheet
-		"""
-		app = QtGui.QApplication.instance()
-		sys.path.append(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet')
-		import qdarkstyle
-		app.setStyleSheet(qdarkstyle.load_stylesheet(pyside=True))
-		gui = QshotWindow()
-		gui.show()
-		app.exec_()
-		"""
 		gui = QshotWindow.launch(dark = 'dark' in config_gui.SCHEME,
 		                         exec_ = exec_,
 		                         show = show,
@@ -1006,25 +1008,25 @@ class Wrapper(object):
 
 ROLLBAR = False
 if __name__=='__main__':
-		gui = main(junior=False)
+##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+##		import cProfile
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##	else:
+	if 'coverage' in sys.argv:
+		from qshot import Path
+		import coverage
+		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
 
-##if __name__=='__main__':
-##	COVERAGE = 1
-##	if COVERAGE:
-##		import coverage
-##		from qshot import Path
-##		cov_dir = Path(__file__).parent.parent / 'coverage'
-##		cov_dir.mkdir()
-##		cov_dir = str(cov_dir)
-##		cov = coverage.coverage()
-##		cov.start()
-##	app = QtGui.QApplication([])
-##	gui = QshotWindow()
-##	gui.show()
-##	app.exec_()
-##
-##	if COVERAGE:
-##		cov.stop()
-##		cov.html_report(directory=cov_dir,
-##		                omit=r'C:\qvisten_pipeline\qshot-dev\external*')
-##		Path(cov_dir, 'index.html').startfile()
+	main(*sys.argv)
+
+	if 'coverage' in sys.argv:
+		print 'Writing coverage report'
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()

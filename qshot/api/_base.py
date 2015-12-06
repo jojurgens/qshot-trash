@@ -377,10 +377,7 @@ def _find_one(table, key, value, project_id=None,
 		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
 		if project_id:
 			querystr += ' AND project_id=%i' % project_id
-		connection.execute(querystr, entity_type=table.__tablename__)
-		result = connection.result
-		#if len(connection.result)==1:
-		#	return connection.result[0]
+		result = connection.execute(querystr, entity_type=table.__tablename__)
 
 	if len(result) != 1:
 		equals = ['=','=='][declarative]

@@ -200,7 +200,8 @@ class MainWindow(QtGui.QMainWindow):
 			              (resolution.height() / 2) - (self.frameSize().height() / 2))
 
 
-	def settingsWrite(self): # move to qtlib_window
+	def settingsWrite(self):
+		#print 'DEPRECATED window.settingsWrite()',
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup("MainWindow")
 
@@ -214,15 +215,20 @@ class MainWindow(QtGui.QMainWindow):
 
 
 	def restoreWindowSettings(self):
-		print 'window3.restoreWindowSettings api 1'
-		return
-		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup("MainWindow")
-		geometry = settings.value('geometry', None)
-		if geometry:
-			self.restoreGeometry(settings.value('geometry', None))#.toByteArray())
-			self.restoreState(settings.value('state', 1))#.toByteArray())
-		settings.endGroup()
+		pass
+
+	def restoreSettings(self):
+		try:
+			settings = QtCore.QSettings(*self._app_id)
+			settings.beginGroup("MainWindow")
+			geometry = settings.value('geometry', None)
+			if geometry:
+				self.restoreGeometry(settings.value('geometry', None))#.toByteArray())
+				self.restoreState(settings.value('state', 1))#.toByteArray())
+			settings.endGroup()
+			return settings
+		except:
+			pass
 
 
 

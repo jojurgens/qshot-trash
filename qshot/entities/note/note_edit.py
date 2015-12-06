@@ -43,12 +43,6 @@ class NoteEditArea(QtGui.QScrollArea):
 ##	signal _note_opened = QtCore.Signal(list, str)
 	signal_reply_saved = QtCore.Signal(int, int, str)
 
-
-	def setDisabled(self, state):
-		self.gui.scrollAreaWidgetContents.setDisabled(state)
-	def setEnabled(self, state):
-		self.gui.scrollAreaWidgetContents.setEnabled(state)
-
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self.setObjectName('NoteEditArea')
@@ -471,6 +465,24 @@ class NoteEditArea(QtGui.QScrollArea):
 			print 'not dirty and self.gui.button_save.isVisible'
 		return dirty
 
-
 	def is_writing_reply(self):
 		return self.gui.frame_add_reply.isVisible()
+
+
+	def setDisabled(self, state):
+		self.gui.widget.setDisabled(state)
+		self.gui.noteSaveButtonsWidget.setDisabled(state)
+		self.gui.noteCreateButtonsWidget.setDisabled(state)
+		self.gui.replySaveButtonsWidget.setDisabled(state)
+		self.gui.f_subject.setReadOnly(state)
+		self.gui.f_content.setReadOnly(state)
+		if state:
+			self.gui.f_subject.setStyleSheet('border: 1px solid transparent; color:rgb(180,180,180);')
+			self.gui.f_content.setStyleSheet('border: 1px solid transparent; color:rgb(180,180,180);')
+		else:
+			self.gui.f_subject.setStyleSheet('border: 1px solid transparent;')
+			self.gui.f_content.setStyleSheet('border: 1px solid transparent;')
+
+
+	def setEnabled(self, state):
+		self.setDisabled(not state)

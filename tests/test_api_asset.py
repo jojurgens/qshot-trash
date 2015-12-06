@@ -1,6 +1,10 @@
 # -*- coding: utf-8-*-
 
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
+import database_config
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
@@ -12,7 +16,8 @@ class test_Api_Asset(unittest.TestCase):
 
 	def test_MYSQL_assets_w_same_code(self):
 		"""Assert that we can't create multiple assets on same project with same code"""
-		if not database_config.mysql_test_database:
+		if database_config.DATABASE == 'sqlite'\
+		   or not database_config.mysql_test_database:
 			print 'Abort; using production database'
 			return
 		events.NO_EVENTS2 = True
