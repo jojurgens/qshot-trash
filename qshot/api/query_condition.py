@@ -341,12 +341,10 @@ def shotdata_get_filters(self, caller):
 	import qshot.qt.qthelpers as qth
 	if 1:
 		entries = self._getClearableComboFilters()
-				# and (len(entries)>1 or len(entries[0][2]) > 1)	\
-		if entries == [['assets', 'contains', [u'- None']]]:
-			pass
-		elif entries and caller not in ('has_filters','save_settings>setToolTip'):
+		if entries \
+		   and caller not in ('has_filters','save_settings>setToolTip'):
 			# should have and/or toggle here
-			entries = i_suck_so_bad_at_sql(entries, self._project_id)
+			entries = m2m_query_hack(entries, self._project_id)
 
 		searchText = self.textSearch.text()
 		if searchText:
@@ -369,20 +367,20 @@ def shotdata_get_filters(self, caller):
 		else:
 			filters = {}
 
-		if filters and caller not in ('has_filters','save_settings>setToolTip'):
-			print 'Box_SmShotData.filters:'
-			import pprint
-			pprint.pprint(filters)
+##		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+##			print 'Box_SmShotData.filters:'
+##			import pprint
+##			pprint.pprint(filters)
 		return filters
 
 
-def i_suck_so_bad_at_sql(filters, project_id, previous_result=None):
+from qshot.api.db import execute
+def m2m_query_hack(filters, project_id, previous_result=None):
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []
 	shots_exclude = []
 	exlude_ids_bye_bye = []
 	filter_count = 0
-	from qshot.api.db import execute
 
 	for flter in filters:
 		for entry in flter[2]:
@@ -396,8 +394,10 @@ def i_suck_so_bad_at_sql(filters, project_id, previous_result=None):
 		                'GROUP BY Shot.id ORDER BY Shot.code')\
 			    .format(project_id = project_id,
 			            asset_id = entry['id'])
-
+			import time
+			tm = time.time()
 			result = execute(querystr)
+			print 'ASS QUERY', round(time.time()-tm, 3)
 
 			if flter[1]=='contains':
 				shots_include.extend(result)

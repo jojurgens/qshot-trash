@@ -20,7 +20,7 @@ def SmSidebar__getClearableComboFilters(self, entries):
 			entries_cleaned.append(['assets', 'contains', assets_contains])
 		if assets_not_contains:
 			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
-	print '\n'.join(map(str, entries_cleaned))
+	#print '\n'.join(map(str, entries_cleaned))
 	return entries_cleaned
 
 
@@ -134,11 +134,11 @@ def solan_lalala(self, filters):
 		          'operator_above_hackyschmack': 'fuck yeah'}
 	else:
 		linked = None
-			
+
 	return quick_conditions, linked
 
 
-def odd_boxes(self, boxes):	
+def odd_boxes(self, boxes):
 	boxes.sm_misc = ('sm_misc', 'Shot Data')
 	#boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 	boxes.sm_vfx = ('sm_vfx', 'Vfx')

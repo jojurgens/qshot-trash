@@ -89,10 +89,10 @@ class QuerySet(object):
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
 		PRINT = _PRINT
-		try:
-			PRINT = conditions['conditions'][0]['hello'] == 'Box_SmShotData.filters'
-		except:
-			pass
+##		try:
+##			PRINT = conditions['conditions'][0]['hello'] == 'Box_SmShotData.filters'
+##		except:
+##			pass
 		if not kwargs.get('caller'):
 			kwargs # 2.x unimportant
 		columns = columns or []
