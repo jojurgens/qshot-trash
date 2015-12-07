@@ -631,7 +631,7 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-	@qshot.swallow
+	#@qshot.swallow
 	def clear_subtabs(self):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:

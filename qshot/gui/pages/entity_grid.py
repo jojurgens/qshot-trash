@@ -95,7 +95,7 @@ class Grid(entity_grid_inject.GridInject):
 			try:
 				self.DADDY.widget.model_sorted.emit(*x) # does nothing
 			except:
-				self.DADDY.widget.model_sorted
+				self.DADDY.widget.model_sorted # breakpoint 2015-12
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:

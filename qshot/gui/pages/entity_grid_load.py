@@ -82,7 +82,7 @@ class GridLoader(object):
 			                                loadObject = loadObject,
 			                                query_name = 'GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
-#			if isinstance(entity_list2, basestring):
+
 			if entity_list2 == 'FUCK OFF': # take hack
 				raise Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
@@ -177,11 +177,9 @@ class GridLoader(object):
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
-					if isinstance(e, dict):
+					if not qshot.QGRID_ENTITY: # @ent_or_dict
 						# Using plain dicts, not Entity - havent quite decided yet
-						e['tasks']= 'deferred_load' # @ent_or_dict
-					else:
-						e
+						e['tasks'] = 'deferred_load' # @ent_or_dict
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
@@ -589,7 +587,8 @@ class GridLoader(object):
 		raise Exception('self.parent.inject2;')
 
 def extract_entitylist(entitylist):
-	return entitylist
+	if qshot.QGRID_ENTITY:
+		return entitylist
 	if 'entitylist' in str(type(entitylist)):
 		extract = []
 		for i, x in enumerate(entitylist):

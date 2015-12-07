@@ -294,10 +294,12 @@ class GridInject(object):
 
 			# todo 2015-12-05 - how to know if we're setting a relationship column,
 			# or just boring text/number/bool
-			if isinstance(ent, dict): # @ent_or_dict
+			if not qshot.QGRID_ENTITY: # @ent_or_dict
 				# Using plain dicts, not Entity - havent quite decided yet
+				assert isinstance(ent, dict)
 				ent[key]= data.get(ID)
 			else:
+				assert not isinstance(ent, dict)
 				if key == 'tasks':
 					ent.set_relationship_attr(key, data.get(ID), use_list=False)
 				elif key == 'assets':

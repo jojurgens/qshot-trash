@@ -273,7 +273,8 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				if isinstance(v, dict): # @ent_or_dict
+				if qshot.QGRID_ENTITY: # @ent_or_dict
+					#if isinstance(v, dict):
 					v['shot'] = shots_on_versions.get(v['shot_id'])
 					v['shot']['entity_type'] = 'Shot'
 				else:
