@@ -1,30 +1,38 @@
-"""QTableWidgets
+# -*- coding: utf-8-*-
 
+"""
+Taken from ProjexUi -
 """
 
 
 from qshot.qt import QtCore, QtGui
-
+from qshot.loggers import get_logname, register_logger
+_logname = get_logname(__file__)
 __version__ = '0.0.1'
 #*******************************************************************
 #
 #*******************************************************************
 class DragTableMimeData(QtCore.QMimeData):
 
+	#_debug = register_logger(_logname+'.DragTableMimeData').debug
 	MIME_TYPE = '{e336d7ec-309f-11dc-a5f6-d5c266d865d5}'
 
 	def __init__(self, data):
+		#self._debug('')
 		QtCore.QMimeData.__init__(self)
 
 		self._data = data
 
 	def formats(self):
+		#self._debug('')
 		return [self.MIME_TYPE]
 
 	def hasFormat(self, mimeType):
+		#self._debug('')
 		return mimeType == self.MIME_TYPE
 
 	def data(self, mimeType):
+		#self._debug('')
 		if mimeType == self.MIME_TYPE:
 			return self._data
 
@@ -46,12 +54,14 @@ class RowDragTable(QtGui.QTableWidget):
 	"Del" = deletes the current row
 	"""
 	rowMoved = QtCore.Signal(int, int)
+	_debug = register_logger(_logname+'.RowDragTable').debug
 
 	def __init__(self, parent, canDelete=True):
 		"""
 		@param parent: parent widget
 		@param canDelete: if True the user may hit "Del" to remove the current row
 		"""
+		self._debug('')
 		QtGui.QTableWidget.__init__(self, parent)
 		self.setSelectionBehavior(self.SelectRows)	# required
 		self.setSelectionMode(self.SingleSelection)	# required
@@ -80,6 +90,7 @@ class RowDragTable(QtGui.QTableWidget):
 
 
 	def dropEvent(self, event):
+		self._debug('')
 		if event.mimeData().hasFormat(DragTableMimeData.MIME_TYPE):
 			indexFrom = event.mimeData().data(DragTableMimeData.MIME_TYPE)
 
@@ -168,6 +179,7 @@ class RowDragTable(QtGui.QTableWidget):
 	## methods
 	###################################################
 	def deleteCurrentRow(self):
+		self._debug('')
 		index = self.currentRow()
 		if index > -1:
 			self.removeRow(index)
@@ -175,6 +187,7 @@ class RowDragTable(QtGui.QTableWidget):
 
 
 	def swapItem(self, rowFrom, colFrom, rowTo, colTo):
+		self._debug('')
 		itemFrom = self.takeItem(rowFrom, colFrom)
 		itemTo = self.takeItem(rowTo, colTo)
 		self.setItem(rowTo, colTo, itemFrom)
@@ -182,12 +195,14 @@ class RowDragTable(QtGui.QTableWidget):
 
 
 	def swapRow(self, rowFrom, rowTo):
+		self._debug('')
 		for i in range(self.columnCount() ):
 			self.swapItem(rowFrom, i, rowTo, i)
 		self.rowMoved.emit(rowFrom, rowTo)
 
 
 	def moveCurrentRowDown(self):
+		self._debug('')
 		index = self.currentRow()
 		if index > -1:
 			count = self.rowCount()
@@ -197,12 +212,14 @@ class RowDragTable(QtGui.QTableWidget):
 
 
 	def moveCurrentRowUp(self):
+		self._debug('')
 		index = self.currentRow()
 		if index > 0:
 			self.swapRow(index, index -1)
 			self.selectRow(index -1)
 
 	def onTextChanged(self, row, col):
+		self._debug('')
 		count = self.rowCount()
 		#if row
 		if row == count-1:
@@ -214,12 +231,15 @@ class RowDragTable(QtGui.QTableWidget):
 			self.blockSignals(False)
 
 
-
-class GAbbaGabba(QtGui.QDialog):
-	didTheThingsDone = QtCore.Signal(object)
+class DataTableDialog(QtGui.QDialog):
+	finished = QtCore.Signal(object)
+	dataChangedStr  = QtCore.Signal(unicode)
+	dataChangedList = QtCore.Signal(list)
+	_debug = register_logger(_logname+'.DataTableDialog').debug
 
 	def __init__(self, parent, data=None):
-		super(GAbbaGabba, self).__init__(parent)
+		super(DataTableDialog, self).__init__(parent)
+		self._debug('')
 		self.build()
 		if data:
 			self.load(data)
@@ -227,15 +247,18 @@ class GAbbaGabba(QtGui.QDialog):
 		self.setWindowTitle('Edit data')
 
 	def load(self, data):
+		self._debug('')
 		self.textArea.setPlainText(','.join(data))
 		self.fillTable(data)
 
 	def clear(self):
+		self._debug('')
 		self.textArea.setPlainText('')
 		self.table.clear()
-		
+
 
 	def build(self):
+		self._debug('')
 		t = self.table = RowDragTable(self)
 		t.horizontalHeader().hide()
 		t.setColumnCount(1)
@@ -244,17 +267,17 @@ class GAbbaGabba(QtGui.QDialog):
 		t.rowMoved.connect(lambda *x: self.encodeText())
 
 		lay1 = QtGui.QVBoxLayout()
-		self.textArea  = QtGui.QPlainTextEdit(self)	
-		self.textArea.textChanged.connect(lambda: self.onEncodedTexttxt())
+		self.textArea  = QtGui.QPlainTextEdit(self)
+		self.textArea.textChanged.connect(lambda: self.onTextChanged())
 
-		cancelButt =  QtGui.QPushButton('Cancel')	
-		cancelButt.clicked.connect(lambda: self.close())
+		self.cancelButton =  QtGui.QPushButton('Cancel')
+		self.cancelButton.clicked.connect(lambda: self.close())
 
-		insertButt =  QtGui.QPushButton('Insert Row')
-		insertButt.clicked.connect(lambda *x: self.insertRow())
+		self.insertButton =  QtGui.QPushButton('Insert Row')
+		self.insertButton.clicked.connect(lambda *x: self.insertRow())
 
-		okButt =  QtGui.QPushButton('OK')	
-		okButt.clicked.connect(lambda: self.onOkay())
+		self.okButton =  QtGui.QPushButton('OK')
+		self.okButton.clicked.connect(lambda: self.onOkay())
 
 		lay1.addWidget(self.table)
 		lay1.addWidget(self.textArea)
@@ -262,33 +285,35 @@ class GAbbaGabba(QtGui.QDialog):
 		lab = QtGui.QLabel('Drag rows, or use Control + Up/Down Arrow to move them')
 		lab.setStyleSheet('color:grey')
 
-		lay2 = QtGui.QHBoxLayout()		
+		lay2 = QtGui.QHBoxLayout()
 		lay2.addWidget(lab)
-		lay2.addWidget(okButt)
-		lay2.addWidget(insertButt)
-		lay2.addWidget(cancelButt)
+		lay2.addWidget(self.okButton)
+		lay2.addWidget(self.insertButton)
+		lay2.addWidget(self.cancelButton)
 
 		mainLay = QtGui.QVBoxLayout(self)
 		mainLay.addLayout(lay1)
 		mainLay.addLayout(lay2)
-	
+
 	def fillTable(self, data):
+		self._debug('')
 		t = self.table
 		t.blockSignals(True)
 		t.clear()
 		rowCount = len(data)
 		t.setRowCount(rowCount+1)
 		for i in range(rowCount):
-			item = QtGui.QTableWidgetItem(data[i])	
+			item = QtGui.QTableWidgetItem(data[i])
 			t.setItem(i, 0, item)
 			t.setRowHeight(i, 20)
 
 		emptyItem = QtGui.QTableWidgetItem('')
 		t.setItem(i+1, 0, emptyItem)
-		t.setRowHeight(i+1, 20)	
+		t.setRowHeight(i+1, 20)
 		t.blockSignals(False)
 
 	def insertRow(self, *x):
+		self._debug('')
 		indexes = self.table.selectedIndexes()
 		if indexes:
 			currentRow = self.table.selectedIndexes()[0].row()
@@ -299,6 +324,7 @@ class GAbbaGabba(QtGui.QDialog):
 		self.table.selectRow(currentRow)
 
 	def getData(self, *x):
+		self._debug('')
 		data = []
 		for i in range(self.table.rowCount()-1):
 			item = self.table.item(i, 0)
@@ -307,23 +333,29 @@ class GAbbaGabba(QtGui.QDialog):
 		return data
 
 	def getValue(self, *x): # unclear, improve this
+		self._debug('')
 		return u','.join(self.getData())
 
-	def onEncodedTexttxt(self):
+	def onTextChanged(self):
+		self._debug('')
 		text = self.textArea.toPlainText()
-		data = text.split(',')
+		data = text.split(u',')
 		self.fillTable(data)
+		self.dataChangedStr.emit(text)
+		self.dataChangedList.emit(data)
 
 	def encodeText(self):
+		self._debug('')
 		data = []
 		for i in range(self.table.rowCount()-1):
 			item = self.table.item(i, 0)
 			if item:
 				data.append(self.table.item(i, 0).text())
 		self.textArea.setPlainText(','.join(data))
-		
+
 	def onOkay(self):
-		self.didTheThingsDone.emit(self.getData())
+		self._debug('')
+		self.finished.emit(self.getData())
 		self.close()
 
 
@@ -331,14 +363,19 @@ class GAbbaGabba(QtGui.QDialog):
 #****************************************************************************
 def _testDragTable():
 	import sys
-	words = 'aardvark,alligator,anteater,antelope,ape,armadillo,ass,baboon,badger,bat,bear,bear,beaver,bighorn,bison,boar,buffalo,bull,bunny,burro,camel,canary,cat,chameleon,chamois,cheetah,chimpanzee,chinchilla,chipmunk,cow,coyote,crocodile,crow,deer,dingo,doe,dog,donkey,dromedary,duckbill,elephant,elk,fawn,ferret,finch,fish,fox,frog,gazelle,giraffe,gnu,goat,gopher,gorilla,grizzly bear,ground hog,guanaco,guinea pig,hamster,hare,hedgehog,hippopotamus,hog,horse,hyena,ibex,iguana,impala,jackal,jaguar,jerboa,kangaroo,kid,kitten,koala,koodoo,lamb,lemur,leopard,lion,lizard,llama,lovebird,lynx,mandrill,mare,mink,mole,mongoose,monkey,moose,mountain goat,mouse,mule,musk deer,musk ox,muskrat,mustang,mynah bird,newt,ocelot,opossum,orangutan,otter,ox,panda,panther,parakeet,parrot,peccary,pig,platypus,polar,pony,porcupine,porpoise,prairie dog,puma,puppy,rabbit,raccoon,ram,rat,reindeer,reptile,rhinoceros,salamander,seal,sheep,silver fox,skunk,sloth,snake,springbok,squirrel,stallion,steer,tapir,tiger,toad,turtle,walrus,warthog,waterbuck,weasel,whale,wildcat,wolf,wolverine,wombat,woodchuck'
-	words = words.split(',')
+	words = ('aardvark,alligator,anteater,antelope,ape,armadillo,ass,baboon,badger,bat,bear,bear,beaver,bighorn,bison,boar,buffalo,bull,bunny,burro,camel,canary,cat,chameleon,chamois,cheetah,chimpanzee,chinchilla,chipmunk,cow,coyote,crocodile,crow,deer,dingo,doe,dog,donkey,dromedary,duckbill,elephant,elk,fawn,ferret,finch,fish,fox,frog,gazelle,giraffe,gnu,goat,gopher,gorilla,grizzly_bear,ground_hog,guanaco,guinea_pig,hamster,hare,hedgehog,hippopotamus,hog,horse,hyena,ibex,iguana,impala,jackal,jaguar,jerboa,kangaroo,kid,kitten,koala,koodoo,'
+	         'lamb,lemur,leopard,lion,lizard,llama,lovebird,lynx,mandrill,mare,mink,mole,mongoose,monkey,moose,mountain_goat,mouse,mule,musk_deer,musk_ox,muskrat,mustang,mynah_bird,newt,ocelot,opossum,orangutan,otter,ox,panda,panther,parakeet,parrot,peccary,pig,platypus,polar,pony,porcupine,porpoise,prairie_dog,puma,puppy,rabbit,raccoon,ram,rat,reindeer,reptile,rhinoceros,salamander,seal,sheep,silver_fox,skunk,sloth,snake,springbok,squirrel,stallion,steer,tapir,tiger,toad,turtle,walrus,warthog,waterbuck,weasel,whale,wildcat,wolf,wolverine,wombat,woodchuck')
+	words = (u'Øyvind,Åse,Bæpe,æøå')
+	words = words.split(u',')
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication(sys.argv)
-	w = GAbbaGabba(None, words)
-	def callback(x):
-		print x
-	w.didTheThingsDone.connect(callback)
+	w = DataTableDialog(None, words)
+	def callback(what, data):
+		print what+':', data
+	w.dataChangedStr.connect(lambda x: callback('dataChangedStr', x))
+	w.dataChangedList.connect(lambda x: callback('dataChangedList', x))
+	w.finished.connect(lambda x: callback('finished', x))
+
 	applyScheme(w)
 	w.show()
 	sys.exit(app.exec_())
