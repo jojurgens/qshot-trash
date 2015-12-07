@@ -121,6 +121,7 @@ class QuerySet(object):
 		tm = time.time()
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
+			print '*-'*100
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
 		conditions = conditions or {}
