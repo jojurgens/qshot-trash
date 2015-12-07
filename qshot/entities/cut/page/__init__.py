@@ -25,6 +25,7 @@
 ##]
 
 EDL_PATHS = [
+    ('hakkebakke', r"G:\hakkebakke\editorial\publish\reel"),
     ('solan2', r'C:\QVISTEN\solan2\editorial\publish\edl2'),
     ('knutsen',r'N:\knutsen\promotion_presentation\trailer\editorial\publish'),
     ('knutsen',r'N:\knutsen\editorial\publish\edl_reels')]

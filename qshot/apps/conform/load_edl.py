@@ -60,23 +60,10 @@ def load(projectname, edlpath,
 		anim_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
 			                                               inject_thumbnail=False)
 
-	if load_tasks:
-		tm = time.time()
-		tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
-			                              steps = ['shoot','anim','light','render','comp', 'offline'],
-			                              columns = ('id, code, projectname, step, status, '
-			                                         'usernames, shot_id'),
-		                                  caller='load_edl')
-		print 'Task query:',round(time.time()-tm, 3)
-
-		for x, tasks in tasks.items():
-			for t in tasks:
-				for k in ('_metadata start_date due_date duration_str duration '
-					      'bid_days _note_count worked remaining').split(' '):
-					t[k] = None
-	else:
-		for s in shots:
-			s['tasks'] = None
+	try:
+		shots = _load_tasks(load_tasks, read2, shots)
+	except:
+		print 'Loading tasks failed'
 
 	shots = dict((x['code'], x) for x in shots)
 	conformLength = 0
@@ -209,6 +196,26 @@ def load(projectname, edlpath,
 
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
 	return data
+
+def _load_tasks(load_tasks, read2, shots):
+	if load_tasks:
+		tm = time.time()
+		tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
+			                              steps = ['shoot','anim','light','render','comp', 'offline'],
+			                              columns = ('id, code, projectname, step, status, '
+			                                         'usernames, shot_id'),
+		                                  caller='load_edl')
+		print 'Task query:',round(time.time()-tm, 3)
+
+		for x, tasks in tasks.items():
+			for t in tasks:
+				for k in ('_metadata start_date due_date duration_str duration '
+					      'bid_days _note_count worked remaining').split(' '):
+					t[k] = None
+	else:
+		for s in shots:
+			s['tasks'] = None
+	return shots
 
 """
 94 - 4 6

@@ -119,9 +119,10 @@ def catch_errors(func):
 		return res
 	return wrapper
 
+_DIE_ON_ALL2 = False
 def swallow(func):
 	def wrapper(*args, **kw):
-		if _DIE_ON_ALL:
+		if _DIE_ON_ALL2:
 			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)

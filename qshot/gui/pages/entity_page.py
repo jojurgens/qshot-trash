@@ -242,7 +242,8 @@ class LoadManager(object):
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
 		self._loadlog('loadCutInfo')
-		self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
+		if 'cutInfo' in  self.page.panels:
+			self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
 
 	def loadMoviePanel(self, sourcedata):
 		self.__log.info('loadMoviePanel')
