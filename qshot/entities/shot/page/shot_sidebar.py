@@ -518,6 +518,10 @@ class Box_SmShotData(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
 	_settings_name = 'solan_misc'
 
+	def __init__(self, parent, *args, **kwargs):
+		super(Box_SmShotData, self).__init__(parent, *args, **kwargs)
+		self._project_id = parent.config_page['project']['id']
+
 	def build(self):
 		self.__debug('')
 		import qshot.gui.pages.details_config as dconfig
@@ -556,11 +560,11 @@ class Box_SmShotData(Box_FilterRows):
 
 	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
-		if entries and len(entries[0][2]) > 1 \
+		if entries and (len(entries)>1 or len(entries[0][2]) > 1) \
 		   and caller not in ('has_filters','save_settings>setToolTip'):
 			# should have and/or toggle here
 			import qshot.api.query_condition as qcond
-			shot_ids = qcond.is_suck_so_bad_at_sql(entries)
+			shot_ids = qcond.i_suck_so_bad_at_sql(entries, self._project_id)
 			if not shot_ids:
 				# hack faker - no matches
 				entries = [['id','is',-666]]

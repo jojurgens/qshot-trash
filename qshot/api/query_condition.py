@@ -314,52 +314,84 @@ def relational_clause(entity_type, shot_query, condition):
 
 
 
-def is_suck_so_bad_at_sql(filters):
-	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
-	results = []
-	from qshot.api.db import execute
-	for asset_id in asset_ids:
-		querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
-		            'INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '
-		            'INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id` '
-		            'WHERE `Shot`.retired = 0 AND `Asset`.id  = %i') % asset_id
-		result = sorted([x['id'] for x in execute(querystr)])
-		results.append(result)
+##def is_suck_so_bad_at_sql(filters):
+##	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
+##	results = []
+##	from qshot.api.db import execute
+##	for asset_id in asset_ids:
+##		querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
+##		            'INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '
+##		            'INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id` '
+##		            'WHERE `Shot`.retired = 0 AND `Asset`.id  = %i') % asset_id
+##		result = sorted([x['id'] for x in execute(querystr)])
+##		results.append(result)
+##
+##	id_count = {}
+##	for result in results:
+##		for id in result:
+##			id_count.setdefault(id, 0)
+##			id_count[id] += 1
+##	#max_count = max(id_count.values())
+##	shots_ids_with_max_count = [id for id, count in id_count.items()
+##	                            if count==len(filters[0][2])]
+##	babab = is_suck_so_bad_at_sql2(filters, shots_ids_with_max_count)
+##	return shots_ids_with_max_count
 
-	id_count = {}
-	for result in results:
-		for id in result:
-			id_count.setdefault(id, 0)
-			id_count[id] += 1
-	#max_count = max(id_count.values())
-	shots_ids_with_max_count = [id for id, count in id_count.items()
-	                            if count==len(filters[0][2])]
-	return shots_ids_with_max_count
-
-
-def is_suck_so_bad_at_sql2(filters):
+def i_suck_so_bad_at_sql(filters, project_id, previous_result=None):
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
-	results = []
+	shots_include = []
+	shots_exclude = []
+	exlude_ids_bye_bye = []
+	filter_count = 0
 	from qshot.api.db import execute
+
 	for flter in filters:
 		for entry in flter[2]:
-			#if not isinstance(flter[2], dict):
-			#	continue
 			operator = ['!=','='][flter[1]=='contains']
-			querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
-				        ' INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '
-				        ' INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id` '
-				        'WHERE `Shot`.retired = 0 '
-				        ' AND `Asset`.id  %s %i') % (operator, entry['id'])
-			result = sorted([x['id'] for x in execute(querystr)])
-		results.append(result)
+			querystr = ('SELECT Shot.id, Shot.code FROM Shot \n'
+		                '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
+		                '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
+		                'WHERE Shot.retired = 0 \n'
+		                '   AND Shot.project_id={project_id}  \n'
+		                '   AND `Asset`.id = {asset_id}  \n'
+		                'GROUP BY Shot.id ORDER BY Shot.code')\
+			    .format(project_id = project_id,
+			            asset_id = entry['id'])
+
+			result = execute(querystr)
+			print querystr
+			if flter[1]=='contains':
+				shots_include.extend(result)
+				filter_count += 1
+			else:
+				shots_exclude.extend(result)
+			#result = sorted([x['id'] for x in result])
+			#results.append(result)
 
 	id_count = {}
-	for result in results:
-		for id in result:
+	esxclude_ids = set([x['id'] for x in shots_exclude])
+	for shot in shots_include:
+		id = shot['id']
+		if id not in esxclude_ids:
 			id_count.setdefault(id, 0)
 			id_count[id] += 1
-	#max_count = max(id_count.values())
+
+	#filter_count = len(filters[0][2]) if len(filters)==1 else len(filters)
 	shots_ids_with_max_count = [id for id, count in id_count.items()
-	                            if count==len(filters[0][2])]
-	return shots_ids_with_max_count
+	                            if count==filter_count]
+	return [x for x in shots_ids_with_max_count if x not in exlude_ids_bye_bye]
+
+"""
+If we have shots a b c
+And assets x y
+In a many to many relationship
+And they're linked like this:
+
+Shot(a).assets = [x   ]
+Shot(b).assets = [x, y]
+Shot(c).assets = [y   ]
+
+Then how to do a join query that gives us ONLY the shot that contains BOTH x and y
+(shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
+with match on either asset, so thats no good
+"""
