@@ -337,6 +337,45 @@ def relational_clause(entity_type, shot_query, condition):
 ##	babab = is_suck_so_bad_at_sql2(filters, shots_ids_with_max_count)
 ##	return shots_ids_with_max_count
 
+def shotdata_get_filters(self, caller):
+	import qshot.qt.qthelpers as qth
+	if 1:
+		entries = self._getClearableComboFilters()
+				# and (len(entries)>1 or len(entries[0][2]) > 1)	\
+		if entries == [['assets', 'contains', [u'- None']]]:
+			pass
+		elif entries and caller not in ('has_filters','save_settings>setToolTip'):
+			# should have and/or toggle here
+			entries = i_suck_so_bad_at_sql(entries, self._project_id)
+
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchCombo)
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+
+			if searchText=='/':
+				entries.append([code, 'is_null', None])
+			else:
+				entries.append([code, 'contains', searchText])
+
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+		if entries:
+			filters = {
+				'operator': 'all',
+				'hello': 'Box_SmShotData.filters',
+				'conditions': entries
+			}
+		else:
+			filters = {}
+
+		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+			print 'Box_SmShotData.filters:'
+			import pprint
+			pprint.pprint(filters)
+		return filters
+
+
 def i_suck_so_bad_at_sql(filters, project_id, previous_result=None):
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []
@@ -359,17 +398,20 @@ def i_suck_so_bad_at_sql(filters, project_id, previous_result=None):
 			            asset_id = entry['id'])
 
 			result = execute(querystr)
-			print querystr
+
 			if flter[1]=='contains':
 				shots_include.extend(result)
 				filter_count += 1
 			else:
 				shots_exclude.extend(result)
-			#result = sorted([x['id'] for x in result])
-			#results.append(result)
+
+	esxclude_ids = set([x['id'] for x in shots_exclude])
+	if not shots_include:
+		if esxclude_ids:
+			return  [['id','is_not', list(esxclude_ids)]]
+		return None
 
 	id_count = {}
-	esxclude_ids = set([x['id'] for x in shots_exclude])
 	for shot in shots_include:
 		id = shot['id']
 		if id not in esxclude_ids:
@@ -379,7 +421,9 @@ def i_suck_so_bad_at_sql(filters, project_id, previous_result=None):
 	#filter_count = len(filters[0][2]) if len(filters)==1 else len(filters)
 	shots_ids_with_max_count = [id for id, count in id_count.items()
 	                            if count==filter_count]
-	return [x for x in shots_ids_with_max_count if x not in exlude_ids_bye_bye]
+	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
+	                            if x not in esxclude_ids]
+	return  [['id','is',shots_ids_with_max_count]]
 
 """
 If we have shots a b c
@@ -395,3 +439,4 @@ Then how to do a join query that gives us ONLY the shot that contains BOTH x and
 (shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
 with match on either asset, so thats no good
 """
+
