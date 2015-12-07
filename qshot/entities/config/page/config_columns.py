@@ -10,7 +10,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('qshot',         'Qshot\nConfig',          'bool',     True,   {}),
 		    ('project_config','Project\nConfig',          'bool',     True,   {}),
 		    ('environment',   '\nEnvironment',          'bool',     True,   {}),
-		    ('entity_type',   'Entity\nType',          'str',      False,  {'hidden':True}),
+		    #('entity_type',   'Entity\nType',          'str',      False,  {'hidden':True}),
 		    ('type',          '\nType',          'str',      True,   {}),
 		    ('projectname',   'Project\nName',   'str',      True,   {}),
 		    ('username',      '\nUser',      'str',      True,   {}),

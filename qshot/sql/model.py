@@ -426,8 +426,8 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Config(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'config'
 
-	entity_id        = sq.Column(sq.Integer)
-	entity_type      = sq.Column(sq.String(256),  default='')  #uc
+	#entity_id        = sq.Column(sq.Integer)
+	#entity_type      = sq.Column(sq.String(256),  default='')  #uc
 	projectname      = sq.Column(sq.String(256),  default='')  #lc
 	category         = sq.Column(sq.String(256),  default='')  #uc
 	key              = sq.Column(sq.String(256),  default='')  #uc

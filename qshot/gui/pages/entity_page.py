@@ -1362,6 +1362,7 @@ class EntityPage(object):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
+			# [(entity_type, id), (entity_type, id)]
 			entities = args['entities']
 			key = args['key']
 			if not all([e[0]==entities[0][0] for e in entities]):
