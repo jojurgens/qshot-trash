@@ -311,3 +311,55 @@ def relational_clause(entity_type, shot_query, condition):
 ##			solan_task_hack = c[0][2]
 ##	#sqh.print_query(shot_query)
 	return shot_query
+
+
+
+def is_suck_so_bad_at_sql(filters):
+	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
+	results = []
+	from qshot.api.db import execute
+	for asset_id in asset_ids:
+		querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
+		            'INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '
+		            'INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id` '
+		            'WHERE `Shot`.retired = 0 AND `Asset`.id  = %i') % asset_id
+		result = sorted([x['id'] for x in execute(querystr)])
+		results.append(result)
+
+	id_count = {}
+	for result in results:
+		for id in result:
+			id_count.setdefault(id, 0)
+			id_count[id] += 1
+	#max_count = max(id_count.values())
+	shots_ids_with_max_count = [id for id, count in id_count.items()
+	                            if count==len(filters[0][2])]
+	return shots_ids_with_max_count
+
+
+def is_suck_so_bad_at_sql2(filters):
+	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
+	results = []
+	from qshot.api.db import execute
+	for flter in filters:
+		for entry in flter[2]:
+			#if not isinstance(flter[2], dict):
+			#	continue
+			operator = ['!=','='][flter[1]=='contains']
+			querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
+				        ' INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '
+				        ' INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id` '
+				        'WHERE `Shot`.retired = 0 '
+				        ' AND `Asset`.id  %s %i') % (operator, entry['id'])
+			result = sorted([x['id'] for x in execute(querystr)])
+		results.append(result)
+
+	id_count = {}
+	for result in results:
+		for id in result:
+			id_count.setdefault(id, 0)
+			id_count[id] += 1
+	#max_count = max(id_count.values())
+	shots_ids_with_max_count = [id for id, count in id_count.items()
+	                            if count==len(filters[0][2])]
+	return shots_ids_with_max_count

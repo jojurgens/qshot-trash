@@ -410,8 +410,9 @@ class Box_FilterRows(sidebar_box2.Box):
 		qsettings.setValue('widgets///'+self._settings_name, data)
 
 		import pprint
-		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
-				                                 pprint.pformat(data)))
+		self.setToolTip('<pre>%s\n\n%s</pre>' \
+		                % (pprint.pformat(self.get_filters('save_settings>setToolTip')),
+		                   pprint.pformat(data)))
 		return qsettings, data
 
 
@@ -555,6 +556,17 @@ class Box_SmShotData(Box_FilterRows):
 
 	def get_filters(self, caller='?'):
 		entries = self._getClearableComboFilters()
+		if entries and len(entries[0][2]) > 1 \
+		   and caller not in ('has_filters','save_settings>setToolTip'):
+			# should have and/or toggle here
+			import qshot.api.query_condition as qcond
+			shot_ids = qcond.is_suck_so_bad_at_sql(entries)
+			if not shot_ids:
+				# hack faker - no matches
+				entries = [['id','is',-666]]
+			else:
+				entries = [['id','is',shot_ids]]
+
 		searchText = self.textSearch.text()
 		if searchText:
 			name = qth.getValue(self.textSearchCombo)
@@ -564,6 +576,7 @@ class Box_SmShotData(Box_FilterRows):
 				entries.append([code, 'is_null', None])
 			else:
 				entries.append([code, 'contains', searchText])
+
 		if qth.getComboValue(self.f_tagstr):
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
 		if entries:
@@ -574,8 +587,11 @@ class Box_SmShotData(Box_FilterRows):
 			}
 		else:
 			filters = {}
-##		if ID:
-##			self.current_filters = filters
+
+		if filters:
+			print 'Box_SmShotData.filters:'
+			import pprint
+			pprint.pprint(filters)
 		return filters
 
 
