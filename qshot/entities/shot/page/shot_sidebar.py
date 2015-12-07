@@ -412,8 +412,8 @@ class Box_FilterRows(sidebar_box2.Box):
 
 		import pprint
 		self.setToolTip('<pre>%s\n\n%s</pre>' \
-		                % (pprint.pformat(self.get_filters('save_settings>setToolTip')),
-		                   pprint.pformat(data)))
+				        % (pprint.pformat(self.get_filters('save_settings>setToolTip')),
+				           pprint.pformat(data)))
 		return qsettings, data
 
 
@@ -430,8 +430,8 @@ class Box_FilterRows(sidebar_box2.Box):
 				continue
 			if hasattr(widget, 'setValue'):
 				widget.setValue(value, True)
-			else:
-				qth.setValue(widget, value, True)
+			elif isinstance(widget, QtGui.QComboBox):
+				qth.setComboValue(widget, value, blockSignals=True, addMissing=False)
 			if operatorButtonChecked:
 				widget.setOperator(operatorButtonChecked,
 								   blockSignals=True, setChecked=True)
@@ -664,6 +664,12 @@ class Box_SmShotData(Box_FilterRows):
 		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
 				                                 pprint.pformat(data)))
 		return qsettings, data
+
+##	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
+##		super(Box_SmShotData, self).setValue(value, blockSignals, setClearButton)
+
+	def apply_settings(self, *args, **kwargs):
+		super(Box_SmShotData, self).apply_settings(*args, **kwargs)
 
 
 ##	@qshot.catch_errors
@@ -993,13 +999,13 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			return b
 
 		self.status_buttons = {
-	        'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
-	        'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
-	        'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
-	        'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
-	        'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
-	        'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
-	    }
+			'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
+			'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
+			'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
+			'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
+			'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
+			'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
+		}
 
 
 	def _build_labels(self):
@@ -1171,7 +1177,7 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',
 		                    'project': {'code':'solan2','id':958,
-	                                    'technique':'Stop Motion'},
+		                                'technique':'Stop Motion'},
 		                    'name':'solan2',
 		                    'page_type':'Shot'},
 		          )

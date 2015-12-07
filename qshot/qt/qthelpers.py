@@ -272,7 +272,12 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		widget.blockSignals(signalsBlocked)
 
-def setComboValue(widget, value, blockSignals):
+def setComboValue(widget, value, blockSignals, addMissing=None):
+	"""Sets given value on combo.
+
+	Will add given value to combo if it doesn't exist, as long as ``addMissing
+	isn't ``False``. If it si ``None`` (default) the value will be inserted, but a
+	warning is printed"""
 	if blockSignals:
 		signalsBlocked = widget.signalsBlocked()
 		widget.blockSignals(True)
@@ -292,10 +297,11 @@ def setComboValue(widget, value, blockSignals):
 				break
 			#if itemText in ('styggen','fisken','fjong bavian'):
 			#	print
-		if not sat_value:
+		if not sat_value and addMissing is not False:
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.
-			print 'qth.setComboValue - adding new value', widget.objectName(), value
+			if addMissing is None:
+				print 'qth.setComboValue - adding new value', widget.objectName(), value
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)
