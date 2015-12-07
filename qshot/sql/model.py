@@ -437,6 +437,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 	qshot            = sq.Column(sq.Boolean,      default=False)
 	project_config   = sq.Column(sq.Boolean,      default=False)
 	environment      = sq.Column(sq.Boolean,      default=False)
+	protected        = sq.Column(sq.Boolean,      default=False)
 	retired          = sq.Column(sq.Boolean,      default=False)
 	type             = sq.Column(sq.Unicode(64),  default=u'') #uc
 	username         = sq.Column(sq.Unicode(64),  default=u'') #uc
