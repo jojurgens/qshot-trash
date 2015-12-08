@@ -1,15 +1,15 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
-import sys, random
+import sys, random, time
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
 
 import qshot.loggers
-NAG = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
-NAG = True
+_logname = qshot.loggers.get_logname(__file__)
+NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
 
 class ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -32,8 +32,8 @@ class ComboView(QtGui.QListView):
 	enterKeyPressed = QtCore.pyqtSignal(object)
 	hideView = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger('qtlib.widgets.ComboView').debug \
-		    if NAG else lambda *x: x
+	__debug = qshot.loggers.register_logger(_logname+'.ComboView').info \
+	    if NAG else lambda *x: x
 
 	def __init__(self, parent):
 		super(ComboView, self).__init__(parent)
@@ -52,13 +52,16 @@ class ComboView(QtGui.QListView):
 		if (event.type()==QEvent.KeyPress) \
 		   and event.matches(QKeySequence.InsertParagraphSeparator):
 			self.__debug('emit enterKeyPressed')
-			self.enterKeyPressed.emit(event)
+			#self.enterKeyPressed.emit(event)
+			event.ignore()
 			return False
 		#return MAYA_EVENT_HACK(self, event)
 		return QtGui.QListView.event(self, event)
 
 	def mouseReleaseEvent(self, event):
-		'''Figure out if user clicked a checkBox or the text area, based on mouse position.'''
+		'''Figure out if user clicked a checkBox or the text area, based on mouse
+		position.'''
+		self.__debug('')
 		pos =  event.pos()
 		self.__debug(str(pos))
 		self.CLICKED_CHECKBOX = pos.x() < 17
@@ -67,33 +70,21 @@ class ComboView(QtGui.QListView):
 	def hideEvent(self, event):
 		self.__debug('')
 		super(ComboView, self).hideEvent(event)
+		self.__debug('emit hideView')
 		self.hideView.emit()
 
 
 class CheckBoxCombo(QComboBox):
-	"""Used by...
 
-	version_toolbar > stepCombo > statusCombo.IconCheckBoxCombo
-	   c:\qvisten_pipeline\qshot-dev\qshot\gui\widgetss\statusCombo.py
-	   LineEdit must be set manually - IconCheckBoxCombo sets IconLineEdit as combo's lineEdit
-
-	TaskFilterRow
-	   c:\qvisten_pipeline\qshot-dev\qshot\gui\taskfilters.py
-
-
-	"""
-	# changed signal is emitted by onClicked and onEditTextChanged
-	# This happens while combo view is still visible or while editing the text
 	checkStateChanged = QtCore.pyqtSignal(list)
-	finishedEditing = QtCore.pyqtSignal(list)
-	#tabKeyPressed = QtCore.pyqtSignal(object)
-	enterKeyPressed = QtCore.pyqtSignal(object)
+	"""Emitted when a checkBox is clicked in the popup."""
 
-	__logger = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo')
+	finishedEditing = QtCore.pyqtSignal(list)
+	"""Emitted when the popup closes"""
+
+	__logger = qshot.loggers.register_logger(_logname+'.CheckBoxCombo')
 	__debug = __logger.debug
 	__debug2 = __logger.info if NAG else lambda *x: x
-	__info = __logger.info
-	__warn = __logger.warn
 
 	def __init__(self,  parent=None,
 	             items = None,
@@ -105,8 +96,7 @@ class CheckBoxCombo(QComboBox):
 		self.__debug('')
 		self.DICT = self.__dict__
 
-		# don't animate combo dropdown
-		# this clashes with lineEdit click open
+		# Don't animate combo dropdown
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 
 		self.children = []
@@ -120,6 +110,7 @@ class CheckBoxCombo(QComboBox):
 		self.completion = completion
 		self.completarooni = completarooni
 		self._lastEmit = []
+		self._keepShowingPopuphack = False
 
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setStyleSheet('QComboBox QAbstractItemView { outline: 0px;}')
@@ -137,7 +128,7 @@ class CheckBoxCombo(QComboBox):
 			self.completer.setPopup(self.view())
 			self.setCompleter(self.completer)
 
-			self.lineEdit().textEdited[unicode].connect(self.pFilterModel.setFilterFixedString)
+##			self.lineEdit().textEdited[unicode].connect(self.pFilterModel.setFilterFixedString)
 
 		self.setView(ComboView(self))
 		#if self.completion:
@@ -165,11 +156,13 @@ class CheckBoxCombo(QComboBox):
 
 ##			self.view().clicked.connect(
 ##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
-
-		self.view().tabKeyPressed.connect(self.onTabKeyPressed)
-		self.view().enterKeyPressed.connect(self.onEnterKey)
 		self.view().hideView.connect(self.onViewHide)
 
+		try:
+			self.view().tabKeyPressed.connect(self.onTabKeyPressed)
+			self.view().enterKeyPressed.connect(self.onEnterKey)
+		except Exception as err:
+			print repr(err)
 
 ##		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
 ####		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
@@ -187,19 +180,11 @@ class CheckBoxCombo(QComboBox):
 		'''
 
 
-
-##	def setChecked(self, checked):
-##		self.__debug('')
-##		self.CHECKED = checked
-##		self.setCheckState(checked)
-##		self.setEditText(self.separator.join(checked))
-
-
 	def getCheckedItems(self):
 		self.__debug2('')
 		checked = [item for item in self.children if item.checkState()]
-		#self.__debug(','.join([it.code for it in checked]))
 		return checked
+
 
 	def getCheckedData(self, key=''):
 		self.__debug2('')
@@ -256,17 +241,11 @@ class CheckBoxCombo(QComboBox):
 
 
 	def onClicked(self, index, caller=''):
-		checkBox = self.view().CLICKED_CHECKBOX
-		# move this to StausCOmbo childclass
-		#prinxt ['clicked (single line)', 'clicked (checkBox)'][checkBox]
-		#prinxt('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
-		self.__warn('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
-		#print('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
+		clickedCheckBox = self.view().CLICKED_CHECKBOX
+		self.__debug('onClicked (clickedCheckBox: %s)' % (clickedCheckBox))
 
 		rowNum = index.row()
 		item = self.children[rowNum]
-		helppperthings = ('Not started','Working','Approval','Work/Apr','Not Final', 'Apr/Final', '')
-
 		"""
 		From StatusCombo
 		if item.text() == 'Not started':
@@ -279,163 +258,46 @@ class CheckBoxCombo(QComboBox):
 		"""
 
 		if rowNum==0:
-			self.__info('Selected first item; cvlear selected checkBoxes')
+			self.__debug2('Selected first item; cvlear selected clickedCheckBoxes')
 			self.setValues([], True)
-			#return
-			#self.setCheckState([])
-			#self.setEditText('')
 
-
-##		return
-##
-##		item = self.children[index.row()]
-##		checkState = item.checkState()
-##
-####		self.__debug('onClicked - key:%s, state:%s, current: %s'\
-####		             % (key, checkState, self.CHECKED))
-
-
-		elif not checkBox:
-			self.__info('Selecteded item text, not checkBox. Unselect others')
+		elif not clickedCheckBox:
+			self.__debug2('Selecteded item text, not clickedCheckBox. Unselect others')
 			self.setValues([item], True)
 		else:
-			self.__info('Clicked checkBox')
+			self.__debug2('Clicked clickedCheckBox')
 			checked = self.getCheckedItems()
-##			if item in checked:
-##				checked.remove(item)
-##			else:
-##				checked.append(item)
-
 			self.setValues(checked, False)
 
-##			#prinxt 'onClicked - %s: %s (%s), checked: %s' \
-##			#% (row, key, [False,'hngh',True][checkState], checked)
-##
-##			#if not self.completion:
-##			#	self.setEditTextFromValues(force=True)
-##			#else:
-##			self.blockSignals(True)
-##			text = self.separator.join(self.CHECKED)
-##			self.setEditText(text)
-##			self.setCheckState(self.CHECKED)
-##			self.blockSignals(False)
-##
-##			self.changed.emit(self.CHECKED)
-#else:
-##
-##			self.setChecked([checked])
-##			self.CHECKED = [checked]
-##			self.setEditText(checked)
-##			self.changed.emit(self.CHECKED)
-##			self.finishedEditing.emit([checked])
+		if not clickedCheckBox:
+			self.__debug('Call hideCheckBox')
+			self.hidePopup()
 
 
-##	def setValues(self, items, singleLine):
-##		prinxt '   setValues', values, singleLine
-##		#self.setEditText(str(values))
-##		if singleLine:
-##			# if lineEdit_showCode
-##			if values[0] and values[0] not in self.values_by_code:
-##				values[0] = self.values_by_name[values[0]].code
-##
-##			self.lineEdit().setText(self.separator.join(values))
-##			self.setCheckState(values)
-##			self.changed.emit([v.DATA for v in values])
-##			self.hidePopup()
-##
-##		else:
-##			sep = [self.separator+' ', self.separator][self.separator==' ']
-##			text = sep.join([it.DATA.code.strip() for it in items])
-##			self.lineEdit().setText(text)
-##			self.changed.emit([v.DATA for v in values])
+	def setLineEditText(self, values):
+		lineEdit = self.lineEdit()
+		if hasattr(lineEdit, 'verySpecialSetTextMethod'):
+			lineEdit.verySpecialSetTextMethod(values, self.separator)
+		else:
+			sep = [self.separator+' ', self.separator][self.separator==' ']
+			text = sep.join([v.code.strip() for v in values if v not in ('',None)])
+			lineEdit.setText(text)
 
 
 	def setValues(self, items, singleLine=-1, blockSignals=False):
 		self.__debug2('')
-		values = items and [it.DATA for it in items] or []
-		lineEdit = self.lineEdit()
-
-		#prinxt '   setValues', values, singleLine
-
-		if not items or singleLine:
-			if items:
-				lineEdit.setText(items[0].DATA.code)
-			else:
-				lineEdit.setText('')
-
-			self.setCheckState(items)
-			self.hidePopup()
-
-##		elif singleLine:
-####			# if lineEdit_showCode
-####			if values[0] and values[0] not in self.values_by_code:
-####				values[0] = self.values_by_name[values[0]].code
-##
-##			self.lineEdit().setText(rows[0].code)
-##			self.setCheckState(items)
-##			self.hidePopup()
-
-		else:
-			if hasattr(lineEdit, 'verySpecialSetTextMethod'):
-				lineEdit.verySpecialSetTextMethod(items, self.separator)
-			else:
-				sep = [self.separator+' ', self.separator][self.separator==' ']
-				text = sep.join([v.code.strip() for v in values if v not in ('',None)])
-				lineEdit.setText(text)
-
-		if not blockSignals:
-			self.checkStateChanged.emit(values)
-
-##		for i, value in enumerate(values):
-##			self.setCheckState(values)
-
-	def setValues2(self, items, singleLine=-1, blockSignals=False):
-		""" Accepts code string"""
-		self.__debug2('')
-		values = []
-		for it in items:
-			if isinstance(it, basestring):
-				entries = [e for e in self.DATA if e and e.code==it]
-				if entries:
-					values.append(entries[0])
-			else:
-				values.append(it.DATA)
-
-		if not values or singleLine:
-			if values:
-				self.lineEdit().setText(values[0].code)
-			else:
-				self.lineEdit().setText('')
-
-			self.setCheckState2(values)
-			self.hidePopup()
-
-		else:
-			sep = [self.separator+' ', self.separator][self.separator==' ']
-			text = sep.join([v.code.strip() for v in values])
-			self.lineEdit().setText(text)
-
-		if not blockSignals:
-			self.checkStateChanged.emit(values)
-
-
-	def setValues3(self, items, singleLine=-1, blockSignals=False):
-		""" Accepts code string.
-
-		This does NOT take singleLine as an argument. No idea what that was for"""
-		self.__debug2('')
-		values = []
-		for it in items:
-			if isinstance(it, basestring):
-				entries = [e for e in self.DATA if e and e.code==it]
-				values.append(entries[0])
-			else:
-				values.append(it.DATA)
-
-		sep = [self.separator+' ', self.separator][self.separator==' ']
-		text = sep.join([v.code.strip() for v in values])
-		self.lineEdit().setText(text)
-		self.setCheckState2(values)
+##		this works w strings as data, I think. deal w later
+##		values = []
+##		for it in items:
+##			if isinstance(it, basestring):
+##				entries = [e for e in self.DATA if e and e.code==it]
+##				if entries:
+##					values.append(entries[0])
+##			else:
+##				values.append(it.DATA)
+		values = [it.DATA for it in items]
+		self.setLineEditText(values)
+		self.setCheckState(items)
 
 		if not blockSignals:
 			self.checkStateChanged.emit(values)
@@ -445,6 +307,7 @@ class CheckBoxCombo(QComboBox):
 		self.__debug2('')
 		checked = self.getCheckedData()
 		self._lastEmit = checked
+		self.__debug('emit finishedEditing')
 		self.finishedEditing.emit(checked)
 
 
@@ -505,33 +368,6 @@ class CheckBoxCombo(QComboBox):
 		self.blockSignals(False)
 
 
-	def setCheckState2(self, checkedItems):
-		"""Takes code strings"""
-		self.__debug2('')
-		self.blockSignals(True)
-
-		for i, item in enumerate(checkedItems):
-			if not isinstance(item, basestring):
-				checkedItems[i] = item.code
-
-		for item in self.children[1:]:
-			if hasattr(item, 'DATA') and item.DATA.code in checkedItems:
-				item.setData(Qt.Checked, Qt.CheckStateRole)
-			else:
-				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
-		self.blockSignals(False)
-
-
-	def keyPressEvent(self, event): # blahhrgh
-		'''Expands combo when alt is pressed. Extends ``QComboBox.event``.'''
-		self.__debug2('')
-		#if (event.type()==QEvent.KeyPress) and event.key()==16777237:
-		if (event.modifiers() & Qt.AltModifier):
-			print 'CheckBoxCombo.keyPressEvent'
-			self.showPopup()
-		return super(CheckBoxCombo, self).keyPressEvent(event)
-
-
 	def onTabKeyPressed(self, *args):
 		'''Hide combo popup.'''
 		self.__debug2('')
@@ -558,8 +394,12 @@ class CheckBoxCombo(QComboBox):
 		Avoid having enter key make the active list item the ONLY checked
 		one; and to uncheck items when hitting enter over checked ones.'''
 		self.__debug2('')
+		return
 		self.setCurrentIndex(0)
-		self.setValues([], True)
+##		pos = self.view().mapFromGlobal(QtGui.QCursor.pos())
+##		self.view().indexAt(pos)
+##		self.setValues([], True)
+##		self.hidePopup()
 ####		self.changed.
 ####		return
 ####		prinxt 'CheckBoxCombo.onEnterKey', args, self.lineEdit().text(), '***', self.texts[-1]
@@ -649,12 +489,12 @@ class CheckBoxCombo(QComboBox):
 			view.connect(view.selectionModel(),
 			             QtCore.SIGNAL("clicked(QModelIndex)"),
 			             self.onClicked)
-			view.connect(view.selectionModel(),
-			             QtCore.SIGNAL("expanded(QModelIndex)"),
-			             self.onExpanded)
-			view.connect(view.selectionModel(),
-			             QtCore.SIGNAL("selectionChanged(QItemSelection, QItemSelection)"),
-			             self.onEntered)
+##			view.connect(view.selectionModel(),
+##			             QtCore.SIGNAL("expanded(QModelIndex)"),
+##			             self.onExpanded)
+##			view.connect(view.selectionModel(),
+##			             QtCore.SIGNAL("selectionChanged(QItemSelection, QItemSelection)"),
+##			             self.onEntered)
 			return view
 		else:
 			return super(CheckBoxCombo, self).view()
@@ -673,27 +513,81 @@ class CheckBoxCombo(QComboBox):
 		h = len(self.children)*13
 		v.setMinimumHeight(h<maxHeight and h or maxHeight)
 
+	def hidePopup(self):
+		if not self._keepShowingPopuphack:
+			super(CheckBoxCombo, self).hidePopup()
+
 
 class MyMagicLineEdit(QtGui.QLineEdit):
-	def verySpecialSetTextMethod(self, items, separator=', '):
+	def __init__(self, parent):
+		super(MyMagicLineEdit, self).__init__(parent)
+		self.setMouseTracking(True)
+
+	def mousePressEvent(self, event):
+		combo = self.parent()
+		combo._keepShowingPopuphack = True
+		combo.showPopup()
+		QTimer.singleShot(500,
+		        lambda: setattr(combo, '_keepShowingPopuphack', False))
+
+
+	def verySpecialSetTextMethod(self, values, separator=', '):
+		"""Hacky setText method that will try to sequeeze as much text as
+		possible into the lineEdit - by reduicing the font size, removing spaces,
+		and then removing more and more vowels until the whole thing becomes
+		unreadable."""
+		tm = time.time()
 		if separator in (' ',','):
 			separator = ', '
-		words = [v.DATA.name.strip() for v in items if v.DATA.name not in ('',None)]
+		words = [v.name.strip() for v in values if v.name not in ('',None)]
 		text = separator.join(words)
 
-		fontMetrics = QtGui.QFontMetrics(self.font())
-		textWidth = fontMetrics.width(text)
-		diff = self.width() - textWidth
+		font = self.font()
+		font.setPointSize(8)
+		self.setFont(font)
 
-		if diff < 0:
+		def notEnough(font, text):
+			fontMetrics = QtGui.QFontMetrics(font)
+			textWidth = fontMetrics.width(text)
+			diff = self.width() - textWidth
+			return diff < 5
+
+		if notEnough(font, text):
 			# first removing spaces and similar between words
 			for i,w in enumerate(words):
 				words[i] = w.replace(' ','').replace('-','').replace('_','')
-				text = separator.join(words)
-				diff = self.width() - textWidth
+				text = ','.join(words)
 
-		print 'widgetWidth/textWidth: %s/%s: Diff: %s' % (self.width(), textWidth, diff)
+				if notEnough(font, text):
+					# reduce font size
+					font.setPointSize(7)
+					self.setFont(font)
+
+					if notEnough(font, text):
+						# lowercase
+						words = [w.lower() for w in words]
+
+						if notEnough(font, text):
+							# remove the letter A
+							words = [w[0]+w[1:].replace('a','') for w in words]
+							text = ','.join(words)
+
+							if notEnough(font, text):
+								# remove E
+								words = [w[0]+w[1:].replace('e','') for w in words]
+								text = ','.join(words)
+
+								if notEnough(font, text):
+									# remove O
+									words = [w[0]+w[1:].replace('o','') for w in words]
+									text = ','.join(words)
+
+									if notEnough(font, text):
+										# Remove I
+										words = [w[0]+w[1:].replace('i','') for w in words]
+										text = ','.join(words)
 		self.setText(text)
+		print 'setText', round(time.time()-tm, 3)
 
 
 def checkBoxCombo(parent, data, **kwargs):
@@ -706,7 +600,7 @@ def checkBoxCombo(parent, data, **kwargs):
 	#combo.addItems(data)
 	return combo
 
-def comboDemo(data):
+def comboDemo(parent, data):
 	import qshot.icons2 as qicons
 	app = QtGui.QApplication(sys.argv)
 
@@ -715,9 +609,12 @@ def comboDemo(data):
 
 	verticalLayout = QtGui.QVBoxLayout(dialog)
 
-	label = QtGui.QLabel(dialog)
-	label.setMaximumWidth(180)
-	verticalLayout.addWidget(label)
+	labels = {}
+	for signal in ('checkStateChanged','finishedEditing'):
+		labels[signal]	= QtGui.QLabel(signal+':\n')
+		labels[signal].setMaximumWidth(180)
+		verticalLayout.addWidget(labels[signal])
+
 	class Bobby:
 		def __init__(self, code):
 			self.name = ' '.join([x.capitalize() for x in code.split('_')])
@@ -727,53 +624,60 @@ def comboDemo(data):
 
 	data = map(Bobby, data)
 
-
-	#model = ComboModel(dialog)
-	combo = CheckBoxCombo(dialog, data)
+	combo = CheckBoxCombo(dialog, data)#, completion=True)
 	lineEdit = MyMagicLineEdit(combo)
 	combo.setLineEdit(lineEdit)
-	#combo.setModel(model)
-	#combo.setModelColumn(0)
 
 	#combo.setChecked(['baboon', 'aardvark'])
 	verticalLayout.addWidget(combo)
 
-	def onCheckStateChanged(values):
-		label.setText(', '.join([v.name for v in values]))
-	combo.checkStateChanged.connect(onCheckStateChanged)
+	combo.checkStateChanged.connect(
+	    lambda values: labels['checkStateChanged'].setText(
+	        'checkStateChanged:\n'+', '.join([v.name for v in values])))
+
+	combo.finishedEditing.connect(
+	    lambda values: labels['finishedEditing'].setText(
+	        'finishedEditing:\n'+', '.join([v.name for v in values])))
 
 	dialog.show()
 	sys.exit(app.exec_())
 
+ANIMALS = '''angry_aardvark albino_alligator antsy_anteater antelope ape armadillo ass baboon
+        badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
+        canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
+        coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
+        elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
+        gopher gorilla grizzly_bear ground_hog guanaco guinea_pig hamster hare
+        hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
+        jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
+        llama lovebird lynx mandrill mare mink mole mongoose monkey moose
+        mountain_goat mouse mule musk_deer musk_ox muskrat mustang mynah_bird
+        newt ocelot opossum orangutan otter ox panda panther parakeet parrot
+        peccary pig platypus polar pony porcupine porpoise prairie_dog puma
+        puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
+        sheep silver_fox skunk sloth snake springbok squirrel stallion steer
+        tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
+        wolf wolverine wombat woodchuck'''
+ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
+ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
+
+ASSETS = """(CROW TREE),/BLACKBERRY CLAUS/,/HAT CLAUS/,/HAT MARVIN/,0,acorn,AnyProp,basket for cookies 2,
+    Basket Squirrel,birch tree,Blackberry,bone,broom,Cake ,Cake Box Bruised Ripped off,Cake Box C-O,Cake Box Close,
+    Cake Box Closed Bruised,Cake Box lid ripped off,Cake Box O-C,Cake Box Open,Cake Box Open Bruised,cake eating plates,
+    Carrot Moose,Carrot Moose Bitten,cash mashine,Chair BearFather,ChickenPaws,Cookies falling,copper pot,courtains,
+    courtains - translucid,CowTongue,DonkeyPaw,Fly,Hat Marvin,Hat Morten,Hazelnuts x4,kill,Lamp,Law paper,Oaknut Squirrel,
+    Oaknut Squirrel Bitten,Oaknuts x10,Oaknuts x8,One more prop,paper bag,Paper Squirrel,parachute,Pen Squirrel,Piece of cake,
+    PigMouth,pine cone,plate for margarin,rock,Shotgun,Tail (Marvin),That,translucid courtains,Tree Crow,ukelele ,Ukelele back,
+    Ukelele from back to play,Ukelele playing,Umbrella closed,Umbrella open"""
+ASSETS = ASSETS.replace('\n', '').split(',')
+ASSETS = sorted([w.strip() for w in ASSETS if w], key=str.lower)
+
+PUPPETS = """A,AnyPuppet,BearFather,BearMother,BirdBlue,BirdGreen,BirdRed,Bobo,Bruin,Butterfly,Claus,
+Crow,FarmAnimals,Farmer,FarmersWife,Grandma,Hannibal,Horace,Marvin,Marvin Tail,Moose,Morten,Mr. Hare,Owl,
+Squirrel Lise,Squirrel Pa,Squirrel Peter,Squirrel Tom,StoreMouse,Tongue"""
+PUPPETS = PUPPETS.replace('\n', '').split(',')
+PUPPETS = sorted([w.strip() for w in PUPPETS if w], key=str.lower)
+
 if __name__ == "__main__":
-	ANIMALS = '''angry_aardvark albino_alligator antsy_anteater antelope ape armadillo ass baboon
-		badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
-		canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-		coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-		elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-		gopher gorilla grizzly_bear ground_hog guanaco guinea_pig hamster hare
-		hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-		jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-		llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-		mountain_goat mouse mule musk_deer musk_ox muskrat mustang mynah_bird
-		newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-		peccary pig platypus polar pony porcupine porpoise prairie_dog puma
-		puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-		sheep silver_fox skunk sloth snake springbok squirrel stallion steer
-		tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-		wolf wolverine wombat woodchuck'''
-	ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
-	ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
-
-	ASSETS = """(CROW TREE),/BLACKBERRY CLAUS/,/HAT CLAUS/,/HAT MARVIN/,0,acorn,AnyProp,basket for cookies 2,
-	Basket Squirrel,birch tree,Blackberry,bone,broom,Cake ,Cake Box Bruised Ripped off,Cake Box C-O,Cake Box Close,
-	Cake Box Closed Bruised,Cake Box lid ripped off,Cake Box O-C,Cake Box Open,Cake Box Open Bruised,cake eating plates,
-	Carrot Moose,Carrot Moose Bitten,cash mashine,Chair BearFather,ChickenPaws,Cookies falling,copper pot,courtains,
-	courtains - translucid,CowTongue,DonkeyPaw,Fly,Hat Marvin,Hat Morten,Hazelnuts x4,kill,Lamp,Law paper,Oaknut Squirrel,
-	Oaknut Squirrel Bitten,Oaknuts x10,Oaknuts x8,One more prop,paper bag,Paper Squirrel,parachute,Pen Squirrel,Piece of cake,
-	PigMouth,pine cone,plate for margarin,rock,Shotgun,Tail (Marvin),That,translucid courtains,Tree Crow,ukelele ,Ukelele back,
-	Ukelele from back to play,Ukelele playing,Umbrella closed,Umbrella open"""
-	ASSETS = ASSETS.replace('\n', '').split(',')
-	ASSETS = sorted([w.strip() for w in ASSETS if w], key=str.lower)
-
-	comboDemo(ASSETS)
+	qshot.loggers.register_logger('bobby bang boom').debug('CLEAR_LOGVIEW')
+	comboDemo(None, ASSETS)

@@ -86,6 +86,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelWidth = labelText
 		self._labelText = labelText
 		self._labelText = labelText
+		self._checkableCombo = labelText in ('Puppet','Set','Prop')
 
 		self.setObjectName('%s-ClearableComboWidget' % objectName)
 		self.is_not = False
@@ -137,49 +138,88 @@ class ClearableComboWidget(QtGui.QWidget):
 
 
 	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
-		class Combo(QtGui.QComboBox):
-			def __repr__(self):
-				return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
-
 		objname = self.objectName()
-		combo = QtGui.QComboBox(self)
-		combo.setFocusPolicy(Qt.NoFocus)
-##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
-		if comboValues:
-			count = len(comboValues)
-			if comboValues[0]!='' and firstEmpty:
-				combo.addItem('')
-				count += 1
-			for v in comboValues:
-				if isinstance(v, dict):
-					combo.addItem(v['code'], v)
-				else:
-					if v not in (None,''):
-						combo.addItem(v)
-			height = count * 13
-			if height > 666:
-				height = 666
-			combo.view().setMinimumHeight(height)
+		count = len(comboValues)
+		if self._checkableCombo:
+			# Build a CheckBoxCombo
+			import qshot.qt.widgets.checkBoxCombo2015 as cb
+			class Bobby:
+				"""Temp hack, gonna refactor"""
+				def __init__(self, data):
+					self.data = data
+					self.code = data['code']
+					if 'name' not in data:
+						self.name = ' '.join([x.capitalize()
+						                      for x in self.code.split('_')])
+					else:
+						self.name = data['name']
+					self.code = data['code']
+					self.icon = None # qicons.arrow.thin_right_8
+					self.checkBox = True
+					self.id = data.get('id')
+
+				def __getitem__(self, key):
+					return self.__dict__[key]
+
+			data = map(Bobby, comboValues)
+			combo = cb.CheckBoxCombo(self, data)#, completion=True)
+			lineEdit = cb.MyMagicLineEdit(combo)
+			combo.setLineEdit(lineEdit)
+			combo.checkStateChanged.connect(
+			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
+			combo.finishedEditing.connect(
+			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
+			combo.finishedEditing.connect(
+			    lambda entries: self.onChanged())
+
+		else:
+			# Build a regular QComboBox
+			class Combo(QtGui.QComboBox):
+				def __repr__(self):
+					return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
+
+			combo = QtGui.QComboBox(self)
+			combo.setFocusPolicy(Qt.NoFocus)
+	##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
+			if comboValues:
+				if comboValues[0]!='' and firstEmpty:
+					combo.addItem('')
+					count += 1
+				for v in comboValues:
+					if isinstance(v, dict):
+						combo.addItem(v['code'], v)
+					else:
+						if v not in (None,''):
+							combo.addItem(v)
+				combo.currentIndexChanged.connect(lambda *x: self.onChanged())
+				combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
+
+		height = count * 13
+		if height > 666:
+			height = 666
+		combo.view().setMinimumHeight(height)
+
 		if comboWidth:
 			combo.setMinimumWidth(comboWidth)
 			combo.setMaximumWidth(comboWidth)
 		#self.setToolTip(str(height))
 		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 
-		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
-		combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
 		if isinstance(value, dict):
 			# newstyle asset combo - 2.5.3: setComboValue bugfix
 			qth.setComboValue(self.combo,
-			             value.get('name',value['code']),
-			             blockSignals, skipMissing=True)
+			                  value.get('name',value['code']),
+			                  blockSignals, skipMissing=True)
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
 
 	def getValue(self): # 2.5 itemData refactor 2015-09-10
+		if self._checkableCombo:
+			values = self.combo.getCheckedData()
+			return values
 		index = self.combo.currentIndex()
 		itemData = self.combo.itemData(index)
 		itemText = self.combo.itemText(index)
@@ -220,8 +260,10 @@ class ClearableComboWidget(QtGui.QWidget):
 		if not blockSignals:
 			self.onChanged()
 
-	def setClearButtonVisibility(self, *x):
-		if self.isActive():
+	def setClearButtonVisibility(self, state=None):
+		if state is None:
+			state = self.isActive()
+		if state:
 			if not self.combo.WIDTH:
 				self.combo.WIDTH = self.combo.width()
 			self.combo.setMinimumWidth(self.combo.WIDTH-17)
