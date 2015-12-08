@@ -188,11 +188,12 @@ class ClearableComboWidget(QtGui.QWidget):
 		combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
 		return combo
 
-	def setValue(self, value, blockSignals=False, setClearButton=True):
+	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
 		if isinstance(value, dict):
-			# newstyle asset combo
-			qth.setValue(self.combo,
-			             value.get('name',value['code']), blockSignals)
+			# newstyle asset combo - 2.5.3: setComboValue bugfix
+			qth.setComboValue(self.combo,
+			             value.get('name',value['code']),
+			             blockSignals, skipMissing=True)
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
 

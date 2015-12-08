@@ -567,8 +567,12 @@ class DebugMenu(QtGui.QMenu):
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Add Tooltips',
-		               lambda *x: self.addToolTips(),
+		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
+
+##		qth.makeAction(submenu, 'Find Widget bny Address',
+##		               lambda *x: self.findByAddress(),
+##		               qicons.icons.info_12)
 		submenu.addSeparator()
 
 
@@ -592,29 +596,13 @@ class DebugMenu(QtGui.QMenu):
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
-	def addToolTips(self):
-		def widgetShortName(w):
-			return str(w)[1:].split(' ')[0]\
-			       .replace('PyQt4.QtGui.','')\
-			       .replace('PySide.QtGui.','')\
-			       .replace('qshot.','')
-		widgets = self.parent().parent().findChildren(QtGui.QWidget)
-		for w in widgets:
-			widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
-			objectName = w.objectName()
+	def addWidgetToolTips(self):
+		qth.addWidgetToolTips(self.parent().parent())
 
-			daddies = []
-			daddy = w
-			i = 0
-			while i < 20 and daddy is not None:
-				daddy = daddy.parent()
-				if daddy is not None:
-					daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
-					i += 1
-
-			tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
-			tooltip += '<br>'.join(daddies)
-			w.setToolTip(tooltip)
+##	def findByAddress(self):
+##		w = qth.findByAddress(self.parent().parent())
+##		if w:
+##			print w, w.objectName()
 
 
 	def showTimingInfo(self):
@@ -1325,7 +1313,6 @@ def runPageTest(window):
 	setPage('User')
 	setPage('Task')
 	setPage('Note')
-
 
 	#page = window.setPage('Asset')
 	def testAsset():

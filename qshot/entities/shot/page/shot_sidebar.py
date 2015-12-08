@@ -273,7 +273,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(Box_SmShotData, self).__init__(parent, name, config_page, **kwargs)
-
+		self._project_id = parent.config_page['project']['id']
 	def build(self):
 		self._debug2('')
 		# TEXT SEARCH
@@ -520,7 +520,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			return b
 
 		self.status_buttons = {
-	        'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
+			'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
 	        'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
 	        'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
 	        'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),

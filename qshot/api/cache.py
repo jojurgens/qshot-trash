@@ -184,7 +184,7 @@ class ProjectCache(object):
 		self.get_active_projects()
 
 		self.project_dict = {}
-		self._add_shit(self.active_projects + self._more_projects_hack)
+		self._add_shit(self.active_projects)
 
 		self._count_users = None
 
@@ -329,7 +329,7 @@ class ProjectCache(object):
 		if not self._testprojects or refresh:
 			query = ("SELECT %s FROM Project WHERE status = 'test' "
 			         "AND retired!=1  ORDER BY name ") \
-			         % ', '.join(self._columns))
+			         % ', '.join(self._columns)
 			self.__class__._testprojects =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_testprojects')

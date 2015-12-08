@@ -268,10 +268,7 @@ class DarkScheme(object):
 			brush.setStyle(Qt.SolidPattern)
 			for what in whats:
 				self.palette.setBrush(QPalette.Active, what, brush)
-
-		#return
 		palette = widget.palette()
-
 
 		brush = Qg.QBrush(self.getColor('viewBackground'))
 		brush.setStyle(Qt.SolidPattern)
