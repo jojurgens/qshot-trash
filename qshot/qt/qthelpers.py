@@ -335,3 +335,51 @@ def findTopParent(widget):
 			papa = granpa
 		else:
 			return papa
+
+
+
+def addWidgetToolTips(parentWidget):
+	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
+	path to widget, ."""
+	def widgetShortName(w):
+		return str(w)[1:].split(' ')[0]\
+	           .replace('PyQt4.QtGui.','')\
+	           .replace('PySide.QtGui.','')\
+	           .replace('qshot.','')
+
+	for w in parentWidget.findChildren(QtGui.QWidget):
+		widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
+		objectName = w.objectName()
+
+		daddies = []
+		daddy = w
+		i = 0
+		while i < 20 and daddy is not None:
+			daddy = daddy.parent()
+			if daddy is not None:
+				daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
+				i += 1
+
+		tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
+		tooltip += '<br>'.join(daddies)
+		w.setToolTip(tooltip)
+
+##def findByAddress(parentWidget, address='', found=None):
+##	"""Find a widget under ``parentWidget`` by its memory address eg *0xa0db500*.
+##	This is to be able to identify stylesheet errors where Qt will just print
+##	*Could not parse stylesheet of widget 0xa0db500* and similar"""
+##	if not address:
+##		address, ok = QtGui.QInputDialog.getText(parentWidget, 'Find Widget',
+##		                                         'Enter address:')
+##	address = address.lower()
+##	for w in parentWidget.findChildren(QtGui.QWidget):
+##		print w
+##		widgetAddress = hex(id(w))[:-1]
+##		if widgetAddress.lower() == address:
+##			return w
+####			raise Exception(str(w.objectname())) # yah yah yah - just breakpoint here and deal with it
+##		#for w in w.findCh	ildren(QtGui.QWidget):
+##		i = 0
+##		daddy = w.parent()
+##		while i < 20 and daddy is not None:
+##			gabbab = findByAddress(w, address)
