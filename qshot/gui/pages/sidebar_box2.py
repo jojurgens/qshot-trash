@@ -171,7 +171,7 @@ class Box_FilterRows(Box2):
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',
-	            any_none=None, **kwargs):
+	            anyNoneClauses=None, viewWidth=None, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
 			if widgetType == 'date':
@@ -183,7 +183,9 @@ class Box_FilterRows(Box2):
 			values = values or []
 			#values = ['$NULL','$ALL'] + values
 			import sidebar
-			return sidebar.RowConfig('combo', code, label, operator, values)
+			return sidebar.RowConfig('combo', code, label, operator, values,
+			                         anyNoneClauses=anyNoneClauses,
+			                         viewWidth=viewWidth)
 
 		kwargs.update({'code':  code,
 		               'label': label,
@@ -308,11 +310,11 @@ class Box_FilterRows(Box2):
 			widget = self.getWidget(key)
 			if hasattr(widget, 'setValue'):
 				widget.setValue(entry['value'], True)
+			elif isinstance(widget, QtGui.QComboBox):
+				qth.setComboValue(widget, entry, blockSignals=True, addMissing=False)
 			else:
-				try:
-					qth.setValue(widget, entry['value'], True)
-				except:
-					print 'FAIL', widget
+				qth.setValue(widget, entry['value'], True)
+
 			if hasattr(widget, 'setOperator'):
 				widget.setOperator('not' in entry['operator'],
 			                       blockSignals=True,

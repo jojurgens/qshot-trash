@@ -274,6 +274,8 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(Box_SmShotData, self).__init__(parent, name, config_page, **kwargs)
 		self._project_id = parent.config_page['project']['id']
+
+
 	def build(self):
 		self._debug2('')
 		# TEXT SEARCH
@@ -289,6 +291,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 		# Misc search combos
 		super(Box_SmShotData, self).build()
+
 
 	def _buildTextSearchWidget(self):
 		self.textSearchColumns = q.QComboBox()
@@ -335,12 +338,12 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def _setRows(self):
 		return [
-		    self._addRow('location',        'Set',        self.dconfig.SETS2),
-		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS2,  ['contains','not_contains']),
-		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
-		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS2,          ['contains','not_contains']),
-##		    self._addRow('time_of_day',     'Time of Day', self.dconfig.TIME_OF_DAY),
-##		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])
+		    self._addRow('location',        'Set',        self.dconfig.SETS2,
+		                 anyNoneClauses=False),
+		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS2,
+		                 ['contains','not_contains'], anyNoneClauses=False),
+		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS2,
+		                 ['contains','not_contains'], anyNoneClauses=False, viewWidth=200)
 		]
 
 	def getGuiValues(self):

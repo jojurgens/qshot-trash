@@ -18,15 +18,18 @@ import qshot.loggers as loggers
 
 class RowConfig(object):
 	_all = []
-	def __init__(self, widgetType, code, label, operator, values, active=True, negate=False):
-		self.widgetType, self.code, self.label, self.operator, self.values, self.active, self.negate = \
-		    widgetType, code, label, operator, values, active, negate
+	def __init__(self, widgetType, code, label, operator, values,
+	             active=True, negate=False, viewWidth=None, anyNoneClauses=True):
+		self.widgetType, self.code, self.label, self.operator, self.values, self.active = \
+		    widgetType, code, label, operator, values, active
+		self.negate, self.anyNoneClauses, self.viewWidth = negate, anyNoneClauses, viewWidth
 
 		# Add 'none 'and 'all' to combos. entries - if the combo values are given
 		# as a old style list) - MOVE THIS TO COMBO OR SOMETHING
 		if widgetType == 'combo':
 			self.width = 135
-			self.values = ['- None','- Any'] + self.values
+			if anyNoneClauses:
+				self.values = ['- None','- Any'] + self.values
 		self._all.append(self)
 		self._tip = pprint.pformat(self.__dict__)
 
