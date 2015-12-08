@@ -180,8 +180,15 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 			if ',' not in t.usernames and '/' not in t.usernames:
 				if 'Day' in t.usernames:
 					continue
-				print 'ORPHAN', t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
-				t
+				try:
+					user = USERS.get(t.usernames)
+					if user:
+						print 'ORPHAN', t.projectname, t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
+					else:
+						print 'ORPHAN', t.projectname, t, t.usernames, 'User record not found'
+				except:
+					print 'ORPHAN', t, t.usernames, USERS.get(t.usernames, 'NADA'), '- was', t.users
+
 
 			user_records = USERS.get(t.usernames.lower())
 			if user_records and t.users != [user_records]:

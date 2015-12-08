@@ -52,7 +52,9 @@ def refresh_takes(projectname, in_progress=True):
                                      'operator': 'and'}],
                         'operator': 'all'}}
 	#print 'statuses',statuses
-
+	if in_progress == 2:
+		shots = fancyfind('Shot', projectname=projectname, joinedload=['takes']) # code='q019.0_s001.0',
+	else:
 	shots = fancyfind('Shot', linked=LINKED_ARGS) # code='q019.0_s001.0',
 
 	for i, s in enumerate(shots.records):
