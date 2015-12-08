@@ -84,7 +84,6 @@ class ClearableComboWidget(QtGui.QWidget):
 	             showOperatorButton=True,
 	             firstEmpty = True,
 	             operator = None,
-	             objectName = 'ClearableComboWidget',
 	             code = ''):
 		super(ClearableComboWidget, self).__init__(parent)
 		for k,v in locals().items():
@@ -95,7 +94,8 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._labelText = labelText
 		self._debug2("ClearableComboWidget '%s'" % labelText)
-		self.setObjectName('%s-ClearableComboWidget' % objectName)
+		objectName = 'ClearableComboWidget(%s)' % labelText
+		self.setObjectName(objectName)
 		self.is_not = False
 		self._operators = operator or ['is','is_not']
 		self.operator = self._operators[0]
@@ -126,13 +126,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		    parentLayout = layout,
 		    objectName = '%s-clearButton' % objectName,
 		    flat = True, fixedSize = (15, 20), noFocus=True,)
-		self.clearButton_ID = id(self.clearButton)
-
-##		self.clearButton.setObjectName('%s-clearButton' % objectName)
-##		self.clearButton_ID = id(self.clearButton)
-##		self.clearButton.setText('x')
-##		#self.clearButton.hide()
-##		self.clearButton.clicked.connect(lambda *x: self.clearSelection())
+		self.clearButton.setObjectName('%s-clearButton' % objectName)
 
 		# operator button ( is / is_not )
 		self.operatorButton = OperatorButton(self,
@@ -141,17 +135,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		                                     parentLayout = layout,
 		                                     objectName='%s-OperatorButton' % objectName,
 		                                     checkable = True)
-		#self.operatorButton.clicked.connect(lambda x: self.setOperator(x))
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
 
-##		for but in (self.clearButton, self.operatorButton):
-##			but.setFixedSize(15, 20)
-##			but.setFlat(True)
-##			layout.addWidget(but)
 
 	def __repr__(self):
-		return super(ClearableComboWidget, self).__repr__() \
-		       + ' - ' + self._objectName
+		return '<%s at %s>' % (self.objectName(), hex(id(self)))
 
 
 	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
@@ -165,23 +153,23 @@ class ClearableComboWidget(QtGui.QWidget):
 ##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 		if comboValues:
 			count = len(comboValues)
-			if comboValues[0]!='' and firstEmpty:
+			if comboValues[0]=='' or firstEmpty:
 				combo.addItem('')
 				count += 1
 			for v in comboValues:
 				if isinstance(v, dict):
 					combo.addItem(v['code'], v)
-				else:
-					if v not in (None,''):
-						combo.addItem(v)
+				elif v not in (None,''):
+					combo.addItem(v)
 			height = count * 13
 			if height > 666:
 				height = 666
 			combo.view().setMinimumHeight(height)
+			if 'qshot-dev' in __file__:
+				self.setToolTip('ClearableComboWidget._buildComboBox() - height=%i'%height)
 		if comboWidth:
 			combo.setMinimumWidth(comboWidth)
 			combo.setMaximumWidth(comboWidth)
-		self.setToolTip(str(height))
 		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())

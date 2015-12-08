@@ -338,12 +338,9 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def _setRows(self):
 		return [
-		    self._addRow('location',        'Set',        self.dconfig.SETS2,
-		                 anyNoneClauses=False),
-		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS2,
-		                 ['contains','not_contains'], anyNoneClauses=False),
-		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS2,
-		                 ['contains','not_contains'], anyNoneClauses=False, viewWidth=200)
+		    self._addRow('location',    'Set',    self.dconfig.SETS2,    anyNoneClauses=False),
+		    self._addRow('sm_puppet',   'Puppet', self.dconfig.PUPPETS2, anyNoneClauses=False),
+		    self._addRow('sm_prop_anim','Prop',   self.dconfig.PROPS2,   anyNoneClauses=False, viewWidth=200)
 		]
 
 	def getGuiValues(self):
