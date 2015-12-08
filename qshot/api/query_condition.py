@@ -643,14 +643,54 @@ class DateQuery(api_query.QuerySet):
 ##	babab = is_suck_so_bad_at_sql2(filters, shots_ids_with_max_count)
 ##	return shots_ids_with_max_count
 
+"""
+
+
+		condition = Box_FilterRows__getCondition(self, caller,
+		                                         ignore=['textSearch','tagstr'],
+		                                         returnEmpty = True)
+		guiValues = self.getGuiValues()
+		textSearch = guiValues['textSearch']
+		tagstr = guiValues['tagstr']
+		entries = []
+		import qshot.gui.pages.details_config as dconfig
+
+		if textSearch['value']:
+			name = qth.getValue(self.textSearchColumns)
+			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+			if textSearch['value']=='/':
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif textSearch['value']=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
+			elif textSearch['value']:
+				entries.append([code, 'contains', textSearch['value']])
+
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains',
+			                qth.getComboValue(self.f_tagstr)])
+
+		condition['_hello'] = self.objectName()+'/e271'
+		condition['conditions'].extend(entries)
+
+		if condition['conditions']:
+			return condition
+		else:
+			return {}
+"""
+
 def shotdata_get_filters(self, caller):
+	print '-shotdata_get_filters', caller
 	import qshot.qt.qthelpers as qth
 	if 1:
-		entries = self._getClearableComboFilters()
+		guiValues = self.getGuiValues()
+		entries = []
+		for k in ('sm_prop_anim','sm_puppet','location'):
+			if guiValues[k]['value']:
+				entries.append(guiValues[k])
 		if entries \
-		   and caller not in ('has_filters','save_settings>setToolTip'):
+		   and caller == 'SideBar.getSidebarFilters':
 			# should have and/or toggle here
-			entries = m2m_query_hack(entries, self._project_id)
+			entries = []# = m2m_query_hack(entries, self._project_id)
 
 		searchText = self.textSearch.text()
 		if searchText:
@@ -658,9 +698,11 @@ def shotdata_get_filters(self, caller):
 			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':
-				entries.append([code, 'is_null', None])
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif textSearch['value']=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
 			else:
-				entries.append([code, 'contains', searchText])
+				entries.append([code, 'contains', textSearch['value']])
 
 		if qth.getComboValue(self.f_tagstr):
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
