@@ -60,7 +60,7 @@ produces a join query
 
 """
 
-PRINT = False
+_PRINT = False
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
@@ -88,12 +88,18 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
+		PRINT = _PRINT
+##		try:
+##			PRINT = conditions['conditions'][0]['hello'] == 'Box_SmShotData.filters'
+##		except:
+##			pass
 		if not kwargs.get('caller'):
 			kwargs # 2.x unimportant
 		columns = columns or []
 		if column_names:
 			for col in column_names:
 				columns.append(COLUMNS[col])
+
 		if text_search:
 			import fnmatch
 			if fnmatch.fnmatch(text_search.replace('\n',' ').replace('  ',' ').strip(), 'select * id from * where *'):
@@ -121,6 +127,7 @@ class QuerySet(object):
 		tm = time.time()
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
+			print '*-'*100
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
 		conditions = conditions or {}

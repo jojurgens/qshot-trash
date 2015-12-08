@@ -64,19 +64,18 @@ else:
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			#painter.drawText(x + w - 80, y + h -15,  75, 15,
-			#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
-			painter.drawText(x + w - 150, y + 5,  145, 15,
-						     Qt.AlignRight | Qt.AlignTop,
-						     "2.5.3 Beta 2")
-			y += 17
+			painter.drawText(x + w - 80, y + h -15,  75, 15,
+			                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+##			painter.drawText(x + w - 150, y + 5,  145, 15,
+##						     Qt.AlignRight | Qt.AlignTop,
+##						     "2.5.3 Beta 2")
 
 			import database_config
 			if database_config.mysql_test_database:
-				painter.drawText(x + w - 80, y,  75, 15,
+				painter.drawText(x + w - 80, y + h -15,  75, 15,
 					             Qt.AlignLeft | Qt.AlignTop,
 					             'test db')
-				y += 17
+			y += -30
 
 			path = __file__.replace('\\','/')
 			dev = ''
@@ -85,7 +84,7 @@ else:
 			else:
 				from qshot import Path
 				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
-				painter.drawText(x + w - 80, y,  75, 15,
+				painter.drawText(x + w - 80, y + h,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
 					             dev)
 

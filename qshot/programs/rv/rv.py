@@ -356,9 +356,16 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					})
 					continue
 
-				if version['step'] == 'animatic' and version['project']['code'] == 'solan2':
+				if version['step'] == 'animatic' and version['project']['code'] in ('hakkebakke', 'solan2'):
 					# PROJECT OVERRIDE
-					audio, audio_offset = version['audio'], version['audio_offset']
+					if version['audio'] == 'x':
+						# Goddamn Hakkebakke animatic audio bug on q016.0_s002.0 q016.0_s003.0, q012.0_s002.0
+						audio, audio_offset = None, None
+					else:
+						if version['audio']:
+							audio = version['audio']
+						if version['audio_offset'] is not None:
+							audio_offset = version['audio_offset']
 
 				if version['step'] == 'shoot':
 					# another filthy solan hack

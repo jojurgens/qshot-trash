@@ -6,9 +6,6 @@ TOTAL_TIME = time.time()
 print sys.executable
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
-# remember EntityList selection hack 38k39x
-
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -69,13 +66,10 @@ from qshot.gui.main_config import Config, _DEFAULT_PROJECTS
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-print 'Main imports: %s sec' % round(time.time()-_tm, 3)
+##print 'Main imports: %s sec' % round(time.time()-_tm, 3)
 
 # ==============================================================================
 
-
-
-NOTE_COUNT_THREAD = True
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \

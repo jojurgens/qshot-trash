@@ -126,7 +126,7 @@ class Tags(object):
 		class_._tags[entity_type][project_id] = sorted(set(tags))
 
 		TIMING_QUERY.append('20ak3 Tags %s' % round(time.time()-tm, 3))
-		print 'tag query: %s sec' % round(time.time()-tm, 3)
+##		print 'tag query: %s sec' % round(time.time()-tm, 3)
 		return class_._tags[entity_type][project_id]
 
 	@classmethod

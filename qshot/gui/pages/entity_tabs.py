@@ -250,7 +250,6 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.addTab(self.tabs['Explore'],
 						qicons.filetypes.folders.folder_grey.getQIcon(),
 						"File Browser")
-			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
 
 		# Shot > Take/Shotcards

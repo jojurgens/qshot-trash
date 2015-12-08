@@ -72,15 +72,17 @@ look = sdict(**{
                 QMenu::item:selected {
                     color: orange;
                 }""",
-        'tooltip': 'QToolTip { color: black; background-color: rgb(245,234,178); border: 1px solid white; }',
+        'tooltip': ('QToolTip { color: black; '
+                    'background-color: rgb(245,234,178); '
+                   ' border: 1px solid black; }'),
 
-        'tooltipXX': """
-                QToolTip {
-                    background-color: rgb(245,234,178);
-                    color: black;
-                    white-space: pre;
-                    border: 1px solid rgb(20,20,20) ;
-                    }""",
+##        'tooltipXX': """
+##                QToolTip {
+##                    background-color: rgb(245,234,178);
+##                    color: black;
+##                    white-space: pre;
+##                    border: 1px solid rgb(20,20,20) ;
+##                    }""",
 
         'buttonMenu_noIndicator': """
                 QPushButton::menu-indicator {
@@ -276,7 +278,7 @@ CHECKBOX = ("""
 		    spacing: 5px;
 	        margin-right: 3px;
 	        margin-bottom: 4px;
-            
+
 		}
 	    /*QLabel { qproperty-alignment: AlignBottom; }*/
 

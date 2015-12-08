@@ -138,7 +138,8 @@ class ToolBar(tb3.ToolBar,
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('    '))
 
-		if projectname=='odd':
+		if projectname=='odd' \
+		   or (projectname=='hakkebakke' and self.page_type=='Sequence'):
 			def callback():
 				actions.showScheduleWindow(self.mainWindow(),
 				                           entity_type='Shot',

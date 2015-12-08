@@ -124,28 +124,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		project_cache = project_find.CachedQueries()
 		projects1 = project_cache.active_projects
-		projects2 = project_cache.more_projects_hack
+		testprojects = project_cache.get_testprojects()
 
 		main_projects =  [x for x in projects1 if 'delete' not in x['code']]
 		more_projects = []
 		show_last = []
-##		for p in projects1:
-##			if p['code'] in ('knutsen',
-##			                 'amnesty_international',
-##			                 'kongsberg_ics',
-##			                 'odd',
-##			                 'hakkebakke',
-##			                 'solan2'):
-##				main_projects.append(p)
-##			else:
-##				more_projects.append(p)
-
-##		for p in projects2:
-##			if p['code'] in ('rulletrappen',
-##			                 'solan',
-##			                 'hakkebakke_pilot'):
-##				show_last.append(p)
-
 		self.addSeparator()
 
 		self.add_project_actions(self, main_projects)
@@ -158,12 +141,19 @@ class ProjectButtonMenu(QtGui.QMenu):
 			self.addMenu(submenu_in_production)
 			self.add_project_actions(submenu_in_production, more_projects)
 
+		old_projects = project_cache.get_more_projects_hack()
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects,
-		                         [p for p in projects2 if p and p['status'] != 'Test'])
+		self.add_project_actions(submenu_old_projects, old_projects)
+
+		testprojects = project_cache.get_testprojects()
+		submenu_testprojects = QtGui.QMenu(self)
+		submenu_testprojects.setTearOffEnabled(True)
+		submenu_testprojects.setTitle('Test Projects')
+		self.addMenu(submenu_testprojects)
+		self.add_project_actions(submenu_testprojects, testprojects)
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self.add_project_actions(self, [x])
@@ -649,8 +639,12 @@ class DebugMenu(QtGui.QMenu):
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Add Tooltips',
-		               lambda *x: self.addToolTips(),
+		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
+
+##		qth.makeAction(submenu, 'Find Widget bny Address',
+##		               lambda *x: self.findByAddress(),
+##		               qicons.icons.info_12)
 		submenu.addSeparator()
 
 
@@ -674,29 +668,13 @@ class DebugMenu(QtGui.QMenu):
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
-	def addToolTips(self):
-		def widgetShortName(w):
-			return str(w)[1:].split(' ')[0]\
-			       .replace('PyQt4.QtGui.','')\
-			       .replace('PySide.QtGui.','')\
-			       .replace('qshot.','')
-		widgets = self.parent().parent().findChildren(QtGui.QWidget)
-		for w in widgets:
-			widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
-			objectName = w.objectName()
+	def addWidgetToolTips(self):
+		qth.addWidgetToolTips(self.parent().parent())
 
-			daddies = []
-			daddy = w
-			i = 0
-			while i < 20 and daddy is not None:
-				daddy = daddy.parent()
-				if daddy is not None:
-					daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
-					i += 1
-
-			tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
-			tooltip += '<br>'.join(daddies)
-			w.setToolTip(tooltip)
+##	def findByAddress(self):
+##		w = qth.findByAddress(self.parent().parent())
+##		if w:
+##			print w, w.objectName()
 
 	def showPaletteEditor(self, *x):
 		import qshot.qt.darkscheme as scheme
@@ -1271,7 +1249,6 @@ def runPageTest(window):
 	setPage('User')
 	setPage('Task')
 	setPage('Note')
-
 
 	#page = window.setPage('Asset')
 	def testAsset():
