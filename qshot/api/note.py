@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import sys
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.api._base as base
@@ -260,7 +261,7 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
-	import qshot.gui.thu2mbnail.thumbnail as thumbnail
+	import qshot.gui.thumbnail.thumbnail as thumbnail
 	if not note.id:
 		import uuid
 		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[

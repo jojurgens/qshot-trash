@@ -163,7 +163,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		if comboWidth:
 			combo.setMinimumWidth(comboWidth)
 			combo.setMaximumWidth(comboWidth)
-		self.setToolTip(str(height))
+		#self.setToolTip(str(height))
 		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
