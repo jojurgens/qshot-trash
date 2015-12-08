@@ -690,7 +690,7 @@ def shotdata_get_filters(self, caller):
 		if entries \
 		   and caller == 'SideBar.getSidebarFilters':
 			# should have and/or toggle here
-			entries = []# = m2m_query_hack(entries, self._project_id)
+			entries = m2m_query_hack(entries, self._project_id)
 
 		searchText = self.textSearch.text()
 		if searchText:
@@ -729,6 +729,39 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 	shots_exclude = []
 	exlude_ids_bye_bye = []
 	filter_count = 0
+
+	if qshot.__version__.startswith('3'):
+		"""
+		2.5 and 3.0 use different format for filters - convert to 2.5 format
+
+		2.5 examples:
+		[['assets', 'contains',
+		    [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
+		     {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
+
+		   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
+			['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
+		"""
+		compat = [['assets','contains',[]],
+		          ['assets','not_contains',[]]]
+		for entry in filters:
+			if entry['operator'] == 'is':
+				if isinstance(entry['value'], list):
+					compat[0][2].extend(entry['value'])
+				else:
+					compat[0][2].append(entry['value'])
+			else:
+				if isinstance(entry['value'], list):
+					compat[1][2].extend(entry['value'])
+				else:
+					compat[1][2].append(entry['value'])
+		filters = []
+		if compat[0][2]:
+			filters.append(compat[0])
+		if compat[1][2]:
+			filters.append(compat[1])
+
+	print filters
 
 	for flter in filters:
 		for entry in flter[2]:
