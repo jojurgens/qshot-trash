@@ -86,28 +86,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		project_cache = project_find.CachedQueries()
 		projects1 = project_cache.active_projects
-		projects2 = project_cache.more_projects_hack
+		testprojects = project_cache.get_testprojects()
 
 		main_projects =  [x for x in projects1 if 'delete' not in x['code']]
 		more_projects = []
 		show_last = []
-##		for p in projects1:
-##			if p['code'] in ('knutsen',
-##			                 'amnesty_international',
-##			                 'kongsberg_ics',
-##			                 'odd',
-##			                 'hakkebakke',
-##			                 'solan2'):
-##				main_projects.append(p)
-##			else:
-##				more_projects.append(p)
-
-##		for p in projects2:
-##			if p['code'] in ('rulletrappen',
-##			                 'solan',
-##			                 'hakkebakke_pilot'):
-##				show_last.append(p)
-
 		self.addSeparator()
 
 		self.add_project_actions(self, main_projects)
@@ -120,12 +103,19 @@ class ProjectButtonMenu(QtGui.QMenu):
 			self.addMenu(submenu_in_production)
 			self.add_project_actions(submenu_in_production, more_projects)
 
+		old_projects = project_cache.get_more_projects_hack()
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects,
-		                         [p for p in projects2 if p and p['status'] != 'Test'])
+		self.add_project_actions(submenu_old_projects, old_projects)
+
+		testprojects = project_cache.get_testprojects()
+		submenu_testprojects = QtGui.QMenu(self)
+		submenu_testprojects.setTearOffEnabled(True)
+		submenu_testprojects.setTitle('Test Projects')
+		self.addMenu(submenu_testprojects)
+		self.add_project_actions(submenu_testprojects, testprojects)
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self.add_project_actions(self, [x])

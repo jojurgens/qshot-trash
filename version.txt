@@ -8,61 +8,54 @@ released:2025-11-07
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
-* COMPAT NotePanel
-* BUGFIX: Emitting signal_loaded too many places
-* NOTEPANEL mega cleaning - 
-  move openCloseButtons to new class; 
-  fixed jumping checkBox; 
-  debug use QGroupBox for container widgets
-  Extracted header (title/tearoff) to separate NotePanelHeader class
-  NOTES: Got rid of goddamn annoying Show CLosed Notes checkbox
-  NOTES: Only disable buttons etc when closed not; set text inputs to readOnly
+NEW FEATURES
+ * HAKKE COMP START - scan denoise/cleanup works; some fixes
+ * NUKE - Mega upgrade Nuke menu; create/launch Nuke commands
+ * RV play from Task/Note page
+ * Rv Compare (not Wipe. Alvaro got nervous)
+ * Take Quicktime panel
+ * Happy seq editorial status button (hakke googe doc)
+ * Note page
+   - Open/close from contextmenu; 
+   - proper reload preserving closed notes in list
+   - Select multiple notes in note grid
+   - Disable editor on multiselect
 
+IMPROVED
+ * Show test projects in Project menu
+ * Hakke find movies
+ * Hakke Odd thumbnail maintenance
+ * Dirty hack movie tab
+ * Fix Open Version dir in Version contextmenu
+ * Open actual take version on SM
+ * Take compare: Show error dialog if BeyondCompare not installed
+ * Restored LUT column
+ * Swede made his first change - 'max_cpus': -1
+ * Compat
+   - downgrade remove noChrome
+   - downgrade header buttons; noChrome
+   - downgrade remove header url, setUrl methods
+   - downgrade ConfigMenu stylesheet, widget toolips w hieracrhy
+   - downgrade ThumbnailMenu class
+ * Import Animatic: Custom version name (hakke q001 s1s2)
+ * Warning when trying to play before versions have loaded
+ * wordwrap: Remove existing breaks
 
+BUG FIXES
+ * Added Georg's Mac to database exceptions
+ * Fixed goddamn Hakkebakke animatic audio bug on q016_s002/s003, q012_s002
+ * Weekly html: use hex colors
+ * Removed old ShotForm resize code, and some more
+ * Fix menu action tooltip on the left (QFontMetrics); use qth.makeAction()>actionName to set tooltip from qshot.hel
 
-* Hacky Note playback hq Take
-* Note page - opsn/vclose from contextmenu; proper reload preserving closed notes in list
-* 2.5.3 - Doing multi Note set step
-* select mkultiple notes in note grid; disable editor on multiselect
-* RV play from Task/Note page
-* NUKE open commands in Task, Note pages
-* Doing Task page Nuke comp menu
-* Rv Compare, not Wipe. Alvaro got nervous
-* Rv Wipe commands in Take menu, Version menu
-* 2.3.3: Show comp actions in Task menu
-* Merge branch 'master' into 2_3_3
-  PUBLISH 2.5.2-e
-  Disable Take Qube denoise submit in 2.5.2
-  Fix EntityPage receive signal_command from contextMenu; fix Open Version dir in Version contextmenu; open actual take version on SM
-  Restored LUT column
-  Swede made his first change - 'max_cpus': -1
-
-* 2.5.2 master - disable Take Qube denoise submit in 2.5.2
-* 2.5.2 master - Fix EntityPage receive signal_command from contextMenu; fix Open Version dir in Version contextmenu; open actual take version on SM
-* 2.5.3 - compat - downgrade remove noChrome
-* 2.5.3 - compat - downgrade header buttons; noChrome
-* 2.5.3 - compat - downgrade remove header url, setUrl methods
-* 2.5.3 - compat - downgrade ConfigMenu stylesheet, widget toolips w hieracrhy
-* 2.5.3 - compat - downgrade ThumbnailMenu class
-* EDL: Custom version name (hakke q001 s1s2)
-* PUBLISH TO HAKKE COMPERS
-* Warning when trying to play before versions have loaded
-* wordwrap: Remove existing breaks
-* Fix menu action tooltip on the left (QFontMetrics); use qth.makeAction()>actionName to set tooltip from qshot.hel
-* HAKKE COMP START - scan denoise/cleanup works; some fixes
-* stupid uppercase username
-* PUBLISH to Carl
-* PUBLISH 2.5.3 bleeding ass beta
-* Merge branch 'hotfix' into 2_3_3
-
-* hotfix:
-  QUBE qrender.config2 asshat
-  QUBE callbacks and timeout
-  HAKKE: Mega upgrade Nuke menu; create/launch Nuke commands
-
-* QUBE qrender.config2 asshat
-* QUBE callbacks and timeout
-* HAKKE: Mega upgrade Nuke menu; create/launch Nuke commands
+Note refactor - not published:
+  - 3.0 compatibility
+  - move openCloseButtons to new class; 
+  - fixed jumping checkBox; 
+  - debug use QGroupBox for container widgets
+  - Extracted header (title/tearoff) to separate NotePanelHeader class
+  - Got rid of goddamn annoying Show Closed Notes checkbox
+  - Only disable buttons etc when closed not; set text inputs to readOnly
 
 
 2.5.2-g - 2015-11-30

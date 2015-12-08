@@ -468,7 +468,7 @@ class GroupingMenu(BaseMenu):
 			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
 				lambda c, n=col['code']: self.sig_setGrouping.emit(str(n)))
-			action.setText(col['nicename'])
+			action.setText(col['nicename'].replace('\n',' ').strip())
 			action.setCheckable(True)
 			#if col.get('headerIcon') is not None:
 			#	action.setIcon(QtGui.QIcon(col['headerIcon']))
