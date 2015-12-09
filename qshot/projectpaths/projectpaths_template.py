@@ -136,6 +136,9 @@ tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequen
 for step in ('animatic','layout','block','anim','sim'):
 	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
 	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
+
+tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
+                                  'SHOT_{step}_VERSION[sep][framenum].[imformat_blast]'), 'render')
 ##tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
 ##tpl['image_sequence_anim']     = tpl['image_sequence_block']
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
