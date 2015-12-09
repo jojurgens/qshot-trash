@@ -136,6 +136,9 @@ def setTip(widget, tip):
 def getComboValue(combo):
 	"""Returns the text of the currently selected combo menu item. This does *not*
 	give us whatever is written in the combo's lineEdit (if any)."""
+	import qshot.qt.widgets.checkBoxCombo2015 as cb
+	if isinstance(combo, cb.CheckBoxCombo):
+		return combo.getCheckedData()
 	return combo.itemText(combo.currentIndex())
 
 def getValue(widget, combo2=False):#, setGetHack=False):

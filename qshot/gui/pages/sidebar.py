@@ -16,7 +16,7 @@ from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['Version.column']
+NAG = qshot.loggers.annoying_logging['SideBar']
 
 # page
 class SideBar(stateful.StatefulScrollArea):
@@ -24,7 +24,7 @@ class SideBar(stateful.StatefulScrollArea):
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug \
+	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').info \
 	    if NAG else lambda *x: x
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
