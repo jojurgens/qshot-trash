@@ -121,7 +121,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
 		              'Version', 'Assetfile', 'Take'):
 			button = getattr(self, 'pageLink_'+thing)
-			button.contextMenuEvent = lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
+			button.contextMenuEvent = \
+			    lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
 
 
 	def _open_projectdir(self):
