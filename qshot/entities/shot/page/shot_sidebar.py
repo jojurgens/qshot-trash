@@ -30,6 +30,7 @@ import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
+##import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -238,9 +239,9 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		    self._addRow('sched_anim',  'Animator',    self.dconfig.ANIMATORS),
 		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
 		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-		    self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),
+		    #self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),
 		    self._addRow('rotate',      'Rotate',   ['0','180']),
-		    self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
+		    #self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
 ##		    self._addRow('sched_date', 'Scheduled',
 ##		                 widgetType='date',  tip=tip('sched_date'),

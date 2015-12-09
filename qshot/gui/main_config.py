@@ -121,10 +121,15 @@ class Config(DictMixin):
 		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():
-			try:
+			if k=='mainwindow_instance': # ugly old bug, long gone
+				raise exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+			else:
+				#try:
 				settings[k] = qsettings.value(k)
-			except:
-				pass # Hiero fail
+				#except TypeError as err:
+				#	# possibly a QVariant error
+				#	print 'ERROR Config.get_saved_settings:', repr(err)
+
 
 		# gui crashes in WingIde, and NOT standalone.
 		# bunch of code existed here for fixing; look in the git history 2014-10-05

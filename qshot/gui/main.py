@@ -502,6 +502,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __save_restore_setting(self):
 		pass
 
+
 	def showEvent(self, event):
 		super(QshotWindow, self).showEvent(event)
 		# silly hack shit
@@ -509,7 +510,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.resize(width, height-1)
 		qshot.startup._update_session_info('result', 'started')
 		qshot.startup.check_drive_mapping(self)
-
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
@@ -524,11 +524,13 @@ class QshotWindow(qtwindow.MainWindow):
 				sys.exit(0)
 
 
+	@qshot.catch_errors
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
 		by ``Config``'''
 		self.config_global.save()
 
+	@qshot.catch_errors
 	def restore_settings(self):
 		self.__debug('')
 		self.config_global.restore()
@@ -538,8 +540,11 @@ class QshotWindow(qtwindow.MainWindow):
 		                              QtGui.QMessageBox.Ok)
 
 
+	@qshot.catch_errors
 	def restoreWindowSettings(self):
-		cnf = self.config_global['main_window']
+		cnf = self.config_global.get('main_window')
+		if not cnf:
+			return
 		if cnf.get('geometry'):
 			self.restoreGeometry(cnf['geometry'])
 		if cnf.get('state'):

@@ -9,6 +9,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 NEW FEATURES
+ * Shot<>Assets search for multiple entities
  * HAKKE COMP START - scan denoise/cleanup works; some fixes
  * NUKE - Mega upgrade Nuke menu; create/launch Nuke commands
  * RV play from Task/Note page
@@ -42,6 +43,7 @@ IMPROVED
  * wordwrap: Remove existing breaks
 
 BUG FIXES
+ * Repaired Project search field in Project menu
  * Added Georg's Mac to database exceptions
  * Fixed goddamn Hakkebakke animatic audio bug on q016_s002/s003, q012_s002
  * Weekly html: use hex colors

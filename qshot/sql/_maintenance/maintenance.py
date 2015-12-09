@@ -145,9 +145,14 @@ def cleanup_task_users(commit=True, events=False, print_=False):
 			if 'Day' in t.usernames or t.step=='shoot':
 				continue
 			try:
-				prent('ORPHAN %s %s %s - was %s' % (t, t.usernames, users.get(t.usernames).shortname, t.users))
+				user = USERS.get(t.usernames)
+				if user:
+					print 'ORPHAN', t.projectname, t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
+				else:
+					print 'ORPHAN', t.projectname, t, t.usernames, 'User record not found'
 			except:
-				prent('ORPHAN: %s' % repr(t))
+				print 'ORPHAN', t, t.usernames, USERS.get(t.usernames, 'NADA'), '- was', t.users
+
 
 			user_records = users.get(t.usernames)
 			if user_records and t.users != [user_records]:

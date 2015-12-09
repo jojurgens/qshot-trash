@@ -94,12 +94,11 @@ def main(projectname):
 
 if __name__=='__main__':
 	import time
-	while 1:
-		tm = time.time()
-		if len(sys.argv)>1:
-			main(sys.argv[1])
-		else:
-			main('hakkebakke')
-		#time.sleep(900)
+	tm = time.time()
+	if len(sys.argv)>1:
+		main(sys.argv[1])
+	else:
+		main('hakkebakke')
+	#time.sleep(900)
 	print round(time.time()-tm, 3)
 
