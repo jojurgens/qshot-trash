@@ -35,6 +35,28 @@ class SecretClickLabel(QtGui.QLabel):
 			self.setStyleSheet('')
 
 
+class Bobby:
+	"""Temp hack, gonna refactor"""
+	def __init__(self, data):
+		if isinstance(data, basestring):
+			data = {'code': data}
+		self.data = data
+		self.code = data['code']
+		if 'name' not in data:
+			self.name = ' '.join([x.capitalize()
+		                          for x in self.code.split('_')])
+		else:
+			self.name = data['name']
+		self.code = data['code']
+		self.icon = None # qicons.arrow.thin_right_8
+		self.checkBox = True
+		self.id = data.get('id')
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+
+
 class SearchShatButt(QtGui.QPushButton):
 	#__debug = loggers.register_logger(_LOGNAME+'.SearchShatButt').debug
 	def __init__(self, parent):
@@ -87,7 +109,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelWidth = labelText
 		self._labelText = labelText
 		self._labelText = labelText
-		self._checkableCombo = labelText in ('Puppet','Prop')
+		self._checkableCombo = labelText in ('Puppet','Prop')#,'Animator','Unit','Shoot Week')
 
 		self.setObjectName('%s-ClearableComboWidget' % objectName)
 		self.is_not = False
@@ -142,24 +164,6 @@ class ClearableComboWidget(QtGui.QWidget):
 		count = len(comboValues)
 		if self._checkableCombo:
 			# Build a CheckBoxCombo
-			class Bobby:
-				"""Temp hack, gonna refactor"""
-				def __init__(self, data):
-					self.data = data
-					self.code = data['code']
-					if 'name' not in data:
-						self.name = ' '.join([x.capitalize()
-						                      for x in self.code.split('_')])
-					else:
-						self.name = data['name']
-					self.code = data['code']
-					self.icon = None # qicons.arrow.thin_right_8
-					self.checkBox = True
-					self.id = data.get('id')
-
-				def __getitem__(self, key):
-					return self.__dict__[key]
-
 			data = map(Bobby, comboValues)
 			combo = cb.CheckBoxCombo(self, data)#, completion=True)
 			lineEdit = cb.MyMagicLineEdit(combo)

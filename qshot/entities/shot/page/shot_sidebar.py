@@ -27,6 +27,7 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
+##import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -333,6 +334,10 @@ class Box_FilterRows(sidebar_box2.Box):
 			else:
 				operator = 'is'
 			value = widget.getValue()
+##			# hugo 2.5.3
+##			if isinstance(value, list) \
+##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+##				value = [v.code for v in value]
 			if value=='yes':
 				value = True
 			elif value == 'no':
@@ -505,10 +510,11 @@ class Box_SmShoot(Box_FilterRows):
 		weeks.append('666')
 		entries = [
 			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS],
-			#['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
+			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
 			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
-			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
-			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]]
+##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
+##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
+		]
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
 		return self._add_any_none_to_entries(entries)
