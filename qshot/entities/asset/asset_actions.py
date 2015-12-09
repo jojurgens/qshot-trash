@@ -494,7 +494,7 @@ def explorer_load(operation, files):
 				           '-options "{options}" '
 				           '-typ "{fileType}" '
 				           '-o "{path}"').format(**locals())
-
+			import pymel.all as p
 			p.mel.eval(command)
 			print '-' * 80
 			print 'Qshot referenced %s' % path

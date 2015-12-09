@@ -183,7 +183,7 @@ THREADS = True
 
 # Disable various Qshot logging
 annoying_logging = {
-    'Sidebar': True,
+    'Sidebar': False,
     'Sidebar-LogALot': True,
     'qgrid': False,
     'sidebar': False,
@@ -205,7 +205,7 @@ annoying_logging = {
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
     'Version.cell': DEFAULT,
-    'qtlib.widgets.CheckBoxCombo': False
+    'qt.widgets.CheckBoxCombo': False
 }
 
 def nada(*x):

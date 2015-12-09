@@ -183,7 +183,8 @@ class Entity(_basebase):
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
-		   and key not in ('_fuckers','PATH','_inject_debug_data'):
+		   and key not in ('_fuckers','PATH','_inject_debug_data',
+		                     'seconds', 'audio_offset_frames'):
 			print KeyError(key)
 		self.__dict__[key] = value
 
@@ -201,7 +202,8 @@ class Entity(_basebase):
 		elif key in meta['custom_columns']:
 			self._KoLuMnS[key] = None
 
-		elif key not in meta['extra_shitbang'] and key not in ('_fuckers','PATH','_inject_debug_data'):
+		elif key not in meta['extra_shitbang'] \
+		     and key not in ('_fuckers','PATH','_inject_debug_data'):
 			self._UnKn0Wn_bOogErs.append((key, value))
 
 	def _setattr(self, key, value):

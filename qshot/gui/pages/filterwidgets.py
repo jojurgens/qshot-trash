@@ -117,7 +117,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._labelText = labelText
 		self._checkableCombo = labelText in ('Puppet','Prop')#,'Animator','Unit','Shoot Week')
-		
+
 		self._debug2("ClearableComboWidget '%s'" % labelText)
 		objectName = 'ClearableComboWidget(%s)' % labelText
 		self.setObjectName(objectName)
@@ -202,7 +202,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		combo.currentIndexChanged.connect(lambda *x: self.setClearButtonVisibility())
 		return combo
 	"""
-	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
 		objname = self.objectName()
 		count = len(comboValues)
 		if self._checkableCombo:
@@ -215,7 +215,6 @@ class ClearableComboWidget(QtGui.QWidget):
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
 			    lambda entries: self.onChanged())
-
 		else:
 			# Build a regular QComboBox
 			class Combo(QtGui.QComboBox):

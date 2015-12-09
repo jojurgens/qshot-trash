@@ -15,8 +15,8 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 import qshot.loggers as loggers
-_LOGNAME = get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['SideBar']
+_LOGNAME = loggers.get_logname(__file__)
+NAG = loggers.annoying_logging['Sidebar-LogALot']
 
 class RowConfig(object):
 	_all = []
@@ -47,7 +47,8 @@ class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug \
+	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug  \
+	    if NAG else lambda x: x
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
