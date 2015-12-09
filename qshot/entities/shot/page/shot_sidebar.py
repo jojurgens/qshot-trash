@@ -565,45 +565,6 @@ class Box_SmShotData(Box_FilterRows):
 		import qshot.api.query_condition as qcond
 		reload(qcond)
 		return qcond.shotdata_get_filters(self, caller)
-##		entries = self._getClearableComboFilters()
-##				# and (len(entries)>1 or len(entries[0][2]) > 1)	\
-##		if entries and caller not in ('has_filters','save_settings>setToolTip'):
-##			# should have and/or toggle here
-##			import qshot.api.query_condition as qcond
-##			shot_ids = qcond.i_suck_so_bad_at_sql(entries, self._project_id)
-####			if not shot_ids:
-####				# hack faker - no matches
-####				entries = [['id','is',-666]]
-####			else:
-##			if shot_ids:
-##				entries = [['id','is',shot_ids]]
-##
-##		searchText = self.textSearch.text()
-##		if searchText:
-##			name = qth.getValue(self.textSearchCombo)
-##			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-##
-##			if searchText=='/':
-##				entries.append([code, 'is_null', None])
-##			else:
-##				entries.append([code, 'contains', searchText])
-##
-##		if qth.getComboValue(self.f_tagstr):
-##			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
-##		if entries:
-##			filters = {
-##				'operator': 'all',
-##				'hello': 'shot_solan_filters',
-##				'conditions': entries
-##			}
-##		else:
-##			filters = {}
-##
-##		if filters and caller not in ('has_filters','save_settings>setToolTip'):
-##			print 'Box_SmShotData.filters:'
-##			import pprint
-##			pprint.pprint(filters)
-##		return filters
 
 
 	def _build_textSearchj_field(self):

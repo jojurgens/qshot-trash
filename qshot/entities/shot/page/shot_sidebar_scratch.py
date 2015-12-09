@@ -6,16 +6,18 @@ def SmSidebar__getClearableComboFilters(self, entries):
 		assets_contains = []
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
-			if entry[0] in ('location', 'sm_puppet', 'sm_prop_anim'):
-				if isinstance(entry[2], (list, tuple)):
-					raise NotImplementedError('assets.extend(entry[2])')
+			# hugo's happy refactor
+			if entry[1] in ('is', 'contains'):
+				if entry[0] in ('sm_puppet', 'sm_prop_anim'):
+					assets_contains.extend(entry[2])
 				else:
-					if entry[1] in ('is', 'contains'):
-						assets_contains.append(entry[2])
-					else:
-						assets_not_contains.append(entry[2])
+					assets_contains.append(entry[2])
 			else:
-				entries_cleaned.append(entry)
+				if entry[0] in ('sm_puppet', 'sm_prop_anim'):
+					assets_not_contains.extend(entry[2])
+				else:
+					assets_not_contains.append(entry[2])
+
 		if assets_contains:
 			entries_cleaned.append(['assets', 'contains', assets_contains])
 		if assets_not_contains:

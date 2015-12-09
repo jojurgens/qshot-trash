@@ -1,5 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
+import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qthelpers as qth
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -86,7 +87,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelWidth = labelText
 		self._labelText = labelText
 		self._labelText = labelText
-		self._checkableCombo = labelText in ('Puppet','Set','Prop')
+		self._checkableCombo = labelText in ('Puppet','Prop')
 
 		self.setObjectName('%s-ClearableComboWidget' % objectName)
 		self.is_not = False
@@ -133,8 +134,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			layout.addWidget(but)
 
 	def __repr__(self):
-		return super(ClearableComboWidget, self).__repr__() \
-		       + ' - ' + self._objectName
+		return '%s-%s' % (super(ClearableComboWidget, self).__repr__(), self._objectName)
 
 
 	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
@@ -142,7 +142,6 @@ class ClearableComboWidget(QtGui.QWidget):
 		count = len(comboValues)
 		if self._checkableCombo:
 			# Build a CheckBoxCombo
-			import qshot.qt.widgets.checkBoxCombo2015 as cb
 			class Bobby:
 				"""Temp hack, gonna refactor"""
 				def __init__(self, data):
@@ -166,8 +165,6 @@ class ClearableComboWidget(QtGui.QWidget):
 			lineEdit = cb.MyMagicLineEdit(combo)
 			combo.setLineEdit(lineEdit)
 			combo.checkStateChanged.connect(
-			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
-			combo.finishedEditing.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
 			    lambda entries: self.onChanged())
@@ -243,10 +240,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.currentIndexChanged.emit(i)
 
 	def clearSelection(self):
-		self.combo.blockSignals(True)
-		self.combo.setCurrentIndex(0)
-		self.combo.blockSignals(False)
-		self.setClearButtonVisibility()
+		if self._checkableCombo:
+			self.combo.setValues([], True)
+		else:
+			qth.setComboValue(self.combo, 0, True)
+		self.setClearButtonVisibility(False)
 		self.onChanged()
 
 	def setOperator(self, state, blockSignals=False, setChecked=False):

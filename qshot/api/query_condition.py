@@ -367,10 +367,10 @@ def shotdata_get_filters(self, caller):
 		else:
 			filters = {}
 
-##		if filters and caller not in ('has_filters','save_settings>setToolTip'):
-##			print 'Box_SmShotData.filters:'
-##			import pprint
-##			pprint.pprint(filters)
+		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+			print 'Box_SmShotData.filters:'
+			import pprint
+			pprint.pprint(filters)
 		return filters
 
 
@@ -397,7 +397,7 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 			import time
 			tm = time.time()
 			result = execute(querystr)
-			print 'ASS QUERY', round(time.time()-tm, 3)
+##			print 'ASS QUERY', round(time.time()-tm, 3)
 
 			if flter[1]=='contains':
 				shots_include.extend(result)
@@ -418,7 +418,6 @@ def m2m_query_hack(filters, project_id, previous_result=None):
 			id_count.setdefault(id, 0)
 			id_count[id] += 1
 
-	#filter_count = len(filters[0][2]) if len(filters)==1 else len(filters)
 	shots_ids_with_max_count = [id for id, count in id_count.items()
 	                            if count==filter_count]
 	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
