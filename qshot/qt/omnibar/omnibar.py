@@ -96,12 +96,10 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 class OmniCompleter(QtGui.QCompleter):
 	def __init__(self, proxy, parent=None):
 		super(OmniCompleter, self).__init__(parent)
-
 		self._proxy = proxy
 
 	def splitPath(self, path):
 		self._proxy.setFilterFixedString(str(path).lower())
-
 		return []
 
 from qshot import Path
@@ -137,14 +135,14 @@ class Omnibar(QtGui.QLineEdit):
 			self.setupCompletion(loader)
 
 		## -- Setup UI
-		#self.setMaximumSize(QtCore.QSize(width, height))
-		#self.setMinimumSize(QtCore.QSize(width, height))
+##		self.setMaximumSize(QtCore.QSize(width, height))
+##		self.setMinimumSize(QtCore.QSize(width, height))
 		self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		self.setStyleSheet(constants.MAIN_STYLE)
 		self.setEnabled(False)
 		self.setPlaceholderText('Gathering files...')
-		#self.installEventFilter(OmnibarEventFilter(self))
+##		self.installEventF	ilter(OmnibarEventFilter(self))
 
 ##		for cmd in custom:
 ##			item = QtGui.QStandardItem('#%s' % cmd[0])
@@ -180,8 +178,8 @@ class Omnibar(QtGui.QLineEdit):
 		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
 
 		## -- Events
-		self._completer.activated.connect(self.doit)
-		self._loader.finished.connect(self.endGather)
+		self._completer.activated.connect(lambda x: self.doit(x))
+		self._loader.finished.connect(lambda: self.endGather())
 
 		if self._label:
 			self._movie.start()
@@ -193,9 +191,18 @@ class Omnibar(QtGui.QLineEdit):
 
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
-		self.somethingSelected.emit(index.data(constants.DATA_ROLE))
+		if isinstance(index, basestring):
+			# bug 37839 - _completer.activated passes string, not data
+			data = self._loader._DATA_HACK
+			entry = dict((x['name'],x) for x in data).get(index)
+			if not entry:
+				entry = dict((x['code'],x) for x in data).get(index)
+			self.somethingSelected.emit(entry)
+		else:
+			self.somethingSelected.emit(index.data(constants.DATA_ROLE))
 		if self._autoClose:
 			self.close()
+
 ##        command = index.data(constants.COMMAND_ROLE)
 ##        if hasattr(command, '__call__'):
 ##            if index.data()[0] == '#':

@@ -220,7 +220,8 @@ class ShotOmnibar(QtGui.QLineEdit):
 		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
 
 		## -- Events
-		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
+##		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
+		self._completer.activated.connect(lambda x: self.doit(x))
 		self._loader.finished.connect(self.endGather)
 
 		if self._label:
@@ -372,7 +373,7 @@ if __name__=='__main__':
 	layout = QtGui.QVBoxLayout(mainWidget)
 
 	loader1 = DataLoader()
-	#omnibar1 = ShotOmnibar(None, loader1, autoClose=False)
+##	omnibar1 = ShotOmnibar(None, loader1, autoClose=False)
 	omnibar1 = ShotOmnibar(None, None, autoClose=False)
 	omnibar1.setupCompletion(loader1)
 
@@ -380,7 +381,7 @@ if __name__=='__main__':
 ##	omnibar2 = ShotOmnibar(None, loader2, autoClose=False)
 
 	layout.addWidget(omnibar1)
-	#layout.addWidget(omnibar2)
+##	layout.addWidget(omnibar2)
 	layout.addWidget(QtGui.QPushButton('hshshs'))
 	mainWidget.show()
 

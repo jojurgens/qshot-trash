@@ -233,20 +233,24 @@ class ProjectButtonMenu(QtGui.QMenu):
 				assets = execute(("SELECT id, code, name, project_type, agency, client, "
 			                      "year, technique, status FROM Project"),
 				                 scoped_session=True)
+				# bug 37839 - _completer.activated passes string, not data
+				self._DATA_HACK = assets
+
 				for ass in assets:
 					subject = (ass['name'] or ass['code'])
 					item = QtGui.QStandardItem(subject)
 					content = str(ass['year']) or ''
 					item.setData(subject.lower(), constants.FILTER_ROLE)
 					item.setData(ass, constants.DATA_ROLE)
+
 					item.setData('{project_type}/{technique} - {year}'.format(**ass),
 				                 constants.LONG_NAME_ROLE)
-					#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
-					#             constants.LONG_NAME_ROLE)
-					#item.setData(self._func, constants.COMMAND_ROLE)
+##					item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
+##					            constants.LONG_NAME_ROLE)
+##					item.setData(self._func, constants.COMMAND_ROLE)
 
 					self._model.appendRow(item)
-				#print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
+##				print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
 		omnibar = omnibar.Omnibar(self, loader)
