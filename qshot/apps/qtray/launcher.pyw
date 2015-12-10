@@ -267,7 +267,10 @@ class QLaunch(_base):
 				#	                           self.set_app_version('maya', v))
 
 		def set_maya_env():
-			os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
+			if os.path.exists(r"C:\qvisten_pipeline\qscripts\qscripts\apps\maya\startup\set_maya_env.pyw"):
+				os.startfile(r"C:\qvisten_pipeline\qscripts\qscripts\apps\maya\startup\set_maya_env.pyw")
+			else:
+				os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
 		self.menu_maya.addSeparator()
 		action = qth.makeAction(self.menu_maya, 'Custom Environment...',
 	                            lambda: set_maya_env(),
