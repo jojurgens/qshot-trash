@@ -474,7 +474,7 @@ def _check_records(records):
 ##		if s.audio_offset != oldoffset\
 ##		   and oldoffset != -1:
 ##			FUCK['offset'][s.code] = (oldoffset, '>', s.audio_offset)
-FUCK
+##FUCK
 
 ##
 ##if __name__=='__main__':
