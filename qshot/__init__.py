@@ -32,8 +32,8 @@ if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
-	if USERNAME in ('jo','joju'):
-		QT_VERSION = 'PyQt4'
+##	if USERNAME in ('jo','joju'):
+##		QT_VERSION = 'PyQt4'
 
 # ==============================================================================
 
@@ -105,7 +105,7 @@ class FindOneError(Exception):
 	pass
 
 
-_DIE_ON_ALL = True
+_DIE_ON_ALL = False
 
 def catch_errors(func):
 	def wrapper(*args, **kw):

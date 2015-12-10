@@ -156,7 +156,8 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings.get('initial_project', 'solan2')
+		prj  = settings.get('initial_project', 'hakkebakke')
+		prj = prj or 'hakkebakke'
 
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']

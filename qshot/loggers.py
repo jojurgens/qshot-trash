@@ -6,16 +6,15 @@ By default, LOGGING is set to False, in which case we just use an empty lambda
 in place of log.debug, log.warn, etc. This saves us several function calls on
 each call to the logging system.
 """
-
 import time, sys, os
+LOGGING = False # 'qshot-dev' in __file__
+
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
-else:
-	LOGGING = 'qshot-dev' in __file__
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
