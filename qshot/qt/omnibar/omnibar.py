@@ -22,12 +22,12 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Omnibar widget"""
-from qshot.qt import QtGui,QtCore,Qt
 import os
 import sys
 import fnmatch
+from qshot import Path
+from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.omnibar.constants as constants
-
 
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
@@ -39,7 +39,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		self._root = root
 
 	def paint(self, painter, option, index):
-		"""Override of paaint.  Draws the matched filename and the full path underneath"""
+		"""Override of paint.  Draws the matched filename and the full path underneath"""
 		self.initStyleOption(option, index)
 
 		painter.save()
@@ -102,7 +102,7 @@ class OmniCompleter(QtGui.QCompleter):
 		self._proxy.setFilterFixedString(str(path).lower())
 		return []
 
-from qshot import Path
+
 class Omnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	def __init__(self, parent=None, loader=None, custom=None,
