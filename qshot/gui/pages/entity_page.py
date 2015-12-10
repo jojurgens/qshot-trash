@@ -926,7 +926,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
 			reload(scan)
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
+			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 			                                      dropped):
 				self.reloadGrid('Version _on_received_drop')
 			return

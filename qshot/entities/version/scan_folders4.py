@@ -50,6 +50,7 @@ TOO_SHORT = []
 
 
 def CODE(projectname, step, shotname, path):
+	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
 		path = path.split('.%')[0].split('_%')[0].split('%')[0]
 		code = Path(path).name
@@ -148,8 +149,8 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	return layer
 
 if __name__=='__main__':
-	print CODE('odd', 'color2d', u'q002.0_s005.0',
-	           u'footage/q002.0/shots/q002.0_s005.0/output_color2d/birds_v001/q002s005_birds_%03d.%s')
+	print CODE('odd', 'render', u'q013.0_s002.0',
+	           r"q013.0\shots\q013.0_s002.0\output_render\shadow-v002\q013.0_s002.0-shadow-v002-beauty.%04d.%s")
 
 ##if __name__=='__main__':
 ##	versions = Version.find(Version.projectname=='knutsen',
@@ -166,29 +167,29 @@ if __name__=='__main__':
 ##	Version.commit()
 
 
-def CODE2(projectname, step, shotname, path):
-
-	if step=='anim':
-		dirname = Path(path).parent.name
-		code = shotname+'_anim'
-		name = 'v001'
-		if dirname.startswith('v') and all([x.isdigit() for x in dirname[1:]]):
-			code += '_'+dirname
-			name = dirname
-		if all([x.isdigit() for x in dirname]):
-			code += '_v'+dirname
-			name = 'v'+dirname
-		return name, code, 'main'
-
-	if projectname=='rulletrappen':
-		path = Path(path)
-		version, rendername = path.parent.stem, path.stem
-		layer = 'main'
-		if '_' in version:
-			layer = '_'.join(version.split('_')[1:])
-
-		code = '%s_%s_%s' % (shotname, step, version)
-		return version, code, layer
+##def CODE2(projectname, step, shotname, path):
+##
+##	if step=='anim':
+##		dirname = Path(path).parent.name
+##		code = shotname+'_anim'
+##		name = 'v001'
+##		if dirname.startswith('v') and all([x.isdigit() for x in dirname[1:]]):
+##			code += '_'+dirname
+##			name = dirname
+##		if all([x.isdigit() for x in dirname]):
+##			code += '_v'+dirname
+##			name = 'v'+dirname
+##		return name, code, 'main'
+##
+##	if projectname=='rulletrappen':
+##		path = Path(path)
+##		version, rendername = path.parent.stem, path.stem
+##		layer = 'main'
+##		if '_' in version:
+##			layer = '_'.join(version.split('_')[1:])
+##
+##		code = '%s_%s_%s' % (shotname, step, version)
+##		return version, code, layer
 
 
 # ------------------------------------------------------------------------------
@@ -225,7 +226,9 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if self.shot.path_root:
-				PRINT('NotImplementedError: Shot.path_root') # removed; it's in scan_folders2
+				# removed; it's in scan_folders2
+				# breakpoint 2015-12
+				PRINT('NotImplementedError: Shot.path_root')
 			else:
 				if not self.path_template:
 					tpl = qversion.get_path_template(self.projectname,
@@ -352,7 +355,8 @@ def	find_versions_on_disk(step,
 
 
 def extract_filesystem_version(imseqs, step='',
-                               metadata=None, version_class=None, extract_passes=True):
+                               metadata=None,
+							   version_class=None, extract_passes=True):
 	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
 
@@ -507,7 +511,7 @@ def save_versions(projectdir,
                   commit = True):
 	# print '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
-	print
+
 	try:
 		LOG('save_versions(**'+unicode(locals())+')')
 	except:
@@ -880,70 +884,12 @@ def scan_shot(project,
 
 
 def _VERSION_DROP_HACK_(shot, dropped):
-	project = api.resolve('Project', shot['project'])
-	# UNITTEST THIS 3873 - resolve shot fails when passing project
-	# shot = api.resolve('Shot', shot['project'], joinedload=['versions'])
-	shot = api.resolve('Shot', shot['code'], project=project, joinedload=['versions'])
-	folders = []
-	for f in dropped:
-		if Path(f).isdir():
-			folders.append(f)
-		else:
-			folders.append(Path(f).parent)
+	pyfile = Path(__file__).parent / 'drop_version.py'
+	files = ' '.join(['"%s"' % f for f in dropped])
+	#files = [
+	cmd = '%s %s %s' % (pyfile, shot, files)
+	Path().tempfile(suffix='.bat').write(cmd).startfile()
 
-	for f in folders:
-		versions_on_disk = find_versions_on_disk(
-		    step = 'unknown',
-		    render_subdirs = [f],
-		    metadata={'projectname':   shot['projectname'],
-		              'seqname':       shot['seqname'],
-		              'shotname':      shot['code'],
-		              'cut_in':        shot['cut_in'],
-		              'cut_out':       shot['cut_out'],
-		              'path_template': '',
-		              'step':          'unknown'},
-		    minimum_length = 1,
-		    get_dates=True,
-		    get_size=True,
-		    prnt=True)
-		versions_on_disk
-
-		if versions_on_disk:
-			step = '[step]'
-			# QVISTEN SPECIFIC
-			if 'output_anim' in f or 'output_block' in f:
-				step = 'anim'
-			if 'output_light' in f or 'output_render' in f:
-				step = 'render'
-			if 'output_comp' in f:
-				step = 'comp'
-			db_versions_new, db_versions_updated = \
-			    save_versions(project.path_root,
-			                  versions_on_disk,
-			                  shot.versions,
-			                  step = step,
-			                  project = project,
-			                  sequence = shot.sequence,
-			                  shot = shot)
-			yield db_versions_new + db_versions_updated
-
-			import qshot.gui.thumbnail.filmstrip as filmstrip
-			import subprocess
-			command_args = dict(projectname=project.code,
-			                    refresh=False,
-			                    versions=[v.id for v in db_versions_new],
-			                    print_=True)
-			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
-			print command
-			#yield db_versions_new + db_versions_updated
-			process = subprocess.Popen(command, shell=True,
-			                           stdin=subprocess.PIPE,
-			                           stdout=subprocess.PIPE,
-			                           stderr=subprocess.STDOUT,
-			                           creationflags=0x08000000)
-			#print process.communicate()
-		else:
-			yield None
 
 
 if __name__=='__main__':
