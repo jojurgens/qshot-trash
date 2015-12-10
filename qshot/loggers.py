@@ -3,6 +3,10 @@ import time, sys, os
 import qshot._config as CONFIG
 
 LOGGING = False
+if 'maya' in sys.executable.lower():
+	import pymel.all as p
+	LOGGING = p.optionVar.get('qscripts_logging', False)
+
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG
@@ -112,7 +116,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		if msg.endswith(' 0.0'):
 			return
 		TIMING['startup'].append(msg)
-		
+
 	import logging, logging.handlers
 	if INCLUDE:
 		if not any([x in self.name for x in EXCLUDE]):
@@ -188,7 +192,7 @@ if LOGGING:
 	def debugv(self, message, *args, **kws):
 		# Yes, logger takes its '*args' as 'args'.
 		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
-			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws) 
+			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
 	logging.Logger.debugv = debugv
 
 	LOADLOG = register_logger('loading').warn

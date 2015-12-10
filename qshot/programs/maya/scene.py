@@ -360,7 +360,8 @@ class FileInfoRead(sdict):
 
 
 class FileInfo(object):
-	"""Front end to Pymel's FileInfo class."""
+	"""DEPRECATED! Just use default PyMel functionality.
+	Front end to Pymel's FileInfo class."""
 	def __getattr__(self, key):
 		if key=='project_name': return self.project_name
 		if key=='project_id': return self.project_id
