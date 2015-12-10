@@ -825,3 +825,10 @@ class EntityList(_List_BaseClass, _basebase):
 			else:
 				values.append(value)
 		return values
+
+	def to_dict(self, key='code'):
+		# just make sure key is present in all members, and is unique
+		if len(self.collate(key)) != len(set(self.collate(key))):
+			raise KeyError("More than one entity in list has same value for key '%s'" % key)
+		data = dict((x[key],x) for x in self)
+		return data
