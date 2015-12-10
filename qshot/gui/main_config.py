@@ -124,11 +124,11 @@ class Config(DictMixin):
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				raise exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
 			else:
-				#try:
-				settings[k] = qsettings.value(k)
-				#except TypeError as err:
-				#	# possibly a QVariant error
-				#	print 'ERROR Config.get_saved_settings:', repr(err)
+				try:
+					settings[k] = qsettings.value(k)
+				except TypeError as err:
+					# possibly a QVariant error, or switching PySide/PyQt
+					print 'ERROR Config.get_saved_settings:', repr(err)
 
 
 		# gui crashes in WingIde, and NOT standalone.
