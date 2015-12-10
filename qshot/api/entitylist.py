@@ -188,7 +188,7 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 	@property
 	def path(self):
-		if not self._path:
+		if not getattr(self, '_path', None):
 			import qshot.projectpaths.seqpath as seqp
 			project = self.project
 			self._path = seqp.SeqPath(projectname = project['code'],
