@@ -134,7 +134,7 @@ TEMPLATE = """
 	</body>
 </html>
 """
-import time
+import sys, time
 #from qshot import Path
 import shotcard
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as schedhakke
@@ -154,7 +154,7 @@ header = """
 
 
 def get_shots_by_unit(week):
-    shots = schedhakke.get_shots_by_week(10)
+    shots = schedhakke.get_shots_by_week(week)
 
     shots_by_unit = {}
     for date, units in shots.items():
@@ -209,5 +209,4 @@ def main(week, startfile=True):
 
 
 if __name__=='__main__':
-    main(10)
-
+    main(sys.argv[1])
