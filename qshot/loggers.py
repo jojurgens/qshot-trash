@@ -374,10 +374,12 @@ def get_logname(path):
 	path2 = path2.split('/qscripts/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
 	path2 = path2.split('.py')[0]
-	if 'qshot' in path:
-		return 'qshot.'+path2.replace('/','.')
-	if 'qscripts' in path:
-		return 'qscripts.'+path2.replace('/','.')
+	for thing in ('qscripts','qshot','qload','qrender'):
+		if thing in path2:
+			path2 = path2.split('/%s/' % thing)[-1]
+			print '.'+thing+path2.replace('/','.')
+	return path2
+
 
 
 def _make_sidebar_loggers(name): # qshot only

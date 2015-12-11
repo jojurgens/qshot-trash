@@ -228,6 +228,14 @@ def like(field, operator, value): # contains, startswith, endswith
 	else:
 		return field.notlike(value) # ilike
 
+##def equals(column, value): # NOT IMPLEMENTED
+##	"""If we ever move to PostgreSQL, we'll end up with all kinds of pain since
+##	PostgreSQL is case sensitive and MySQL isn't. (Who on earth thought case
+##	sensitive string queries was a good idea?) This will replace normal = with
+##	IIKE or wehatever it's called. Not imkplemented - this is just a
+##	reminder."""
+##	if 'mysql':
+##		return column.equals(value)
 
 def any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "

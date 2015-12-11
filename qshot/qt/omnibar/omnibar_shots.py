@@ -23,14 +23,13 @@
 
 """Omnibar widget"""
 from qshot.qt import QtGui,QtCore,Qt
-import os
-import sys
-import fnmatch
+import os, sys, datetime, fnmatch
+from qshot import Path
 import qshot.qt.omnibar.constants as constants
 import qshot.qt.omnibar.loader as loader
 
 from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname('ShotGroup')
+_LOGNAME = get_logname(__file__)
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
 	"""QItemDelegate to display items in the listview"""
@@ -329,7 +328,8 @@ class DataLoader(loader.LoaderThread):
 			if s['_thumbnail']:
 				try:
 					s['thumbnail'] = eval(s['_thumbnail'])['thumbnail_path'] % 128
-				except:
+				except Exception as err:
+					print err
 					s['thumbnail'] = 'error'
 
 ##			shortname = s['code'].replace('q00','q').replace('q0','q')\
@@ -345,44 +345,25 @@ class DataLoader(loader.LoaderThread):
 
 #def setupCompleter(widget):
 
-def main(standalone=True):
-	if standalone:
-		app = QtGui.QApplication(sys.argv)
+def main(projectname):
+	loader = DataLoader(projectname=projectname)
+	bar = ShotOmnibar(None, loader)
+	#bar.setupCompletion(loader)
 
-	loader = DataLoader()
-	omnibar = ShotOmnibar(None, loader)
-
-	omnibar.setMaximumSize(QtCore.QSize(200,20))
-	omnibar.setMinimumSize(QtCore.QSize(200,20))
-	omnibar._view.setMinimumWidth(250)
-	omnibar._view.setMaximumHeight(250)
-
-	omnibar.show()
-
-	if standalone:
-		app.exec_()
-	else:
-		return omnibar
+	bar.setMaximumSize(QtCore.QSize(200,20))
+	bar.setMinimumSize(QtCore.QSize(200,20))
+	bar._view.setMinimumWidth(250)
+	bar._view.setMaximumHeight(250)
+	return bar
 
 
 ##if __name__ == '__main__':
 ##	main()
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	app = QtGui.QApplication(sys.argv)
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
-
-	loader1 = DataLoader()
-##	omnibar1 = ShotOmnibar(None, loader1, autoClose=False)
-	omnibar1 = ShotOmnibar(None, None, autoClose=False)
-	omnibar1.setupCompletion(loader1)
-
-##	loader2 = DataLoader()
-##	omnibar2 = ShotOmnibar(None, loader2, autoClose=False)
-
-	layout.addWidget(omnibar1)
-##	layout.addWidget(omnibar2)
-	layout.addWidget(QtGui.QPushButton('hshshs'))
+	widget = main('hakkebakke')
+	layout.addWidget(widget)
 	mainWidget.show()
-
 	app.exec_()

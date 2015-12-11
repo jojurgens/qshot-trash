@@ -305,7 +305,8 @@ class Details(QtGui.QWidget):
 ##		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
 ##	        self._after_grid_selection_changed)
 
-		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
+		self.GRID.CONTROLLER.signal_command_view.connect(
+		    lambda *x: self._receive_command_from_view(*x))
 
 	def __load(): pass
 
