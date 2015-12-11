@@ -1,27 +1,34 @@
 2.5.3
-2.5.3-beta4
-doc:2.5.3-beta4
+2.5.3
+doc:2.5.3
 released:2015-11-19
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
-NEW FEATURES
- * Shot<>Assets search for multiple entities
- * HAKKE COMP START - scan denoise/cleanup works; some fixes
- * NUKE - Mega upgrade Nuke menu; create/launch Nuke commands
+Qshot 2.5.3
+--------------------------------------------------------------------------------
+
+**NEW FEATURES**
+ * Shot < > Assets search for multiple entities
+ * HAKKE COMP START
+
+   - scan denoise/cleanup works; some fixes
+   - Mega upgrade Nuke menu; create/launch Nuke commands
+
  * RV play from Task/Note page
  * Rv Compare (not Wipe. Alvaro got nervous)
  * Take Quicktime panel
- * Happy seq editorial status button (hakke googe doc)
+ * Happy seq editorial status button (hakke google doc)
  * Note page
+
    - Open/close from contextmenu; 
    - proper reload preserving closed notes in list
    - Select multiple notes in note grid
    - Disable editor on multiselect
 
-IMPROVED
+**IMPROVED**
  * Show test projects in Project menu
  * Hakke find movies
  * Hakke Odd thumbnail maintenance
@@ -32,32 +39,54 @@ IMPROVED
  * Restored LUT column
  * Swede made his first change - 'max_cpus': -1
  * Compat
-   - downgrade remove noChrome
-   - downgrade header buttons; noChrome
-   - downgrade remove header url, setUrl methods
-   - downgrade ConfigMenu stylesheet, widget toolips w hieracrhy
-   - downgrade ThumbnailMenu class
+   * downgrade remove noChrome
+   * downgrade header buttons; noChrome
+   * downgrade remove header url, setUrl methods
+   * downgrade ConfigMenu stylesheet, widget toolips w hieracrhy
+   * downgrade ThumbnailMenu class
+
  * Import Animatic: Custom version name (hakke q001 s1s2)
  * Warning when trying to play before versions have loaded
  * wordwrap: Remove existing breaks
 
-BUG FIXES
+* Doing Shot completer/fnmatch shots
+* Maya batch screengrab hack
+* Drop version - improved and run commandline
+* Wonderful Xsheet script for Carl
+* ProjectPaths - use template['image_sequence'] for any kind of step
+* Added Path.format() method - returns instance of same class
+* RV: Sensible error message when trying to play take w no frames
+* ODD scan_folders4 - finding color2d works
+* Accordion: Take out A LOT of trash
+* refresh_take_data: pass 2 to run on ALL shots, disregarding tasks
+* set_seq_tasks: Removed comp.wish
+
+**BUG FIXES**
  * Repaired Project search field in Project menu
  * Added Georg's Mac to database exceptions
  * Fixed goddamn Hakkebakke animatic audio bug on q016_s002/s003, q012_s002
  * Weekly html: use hex colors
  * Removed old ShotForm resize code, and some more
- * Fix menu action tooltip on the left (QFontMetrics); use qth.makeAction()>actionName to set tooltip from qshot.hel
+ * Fix menu action tooltip on the left (QFontMetrics); 
+   use qth.makeAction()>actionName to set tooltip from qshot.help
+ * Fixed "NameError: name 'FUCK' is not defined" (yes, really)
+ * QTray: Fied showing task status window
+ * Weekly Shotcards: Dont just print week 10
+ * Repaired OmniBar search (hacky)
+ * maintenance.cleanup_task_users(): Dont die on username unicode error etc
 
-Note refactor - not published:
+Note refactor - not published
   - 3.0 compatibility
-  - move openCloseButtons to new class; 
+  - Move openCloseButtons to new class; 
   - fixed jumping checkBox; 
   - debug use QGroupBox for container widgets
   - Extracted header (title/tearoff) to separate NotePanelHeader class
   - Got rid of goddamn annoying Show Closed Notes checkbox
   - Only disable buttons etc when closed not; set text inputs to readOnly
 
+
+Qshot 2.5.2
+--------------------------------------------------------------------------------
 
 2.5.2-g - 2015-11-30
 * Stupid double call to signal_command (Morten's rotate bug)
