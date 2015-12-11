@@ -1,3 +1,165 @@
+import re
+from fnmatch import fnmatch
+
+class ShotNameMatch(object):
+	"""Prodces a string that can be used with ``fnmatch`` or in SQL queries to
+	match shot names. This *only* works with Qvisten's shot naming conventions
+	(*q001.0_s001.0* etc)"""
+	def __init__(self, shotname, searchtext):
+		self.shotname = shotname
+		self.searchtext = searchtext
+		self.searchtext_cleaned = self._clean_searchtext(shotname, searchtext)
+
+	@classmethod
+	def _clean_searchtext(cls, searchtext, print_=False):
+		"""Standardizes the input string for easier matching."""
+		result = searchtext.strip()
+		result = re.sub(' +',' ',result)
+		result = re.sub('_+',' ',result)
+
+		# only use space as separator here
+		result = result.replace('_',' ')
+
+		# always put q first, unless only searching for shot or have wildcard first
+		if not any([result.startswith(x) for x in ('q','s','*')]):
+			result = 'q'+result
+
+		# insert s before shot number
+		if 's' not in result:
+			result = result.replace(' ', ' s').replace('_', '_s')
+		elif 's' in result and ' s' not in result:
+			result = result.replace('s', ' s')
+
+		for x, y in [('qq', 'q'), ('**', '*'), ('ss','s')]:
+			if x in result: # if statement here so we can put breakpoint
+				result = result.replace(x, y)
+
+		# remove extra spaces
+		result = re.sub(' +',' ',result)
+
+		if print_:
+			print '_clean_searchtext:  ',searchtext.ljust(13), result
+		return result.strip()
+
+	def split_seq_shot(self, searchtext):
+		seq, shot = '', ''
+		searchtext = re.sub(' +',' ',result) # just to be on the safe side
+		splat = searchtext.split(' ')
+		if len(splat)>2:
+			raise ValueError('Too many spaces in search text')
+
+		if splat[0].startswith('q'):
+			splat[0] = splat[0][1:]
+
+		if len(splat) == 2 \
+		   and splat[0].startswith('s'):
+			splat[1] = splat[1][1:]
+
+
+def test__clean_searchtext():
+	for pattern, expect in [('q1s1',    'q1 s1'    ),
+	                        (' q1 s1 ', 'q1 s1'    ),
+	                        ('q1_s1 ',  'q1 s1'    ),
+	                        ('q1__s1 ', 'q1 s1'    ),
+	                        ('q1_ _s1 ', 'q1 s1'    ),
+	                        ('q1*s*1',  'q1* s*1'  ),
+	                        ('q1 s1',   'q1 s1'    ),
+	                        ('q1_s1',   'q1 s1'    ),
+	                        ('q1_001',  'q1 s001'  ),
+	                        ('q01 s01', 'q01 s01'  ),
+	                        ('q1 1',    'q1 s1'    ),
+	                        ('q1.2s1',  'q1.2 s1'  ),
+	                        ('q1.2 1',  'q1.2 s1'  ),
+	                        ('q1.2 1.1','q1.2 s1.1'),
+	                        ('q1 1',    'q1 s1'    ),
+	                        ('1 1',     'q1 s1'    ),
+	                        ('1 s1',    'q1 s1'    ),
+	                        ('1',       'q1'       ),
+	                        ('s1',      's1'       )]:
+		print pattern
+		result =  ShotNameMatch._clean_searchtext(pattern)
+		if  result != expect:
+			# Do it again, in case we want to set a breakpoint here
+			ShotNameMatch._clean_searchtext(pattern)
+			raise AssertionError("Passed '%s' - expected %s; got '%s'"
+			                     % (pattern, expect, result))
+test__clean_searchtext()
+test__clean_searchtext()
+
+"""
+	seq, shot = '',''
+	if clean.startswith('s'):
+		seq, shot = '', clean
+	elif 's' in clean:
+		_splat = clean.split('s')
+		seq, shot = _splat[0].replace('q','').strip(), _splat[1].strip()
+	clean
+
+	print shot, searchtext, [seq, shot]
+	return
+	partitions = [clean]
+	for element in ('q','s'):
+		if element in partitions[-1]:
+			chunk = partitions.pop(-1).partition(element)
+			partitions.extend(chunk)
+
+	partitions = [x for x in partitions if x]
+	pattern = []
+	for x in partitions:
+		if '*' in x:
+			pattern.append(x)
+		elif all([y.isdigit() for y in x]):
+			pattern.append('%03d' % int(x))
+		elif '.' in x:
+			if x.startswith('.'):
+				pattern.append(x)
+			else:
+				splat = x.split('.')
+				pattern.append('%03d.%s' % (int(splat[0]),int(splat[1])))
+		else:
+			pattern.append(x)
+##        for i, x in enumerate(pattern):
+##            if i>1 and pattern[i-1] == 's' and len(x) in (3,:
+##                pattern[i] = 's%s' % pattern.pop(i)
+
+	patternstr = ''
+	if pattern[0] not in ('q','s'):
+		if '*' not in pattern[0]:
+			pattern[0] = 'q%s'%pattern[0]
+		else:
+			pattern[0] = '*%s'%pattern[0]
+
+	patternstr = '*'.join(pattern).replace('**','*').replace('qq','q').replace('q*','q')
+	patternstr = ('%s*' % patternstr).replace('**','*')
+	if print_:
+		print searchtext.ljust(13), '>',clean.ljust(13),'>', \
+			  (','.join(partitions)).ljust(13), \
+			  patternstr.ljust(13), \
+			  shotname, fnmatch(shotname, patternstr)
+	return patternstr
+
+match_shotname('q001.0_s021.0', 'q1 21', True)
+match_shotname('q001.0_s021.0', 'q1.2s1', True)
+"""
+##if __name__=='__main__':
+##	for search, shotname in (
+##		['q1*21',       'q001.0_s021.0'],
+##		['q1 21',       'q001.0_s021.0'],
+##		['q1.2s1',      'q001.2_s001.0'],
+##		['1*21',        'q001.0_s021.0'],
+##
+##		['q001 21',     'q001.0_s021.0'],
+##		['q001s1',      'q001.0_s001.0'],
+##		['q001.0_s001', 'q001.0_s001.0'],
+##		['q001_s001',   'q001.0_s001.0'],
+##		['1 21',        'q001.0_s021.0'],
+##		['1.1 2.2',     'q001.1_s002.2'],
+##		['q1',          'q001.0'],
+##		['q1*',         'q100.0'],
+##		['q01* 2*',     'q012.0_s200.0'],
+##		['q01*2',     'q012.0_s200.0']):
+##		match_shotname(shotname, search, True)
+
 import time
 import qshot
 import qshot.config as CONFIG
@@ -37,12 +199,12 @@ def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the ti
 
 
 def create(
-       code        = '',
-       project = None,
-       sequence = None,
-       assert_unique = True,
-       commit = True,
-       **kwargs):
+    code        = '',
+    project = None,
+    sequence = None,
+    assert_unique = True,
+    commit = True,
+    **kwargs):
 
 	args = kwargs.copy()
 	args['code'] = code
@@ -58,12 +220,12 @@ def create(
 		if not project or project.id is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise Exception('Cannot check uniqueness of asset name when no project '
-			                'specified, or project hasn\'t been comitted yet')
+						    'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = sqh.execute(
-		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
+			"SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"
-			                           % (code, project.code))
+						               % (code, project.code))
 
 	ARGS = {}
 	columns = m.Shot.columns()
@@ -83,35 +245,35 @@ def create(
 ##	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
 
 def _find(conditions = None,  # args to queryset
-         #dates      = None,
-         text_search = '',
-         columns    = None,
-         group_by   = None,
-         order_by   = None,
-         joinedload = None,
-         exclude_omitted = True,
+          #dates      = None,
+          text_search = '',
+          columns    = None,
+          group_by   = None,
+          order_by   = None,
+          joinedload = None,
+          exclude_omitted = True,
 
-         # simple clauses
-         id         = -1,
-         code       = -1,
-         project    = -1,
+          # simple clauses
+          id         = -1,
+          code       = -1,
+          project    = -1,
 
-         # relational clauses
-         asset      = -1,
-         #asset_id   = -1,
+          # relational clauses
+          asset      = -1,
+          #asset_id   = -1,
 
-         # shot specific clauses
-         master_versions = '',
+          # shot specific clauses
+          master_versions = '',
 
-         #caller = '',
+          #caller = '',
 
-         # what to return
-         return_query = True,
-         extract = False,
+          # what to return
+          return_query = True,
+          extract = False,
 
-         *expressions,
-         **kwargs
-    ):
+          *expressions,
+          **kwargs
+          ):
 	print 'DEPRECATED: api.shot.find'
 	expressions = list(expressions)
 	initial_args = locals().copy()
@@ -126,15 +288,15 @@ def _find(conditions = None,  # args to queryset
 		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
-				expressions.append(v)
-				ARGS[k] = -1
+			expressions.append(v)
+			ARGS[k] = -1
 		else:
 			ARGS[k] = v
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
-	          'exclude_omitted', 'joinedload', 'expressions'):
+		      'exclude_omitted', 'joinedload', 'expressions'):
 		QUERY_ARGS[k] = ARGS.pop(k)
 
 	"""
@@ -155,10 +317,10 @@ def _find(conditions = None,  # args to queryset
 		# to do here. We should cache the entities, and use id if that is whats passed.
 		if isinstance(ARGS['asset'], (int,long)):
 			QUERY_ARGS['expressions'].append(
-				    TABLE.asset_id == ARGS['asset'])
+				TABLE.asset_id == ARGS['asset'])
 		elif isinstance(ARGS['shot'], (int,long)):
 			QUERY_ARGS['expressions'].append(
-				    TABLE.shot_id == ARGS['shot'])
+				TABLE.shot_id == ARGS['shot'])
 
 ##	if ARGS['project']  == ----1:
 ##		ARGS['project'] = None
@@ -204,7 +366,7 @@ def _find(conditions = None,  # args to queryset
 					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
 
 				elif k in TABLE.columns()\
-				     and not (ENTITY_TYPE == 'Task' and k in ('asset', 'shot', 'project')):
+					 and not (ENTITY_TYPE == 'Task' and k in ('asset', 'shot', 'project')):
 					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 
 					#QUERY_ARGS[k] = ARGS.pop(k)
@@ -248,8 +410,8 @@ def add_master_version_to_shot(shots, step, inject=False):
 	tm = time.time()
 	ids = [s['id'] for s in shots]
 	versions = m.Version.find(m.Version.shot_id.in_(ids),
-	                          m.Version.step==step,
-	                          m.Version.master==True)
+		                      m.Version.step==step,
+		                      m.Version.master==True)
 	print 'VERSION QUERY',round(time.time()-tm, 4)
 	#versions = [v.extract() for v in versions]
 	versions = map(api_version._add_version_data, versions)
@@ -495,3 +657,5 @@ def _check_records(records):
 	##			shot.audio_offset = audio_offset
 	##			audio_offset += shot.cut_duration
 	##	Sequence.commit()
+
+
