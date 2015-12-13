@@ -28,6 +28,7 @@ import sys
 import fnmatch
 import qshot.qt.omnibar.constants as constants
 import qshot.qt.omnibar.loader as loader
+import qshot.gui.widgetss.shotcompleter as shotcompleter
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname('ShotGroup')
@@ -61,7 +62,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 			if url not in self.pixmaps:
 				self.pixmaps[url] = QtGui.QPixmap(data['thumbnail'])
 			doc.addResource(QtGui.QTextDocument.ImageResource,
-			                QtCore.QUrl(url), self.pixmaps[url])
+						    QtCore.QUrl(url), self.pixmaps[url])
 		else:
 			data['url'] = ''
 
@@ -70,10 +71,10 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 ##			option.text = index.data()
 
 		html = u"""
-		    <table><tr>
-		        <td> <img src="{url}" width=64 height=36>
-		        <td><b>{code}</b> - {cut_duration} f<br>
-		        {title}</td></tr></table>""".format(**data)
+			<table><tr>
+			<td> <img src="{url}" width=64 height=36>
+			<td><b>{code}</b> - {cut_duration} f<br>
+			{title}</td></tr></table>""".format(**data)
 
 ##		idx = unicode(option.text).lower().find(editortext.lower())
 ##		if idx == -1:
@@ -115,18 +116,57 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		return QtCore.QSize(20, 40)
 
 
-class OmniCompleter(QtGui.QCompleter):
-	def __init__(self, proxy, parent=None):
-		super(OmniCompleter, self).__init__(parent)
 
-		self._proxy = proxy
-
-	def splitPath(self, path):
-		self._proxy.setFilterFixedString(str(path).lower())
-
-		return []
 
 from qshot import Path
+from fnmatch import fnmatch
+from qshot.api.shot import shot_searchstring
+
+
+
+class InnerProxyModel(QtGui.QSortFilterProxyModel):
+	_searchStrings = {}
+	def __init__(self, parent):
+		super(InnerProxyModel, self).__init__(parent)
+		self._path = ''
+		self.setDynamicSortFilter(True)
+
+	def filterAcceptsRow(self, sourceRow, sourceParent):
+		if not self._path:
+			return True
+		if self._path not in self._searchStrings:
+			try:
+				self._searchStrings[self._path] = shot_searchstring(self._path)
+			except ValueError:
+				return False
+		index0 = self.sourceModel().index(sourceRow, 0, sourceParent)
+		text = self.sourceModel().data(index0).lower()
+		#return text.startswith('q004')
+		return fnmatch(text, self._searchStrings[self._path])
+
+
+class ShotCompleter(QtGui.QCompleter):
+	def __init__(self, proxyModel, parent=None):
+		super(ShotCompleter,self).__init__(parent)
+		self.DICT = self.__dict__
+		self._sourceModel = None
+		self._proxyModel = proxyModel
+		self.setModel(QtGui.QStringListModel())
+
+	def setModel(self, model):
+		self._sourceModel = model
+		super(ShotCompleter, self).setModel(model)
+
+		def setWords(self, words):
+			self._words = words
+
+	def splitPath(self, path):
+		self._proxyModel = InnerProxyModel(self)
+		self._proxyModel._path = path
+		self.parent()._view.setModel(self._proxyModel)
+		self._proxyModel.setSourceModel(self._sourceModel)
+		return ""
+
 
 class ShotOmnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
@@ -143,7 +183,7 @@ class ShotOmnibar(QtGui.QLineEdit):
 		custom = custom or []
 		width = 100
 		height = 25
-		#self.setPlaceholderText('Search Projects...')
+		self.setPlaceholderText('Fetching shots...')
 
 		if showSearchButton:
 			self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
@@ -162,7 +202,9 @@ class ShotOmnibar(QtGui.QLineEdit):
 			self._label_hidden = True
 
 		if loader is not None:
+			#loader.dataLoaded.connect(lambda words: self.setupCompletion(words))
 			self.setupCompletion(loader)
+
 
 		## -- Setup UI
 		#self.setMaximumSize(QtCore.QSize(width, height))
@@ -205,19 +247,21 @@ class ShotOmnibar(QtGui.QLineEdit):
 		self._view.setMaximumHeight(250)
 
 		self._model = QtGui.QStandardItemModel(self)
-		self._proxy = QtGui.QSortFilterProxyModel(self)
-		self._proxy.setFilterRole(constants.FILTER_ROLE)
+		self._proxy = InnerProxyModel(self)
+		#self._proxy.setFilterRole(constants.FILTER_ROLE)
 
-		self._completer = OmniCompleter(self._proxy, self)
+		self._completer = ShotCompleter(self._proxy, self)
 		self._loader.setModel(self._model)
 		self.setCompleter(self._completer)
+##		self._loader.dataLoaded.connect(
+##			lambda x: self._completer.setWords(x))
 
 		self._completer.setModel(self._proxy)
 		self._completer.setPopup(view)
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
 		view.setModel(self._proxy)
-		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
+		view.setItemDelegate(OmnibarDelegate(self, 5))#len(self._loader)))
 
 		## -- Events
 ##		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
@@ -227,6 +271,45 @@ class ShotOmnibar(QtGui.QLineEdit):
 		if self._label:
 			self._movie.start()
 		self._loader.start()
+
+
+##	def keyPressEvent(self,e):
+##		# Adapted from http://www.qtcentre.org/threads/23518-How-to-change-completion-rule-of-QCompleter
+##		cmp = self._completer
+##		text = e.text()
+##		modifiers = e.modifiers()
+##
+##		# do nothing if key is return, enter, tab etc
+##		if (cmp and cmp.popup().isVisible()):
+##			if e.key() in (Qt.Key_Enter,Qt.Key_Return,Qt.Key_Escape,Qt.Key_Tab,Qt.Key_Backtab):
+##				e.ignore()
+##				return
+##
+##		isShortcut=((modifiers & Qt.ControlModifier) and e.key()==Qt.Key_E)
+##		if (not cmp or not isShortcut):
+##			super(ShotOmnibar, self).keyPressEvent(e)
+##
+##		ctrlOrShift = modifiers & (Qt.ControlModifier | Qt.ShiftModifier)
+##		if (not cmp or (ctrlOrShift and not text)):
+##			return
+##
+##		hasModifier = (modifiers != Qt.NoModifier) and not ctrlOrShift
+##		#completionPrefix = self.textUnderCursor()
+##
+##		# or len(completionPrefix) < 2
+##		if not isShortcut and (hasModifier or not text):
+##			#	 or text[-1] in END_OF_WORD)):
+##			cmp.popup().hide()
+##			return
+##
+##		#cmp.update(text)
+##		cmp.popup().setCurrentIndex(cmp.completionModel().index(0, 0))
+##
+##		cr = self.cursorRect()
+##		cr.setWidth(cmp.popup().sizeHintForColumn(0)
+##				    + cmp.popup().verticalScrollBar().sizeHint().width())
+##		cmp.complete(cr)
+
 
 	def showEvent(self, event):
 		self.__debug2('')
@@ -291,6 +374,7 @@ from qshot 	import Path
 import datetime
 class DataLoader(loader.LoaderThread):
 	"""Thread to populate the initial file list"""
+	dataLoaded = QtCore.Signal(list)
 
 	__debug = register_logger(_LOGNAME+'.DataLoader').debug
 
@@ -332,8 +416,8 @@ class DataLoader(loader.LoaderThread):
 				except:
 					s['thumbnail'] = 'error'
 
-##			shortname = s['code'].replace('q00','q').replace('q0','q')\
-##			    .replace('s00','s').replace('s0','s').replace('.0','').replace('_','')
+			# loader adds items to model (which has been set by ShotOmnibar.setupCompletion)
+			# These are then accessed by ShotCompleter.update()
 			item = QtGui.QStandardItem(s['code'])
 			#item.setData(subject.lower(), constants.FILTER_ROLE)
 			item.setData(s['code'], constants.FILTER_ROLE)
@@ -372,10 +456,8 @@ if __name__=='__main__':
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 
-	loader1 = DataLoader()
-##	omnibar1 = ShotOmnibar(None, loader1, autoClose=False)
-	omnibar1 = ShotOmnibar(None, None, autoClose=False)
-	omnibar1.setupCompletion(loader1)
+	loader = DataLoader(projectname='hakkebakke')
+	omnibar1 = ShotOmnibar(None, loader, autoClose=False)
 
 ##	loader2 = DataLoader()
 ##	omnibar2 = ShotOmnibar(None, loader2, autoClose=False)
