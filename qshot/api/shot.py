@@ -13,7 +13,7 @@ class ShotNameMatch(object):
 	@classmethod
 	def _clean_searchtext(cls, searchtext, print_=False):
 		"""Standardizes the input string for easier matching."""
-		result = searchtext.strip()
+		result = searchtext.strip().lower()
 		result = re.sub(' +',' ',result)
 		result = re.sub('_+',' ',result)
 
@@ -41,22 +41,105 @@ class ShotNameMatch(object):
 			print '_clean_searchtext:  ',searchtext.ljust(13), result
 		return result.strip()
 
-	def split_seq_shot(self, searchtext):
+	@classmethod
+	def _split_seq_shot(self, searchtext):
 		seq, shot = '', ''
-		searchtext = re.sub(' +',' ',result) # just to be on the safe side
-		splat = searchtext.split(' ')
-		if len(splat)>2:
+		searchtext = re.sub(' +',' ',searchtext) # just to be on the safe side
+		splat = searchtext.strip().split(' ')
+
+		if not splat:
+			raise ValueError('Parse error - cleaned search text is empty')
+
+		elif len(splat)>2:
 			raise ValueError('Too many spaces in search text')
 
+		#if len(splat)==1:
 		if splat[0].startswith('q'):
-			splat[0] = splat[0][1:]
+			if len(splat)==1:
+				seq, shot = splat[0], ''
+			else:
+				seq, shot = splat
+		elif splat[0].startswith('s'):
+			seq, shot = '', splat[0]
+		elif len(splat):
+			seq, shot = splat[0], ''
+		else:
+			seq, shot = splat
 
-		if len(splat) == 2 \
-		   and splat[0].startswith('s'):
-			splat[1] = splat[1][1:]
+		if seq.startswith('q'):
+			seq = seq[1:]
+		if shot.startswith('s'):
+			shot = shot[1:]
+		return [seq, shot]
+	"""
+1            q001**
+s1           q*
+q            None
+s            None
+q1s1         q001*_s001*
+ q1 s1       q001*_s001*
+q1_s1        q001*_s001*
+q1__s1       q001*_s001*
+q1_ _s1      q001*_s001*
+q1*s*1       q1*_s*1
+q1*s1        q1*_s001*
+q*1 1        q*1_s001*
+q1 s1        q001*_s001*
+q1_s1        q001*_s001*
+q1_001       q001*_s001*
+q01 s01      q001*_s001*
+q1 1         q001*_s001*
+q1.2s1       q001.2_s001*
+q1.2 1       q001.2_s001*
+q1.2 1.1     q001.2_s001.1
+q1 1         q001*_s001*
+1 1          q001*_s001*
+1 s1         q001*_s001*
+
+"""
+
+	@classmethod
+	def _make_numbers(self, seq, shot):
+		def pad_num(text):
+			if '*' in text:
+				return text
+			if '.' in text:
+				num1,num2 = text.split('.')
+				return '%03d.%s' % (int(num1), num2)
+			else:
+				return '%03d*' % int(text)
+
+		def wildcard(prefix, text):
+			if not text.startswith('*'):
+				text = prefix+text
+			if '.' not in text and not text.endswith('*'):
+				text = text + '.*'
+			return text
+
+		if seq:
+			if '*' in seq:
+				seq = wildcard('q', seq)
+			else:
+				seq = 'q'+pad_num(seq)
+		if shot:
+			if '*' in shot:
+				shot = wildcard('s', shot)
+			else:
+				shot = 's'+pad_num(shot)
+
+		if seq and shot:
+			return '%s_%s' % (seq, shot)
+		elif seq:
+			return seq
+		elif shot:
+			return shot
+		else:
+			return 'x'
 
 
-def test__clean_searchtext():
+
+
+def test_clean_searchtext(): # q00* > q00*.
 	for pattern, expect in [('q1s1',    'q1 s1'    ),
 	                        (' q1 s1 ', 'q1 s1'    ),
 	                        ('q1_s1 ',  'q1 s1'    ),
@@ -76,89 +159,92 @@ def test__clean_searchtext():
 	                        ('1 s1',    'q1 s1'    ),
 	                        ('1',       'q1'       ),
 	                        ('s1',      's1'       )]:
-		print pattern
 		result =  ShotNameMatch._clean_searchtext(pattern)
 		if  result != expect:
 			# Do it again, in case we want to set a breakpoint here
 			ShotNameMatch._clean_searchtext(pattern)
 			raise AssertionError("Passed '%s' - expected %s; got '%s'"
 			                     % (pattern, expect, result))
-test__clean_searchtext()
-test__clean_searchtext()
+test_clean_searchtext()
 
-"""
-	seq, shot = '',''
-	if clean.startswith('s'):
-		seq, shot = '', clean
-	elif 's' in clean:
-		_splat = clean.split('s')
-		seq, shot = _splat[0].replace('q','').strip(), _splat[1].strip()
-	clean
 
-	print shot, searchtext, [seq, shot]
-	return
-	partitions = [clean]
-	for element in ('q','s'):
-		if element in partitions[-1]:
-			chunk = partitions.pop(-1).partition(element)
-			partitions.extend(chunk)
+def test_split_seq_shot():
+	for pattern, expect in [('q1s1',    ['1','1']    ),
+	                        (' q1 s1 ', ['1','1']    ),
+	                        ('q1_s1 ',  ['1','1']    ),
+	                        ('q1__s1 ', ['1','1']    ),
+	                        ('q1_ _s1 ',['1','1']    ),
+	                        ('q1*s*1',  ['1*','*1']  ),
+	                        ('q1*s1',   ['1*','1']   ),
+	                        ('q*1 1',   ['*1','1']   ),
+	                        ('q1 s1',   ['1','1']    ),
+	                        ('q1_s1',   ['1','1']    ),
+	                        ('q1_001',  ['1','001']    ),
+	                        ('q01 s01', ['01','01']    ),
+	                        ('q1 1',    ['1','1']    ),
+	                        ('q1.2s1',  ['1.2','1']  ),
+	                        ('q1.2 1',  ['1.2','1']  ),
+	                        ('q1.2 1.1',['1.2','1.1']),
+	                        ('q1 1',    ['1','1']    ),
+	                        ('1 1',     ['1','1']    ),
+	                        ('1 s1',    ['1','1']    ),
+	                        ('1',       ['1','']     ),
+	                        ('s1',      ['','1']     ),
+	                        ('q',       ['','']      ),
+	                        ('s',       ['','']      )]:
+		cleaned = ShotNameMatch._clean_searchtext(pattern)
+		result =  ShotNameMatch._split_seq_shot(cleaned)
 
-	partitions = [x for x in partitions if x]
-	pattern = []
-	for x in partitions:
-		if '*' in x:
-			pattern.append(x)
-		elif all([y.isdigit() for y in x]):
-			pattern.append('%03d' % int(x))
-		elif '.' in x:
-			if x.startswith('.'):
-				pattern.append(x)
-			else:
-				splat = x.split('.')
-				pattern.append('%03d.%s' % (int(splat[0]),int(splat[1])))
-		else:
-			pattern.append(x)
-##        for i, x in enumerate(pattern):
-##            if i>1 and pattern[i-1] == 's' and len(x) in (3,:
-##                pattern[i] = 's%s' % pattern.pop(i)
+		if  result != expect:
+			# Do it again, in case we want to set a breakpoint here
+			ShotNameMatch._split_seq_shot(pattern)
+			raise AssertionError("Passed '%s' - expected %s; got '%s'"
+			                     % (pattern, expect, result))
+test_split_seq_shot()
 
-	patternstr = ''
-	if pattern[0] not in ('q','s'):
-		if '*' not in pattern[0]:
-			pattern[0] = 'q%s'%pattern[0]
-		else:
-			pattern[0] = '*%s'%pattern[0]
 
-	patternstr = '*'.join(pattern).replace('**','*').replace('qq','q').replace('q*','q')
-	patternstr = ('%s*' % patternstr).replace('**','*')
-	if print_:
-		print searchtext.ljust(13), '>',clean.ljust(13),'>', \
-			  (','.join(partitions)).ljust(13), \
-			  patternstr.ljust(13), \
-			  shotname, fnmatch(shotname, patternstr)
-	return patternstr
 
-match_shotname('q001.0_s021.0', 'q1 21', True)
-match_shotname('q001.0_s021.0', 'q1.2s1', True)
-"""
-##if __name__=='__main__':
-##	for search, shotname in (
-##		['q1*21',       'q001.0_s021.0'],
-##		['q1 21',       'q001.0_s021.0'],
-##		['q1.2s1',      'q001.2_s001.0'],
-##		['1*21',        'q001.0_s021.0'],
-##
-##		['q001 21',     'q001.0_s021.0'],
-##		['q001s1',      'q001.0_s001.0'],
-##		['q001.0_s001', 'q001.0_s001.0'],
-##		['q001_s001',   'q001.0_s001.0'],
-##		['1 21',        'q001.0_s021.0'],
-##		['1.1 2.2',     'q001.1_s002.2'],
-##		['q1',          'q001.0'],
-##		['q1*',         'q100.0'],
-##		['q01* 2*',     'q012.0_s200.0'],
-##		['q01*2',     'q012.0_s200.0']):
-##		match_shotname(shotname, search, True)
+def test_make_numbers():
+	for pattern, expect in [ ('q1*s*1',  ['1*','*1']  ),
+	                        ('q1*s1',   ['1*','1']   ),
+	                        ('00*',   ['1*','1']   ),
+	                        ('q*1 1',   ['*1','1']   ),
+	                        ('q1 s1',   ['1','1']    ),
+	                        ('q1_s1',   ['1','1']    ),
+	                        ('q1_001',  ['1','001']    ),
+	                        ('q01 s01', ['01','01']    ),
+	                        ('q1 1',    ['1','1']    ),
+	                        ('q1.2s1',  ['1.2','1']  ),
+	                        ('q1.2 1',  ['1.2','1']  ),
+	                        ('q1.2 1.1',['1.2','1.1']),
+	                        ('q1 1',    ['1','1']    ),
+	                        ('1 1',     ['1','1']    ),
+	                        ('1 s1',    ['1','1']    ),
+	                        ('1',       ['1','']     ),
+	                        ('s1',      ['','1']     ),
+	                        ('q',       ['','']      ),
+	                        ('s',       ['','']      ),
+
+	                        ('q1s1',    ['1','1']    ),
+	                        (' q1 s1 ', ['1','1']    ),
+	                        ('q1_s1 ',  ['1','1']    ),
+	                        ('q1__s1 ', ['1','1']    ),
+	                        ('q1_ _s1 ',['1','1']    ),
+	                       ]:
+		cleaned = ShotNameMatch._clean_searchtext(pattern)
+		seq, shot =  ShotNameMatch._split_seq_shot(cleaned)
+		seqshotnum =  ShotNameMatch._make_numbers(seq, shot)
+		print '%s%s[%s%s] - %s' % (pattern.ljust(13), cleaned.ljust(13),
+		                            seq.rjust(4), shot.rjust(4), seqshotnum)
+
+##		if  result != expect:
+##			# Do it again, in case we want to set a breakpoint here
+##			ShotNameMatch._split_seq_shot(pattern)
+##			raise AssertionError("Passed '%s' - expected %s; got '%s'"
+##			                     % (pattern, expect, result))
+test_make_numbers()
+test_make_numbers()
+
 
 import time
 import qshot
