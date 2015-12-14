@@ -120,10 +120,11 @@ class PlayblastGui():
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
-				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=0)
-				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=0, vis=0)
-				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=1)
-				self.cb_test    = p.checkBox(l='Test Mode', v=0, ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
+				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=False)
+				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=False, vis=0)
+				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=False)
+				self.cb_test    = p.checkBox(l='Test Mode', v=False,
+				                             ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 
 				p.separator(st='none', h=5)
 				self.cb_qshot      = p.checkBox(l='Update qShot', v=1, vis=QSHOT)
