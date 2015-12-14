@@ -1,251 +1,3 @@
-import re
-from fnmatch import fnmatch
-
-class ShotNameMatch(object):
-	"""Prodces a string that can be used with ``fnmatch`` or in SQL queries to
-	match shot names. This *only* works with Qvisten's shot naming conventions
-	(*q001.0_s001.0* etc)"""
-	def __init__(self, shotname, searchtext):
-		self.shotname = shotname
-		self.searchtext = searchtext
-		self.searchtext_cleaned = self._clean_searchtext(shotname, searchtext)
-
-	@classmethod
-	def _clean_searchtext(cls, searchtext, print_=False):
-		"""Standardizes the input string for easier matching."""
-		result = searchtext.strip().lower()
-		result = re.sub(' +',' ',result)
-		result = re.sub('_+',' ',result)
-
-		# only use space as separator here
-		result = result.replace('_',' ')
-
-		# always put q first, unless only searching for shot or have wildcard first
-		if not any([result.startswith(x) for x in ('q','s','*')]):
-			result = 'q'+result
-
-		# insert s before shot number
-		if 's' not in result:
-			result = result.replace(' ', ' s').replace('_', '_s')
-		elif 's' in result and ' s' not in result:
-			result = result.replace('s', ' s')
-
-		for x, y in [('qq', 'q'), ('**', '*'), ('ss','s')]:
-			if x in result: # if statement here so we can put breakpoint
-				result = result.replace(x, y)
-
-		# remove extra spaces
-		result = re.sub(' +',' ',result)
-
-		if print_:
-			print '_clean_searchtext:  ',searchtext.ljust(13), result
-		return result.strip()
-
-	@classmethod
-	def _split_seq_shot(self, searchtext):
-		seq, shot = '', ''
-		searchtext = re.sub(' +',' ',searchtext) # just to be on the safe side
-		splat = searchtext.strip().split(' ')
-
-		if not splat:
-			raise ValueError('Parse error - cleaned search text is empty')
-
-		elif len(splat)>2:
-			raise ValueError('Too many spaces in search text')
-
-		#if len(splat)==1:
-		if splat[0].startswith('q'):
-			if len(splat)==1:
-				seq, shot = splat[0], ''
-			else:
-				seq, shot = splat
-		elif splat[0].startswith('s'):
-			seq, shot = '', splat[0]
-		elif len(splat):
-			seq, shot = splat[0], ''
-		else:
-			seq, shot = splat
-
-		if seq.startswith('q'):
-			seq = seq[1:]
-		if shot.startswith('s'):
-			shot = shot[1:]
-		return [seq, shot]
-	"""
-1            q001**
-s1           q*
-q            None
-s            None
-q1s1         q001*_s001*
- q1 s1       q001*_s001*
-q1_s1        q001*_s001*
-q1__s1       q001*_s001*
-q1_ _s1      q001*_s001*
-q1*s*1       q1*_s*1
-q1*s1        q1*_s001*
-q*1 1        q*1_s001*
-q1 s1        q001*_s001*
-q1_s1        q001*_s001*
-q1_001       q001*_s001*
-q01 s01      q001*_s001*
-q1 1         q001*_s001*
-q1.2s1       q001.2_s001*
-q1.2 1       q001.2_s001*
-q1.2 1.1     q001.2_s001.1
-q1 1         q001*_s001*
-1 1          q001*_s001*
-1 s1         q001*_s001*
-
-"""
-
-	@classmethod
-	def _make_numbers(self, seq, shot):
-		def pad_num(text):
-			if '*' in text:
-				return text
-			if '.' in text:
-				num1,num2 = text.split('.')
-				return '%03d.%s' % (int(num1), num2)
-			else:
-				return '%03d*' % int(text)
-
-		def wildcard(prefix, text):
-			if not text.startswith('*'):
-				text = prefix+text
-			if '.' not in text and not text.endswith('*'):
-				text = text + '.*'
-			return text
-
-		if seq:
-			if '*' in seq:
-				seq = wildcard('q', seq)
-			else:
-				seq = 'q'+pad_num(seq)
-		if shot:
-			if '*' in shot:
-				shot = wildcard('s', shot)
-			else:
-				shot = 's'+pad_num(shot)
-
-		if seq and shot:
-			return '%s_%s' % (seq, shot)
-		elif seq:
-			return seq
-		elif shot:
-			return shot
-		else:
-			return 'x'
-
-
-
-
-def test_clean_searchtext(): # q00* > q00*.
-	for pattern, expect in [('q1s1',    'q1 s1'    ),
-	                        (' q1 s1 ', 'q1 s1'    ),
-	                        ('q1_s1 ',  'q1 s1'    ),
-	                        ('q1__s1 ', 'q1 s1'    ),
-	                        ('q1_ _s1 ', 'q1 s1'    ),
-	                        ('q1*s*1',  'q1* s*1'  ),
-	                        ('q1 s1',   'q1 s1'    ),
-	                        ('q1_s1',   'q1 s1'    ),
-	                        ('q1_001',  'q1 s001'  ),
-	                        ('q01 s01', 'q01 s01'  ),
-	                        ('q1 1',    'q1 s1'    ),
-	                        ('q1.2s1',  'q1.2 s1'  ),
-	                        ('q1.2 1',  'q1.2 s1'  ),
-	                        ('q1.2 1.1','q1.2 s1.1'),
-	                        ('q1 1',    'q1 s1'    ),
-	                        ('1 1',     'q1 s1'    ),
-	                        ('1 s1',    'q1 s1'    ),
-	                        ('1',       'q1'       ),
-	                        ('s1',      's1'       )]:
-		result =  ShotNameMatch._clean_searchtext(pattern)
-		if  result != expect:
-			# Do it again, in case we want to set a breakpoint here
-			ShotNameMatch._clean_searchtext(pattern)
-			raise AssertionError("Passed '%s' - expected %s; got '%s'"
-			                     % (pattern, expect, result))
-test_clean_searchtext()
-
-
-def test_split_seq_shot():
-	for pattern, expect in [('q1s1',    ['1','1']    ),
-	                        (' q1 s1 ', ['1','1']    ),
-	                        ('q1_s1 ',  ['1','1']    ),
-	                        ('q1__s1 ', ['1','1']    ),
-	                        ('q1_ _s1 ',['1','1']    ),
-	                        ('q1*s*1',  ['1*','*1']  ),
-	                        ('q1*s1',   ['1*','1']   ),
-	                        ('q*1 1',   ['*1','1']   ),
-	                        ('q1 s1',   ['1','1']    ),
-	                        ('q1_s1',   ['1','1']    ),
-	                        ('q1_001',  ['1','001']    ),
-	                        ('q01 s01', ['01','01']    ),
-	                        ('q1 1',    ['1','1']    ),
-	                        ('q1.2s1',  ['1.2','1']  ),
-	                        ('q1.2 1',  ['1.2','1']  ),
-	                        ('q1.2 1.1',['1.2','1.1']),
-	                        ('q1 1',    ['1','1']    ),
-	                        ('1 1',     ['1','1']    ),
-	                        ('1 s1',    ['1','1']    ),
-	                        ('1',       ['1','']     ),
-	                        ('s1',      ['','1']     ),
-	                        ('q',       ['','']      ),
-	                        ('s',       ['','']      )]:
-		cleaned = ShotNameMatch._clean_searchtext(pattern)
-		result =  ShotNameMatch._split_seq_shot(cleaned)
-
-		if  result != expect:
-			# Do it again, in case we want to set a breakpoint here
-			ShotNameMatch._split_seq_shot(pattern)
-			raise AssertionError("Passed '%s' - expected %s; got '%s'"
-			                     % (pattern, expect, result))
-test_split_seq_shot()
-
-
-
-def test_make_numbers():
-	for pattern, expect in [ ('q1*s*1',  ['1*','*1']  ),
-	                        ('q1*s1',   ['1*','1']   ),
-	                        ('00*',   ['1*','1']   ),
-	                        ('q*1 1',   ['*1','1']   ),
-	                        ('q1 s1',   ['1','1']    ),
-	                        ('q1_s1',   ['1','1']    ),
-	                        ('q1_001',  ['1','001']    ),
-	                        ('q01 s01', ['01','01']    ),
-	                        ('q1 1',    ['1','1']    ),
-	                        ('q1.2s1',  ['1.2','1']  ),
-	                        ('q1.2 1',  ['1.2','1']  ),
-	                        ('q1.2 1.1',['1.2','1.1']),
-	                        ('q1 1',    ['1','1']    ),
-	                        ('1 1',     ['1','1']    ),
-	                        ('1 s1',    ['1','1']    ),
-	                        ('1',       ['1','']     ),
-	                        ('s1',      ['','1']     ),
-	                        ('q',       ['','']      ),
-	                        ('s',       ['','']      ),
-
-	                        ('q1s1',    ['1','1']    ),
-	                        (' q1 s1 ', ['1','1']    ),
-	                        ('q1_s1 ',  ['1','1']    ),
-	                        ('q1__s1 ', ['1','1']    ),
-	                        ('q1_ _s1 ',['1','1']    ),
-	                       ]:
-		cleaned = ShotNameMatch._clean_searchtext(pattern)
-		seq, shot =  ShotNameMatch._split_seq_shot(cleaned)
-		seqshotnum =  ShotNameMatch._make_numbers(seq, shot)
-		print '%s%s[%s%s] - %s' % (pattern.ljust(13), cleaned.ljust(13),
-		                            seq.rjust(4), shot.rjust(4), seqshotnum)
-
-##		if  result != expect:
-##			# Do it again, in case we want to set a breakpoint here
-##			ShotNameMatch._split_seq_shot(pattern)
-##			raise AssertionError("Passed '%s' - expected %s; got '%s'"
-##			                     % (pattern, expect, result))
-test_make_numbers()
-test_make_numbers()
-
-
 import time
 import qshot
 import qshot.config as CONFIG
@@ -536,7 +288,246 @@ def _check_records(records):
 	else:
 		raise TypeError("'records' must be dict or list")
 
-##
+import re
+from fnmatch import fnmatch
+
+class _ShotNameMatch(object):
+	"""Produces a string that can be used with ``fnmatch`` or in SQL queries to
+	match shot names *if replacing * with %). This *only* works with Qvisten's
+	shot naming conventions (*q001.0_s001.0* etc).
+
+	This is a private class that is accessed through ``shot_searchstring()``.
+	We just use a class to keep the code clean and make unit testing easier."""
+	def __init__(self, searchtext):
+		self.searchtext = searchtext
+		self.searchtext_cleaned = self._clean_searchtext(searchtext)
+		self.seq, self.shot = self._split_seq_shot(self.searchtext_cleaned)
+		self.wildcard_text = self._wildcard_text(self.seq, self.shot)
+
+	@classmethod
+	def _clean_searchtext(cls, searchtext):
+		"""Standardizes the input string for easier matching."""
+		result = searchtext.strip().lower()
+		result = re.sub(' +',' ',result)
+		result = re.sub('_+',' ',result)
+
+		# only use space as separator here
+		result = result.replace('_',' ')
+
+		# always put q first, unless only searching for shot or if we have a wildcard first
+		if not any([result.startswith(x) for x in ('q','s','*')]):
+			result = 'q'+result
+
+		# insert s before shot number
+		if 's' not in result:
+			result = result.replace(' ', ' s').replace('_', '_s')
+		elif 's' in result and ' s' not in result:
+			result = result.replace('s', ' s')
+
+		for x, y in [('qq', 'q'), ('**', '*'), ('ss','s')]:
+			if x in result: # if statement here so we can put breakpoint
+				result = result.replace(x, y)
+
+		# remove extra spaces
+		result = re.sub(' +',' ',result)
+
+		# no trailing dots
+		if result.endswith('.'):
+			result = result[:-1]
+
+		return result.strip()
+
+	@classmethod
+	def _split_seq_shot(self, searchtext):
+		seq, shot = '', ''
+		searchtext = re.sub(' +',' ',searchtext) # just to be on the safe side
+		splat = searchtext.strip().split(' ')
+
+		if not splat:
+			print ValueError('Parse error - cleaned search text is empty')
+		elif len(splat)>2:
+			print ValueError('Too many spaces in search text')
+
+		if splat[0].startswith('q'):
+			if len(splat)==1:
+				seq, shot = splat[0], ''
+			else:
+				seq, shot = splat
+		elif splat[0].startswith('s'):
+			seq, shot = '', splat[0]
+		elif len(splat):
+			seq, shot = splat[0], ''
+		else:
+			seq, shot = splat
+
+		if seq.startswith('q'):
+			seq = seq[1:]
+		if shot.startswith('s'):
+			shot = shot[1:]
+
+		# strip leading zeroes
+		if not all([x in ('0','*') for x in seq]):
+			while (seq and seq[0]=='0'):
+				seq = seq[1:]
+		if not all([x in ('0','*') for x in shot]):
+			while (shot and shot[0]=='0'):
+				shot = shot[1:]
+
+		return [seq, shot]
+
+
+	@classmethod
+	def _wildcard_text(self, seq, shot):
+		def pad_num(text):
+			if '*' in text:
+				return text
+			if '.' in text:
+				num1,num2 = text.split('.')
+				return '%03d.%s' % (int(num1), num2)
+			else:
+				return '%03d*' % int(text)
+
+		def wildcard(prefix, text):
+			text = prefix+text
+			if '.' not in text and not text.endswith('*'):
+				text = text + '.*'
+			return text
+
+		if seq:
+			if '*' in seq:
+				seq = wildcard('q', seq)
+			else:
+				seq = 'q'+pad_num(seq)
+		if shot:
+			if '*' in shot:
+				shot = wildcard('s', shot)
+			else:
+				shot = 's'+pad_num(shot)
+
+		if seq and shot:
+			return '%s_%s' % (seq, shot)
+		elif seq:
+			return seq
+		elif shot:
+			return shot if shot.startswith('*') else '*'+shot
+		else:
+			return ''
+
+def shot_searchstring(text):
+	return _ShotNameMatch(text).wildcard_text
+
+# 21 s01*
+# 21 1* - not 10 11 2
+# 6.5
+TESTDATA = [
+    ['s001'    ,  's001'     ,  [    '',    '1'],   '*s001*'       , ['q001.0_s001.0','q001.0_s001.1','q002.0_s001.0'],
+                                                                     ['q001.0','q001.0_s002.0']],
+    ['s1'      ,  's1'       ,  [    '',    '1'],   '*s001*'       , None, None],
+    ['s*1.1'   ,  's*1.1'    ,  [    '', '*1.1'],   '*s*1.1'       , None, None],
+    ['q1s1'    ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1.1s1'  ,  'q1.1 s1'  ,  [ '1.1',    '1'],   'q001.1_s001*' , None, None],
+    ['q1 1'    ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1 s1'   ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1_s1'   ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    [' q1 s1 ' ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1_s1 '  ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1__s1 ' ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1_001'  ,  'q1 s001'  ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q01 s01' ,  'q01 s01'  ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1.2s1'  ,  'q1.2 s1'  ,  [ '1.2',    '1'],   'q001.2_s001*' , None, None],
+    ['q1.2 1'  ,  'q1.2 s1'  ,  [ '1.2',    '1'],   'q001.2_s001*' , None, None],
+    ['q1.2 1.1',  'q1.2 s1.1',  [ '1.2',  '1.1'],   'q001.2_s001.1', None, None],
+    ['q1 1'    ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['1 1'     ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['1 s1'    ,  'q1 s1'    ,  [   '1',    '1'],   'q001*_s001*'  , None, None],
+    ['1'       ,  'q1'       ,  [   '1',     ''],   'q001*'        , None, None],
+
+    ['q'       ,  'q'        ,  [    '',     ''],   ''             , None, None],
+    ['s'       ,  's'        ,  [    '',     ''],   ''             , None, None],
+
+    ['00*'     ,  'q00*'     ,  [ '00*',     ''],   'q00*'          , None, None],
+    ['00*01*'  ,  'q00*01*'  ,  ['*01*',     ''],   'q*01*'        , None, None],
+    ['00*s01*' ,  'q00* s01*',  [ '00*',   '1*'],   'q00*_s1*'     , None, None],
+
+    ['q1*s*1'  ,  'q1* s*1'  ,  [  '1*',   '*1'],   'q1*_s*1.*'    , None, None],
+    ['q1*s1'   ,  'q1* s1'   ,  [  '1*',    '1'],   'q1*_s001*'    , None, None],
+    ['q*1 1'   ,  'q*1 s1'   ,  [  '*1',    '1'],   'q*1.*_s001*'  , None, None],
+
+    ['q1. 1.'   ,  'q*1 s1'   ,  [  '*1',    '1'],   'q*1.*_s001*'  , None, None],
+]
+
+
+
+def test_clean_searchtext():
+	for (pattern, expect_cleaned, [expect_seq, expect_shot],
+	     expect_wildcardstring,  _match, _dontmatch) in TESTDATA:
+
+		cleaned  =  _ShotNameMatch._clean_searchtext(pattern)
+
+		if  expect_cleaned != cleaned:
+			# Do it again, in case we want to set a breakpoint here
+			_ShotNameMatch._clean_searchtext(pattern)
+			raise AssertionError("Passed '%s' - expected cleaned string %s; got '%s'"
+			                     % (pattern, expect_cleaned, cleaned))
+	print 'test_clean_searchtext() - all tests passed'
+
+
+def test_split_seq_shot():
+	for (pattern, expect_cleaned, [expect_seq, expect_shot],
+	     expect_wildcardstring,  _match, _dontmatch) in TESTDATA:
+
+		cleaned = _ShotNameMatch._clean_searchtext(pattern)
+		seq, shot =  _ShotNameMatch._split_seq_shot(cleaned)
+
+		if  [expect_seq, expect_shot] != [seq, shot]:
+			# Do it again, in case we want to set a breakpoint here
+			_ShotNameMatch._split_seq_shot(cleaned)
+			raise AssertionError("Passed '%s' - expected seq/shot %s; got '%s'"
+			                     % (pattern, [expect_seq, expect_shot], [seq, shot]))
+	print 'test_split_seq_shot() - all tests passed'
+
+
+def test_wildcard_text(print_=False):
+	for (pattern, expect_cleaned, [expect_seq, expect_shot],
+	     expect_wildcardstring,  _match, _dontmatch) in TESTDATA:
+
+		cleaned = _ShotNameMatch._clean_searchtext(pattern)
+		seq, shot =  _ShotNameMatch._split_seq_shot(cleaned)
+		wildcardstring = _ShotNameMatch._wildcard_text(seq, shot)
+
+		if print_:
+			def ljust(x):
+				return ("'%s'" % x).ljust(13)
+			def rjust(x):
+				return ("'%s'" % x).rjust(6)
+
+			print "%s%s" % (pattern.ljust(10,'.'), wildcardstring)
+
+##			print "%s%s[%s, %s] '%s'" % (ljust(pattern), ljust(cleaned),
+##				                         rjust(seq), rjust(shot),
+##				                         wildcardstring)
+
+		if  expect_wildcardstring != wildcardstring:
+			_ShotNameMatch._wildcard_text(seq, shot)
+			raise AssertionError("Passed '%s' - expected wildcard string %s; got '%s'"
+			                     % (expect_wildcardstring, wildcardstring))
+
+		if _match:
+			for match in _match:
+				assert fnmatch(match, wildcardstring)
+		if _dontmatch:
+			for dontmatch in _dontmatch:
+				assert not fnmatch(dontmatch, wildcardstring)
+	print 'test_wildcard_text() - all tests passed'
+
+
+if __name__=='__main__':
+	test_clean_searchtext()
+	test_split_seq_shot()
+	test_wildcard_text(True)
+
+
+
 ##def apply_audio(shots, audiopath):
 ##	#raise NotImplementedError('audio')
 ##	shots = base.resolve('Shot', shots)
@@ -567,181 +558,4 @@ def _check_records(records):
 ##		s.audio_offset = 0
 ##		#audio_offset += s.cut_duration
 ##	shots[0].commit()
-
-##FITTE = {}
-##for s in SATAN:
-##	FITTE[s.id] = [s.audio, s.audio_offset]
-
-##FAENFAENFAEN = {25695L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 0L],
-##                25696L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 192L],
-##                25697L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 398L],
-##                25698L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 450L],
-##                25699L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 513L],
-##                25700L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 550L],
-##                25701L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 706L],
-##                25702L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 750L],
-##                25703L: [u'N:/Odd/editorial/sequences/q007.0/audio/q007.0_v001.wav', 794L],
-##                25704L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 0L],
-##                25705L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 167L],
-##                25706L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 262L],
-##                25707L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 296L],
-##                25708L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 350L],
-##                25709L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 413L],
-##                25710L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 470L],
-##                25711L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 613L],
-##                25712L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 655L],
-##                25713L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 728L],
-##                25714L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 867L],
-##                25715L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 944L],
-##                25716L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1054L],
-##                25717L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1108L],
-##                25718L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1188L],
-##                25719L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1290L],
-##                25720L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1375L],
-##                25721L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1392L],
-##                25722L: [u'N:/Odd/editorial/sequences/q016.0/audio/q016.0_v001.wav', 1404L],
-##                25723L: [u'', 0L],
-##                25724L: [u'N:/Odd/editorial/sequences/q003.0/audio/q003.0_v001.wav', 0L],
-##                25725L: [u'', 0L],
-##                25726L: [u'', 0L],
-##                25727L: [u'N:/Odd/editorial/sequences/q004.0/audio/q004.0_v001.wav', 0L],
-##                25728L: [u'N:/Odd/editorial/sequences/q004.0/audio/q004.0_v001.wav', 124L],
-##                25729L: [u'N:/Odd/editorial/sequences/q004.0/audio/q004.0_v001.wav', 276L],
-##                25730L: [u'N:/Odd/editorial/sequences/q004.0/audio/q004.0_v001.wav', 351L],
-##                25731L: [u'N:/Odd/editorial/sequences/q004.0/audio/q004.0_v001.wav', 420L],
-##                25732L: [u'-1', -1L],
-##                25734L: [u'-1', -1L],
-##                25735L: [u'-1', -1L],
-##                25736L: [u'-1', -1L],
-##                25737L: [u'N:/Odd/editorial/sequences/q005.0/audio/q005.0_v001.wav', 0L],
-##                25738L: [u'N:/Odd/editorial/sequences/q006.0/audio/q006.0_v001.wav', 0L],
-##                25739L: [u'N:/Odd/editorial/sequences/q006.0/audio/q006.0_v001.wav', 174L],
-##                25740L: [u'N:/Odd/editorial/sequences/q006.0/audio/q006.0_v001.wav', 242L],
-##                25741L: [u'N:/Odd/editorial/sequences/q006.0/audio/q006.0_v001.wav', 393L],
-##                25742L: [u'N:/Odd/editorial/sequences/q006.0/audio/q006.0_v001.wav', 493L],
-##                25743L: [u'N:/Odd/editorial/sequences/q008.0/audio/q008.0_v001.wav', 0L],
-##                25744L: [u'N:/Odd/editorial/sequences/q008.0/audio/q008.0_v001.wav', 61L],
-##                25745L: [u'N:/Odd/editorial/sequences/q008.0/audio/q008.0_v001.wav', 162L],
-##                25746L: [u'N:/Odd/editorial/sequences/q008.0/audio/q008.0_v001.wav', 193L],
-##                25747L: [u'N:/Odd/editorial/sequences/q008.0/audio/q008.0_v001.wav', 277L],
-##                25748L: [u'N:/Odd/editorial/sequences/q012.0/audio/q012.0_v001.wav', 0L],
-##                25749L: [u'N:/Odd/editorial/sequences/q012.0/audio/q012.0_v001.wav', 45L],
-##                25750L: [u'N:/Odd/editorial/sequences/q012.0/audio/q012.0_v001.wav', 133L],
-##                25751L: [u'N:/Odd/editorial/sequences/q013.0/audio/q013.0_v001.wav', 0L],
-##                25752L: [u'N:/Odd/editorial/sequences/q013.0/audio/q013.0_v001.wav', 90L],
-##                25753L: [u'N:/Odd/editorial/sequences/q013.0/audio/q013.0_v001.wav', 237L],
-##                25754L: [u'N:/Odd/editorial/sequences/q013.0/audio/q013.0_v001.wav', 474L],
-##                25755L: [u'N:/Odd/editorial/sequences/q014.0/audio/q014.0_v001.wav', 0L],
-##                25756L: [u'N:/Odd/editorial/sequences/q014.0/audio/q014.0_v001.wav', 140L],
-##                25757L: [u'N:/Odd/editorial/sequences/q014.0/audio/q014.0_v001.wav', 328L],
-##                25758L: [u'N:/Odd/editorial/sequences/q014.0/audio/q014.0_v001.wav', 370L],
-##                25759L: [u'N:/Odd/editorial/sequences/q015.0/audio/q015.0_v001.wav', 0L],
-##                25760L: [u'N:/Odd/editorial/sequences/q015.0/audio/q015.0_v001.wav', 99L],
-##                25761L: [u'N:/Odd/editorial/sequences/q015.0/audio/q015.0_v001.wav', 222L],
-##                25763L: [u'N:/Odd/editorial/sequences/q015.0/audio/q015.0_v001.wav', 368L],
-##                25764L: [u'N:/Odd/editorial/sequences/q017.0/audio/q017.0_v001.wav', 0L],
-##                25765L: [u'N:/Odd/editorial/sequences/q017.0/audio/q017.0_v001.wav', 142L],
-##                25766L: [u'N:/Odd/editorial/sequences/q017.0/audio/q017.0_v001.wav', 369L],
-##                25767L: [u'N:/Odd/editorial/sequences/q017.0/audio/q017.0_v001.wav', 436L],
-##                25768L: [u'N:/Odd/editorial/sequences/q017.0/audio/q017.0_v001.wav', 579L],
-##                25769L: [u'N:/Odd/editorial/sequences/q018.0/audio/q018.0_v001.wav', 0L],
-##                25770L: [u'N:/Odd/editorial/sequences/q018.0/audio/q018.0_v001.wav', 88L],
-##                25771L: [u'N:/Odd/editorial/sequences/q018.0/audio/q018.0_v001.wav', 168L],
-##                25772L: [u'N:/Odd/editorial/sequences/q018.0/audio/q018.0_v001.wav', 229L],
-##                25773L: [u'', 0L],
-##                25774L: [u'', 0L],
-##                25775L: [u'', 0L],
-##                25776L: [u'N:/Odd/editorial/sequences/q001.0/audio/q001.0_s004.0_v001.wav',
-##                         0L],
-##                25781L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 0L],
-##                25784L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 282L],
-##                25785L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 352L],
-##                25786L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 394L],
-##                25787L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 426L],
-##                25788L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 563L],
-##                25789L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 654L],
-##                25790L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 748L],
-##                25791L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 832L],
-##                25792L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 951L],
-##                25793L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1020L],
-##                25794L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1111L],
-##                25797L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1395L],
-##                25798L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1465L],
-##                25800L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1574L],
-##                25801L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1698L],
-##                25802L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1778L],
-##                25803L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1823L],
-##                25804L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1880L],
-##                25805L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1955L],
-##                25806L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 1991L],
-##                25807L: [u'N:/Odd/editorial/sequences/q009.0/audio/q009.0_v001.wav', 2050L],
-##                25808L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 0L],
-##                25809L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 57L],
-##                25811L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 198L],
-##                25812L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 215L],
-##                25813L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 240L],
-##                25814L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 259L],
-##                25815L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 336L],
-##                25816L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 453L],
-##                25817L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 527L],
-##                25818L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 635L],
-##                25819L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 731L],
-##                25820L: [u'N:/Odd/editorial/sequences/q010.0/audio/q010.0_v001.wav', 774L],
-##                25821L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 0L],
-##                25822L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 58L],
-##                25823L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 378L],
-##                25824L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 462L],
-##                25825L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 515L],
-##                25826L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 569L],
-##                25827L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 599L],
-##                25828L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 631L],
-##                25829L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 675L],
-##                25830L: [u'N:/Odd/editorial/sequences/q011.0/audio/q011.0_v001.wav', 716L],
-##                25837L: [u'-1', -1L],
-##                25838L: [u'N:/Odd/editorial/sequences/q013.0/audio/q013.0_v001.wav', 306L],
-##                25839L: [u'N:/Odd/editorial/sequences/q013.0/audio/q013.0_v001.wav', 377L],
-##                25857L: [u'-1', -1L],
-##                25858L: [u'N:/Odd/editorial/sequences/q015.0/audio/q015.0_v001.wav', 292L],
-##                25905L: [u'', 0L],
-##                25906L: [u'N:/Odd/editorial/sequences/q001.0/audio/q001.0_s002.5_v001.wav',
-##                         0L]}
-
-
-##SATAN = m.Shot.find(m.Shot.projectname=='odd')
-##FUCK = {'audio':{}, 'offset': {}, 'orphans':[]}
-##for s in SATAN:
-##	if s.seqname=='q009.0':
-##		continue
-##	if s.id not in FAENFAENFAEN:
-##		FUCK['orphans'].append(s)
-##	else:
-##		oldaudio, oldoffset = FAENFAENFAEN[s.id]
-##		if s.audio.replace('\\','/') != oldaudio.replace('\\','/')\
-##		   and oldaudio not in ('',None,'-1'):
-##			FUCK['audio'][s.code] = ( oldaudio, '>', s.audio)
-##		if s.audio_offset != oldoffset\
-##		   and oldoffset != -1:
-##			FUCK['offset'][s.code] = (oldoffset, '>', s.audio_offset)
-##FUCK
-
-##
-##if __name__=='__main__':
-##	apply_audio([25781, 25784, 25785, 25786, 25787, 25788, 25789, 25790, 25791, 25792, 25793, 25794, 26011, 26012, 25797, 25798, 26013, 25800, 25801, 25802, 25803, 25804, 25805, 25806, 25807],
-##	            r"N:/Odd/editorial/sequences/q009.0/audio/shots/%s_v003.wav")
-##
-##	##if __name__=='__main__':
-##	##	from qshot.sql.model import Sequence, sqh
-	##	seqs = Sequence.query(joinedload=['shots'], order_by=[Sequence.code])\
-	##	                .filter(Sequence.projectname=='odd')
-	##	sqh.print_query(seqs)
-	##	for seq in seqs:
-	##		audio_offset = 0
-	##		shots = sorted(seq.shots, key=lambda s: s.code)
-	##		for shot in shots:
-	##			shot.audio = r'N:\Odd\editorial\sequences\{seq.code}\audio\{seq.code}_v001.wav'.format(seq=seq)
-	##			print shot, audio_offset
-	##			shot.audio_offset = audio_offset
-	##			audio_offset += shot.cut_duration
-	##	Sequence.commit()
-
 
