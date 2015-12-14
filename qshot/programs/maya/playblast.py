@@ -264,7 +264,11 @@ class PlayBlast(object):
 		start -= self.config['head']
 		end += self.config['tail']
 
-		remove_redundant_frames(filepath, start, real_end, end, real_start)
+		try:
+			remove_redundant_frames(filepath, start, real_end, end, real_start)
+		except Exception as err:
+			print 'ERROR 309i30',repr(err)
+
 
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
