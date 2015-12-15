@@ -49,14 +49,17 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		data = srcindex.data(constants.LONG_NAME_ROLE)
 
 		# todo: what if no thumbnail
-		if data.get('thumbnail'):
-			url = data['url'] = 'file:///'+data['thumbnail']
-			if url not in self.pixmaps:
-				self.pixmaps[url] = QtGui.QPixmap(data['thumbnail'])
-			doc.addResource(QtGui.QTextDocument.ImageResource,
-						    QtCore.QUrl(url), self.pixmaps[url])
-		else:
-			data['url'] = ''
+		if 'thumbnail' not in data:
+			try:
+				data['thumbnail'] = eval(data['_thumbnail'])['thumbnail_path'] % 128
+			except:
+				data['thumbnail'] = ''
+
+		url = data['url'] = 'file:///'+data['thumbnail']
+		if url not in self.pixmaps:
+			self.pixmaps[url] = QtGui.QPixmap(data['thumbnail'])
+		doc.addResource(QtGui.QTextDocument.ImageResource,
+	                    QtCore.QUrl(url), self.pixmaps[url])
 
 		html = u"""
 			<table><tr>
@@ -86,10 +89,12 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 	def filterAcceptsRow(self, sourceRow, sourceParent):
 		if not self._path:
 			return True
+		if self._path=='**':
+			return True
 		if self._path not in self._searchStrings:
 			try:
 				self._searchStrings[self._path] = shot_searchstring(self._path)
-			except ValueError:
+			except:
 				return False
 		index0 = self.sourceModel().index(sourceRow, 0, sourceParent)
 		text = self.sourceModel().data(index0).lower()
@@ -165,12 +170,12 @@ class DataLoader(loader.LoaderThread):
 
 		for s in shots:
 			s['entity_type'] = 'Shot'
-			thumbnail = ''
-			if s['_thumbnail']:
-				try:
-					s['thumbnail'] = eval(s['_thumbnail'])['thumbnail_path'] % 128
-				except:
-					s['thumbnail'] = 'error'
+			thumbnail = 123
+##			if s['_thumbnail']:
+##				try:
+##					s['thumbnail'] = eval(s['_thumbnail'])['thumbnail_path'] % 128
+##				except:
+##					s['thumbnail'] = 'error'
 
 			# loader adds items to model (which has been set by ShotOmnibar.setupCompletion)
 			# These are then accessed by ShotCompleter.update()

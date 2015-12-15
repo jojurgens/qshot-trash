@@ -103,8 +103,8 @@ class OmniCompleter(QtGui.QCompleter):
 		self._proxy.setFilterFixedString(str(path).lower())
 		return []
 
-
-class Omnibar(QtGui.QLineEdit):
+import qshot.qt.widgets.lineEdit
+class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	_placeHolderText = 'Loading Shots...'
 	_viewMaximumWidth = 250

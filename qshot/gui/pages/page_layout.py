@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot.gui.widgetss.searchField import SearchField
+from qshot.gui.widgetss.searchField import SearchField, omniShotSearch
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
@@ -489,8 +489,10 @@ class SidebarWidget(qWidget):
 	def _buildSearchField(self, config_page):
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
-
-		self.search_lineedit_UGLY = SearchField(self)
+		if config_page['page_type'] == 'Shot':
+			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
+		else:
+			self.search_lineedit_UGLY = SearchField(self)
 
 		delay = cnf['textsearch_delay']
 		self.search_lineedit_UGLY.setDelay(
