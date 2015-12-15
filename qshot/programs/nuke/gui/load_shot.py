@@ -161,10 +161,13 @@ class QreadGui(QtGui.QMainWindow):
 
 	def init_slots(self):
 		self.__debug('')
+		self.projectComboBox.currentIndexChanged.connect(
+			lambda x: self.set_sequences())
 		self.sequencesComboBox.currentIndexChanged.connect(
 			lambda x: self.set_shots(str(self.sequencesComboBox.currentText())))
 
-		self.shotsComboBox.currentIndexChanged.connect(self._on_shot_selected)
+		self.shotsComboBox.currentIndexChanged.connect(
+		    lambda *x: self._on_shot_selected(*x))
 
 
 	def setupUi(self):
@@ -350,6 +353,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.__debug('')
 		self._sequences = m.Sequence.find(
 		    m.Sequence.projectname==self.projectname())
+		self.sequencesComboBox.clear()
 		self.sequencesComboBox.addItem('')
 
 		for seq in self._sequences:
@@ -449,8 +453,6 @@ class QreadGui(QtGui.QMainWindow):
 		self.__debug('')
 		seqname = qth.getValue(self.sequencesComboBox)
 		shotname = qth.getValue(self.shotsComboBox)
-		if seqname!=seqname:
-			1
 		os.startfile(self.projectpaths.get('shotdir', seqname, shotname))
 
 
