@@ -10,8 +10,13 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 Qshot 2.5.3
 --------------------------------------------------------------------------------
 
-Qshot 2.5.3b - 2015-12-15
+Qshot 2.5.3b - 2015-12-16
 * Allow submitting takes to denoise even if shoot not done
+* Doing Nuke refactor
+  - moved sql functionality to DataLoader class
+  - ProjectMenu currentIndexChanged refreshes sequence combo
+* Added WishList to Hakke cleanup task statuses (alvaro request)
+
 
 Qshot 2.5.3a - 2015-12-11
 

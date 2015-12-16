@@ -388,7 +388,7 @@ class Base(object):
 		   and kwargs.get('precommit') is not False \
 		   and not kwargs.get('scoped'):
 			"""
-			Use session.commit() before fetching data where you must be certain 
+			Use session.commit() before fetching data where you must be certain
 			that you have the latest version of each record.
 
 			This is currently the default, but should be changed to optional.
@@ -428,7 +428,7 @@ class Base(object):
 		if kwargs.get('order_by'):
 			if isinstance(kwargs['order_by'], basestring):
 				query = query.order_by(kwargs['order_by'])
-			else:				
+			else:
 				query = query.order_by(*kwargs['order_by'])
 
 		for what, function in (('joinedload', sq.orm.joinedload),
@@ -474,7 +474,7 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		_LOG.critical('SQL Query: found %i %s%s in %s seconds'
+		_LOG.warn('SQL Query: found %i %s%s in %s seconds'
 					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 						 round(time.time()-tm, 4)))
 
