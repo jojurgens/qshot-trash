@@ -20,7 +20,7 @@ def create(project     = '',
            description = '',
            assert_unique = True,
            commit = True):
-	'''Create an Sequence record. The ``project`` and ``code`` arguments are required.
+	'''Create a Sequence record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thunbnails,
 	tasks, shots, notes etc must be added to the new asset afterwards.'''

@@ -1,4 +1,4 @@
-import import os, socket
+import os, socket
 import qshot
 from qshot.sql.model import Project, Shot, Take, Activity
 import _base as api_base

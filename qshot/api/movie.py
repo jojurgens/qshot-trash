@@ -7,6 +7,8 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+__all__ = ['Kreate_if','set_movie_info','find_outdated_movies']
+
 import datetime as dt
 NOW = dt.datetime.now()
 import qshot

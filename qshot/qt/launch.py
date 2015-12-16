@@ -63,41 +63,40 @@ def _showWidget(widget=None, parent=None):
 
 def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
            child=None, sysexit=True, exec_=True, *args, **kwargs):
-	'''
-	There are several ways of launching a gui. To load any gui - whether it be an
-	instance of QMainWindow or any QWidget, you can call launch directly
-	with the gui class as the first argument, followed by any arguments that
-	willl be passed to the gui's constructor (__init__) method.
+	"""
+    There are several ways of launching a gui. To load any gui - whether it be an
+    instance of QMainWindow or any QWidget, you can call launch directly
+    with the gui class as the first argument, followed by any arguments that
+    willl be passed to the gui's constructor (__init__) method.
 
-	So, instead of the traditional
+    So, instead of the traditional ::
 
-	  app = QtGui.Qapplication()
-	  gui = MyGui(parent=None)
-	  gui.show()
-	  sys.exit(app.exec_())
+      app = QtGui.Qapplication()
+      gui = MyGui(parent=None)
+      gui.show()
+      sys.exit(app.exec_())
 
-	You can do this:
+    You can do this: ::
 
-	  launch(MyGui, parent=None)
+      launch(MyGui, parent=None)
 
-	Aditionally, you can add the launch as a classmethod on the gui class:
+    Aditionally, you can add the launch as a classmethod on the gui class: ::
 
-	  MyClass(QWidget):
-		 def __init__(self, parent):
-			 super(MyClass, self).__init__(parent)
+      MyClass(QWidget):
+         def __init__(self, parent):
+             super(MyClass, self).__init__(parent)
 
-		 @classmethod
-		 def launch(self, *args, **kwargs):
-			 return launch(self, *args, **kwargs)
+         @classmethod
+         def launch(self, *args, **kwargs):
+             return launch(self, *args, **kwargs)
 
-	And then just start the gui by calling
+    And then just start the gui by calling
 
-	  MyGui.launch(parent=None)
+      MyGui.launch(parent=None)
 
-	Launch automatically figures out if you're running inside Maya, so that any
-	gui launched inside Maya is parented properly to the main Maya window.
-	'''
-	#prinxt __file__, 'launch', locals()
+    Launch automatically figures out if you're running inside Maya, so that any
+    gui launched inside Maya is parented properly to the main Maya window.
+	"""
 	if isinstance(thing, Qg.QWidget):
 		widget = thing
 		class_ = None

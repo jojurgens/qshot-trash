@@ -162,13 +162,13 @@ def shot_created(projectname):
 		code = action['code'].format(projectname=shot.projectname,
 		                             code=event['entity_name'], id=shot_id),
 		activity = 	Activity(code,
-		                    group = action_name,
-		                    _thumbnail = versions.get(shot.id, ''),
-		                    name = action['name'],
-		                    event_id = event['id'],
-		                    text = ('Length: {cut_duration} - '
-		                            'Cut: {cut_in}-{cut_out} - '
-		                            'Edit: {edit_in}-{edit_out}'))
+		                        group = action_name,
+		                        _thumbnail = versions.get(shot.id, ''),
+		                        name = action['name'],
+		                        event_id = event['id'],
+		                        text = ('Length: {cut_duration} - '
+		                                'Cut: {cut_in}-{cut_out} - '
+		                                'Edit: {edit_in}-{edit_out}'))
 		data = _add_shot_data(activity, shot)
 
 		activity.data = data

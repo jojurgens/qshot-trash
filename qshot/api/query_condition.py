@@ -8,6 +8,10 @@ from qshot.sql.schema import SCHEMA
 from _base import Keywords as kw
 import query as api_query
 
+__all__ = ['any_or_none', 'date', 'do_condition', 'execute',
+           'm2m_query_hack', 'relational_clause', 'shotdata_get_filters', 'tag_hack']
+#import qshot.api.query_condition as xx; print [x for x in dir(xx) if not x.startswith('_')]
+
 
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or
@@ -410,32 +414,32 @@ def one_to_many(table, colname, operator, value):
 	# Doing this with Version is unstable
 	# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
 	"""
-		Shot.'sequence': {
-		        'collection': 'list',
-				'name': 'sequence',
-				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
-				'relationship': {'back_populates': 'shots',
-								 'backref': 'shots',
-								 'primaryjoin': [['Shot',
-												  'sequence_id'],
-												 ['Sequence', 'id']],
-								 'secondary': None},
-				'type': 'RelationshipProperty'},
-				'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
+        Shot.'sequence': {
+                'collection': 'list',
+                'name': 'sequence',
+                'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+                'relationship': {'back_populates': 'shots',
+                                 'backref': 'shots',
+                                 'primaryjoin': [['Shot',
+                                                  'sequence_id'],
+                                                 ['Sequence', 'id']],
+                                 'secondary': None},
+                'type': 'RelationshipProperty'},
+                'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
 
-		  Sequence.'shots': {
-				'collection': 'list',
-				'name': 'shots',
-				'nullable': False,
-				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
-				'relationship': {'back_populates': 'sequence',
-								 'backref': None,
-								 'primaryjoin': [['Sequence',
-												  'id'],
-												 ['Shot',
-												  'sequence_id']],
-								 'secondary': None},
-				'type': 'RelationshipProperty',
+          Sequence.'shots': {
+                'collection': 'list',
+                'name': 'shots',
+                'nullable': False,
+                'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+                'relationship': {'back_populates': 'sequence',
+                                 'backref': None,
+                                 'primaryjoin': [['Sequence',
+                                                  'id'],
+                                                 ['Shot',
+                                                  'sequence_id']],
+                                 'secondary': None},
+                'type': 'RelationshipProperty',
 
 	"""
 	#del(conditions['conditions'][i])
