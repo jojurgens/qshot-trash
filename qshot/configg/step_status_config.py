@@ -56,6 +56,7 @@ _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'f
 # custom solan status (delivered)
 _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
                             comp  =   _STATUS_DEFAULT[:],
+                            cleanup  =   _STATUS_DEFAULT[:],
                             xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
                             editorial = ['audio_xsheet_error','audio_error','audio_fixed',
                                          'audio_correct','edit_error','conform_error',
@@ -73,13 +74,14 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                             )
 #comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
+_TASK_STATUS_SOLAN.cleanup.insert(-3, 'wish')
 _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
 
 
-                     
+
 
 # pelle slap/prw status
 _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
@@ -118,7 +120,7 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready', 
+             Asset = ['design', 'model', 'layout_ready',
                       'anim_ready', 'render_ready', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
@@ -150,10 +152,10 @@ CONFIG = _(
                 Shot     = ('editorial','edit',
                             'animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve',
-                            'layout', 'block', 
+                            'layout', 'block',
                             'bgsketch', 'projection',
                             'anim',
-                            
+
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
                             'focus', 'sim',
@@ -205,7 +207,7 @@ CONFIG = _(
                 Task = _TASK_STATUS_SOLAN
             ),
         ),
-        
+
         hakkebakke = _(
             steps = _(
                 Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
@@ -227,7 +229,7 @@ CONFIG = _(
                                'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                   'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
@@ -429,7 +431,7 @@ def get_step_icon(step): # deprecate this
 	for x in ('bglayout','bgsketch','bgcolor'):
 		icons[x] = qicons2.qshot.texture
 	for x in ('animatic','animatic1','animatic2','animatic3',
-	          'editorial','edit','offline'): 
+	          'editorial','edit','offline'):
 		icons[x] = qicons2.qshot.cut
 
 	if not step:
