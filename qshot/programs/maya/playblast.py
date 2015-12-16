@@ -41,13 +41,12 @@ NUM_FRAMES = 0
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-LOG = loggers.register_logger(_LOGNAME).debug
-
+LOG = loggers.register_logger(_LOGNAME)
 
 
 class PlayBlast(object):
-	__debug = loggers.register_logger(_LOGNAME+'.PlayBlast').debug
-	__critical = loggers.register_logger(_LOGNAME+'.PlayBlast').critical
+	__log = LOG
+
 	def __init__(self,
 	             shots=None,
 	             seqname='',
@@ -69,7 +68,7 @@ class PlayBlast(object):
 	             head = 0,
 	             tail = 0,
 	             **swallow):
-		self.__critical('')
+		self.__log.warn('')
 		self.blasts = []
 		self.TEST = test
 		self.step = step
@@ -137,11 +136,12 @@ class PlayBlast(object):
 		filepath = self.ppaths.get('output_anim', shotname=shotName) #"N:/pelle2/edit/footage/%(seqname)s/shots/block/%(shotName)s" % locals() # todo: use projectpaths
 		filepath = filepath.replace('_anim', '_'+step)
 		filepath += '/{version}/{shotName}_{step}_{version}'.format(**locals())
+		self.__log.debug('%s > %s' % (shot, filepath))
 		return version, filepath
 
 
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
-		self.__critical('')
+		self.__log.warn('')
 		currentSelection = m.ls(sl=1)
 		if PUBLISH:
 			self.publish = publish.MayaPublish()
@@ -190,7 +190,6 @@ class PlayBlast(object):
 	camera:   {camera}
 	start:    {start}
 	end:      {end}'''.format(**locals()))
-
 
 			p.progressWindow(progress, e=1, progress=i+1,
 			                 status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotName))
@@ -255,8 +254,10 @@ class PlayBlast(object):
 
 
 	def doBlast(self, seqname, shotName, camera, start, end, filepath):
-		print ("PlayBlast.doBlast('{seqname}', '{shotName}', '{camera}', "
+		msg = ("PlayBlast.doBlast('{seqname}', '{shotName}', '{camera}', "
 		       "{start}, {end}, '{filepath}')").format(**locals())
+		self.__log.info(("PlayBlast.doBlast > {shotName} {camera} {start}-{end}").format(**locals()))
+		print msg
 		tm = time.time()
 		filepath.parent.mkdir()
 
@@ -267,8 +268,8 @@ class PlayBlast(object):
 		try:
 			remove_redundant_frames(filepath, start, real_end, end, real_start)
 		except Exception as err:
-			print 'ERROR 309i30',repr(err)
-
+			print 'ERROR 309i30 %s' % repr(err)
+			self.__log.error('309i30 '+ repr(err))
 
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
@@ -286,11 +287,12 @@ class PlayBlast(object):
 		message = "Blasted '%s' to '%s' in %s seconds" % (shotName, filepath, round(time.time()-tm))
 		print message
 		p.mel.trace(message)
+		self.__log.debug(message)
 		return BLAST
 
 
 	def getBlastCommand(self, start, end, output, imgformat):
-		self.__debug('')
+		self.__log.debug('start=%s, end=%s, output=%s, imgformat=%s' % (start, end, output, imgformat))
 		padding = [4,5][self.projectname!='rulletrappen']
 		x, y = 1280, 720
 
@@ -316,6 +318,7 @@ class PlayBlast(object):
 
 
 	def updateQshot(self, projectname, shotName):
+		self.__log.debug("PlayBlast.updateQshot('%s')" % shotName)
 		print ("PlayBlast.updateQshot('%s')") % shotName
 		import qshot.lib.error_handling as error_handling
 
@@ -380,7 +383,7 @@ class PlayBlast(object):
 		cancelled by accident. Ask if user wants to resubmit remaining shots
 		(including current, cancelled one).
 		"""
-		self.__debug('')
+		self.__log.info('')
 		num_blasted_so_far = len(self.blasts)
 		remaining_shots = self.shots[num_blasted_so_far:]
 
@@ -418,7 +421,7 @@ class PlayBlast(object):
 
 
 	def _restartBlast(self, remaining_shots, window):
-		self.__debug('')
+		self.__log.info('')
 		p.deleteUI(window)
 		config = self.config.copy()
 		del(config['resolution'])
@@ -427,7 +430,7 @@ class PlayBlast(object):
 		self.reblast.run(applyRenderSetup=False, **self.runConfig)
 
 	def _cancelBlast(self, window):
-		self.__debug('')
+		self.__log.info('')
 		p.deleteUI(window)
 		blastRestore()
 
@@ -443,7 +446,7 @@ def blastSetup(panel=None,
                resolution = None,
                **swallow):
 	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
-	LOG('')
+	LOG.debug('')
 	p.select(cl=True)
 	panel = panel or getBlastPanel()
 
@@ -518,7 +521,7 @@ def blastSetup(panel=None,
 
 
 def blastRestore(unloadReferences=True):
-	LOG('')
+	LOG.debug('')
 	p.progressWindow(ep=True)
 
 	if p.window('PlayblastDiedWarning',q=1, ex=1):
@@ -545,11 +548,12 @@ def getBlastPanel(silent=False):
 			p.confirmDialog(t='Error', m=message)
 			raise Exception(message)
 		panel = panels[0]
+	LOG.debug(str(panel))
 	return panel
 
 
 def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=24):
-	LOG('')
+	LOG.debug('rvpush %s' % tag)
 	import subprocess
 
 	rvpush = r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe"
@@ -586,6 +590,7 @@ def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=2
 def remove_redundant_frames(filepath, start, real_end, end, real_start):
 	# remove frames that fall outside the current range
 	# (this really shouldnt be done down here in this method)
+	LOG.debug('remove_redundant_frames')
 	files_outside_range = []
 	for f in filepath.parent.images():
 		splat = f.splitnum()

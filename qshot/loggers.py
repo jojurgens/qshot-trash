@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot._config
 import qshot._config as CONFIG
 
-LOGGING = False
+LOGGING = True
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = p.optionVar.get('qscripts_logging', False)

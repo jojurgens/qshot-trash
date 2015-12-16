@@ -8,6 +8,12 @@ import qshot
 import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
 import qshot.programs.maya.commands as qcm
+
+import qshot.loggers as loggers
+LOG = loggers.register_logger(loggers.get_logname(__file__))
+import logging
+logging.getLogger('').level = 10 # hahaha
+
 QSHOT = True
 
 def refresh():
@@ -40,7 +46,11 @@ def setFileInfo(key, value):
 	return info
 
 class PlayblastGui():
+	__log = LOG
+
 	def __init__(self):
+		self.__log.debug('DEBUG qshot.programs.maya.PlayblastGui()')
+		self.__log.info('INFO qshot.programs.maya.PlayblastGui()')
 		w = 120
 
 		self.saved_settings = {
