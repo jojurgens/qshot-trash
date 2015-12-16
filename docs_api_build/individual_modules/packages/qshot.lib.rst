@@ -17,8 +17,8 @@ qshot.lib
    ../modules/qshot.lib.qrender_util
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
-   ../modules/qshot.lib.windows_console
-   
+
+
 dicts
 -----
 
@@ -68,7 +68,6 @@ qrender_util
     :undoc-members:
     :show-inheritance:
 
-
 timedate
 --------
 
@@ -84,16 +83,6 @@ video
 
 
 .. automodule:: qshot.lib.video
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-windows_console
----------------
-
-
-.. automodule:: qshot.lib.windows_console
     :members:
     :undoc-members:
     :show-inheritance:

@@ -11,14 +11,7 @@ Tutorials
 .. toctree::
    :maxdepth: 3
 
-   text/api.rst
-   text/sql.rst
-   text/model.rst
-   text/cookbook.rst
-   text/dragon.rst
-   text/edl.rst
-   external/misc.rst
-   text/qpath.rst
+   text/_tutorials.rst
    package_qshot.rst
    package_qload.rst
    package_qrender.rst

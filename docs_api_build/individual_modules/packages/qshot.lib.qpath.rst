@@ -15,11 +15,11 @@ qshot.lib.qpath
    ../modules/qshot.lib.qpath.index_files
    ../modules/qshot.lib.qpath.pathstr
    ../modules/qshot.lib.qpath.qpath
-   ../modules/qshot.lib.qpath.qpath_j3unior
    ../modules/qshot.lib.qpath.qpath_junior
    ../modules/qshot.lib.qpath.qpath_orig
    ../modules/qshot.lib.qpath.scandir
-   
+
+
 fastwalk
 --------
 
@@ -65,16 +65,6 @@ qpath
 
 
 .. automodule:: qshot.lib.qpath.qpath
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-qpath_j3unior
--------------
-
-
-.. automodule:: qshot.lib.qpath.qpath_j3unior
     :members:
     :undoc-members:
     :show-inheritance:

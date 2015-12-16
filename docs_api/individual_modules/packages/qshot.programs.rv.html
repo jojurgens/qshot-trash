@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.programs.rv &mdash; Qshot 2.3x documentation</title>
+  <title>qshot.programs.rv &mdash; Qshot 3.0_alpha_2 documentation</title>
   
 
   
@@ -30,7 +30,7 @@
   
 
   
-    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
+    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/>
         <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
         <link rel="next" title="qshot.sql" href="qshot.sql.html"/>
         <link rel="prev" title="qshot.programs.maya" href="qshot.programs.maya.html"/> 
@@ -60,7 +60,7 @@
           
           
             <div class="version">
-              2.3x
+              3.0 alpha 2
             </div>
           
         
@@ -82,16 +82,9 @@
           
           
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
@@ -99,18 +92,18 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="">qshot.programs.rv</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.overlay">overlay</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.overlay_hud">overlay_hud</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#rv-copy">rv - Copy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.rv">rv</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.rv.session">session</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html">qshot.gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../package_qrender.html">QRender</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qrender.html">QRender example</a></li>
 </ul>
 
           
@@ -168,36 +161,36 @@
 <span id="overlay"></span><h2>overlay<a class="headerlink" href="#module-qshot.programs.rv.overlay" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.programs.rv.overlay.Huds">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.overlay.</tt><tt class="descname">Huds</tt><big>(</big><em>cut</em>, <em>options</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.overlay.</tt><tt class="descname">Huds</tt><big>(</big><em>cut</em>, <em>options</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.rv.overlay.Huds.compile">
-<tt class="descname">compile</tt><big>(</big><em>name</em>, <em>values</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.compile" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">compile</tt><big>(</big><em>name</em>, <em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds.compile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.compile" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay.Huds.get_bottom_left">
-<tt class="descname">get_bottom_left</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_bottom_left" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_bottom_left</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds.get_bottom_left"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_bottom_left" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay.Huds.get_bottom_right">
-<tt class="descname">get_bottom_right</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_bottom_right" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_bottom_right</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds.get_bottom_right"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_bottom_right" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay.Huds.get_bottom_right_stopmotion">
-<tt class="descname">get_bottom_right_stopmotion</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_bottom_right_stopmotion" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_bottom_right_stopmotion</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds.get_bottom_right_stopmotion"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_bottom_right_stopmotion" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay.Huds.get_metadata">
-<tt class="descname">get_metadata</tt><big>(</big><em>options</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_metadata" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_metadata</tt><big>(</big><em>options</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds.get_metadata"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_metadata" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay.Huds.get_positions">
-<tt class="descname">get_positions</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_positions" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_positions</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay.html#Huds.get_positions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay.Huds.get_positions" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -207,130 +200,122 @@
 <span id="overlay-hud"></span><h2>overlay_hud<a class="headerlink" href="#module-qshot.programs.rv.overlay_hud" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.programs.rv.overlay_hud.Huds">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.overlay_hud.</tt><tt class="descname">Huds</tt><big>(</big><em>cut</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.overlay_hud.</tt><tt class="descname">Huds</tt><big>(</big><em>cut</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay_hud.html#Huds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.rv.overlay_hud.Huds.compile">
-<tt class="descname">compile</tt><big>(</big><em>name</em>, <em>values</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.compile" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">compile</tt><big>(</big><em>name</em>, <em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay_hud.html#Huds.compile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.compile" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay_hud.Huds.get_bottom_left">
-<tt class="descname">get_bottom_left</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_bottom_left" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_bottom_left</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay_hud.html#Huds.get_bottom_left"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_bottom_left" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay_hud.Huds.get_bottom_right">
-<tt class="descname">get_bottom_right</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_bottom_right" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_bottom_right</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay_hud.html#Huds.get_bottom_right"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_bottom_right" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay_hud.Huds.get_metadata">
-<tt class="descname">get_metadata</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_metadata" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_metadata</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay_hud.html#Huds.get_metadata"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_metadata" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.overlay_hud.Huds.get_positions">
-<tt class="descname">get_positions</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_positions" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_positions</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/overlay_hud.html#Huds.get_positions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.overlay_hud.Huds.get_positions" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 </div>
-<div class="section" id="rv-copy">
-<h2>rv - Copy<a class="headerlink" href="#rv-copy" title="Permalink to this headline">¶</a></h2>
-</div>
 <div class="section" id="module-qshot.programs.rv.rv">
 <span id="rv"></span><h2>rv<a class="headerlink" href="#module-qshot.programs.rv.rv" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
-<dt id="qshot.programs.rv.rv.DO_SHOT_BANG">
-<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">DO_SHOT_BANG</tt><big>(</big><em>e</em>, <em>options</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.DO_SHOT_BANG" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
 <dt id="qshot.programs.rv.rv.DO_VERSION_BANG">
-<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">DO_VERSION_BANG</tt><big>(</big><em>e</em>, <em>proxy=True</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.DO_VERSION_BANG" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">DO_VERSION_BANG</tt><big>(</big><em>e</em>, <em>proxy=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#DO_VERSION_BANG"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.DO_VERSION_BANG" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.rv.rv.PlayList">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">PlayList</tt><big>(</big><em>INPUT=''</em>, <em>AUDIO=''</em>, <em>initial_audio_offset=0</em>, <em>audio=True</em>, <em>range=''</em>, <em>gaps=0</em>, <em>width=None</em>, <em>height=None</em>, <em>force_size_hack=None</em>, <em>overlay=None</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='1041'</em>, <em>OUTPUT=None</em>, <em>frameburn=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">PlayList</tt><big>(</big><em>INPUT=''</em>, <em>AUDIO=''</em>, <em>initial_audio_offset=0</em>, <em>audio=True</em>, <em>range=''</em>, <em>gaps=0</em>, <em>width=None</em>, <em>height=None</em>, <em>force_size_hack=None</em>, <em>overlay=None</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='4874'</em>, <em>OUTPUT=None</em>, <em>frameburn=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.add_overlay">
-<tt class="descname">add_overlay</tt><big>(</big><em>shot</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.add_overlay" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_overlay</tt><big>(</big><em>shot</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.add_overlay"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.add_overlay" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.add_overlay__knutsen">
-<tt class="descname">add_overlay__knutsen</tt><big>(</big><em>shot</em>, <em>version</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.add_overlay__knutsen" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_overlay__knutsen</tt><big>(</big><em>shot</em>, <em>version</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.add_overlay__knutsen"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.add_overlay__knutsen" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.add_overlay__solan">
-<tt class="descname">add_overlay__solan</tt><big>(</big><em>shot</em>, <em>version</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.add_overlay__solan" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_overlay__solan</tt><big>(</big><em>shot</em>, <em>version</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.add_overlay__solan"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.add_overlay__solan" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.get_input">
-<tt class="descname">get_input</tt><big>(</big><em>quotes=True</em>, <em>head=0</em>, <em>tail=0</em>, <em>video=True</em>, <em>audio=True</em>, <em>unc=False</em>, <em>rvpush=False</em>, <em>rvio=False</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.get_input" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_input</tt><big>(</big><em>quotes=True</em>, <em>head=0</em>, <em>tail=0</em>, <em>video=True</em>, <em>audio=True</em>, <em>unc=False</em>, <em>rvpush=False</em>, <em>rvio=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.get_input"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.get_input" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.get_output">
-<tt class="descname">get_output</tt><big>(</big><em>output</em>, <em>tempname=True</em>, <em>unc=True</em>, <em>head=0</em>, <em>tail=0</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.get_output" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_output</tt><big>(</big><em>output</em>, <em>tempname=True</em>, <em>unc=True</em>, <em>head=0</em>, <em>tail=0</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.get_output"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.get_output" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.get_shotstring">
-<tt class="descname">get_shotstring</tt><big>(</big><em>shot</em>, <em>audio_string=''</em>, <em>head=0</em>, <em>tail=0</em>, <em>unc=False</em>, <em>rvpush=False</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.get_shotstring" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_shotstring</tt><big>(</big><em>shot</em>, <em>audio_string=''</em>, <em>head=0</em>, <em>tail=0</em>, <em>unc=False</em>, <em>rvpush=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.get_shotstring"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.get_shotstring" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.has_audio">
-<tt class="descname">has_audio</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.has_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">has_audio</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.has_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.has_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.movieproc">
-<tt class="descname">movieproc</tt><big>(</big><em>imseq</em>, <em>shot</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.movieproc" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">movieproc</tt><big>(</big><em>imseq</em>, <em>shot</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.movieproc"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.movieproc" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.rvio_command">
-<tt class="descname">rvio_command</tt><big>(</big><em>output=None</em>, <em>tempname=True</em>, <em>head=0</em>, <em>tail=0</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.rvio_command" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">rvio_command</tt><big>(</big><em>output=None</em>, <em>tempname=True</em>, <em>head=0</em>, <em>tail=0</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.rvio_command"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.rvio_command" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.set_maximum_size">
-<tt class="descname">set_maximum_size</tt><big>(</big><em>args</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.set_maximum_size" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_maximum_size</tt><big>(</big><em>args</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.set_maximum_size"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.set_maximum_size" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.set_shot_audio">
-<tt class="descname">set_shot_audio</tt><big>(</big><em>cut</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.set_shot_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_shot_audio</tt><big>(</big><em>cut</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.set_shot_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.set_shot_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.PlayList.use_session">
-<tt class="descname">use_session</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.use_session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">use_session</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#PlayList.use_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.PlayList.use_session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.rv.rv.Rv">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">Rv</tt><big>(</big><em>INPUT=None</em>, <em>gaps=0</em>, <em>network=True</em>, <em>port=45124</em>, <em>rvpush=False</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='1041'</em>, <em>fullscreen=False</em>, <em>audio=-666</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">Rv</tt><big>(</big><em>INPUT=None</em>, <em>gaps=0</em>, <em>network=True</em>, <em>port=45124</em>, <em>rvpush=False</em>, <em>rvio_overlay=False</em>, <em>rvpush_operation=''</em>, <em>rvpush_tag='4874'</em>, <em>fullscreen=False</em>, <em>audio=-666</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#Rv"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.Rv" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.rv.rv.Rv.get_command">
-<tt class="descname">get_command</tt><big>(</big><em>output</em>, <em>head=0</em>, <em>tail=0</em>, <em>tempname=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv.get_command" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_command</tt><big>(</big><em>output</em>, <em>head=0</em>, <em>tail=0</em>, <em>tempname=False</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#Rv.get_command"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.Rv.get_command" title="Permalink to this definition">¶</a></dt>
 <dd><p>Build an RVIO command.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.Rv.play">
-<tt class="descname">play</tt><big>(</big><em>head=0</em>, <em>tail=0</em>, <em>argstring=''</em>, <em>rvpush_operation=-1</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv.play" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">play</tt><big>(</big><em>head=0</em>, <em>tail=0</em>, <em>argstring=''</em>, <em>rvpush_operation=-1</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#Rv.play"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.Rv.play" title="Permalink to this definition">¶</a></dt>
 <dd><p>Launch shot(s) in Rv</p>
 </dd></dl>
 
@@ -341,51 +326,55 @@
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.Rv.save_session">
-<tt class="descname">save_session</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv.save_session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">save_session</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#Rv.save_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.Rv.save_session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.rv.rv.Rv.use_session">
-<tt class="descname">use_session</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.Rv.use_session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">use_session</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#Rv.use_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.Rv.use_session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.rv.rv.RvioCommand">
-<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">RvioCommand</tt><big>(</big><em>cmd</em>, <em>args</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.RvioCommand" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">RvioCommand</tt><big>(</big><em>cmd</em>, <em>args</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#RvioCommand"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.RvioCommand" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.programs.rv.rv.get_playlist">
-<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">get_playlist</tt><big>(</big><em>entities</em>, <em>proxy</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.get_playlist" title="Permalink to this definition">¶</a></dt>
-<dd><p>Extracts Rv playlist data from a list of Shot or Version entities</p>
-</dd></dl>
+<dt id="qshot.programs.rv.rv.compare">
+<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">compare</tt><big>(</big><em>first</em>, <em>second</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#compare"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.compare" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.rv.rv.get_playlist_from_shotlist">
-<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">get_playlist_from_shotlist</tt><big>(</big><em>self</em>, <em>entities</em>, <em>step_DEPRECATED=''</em>, <em>quicktime_TEMP_HACK=False</em>, <em>PAGE_TYPE=None</em>, <em>STEP=None</em>, <em>OPTIONS=None</em>, <em>STEP_when_called_from_another_script=None</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.get_playlist_from_shotlist" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">get_playlist_from_shotlist</tt><big>(</big><em>page</em>, <em>entities</em>, <em>step_DEPRECATED=''</em>, <em>quicktime_TEMP_HACK=False</em>, <em>PAGE_TYPE=None</em>, <em>STEP=None</em>, <em>OPTIONS=None</em>, <em>STEP_when_called_from_another_script=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#get_playlist_from_shotlist"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.get_playlist_from_shotlist" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extracts Rv playlist data from a list of Shot or Version entities</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.rv.rv.get_playlist_from_tasks">
-<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">get_playlist_from_tasks</tt><big>(</big><em>tasks</em>, <em>proxy</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.get_playlist_from_tasks" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">get_playlist_from_tasks</tt><big>(</big><em>tasks</em>, <em>proxy</em>, <em>error_callback=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#get_playlist_from_tasks"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.get_playlist_from_tasks" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.rv.rv.kill">
-<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">kill</tt><big>(</big><em>self</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.rv.kill" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">kill</tt><big>(</big><em>self</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#kill"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.kill" title="Permalink to this definition">¶</a></dt>
 <dd><p>Kill all running instances of RV Solo.</p>
 </dd></dl>
+
+<dl class="function">
+<dt id="qshot.programs.rv.rv.resolve_version_paths">
+<tt class="descclassname">qshot.programs.rv.rv.</tt><tt class="descname">resolve_version_paths</tt><big>(</big><em>version</em>, <em>playback_format='proxy'</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/rv.html#resolve_version_paths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.rv.resolve_version_paths" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 </div>
 <div class="section" id="module-qshot.programs.rv.session">
 <span id="session"></span><h2>session<a class="headerlink" href="#module-qshot.programs.rv.session" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.rv.session.session">
-<tt class="descclassname">qshot.programs.rv.session.</tt><tt class="descname">session</tt><big>(</big><em>cutlist</em>, <em>write=True</em>, <em>path=''</em>, <em>options=None</em>, <em>matte=None</em>, <em>rvio=False</em><big>)</big><a class="headerlink" href="#qshot.programs.rv.session.session" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.rv.session.</tt><tt class="descname">session</tt><big>(</big><em>cutlist</em>, <em>write=True</em>, <em>path=''</em>, <em>options=None</em>, <em>matte=None</em>, <em>rvio=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/rv/session.html#session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.rv.session.session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -411,7 +400,7 @@
   <div role="contentinfo">
     <p>
     FUCK YOUR UGLY FACE (tm)
-        &copy; Copyright 2014, Jo Jurgens.
+        &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
@@ -433,7 +422,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'2.3x',
+            VERSION:'3.0_alpha_2',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true
