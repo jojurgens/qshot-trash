@@ -86,8 +86,6 @@ import qshot.programs.nuke.main as qnuke
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 
-import qshot.sql.model as m
-
 if DEV:
 	reload(qread)
 	reload(qth)
@@ -131,6 +129,8 @@ class QreadGui(QtGui.QMainWindow):
 		self.setupUi()
 		self.setCentralWidget(self.centralwidget)
 
+		self.loader = qread.DataLoader()
+
 		self.set_sequences()
 		self.init_slots()
 
@@ -167,7 +167,7 @@ class QreadGui(QtGui.QMainWindow):
 			lambda x: self.set_shots(str(self.sequencesComboBox.currentText())))
 
 		self.shotsComboBox.currentIndexChanged.connect(
-		    lambda *x: self._on_shot_selected(*x))
+		    lambda *x: self._on_shot_selected())
 
 
 	def setupUi(self):
@@ -351,8 +351,7 @@ class QreadGui(QtGui.QMainWindow):
 
 	def set_sequences(self):
 		self.__debug('')
-		self._sequences = m.Sequence.find(
-		    m.Sequence.projectname==self.projectname())
+		self._sequences = self.loader.get_sequences(self.projectname())
 		self.sequencesComboBox.clear()
 		self.sequencesComboBox.addItem('')
 
@@ -370,8 +369,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.shotsComboBox.blockSignals(True)
 		self.projectpaths = prp.ProjectPaths(self.projectname(), seqname)
 
-		self._shotlist = m.Shot.find(m.Shot.projectname==self.projectname(),
-		                             m.Shot.seqname==seqname)
+		self._shotlist = self.loader.get_shots(self.projectname(), seqname)
 
 		self.shotsComboBox.clear()
 		for shot in self._shotlist:
@@ -895,7 +893,7 @@ class QreadGui(QtGui.QMainWindow):
 	def assert_comp(self, nag=True):
 		self.__debug('')
 		# ensure that template or comp file is loaded
-		readers = [n for n in nuke.allNodes() if 'Qread' in n.name().lower()]
+		readers = [n for n in nuke.allNodes() if 'qread' in n.name().lower()]
 		if not readers:
 			if nag:
 				nuke.message('Please open a Nuke template or shot comp first')
