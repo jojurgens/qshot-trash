@@ -58,10 +58,14 @@ class Status(sdict):
 			self.icon = _qicons.qshot.audio_fx
 		elif code=='tv_crowd':
 			self.icon = _qicons.qshot.tv_crowd
-		elif code=='merge':
-			self.icon = _qicons.qshot.merge_shots
+		elif code=='length_change':
+			self.icon = _qicons.qshot.shot_length_change
+		elif code=='merge_shots':
+			self.icon = _qicons.qshot.shot_merge
+		elif code=='split_shots':
+			self.icon = _qicons.qshot.shot_split
 		elif code=='retime':
-			self.icon = _qicons.qshot.retime
+			self.icon = _qicons.qshot.shot_retime
 		elif code in ('edit_error', 'in_edit'):
 			self.icon = _qicons.qshot.edit_error
 		elif code=='conform_error':

@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import time
 import qshot
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
@@ -523,12 +524,14 @@ DONT WORK
 
 """
 
-def assetdir(project, asset, step=''):
+def assetdir(project, asset, step='', db=True):
 	"""
 	assetdir('project', 'asset')
 	"""
+	tm = time.time()
 	project, asset = _resolve(project, asset)
-
+	if 'qshot-dev' in __file__:
+		print 'Resolved in %s sec: %s, %s' % (round(time.time()-tm, 3), project, asset)
 	ARGS = dict(projectname = project['code'],
 	            project_type = project['project_type'],
 	            project_client = project['client'],
@@ -545,116 +548,121 @@ def assetdir(project, asset, step=''):
 	return path
 
 
+##if __name__=='__main__':
+##	ass_pelle = assetdir('pelle2','pelle')
+##	ass_knutsen = assetdir('knutsen','knutsen')
+##	ass_klatremus = assetdir('hakkebakke','klatremus')
+##	ass_solan = assetdir('solan2','solan')
+##
+##	assert ass_pelle     == 'R:/feature/pelle2/asset/char/main/pelle'
+##	assert ass_knutsen   == 'N:/knutsen/asset/char/knutsen'
+##	assert ass_klatremus == 'N:/hakkebakke/asset/char/klatremus'
+##	assert ass_solan     == 'N:/solan2/asset/char/solan'
+##
+##	ass = AssetPath(projectname='knutsen',
+##		            project_type='feature',
+##		            code='knutsen',
+##		            asset_type='char')
+##
+##	PENIS = {
+##		'asset':                 ass,
+##		'asset.default_files':   ass.default_files(),
+##		'asset.default_dirs':    ass.default_dirs(),
+##		#'asset.dev()':          ass.dev,
+##		#'asset.master,':        ass.master,
+##		'asset.published()':     ass.published,
+##
+##		'design':                ass.design,
+##		'design.default_files':  ass.design.default_files(),
+##		'design.default_dirs':   ass.design.default_dirs(),
+##		'design.dev()':          ass.design.dev,
+##		'design.master,':        ass.design.master,
+##		'design.published()':    ass.design.published,
+##
+##		'sculpt':                ass.sculpt,
+##		'sculpt.default_files':  ass.sculpt.default_files(),
+##		'sculpt.default_dirs':   ass.sculpt.default_dirs(),
+##		'sculpt.dev()':          ass.sculpt.dev,
+##		'sculpt.master,':        ass.sculpt.master,
+##		'sculpt.published()':    ass.sculpt.published,
+##
+##		'proxy':                 ass.proxy,
+##		'proxy.default_files':   ass.proxy.default_files(),
+##		'proxy.default_dirs':    ass.proxy.default_dirs(),
+##		'proxy.dev()':           ass.proxy.dev,
+##		'proxy.master,':         ass.proxy.master,
+##		'proxy.published()':     ass.proxy.published,
+##
+##		'model':                 ass.model,
+##		'model.default_files':   ass.model.default_files(),
+##		'model.default_dirs':    ass.model.default_dirs(),
+##		'model.dev()':           ass.model.dev,
+##		'model.master,':         ass.model.master,
+##		'model.published()':     ass.model.published,
+##
+##		'shapes':                ass.shapes,
+##		'shapes.default_files':  ass.shapes.default_files(),
+##		'shapes.default_dirs':   ass.shapes.default_dirs(),
+##		'shapes.dev()':          ass.shapes.dev,
+##		'shapes.master,':        ass.shapes.master,
+##		'shapes.published()':    ass.shapes.published,
+##
+##		'texture':               ass.texture,
+##		'texture.default_files': ass.texture.default_files(),
+##		'texture.default_dirs':  ass.texture.default_dirs(),
+##		'texture.dev()':         ass.texture.dev,
+##		'texture.master,':       ass.texture.master,
+##		'texture.published()':   ass.texture.published,
+##
+##		'look':                  ass.look,
+##		'look.default_files':    ass.look.default_files(),
+##		'look.default_dirs':     ass.look.default_dirs(),
+##		'look.dev()':            ass.look.dev,
+##		'look.master,':          ass.look.master,
+##		'look.published()':      ass.look.published,
+##
+##		'rig':                   ass.rig,
+##		'rig.default_files':     ass.rig.default_files(),
+##		'rig.default_dirs':      ass.rig.default_dirs(),
+##		'rig.dev()':             ass.rig.dev,
+##		'rig.master,':           ass.rig.master,
+##		'rig.published()':       ass.rig.published,
+##	}
+##	typ = 'asset'
+##	data = []
+##	for k in sorted(PENIS.keys()):
+##		if '.' not in k:
+##			print '\n' + ('*'*80) + '\n'
+##		v = PENIS[k]
+##		if isinstance(v, list):
+##			if not v:
+##				print k.ljust(25,'.') + '[]'
+##			else:
+##				print k.ljust(25,'.') + repr(v[0])
+##				if len(v) > 1:
+##					print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
+##		else:
+##			print k.ljust(25,'.') + str(v)
+##
+##	a = assetdir('knutsen','knutsen').model
+##	isinstance(a, _AssetPathbase)
+####	FILES = a.files(subdirs=True)
+####	for f in FILES:
+####		print repr(f)
+####	for f in a.walk():
+####		print repr(f)
+##
+##	imseqs = a.image_sequences()
+##
+##	imseqs
+##
+####	a =  assetdir('knutsen','knutsen').model.published
+####	target = 'D:/bolla/' + a.name
+####	a.copy(target, rename=True)
+####	FILES
 
 if __name__=='__main__':
-	ass_pelle = assetdir('pelle2','pelle')
-	ass_knutsen = assetdir('knutsen','knutsen')
-	ass_klatremus = assetdir('hakkebakke','klatremus')
-	ass_solan = assetdir('solan2','solan')
-
-	assert ass_pelle     == 'R:/feature/pelle2/asset/char/main/pelle'
-	assert ass_knutsen   == 'N:/knutsen/asset/char/knutsen'
-	assert ass_klatremus == 'N:/hakkebakke/asset/char/klatremus'
-	assert ass_solan     == 'N:/solan2/asset/char/solan'
-
-	ass = AssetPath(projectname='knutsen',
-		            project_type='feature',
-		            code='knutsen',
-		            asset_type='char')
-
-	PENIS = {
-		'asset':                 ass,
-		'asset.default_files':   ass.default_files(),
-		'asset.default_dirs':    ass.default_dirs(),
-		#'asset.dev()':          ass.dev,
-		#'asset.master,':        ass.master,
-		'asset.published()':     ass.published,
-
-		'design':                ass.design,
-		'design.default_files':  ass.design.default_files(),
-		'design.default_dirs':   ass.design.default_dirs(),
-		'design.dev()':          ass.design.dev,
-		'design.master,':        ass.design.master,
-		'design.published()':    ass.design.published,
-
-		'sculpt':                ass.sculpt,
-		'sculpt.default_files':  ass.sculpt.default_files(),
-		'sculpt.default_dirs':   ass.sculpt.default_dirs(),
-		'sculpt.dev()':          ass.sculpt.dev,
-		'sculpt.master,':        ass.sculpt.master,
-		'sculpt.published()':    ass.sculpt.published,
-
-		'proxy':                 ass.proxy,
-		'proxy.default_files':   ass.proxy.default_files(),
-		'proxy.default_dirs':    ass.proxy.default_dirs(),
-		'proxy.dev()':           ass.proxy.dev,
-		'proxy.master,':         ass.proxy.master,
-		'proxy.published()':     ass.proxy.published,
-
-		'model':                 ass.model,
-		'model.default_files':   ass.model.default_files(),
-		'model.default_dirs':    ass.model.default_dirs(),
-		'model.dev()':           ass.model.dev,
-		'model.master,':         ass.model.master,
-		'model.published()':     ass.model.published,
-
-		'shapes':                ass.shapes,
-		'shapes.default_files':  ass.shapes.default_files(),
-		'shapes.default_dirs':   ass.shapes.default_dirs(),
-		'shapes.dev()':          ass.shapes.dev,
-		'shapes.master,':        ass.shapes.master,
-		'shapes.published()':    ass.shapes.published,
-
-		'texture':               ass.texture,
-		'texture.default_files': ass.texture.default_files(),
-		'texture.default_dirs':  ass.texture.default_dirs(),
-		'texture.dev()':         ass.texture.dev,
-		'texture.master,':       ass.texture.master,
-		'texture.published()':   ass.texture.published,
-
-		'look':                  ass.look,
-		'look.default_files':    ass.look.default_files(),
-		'look.default_dirs':     ass.look.default_dirs(),
-		'look.dev()':            ass.look.dev,
-		'look.master,':          ass.look.master,
-		'look.published()':      ass.look.published,
-
-		'rig':                   ass.rig,
-		'rig.default_files':     ass.rig.default_files(),
-		'rig.default_dirs':      ass.rig.default_dirs(),
-		'rig.dev()':             ass.rig.dev,
-		'rig.master,':           ass.rig.master,
-		'rig.published()':       ass.rig.published,
-	}
-	typ = 'asset'
-	data = []
-	for k in sorted(PENIS.keys()):
-		if '.' not in k:
-			print '\n' + ('*'*80) + '\n'
-		v = PENIS[k]
-		if isinstance(v, list):
-			if not v:
-				print k.ljust(25,'.') + '[]'
-			else:
-				print k.ljust(25,'.') + repr(v[0])
-				if len(v) > 1:
-					print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
-		else:
-			print k.ljust(25,'.') + str(v)
-
-	a = assetdir('knutsen','knutsen').model
-	isinstance(a, _AssetPathbase)
-##	FILES = a.files(subdirs=True)
-##	for f in FILES:
-##		print repr(f)
-##	for f in a.walk():
-##		print repr(f)
-
-	imseqs = a.image_sequences()
-
-	imseqs
-
-##	a =  assetdir('knutsen','knutsen').model.published
-##	target = 'D:/bolla/' + a.name
-##	a.copy(target, rename=True)
-##	FILES
+	asset = assetdir('bp_india', 'car')
+	print asset, asset.exists()
+	asset = assetdir('bp_india', 'hands')
+	print asset
