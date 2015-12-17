@@ -75,7 +75,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction('Check Conform',
 				        self.check_conform,
-				        icon = qicons.actions.renumber,
+				        icon = qicons.qshot.conform,
 		                tooltip = qshot.help.take_check_conform)
 
 ##		self.makeAction('Set as Main Take',
