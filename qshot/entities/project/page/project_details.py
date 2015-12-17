@@ -239,7 +239,11 @@ class Details(QtGui.QWidget):
 
 		def locate_source():
 			img = self.current_entity['path_thumbnail_source']
-			Path(img).parent.startfile()
+			try:
+				Path(img).parent.startfile()
+			except Exception as err:
+				QtGui.QMessageBox.information(self, 'Error', repr(err),
+				                              QtGui.QMessageBox.Ok)
 
 		def clear_thumbnail():
 			data = self.current_entity

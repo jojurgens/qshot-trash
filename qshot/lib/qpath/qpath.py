@@ -1502,7 +1502,7 @@ class FileOperations(object):
 		if 'qshot-dev' in __file__:
 			if destination_dir.name == self.name and '.' in self.name and self.isfile():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
-			
+
 		return self.copy(destination, **kwargs)
 
 	def copy(self,
@@ -2828,6 +2828,9 @@ class Path(orendorff_path,
 	#__doc__ = qpath_lib._doc.DOC
 	ISDIR = None
 	ISFILE = None
+
+	def format(self, *args, **kwargs):
+		return self.__class__(unicode(self).format(*args,**kwargs))
 
 	PathMissing = PathMissing
 	'''Missing path exception'''

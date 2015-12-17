@@ -22,7 +22,7 @@ del(imp, startup)
 from qshot import Path
 import qshot.programs.dragon.paths as take_paths
 
-def import_take(take, sourcedir):
+def import_take(target_take, sourcedir, dry_run=False):
 	"""
 	Copies and renames the content of a DragonFrame folder into a corresponding
 	Qshot take folder. The take must have been created in Qshot.
@@ -36,77 +36,123 @@ def import_take(take, sourcedir):
 	  * Manually copy backup frames - too much hassle to rename
 	  * Don't bother with thumbnails, they're recreated by Dragon
 	"""
-	paths = take_paths.get_paths('hakkebakke', 'q012.5', 'q012.5_s030.0', 'anim1', 2)
+	sourcedir = Path(sourcedir)
+	targetpaths = take_paths.get_paths(target_take['projectname'],
+	                             target_take['seqname'],
+	                             target_take['shotname'],
+	                             target_take['layer'],
+	                             target_take['takenum'])
 	exposures = len(Path(sourcedir).dirs('*X*'))
 
 	backup     = sourcedir.dirs('*_backup')
 	feed       = sourcedir.dirs('*_feed')
 	exposures  = sourcedir.dirs('*X*')
 
+	if not dry_run:
+		sourcedir.startfile()
+		targetpaths['take_dir'].startfile()
+
 	MOVE = {}
 	if backup:
-		MOVE['backup'] = [backup[0], paths['backup_dir']]
+		#print 'Move backup:%s\n%s\n' % (backup[0].fslash, targetpaths['backup_dir'])
+		MOVE['backup'] = [backup[0], targetpaths['backup_dir']]
 
 	if feed:
-		MOVE['feed'] = [backup[0], paths['feed_dir']]
+		#print 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir'])
+		MOVE['feed'] = [backup[0], targetpaths['feed_dir']]
 
 	if exposures:
 		MOVE['exposures'] = []
 
-	if paths['xml'].exists():
-		paths['xml'].rename(paths['xsheet']+'.backup')
-	Path(sourcedir, 'take.xml').copy(paths['xml'])
+	# make backup of any existing take/.xml file in target dir
+	_copy_take_xml(targetpaths, sourcedir, dry_run)
+	print '-'*120
 
-
+	# copy feed and hq
 	if feed:
-		sourcefiles = feed[0].files(['*.jpg'])
-		for f in sourcefiles:
-			base, num, ext = f.splitnum()
-			target = Path(paths['frame_feed'] % (int(num), ext[1:]))
+		_copy_feed(feed, targetpaths, dry_run)
+		print '-'*120
+		_copy_hq(feed, exposures, targetpaths, dry_run)
+		print '-'*120
 
-			print 'copy feed', f.bslash
-			print '         ', target.bslash
+	# copy exposure folders
+	_copy_exposures(exposures, targetpaths, dry_run)
+
+def _copy_take_xml(targetpaths, sourcedir, dry_run):
+	print 'Copy take.xml:\n    %s/take.xml\n    %s' % (sourcedir, targetpaths['xml'])
+	if not dry_run:
+		if targetpaths['xml'].exists():
+			xml_backup = Path(targetpaths['xsheet'] + '.backup%i' % 1)
+			i = 1
+			for i in range(2,100):
+				if not xml_backup.exists():
+					break
+				xml_backup = Path(targetpaths['xsheet'] + '.backup%i' % i)
+			targetpaths['xml'].rename(xml_backup)
+		Path(sourcedir, 'take.xml').copy(targetpaths['xml'])
+
+
+def _copy_feed(feed, targetpaths, dry_run):
+	sourcefiles = feed[0].files(['*.jpg'])
+	for i, f in enumerate(sourcefiles):
+		base, num, ext = f.splitnum()
+		target = Path(targetpaths['frame_feed'] % (int(num), ext[1:]))
+
+		print 'Copy feed (%i of %i)\n\t%s\n\t%s' \
+		      % (i+1, len(sourcefiles),f.bslash,target.bslash)
+		if not dry_run:
 			f.copy(target)
-			print
 
-		hq = feed[0] / 'hq'
-		if hq.exists():
-			for exposure in exposures:
-				pairs = []
-				x_num = int(exposure[-1])
-				sourcefiles = hq.files(['*X%i*.jpg' % x_num])
 
-				for f in sourcefiles:
-					base, num, ext = f.splitnum()
-					target = Path(paths['frame_hq_x'] % (x_num, int(num), ext[1:]))
-					pairs.append((f, target))
-				pairs
-				for source, dest in pairs:
-					print 'copy hq X%i' % x_num, source.bslash
-					print '         ', dest.bslash
-					source.copy(dest)
-					print
+def _copy_hq(feed, exposures, targetpaths, dry_run):
+	hq = feed[0] / 'hq'
+	if hq.exists():
+		for ex, exposure in enumerate(exposures):
+			pairs = []
+			x_num = int(exposure[-1])
+			sourcefiles = hq.files(['*X%i*.jpg' % x_num])
 
-	for exposure in exposures:
+			for i, f in enumerate(sourcefiles):
+				base, num, ext = f.splitnum()
+				target = Path(targetpaths['frame_hq_x'] % (x_num, int(num), ext[1:]))
+##				pairs.append((f, target))
+##
+##			for i, (source, dest) in enumerate(pairs):
+				print ('Copy hq X{x_num} (exposure {ex} of {len_exposures} - '
+				       'file {i} of {len_files})\n\t{source}\n\t{dest}') \
+				      .format(x_num=x_num, ex=ex+1, len_exposures=len(exposures),
+				              i=i+1, len_files=len(sourcefiles),
+				              source=f.bslash, dest=target.bslash)
+				if not dry_run:
+					f.copy(target)
+
+
+def _copy_exposures(exposures, targetpaths, dry_run):
+	for ex, exposure in enumerate(exposures):
 		x_num = int(exposure[-1])
 
-		targetdir = paths['exposure_dir'][-2] + str(x_num)
+		targetdir = targetpaths['exposure_dir'][-2] + str(x_num)
 		sourcefiles = exposure.files(['*.cr2','*.jpg','*.nef'])
-		for f in sourcefiles:
-			base, frame_num, ext = f.splitnum()
-			target = Path(paths['frame_x'] % (x_num, int(frame_num), ext[1:]))
 
-			print ('copy X%i' % x_num), f.bslash
-			print '      ', target.bslash
-			f.copy(target)
-			print
+		for i, f in enumerate(sourcefiles):
+			base, frame_num, ext = f.splitnum()
+			target = Path(targetpaths['frame_x'] % (x_num, x_num, int(frame_num), ext[1:]))
+
+			print ('Copy X{x_num} (exposure {ex} of {len_exposures} - '
+		           'file {i} of {len_files})\n\t{source}\n\t{dest}') \
+		          .format(x_num=x_num, ex=ex+1, len_exposures=len(exposures),
+		                  i=i+1, len_files=len(sourcefiles),
+		                  source=f.bslash, dest=target.bslash)
+			if not dry_run:
+				f.copy(target)
 
 
 if __name__=='__main__':
-	paths = take_paths.get_paths({'projectname': 'hakkebakke',
-	                              'seqname': 'q012.5',
-	                              'shotname': 'q012.5_s030.0',
-	                              'layer': 'anim1',
-	                              'takenum': 2})
-	# source takedir (the one containing backup, feed, x1, etc)
-	sourcedir = Path(r'\\Smunit12\qvisten\hakkebakke\shooting\q012-5_s030-0.dgn\q012-5_s030-0_Take_02')
+	target_take = {'projectname': 'hakkebakke',
+	               'seqname': 'q008.7',
+	               'shotname': 'q008.7_s063.5',
+	               'layer': 'anim1',
+	               'takenum': 1}
+	import_take(target_take,
+	            r'G:\hakkebakke\footage\q008.7\shots\q008.7_s064.0\take\q008-7_s064-0.dgn\q008-7_s064-0_Take_anim2-t1',
+	            dry_run = True)

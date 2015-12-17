@@ -321,8 +321,8 @@ def check_cut_duration():
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
 	importer = ImportSequence(project,
-	                          'q014.3',
-	                          edit_version = 'v004',
+	                          'q016.0',
+	                          edit_version = 'v003',
 	                          custom_edit_name= True)
 	raw_input('Happy monkey?')
 	importer.main(move_to_shotfolders = False,

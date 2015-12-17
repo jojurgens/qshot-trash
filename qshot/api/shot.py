@@ -37,12 +37,12 @@ def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the ti
 
 
 def create(
-       code        = '',
-       project = None,
-       sequence = None,
-       assert_unique = True,
-       commit = True,
-       **kwargs):
+    code        = '',
+    project = None,
+    sequence = None,
+    assert_unique = True,
+    commit = True,
+    **kwargs):
 
 	args = kwargs.copy()
 	args['code'] = code
@@ -58,12 +58,12 @@ def create(
 		if not project or project.id is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise Exception('Cannot check uniqueness of asset name when no project '
-			                'specified, or project hasn\'t been comitted yet')
+						    'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = sqh.execute(
-		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
+			"SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"
-			                           % (code, project.code))
+						               % (code, project.code))
 
 	ARGS = {}
 	columns = m.Shot.columns()
@@ -83,35 +83,35 @@ def create(
 ##	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
 
 def _find(conditions = None,  # args to queryset
-         #dates      = None,
-         text_search = '',
-         columns    = None,
-         group_by   = None,
-         order_by   = None,
-         joinedload = None,
-         exclude_omitted = True,
+          #dates      = None,
+          text_search = '',
+          columns    = None,
+          group_by   = None,
+          order_by   = None,
+          joinedload = None,
+          exclude_omitted = True,
 
-         # simple clauses
-         id         = -1,
-         code       = -1,
-         project    = -1,
+          # simple clauses
+          id         = -1,
+          code       = -1,
+          project    = -1,
 
-         # relational clauses
-         asset      = -1,
-         #asset_id   = -1,
+          # relational clauses
+          asset      = -1,
+          #asset_id   = -1,
 
-         # shot specific clauses
-         master_versions = '',
+          # shot specific clauses
+          master_versions = '',
 
-         #caller = '',
+          #caller = '',
 
-         # what to return
-         return_query = True,
-         extract = False,
+          # what to return
+          return_query = True,
+          extract = False,
 
-         *expressions,
-         **kwargs
-    ):
+          *expressions,
+          **kwargs
+          ):
 	print 'DEPRECATED: api.shot.find'
 	expressions = list(expressions)
 	initial_args = locals().copy()
@@ -126,15 +126,15 @@ def _find(conditions = None,  # args to queryset
 		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
-				expressions.append(v)
-				ARGS[k] = -1
+			expressions.append(v)
+			ARGS[k] = -1
 		else:
 			ARGS[k] = v
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
-	          'exclude_omitted', 'joinedload', 'expressions'):
+		      'exclude_omitted', 'joinedload', 'expressions'):
 		QUERY_ARGS[k] = ARGS.pop(k)
 
 	"""
@@ -155,10 +155,10 @@ def _find(conditions = None,  # args to queryset
 		# to do here. We should cache the entities, and use id if that is whats passed.
 		if isinstance(ARGS['asset'], (int,long)):
 			QUERY_ARGS['expressions'].append(
-				    TABLE.asset_id == ARGS['asset'])
+				TABLE.asset_id == ARGS['asset'])
 		elif isinstance(ARGS['shot'], (int,long)):
 			QUERY_ARGS['expressions'].append(
-				    TABLE.shot_id == ARGS['shot'])
+				TABLE.shot_id == ARGS['shot'])
 
 ##	if ARGS['project']  == ----1:
 ##		ARGS['project'] = None
@@ -204,7 +204,7 @@ def _find(conditions = None,  # args to queryset
 					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
 
 				elif k in TABLE.columns()\
-				     and not (ENTITY_TYPE == 'Task' and k in ('asset', 'shot', 'project')):
+					 and not (ENTITY_TYPE == 'Task' and k in ('asset', 'shot', 'project')):
 					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 
 					#QUERY_ARGS[k] = ARGS.pop(k)
@@ -248,8 +248,8 @@ def add_master_version_to_shot(shots, step, inject=False):
 	tm = time.time()
 	ids = [s['id'] for s in shots]
 	versions = m.Version.find(m.Version.shot_id.in_(ids),
-	                          m.Version.step==step,
-	                          m.Version.master==True)
+		                      m.Version.step==step,
+		                      m.Version.master==True)
 	print 'VERSION QUERY',round(time.time()-tm, 4)
 	#versions = [v.extract() for v in versions]
 	versions = map(api_version._add_version_data, versions)
@@ -288,31 +288,296 @@ def _check_records(records):
 	else:
 		raise TypeError("'records' must be dict or list")
 
+import re
+from fnmatch import fnmatch
 
-def apply_audio(shots, audiopath):
-	#raise NotImplementedError('audio')
-	shots = base.resolve('Shot', shots)
-	audio_initial_offset = shots[0].edit_in
-	for s in shots:
-		s.audio = audiopath
-		s.audio_offset = s.edit_in - audio_initial_offset
-	shots[0].commit()
+class _ShotNameMatch(object):
+	"""Produces a string that can be used with ``fnmatch`` or in SQL queries to
+	match shot names *if replacing * with %). This *only* works with Qvisten's
+	shot naming conventions (*q001.0_s001.0* etc).
+
+	This is a private class that is accessed through ``shot_searchstring()``.
+	We just use a class to keep the code clean and make unit testing easier."""
+	def __init__(self, searchtext):
+		self.searchtext = searchtext
+		self.searchtext_cleaned = self._clean_searchtext(searchtext)
+		self.seq, self.shot = self._split_seq_shot(self.searchtext_cleaned)
+		self.wildcard_text = self._wildcard_text(self.seq, self.shot)
+
+	@classmethod
+	def _clean_searchtext(cls, searchtext):
+		"""Standardizes the input string for easier matching."""
+		if '*' in searchtext: # auto replace ' ' with '_'?
+			return searchtext.strip()
+		result = searchtext.strip().lower()
+		result = re.sub(' +',' ',result)
+		result = re.sub('_+',' ',result)
+
+		# only use space as separator here
+		result = result.replace('_',' ')
+
+		# add wildcards front and back?
+##		if '*' in result and not any([result.startswith(x) for x in ('*','q','s')]):
+##			result = '*'+result
+
+		# always put q first, unless only searching for shot or if we have a wildcard first
+		if not any([result.startswith(x) for x in ('q','s')]):
+			result = 'q'+result
+
+		# insert s before shot number
+		if 's' not in result:
+			result = result.replace(' ', ' s').replace('_', '_s')
+		elif 's' in result and ' s' not in result:
+			result = result.replace('s', ' s')
+
+		for x, y in [('qq', 'q'), ('ss','s')]:
+			if x in result: # if statement here so we can put breakpoint
+				result = result.replace(x, y)
+
+		# remove extra spaces
+		result = re.sub(' +',' ',result)
+
+		return result.strip()
+
+	@classmethod
+	def _split_seq_shot(self, searchtext):
+		if '*' in searchtext:
+			return [searchtext, '']
+		seq, shot = '', ''
+		searchtext = re.sub(' +',' ',searchtext) # just to be on the safe side
+		splat = searchtext.strip().split(' ')
+
+		if not splat:
+			print ValueError('Parse error - cleaned search text is empty')
+		elif len(splat)>2:
+			print ValueError('Too many spaces in search text')
+
+		if splat[0].startswith('q'):
+			if len(splat)==1:
+				seq, shot = splat[0], ''
+			else:
+				seq, shot = splat
+		elif splat[0].startswith('s'):
+			seq, shot = '', splat[0]
+		elif len(splat):
+			seq, shot = splat[0], ''
+		else:
+			seq, shot = splat
+
+		if seq.startswith('q'):
+			seq = seq[1:]
+		if shot.startswith('s'):
+			shot = shot[1:]
+
+		# strip leading zeroes
+		if not all([x in ('0','*') for x in seq]):
+			while (seq and seq[0]=='0'):
+				seq = seq[1:]
+		if not all([x in ('0','*') for x in shot]):
+			while (shot and shot[0]=='0'):
+				shot = shot[1:]
+
+		# no trailing dots
+		if seq.endswith('.'):
+			seq = seq[:-1]
+		if shot.endswith('.'):
+			shot = shot[:-1]
+
+		return [seq, shot]
+
+
+	@classmethod
+	def _wildcard_text(self, seq, shot):
+		if '*' in seq and not shot:
+			if not seq.startswith('q') and not seq.startswith('q'):
+				seq = '*' + seq
+			if not seq[-2]=='.' and not seq.endswith('*'):
+				seq += '*'
+			return seq
+		def pad_num(text):
+			if '*' in text:
+				return text
+			if '.' in text:
+				num1,num2 = text.split('.')
+				return '%03d.%s' % (int(num1), num2)
+			else:
+				return '%03d*' % int(text)
+
+		def wildcard(prefix, text):
+			text = prefix+text
+			if '.' not in text and not text.endswith('*'):
+				text = text + '.*'
+			return text
+
+		if seq:
+			if '*' in seq:
+				seq = wildcard('q', seq)
+			else:
+				seq = 'q'+pad_num(seq)
+		if shot:
+			if '*' in shot:
+				shot = wildcard('s', shot)
+			else:
+				shot = 's'+pad_num(shot)
+
+		if seq and shot:
+			return '%s_%s' % (seq, shot)
+		elif seq:
+			return seq if seq.endswith('*') else seq+'*'
+		elif shot:
+			return shot if shot.startswith('*') else '*'+shot
+		else:
+			return ''
+
+def shot_searchstring(text):
+	return _ShotNameMatch(text).wildcard_text
+
+# 21 s01*
+# 21 1* - not 10 11 2
+# 6.5
+TESTDATA = [
+    ['1*1'     ,  '1*1'      ,  [    '1*1',   ''],   '*1*1*'        ,['q100.0_s001.0'],
+                                                                     ['q001.0_s001.0', 'q001.0_s010.0']],
+    ['q1*s1'   ,  'q1*s1'    ,  [  'q1*s1',   ''],   '*1*1*'        ,['q100.0_s001.0'],
+                                                                     ['q001.0_s001.0', 'q001.0_s010.0']],
+    ['00*'     ,  '00*'      ,  [    '00*',   ''],   'q00*'         , None, None],
+    ['00*01*'  ,  '00*01*'   ,  [ '00*01*',   ''],   'q*01*'        , None, None],
+    ['00*s01*' ,  '00*s01*'  ,  ['00*s01*',   ''],   'q00*_s1*'     , None, None],
+    ['s*1.1'   ,  's*1.1'    ,  [  's*1.1',   ''],   '*s*1.1'       , None, None],
+    ['q1*s*1'  ,  'q1*s*1'   ,  [ 'q1*s*1',   ''],   'q1*_s*1.*'    , None, None],
+    ['q1*s1'   ,  'q1*s1'    ,  [  'q1*s1',   ''],   'q1*_s001*'    , None, None],
+    ['q*1 1'   ,  'q*1 1'    ,  [  'q*1 1',   ''],   'q*1.*_s001*'  , None, None],
+
+    ['s001'    ,  's001'     ,  [     '',    '1'],   '*s001*'       , ['q001.0_s001.0','q001.0_s001.1','q002.0_s001.0'],
+                                                                      ['q001.0','q001.0_s002.0']],
+    ['s1'      ,  's1'       ,  [     '',    '1'],   '*s001*'       , None, None],
+    ['q1s1'    ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1.1s1'  ,  'q1.1 s1'  ,  [  '1.1',    '1'],   'q001.1_s001*' , None, None],
+    ['q1 1'    ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1 s1'   ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1_s1'   ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    [' q1 s1 ' ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1_s1 '  ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1__s1 ' ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1_001'  ,  'q1 s001'  ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q01 s01' ,  'q01 s01'  ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['q1.2s1'  ,  'q1.2 s1'  ,  [  '1.2',    '1'],   'q001.2_s001*' , None, None],
+    ['q1.2 1'  ,  'q1.2 s1'  ,  [  '1.2',    '1'],   'q001.2_s001*' , None, None],
+    ['q1.2 1.1',  'q1.2 s1.1',  [  '1.2',  '1.1'],   'q001.2_s001.1', None, None],
+    ['q1 1'    ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['1 1'     ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['1 s1'    ,  'q1 s1'    ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+    ['1'       ,  'q1'       ,  [    '1',     ''],   'q001*'        , None, None],
+
+    ['q'       ,  'q'        ,  [     '',     ''],   ''             , None, None],
+    ['s'       ,  's'        ,  [     '',     ''],   ''             , None, None],
+
+    ['q1. 1.'   ,  'q1. s1.' ,  [    '1',    '1'],   'q001*_s001*'  , None, None],
+
+    ['6.5 1'   ,  'q6.5 s1'  ,  [  '6.5',    '1'],   'q006.5_s001*'  , None, None],
+]
+
+
+
+def test_clean_searchtext():
+	for i, (pattern, expect_cleaned, [expect_seq, expect_shot],
+	        expect_wildcardstring,  _match, _dontmatch) in enumerate(TESTDATA):
+
+		cleaned  =  _ShotNameMatch._clean_searchtext(pattern)
+
+		if  expect_cleaned != cleaned:
+			# Do it again, in case we want to set a breakpoint here
+			_ShotNameMatch._clean_searchtext(pattern)
+			raise AssertionError("%i: Passed '%s' - expected cleaned string %s; got '%s'"
+			                     % (i, pattern, expect_cleaned, cleaned))
+	print 'test_clean_searchtext() - all tests passed'
+
+
+def test_split_seq_shot():
+	for i, (pattern, expect_cleaned, [expect_seq, expect_shot],
+	        expect_wildcardstring,  _match, _dontmatch) in enumerate(TESTDATA):
+
+		cleaned = _ShotNameMatch._clean_searchtext(pattern)
+		seq, shot =  _ShotNameMatch._split_seq_shot(cleaned)
+
+		if  [expect_seq, expect_shot] != [seq, shot]:
+			# Do it again, in case we want to set a breakpoint here
+			_ShotNameMatch._split_seq_shot(cleaned)
+			raise AssertionError("%i: Passed '%s' - expected seq/shot %s; got '%s'"
+			                     % (i, pattern, [expect_seq, expect_shot], [seq, shot]))
+	print 'test_split_seq_shot() - all tests passed'
+
+
+def test_wildcard_text(print_=False):
+	for (pattern, expect_cleaned, [expect_seq, expect_shot],
+	     expect_wildcardstring,  _match, _dontmatch) in TESTDATA:
+
+		cleaned = _ShotNameMatch._clean_searchtext(pattern)
+		seq, shot =  _ShotNameMatch._split_seq_shot(cleaned)
+		wildcardstring = _ShotNameMatch._wildcard_text(seq, shot)
+
+		if print_:
+			def ljust(x):
+				return ("'%s'" % x).ljust(13)
+			def rjust(x):
+				return ("'%s'" % x).rjust(9)
+
+##			print "%s%s" % (pattern.ljust(10,'.'), wildcardstring)
+
+			print "%s%s[%s, %s] '%s' - %s" % (ljust(pattern), ljust(cleaned),
+				                         rjust(seq), rjust(shot),
+				                         wildcardstring, fnmatch('q001.1_s001.0', wildcardstring))
+
+##		if  expect_wildcardstring != wildcardstring:
+##			_ShotNameMatch._wildcard_text(seq, shot)
+##			raise AssertionError("Passed '%s' - expected wildcard string %s; got '%s' - %s"
+##			                     % (pattern, expect_wildcardstring, wildcardstring,
+##			                        (expect_wildcardstring != wildcardstring)))
+
+##		if _match:
+##			for match in _match:
+##				assert fnmatch(match, wildcardstring)
+##		if _dontmatch:
+##			for dontmatch in _dontmatch:
+##				assert not fnmatch(dontmatch, wildcardstring)
+	print 'test_wildcard_text() - all tests passed'
+
 
 if __name__=='__main__':
-	apply_audio([25723, 25724, 25725, 25726],
-	            'N:/Odd/editorial/sequences/q003.0/audio/q003.0_v001.wav')
+##	test_clean_searchtext()
+##	test_split_seq_shot()
+	test_wildcard_text(True)
 
-if __name__=='__main__':
-	from qshot.sql.model import Sequence, sqh
-	seqs = Sequence.query(joinedload=['shots'], order_by=[Sequence.code])\
-	                .filter(Sequence.projectname=='odd')
-	sqh.print_query(seqs)
-	for seq in seqs:
-		audio_offset = 0
-		shots = sorted(seq.shots, key=lambda s: s.code)
-		for shot in shots:
-			shot.audio = r'N:\Odd\editorial\sequences\{seq.code}\audio\{seq.code}_v001.wav'.format(seq=seq)
-			print shot, audio_offset
-			shot.audio_offset = audio_offset
-			audio_offset += shot.cut_duration
-	Sequence.commit()
+
+
+##def apply_audio(shots, audiopath):
+##	#raise NotImplementedError('audio')
+##	shots = base.resolve('Shot', shots)
+##	audio_offset = 0#shots[0].edit_in
+##	for s in shots:
+##		s.audio = audiopath
+##		s.audio_offset = audio_offset#s.edit_in - audio_initial_offset
+##		audio_offset += s.cut_duration
+##	shots[0].commit()
+
+##def apply_audio(shots, audiopath):
+##	#raise NotImplementedError('audio')
+##	shots = base.resolve('Shot', shots)
+##	audio_offset = 0#shots[0].edit_in
+##	for s in shots:
+##		s.audio = audiopath
+##		s.audio_offset = audio_offset#s.edit_in - audio_initial_offset
+##		audio_offset += s.cut_duration
+##	shots[0].commit()
+
+##
+##def apply_audio(shots, audiopath):
+##	#raise NotImplementedError('audio')
+##	shots = base.resolve('Shot', shots)
+##	audio_offset = 0#shots[0].edit_in
+##	for s in shots:
+##		s.audio = audiopath % s.code
+##		s.audio_offset = 0
+##		#audio_offset += s.cut_duration
+##	shots[0].commit()
+

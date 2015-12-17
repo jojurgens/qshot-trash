@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot.config
 import qshot.config as CONFIG
 
-LOGGING = False #'qshot-dev' in __file__
+LOGGING = 'qshot-dev' in __file__
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1
@@ -102,7 +102,8 @@ annoying_logging = {
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
     'Version.column': DEFAULT,
-    'qtlib.widgets.CheckBoxCombo': False
+    'qt.widgets.CheckBoxCombo': False,
+    'SideBar': False
 }
 
 def nada(*x):

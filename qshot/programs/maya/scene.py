@@ -216,6 +216,9 @@ class MayaScene(Path):
 	def getShots(self):
 		return readShots(self)
 
+	def getRequires(self):
+		return []
+
 ##	def getCameras(self):
 ##		'''Returns cameras in scene by reading Maya Ascii file as text.
 ##		Can be run from outside Maya.'''

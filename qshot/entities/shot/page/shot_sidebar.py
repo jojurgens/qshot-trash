@@ -27,6 +27,7 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
+##import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -333,6 +334,10 @@ class Box_FilterRows(sidebar_box2.Box):
 			else:
 				operator = 'is'
 			value = widget.getValue()
+##			# hugo 2.5.3
+##			if isinstance(value, list) \
+##			   and all([isinstance(v, filterwidgets.Bobby) for v in value]):
+##				value = [v.code for v in value]
 			if value=='yes':
 				value = True
 			elif value == 'no':
@@ -395,6 +400,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+code, comboWidget)
 		pname = self.parent().config_page['projectname']
+		return comboWidget
 
 
 
@@ -410,8 +416,9 @@ class Box_FilterRows(sidebar_box2.Box):
 		qsettings.setValue('widgets///'+self._settings_name, data)
 
 		import pprint
-		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
-				                                 pprint.pformat(data)))
+		self.setToolTip('<pre>%s\n\n%s</pre>' \
+				        % (pprint.pformat(self.get_filters('save_settings>setToolTip')),
+				           pprint.pformat(data)))
 		return qsettings, data
 
 
@@ -428,8 +435,8 @@ class Box_FilterRows(sidebar_box2.Box):
 				continue
 			if hasattr(widget, 'setValue'):
 				widget.setValue(value, True)
-			else:
-				qth.setValue(widget, value, True)
+			elif isinstance(widget, QtGui.QComboBox):
+				qth.setComboValue(widget, value, blockSignals=True, addMissing=False)
 			if operatorButtonChecked:
 				widget.setOperator(operatorButtonChecked,
 								   blockSignals=True, setChecked=True)
@@ -503,10 +510,11 @@ class Box_SmShoot(Box_FilterRows):
 		weeks.append('666')
 		entries = [
 			['sched_anim',  'Animator',     ['is','is_not'], self.dconfig.ANIMATORS],
-			#['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
+			['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
 			['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
-			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
-			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]]
+##			['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
+##			['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]
+		]
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
 		return self._add_any_none_to_entries(entries)
@@ -516,6 +524,10 @@ class Box_SmShoot(Box_FilterRows):
 class Box_SmShotData(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
 	_settings_name = 'solan_misc'
+
+	def __init__(self, parent, *args, **kwargs):
+		super(Box_SmShotData, self).__init__(parent, *args, **kwargs)
+		self._project_id = parent.config_page['project']['id']
 
 	def build(self):
 		self.__debug('')
@@ -537,7 +549,9 @@ class Box_SmShotData(Box_FilterRows):
 
 		# Misc search combos
 		for entry in self.entries():
-			self._buildComboWidget(*entry)
+			comboWidget = self._buildComboWidget(*entry)
+			if entry[0] == 'sm_prop_anim':
+				comboWidget.combo.view().setMinimumWidth(200)
 
 	def entries(self):
 		"""Config for what combos to show in box"""
@@ -547,36 +561,16 @@ class Box_SmShotData(Box_FilterRows):
 			#['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
 			['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS2]]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
-		return self._add_any_none_to_entries(entries)
+		return entries # self._add_any_none_to_entries(entries)
 
 	def _getClearableComboFilters(self):
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
 		return scratch.SmSidebar__getClearableComboFilters(self, entries)
 
 	def get_filters(self, caller='?'):
-		entries = self._getClearableComboFilters()
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchCombo)
-			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is_null', None])
-			else:
-				entries.append([code, 'contains', searchText])
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
-		if entries:
-			filters = {
-				'operator': 'all',
-				'hello': 'shot_solan_filters',
-				'conditions': entries
-			}
-		else:
-			filters = {}
-##		if ID:
-##			self.current_filters = filters
-		return filters
+		import qshot.api.query_condition as qcond
+		reload(qcond)
+		return qcond.shotdata_get_filters(self, caller)
 
 
 	def _build_textSearchj_field(self):
@@ -637,6 +631,12 @@ class Box_SmShotData(Box_FilterRows):
 		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
 				                                 pprint.pformat(data)))
 		return qsettings, data
+
+##	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
+##		super(Box_SmShotData, self).setValue(value, blockSignals, setClearButton)
+
+	def apply_settings(self, *args, **kwargs):
+		super(Box_SmShotData, self).apply_settings(*args, **kwargs)
 
 
 ##	@qshot.catch_errors
@@ -966,13 +966,13 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			return b
 
 		self.status_buttons = {
-	        'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
-	        'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
-	        'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
-	        'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
-	        'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
-	        'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
-	    }
+			'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
+			'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
+			'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
+			'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
+			'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
+			'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
+		}
 
 
 	def _build_labels(self):
@@ -1144,7 +1144,7 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',
 		                    'project': {'code':'solan2','id':958,
-	                                    'technique':'Stop Motion'},
+		                                'technique':'Stop Motion'},
 		                    'name':'solan2',
 		                    'page_type':'Shot'},
 		          )

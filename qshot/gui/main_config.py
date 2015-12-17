@@ -142,9 +142,13 @@ class Config(DictMixin):
 
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
-				qsettings.remove('mainwindow_instance')
+				qsettings.remove('mainwindow_instance') # breakpoint 2015-12
 			else:
-				settings[k] = qsettings.value(k)
+				try:
+					settings[k] = qsettings.value(k)
+				except TypeError as err:
+					# possibly a QVariant error
+					print 'ERROR Config.get_saved_settings:', repr(err)
 
 		if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
 			settings.pop('initial_page', None)

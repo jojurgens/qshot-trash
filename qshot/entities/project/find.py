@@ -18,9 +18,9 @@ class CachedQueries(object):
 		tm = time.time()
 		self.active_projects = None
 		self.more_projects_hack = None
-		self.more_projects_hack2 = None
+		self.testprojects = None
 		self.get_active_projects()
-		self.get_more_projects_hack()
+		#self.get_more_projects_hack()
 
 		self.count('Sequence')
 		self.count('Shot')
@@ -48,15 +48,24 @@ class CachedQueries(object):
 			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
-			              'rulletrappen', 'hakkebakke_pilot',
-			              'kongsberg','kongsberg_uae','kongsberg_dc',
-			              'goretex_lucywalker',   'knerten_03', 'big_buck_bunny')
+			              'rulletrappen', 'hakkebakke_pilot', 'kongsberg','kongsberg_uae',
+			              'kongsberg_dc', 'goretex_lucywalker', 'hakkebakke_purgatory', 'knerten_03')
 			ORDER BY Name''' % whore('Project')
 			self.more_projects_hack =\
 			    sqh.execute(query,
 			                print_query=_PRINT_QUERY_TIMING,
 			                caller='project.CachedQueries.get_more_projects_hack')
 		return self.more_projects_hack
+
+
+	def get_testprojects(self, refresh=False):
+		if not self.testprojects or refresh:
+			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
+			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
+			WHERE status='test' and retired!=1 ORDER BY Name''' % whore('Project')
+			self.testprojects =\
+			    sqh.execute(query, caller='project.CachedQueries.get_testprojects')
+		return self.testprojects
 
 
 	def count(self, entity_type, refresh=False):
