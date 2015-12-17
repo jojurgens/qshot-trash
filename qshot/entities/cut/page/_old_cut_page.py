@@ -301,7 +301,7 @@ class CutMenu(QtGui.QMenu):
 
 		bat = Path().tempfile(suffix='.bat')
 
-		cmd = (qshot.rootdir + '/conform_scan_versions.py '
+		cmd = (qshot.ROOT + '/conform_scan_versions.py '
 		       '"%s"' % ','.join(seqnames))
 		bat.write(cmd)
 		bat.startfile()

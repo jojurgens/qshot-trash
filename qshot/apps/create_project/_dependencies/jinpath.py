@@ -1,6 +1,6 @@
 import datetime as dt
 from qshot.lib.qpath import Path
-from dicts import odict
+from qshot.lib.dicts import odict
 #from qbrain.core.project import Project
 #project = Project('tp')
 ##shots = project.shots()

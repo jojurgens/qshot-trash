@@ -1,5 +1,5 @@
 import qshot
-BETA = qshot.__version__.startswith('2.4')
+BETA = qshot.__version__.startswith('3')
 OVERLAY = True
 import qshot.config as CONFIG
 from qshot import Path

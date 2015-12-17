@@ -1,3 +1,5 @@
+"""Quick hack for splitting Hakkebakke shots into several shots"""
+
 # -----------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
@@ -9,14 +11,14 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-import qshot	
+import qshot
 from qshot.api._base import resolve
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 
 
 no_fuck_bang = ['id','sg','code','project_id', 'projectname', 'retired',
-                'sm_puppet_count', 'sm_puppet', 
-                'created_at', 'created_by_id','created_by_str', 
+                'sm_puppet_count', 'sm_puppet',
+                'created_at', 'created_by_id','created_by_str',
                 'updated_at','updated_by_id','updated_by_str']
 
 def split_shot(project, shot, start_second=1897):
@@ -29,9 +31,9 @@ def split_shot(project, shot, start_second=1897):
 	shot_columns = shot.columns(relationships=False)
 	version_columns = version.columns(relationships=False)
 
-	new_shot = Shot(code = shot.code+'-DUPE', 
+	new_shot = Shot(code = shot.code+'-DUPE',
 	                sequence = sequence,
-	                project = project)	
+	                project = project)
 	new_shot.add_to_session()
 
 	print '\nShot', new_shot
@@ -47,8 +49,8 @@ def split_shot(project, shot, start_second=1897):
 			print '    ',code.ljust(20), value
 			setattr(new_shot, code, value)
 
-	new_version = Version(version.code + '-duplicate', 
-	                      shot = new_shot, 
+	new_version = Version(version.code + '-duplicate',
+	                      shot = new_shot,
 	                      project = project)
 	new_version.add_to_session()
 
@@ -63,8 +65,8 @@ def split_shot(project, shot, start_second=1897):
 		value = getattr(version, code)
 		if value not in (None, ''):
 			print '    ',code.ljust(20), value
-			setattr(new_version, code, value)	
-	
+			setattr(new_version, code, value)
+
 	shot.cut_out = start_second - 1
 	shot.edit_out = start_second - 1
 	version.source_out = start_second - 1
@@ -86,4 +88,3 @@ def split_shot(project, shot, start_second=1897):
 
 if __name__=='__main__':
 	split_shot('hakkebakke', 'q018.0_s033.0', 3497)
-	

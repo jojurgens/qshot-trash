@@ -24,33 +24,34 @@ class CutInfo(QtWebKit.QWebView):
 		self.webView = self
 
 	def load(self, entity, resize_only=False):
-		if not entity:
-			self.setHtml('')
-			return
-		html = getHtml(entity, detailed=True)
-		self.setHtml(html)
-		self.show()
+		if self.parent().isVisible():
+			if not entity:
+				self.setHtml('')
+				return
+			html = getHtml(entity, detailed=True)
+			self.setHtml(html)
+			#self.show()
 
 def getHtml(entity, detailed=True):
 	def tr(label, value):
 		colon = ['',':'][label!='']
-		return ('<tr><td align=right><b>{label}{colon}</b></td>'
+		return ('<tr><td align=right valign=top><b>{label}{colon}</b></td>'
 	            '<td> </td><td>{value}</td></tr>').format(**locals())
 
 	try:
 		thumbnail = eval(entity['_thumbnail'])
-		thumbnail_path = thumbnail['thumbnail_path'] % 320
-		filmstrip_path = thumbnail['filmstrip_path'] % 320
+		thumbnail_path = thumbnail['thumbnail_path'] % 240
+		filmstrip_path = thumbnail['filmstrip_path'] % 240
 	except:
 		thumbnail = thumbnail_path = filmstrip_path = ''
-	clipname = entity['code'][7:]
 
-	try:
-		light_task  = [x for x in entity['tasks'] if x['step'] == 'light'][0]
-		render_task = [x for x in entity['tasks'] if x['step'] == 'render'][0]
-		comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
-	except:
-		light_task = render_task = comp_task = {}
+	clipname = entity['code'][7:]
+##	if entity['errors']:
+##		errors = [x for x in entity['errors'].split('#') if x]
+##		errors = '<br>'.join(errors)
+##	else:
+##		errors = ''
+
 
 	if detailed:
 		fafa = [
@@ -64,12 +65,10 @@ def getHtml(entity, detailed=True):
 		    tr('Qshot In - Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
 		    tr('',''),
 		    tr('Rendered',  entity['rendered']),
-		    tr('Errors',  entity['errors']),
-		    tr('',''),
-		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
-		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
-		    tr('Light Task',  '%s - %s' % (comp_task.get('usernames'),comp_task.get('status'))),
+##		    tr('Errors',  errors+'@@@'+entity['errors']),
+		    tr('','')
 		]
+
 	else:
 		fafa = [
 		    tr('Reel in', '%s - %s'       % (entity['edit_in_tc'],        entity['edit_in'])),
@@ -77,21 +76,42 @@ def getHtml(entity, detailed=True):
 		    tr('Movie in', '%s - %s'  % (entity['edit_source_in_tc'], entity['edit_source_in'])),
 		    tr('Movie out', '%s - %s' % (entity['edit_source_out_tc'],entity['edit_source_out'])),
 		    tr('Length',    '%s - %s (edit/version)' % (entity['length_edit'], entity['length_version'])),
-		    tr('Qshot In/Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
+		    #tr('Qshot In/Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
 		    #tr('',''),
-		    tr('Rendered',  entity['rendered']),
-		    tr('Errors',  entity['errors']),
-		    #tr('',''),
-		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
+		    tr('Rendered',  entity['rendered'])]
+
+	if entity['projectname'] == 'solan2':
+		shoot_task = cleanup_task = comp_task = {}
+		try:
+			shoot_task  = [x for x in entity['tasks'] if x['step'] == 'shoot'][0]
+			comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
+			cleanup_task= [x for x in entity['tasks'] if x['step'] == 'cleanup'][0]
+		except:
+			pass
+		fafa.extend([
+		    tr('Shoot Task',  '%s - %s'  % (shoot_task.get('usernames'  ),shoot_task.get('status'))),
+		    tr('Cleanup Task', '%s - %s' % (cleanup_task.get('usernames'),cleanup_task.get('status'))),
+		    tr('Comp Task',  '%s - %s'   % (comp_task.get('usernames'   ),comp_task.get('status')))])
+	else:
+		light_task = render_task = comp_task = {}
+		try:
+			light_task  = [x for x in entity['tasks'] if x['step'] == 'light'][0]
+			render_task = [x for x in entity['tasks'] if x['step'] == 'render'][0]
+			comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
+		except:
+			pass
+		fafa.extend([
+		    tr('Light Task',  '%s - %s' % (light_task.get('usernames' ),light_task.get('status'))),
 		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
-		    tr('Light Task',  '%s - %s' % (comp_task.get('usernames'),comp_task.get('status'))),
-		]
+		    tr('Comp Task',   '%s - %s' % (comp_task.get('usernames'  ),comp_task.get('status')))])
 
 	info = '\n'.join(fafa)
 	hiero = qshot.EXECUTABLE == 'hiero'
 	thumbnail_top = '' if hiero else '<img src="file:///%s"><br><br>' % thumbnail_path
 	thumbnail_bottom = '<br><br><img src="file:///%s"><br><br>'%thumbnail_path if hiero else ''
+
 	if detailed:
+		# used in panel
 		html = """
 		<body bgcolor="#444444"
 		      style="font-size:small; color:rgb(200,200,200)"
@@ -101,19 +121,22 @@ def getHtml(entity, detailed=True):
 		<br>
 		<b style="font-size:normal; color:white">{clipname}</b>
 		<br>
-		<table style="font-size:11px; color:rgb(200,200,200)">
+		<table style="font-size:12px; color:rgb(200,200,200)" width=200px>
+		<tr> <td><img src="file:///C:/qvisten_pipeline/qshot/icons/gui/transparent.png"  width=96 height=1></td>
+		      <td></td><td><img src="file:///C:/qvisten_pipeline/qshot/icons/gui/transparent.png"  width=150 height=1></td></tr>
 		{info}
-		</table width=999px>
+		</table>
 		<!--<img src="file:///{filmstrip_path}">-->
 		{thumbnail_bottom}
 		</body></html>""".format(**locals())
 	else:
+		# used in grid cardView
 		html = """
 		<body bgcolor="#444444"
-		      style="font-size:small; color:rgb(200,200,200)"
+		      style="font-size:12px; color:rgb(200,200,200)"
 		      padding=0 border=0 margin=0>
-		<b style="font-size:normal; color:white">{clipname}</b>
-		<table style="font-size:12px; color:rgb(200,200,200)">
+		<b style="color:lightBlue">{clipname}</b>
+		<table style="font-size:10px; color:rgb(200,200,200)">
 		{info}
 		</table width=999px>
 		<!--<img src="file:///{filmstrip_path}">-->

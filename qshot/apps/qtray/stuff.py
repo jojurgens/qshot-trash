@@ -170,8 +170,8 @@ _QUBE = r"C:\Program Files\pfx\qube\bin\qube.exe"
 if not Path(_QUBE).exists():
 	_QUBE = r"C:\Program Files (x86)\pfx\qube\bin\qube.exe"
 PATHS = {
-    'MovieDrop':          qshot.rootdir  + '/apps/export_movie/gui.pyw',
-    'screenGrab':         qshot.rootdir + '/qt/tank/launch.pyw',
+    'MovieDrop':          qshot.ROOT  + '/apps/export_movie/gui.pyw',
+    'screenGrab':         qshot.ROOT + '/qt/tank/launch.pyw',
     'qRender':            PCKG  + 'qrender/qrender_2_1_1/qrender/gui/_launch_rendersubmit.pyw',
     'healthCheck':        PCKG  + 'qrender/qrender_2_1_1/qrender/gui/_launch_healthCheckGui.pyw',
     'qProject':           PCKG  + 'qproject/qproject_current/qproject/qproject_gui.pyw',
@@ -200,9 +200,9 @@ PATHS = {
 
     'dragonframe':        r"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe",
     'rv':                 r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe",
-    'qtake':              qshot.rootdir+'/programs/dragon/create_take_gui.pyw',
-    'status':             qshot.rootdir+'/apps/task_status.pyw',
-    'moviedrop':          qshot.rootdir+'/apps/export_movie/gui.pyw',
+    'qtake':              qshot.ROOT+'/programs/dragon/create_take_gui.pyw',
+    'status':             qshot.ROOT+'/apps/task_status.pyw',
+    'moviedrop':          qshot.ROOT+'/apps/export_movie/gui.pyw',
     'conform':            r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw",
     'create_project':     'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw'
 }

@@ -200,9 +200,9 @@ class Omnibar(QtGui.QLineEdit):
 
 ##		#self._completer.activated.disconnect(self._insertCompletion)
 ##		def _insertCompletion(text):
-##			QtGui.QApplication.processEvents()
+##			QtGui.QApplication.pro2cessEvents()
 ##			self.setText(self.text()+'--'+text)
-##			QtGui.QApplication.processEvents()
+##			QtGui.QApplication.pro2cessEvents()
 ##			#print '_insertCompletion', x
 ##		self._completer.activated.connect(_insertCompletion)
 ##	def setCompleter(self, completer):

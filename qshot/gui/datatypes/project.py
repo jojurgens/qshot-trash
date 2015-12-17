@@ -20,7 +20,7 @@ COLORS = QGRID_CONFIG2.colors
 #from qshot.lib.dicts import DictMixin
 
 
-PROJECT_ICONS = qshot.rootdir + '/entities/project/page'
+PROJECT_ICONS = qshot.ROOT + '/entities/project/page'
 
 class ProjectTypeIcons(qicons._Icons):
 	__shared_state__ = {}

@@ -158,7 +158,7 @@ class ExplorerWidget(QtGui.QWidget):
 		         show_icontext = True,
 		         projectname_HACK = '',
 		         SUBTAB_ARGS=None):
-		QtGui.QWidget.__init__(self, parent)
+		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')

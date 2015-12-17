@@ -316,7 +316,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			elif 'qshot/qshot-dev/' in path:
 				pass
 			else:
-				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
+				dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
 
 			if dev:
 				warning = '%s %s' % (qshot.__version__, dev)

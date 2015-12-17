@@ -2,10 +2,10 @@ import os, re
 
 # jj import fixes
 from qshot.qt.QtGui import (QAction, QStyle, QWidget, QIcon, QApplication,
-                      QLabel, QVBoxLayout, QHBoxLayout, QLineEdit,
-                      QKeyEvent, QMenu, QKeySequence, QToolButton)
+                            QLabel, QVBoxLayout, QHBoxLayout, QLineEdit,
+                            QKeyEvent, QMenu, QKeySequence, QToolButton)
 from qshot.qt.QtCore import (SIGNAL, QObject, Qt, QLocale, QTranslator,
-                       QLibraryInfo)
+                             QLibraryInfo)
 # /jj import fixes
 
 # jj replaced original function
@@ -24,7 +24,7 @@ def qapplication(translate=True):
         # https://groups.google.com/forum/#!topic/pyside/24qxvwfrRDs
         app = QApplication(['Spyder'])
     # jj disable translate
-	# if translate:
+    # if translate:
     #   install_translator(app)
     return app
 
@@ -117,7 +117,7 @@ def create_action(parent, text, shortcut=None, icon=None, tip=None,
     if triggered is not None:
         action.triggered.connect(triggered)
     if toggled is not None:
-        parent.connect(action, SIGNAL("toggled(bool)"), toggled)
+        action.toggled.connect(toggled)
         action.setCheckable(True)
     if icon is not None:
         if isinstance(icon, (str, unicode)):

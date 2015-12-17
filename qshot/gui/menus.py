@@ -473,7 +473,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
+				py = qshot.ROOT + '/sql/_maintenance/sequence_thumbnails.py'
 				os.startfile(py)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \

@@ -83,7 +83,7 @@ else:
 				pass
 			else:
 				from qshot import Path
-				dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
+				dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
 				painter.drawText(x + w - 80, y + h,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
 					             dev)
@@ -116,7 +116,7 @@ else:
 		else:
 			_splash_pix = QtGui.QPixmap()
 
-	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
+	#_splash_mask = QtGui.QPixmap(qshot.ROOT_qshot_releases + '/splash/mask.png')
 
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())

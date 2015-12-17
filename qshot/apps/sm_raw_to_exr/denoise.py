@@ -1,6 +1,40 @@
 # 2.5.2
 # to execute inside Nuke:
 """
+# 3.0
+import os, sys, time, imp, uuid, socket
+if socket.gethostname()=='knut' and '-dev' in __file__:
+	class FakeQube:
+		def submit(self, args):
+			args = args.copy()
+			args['id'] = -1
+			return [args]
+		def genchunks(self, *args, **kwargs):
+			return 'XXX'
+	qb = FakeQube()
+else:
+	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
+	import apps.qube as qb
+	sys.path.pop(0)
+try:
+	from qrender import config as rconfig
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	from qrender import config as rconfig
+
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+import qshot
+import qshot.programs.dragon.paths as take_paths
+from qshot import Path
+
+USERNAME = os.getenv('USERNAME',os.getenv('USER'))
+UUID = str(uuid.uuid1())
+CHUNKS = 10
 GUI DENOISE
 
 from qshot.api.find import fancyfind

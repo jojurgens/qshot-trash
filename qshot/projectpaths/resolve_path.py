@@ -1,5 +1,6 @@
 import os
 import qshot
+from qshot import Path
 
 class ResolveError(Exception):
 	pass
@@ -38,17 +39,31 @@ def resolve_path(what, path):
 	else:
 		raise ResolveError(what)
 
-def split_path(what, path):
-	if what == 'project':
-		return split_project(path)
-	elif what == 'asset_root':
-		return split_asset_root(path)
-	elif what == 'footage':
-		return split_footage(path)
-	elif what == 'sequence':
-		return split_sequence(path)
-	else:
-		raise ResolveError(what)
+##def split_path(what, path):
+##	what = what.lower()
+##	if what == 'project':
+##		return split_project(path)
+##	elif what == 'asset_root':
+##		return split_asset_root(path)
+##	elif what == 'footage':
+##		return split_footage(path)
+##	elif what == 'sequence':
+##		return split_sequence(path)
+##	else:
+##		raise ResolveError(what)
+##
+##def chop_path(what, path):
+##	what = what.lower()
+##	if what == 'project':
+##		return chop_project(path)
+##	elif what == 'asset_root':
+##		return chop_asset_root(path)
+##	elif what == 'footage':
+##		return chop_footage(path)
+##	elif what == 'sequence':
+##		return chop_sequence(path)
+##	else:
+##		raise ResolveError(what)
 
 
 ##def _api(entity_type, code_or_id, project=None):
@@ -82,6 +97,11 @@ def project(path):
 	  >>> project('C:/qvisten/solan2')
 	  'solan2'
 	"""
+
+	# TODO: Support unc paths and qarchive/R: paths
+	# As a last resort, maybe analyze the contents of each folder to figure
+	# out which one is the project folder
+
 	projectname = ''
 	path = _normpath(path)
 	if ':/' not in path:
@@ -93,30 +113,38 @@ def project(path):
 	return projectname
 
 
+
 def split_project(path):
-	"""Returns the remainder of the path after the project root folder. ::
+	"""Splits the path after the project root folder. ::
 
 	   >>> split_project('N:/knutsen/footage/q001.0/shots')
-	   'footage/q001.0/shots'
+	   ['N:/knutsen', 'footage/q001.0/shots']
 	"""
 	path = _normpath(path)
-	splat = path.partition(project(path))[-1][1:]
-	return splat
-
+	splat = path.partition(project(path))
+	return [Path(splat[0] + splat[1]),
+	        splat[2][1:]]
 
 def split_asset_root(path):
 	"""Returns the remainder of the path after the asset root folder. ::
 
 	  >>> split_asset_root('N:/knutsen/asset/char/fisk/')
 	  'char/fisk'
+	  ['N:/knutsen/asset', 'char/fisk']
 	  """
 	pathx = split_project(path)
-	if not pathx.lower().startswith(('asset/', 'assets/')):
+	if pathx[1].lower().startswith('asset/'):
+		return [Path(pathx[0], 'asset'), pathx[1][6:]]
+	elif pathx[1].lower().startswith('assets/'):
+		return [Path(pathx[0], 'assets'), pathx[1][7:]]
+	else:
 		raise ResolveError("Could not extract asset root folder from path '%s'" % path)
-	return '/'.join(pathx.split('/')[1:])
+
+	return pathx
+
 
 def asset_type(path):
-	xpath = split_asset_root(path).split('/')
+	xpath = split_asset_root(path)[1].split('/')
 	if not xpath:
 		raise ResolveError("Could not extract asset type from path '%s'" % path)
 	return xpath[0]
@@ -124,29 +152,38 @@ def asset_type(path):
 
 def asset(path):
 	"""Extracts the asset name from a path."""
-	xpath = split_asset_root(path).split('/')
+	xpath = split_asset_root(path)[1].split('/')
 	if len(xpath) < 2:
 		raise ResolveError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
 
 
 def split_footage(path):
-	"""Returns the remainder of the path after the footage root folder"""
+	"""Returns the remainder of the path after the footage root folder.::
+
+	>>> split_footage('N:/knutsen/footage/q001.0')
+	'q001.0'
+	[Path('N:/knutsen/footage'), 'q001.0']
+	"""
 	pathx = split_project(path)
-	if not pathx.lower().startswith('footage/'):
+	if not pathx[1].lower().startswith('footage/'):
 		raise ResolveError("Failed to split on footage folder in path '%s'" % path)
-	return '/'.join(pathx.split('/')[1:])
+	return [pathx[0] / pathx[1][:7], pathx[1][8:]]
+##	return '/'.join(pathx.split('/')[1:])
 
 
 def split_sequence(path):
+	# project/footage/seq
 	pathx = split_footage(path)
-	if not pathx.startswith('q'):
+	if not pathx[1].startswith('q'):
 		raise ResolveError(path)
-	return '/'.join(pathx.split('/')[1:])
+	split_seq = pathx[1].split('/')
+	return [pathx[0] / split_seq[0], '/'.join(split_seq[1:])]
 
 
 def sequence(path):
-	pathx = split_footage(path)
+	# project/footage/seq
+	pathx = split_footage(path)[1]
 	if not pathx.startswith('q'):
 		raise ResolveError("Assumed sequence name does not start with 'q'")
 	return pathx.split('/')[0]
@@ -167,7 +204,7 @@ def shot(path):
 		 ...
 	   qshot.ResolveError: N:/prj/footage/q001_s001
 	"""
-	pathx = split_sequence(path)
+	pathx = split_sequence(path)[1]
 	if not pathx or pathx=='shots':
 		raise ResolveError(path)
 	if pathx.startswith('shots/'):
@@ -179,63 +216,80 @@ def shot(path):
 		raise ResolveError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
 
+# lazy bastards who can't be bothered to type [1]
+def chop_project(path):
+	"""Returns the remainder of the path after the project root folder. ::
+
+	   >>> chop_project('N:/knutsen/footage/q001.0/shots')
+	   'footage/q001.0/shots'
+	"""
+	return split_project(path)[1]
+
+def chop_asset_root(path):
+	return split_asset_root(path)[1]
+
 
 if __name__=='__main__':
 	resolve_path('asset', 'C:/myProject/asset/char/bobby/')
 
-	def assert_print(func, expect, *args):
+	def assert_print(func, *args):
+		expect = args[-1]
+		args = args[:1]
 		result = func(*args)
 		assert result == expect
 		args_str = "', '".join(args)
 		print "%s('%s') > '%s'" % (str(func).split(' ')[1], args_str, result)
 
-	# split_project
-	assert_print(split_project, 'footage',      'N:/knutsen/footage')                                              
-	assert_print(split_project, 'footage/anim', 'N:/knutsen/footage/anim/')                                
-	assert_print(split_project, 'footage',      'C:/qvisten/solan2/footage///')                                
-	assert_print(split_path,    'footage',      'project', 'C:/qvisten/solan2/footage')   
+	# PROJECT
+	assert_print( split_project, 'N:/knutsen/footage',            ['N:/knutsen',       'footage']     )
+	assert_print( split_project, 'N:/knutsen/footage/anim/',      ['N:/knutsen',       'footage/anim'])
+	assert_print( split_project, 'C:/qvisten/solan2/footage/\\/', ['C:/qvisten/solan2','footage']     )
+
+	assert_print( chop_project, 'N:/knutsen/footage',            'footage'     )
+	assert_print( chop_project, 'N:/knutsen/footage/anim/',      'footage/anim')
+	assert_print( chop_project, 'C:/qvisten/solan2/footage///',  'footage'     )
+
+	assert_print(project, 'N:/knutsen/footage', 'knutsen')
+	assert_print(project, 'C:/qvisten/solan2/footage', 'solan2')
+	#assert_print(project, 'R:/feature/solan2/footage', 'solan2')
 
 
-	# get project 
-	assert project('N:/knutsen/footage')                                               == 'knutsen'      
-	assert project('C:/qvisten/solan2/footage')                                        == 'solan2'       
-	assert resolve_path('project', 'x:\\knutsen\\assets')                              == 'knutsen'      
-   
-	# split asset root
-	assert split_asset_root('N:/knutsen/asset/char/fisk/')                             == 'char/fisk'    
-	assert split_asset_root('N:/knutsen/asset/char/fisk/')                             == 'char/fisk'    
-	assert split_path('asset_root', 'C:/qvisten/solan2/asset/char/fisk')               == 'char/fisk'    
-    
-	# resolve asset_type 
-	assert asset_type('N:/knutsen/asset/char/fisk/')                                   == 'char'         
-	assert asset_type('C:\\qvisten/////solan2/asset/char//fisk\\')                     == 'char'         
-	assert resolve_path('asset_type', 'C:\\qvisten/////solan2/asset/char//fisk\\')     == 'char'         
-    
+	# ASSET
+	split_asset_root('N:\\knutsen/assets/char/fisk/')
+	assert_print( split_asset_root, 'N:/knutsen/asset/char/fisk/',   ['N:/knutsen/asset', 'char/fisk'])
+	assert_print( split_asset_root, 'N:\\knutsen/AssET/char/fisk/',  ['N:/knutsen/asset', 'char/fisk'])
+	assert_print( split_asset_root, 'N:\\knutsen/assets/char/fisk/', ['N:/knutsen/assets', 'char/fisk'])
+
+	# resolve asset_type
+	assert asset_type('N:/knutsen/asset/char/fisk/')                                   == 'char'
+	assert asset_type('C:\\qvisten/////solan2/asset/char//fisk\\')                     == 'char'
+	assert resolve_path('asset_type', 'C:\\qvisten/////solan2/asset/char//fisk\\')     == 'char'
+
 	# get asset name
-	assert asset('N:/knutsen/asset/char/fisk/')                                        == 'fisk'         
-	assert asset('P:\\/knutsen"@#*@/asset/char/fisk\\skksjdkjs')                       == 'fisk'         
-	assert asset('N:/knutsen/asset/char/fisk/model/fisk_model.mb')                     == 'fisk'         
-	assert asset('N:/knutsen/asset/char/FISK/model/fisk_model.mb')                     == 'FISK'         
-	assert resolve_path('asset', 'N:/knutsen/asset/char/FISK/model/fisk_model.mb')     == 'FISK'         
-    
+	assert asset('N:/knutsen/asset/char/fisk/')                                        == 'fisk'
+	assert asset('P:\\/knutsen"@#*@/asset/char/fisk\\skksjdkjs')                       == 'fisk'
+	assert asset('N:/knutsen/asset/char/fisk/model/FISK_model.mb')                     == 'fisk'
+	assert asset('N:/knutsen/asset/char/FISK/model/fisk_model.mb')                     == 'FISK'
+	assert resolve_path('asset', 'N:/knutsen/asset/char/FISK/model/fisk_model.mb')     == 'FISK'
+
 	# split footage
-	assert split_footage('N:/knutsen/footage/q001.0')                                  == 'q001.0'       
-	assert split_footage('N:/knutsen/footage/q001.0/shot1')                            == 'q001.0/shot1' 
-	assert split_path('footage', 'N:/knutsen/footage/q001.0')                          == 'q001.0'       
-    
+	assert_print( split_footage, 'N:/knutsen/fOOtage/q001.0',       ['N:/knutsen/fOOtage', 'q001.0'])
+	assert_print( split_footage, 'N:/knutsen/footage/q001.0/shot1', ['N:/knutsen/footage', 'q001.0/shot1'])
+
 	# split sequence
-	assert split_sequence('N:/knutsen/footage/q001.0')                                 == ''             
-	assert split_sequence('N:/knutsen/footage/q001.0/shots/shot1')                     == 'shots/shot1'  
-	assert split_path('sequence', 'N:/knutsen/footage/q001.0/shots/shot1')             == 'shots/shot1'  
-    
+	assert_print( split_sequence, 'N:/knutsen/footage/q001.0',
+	              ['N:/knutsen/footage/q001.0', ''])
+	assert_print( split_sequence, 'N:/knutsen/footage/q001.0/q001.0/stuff',
+	              ['N:/knutsen/footage/q001.0', 'q001.0/stuff'])
+
 	# get sequence name
-	assert sequence('N:/knutsen/footage/q001.0')                                      == 'q001.0'       
-	assert sequence('N:/knutsen/footage/q001.0/shots')                                == 'q001.0'       
-	assert resolve_path('sequence', 'N:/knutsen/footage/q001.0/shots')                == 'q001.0'       
-    
+	assert sequence('N:/knutsen/footage/q001.0')                                      == 'q001.0'
+	assert sequence('N:/knutsen/footage/q001.0/shots')                                == 'q001.0'
+	assert resolve_path('sequence', 'N:/knutsen/footage/q001.0/shots')                == 'q001.0'
+
 	# get shot name
-	assert shot('N:/prj/footage/q001/s001')                                            == 's001'         
-	assert shot('N:/prj/footage/q001/shots/s001')                                      == 's001'         
+	assert shot('N:/prj/footage/q001/s001')                                            == 's001'
+	assert shot('N:/prj/footage/q001/shots/s001')                                      == 's001'
 
 	from qshot.lib.helpers import assert_raises
 

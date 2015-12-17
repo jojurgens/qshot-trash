@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 
 import sys, random
+import qshot.config as CONFIG
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui

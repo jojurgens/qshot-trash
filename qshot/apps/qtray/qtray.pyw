@@ -1,13 +1,11 @@
 import os, sys
 print sys.executable
-print __file__
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -15,10 +13,6 @@ from qshot.qt import QtCore as QtCore
 from qshot.qt import QtGui as QtGui
 from qshot.apps.qtray.stuff import *
 import qshot.icons2 as qicons
-
-##if qshot.LOCATION == 'grini':
-##	import qshot.apps.qtray.launcher_solan as launcher
-##else:
 import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
@@ -94,7 +88,7 @@ class Menu(object):
 			except:
 				pass
 
-		restart = self.menuItem(self.menu, 'Restart', 
+		restart = self.menuItem(self.menu, 'Restart',
 		                        lambda *x: self.restart(),
 		                        qicons.actions.refresh)
 		if qshot.USERNAME in ('jo,', 'joju'):
@@ -223,10 +217,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 	def loadLauncher(self, show=True):
 		if not self.launcher:
-##			if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
-##				import qshot.apps.qtray.launcher_solan as launcher
-##				self.launcher = launcher.QLaunch()
-##			else:
 			import qshot.apps.qtray.launcher as launcher
 			self.launcher = launcher.QLaunch()
 		if show:

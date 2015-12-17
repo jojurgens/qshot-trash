@@ -1,4 +1,4 @@
-# ***** BEGIN GPL LICENSE BLOCK *****
+#***** BEGIN GPL LICENSE BLOCK *****
 #
 # Copyright (C) 2009: Campbell Barton, ideasman42@gmail.com
 #
@@ -183,7 +183,6 @@ class EditList(UserList):
 			self.edl_file, self.edl_lines, self.text = None, None, None
 			return
 
-
 		if edl_file and not os.path.exists(edl_file):
 			raise OSError("File does not exist: "+edl_file)
 
@@ -335,7 +334,6 @@ class EditList(UserList):
 			return self.__class__([c for c in self \
 			                       if c.edit_type_str == 'video'])
 
-
 	def __questionable(self, min_length=2, max_length=3):
 		'''Returns all list of clips that don't match the expected number of lines.
 
@@ -370,33 +368,7 @@ class EditList(UserList):
 
 		return reels
 
-##	def getImSeqs(self):
-##		#from edl.pretty import Pretty # refactor this, you monkey
-##		#self.pretty = Pretty(self)
-##		imseqs = []
-##		for ed in self.data:
-##			ed.IMSEQ = self.pretty.getImSeq(ed)
-##			imseqs.append(ed.IMSEQ)
-##		return imseqs
-##
-##	def getImSeqs2(self, func=None): # refactored COCK
-##		imseqs = []
-##		for ed in self.data:
-##			IMSEQ = self.pretty.get_imseq_one(ed, func=func)
-##			#imseqs.append(ed.IMSEQ)
-##			imseqs.append((ed, IMSEQ))
-##		return imseqs
 
-##	def html(self, pth='', thumbnails=True, **kwargs):
-##		return self.pretty.html(pth, thumbnails=thumbnails, **kwargs)
-##
-##	def csv(self, thumbnails=True):
-##		'''Make a pretty page.'''
-##		from edl.pretty import Pretty
-##		return Pretty(self).csv()
-##
-##	def shotgun_csv(self, **kwargs):
-##		return self.pretty.shotgun_csv(**kwargs)
 
 class Parser(object):
 	'''Reads an edl and extracts data for each cut to |Cut| objects.'''
@@ -464,6 +436,7 @@ class Parser(object):
 	def is_blip(self, line):
 		line = ' '.join(line.split()).strip()
 		return 'Bars and Tone' in line
+
 	def main(self):
 		'''Does the magic stuff. Returns/sets ``self.edits``.'''
 		self.edits = []
@@ -483,7 +456,7 @@ class Parser(object):
 
 			if self.is_clip_start(line): # line is the beginning of a new cut
 				if self.is_black(line) and self.skip_black:
-						# For the time being, - finalCUNT only - JUST FUCKING NUKE IT!
+						# FinalCut only, just skip
 						continue
 
 				# redeclare EDIT with the new clip
@@ -492,12 +465,10 @@ class Parser(object):
 
 				EDIT.black = self.is_black(line)
 				EDIT.blip = self.is_blip(line)
-				#else:
-				#	EDIT.lines.append(nxt)
 
+# 2015-06-01 removed _handle_fcp_double_clips
 ##				if self._handle_fcp_double_clips(EDIT, i, line):
 ##					continue
-
 
 			elif i==len(self.edl_lines):
 				# last line of edl (usually, there'll be some crap at the end, but we
@@ -659,7 +630,7 @@ class Parser(object):
 		for item in edits_m2:
 			if isinstance(item, _M2):
 				# jj: Set indexing of M2s? Continous renumbering if there are several in a
-				# row, then rresatrt numbering. Oh well.
+				# row, then restart numbering. Oh well.
 				item.index = i
 				i +=1
 			else:

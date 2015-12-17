@@ -3,28 +3,30 @@ import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.entities.version.column as version_columns
-import qshot.entities.qgrid as qgrid
 from qshot.qt.color import Color2
-import qshot.entities.version.column as version_cell
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
+import qshot.entities.version.page.version_cell as version_cell
+import qshot.qgrid.cell
 import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
+import socket
+SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
 
 class FileSizeCell(qshot.qgrid.data.Cell):
-	def set_data(self):
+	def setCellData(self):
+		tm = time.time()
 		data = self._rowSourceData
 		#self.value = data and data or ''
 		self.value_sort = data['size_bytes']
 		self.value_display = self.value+' '
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
+
 
 class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData['file_date']
 		self.value_sort = str(self.value)
@@ -34,17 +36,12 @@ class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 		else:
 			self.value_display = ''
 			self.value_grouping = 'No date'
-
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 
 class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
 
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
 		self.value = self._rowSourceData['file_date']
 		if self.value:
@@ -63,9 +60,7 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 			self.value_display = ''
 			self.value_grouping = 'No date'
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+		self._cellTime = time.time()-tm
 
 #('%B %m, %Y - %H.%M.%S')
 
@@ -84,53 +79,68 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		stepText = Color2((51,204,102))
 		versionText = Color2((204,255,102))
 		red = Color2((255,198,100))
+
+		nigger = Color2((44,44,44))
+		niceness = Color2((255,221,178))
 		clr = 'yet_another_color_config'
 
 		self._columns_config = [
 		    		FilmStripColumn(nicename='\nThumbnail', gridConfig=gridConfig, draggable=True, width=128),
 
 		            ('id',              '\nid',               'int', False, {'hidden':True}),
-		            ('code',          '\nClip',             'str',    True,     {
+		            ('code',          '\nClip',             'str',    False,     {
+		                'hidden': SOLAN,
 		                'html': True,
 		                'cellClass':version_cell.VersionCodeCell,
 		                'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 		                }),
 		            ('seqname',         '\nSeq',              'str', False, {'hidden':True}),
-		            ('shotname',        '\nShot',             'str', False, {'hidden':True, 'textColor': shotnameText}),
-		            ('shot_title',      'Shot\nTitle',        'str', False, {'hidden':True}),
+		            ('shotname',        '\nShot',             'str', False, {'hidden':not SOLAN, 'textColor': shotnameText}),
+		            ('shot_title',      'Shot\nTitle',        'str', False, {'hidden':not SOLAN}),
+		            ('length_edit',     'Edit\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
+		            ('sched_date',    'Shoot\nDate', 'datetime', False,      {'wordwrap': not SOLAN,
+		                                                                     'cellClass':task_cell.TaskDateCell2,
+		                                                                     'hidden': not SOLAN,
+		                                                                     'private': not SOLAN,
+		                                                                     'width':80}),
+		            ('shoot_week',      'Week\nShoot',     'int',      False, {'hidden': not SOLAN,
+		                                                                     'private': not SOLAN,
+		                                                                     'cellClass': qshot.qgrid.cell.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
+
 		            #('status',          '\nStatus',           'str', False, {'hidden':True}),
-		            version_columns.VersionColumn('version_latest',
-		                                          '\nLatest Version',
-		                                          hidden=True,
-		                                          gridConfig=gridConfig),
+		            version_cell.VersionColumn('version_latest',
+		                                       '\nLatest Version',
+		                                       hidden = False,
+		                                       gridConfig = gridConfig),
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
 
-		            ('edit_in_tc',      'Reel In\nTimeCode',  'str', False, {'html': True, 'columnGroup': 'Reel Cut Data'}),
-		            ('edit_out_tc',     'Reel Out\nTimeCode', 'str', False, {'html': True, 'columnGroup': 'Reel Cut Data'}),
-		            ('edit_in',         'Reel\nIn',           'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
-		            ('edit_out',        'Reel\nOut',          'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
-		            ('length_edit',     'Reel\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
-		            ('edit_source_in',  'Cut\nIn',            'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
-		            ('edit_source_out', 'Cut\nOut',           'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
-		            ('snip_head',       'Head\nLength',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
-		            ('snip_tail',       'Tail\nLength',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
+		            ('edit_in_tc',      'Edit In\nTimeCode',    'str', False, {'hidden': SOLAN, 'html': True, 'columnGroup': 'Reel Cut Data'}),
+		            ('edit_out_tc',     'Edit Out\nTimeCode',   'str', False, {'hidden': SOLAN, 'html': True, 'columnGroup': 'Reel Cut Data'}),
+		            ('edit_in',         'Edit\nIn',             'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
+		            ('edit_out',        'Edit\nOut',            'int', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
+		            ('edit_source_in',  'Source\nIn',           'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('edit_source_out', 'Source\nOut',          'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('conform_source_in','Conform\nSource In',  'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+		            ('conform_source_out','Conform\nSource Out','str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+		            ('conform_in',      'Conform\nIn',          'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+		            ('conform_out',     'Conform\nOut',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+		            ('snip_head',       'Head\nLength',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
+		            ('snip_tail',       'Tail\nLength',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 
-		            ('qshot_in',        'Qshot\nIn',          'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
-		            ('qshot_out',       'Qshot\nOut',         'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
-		            ('qshot_length',    'Qshot\nLength',      'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
-		            ('version_in',      'Render\nIn',         'int', False, {'columnGroup': 'Version', 'textColor': frameColor}),
-		            ('version_out',     'Render\nOut',        'int', False, {'columnGroup': 'Version', 'textColor': frameColor}),
-		            ('length_version',  'Render\nLength',     'int', False, {'columnGroup': 'Version', 'textColor': lengthColor}),
+		            ('qshot_in',        'Qshot\nIn',            'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
+		            ('qshot_out',       'Qshot\nOut',           'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
+		            ('qshot_length',    'Qshot\nLength',        'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
+		            ('version_in',      'Version\nIn',          'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
+		            ('version_out',     'Version\nOut',         'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
+		            ('length_version',  'Version\nLength',      'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': lengthColor}),
 
-
-		            #('version_size',   '\nSize',              'str', False, {'hidden':True, 'columnGroup':'Version', 'align':'right'}),
-		            ('version_age',     'Version\nAge',       'str', False, {'hidden':False, 'columnGroup':'Version'}),
-		            ('rendered',        '\nVersion\Newest',   'str', False, {'hidden':False, 'columnGroup':'Version'}),
-		            ('footage',         '\nFootage',          'str', False, {'columnGroup':'Version'}),
-		            ('movie',           '\nMovie',            'str', False, {'hidden':True, 'columnGroup':'Version'})]
+		            ('version_age',     'Version\nAge',         'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
+		            ('rendered',        '\nVersion\Newest',     'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
+		            ('footage',         '\nFootage',            'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
+		            ('movie',           '\nMovie',              'str', False, {'hidden': False, 'columnGroup':'Version'})]
 
 
 		self.args = {
@@ -157,7 +167,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.do_that_thing(auditing=False)
 		named = self.columns_by_name
 
-		#named['version_latest'].nicename =
+		#named['version_latest'].niceName =
 
 		for k in 'edit_in_tc edit_out_tc edit_in edit_out'.split(' '):
 			named[k]['tooltip'] = 'Reel edit position (from Premiere)'
@@ -175,8 +185,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		for k in 'snip_head snip_tail'.split(' '):
 			named[k]['tooltip'] = 'Editorial changes (when rendeed footage is longer than cut. Double check these in Hiero'
 
+		for i, c in enumerate(self._columns_config):
+			if isinstance(c, list):
+				c[4]['tooltip'] = c[0]
+			else:
+				c.tooltip = str(c)
 
 	def insert_task_columns(self, insert_after): # move to super
+		print 'CutPage Task Columns disabled'
+		return
 		steps = config_tasks.get_steps('Cut', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
@@ -185,12 +202,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			i += 1
 			width = 20
 
-			task_column = task_cell.TaskSummaryColumn('task:'+step,
-			                                          '', # '\n'+
-			                                          editable = False,
-			                                          width = width,
-			                                          columnGroup = 'Tasks',
-			                                          step = step,
-			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
+			task_column = task_summary.TaskSummaryColumn('task:'+step,
+			                                             '', # '\n'+
+			                                             editable = False,
+			                                             width = width,
+			                                             columnGroup = 'Tasks',
+			                                             step = step,
+			                                             headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			task_column.nicename = ''
 			self._columns_config.insert(i, task_column)

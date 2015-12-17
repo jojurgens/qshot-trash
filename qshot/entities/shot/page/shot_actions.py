@@ -51,7 +51,7 @@ class open_takefolder(qshot.Command):
 
 class export_html_shotlist(qshot.Command):
 	def main(self):
-		pth = qshot.rootdir+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
+		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
 
 

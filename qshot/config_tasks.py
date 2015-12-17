@@ -1,6 +1,6 @@
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-import qshot.icons as _qicons
+import qshot.icons2 as _qicons
 import qshot.config
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
@@ -14,7 +14,7 @@ class Status(sdict):
 	entity_type = 'Status'
 	STATUS_IDS = 0
 	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
-		import qshot.icons as _qicons
+		import qshot.icons2 as _qicons
 		_status_icons = _qicons.Shotgun().status
 
 		self.code = code

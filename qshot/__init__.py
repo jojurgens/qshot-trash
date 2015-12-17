@@ -67,11 +67,10 @@ if 'qshot-dev' in _pth:
 def __SCRIPT_PATHS(): pass
 
 rootdir = opd(__file__).replace('\\','/')
-shitdir = opd(rootdir)
-testdir = shitdir + '/tests'
+ROOT_PACKAGE = opd(rootdir)
+testdir = ROOT_PACKAGE + '/tests'
 ROOT = rootdir
-ROOT_PACKAGE = shitdir
-ROOT_EXTERNAL = shitdir + '/external'
+ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
@@ -272,16 +271,16 @@ def get_page_module(page_type, projectname, what):
 		page_type = 'task'
 
 	module = None
-	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
-	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
+	ROOT_PACKAGE = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
+	module_path = '%s/%s_%s.py' % (ROOT_PACKAGE, page_type, what)
+	module_name = ROOT_PACKAGE.split('qshot')[-1]#.replace('/','-').replace('\\','-')
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
 	if module_name in MODULES:
 		module = MODULES[module_name]
 	elif _os.path.exists(module_path):
 		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [shitdir]))
+		                         *imp.find_module(page_type+'_'+what, [ROOT_PACKAGE]))
 		MODULES[module_name] = module
 	return module
 _get_page_module = get_page_module

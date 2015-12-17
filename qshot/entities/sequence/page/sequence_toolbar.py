@@ -1,6 +1,6 @@
 from qshot.qt import QtGui
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
-import qshot.icons as qicons
+import qshot.icons2 as qicons
 
 class ToolBar(shot_toolbar.ToolBar):
 

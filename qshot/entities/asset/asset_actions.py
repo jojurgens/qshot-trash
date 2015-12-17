@@ -168,7 +168,7 @@ def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # mov
 ##			svnpath = Path(qsvn.__file__).parent / 'svn.py'
 ##			#start "" "P:/kongsberg_ics/asset/test/testtt/model"
 ##			#C:\qvisten_pipeline\qshot\qshot\programs\subversion\svn.py "Qshot add" P:/kongsberg_ics/asset/test/testtt/model/dev/testtt_model.ma P:/kongsberg_ics/asset/test/testtt/model/testtt_model.mb
-##			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
+##			#svn = qshot.ROOT +  r"/packages/qsvn/svn.py"
 ##			cmd = 'start "" "%s"\n' % rootdir
 ##			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
 ##
@@ -197,7 +197,6 @@ def add_to_svn(svn_add):
 def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	if widget:
 		widget.setCursor(Qt.BusyCursor)
-		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	if len(rows)>1:
@@ -495,7 +494,7 @@ def explorer_load(operation, files):
 				           '-options "{options}" '
 				           '-typ "{fileType}" '
 				           '-o "{path}"').format(**locals())
-
+			import pymel.all as p
 			p.mel.eval(command)
 			print '-' * 80
 			print 'Qshot referenced %s' % path
