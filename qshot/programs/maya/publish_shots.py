@@ -1,3 +1,12 @@
+"""
+Publish shot lists from May to Qshot, based on data in the Camera Sequencer.
+We normally run this by calling ``mayaPublish()`` which handles the whole process.
+
+The ``MayaPublish()`` class saves shot data from Maya to a cache file.
+
+The shotlist is submitted to the database by ``Cutlist_to_Qshot()``. This can also be
+called commandline with the path to an existing shotlist file.
+"""
 import os, sys, imp
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -12,7 +21,6 @@ if 'maya' not in sys.executable.lower():
 import datetime as dt
 from pprint import pformat
 from socket import gethostname
-
 import qshot._config as CONFIG
 from qshot._config import FEATURE, COMMERCIAL
 
@@ -41,6 +49,7 @@ logging.getLogger('').level = 10 # hahaha
 EXCLUDE = []
 
 def path_to_sceneName(path):
+	# move to resolve_path
 	LOG.debug(path)
 	import qshot.config_tasks as config_tasks
 	steps = config_tasks.get_steps3('Shot', '', False)
@@ -59,7 +68,7 @@ class CachedShots(object):
 		self.cacheDir = sequence.path + '/.config'
 		self.cacheDir.mkdir()
 
-		# todo: separate cache files for light and anim?
+		# Find the newest cache file # todo: separate cache files for light and anim?
 		self.__debug('cacheDir: ' + self.cacheDir)
 		cacheFiles = Path(sequence.path, '.config').files('*.py')
 		if cacheFiles:
@@ -73,7 +82,7 @@ class CachedShots(object):
 
 		self.path = Path(sequence.path, '.config', 'maya_shotlist.py').append_date(now=True)
 
-	def read(self):
+	def read(self): # Read the newest cachefile
 		self.__debug('')
 		if not self.previousCache:
 			self.__debug('No previous cache found in %s' % self.cacheDir)
@@ -92,7 +101,7 @@ class CachedShots(object):
 				self.path.replace('.py','.pyc').remove()
 				self.shots = sdict()
 
-		# backwards compatibilty, sceneName
+		# Backwards compatibilty, sceneName
 		for s in self.shots.values():
 			if 'sceneName' in s:
 				if s['sceneName']:
@@ -134,10 +143,12 @@ class CachedShots(object):
 
 
 class MayaPublish(object):
-	'''Saves shot data from Maya to a cache file. This file is then submitted to
-	the database through qShot. We do it this way, rather than submitting directly
-	from Maya to the database, in case MySQLdb doesnt work inside Maya.
-	'''
+	"""
+	Saves shot data from Maya to a cache file. This file can then be submitted to
+	the database by ``Cutlist_to_Qshot()``. We do it this way, rather than
+	submitting directly from Maya to the database, in case MySQLdb doesnt work
+	inside Maya (which 	may not be a problem, but it used to back in the day).
+	"""
 	__log = register_logger(_LOGNAME+'.MayaPublish')
 	__debug = __log.debug
 
@@ -176,6 +187,7 @@ class MayaPublish(object):
 ##			self.sceneName = self.sceneName.replace('_'+step, '')
 ##		print 'self.sceneName',self.sceneName
 		self.seqName = seqName or self.sceneName.split('_')[0]
+
 		self.cache = CachedShots(self.seqName)
 		self.cachefile = self.cache.path
 
@@ -225,11 +237,13 @@ class MayaPublish(object):
 
 
 	def getShots(self, prnt=True):
-		"""Get list of shots in current scene and merge with cached list, so that
+		"""
+		Get list of shots in current scene and merge with cached list, so that
 		Maya shots replace cache shots.
 
-		DEPRECATE 2015-12-17: For shots that have been deleted or exist
-		in other scenes, we'll use the cached shot entries."""
+		For shots that have been deleted or exist in other scenes, we are currently
+		using the cached shot entries. This is being deprecated BIGTIME!
+		"""
 		# TODO 2015-08-13: DONT use deleted shots from cache!
 		self.__debug('MayaPublish.getShots()')
 		if self.config['replaceCache']:
@@ -464,18 +478,18 @@ def validateShotNames(shotNames):
 
 
 
-class Cut(object):
+class _Cut(object):
 	def __init__(self, data):
 		self.__dict__ = data.copy()
 
 	def __repr__(self):
-		return "Cut('%s', %s, %s)" % (self.shotName, self.startFrame, self.endFrame)
+		return "_Cut('%s', %s, %s)" % (self.shotName, self.startFrame, self.endFrame)
 
 from UserList import UserList
-class CutList(UserList):
+class _CutList(UserList):
 	pass
 
-def maya_cache_to_cutlist(cachefile):
+def _maya_cache_to_cutlist(cachefile):
 	LOG.info('')
 	keys = ('audio', 'published', 'qshotVersion', 'ratio')
 
@@ -501,14 +515,14 @@ def maya_cache_to_cutlist(cachefile):
 	cached_shots = imp.load_source('shots', cachefile).SHOTS
 	cached_shots = sdict(dict([(s['shotName'],s) for s in cached_shots]))
 
-	cutlist = CutList()
+	cutlist = _CutList()
 	for s in cached_shots.values():
 		data = {}
 		for k in keys:
 			data[k] = s.get(k, -1)
 		for maya_key, qshot_key in map_keys:
 			data[qshot_key] = s.get(maya_key, -1)
-		cut = Cut(data)
+		cut = _Cut(data)
 		cutlist.append(cut)
 	print 'Found %i shots in published shotlist' % len(cutlist)
 	return cutlist
@@ -713,7 +727,7 @@ class Cutlist_to_Qshot(object):
 """
 
 
-class ContextEntity(object): # just trying stuff out here
+class _ContextEntity(object): # just trying stuff out here
 	'''Just trying out some stuff here. Used by ``project_from_path``, ``seq_from_path``'''
 	def __init__(self, **kwargs):
 		self.__dict__ = kwargs
@@ -751,12 +765,13 @@ def get_db_project(project):
 ##	path = Path(str(path).replace('\\','/'))
 ##	if path.lower().startswith(FEATURE.lower()):
 ##		splat = path.splitall()
-##		entity = ContextEntity(entity_type = 'Project',
+##		entity = _ContextEntity(entity_type = 'Project',
 ##		                       code = splat[1],
 ##		                       path = Path(splat[0], splat[1]))
 ##		return entity
 
 def seq_from_path(path=''):
+	"""Think I was trying to be fancy here - can't remember"""
 	LOG.debug(path)
 	path = path or p.sceneName()
 	if not path:
@@ -765,7 +780,7 @@ def seq_from_path(path=''):
 	path = Path(str(path).replace('\\','/'))
 	project = resolve_path.project(path)
 	if path.parent.stem in ('light','anim'):
-		return ContextEntity(entity_type = 'Sequence',
+		return _ContextEntity(entity_type = 'Sequence',
 		                     code = path.parent.parent.name,
 		                     path = path.parent.parent,
 		                     project = project)
@@ -782,7 +797,7 @@ def seq_from_path(path=''):
 ##	# 'q001.0', 'q002.5',
 ##	for seq in ('q005.0',):# 'q007.0', 'q010.0', 'q006.0', 'q015.5', 'q016.0', 'q016.5','q086.0'):
 ##		cache = cachefile(seq)
-##		cutlist = maya_cache_to_cutlist(cache)
+##		cutlist = _maya_cache_to_cutlist(cache)
 ##		print '\n'.join(['%s - %s'%(cut.code, cut.sceneName) for cut in cutlist])
 ##		cutlist2qshot = Cutlist_to_Qshot('knutsen', seq, cutlist, commit=True)
 ##
@@ -801,21 +816,36 @@ def seq_from_path(path=''):
 ##				path.copy(dest)
 
 def mayaPublish():
+	"""
+	Helper function that handles the whole publishing process.
+
+	It first calls ``MayaPublish()``, which saves shot data from Maya to a cache
+	file.
+
+	The shotlist is then submitted to the database by ``Cutlist_to_Qshot()``.
+	We call this directly from here, but if the MySql connection fails (sometimes
+	MySQLdb isn't working, or the SqlAlchemy session is locked), we try again by
+	callingg this file command line.
+	"""
 	LOG.warn('mayaPublish')
+
+	# Write the cache file
 	publish = MayaPublish()
-	project = -666
-	pth = publish.scenePath.lower()
-	project = resolve_path.project(pth)
+
+
+	# figure out which project this is based on scene file path
+	scenePath = publish.scenePath.lower()
+	project = resolve_path.project(scenePath)
 
 	if publish.published:
 		cachefile = publish.cachefile
 		seqName = publish.seqName
 		if CONFIG.IS_DEV:
-			cutlist = maya_cache_to_cutlist(cachefile)
+			cutlist = _maya_cache_to_cutlist(cachefile)
 			Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
 		else:
 			try:
-				cutlist = maya_cache_to_cutlist(cachefile)
+				cutlist = _maya_cache_to_cutlist(cachefile)
 				Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
 			except:
 				# maybe failed because of disconnected db connection. Do it command line
@@ -838,7 +868,7 @@ if __name__=='__main__':
 	if DEBUG:
 		project, seqname = 'knutsen', 'q002.5'
 		cachefile = r"N:\knutsen\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
-		#cutlist = maya_cache_to_cutlist(cachefile)
+		#cutlist = _maya_cache_to_cutlist(cachefile)
 		#cutlist2qshot = Cutlist_to_Qshot('knutsen', 'q002.5', cutlist, commit=True)
 	else:
 		project, seqname, cachefile = sys.argv[1:]
@@ -846,7 +876,7 @@ if __name__=='__main__':
 	print project, seqname, cachefile
 	try:
 		print 1
-		cutlist = maya_cache_to_cutlist(cachefile)
+		cutlist = _maya_cache_to_cutlist(cachefile)
 		print 2
 		cutlist2qshot = Cutlist_to_Qshot(project, seqname, cutlist, commit=True)
 	except Exception as err:
