@@ -33,7 +33,7 @@ tasks:
                 comp:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
                 convert:  ['urg', 'ip', 'rej', 'fin', 'omt', 'hld']
                 default:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
-                editorial:  ['audio_error', 'audio_skip', 'audio_fx', 'edit_error', 'conform_error', 'conform_error_fixed', 'retime', 'merge', 'tv_crowd']
+                editorial:  ['audio_error', 'audio_skip', 'audio_fx', 'edit_error', 'conform_error', 'conform_error_fixed', 'retime', 'merge_shots', 'tv_crowd']
                 shoot:  ['wtg', 'rdy', 'ip', 'apr', 'fin', 'omt', 'hld']
                 xsheet:  ['urg', 'rdy', 'rev', 'rej', 'fin', 'omt', 'hld']
         steps:
@@ -58,9 +58,11 @@ _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
                             comp  =   _STATUS_DEFAULT[:],
                             cleanup  =   _STATUS_DEFAULT[:],
                             xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
-                            editorial = ['audio_xsheet_error','audio_error','audio_fixed',
-                                         'audio_correct','edit_error','conform_error',
-										'conform_error_fixed','retime','merge','tv_crowd','rev','apr','rej'],
+                            editorial = ['audio_xsheet_error','audio_error',
+                                         'edit_error','conform_error',
+										'retime','length_change',
+                                        'merge_shots','split_shots',
+                                        'rev','apr','rej'],
                             shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
                             convert =   ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
@@ -211,7 +213,7 @@ CONFIG = _(
         hakkebakke = _(
             steps = _(
                 Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
-                Shot     = ('animatic', 'xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Shot     = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp'),
                 Asset    = ('design', 'qvisten_build', 'pedri_build'),
                 Cut      = ('light','render', CLEAN, 'comp', 'offline'),
                 ),
@@ -344,15 +346,17 @@ STATUS_CODES_NAMES = [
     ('denoised', 'Denoised'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
-    ('audio_error','Audio Error'),
+    ('audio_error','Playback Audio Error'),
     ('audio_fixed','Audio Fixed'),
     ('audio_correct','Audio Correct'),
 
     ('edit_error','Edit Error'),
     ('conform_error','Conform Error'),
     ('conform_error_fixed','Conform Error Fixed'),
-    ('merge', 'Merge Shots'),
+    ('merge_shots', 'Merge Shots'),
+    ('split_shots', 'Split Shots'),
     ('retime','Retime'),
+    ('length_change','Length Changed'),
     ('tv_crowd','Tv/Crowd'),
     ('missing','Missing'),
     ('new','New'),
