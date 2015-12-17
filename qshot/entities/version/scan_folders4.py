@@ -51,6 +51,7 @@ TOO_SHORT = []
 
 
 def CODE(projectname, step, shotname, path):
+	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
 		path = path.split('.%')[0].split('_%')[0].split('%')[0]
 		code = Path(path).name
@@ -67,7 +68,7 @@ def CODE(projectname, step, shotname, path):
 		if '_' in versiondir: # todo 2015-11-30: split '-v00'
 			layer = '_'.join(versiondir.split('_')[1:])
 	else:
-		layer = extract_layer_name(versiondir)
+		layer = extract_layer_name(projectname, step, shotname, path, versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
 
@@ -77,8 +78,7 @@ def CODE(projectname, step, shotname, path):
 
 	return versiondir, code, layer
 
-
-def extract_layer_name(versiondir):
+def extract_layer_name(projectname, step, shotname, path, versiondir):
 	if versiondir.startswith('custom'):
 		layer = versiondir.split('-v')[0]
 	if versiondir.startswith('main-custom'):
@@ -123,6 +123,10 @@ def extract_layer_name(versiondir):
 		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif '-v'in versiondir:
 		layer = versiondir[:versiondir.find('-v')]
+	elif step=='color2d':
+		# Odd 2d renders - just categporize these as custom
+		# Need better solution here, perhaps in render config per project etc
+		layer = 'custom_'+versiondir
 	else:
 		layer = versiondir
 
@@ -142,6 +146,10 @@ def extract_layer_name(versiondir):
 			layer = layer[:layer.find(end)]
 
 	return layer
+
+if __name__=='__main__':
+	print CODE('odd', 'render', u'q013.0_s002.0',
+	           r"q013.0\shots\q013.0_s002.0\output_render\shadow-v002\q013.0_s002.0-shadow-v002-beauty.%04d.%s")
 
 ##if __name__=='__main__':
 ##	versions = Version.find(Version.projectname=='knutsen',
@@ -193,7 +201,9 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if self.shot.path_root:
-				raise('NotImplementedError: Shot.path_root') # removed; it's in scan_folders2
+				# removed; it's in scan_folders2
+				# breakpoint 2015-12
+				PRINT('NotImplementedError: Shot.path_root')
 			else:
 				if not self.path_template:
 					self.path_template = \
@@ -222,7 +232,7 @@ class SearchShotFolder(object):
 		renderdir = self.get_renderdir()
 		if not renderdir:
 			return None, []
-			subdirs = renderdir.dirs()
+		subdirs = renderdir.dirs() #[x for x in renderdir.dirs() if 'outline' in x.lower()]
 		return renderdir, subdirs
 
 
@@ -268,7 +278,7 @@ def	find_versions_on_disk(step,
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
 	render_subdirs = map(Path, render_subdirs)
-	versions = []
+	fileversions = []
 
 	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
 		LOG('\nscanning %i of %i subdirs: %s' \
@@ -294,31 +304,31 @@ def	find_versions_on_disk(step,
 		if not imseqs:
 			#LOG('no imseqs found (%i files)'  % len(files))
 			continue
-		version = extract_filesystem_version(imseqs, step, metadata)
+		fileversion = extract_filesystem_version(imseqs, step, metadata)
 
-		if version:
-			versions.append(version)
+		if fileversion:
+			fileversions.append(fileversion)
 			message = ('%i files - fullres: %i, proxy: %i' \
 			           % (len(files),
-			              version._fullres and len(version._fullres[0].files) or 0,
-			              version._proxy   and len(version._proxy[0].files)   or 0))
+			              fileversion._fullres and len(fileversion._fullres[0].files) or 0,
+			              fileversion._proxy   and len(fileversion._proxy[0].files)   or 0))
 			LOG(message)
 
-##		check_errors = [v for v in versions \
+##		check_errors = [v for v in fileversions \
 ##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
 ##		for v in check_errors:
 ##			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
 ##				v.errors.pop(v.errors.index('#2:Missing fullres'))
 
-##		# DEPRECATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
+##		# DEPRECATE? Assert fileversions are alphabetical/chronologically the same. This byust be done within each layer
 ##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
 ##		#versions_by_name.reverse()
 ##		versions_by_date = sorted(check_errors, key=lambda v: v.dates['newest'])
 ####		if versions_by_name != versions_by_date:
-####			for v in versions:
+####			for v in fileversions:
 ####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
 
-	return versions, files
+	return fileversions, files
 
 
 def extract_filesystem_version(imseqs, step='',
@@ -428,18 +438,18 @@ def extract_render_passes(imseqs):
 
 	return render_passes, beauty
 
-##if __name__=='__main__':
-##	imseqs = [
-##	    {'name': 'render_v001-beauty',
-##	     'files': [('/project/render-beauty.%04d.exr' % i) for i in range(20)]},
-##	    {'name': 'render_v001-zdepth',
-##	     'files': [('/project/render-zdepth.%04d.exr' % i) for i in range(20)]},
-##	    {'name': 'render_v001-aov',
-##	     'files': [('/project/render-aov.%04d.exr' % i) for i in range(20)]},
-##	]
-##	render_passes, beauty = extract_render_passes(imseqs)
-##	assert len(render_passes)==2
-##	assert len(beauty)==1
+if __name__=='__main__':
+	imseqs = [
+	    {'name': 'render_v001-beauty',
+	     'files': [('/project/render-beauty.%04d.exr' % i) for i in range(20)]},
+	    {'name': 'render_v001-zdepth',
+	     'files': [('/project/render-zdepth.%04d.exr' % i) for i in range(20)]},
+	    {'name': 'render_v001-aov',
+	     'files': [('/project/render-aov.%04d.exr' % i) for i in range(20)]},
+	]
+	render_passes, beauty = extract_render_passes(imseqs)
+	assert len(render_passes)==2
+	assert len(beauty)==1
 
 
 ##		# TODO: Total change how to set path_root, path_full. Just chipping off drive is meaningless
@@ -787,70 +797,12 @@ def scan_shot(project,
 
 
 def _VERSION_DROP_HACK_(shot, dropped):
-	project = api.resolve('Project', shot['project'])
-	# UNITTEST THIS 3873 - resolve shot fails when passing project
-	# shot = api.resolve('Shot', shot['project'], joinedload=['versions'])
-	shot = api.resolve('Shot', shot['code'], project=project, joinedload=['versions'])
-	folders = []
-	for f in dropped:
-		if Path(f).isdir():
-			folders.append(f)
-		else:
-			folders.append(Path(f).parent)
+	pyfile = Path(__file__).parent / 'drop_version.py'
+	files = ' '.join(['"%s"' % f for f in dropped])
+	#files = [
+	cmd = '%s %s %s' % (pyfile, shot, files)
+	Path().tempfile(suffix='.bat').write(cmd).startfile()
 
-	for f in folders:
-		versions_on_disk = find_versions_on_disk(
-		    step = 'unknown',
-		    render_subdirs = [f],
-		    metadata={'projectname':   shot['projectname'],
-		              'seqname':       shot['seqname'],
-		              'shotname':      shot['code'],
-		              'cut_in':        shot['cut_in'],
-		              'cut_out':       shot['cut_out'],
-		              'path_template': '',
-		              'step':          'unknown'},
-		    minimum_length = 1,
-		    get_dates=True,
-		    get_size=True,
-		    prnt=True)
-		versions_on_disk
-
-		if versions_on_disk:
-			step = '[step]'
-			# QVISTEN SPECIFIC
-			if 'output_anim' in f or 'output_block' in f:
-				step = 'anim'
-			if 'output_light' in f or 'output_render' in f:
-				step = 'render'
-			if 'output_comp' in f:
-				step = 'comp'
-			db_versions_new, db_versions_updated = \
-			    save_versions(project.path_root,
-			                  versions_on_disk,
-			                  shot.versions,
-			                  step = step,
-			                  project = project,
-			                  sequence = shot.sequence,
-			                  shot = shot)
-			yield db_versions_new + db_versions_updated
-
-			import qshot.gui.thumbnail.filmstrip as filmstrip
-			import subprocess
-			command_args = dict(projectname=project.code,
-			                    refresh=False,
-			                    versions=[v.id for v in db_versions_new],
-			                    print_=True)
-			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
-			print command
-
-			process = subprocess.Popen(command, shell=True,
-			                           stdin=subprocess.PIPE,
-			                           stdout=subprocess.PIPE,
-			                           stderr=subprocess.STDOUT,
-			                           creationflags=0x08000000)
-##			print process.communicate()
-		else:
-			yield None
 
 
 if __name__=='__main__':

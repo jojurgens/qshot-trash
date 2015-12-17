@@ -840,4 +840,5 @@ if __name__=='__main__':
 	darkScheme.applyStyle(window)
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
+	window.show()
 	app.exec_()

@@ -379,7 +379,7 @@ def _find_one(table, key, value, project_id=None,
 			                                     equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
-				raise FindNothing('Found no records matching clause' + clauses)
+				raise FindNothing('Found no records matching clause ' + clauses)
 			elif errors=='warn':
 				print ('Found no records matching clause ' + clauses)
 			return None

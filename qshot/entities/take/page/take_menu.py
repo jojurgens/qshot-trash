@@ -74,7 +74,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction('Check Conform',
 				        self.check_conform,
-				        icon = qicons.actions.renumber,
+				        icon = qicons.qshot.conform,
 		                tooltip = qshot.help.take_check_conform)
 
 ##		self.makeAction('Set as Main Take',
@@ -88,7 +88,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						    icon = qicons2.qshot.processing)
 
 		self.makeAction('Submit Nuke Denoise',
-				        self.submit_denoise,
+				        lambda *x: self.submit_denoise(),
 				        icon = qicons2.apps.qube_noise,
 		                tooltip = qshot.help.take_submit_denoise)
 		if TAKE_RESIZE:
@@ -114,17 +114,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		#import qshot.entities.shot.page.shot_actions as shot_actions
 		#shot_actions.solan_search_for_comp_versions(self)
-		
+
 	# moved in 3.0
-	# compat
-	def submit_denoise(self, *x):
+	def submit_denoise(self, force=False):
 		takes = [slected.sourcedata for slected in self.selected]
-		errors, result = take_actions.submit_denoise(takes)
+		result, errors = take_actions.submit_denoise(takes, force)
 		text = ''
 		if errors:
 			text = (errors + '\n\n' + result) if result else errors
-			QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-						              QtGui.QMessageBox.Ok)
+			if '*9898*/*/*/*/The footage has not been copied to the server' in text:
+				QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
+				                          QtGui.QMessageBox.Ok)
+			else:
+				msg = ("\n\nDo you still want to submit the job? Please be very "
+				       "careful if you do this - this can easily cause all kinds of grief.")
+				reply = QtGui.QMessageBox.question(self,
+					                               'Error',
+					                               errors + msg,
+					                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+					                               QtGui.QMessageBox.Yes)
+				if reply == QtGui.QMessageBox.Yes:
+					self.submit_denoise(True)
 		elif result:
 			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
 						                  QtGui.QMessageBox.Ok)
@@ -143,7 +153,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				import subprocess
 				process = subprocess.Popen(cmd)
 	# moved in 3.0
-	def beyond_compare(self): # compat
+	def beyond_compare(self):
 		take = self.first.sourcedata
 		import qshot.sm.footage.move_takes as move_takes
 		try:
