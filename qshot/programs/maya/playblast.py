@@ -458,8 +458,7 @@ def blastSetup(panel=None,
 
 	# set up huds
 	if hud:
-		reload(qhud)
-		qhuds = qhud.qHuds() # reload(qhud)
+		qhuds = qhud.qHuds()
 		qhuds.remove()
 		qhuds.create(main_only=False, size='large')
 
@@ -499,7 +498,7 @@ def blastSetup(panel=None,
 		p.mel.setRendererInModelPanel(quality, panel)
 
 
-	# only poly and nurb visible in view
+	# only polys and nurbs visible in view
 	if not p.mel.exists('updatePlayblastMenus'):
 		p.mel.source('createModelPanelMenu')
 
@@ -588,7 +587,7 @@ def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=2
 
 
 def remove_redundant_frames(filepath, start, real_end, end, real_start):
-	# remove frames that fall outside the current range
+	"""Remove frames that fall outside the current playblast range"""
 	# (this really shouldnt be done down here in this method)
 	LOG.debug('remove_redundant_frames')
 	files_outside_range = []

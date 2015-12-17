@@ -1,10 +1,4 @@
-import os, sys
-import datetime as dt
-from pprint import pformat
-from socket import gethostname
-import imp
-from pprint import pformat
-
+import os, sys, imp
 # ------------------------------------------------------------------------------
 # set sys.path
 if 'maya' not in sys.executable.lower():
@@ -15,15 +9,16 @@ if 'maya' not in sys.executable.lower():
 	startup.startup()
 	del(startup)
 # ------------------------------------------------------------------------------
+import datetime as dt
+from pprint import pformat
+from socket import gethostname
+
 import qshot._config as CONFIG
 from qshot._config import FEATURE, COMMERCIAL
-import qshot.loggers
-reload(qshot.loggers)
-from qshot.loggers import get_logname, register_logger
-qshot.loggers.FORCE_LOGGING = True
-_LOGNAME = get_logname(__file__)
 
 _FORCE_CACHE_INDEX = None # for debugging - always use the same cache
+CACHE = False # 2015-12-17 - removing cache functionality
+
 try:
 	import pymel.all as p
 	import qshot.programs.maya.commands as commands
@@ -34,10 +29,19 @@ from qshot import Path
 from qshot.lib.dicts import odict, sdict, DictMixin
 import qshot.programs.maya.scene as scene
 import qshot.projectpaths.resolve_path as resolve_path
+from qshot.sql.model import Project, Sequence, Scene, Shot
+
+import qshot.loggers
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME)
+import logging
+logging.getLogger('').level = 10 # hahaha
 
 EXCLUDE = []
 
 def path_to_sceneName(path):
+	LOG.debug(path)
 	import qshot.config_tasks as config_tasks
 	steps = config_tasks.get_steps3('Shot', '', False)
 	steps = [st['code'] for st in steps]
@@ -49,7 +53,6 @@ def path_to_sceneName(path):
 class CachedShots(object):
 	__debug = register_logger(_LOGNAME+'.CachedShots').debug
 
-
 	def __init__(self, seqName):
 		self.__debug('')
 		sequence = seq_from_path(p.sceneName())
@@ -57,7 +60,6 @@ class CachedShots(object):
 		self.cacheDir.mkdir()
 
 		# todo: separate cache files for light and anim?
-
 		self.__debug('cacheDir: ' + self.cacheDir)
 		cacheFiles = Path(sequence.path, '.config').files('*.py')
 		if cacheFiles:
@@ -81,7 +83,7 @@ class CachedShots(object):
 				self.__debug('Read previous shot cache: ' + self.previousCache)
 				cached_shots = imp.load_source('shots', self.previousCache)
 				self.shots = sdict(dict([(s['shotName'],s) \
-				                         for s in cached_shots.SHOTS]))
+			                             for s in cached_shots.SHOTS]))
 				self.__debug('Cache has %i shots' % len(self.shots))
 			except Exception as err:
 				print err.__class__.__name__, err
@@ -136,7 +138,8 @@ class MayaPublish(object):
 	the database through qShot. We do it this way, rather than submitting directly
 	from Maya to the database, in case MySQLdb doesnt work inside Maya.
 	'''
-	__debug = register_logger(_LOGNAME+'.MayaPublish').debug
+	__log = register_logger(_LOGNAME+'.MayaPublish')
+	__debug = __log.debug
 
 	def __init__(self,
 	             seqName='',
@@ -148,7 +151,7 @@ class MayaPublish(object):
 	             lazy=False):
 		# tell logview to clear its contents
 		self.__debug('CLEAR_LOGVIEW!')
-		self.__debug("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
+		self.__log.info("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
 		      % (seqName, sceneName, replaceCache, writeCache))
 
 		if not p.sceneName():
@@ -223,7 +226,9 @@ class MayaPublish(object):
 
 	def getShots(self, prnt=True):
 		"""Get list of shots in current scene and merge with cached list, so that
-		Maya shots replace cache shots. For shots that have been deleted or exist
+		Maya shots replace cache shots.
+
+		DEPRECATE 2015-12-17: For shots that have been deleted or exist
 		in other scenes, we'll use the cached shot entries."""
 		# TODO 2015-08-13: DONT use deleted shots from cache!
 		self.__debug('MayaPublish.getShots()')
@@ -233,7 +238,6 @@ class MayaPublish(object):
 			cached_shots = self.cache.read()
 
 		# get shots in current maya scene
-		reload(commands)
 		shots_in_scene = commands.getAllShotData(skipMuted=True)
 		shotNames = [s['shotName'] for s in shots_in_scene]
 
@@ -409,6 +413,8 @@ class MayaPublish(object):
 		p.layoutDialog(dismiss=True)
 
 def validateUniqueNames(shotNames):
+	"""Assert that given list of shot names only contains no duplicated. Show ``confirmDialog`` if not"""
+	LOG.debug('')
 	dupes = set([x for x in shotNames if shotNames.count(x) > 1])
 	if dupes:
 		#s = ['','s'][len(dupes)>1]
@@ -420,6 +426,7 @@ def validateUniqueNames(shotNames):
 		raise Exception('Duplicate shot names')
 
 def validateShotNames(shotNames):
+	LOG.debug('')
 	from qconfig.naming import is_shotname
 	wrong  = [s for s in shotNames if not is_shotname(s)]
 	if wrong:
@@ -469,6 +476,7 @@ class CutList(UserList):
 	pass
 
 def maya_cache_to_cutlist(cachefile):
+	LOG.info('')
 	keys = ('audio', 'published', 'qshotVersion', 'ratio')
 
 	map_keys = [
@@ -507,7 +515,11 @@ def maya_cache_to_cutlist(cachefile):
 
 
 class Cutlist_to_Qshot(object):
+	__log = register_logger(_LOGNAME+'.MayaPublish')
+	__debug = __log.debug
+
 	def __init__(self, project, sequence, cutlist, commit=False):
+		self.__log.info('')
 		self.new = []
 		self._args = (project, sequence)
 		self.cutlist  = cutlist
@@ -525,18 +537,15 @@ class Cutlist_to_Qshot(object):
 	def find(self, table, *filters, **kwargs):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
+		self.__debug('')
 		query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
 		result = query.all()
-##		for record in result:
-##			if record.retired:
-##				print 'Unretired', record
-##				record.retired = False
 		return result
 
 
 	def commit(self):
+		self.__log.info('')
 		#raise Exception('dont commit yet')
-		from qshot.sql.model import Project
 		for entity in self.new:
 			entity.add_to_session()
 		Project.commit() # commit even if not self.changed, just to be on the safe side
@@ -545,12 +554,8 @@ class Cutlist_to_Qshot(object):
 		return True
 
 
-##	def path_to_scenename(self, path):
-##		return Path(path_to_sceneName(path)).stem.split('_')[0]
-
-
 	def _get_db_sequence(self, project, sequence):
-		from qshot.sql.model import Sequence
+		self.__debug('')
 		if isinstance(sequence, basestring):
 			seqName = sequence
 			sequence = self.find(Sequence, Sequence.code==seqName,
@@ -566,7 +571,7 @@ class Cutlist_to_Qshot(object):
 
 
 	def _get_db_scenes(self, project, sequence, cutlist):
-		from qshot.sql.model import Scene
+		self.__debug('')
 		maya_sceneNames = sorted(set([cut.sceneName for cut in cutlist]))
 		#maya_sceneNames = map(self.path_to_scenename, maya_sceneNames)
 		#db_scenes = self.find(Scene, Scene.project==project, joined_load=['shots','sequence'])
@@ -594,7 +599,7 @@ class Cutlist_to_Qshot(object):
 
 
 	def _get_db_shots(self, project, sequence, cutlist):
-		from qshot.sql.model import Shot
+		LOG.debug('')
 		cut, shot = None, None
 		shotnames = [cut.shotName for cut in cutlist]
 		db_shots = self.find(Shot, Shot.project==project,
@@ -623,6 +628,7 @@ class Cutlist_to_Qshot(object):
 		return shots
 
 	def update_shots(self):
+		LOG.debug('')
 		print '\nUpdate shots...'
 		for cut, shot in self.shots.values():
 			# TODO: event fails when setting shot.scene to None, w uncommitted shot/scene
@@ -631,7 +637,9 @@ class Cutlist_to_Qshot(object):
 				old_value, new_value = getattr(shot, key), int(getattr(cut, key))
 				if getattr(shot, key) != getattr(cut, key):
 					setattr(shot, key, new_value)
-					print 'CHANGE Shot.%s from %s to %s' % (key, old_value, new_value)
+					msg = 'CHANGE Shot.%s from %s to %s' % (key, old_value, new_value)
+					print msg
+					self.__log.info(msg)
 					self.changed.append([shot.code, key, getattr(cut, key)])
 			# retirement is set by the MayaPublisher. Any previously registered
 			# shot with no scene is automatically retired
@@ -729,6 +737,7 @@ class ContextEntity(object): # just trying stuff out here
 		return self._db_entity
 
 def get_db_project(project):
+	LOG.info(project)
 	from qshot.sql.model import Project
 	if isinstance(project, basestring):
 		project = Project.find_one(Project.code==project)
@@ -748,6 +757,7 @@ def get_db_project(project):
 ##		return entity
 
 def seq_from_path(path=''):
+	LOG.debug(path)
 	path = path or p.sceneName()
 	if not path:
 		raise Exception('No scene loaded, or current scene not saved')
@@ -791,21 +801,11 @@ def seq_from_path(path=''):
 ##				path.copy(dest)
 
 def mayaPublish():
+	LOG.warn('mayaPublish')
 	publish = MayaPublish()
 	project = -666
 	pth = publish.scenePath.lower()
 	project = resolve_path.project(pth)
-##	#feature = FEATURE.lower()
-##	if FEATURE.lower()+'knutsen' in pth:
-##		project = 'knutsen'
-##	elif 'solan2_animatic3' in pth:
-##		project = 'solan2_animatic3'
-##	elif 'p:/kongsberg_ics' in pth:
-##		project = 'kongsberg_ics'
-##	else:
-##		p.confirmDialog(t = 'Not Implemented',
-##		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
-##		return
 
 	if publish.published:
 		cachefile = publish.cachefile

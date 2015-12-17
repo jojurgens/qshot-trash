@@ -35,50 +35,42 @@ def playlistTimeChanged_callback():
 	seqManager = p.mel.getSequenceManager()
 	localRange = p.playbackOptions(q=1, min=True), p.playbackOptions(q=1, max=True)
 	globalRange = p.getAttr(seqManager+'.rangeMin'),  p.getAttr(seqManager+'.rangeMax')
-	#prinxt 'local:', qmc.getCurrentShots(False, name_range=True)
-	#prinxt 'global:',qmc.getCurrentShots(True, name_range=True)
+##	prinxt 'local:', qmc.getCurrentShots(False, name_range=True)
+##	prinxt 'global:',qmc.getCurrentShots(True, name_range=True)
 	offColor = 0.3
 	for s in shots:
-		#try:
-		#prinxt s, __file__
 		if s in localShots:
-			#prinxt 'enable', s, 'localTimeHighlight_'+str(s)
+##			DEBUG('enable %s %s' % (s, 'localTimeHighlight_'+str(s))
 			p.symbolButton('localTimeHighlight_'+s, e=True, image=str(qicons.balls.green))
-			#prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (s, qicons.balls.green)
 		else:
-			#prinxt s, s.startFrame.get() >= localRange[0], s.startFrame.get() <= localRange[1]
+##			prinxt s, s.startFrame.get() >= localRange[0], s.startFrame.get() <= localRange[1]
 			if s.startFrame.get() >= localRange[0] and s.startFrame.get() <= localRange[1]:
 				p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
-				#prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
+##				prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
 			else:
 				p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.greyDark))
-				#prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
+##				prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
 
 		if s in globalShots:
-			#prinxt 'enable', s, 'globalTimeHighlight_'+str(s)
+##			prinxt 'enable', s, 'globalTimeHighlight_'+str(s)
 			p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.yellow))
 		else:
 			if globalRange == (0.0, 0.0) or s.sequenceStartFrame.get() >= globalRange[0] and s.sequenceStartFrame.get() <= globalRange[1]:
 				p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
-				#prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
+##				prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
 			else:
 				p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.greyDark))
-				#prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
-		#except:
-		#	pass
+##				prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
+
 
 def _updateRightAway(shot):
-	DEBUG('')
-	#prinxt '_updateRightAway', shot
-	#try:
+	DEBUG(str(shot))
 	p.symbolButton('localTimeHighlight_'+str(shot), e=True, vis=False)
 	p.symbolButton('globalTimeHighlight_'+str(shot), e=True, vis=False)
 	p.symbolButton('localTimeHighlight_'+str(shot), e=True, image=str(qicons.balls.green))
 	p.symbolButton('globalTimeHighlight_'+str(shot), e=True, image=str(qicons.balls.yellow))#yellow
 	p.symbolButton('localTimeHighlight_'+str(shot), e=True, vis=True)
 	p.symbolButton('globalTimeHighlight_'+str(shot), e=True, vis=True)
-	#except:
-	#	pass
 
 
 def timeline_popup(which, shot, popup, widget):
@@ -86,7 +78,6 @@ def timeline_popup(which, shot, popup, widget):
 	shot = p.PyNode(shot)
 	p.popupMenu(popup, e=1, dai=True)
 	p.setParent(popup, menu=True)
-	#if which=='timeline':
 
 	start, end = shot.startFrame.get(), shot.endFrame.get()
 
@@ -113,12 +104,14 @@ def setTimelineEnd(*x):
 	p.playbackOptions(max=end, aet=end)
 	playlistTimeChanged_callback()
 
+
 def selectAudio(shot):
 	DEBUG('')
 	shotNode = p.PyNode(shot)
 	connections = shotNode.audioPath.listConnections()
 	if connections:
 		p.select(connections[0])
+
 
 def setSequenceAudio(*x):
 	DEBUG('')
@@ -152,11 +145,11 @@ def connectSelected(*x):
 	reload(seqSetup)
 	seqSetup.connectAudio(shotNodes[0], audioNodes[0], 'Shot', setOffset=True)
 
-connectSelected
+
 def shotPlaylistSetCameraField(shot, optionMenu):
 	DEBUG('')
 	"""
-	WTF, 2014 versionnot working at home. ::
+	WTF, 2014 version not working at home. ::
 
 		2012
 		global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
@@ -188,11 +181,11 @@ def shotPlaylistSetCameraField(shot, optionMenu):
 			optionMenu -e -value $cc $optionMenu;
 		}
 	"""
-	#print (shot.split('|')[-1], optionMenu)
+##	print (shot.split('|')[-1], optionMenu)
 	cc = p.shot(shot, q=1, currentCamera=True)
 	try:
 		p.mel.eval('optionMenu -e -value "%s" "%s"' % (cc, optionMenu))
 	except:
-		#print 'shotPlaylistSetCameraField bizarro error'
+##		print 'shotPlaylistSetCameraField bizarro error'
 		p.mel.eval('optionMenu -e -value "%s" "%s"' % (p.PyNode(cc).getParent(), optionMenu))
 
