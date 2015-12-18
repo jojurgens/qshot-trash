@@ -4,4 +4,3 @@ from qshot.projectpaths.projectpaths_new import *
 ##    from qshot.projectpaths.projectpaths_new import *
 ##else:
 ##    from qshot.projectpaths.projectpaths_old import *
-    

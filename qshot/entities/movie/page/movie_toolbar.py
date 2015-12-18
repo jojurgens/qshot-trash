@@ -28,7 +28,7 @@ class ToolBar(ToolBar):
 
 	def __scan_movies(self, commandOnly=False):
 		from qshot import Path
-		cmd = 'C:/Python26/python.exe ' + qshot.rootdir + '/api/movie.py ' + self.config_page['projectname']
+		cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
 		if commandOnly:
 			return cmd
 		bat = Path().tempfile(suffix='.bat').write(cmd)

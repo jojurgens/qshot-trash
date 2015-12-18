@@ -1,4 +1,5 @@
 import os, sys, subprocess, time, datetime
+REFACTOR_BANG_BANG_BANG = 'qshot-dev' in __file__
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -6,7 +7,6 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-REFACTOR_BANG_BANG_BANG = 'qshot-dev' in __file__
 
 from qshot import Path
 import qshot.config as CONFIG
