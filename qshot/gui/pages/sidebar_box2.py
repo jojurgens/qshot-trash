@@ -130,7 +130,7 @@ class Box2(q.QFrame):
 
 	def boxSettings(self): # rename
 		try:
-		return self.qsettings().value('box2:'+self.objectName(), {})
+			return self.qsettings().value('box2:'+self.objectName(), {})
 		except TypeError:
 			# Probably QVariant or PyQt/PySide error
 			return {}
@@ -287,19 +287,21 @@ class Box_FilterRows(Box2):
 		self._debug3("_buildComboWidget '%s' '%s'" % (entry.code, entry.label))
 		comboWidget = filterwidgets.ClearableComboWidget(self, entry.label,
 		                                                 entry.values,
-		                                                 comboWidth=entry.width,
-		                                                 operator=entry.operator)
+		                                                 comboWidth = entry.width,
+		                                                 operator = entry.operator,
+		                                                 checkableCombo = entry.checkableCombo)
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
+
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+entry.code, comboWidget)
 		self.setToolTip(entry._tip)
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))
+		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code, entry.label))
 
 
 	def _buildComboBox(self, values):
-		"""Used by Tagstr"""
+		"""Build a normal combo, rather than a ``ClearableComboWidget``. Used by Tagstr"""
 		self._debug2('')
 		# only used by tagstr combo
 		combo = q.QComboBox(self)

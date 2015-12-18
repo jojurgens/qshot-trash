@@ -275,10 +275,17 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.combo.setCheckState(words)
 		else:
 			if value:
-			# newstyle asset combo - 2.5.3: setComboValue bugfix
-			qth.setComboValue(self.combo,
-			                  value.get('name',value['code']),
-			                  blockSignals, skipMissing=True)
+				# newstyle asset combo - 2.5.3: setComboValue bugfix
+				qth.setComboValue(self.combo,
+					              value.get('name', value['code']),
+					              blockSignals,
+					              addMissing = False)
+			else:
+				# Set combo to None - we'll just assume first item is empty
+				qth.setComboValue(self.combo, 0,
+					              blockSignals,
+					              addMissing = False)
+
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
 

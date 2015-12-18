@@ -228,7 +228,7 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
 
-	def _setRows(self):
+	def _setRows(self): #
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		import qshot.entities.shot.shot_help as hlp

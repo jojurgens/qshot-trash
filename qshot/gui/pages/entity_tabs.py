@@ -32,7 +32,6 @@ from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 TABNAMES = {
     'explore': 'fileBrowser',
     'version': 'Version',
-    #'asset': 'Asset'
     'shot': 'Shot',
     'gallery': 'Assetfile',
     'task': 'Task',
@@ -124,16 +123,6 @@ class EntityTabWidget(SplitTabWidget):
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-
-		#self.setStyleSheet(scheme.css.TABWIDGET_STYLESHIT)
-##		self.setStyleSheet("""QTabWidget::pane { /* The tab widget frame */
-##            border-top: 1px solid rgb(KAKKA);
-##            margin: 0px,0px,0px,10px;
-##            border: 3px;
-##            border-top: 1px solid rgb(KAKKA);
-##         }
-##		 """.replace('KAKKA','55,55,55'))
-		#self.setDocumentMode(True)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
@@ -1024,7 +1013,7 @@ class SeqTab_Linked_Assets(EntityTab):
 		# VERSION TAB REFACTOR THIS, MAN!
 		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
 			raise Exception('not on knutsen')
-		ids = [x['id'] for x in data]
+		ids = map(str, [x['id'] for x in data])
 		SHITTY_HACK	= """
 	        SELECT Asset.id AS asset_id,
 	               Asset.code AS asset_code,
@@ -1040,9 +1029,10 @@ class SeqTab_Linked_Assets(EntityTab):
 
 		SHITTY_HACK_result = db.execute(SHITTY_HACK)
 		filters = {'conditions': {
-			'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
-			'operator': 'and'}}
+		                'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
+		                'operator': 'and'}}
 		self.content.loadManager.load(filters, clear=False, caller='Linked_Asset_to_Seqs')
+
 
 class ShotList_on_AssPage(EntityTab):
 	_widget_namex = 'ShotList_on_AssPage'
