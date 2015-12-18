@@ -129,7 +129,11 @@ class Box2(q.QFrame):
 		return QtCore.QSettings(*qshot.__id__)
 
 	def boxSettings(self): # rename
+		try:
 		return self.qsettings().value('box2:'+self.objectName(), {})
+		except TypeError:
+			# Probably QVariant or PyQt/PySide error
+			return {}
 
 	def saveBoxSettings(self, caller=''): # Box2
 		guiValues = self.getGuiValues()

@@ -58,6 +58,16 @@ class Bobby:
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
+	def __getstate__(self):
+		# using a class for this is just silly, so when pickling while saving
+		# qsettings, just save the dict
+		data = self.__dict__.copy()
+		data.pop('ITEM', None)
+		data.pop('item', None)
+		data.pop('data', None)
+		return data
+
+
 
 
 class SearchShatButt(QtGui.QPushButton):
