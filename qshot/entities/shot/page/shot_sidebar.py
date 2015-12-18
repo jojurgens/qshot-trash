@@ -234,14 +234,12 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		import qshot.entities.shot.shot_help as hlp
 		def tip(key):
 			return hlp.COLUMNS.get(key, '')
-
+		animators = [x for x in self.dconfig.ANIMATORS if x]
 		entries = [
-		    self._addRow('sched_anim',  'Animator',    self.dconfig.ANIMATORS),
+		    self._addRow('sched_anim',  'Animator',    animators),
 		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
 		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-		    #self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),
 		    self._addRow('rotate',      'Rotate',   ['0','180']),
-		    #self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
 ##		    self._addRow('sched_date', 'Scheduled',
 ##		                 widgetType='date',  tip=tip('sched_date'),
@@ -339,9 +337,12 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def _setRows(self):
 		return [
-		    self._addRow('location',    'Set',    self.dconfig.SETS2,    anyNoneClauses=False),
-		    self._addRow('sm_puppet',   'Puppet', self.dconfig.PUPPETS2, anyNoneClauses=False),
-		    self._addRow('sm_prop_anim','Prop',   self.dconfig.PROPS2,   anyNoneClauses=False, viewWidth=200)
+		    self._addRow('location',    'Set',    self.dconfig.SETS2,
+		                 anyNoneClauses=False, checkableCombo=False),
+		    self._addRow('sm_puppet',   'Puppet', self.dconfig.PUPPETS2,
+		                 anyNoneClauses=False, checkableCombo=True),
+		    self._addRow('sm_prop_anim','Prop',   self.dconfig.PROPS2,
+		                 anyNoneClauses=False, viewWidth=200, checkableCombo=True),
 		]
 
 	def getGuiValues(self):

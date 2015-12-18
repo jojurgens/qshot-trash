@@ -158,8 +158,32 @@ class Box_FilterRows(Box2):
 		return self._entries
 
 	def build(self):
+		"""
+        Builds the filter rows. The rows are defined in ``self._setRows()``,
+        which calls ``self._addRow()`` to generate a ``sidebar.RowConfig()``
+        entry for each row.
+
+        Each ``RowConfig`` entry looks something like this: ::
+
+          {'active': True,
+           'anyNoneClauses': False,
+           'code': 'asset_char',
+           'label': 'Characters',
+           'negate': False,
+           'operator': ['is', 'is_not'],
+           'values': [{'code': u'Bobby', 'id': 5549L, 'type': u'Char'},
+                      {'code': u'Billy', 'id': 5083L, 'type': u'Char'}],
+           'viewWidth': None,
+           'widgetType': 'combo',
+           'multiSelect': True,
+           'width': 135}
+
+        We then call ``self._buildNewStyleWidget()`` or ``self._buildComboWidget()``
+		from here, in order to  to create the filter widgets and/or combo for each row.
+        """
 		self._debug2('Box_FilterRows.build()')
-		for entry in self.rows():
+		rows = self.rows()
+		for entry in rows:
 			if isinstance(entry, dict) and entry['guiType'] == 'date':
 				self._buildNewStyleWidget(entry)
 			else:
@@ -171,7 +195,7 @@ class Box_FilterRows(Box2):
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',
-	            anyNoneClauses=None, viewWidth=None, **kwargs):
+	            anyNoneClauses=None, viewWidth=None, checkableCombo=False, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
 			if widgetType == 'date':
@@ -185,7 +209,7 @@ class Box_FilterRows(Box2):
 			import sidebar
 			return sidebar.RowConfig('combo', code, label, operator, values,
 			                         anyNoneClauses=anyNoneClauses,
-			                         viewWidth=viewWidth)
+			                         viewWidth=viewWidth, checkableCombo=checkableCombo)
 
 		kwargs.update({'code':  code,
 		               'label': label,
@@ -254,9 +278,9 @@ class Box_FilterRows(Box2):
 		setattr(self, 'f_'+config['code'], dateFilter)
 		return dateFilter
 
-
 	def _buildComboWidget(self, entry):
-		#self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
+		"""Build a ``filterwidgets.ClearableComboWidget()``"""
+		self._debug3("_buildComboWidget '%s' '%s'" % (entry.code, entry.label))
 		comboWidget = filterwidgets.ClearableComboWidget(self, entry.label,
 		                                                 entry.values,
 		                                                 comboWidth=entry.width,

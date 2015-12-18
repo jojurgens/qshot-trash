@@ -107,6 +107,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	             showOperatorButton=True,
 	             firstEmpty = True,
 	             operator = None,
+	             checkableCombo = False,
 	             code = ''):
 		super(ClearableComboWidget, self).__init__(parent)
 		for k,v in locals().items():
@@ -116,7 +117,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelWidth = labelText
 		self._labelText = labelText
 		self._labelText = labelText
-		self._checkableCombo = labelText in ('Puppet','Prop')#,'Animator','Unit','Shoot Week')
+		self._checkableCombo = checkableCombo
 
 		self._debug2("ClearableComboWidget '%s'" % labelText)
 		objectName = 'ClearableComboWidget(%s)' % labelText
