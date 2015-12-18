@@ -100,6 +100,8 @@ def kill_pythons():
 	#for i in range(10):
 	os.system("taskkill /im python.exe /f")
 	os.system("taskkill /im pythonw.exe /f")
+	os.system("taskkill /im qshot.exe /f")
+	os.system("taskkill /im qtray.exe /f")
 
 
 def set_qscripts_version(qtray, what):
@@ -199,9 +201,9 @@ PATHS = {
 
     'dragonframe':        r"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe",
     'rv':                 r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe",
-    'qtake':              qshot.rootdir+'/programs/dragon/create_take_gui.pyw',
-    'status':             qshot.rootdir+'/apps/task_status.pyw',
-    'moviedrop':          qshot.rootdir+'/apps/export_movie/gui.pyw',
+    'qtake':              qshot.ROOT+'/programs/dragon/create_take_gui.pyw',
+    'status':             qshot.ROOT+'/apps/task_status.pyw',
+    'moviedrop':          qshot.ROOT+'/apps/export_movie/gui.pyw',
     'conform':            r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw",
     'create_project':     'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw'
 }

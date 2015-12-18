@@ -26,7 +26,7 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
-	return api.find('Shot', *args, **kwargs)
+	raise Exception("api.find('Shot', *args, **kwargs)")
 
 
 def create(code        = '',
@@ -129,7 +129,6 @@ def linked_master_versions(shots, step='date',
 	import qshot.reader_new as read
 	return read.add_master_version_to_shot(self.raw, step, inject,
 	                                       inject_thumbnail, columns, caller)
-
 
 def apply_audio(shots, audiopath):
 	#raise NotImplementedError('audio')
@@ -448,40 +447,6 @@ if __name__=='__main__':
 ##	test_clean_searchtext()
 ##	test_split_seq_shot()
 	test_wildcard_text(True)
-
-
-
-##def apply_audio(shots, audiopath):
-##	#raise NotImplementedError('audio')
-##	shots = base.resolve('Shot', shots)
-##	audio_offset = 0#shots[0].edit_in
-##	for s in shots:
-##		s.audio = audiopath
-##		s.audio_offset = audio_offset#s.edit_in - audio_initial_offset
-##		audio_offset += s.cut_duration
-##	shots[0].commit()
-
-##def apply_audio(shots, audiopath):
-##	#raise NotImplementedError('audio')
-##	shots = base.resolve('Shot', shots)
-##	audio_offset = 0#shots[0].edit_in
-##	for s in shots:
-##		s.audio = audiopath
-##		s.audio_offset = audio_offset#s.edit_in - audio_initial_offset
-##		audio_offset += s.cut_duration
-##	shots[0].commit()
-
-##
-##def apply_audio(shots, audiopath):
-##	#raise NotImplementedError('audio')
-##	shots = base.resolve('Shot', shots)
-##	audio_offset = 0#shots[0].edit_in
-##	for s in shots:
-##		s.audio = audiopath % s.code
-##		s.audio_offset = 0
-##		#audio_offset += s.cut_duration
-##	shots[0].commit()
-
 """
 if __name__=='__main__':
 	_merge_shots([24646, 24647], 'q008.7_s043.5', 38915)
