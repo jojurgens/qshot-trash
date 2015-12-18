@@ -348,18 +348,22 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
+		# Get the ClearableCombo values
 		values = super(Box_SmShotData, self).getGuiValues()
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+
+		# get additional values for textSearch, textSearchColumns, tagstr
+		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmShotData__getGuiValues(self, values)
 
 	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
 		return sbf.Box_SmShotData__getCondition(self, caller)
 
-	def applyBoxSettings(self): # Box_SmShotData
-		settings = super(Box_SmShotData, self).applyBoxSettings()
-		guiValues = self.getGuiValues()
-		self
+	def saveBoxSettings(self, caller=''):
+		super(Box_SmShotData, self).saveBoxSettings(caller)
+
+	def applyBoxSettings(self, blockSignals=True):
+		super(Box_SmShotData, self).applyBoxSettings(blockSignals)
 
 
 class Box_SmVfx(sidebar_box2.Box2):
@@ -467,7 +471,6 @@ class Box_SmVfx(sidebar_box2.Box2):
 		return sbf.Box_SmVfx__getGuiValues(self)
 
 
-	#@qshot.catch_errors
 	def applyBoxSettings(self, blockSignals=True): # Box_SmVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\

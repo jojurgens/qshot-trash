@@ -40,6 +40,7 @@ class SecretClickLabel(QtGui.QLabel):
 
 class Bobby:
 	"""Temp hack, gonna refactor"""
+	_none = object
 	def __init__(self, data):
 		if isinstance(data, basestring):
 			data = {'code': data}
@@ -57,6 +58,12 @@ class Bobby:
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
+
+	def get(self, key, default=_none):
+		if default != self._none:
+			return self.__dict__.get(key, default)
+		return self.__dict__[key]
+
 
 	def __getstate__(self):
 		# using a class for this is just silly, so when pickling while saving
@@ -262,7 +269,12 @@ class ClearableComboWidget(QtGui.QWidget):
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
-		if isinstance(value, dict):
+		#if isinstance(value, dict):
+		if isinstance(self.combo, cb.CheckBoxCombo):
+			words = [x.get('name', x['code']) for x in value]
+			self.combo.setCheckState(words)
+		else:
+			if value:
 			# newstyle asset combo - 2.5.3: setComboValue bugfix
 			qth.setComboValue(self.combo,
 			                  value.get('name',value['code']),

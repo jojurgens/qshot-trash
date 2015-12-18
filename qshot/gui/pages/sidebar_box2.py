@@ -329,8 +329,8 @@ class Box_FilterRows(Box2):
 ##		return super(Box_FilterRows, self).saveBoxSettings(data)
 
 
-	@qshot.swallow
-	def applyBoxSettings(self): # Box_FilterRows
+	#@qshot.swallow
+	def applyBoxSettings(self, caller=''): # Box_FilterRows
 		self._debug2('')
 		settings = self.boxSettings()
 		#try:
