@@ -312,7 +312,8 @@ class DarkScheme(object):
 		target.setPalette(self.palette)
 
 
-def applyScheme(gui, dark=True, style=look['style'], applyNewStyleSheet_yesReally=False):
+def applyScheme(gui, dark=True, style=look['style'],
+                applyNewStyleSheet_yesReally=True):
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()
