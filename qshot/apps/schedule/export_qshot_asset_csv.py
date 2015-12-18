@@ -1,6 +1,18 @@
-from qshot import sdict
-from qshot.sql.model import Task, User
+import os,sys
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+from qshot import sdict, odict
+from qshot.sql.model import Task, User, Asset
 from qshot.config_tasks import Steps3
+import qshot.config_tasks as cnft
+import qshot.api as api
+import qshot.api.cache as api_cache
 
 STATUS = {
     'omt':	0,
@@ -9,6 +21,7 @@ STATUS = {
     'rdy':	0,
     'rej':	80,
     'ip':	50,
+    'anim_ready':	55,
     'view':	51,
     'rev':	90,
     'apr':	95,
@@ -16,72 +29,91 @@ STATUS = {
     'tchk':	'99%',
     'fin':	100}
 
-PROJECTNAME = 'knutsen'
+PROJECTNAME = 'odd'
+PROJECT_ID = '009' # Qvisten project id, not database id!
 CUSTOM_FIELDS = False
-OMNICODE = '666'
+SHOW_SHOTS = True
 CATEGORY = False
 
-def get_steps(entity_type):
-	STEPS = {}
-	if entity_type == 'Asset':
-		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
-		              'shapes', 'rig', 'sim', 'setdress')
-	else:
-		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
-	for _i, _step in enumerate(step_codes):
-		STEPS[_step] = '%02d-%s' % (_i, _step)
-	return STEPS
-STEPS = get_steps('Asset')
+# change usernames that are different in Qshot and Windows -
+# Qshot name first, then Windows name
+REPLACE_USERNAMES = {
+    'Otto': 'Svein.Otto'
+}
+
+def _delete_locals(loc, keys):
+	for k in keys:
+		loc.pop(k, None)
 
 
 class TaskList(object):
-
 	def __init__(self, entity_type):
-		steps = [Steps3().Asset, Steps3().Shot][entity_type=='Shot']
+		self.steps = odict()
+		for step in cnft.get_steps3(entity_type, PROJECTNAME):
+			self.steps[step.code] = step
+		del(step)
+
 		users = User.find()
 		users = dict((u.shortname, u) for u in users)
-		self.project_id = None
+		self.project = api_cache.ProjectCache().get(PROJECTNAME)
 		self.entity_type = entity_type
 		self.TEXT = []
 
 		if entity_type=='Asset':
+			#api3_assets = find('Asset', projectname='odd')
+			#api3_assets.fetch_shots()
+			# Fetch all tasks with assets
+			#qshot 3 api version
+			api3_tasks = api.find('Task', [['project_id','is',self.project['id']],
+			                               ['asset_id', 'is_not','$NULL']])
+			api3_assets = api3_tasks.fetch_assets()
+			api3_assets.fetch_shots()
+
 			tasks = Task.find(Task.projectname==PROJECTNAME,
 				              Task.asset_id != None,
 				              joinedload=['asset'],
-				              order_by=[Task.code],
-				              )
-		else:
-			tasks = Task.find(Task.projectname==PROJECTNAME,
-				              Task.shot_id != None,
-				              joinedload=['shot'],
-				              order_by=[Task.code],
-				              )
+				              order_by=[Task.code])
+
+			API_TASKS = dict((t['id'], t) for t in api3_tasks)
+			SQL_TASKS = dict((t['id'], t) for t in tasks)
+			for id, task in API_TASKS.items():
+				sqltask = SQL_TASKS[id]
+				assert task['asset']['id'] == sqltask.__dict__['asset'].id
+##		else:
+##			tasks = Task.find(Task.projectname==PROJECTNAME,
+##				              Task.shot_id != None,
+##				              joinedload=['shot'],
+##				              order_by=[Task.code])
 
 		#print '\t'.join('Name Task Status Artist Duration'.split(' '))
 		#self.TEXT.append('\t'.join('Name Task Status Artist Duration'.split(' ')))
 		rows = sdict()
 		for t in tasks:
 			if t.step in ('fur','sim') and t.asset.type.lower() != 'char':
+				# todo: dbconfig exclusion rules
 				continue
-			username = ''
+			if t.asset.type.lower() in ('set','sets','delete'):
+				continue
 			if t.usernames:
-				if t.usernames == 'Otto':
-					username = users['Svein.Otto'].name
-				else:
-					username = users[t.usernames].name
+				username = users[t.usernames].name
+				for qs, win in REPLACE_USERNAMES.items():
+					if t.usernames==qs:
+						username = qs
+			else:
+				username = ''
 
-			project_id  = str(t.project.project_id)
+			#PROJECT_ID  = str(t.project.PROJECT_ID)
 			#entity_type = t.link_type
 			if entity_type=='Asset':
 				if t.asset.retired:
 					continue
 				category    = t.asset.type.split(' ')[0]
 				entity      = t.asset.code
-			else:
-				category    = t.shot.seqname
-				entity      = t.shot.code
+##			else:
+##				category    = t.shot.seqname
+##				entity      = t.shot.code
 
-			task        ='%s-%s' % (project_id, t.code)
+			task        ='%s-%s' % (PROJECT_ID, t.code)
 			status      = t.status or ''
 			duration    = t.duration or ''
 			if duration:
@@ -92,21 +124,21 @@ class TaskList(object):
 			status_int = STATUS.get(status, 0)
 
 			#prinxt '\t'.join([t.asset.code, t.code, status, username, str(duration)])
-			rows.setdefault(project_id, {'Asset':sdict(),
+			rows.setdefault(PROJECT_ID, {'Asset':sdict(),
 			                             'Shot': sdict()})
-			if CATEGORY or self.entity_type=='Shot':
-				rows[project_id][self.entity_type].setdefault(category, sdict())
-				rows[project_id][self.entity_type][category].setdefault(entity, [])
-			else:
-				rows[project_id][self.entity_type].setdefault(entity, [])
+##			if CATEGORY or self.entity_type=='Shot':
+##				rows[PROJECT_ID][self.entity_type].setdefault(category, sdict())
+##				rows[PROJECT_ID][self.entity_type][category].setdefault(entity, [])
+##			else:
+			rows[PROJECT_ID][self.entity_type].setdefault(entity, [])
 
 			entry = {
 				'project':     t.project,
 				'project_code':t.project.code,
-				'project_id':  t.project.project_id,
+				'project_id':  PROJECT_ID,
 				'entity_type': self.entity_type,
-				'task':       '%s-%s' % (project_id, t.code),
-				'weight':      steps[t.step].weight,
+				'task':       '%s-%s' % (PROJECT_ID, t.code),
+				'weight':      self.steps[t.step].weight,
 				'step':        t.step,
 				'status':      str(status_int),
 				'status_text': status,
@@ -117,29 +149,29 @@ class TaskList(object):
 			    'duration':    duration,
 			    'bid_days':    t.bid_days or '',
 				'usernames':   username,
-				'entity_type':   'Asset',
+				'entity_type': 'Asset',
 			    'task_id':     t.id
 			}
 			if entity_type=='Asset':
 				entry.update({
-				    'key': (project_id, entity_type, category, entity),
+				    'key': (PROJECT_ID, entity_type, category, entity),
 				    'entity': t.asset,
 				    'entity_code': t.asset.code,
 				    'asset_type': t.asset.type.split(' ')[0]
 				})
-			else:
-				entry.update({
-				    'key': (project_id, entity_type, t.shot.seqname, entity),
-				    'entity': t.shot,
-				    'entity_code': t.shot.code,
-				    'category': t.shot.seqname
-				})
+##			else:
+##				entry.update({
+##				    'key': (PROJECT_ID, entity_type, t.shot.seqname, entity),
+##				    'entity': t.shot,
+##				    'entity_code': t.shot.code,
+##				    'category': t.shot.seqname
+##				})
 
 
-			if CATEGORY or self.entity_type=='Shot':
-				rows[project_id][entity_type][category][entity].append(entry)
-			else:
-				rows[project_id][entity_type][entity].append(entry)
+##			if CATEGORY or self.entity_type=='Shot':
+##				rows[PROJECT_ID][entity_type][category][entity].append(entry)
+##			else:
+			rows[PROJECT_ID][entity_type][entity].append(entry)
 
 		self.tasks = rows
 
@@ -148,15 +180,15 @@ class TaskList(object):
 			if not tasks:
 				continue
 
-			project_id, entity_type, category, entity = tasks[0]['key']
+			PROJECT_ID_BANANA, entity_type, category, entity = tasks[0]['key']
 			tasks_sorted = sorted(tasks, key=lambda t: (t['weight'],t['task']))
 
-			if CATEGORY or self.entity_type=='Shot':
-				self.tasks[project_id][entity_type][category][entity_code] = tasks_sorted
-			else:
-				self.tasks[project_id][entity_type][entity_code] = tasks_sorted
+##			if CATEGORY or self.entity_type=='Shot':
+##				self.tasks[PROJECT_ID][entity_type][category][entity_code] = tasks_sorted
+##			else:
+			self.tasks[PROJECT_ID][entity_type][entity_code] = tasks_sorted
 			#category[entity] = tasks_sorted
-				#sort_by_step = dict(((steps[task['step'].weight], task['code']), task) for task in tasks)
+				#sort_by_step = dict(((self.steps[task['step'].weight], task['code']), task) for task in tasks)
 
 				#entities
 		#for t in self.iter_tasks():
@@ -166,11 +198,11 @@ class TaskList(object):
 		return self.tasks[key]
 
 	def iter_projects(self):
-		for project_id, entity_types in self.tasks.items():
-			yield project_id, entity_types
+		for PROJECT_ID, entity_types in self.tasks.items():
+			yield PROJECT_ID, entity_types
 
 	def iter_entity_types(self):
-		for project_id, entity_types in self.iter_projects():
+		for PROJECT_ID, entity_types in self.iter_projects():
 			for entity_type, entity_data in entity_types.items():
 				yield entity_type, entity_data
 
@@ -185,15 +217,15 @@ class TaskList(object):
 				yield seqname, shots
 
 	def iter_entities(self):
-		if self.entity_type=='Shot':
-			for seqname, shotlist in self.iter_sequences():
-				for shotname, tasks in shotlist.items():
-					yield shotname, tasks
-		else:
-			for entity_type, entity_list in self.iter_entity_types():
-				for entity_code, task_list in entity_list.items():
-					#for entity_code, task in task_data
-					yield entity_code, task_list
+##		if self.entity_type=='Shot':
+##			for seqname, shotlist in self.iter_sequences():
+##				for shotname, tasks in shotlist.items():
+##					yield shotname, tasks
+##		else:
+		for entity_type, entity_list in self.iter_entity_types():
+			for entity_code, task_list in entity_list.items():
+				#for entity_code, task in task_data
+				yield entity_code, task_list
 		# IF SHOT: ITER SEQS
 ##		for category, category_data in self.iter_categories():
 ##			for entity_code, tasks in category_data.items():
@@ -215,13 +247,14 @@ class TaskList(object):
 			# skip duration
 			row = [t['task'],
 			     t['start_date'], t['due_date'], t['status'], t['status_text'],
-			     t['usernames'], t['bid_days'], STEPS[t['step']]]
+			     t['usernames'], t['bid_days'], self.steps[t['step']]]
 			#t['status_text'], t['project_code'], 'Asset', t['asset_type'], t['entity_code'])
 			if CUSTOM_FIELDS:
 				row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
+			row = [x or '' for x in row]
 			line = '\t'.join(map(str, row))
 		else:
-			line = '\t'.join([args[-1], '', '', ''])
+			line = u'\t'.join([unicode(args[-1]), '', '', ''])
 
 		print '%s\t%s' % (number, line)
 		self.TEXT.append('%s\t%s' % (number, line))
@@ -243,10 +276,10 @@ class TaskList(object):
 		print '\t'.join(headers)
 		self.TEXT.append('\t'.join(headers))
 
-		for project_id, projects in self.tasks.items():
+		for PROJECT_ID, projects in self.tasks.items():
 			level_project += 1
 			level_entity_type = 0
-			self.print_line(level_project, project_id)
+			self.print_line(level_project, PROJECT_ID)
 
 			for entity_type, entity_data in projects.items():
 				level_entity_type += 1
@@ -284,7 +317,7 @@ class TaskList(object):
 ##		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
 ##		            % (os.getenv('USER', os.getenv('USERNAME')),
 ##		               socket.gethostname().lower()))
-		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset.csv')
+		path = Path(r'S:\pipeline\resources\msproject\csv\odd_qshot_asset.csv')
 		#path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))
 		print path

@@ -96,7 +96,7 @@ for c in COLUMNS:
 	c.update({
 	    'nicename': ' '.join(x.capitalize() for x in c['name'].split('_')),
 	    'editable': c.get('editable', False),
-	    'html':True, 
+	    'html':True,
 	    'wordwrap': True})
 del(c)
 
@@ -180,6 +180,7 @@ class ExportMovieWindow(MainWindow):
 		    'hide_widgets': hide_widgets or [],
 		    'junior': junior
 		}
+		self.config_page = {'name': 'MovieDrop'}
 
 		# BUILD
 		super(ExportMovieWindow, self).__init__(parent)
@@ -243,7 +244,7 @@ class ExportMovieWindow(MainWindow):
 
 		self.toolbar = ToolBar(self.gui.centralwidget,
 		                       config_global = self.config_global,
-		                       config_page = {'name': 'MovieDrop'},
+		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
 
 		layout = self.gui.view_parentFrame.findChildren(QtGui.QVBoxLayout)[0]

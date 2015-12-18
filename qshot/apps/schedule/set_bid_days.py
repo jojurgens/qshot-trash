@@ -102,10 +102,10 @@ def set_bid_days(shots):
 
 
 if __name__=='__main__':
-	import qshot.api.find as api
-	shots = api.fancyfind('Shot',
-		                  projectname='knutsen',
-		                  joinedload=['tasks','sequence'])
+	import qshot.api as api
+	shots = api.find('Shot',
+	                 projectname='knutsen',
+	                 joinedload=['tasks','sequence'])
 	#shots = [s for s in shots.records if s.seqname not in ('q666.0','q667.0')]
 	#average_shot_length = sum([s.cut_duration for s in shots]) / len(shots)
 

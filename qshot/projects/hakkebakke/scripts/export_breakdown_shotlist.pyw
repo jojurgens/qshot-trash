@@ -1,13 +1,12 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-
+import os,sys
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp,os,sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
 HEADER = """
@@ -86,13 +85,13 @@ def seq_entry(shot):
 
 def shot_entry(shot):
 	puppets = [x for x in shot.assets if x.type.lower()=='char']
-	
+
 	if puppets:
 		puppets = [x.shortname or x.code for x in puppets]
 	birds = False
 	for shitface in ('B-blue', 'B-red', 'B-green'):
 		if shitface in puppets:
-			puppets.pop(puppets.index(shitface))	
+			puppets.pop(puppets.index(shitface))
 			birds = True
 	if birds:
 		puppets.append('Birds')
@@ -217,7 +216,7 @@ def gui(parent=None, standalone=True):
 	wid = QtGui.QWidget(parent)
 	wid.setWindowTitle("Export Shotlist")
 	wid.setWindowIcon(qicons.shotgun.dlvr.QIcon)
-	
+
 	lay = QtGui.QVBoxLayout(wid)
 	butt1 = QtGui.QPushButton('Write All')
 	butt2 = QtGui.QPushButton('Write Missing')

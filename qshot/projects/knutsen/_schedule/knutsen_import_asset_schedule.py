@@ -12,15 +12,15 @@ SELECT * FROM Task WHERE _metadata IS  NULL AND step!='design' AND  projectname=
 """
 import time
 import sys
-import qshot
+
 from qshot import Path
 from qshot import odict
 from qshot.loggers import register_logger
+import qshot.api.task as api_task
 __debug = register_logger('qshot.sql.save').debug
 __critical = register_logger('qshot.sql.save').critical
 from qshot import LoggedInUser
 LoggedInUser.set_user(qshot.__version__)
-import qshot.api.task as api_task
 #sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
 
 
@@ -190,7 +190,6 @@ def sync_tasks(rows):
 	__debug('Sync tasks on %i assets' % len(rows))
 	from qshot.sql.model import Project, Asset, User
 	#from qshot.sql.save import create_tasks, update_tasks
-	import qshot.api.task as api_task
 
 	project = Project.find_one(Project.code=='knutsen')
 

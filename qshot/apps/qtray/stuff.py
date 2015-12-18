@@ -75,6 +75,7 @@ def launch_qshot(version, release=QSHOT, quiet=True):
 ##		os.startfile(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\launch.pyw')
 
 
+
 def refresh_pth_file(version=''):
 	if not version:
 		if 'current' in __file__:
