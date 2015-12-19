@@ -7,6 +7,12 @@ The ``MayaPublish()`` class saves shot data from Maya to a cache file.
 The shotlist is submitted to the database by ``Cutlist_to_Qshot()``. This can also be
 called commandline with the path to an existing shotlist file.
 """
+__all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
+            'get_logname', 'mayaPublish', 'path_to_sceneName', 'seq_from_path',
+            'validateShotNames', 'validateUniqueNames']
+
+
+
 import os, sys, imp
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -64,7 +70,7 @@ class CachedShots(object):
 
 	def __init__(self, seqName):
 		self.__debug('')
-		sequence = seq_from_path(p.sceneName())
+		sequence = seq_from_path(p.sceneName()) # shoould combine with ContextEntity
 		self.cacheDir = sequence.path + '/.config'
 		self.cacheDir.mkdir()
 
@@ -88,7 +94,7 @@ class CachedShots(object):
 			self.__debug('No previous cache found in %s' % self.cacheDir)
 			self.shots = sdict()
 		else:
-			try:
+			try: # reading failed, maybe saving it failed. Just remove it and use the previous one
 				self.__debug('Read previous shot cache: ' + self.previousCache)
 				cached_shots = imp.load_source('shots', self.previousCache)
 				self.shots = sdict(dict([(s['shotName'],s) \
@@ -104,6 +110,7 @@ class CachedShots(object):
 		# Backwards compatibilty, sceneName
 		for s in self.shots.values():
 			if 'sceneName' in s:
+				# no idea when this is from
 				if s['sceneName']:
 					if s['sceneName'] == '.':
 						s['sceneName'] = None
@@ -379,12 +386,12 @@ class MayaPublish(object):
 		else:
 			s['ratio'] = -1
 
-		audioNodes = p.sequenceManager(listSequencerAudio=True)
-		if audioNodes:
-			s['audio_path'] = audioNodes[0].filename.get()
-			s['qshot_audio_offset'] = s['sequenceStartFrame']
+		# 2015-12-18 - rewrite audio functionality. Get it per shot, not just first sequencer audio
+##		audioNodes = p.sequenceManager(listSequencerAudio=True)
+##		if audioNodes:
+##			s['audio_path'] = audioNodes[0].filename.get()
+##			s['qshot_audio_offset'] = s['sequenceStartFrame']
 
-		s
 
 
 	def prnt(self, shots):
@@ -831,7 +838,6 @@ def mayaPublish():
 
 	# Write the cache file
 	publish = MayaPublish()
-
 
 	# figure out which project this is based on scene file path
 	scenePath = publish.scenePath.lower()

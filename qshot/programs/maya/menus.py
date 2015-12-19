@@ -3,6 +3,7 @@ from qshot.qt import QtCore, QtGui
 try:
 	import pymel.all as p
 	import qshot.programs.maya.commands as qcmd
+	import qshot.programs.maya.sequencer_setup as seqsetup
 	import qshot.programs.maya.hud as hud
 except:
 	import qshot.finalcut._dependencies._fake_pymel.pymel.all as p
@@ -119,23 +120,23 @@ class qPlayerMenu(object): # junior = 1
 		p.menuItem(l='Image Planes', sm=True, to=True)
 
 		item = p.menuItem(l = "Set Image Plane Transparency",
-			              ann = qcmd.setClipTransparency.__doc__,
-			              c = lambda x: qcmd.setClipTransparency())
+			              ann = seqsetup.setClipTransparency.__doc__,
+			              c = lambda x: seqsetup.setClipTransparency())
 		p.menuItem(optionBox=True,
 			       c = lambda x: self.setPreferenceWindow(\
 		                                 label = 'Image Plane Transparency', \
 		                                 optionVarName = 'qPlayer_clipTransparency',
 		                                 dataType = 'float',
 		                                 default = 0.9,
-		                                 callback = qcmd.setClipTransparency))
+		                                 callback = seqsetup.setClipTransparency))
 
 		item = p.menuItem(l = "Set ImagePlane Cache",
 			              ann = qcmd.setImagePlaneCache.__doc__,
-			              c = lambda x: qcmd.setImagePlaneCache())
+			              c = lambda x: seqsetup.setImagePlaneCache())
 
 		item = p.menuItem(l = "Clear ImagePlane Cache",
 			              ann = qcmd.setImagePlaneCache.__doc__,
-			              c = lambda x: qcmd.clearImagePlaneCache())
+			              c = lambda x: seqsetup.clearImagePlaneCache())
 		item = p.menuItem(l = "Delete Image Planes", c = self.deleteImagePlanes)
 
 		p.setParent(self.menu, menu=True)
@@ -369,23 +370,23 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 		# ----------------------------------------------------------------------
 
 		item = self.menuItem(l = "Set Image Plane Transparency...",
-	                      ann = qcmd.setClipTransparency.__doc__,
+	                      ann = seqsetup.setClipTransparency.__doc__,
 	                      c = lambda x: self.setPreferenceWindow(\
 	                          label = 'Image Plane Transparency', \
 	                          optionVarName = 'qPlayer_clipTransparency',
 	                          dataType = 'float',
 	                          default = 0.9,
-	                          callback = qcmd.setClipTransparency),
+	                          callback = seqsetup.setClipTransparency),
 	                      parent=submenu)
 
 		item = self.menuItem(l = "Set ImagePlane Cache",
-	                      ann = qcmd.setImagePlaneCache.__doc__,
-	                      c = lambda x: qcmd.setImagePlaneCache(),
+	                      ann = seqsetup.setImagePlaneCache.__doc__,
+	                      c = lambda x: seqsetup.setImagePlaneCache(),
 	                      parent=submenu)
 
 		item = self.menuItem(l = "Clear ImagePlane Cache",
-	                      ann = qcmd.setImagePlaneCache.__doc__,
-	                      c = lambda x: qcmd.clearImagePlaneCache(),
+	                      ann = seqsetup.setImagePlaneCache.__doc__,
+	                      c = lambda x: seqsetup.clearImagePlaneCache(),
 	                      parent=submenu)
 
 		self.menuItem(d=1, parent=submenu)

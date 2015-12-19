@@ -1,3 +1,14 @@
+__all__ = ['NodeList', 'disableIsolate', 'doShit', 'enableIsolate', 'findShot',
+           'fixNames', 'getAllShotData', 'getClip', 'getCurrentShots', 'getHandles',
+           'getNextShot', 'getPreviousShot', 'getSelectedShots', 'getShotData',
+           'getShotIndex', 'getShotNodes', 'getShots', 'getShotsAtSeqTime',
+           'getTimelineShot', 'goToShot', 'hasShots', 'loadShotAudio', 'setAspectRatio',
+           'setGlobalRange', 'setLocalRange', 'setPreferredCameraPanel',
+           'setSequenceAudioOffset', 'setShot', 'setTimelineHandles',
+           'setTimelineRange', 'sourceMel', 'tempIsolateSelectNoneHack']
+
+
+
 import os, sys
 import pprint
 
@@ -697,36 +708,21 @@ def sourceMel(openWindow=False):
 
 
 
-# moved
-def setImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to the length of the corresponding shot.'''
-	INFO('setImagePlaneCache()')
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setImagePlaneCache()
 
-# moved
-def clearImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to 0.'''
-	INFO('clearImagePlaneCache()')
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setImagePlaneCache()
+### moved
+##def setClipTransparency(value=None): # setClipTransparency()
+##	'''Sets transparency to some value (default: 0.999). This stops Maya from
+##	setting the active panel to isolateSelect when using the SequenceManager.'''
+##	INFO('setClipTransparency(%s)' % value)
+##	import qshot.programs.maya.sequencer_setup as setup
+##	setup.setClipTransparency(value)
 
-
-# moved
-def setClipTransparency(value=None): # setClipTransparency()
-	'''Sets transparency to some value (default: 0.999). This stops Maya from
-	setting the active panel to isolateSelect when using the SequenceManager.'''
-	INFO('setClipTransparency(%s)' % value)
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setClipTransparency(value)
-
-# moved
 def setAspectRatio(value=1.777777777):  # setAspectRatio()
 	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
 	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
 	INFO('setAspectRatio(%s)' % value)
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setAspectRatio(value)
+	cam = s.currentCamera.get().getShape()
+	cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * value)
 
 
 

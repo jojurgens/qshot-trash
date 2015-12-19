@@ -1,8 +1,16 @@
-import os
-import pymel.all as p
+__all__ = ['playlistTimeChanged_callback', 'qPlayList', 'selectAudio', 'setSequenceAudio',
+           'setTimelineEnd', 'setTimelineStart', 'shotPlaylistSetCameraField', 'timeline_popup']
+
+import os, sys
+
+if 'maya' in sys.executable.lower():
+	import pymel.all as p
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+
 import qshot
 VERSION = qshot.__version__
-import qshot.programs.maya.sequencer_setup as seqSetup
+import qshot.programs.maya.sequencer_setup as sequencer_setup
 import qshot.icons2 as qicons
 
 import qshot.programs.maya.commands as qmc
@@ -86,10 +94,10 @@ def timeline_popup(which, shot, popup, widget):
 	p.menuItem(d=1)
 	p.menuItem(l='Set timeline start frame (%s)'%start, c=setTimelineStart)
 	p.menuItem(l='Set timeline end frame (%s)'%end, c=setTimelineEnd)
-	p.menuItem(d=1)
-	p.menuItem(l='Connect this shot to selected audio', c=lambda *x: connectAudio(shot))
-	#p.menuItem(l='Connect selected shot to selected audio', c=connectSelected)
-	p.menuItem(l='Set selected as sequence audio', c=setSequenceAudio)
+##	p.menuItem(d=1)
+##	p.menuItem(l='Connect this shot to selected audio', c=lambda *x: connectAudio(shot))
+##	#p.menuItem(l='Connect selected shot to selected audio', c=connectSelected)
+##	p.menuItem(l='Set selected as sequence audio', c=setSequenceAudio)
 
 
 
@@ -119,31 +127,20 @@ def setSequenceAudio(*x):
 	if len(audioNodes) != 1:
 		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
 		return
-	reload(seqSetup)
+	reload(sequencer_setup)
 	for s in p.sequenceManager(listShots=True):
-		seqSetup.connectAudio(s, audioNodes[0], 'Sequence')
+		sequencer_setup.connectAudio(s, audioNodes[0], 'Sequence')
 
 
-def connectAudio(shotName):
-	DEBUG('')
-	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
-	if len(audioNodes) != 1:
-		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
-		return
-	reload(seqSetup)
-	seqSetup.connectAudio(shotName, audioNodes[0], 'Shot', setOffset=True)
+##def connectAudio(shotName):
+##	DEBUG('')
+##	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+##	if len(audioNodes) != 1:
+##		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
+##		return
+##	reload(sequencer_setup)
+##	sequencer_setup.connectAudio(shotName, audioNodes[0], 'Shot', setOffset=True)
 
-
-def connectSelected(*x):
-	DEBUG('')
-	selection = p.ls(sl=True)
-	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
-	shotNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
-	if len(audioNodes) != 1 or len(shotNodes)!=1 or len(selected)!=2:
-		p.confirmDialog(m='Select a single audio node and a single shot in the Camera Sequencer')
-		return
-	reload(seqSetup)
-	seqSetup.connectAudio(shotNodes[0], audioNodes[0], 'Shot', setOffset=True)
 
 
 def shotPlaylistSetCameraField(shot, optionMenu):

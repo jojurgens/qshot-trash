@@ -1,3 +1,5 @@
+__all__ = ['PlayblastGui', 'getBlastShots', 'getFileInfo', 'setFileInfo']
+
 import sys
 if 'maya' in sys.executable:
 	import pymel.all as p

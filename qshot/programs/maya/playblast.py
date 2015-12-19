@@ -4,6 +4,9 @@ Should warn if wrong shotname
 Warn if shot doesnt exist in Qshot
 
 """
+__all__ = ['PlayBlast', 'blastRestore', 'blastSetup', 'getBlastPanel',
+           'remove_redundant_frames', 'rvpush']
+
 IMAGEFORMAT = 'jpeg'
 TEMPSHIT = False
 IMFORMAT = (32, 'png')
@@ -15,9 +18,12 @@ def ppformat(x):
 	from pprint import pformat
 	print pformat(x)
 
-if 'maya' in sys.executable:
+if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	import maya.cmds as m
+	import apps.maya.scene.sceneState as sceneState
+	import apps.maya.scene.reference as reference
+	from apps.maya.model.commands import setSmoothing
 else:
 	import qshot.programs.maya._fake_pymel.pymel.all as p
 	import qshot.programs.maya._fake_pymel.maya.cmds as m
@@ -27,13 +33,10 @@ from qshot.lib.qpath import Path
 import qshot
 import qshot._config as CONFIG
 from qshot._config import FEATURE, COMMERCIAL
-import apps.maya.scene.sceneState as sceneState
-import apps.maya.scene.reference as reference
 import qshot.programs.maya.hud as qhud
 import qshot.programs.maya.commands as commands
 import qshot.programs.maya.playblast_qube as playblast_qube
 import qshot.projectpaths as prp
-from apps.maya.model.commands import setSmoothing
 import qshot.projectpaths.resolve_path as resolve_path
 
 PUBLISH = False
