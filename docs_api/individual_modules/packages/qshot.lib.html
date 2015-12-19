@@ -98,6 +98,7 @@
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.sequencer.html">qshot.programs.maya.sequencer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.qgrid.html">qshot.qgrid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.qt.html">qshot.qt</a></li>
@@ -108,8 +109,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qrender.html">QRender</a></li>
 </ul>
 
           
@@ -217,7 +216,7 @@ standard dict. Keys are sorted (</p>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.get">
-<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=&lt;object object at 0x00000000022940E0&gt;</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.get" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=&lt;object object at 0x00000000023140E0&gt;</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.get" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -232,7 +231,7 @@ standard dict. Keys are sorted (</p>
 
 <dl class="method">
 <dt id="qshot.lib.dicts.BasicDict.pop">
-<tt class="descname">pop</tt><big>(</big><em>key</em>, <em>default=&lt;object object at 0x00000000022940E0&gt;</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.pop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.pop" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">pop</tt><big>(</big><em>key</em>, <em>default=&lt;object object at 0x00000000023140E0&gt;</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/dicts.html#BasicDict.pop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.dicts.BasicDict.pop" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -1042,7 +1041,8 @@ digit when given a range string.:</p>
 <dl class="function">
 <dt id="qshot.lib.qrender_util.to_unc">
 <tt class="descclassname">qshot.lib.qrender_util.</tt><tt class="descname">to_unc</tt><big>(</big><em>pth</em>, <em>drivemap=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/lib/qrender_util.html#to_unc"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.lib.qrender_util.to_unc" title="Permalink to this definition">¶</a></dt>
-<dd><p>Replaces drive letters in given path with corresponding unc path on Windows.</p>
+<dd><blockquote>
+<div>Replaces drive letters in given path with corresponding unc path on Windows.</div></blockquote>
 <p>Uses <a href="#id1"><span class="problematic" id="id2">``</span></a>config.drivemap` if no mapping passed.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">print</span> <span class="n">to_unc</span><span class="p">(</span><span class="s">&#39;P:/myProject&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;p:&#39;</span><span class="p">:</span> <span class="s">r&#39;\server/projects&#39;</span><span class="p">})</span>
 <span class="go">\server\projects\myProject</span>

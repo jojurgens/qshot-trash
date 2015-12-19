@@ -12,6 +12,7 @@ Qshot modules
    individual_modules/qshot.lib.qpath.rst
    individual_modules/packages/qshot.programs.dragon.rst
    individual_modules/packages/qshot.programs.maya.rst
+   individual_modules/packages/qshot.programs.maya.sequencer.rst
    individual_modules/packages/qshot.projectpaths.rst
    individual_modules/packages/qshot.qgrid.rst
    individual_modules/packages/qshot.qt.rst
