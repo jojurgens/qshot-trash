@@ -703,14 +703,21 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
 		if not playlist and entity_type == 'Sequence':
 			error_callback('None of the selected sequences appear to have any shots.')
-			return
+			return options, None
 
 		elif not any([e['source'] for e in playlist]):
 			if entity_type == 'Sequence':
 				message = ('None of the shots belonging to the selected sequences have\n'
-			               'associated image sequences. ')
+			               'associated image saequences. ')
 			#elif slectedOnly:
 			#	message = 'None of the selected shots have associated image sequences. '
+			elif entity_type == 'Take'\
+			     and not any([x['source']['length_real'] for x in playlist]):
+				message = ("The selected Take has no frames. If you know that it "
+				           "does, right click it and run 'Refresh Take Data', then "
+				           "reload this page and try again")
+				error_callback(message, 'No footage found')
+				return options, None
 			else:
 				message = 'None of the current shots have associated image sequences. '
 
@@ -720,6 +727,8 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 				message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
 			                'dpx/exr footage exists for this shot. Try switching to Proxy.')
 			error_callback(message, 'No footage found')
+			return options, None
+
 	return options, playlist
 
 # 2.2.8 djv
@@ -784,7 +793,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
-	if (options, playlist) == (False, False):
+	if not playlist:
 		return False
 
 	rvpush_operation = options.pop('rvpush')

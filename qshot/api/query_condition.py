@@ -8,6 +8,10 @@ from qshot.sql.schema import SCHEMA
 from _base import Keywords as kw
 import query as api_query
 
+__all__ = ['any_or_none', 'date', 'do_condition', 'execute',
+           'm2m_query_hack', 'relational_clause', 'shotdata_get_filters', 'tag_hack']
+#import qshot.api.query_condition as xx; print [x for x in dir(xx) if not x.startswith('_')]
+
 
 def _get_and_or(condition):
 	# More than one, combine into one expression with and/or
@@ -228,6 +232,14 @@ def like(field, operator, value): # contains, startswith, endswith
 	else:
 		return field.notlike(value) # ilike
 
+##def equals(column, value): # NOT IMPLEMENTED
+##	"""If we ever move to PostgreSQL, we'll end up with all kinds of pain since
+##	PostgreSQL is case sensitive and MySQL isn't. (Who on earth thought case
+##	sensitive string queries was a good idea?) This will replace normal = with
+##	IIKE or wehatever it's called. Not imkplemented - this is just a
+##	reminder."""
+##	if 'mysql':
+##		return column.equals(value)
 
 def any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
@@ -402,32 +414,32 @@ def one_to_many(table, colname, operator, value):
 	# Doing this with Version is unstable
 	# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
 	"""
-		Shot.'sequence': {
-		        'collection': 'list',
-				'name': 'sequence',
-				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
-				'relationship': {'back_populates': 'shots',
-								 'backref': 'shots',
-								 'primaryjoin': [['Shot',
-												  'sequence_id'],
-												 ['Sequence', 'id']],
-								 'secondary': None},
-				'type': 'RelationshipProperty'},
-				'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
+        Shot.'sequence': {
+                'collection': 'list',
+                'name': 'sequence',
+                'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+                'relationship': {'back_populates': 'shots',
+                                 'backref': 'shots',
+                                 'primaryjoin': [['Shot',
+                                                  'sequence_id'],
+                                                 ['Sequence', 'id']],
+                                 'secondary': None},
+                'type': 'RelationshipProperty'},
+                'sequence_id': {'name': 'sequence_id', 'type': 'Integer'},
 
-		  Sequence.'shots': {
-				'collection': 'list',
-				'name': 'shots',
-				'nullable': False,
-				'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
-				'relationship': {'back_populates': 'sequence',
-								 'backref': None,
-								 'primaryjoin': [['Sequence',
-												  'id'],
-												 ['Shot',
-												  'sequence_id']],
-								 'secondary': None},
-				'type': 'RelationshipProperty',
+          Sequence.'shots': {
+                'collection': 'list',
+                'name': 'shots',
+                'nullable': False,
+                'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
+                'relationship': {'back_populates': 'sequence',
+                                 'backref': None,
+                                 'primaryjoin': [['Sequence',
+                                                  'id'],
+                                                 ['Shot',
+                                                  'sequence_id']],
+                                 'secondary': None},
+                'type': 'RelationshipProperty',
 
 	"""
 	#del(conditions['conditions'][i])
@@ -617,3 +629,205 @@ class DateQuery(api_query.QuerySet):
 		year = year or date.today().isocalendar()[0]
 		week = week or date.today().isocalendar()[1]
 		return get_week_days(year, week+offset)
+
+
+
+##def is_suck_so_bad_at_sql(filters):
+##	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
+##	results = []
+##	from qshot.api.db import execute
+##	for asset_id in asset_ids:
+##		querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
+##		            'INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '
+##		            'INNER JOIN `Asset` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id` '
+##		            'WHERE `Shot`.retired = 0 AND `Asset`.id  = %i') % asset_id
+##		result = sorted([x['id'] for x in execute(querystr)])
+##		results.append(result)
+##
+##	id_count = {}
+##	for result in results:
+##		for id in result:
+##			id_count.setdefault(id, 0)
+##			id_count[id] += 1
+##	#max_count = max(id_count.values())
+##	shots_ids_with_max_count = [id for id, count in id_count.items()
+##	                            if count==len(filters[0][2])]
+##	babab = is_suck_so_bad_at_sql2(filters, shots_ids_with_max_count)
+##	return shots_ids_with_max_count
+
+"""
+
+
+		condition = Box_FilterRows__getCondition(self, caller,
+		                                         ignore=['textSearch','tagstr'],
+		                                         returnEmpty = True)
+		guiValues = self.getGuiValues()
+		textSearch = guiValues['textSearch']
+		tagstr = guiValues['tagstr']
+		entries = []
+		import qshot.gui.pages.details_config as dconfig
+
+		if textSearch['value']:
+			name = qth.getValue(self.textSearchColumns)
+			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+			if textSearch['value']=='/':
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif textSearch['value']=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
+			elif textSearch['value']:
+				entries.append([code, 'contains', textSearch['value']])
+
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains',
+			                qth.getComboValue(self.f_tagstr)])
+
+		condition['_hello'] = self.objectName()+'/e271'
+		condition['conditions'].extend(entries)
+
+		if condition['conditions']:
+			return condition
+		else:
+			return {}
+"""
+
+def shotdata_get_filters(self, caller):
+	print '-shotdata_get_filters', caller
+	import qshot.qt.qthelpers as qth
+	if 1:
+		guiValues = self.getGuiValues()
+		entries = []
+		for k in ('sm_prop_anim','sm_puppet','location'):
+			if guiValues[k]['value']:
+				entries.append(guiValues[k])
+		if entries \
+		   and caller == 'SideBar.getSidebarFilters':
+			# should have and/or toggle here
+			entries = m2m_query_hack(entries, self._project_id)
+
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchCombo)
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+
+			if searchText=='/':
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif textSearch['value']=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
+			else:
+				entries.append([code, 'contains', textSearch['value']])
+
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+		if entries:
+			filters = {
+				'operator': 'all',
+				'hello': 'Box_SmShotData.filters',
+				'conditions': entries
+			}
+		else:
+			filters = {}
+
+		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+			print 'Box_SmShotData.filters:'
+			import pprint
+			pprint.pprint(filters)
+		return filters
+
+
+from qshot.api.db import execute
+def m2m_query_hack(filters, project_id, previous_result=None):
+	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
+	shots_include = []
+	shots_exclude = []
+	exlude_ids_bye_bye = []
+	filter_count = 0
+
+	if qshot.__version__.startswith('3'):
+		"""
+		2.5 and 3.0 use different format for filters - convert to 2.5 format
+
+		2.5 examples:
+		[['assets', 'contains',
+		    [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
+		     {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
+
+		   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
+			['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
+		"""
+		compat = [['assets','contains',[]],
+		          ['assets','not_contains',[]]]
+		for entry in filters:
+			if entry['operator'] == 'is':
+				if isinstance(entry['value'], list):
+					compat[0][2].extend(entry['value'])
+				else:
+					compat[0][2].append(entry['value'])
+			else:
+				if isinstance(entry['value'], list):
+					compat[1][2].extend(entry['value'])
+				else:
+					compat[1][2].append(entry['value'])
+		filters = []
+		if compat[0][2]:
+			filters.append(compat[0])
+		if compat[1][2]:
+			filters.append(compat[1])
+
+	print filters
+
+	for flter in filters:
+		for entry in flter[2]:
+			operator = ['!=','='][flter[1]=='contains']
+			querystr = ('SELECT Shot.id, Shot.code FROM Shot \n'
+		                '   INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id \n'
+		                '   INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id \n'
+		                'WHERE Shot.retired = 0 \n'
+		                '   AND Shot.project_id={project_id}  \n'
+		                '   AND `Asset`.id = {asset_id}  \n'
+		                'GROUP BY Shot.id ORDER BY Shot.code')\
+			    .format(project_id = project_id,
+			            asset_id = entry['id'])
+			import time
+			tm = time.time()
+			result = execute(querystr)
+##			print 'ASS QUERY', round(time.time()-tm, 3)
+
+			if flter[1]=='contains':
+				shots_include.extend(result)
+				filter_count += 1
+			else:
+				shots_exclude.extend(result)
+
+	esxclude_ids = set([x['id'] for x in shots_exclude])
+	if not shots_include:
+		if esxclude_ids:
+			return  [['id','is_not', list(esxclude_ids)]]
+		return None
+
+	id_count = {}
+	for shot in shots_include:
+		id = shot['id']
+		if id not in esxclude_ids:
+			id_count.setdefault(id, 0)
+			id_count[id] += 1
+
+	shots_ids_with_max_count = [id for id, count in id_count.items()
+	                            if count==filter_count]
+	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
+	                            if x not in esxclude_ids]
+	return  [['id','is',shots_ids_with_max_count]]
+
+"""
+If we have shots a b c
+And assets x y
+In a many to many relationship
+And they're linked like this:
+
+Shot(a).assets = [x   ]
+Shot(b).assets = [x, y]
+Shot(c).assets = [y   ]
+
+Then how to do a join query that gives us ONLY the shot that contains BOTH x and y
+(shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
+with match on either asset, so thats no good
+"""

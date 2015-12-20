@@ -55,6 +55,51 @@ VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
 LOWRES_OUTPUT_PATH  = ''
 
+
+
+class DataLoader(object):
+	import qshot.sql.model as m
+	import qshot.sql.helpers as sqh
+
+	def get_sequences(self, projectname):
+		m = self.m
+		return m.Sequence.find(
+		    m.Sequence.projectname==projectname)
+
+	def get_shots(self, projectname, seqname):
+		m = self.m
+		return m.Shot.find(m.Shot.projectname==projectname,
+		                   m.Shot.seqname==seqname)
+
+	def get_versions(self, projectname, shotname, as_list=False):
+		"""Fetch all versions for given shot from database. Return dict with lists
+		of versions keyed by layer"""
+		m, sqh = self.m, self.sqh
+		debug('')
+		query = m.Version.query()\
+			                .filter(m.Version.projectname==projectname,
+			                        m.Version.step=='render',
+			                        m.or_(~m.Version.status.in_(['purge','purged','omt']),
+			                               m.Version.status==None),
+			                        m.Version.code.like(shotname+'%'))\
+			                .order_by(m.Version.newest)
+		print '\n'+'='*80
+		sqh.print_query(query)
+		versions = query.all()
+		versions = sorted(versions, key=lambda v: v.newest)
+		print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
+
+		if as_list:
+			return versions
+
+		version_dict = {}
+		for v in versions:
+			version_dict.setdefault(v.layer, [])
+			version_dict[v.layer].append(v)
+		return version_dict
+
+
+
 class Qread(object):
 	def __init__(self,
 	             projectname='',
@@ -100,6 +145,9 @@ class Qread(object):
 
 		# Instance ProjectPaths
 		self.projectpaths= self._get_projectpaths_class()
+
+		# instance the data loader. This is only used to get the versions
+		self.loader = DataLoader()
 
 		# get list of qRead/qDeepRead nodes, *except* id pass nodes
 		self.readnodes = get_readnodes(warnings=self.warnings, errors=self.errors)
@@ -151,7 +199,7 @@ class Qread(object):
 	def apply(self, quiet=False): # do the magic
 		debug('APPLY')
 		print '3922: apply()'
-		all_versions = get_versions(self.projectname, self.shotname)
+		all_versions = self.loader.get_versions(self.projectname, self.shotname)
 		self.set_all_reader_paths(all_versions, quiet=quiet)
 		self.set_root_framerange()
 		self.set_writer_paths()
@@ -171,9 +219,6 @@ class Qread(object):
 		debug('set_all_reader_paths')
 		# match layers to readNodes
 
-<<<<<<< HEAD
-		# dict of readNodes, keyed by layer/renderpass
-=======
 		"""
 		readnodes - dict keyed by layer/renderpass:
 
@@ -181,7 +226,6 @@ class Qread(object):
 		 ('main', 'color_aov'): [<qRead_Color at 0x00000000468F1750>]
 		 ('outline', 'outline'): [<qRead_Outline_Modo at 0x00000000468F1870>]} etc
 		 """
->>>>>>> 2_3_3
 		readnodes = get_readnodes(by_layer=False,
 		                          warnings=self.warnings,
 		                          errors=self.errors)
@@ -514,39 +558,6 @@ def get_writenodes():
 	print '3921: get_writenodes() - readNodes:',nodes.keys()
 	return nodes
 
-
-def get_versions(projectname, shotname, as_list=False):
-	"""Fetch all versions for given shot from database. Return dict with lists
-	of versions keyed by layer"""
-	debug('')
-	import qshot.sql.model as m
-	import qshot.sql.helpers as sqh
-	query = m.Version.query()\
-                        .filter(m.Version.projectname==projectname,
-                                m.Version.step=='render',
-<<<<<<< HEAD
-                                m._or(~m.Version.status.in_(['purge','purged','omt']),
-	                                 m.Version.status==None),
-=======
-                                m.or_(~m.Version.status.in_(['purge','purged','omt']),
-	                                  m.Version.status==None),
->>>>>>> 2_3_3
-                                m.Version.code.like(shotname+'%'))\
-                        .order_by(m.Version.newest)
-	print '\n'+'='*80
-	sqh.print_query(query)
-	versions = query.all()
-	versions = sorted(versions, key=lambda v: v.newest)
-	print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
-
-	if as_list:
-		return versions
-
-	version_dict = {}
-	for v in versions:
-		version_dict.setdefault(v.layer, [])
-		version_dict[v.layer].append(v)
-	return version_dict
 
 def set_focus_locator(seq, shot, warnings=None, errors=None):
 	"""Import the camera focus locator/camera data.

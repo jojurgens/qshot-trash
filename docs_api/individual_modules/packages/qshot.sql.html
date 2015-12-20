@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.sql &mdash; Qshot 2.3x documentation</title>
+  <title>qshot.sql &mdash; Qshot 3.0_alpha_2 documentation</title>
   
 
   
@@ -30,10 +30,10 @@
   
 
   
-    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
+    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/>
         <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
-        <link rel="next" title="qLoad" href="../../package_qload.html"/>
-        <link rel="prev" title="qshot.programs.rv" href="qshot.programs.rv.html"/> 
+        <link rel="next" title="qshot.gui.pages" href="qshot.gui.pages.html"/>
+        <link rel="prev" title="qshot.qt.widgets" href="qshot.qt.widgets.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -60,7 +60,7 @@
           
           
             <div class="version">
-              2.3x
+              3.0 alpha 2
             </div>
           
         
@@ -82,21 +82,18 @@
           
           
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.rv.html">qshot.programs.rv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.sequencer.html">qshot.programs.maya.sequencer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.qgrid.html">qshot.qgrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.qt.html">qshot.qt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.qt.widgets.html">qshot.qt.widgets</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="">qshot.sql</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.sql.api">api</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#base">base</a></li>
@@ -110,12 +107,11 @@
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.sql.session">session</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html">qshot.gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qrender.html">QRender</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qrender.html">QRender example</a></li>
 </ul>
 
           
@@ -196,17 +192,17 @@
 <span id="api"></span><h2>api<a class="headerlink" href="#module-qshot.sql.api" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.sql.api.create_asset">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_asset</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_asset" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_asset</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_asset"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_asset" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.api.create_note">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_note</tt><big>(</big><em>subject=''</em>, <em>content=''</em>, <em>author=''</em>, <em>status=''</em>, <em>closed=False</em>, <em>type=''</em>, <em>step=''</em>, <em>project=None</em>, <em>assets=None</em>, <em>shots=None</em>, <em>tasks=None</em>, <em>auto_create_tasks=False</em>, <em>magic=True</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_note" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_note</tt><big>(</big><em>subject=''</em>, <em>content=''</em>, <em>author=''</em>, <em>status=''</em>, <em>closed=False</em>, <em>type=''</em>, <em>step=''</em>, <em>project=None</em>, <em>assets=None</em>, <em>shots=None</em>, <em>tasks=None</em>, <em>auto_create_tasks=False</em>, <em>magic=True</em>, <em>commit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_note"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_note" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.api.create_project">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_project</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_project" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_project</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_project"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_project" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -216,27 +212,27 @@
 
 <dl class="function">
 <dt id="qshot.sql.api.create_sequence">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_sequence</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_sequence" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_sequence</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_sequence"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_sequence" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.api.create_shot">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_shot</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_shot" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_shot</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_shot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_shot" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.api.create_task">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_task</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_task" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_task</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_task"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_task" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.api.create_user">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_user</tt><big>(</big><em>firstname</em>, <em>lastname=''</em>, <em>code=''</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.api.create_user" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">create_user</tt><big>(</big><em>firstname</em>, <em>lastname=''</em>, <em>code=''</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#create_user"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.create_user" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.api.resolve_entity">
-<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">resolve_entity</tt><big>(</big><em>entity_type</em>, <em>things</em><big>)</big><a class="headerlink" href="#qshot.sql.api.resolve_entity" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.api.</tt><tt class="descname">resolve_entity</tt><big>(</big><em>entity_type</em>, <em>things</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/api.html#resolve_entity"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.api.resolve_entity" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -244,16 +240,16 @@
 <h2>base<a class="headerlink" href="#base" title="Permalink to this headline">¶</a></h2>
 <span class="target" id="module-qshot.sql.base"></span><dl class="exception">
 <dt id="qshot.sql.base.RequiredFieldMissing">
-<em class="property">exception </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">RequiredFieldMissing</tt><a class="headerlink" href="#qshot.sql.base.RequiredFieldMissing" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
+<em class="property">exception </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">RequiredFieldMissing</tt><a class="reference internal" href="../../_modules/qshot/sql/base.html#RequiredFieldMissing"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.RequiredFieldMissing" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/exceptions.html#exceptions.BaseException" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></a></p>
 <p>Raised when attempting to commit a record with required values not set
 (usually <tt class="docutils literal"><span class="pre">project</span></tt> and <tt class="docutils literal"><span class="pre">code</span></tt>).</p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.sql.base.Base">
-<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">Base</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">Base</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.base.Base.EXCEPTION_CALLBACK">
 <tt class="descname">EXCEPTION_CALLBACK</tt><em class="property"> = None</em><a class="headerlink" href="#qshot.sql.base.Base.EXCEPTION_CALLBACK" title="Permalink to this definition">¶</a></dt>
@@ -261,7 +257,7 @@
 
 <dl class="method">
 <dt id="qshot.sql.base.Base.add_to_session">
-<tt class="descname">add_to_session</tt><big>(</big><em>commit=False</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.add_to_session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_to_session</tt><big>(</big><em>commit=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.add_to_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.add_to_session" title="Permalink to this definition">¶</a></dt>
 <dd><p>Equivalent to doing <tt class="docutils literal"><span class="pre">self.session.add(self)</span></tt></p>
 </dd></dl>
 
@@ -272,7 +268,7 @@
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.columns">
-<em class="property">classmethod </em><tt class="descname">columns</tt><big>(</big><em>class_</em>, <em>relationships=True</em>, <em>columns=True</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.columns" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">columns</tt><big>(</big><em>class_</em>, <em>relationships=True</em>, <em>columns=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.columns"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.columns" title="Permalink to this definition">¶</a></dt>
 <dd><p>Return dict of column names and ColumnProperty instances.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">column</span> <span class="o">=</span> <span class="n">Asset</span><span class="o">.</span><span class="n">columns</span><span class="p">()[</span><span class="s">&#39;code&#39;</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">column</span>
@@ -285,7 +281,7 @@
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.commit">
-<em class="property">classmethod </em><tt class="descname">commit</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.commit" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">commit</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.commit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.commit" title="Permalink to this definition">¶</a></dt>
 <dd><p>Shortcut to <tt class="docutils literal"><span class="pre">session.commit</span></tt>.</p>
 </dd></dl>
 
@@ -301,29 +297,29 @@
 
 <dl class="attribute">
 <dt id="qshot.sql.base.Base.entity_type">
-<tt class="descname">entity_type</tt><a class="headerlink" href="#qshot.sql.base.Base.entity_type" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">entity_type</tt><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.entity_type"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.entity_type" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.exclude_omit">
-<em class="property">classmethod </em><tt class="descname">exclude_omit</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.exclude_omit" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">exclude_omit</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.exclude_omit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.exclude_omit" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.base.Base.extract">
-<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.extract" title="Permalink to this definition">¶</a></dt>
 <dd><p>Attempt to extract all data to a dict containg no SqlAlchemy classes.
 This should be safe for pickling and deepcopy.</p>
 </dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.find">
-<em class="property">classmethod </em><tt class="descname">find</tt><big>(</big><em>*filters</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.find" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">find</tt><big>(</big><em>*filters</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.find"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.find" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.find_by">
-<em class="property">classmethod </em><tt class="descname">find_by</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.find_by" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">find_by</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.find_by"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.find_by" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="classmethod">
@@ -344,7 +340,7 @@ This should be safe for pickling and deepcopy.</p>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.find_fields">
-<em class="property">classmethod </em><tt class="descname">find_fields</tt><big>(</big><em>fields</em>, <em>filters</em>, <em>order_by=None</em>, <em>return_query=False</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.find_fields" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">find_fields</tt><big>(</big><em>fields</em>, <em>filters</em>, <em>order_by=None</em>, <em>return_query=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.find_fields"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.find_fields" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns a list of dict with column names/values from records matching filters.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
@@ -360,7 +356,7 @@ This should be safe for pickling and deepcopy.</p>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.find_one">
-<em class="property">classmethod </em><tt class="descname">find_one</tt><big>(</big><em>*filters</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.find_one" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">find_one</tt><big>(</big><em>*filters</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.find_one"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.find_one" title="Permalink to this definition">¶</a></dt>
 <dd><blockquote>
 <div>DEAL WITH THIS:
 .. versionchanged:: 0.6</div></blockquote>
@@ -371,13 +367,13 @@ conceal multiple object identities.</p>
 
 <dl class="method">
 <dt id="qshot.sql.base.Base.get">
-<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.get" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.get" title="Permalink to this definition">¶</a></dt>
 <dd><p>Safely get relatives <em>without</em> firing any requests</p>
 </dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.get_column_info">
-<em class="property">classmethod </em><tt class="descname">get_column_info</tt><big>(</big><em>column=None</em>, <em>detailed=False</em>, <em>print_=False</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.get_column_info" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">get_column_info</tt><big>(</big><em>column=None</em>, <em>detailed=False</em>, <em>print_=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.get_column_info"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.get_column_info" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns dict with various info about each column on the table, or for
 one specific column.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_column_info</span><span class="p">(</span><span class="s">&#39;code&#39;</span><span class="p">)</span>
@@ -403,7 +399,7 @@ one specific column.</p>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.get_column_info_all">
-<em class="property">classmethod </em><tt class="descname">get_column_info_all</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.get_column_info_all" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">get_column_info_all</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.get_column_info_all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.get_column_info_all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -413,23 +409,22 @@ one specific column.</p>
 
 <dl class="method">
 <dt id="qshot.sql.base.Base.init_on_load">
-<tt class="descname">init_on_load</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.init_on_load" title="Permalink to this definition">¶</a></dt>
-<dd><p><a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization">http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization</a></p>
-</dd></dl>
+<tt class="descname">init_on_load</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.init_on_load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.init_on_load" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.instrumented_attributes">
-<em class="property">classmethod </em><tt class="descname">instrumented_attributes</tt><big>(</big><em>class_</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.instrumented_attributes" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">instrumented_attributes</tt><big>(</big><em>class_</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.instrumented_attributes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.instrumented_attributes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.query">
-<em class="property">classmethod </em><tt class="descname">query</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.query" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">query</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.query"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.query" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.query_include_retired">
-<em class="property">classmethod </em><tt class="descname">query_include_retired</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.query_include_retired" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">query_include_retired</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.query_include_retired"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.query_include_retired" title="Permalink to this definition">¶</a></dt>
 <dd><p>By default, retired entities are excluded from all queries. Not here.</p>
 </dd></dl>
 
@@ -440,12 +435,12 @@ one specific column.</p>
 
 <dl class="classmethod">
 <dt id="qshot.sql.base.Base.scoped_session">
-<em class="property">classmethod </em><tt class="descname">scoped_session</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.base.Base.scoped_session" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">scoped_session</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#Base.scoped_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.Base.scoped_session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.sql.base.Base.session">
-<tt class="descname">session</tt><em class="property"> = &lt;sqlalchemy.orm.session.Session object at 0x07176DB0&gt;</em><a class="headerlink" href="#qshot.sql.base.Base.session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">session</tt><em class="property"> = &lt;sqlalchemy.orm.session.Session object at 0x0000000005F0C978&gt;</em><a class="headerlink" href="#qshot.sql.base.Base.session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -462,16 +457,16 @@ one specific column.</p>
 
 <dl class="class">
 <dt id="qshot.sql.base.EntityBase">
-<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">EntityBase</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.base.EntityBase" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">EntityBase</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#EntityBase"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.EntityBase" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.Base" title="qshot.sql.base.Base"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.Base</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.sql.base.EntityBase.init_on_load">
-<tt class="descname">init_on_load</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.base.EntityBase.init_on_load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">init_on_load</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#EntityBase.init_on_load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.EntityBase.init_on_load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.sql.base.EntityBase.thumbnail">
-<tt class="descname">thumbnail</tt><a class="headerlink" href="#qshot.sql.base.EntityBase.thumbnail" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">thumbnail</tt><a class="reference internal" href="../../_modules/qshot/sql/base.html#EntityBase.thumbnail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.EntityBase.thumbnail" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -484,13 +479,13 @@ one specific column.</p>
 
 <dl class="function">
 <dt id="qshot.sql.base.extract_thumbnail">
-<tt class="descclassname">qshot.sql.base.</tt><tt class="descname">extract_thumbnail</tt><big>(</big><em>thumbnail_string</em>, <em>force=False</em><big>)</big><a class="headerlink" href="#qshot.sql.base.extract_thumbnail" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.base.</tt><tt class="descname">extract_thumbnail</tt><big>(</big><em>thumbnail_string</em>, <em>force=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/base.html#extract_thumbnail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.extract_thumbnail" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.sql.base.ProjectLink_mixin">
-<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">ProjectLink_mixin</tt><a class="headerlink" href="#qshot.sql.base.ProjectLink_mixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">ProjectLink_mixin</tt><a class="reference internal" href="../../_modules/qshot/sql/base.html#ProjectLink_mixin"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.ProjectLink_mixin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <p>All entity classes that are linked to projects inherit this class.</p>
 <p>Adds a <tt class="docutils literal"><span class="pre">project_key</span></tt> sq.ForeignKey column to the entity in question, and a
 <tt class="docutils literal"><span class="pre">project</span></tt> property that allows us to access the related project.</p>
@@ -512,8 +507,8 @@ the project itself is renamed, the <tt class="docutils literal"><span class="pre
 
 <dl class="class">
 <dt id="qshot.sql.base.SequenceLink_mixin">
-<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">SequenceLink_mixin</tt><a class="headerlink" href="#qshot.sql.base.SequenceLink_mixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">SequenceLink_mixin</tt><a class="reference internal" href="../../_modules/qshot/sql/base.html#SequenceLink_mixin"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.SequenceLink_mixin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <p>All entity classes that are linked to sequences (Shot, Version, Take) inherit this class.</p>
 <p>Adds a <tt class="docutils literal"><span class="pre">sequence_key</span></tt> sq.ForeignKey column to the entity in question, and a
 <tt class="docutils literal"><span class="pre">sequence</span></tt> property that allows us to access the related sequence.</p>
@@ -535,8 +530,8 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 
 <dl class="class">
 <dt id="qshot.sql.base.ShotLink_mixin">
-<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">ShotLink_mixin</tt><a class="headerlink" href="#qshot.sql.base.ShotLink_mixin" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.sql.base.</tt><tt class="descname">ShotLink_mixin</tt><a class="reference internal" href="../../_modules/qshot/sql/base.html#ShotLink_mixin"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.base.ShotLink_mixin" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <p>Mixin for entitities that have a <em>single</em> shot parent, such as versions</p>
 <dl class="attribute">
 <dt id="qshot.sql.base.ShotLink_mixin.shotname">
@@ -590,7 +585,7 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 </div>
 <dl class="class">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany">
-<em class="property">class </em><tt class="descclassname">qshot.sql.events.</tt><tt class="descname">AttributeExtension_ManyToMany</tt><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.events.</tt><tt class="descname">AttributeExtension_ManyToMany</tt><a class="reference internal" href="../../_modules/qshot/sql/events.html#AttributeExtension_ManyToMany"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.orm.deprecated_interfaces.AttributeExtension</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.active_history">
@@ -599,29 +594,29 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.append">
-<tt class="descname">append</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.append" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">append</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#AttributeExtension_ManyToMany.append"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.append" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.make_event">
-<tt class="descname">make_event</tt><big>(</big><em>what</em>, <em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.make_event" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">make_event</tt><big>(</big><em>what</em>, <em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#AttributeExtension_ManyToMany.make_event"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.make_event" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.remove">
-<tt class="descname">remove</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.remove" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">remove</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#AttributeExtension_ManyToMany.remove"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.remove" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.AttributeExtension_ManyToMany.set">
-<tt class="descname">set</tt><big>(</big><em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.set" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set</tt><big>(</big><em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#AttributeExtension_ManyToMany.set"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.AttributeExtension_ManyToMany.set" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.sql.events.ChildrenAttributeExtension">
-<em class="property">class </em><tt class="descclassname">qshot.sql.events.</tt><tt class="descname">ChildrenAttributeExtension</tt><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.events.</tt><tt class="descname">ChildrenAttributeExtension</tt><a class="reference internal" href="../../_modules/qshot/sql/events.html#ChildrenAttributeExtension"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.orm.deprecated_interfaces.AttributeExtension</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.active_history">
@@ -630,33 +625,33 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.append">
-<tt class="descname">append</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.append" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">append</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#ChildrenAttributeExtension.append"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.append" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.make_event">
-<tt class="descname">make_event</tt><big>(</big><em>what</em>, <em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.make_event" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">make_event</tt><big>(</big><em>what</em>, <em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#ChildrenAttributeExtension.make_event"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.make_event" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.remove">
-<tt class="descname">remove</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.remove" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">remove</tt><big>(</big><em>state</em>, <em>child</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#ChildrenAttributeExtension.remove"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.remove" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.events.ChildrenAttributeExtension.set">
-<tt class="descname">set</tt><big>(</big><em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.set" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set</tt><big>(</big><em>state</em>, <em>child</em>, <em>oldchild</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#ChildrenAttributeExtension.set"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.ChildrenAttributeExtension.set" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.sql.events.EventLog">
-<em class="property">class </em><tt class="descclassname">qshot.sql.events.</tt><tt class="descname">EventLog</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.events.EventLog" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.events.</tt><tt class="descname">EventLog</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#EventLog"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.EventLog" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="method">
 <dt id="qshot.sql.events.EventLog.add_to_session">
-<tt class="descname">add_to_session</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.events.EventLog.add_to_session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_to_session</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#EventLog.add_to_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.EventLog.add_to_session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -666,12 +661,12 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 
 <dl class="classmethod">
 <dt id="qshot.sql.events.EventLog.columns">
-<em class="property">classmethod </em><tt class="descname">columns</tt><big>(</big><em>class_</em><big>)</big><a class="headerlink" href="#qshot.sql.events.EventLog.columns" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">columns</tt><big>(</big><em>class_</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#EventLog.columns"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.EventLog.columns" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.events.EventLog.commit">
-<em class="property">classmethod </em><tt class="descname">commit</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.events.EventLog.commit" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">commit</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#EventLog.commit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.EventLog.commit" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -741,12 +736,12 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 
 <dl class="classmethod">
 <dt id="qshot.sql.events.EventLog.query">
-<em class="property">classmethod </em><tt class="descname">query</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.events.EventLog.query" title="Permalink to this definition">¶</a></dt>
+<em class="property">classmethod </em><tt class="descname">query</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#EventLog.query"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.EventLog.query" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.sql.events.EventLog.session">
-<tt class="descname">session</tt><em class="property"> = &lt;sqlalchemy.orm.session.Session object at 0x071B86F0&gt;</em><a class="headerlink" href="#qshot.sql.events.EventLog.session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">session</tt><em class="property"> = &lt;sqlalchemy.orm.session.Session object at 0x0000000007F23668&gt;</em><a class="headerlink" href="#qshot.sql.events.EventLog.session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -758,19 +753,19 @@ the sequence itself is renamed, the <tt class="docutils literal"><span class="pr
 
 <dl class="function">
 <dt id="qshot.sql.events.after_commit">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">after_commit</tt><big>(</big><em>session</em><big>)</big><a class="headerlink" href="#qshot.sql.events.after_commit" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">after_commit</tt><big>(</big><em>session</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#after_commit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.after_commit" title="Permalink to this definition">¶</a></dt>
 <dd><p>Execute after a commit has occurred.</p>
 <p>Note that this may not be per-flush if a longer running transaction is ongoing.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.events.append">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">append</tt><big>(</big><em>target</em>, <em>value</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.append" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">append</tt><big>(</big><em>target</em>, <em>value</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#append"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.append" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.events.before_insert">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">before_insert</tt><big>(</big><em>mapper</em>, <em>connection</em>, <em>target</em><big>)</big><a class="headerlink" href="#qshot.sql.events.before_insert" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">before_insert</tt><big>(</big><em>mapper</em>, <em>connection</em>, <em>target</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#before_insert"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.before_insert" title="Permalink to this definition">¶</a></dt>
 <dd><p>Receive an object instance before an INSERT statement is emitted
 corresponding to that instance.</p>
 <p>This event is used to modify local, non-object related attributes on the
@@ -786,28 +781,28 @@ steps.</p>
 
 <dl class="function">
 <dt id="qshot.sql.events.before_update">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">before_update</tt><big>(</big><em>mapper</em>, <em>connection</em>, <em>target</em><big>)</big><a class="headerlink" href="#qshot.sql.events.before_update" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">before_update</tt><big>(</big><em>mapper</em>, <em>connection</em>, <em>target</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#before_update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.before_update" title="Permalink to this definition">¶</a></dt>
 <dd><p>set the updated_at</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.events.eventlog_entry">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">eventlog_entry</tt><big>(</big><em>entity</em>, <em>attribute_name</em>, <em>event_type</em>, <em>old_value</em>, <em>new_value</em>, <em>meta=None</em><big>)</big><a class="headerlink" href="#qshot.sql.events.eventlog_entry" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">eventlog_entry</tt><big>(</big><em>entity</em>, <em>attribute_name</em>, <em>event_type</em>, <em>old_value</em>, <em>new_value</em>, <em>meta=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#eventlog_entry"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.eventlog_entry" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.events.get_user">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">get_user</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.events.get_user" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">get_user</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#get_user"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.get_user" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.events.set">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">set</tt><big>(</big><em>target</em>, <em>new_value</em>, <em>old_value</em>, <em>initiator</em><big>)</big><a class="headerlink" href="#qshot.sql.events.set" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">set</tt><big>(</big><em>target</em>, <em>new_value</em>, <em>old_value</em>, <em>initiator</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#set"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.set" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.events.set_count_notes">
-<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">set_count_notes</tt><big>(</big><em>target</em><big>)</big><a class="headerlink" href="#qshot.sql.events.set_count_notes" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.events.</tt><tt class="descname">set_count_notes</tt><big>(</big><em>target</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/events.html#set_count_notes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.events.set_count_notes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -815,22 +810,22 @@ steps.</p>
 <span id="helpers"></span><h2>helpers<a class="headerlink" href="#module-qshot.sql.helpers" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.sql.helpers.equals_or_in">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">equals_or_in</tt><big>(</big><em>entity_type</em>, <em>key</em>, <em>value</em>, <em>joinedload</em>, <em>extract</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.equals_or_in" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">equals_or_in</tt><big>(</big><em>entity_type</em>, <em>key</em>, <em>value</em>, <em>joinedload</em>, <em>extract</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#equals_or_in"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.equals_or_in" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.helpers.execute">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">execute</tt><big>(</big><em>query_str</em>, <em>as_dict=True</em>, <em>scoped_session=False</em>, <em>print_query=False</em>, <em>print_timing=False</em>, <em>session=None</em>, <em>caller=''</em>, <em>inject=None</em>, <em>precommit=None</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.execute" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">execute</tt><big>(</big><em>query_str</em>, <em>as_dict=True</em>, <em>scoped_session=False</em>, <em>print_query=False</em>, <em>print_timing=False</em>, <em>session=None</em>, <em>caller=''</em>, <em>inject=None</em>, <em>precommit=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#execute"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.execute" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.helpers.find_by_id">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">find_by_id</tt><big>(</big><em>entity_type</em>, <em>ids=None</em>, <em>joinedload=None</em>, <em>extract=False</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.find_by_id" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">find_by_id</tt><big>(</big><em>entity_type</em>, <em>ids=None</em>, <em>joinedload=None</em>, <em>extract=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#find_by_id"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.find_by_id" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.helpers.format_query">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">format_query</tt><big>(</big><em>statement</em>, <em>bind=None</em>, <em>pretty=True</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.format_query" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">format_query</tt><big>(</big><em>statement</em>, <em>bind=None</em>, <em>pretty=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#format_query"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.format_query" title="Permalink to this definition">¶</a></dt>
 <dd><p><a class="reference external" href="http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query">http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query</a></p>
 <p>Prints a nicely formatted query, with values inserted into the query statement.</p>
 <p>This function is quite slow, so don&#8217;t use it in production code!</p>
@@ -856,13 +851,13 @@ print self.query.statement.compile(compile_kwargs={&#8220;literal_binds&#8221;: 
 
 <dl class="function">
 <dt id="qshot.sql.helpers.print_query">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">print_query</tt><big>(</big><em>statement</em>, <em>bind=None</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.print_query" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">print_query</tt><big>(</big><em>statement</em>, <em>bind=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#print_query"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.print_query" title="Permalink to this definition">¶</a></dt>
 <dd><p>Prints the result of <tt class="docutils literal"><span class="pre">format_query()</span></tt></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.helpers.setup_many_to_many">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">setup_many_to_many</tt><big>(</big><em>First</em>, <em>Second</em>, <em>first_attr=''</em>, <em>second_attr=''</em>, <em>secondary_table_name=''</em>, <em>join_table=None</em>, <em>lazy='subquery'</em>, <em>lazy_first=''</em>, <em>lazy_second=''</em>, <em>prnt=False</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.setup_many_to_many" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">setup_many_to_many</tt><big>(</big><em>First</em>, <em>Second</em>, <em>first_attr=''</em>, <em>second_attr=''</em>, <em>secondary_table_name=''</em>, <em>join_table=None</em>, <em>lazy='subquery'</em>, <em>lazy_first=''</em>, <em>lazy_second=''</em>, <em>prnt=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#setup_many_to_many"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.setup_many_to_many" title="Permalink to this definition">¶</a></dt>
 <dd><p>Set up a many to many relationship.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.model</span> <span class="kn">import</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span>
 </pre></div>
@@ -879,7 +874,7 @@ print self.query.statement.compile(compile_kwargs={&#8220;literal_binds&#8221;: 
 
 <dl class="function">
 <dt id="qshot.sql.helpers.setup_one_to_many">
-<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">setup_one_to_many</tt><big>(</big><em>One</em>, <em>Many</em>, <em>print_=False</em>, <em>backref=''</em><big>)</big><a class="headerlink" href="#qshot.sql.helpers.setup_one_to_many" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.helpers.</tt><tt class="descname">setup_one_to_many</tt><big>(</big><em>One</em>, <em>Many</em>, <em>print_=False</em>, <em>backref=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/helpers.html#setup_one_to_many"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.helpers.setup_one_to_many" title="Permalink to this definition">¶</a></dt>
 <dd><p>Set up a one to many relationship.</p>
 <p>For example:</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="n">setup_one_to_many</span><span class="p">(</span><span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span><span class="p">)</span>
@@ -950,7 +945,7 @@ clause being combined using <tt class="xref py py-func docutils literal"><span c
 
 <dl class="class">
 <dt id="qshot.sql.model.Activity">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Activity</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Activity" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Activity</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Activity"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Activity" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Activity.code">
@@ -1103,7 +1098,7 @@ clause being combined using <tt class="xref py py-func docutils literal"><span c
 
 <dl class="class">
 <dt id="qshot.sql.model.Asset">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Asset</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Asset" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Asset</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Asset"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Asset" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <p>Assets are the individual entities that make up a shot; such as characters,
 props and sets.</p>
@@ -1160,7 +1155,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Asset.extract">
-<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Asset.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Asset.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Asset.extract" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1183,7 +1178,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Asset.path_meta">
-<tt class="descname">path_meta</tt><a class="headerlink" href="#qshot.sql.model.Asset.path_meta" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">path_meta</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Asset.path_meta"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Asset.path_meta" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1200,7 +1195,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Asset.ppaths">
-<tt class="descname">ppaths</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.model.Asset.ppaths" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">ppaths</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Asset.ppaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Asset.ppaths" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1239,7 +1234,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Asset.set_path_meta">
-<tt class="descname">set_path_meta</tt><big>(</big><em>path_root=None</em>, <em>path_ref=None</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Asset.set_path_meta" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_path_meta</tt><big>(</big><em>path_root=None</em>, <em>path_ref=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Asset.set_path_meta"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Asset.set_path_meta" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1328,7 +1323,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Assetfile">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Assetfile</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Assetfile" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Assetfile</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Assetfile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Assetfile" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Assetfile.asset">
@@ -1379,7 +1374,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Assetfile.extract">
-<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Assetfile.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Assetfile.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Assetfile.extract" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1539,7 +1534,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Audiofile">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Audiofile</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Audiofile" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Audiofile</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Audiofile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Audiofile" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <p>Represents an audio file connected to a shot</p>
 <dl class="attribute">
@@ -1611,7 +1606,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Audiofile.path">
-<tt class="descname">path</tt><a class="headerlink" href="#qshot.sql.model.Audiofile.path" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">path</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Audiofile.path"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Audiofile.path" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1685,7 +1680,7 @@ such as <em>char, prop, set, vehicle</em> and <em>setdress</em>.</p>
 <dl class="class">
 <dt id="qshot.sql.model.Base">
 <em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Base</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Base" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Base.EXCEPTION_CALLBACK">
 <tt class="descname">EXCEPTION_CALLBACK</tt><em class="property"> = None</em><a class="headerlink" href="#qshot.sql.model.Base.EXCEPTION_CALLBACK" title="Permalink to this definition">¶</a></dt>
@@ -1846,8 +1841,7 @@ one specific column.</p>
 <dl class="method">
 <dt id="qshot.sql.model.Base.init_on_load">
 <tt class="descname">init_on_load</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.model.Base.init_on_load" title="Permalink to this definition">¶</a></dt>
-<dd><p><a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization">http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization</a></p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.model.Base.instrumented_attributes">
@@ -1877,7 +1871,7 @@ one specific column.</p>
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Base.session">
-<tt class="descname">session</tt><em class="property"> = &lt;sqlalchemy.orm.session.Session object at 0x07176DB0&gt;</em><a class="headerlink" href="#qshot.sql.model.Base.session" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">session</tt><em class="property"> = &lt;sqlalchemy.orm.session.Session object at 0x0000000005F0C978&gt;</em><a class="headerlink" href="#qshot.sql.model.Base.session" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1894,7 +1888,7 @@ one specific column.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Config">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Config</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Config" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Config</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Config"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Config" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Config.category">
@@ -1927,13 +1921,18 @@ one specific column.</p>
 <dd></dd></dl>
 
 <dl class="attribute">
+<dt id="qshot.sql.model.Config.datatype">
+<tt class="descname">datatype</tt><a class="headerlink" href="#qshot.sql.model.Config.datatype" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
 <dt id="qshot.sql.model.Config.description">
 <tt class="descname">description</tt><a class="headerlink" href="#qshot.sql.model.Config.description" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Config.entity_id">
-<tt class="descname">entity_id</tt><a class="headerlink" href="#qshot.sql.model.Config.entity_id" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.sql.model.Config.environment">
+<tt class="descname">environment</tt><a class="headerlink" href="#qshot.sql.model.Config.environment" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1948,13 +1947,33 @@ one specific column.</p>
 <dd></dd></dl>
 
 <dl class="attribute">
+<dt id="qshot.sql.model.Config.project_config">
+<tt class="descname">project_config</tt><a class="headerlink" href="#qshot.sql.model.Config.project_config" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
 <dt id="qshot.sql.model.Config.projectname">
 <tt class="descname">projectname</tt><a class="headerlink" href="#qshot.sql.model.Config.projectname" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
+<dt id="qshot.sql.model.Config.protected">
+<tt class="descname">protected</tt><a class="headerlink" href="#qshot.sql.model.Config.protected" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.sql.model.Config.qshot">
+<tt class="descname">qshot</tt><a class="headerlink" href="#qshot.sql.model.Config.qshot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
 <dt id="qshot.sql.model.Config.retired">
 <tt class="descname">retired</tt><a class="headerlink" href="#qshot.sql.model.Config.retired" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.sql.model.Config.type">
+<tt class="descname">type</tt><a class="headerlink" href="#qshot.sql.model.Config.type" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1978,6 +1997,11 @@ one specific column.</p>
 <dd></dd></dl>
 
 <dl class="attribute">
+<dt id="qshot.sql.model.Config.username">
+<tt class="descname">username</tt><a class="headerlink" href="#qshot.sql.model.Config.username" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
 <dt id="qshot.sql.model.Config.value">
 <tt class="descname">value</tt><a class="headerlink" href="#qshot.sql.model.Config.value" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1986,7 +2010,7 @@ one specific column.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Cut">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Cut</tt><a class="headerlink" href="#qshot.sql.model.Cut" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Cut</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Cut"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Cut" title="Permalink to this definition">¶</a></dt>
 <dd><p>Just trying this out</p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Cut.cut_in">
@@ -2123,7 +2147,7 @@ one specific column.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Element">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Element</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Element" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Element</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Element"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Element" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Element.assets">
@@ -2257,7 +2281,7 @@ one specific column.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Media">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Media</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Media" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Media</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Media"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Media" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Media.age_difference">
@@ -2431,7 +2455,7 @@ one specific column.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Movie">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Movie</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Movie" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Movie</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Movie"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Movie" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a>, <a class="reference internal" href="#qshot.sql.base.SequenceLink_mixin" title="qshot.sql.base.SequenceLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.SequenceLink_mixin</span></tt></a>, <a class="reference internal" href="#qshot.sql.base.ShotLink_mixin" title="qshot.sql.base.ShotLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ShotLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Movie.age">
@@ -2466,7 +2490,7 @@ one specific column.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Movie.extract">
-<tt class="descname">extract</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.model.Movie.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Movie.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Movie.extract" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -2493,6 +2517,11 @@ one specific column.</p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Movie.info_date">
 <tt class="descname">info_date</tt><a class="headerlink" href="#qshot.sql.model.Movie.info_date" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.sql.model.Movie.is_master">
+<tt class="descname">is_master</tt><a class="headerlink" href="#qshot.sql.model.Movie.is_master" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -2573,7 +2602,7 @@ one specific column.</p>
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Movie.size">
-<tt class="descname">size</tt><a class="headerlink" href="#qshot.sql.model.Movie.size" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">size</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Movie.size"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Movie.size" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -2639,7 +2668,7 @@ same result.</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Note">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Note</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Note" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Note</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Note"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Note" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Note.assets">
@@ -2712,7 +2741,7 @@ same result.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Note.link_tasks_to_note">
-<tt class="descname">link_tasks_to_note</tt><big>(</big><em>tasks</em>, <em>append=False</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Note.link_tasks_to_note" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">link_tasks_to_note</tt><big>(</big><em>tasks</em>, <em>append=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Note.link_tasks_to_note"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Note.link_tasks_to_note" title="Permalink to this definition">¶</a></dt>
 <dd><p>Links a list of tasks to the current note</p>
 </dd></dl>
 
@@ -2767,12 +2796,12 @@ same result.</p>
 
 <dl class="method">
 <dt id="qshot.sql.model.Note.set_task_step">
-<tt class="descname">set_task_step</tt><big>(</big><em>step</em>, <em>auto_create_tasks=False</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Note.set_task_step" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_task_step</tt><big>(</big><em>step</em>, <em>auto_create_tasks=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Note.set_task_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Note.set_task_step" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.model.Note.set_thumbnail">
-<tt class="descname">set_thumbnail</tt><big>(</big><em>attachment=None</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Note.set_thumbnail" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_thumbnail</tt><big>(</big><em>attachment=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Note.set_thumbnail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Note.set_thumbnail" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -2868,7 +2897,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Playlist">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Playlist</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Playlist" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Playlist</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Playlist"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Playlist" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Playlist.code">
@@ -2939,11 +2968,6 @@ operator precedence behavior):</p>
 </dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Playlist.playlistentries">
-<tt class="descname">playlistentries</tt><a class="headerlink" href="#qshot.sql.model.Playlist.playlistentries" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Playlist.project">
 <tt class="descname">project</tt><a class="headerlink" href="#qshot.sql.model.Playlist.project" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -3004,7 +3028,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Playlistentry">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Playlistentry</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Playlistentry" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Playlistentry</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Playlistentry"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Playlistentry" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Playlistentry.audio">
@@ -3169,23 +3193,13 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Project">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Project</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Project" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Project</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Project"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Project" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <p>The Project entity is the center of the pipeline. Almost all entities except
 <tt class="docutils literal"><span class="pre">User</span></tt> are children of projects.</p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Project.agency">
 <tt class="descname">agency</tt><a class="headerlink" href="#qshot.sql.model.Project.agency" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.assetfiles">
-<tt class="descname">assetfiles</tt><a class="headerlink" href="#qshot.sql.model.Project.assetfiles" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.assets">
-<tt class="descname">assets</tt><a class="headerlink" href="#qshot.sql.model.Project.assets" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -3264,14 +3278,9 @@ operator precedence behavior):</p>
 <tt class="descname">due_date</tt><a class="headerlink" href="#qshot.sql.model.Project.due_date" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.elements">
-<tt class="descname">elements</tt><a class="headerlink" href="#qshot.sql.model.Project.elements" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
 <dl class="method">
 <dt id="qshot.sql.model.Project.extract">
-<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Project.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Project.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Project.extract" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -3291,23 +3300,8 @@ operator precedence behavior):</p>
 </dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Project.medias">
-<tt class="descname">medias</tt><a class="headerlink" href="#qshot.sql.model.Project.medias" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.movies">
-<tt class="descname">movies</tt><a class="headerlink" href="#qshot.sql.model.Project.movies" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Project.name">
 <tt class="descname">name</tt><a class="headerlink" href="#qshot.sql.model.Project.name" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.notes">
-<tt class="descname">notes</tt><a class="headerlink" href="#qshot.sql.model.Project.notes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -3381,16 +3375,6 @@ operator precedence behavior):</p>
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Project.playlistentries">
-<tt class="descname">playlistentries</tt><a class="headerlink" href="#qshot.sql.model.Project.playlistentries" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.playlists">
-<tt class="descname">playlists</tt><a class="headerlink" href="#qshot.sql.model.Project.playlists" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Project.project_id">
 <tt class="descname">project_id</tt><a class="headerlink" href="#qshot.sql.model.Project.project_id" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -3417,28 +3401,8 @@ operator precedence behavior):</p>
 </dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Project.scenes">
-<tt class="descname">scenes</tt><a class="headerlink" href="#qshot.sql.model.Project.scenes" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.sequences">
-<tt class="descname">sequences</tt><a class="headerlink" href="#qshot.sql.model.Project.sequences" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Project.shortname">
 <tt class="descname">shortname</tt><a class="headerlink" href="#qshot.sql.model.Project.shortname" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.shotgroups">
-<tt class="descname">shotgroups</tt><a class="headerlink" href="#qshot.sql.model.Project.shotgroups" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.shots">
-<tt class="descname">shots</tt><a class="headerlink" href="#qshot.sql.model.Project.shots" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -3468,18 +3432,8 @@ operator precedence behavior):</p>
 </dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Project.takes">
-<tt class="descname">takes</tt><a class="headerlink" href="#qshot.sql.model.Project.takes" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Project.tape">
 <tt class="descname">tape</tt><a class="headerlink" href="#qshot.sql.model.Project.tape" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Project.tasks">
-<tt class="descname">tasks</tt><a class="headerlink" href="#qshot.sql.model.Project.tasks" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -3514,11 +3468,6 @@ operator precedence behavior):</p>
 </dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Project.versions">
-<tt class="descname">versions</tt><a class="headerlink" href="#qshot.sql.model.Project.versions" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Project.vimeo">
 <tt class="descname">vimeo</tt><a class="headerlink" href="#qshot.sql.model.Project.vimeo" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -3537,7 +3486,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Recipient">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Recipient</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Recipient" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Recipient</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Recipient"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Recipient" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Recipient.auto_linked">
@@ -3568,7 +3517,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Reply">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Reply</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Reply" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Reply</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Reply"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Reply" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Reply.author">
@@ -3662,7 +3611,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Retired">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Retired</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Retired" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Retired</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Retired"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Retired" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Retired.code">
@@ -3750,7 +3699,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Scene">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Scene</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Scene" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Scene</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Scene"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Scene" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Scene.assets">
@@ -3854,11 +3803,6 @@ operator precedence behavior):</p>
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Scene.shots">
-<tt class="descname">shots</tt><a class="headerlink" href="#qshot.sql.model.Scene.shots" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Scene.tags">
 <tt class="descname">tags</tt><a class="headerlink" href="#qshot.sql.model.Scene.tags" title="Permalink to this definition">¶</a></dt>
 <dd><p>Relationship between <tt class="docutils literal"><span class="pre">Scene.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.scenes</span></tt></p>
@@ -3893,7 +3837,7 @@ operator precedence behavior):</p>
 
 <dl class="class">
 <dt id="qshot.sql.model.Sequence">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Sequence</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Sequence" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Sequence</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Sequence"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Sequence" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <p>Sequences are made up of shots, and (optionally) scenes.</p>
 <p>The Sequence table has only a limited number of unique attributes, including
@@ -3994,11 +3938,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Sequence.movies">
-<tt class="descname">movies</tt><a class="headerlink" href="#qshot.sql.model.Sequence.movies" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Sequence.notes">
 <tt class="descname">notes</tt><a class="headerlink" href="#qshot.sql.model.Sequence.notes" title="Permalink to this definition">¶</a></dt>
 <dd><p>Relationship between <tt class="docutils literal"><span class="pre">Sequence.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.sequences</span></tt></p>
@@ -4056,11 +3995,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Sequence.shots">
-<tt class="descname">shots</tt><a class="headerlink" href="#qshot.sql.model.Sequence.shots" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Sequence.status">
 <tt class="descname">status</tt><a class="headerlink" href="#qshot.sql.model.Sequence.status" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -4070,11 +4004,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <tt class="descname">tags</tt><a class="headerlink" href="#qshot.sql.model.Sequence.tags" title="Permalink to this definition">¶</a></dt>
 <dd><p>Relationship between <tt class="docutils literal"><span class="pre">Sequence.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.sequences</span></tt></p>
 </dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Sequence.takes">
-<tt class="descname">takes</tt><a class="headerlink" href="#qshot.sql.model.Sequence.takes" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Sequence.tasks">
@@ -4120,16 +4049,16 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="class">
 <dt id="qshot.sql.model.Shot">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Shot</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Shot" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Shot</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.sql.model.Shot.add_metadata">
-<tt class="descname">add_metadata</tt><big>(</big><em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Shot.add_metadata" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_metadata</tt><big>(</big><em>key</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot.add_metadata"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot.add_metadata" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.sql.model.Shot.add_tag">
-<tt class="descname">add_tag</tt><big>(</big><em>value</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Shot.add_tag" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_tag</tt><big>(</big><em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot.add_tag"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot.add_tag" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4146,11 +4075,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dl class="attribute">
 <dt id="qshot.sql.model.Shot.audio_created">
 <tt class="descname">audio_created</tt><a class="headerlink" href="#qshot.sql.model.Shot.audio_created" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Shot.audio_file">
-<tt class="descname">audio_file</tt><a class="headerlink" href="#qshot.sql.model.Shot.audio_file" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4211,7 +4135,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Shot.data">
-<tt class="descname">data</tt><a class="headerlink" href="#qshot.sql.model.Shot.data" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">data</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot.data"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot.data" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4247,7 +4171,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="method">
 <dt id="qshot.sql.model.Shot.extract">
-<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Shot.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><em>extract_thumbnails=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot.extract" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4282,11 +4206,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Shot.movies">
-<tt class="descname">movies</tt><a class="headerlink" href="#qshot.sql.model.Shot.movies" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Shot.notes">
 <tt class="descname">notes</tt><a class="headerlink" href="#qshot.sql.model.Shot.notes" title="Permalink to this definition">¶</a></dt>
 <dd><p>Relationship between <tt class="docutils literal"><span class="pre">Shot.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.shots</span></tt></p>
@@ -4295,11 +4214,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dl class="attribute">
 <dt id="qshot.sql.model.Shot.path_root">
 <tt class="descname">path_root</tt><a class="headerlink" href="#qshot.sql.model.Shot.path_root" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Shot.playlistentries">
-<tt class="descname">playlistentries</tt><a class="headerlink" href="#qshot.sql.model.Shot.playlistentries" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4325,7 +4239,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="method">
 <dt id="qshot.sql.model.Shot.resolve_audio">
-<tt class="descname">resolve_audio</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.model.Shot.resolve_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">resolve_audio</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot.resolve_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot.resolve_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4378,7 +4292,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Shot.seconds">
-<tt class="descname">seconds</tt><a class="headerlink" href="#qshot.sql.model.Shot.seconds" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">seconds</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shot.seconds"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shot.seconds" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -4631,7 +4545,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="class">
 <dt id="qshot.sql.model.Shotgroup">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Shotgroup</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Shotgroup" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Shotgroup</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Shotgroup"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Shotgroup" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Shotgroup.code">
@@ -4702,11 +4616,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dd></dd></dl>
 
 <dl class="attribute">
-<dt id="qshot.sql.model.Shotgroup.shots">
-<tt class="descname">shots</tt><a class="headerlink" href="#qshot.sql.model.Shotgroup.shots" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
 <dt id="qshot.sql.model.Shotgroup.updated_at">
 <tt class="descname">updated_at</tt><a class="headerlink" href="#qshot.sql.model.Shotgroup.updated_at" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -4730,7 +4639,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="class">
 <dt id="qshot.sql.model.Tag">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Tag</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Tag" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Tag</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Tag"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Tag" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.Base" title="qshot.sql.base.Base"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.Base</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Tag.assetfiles">
@@ -4841,7 +4750,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="class">
 <dt id="qshot.sql.model.Take">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Take</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Take" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Take</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Take"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Take" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a>, <a class="reference internal" href="#qshot.sql.base.SequenceLink_mixin" title="qshot.sql.base.SequenceLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.SequenceLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Take.animator">
@@ -4861,11 +4770,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <dl class="attribute">
 <dt id="qshot.sql.model.Take.audio">
 <tt class="descname">audio</tt><a class="headerlink" href="#qshot.sql.model.Take.audio" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Take.audio_file">
-<tt class="descname">audio_file</tt><a class="headerlink" href="#qshot.sql.model.Take.audio_file" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -5145,7 +5049,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="class">
 <dt id="qshot.sql.model.Task">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Task</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Task" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Task</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Task"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Task" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt>, <a class="reference internal" href="#qshot.sql.base.ProjectLink_mixin" title="qshot.sql.base.ProjectLink_mixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.ProjectLink_mixin</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Task.asset">
@@ -5205,7 +5109,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Task.entity">
-<tt class="descname">entity</tt><a class="headerlink" href="#qshot.sql.model.Task.entity" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">entity</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Task.entity"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Task.entity" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -5221,7 +5125,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="attribute">
 <dt id="qshot.sql.model.Task.note_count">
-<tt class="descname">note_count</tt><a class="headerlink" href="#qshot.sql.model.Task.note_count" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">note_count</tt><a class="reference internal" href="../../_modules/qshot/sql/model.html#Task.note_count"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Task.note_count" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -5347,7 +5251,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="class">
 <dt id="qshot.sql.model.User">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">User</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.User" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">User</tt><big>(</big><em>code=''</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#User"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.User" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.sql.base.EntityBase" title="qshot.sql.base.EntityBase"><tt class="xref py py-class docutils literal"><span class="pre">qshot.sql.base.EntityBase</span></tt></a>, <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.sql.model.User.active">
@@ -5578,16 +5482,8 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 <dl class="method">
 <dt id="qshot.sql.model.Version.get">
-<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=-666.12345000000005</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Version.get" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=-666.12345</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Version.get" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
-
-<dl class="classmethod">
-<dt id="qshot.sql.model.Version.get_main_path">
-<em class="property">classmethod </em><tt class="descname">get_main_path</tt><big>(</big><em>path=None</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Version.get_main_path" title="Permalink to this definition">¶</a></dt>
-<dd><p>Default when setting name is to use the main path of the filename,
-followed by the parent folder. This way, <tt class="docutils literal"><span class="pre">/shot1/render/v001/shot1.#.exr</span></tt>
-becomes <tt class="docutils literal"><span class="pre">shot1-v001</span></tt>.</p>
-</dd></dl>
 
 <dl class="classmethod">
 <dt id="qshot.sql.model.Version.get_name_from_path">
@@ -5631,11 +5527,6 @@ becomes <tt class="docutils literal"><span class="pre">shot1-v001</span></tt>.</
 <dl class="attribute">
 <dt id="qshot.sql.model.Version.missing_frameranges">
 <tt class="descname">missing_frameranges</tt><a class="headerlink" href="#qshot.sql.model.Version.missing_frameranges" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Version.movie">
-<tt class="descname">movie</tt><a class="headerlink" href="#qshot.sql.model.Version.movie" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -5692,11 +5583,6 @@ becomes <tt class="docutils literal"><span class="pre">shot1-v001</span></tt>.</
 <dl class="attribute">
 <dt id="qshot.sql.model.Version.path_root">
 <tt class="descname">path_root</tt><a class="headerlink" href="#qshot.sql.model.Version.path_root" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.sql.model.Version.playlistentries">
-<tt class="descname">playlistentries</tt><a class="headerlink" href="#qshot.sql.model.Version.playlistentries" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -5810,36 +5696,12 @@ becomes <tt class="docutils literal"><span class="pre">shot1-v001</span></tt>.</
 <tt class="descname">updated_by_str</tt><a class="headerlink" href="#qshot.sql.model.Version.updated_by_str" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="attribute">
-<dt id="qshot.sql.model.Version.versionfiless">
-<tt class="descname">versionfiless</tt><a class="headerlink" href="#qshot.sql.model.Version.versionfiless" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.sql.model.Versionfiles">
-<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Versionfiles</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.sql.model.Versionfiles" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.sql.model.</tt><tt class="descname">Versionfiles</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#Versionfiles"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.Versionfiles" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">sqlalchemy.ext.declarative.api.Base</span></tt></p>
-<dl class="docutils">
-<dt>CREATE TABLE <cite>Versionfiles</cite> (</dt>
-<dd><dl class="first last docutils">
-<dt>id INTEGER NOT NULL AUTO_INCREMENT,</dt>
-<dd>path_root VARCHAR(128),
-path_base VARCHAR(256),
-code VARCHAR(128),
-created DATETIME,
-modified DATETIME,
-filetype VARCHAR(16),
-size INTEGER,
-size_mb FLOAT,
-last_seen DATETIME,
-version_id INTEGER,
-PRIMARY KEY (id)</dd>
-</dl>
-</dd>
-</dl>
-<p>)</p>
 <dl class="attribute">
 <dt id="qshot.sql.model.Versionfiles.code">
 <tt class="descname">code</tt><a class="headerlink" href="#qshot.sql.model.Versionfiles.code" title="Permalink to this definition">¶</a></dt>
@@ -5906,12 +5768,12 @@ PRIMARY KEY (id)</dd>
 
 <dl class="function">
 <dt id="qshot.sql.model.commit">
-<tt class="descclassname">qshot.sql.model.</tt><tt class="descname">commit</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.model.commit" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.model.</tt><tt class="descname">commit</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#commit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.commit" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.model.unicode_hell">
-<tt class="descclassname">qshot.sql.model.</tt><tt class="descname">unicode_hell</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.sql.model.unicode_hell" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.model.</tt><tt class="descname">unicode_hell</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model.html#unicode_hell"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model.unicode_hell" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -5920,6 +5782,7 @@ PRIMARY KEY (id)</dd>
 </div>
 <div class="section" id="module-qshot.sql.model_sqlite">
 <span id="model-sqlite"></span><h2>model_sqlite<a class="headerlink" href="#module-qshot.sql.model_sqlite" title="Permalink to this headline">¶</a></h2>
+<p>Careful with the import order here, this module MUST be imported BEFORE the api is imported.</p>
 <dl class="function">
 <dt id="qshot.sql.model_sqlite.AND">
 <tt class="descclassname">qshot.sql.model_sqlite.</tt><tt class="descname">AND</tt><big>(</big><em>*clauses</em><big>)</big><a class="headerlink" href="#qshot.sql.model_sqlite.AND" title="Permalink to this definition">¶</a></dt>
@@ -5993,7 +5856,7 @@ operator precedence behavior):</p>
 
 <dl class="function">
 <dt id="qshot.sql.model_sqlite.set_sqlite_session">
-<tt class="descclassname">qshot.sql.model_sqlite.</tt><tt class="descname">set_sqlite_session</tt><big>(</big><em>database='sqlite'</em>, <em>in_memory=True</em>, <em>dbpath='C:/qvisten_pipeline/qshot-dev/qshot/sql/test.sqlite'</em>, <em>echo=True</em>, <em>create=True</em>, <em>test_db=False</em>, <em>events=False</em><big>)</big><a class="headerlink" href="#qshot.sql.model_sqlite.set_sqlite_session" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.model_sqlite.</tt><tt class="descname">set_sqlite_session</tt><big>(</big><em>database='sqlite'</em>, <em>in_memory=True</em>, <em>dbpath=''</em>, <em>echo=True</em>, <em>create=True</em>, <em>test_db=False</em>, <em>events=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/model_sqlite.html#set_sqlite_session"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.model_sqlite.set_sqlite_session" title="Permalink to this definition">¶</a></dt>
 <dd><p>Creates a new SqlAlchemy session that will be used by all model classes.
 This is mainly for unit testing.</p>
 </dd></dl>
@@ -6003,7 +5866,7 @@ This is mainly for unit testing.</p>
 <span id="save"></span><h2>save<a class="headerlink" href="#module-qshot.sql.save" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.sql.save.set_multi_value">
-<tt class="descclassname">qshot.sql.save.</tt><tt class="descname">set_multi_value</tt><big>(</big><em>entity_type</em>, <em>ids</em>, <em>key</em>, <em>value</em>, <em>append=False</em>, <em>separator=''</em><big>)</big><a class="headerlink" href="#qshot.sql.save.set_multi_value" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.save.</tt><tt class="descname">set_multi_value</tt><big>(</big><em>entity_type</em>, <em>ids</em>, <em>key</em>, <em>value</em>, <em>append=False</em>, <em>separator=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/save.html#set_multi_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.save.set_multi_value" title="Permalink to this definition">¶</a></dt>
 <dd><p>Sets given value on matching entity/entities. <tt class="docutils literal"><span class="pre">ids</span></tt> can be a single int,
 in which case only a single record is updated, or a list of entities to update.</p>
 <p>If column type is string and <tt class="docutils literal"><span class="pre">append</span></tt> is True, given value is added to each record&#8217;s valueSets given <tt class="docutils literal"><span class="pre">value</span></tt> on <tt class="docutils literal"><span class="pre">column</span></tt> on table of <tt class="docutils literal"><span class="pre">entity_type</span></tt> matching <tt class="docutils literal"><span class="pre">id</span></tt>
@@ -6013,7 +5876,7 @@ If <tt class="docutils literal"><span class="pre">append</span></tt> adds to str
 
 <dl class="function">
 <dt id="qshot.sql.save.set_value">
-<tt class="descclassname">qshot.sql.save.</tt><tt class="descname">set_value</tt><big>(</big><em>entity_type</em>, <em>entity_id</em>, <em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.sql.save.set_value" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.save.</tt><tt class="descname">set_value</tt><big>(</big><em>entity_type</em>, <em>entity_id</em>, <em>key</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/save.html#set_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.save.set_value" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -6021,61 +5884,23 @@ If <tt class="docutils literal"><span class="pre">append</span></tt> adds to str
 <span id="session"></span><h2>session<a class="headerlink" href="#module-qshot.sql.session" title="Permalink to this headline">¶</a></h2>
 <dl class="exception">
 <dt id="qshot.sql.session.SessionError">
-<em class="property">exception </em><tt class="descclassname">qshot.sql.session.</tt><tt class="descname">SessionError</tt><a class="headerlink" href="#qshot.sql.session.SessionError" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
+<em class="property">exception </em><tt class="descclassname">qshot.sql.session.</tt><tt class="descname">SessionError</tt><a class="reference internal" href="../../_modules/qshot/sql/session.html#SessionError"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.session.SessionError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/exceptions.html#exceptions.BaseException" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></a></p>
 </dd></dl>
-
-<dl class="data">
-<dt id="qshot.sql.session.USE_DEBUG_SESSION">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">USE_DEBUG_SESSION</tt><em class="property"> = True</em><a class="headerlink" href="#qshot.sql.session.USE_DEBUG_SESSION" title="Permalink to this definition">¶</a></dt>
-<dd><p>Hook into SqlAlchemy&#8217;s standard <tt class="docutils literal"><span class="pre">do_execute</span></tt> method, in order to add
-optional printing and tracking of all queries.</p>
-<p>Note that doing this, instead of passing``echo=True``
-...
-huh, did he die? 2014-07-18</p>
-<p>To enable printing:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qshot.sql.session</span>
-<span class="n">qshot</span><span class="o">.</span><span class="n">sql</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">ECHO</span> <span class="o">=</span> <span class="bp">True</span>
-</pre></div>
-</div>
-<p>To install a custom callback:</p>
-<div class="highlight-python"><div class="highlight"><pre>  import qshot.sql.session
-      def on_execute(statement_str, statement, parameters, result):
-      # do something
-qshot.sql.session.CALLBACK = on_execute
-</pre></div>
-</div>
-<p>Yes, yes, I&#8217;m sure there&#8217;s a better way</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.sql.session.do_execute">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">do_execute</tt><big>(</big><em>self</em>, <em>cursor</em>, <em>statement</em>, <em>parameters</em>, <em>context=None</em><big>)</big><a class="headerlink" href="#qshot.sql.session.do_execute" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.sql.session.do_executemany">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">do_executemany</tt><big>(</big><em>self</em>, <em>cursor</em>, <em>statement</em>, <em>parameters</em>, <em>context=None</em><big>)</big><a class="headerlink" href="#qshot.sql.session.do_executemany" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.session.fetch_all">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">fetch_all</tt><big>(</big><em>query</em><big>)</big><a class="headerlink" href="#qshot.sql.session.fetch_all" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">fetch_all</tt><big>(</big><em>query</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/session.html#fetch_all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.session.fetch_all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.session.init">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">init</tt><big>(</big><em>database='mysql'</em>, <em>in_memory=True</em>, <em>dbpath='C:/qvisten_pipeline/qshot-dev/qshot/sql/test.sqlite'</em>, <em>echo=False</em>, <em>create=False</em>, <em>test_db=False</em>, <em>event_logging=True</em><big>)</big><a class="headerlink" href="#qshot.sql.session.init" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.sql.session.override_queries">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">override_queries</tt><big>(</big><em>state</em><big>)</big><a class="headerlink" href="#qshot.sql.session.override_queries" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">init</tt><big>(</big><em>database='MySql'</em>, <em>in_memory=False</em>, <em>dbpath=''</em>, <em>echo=False</em>, <em>create=False</em>, <em>test_db=False</em>, <em>event_logging=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/session.html#init"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.session.init" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.sql.session.setup_database">
-<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">setup_database</tt><big>(</big><em>database='mysql'</em>, <em>in_memory=True</em>, <em>dbpath='C:/qvisten_pipeline/qshot-dev/qshot/sql/test.sqlite'</em>, <em>echo=True</em>, <em>create=True</em>, <em>test_db=False</em><big>)</big><a class="headerlink" href="#qshot.sql.session.setup_database" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.sql.session.</tt><tt class="descname">setup_database</tt><big>(</big><em>database='MySql'</em>, <em>in_memory=False</em>, <em>dbpath=''</em>, <em>echo=False</em>, <em>create=False</em>, <em>test_db=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/sql/session.html#setup_database"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.sql.session.setup_database" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -6088,10 +5913,10 @@ qshot.sql.session.CALLBACK = on_execute
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="../../package_qload.html" class="btn btn-neutral float-right" title="qLoad" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="qshot.gui.pages.html" class="btn btn-neutral float-right" title="qshot.gui.pages" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="qshot.programs.rv.html" class="btn btn-neutral" title="qshot.programs.rv" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="qshot.qt.widgets.html" class="btn btn-neutral" title="qshot.qt.widgets" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -6101,7 +5926,7 @@ qshot.sql.session.CALLBACK = on_execute
   <div role="contentinfo">
     <p>
     FUCK YOUR UGLY FACE (tm)
-        &copy; Copyright 2014, Jo Jurgens.
+        &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
@@ -6123,7 +5948,7 @@ qshot.sql.session.CALLBACK = on_execute
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'2.3x',
+            VERSION:'3.0_alpha_2',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

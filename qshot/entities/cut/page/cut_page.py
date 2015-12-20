@@ -115,10 +115,10 @@ class Page(shot_page.Page):
 				self._orig_data = self.ENTITY_LIST2
 		if any([x for x in filters.values()]):
 			filtered = kuk.filterData(self, **filters)
-			if filtered is not False:
+			if filtered:
 				self.GRID._afterLoad(filtered,
-								          caller = 'filterData',
-								          emit_selection_changed = False)
+				                     caller = 'filterData',
+				                     emit_selection_changed = False)
 		self.GUI.pathWidget.setText(self.currentEdl)
 		self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
 
@@ -304,7 +304,7 @@ class CutListWindow(QtGui.QMainWindow):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('qshot', 'CutListWindow3')
+		self._app_id = ('qshot', 'CutListWindow3b')
 		self.config_global = main_config.Config(self,
 		                                        standalone=True,
 		                                        app_id=self._app_id)
@@ -353,10 +353,10 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
-		self.page.filterBar.reel_combo.saveSettings()
+		self.page.GUI.filterBar.reel_combo.saveSettings()
 
-		tabWidget = self.page.notePanel().parent().parent()
-		splitter  = self.page.notePanel().parent().parent().parent().parent().parent()
+		tabWidget = self.page.notePanel().parent().parent().parent().parent()
+		splitter  = tabWidget.parent().parent()
 
 		qsettings.setValue('splitter_geo', splitter.saveGeometry())
 		qsettings.setValue('splitter_state', splitter.saveState())
@@ -371,8 +371,8 @@ class CutListWindow(QtGui.QMainWindow):
 	@qshot.swallow
 	def restoreSettings(self):
 		#self.config_global.restore()
-		splitter = self.page.notePanel().parent().parent().parent().parent().parent()
-		tabWidget = self.page.notePanel().parent().parent()
+		tabWidget = self.page.notePanel().parent().parent().parent().parent()
+		splitter  = tabWidget.parent().parent()
 		qsettings = QtCore.QSettings(*self._app_id)
 		if qsettings.value('window_geo'):
 			splitter.restoreGeometry(qsettings.value('splitter_geo'))
@@ -438,6 +438,8 @@ def cutlistWindow(SPLASH=None):
 	#
 	tm_build = time.time()
 	gui = CutListWindow()
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(gui, applyNewStyleSheet_yesReally=True)
 	#gui.show()
 	QtGui.QApplication.processEvents() # ok
 	tm_build = round(time.time()-TM_TOTAL, 3)

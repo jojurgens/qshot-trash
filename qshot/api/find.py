@@ -27,6 +27,8 @@ def fancyfind(*args, **kwargs):
 
 
 def find_one(entity_type, *args, **kwargs):
+	"""Returns a single ``Entity`` matching filters. Raises ``qshot.FindOneError``
+	if no records, or more than one record, is found in database"""
 	entitylist = find(entity_type, *args, **kwargs)
 	if len(entitylist)==0:
 		raise FindOneError('Found no matching %ss' % entity_type.lower())
@@ -49,7 +51,7 @@ def find(entity_type,
          order_by   = None,
          joinedload = None,
 
-         # simple clauses
+         # copuple of standard arguments. We just include these to help the IDE's autofill
          id         = _NO_VALUE,
          code       = _NO_VALUE,
          project    = _NO_VALUE,
@@ -61,7 +63,6 @@ def find(entity_type,
          asset      = _NO_VALUE, # Task, Shot
          shot       = _NO_VALUE, # Task
 
-         # what to return
          load_id        = None,
          extract_thumbnails = None,
          caller = 'api.find',
@@ -71,38 +72,29 @@ def find(entity_type,
          **kwargs
          ):
 	tm = time.time()
-	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
-	          'return2', 'return_query', 'extract_results'):
-		if k in kwargs:
-			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
 
-	# Resolve diferent ways of calling, with first arg a fancyfilter
-	# or an SqlALchemy binary expression. NOTE - some of this overlaps a but with QuerySet
-	expressions = list(expressions)
-	if 'BinaryExpression' in str(magic):
-		expressions.append(magic)
-	elif magic is not None:
-		fancyfilters, conditions, text_search = \
-		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
-
-	if conditions and conditions.keys() == ['conditions']:
-		conditions['operator'] = 'all'
-
+	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
+	# binary expression, etc - so figure out what it is, and set the other
+	# filter arguments accordingly.
+	expressions, fancyfilters, conditions, text_search = \
+        _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
 
+	if conditions and conditions.keys() == ['conditions']:
+		conditions['operator'] = 'all' # move to Query - no, let's have a cleanup conditions fucntion
+
 	if project not in (None,'',_NO_VALUE):
+		# Add the project argument to filters or conditions. Note that if neither is
+		# passed, this will create a condition with the project filter added. It
+		# may also fire off a databasse query, if user is passing project name and
+		# project doesn't exist in ProjectCache
 		conditions, fancyfilters = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 		del(project)
 
 	initial_args = locals().copy()
-
-	for k,v in initial_args.items():
-		if v == -1:
-			raise qshot.ArgumentError('-1')
-		if v==_NO_VALUE:
-			initial_args.pop(k)
+	initial_args = _sanitize_find_arguments(initial_args)
 
 	TABLE = m.TABLES[entity_type]
 
@@ -154,37 +146,69 @@ def _return_entitylist(entity_type, queryset,
 	return result
 
 
-def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
-	if isinstance(magic, (int, long)):
+def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search):
+	"""
+	To make life easy, the first argument to ``find`` can be...
+	 * filter
+	 * fancyfilter
+	 * condition
+	 * An SqlAlchemy binary expression
+	... so figure out what it argument is, and set the other filter arguments accordingly."""
+	expressions = list(expressions)
+	if magic is None:
+		return expressions, fancyfilters, conditions, text_search
+
+	if 'BinaryExpression' in str(magic):
+		expressions.append(magic)
+
+	elif isinstance(magic, (int, long)):
 		if fancyfilters or conditions or text_search:
 			raise qshot.ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
 		return ['id','is',magic], None, None
-	if isinstance(magic, dict):
+
+	elif isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
 		conditions   = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
 		if any([x!='uuid' for x in magic.keys()]):
 			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
+
 	elif isinstance(magic, list):
 		fancyfilters = magic
-	del(magic)
-	return fancyfilters, conditions, text_search
+
+	return expressions, fancyfilters, conditions, text_search
+
+
+def _sanitize_find_arguments(args):
+	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
+              'return2', 'return_query', 'extract_results'):
+		# just ensuring that no old deprecated arguments have snuck in.
+		# It's probably safe to remove this now.
+		if k in args['kwargs']:
+			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
+
+	for k,v in args.items():
+		if v == -1:
+			raise qshot.ArgumentError('-1')
+		if v==_NO_VALUE:
+			args.pop(k)
+	return args
+
 
 def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters):
-	if project == 'HACK SHIT':
-		# This happens when page isn't a project page - such as Task page.
-		# TODO 2015-12-06: Should we stop passing project separately? Might end up
-		# with too many project clauses in queries
-		return conditions, fancyfilters
-
+	"""
+	Add the project argument to filters or conditions. Note that if neither is
+	passed, this will create a condition with the project filter added. It
+	may also fire off a databasse query, if user is passing project name and
+	project doesn't exist in ProjectCache"""
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
 	if not project:
 		raise qshot.FilterError('project')
-	project_condition = {'operator': 'all', # this suuuucks - need dict for this too
+
+	project_condition = {'operator': 'all',
 	                     'conditions': [['project_id', 'is', project['id']]]}
 	if conditions:
-		#project_condition = [['project_id', 'is', project['id']]]
 		if conditions.get('operator', 'all') == 'all':
 			conditions['conditions'].append(project_condition)
 		else:
@@ -283,18 +307,18 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 	return queryset
 
 
-
-def _cleanup_(func):
-	def wrapper(selfie, *args, **kw):
-		if getattr(selfie, '_expired', False):
-			raise Exception('Expired')
-		res = func(selfie, *args, **kw)
-		selfie._records = None
-		selfie._data = None
-		selfie._raw = None
-		selfie._count = None
-		return res
-	return wrapper
+## deprecated (me thinks)
+##def _cleanup_(func):
+##	def wrapper(selfie, *args, **kw):
+##		if getattr(selfie, '_expired', False):
+##			raise Exception('Expired')
+##		res = func(selfie, *args, **kw)
+##		selfie._records = None
+##		selfie._data = None
+##		selfie._raw = None
+##		selfie._count = None
+##		return res
+##	return wrapper
 
 
 

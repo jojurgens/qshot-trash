@@ -310,7 +310,7 @@ def _fetch_linked_tasks(link_type,
 		tasks_by_entity[parent_entity['id']].append(t)
 
 		if inject:
-			parent_entity['tasks'] = tasks_by_entity.get(e['id'], [])
+			parent_entity['tasks'] = tasks_by_entity.get(parent_entity['id'], [])
 
 	for id in entity_list.keys():
 		if id not in tasks_by_entity:

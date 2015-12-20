@@ -121,10 +121,15 @@ class Config(DictMixin):
 		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():
-			try:
-				settings[k] = qsettings.value(k)
-			except:
-				pass # Hiero fail
+			if k=='mainwindow_instance': # ugly old bug, long gone
+				raise exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+			else:
+				try:
+					settings[k] = qsettings.value(k)
+				except TypeError as err:
+					# possibly a QVariant error, or switching PySide/PyQt
+					print 'ERROR Config.get_saved_settings:', repr(err)
+
 
 		# gui crashes in WingIde, and NOT standalone.
 		# bunch of code existed here for fixing; look in the git history 2014-10-05
@@ -151,7 +156,8 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings.get('initial_project', 'solan2')
+		prj  = settings.get('initial_project', 'hakkebakke')
+		prj = prj or 'hakkebakke'
 
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']

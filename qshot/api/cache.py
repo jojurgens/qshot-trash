@@ -182,10 +182,9 @@ class ProjectCache(object):
 		tm = time.time()
 
 		self.get_active_projects()
-		self._get_more_projects_hack()
 
 		self.project_dict = {}
-		self._add_shit(self.active_projects + self._more_projects_hack)
+		self._add_shit(self.active_projects)
 
 		self._count_users = None
 
@@ -316,9 +315,9 @@ class ProjectCache(object):
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
 			              'knerten_02','knerten_03','hakkebakke_purgatory',
 			              'rulletrappen', 'hakkebakke_pilot',
-			              'kongsberg','kongsberg_dc','konsgberg_uae',
+			              'kongsberg','kongsberg_dc','kongsberg_uae',
 			              'goretex_lucywalker')
-			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
+			ORDER BY name'''% ', '.join(self._columns)
 			self.__class__._more_projects_hack =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_more_projects_hack')
@@ -328,8 +327,9 @@ class ProjectCache(object):
 
 	def _get_testprojects(self, refresh=False):
 		if not self._testprojects or refresh:
-			query = ("SELECT %s FROM Project WHERE status = 'test' ORDER BY name " \
-			         % ', '.join(self._columnsxxxxxxxxx))
+			query = ("SELECT %s FROM Project WHERE status = 'test' "
+			         "AND retired!=1  ORDER BY name ") \
+			         % ', '.join(self._columns)
 			self.__class__._testprojects =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_testprojects')

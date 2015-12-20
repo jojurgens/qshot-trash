@@ -34,7 +34,7 @@ class MovieView(QtWebKit.QWebView):
 			self._current_quicktime = ''
 			return
 
-		if entity['projectname'] != 'odd':
+		if entity['entity_type']=='Task' and entity['projectname'] != 'odd':
 			self.webView.setHtml('<font color=lightgrey>This only works on odd for now, sorry</font>')
 			self.webView.show()
 			return

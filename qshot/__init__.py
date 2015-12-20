@@ -32,8 +32,9 @@ if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
-	if USERNAME in ('jo','joju'):
-		QT_VERSION = 'PyQt4'
+##	if USERNAME in ('jo','joju'):
+##		QT_VERSION = 'PyQt4'
+QT_VERSION = 'PyQt5'
 
 # ==============================================================================
 
@@ -284,9 +285,9 @@ def log(level, text):
 def _find(wat, *args, **kwargs):
 	import qshot.api
 	if wat=='find':
-		return api.find(*args, **kwargs)
+		return qshot.api.find(*args, **kwargs)
 	else:
-		return api.find_one(*args, **kwargs)
+		return qshot.api.find_one(*args, **kwargs)
 
 def find(*args, **kwargs):
 	return _find('find', *args, **kwargs)

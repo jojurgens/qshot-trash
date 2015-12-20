@@ -6,16 +6,15 @@ By default, LOGGING is set to False, in which case we just use an empty lambda
 in place of log.debug, log.warn, etc. This saves us several function calls on
 each call to the logging system.
 """
-
 import time, sys, os
+LOGGING = False # 'qshot-dev' in __file__
+
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	LOGGING = p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
-else:
-	LOGGING = 'qshot-dev' in __file__
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
@@ -183,7 +182,7 @@ THREADS = True
 
 # Disable various Qshot logging
 annoying_logging = {
-    'Sidebar': True,
+    'Sidebar': False,
     'Sidebar-LogALot': True,
     'qgrid': False,
     'sidebar': False,
@@ -205,7 +204,7 @@ annoying_logging = {
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
     'Version.cell': DEFAULT,
-    'qtlib.widgets.CheckBoxCombo': False
+    'qt.widgets.CheckBoxCombo': False
 }
 
 def nada(*x):
@@ -375,10 +374,12 @@ def get_logname(path):
 	path2 = path2.split('/qscripts/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
 	path2 = path2.split('.py')[0]
-	if 'qshot' in path:
-		return 'qshot.'+path2.replace('/','.')
-	if 'qscripts' in path:
-		return 'qscripts.'+path2.replace('/','.')
+	for thing in ('qscripts','qshot','qload','qrender'):
+		if thing in path2:
+			path2 = path2.split('/%s/' % thing)[-1]
+			print '.'+thing+path2.replace('/','.')
+	return path2
+
 
 
 def _make_sidebar_loggers(name): # qshot only

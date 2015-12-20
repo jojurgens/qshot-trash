@@ -80,7 +80,7 @@ class Huds(object):
 		    'projectname': self.projectname,
 		    'banana': 'kuke',
 		    'SIZE_BETA': SIZE_BETA,
-		    'font_sizes': FONT_SIZES, 
+		    'font_sizes': FONT_SIZES,
 		    'size': options.get('fontSize', 'medium')
 		}
 		return self.compile('metadata', self.metadata)

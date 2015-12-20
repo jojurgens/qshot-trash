@@ -154,6 +154,9 @@ def setTip(widget, tip):
 def getComboValue(combo):
 	"""Returns the text of the currently selected combo menu item. This does *not*
 	give us whatever is written in the combo's lineEdit (if any)."""
+	import qshot.qt.widgets.checkBoxCombo2015 as cb
+	if isinstance(combo, cb.CheckBoxCombo):
+		return combo.getCheckedData()
 	return combo.itemText(combo.currentIndex())
 
 def getValue(widget, combo2=False):#, setGetHack=False):
@@ -281,7 +284,12 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		widget.blockSignals(signalsBlocked)
 
-def setComboValue(widget, value, blockSignals):
+def setComboValue(widget, value, blockSignals, addMissing=None):
+	"""Sets given value on combo.
+
+	Will add given value to combo if it doesn't exist, as long as ``addMissing
+	isn't ``False``. If it si ``None`` (default) the value will be inserted, but a
+	warning is printed"""
 	if blockSignals:
 		signalsBlocked = widget.signalsBlocked()
 		widget.blockSignals(True)
@@ -301,10 +309,11 @@ def setComboValue(widget, value, blockSignals):
 				break
 			#if itemText in ('styggen','fisken','fjong bavian'):
 			#	print
-		if not sat_value:
+		if not sat_value and addMissing is not False:
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.
-			print 'qth.setComboValue - adding new value', widget.objectName(), value
+			if addMissing is None:
+				print 'qth.setComboValue - adding new value', widget.objectName(), value
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)
@@ -354,3 +363,49 @@ def showMessageBox(widget, level, title='', message=''):
 	else:
 		box = QtGui.QMessageBox.information
 	box = box(widget, title, message)
+	
+def addWidgetToolTips(parentWidget):
+	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
+	path to widget, ."""
+	def widgetShortName(w):
+		return str(w)[1:].split(' ')[0]\
+	           .replace('PyQt4.QtGui.','')\
+	           .replace('PySide.QtGui.','')\
+	           .replace('qshot.','')
+
+	for w in parentWidget.findChildren(QtGui.QWidget):
+		widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
+		objectName = w.objectName()
+
+		daddies = []
+		daddy = w
+		i = 0
+		while i < 20 and daddy is not None:
+			daddy = daddy.parent()
+			if daddy is not None:
+				daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
+				i += 1
+
+		tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
+		tooltip += '<br>'.join(daddies)
+		w.setToolTip(tooltip)
+
+##def findByAddress(parentWidget, address='', found=None):
+##	"""Find a widget under ``parentWidget`` by its memory address eg *0xa0db500*.
+##	This is to be able to identify stylesheet errors where Qt will just print
+##	*Could not parse stylesheet of widget 0xa0db500* and similar"""
+##	if not address:
+##		address, ok = QtGui.QInputDialog.getText(parentWidget, 'Find Widget',
+##		                                         'Enter address:')
+##	address = address.lower()
+##	for w in parentWidget.findChildren(QtGui.QWidget):
+##		print w
+##		widgetAddress = hex(id(w))[:-1]
+##		if widgetAddress.lower() == address:
+##			return w
+####			raise Exception(str(w.objectname())) # yah yah yah - just breakpoint here and deal with it
+##		#for w in w.findCh	ildren(QtGui.QWidget):
+##		i = 0
+##		daddy = w.parent()
+##		while i < 20 and daddy is not None:
+##			gabbab = findByAddress(w, address)

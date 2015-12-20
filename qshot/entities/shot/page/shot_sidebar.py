@@ -30,6 +30,7 @@ import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
+##import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -227,20 +228,18 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
 
-	def _setRows(self):
+	def _setRows(self): #
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		import qshot.entities.shot.shot_help as hlp
 		def tip(key):
 			return hlp.COLUMNS.get(key, '')
-
+		animators = [x for x in self.dconfig.ANIMATORS if x]
 		entries = [
-		    self._addRow('sched_anim',  'Animator',    self.dconfig.ANIMATORS),
+		    self._addRow('sched_anim',  'Animator',    animators),
 		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
 		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-		    self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),
 		    self._addRow('rotate',      'Rotate',   ['0','180']),
-		    self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
 ##		    self._addRow('sched_date', 'Scheduled',
 ##		                 widgetType='date',  tip=tip('sched_date'),
@@ -273,6 +272,8 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
 		super(Box_SmShotData, self).__init__(parent, name, config_page, **kwargs)
+		self._project_id = parent.config_page['project']['id']
+
 
 	def build(self):
 		self._debug2('')
@@ -289,6 +290,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 		# Misc search combos
 		super(Box_SmShotData, self).build()
+
 
 	def _buildTextSearchWidget(self):
 		self.textSearchColumns = q.QComboBox()
@@ -335,29 +337,33 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 	def _setRows(self):
 		return [
-		    self._addRow('location',        'Set',        self.dconfig.SETS2),
-		    self._addRow('sm_puppet',       'Puppet',     self.dconfig.PUPPETS2,  ['contains','not_contains']),
-		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
-		    self._addRow('sm_prop_anim',    'Prop',       self.dconfig.PROPS2,          ['contains','not_contains']),
-##		    self._addRow('time_of_day',     'Time of Day', self.dconfig.TIME_OF_DAY),
-##		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])
+		    self._addRow('location',    'Set',    self.dconfig.SETS2,
+		                 anyNoneClauses=False, checkableCombo=False),
+		    self._addRow('sm_puppet',   'Puppet', self.dconfig.PUPPETS2,
+		                 anyNoneClauses=False, checkableCombo=True),
+		    self._addRow('sm_prop_anim','Prop',   self.dconfig.PROPS2,
+		                 anyNoneClauses=False, viewWidth=200, checkableCombo=True),
 		]
 
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
+		# Get the ClearableCombo values
 		values = super(Box_SmShotData, self).getGuiValues()
-		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
+
+		# get additional values for textSearch, textSearchColumns, tagstr
+		import qshot.gui.pages.sidebar_filters as sbf
 		return sbf.Box_SmShotData__getGuiValues(self, values)
 
 	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
 		return sbf.Box_SmShotData__getCondition(self, caller)
 
-	def applyBoxSettings(self): # Box_SmShotData
-		settings = super(Box_SmShotData, self).applyBoxSettings()
-		guiValues = self.getGuiValues()
-		self
+	def saveBoxSettings(self, caller=''):
+		super(Box_SmShotData, self).saveBoxSettings(caller)
+
+	def applyBoxSettings(self, blockSignals=True):
+		super(Box_SmShotData, self).applyBoxSettings(blockSignals)
 
 
 class Box_SmVfx(sidebar_box2.Box2):
@@ -465,7 +471,6 @@ class Box_SmVfx(sidebar_box2.Box2):
 		return sbf.Box_SmVfx__getGuiValues(self)
 
 
-	#@qshot.catch_errors
 	def applyBoxSettings(self, blockSignals=True): # Box_SmVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
@@ -520,7 +525,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			return b
 
 		self.status_buttons = {
-	        'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
+			'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
 	        'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
 	        'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
 	        'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),

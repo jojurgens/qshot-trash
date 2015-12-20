@@ -167,8 +167,8 @@ def getShotData(shot):
 	data = {'shotNode':shot}
 	for k in p.listAttr(shot):
 		if k not in [u'caching',
-				     u'isHistoricallyInteresting',
-				     u'nodeState']:
+		             u'isHistoricallyInteresting',
+		             u'nodeState']:
 			data[k] = p.getAttr(shot+'.'+k)
 	data['mute'] = p.shot(shot, q=True, mute=True)
 	return data
@@ -189,10 +189,10 @@ def getShotsAtSeqTime(startFrame=None, shots=None, track=-1): # getShotsAtSeqTim
 	    Subset of shots to look at, Default is all shots.
 	:param int  track:
 	    Track to return shots from. Default is all tracks (-1). Count starts
-		from 1, top to bottom.
-	1. on track ``track``  (note: ``track`` < 0 implies accepting all tracks)
-	2. beginning at time $time
-	3. not named ``exclude``
+	    from 1, top to bottom.
+	    1. on track ``track``  (note: ``track`` < 0 implies accepting all tracks)
+	    2. beginning at time $time
+	    3. not named ``exclude``
 
 	Exposes proc in ``C:\Program Files\Autodesk\Maya2012\scripts\others\sequenceEditorPanel.mel``.
 	Returns list of pymel Shot nodes.
@@ -224,18 +224,18 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 	   returns shot in standard Maya timeline.
 	:param int frame:
 	    The frame to look at. Default is currentTime - or CameraSequencer's
-		currentTime if ``sequenceTime`` is True.
+	    currentTime if ``sequenceTime`` is True.
 	:param bool name_range:
 	    Return list of dicts containing shot, startFrame and endFrame.
-		Default is returning ``NodeList``. DEPRECATE?
+	    Default is returning ``NodeList``. DEPRECATE?
 	:param list shots:
 	    Subset of shots to look at, Default is all shots.
 	:param int  track:
 	    Not implemented. Track to return shots from. Default is all tracks (-1).
-		Count starts from 1, top to bottom.
+	    Count starts from 1, top to bottom.
 	:param bool include_handles:
 	    Include handles when figuring out if a certain frame (in the Maya timeline)
-		includes a certain shot.
+	    includes a certain shot.
 
 	Returns list of pymel Shot nodes (unless ``name_range`` is True).
 	'''
@@ -540,8 +540,8 @@ def getNextShot(currentShot):
 		return shots[index+1]
 
 def goToShot(whichShot, startEnd, blockScriptJobs=False):
-	'''Go to first or last frame of current shot, last frame o previous shot, or first frame of next.
-	Used by those buttons at the bottom of qPlayList.'''
+	'''Go to first or last frame of current shot, last frame of previous shot,
+	or first frame of next. Used by those buttons at the bottom of qPlayList.'''
 	# TODO: Merge with setShot?
 
 	def go(whichShot, startEnd):

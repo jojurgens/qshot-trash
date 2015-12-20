@@ -417,8 +417,12 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 		if projectname=='knutsen':
 			pth = pth.replace('%04d', '%05d')
 	else:
-		pth = self.get(('image_sequence'),
-				       seqname=seqname, shotname=shotname, step=step, version=version)
+		pth = Path(projectpaths.get(('image_sequence'),
+		                            seqname=seqname, shotname=shotname, step=step,
+		                            version=version).format(step=step))
+
+##		pth = self.get(('image_sequence'),
+##				       seqname=seqname, shotname=shotname, step=step, version=version)
 	return pth
 
 

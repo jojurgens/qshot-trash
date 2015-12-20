@@ -216,7 +216,7 @@ def shot(path):
 		raise ResolveError("Assumed shot name does not start with 'q' or 's'")
 	return shotname
 
-# lazy bastads who can't be bothered to type [1]
+# lazy bastards who can't be bothered to type [1]
 def chop_project(path):
 	"""Returns the remainder of the path after the project root folder. ::
 

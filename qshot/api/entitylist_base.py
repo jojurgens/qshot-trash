@@ -202,7 +202,8 @@ class Entity(_basebase):
 		elif key in meta['custom_columns']:
 			self._KoLuMnS[key] = None
 
-		elif key not in meta['extra_shitbang'] and key not in ('_fuckers','PATH','_inject_debug_data'):
+		elif key not in meta['extra_shitbang'] \
+		     and key not in ('_fuckers','PATH','_inject_debug_data'):
 			self._UnKn0Wn_bOogErs.append((key, value))
 
 	def _setattr(self, key, value):
@@ -829,3 +830,10 @@ class EntityList(_List_BaseClass, _basebase):
 			else:
 				values.append(value)
 		return values
+
+	def to_dict(self, key='code'):
+		# just make sure key is present in all members, and is unique
+		if len(self.collate(key)) != len(set(self.collate(key))):
+			raise KeyError("More than one entity in list has same value for key '%s'" % key)
+		data = dict((x[key],x) for x in self)
+		return data

@@ -456,6 +456,7 @@ class Parser(object):
 
 			if self.is_clip_start(line): # line is the beginning of a new cut
 				if self.is_black(line) and self.skip_black:
+					# FinalCut only, just skip
 					continue
 
 				# redeclare EDIT with the new clip

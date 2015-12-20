@@ -26,19 +26,19 @@ class ToolBar(ToolBar):
 		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons.actions.search)
 		#ac.setText('Update')
 
-##	def __scan_movies(self, commandOnly=False):
-##		from qshot import Path
-##		cmd = ('%s %s/api/movie.py %s'
-##		if commandOnly:
-##			return cmd
-##		bat = Path().tempfile(suffix='.bat').write(cmd)
-##		print bat
-##
-##		if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
-##			clipboard = QtGui.QApplication.clipboard()
-##			clipboard.setText(cmd)
-##
-##		bat.startfile()
+	def __scan_movies(self, commandOnly=False):
+		from qshot import Path
+		cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
+		if commandOnly:
+			return cmd
+		bat = Path().tempfile(suffix='.bat').write(cmd)
+		print bat
+
+		if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+
+		bat.startfile()
 
 	def convert_quicktimes(self, *x):
 		from qshot import Path

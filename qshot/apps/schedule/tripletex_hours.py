@@ -43,7 +43,7 @@ SEQUENCE = ''#'q016.5'
 
 def read_tripletex_csv(path, steps=None):
 	"""
-	Read a csv exported from the Tripletex time loging system, and exctract
+	Read a csv exported from the Tripletex time logging system, and exctract
 	task, user and hours from it.
 
 	The original data looks like this: ::
@@ -168,6 +168,24 @@ def read_tripletex_csv(path, steps=None):
 
 
 def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path=''):
+	"""
+	Get the Tripletex entry for each shot's sequence. Each entry shows all
+	the hours worked and all the artists for each step on the sequence, and is
+	formatted like this:
+
+	  {'anim': {'days':[{'activity':'anim_q001.0', 'date':'2014-06-27', 'hours':'0.75', 'text':'2014-06-27 - Ollie Johnston:0.8 hours', 'user':'Ollie Johnston'},...],
+	  'summary': [{'actual_days':2, 'days':0.4, 'start':'2014-06-27', 'end':'2014-07-07', 'user':'Olve'}],
+	  'text': ['2014-06-27 - Ollie Johnston:0.8 hours', '2014-07-07 - Ollie Johnston:2.0 hours'],
+	  'total_hours':2.75,
+	  'users':{'Olve':{'days':[{'activity':'anim_q001.0'...,
+					   'total_hours':2.75}}},
+	  'total_hours':0}
+
+	Note that we will set the *same* values for each step's task on all shots
+	in the sequence - since we're trackin work on a sequence by sequence basis,
+	while the actual tasks are on a shot by shot basis. We should support both
+	sequence based and shot-based workflows at some point in the future
+	"""
 	import qshot.api as api
 	assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
@@ -179,24 +197,6 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps, csv_path='
 
 	UPDATES = []
 	for s in shots: # s = shots[0]
-		"""
-		Get the Tripletex entry for each shot's sequence. Each entry shows all
-		the hours worked and all the artists for each step on the sequence, and is
-		formatted like this:
-
-		  {'anim': {'days':[{'activity':'anim_q001.0', 'date':'2014-06-27', 'hours':'0.75', 'text':'2014-06-27 - Ollie Johnston:0.8 hours', 'user':'Ollie Johnston'},...],
-          'summary': [{'actual_days':2, 'days':0.4, 'start':'2014-06-27', 'end':'2014-07-07', 'user':'Olve'}],
-          'text': ['2014-06-27 - Ollie Johnston:0.8 hours', '2014-07-07 - Ollie Johnston:2.0 hours'],
-          'total_hours':2.75,
-          'users':{'Olve':{'days':[{'activity':'anim_q001.0'...,
-                           'total_hours':2.75}}},
-		  'total_hours':0}
-
-		Note that we will set the *same* values for each step's task on all shots
-		in the sequence - since we're trackin work on a sequence by sequence basis,
-		while the actual tasks are on a shot by shot basis. We should support both
-		sequence based and shot-based workflows at some point in the future
-		"""
 		seq_entry = tripletex_data.get(s.seqname, {})
 
 		tasks = dict((t.step, t) for t in s.tasks)

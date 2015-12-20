@@ -24,7 +24,7 @@ def qapplication(translate=True):
         # https://groups.google.com/forum/#!topic/pyside/24qxvwfrRDs
         app = QApplication(['Spyder'])
     # jj disable translate
-        # if translate:
+    # if translate:
     #   install_translator(app)
     return app
 
@@ -116,10 +116,8 @@ def create_action(parent, text, shortcut=None, icon=None, tip=None,
     action = QAction(text, parent)
     if triggered is not None:
         action.triggered.connect(triggered)
-        #parent.connect(action, SIGNAL("triggered()"), triggered)
     if toggled is not None:
         action.toggled.connect(toggled)
-        #parent.connect(action, SIGNAL("toggled(bool)"), toggled)
         action.setCheckable(True)
     if icon is not None:
         if isinstance(icon, (str, unicode)):

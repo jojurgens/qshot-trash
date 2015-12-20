@@ -10,7 +10,6 @@ qshot.api
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.api.activity - Copy
    ../modules/qshot.api.activity
    ../modules/qshot.api.asset
    ../modules/qshot.api.cache
@@ -40,6 +39,7 @@ qshot.api
    ../modules/qshot.api.thumbnail
    ../modules/qshot.api.user
    ../modules/qshot.api.version
+   ../modules/qshot.api.web_api
 
 
 activity
@@ -330,4 +330,14 @@ version
     :members:
     :undoc-members:
     :show-inheritance:
-	
+
+
+web_api
+-------
+
+
+.. automodule:: qshot.api.web_api
+    :members:
+    :undoc-members:
+    :show-inheritance:
+

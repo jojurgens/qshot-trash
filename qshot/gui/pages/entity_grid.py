@@ -92,10 +92,8 @@ class Grid(entity_grid_inject.GridInject):
 
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
-			try:
-				self.DADDY.widget.model_sorted.emit(*x) # does nothing
-			except:
-				self.DADDY.widget.model_sorted # breakpoint 2015-12
+			if hasattr(self._DADDY.widget, 'model_sorted'):
+				self._DADDY.widget.model_sorted.emit(*x) # does nothing
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:
@@ -203,7 +201,7 @@ class Grid(entity_grid_inject.GridInject):
 			                     highlight=highlight)
 
 		#try:
-		self.DADDY.widget.setCursor(Qt.ArrowCursor)
+		self._DADDY.widget.setCursor(Qt.ArrowCursor)
 		#except:
 		#	self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 

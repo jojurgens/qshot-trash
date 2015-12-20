@@ -7,7 +7,7 @@ import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot.gui.widgets.searchField import SearchField
+from qshot.gui.widgets.searchField import SearchField, omniShotSearch
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 _MAINTAB_DOCUMENTMODE = True
@@ -501,9 +501,10 @@ class SidebarWidget(qWidget):
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
-
-		self.search_lineedit_UGLY = SearchField(self)
-		TIP(self.search_lineedit_UGLY, 'kw131')
+		if config_page['page_type'] == 'Shot':
+			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
+		else:
+			self.search_lineedit_UGLY = SearchField(self)
 
 		delay = cnf['textsearch_delay']
 		self.search_lineedit_UGLY.setDelay(

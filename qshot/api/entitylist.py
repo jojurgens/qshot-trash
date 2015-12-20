@@ -188,7 +188,7 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 	@property
 	def path(self):
-		if not self._path:
+		if not getattr(self, '_path', None):
 			import qshot.projectpaths.seqpath as seqp
 			project = self.project
 			self._path = seqp.SeqPath(projectname = project['code'],
@@ -379,7 +379,7 @@ class VersionEntity(Entity):
 	#@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
 		import qshot.api.version as api_version
-		return 'fuck you oh so much you cuntfuck'
+		return 'fuck you oh so much'
 		#self.PATH = vmodel.pathXX(self.__dict__)
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 

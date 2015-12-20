@@ -65,7 +65,7 @@ class StepCell3(qshot.qgrid.data.Cell):
 		elif entity_type == 'Note':
 			entity_type = self._rowSourceData['linked_entity_type']
 
-		if self._rowSourceData['projectname']=='hakkebakke':
+		if self._rowSourceData.get('projectname')=='hakkebakke':
 			if not self._hakkestepshack:
 				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
 				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)

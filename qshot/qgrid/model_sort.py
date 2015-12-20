@@ -404,7 +404,7 @@ if 1:
 		#print '_groupHeader_entity_type', len(rows)
 		for row in rows:
 			sourcedata = row['id']._rowSourceData # ugly bugly - assumes we always have an id row
-			if 'entity_type' in sourcedata:
+			if sourcedata.get('entity_type'):
 				entity_types.append(sourcedata['entity_type'])
 		if len(set(entity_types))==1:
 			return entity_types[0].lower()+s

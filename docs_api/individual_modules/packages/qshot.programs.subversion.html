@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.programs.subversion &mdash; Qshot 2.3x documentation</title>
+  <title>qshot.programs.subversion &mdash; Qshot 3.0_alpha_2 documentation</title>
   
 
   
@@ -30,7 +30,7 @@
   
 
   
-    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/> 
+    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -57,7 +57,7 @@
           
           
             <div class="version">
-              2.3x
+              3.0 alpha 2
             </div>
           
         
@@ -79,17 +79,10 @@
           
           
               <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../package_qrender.html">QRender</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qrender.html">QRender example</a></li>
 </ul>
 
           
@@ -141,313 +134,11 @@
 <ul class="simple">
 </ul>
 </div>
-<div class="section" id="module-qshot.programs.subversion.svn">
-<span id="svn"></span><h2>svn<a class="headerlink" href="#module-qshot.programs.subversion.svn" title="Permalink to this headline">¶</a></h2>
-<p>Class and functions functions for creating and checking out repositories, adding and
-committing files, etc.</p>
-<dl class="class">
-<dt id="qshot.programs.subversion.svn.Client">
-<em class="property">class </em><tt class="descclassname">qshot.programs.subversion.svn.</tt><tt class="descname">Client</tt><big>(</big><em>username=None</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
-<p>Front end to <tt class="docutils literal"><span class="pre">pysvn.Client</span></tt>. Does the main Subversion operations; add, commit, etc.</p>
-<p>Requires <tt class="docutils literal"><span class="pre">pysvn</span></tt> to be installed. <a class="reference external" href="http://pysvn.tigris.org/">http://pysvn.tigris.org/</a></p>
-<p>Note: Adding and committing is slightly different than in pysvn.</p>
-<ul class="simple">
-<li>When adding an item that resides in a version controlled folder structure,
-but the nearest parent(s) isn&#8217;t versioned controlled, the parent is added
-as well.</li>
-<li>Add and commit are non recursive by default. Only the specified items are
-committed, not the children.</li>
-<li>Trying to add an already version controlled item completes silently, rather
-than raising an exception.</li>
-<li>When adding new files, you should generally use <tt class="xref py py-meth docutils literal"><span class="pre">add_commit()</span></tt>, not <tt class="xref py py-meth docutils literal"><span class="pre">add()</span></tt>
-and <tt class="xref py py-meth docutils literal"><span class="pre">commit()</span></tt> separately. NO! Use commit with autoAdd!<ul>
-<li><tt class="xref py py-meth docutils literal"><span class="pre">add_commit()</span></tt> does adding and committing in a single operation, including
-adding nonversioned parents.</li>
-<li>It also splits the commit into separate batches,
-thereby reducing the risk of errors (Subversion has a tendency to mess up
-when committing a large number of newly added files).</li>
-</ul>
-</li>
-</ul>
-<p><strong>TODO</strong>:</p>
-<ul class="simple">
-<li>Handle authentication, usernames, etc!</li>
-<li>Get rid of add_commit; should be integrated with standard andd and committ methods.</li>
-<li>Retry on errors, including splitting large commits up into smaller batches.</li>
-<li>Generator version of commit (yield each batch - for PyQt progressbars etc)</li>
-<li>Move error handling to decorator.</li>
-</ul>
-<p>Example:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">random</span> <span class="kn">import</span> <span class="n">randint</span>
-<span class="kn">from</span> <span class="nn">qpath</span> <span class="kn">import</span> <span class="n">Path</span>
-
-<span class="n">name</span> <span class="o">=</span> <span class="s">&#39;unittest_</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span>  <span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">999999</span><span class="p">)</span>
-
-<span class="c"># create repository</span>
-<span class="n">repo</span> <span class="o">=</span> <span class="n">create_repository</span><span class="p">(</span><span class="s">&#39;S:/subversion/&#39;</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
-
-<span class="c"># Instance Client class</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">()</span>
-
-<span class="c"># check out</span>
-<span class="n">projectFolder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">&#39;S:/projects/&#39;</span><span class="o">+</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
-<span class="n">client</span><span class="o">.</span><span class="n">checkout</span><span class="p">(</span>
-    <span class="n">url</span><span class="o">=</span><span class="nb">unicode</span><span class="p">(</span><span class="s">&#39;file:///&#39;</span><span class="o">+</span><span class="n">repo</span><span class="p">),</span>
-    <span class="n">path</span><span class="o">=</span><span class="nb">unicode</span><span class="p">(</span><span class="n">projectFolder</span><span class="p">))</span>
-
-<span class="c"># make some folders</span>
-<span class="n">children</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
-     <span class="n">children</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">projectFolder</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">())</span>
-
-<span class="c"># Add and commit all children in one go</span>
-<span class="n">client</span><span class="o">.</span><span class="n">add_commit</span><span class="p">(</span><span class="n">children</span><span class="p">,</span> <span class="s">&#39;Adding stuff&#39;</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">client</span><span class="o">.</span><span class="n">is_svn</span><span class="p">(</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-
-<span class="c"># Add a folder and a subfolder</span>
-<span class="n">f1</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">projectFolder</span><span class="p">,</span> <span class="s">&#39;folder1&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
-<span class="n">f2</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">f1</span><span class="p">,</span> <span class="s">&#39;subFolder&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
-
-<span class="c"># Add the subfolder. client.add() will automatically add the parent as well</span>
-<span class="n">added</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">f2</span><span class="p">)</span>
-
-<span class="c"># Commit both</span>
-<span class="n">client</span><span class="o">.</span><span class="n">commit</span><span class="p">([</span><span class="n">f1</span><span class="p">,</span><span class="n">f2</span><span class="p">],</span> <span class="s">&#39;Adding stuff&#39;</span><span class="p">)</span>
-</pre></div>
+<div class="section" id="svn">
+<h2>svn<a class="headerlink" href="#svn" title="Permalink to this headline">¶</a></h2>
 </div>
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.add">
-<tt class="descname">add</tt><big>(</big><em>f</em>, <em>climb=False</em>, <em>prnt=True</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.add" title="Permalink to this definition">¶</a></dt>
-<dd><p>Adds a file or list of files to Subversion.</p>
-<p>This ONLY adds the specified files, not any children. To add children as
-well, use <tt class="xref py py-meth docutils literal"><span class="pre">add_all()</span></tt>.</p>
-<p>If parent folder isn&#8217;t subversioned, walks the hierarchy upwards until it
-finds one that is, then adds all parent folders down again to the original
-target file/folder.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.add_all">
-<tt class="descname">add_all</tt><big>(</big><em>path_list</em>, <em>recurse=True</em>, <em>force=False</em>, <em>ignore=False</em>, <em>depth=None</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.add_all" title="Permalink to this definition">¶</a></dt>
-<dd><p>Schedules all the files or directories specified in <tt class="docutils literal"><span class="pre">path_list</span></tt> for addition to
-the repository.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>path_list</strong> (<em>list</em>) &#8211; Files to add/commit.</li>
-<li><strong>recurse</strong> (<em>bool</em>) &#8211; Recursively add a directory&#8217;s children. Default True.</li>
-<li><strong>force</strong> (<em>bool</em>) &#8211; Force operation to run. (No idea what that means.) Default False.</li>
-<li><strong>force</strong> &#8211; If True disregard default and <tt class="docutils literal"><span class="pre">svn:ignore</span></tt> property ignores.
-Default False (opposite of pysvn - we really dont need people
-to add 4 gigabytes of exr files, thank you very much).</li>
-<li><strong>depth</strong> (<em>int</em>) &#8211; Recursion depth. i think...</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-<p>This is the default pysvn.client.add behaviour. <tt class="xref py py-meth docutils literal"><span class="pre">add()</span></tt> only adds the
-specified items.</p>
-<p>TODO: Integrate with <tt class="xref py py-meth docutils literal"><span class="pre">add()</span></tt>.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.add_commit">
-<tt class="descname">add_commit</tt><big>(</big><em>path_list</em>, <em>log_message</em>, <em>batchSize=5</em>, <em>climb=True</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.add_commit" title="Permalink to this definition">¶</a></dt>
-<dd><p>Perform batch add/commit on a list of files.</p>
-<p>All files are added in one go, then committed in batches. Subversion has a
-tendency to screw up when trying to commit a lot of files at the same time,
-so including only a limited number of files in each commit is a lot safer.</p>
-<p>Note that this does <em>not</em> commit files that have already been added and commited.
-TODO: retry on error.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>path_list</strong> (<em>list</em>) &#8211; Files to add.</li>
-<li><strong>log_message</strong> (<em>str</em>) &#8211; Commit message.</li>
-<li><strong>batchSize</strong> (<em>int</em>) &#8211; Number of files to commit at a time.</li>
-<li><strong>climb</strong> (<em>bool</em>) &#8211; If parent file/folder that is being added isn&#8217;t subversioned, walk up path
-until we hit a parent folder that is, then add/commit downwards from there.
-Default True.</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Return:</strong> list of tuples for each batch, containing commit revision number
-and files in batch.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.checkout">
-<tt class="descname">checkout</tt><big>(</big><em>url</em>, <em>checkout_target</em>, <em>recurse=True</em>, <em>http=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.checkout" title="Permalink to this definition">¶</a></dt>
-<dd><p>Checkout the repository at <tt class="docutils literal"><span class="pre">url</span></tt> into the location specified by <tt class="docutils literal"><span class="pre">checkout_target</span></tt>.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>url</strong> (<em>str</em>) &#8211; Repository url. This may be the repository name only when using default
-repository location as set in <tt class="docutils literal"><span class="pre">Config.</span></tt><tt class="xref py py-meth docutils literal"><span class="pre">subversion()</span></tt></li>
-<li><strong>checkout_target</strong> (<em>str</em>) &#8211; Directory to do checkout in.</li>
-<li><strong>recurse</strong> (<em>bool</em>) &#8211; Recursively check out a directory&#8217;s children. Default True.</li>
-<li><strong>revision</strong> (<em>int</em>) &#8211; Check out a particular version of the source tree. Pass int or pysvn.Revision</li>
-<li><strong>ignore_externals</strong> (<em>bool</em>) &#8211; Ignore externals definitions (ie sub repositories). Default False.</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Return:</strong> the number of the checked out revision (int).</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.commit">
-<tt class="descname">commit</tt><big>(</big><em>path_list</em>, <em>log_message=None</em>, <em>recurse=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.commit" title="Permalink to this definition">¶</a></dt>
-<dd><p>Commits a file or a list of files.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>path_list</strong> (<em>list</em>) &#8211; List of files to commit.</li>
-<li><strong>log_message</strong> (<em>str</em>) &#8211; Commit message. Raises an exception if empty and
-<tt class="docutils literal"><span class="pre">Config.</span></tt><tt class="xref py py-meth docutils literal"><span class="pre">subversion()</span></tt> <tt class="docutils literal"><span class="pre">.require_message</span></tt> is True.</li>
-<li><strong>recurse</strong> (<em>bool</em>) &#8211; Recursively commit a directory&#8217;s children with the same log message. Default False.</li>
-<li><strong>keep_locks</strong> (<em>bool</em>) &#8211; Prevent locks in the path being unlocked.</li>
-</ul>
-</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Return:</strong> revision number (int), or <tt class="docutils literal"><span class="pre">None</span></tt> if nothing was committed (no files changed).</p>
-<p>Note: PySvn calls commit <tt class="docutils literal"><span class="pre">checkin</span></tt> for some stupid reason, so we allow both here.</p>
-</dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.programs.subversion.svn.Client.errorLevel">
-<tt class="descname">errorLevel</tt><em class="property"> = 'strict'</em><a class="headerlink" href="#qshot.programs.subversion.svn.Client.errorLevel" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.programs.subversion.svn.Client.errorLog">
-<tt class="descname">errorLog</tt><em class="property"> = True</em><a class="headerlink" href="#qshot.programs.subversion.svn.Client.errorLog" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.get_url">
-<tt class="descname">get_url</tt><big>(</big><em>url</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.get_url" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.init_loginData">
-<tt class="descname">init_loginData</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.init_loginData" title="Permalink to this definition">¶</a></dt>
-<dd><p>Sets the username and password on <tt class="docutils literal"><span class="pre">svn.client</span></tt>. Called by the constructor.</p>
-<p>This is just a cheap hack for the time being.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.is_added">
-<tt class="descname">is_added</tt><big>(</big><em>f</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.is_added" title="Permalink to this definition">¶</a></dt>
-<dd><ul class="simple">
-<li>Return <tt class="docutils literal"><span class="pre">True</span></tt> if file/folder is added but NOT committed.</li>
-<li>Return <tt class="docutils literal"><span class="pre">None</span></tt> if item is version controlled already.</li>
-<li>Return <tt class="docutils literal"><span class="pre">False</span></tt> if file isn&#8217;t subversioned.</li>
-</ul>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.is_svn">
-<tt class="descname">is_svn</tt><big>(</big><em>f</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.is_svn" title="Permalink to this definition">¶</a></dt>
-<dd><ul class="simple">
-<li>Return <tt class="docutils literal"><span class="pre">True</span></tt> if file/folder is version controlled.</li>
-<li>Return <tt class="docutils literal"><span class="pre">True</span></tt> if item has been added but not committed yet
-(use <tt class="docutils literal"><span class="pre">is_added</span></tt> to know if it&#8217;s been added but not committed yet)</li>
-<li>Return <tt class="docutils literal"><span class="pre">False</span></tt> if file isn&#8217;t subversioned.</li>
-</ul>
-<p>TODO: What if it isnt, but its inside a subversioned folder?</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn.Client.status">
-<tt class="descname">status</tt><big>(</big><em>f</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.Client.status" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns <tt class="docutils literal"><span class="pre">wc_schedule</span></tt> status.</p>
-<ul class="simple">
-<li><tt class="docutils literal"><span class="pre">False</span></tt> - Not version controlled.</li>
-<li><tt class="docutils literal"><span class="pre">normal</span></tt> - Nothing to commit.</li>
-<li><tt class="docutils literal"><span class="pre">add</span></tt> - Slated for addition.</li>
-<li><tt class="docutils literal"><span class="pre">delete</span></tt> - Slated for deletion.</li>
-<li><tt class="docutils literal"><span class="pre">replace</span></tt> - Slated for replacement (delete + add).</li>
-</ul>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="exception">
-<dt id="qshot.programs.subversion.svn.SvnError">
-<em class="property">exception </em><tt class="descclassname">qshot.programs.subversion.svn.</tt><tt class="descname">SvnError</tt><a class="headerlink" href="#qshot.programs.subversion.svn.SvnError" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
-</dd></dl>
-
-<dl class="exception">
-<dt id="qshot.programs.subversion.svn.UserError">
-<em class="property">exception </em><tt class="descclassname">qshot.programs.subversion.svn.</tt><tt class="descname">UserError</tt><a class="headerlink" href="#qshot.programs.subversion.svn.UserError" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.programs.subversion.svn.create_repository">
-<tt class="descclassname">qshot.programs.subversion.svn.</tt><tt class="descname">create_repository</tt><big>(</big><em>repository_dir</em>, <em>repository_name</em>, <em>errors='ignore'</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.create_repository" title="Permalink to this definition">¶</a></dt>
-<dd><p>Create a new repository with svnadmin.</p>
-<p>Note:</p>
-<ul class="simple">
-<li>The user MUST have file access to the repository location.</li>
-<li>Path to svnadmin must be set in <tt class="docutils literal"><span class="pre">Config.</span></tt><tt class="xref py py-meth docutils literal"><span class="pre">subversion()</span></tt>.</li>
-<li>Gotta figure out how to use svnadmin remotely at some point.</li>
-</ul>
-<p><strong>Return:</strong> path to repository.</p>
-</dd></dl>
-
-<dl class="function">
-<dt id="qshot.programs.subversion.svn.handleException2">
-<tt class="descclassname">qshot.programs.subversion.svn.</tt><tt class="descname">handleException2</tt><big>(</big><em>ex</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn.handleException2" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</div>
-<div class="section" id="module-qshot.programs.subversion.svn_log">
-<span id="svn-log"></span><h2>svn_log<a class="headerlink" href="#module-qshot.programs.subversion.svn_log" title="Permalink to this headline">¶</a></h2>
-<dl class="class">
-<dt id="qshot.programs.subversion.svn_log.SvnLog">
-<em class="property">class </em><tt class="descclassname">qshot.programs.subversion.svn_log.</tt><tt class="descname">SvnLog</tt><a class="headerlink" href="#qshot.programs.subversion.svn_log.SvnLog" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="attribute">
-<dt id="qshot.programs.subversion.svn_log.SvnLog.client">
-<tt class="descname">client</tt><a class="headerlink" href="#qshot.programs.subversion.svn_log.SvnLog.client" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn_log.SvnLog.html">
-<tt class="descname">html</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn_log.SvnLog.html" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn_log.SvnLog.prettyPrint">
-<tt class="descname">prettyPrint</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn_log.SvnLog.prettyPrint" title="Permalink to this definition">¶</a></dt>
-<dd><p>Writes nicely formatted log.</p>
-</dd></dl>
-
-<dl class="method">
-<dt id="qshot.programs.subversion.svn_log.SvnLog.read">
-<tt class="descname">read</tt><big>(</big><em>path</em>, <em>limit=10</em><big>)</big><a class="headerlink" href="#qshot.programs.subversion.svn_log.SvnLog.read" title="Permalink to this definition">¶</a></dt>
-<dd><p>Get file&#8217;s log, return dict keyed by revision number</p>
-</dd></dl>
-
-</dd></dl>
-
+<div class="section" id="svn-log">
+<h2>svn_log<a class="headerlink" href="#svn-log" title="Permalink to this headline">¶</a></h2>
 </div>
 </div>
 
@@ -462,7 +153,7 @@ repository location as set in <tt class="docutils literal"><span class="pre">Con
   <div role="contentinfo">
     <p>
     FUCK YOUR UGLY FACE (tm)
-        &copy; Copyright 2014, Jo Jurgens.
+        &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
@@ -484,7 +175,7 @@ repository location as set in <tt class="docutils literal"><span class="pre">Con
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'2.3x',
+            VERSION:'3.0_alpha_2',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

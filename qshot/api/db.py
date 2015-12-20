@@ -228,19 +228,20 @@ DICT_CURSOR = True
 
 class ConnectionWrapper(object): # waste of time
 	"""
-	Execute a query using standard SQL instead of SqlAlchemy.
-	The query string is executed by compiling ``self._queryset.query``
-	to a SELECT statement.
+    Execute a query using standard SQL instead of SqlAlchemy.
+    The query string is executed by compiling ``self._queryset.query``
+    to a SELECT statement.
 
-	Result is a list of dicts.
+    Result is a list of dicts.
 
-	**expire** (bool): If True, immediately delete session and do not store
-	any SqlAlchemy objects in Entity object.
-
-	**query_name**: Used for debug and logging
-
-	**session**: Execute query on given session, rather than opening a new
-	MySQLdb session. Note that the session will not be auto committed.
+    * **expire** (bool):
+      If True, immediately delete session and do not store
+      any SqlAlchemy objects in Entity object.
+    * **query_name**:
+      Used for debug and logging
+    * **session**:
+      Execute query on given session, rather than opening a new
+      MySQLdb session. Note that the session will not be auto committed.
 	"""
 	def __init__(self,
 	             connection = None,
@@ -358,11 +359,11 @@ def execute(statement,
             timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
-	Returns:
+    Returns:
 
-	 * SELECT: List of dicts
-	 * INSERT: Last row id
-	 * UPDATE: Number of rows affected
+     * SELECT: List of dicts
+     * INSERT: Last row id
+     * UPDATE: Number of rows affected
 	 """
 	def EXECUTE(cursor, x):
 		tm = time.time()
@@ -396,11 +397,11 @@ def execute(statement,
 	# Connect to MySQL database - unless an already established connection has
 	# been passed. If this is an SqLite unittest, we do other shit
 	existing_connection = connection is not None
-	if not SQLITE and (not connection and not cursor): 
+	if not SQLITE and (not connection and not cursor):
 		tm = time.time()
 		connection = connect()
 		timing['connect'] = time.time() - tm
-		
+
 	# Figure out if query is SELECT, UPDATE, INSERT or DELETE
 	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
 
@@ -418,7 +419,7 @@ def execute(statement,
 	else:
 		if SQLITE:
 			sqlite_resultproxy = EXECUTE(cursor, statement)
-		else:	
+		else:
 			EXECUTE(cursor, statement)
 
 	if commit or (operation != 'select' and commit is not False):
@@ -471,7 +472,7 @@ def _get_operation(statement, _kdowbfpo2bfol):
 	else:
 		operation = statement[:30].lower()\
 		    .strip().split(' ')[0].split('\t')[0]
-	
+
 	# Incredibly stupid protection against SQL injection. Better than
 	# nothing I guess, at least for providing a false feeling of security
 	if operation.strip() not in ('select','update','insert')\

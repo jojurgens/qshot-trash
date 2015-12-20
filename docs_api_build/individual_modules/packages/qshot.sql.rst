@@ -20,7 +20,8 @@ qshot.sql
    ../modules/qshot.sql.model_sqlite
    ../modules/qshot.sql.save
    ../modules/qshot.sql.session
-   
+
+
 api
 ---
 

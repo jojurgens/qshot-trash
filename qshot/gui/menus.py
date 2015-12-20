@@ -131,7 +131,9 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit Tags...', # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
+
 		elif conf.datatype == 'bool' and conf.editable:
+			self.makeAction(conf.nicename, enabled=False)
 			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),
@@ -139,6 +141,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('Uncheck',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, False),
 		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
+			self.addSeparator()
+
 		elif len(self.selected)>1:
 			if conf.datatype in ('str','int','float') and conf.editable and conf.multiEdit:
 				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
@@ -148,6 +152,8 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
+		elif conf.nicename!='Thumbnail':
+			self.makeAction(conf.nicename, enabled=False)
 
 ##		m1 = QtGui.QMenu(self)
 ##		m1.setTitle("Set Status")

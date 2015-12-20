@@ -40,3 +40,4 @@ trash/
 *.mpp
 /external/qube
 /web/django/qshot1/static/webix
+/docs_api/genindex.html

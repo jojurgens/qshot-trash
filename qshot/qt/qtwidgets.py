@@ -265,30 +265,10 @@ class PushButton(q.QPushButton, _Base):
 
 
 class FlatHoverButt2(PushButton):
-	def __init__(self, parent,
-	             text = '',
-	             icon = None,
-	             flat = True,
-	             clicked = None,
-
-	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             #onChanged = None,
-	             parentLayout = None,
-	             debugColor = 'green',):
-		kwargs = locals().copy();del(kwargs['self'], kwargs['flat'])
-		super(FlatHoverButt2, self).__init__(flat=True, **kwargs)
-		self.setFlat(True)
+	def __init__(self, parent, **kwargs):
+		kwargs['flat'] = True
+		kwargs['debugColor'] = 'lightGreen'
+		super(FlatHoverButt2, self).__init__(parent, **kwargs)
 		self.setMouseTracking(True)
 		self.setFocusPolicy(Qt.NoFocus)
 

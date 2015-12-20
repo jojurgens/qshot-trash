@@ -87,7 +87,7 @@ if 1:
 			if entry.get('isFilter', None) is False:
 				continue
 			if isinstance(entry['value'], dict):
-				print Exception('and then THAT happened')
+				print Exception("Box_FilterRows__getCondition: entry['value'] is dict")
 				entry = entry.copy()
 				entry['value'] = entry['code'] # 2015-10-30
 			if entry['value'] not in ('',None, [])\
@@ -150,36 +150,10 @@ if 1:
 		return values
 
 	def Box_SmShotData__getCondition(self, caller='?'):
-		condition = Box_FilterRows__getCondition(self, caller,
-		                                         ignore=['textSearch','tagstr'],
-		                                         returnEmpty = True)
-		guiValues = self.getGuiValues()
-		textSearch = guiValues['textSearch']
-		tagstr = guiValues['tagstr']
-		entries = []
-		import qshot.gui.pages.details_config as dconfig
-
-		if textSearch['value']:
-			name = qth.getValue(self.textSearchColumns)
-			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-			if textSearch['value']=='/':
-				entries.append([code, 'is', '$NULL']) # i3ww-a21
-			elif textSearch['value']=='*':
-				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
-			elif textSearch['value']:
-				entries.append([code, 'contains', textSearch['value']])
-
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains',
-			                qth.getComboValue(self.f_tagstr)])
-
-		condition['_hello'] = self.objectName()+'/e271'
-		condition['conditions'].extend(entries)
-
-		if condition['conditions']:
-			return condition
-		else:
-			return {}
+		# Hugo's query - from 2,5,3
+		import qshot.api.query_condition as qcond
+		reload(qcond)
+		return qcond.shotdata_get_filters(self, caller)
 	#---------------------------------------------------------------------------
 	# VFX
 	def Box_SmVfx__getGuiValues(self):

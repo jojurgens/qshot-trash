@@ -187,13 +187,13 @@ class EditDelegate_mixin(object):
 		   and item._sourceData_['entity_type'] == 'Config'\
 		   and item._sourceData_['datatype'] == 'list':
 			value = item.getRowCellValue(index).split(',')
-			from qshot.qt.widgets.editDataTable import GAbbaGabba
-			self.editWidget = GAbbaGabba(parent, value)
+			from qshot.qt.widgets.editDataTable import DataTableDialog
+			self.editWidget = DataTableDialog(parent, value)
 			self.editWidget.show()
 
 			def whenDOne(x):
 				self.parent().model().setData(index, u','.join(x), QtCore.Qt.EditRole)
-			self.editWidget.didTheThingsDone.connect(whenDOne)
+			self.editWidget.finished.connect(whenDOne)
 			return
 
 		if not self.columnSingle:

@@ -42,15 +42,15 @@ class Keywords:
 
 
 """
-	A ``condition`` is a ``condition_group`` dict, containing
-	an ``operator`` and a ``condition_list``: ::
+    A ``condition`` is a ``condition_group`` dict, containing
+    an ``operator`` and a ``condition_list``: ::
 
-	    {'operator': 'and',
-		'conditions': [['status', 'is', ['rdy']],
-	                   ['usernames', 'is', [u'Jo']]]}
+        {'operator': 'and',
+        'conditions': [['status', 'is', ['rdy']],
+                       ['usernames', 'is', [u'Jo']]]}
 
-	A ``condition_list`` can contain other ``condition_group`` entries,
-	or individual ``condition_expression`` lists:
+    A ``condition_list`` can contain other ``condition_group`` entries,
+    or individual ``condition_expression`` lists:
 
 	"""
 
@@ -135,13 +135,13 @@ def _auto_session(func):
 def resolve_table(table):
 	'''When given a qshot model class or instance, or the name of one,
 	returns the corresponding class.
-	::
+    ::
 
-	  >>> project = m.Project.find_one(m.Project.code=='big_buck_bunny')
-	  >>> resolve_table(project)
-	  <class 'qshot.sql.model.Project'>
-	  >>> resolve_table('Asset')
-	  <class 'qshot.sql.model.Asset'>
+      >>> project = m.Project.find_one(m.Project.code=='big_buck_bunny')
+      >>> resolve_table(project)
+      <class 'qshot.sql.model.Project'>
+      >>> resolve_table('Asset')
+      <class 'qshot.sql.model.Asset'>
 	'''
 	if callable(table) and hasattr(table, '__tablename__'):
 		return table
@@ -158,18 +158,18 @@ def resolve_table(table):
 
 def resolve_columns(table, fields):
 	'''Takes a column or list of columns - either actual
-	:sqlalchemy.orm.attributes.InstrumentedAttribute: istances or the column names.
-	Returns InstrumentedAttribute(s).
-	::
+    :sqlalchemy.orm.attributes.InstrumentedAttribute: istances or the column names.
+    Returns InstrumentedAttribute(s).
+    ::
 
-	   >>> resolve_columns(m.Project, 'code')
-	   <sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0>
-	   >>> print resolve_columns(m.Project, 'code')
-	   Project.code
-	   >>>
-	   >>> resolve_columns(m.Project, ['code', 'id'])
-	   [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0>,
-		<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB2F0>]
+       >>> resolve_columns(m.Project, 'code')
+       <sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0>
+       >>> print resolve_columns(m.Project, 'code')
+       Project.code
+       >>>
+       >>> resolve_columns(m.Project, ['code', 'id'])
+       [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0>,
+        <sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB2F0>]
 '''
 	from sqlalchemy.orm.attributes import InstrumentedAttribute
 	table = resolve_table(table)
@@ -225,13 +225,13 @@ def resolve(entity_type, argument,
 def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
                    joinedload=None, precommit=True, declarative=True, connection=None):
 	"""
-	Resolve a single entity.
+    Resolve a single entity.
 
-	:param mixed project:
-	   Restrict search to passed ``project`` when resolving
-	   entities by name. For example, resolving shot *'seq1_shot1'* may yield
-	   multiple shots from different projects with the same name, whereas asking
-	   a shot of that name on *'MyMovie'* will result in just one shot.
+    :param mixed project:
+       Restrict search to passed ``project`` when resolving
+       entities by name. For example, resolving shot *'seq1_shot1'* may yield
+       multiple shots from different projects with the same name, whereas asking
+       a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
 	if argument in (None, '', -1):
 		return argument
@@ -253,53 +253,53 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
                      errors='strict', joinedload=None, precommit=True,
                      declarative=True, connection=None):
 	"""
-	Get database records for a list of entities, by record instance, name, or id.
+    Get database records for a list of entities, by record instance, name, or id.
 
-	``patterns`` can be an entity's *code* or *id*. For convenience, if ``patterns``
-	is an SqlAlchemy instance, the same instance is returned.
-	::
+    ``patterns`` can be an entity's *code* or *id*. For convenience, if ``patterns``
+    is an SqlAlchemy instance, the same instance is returned.
+    ::
 
-	   >>> prj = resolve_entity('Project', 'big_buck_bunny')
-	   >>> prj
-	   Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
-	   >>> resolve_entity('Project', 98)
-	   Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
-	   >>> resolve_entity('Project', prj)
-	   Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+       >>> prj = resolve_entity('Project', 'big_buck_bunny')
+       >>> prj
+       Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+       >>> resolve_entity('Project', 98)
+       Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+       >>> resolve_entity('Project', prj)
+       Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
 
-	If more than one matching record is found, raises ``FindOneError``.
-	If you're trying to resolve an entity that is guaranteed to be uniquely named
-	*within* each project - such as Shot, Sequence, and Asset - but
-	where multiple entities belonging to different projects have that same name,
-	pass ``project`` as an extra argument.
+    If more than one matching record is found, raises ``FindOneError``.
+    If you're trying to resolve an entity that is guaranteed to be uniquely named
+    *within* each project - such as Shot, Sequence, and Asset - but
+    where multiple entities belonging to different projects have that same name,
+    pass ``project`` as an extra argument.
 
-	   >>> resolve_entity('Asset', 'rabbit')
-	   Traceback (most recent call last):
-	   _base.FindOneError: Found more than one record matching clause Asset.code==rabbit
-	   >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
-	   Asset(code='rabbit', id=1367)
-	   >>>
-	   >>> resolve_entity('Asset', 1367)
-	   Asset(code='rabbit', id=1367)
-	   >>>
-	   >>> resolve_entity('Task', 'rabbit_model')
-	   Task(code='rabbit_model', id=3426)
+       >>> resolve_entity('Asset', 'rabbit')
+       Traceback (most recent call last):
+       _base.FindOneError: Found more than one record matching clause Asset.code==rabbit
+       >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
+       Asset(code='rabbit', id=1367)
+       >>>
+       >>> resolve_entity('Asset', 1367)
+       Asset(code='rabbit', id=1367)
+       >>>
+       >>> resolve_entity('Task', 'rabbit_model')
+       Task(code='rabbit_model', id=3426)
 
-	User can be resolved by *code, name* and *email* (no, that's a
-	lie; email isn't implemented yet.
-	::
+    User can be resolved by *code, name* and *email* (no, that's a
+    lie; email isn't implemented yet.
+    ::
 
-	   >>> resolve_entity('User', 'jo')
-	   User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
-	   >>> resolve_entity('User', 'jo jurgens')
-	   User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
-	   >>> resolve_entity('User', 'jo@qvisten.no')
-	   _base.FindOneError: No user named 'jo@qvisten.no' could be found
+       >>> resolve_entity('User', 'jo')
+       User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
+       >>> resolve_entity('User', 'jo jurgens')
+       User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
+       >>> resolve_entity('User', 'jo@qvisten.no')
+       _base.FindOneError: No user named 'jo@qvisten.no' could be found
 
-	:param mixed records:
-	  NOT IMPLEMENTED!
-	  Try to find entity in a previously fetched list of entities.
-	  This will raise an Exception if no match is found in list; the database is *not* queried.
+    :param mixed records:
+      NOT IMPLEMENTED!
+      Try to find entity in a previously fetched list of entities.
+      This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
 	import entitylist # avoid circular
 	table = m.TABLES[entity_type]
@@ -388,7 +388,7 @@ def _find_one(table, key, value, project_id=None,
 			                                     equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
-				raise FindNothing('Found no records matching clause' + clauses)
+				raise FindNothing('Found no records matching clause ' + clauses)
 			elif errors=='warn':
 				print ('Found no records matching clause ' + clauses)
 			return None
@@ -450,13 +450,13 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
 		raise TypeError('Expected list/EntityList')
 
 	"""
-	dict of children grouped by parent's id (taken from child's `match_on` value)
-	For example, when matching shots to sequences, `match_on` is Shot.sequence_id:
+    dict of children grouped by parent's id (taken from child's `match_on` value)
+    For example, when matching shots to sequences, `match_on` is Shot.sequence_id:
 
-	  {469: [<ShotEntity 08_a-team_001 (big_buck_bunny/1757)>,
-	          <ShotEntity 08_a-team_002 (big_buck_bunny/1758)> ...
-	   470: [<ShotEntity 09_tree_trunk_001 (big_buck_bunny/1777)>,
-	  	     <ShotEntity 09_tree_trunk_002 (big_buck_bunny/1778)>,
+      {469: [<ShotEntity 08_a-team_001 (big_buck_bunny/1757)>,
+             <ShotEntity 08_a-team_002 (big_buck_bunny/1758)> ...
+       470: [<ShotEntity 09_tree_trunk_001 (big_buck_bunny/1777)>,
+             <ShotEntity 09_tree_trunk_002 (big_buck_bunny/1778)>,
 	"""
 	children_grouped_by_parent = {}
 	for x in children:

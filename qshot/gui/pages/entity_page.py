@@ -242,7 +242,8 @@ class LoadManager(object):
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
 		self._loadlog('loadCutInfo')
-		self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
+		if 'cutInfo' in  self.page.panels:
+			self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
 
 	def loadMoviePanel(self, sourcedata):
 		self.__log.info('loadMoviePanel')
@@ -1034,7 +1035,7 @@ class EntityPage(object):
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
 			reload(scan)
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
+			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 			                                      dropped):
 				self.reloadGrid('Version _on_received_drop')
 			return
@@ -1362,6 +1363,7 @@ class EntityPage(object):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
+			# [(entity_type, id), (entity_type, id)]
 			entities = args['entities']
 			key = args['key']
 			if not all([e[0]==entities[0][0] for e in entities]):

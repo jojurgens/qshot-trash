@@ -186,50 +186,49 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	return gui
 
 
-def submit_denoise(takes):
+def submit_denoise(takes, force=False):
 	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
 	result = []
 	errors = []
+	if force:
+		for take in takes:
+			take_db = scan.scan_takedir(take)
+			jobs = denoise.submit(take)
+			result.extend(map(str, jobs))
+	else:
+		for take in takes:
+			if take['status'] in ('ip','rdy','hld'):
+				try:
+					status = STATUSES.get(take['status']).name
+				except:
+					status = 'something wrong'
+				errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
+				continue
+			elif take.get('Shoot Status') not in ('fin','apr','omt'): # Shot>Shoot Status failed on q204.0_s002.0_anim1_t1
+				# BUG f392 q204.0_s002.0 4260
+				errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+				print('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+				continue
+			elif not take['moved']:
+				errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
+				continue
 
-	for take in takes:
-		if take['status'] in ('ip','rdy','hld'):
-			try:
-				status = STATUSES.get(take['status']).name
-			except:
-				status = 'something wrong'
-			errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
-			continue
-		elif take.get('Shoot Status') not in ('fin','apr','omt'): # Shot>Shoot Status failed on q204.0_s002.0_anim1_t1
-			# BUG f392 q204.0_s002.0 4260
-			# errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
-			print('Skipped %s - The shoot does not appear to be finished.' % take['code'])
-			continue
-		elif not take['moved']:
-			errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
-			continue
-
-##		take_db = scan.scan_takedir(take)
-		jobs = denoise.submit(take)
-		result.extend(map(str, jobs))
-
-	# callback
+			take_db = scan.scan_takedir(take)
+			jobs = denoise.submit(take)
+			result.extend(map(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
 		          % (len(result), ', '.join(result)))
 
 	return result, '\n'.join(errors)
-
-
-
-
+# 3.0
 # def move_to_server(takes, widget=None):
+# 3.0
 # def compare_local_server(take):
-
+# 3.0
 # def scan_scene(takes, widget=None):
-
-
 
 def open_shot_folder(parent, takes):
 	from qshot import Path

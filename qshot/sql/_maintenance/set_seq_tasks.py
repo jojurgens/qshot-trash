@@ -480,8 +480,8 @@ def run(projectname, *args, **kwargs):
 
 
 if __name__=='__main__':
-	#run('knutsen')
-	run('odd')
+	import sys
+	run(sys.argv[1])
 
 
 

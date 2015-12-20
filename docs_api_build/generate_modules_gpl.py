@@ -163,7 +163,8 @@ def write_module_file(package, module, opts):
 
 
 def write_packageFile(root, master_package, subroot, py_files, opts, subs=None):
-	'''Build a single file for each package in geneerated/packages, containing links to the module fioles. For example: ::
+	'''Build a single file for each package in geneerated/packages, containing
+	links to the module files. For example: ::
 
 	   edl
 	   ===
@@ -231,6 +232,7 @@ def _write_packageFile__toc(root, py_files, package):
 		if moduleFile == '__init__':
 			continue
 		lines.append('   ../modules/%s.%s' % (package, moduleFile))
+	lines.append('\n\n')
 	t = '\n'.join(lines)
 	return t
 
@@ -482,48 +484,31 @@ if __name__ == '__main__':
                      header = 'Qshot',
                      maxdepth = 1,
                      force = None,
-                     notoc = None),	             
+                     notoc = None),
 	             [('qshot/api', 'qshot.api'),
 	              ('qshot/apps/schedule', 'qshot.apps.schedule'),
 	              ('qshot/lib', 'qshot.lib'),
 	              ('qshot/lib/qpath', 'qshot.qpath'),
+	              ('qshot/projectpaths', 'qshot.projectpaths'),
 	              ('qshot/programs/dragon', 'qshot.programs.dragon'),
 	              ('qshot/programs/maya', 'qshot.programs.maya'),
 	              ('qshot/programs/rv', 'qshot.programs.rv'),
 	              ('qshot/programs/subversion', 'qshot.programs.subversion'),
+	              ('qshot/qgrid', 'qshot.qgrid'),
+	              ('qshot/qt', 'qshot.qt'),
+	              ('qshot/qt/widgets', 'qshot.qt.widget'),
 	              ('qshot/sql', 'qshot.sql')
 		])
 
-	recurse_tree(r'C:\qvisten_pipeline\qrender', [],
+	recurse_tree(qshot.ROOT_PACKAGE, [],
                  sdict(
                      dryrun = None,
                      suffix = 'rst',
                      destdir = destdir,
-                     header = 'QRender',
-                     maxdepth = 1,
+                     header = 'Qshot',
+                     maxdepth = 5,
                      force = None,
                      notoc = None),
-	             [('qrender', 'qrender'),
-	              ('qrender.submit', 'qrender.submit')])
-
-	recurse_tree(r'C:\qvisten_pipeline\qload\qload', [],
-                 sdict(
-                     dryrun = None,
-                     suffix = 'rst',
-                     destdir = destdir,
-                     header = 'QLoad',
-                     maxdepth = 1,
-                     force = None,
-                     notoc = None),
-	             [('qload', 'qLoad')])
-
-	recurse_tree(r'S:\pipeline\qscripts\qScripts_beta\qscripts\apps\maya', [],
-                 sdict(
-                     dryrun = None,
-                     suffix = 'rst',
-                     destdir = destdir,
-                     header = 'Qscripts Maya',
-                     maxdepth = 2,
-                     force = None,
-                     notoc = None),
-	             [('qscripts.maya', 'qscripts.maya')])
+	             [('qshot/entities', 'qshot.entities'),
+	              ('qshot/gui', 'qshot.gui')
+		])

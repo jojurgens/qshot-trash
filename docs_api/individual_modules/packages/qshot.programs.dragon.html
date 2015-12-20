@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.programs.dragon &mdash; Qshot 2.3x documentation</title>
+  <title>qshot.programs.dragon &mdash; Qshot 3.0_alpha_2 documentation</title>
   
 
   
@@ -30,10 +30,10 @@
   
 
   
-    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
+    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/>
         <link rel="up" title="Qshot modules" href="../../package_qshot.html"/>
         <link rel="next" title="qshot.programs.maya" href="qshot.programs.maya.html"/>
-        <link rel="prev" title="qshot.lib" href="qshot.lib.html"/> 
+        <link rel="prev" title="qshot.lib.edl" href="qshot.lib.edl.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -60,7 +60,7 @@
           
           
             <div class="version">
-              2.3x
+              3.0 alpha 2
             </div>
           
         
@@ -82,18 +82,11 @@
           
           
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html">qshot.api</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.lib.html">qshot.lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.edl.html">qshot.lib.edl</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="">qshot.programs.dragon</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.actions">actions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#module-qshot.programs.dragon.commands">commands</a></li>
@@ -112,14 +105,17 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.rv.html">qshot.programs.rv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.sequencer.html">qshot.programs.maya.sequencer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.qgrid.html">qshot.qgrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.qt.html">qshot.qt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.qt.widgets.html">qshot.qt.widgets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html">qshot.sql</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html">qshot.gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../package_qshot.html#indices-and-tables">Indices and tables</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qrender.html">QRender</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qrender.html">QRender example</a></li>
 </ul>
 
           
@@ -182,11 +178,11 @@ echo %* 1&gt;&gt;&#8221;C:qvisten_pipelinedragon_log.txt&#8221;</p>
 <span id="actions"></span><h2>actions<a class="headerlink" href="#module-qshot.programs.dragon.actions" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.CommandThread">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">CommandThread</tt><big>(</big><em>parent</em>, <em>func</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">CommandThread</tt><big>(</big><em>parent</em>, <em>func</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#CommandThread"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtCore.QThread</span></tt></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CommandThread.callback">
-<tt class="descname">callback</tt><big>(</big><em>num</em>, <em>total</em>, <em>message</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.callback" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">callback</tt><big>(</big><em>num</em>, <em>total</em>, <em>message</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#CommandThread.callback"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.callback" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -201,51 +197,51 @@ echo %* 1&gt;&gt;&#8221;C:qvisten_pipelinedragon_log.txt&#8221;</p>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CommandThread.run">
-<tt class="descname">run</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.run" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">run</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#CommandThread.run"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.CommandThread.run" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.CreateXsheet">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">CreateXsheet</tt><big>(</big><em>parent=None</em>, <em>lazy=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">CreateXsheet</tt><big>(</big><em>parent=None</em>, <em>lazy=False</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#CreateXsheet"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.Command</span></tt></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CreateXsheet.audio_missing">
-<tt class="descname">audio_missing</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet.audio_missing" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">audio_missing</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#CreateXsheet.audio_missing"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet.audio_missing" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.CreateXsheet.main">
-<tt class="descname">main</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet.main" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">main</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#CreateXsheet.main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.CreateXsheet.main" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.ExportAudio">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">ExportAudio</tt><big>(</big><em>parent=None</em>, <em>lazy=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">ExportAudio</tt><big>(</big><em>parent=None</em>, <em>lazy=False</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#ExportAudio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.Command</span></tt></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.ExportAudio.done">
-<tt class="descname">done</tt><big>(</big><em>result</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.done" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">done</tt><big>(</big><em>result</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#ExportAudio.done"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.done" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.ExportAudio.main">
-<tt class="descname">main</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.main" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">main</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#ExportAudio.main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.main" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.ExportAudio.updateProgress">
-<tt class="descname">updateProgress</tt><big>(</big><em>num</em>, <em>total</em>, <em>message</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.updateProgress" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">updateProgress</tt><big>(</big><em>num</em>, <em>total</em>, <em>message</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#ExportAudio.updateProgress"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudio.updateProgress" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.dragon.actions.ExportAudioThread">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">ExportAudioThread</tt><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">ExportAudioThread</tt><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#ExportAudioThread"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtCore.QThread</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.programs.dragon.actions.ExportAudioThread.done">
@@ -259,14 +255,14 @@ echo %* 1&gt;&gt;&#8221;C:qvisten_pipelinedragon_log.txt&#8221;</p>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.actions.ExportAudioThread.run">
-<tt class="descname">run</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread.run" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">run</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#ExportAudioThread.run"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.ExportAudioThread.run" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.actions.progress">
-<tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">progress</tt><big>(</big><em>data</em>, <em>*args</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.actions.progress" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.actions.</tt><tt class="descname">progress</tt><big>(</big><em>data</em>, <em>*args</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/actions.html#progress"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.actions.progress" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -274,44 +270,44 @@ echo %* 1&gt;&gt;&#8221;C:qvisten_pipelinedragon_log.txt&#8221;</p>
 <span id="commands"></span><h2>commands<a class="headerlink" href="#module-qshot.programs.dragon.commands" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.ApproveShoot">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">ApproveShoot</tt><big>(</big><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">ApproveShoot</tt><big>(</big><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#ApproveShoot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.programs.dragon.commands.FinishShoot" title="qshot.programs.dragon.commands.FinishShoot"><tt class="xref py py-class docutils literal"><span class="pre">qshot.programs.dragon.commands.FinishShoot</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.ApproveShoot.main">
-<tt class="descname">main</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot.main" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">main</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#ApproveShoot.main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.ApproveShoot.main" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.dragon.commands.FinishShoot">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">FinishShoot</tt><big>(</big><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">FinishShoot</tt><big>(</big><em>shot</em>, <em>callback=None</em>, <em>widget=None</em>, <em>lazy=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#FinishShoot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.FinishShoot.create_task">
-<tt class="descname">create_task</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.create_task" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">create_task</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#FinishShoot.create_task"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.create_task" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.FinishShoot.main">
-<tt class="descname">main</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.main" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">main</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#FinishShoot.main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.main" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.commands.FinishShoot.validate_has_takes">
-<tt class="descname">validate_has_takes</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.validate_has_takes" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">validate_has_takes</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#FinishShoot.validate_has_takes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.FinishShoot.validate_has_takes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.commands.approve_take">
-<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">approve_take</tt><big>(</big><em>take</em>, <em>widget=None</em>, <em>ask=True</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.approve_take" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">approve_take</tt><big>(</big><em>take</em>, <em>widget=None</em>, <em>ask=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#approve_take"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.approve_take" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.commands.create_xsheets">
-<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">create_xsheets</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>callback=None</em>, <em>overwrite=False</em>, <em>_swallow=False</em>, <em>shotname=''</em>, <em>backup=False</em>, <em>return_created_xsheets=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.create_xsheets" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">create_xsheets</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>callback=None</em>, <em>overwrite=False</em>, <em>_swallow=False</em>, <em>shotname=''</em>, <em>backup=False</em>, <em>return_created_xsheets=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#create_xsheets"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.create_xsheets" title="Permalink to this definition">¶</a></dt>
 <dd><p>Qshot creates a single Dragon project with one take for each shot, in which
 someone can write the x-sheet info and english translation of the
 dialogue.</p>
@@ -335,25 +331,25 @@ then the x-sheets.</p>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.commands.extract_args_from_shot">
-<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">extract_args_from_shot</tt><big>(</big><em>shot</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.extract_args_from_shot" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">extract_args_from_shot</tt><big>(</big><em>shot</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#extract_args_from_shot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.extract_args_from_shot" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extracts the arguments required by CreateTakeGui from a shot</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.commands.needs_conform">
-<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">needs_conform</tt><big>(</big><em>take</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.needs_conform" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">needs_conform</tt><big>(</big><em>take</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#needs_conform"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.needs_conform" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.commands.set_take_status">
-<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">set_take_status</tt><big>(</big><em>take</em>, <em>status</em>, <em>shot=None</em>, <em>widget=None</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.set_take_status" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">set_take_status</tt><big>(</big><em>take</em>, <em>status</em>, <em>shot=None</em>, <em>widget=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#set_take_status"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.set_take_status" title="Permalink to this definition">¶</a></dt>
 <dd><p>Auto-set status on take. If Dragonframe scene folder exists,
 set it to Ready; or to In Progress if the folder contains frames.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.commands.verify_take_status">
-<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">verify_take_status</tt><big>(</big><em>take</em>, <em>new_status</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.commands.verify_take_status" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.commands.</tt><tt class="descname">verify_take_status</tt><big>(</big><em>take</em>, <em>new_status</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/commands.html#verify_take_status"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.commands.verify_take_status" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -372,12 +368,12 @@ aperture is disabled in gui.</p>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.config.get_cameras">
-<tt class="descclassname">qshot.programs.dragon.config.</tt><tt class="descname">get_cameras</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.config.get_cameras" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.config.</tt><tt class="descname">get_cameras</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/config.html#get_cameras"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.config.get_cameras" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.config.get_lenses">
-<tt class="descclassname">qshot.programs.dragon.config.</tt><tt class="descname">get_lenses</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.programs.dragon.config.get_lenses" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.config.</tt><tt class="descname">get_lenses</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/config.html#get_lenses"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.config.get_lenses" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -481,18 +477,18 @@ creating new Qshot <tt class="docutils literal"><span class="pre">Takes</span></
 </table>
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.create_audio">
-<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_audio</tt><big>(</big><em>projectname</em>, <em>seqname</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.create_take.create_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_audio</tt><big>(</big><em>projectname</em>, <em>seqname</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/create_take.html#create_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.create_take.create_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.create_scene_folder">
-<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_scene_folder</tt><big>(</big><em>scenedir</em>, <em>folder_icon=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.create_take.create_scene_folder" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_scene_folder</tt><big>(</big><em>scenedir</em>, <em>folder_icon=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/create_take.html#create_scene_folder"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.create_take.create_scene_folder" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create the main <em>.dgn</em> folder, without any takes.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.create_take_db">
-<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_take_db</tt><big>(</big><em>arg1</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>animator=''</em>, <em>lighting_camera=''</em>, <em>camera_assistant=''</em>, <em>lens=''</em>, <em>camera=''</em>, <em>comment=''</em>, <em>aperture=''</em>, <em>shutter=''</em>, <em>iso=''</em>, <em>paths=None</em>, <em>overwrite=False</em>, <em>include_audio=None</em>, <em>copy_xsheet=None</em>, <em>require_audio=False</em>, <em>local_shoot=False</em>, <em>hostname=None</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.create_take.create_take_db" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_take_db</tt><big>(</big><em>arg1</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>animator=''</em>, <em>lighting_camera=''</em>, <em>camera_assistant=''</em>, <em>lens=''</em>, <em>camera=''</em>, <em>comment=''</em>, <em>aperture=''</em>, <em>shutter=''</em>, <em>iso=''</em>, <em>paths=None</em>, <em>overwrite=False</em>, <em>include_audio=None</em>, <em>copy_xsheet=None</em>, <em>require_audio=False</em>, <em>local_shoot=False</em>, <em>hostname=None</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/create_take.html#create_take_db"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.create_take.create_take_db" title="Permalink to this definition">¶</a></dt>
 <dd><p>Calls <tt class="docutils literal"><span class="pre">create_take()</span></tt> with database values for given shot. Saves a <tt class="docutils literal"><span class="pre">Take</span></tt>
 record to the database.</p>
 <table class="docutils field-list" frame="void" rules="none">
@@ -500,9 +496,9 @@ record to the database.</p>
 <col class="field-body" />
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
-<li><strong>overwrite</strong> (<em>bool</em>) &#8211; Overwrite any existing <em>take.xml</em> file.</li>
-<li><strong>require_xsheet</strong> (<em>bool</em>) &#8211; Raise exception if <tt class="docutils literal"><span class="pre">Shot.has_audio</span></tt> is True and no x-sheet file can be found.</li>
-<li><strong>require_audio</strong> (<em>bool</em>) &#8211; Raise exception if <tt class="docutils literal"><span class="pre">Shot.has_audio</span></tt> or the shot has an x-sheet task - and no audio file can be found.</li>
+<li><strong>overwrite</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#bool" title="(in Python v2.7)"><em>bool</em></a>) &#8211; Overwrite any existing <em>take.xml</em> file.</li>
+<li><strong>require_xsheet</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#bool" title="(in Python v2.7)"><em>bool</em></a>) &#8211; Raise exception if <tt class="docutils literal"><span class="pre">Shot.has_audio</span></tt> is True and no x-sheet file can be found.</li>
+<li><strong>require_audio</strong> (<a class="reference external" href="http://docs.python.org/library/functions.html#bool" title="(in Python v2.7)"><em>bool</em></a>) &#8211; Raise exception if <tt class="docutils literal"><span class="pre">Shot.has_audio</span></tt> or the shot has an x-sheet task - and no audio file can be found.</li>
 </ul>
 </td>
 </tr>
@@ -512,7 +508,7 @@ record to the database.</p>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.create_take_folder">
-<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_take_folder</tt><big>(</big><em>arg1=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>paths=None</em>, <em>folder_icon=False</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.create_take.create_take_folder" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_take_folder</tt><big>(</big><em>arg1=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>paths=None</em>, <em>folder_icon=False</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/create_take.html#create_take_folder"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.create_take.create_take_folder" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create a take folder. This includes the default Dragon folder structure and
 <em>desktop.ini</em> files. The <em>take.xml</em> file is not created - use <tt class="docutils literal"><span class="pre">write_take_xml()</span></tt>
 or <tt class="docutils literal"><span class="pre">create_take()</span></tt> for that.</p>
@@ -528,12 +524,12 @@ or <tt class="docutils literal"><span class="pre">create_take()</span></tt> for 
 
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.create_xsheets">
-<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_xsheets</tt><big>(</big><em>xsheet_path</em>, <em>is_xsheet=False</em>, <em>audio_shot=''</em>, <em>length_audio=0</em>, <em>pre_silence=0</em>, <em>shot_in=-1</em>, <em>shot_out=-1</em>, <em>take_out=-1</em>, <em>fps=24</em>, <em>backup=False</em>, <em>callback=None</em>, <em>shot=None</em>, <em>overwrite=False</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.create_take.create_xsheets" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">create_xsheets</tt><big>(</big><em>xsheet_path</em>, <em>is_xsheet=False</em>, <em>audio_shot=''</em>, <em>length_audio=0</em>, <em>pre_silence=0</em>, <em>shot_in=-1</em>, <em>shot_out=-1</em>, <em>take_out=-1</em>, <em>fps=24</em>, <em>backup=False</em>, <em>callback=None</em>, <em>shot=None</em>, <em>overwrite=False</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/create_take.html#create_xsheets"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.create_take.create_xsheets" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.create_take.quick_create">
-<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">quick_create</tt><big>(</big><em>shot</em>, <em>text</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.create_take.quick_create" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.create_take.</tt><tt class="descname">quick_create</tt><big>(</big><em>shot</em>, <em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/create_take.html#quick_create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.create_take.quick_create" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -546,12 +542,12 @@ or <tt class="docutils literal"><span class="pre">create_take()</span></tt> for 
 <span id="cuts"></span><h2>cuts<a class="headerlink" href="#module-qshot.programs.dragon.cuts" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.dragon.cuts.get_cutlist">
-<tt class="descclassname">qshot.programs.dragon.cuts.</tt><tt class="descname">get_cutlist</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shots=None</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.cuts.get_cutlist" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.cuts.</tt><tt class="descname">get_cutlist</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shots=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/cuts.html#get_cutlist"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.cuts.get_cutlist" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.cuts.get_frameshit">
-<tt class="descclassname">qshot.programs.dragon.cuts.</tt><tt class="descname">get_frameshit</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>shotname</em>, <em>seq_in</em>, <em>seq_out</em>, <em>projectdir=''</em>, <em>head=10</em>, <em>tail=10</em>, <em>fps=24</em>, <em>offset=1</em>, <em>is_first=False</em>, <em>is_last=False</em>, <em>shot=None</em>, <em>get_audio=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.cuts.get_frameshit" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.cuts.</tt><tt class="descname">get_frameshit</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>shotname</em>, <em>seq_in</em>, <em>seq_out</em>, <em>projectdir=''</em>, <em>head=10</em>, <em>tail=10</em>, <em>fps=24</em>, <em>offset=1</em>, <em>is_first=False</em>, <em>is_last=False</em>, <em>shot=None</em>, <em>get_audio=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/cuts.html#get_frameshit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.cuts.get_frameshit" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -590,13 +586,13 @@ start = 0, length_audio = 111, offset_sec = -121.541,</div></blockquote>
 </div></blockquote>
 <dl class="class">
 <dt id="qshot.programs.dragon.export_audio.ExportShotAudio">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">ExportShotAudio</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.export_audio.ExportShotAudio" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">ExportShotAudio</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/export_audio.html#ExportShotAudio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.export_audio.ExportShotAudio" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.Command</span></tt></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.export_audio.export_shot_audio">
-<tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">export_shot_audio</tt><big>(</big><em>audio_seq=''</em>, <em>audio_shot=''</em>, <em>start=0</em>, <em>length_audio=-1</em>, <em>offset_sec=-1</em>, <em>fps=-1</em>, <em>skip_existing=True</em>, <em>overwrite=False</em>, <em>callback=None</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.export_audio.export_shot_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">export_shot_audio</tt><big>(</big><em>audio_seq=''</em>, <em>audio_shot=''</em>, <em>start=0</em>, <em>length_audio=-1</em>, <em>offset_sec=-1</em>, <em>fps=-1</em>, <em>skip_existing=True</em>, <em>overwrite=False</em>, <em>callback=None</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/export_audio.html#export_shot_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.export_audio.export_shot_audio" title="Permalink to this definition">¶</a></dt>
 <dd><blockquote>
 <div>&#8212;&#8212;&#8212;&#8212;-  &#8212;&#8212;&#8211;  &#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8211;</div></blockquote>
 <p>audio_seq      str       Source
@@ -613,12 +609,12 @@ overwrite      bool      Overwrite existing files, or raise OSError if <tt class
 
 <dl class="function">
 <dt id="qshot.programs.dragon.export_audio.get_missing_audio">
-<tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">get_missing_audio</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>cutlist=None</em>, <em>shots=None</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.export_audio.get_missing_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">get_missing_audio</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>cutlist=None</em>, <em>shots=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/export_audio.html#get_missing_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.export_audio.get_missing_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.export_audio.main">
-<tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">main</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>shots=None</em>, <em>skip_existing=True</em>, <em>overwrite=False</em>, <em>callback=None</em>, <em>opendir=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.export_audio.main" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.export_audio.</tt><tt class="descname">main</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>shots=None</em>, <em>skip_existing=True</em>, <em>overwrite=False</em>, <em>callback=None</em>, <em>opendir=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/export_audio.html#main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.export_audio.main" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -640,182 +636,46 @@ have been created directly with DragonFrame, rather than QTake.</p>
           <span class="n">hostname</span> <span class="o">=</span> <span class="s">&#39;MyComputer&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
-<table border="1" class="docutils">
-<colgroup>
-<col width="11%" />
-<col width="89%" />
-</colgroup>
-<thead valign="bottom">
-<tr class="row-odd"><th class="head">key</th>
-<th class="head">value</th>
-</tr>
-</thead>
-<tbody valign="top">
-<tr class="row-even"><td>audio_dir</td>
-<td>G:/hakkebakke/editorial/sequences/q004.0/audio</td>
-</tr>
-<tr class="row-odd"><td>audio_seq</td>
-<td>G:/hakkebakke/editorial/sequences/q004.0/audio/q004.0_v001.wav</td>
-</tr>
-<tr class="row-even"><td>audio_shot</td>
-<td>G:/hakkebakke/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav</td>
-</tr>
-<tr class="row-odd"><td>backup_dir</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_backup</td>
-</tr>
-<tr class="row-even"><td>comp_dir</td>
-<td>G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/comp</td>
-</tr>
-<tr class="row-odd"><td>DRIVE</td>
-<td>G:/</td>
-</tr>
-<tr class="row-even"><td>editorial_dir</td>
-<td>G:/hakkebakke/editorial/sequences/q004.0/</td>
-</tr>
-<tr class="row-odd"><td>editorial_root</td>
-<td>G:/hakkebakke/editorial</td>
-</tr>
-<tr class="row-even"><td>exposure_dir</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_X1</td>
-</tr>
-<tr class="row-odd"><td>exposure_name</td>
-<td>q004-0_s001-0_anim1-t1_X1</td>
-</tr>
-<tr class="row-even"><td>exposure_num</td>
-<td>1</td>
-</tr>
-<tr class="row-odd"><td>feed_dir</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_feed</td>
-</tr>
-<tr class="row-even"><td>footage_dir</td>
-<td>G:/hakkebakke/footage</td>
-</tr>
-<tr class="row-odd"><td>frame</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_X1q004-0_s001-0_anim1-t1_X1_%04d.%s</td>
-</tr>
-<tr class="row-even"><td>frame_feed</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_feedeed_s001-0_anim1-t1_X1_%04d.%s</td>
-</tr>
-<tr class="row-odd"><td>frame_feed_name</td>
-<td>feed_s001-0_anim1-t1_X1_%04d.%s</td>
-</tr>
-<tr class="row-even"><td>frame_hq</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_feedhqq004-0_s001-0_anim1-t1_X1_%04d.%s</td>
-</tr>
-<tr class="row-odd"><td>frame_name</td>
-<td>q004-0_s001-0_anim1-t1_X1_%04d.%s</td>
-</tr>
-<tr class="row-even"><td>hq_dir</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1q004-0_s001-0_anim1-t1_feedhq</td>
-</tr>
-<tr class="row-odd"><td>machine</td>
-<td>MyComputer</td>
-</tr>
-<tr class="row-even"><td>moved</td>
-<td>False</td>
-</tr>
-<tr class="row-odd"><td>output_comp</td>
-<td>G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d</td>
-</tr>
-<tr class="row-even"><td>output_comp_root</td>
-<td>G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/output_comp</td>
-</tr>
-<tr class="row-odd"><td>plate_dir</td>
-<td>G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate/anim1_t1/v001</td>
-</tr>
-<tr class="row-even"><td>plate_name</td>
-<td>q004.0_s001.0_anim1_t1_X1.%04d.%s</td>
-</tr>
-<tr class="row-odd"><td>plate_root</td>
-<td>G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0/plate</td>
-</tr>
-<tr class="row-even"><td>project_root</td>
-<td>G:/hakkebakke</td>
-</tr>
-<tr class="row-odd"><td>projectname</td>
-<td>hakkebakke</td>
-</tr>
-<tr class="row-even"><td>dgn_parent</td>
-<td>MyComputerqvistensolan2shooting</td>
-</tr>
-<tr class="row-odd"><td>scene_dir</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgn</td>
-</tr>
-<tr class="row-even"><td>scene_name</td>
-<td>q004-0_s001-0</td>
-</tr>
-<tr class="row-odd"><td>seq_dir</td>
-<td>G:/hakkebakke/footage/q004.0</td>
-</tr>
-<tr class="row-even"><td>seqname</td>
-<td>q004.0</td>
-</tr>
-<tr class="row-odd"><td>shot_dir</td>
-<td>G:/hakkebakke/footage/q004.0/shots/q004.0_s001.0</td>
-</tr>
-<tr class="row-even"><td>shot_shortname</td>
-<td>s001-0</td>
-</tr>
-<tr class="row-odd"><td>take_dir</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1</td>
-</tr>
-<tr class="row-even"><td>take_name</td>
-<td>anim1-t1</td>
-</tr>
-<tr class="row-odd"><td>xml</td>
-<td>MyComputerqvistensolan2shootingq004-0_s001-0.dgnq004-0_s001-0_Take_anim1-t1   ake.xml</td>
-</tr>
-<tr class="row-even"><td>xsheet</td>
-<td>G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml</td>
-</tr>
-<tr class="row-odd"><td>xsheet_dir</td>
-<td>G:/hakkebakke/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0</td>
-</tr>
-<tr class="row-even"><td>xsheet_root</td>
-<td>G:/hakkebakke/footage/q004.0/xsheets</td>
-</tr>
-</tbody>
-</table>
 <dl class="class">
 <dt id="qshot.programs.dragon.paths.TakePathCache">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">TakePathCache</tt><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">TakePathCache</tt><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#TakePathCache"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.programs.dragon.paths.TakePathCache.add_shot">
-<tt class="descname">add_shot</tt><big>(</big><em>projectname</em>, <em>shotname</em>, <em>data</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache.add_shot" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_shot</tt><big>(</big><em>projectname</em>, <em>shotname</em>, <em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#TakePathCache.add_shot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache.add_shot" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.paths.TakePathCache.get">
-<tt class="descname">get</tt><big>(</big><em>projectname</em>, <em>shotname</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache.get" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get</tt><big>(</big><em>projectname</em>, <em>shotname</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#TakePathCache.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.TakePathCache.get" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.paths.get_cached_paths">
-<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_cached_paths</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.get_cached_paths" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_cached_paths</tt><big>(</big><em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#get_cached_paths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.get_cached_paths" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.paths.get_db_audio">
-<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_db_audio</tt><big>(</big><em>shot</em>, <em>x</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.get_db_audio" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_db_audio</tt><big>(</big><em>shot</em>, <em>x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#get_db_audio"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.get_db_audio" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.paths.get_drive">
-<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_drive</tt><big>(</big><em>projectname</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.get_drive" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_drive</tt><big>(</big><em>projectname</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#get_drive"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.get_drive" title="Permalink to this definition">¶</a></dt>
 <dd><p>Solan/Hakkebakke hack - return <tt class="docutils literal"><span class="pre">c:/qvisten</span></tt> for Solan, <tt class="docutils literal"><span class="pre">G:/</span></tt> or <tt class="docutils literal"><span class="pre">N:/</span></tt> for Hakkebakke.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.paths.get_paths">
-<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_paths</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>local_shoot=False</em>, <em>hostname=False</em>, <em>machine=False</em>, <em>moved=False</em>, <em>shot=None</em>, <em>get_audio=False</em>, <em>ignore_cache=False</em>, <em>dont_use_db=False</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.get_paths" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">get_paths</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>layer=''</em>, <em>takenum=1</em>, <em>exposure_num=1</em>, <em>local_shoot=False</em>, <em>hostname=False</em>, <em>machine=False</em>, <em>moved=False</em>, <em>shot=None</em>, <em>get_audio=False</em>, <em>ignore_cache=False</em>, <em>dont_use_db=False</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#get_paths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.get_paths" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.paths.resolve_takedata_from_path">
-<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">resolve_takedata_from_path</tt><big>(</big><em>takedir</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.paths.resolve_takedata_from_path" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.paths.</tt><tt class="descname">resolve_takedata_from_path</tt><big>(</big><em>takedir</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/paths.html#resolve_takedata_from_path"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.paths.resolve_takedata_from_path" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extracts data from the path to a Dragon take folder.
 This <em>only</em> works with Qvisten naming conventions.</p>
 </dd></dl>
@@ -825,7 +685,7 @@ This <em>only</em> works with Qvisten naming conventions.</p>
 <span id="path-template"></span><h2>path_template<a class="headerlink" href="#module-qshot.programs.dragon.path_template" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.dragon.path_template.take_xml">
-<tt class="descclassname">qshot.programs.dragon.path_template.</tt><tt class="descname">take_xml</tt><big>(</big><em>endFrame</em>, <em>shot_in</em>, <em>shot_out</em>, <em>soundFile</em>, <em>clipLength</em>, <em>microsecondOffset</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.path_template.take_xml" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.path_template.</tt><tt class="descname">take_xml</tt><big>(</big><em>endFrame</em>, <em>shot_in</em>, <em>shot_out</em>, <em>soundFile</em>, <em>clipLength</em>, <em>microsecondOffset</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/path_template.html#take_xml"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.path_template.take_xml" title="Permalink to this definition">¶</a></dt>
 <dd><p>Builds the contents of a DragonFrame <tt class="docutils literal"><span class="pre">take.xml</span></tt> file.</p>
 <p>The following substutition strings are required:</p>
 <ul class="simple">
@@ -842,27 +702,27 @@ This <em>only</em> works with Qvisten naming conventions.</p>
 <span id="scan-scene"></span><h2>scan_scene<a class="headerlink" href="#module-qshot.programs.dragon.scan_scene" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene.find_takes">
-<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">find_takes</tt><big>(</big><em>shots</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene.find_takes" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">find_takes</tt><big>(</big><em>shots</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene.html#find_takes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene.find_takes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene.scan_cleanupdir">
-<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">scan_cleanupdir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=False</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene.scan_cleanupdir" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">scan_cleanupdir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=False</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene.html#scan_cleanupdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene.scan_cleanupdir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene.scan_denoisedir">
-<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">scan_denoisedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=True</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene.scan_denoisedir" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">scan_denoisedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=True</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene.html#scan_denoisedir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene.scan_denoisedir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene.scan_takedir">
-<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">scan_takedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=False</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>database_records=None</em>, <em>thumbnail_subprocess=True</em>, <em>housekeeping=False</em>, <em>resolve_refactor=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene.scan_takedir" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">scan_takedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=False</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>database_records=None</em>, <em>thumbnail_subprocess=True</em>, <em>housekeeping=False</em>, <em>resolve_refactor=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene.html#scan_takedir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene.scan_takedir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene.very_cheap_exposure_hack">
-<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">very_cheap_exposure_hack</tt><big>(</big><em>db_versions</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene.very_cheap_exposure_hack" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene.</tt><tt class="descname">very_cheap_exposure_hack</tt><big>(</big><em>db_versions</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene.html#very_cheap_exposure_hack"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene.very_cheap_exposure_hack" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -870,22 +730,22 @@ This <em>only</em> works with Qvisten naming conventions.</p>
 <span id="scan-scene-denoise"></span><h2>scan_scene_denoise<a class="headerlink" href="#module-qshot.programs.dragon.scan_scene_denoise" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene_denoise.find_takes">
-<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">find_takes</tt><big>(</big><em>shots</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.find_takes" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">find_takes</tt><big>(</big><em>shots</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene_denoise.html#find_takes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.find_takes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene_denoise.scan_convertdir">
-<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">scan_convertdir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=True</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.scan_convertdir" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">scan_convertdir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=True</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene_denoise.html#scan_convertdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.scan_convertdir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene_denoise.scan_denoisedir">
-<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">scan_denoisedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=True</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.scan_denoisedir" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">scan_denoisedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=True</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>thumbnail_subprocess=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene_denoise.html#scan_denoisedir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.scan_denoisedir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.scan_scene_denoise.scan_takedir">
-<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">scan_takedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=False</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>GET_RESIZED=False</em>, <em>database_records=None</em>, <em>thumbnail_subprocess=True</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.scan_takedir" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.scan_scene_denoise.</tt><tt class="descname">scan_takedir</tt><big>(</big><em>takedata</em>, <em>refresh_thumbnail=False</em>, <em>commit=True</em>, <em>start_time=0</em>, <em>verbosity=3</em>, <em>local_shoot=None</em>, <em>GET_RESIZED=False</em>, <em>database_records=None</em>, <em>thumbnail_subprocess=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/scan_scene_denoise.html#scan_takedir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.scan_scene_denoise.scan_takedir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -897,56 +757,56 @@ This <em>only</em> works with Qvisten naming conventions.</p>
 <p>License: MIT License - <a class="reference external" href="http://www.opensource.org/licenses/mit-license.php">http://www.opensource.org/licenses/mit-license.php</a></p>
 <dl class="class">
 <dt id="qshot.programs.dragon.untangle_xml.Element">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">Element</tt><big>(</big><em>name</em>, <em>attributes</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">Element</tt><big>(</big><em>name</em>, <em>attributes</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Element"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <p>Representation of an XML element.</p>
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Element.add_cdata">
-<tt class="descname">add_cdata</tt><big>(</big><em>cdata</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.add_cdata" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_cdata</tt><big>(</big><em>cdata</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Element.add_cdata"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.add_cdata" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Element.add_child">
-<tt class="descname">add_child</tt><big>(</big><em>element</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.add_child" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_child</tt><big>(</big><em>element</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Element.add_child"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.add_child" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Element.get_attribute">
-<tt class="descname">get_attribute</tt><big>(</big><em>key</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.get_attribute" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_attribute</tt><big>(</big><em>key</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Element.get_attribute"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.get_attribute" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Element.get_elements">
-<tt class="descname">get_elements</tt><big>(</big><em>name=None</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.get_elements" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_elements</tt><big>(</big><em>name=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Element.get_elements"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Element.get_elements" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.programs.dragon.untangle_xml.Handler">
-<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">Handler</tt><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">xml.sax.handler.ContentHandler</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">Handler</tt><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Handler"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/xml.sax.handler.html#xml.sax.handler.ContentHandler" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">xml.sax.handler.ContentHandler</span></tt></a></p>
 <p>SAX handler which creates the Python object structure out of <a href="#id1"><span class="problematic" id="id2">``</span></a>Element``s</p>
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Handler.characters">
-<tt class="descname">characters</tt><big>(</big><em>cdata</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler.characters" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">characters</tt><big>(</big><em>cdata</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Handler.characters"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler.characters" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Handler.endElement">
-<tt class="descname">endElement</tt><big>(</big><em>name</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler.endElement" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">endElement</tt><big>(</big><em>name</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Handler.endElement"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler.endElement" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.programs.dragon.untangle_xml.Handler.startElement">
-<tt class="descname">startElement</tt><big>(</big><em>name</em>, <em>attributes</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler.startElement" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">startElement</tt><big>(</big><em>name</em>, <em>attributes</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#Handler.startElement"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.Handler.startElement" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.untangle_xml.extract">
-<tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">extract</tt><big>(</big><em>xmlfile</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">extract</tt><big>(</big><em>xmlfile</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.extract" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
@@ -956,12 +816,12 @@ This <em>only</em> works with Qvisten naming conventions.</p>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.untangle_xml.is_url">
-<tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">is_url</tt><big>(</big><em>string</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.is_url" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">is_url</tt><big>(</big><em>string</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#is_url"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.is_url" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.programs.dragon.untangle_xml.parse">
-<tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">parse</tt><big>(</big><em>filename</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.parse" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.untangle_xml.</tt><tt class="descname">parse</tt><big>(</big><em>filename</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/untangle_xml.html#parse"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.untangle_xml.parse" title="Permalink to this definition">¶</a></dt>
 <dd><p>Interprets the given string as a filename, URL or XML data string,
 parses it and returns a Python object which represents the given
 document.</p>
@@ -975,7 +835,7 @@ during parsing.s</p>
 <span id="xml-read"></span><h2>xml_read<a class="headerlink" href="#module-qshot.programs.dragon.xml_read" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.dragon.xml_read.read">
-<tt class="descclassname">qshot.programs.dragon.xml_read.</tt><tt class="descname">read</tt><big>(</big><em>xmlfile</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.xml_read.read" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.xml_read.</tt><tt class="descname">read</tt><big>(</big><em>xmlfile</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/xml_read.html#read"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.xml_read.read" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -983,7 +843,7 @@ during parsing.s</p>
 <span id="xml-template"></span><h2>xml_template<a class="headerlink" href="#module-qshot.programs.dragon.xml_template" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.programs.dragon.xml_template.take_xml">
-<tt class="descclassname">qshot.programs.dragon.xml_template.</tt><tt class="descname">take_xml</tt><big>(</big><em>endFrame</em>, <em>shot_in</em>, <em>shot_out</em>, <em>soundFile</em>, <em>clipLength</em>, <em>microsecondOffset</em><big>)</big><a class="headerlink" href="#qshot.programs.dragon.xml_template.take_xml" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.programs.dragon.xml_template.</tt><tt class="descname">take_xml</tt><big>(</big><em>endFrame</em>, <em>shot_in</em>, <em>shot_out</em>, <em>soundFile</em>, <em>clipLength</em>, <em>microsecondOffset</em><big>)</big><a class="reference internal" href="../../_modules/qshot/programs/dragon/xml_template.html#take_xml"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.programs.dragon.xml_template.take_xml" title="Permalink to this definition">¶</a></dt>
 <dd><p>Builds the contents of a DragonFrame <tt class="docutils literal"><span class="pre">take.xml</span></tt> file.</p>
 <p>The following substutition strings are required:</p>
 <ul class="simple">
@@ -1008,7 +868,7 @@ during parsing.s</p>
         <a href="qshot.programs.maya.html" class="btn btn-neutral float-right" title="qshot.programs.maya" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="qshot.lib.html" class="btn btn-neutral" title="qshot.lib" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="qshot.lib.edl.html" class="btn btn-neutral" title="qshot.lib.edl" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -1018,7 +878,7 @@ during parsing.s</p>
   <div role="contentinfo">
     <p>
     FUCK YOUR UGLY FACE (tm)
-        &copy; Copyright 2014, Jo Jurgens.
+        &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
@@ -1040,7 +900,7 @@ during parsing.s</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'2.3x',
+            VERSION:'3.0_alpha_2',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

@@ -28,7 +28,7 @@ ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 import qshot.loggers
-NAG = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
+NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
 
 class ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -97,13 +97,10 @@ class CheckBoxCombo(QComboBox):
 	#tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 
-	__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
-	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
+	__debug = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').debug
+	__debug2 = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').debug \
 		    if NAG else lambda *x: x
-	__critical = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').critical
-
-	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
-	    if NAG else lambda *x: x
+	__critical = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').critical
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
 	             completion=False, completarooni=False):

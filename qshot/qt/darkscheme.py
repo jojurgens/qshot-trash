@@ -268,10 +268,7 @@ class DarkScheme(object):
 			brush.setStyle(Qt.SolidPattern)
 			for what in whats:
 				self.palette.setBrush(QPalette.Active, what, brush)
-
-		#return
 		palette = widget.palette()
-
 
 		brush = Qg.QBrush(self.getColor('viewBackground'))
 		brush.setStyle(Qt.SolidPattern)
@@ -315,7 +312,8 @@ class DarkScheme(object):
 		target.setPalette(self.palette)
 
 
-def applyScheme(gui, dark=True, style=look['style']):
+def applyScheme(gui, dark=True, style=look['style'],
+                applyNewStyleSheet_yesReally=True):
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()
@@ -342,7 +340,7 @@ def applyScheme(gui, dark=True, style=look['style']):
 			QApplication.setStyle(style)
 
 		print '\nApply', round(time.time()-tm, 3)
-		if CUSTOM_STYLESHEETS:
+		if applyNewStyleSheet_yesReally:
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()

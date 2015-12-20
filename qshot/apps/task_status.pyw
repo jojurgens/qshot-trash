@@ -530,7 +530,7 @@ class StatusWidget(QtGui.QWidget):
 			def __init__(self, name):
 				self.name = name
 				self.code = name
-				self.icon = [qicons2.shotgun.Asset,qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
+				self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
 				self.checkable = False
 
 		if self._entity_type == 'Shot':
@@ -840,4 +840,5 @@ if __name__=='__main__':
 	darkScheme.applyStyle(window)
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
+	window.show()
 	app.exec_()

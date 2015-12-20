@@ -426,15 +426,25 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Config(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'config'
 
-	entity_id        = sq.Column(sq.Integer)
-	projectname      = sq.Column(sq.String(256), default='')    #lc
-	category         = sq.Column(sq.String(256), default='')    #uc
-	key              = sq.Column(sq.String(256), default='')    #uc
-	code             = sq.Column(sq.String(256), default='')    #uc
-	value            = sq.Column(sq.Unicode(9999), default=u'') #uc
-	code             = sq.Column(sq.String(256), default='')    #lc
-	retired          = sq.Column(sq.Boolean, default=False)
-	description      = sq.Column(sq.Unicode(9999), default=u'') #uc
+	#entity_id        = sq.Column(sq.Integer)
+	#entity_type      = sq.Column(sq.String(256),  default='')  #uc
+	projectname      = sq.Column(sq.String(256),  default='')  #lc
+	category         = sq.Column(sq.String(256),  default='')  #uc
+	key              = sq.Column(sq.String(256),  default='')  #uc
+	code             = sq.Column(sq.String(256),  default='')  #uc
+	value            = sq.Column(sq.Unicode(9999),default=u'') #uc
+	datatype         = sq.Column(sq.Unicode(16),  default=u'') #uc
+	qshot            = sq.Column(sq.Boolean,      default=False)
+	project_config   = sq.Column(sq.Boolean,      default=False)
+	environment      = sq.Column(sq.Boolean,      default=False)
+	protected        = sq.Column(sq.Boolean,      default=False)
+	retired          = sq.Column(sq.Boolean,      default=False)
+	type             = sq.Column(sq.Unicode(64),  default=u'') #uc
+	username         = sq.Column(sq.Unicode(64),  default=u'') #uc
+	description      = sq.Column(sq.Unicode(9999),default=u'') #uc
+	#ALTER TABLE `qshot3`.`config` ADD COLUMN `qshot` TINYINT(1) DEFAULT 0 NULL AFTER `username`,
+	#ADD COLUMN `project_config` TINYINT(1) DEFAULT 0 NULL AFTER `qshot`,
+	#ADD COLUMN `environment` TINYINT(1) DEFAULT 0 NULL AFTER `project_config`;
 
 # ==============================================================================
 

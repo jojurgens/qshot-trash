@@ -49,30 +49,32 @@ IS_NUKE = 'nuke' in sys.executable.lower()
 IS_NUKE2 = IS_NUKE
 DEV = os.getenv('USER', os.getenv('USERNAME')) == 'jo'
 
-##def wing():
-##	if DEV:
-##		try:
-##			import wing
-##			wing.Ensure()
-##		except Exception as err:
-##			print err
+def wing():
+	if DEV:
+		try:
+			import wing
+			wing.Ensure()
+		except Exception as err:
+			print err
 
-### import PySide, with fallback to PyQt in standalone
-##if IS_NUKE:
-##	from PySide import QtCore, QtGui
-##	QtCore.pyqtSignal = QtCore.Signal
-##	QtCore.pyqtSlot = QtCore.Slot
-##	QtCore.QString = unicode
-##	QtCore.Slot = QtCore.pyqtSlot
-##	QtCore.pyqtProperty = QtCore.Property
-##	QtCore.PYSIDE = True
-##else:
-##	from qshot.qt import QtCore, QtGui
-##	QtCore.PYSIDE = False
+sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+
+# import PySide, with fallback to PyQt in standalone
+if IS_NUKE:
+	from PySide import QtCore, QtGui
+	QtCore.pyqtSignal = QtCore.Signal
+	QtCore.pyqtSlot = QtCore.Slot
+	QtCore.QString = unicode
+	QtCore.Slot = QtCore.pyqtSlot
+	QtCore.pyqtProperty = QtCore.Property
+	QtCore.PYSIDE = True
+else:
+	from qshot.qt import QtCore, QtGui
+	QtCore.PYSIDE = False
 try:
 	import nuke
 except:
-	# standalone; import fake nuke module
+	# standalone debug; import fake nuke module
 	import qshot.programs.nuke.dummy_nuke as nuke
 
 import qshot
@@ -81,10 +83,8 @@ import qshot.icons2 as qicons
 import qshot.projectpaths.projectpaths as prp
 import qshot.programs.nuke.qread as qread
 import qshot.programs.nuke.main as qnuke
-from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
-import qshot.sql.model as m
 
 if DEV:
 	reload(qread)
@@ -129,15 +129,14 @@ class QreadGui(QtGui.QMainWindow):
 		self.setupUi()
 		self.setCentralWidget(self.centralwidget)
 
+		self.loader = qread.DataLoader()
+
 		self.set_sequences()
 		self.init_slots()
 
 		self.SHAT = None
 
-		#self.projectpaths = prp.ProjectPaths(PROJECTNAME)
-
 		if show:
-			#self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 			self.setWindowFlags(QtCore.Qt.Tool)
 			self.show()
 			self.raise_()
@@ -147,11 +146,11 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.set_seq_shot_menus_value()
 
-##		# install openFile callback
+##		# install openFile callback - delete on closeEvent
 ##		nuke._scriptload_events['QreadGui:%i'%id(self)] = self.set_seq_shot_menus_value
 
 	def set_seq_shot_menus_value(self):
-		print 'set_seq_shot_menus_value'
+		self.__debug('set_seq_shot_menus_value')
 		if qnuke.get_shotname():
 			try:
 				qth.setValue(self.sequencesComboBox, qnuke.get_seqname())
@@ -160,20 +159,15 @@ class QreadGui(QtGui.QMainWindow):
 				pass
 
 
-##	def closeEvent(self, event):
-##		try:
-##			del(nuke._scriptload_events['QreadGui:%i'%id(self)])
-##		except:
-##			pass
-##		super(QreadGui, self).closeEvent(event)
-
-
 	def init_slots(self):
 		self.__debug('')
+		self.projectComboBox.currentIndexChanged.connect(
+			lambda x: self.set_sequences())
 		self.sequencesComboBox.currentIndexChanged.connect(
 			lambda x: self.set_shots(str(self.sequencesComboBox.currentText())))
 
-		self.shotsComboBox.currentIndexChanged.connect(self.FUCK_MY_BANANA)
+		self.shotsComboBox.currentIndexChanged.connect(
+		    lambda *x: self._on_shot_selected())
 
 
 	def setupUi(self):
@@ -219,18 +213,12 @@ class QreadGui(QtGui.QMainWindow):
 		self.formLayout.setWidget(pos, QtGui.QFormLayout.FieldRole, self.shotsComboBox)
 		self.verticalLayout.addLayout(self.formLayout)
 
-
-		#self.sequencesLabel.hide()
-		#self.sequencesComboBox.hide()
-		#self.shotsLabel.hide()
-		#self.shotsComboBox.hide()
-
-		self.setupButtons()
-
 		self.statusbar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusbar)
 
-		self.FUCK_MY_BANANA()
+		self.setupButtons()
+		self._on_shot_selected()
+
 
 	def setupButtons(self):
 		self.__debug('')
@@ -241,22 +229,23 @@ class QreadGui(QtGui.QMainWindow):
 
 		icons = os.path.dirname(__file__) + '/icons/'
 
+		ic = qicons
 		self.buttonConfig = [
-			('load_footage',      'Load Footage',          self.cmd_load_footage,    qicons.nuke.read,       ''),
-			('clear',             'Clear Footage',         self.cmd_clear,           qicons.nuke.read_clear, 'Reset qRead and qWrite nodes'),
+			('load_footage',      'Load Footage',            self.cmd_load_footage,     ic.nuke.read,       ''),
+			('clear',             'Clear Footage',           self.cmd_clear,            ic.nuke.read_clear, 'Reset qRead and qWrite nodes'),
 			('','','','',''),
-			('open_master_tpl',   'Open Master Template',  self.cmd_open_master_tpl, qicons.filetypes.nk,     'Open the project template'),
-			('open_seq_tpl',      'Open Seq Template',     self.cmd_open_seq_tpl,    qicons.filetypes.nk,     'Open the sequence template if it exists'),
-			('open_nukefile',     'Open Shot Nuke File',   self.cmd_open_shotfile,   qicons.filetypes.nk,     'Open the latest Nuke file in the shot/comp folder - if it exists'),
+			('open_master_tpl',   'Open Master Template',    self.cmd_open_master_tpl,  ic.filetypes.nk,     'Open the project template'),
+			('open_seq_tpl',      'Open Seq Template',       self.cmd_open_seq_tpl,     ic.filetypes.nk,     'Open the sequence template if it exists'),
+			('open_nukefile',     'Open Shot Nuke File',     self.cmd_open_shotfile,    ic.filetypes.nk,     'Open the latest Nuke file in the shot/comp folder - if it exists'),
 			('','','','',''),
-		    ('open_shotdir',      'Open Shot Folder',        self.cmd_open_shotdir,   qicons.filetypes.folder,   ''),
-		    ('open_seqtpldir',    'Open Seq Template Folder',self.cmd_open_seqtpldir, qicons.filetypes.folder,    ''),
+		    ('open_shotdir',      'Open Shot Folder',        self.cmd_open_shotdir,     ic.filetypes.folder,  ''),
+		    ('open_seqtpldir',    'Open Seq Template Folder',self.cmd_open_seqtpldir,   ic.filetypes.folder,  ''),
 			('','','','',''),
-			('save_seq_template', 'Save as Seq Template',  self.cmd_save_seq_template,qicons.actions.save_black, 'Save as the current sequence\'s template'),
-			('save_shot',         'Save as Shot Nuke File',self.cmd_save_shot,        qicons.actions.save_black, 'Save the currently open file to the shot/comp folder'),
+			('save_seq_template', 'Save as Seq Template',    self.cmd_save_seq_template,ic.actions.save_black, 'Save as the current sequence\'s template'),
+			('save_shot',         'Save as Shot Nuke File',  self.cmd_save_shot,        ic.actions.save_black, 'Save the currently open file to the shot/comp folder'),
 			('','','','',''),
-			('submit_shot',       'Submit Shot',   self.cmd_submit_shot2,     qicons.apps.qube, 'Submit slap comp of current shot to Qube'),
-			('submit_all',        u'BatchSlap ™',  self.cmd_submit_all,      qicons.apps.qube,
+			('submit_shot',       'Submit Shot',             self.cmd_submit_shot2,     ic.apps.qube,          'Submit slap comp of current shot to Qube'),
+			('submit_all',        u'BatchSlap ™',            self.cmd_submit_all,       ic.apps.qube,
 		     'Submit slap of all shots to Qube. Uses latest shot comp file if any exists; otherwise, uses seq or project template.'),
 		]
 
@@ -265,7 +254,6 @@ class QreadGui(QtGui.QMainWindow):
 			    ('','','','',''),
 			    ('refresh', 'Reload', lambda: refresh(self),
 			     qicons.actions.refresh, 'Reload window')))
-
 
 		for objectName, label, callback, icon, tip in self.buttonConfig:
 			if objectName == '':
@@ -279,9 +267,6 @@ class QreadGui(QtGui.QMainWindow):
 					QPushButton{text-align: left;}
 					QPushButton:hover{color:orange;}
 				    QPushButton:focus:pressed {background-color: transparent}''')
-
-				#background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-				#                                   stop: 0 #2a2a2a, stop: 1 #ff0000););
 				button.setFlat(True)
 
 				try:
@@ -301,16 +286,8 @@ class QreadGui(QtGui.QMainWindow):
 
 				self.verticalLayout.addWidget(button)
 
-##		# insert checkBoxes
-##		hlayout = QtGui.QHBoxLayout()
-##		self.neatvideo = QtGui.QCheckBox('Neat Video')
-##		self.sapphire = QtGui.QCheckBox('Sapphire')
-##		hlayout.addWidget(self.neatvideo)
-##		hlayout.addWidget(self.sapphire)
-##		hlayout.addWidget(QtGui.QLabel(' '))
-##		self.verticalLayout.insertLayout(16, hlayout)
 
-	def FUCK_MY_BANANA(self):
+	def _on_shot_selected(self):
 		self.__debug('')
 		seqname = qth.getValue(self.sequencesComboBox)
 		shotname = qth.getValue(self.shotsComboBox)
@@ -338,7 +315,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_open_shotdir.setEnabled(False)
 
 			#self.button_open_nukefile.setEnabled(compfile_exists)
-
+			wing()
 			self.button_load_footage.setEnabled(shot_set and IS_NUKE2 and self.assert_comp(False))
 ##        if 'template' in nuke.root().knob('name').value().lower():
 ##            self.button_clear.setEnabled(True)
@@ -370,55 +347,36 @@ class QreadGui(QtGui.QMainWindow):
 		if hasattr(self, 'button_refresh'):
 			self.button_refresh.setEnabled(True)
 
-	def ask(self, message, yes=QtGui.QMessageBox.Yes, no=QtGui.QMessageBox.No):
-		self.__debug('')
-		reply = QtGui.QMessageBox.question(self.centralwidget,
-		                        'qRead', message, yes | no, no)
-		return reply==yes
-
-
 	def __setters(): pass
 
 	def set_sequences(self):
 		self.__debug('')
-		self._sequences = m.Sequence.find(
-		    m.Sequence.projectname==self.projectname())
+		self._sequences = self.loader.get_sequences(self.projectname())
+		self.sequencesComboBox.clear()
 		self.sequencesComboBox.addItem('')
+
 		for seq in self._sequences:
-			"""
-			if seq.title:
-				self.sequencesComboBox.addItem('%s - %s' % (seq.code, seq.title))
-				self.sequencesComboBox.view().setMinimumWidth(250)
-				self.sequencesComboBox.view().setMinimumHeight(600)
-			else:
-			"""
 			self.sequencesComboBox.addItem(seq.code)
 
 
 	def set_shots(self, seqname):
 		self.__debug('')
 		#if not seqname:
-		#	self.FUCK_MY_BANANA(False)
+		#	self._on_shot_selected(False)
 		#	return
 		seqname = seqname.split(' - ')[0]
-		if seqname!=seqname:
-			1
 		self.setCursor(QtCore.Qt.BusyCursor)
 		self.shotsComboBox.blockSignals(True)
 		self.projectpaths = prp.ProjectPaths(self.projectname(), seqname)
 
-		#self.FUCK_MY_BANANA(True)
-		self._shotlist = m.Shot.find(m.Shot.projectname==self.projectname(),
-		                             m.Shot.seqname==seqname)
-		##self._shotlist = qshot.shotlist.ShotList(
-		#	projectname=PROJECTNAME, seqname=seqname, datasource='maya')
+		self._shotlist = self.loader.get_shots(self.projectname(), seqname)
+
 		self.shotsComboBox.clear()
-		#self.shotsComboBox.addItem('')
 		for shot in self._shotlist:
 			self.shotsComboBox.addItem(shot.code)
 		self.shotsComboBox.view().setMinimumHeight(len(self._shotlist)*14)
 
-		self.FUCK_MY_BANANA()
+		self._on_shot_selected()
 		self.shotsComboBox.blockSignals(False)
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
@@ -435,8 +393,8 @@ class QreadGui(QtGui.QMainWindow):
 
 
 		self.nukefile = self.get_shot_compfile()
+		self.__info('%s - exists: ' % (self.nukefile, self.nukefile._exists))
 
-		#prinxt self.nukefile, self.nukefile._exists
 		if self.nukefile._exists:
 			#self.button_save_shot.setEnabled(False)
 			#self.button_open_nukefile.setEnabled(True)
@@ -447,7 +405,7 @@ class QreadGui(QtGui.QMainWindow):
 			#self.button_open_nukefile.setEnabled(False)
 			self.button_open_nukefile.setText('Open Nuke File')
 
-		self.FUCK_MY_BANANA()
+		self._on_shot_selected()
 
 		#self.button_open_shotdir.setEnabled(self.nukefile.parent.parent.exists())
 		#self.button_load_footage.setEnabled(IS_NUKE)
@@ -471,20 +429,7 @@ class QreadGui(QtGui.QMainWindow):
 
 	def get_shot_compfile(self, seqname, shotname):
 		self.__debug('')
-		#seqname = seqname or qth.getValue(self.sequencesComboBox)
-		#shotname = shotname or qth.getValue(self.shotsComboBox)
 		return self.projectpaths.get_compfile(seqname, shotname)
-
-
-	def assert_comp(self, nag=True):
-		self.__debug('')
-		# ensure that template or comp file is loaded
-		readers = [n for n in nuke.allNodes() if 'qread' in n.name().lower()]
-		if not readers:
-			if nag:
-				nuke.message('Please open a Nuke template or shot comp first')
-			return False
-		return True
 
 	def __commands():pass
 
@@ -492,22 +437,20 @@ class QreadGui(QtGui.QMainWindow):
 		self.__debug('')
 		tpl = self.get_master_template()
 		self.cmd_open_nukefile(tpl, backup=True, remove_nuke_backup=True)
-		self.FUCK_MY_BANANA()
+		self._on_shot_selected()
 
 
 	def cmd_open_seq_tpl(self):
 		self.__debug('')
 		tpl = self.get_seq_template()
 		self.cmd_open_nukefile(tpl, backup=True, remove_nuke_backup=True)
-		self.FUCK_MY_BANANA()
+		self._on_shot_selected()
 
 
 	def cmd_open_shotdir(self, seqname='', shotname=''):
 		self.__debug('')
 		seqname = qth.getValue(self.sequencesComboBox)
 		shotname = qth.getValue(self.shotsComboBox)
-		if seqname!=seqname:
-			1
 		os.startfile(self.projectpaths.get('shotdir', seqname, shotname))
 
 
@@ -554,7 +497,7 @@ class QreadGui(QtGui.QMainWindow):
 	def cmd_open_nukefile(self, pth='', backup=False, remove_nuke_backup=False):
 		# todo: extract to function
 		self.__debug('')
-		pth = Path(pth)# or Path(self.nukefile)
+		pth = Path(pth)
 
 		if remove_nuke_backup:
 			self._make_backup(pth+'~', True)
@@ -575,7 +518,7 @@ class QreadGui(QtGui.QMainWindow):
 				else:
 					raise(err)
 
-			self.FUCK_MY_BANANA()
+			self._on_shot_selected()
 		else:
 			import subprocess
 			cmd = r'"C:\Program Files\Nuke6.3v8\Nuke6.3.exe" "%s"' % pth
@@ -611,7 +554,7 @@ class QreadGui(QtGui.QMainWindow):
 			nuke.scriptClear()
 			nuke.scriptOpen(current_file)
 
-		self.FUCK_MY_BANANA()
+		self._on_shot_selected()
 
 
 	def cmd_save_seq_template(self):
@@ -625,7 +568,7 @@ class QreadGui(QtGui.QMainWindow):
 			#nuke.scriptSaveAs(tpl)
 			self.cmd_save_as('seq')
 		print 'Saved ' + tpl
-		self.FUCK_MY_BANANA()
+		self._on_shot_selected()
 
 
 	def cmd_save_shot(self):
@@ -697,6 +640,8 @@ class QreadGui(QtGui.QMainWindow):
 
 		# 2.0 return not self.READ.version.missing
 		return True
+
+	def __render(): pass
 
 	def _before_submit(self, progressbar=False, count=0, batch=False, seqname='', shotname=''):
 		self.__debug('')
@@ -838,7 +783,7 @@ class QreadGui(QtGui.QMainWindow):
 ##				prinxt message
 ##				errors.append(message)
 
-			QtGui.QApplication.processEvents() # hmmm
+			QtGui.QApplication.processEvents()
 
 		message = ''
 		if self._submit_errors:
@@ -943,12 +888,33 @@ class QreadGui(QtGui.QMainWindow):
 		return jobs[0]
 
 
+	def __misc(): pass
+
+	def assert_comp(self, nag=True):
+		self.__debug('')
+		# ensure that template or comp file is loaded
+		readers = [n for n in nuke.allNodes() if 'qread' in n.name().lower()]
+		if not readers:
+			if nag:
+				nuke.message('Please open a Nuke template or shot comp first')
+			return False
+		return True
+
+
 	def cmd_clear(self):
 		self.__debug('')
 		if not self.assert_comp():
 			return
 		reload(qread)
 		qread.Qread().reset()
+
+
+	def ask(self, message, yes=QtGui.QMessageBox.Yes, no=QtGui.QMessageBox.No):
+		self.__debug('')
+		reply = QtGui.QMessageBox.question(self.centralwidget,
+		                        'Qread', message, yes | no, no)
+		return reply==yes
+
 
 
 class ProgressBarWin(QtGui.QDialog):
@@ -966,7 +932,7 @@ class ProgressBarWin(QtGui.QDialog):
 		self.pushButton.clicked[bool].connect(self.cancel)
 
 		self.show()
-		#self.app.pro2cessEvents()
+		#self.app.processEvents()
 
 	def setupUi(self, Dialog):
 
@@ -1015,12 +981,12 @@ class ProgressBarWin(QtGui.QDialog):
 	def setText(self, text):
 		#return
 		self.label.setText(text)
-		#QtGui.QApplication.pro2cessEvents()
+		#QtGui.QApplication.processEvents()
 
 	def setValue(self, value):
 		self.progressBar.setValue(value)
 		#self.progressBar.update()
-		#QtGui.QApplication.pro2cessEvents()
+		#QtGui.QApplication.processEvents()
 
 
 

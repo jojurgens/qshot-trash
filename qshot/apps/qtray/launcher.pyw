@@ -262,7 +262,10 @@ class QLaunch(_base):
 				#	                           self.set_app_version('maya', v))
 
 		def set_maya_env():
-			os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
+			if os.path.exists(r"C:\qvisten_pipeline\qscripts\qscripts\apps\maya\startup\set_maya_env.pyw"):
+				os.startfile(r"C:\qvisten_pipeline\qscripts\qscripts\apps\maya\startup\set_maya_env.pyw")
+			else:
+				os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
 		self.menu_maya.addSeparator()
 		action = qth.makeAction(self.menu_maya, 'Custom Environment...',
 	                            lambda: set_maya_env(),
@@ -436,34 +439,6 @@ class QLaunch(_base):
 		#	func(what, self)
 		if POPUPWIDGET: self.hide()
 
-##	def _launch_qubelocker(self, *x):
-##		import qshot.apps.qtray.stuff as stuff
-##		startfile(stuff.PATHS['qubelocker'])
-##		if POPUPWIDGET: self.hide()
-
-##	def _launch_qtake(self, *x):
-##		startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
-##		if POPUPWIDGET: self.hide()
-
-##	def _launch_schedule(self, *x):
-##		startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
-##		if POPUPWIDGET: self.hide()
-
-##	def _launch_status(self, *x):
-##		startfile(QSHOT+'/apps/task_status.pyw')
-##		if POPUPWIDGET: self.hide()
-
-##	def _launch_moviedrop(self, *x):
-##		startfile(QSHOT+'/apps/export_movie/gui.pyw')
-##		if POPUPWIDGET: self.hide()
-
-##	def _launch_conform(self, *x):
-##		os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")
-##		if POPUPWIDGET: self.hide()
-
-##	def _launch_create_project(self, *x):
-##		startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
-
 	def _launch_qsubmit(self, *x):
 		if 'qshot-dev' in __file__:
 			startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_page.py")
@@ -475,17 +450,9 @@ class QLaunch(_base):
 		startfile(r"C:/Program Files/The Foundry/Hiero1.8v1/hiero.exe")
 		if POPUPWIDGET: self.hide()
 
-##	def _launch_rv(self, *x):
-##		startfile(r"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe")
-##		if POPUPWIDGET: self.hide()
-
 	def _launch_maya_knutsen(self, *x):
 		startfile(r"N:/knutsen/maya2014_Knutsen.bat")
 		if POPUPWIDGET: self.hide()
-
-##	def _launch_dragonframe(self, *x):
-##		startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
-##		if POPUPWIDGET: self.hide()
 
 	def _launch_qwiki(self, *x):
 		import webbrowser
