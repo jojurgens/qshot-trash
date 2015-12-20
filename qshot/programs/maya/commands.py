@@ -324,9 +324,14 @@ def setShot(shotName, timeLineRange=True):
 	shotNode = p.PyNode(shotName)
 	seqStart = shotNode.sequenceStartFrame.get()
 
+	# temporarily tun on isolate to hide everything. This makes the switch
+	# between shots *feel* faster
 	tempIsolateSelectNoneHack(True)
 
+	# Set sequencer currentTime
 	p.sequenceManager(currentTime = p.currentTime(seqStart))
+
+	# Set timeLine range and currentTime
 	setTimelineRange(shotName)
 
 	tempIsolateSelectNoneHack(False)
@@ -407,6 +412,7 @@ def getHandles():
 
 
 def setTimelineRange(shotName):
+	"""Set timeLine range to given shot"""
 	DEBUG("  setTimelineRange('%s')" % shotName)
 
 	start = p.shot(shotName, q=1, startTime=True)

@@ -47,22 +47,30 @@ def playlistTimeChanged_callback():
 ##	prinxt 'global:',qmc.getCurrentShots(True, name_range=True)
 	offColor = 0.3
 	for s in shots:
+		localButtonExists = p.symbolButton('localTimeHighlight_'+s, q=True, ex=True)
+		globalButtonExists = p.symbolButton('globalTimeHighlight_'+s, q=True, ex=True)
 		if s in localShots:
 ##			DEBUG('enable %s %s' % (s, 'localTimeHighlight_'+str(s))
-			p.symbolButton('localTimeHighlight_'+s, e=True, image=str(qicons.balls.green))
+			if localButtonExists:
+				p.symbolButton('localTimeHighlight_'+s,
+					           e=True, image=str(qicons.balls.green))
 		else:
 ##			prinxt s, s.startFrame.get() >= localRange[0], s.startFrame.get() <= localRange[1]
 			if s.startFrame.get() >= localRange[0] and s.startFrame.get() <= localRange[1]:
-				p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
+				if localButtonExists:
+					p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
 ##				prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
 			else:
-				p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.greyDark))
+				if localButtonExists:
+					p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.greyDark))
 ##				prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
 
 		if s in globalShots:
 ##			prinxt 'enable', s, 'globalTimeHighlight_'+str(s)
-			p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.yellow))
-		else:
+			if globalButtonExists:
+				p.symbolButton('globalTimeHighlight_'+str(s), e=True,
+					           image=str(qicons.balls.yellow))
+		elif globalButtonExists:
 			if globalRange == (0.0, 0.0) or s.sequenceStartFrame.get() >= globalRange[0] and s.sequenceStartFrame.get() <= globalRange[1]:
 				p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
 ##				prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
@@ -92,8 +100,10 @@ def timeline_popup(which, shot, popup, widget):
 	p.menuItem(l='Select shot node', c=lambda *x: p.select(shot))
 	p.menuItem(l='Select audio node', c=lambda *x: selectAudio(shot))
 	p.menuItem(d=1)
-	p.menuItem(l='Set timeline start frame (%s)'%start, c=setTimelineStart)
-	p.menuItem(l='Set timeline end frame (%s)'%end, c=setTimelineEnd)
+	p.menuItem(l='Set timeline start frame (%s)' % start,
+	           c=lambda x: setTimelineStart(start))
+	p.menuItem(l='Set timeline end frame (%s)' % end,
+	           c=lambda x: setTimelineEnd(end))
 ##	p.menuItem(d=1)
 ##	p.menuItem(l='Connect this shot to selected audio', c=lambda *x: connectAudio(shot))
 ##	#p.menuItem(l='Connect selected shot to selected audio', c=connectSelected)
@@ -101,13 +111,13 @@ def timeline_popup(which, shot, popup, widget):
 
 
 
-def setTimelineStart(*x):
+def setTimelineStart(start):
 	DEBUG('')
 	p.playbackOptions(min=start, ast=start)
 	playlistTimeChanged_callback()
 
 
-def setTimelineEnd(*x):
+def setTimelineEnd(end):
 	DEBUG('')
 	p.playbackOptions(max=end, aet=end)
 	playlistTimeChanged_callback()

@@ -12,6 +12,7 @@ except:
 	qcmd = MayaPlaceHolder()
 	hud = MayaPlaceHolder()
 
+
 ##try:
 ##	import commands as qcmd
 ##	import hud
@@ -63,12 +64,18 @@ class qPlayerMenu(object): # junior = 1
 		# ----------------------------------------------------------------------
 
 		p.radioMenuItemCollection()
-
+		import qshot.programs.maya.shotPlaylistPanel as shotPlaylistPanel
 		p.menuItem(l = "Show Basic Gui",
-			       c = lambda x: p.mel.qPlaylistWindow(1), rb=self.junior)
-
+			       c = lambda *x: shotPlaylistPanel.qPlaylistWindow(1),
+		           rb=self.junior)
 		p.menuItem(l = "Show Editor Gui",
-			       c = lambda x: p.mel.qPlaylistWindow(0), rb=(not self.junior))
+			       c = lambda *x: shotPlaylistPanel.qPlaylistWindow(0),
+		           rb=(not self.junior))
+##		p.menuItem(l = "Show Basic Gui",
+##			       c = lambda x: p.mel.qPlaylistWindow(1), rb=self.junior)
+##
+##		p.menuItem(l = "Show Editor Gui",
+##			       c = lambda x: p.mel.qPlaylistWindow(0), rb=(not self.junior))
 
 		p.menuItem(d=1)
 
@@ -260,13 +267,9 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 		self.actions = {}
 		#self.build()
 
-
-
-
 	def showEvent(self, event):
 		self.clear()
 		self.build()
-
 
 ##	def showEvent(self, event):
 ##		shots = p.sequenceManager(listShots=True)
@@ -277,7 +280,6 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 ##				action.setEnabled(True)
 ##			else:
 ##				action.setDisabled(True)
-
 
 	def menuItem(self, label='', command=None, d=False, annotation='', enabled=True,
 	             checkable=False, checked=False, parent=None, **kwargs):
