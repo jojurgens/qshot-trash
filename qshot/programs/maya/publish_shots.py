@@ -32,7 +32,6 @@ import qshot._config as CONFIG
 from qshot._config import FEATURE, COMMERCIAL
 
 _FORCE_CACHE_INDEX = None # for debugging - always use the same cache
-CACHE = False # 2015-12-17 - removing cache functionality
 
 try:
 	import pymel.all as p
@@ -291,11 +290,11 @@ class MayaPublish(object):
 		return SHOTS, cached_shots, shots_in_scene
 
 
-	def _findCutChanges(self):
+	def _findCutChanges(self): # extract this > compare Maya cutlist against Qshot to find time changes
 		self.__debug('MayaPublish._findCutChanges()')
 		for name, s in self.shots_in_scene.items():
 			c = self.cached_shots.get(name)
-			message = ''
+			message = ''; cutChanges = []
 			if not c:
 				continue
 			for type, attrs in (('Shot',     (('startFrame','TimeLine start'),
@@ -306,9 +305,9 @@ class MayaPublish(object):
 					if c[attr]!=s[attr]:
 						s['_changed'] = True
 						oldValue, newValue = map(int, (c[attr], s[attr]))
-						self.cutChanges.append(
+						cutChanges.append(
 						    '{name} - {attrPretty:<15} changed from {oldValue} to {newValue}'.format(**locals()))
-
+		return cutChanges
 
 	def _findSceneChanges(self):
 		self.__debug('MayaPublish._findSceneChanges()')
@@ -380,7 +379,7 @@ class MayaPublish(object):
 		#s['aspectRatio'] = cam.horizontalFilmAperture.get()
 		s['published']     = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 		s['svnRevision']  = scene.get_svn_revision()
-		s['qshotVersion'] = qshot.__version__+' '+qshot.__qscripts_version__
+		s['qshotVersion'] = qshot.__detailed_version__
 
 		cam = s['currentCamera']
 		if cam not in (None, 'None'):
@@ -389,7 +388,7 @@ class MayaPublish(object):
 		else:
 			s['ratio'] = -1
 
-		# 2015-12-18 - rewrite audio functionality. Get it per shot, not just first sequencer audio
+# 2015-12-18 - rewrite audio functionality. Get it per shot, not just first sequencer audio
 ##		audioNodes = p.sequenceManager(listSequencerAudio=True)
 ##		if audioNodes:
 ##			s['audio_path'] = audioNodes[0].filename.get()
@@ -669,18 +668,18 @@ class Cutlist_to_Qshot(object):
 					self.__log.info(msg)
 					self.changed.append([shot.code, key, getattr(cut, key)])
 
-			# retirement is set by the MayaPublisher. Any previously registered
-			# shot with no scene is automatically retired
-			# NOOOOO
+# DEPRECATED 2015: retirement is set by the MayaPublisher. Any previously registered
+# shot with no scene is automatically retired
 ##			if cut.retired is None:
 ##				cut.retired = False
 ##			if cut.retired != shot.retired:
 ##				print 'CHANGE %s.retired to %s' % (shot, cut.retired)
 ##				shot.retired = cut.retired
 ##				self.changed.append([shot.code, 'retired', True])
-			if cut.audio:
-				shot.audio = cut.audio
-				shot.audio_offset = cut.audio_offset
+# DEPRECATED 2015 - audio publish functionality
+##			if cut.audio:
+##				shot.audio = cut.audio
+##				shot.audio_offset = cut.audio_offset
 
 			shot.aspect_ratio = cut.aspect_ratio
 
@@ -695,7 +694,7 @@ class Cutlist_to_Qshot(object):
 
 			db_scene = self.scenes.get(cut.sceneName)
 			if not db_scene and shot.scene:
-				print 'UNLINK %s from %s (no scene)' % (db_scene, shot)
+				print 'UNLINK %s from %s (no scene)' % (db_scene, shot) # breakpoint 2015-12-21
 				shot.scene = None
 				#self.commit()
 				self.changed.append([shot.code, 'sceneName', None])
