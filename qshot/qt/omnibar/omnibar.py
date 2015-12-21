@@ -106,6 +106,7 @@ class OmniCompleter(QtGui.QCompleter):
 import qshot.qt.widgets.lineEdit
 class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
+
 	_placeHolderText = 'Loading Shots...'
 	_viewMaximumWidth = 250
 	_viewMaximumHeight = 350
@@ -115,27 +116,20 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_completerClass = OmniCompleter
 	_delegateClass = OmnibarDelegate
 
-	def __init__(self, parent=None, loader=None, custom=None,
-	             showSearchButton=True, autoClose=False):
+	def __init__(self, parent=None, loader=None,
+	             showSpinner=True, autoClose=False):
 		super(Omnibar, self).__init__(parent)
 
 		self._autoClose = autoClose
-		## -- locals
-		custom = custom or []
-		width = 100
-		height = 25
+		self._showSpinner = showSpinner
 
-		#if showSearchButton:
-		self._showSpinner(width)
-		#else:
-		#	self._label = False
+		if showSpinner:
+			self._buildSpinner(width)
 
 		if loader is not None:
 			self.setupCompletion(loader)
+		self.textChanged.connect(self.onTextChanged)
 
-		## -- Setup UI
-##		self.setMaximumSize(QtCore.QSize(width, height))
-##		self.setMinimumSize(QtCore.QSize(width, height))
 		self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		self.setStyleSheet(constants.MAIN_STYLE)
@@ -144,17 +138,11 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			self.setPlaceholderText(self._placeHolderText)
 ##		self.installEventF	ilter(OmnibarEventFilter(self))
 
-##		for cmd in custom:
-##			item = QtGui.QStandardItem('#%s' % cmd[0])
-##			item.setData('#%s' % cmd[0].lower(), constants.FILTER_ROLE)
-##			item.setData(cmd[1], constants.LONG_NAME_ROLE)
-##			item.setData(cmd[2], constants.COMMAND_ROLE)
-##			self._model.appendRow(item)
-
 
 	def hideSearchIcon(self):
 		self._label.hide()
 		self._label_hidden = True
+
 
 	def setupCompletion(self, loader):
 		self._loader = loader
@@ -182,8 +170,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		view.setModel(self._proxy)
 		view.setItemDelegate(self._delegateClass(self, self, len(self._loader)))
 
-		## -- Events
-		self._completer.activated.connect(lambda x: self.doit(x))
+		# -- Events
+		self._completer.activated[QtCore.QModelIndex].connect(lambda x: self.doit(x))
 		self._loader.finished.connect(lambda: self.endGather())
 
 		if self._label:
@@ -232,6 +220,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			except:
 				pass
 
+
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
 		self._proxy.setSourceModel(self._model)
@@ -242,7 +231,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._label.hide()
 		self._label_hidden = True
 
-	def _showSpinner(self, width):
+
+	def _buildSpinner(self, width):
 		self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
 		self.button = QtGui.QToolButton(self)
 		self.button.setIcon(qicons2.actions.search.getQIcon())
@@ -254,13 +244,16 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._label.move(width - 18, 2)
 		self._label_hidden = False
 
+	def onTextChanged(self, text):
+		print 'textChanged', text
 
-class OmnibarEventFilter(QtCore.QObject):
-	"""A Simple event filter to close the window when focus is lost"""
-	def eventFilter(self, obj, event):
-		if event.type() == QtCore.QEvent.FocusOut:
-			obj.close()
-			return True
-		else:
-			return QtCore.QObject.eventFilter(self, obj, event)
+
+##class OmnibarEventFilter(QtCore.QObject):
+##	"""A Simple event filter to close the window when focus is lost"""
+##	def eventFilter(self, obj, event):
+##		if event.type() == QtCore.QEvent.FocusOut:
+##			obj.close()
+##			return True
+##		else:
+##			return QtCore.QObject.eventFilter(self, obj, event)
 
