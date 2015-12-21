@@ -1,17 +1,18 @@
 """
-Publish shot lists from May to Qshot, based on data in the Camera Sequencer.
+Publish shot lists from Maya to Qshot, based on data in the Camera Sequencer.
 We normally run this by calling ``mayaPublish()`` which handles the whole process.
 
 The ``MayaPublish()`` class saves shot data from Maya to a cache file.
 
 The shotlist is submitted to the database by ``Cutlist_to_Qshot()``. This can also be
 called commandline with the path to an existing shotlist file.
+
+This system is currently separate from ``qpublish`` and does not use ``Pyblish``.
+This will be changed in Qshot 3.0.
 """
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'get_logname', 'mayaPublish', 'path_to_sceneName', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames']
-
-
 
 import os, sys, imp
 # ------------------------------------------------------------------------------
@@ -88,6 +89,7 @@ class CachedShots(object):
 
 		self.path = Path(sequence.path, '.config', 'maya_shotlist.py').append_date(now=True)
 
+
 	def read(self): # Read the newest cachefile
 		self.__debug('')
 		if not self.previousCache:
@@ -147,6 +149,7 @@ class CachedShots(object):
 		asset_cache.write('\n'.join(references))
 
 		return True
+
 
 
 class MayaPublish(object):
@@ -433,8 +436,10 @@ class MayaPublish(object):
 		self.__debug('MayaPublish.onContinue()')
 		p.layoutDialog(dismiss=True)
 
+
 def validateUniqueNames(shotNames):
-	"""Assert that given list of shot names only contains no duplicated. Show ``confirmDialog`` if not"""
+	"""Assert that given list of shot names only contains no duplicated.
+	Show ``confirmDialog`` if not"""
 	LOG.debug('')
 	dupes = set([x for x in shotNames if shotNames.count(x) > 1])
 	if dupes:
@@ -445,6 +450,7 @@ def validateUniqueNames(shotNames):
 		                   "attribute in the Attribute Editor") % ', '.join(dupes))
 		p.waitCursor(state=False)
 		raise Exception('Duplicate shot names')
+
 
 def validateShotNames(shotNames):
 	LOG.debug('')
@@ -662,6 +668,7 @@ class Cutlist_to_Qshot(object):
 					print msg
 					self.__log.info(msg)
 					self.changed.append([shot.code, key, getattr(cut, key)])
+
 			# retirement is set by the MayaPublisher. Any previously registered
 			# shot with no scene is automatically retired
 			# NOOOOO
@@ -832,7 +839,7 @@ def mayaPublish():
 	The shotlist is then submitted to the database by ``Cutlist_to_Qshot()``.
 	We call this directly from here, but if the MySql connection fails (sometimes
 	MySQLdb isn't working, or the SqlAlchemy session is locked), we try again by
-	callingg this file command line.
+	calling this file command line.
 	"""
 	LOG.warn('mayaPublish')
 
@@ -866,6 +873,23 @@ def mayaPublish():
 	else:
 		print 'Publish cancelled by user'
 
+
+def publishCommand():
+	"""Use this when calling mayaPublish from Maya guis. Shows a confirmDialog first,
+	and sets the waitCursor"""
+
+	LOG.debug('publishCommand')
+	confirm = 'Ok'
+	if os.getenv('USERNAME') not in ('jo2', 'joju2'):
+		confirm = p.confirmDialog(m='Are you sure you want to publish?',
+	                              button=['Ok','Cancel'],
+	                              defaultButton="OK",
+	                              cancelButton="Cancel",
+	                              dismissString="Cancel")
+	if confirm == 'Ok':
+		p.waitCursor(state=True)
+		mayaPublish()
+	p.waitCursor(state=False)
 
 
 if __name__=='__main__':

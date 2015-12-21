@@ -959,8 +959,8 @@ def qPlaylistWindow(junior=False):
 
 	import qshot
 	win = p.window('qPlaylistWindow',
-	               title = ("qPlaylist " + qshot.__version__))
-	p.window('qPlaylistWindow', e=1, w = 195)
+	               title = ("QPlaylist beta" + qshot.__version__))
+	p.window(win, e=1, w = 195)
 	qmc2.addCustomShotAttrs()
 
 	addShotPlaylistPanel(win)
@@ -979,4 +979,5 @@ def qPlaylistWindow(junior=False):
 
 	p.showWindow()
 	playlistTimeChangedCB()
+	print __file__, win
 	return [win, playList_timeChangedSJ]

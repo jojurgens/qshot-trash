@@ -12,12 +12,12 @@ if (!`exists "doImportSequencerScene"`){
 // international treaties.
 //
 // The Data is provided for use exclusively by You. You have the right to use,
-// modify, and incorporate this Data into other products for purposes authorized 
+// modify, and incorporate this Data into other products for purposes authorized
 // by the Autodesk software license agreement, without fee.
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. AUTODESK
 // DOES NOT MAKE AND HEREBY DISCLAIMS ANY EXPRESS OR IMPLIED WARRANTIES
 // INCLUDING, BUT NOT LIMITED TO, THE WARRANTIES OF NON-INFRINGEMENT,
-// MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE, OR ARISING FROM A COURSE 
+// MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE, OR ARISING FROM A COURSE
 // OF DEALING, USAGE, OR TRADE PRACTICE. IN NO EVENT WILL AUTODESK AND/OR ITS
 // LICENSORS BE LIABLE FOR ANY LOST REVENUES, DATA, OR PROFITS, OR SPECIAL,
 // DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES, EVEN IF AUTODESK AND/OR ITS
@@ -53,7 +53,7 @@ global proc string[] getCameraChoicesForShots()
 	}
 	string $cameraSets[] = `ls -type cameraSet`;
 	appendStringArray($allCameras, $cameraSets, size($cameraSets));
-	
+
 	return $allCameras;
 }
 
@@ -80,9 +80,9 @@ python("shots = p.sequenceManager(listShots=True)\n"+
 "        if not 'version' in [a.split('.')[-1] for a in s.listAttr()]:\n"+
 "            s.addAttr('version', at='long', k=True, dv=1)");
 */
-if (!`scriptedPanelType -exists shotPlaylistPanel`) 
+if (!`scriptedPanelType -exists shotPlaylistPanel`)
 //
-// If you change this, you must also change the one in 
+// If you change this, you must also change the one in
 // initScriptedPanels.mel
 //
 {
@@ -90,7 +90,7 @@ if (!`scriptedPanelType -exists shotPlaylistPanel`)
 	//  Define the callbacks for the shotPlaylist panel.
 	//
 	scriptedPanelType
-		-createCallback		"createShotPlaylistPanel" 
+		-createCallback		"createShotPlaylistPanel"
 		-initCallback		"initShotPlaylistPanel"
 		-addCallback		"addShotPlaylistPanel"
 		-removeCallback		"removeShotPlaylistPanel"
@@ -1076,7 +1076,7 @@ global proc createPlaylistColumnHeader(string $key, string $parent)
 		}
 		if ($key == "AUDIO_POSITION"){
 			text -align "right" -font boldLabelFont -width 40 -label "a.Start";
-		
+
 	}
 }
 
@@ -1248,7 +1248,7 @@ global proc createPlaylistMenus(string $parent)
 //
 {
 	global int $gPlayListJunior;
-	python("qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
+	python("reload(qc_menus); qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
 }
 
 global proc string[] qPlaylistWindow(int $junior){
@@ -1262,7 +1262,7 @@ global proc string[] qPlaylistWindow(int $junior){
 	string $version = python("qshot.__version__");
 	string $win=`window -t ("qPlaylist "+$version) qPlaylistWindow`;
 	window -e -w 195 qPlaylistWindow;
-	
+
 	python "qmc2.addCustomShotAttrs()";
 
 	/*if ($junior){
@@ -1277,8 +1277,9 @@ global proc string[] qPlaylistWindow(int $junior){
 	playlistTimeChangedCB();
 
 	window -e -resizeToFitChildren 1 $win;
+
 	scriptJob -e "SceneOpened" ("qPlaylistWindow("+$gPlayListJunior+")") -parent $win;
-	
+
 
 	showWindow;
 	return {$win, $playList_timeChangedSJ};
