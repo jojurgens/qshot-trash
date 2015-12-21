@@ -23,18 +23,9 @@ import os
 import sys
 import time
 
-try:
-	import sip
-	sip.setapi('QString', 2)
-	sip.setapi('QVariant', 2)
-	from PyQt4 import QtGui, QtCore
-	IS_PYQT = True
-except ImportError:
-	from PySide import QtGui, QtCore
-	IS_PYQT = False
-
 from omnibar import Omnibar
 from loader import LoaderThread, QtGui, QtCore
+from qshot.qt import QtGui, QtCore
 import constants
 
 class DataLoader(LoaderThread):

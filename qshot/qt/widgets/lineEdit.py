@@ -74,7 +74,11 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self.selectAll()
 
 	def onTextEdited(self, text):
+		print 'onTextEdited', text
 		self.updateClearButton(text)
+
+	def onTextChanged(self, text):
+		print 'onTextChanged', text
 
 	def onTextEditedDelayed(self, text):
 		if isinstance(text, tuple):# oh, whatever
@@ -84,15 +88,6 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		   or len(text) >= self._minimumLength:
 			self.updateClearButton(text)
 			self.textEditedDelayed.emit(text)
-
-##	def onTextEditedDelayed(self, text):
-##		self.updateClearButton(text[0])
-##		self.textEditedDelayed.emit(text[0])
-
-
-##	def onTextEdited(self, text):
-##		self.updateClearButton(text[0])
-##		self.textEditedDelayed.emit(text[0])
 
 
 	def keyPressEvent(self, event):

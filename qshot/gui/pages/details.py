@@ -327,7 +327,11 @@ class Details(QtGui.QWidget):
 		of order when the user is switching selected row in grid very quickly,
 		like when using Control + mouse wheel
 		"""
-		entity = self.GRID.CONTROLLER.selectedData()[0]
+		entity = self.GRID.CONTROLLER.selectedData()
+		if not entity:
+			return
+		else:
+			entity = entity[0]
 		self.gui.quicktimeSettingsButton.setStyleSheet("""
 QPushButton {
 	padding: 1px;

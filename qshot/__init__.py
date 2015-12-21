@@ -284,9 +284,9 @@ def log(level, text):
 def _find(wat, *args, **kwargs):
 	import qshot.api
 	if wat=='find':
-		return api.find(*args, **kwargs)
+		return qshot.api.find(*args, **kwargs)
 	else:
-		return api.find_one(*args, **kwargs)
+		return qshot.api.find_one(*args, **kwargs)
 
 def find(*args, **kwargs):
 	return _find('find', *args, **kwargs)
