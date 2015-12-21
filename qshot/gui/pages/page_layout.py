@@ -489,11 +489,14 @@ class SidebarWidget(qWidget):
 	def _buildSearchField(self, config_page):
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
-		if config_page['page_type'] == 'Shot':
+		if config_page['page_type'] == 'Shot'\
+		   and CONFIG.OMINIBAR_SHOTSEARCH:
 			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
 		else:
 			self.search_lineedit_UGLY = SearchField(self)
 
+		# deprecating delay
+		if CONFIG.TEXT_SEARCH_DELAY
 		delay = cnf['textsearch_delay']
 		self.search_lineedit_UGLY.setDelay(
 	            delay.get(prj, delay['default']))
