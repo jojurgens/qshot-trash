@@ -185,7 +185,13 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
+##		self.makeAction("Copy Link",
+##	                    self.load_siblings,
+##	                    icon = qicons2.icons.link)
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
+		self.addMenu(self.copyMenu)
+		self.copyMenu.setTitle('Copy')
+		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
 			and not self.parent_is_subtab():
@@ -198,9 +204,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
-		self.addMenu(self.copyMenu)
-		self.copyMenu.setTitle('Copy')
-		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 	def add_items(self):
 		self.__debug('')
@@ -666,6 +669,12 @@ class CopyMenu(QtGui.QMenu):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
+
+		ac = makeAction(self, "Copy Link (Ctrl+L)",
+		                lambda x: x,
+		                icon = qicons2.icons.link)
+		#ac.setShortcut('Ctrl+L')
+		self.addSeparator()
 
 		makeAction(self, 'Copy %s Names' % self.page_type,
 		           lambda *x: self.copyNames())

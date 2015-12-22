@@ -1,6 +1,7 @@
 import time
 import re
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 
 
 # 2.2.7-hotfix
@@ -61,8 +62,6 @@ def get_insert_shotnums(num_shots, insert_after, insert_before):
 		shotnum = nm.shotnum(shots[-1])
 		shotnum = int(str(shotnum).split('.')[0]) + 1
 		return shotnum
-
-
 
 
 import qshot
@@ -212,13 +211,51 @@ q082_007
 """
 
 
+def text_search(self, entity_type, text, hacky_args=None):
+	text = text.replace('','')
+	# better something like
+	# qshot://hakkebakke/Shot/id:383,386-92,393
+	# qshot://hakkebakke/Shot/code:q002.5_s034.0,q003.0_s034.0,q011.0_s034.0,q042.0_s034.0,q059.0_s034.0,q085.0_s034.0,q087.0_s034.0,q098.0_s034.0
+	# qshot://hakkebakke/Shot/id:24561,24581,24599,24602,24608,24610,24612,24623,24632,24651
+	if 'qshot://' in text:
+		values = text.strip().split(':')[-1].split(',')
+		if 'id:' in text:
+			self.query = self.query.filter(self.table.id.in_(map(int,values)))
+		else:
+			self.query = self.query.filter(self.table.code.in_(values))
+		return self.query
+	elif text.strip().startswith('['):
+		# cheap id/code search hack
+		text = text.strip().replace('[','').replace(']','').replace(' ','')
+		values = text.split(',')
+		if all([x in ('0123456789,') for x in text]):
+			self.query = self.query.filter(self.table.id.in_(values))
+		else:
+			self.query = self.query.filter(self.table.code.in_(values))
+		return self.query
 
-def text_search(self, entity_type, text, hacky_args=None):	
-##	if text.startswith('id:'):
-##		value = int(text.split(':')[1].strip())
-##		self.query = self.query.filter(self.table.id==value)
-##		return self.query
-		                               
+	if text.startswith('id:'):
+		value = int(text.split(':')[1].strip())
+		self.query = self.query.filter(self.table.id==value)
+		return self.query
+	q = self.query
+	if entity_type == 'Shot':
+		import qshot.api.shot as api_shot
+		wildcard_text = api_shot.shot_searchstring(text)
+		wildcard_text = wildcard_text.replace('*','%')
+		text = text.replace('*','%')
+		if not text.startswith('%'):
+			text = '%'+text
+		if not text.endswith('%'):
+			text += '%'
+		q = q.filter(m.or_(m.Shot.code.like(wildcard_text),
+		                   m.or_(m.Shot.title.like(text),
+		                         m.Shot.description.like(text))))
+		sqh.print_query(q)
+
+		print 'WILDCARD', text,'>',wildcard_text
+		return q
+
 	q = self.query
 	text_orig = text
 ##	text = text.replace(' ', ',').replace('\n', ',')
@@ -264,42 +301,42 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
 
-	elif entity_type=='Shot':
-		shotname_expanded = expand_shotname(text)
-		if shotname_expanded:
-			q = q.filter(m.Shot.code.like(shotname_expanded+'%'))
-		elif len(text)==3\
-			 and text[0] not in ('q','s')\
-			 and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
-			q = q.filter(m.Shot.shortname==text)
-		else:
-			text = text.replace('*','%').replace('%%','%')
-			#if self.args.get('project') == 'solan2':
-			q = q.filter(m.or_(
-				m.Shot.code.like(text),
-				m.Shot.title.like(text),
-				m.Shot.description.like(text)))
-##					        m.Shot.location.like(text),
-##					        m.Shot.time_of_day.like(text),
-##
-##					        m.Shot.sm_notes.like(text),
-##					        m.Shot.sm_anim.like(text),
-##					        m.Shot.sm_puppet.like(text),
-##					        m.Shot.sm_rig.like(text),
-##					        m.Shot.sm_vfx.like(text),
-##					        m.Shot.sm_set.like(text),
-##					        m.Shot.sm_camera.like(text),
-##					        m.Shot.sm_moco.like(text),
-##					        m.Shot.sm_prop_anim.like(text),
-##					        m.Shot.sm_prop_special.like(text)
-##				))
-##			else:
-##				q = q.filter(m.or_(
-##					        m.Shot.code.like(text),
-##					        m.Shot.title.like(text),
-##					        m.Shot.description.like(text),
-##					        m.Shot.location.like(text),
-##					        m.Shot.time_of_day.like(text)))
+##	elif entity_type=='Shot':
+##		shotname_expanded = expand_shotname(text)
+##		if shotname_expanded:
+##			q = q.filter(m.Shot.code.like(shotname_expanded+'%'))
+##		elif len(text)==3\
+##			 and text[0] not in ('q','s')\
+##			 and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
+##			q = q.filter(m.Shot.shortname==text)
+##		else:
+##			text = text.replace('*','%').replace('%%','%')
+##			#if self.args.get('project') == 'solan2':
+##			q = q.filter(m.or_(
+##				m.Shot.code.like(text),
+##				m.Shot.title.like(text),
+##				m.Shot.description.like(text)))
+####					        m.Shot.location.like(text),
+####					        m.Shot.time_of_day.like(text),
+####
+####					        m.Shot.sm_notes.like(text),
+####					        m.Shot.sm_anim.like(text),
+####					        m.Shot.sm_puppet.like(text),
+####					        m.Shot.sm_rig.like(text),
+####					        m.Shot.sm_vfx.like(text),
+####					        m.Shot.sm_set.like(text),
+####					        m.Shot.sm_camera.like(text),
+####					        m.Shot.sm_moco.like(text),
+####					        m.Shot.sm_prop_anim.like(text),
+####					        m.Shot.sm_prop_special.like(text)
+####				))
+####			else:
+####				q = q.filter(m.or_(
+####					        m.Shot.code.like(text),
+####					        m.Shot.title.like(text),
+####					        m.Shot.description.like(text),
+####					        m.Shot.location.like(text),
+####					        m.Shot.time_of_day.like(text)))
 
 
 
