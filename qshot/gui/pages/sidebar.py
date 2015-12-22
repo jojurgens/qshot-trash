@@ -767,7 +767,8 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.sidebar = sidebar_class(self,
 			                        config_page=config_page)
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
-			self.sidebar.sidebar_filters_changed.connect(self.onChanged_filters)
+			self.sidebar.sidebar_filters_changed.connect(
+			    lambda *x: self.onChanged_filters())
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 

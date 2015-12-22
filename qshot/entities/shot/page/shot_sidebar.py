@@ -271,7 +271,7 @@ class SideBar(sidebar.SideBar):
 	def _on_clear_taskfilters(self, *x):
 		self.__debug('')
 		self.taskfilters.clear()
-		self.sidebar_filters_changed.emit()
+		self._emit_filters_changed.emit()
 
 
 	def fill_seqlist(self, sequences):

@@ -496,10 +496,10 @@ class SidebarWidget(qWidget):
 			self.search_lineedit_UGLY = SearchField(self)
 
 		# deprecating delay
-		if CONFIG.TEXT_SEARCH_DELAY
-		delay = cnf['textsearch_delay']
-		self.search_lineedit_UGLY.setDelay(
-	            delay.get(prj, delay['default']))
+		if CONFIG.TEXT_SEARCH_DELAY is not None:
+			delay = cnf['textsearch_delay']
+			self.search_lineedit_UGLY.setDelay(
+				    delay.get(prj, delay['default']))
 
 		minLength = cnf['textsearch_minimumLength']
 		self.search_lineedit_UGLY.setMinimumLength(
