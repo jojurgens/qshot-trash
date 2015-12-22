@@ -543,6 +543,41 @@ def test_wildcard_text(print_=False):
 	print 'test_wildcard_text() - all tests passed'
 
 
+
+
+def get_next_shotnumber(shots, insert_after=None):
+	"""
+	Given a list of shot names, returns the next available shot number -
+	assuming the shots are named *s001, s002* etc, or *s001.0, s002.0* etc"""
+##		if insert_after:
+##			shotnames = sorted(self.shots_by_name)
+####			next_num = self.get_next_shotnumber(insert_after)
+####			next_name = self.shotname(next_num)
+####			#if next_name in self.shots_by_name:
+####			next_name = insert_after
+####			abc = dict(zip(range(26), list('abcdefghijklmnopqrstuvwxyz')))
+####			for i in range(add):
+####				new_names.append(next_name + abc[i])
+##
+##		else:
+
+##	def get_insert_shotnums(num_shots, insert_after, insert_before):
+##		import qconfig.naming as nm
+##		start = nm.shotnum(insert_after) + 1
+##		end = nm.shotnum(insert_before) - 1
+##		if not insert_after:
+##			shotnum = nm.shotnum(shots[-1])
+##			shotnum = int(str(shotnum).split('.')[0]) + 1
+##			return
+	if not shots:
+		return 1
+	import qconfig.naming as nm
+	if not insert_after:
+		shotnum = nm.shotnum(shots[-1])
+		shotnum = int(str(shotnum).split('.')[0]) + 1
+		return shotnum
+	raise NotImplementedError('insert_after')
+
 if __name__=='__main__':
 ##	test_clean_searchtext()
 ##	test_split_seq_shot()
