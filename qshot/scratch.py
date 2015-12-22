@@ -42,8 +42,15 @@ def pasteLink(widget):
 	text = QtGui.QApplication.clipboard().text()
 	if text.startswith('qshot://'):
 		widget.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
+		QtGui.QApplication.processEvents()
+
+		projectname, entity_type, values = \
+			text.strip().replace('qshot://','').split('/')
+		widget.setPage(entity_type, projectname,
+			           after_switch_args={'setUrl': text})
 	else:
 		widget.show_info_popup(('No Qshot URL in paste'), 2000)
+
 
 
 

@@ -774,6 +774,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
 
+	def setUrl(self, url):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+			return
+		bar.custom_search_checkbox.setVisible(True)
+		bar.custom_search.setVisible(True)
+		bar.custom_search.setText(url)
+		bar.custom_search_checkbox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
+
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1034,14 +1045,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		pass
 
 
-	def _after_page_selected(self, previous_page, **kwargs):
+	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
 		'''Called by Main.set_page. Page has already been switched when we get
 		here.
 
 		Automatic loading of data when showing a page for the first time is
 		usually done from here.
 
-		:param EntityPage previous_page: The previously shown page.
+		:param EntityPage previous_page: The previously shown page. NOT IN USE
 		This may be used to synchronize selection/entities between pages.'''
 		self.__log.debug('')
 
@@ -1071,7 +1082,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
-		if self._initial_load_ok(**kwargs):
+		if setUrl:
+			self.setUrl(setUrl)
+		elif self._initial_load_ok(**kwargs):
 			print 'do initial load'
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))

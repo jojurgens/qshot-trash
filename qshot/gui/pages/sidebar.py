@@ -179,13 +179,19 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if hasattr(self, 'custom_search_checkbox')\
 		   and self.custom_search_checkbox.isChecked():
-			key, value = self.custom_search.text().split(':')
-			filters.update({
-			    'custom_search_filter': True,
-			    'conditions': {'operator': 'all',
-			                     'conditions': [[key, 'is', value.split(',')]]}
-			               })
-			return filters
+			if self.custom_search.text().strip().startswith('qshot://'):
+				filters.update({
+				    'url': True,
+				    'text_search': self.custom_search.text().strip()})
+				return filters
+			else:
+				key, value = self.custom_search.text().split(':')
+				filters.update({
+					'custom_search_filter': True,
+					'conditions': {'operator': 'all',
+					                 'conditions': [[key, 'is', value.split(',')]]}
+					           })
+				return filters
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
