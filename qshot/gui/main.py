@@ -469,6 +469,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
 		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
+		    ('Ctrl+C',     lambda: self.copyLink(), 'Copy Link'),
+		    ('Ctrl+V',     lambda: self.pasteLink(), 'Paste Link'),
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
@@ -882,6 +884,19 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
+		elif what=='copyLink':
+			self.copyLink(**args)
+
+	def copyLink(self, entities=None):
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.copyLink(self, entities)
+
+	def pasteLink(self):
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.pasteLink(self)
+
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
@@ -889,6 +904,13 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
+
+##	def eventFilter(self, e):
+##		if (e.type() == QtCore.QEvent.KeyPress):
+##			if (e.matches(QtGui.QKeySequence.Paste)):
+##				print 'PASTE', QtGui.QApplication.clipboard().text()
+##				return True
+##		return QtGui.QMainWindow.eventFilter(obj, e)
 
 
 _INSTANCE = None

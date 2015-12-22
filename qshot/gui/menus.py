@@ -188,7 +188,12 @@ class ViewContextMenu(QtGui.QMenu):
 ##		self.makeAction("Copy Link",
 ##	                    self.load_siblings,
 ##	                    icon = qicons2.icons.link)
+
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
+		self.copyMenu.signal_copyUrl.connect(
+		    lambda: self.signal_command.emit('copyLink',
+		                                     {'entities': self.selectedEntities()}))
+##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
@@ -665,14 +670,19 @@ class SelectionMenu(QtGui.QMenu):
 
 class CopyMenu(QtGui.QMenu):
 	useSelectedRows = True
+	signal_copyUrl = QtCore.Signal()
 	def __init__(self, parent, config_page):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
-		ac = makeAction(self, "Copy Link (Ctrl+L)",
-		                lambda x: x,
-		                icon = qicons2.icons.link)
+		self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
+		                                  lambda x: self.signal_copyUrl.emit(),
+		                                  icon = qicons2.icons.link)
+
+		self._copyRvLinkAction = makeAction(self, "Copy Rv Link  (control+R)",
+		                                  lambda x: self.signal_copyUrl.emit(),
+		                                  icon = qicons2.icons.link)
 		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 
