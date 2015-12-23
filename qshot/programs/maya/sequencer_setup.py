@@ -1,3 +1,6 @@
+__all__ = ['addCustomShotAttrs', 'clearImagePlaneCache', 'connectAudio', 'connectLockedAttr',
+           'hasAttr', 'setClipTransparency', 'setImagePlaneCache', 'setLockedAttr']
+
 '''
 from qshot import Path
 import qshot.programs.maya.sequencer_setup as setup
@@ -119,6 +122,19 @@ def addCustomShotAttrs(shotNodes=None):
 ##	connectLockedAttr(audioNode.fileName, shotNode.audioPath)
 ##	#add.output, shotNode.audioOffset
 
+
+def __connectSelected(*x):
+	#DEBUG('')
+	selection = p.ls(sl=True)
+	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+	shotNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+	if len(audioNodes) != 1 or len(shotNodes)!=1 or len(selected)!=2:
+		p.confirmDialog(m='Select a single audio node and a single shot in the Camera Sequencer')
+		return
+	reload(sequencer_setup)
+	sequencer_setup.connectAudio(shotNodes[0], audioNodes[0], 'Shot', setOffset=True)
+
+
 def connectAudio(shotNode, audioNode, audioType='Sequence', setOffset=False):
 	assert isinstance(audioNode, p.PyNode)
 	assert isinstance(shotNode, p.PyNode)
@@ -148,41 +164,41 @@ def connectAudio(shotNode, audioNode, audioType='Sequence', setOffset=False):
 ##		connectAudio(audioNode, s, setOffset)
 
 """
-# moved
-def setImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to the length of the corresponding shot.'''
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setImagePlaneCache()
-
-# moved
-def clearImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to 0.'''
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setImagePlaneCache()
-
-
-# moved
-def setClipTransparency(value=None): # setClipTransparency()
-	'''Sets transparency to some value (default: 0.999). This stops Maya from
-	setting the active panel to isolateSelect when using the SequenceManager.'''
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setClipTransparency(value)
-
-# moved
-def setAspectRatio(value=1.777777777):  # setAspectRatio()
-	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
-	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
-	import qshot.programs.maya.sequencer_setup as setup
-	setup.setClipTransparency(value)
+### moved
+##def setImagePlaneCache():
+##	'''Set the length of the frameCache for each imagePlane to the length of the corresponding shot.'''
+##	import qshot.programs.maya.sequencer_setup as setup
+##	setup.setImagePlaneCache()
+##
+### moved
+##def clearImagePlaneCache():
+##	'''Set the length of the frameCache for each imagePlane to 0.'''
+##	import qshot.programs.maya.sequencer_setup as setup
+##	setup.setImagePlaneCache()
+##
+##
+### moved
+##def setClipTransparency(value=None): # setClipTransparency()
+##	'''Sets transparency to some value (default: 0.999). This stops Maya from
+##	setting the active panel to isolateSelect when using the SequenceManager.'''
+##	import qshot.programs.maya.sequencer_setup as setup
+##	setup.setClipTransparency(value)
+##
+### moved
+##def setAspectRatio(value=1.777777777):  # setAspectRatio()
+##	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
+##	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
+##	import qshot.programs.maya.sequencer_setup as setup
+##	setup.setClipTransparency(value)
 """
 
-
-def setAspectRatio(value=1.777777777):  # setAspectRatio()
-	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
-	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
-	for s in p.sequenceManager(listShots=1): # s = p.sequenceManager(listShots=1)[0]
-		cam = s.currentCamera.get().getShape()
-		cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * value)
+# moved back
+##def setAspectRatio(value=1.777777777):  # setAspectRatio()
+##	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
+##	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
+##	for s in p.sequenceManager(listShots=1): # s = p.sequenceManager(listShots=1)[0]
+##		cam = s.currentCamera.get().getShape()
+##		cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * value)
 
 
 def setImagePlaneCache():
@@ -258,7 +274,7 @@ def importShotAudio(shotNode, audioFile):
 		audioNode = p.ls('tempImportNamespace:*')[0]
 		audioNode.rename(Path(wav).stem.replace('_','__').replace('.','_')+'_shotAudio')
 		#audioNode.offset.set(s.startFrame.get())
-		qmc2.connectAudio(s, audioNode)
+		qmc2.con2nectAudio(s, audioNode)
 	return audioNode
 
 
