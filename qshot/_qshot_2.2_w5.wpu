@@ -101,10 +101,6 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         None,
         1,
         0)},
-                     loc('api/scratch.py'): {177: (0,
-        None,
-        1,
-        0)},
                      loc('api/sequence.py'): {44: (0,
         None,
         1,
@@ -189,6 +185,10 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         "projectname in ('pelle2','solan','solan2')",
         0,
         0)},
+                     loc('entities/note/page/note_page_scratch.py'): {134: (0,
+        None,
+        1,
+        0)},
                      loc('entities/project/page/project_details_orig.py'): {226: (0,
         None,
         1,
@@ -257,6 +257,10 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         None,
         1,
         0)},
+                     loc('gui/main_pages.py'): {317: (0,
+        None,
+        1,
+        0)},
                      loc('gui/misc.py'): {21: (0,
         None,
         1,
@@ -273,14 +277,10 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         None,
         1,
         0)},
-                     loc('gui/pages/sidebar.py'): {204: (0,
+                     loc('gui/pages/sidebar.py'): {211: (0,
         None,
         1,
-        0),
-        221: (0,
-              None,
-              1,
-              0)},
+        0)},
                      loc('gui/thumbnail/thumbnail_scratch.py'): {227: (0,
         None,
         1,
@@ -525,14 +525,6 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         None,
         1,
         0)},
-                     loc('qt/widgets/lineEdit.py'): {112: (0,
-        None,
-        1,
-        0),
-        113: (0,
-              None,
-              1,
-              0)},
                      loc('reader2.py'): {30: (0,
         None,
         1,
@@ -745,48 +737,48 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #9'): {16: (0,
+                     loc('unknown:<untitled> #9'): {6: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #10'): {9: (0,
+                     loc('unknown:<untitled> #10'): {8: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #11'): {6: (0,
+                     loc('unknown:<untitled> #11'): {7: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #12'): {8: (0,
+                     loc('unknown:<untitled> #12'): {11: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #13'): {7: (0,
+                     loc('unknown:<untitled> #13'): {15: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #14'): {11: (0,
+                     loc('unknown:<untitled> #14'): {948: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #15'): {15: (0,
+                     loc('unknown:<untitled> #15'): {78: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #16'): {948: (0,
+                     loc('unknown:<untitled> #16'): {10: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #17'): {78: (0,
+                     loc('unknown:<untitled> #17'): {9: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #18'): {10: (0,
+                     loc('unknown:<untitled> #18'): {16: (0,
         None,
         1,
         0)}}
 debug.err-values = {None: {},
-                    loc('gui/main.py'): {'stack[5].locals': (-2,
+                    loc('gui/main.py'): {'stack[20].globals': (-2,
         None,
         None,
         'error',
@@ -797,16 +789,97 @@ debug.err-values = {None: {},
         '<error handling value>',
         "Runtime failure details:\nException: <type 'exceptions.AssertionErr"\
         "or'>\nValue = \nTraceback (innermost last):\n  File \"C:\\src\\ide"\
-        "\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", line 2797, in PackVa"\
+        "\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", line 2757, in PackVa"\
         "lue\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils"\
-        ".pyc\", line 1851, in AddToConstructMap\n\n  File \"C:\\src\\ide\\"\
-        "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", line 1958, in __PruneC"\
+        ".pyc\", line 1811, in AddToConstructMap\n\n  File \"C:\\src\\ide\\"\
+        "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", line 1918, in __PruneC"\
         "onstructMap\n",
         None,
-        0)},
+        0),
+        'stack[20].locals': (-2,
+                             None,
+                             None,
+                             'error',
+                             None,
+                             1,
+                             None,
+                             1,
+                             '<error handling value>',
+                             "Runtime failure details:\nException: <type 'ex"\
+                             "ceptions.AssertionError'>\nValue = \nTraceback"\
+                             " (innermost last):\n  File \"C:\\src\\ide\\bin"\
+                             "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line"\
+                             " 2757, in PackValue\n\n  File \"C:\\src\\ide\\"\
+                             "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", l"\
+                             "ine 1811, in AddToConstructMap\n\n  File \"C:"\
+                             "\\src\\ide\\bin\\2.7\\src/debug/tserver\\dbgut"\
+                             "ils.pyc\", line 1918, in __PruneConstructMap\n",
+                             None,
+                             0),
+        'stack[4].locals': (-2,
+                            None,
+                            None,
+                            'error',
+                            None,
+                            1,
+                            None,
+                            1,
+                            '<error handling value>',
+                            "Runtime failure details:\nException: <type 'exc"\
+                            "eptions.AssertionError'>\nValue = \nTraceback ("\
+                            "innermost last):\n  File \"C:\\src\\ide\\bin\\"\
+                            "2.7\\src/debug/tserver\\dbgutils.pyc\", line 27"\
+                            "57, in PackValue\n\n  File \"C:\\src\\ide\\bin"\
+                            "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line "\
+                            "1811, in AddToConstructMap\n\n  File \"C:\\src"\
+                            "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.py"\
+                            "c\", line 1918, in __PruneConstructMap\n",
+                            None,
+                            0),
+        'stack[7].globals': (-2,
+                             None,
+                             None,
+                             'error',
+                             None,
+                             1,
+                             None,
+                             1,
+                             '<error handling value>',
+                             "Runtime failure details:\nException: <type 'ex"\
+                             "ceptions.AssertionError'>\nValue = \nTraceback"\
+                             " (innermost last):\n  File \"C:\\src\\ide\\bin"\
+                             "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line"\
+                             " 2757, in PackValue\n\n  File \"C:\\src\\ide\\"\
+                             "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", l"\
+                             "ine 1811, in AddToConstructMap\n\n  File \"C:"\
+                             "\\src\\ide\\bin\\2.7\\src/debug/tserver\\dbgut"\
+                             "ils.pyc\", line 1918, in __PruneConstructMap\n",
+                             None,
+                             0),
+        'stack[7].locals': (-2,
+                            None,
+                            None,
+                            'error',
+                            None,
+                            1,
+                            None,
+                            1,
+                            '<error handling value>',
+                            "Runtime failure details:\nException: <type 'exc"\
+                            "eptions.AssertionError'>\nValue = \nTraceback ("\
+                            "innermost last):\n  File \"C:\\src\\ide\\bin\\"\
+                            "2.7\\src/debug/tserver\\dbgutils.pyc\", line 27"\
+                            "57, in PackValue\n\n  File \"C:\\src\\ide\\bin"\
+                            "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line "\
+                            "1811, in AddToConstructMap\n\n  File \"C:\\src"\
+                            "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.py"\
+                            "c\", line 1918, in __PruneConstructMap\n",
+                            None,
+                            0)},
                     loc('qt/omnibar/omnibar_shots.py'): {},
                     loc('qt/widgets/accordion.py'): {},
                     loc('qt/widgets/checkBoxCombo2015.py'): {},
+                    loc('../../qshot/qshot/apps/qtray/qtray.pyw'): {},
                     loc('file:S:/pipeline/resources/python/pipeline/4degrees/riffle - A filesystem browser for PySide/source/riffle/browser.py'): {},
                     loc('file:S:/pipeline/resources/python/pyqt-2/Motome - note taking/Motome/__main__.py'): {},
                     loc('file:S:/pipeline/resources/python/pyqt-2/introspeqt/temporary_tests/introspeqt_experiment_02.py'): {}}
