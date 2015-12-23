@@ -105,7 +105,7 @@ class SideBar(shot_sidebar.SideBar):
 
 	def get_filters(self, caller='?'):
 		filters = super(SideBar, self).get_filters(caller)
-		if filters.pop('custom_search_filter', None):
+		if filters.get('custom_search_filter', None):
 			return filters
 
 		steps = self.boxes['step'].listWidget.selectedItems()

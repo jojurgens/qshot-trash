@@ -182,6 +182,7 @@ class SideBar(stateful.StatefulScrollArea):
 			if self.custom_search.text().strip().startswith('qshot://'):
 				filters.update({
 				    'url': True,
+					'custom_search_filter': True,
 				    'text_search': self.custom_search.text().strip()})
 				return filters
 			else:
