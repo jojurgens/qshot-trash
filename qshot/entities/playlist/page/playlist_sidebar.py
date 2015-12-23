@@ -25,7 +25,7 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
-		if filters.pop('custom_search_filter', None):
+		if filters.get('custom_search_filter', None):
 			return filters
 
 		def make_condition(clauses):
