@@ -880,9 +880,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
-##		if hasattr(menu, 'signal_command'):
-##			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
-
 
 	def _on_view_changed(self):
 		self.__log.debug('')
@@ -1350,7 +1347,16 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			                                thumbnailButton=what=='thumbnail_screengrab',
 			                                galleryButton=what=='gallery_screengrab')
 		else:
-			self.widget.signal_command.emit(what, args)
+			# suckbug:
+			# Signals emitted from subtabs arent sent up to MainWindow.
+			# Not sure if we won't get double calls in places, if we just fix it,
+			# so only do it for stuff we really need
+			if self.isSubTab() \
+			   and what in ('copyLink','popupMessage', 'show_info_popup'):
+				mainWindow = self.config_global['mainwindow_instance']
+				mainWindow._command_delegator(what, args)
+			else:
+				self.widget.signal_command.emit(what, args)
 
 ##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
 ##			self.cmd_open_dir()
