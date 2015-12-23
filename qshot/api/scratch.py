@@ -1,6 +1,7 @@
 import time
 import re
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 
 
 # 2.2.7-hotfix
@@ -44,7 +45,7 @@ def solan_quicklink(shot_query, condition):
 	return shot_query
 
 
-
+# removed expand_shotname() from here
 
 def text_search(self, entity_type, text, hacky_args=None):
 	text = text.replace('','')
@@ -118,8 +119,9 @@ def text_search(self, entity_type, text, hacky_args=None):
 			else:
 				text = '%'+text+'%'
 
-			q = q.filter(m._or(m.Asset.code.like(text),
-			                   m.Asset.description.like(text)))
+			q = q.filter(m._or(
+				m.Asset.code.like(text),
+				m.Asset.description.like(text)))
 
 	elif entity_type=='Task':
 		text = text.replace('*','%')
@@ -127,7 +129,6 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
-
 
 	elif entity_type=='Version':
 		text = text.replace('*','%').replace('%%','%').replace('\\','/')

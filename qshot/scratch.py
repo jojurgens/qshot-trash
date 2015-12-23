@@ -59,6 +59,33 @@ def pasteLink(widget):
 	else:
 		widget.show_info_popup(('No Qshot URL in paste'), 2000)
 
+def copyLink(widget, entities):
+	if not entities:
+		entities = widget.currentPage().get_selected_entities()
+	entity_type = set([x['entity_type'] for x in entities])
+	projectname = set([x.get('projectname') for x in entities])
+	ids = map(str, [x['id'] for x in entities])
+	url = 'qshot://%s/%s/id=%s' % (list(projectname)[0],
+	                               list(entity_type)[0], ','.join(ids))
+	clipboard = QtGui.QApplication.clipboard()
+	clipboard.setText(url)
+	widget.show_info_popup(('<b>Copied URL for %i selected entities '
+	                        'to memory:</b><br>%s') % (len(entities), url), 3000)
+	print url
+
+def pasteLink(widget):
+	text = QtGui.QApplication.clipboard().text()
+	if text.startswith('qshot://'):
+		widget.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
+		QtGui.QApplication.processEvents()
+
+		projectname, entity_type, values = \
+			text.strip().replace('qshot://','').split('/')
+		widget.setPage(entity_type, projectname,
+			           after_switch_args={'setUrl': text})
+	else:
+		widget.show_info_popup(('No Qshot URL in paste'), 2000)
+
 
 
 

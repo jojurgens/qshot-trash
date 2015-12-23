@@ -657,7 +657,7 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __toolbars():pass
+	def __TOOLBARS():pass
 
 
 	def disable_toolbar(self, busycursor=True):
@@ -676,7 +676,7 @@ class EntityPage_Gui(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
-	def __query_gui(): pass
+	def __QUERY_GUI(): pass
 
 	def hasMainTabs(self):
 		return self.page_type=='Shot'\
@@ -749,7 +749,7 @@ class EntityPage_Gui(object):
 
 
 
-	def __settings():pass
+	def __SETTINGS():pass
 
 	def _view_Qsettings(self, etype='', projectname=''):
 		self.__log.debug('')
