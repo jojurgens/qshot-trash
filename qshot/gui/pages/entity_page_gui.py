@@ -407,16 +407,23 @@ class EntityPage_Gui(object):
 ##			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-		    sidebar.sidebar_filters_changed)
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-		    sidebar.sidebar_filters_changed)
-
-		if self.page_type=='Task':
+		if CONFIG.TEXT_SEARCH_DELAY:
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-			    sidebar.FILTERS_CHANGED)
+			    sidebar.sidebar_filters_changed)
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-			    sidebar.FILTERS_CHANGED)
+			    sidebar.sidebar_filters_changed)
+
+			if self.page_type=='Task':
+				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
+				    sidebar.FILTERS_CHANGED)
+				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
+				    sidebar.FILTERS_CHANGED)
+		else:
+			def thatThingWasDone_diddleDiddle():
+				print 'DINGBAT DILDO--------------------------------------------'
+				sidebar._emit_filters_changed()
+			sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+		                            lambda text: thatThingWasDone_diddleDiddle())
 
 		return sidebar
 

@@ -403,6 +403,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
 
+
+		    ('Ctrl+C',     lambda: self.copyLink(), 'Copy Link'),
+		    ('Ctrl+V',     lambda: self.pasteLink(), 'Paste Link'),
 		    ('Alt+A',      lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Alt+Q',      lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Alt+S',      lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
@@ -759,7 +762,18 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
+		elif what=='copyLink':
+			self.copyLink(**args)
 
+	def copyLink(self, entities=None):
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.copyLink(self, entities)
+
+	def pasteLink(self):
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.pasteLink(self)
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
 			misc.show_database_error(self, what, err)

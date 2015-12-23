@@ -196,6 +196,19 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
+##		self.makeAction("Copy Link",
+##	                    self.load_siblings,
+##	                    icon = qicons2.icons.link)
+
+		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
+		self.copyMenu.signal_copyUrl.connect(
+		    lambda: self.signal_command.emit('copyLink',
+		                                     {'entities': self.selectedEntities()}))
+##		self.addAction(self.copyMenu._copyLinkAction)
+		self.addMenu(self.copyMenu)
+		self.copyMenu.setTitle('Copy')
+		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
+
 		#if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
 		if not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
@@ -208,10 +221,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
-		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
-		self.addMenu(self.copyMenu)
-		self.copyMenu.setTitle('Copy')
-		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 	def add_items(self):
 		self.__debug('')

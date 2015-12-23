@@ -30,9 +30,11 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	every single character that is typed.
 
 	'''
-	pressedEsc   = QtCore.pyqtSignal()
-	pressedEnter = QtCore.pyqtSignal(unicode)
-	pressedTab   = QtCore.pyqtSignal(unicode)
+##	pressedEsc   = QtCore.pyqtSignal()
+##	pressedEnter = QtCore.pyqtSignal(unicode)
+##	pressedTab   = QtCore.pyqtSignal(unicode)
+
+	textEditDone   = QtCore.pyqtSignal(unicode)
 
 	textEditedDelayed = QtCore.pyqtSignal(unicode)
 	textEditedUndelayed = QtCore.pyqtSignal(unicode)
@@ -42,21 +44,28 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		super(ClearableLineEdit, self).__init__(parent)
 		self.defaultText = ''
 		self._setupClearButton()
+		self._textWhenFocused = None
 		self.textEdited.connect(self.onTextEdited)
 		self._minimumLength = 1
 
 	def setValue(self, text, blockSignals=True, setClearButton=True):
-		self.blockSignals(blockSignals)
-		self.setText(text)
-		self.blockSignals(False)
+		self.setText(text, blockSignals=blockSignals)
 		if setClearButton:
 			self.updateClearButton(text)
+
+	def setText(self, text, blockSignals=False):
+		self._textWhenFocused = text
+		super(ClearableLineEdit, self).setText(text)
+
+	def _emit_textEditDone(self):
+		if self._textWhenFocused != self.text():
+			self.textEditDone.emit(self.text())
+
 
 	def setDelay(self, delay):
 		if not isinstance(delay, (int, float)):
 			raise TypeError('delay must be a number')
 		from qshot.qt.delayedSignalProxy import SignalProxy
-
 
 		self._signalProxy_textEdited = \
 	        SignalProxy(self.textEdited, delay=delay,
@@ -71,14 +80,15 @@ class ClearableLineEdit(QtGui.QLineEdit):
 
 	def focusInEvent(self, event):
 		super(ClearableLineEdit, self).focusInEvent(event)
+		#self._textWhenFocused = self.text()
 		self.selectAll()
 
-	def onTextEdited(self, text):
-		print 'onTextEdited', text
-		self.updateClearButton(text)
+	def focusOutEvent(self, event):
+		self._emit_textEditDone()
+		super(ClearableLineEdit, self).focusOutEvent(event)
 
-	def onTextChanged(self, text):
-		print 'onTextChanged', text
+	def onTextEdited(self, text):
+		self.updateClearButton(text)
 
 	def onTextEditedDelayed(self, text):
 		if isinstance(text, tuple):# oh, whatever
@@ -89,14 +99,23 @@ class ClearableLineEdit(QtGui.QLineEdit):
 			self.updateClearButton(text)
 			self.textEditedDelayed.emit(text)
 
+##	def onTextEditedDelayed(self, text):
+##		self.updateClearButton(text[0])
+##		self.textEditedDelayed.emit(text[0])
+
+
+##	def onTextEdited(self, text):
+##		self.updateClearButton(text[0])
+##		self.textEditedDelayed.emit(text[0])
+
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
 			self.clear()
 		if event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.textEditedUndelayed.emit(self.text())
-			self.pressedEnter.emit(self.text())
-			self.clearFocus()
+##			self.pressedEnter.emit(self.text())
+			self._emit_textEditDone() # will emit _emit_textEditDone
 		return super(ClearableLineEdit, self).keyPressEvent(event)
 
 
@@ -116,10 +135,10 @@ class ClearableLineEdit(QtGui.QLineEdit):
 ##				self.pressedEnter.emit(self.text())
 ##				self.clearFocus()
 ##				return super(ClearableLineEdit, self).event(event)
-			if event.key() in (Qt.Key_Backtab, Qt.Key_Tab):
-				self.pressedTab.emit(self.text())
-				return super(ClearableLineEdit, self).event(event)
-			elif event.key() == Qt.Key_Escape:
+##			if event.key() in (Qt.Key_Backtab, Qt.Key_Tab):
+##				self.pressedTab.emit(self.text())
+##				return super(ClearableLineEdit, self).event(event)
+			if event.key() == Qt.Key_Escape:
 				self.clear()
 				#self.clearFocus()
 				return True
@@ -169,6 +188,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	def reset(self):
 		self.setText(self.defaultText)
 		self.textEditedDelayed.emit('')
+		self._emit_textEditDone()
 		self.clearButton.hide()
 
 
@@ -177,7 +197,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self.clearButton.hide()
 
 		if not blockSignals:
-			self.textEdited.emit('')
+			self._emit_textEditDone()
 			self.textEdited.emit('')
 
 

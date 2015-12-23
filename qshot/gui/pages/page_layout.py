@@ -501,7 +501,8 @@ class SidebarWidget(qWidget):
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
-		if config_page['page_type'] == 'Shot':
+		if config_page['page_type'] == 'Shot'\
+		   and CONFIG.OMINIBAR_SHOTSEARCH:
 			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
 		else:
 			self.search_lineedit_UGLY = SearchField(self)

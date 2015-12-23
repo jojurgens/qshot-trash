@@ -124,7 +124,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._showSpinner = showSpinner
 
 		if showSpinner:
-			self._buildSpinner(width)
+			self._buildSpinner()
 
 		if loader is not None:
 			self.setupCompletion(loader)
@@ -232,7 +232,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._label_hidden = True
 
 
-	def _buildSpinner(self, width):
+	def _buildSpinner(self):
 		self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
 		self.button = QtGui.QToolButton(self)
 		self.button.setIcon(qicons2.actions.search.getQIcon())
@@ -241,7 +241,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		self._label = QtGui.QLabel(self)
 		self._label.setMovie(self._movie)
-		self._label.move(width - 18, 2)
+		self._label.move(self.width() - 18, 2)
 		self._label_hidden = False
 
 	def onTextChanged(self, text):
