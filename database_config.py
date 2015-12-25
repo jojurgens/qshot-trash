@@ -2,7 +2,7 @@ import os, sys, socket
 
 # ------------------------------------------------------------------------------
 # MySQL
-mysql_db = 'qshot'
+db_name = 'qshot4'
 mysql_test_database = False
 TEST_DB = False
 if 'qshot-dev' not in __file__ and 'qshot_beta' not in __file__:
@@ -43,7 +43,7 @@ else:
 	mysql_port = 3306
 
 mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
+             '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
 print 'mysql_hostname',mysql_hostname
 # ------------------------------------------------------------------------------
 
@@ -56,7 +56,7 @@ def force_qvisten():
 	mysql_test_database = False
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-	             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+	             '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 
 """
 des 22 - 20 000

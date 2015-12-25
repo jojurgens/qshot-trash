@@ -55,7 +55,6 @@ import sqlalchemy.orm
 import qshot.sql.config as config
 import database_config
 
-DB_NUM = '3'
 TEST_DB = False
 CHARSET = '?charset=utf8'
 
@@ -193,10 +192,6 @@ def init(database = config.DATABASE,
 
 	else:
 		mysql_url = database_config.mysql_url
-		if test_db:
-			mysql_url = mysql_url.replace('qshot', 'testdb')
-		elif 'qshot%s'%DB_NUM not in mysql_url:
-			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
 		# +'?charset=utf8'
 
 		import qshot.config
