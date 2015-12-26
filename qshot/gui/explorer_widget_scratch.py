@@ -8,10 +8,14 @@ DEBUG = register_logger('qshot.gui.explorer_widget').debug
 
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
-		#prinxt 'set_shitfucker', (entity_type, what, len(data), kwargs)
-		DEBUG (str([entity_type, what]))
+		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
+		      % (entity_type, what, len(data), step, kwargs)
+		DEBUG (msg); print msg
+
 		if entity_type=='Asset':
 			if what in ('',None,'root'):
+				# Hm, if dev is True, then step isn't passed properly here,
+				# so we need to check the gui. Nor sure why; fix later
 				what = self.toolbar.buttonGroup.checkedAction()
 				if what:
 					what = what.text().lower()
@@ -22,7 +26,7 @@ if 1:
 				what = 'asset'
 
 		if data:
-			# CLEAN UP THIS: toolbar cant know what data is loaded,
+			# CLEAN UP THIS: toolbar can't know what data is loaded,
 			# but needs to call set_shitfucker
 			self.entities = data
 		else:
@@ -36,15 +40,18 @@ if 1:
 			# aw yeah, cause we still want sequence
 			if entity_type=='Shot':
 				set_shot(self, what, data, **kwargs)
-##				self.spacer.hide()
 				self.show_widgets()
 			else:
 				self.hide_widgets()
-##				self.treewidget.hide()
-##				self.spacer.show()
 			return
 
 		set_thing = False
+		if not step: # @09340
+			if what and what.lower() not in ('asset',):
+				step = what
+				print "Explorer, set step to '%s'" % step
+		else:
+			print "Explorer, step already set to '%s'" % step
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
@@ -85,6 +92,8 @@ if 1:
 		DEBUG(what)
 		import qshot.projectpaths.commands as cmd
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
+		print path
+		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
 		return self.chdir(path, False)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
@@ -96,11 +105,31 @@ if 1:
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
 		return self.chdir(path, False)
 
-	def set_take(self, what, data, step=''):
+	def set_take(self, what, data, step='', caller='', **swallow):
 		DEBUG(what)
 		import qshot.programs.dragon.paths as take_paths
 		paths = take_paths.get_paths(**data[0])
-		return self.chdir(paths['take_dir'], False)
+		"""
+		(('.dgn','root'),
+		('Tests','test_dir'),
+		('Take','take_dir'),
+		('Backup','backup_dir'),
+		('Hq','hq_dir'),
+		('X1','x1'),
+		('X2','x2'),
+		('X3','x3'))
+		"""
+##		              'root': paths['root'],
+##		              'take_dir': paths['take_dir'],
+##		              'backup_dir': paths['backup_dir'],
+##		              'hq_dir': paths['hq_dir'],
+		paths.update({
+		    'test_dir': paths['scene_dir'] + '/tests',
+		    'x1': paths['exposure_dir_x'] % 1,
+		    'x2': paths['exposure_dir_x'] % 2,
+		    'x3': paths['exposure_dir_x'] % 3})
+		what = what or 'take_dir'
+		return self.chdir(paths[what], False)
 
 	def set_assetfile(self, what, data, step=''):
 		DEBUG(what)
@@ -136,11 +165,7 @@ if 1:
 		if not shotname:
 			# oh but what the fuck
 			shotname = data[0]['code']
-		if projectname=='solan2':
-##			if not what:
-##				what = self.WHAT_HACK
-##				if not what or what=='shotdir':
-##					what = 'shot_dir'
+		if projectname in ('solan2','hakkebakke'):
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
 			                       projectpaths, change_shot, step, caller)
 		len_data = len(data)
@@ -151,7 +176,6 @@ if 1:
 		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', caller='{caller}')\n").format(**locals())
 		debug_message += "self.what/projectname/seqname/shotname = '{what}'/'{projectname}'/'{seqname}'/'{shotname}'".format(**self.__dict__)
 
-		#if projectname=='
 		del(len_data)
 		self.load_debug_tab(debug_message)
 
@@ -297,31 +321,34 @@ if 1:
 		                                              seqname=seqname,
 		                                              shotname=shotname)
 		path = ''
+		what = self.what
 		if step:
-			if step in ('animatic','editorial'):
-				path = paths['editorial_dir']
-			if step=='shoot':
-				path = paths['scene_dir']
-			if step=='xsheet':
-				path = paths['xsheet_dir']
-			if step == 'denoise':
-				path = paths['plate_dir']
-			if step in ('cleanup','comp'):
-				path = paths['comp_dir']
-		else:
-			#if what=='editorial':
-			what = self.what
-			if what=='shotdir':
-				what = 'shot_dir'
-			if what=='compdir':
-				what = 'comp_dir'
-			if what=='seqdir':
-				what = 'seq_dir'
-			if what=='editorial_sequence':
-				what = 'editorial_dir'
-			path = paths[what]
-			if what=='output_comp':
-				path  = Path(path).parent
+			what = step
+
+		if what=='shoot':
+			what = 'scene_dir'
+		if what in ('animatic','editorial','editorial_sequence','editorial_dir'):
+			path = paths['editorial_dir']
+		if what=='shoot':
+			path = paths['scene_dir']
+		if what=='xsheet':
+			path = paths['xsheet_dir']
+		if what == 'denoise':
+			path = paths['plate_dir']
+		if what in ('cleanup','comp'):
+			path = paths['comp_dir']
+
+		if what == 'shotdir':
+			what = 'shot_dir'
+		if what == 'compdir':
+			what = 'comp_dir'
+		if what == 'seqdir':
+			what = 'seq_dir'
+		if what in ('animatic','editorial','editorial_sequence','editorial_dir'):
+			what = 'editorial_dir'
+		path = paths[what]
+		if what == 'output_comp':
+			path  = Path(path).parent
 		if path:
 			return self.chdir(path, False)
 
