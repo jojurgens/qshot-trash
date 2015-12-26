@@ -506,11 +506,14 @@ class EntityTabWidget(TearOffableTabWidget):
 				steps    = list(set([d['step'] for d in data]))
 				shot_ids = list(set([d['shot_id'] for d in data]))
 				# light and step not separate (yet)
-				for i,st in enumerate(steps):
-					if st=='render':
-						steps[i]='light'
-					if st=='block':
-						steps[i]='anim'
+				if 'light' in steps and 'render' not in steps:
+					steps.append('render') # light/render mess
+
+##				for i,st in enumerate(steps):
+##					if st in ['render','light']:
+##						steps[i]=['render','light']
+##					if st=='block':
+##						steps[i]='anim'
 				filters = {'conditions': {
 					'conditions': [
 						['shot_id', 'is', shot_ids],
@@ -545,7 +548,7 @@ class EntityTabWidget(TearOffableTabWidget):
 						assetdata = asset.extract()
 						_HELLO = 16
 						if asset.path_root:
-							self._load_folder('Asset', None, assetdata,
+							self._load_folder('Asset', 'ThisIsTheTaskPageDamnit', assetdata,
 										   step=data[0]['step'])
 
 
