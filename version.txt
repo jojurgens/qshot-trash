@@ -1,5 +1,5 @@
 2.5.3
-2.5.3b
+2.5.3c
 doc:2.5.3
 released:2015-11-19
 
@@ -10,7 +10,24 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 Qshot 2.5.3
 --------------------------------------------------------------------------------
 
+Qshot 2.5.3c - 2015-12-26
+
+* Switch to qshot4 database
+* Bugfixes ExplorerWidget:
+  - Fix linkButtons
+  - Cleaning goddamn spaghetti shitcode, bug bonanza
+  - Added link buttons to Take
+  - Repaired Solan/Hakke shot
+  - takepaths: Added exposure_name_x, exposure_dir_x
+* projectpaths merge down from 3.0
+* launch rocket icon; load Maya Custom Env from qscripts_current
+* Hakke editorial tasks; added statuses and icons
+* Import Take cleaning - imported q008.7_s063.5 anim1
+* Fix showing block/render in Task page versions tab
+
+
 Qshot 2.5.3b - 2015-12-16
+
 * Allow submitting takes to denoise even if shoot not done
 * Doing Nuke refactor
   - moved sql functionality to DataLoader class
@@ -33,7 +50,7 @@ Qshot 2.5.3a - 2015-12-11
  * Happy seq editorial status button (hakke google doc)
  * Note page
 
-   - Open/close from contextmenu; 
+   - Open/close from contextmenu;
    - proper reload preserving closed notes in list
    - Select multiple notes in note grid
    - Disable editor on multiselect
@@ -77,7 +94,7 @@ Qshot 2.5.3a - 2015-12-11
  * Fixed goddamn Hakkebakke animatic audio bug on q016_s002/s003, q012_s002
  * Weekly html: use hex colors
  * Removed old ShotForm resize code, and some more
- * Fix menu action tooltip on the left (QFontMetrics); 
+ * Fix menu action tooltip on the left (QFontMetrics);
    use qth.makeAction()>actionName to set tooltip from qshot.help
  * Fixed "NameError: name 'FUCK' is not defined" (yes, really)
  * QTray: Fied showing task status window
@@ -87,8 +104,8 @@ Qshot 2.5.3a - 2015-12-11
 
 Note refactor - not published
   - 3.0 compatibility
-  - Move openCloseButtons to new class; 
-  - fixed jumping checkBox; 
+  - Move openCloseButtons to new class;
+  - fixed jumping checkBox;
   - debug use QGroupBox for container widgets
   - Extracted header (title/tearoff) to separate NotePanelHeader class
   - Got rid of goddamn annoying Show Closed Notes checkbox
@@ -172,7 +189,7 @@ Scan denoise versions (Qube submit)
 * Angel's shotgroup html thing, now also single shots
 * Added help module; backported QMenu action tooltips
 * PathJunior - fuckit
-* Odd ShotDetails: 
+* Odd ShotDetails:
   Trying new layout with resizable movie area
   Show correct step movie, use projectpaths_new
   Boxes on left
@@ -180,7 +197,7 @@ Scan denoise versions (Qube submit)
 * MovieDrop bugfixes - standalone seems to work
 * Add import_animatic_03
   Deprecate lots of old Solan stuff
-* SQL maintenance GIGA update, almost everything works with odd/hakke 
+* SQL maintenance GIGA update, almost everything works with odd/hakke
 * ScheduleBoard
   tooltip and show seconds
   joinedload assets
@@ -205,11 +222,11 @@ Scan denoise versions (Qube submit)
 * LOOK: Use css for checkBoxes
 
 2.5.1 2015-10-19
-* Cron jobs: 
+* Cron jobs:
   - refresh_take_data
   - set_shoot_dates
 * Clean and pretty looks. Mega clean palette/EditScheme dialog
-* Asset text colors. 
+* Asset text colors.
   Asset tooltip in ShotList
 * Removed qshot.__id_previous__
   Removed old try/except getting previous version qnad using doc version;
