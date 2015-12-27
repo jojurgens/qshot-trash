@@ -1,4 +1,13 @@
 import datetime as dt
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity
@@ -53,10 +62,13 @@ def do_the_shit(TASKS, commit=False):
 	for q in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[q]
 		wish = False
-		comp_statuses = []
-		for status, whatev in seqtasks_all.get('comp', {}).get('status'):
-			comp_statuses.append(status.code)
-		WISH = 'wish' in comp_statuses
+# 2015-11-27 
+##		comp_statuses = []
+##		if 	seqtasks_all.get('comp'):
+##			for status, whatev in seqtasks_all['comp'].get('status'):
+##				if (status, whatev) != (None,None):
+##					comp_statuses.append(status.code)
+##		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
 		debug_shit = []
 		seq = seqtasks_all.values()[0]['_seq']
@@ -379,8 +391,8 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	#run('hakkebakke')
-	run('odd')
+	import sys
+	run(sys.argv[1])
 
 
 

@@ -97,7 +97,7 @@ def list_to_dict_with_lists(key, data):
 
 
 
-def get_projects_with_tasks(projectname='', precommit=True, 
+def get_projects_with_tasks(projectname='', precommit=True,
                             skip_projects =  SKIP_PROJECTS3,
                             active_projects = False):
 	projects_query = '''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
@@ -111,7 +111,7 @@ def get_projects_with_tasks(projectname='', precommit=True,
 		projects_query = projects_query.replace('GROUP BY',
 				                                ("WHERE Project.status='active' "
 		                                         "AND Project.code NOT IN ('solan2','knutsen','kongsberg_ics')"
-		                                         "\n\tGROUP BY"))		
+		                                         "\n\tGROUP BY"))
 	elif skip_projects:
 		projects_query = projects_query.replace('GROUP BY',
 				                                "WHERE projectname NOT IN (%s)\n\tGROUP BY" % str(skip_projects)[1:-1])
@@ -122,7 +122,7 @@ def get_projects_with_tasks(projectname='', precommit=True,
 
 
 
-def active_projects(projectname='', precommit=True, 
+def active_projects(projectname='', precommit=True,
                     skip_projects =  SKIP_PROJECTS3,
                     active_projects = False):
 	projects_query = ("SELECT id FROM Project WHERE status='active' "
@@ -143,7 +143,7 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 
 	tasks = m.Task.find(m.Task.project_id.in_(project_ids),
 	                    precommit=False,
-	                    joinedload=['users'], 
+	                    joinedload=['users'],
 	                    order_by='projectname')
 	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
 
@@ -160,14 +160,14 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 				if ',' in t.usernames or '/' in t.usernames:
 					t.users	= []
 				elif t.usernames:
-					if t.usernames.lower() not in USERS:							
+					if t.usernames.lower() not in USERS:
 						print 'UNKNOWN username', t.projectname, t.usernames
 						errors.append(t)
 					else:
 						print 'MISMATCH', t.projectname, t.usernames, USERS.get(t.usernames.lower()).shortname, '- was', t.users
 						t
 						user_records = USERS.get(t.usernames.lower())
-						print ' SET: %s' % user_records						
+						print ' SET: %s' % user_records
 						if user_records:
 							t.users = [user_records]
 						else:
@@ -180,8 +180,15 @@ def cleanup_task_users(commit=True, events=False, active_projects=True):
 			if ',' not in t.usernames and '/' not in t.usernames:
 				if 'Day' in t.usernames:
 					continue
-				print 'ORPHAN', t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
-				t	
+				try:
+					user = USERS.get(t.usernames)
+					if user:
+						print 'ORPHAN', t.projectname, t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
+					else:
+						print 'ORPHAN', t.projectname, t, t.usernames, 'User record not found'
+				except:
+					print 'ORPHAN', t, t.usernames, USERS.get(t.usernames, 'NADA'), '- was', t.users
+
 
 			user_records = USERS.get(t.usernames.lower())
 			if user_records and t.users != [user_records]:
@@ -230,7 +237,7 @@ def cleanup_projectname(events=False, commit=True, active_projects=True):
 
 
 @timing
-def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, 
+def task_set_note_count(tasks=None, prnt=True, commit=True, events=False,
                         precommit=True, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 
@@ -294,12 +301,12 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False,
 def task_set_thumbnail_asset(projectname='', commit=True,
                              events=False, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
-	project_ids = get_projects_with_tasks(projectname, 
+	project_ids = get_projects_with_tasks(projectname,
 	                                      active_projects=active_projects)
 
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
 	                      joinedload=['tasks'])
-		                  
+
 	changed = []
 	for ass in assets:
 		for t in ass.tasks:
@@ -313,10 +320,10 @@ def task_set_thumbnail_asset(projectname='', commit=True,
 
 
 @timing
-def task_set_thumbnail_shot(projectname='', commit=True, events=False, 
+def task_set_thumbnail_shot(projectname='', commit=True, events=False,
                             active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
-	project_ids = get_projects_with_tasks(projectname, 
+	project_ids = get_projects_with_tasks(projectname,
 	                                      active_projects=active_projects)
 
 	#
@@ -358,7 +365,7 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False,
 
 
 @timing
-def note_set_thumbnail(notes=None, projectname='', commit=True, 
+def note_set_thumbnail(notes=None, projectname='', commit=True,
                        events=False, active_projects=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 
@@ -682,7 +689,7 @@ def sm_set_animator_dop():
 	#      [tasks.step, is, 'shoot'],
 
 	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
-	
+
 
 	changes = []
 	for shot in shots['records']:
@@ -690,10 +697,10 @@ def sm_set_animator_dop():
 		takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]])
 
 		animtakes = [t for t in takes['records'] if t.layer=='anim1']
-		if not animtakes: 
+		if not animtakes:
 			# no anim1 layer; try anim2
 			animtakes = [t for t in takes['records'] if t.layer=='anim2']
-			if not animtakes: 
+			if not animtakes:
 				# no anim2 either; just use whatever layer can be found
 				animtakes = [t for t in takes['records'] if t.animator]
 		if animtakes:
@@ -701,7 +708,7 @@ def sm_set_animator_dop():
 			shot.sched_anim = animtakes[0].animator
 			shot.sched_dop  = animtakes[0].lighting_camera
 			if shoot_task:
-##				shoot_task[0].users = [x for x in (USERS.get(animtakes[0].animator), 
+##				shoot_task[0].users = [x for x in (USERS.get(animtakes[0].animator),
 				usernames = '%s, %s' % (animtakes[0].animator,
 				                        animtakes[0].lighting_camera)
 				if shoot_task[0].usernames != usernames:
@@ -744,6 +751,16 @@ def sm_set_animator_dop():
 ##				v.master = False
 ##	_commit()
 
+# check_cut_duration
+##def check_cut_duration():
+##	shots = m.Shot.find(m.Shot.projectname=='odd')
+##	for s in shots:
+##		if s.cut_duration != s.cut_out - s.cut_in + 1\
+##		   and (s.cut_out, s.cut_in) != (0,0):
+##			s
+##
+##if __name__=='__main__':
+##	check_cut_duration()
 def _commit():
 	m.Project.commit()
 
