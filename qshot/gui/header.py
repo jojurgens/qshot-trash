@@ -282,7 +282,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		buttonLayout.addWidget(bugButton)
 
 		qtrayIcon = qicons.qvistenIcons.qvistenGreen
-		#qtrayIcon = qicons.qvistenIcons.qvisten_bw
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
+		qtrayIcon = qicons.launcher.launch
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())
 		qtrayButton.setFlat(True)

@@ -48,8 +48,6 @@ if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
 if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
 	PY_QTAKE = 'c:/python26/qvisten_pythons/qtake.exe'
 
-_launchIcon = qicons.Icon(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\ui\launch-icon.png")
-
 QSHOT = qshot.ROOT
 OMNIBAR = False
 
@@ -164,10 +162,14 @@ class QLaunch(_base):
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
 			self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 		self.current_entity = None
+
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
-		self.gui.label.hide()
-		self.layout().setMargin(0)
+
+##		self.gui.logoButton.setIcon(qicons.launcher.launch.QIcon)
+##		self.gui.logoButton.setIconSize(QtCore.QSize(32, 32))
+##		self.gui.label.hide()
+##		#self.layout().setMargin(10)
 
 		mmmemeneu = ToolsMenu(self)
 
@@ -269,7 +271,7 @@ class QLaunch(_base):
 		self.menu_maya.addSeparator()
 		action = qth.makeAction(self.menu_maya, 'Maya Launcher...',
 	                            lambda: os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw"),
-		                        _launchIcon)
+		                        qicons.launcher.launch)
 
 		self.set_app_version('maya', self.versions['maya'])
 		self.gui.l_maya.setMenu(self.menu_maya)
@@ -563,6 +565,6 @@ if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	window = QLaunch()
-	window.setWindowIcon(_launchIcon.QIcon)
+	window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
 	sys.exit(app.exec_())
