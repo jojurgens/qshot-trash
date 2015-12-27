@@ -1,4 +1,9 @@
+"""
+Figure out which folder to load, based on grid selection and selected link
+button (if any). This is a horrible, disgusting mess that needs to be
+completely rewritten."""
 from qshot import Path
+
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.projectpaths
@@ -12,7 +17,10 @@ if 1:
 		      % (entity_type, what, len(data), step, kwargs)
 		DEBUG (msg); print msg
 
-		if entity_type=='Asset':
+		if what=='ThisIsTheTaskPageDamnit':
+			dev = True
+			what = step
+		elif entity_type=='Asset': # horrible, disgusting mess!
 			if what in ('',None,'root'):
 				# Hm, if dev is True, then step isn't passed properly here,
 				# so we need to check the gui. Nor sure why; fix later
@@ -200,6 +208,8 @@ if 1:
 				self.what = 'lightdir'
 			elif step == 'comp':
 				self.what = 'compdir'
+			elif step == 'comp':
+				self.what = 'compdir'
 			else:
 				self.what = 'shotdir'
 		#if step in ('layout', 'block', 'anim'):
@@ -278,9 +288,11 @@ if 1:
 			if not path.exists():
 				path = Path(FEATURE+'solan2_animatic2/footage/%s'%shotname)
 
-		# more and mor e hacking shit
+		# more and more hacking shit
 		if step=='sim':
 			path = self.projectpaths.get('animdir')+'/cache'
+		if step=='edit':
+			path = self.projectpaths.get('editorial')
 		elif step=='vfx':
 			path = self.projectpaths.get('shotdir')+'/vfx'
 
