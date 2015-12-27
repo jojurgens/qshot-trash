@@ -15,6 +15,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	# get entities from database
 	tm = time.time()
 	RESULT = []
+	ERRORS = []
 	# Update versions when calling from shotlist.
 	versions = None
 	#if entity_type in ('Shot','Version'):
@@ -37,12 +38,18 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		# haha, incompetent shithack - dont know why
 		versions = api.resolve('Version', versions)
 		for v in versions:
-			thumbnail3.MakeThumbnail(v,
-			                         refresh = True,
-			                         rotate = rotate,
-			                         create_thumbnail=refresh_thumbnail,
-			                         create_filmstrip=refresh_filmstrip)
-
+##			if ':' in v.path_base\
+##			   and not Path(v.path_base).parent.exists():
+##				continue
+			try:
+				thumbnail3.MakeThumbnail(v,
+					                     refresh = True,
+					                     rotate = rotate,
+					                     create_thumbnail=refresh_thumbnail,
+					                     create_filmstrip=refresh_filmstrip)
+			except OSError as err:
+				print "OS ERROR", err
+				ERRORS.append(err)
 		if shots_wo_versions:
 			# continue with the shots that have no versions
 			entities = shots_wo_versions
@@ -121,6 +128,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		# breakpoint 2015-08-14
 		RESULT.append(thumbnail_data)
+	if ERRORS:
+		ERRORS
 	return RESULT
 
 

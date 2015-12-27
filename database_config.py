@@ -13,7 +13,7 @@ else:
 	IN_MEMORY = False
 
 	# Select MySQL server
-	mysql_db = 'qshot'
+	db_name = 'qshot4'
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
@@ -66,7 +66,7 @@ else:
 
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-		         '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
+		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
 	print 'mysql_hostname:',mysql_hostname
 
 
@@ -81,7 +81,7 @@ def force_qvisten():
 	mysql_test_database = False
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-                 '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 
 def force_debug_db():
 	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
@@ -92,20 +92,11 @@ def force_debug_db():
 	mysql_test_database = True
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
-                 '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+                 '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 	print 'USING TEST DATABASE', mysql_url
 
 # avoid annoying decrepation warning from MySqlDb in Python 2.6
 import warnings as _war
 _war.filterwarnings('ignore', '.*the sets module is deprecated.*',
                         DeprecationWarning, 'MySQLdb')
-
-
-
-"""
-des 22 - 20 000
-jan 5  - 10 000
-jan 9  -  5 000
-jan 22 - 20 000
-"""
 

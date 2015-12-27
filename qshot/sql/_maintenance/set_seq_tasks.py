@@ -1,9 +1,13 @@
 import datetime as dt
+# ------------------------------------------------------------------------------
+# set sys.path
 import os,sys,imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity

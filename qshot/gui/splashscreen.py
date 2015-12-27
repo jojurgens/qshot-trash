@@ -101,14 +101,15 @@ else:
 
 		try:
 			from qshot import Path
-			splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
+			#splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
+			splashes = Path(r'C:\qvisten_pipeline\qshot\splashscreens\new').files('*.jpg')
 			from random import randint
 			_splash_pix = QtGui.QPixmap(splashes[randint(0,len(splashes)-1)])
 		except:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.5.3.jpg'
+		f = 'qshot_2.5.4.jpg'
 		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
@@ -116,7 +117,7 @@ else:
 		else:
 			_splash_pix = QtGui.QPixmap()
 
-	#_splash_mask = QtGui.QPixmap(qshot.ROOT_qshot_releases + '/splash/mask.png')
+		#_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\new\happyfamily.jpg")
 
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())
