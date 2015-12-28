@@ -112,8 +112,9 @@ if 1:
 
 		# VERSION
 		elif entity_type=='Version':
-			result = read3.READ_find_versions(project=projectname,
-			                                  query_name=query_name, **filters)
+			# 2015-12-28 - pray that we dont need projectname, cause Task page
+			# doesn't have it - project=projectname,
+			result = read3.READ_find_versions(query_name=query_name, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
