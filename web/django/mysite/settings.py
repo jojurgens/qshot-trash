@@ -38,8 +38,9 @@ INSTALLED_APPS = (
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'qshot1',
-    'xadmin',
-    'crispy_forms',
+##    'xadmin',
+##    'crispy_forms',
+##    'reversion',
 )
 
 MIDDLEWARE_CLASSES = (
@@ -55,8 +56,7 @@ MIDDLEWARE_CLASSES = (
 
 ROOT_URLCONF = 'mysite.urls'
 
-TEMPLATES = [
-    {
+TEMPLATES = [{
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [os.path.join(BASE_DIR, 'templates')],
         'APP_DIRS': True,
@@ -80,7 +80,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'qshot3',
+        'NAME': 'dildo',
         'USER': 'root',
         'PASSWORD': 'a',
         'HOST': '127.0.0.1',
