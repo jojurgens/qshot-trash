@@ -332,9 +332,9 @@ def connect(dictcursor=True):
 	    'port':        dbconfig.mysql_port,
 	    'user':        dbconfig.mysql_user,
 	    'passwd':      dbconfig.mysql_password,
+	    'db':          dbconfig.db_name,
 	    'use_unicode': True,
-	    'charset':    'utf8',
-	    'db':         'qshot3'}
+	    'charset':    'utf8'}
 	if DICT_CURSOR:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 

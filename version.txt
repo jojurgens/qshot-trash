@@ -8,10 +8,24 @@ released:2025-11-07
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
-Qshot 2.5.3 - 2015-12-11
---------------------------------------------------------------------------------
+Qshot 2.5.3c - 2015-12-26
+
+* Switch to qshot4 database
+* Bugfixes ExplorerWidget:
+  - Fix linkButtons
+  - Cleaning goddamn spaghetti shitcode, bug bonanza
+  - Added link buttons to Take
+  - Repaired Solan/Hakke shot
+  - takepaths: Added exposure_name_x, exposure_dir_x
+* projectpaths merge down from 3.0
+* launch rocket icon; load Maya Custom Env from qscripts_current
+* Hakke editorial tasks; added statuses and icons
+* Import Take cleaning - imported q008.7_s063.5 anim1
+* Fix showing block/render in Task page versions tab
+
 
 Qshot 2.5.3b - 2015-12-16
+
 * Allow submitting takes to denoise even if shoot not done
 * Doing Nuke refactor
   - moved sql functionality to DataLoader class

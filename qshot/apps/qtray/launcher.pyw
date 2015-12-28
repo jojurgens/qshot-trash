@@ -157,10 +157,14 @@ class QLaunch(_base):
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
 			self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 		self.current_entity = None
+
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
-		self.gui.label.hide()
-		self.layout().setMargin(0)
+
+##		self.gui.logoButton.setIcon(qicons.launcher.launch.QIcon)
+##		self.gui.logoButton.setIconSize(QtCore.QSize(32, 32))
+##		self.gui.label.hide()
+##		#self.layout().setMargin(10)
 
 		mmmemeneu = ToolsMenu(self)
 
@@ -258,18 +262,11 @@ class QLaunch(_base):
 				callback = lambda x, v=name: self.set_app_version('maya', v)
 				action = qth.makeAction(self.menu_maya, name,
 				                        callback, qicons.logos.maya)
-				#action.triggered[bool].connect(lambda x, v=name: \
-				#	                           self.set_app_version('maya', v))
 
-		def set_maya_env():
-			if os.path.exists(r"C:\qvisten_pipeline\qscripts\qscripts\apps\maya\startup\set_maya_env.pyw"):
-				os.startfile(r"C:\qvisten_pipeline\qscripts\qscripts\apps\maya\startup\set_maya_env.pyw")
-			else:
-				os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
 		self.menu_maya.addSeparator()
-		action = qth.makeAction(self.menu_maya, 'Custom Environment...',
-	                            lambda: set_maya_env(),
-	                            qicons.icons.command_prompt_16)
+		action = qth.makeAction(self.menu_maya, 'Maya Launcher...',
+	                            lambda: os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw"),
+		                        qicons.launcher.launch)
 
 		self.set_app_version('maya', self.versions['maya'])
 		self.gui.l_maya.setMenu(self.menu_maya)
@@ -285,7 +282,7 @@ class QLaunch(_base):
 			if isinstance(cnf, list):
 				icon, path = cnf
 				label = version
-			action = qth.makeAction(self.menu_nuke, version, icon=icon)
+				action = qth.makeAction(self.menu_nuke, version, icon=icon)
 				action.triggered[bool].connect(lambda x, v=version: \
 					                           self.set_app_version('nuke', v))
 			else:
@@ -330,6 +327,7 @@ class QLaunch(_base):
 			cnf = self.config['nuke'][version]
 			self.gui.b_nuke.setIcon(cnf['icon'].getQIcon())
 			self.gui.l_nuke.setText(cnf.get('buttonLabel', version))
+
 		if what == 'maya':
 			self.versions['maya'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
@@ -339,6 +337,7 @@ class QLaunch(_base):
 				self.gui.l_maya2.setText('')
 			else:
 				self.gui.l_maya2.setText(version)
+				
 		if what == 'qshot':
 			self.versions['qshot'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
@@ -348,6 +347,7 @@ class QLaunch(_base):
 				self.gui.l_qshot2.setText('')
 			else:
 				self.gui.l_qshot2.setText(version)
+				
 		if what == 'qube':
 			self.versions['qube'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
@@ -590,5 +590,6 @@ if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	window = QLaunch()
+	window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
 	sys.exit(app.exec_())
