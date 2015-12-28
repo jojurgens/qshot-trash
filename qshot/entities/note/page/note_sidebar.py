@@ -132,14 +132,17 @@ class SideBar(sidebar.SideBar):
 
 		for lineEdit in (self.gui.f_subject, self.gui.f_author, self.gui.f_project,
 		                 self.gui.f_link_code, self.gui.f_step):
-			lineEdit.setDelay(0.5)
-			lineEdit.pressedEnter.connect(lambda x: self.sidebar_filters_changed.emit())
-			lineEdit.textEditedDelayed.connect(lambda x: self.sidebar_filters_changed.emit())
+			lineEdit.textEditDone.connect(
+			    lambda x: self.sidebar_filters_changed.emit())
+			if CONFIG.TEXT_SEARCH_DELAY:
+				lineEdit.setDelay(1)
+				lineEdit.textEditedDelayed.connect(
+				    lambda x: self.sidebar_filters_changed.emit())
 
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
-		if filters.pop('custom_search_filter', None):
+		if filters.get('custom_search_filter', None):
 			return filters
 
 		type = 'all'

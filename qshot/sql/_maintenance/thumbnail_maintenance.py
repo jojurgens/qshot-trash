@@ -99,6 +99,7 @@ if __name__=='__main__':
 		main(sys.argv[1])
 	else:
 		main('hakkebakke')
+		main('odd')
 	#time.sleep(900)
 	print round(time.time()-tm, 3)
 

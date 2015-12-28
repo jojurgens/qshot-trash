@@ -127,10 +127,10 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		query += "\tAND Project_1.status = 'active'\n AND Project_1.id NOT IN (978,408,409)"
 
 	if filters['text_search']:
-		import qshot.api.scratch as api_scratch
+		import qshot.api.shot as api_shot
 		text = filters['text_search'].replace('*','%')
 		try:
-			text = api_scratch.expand_shotname(text)
+			text = api_shot.shot_searchstring(text)
 		except:
 			pass
 		query += ("\tAND (Note.subject LIKE '%{text}%' "

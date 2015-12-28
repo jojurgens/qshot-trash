@@ -501,14 +501,17 @@ class SidebarWidget(qWidget):
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
-		if config_page['page_type'] == 'Shot':
+		if config_page['page_type'] == 'Shot'\
+		   and CONFIG.OMINIBAR_SHOTSEARCH:
 			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
 		else:
 			self.search_lineedit_UGLY = SearchField(self)
 
-		delay = cnf['textsearch_delay']
-		self.search_lineedit_UGLY.setDelay(
-	            delay.get(prj, delay['default']))
+		# deprecating delay
+		if CONFIG.TEXT_SEARCH_DELAY is not None:
+			delay = cnf['textsearch_delay']
+			self.search_lineedit_UGLY.setDelay(
+				    delay.get(prj, delay['default']))
 
 		minLength = cnf['textsearch_minimumLength']
 		self.search_lineedit_UGLY.setMinimumLength(

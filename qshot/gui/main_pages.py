@@ -262,22 +262,50 @@ class PageManager(QtGui.QWidget):
 		self.__debug('')
 
 		previous_page = self.currentPage()
-		if previous_page:
+		
+
+
+		def _pageAlreadySelected():
 			# dont try to load page if it is already selected
-			top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
-			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
-				self.__debug('same page 0')
-				return previous_page
-			if previous_page.page_type in top_pages:
-				if previous_page.page_type == page_type:
-					self.__debug('same page 1')
+			if previous_page:
+				top_pages = ('Help','Project','Task','User','Note','Ticket')
+				if previous_page.page_type=='Task' \
+				   and page_type=='MyTasks':# blahhrgggh - probably redundant
+					return True
+				if previous_page.page_type in top_pages \
+				   and previous_page.page_type == page_type:
+					return True
+				elif page_type not in top_pages\
+				     and previous_page.page_type == page_type\
+				     and previous_page.projectname == project['code']:
+						return True
+			return False
+
+		if _pageAlreadySelected():
+			if after_switch_args:
+				headerWidget = self.parent().parent().gui#.widget
+				headerWidget.setActive(False)
+				previous_page._after_page_selected('unused_argument', **after_switch_args)
+				headerWidget.setActive(True)
+			return
+		
+		if 0:
+			if previous_page:
+				# dont try to load page if it is already selected
+				top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
+				if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
+					self.__debug('same page 0')
 					return previous_page
-			elif page_type not in top_pages\
-			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
-				self.__debug('same page 2')
-				return previous_page
-			else:
-				self.__debug('Previous page is emptyWidget')
+				if previous_page.page_type in top_pages:
+					if previous_page.page_type == page_type:
+						self.__debug('same page 1')
+						return previous_page
+				elif page_type not in top_pages\
+				     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
+					self.__debug('same page 2')
+					return previous_page
+				else:
+					self.__debug('Previous page is emptyWidget')
 
 		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'Qvisten', 'Qvisten Characters',

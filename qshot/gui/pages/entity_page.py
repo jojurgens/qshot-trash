@@ -852,7 +852,7 @@ class EntityPage(object):
 
 	def hide_rows(self, ids=None, selected=False):
 		bar = self.sidebar
-		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+		if not bar or not hasattr(bar, 'customSearch'):
 			return
 		if ids:
 			print 'hide_rows() sksdkjskjskjskjf'
@@ -863,15 +863,25 @@ class EntityPage(object):
 		#bar.customSearch.setVisible(False)
 		if selected:
 			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
-			bar.customSearch.checkbox.setText('Selected Hidden')
+			bar.customSearch.checkBox.setText('Selected Hidden')
 		else:
 			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
-			bar.customSearch.checkbox.setText('Show Selected Only')
+			bar.customSearch.checkBox.setText('Show Selected Only')
 ##		bar.customSearch.show()
 		bar.customSearch.checkBox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
 
+	def setUrl(self, url):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'customSearch'):
+			return
+		bar.customSearch.checkBox.setVisible(True)
+		bar.customSearch.lineEdit.setVisible(True)
+		bar.customSearch.lineEdit.setText(url)
+		bar.customSearch.checkBox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1140,14 +1150,14 @@ class EntityPage(object):
 		pass
 
 
-	def _after_page_selected(self, previous_page, **kwargs):
+	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
 		'''Called by Main.setPage. Page has already been switched when we get
 		here.
 
 		Automatic loading of data when showing a page for the first time is
 		usually done from here.
 
-		:param EntityPage previous_page: The previously shown page.
+		:param EntityPage previous_page: The previously shown page. NOT IN USE
 		This may be used to synchronize selection/entities between pages.'''
 		self.__log.debug('')
 
@@ -1179,11 +1189,16 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
-		initial_load_ok = True
-		if kwargs.get('cancel_initial_load'):
-			initial_load_ok = False
-		if self._initialLoadDone:
-			initial_load_ok = False
+
+		if setUrl:
+			self.setUrl(setUrl)
+
+		else:
+			initial_load_ok = True
+			if kwargs.get('cancel_initial_load'):
+				initial_load_ok = False
+			if self._initialLoadDone:
+				initial_load_ok = False
 
 		window = self.widget.parent().parent().parent()
 		if hasattr(window, 'BUILDING_WINDOW'):

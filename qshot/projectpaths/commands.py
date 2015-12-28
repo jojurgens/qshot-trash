@@ -6,8 +6,8 @@ class FileBrowser(object):
 	def get_assetpath(cls, what, dev, data, step):
 		"""Basic hack; used by Qshot's FileBrowser panel"""
 		d = data[0]
-		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
-			return d['path_root']
+##		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
+##			return d['path_root']
 		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
 
 		dev = ['','/dev'][dev]

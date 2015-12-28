@@ -1,3 +1,5 @@
+__all__ = ['PlayblastGui', 'getBlastShots', 'getFileInfo', 'setFileInfo']
+
 import sys
 if 'maya' in sys.executable:
 	import pymel.all as p
@@ -8,6 +10,12 @@ import qshot
 import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
 import qshot.programs.maya.commands as qcm
+
+import qshot.loggers as loggers
+LOG = loggers.register_logger(loggers.get_logname(__file__))
+import logging
+logging.getLogger('').level = 10 # hahaha
+
 QSHOT = True
 
 def refresh():
@@ -40,7 +48,11 @@ def setFileInfo(key, value):
 	return info
 
 class PlayblastGui():
+	__log = LOG
+
 	def __init__(self):
+		self.__log.debug('DEBUG qshot.programs.maya.PlayblastGui()')
+		self.__log.info('INFO qshot.programs.maya.PlayblastGui()')
 		w = 120
 
 		self.saved_settings = {
@@ -120,10 +132,11 @@ class PlayblastGui():
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
-				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=0)
-				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=0, vis=0)
-				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=1)
-				self.cb_test    = p.checkBox(l='Test Mode', v=0, ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
+				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=False)
+				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=False, vis=0)
+				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=False)
+				self.cb_test    = p.checkBox(l='Test Mode', v=False,
+				                             ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 
 				p.separator(st='none', h=5)
 				self.cb_qshot      = p.checkBox(l='Update Qshot', v=1, vis=QSHOT)

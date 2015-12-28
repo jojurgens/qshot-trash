@@ -306,11 +306,11 @@ class EntityTabWidget(SplitTabWidget):
 				steps    = list(set([d['step'] for d in loadData]))
 				shot_ids = list(set([d['shot_id'] for d in loadData]))
 				# light and step not separate (yet)
-				for i,st in enumerate(steps):
-					if st=='render':
-						steps[i]='light'
-					if st=='block':
-						steps[i]='anim'
+				if 'render' in steps and 'light' not in steps: # light/render step mess
+					steps.append('light')
+				if 'light' in steps and 'render' not in steps: # light/render step mess
+					steps.append('render')
+
 				filters = {'conditions': {
 					'conditions': [
 						['shot_id', 'is', shot_ids],

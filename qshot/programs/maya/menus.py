@@ -3,6 +3,7 @@ from qshot.qt import QtCore, QtGui
 try:
 	import pymel.all as p
 	import qshot.programs.maya.commands as qcmd
+	import qshot.programs.maya.sequencer_setup as seqsetup
 	import qshot.programs.maya.hud as hud
 except:
 	import qshot.finalcut._dependencies._fake_pymel.pymel.all as p
@@ -10,6 +11,7 @@ except:
 		pass
 	qcmd = MayaPlaceHolder()
 	hud = MayaPlaceHolder()
+
 
 ##try:
 ##	import commands as qcmd
@@ -39,7 +41,7 @@ class qPlayerMenu(object): # junior = 1
 
 ##		p.menuItem(l = "Playblast All Shots 1.3", c = lambda x: qcmd.playblast(False))
 ##		p.menuItem(l = "Playblast Selected Shots", c = lambda x: qcmd.playblast(True))
-		p.menuItem(l = "Submit Public PlayBlast...", c = self.playblast)
+		p.menuItem(l = "Submit Qshot PlayBlast...", c = self.playblast)
 		p.menuItem(l = "Playblast Cleanup", c = self.playblast_cleanup)
 		p.menuItem(d=1)
 		item = p.menuItem(l = "Set Shot Range with Handles",
@@ -62,7 +64,17 @@ class qPlayerMenu(object): # junior = 1
 		# ----------------------------------------------------------------------
 
 		p.radioMenuItemCollection()
-
+		if os.getenv('USERNAME') in ('jo', 'joju'):
+			def doDiddleDiddle(wat):
+				import qshot.programs.maya.shotPlaylistPanel as shotPlaylistPanel
+				reload(shotPlaylistPanel)
+				shotPlaylistPanel.qPlaylistWindow(wat)
+			p.menuItem(l = "Show Basic Gui - BETA",
+				       c = lambda *x: doDiddleDiddle(1),
+			           rb=self.junior)
+			p.menuItem(l = "Show Editor Gui - BETA",
+				       c = lambda *x: doDiddleDiddle(0),
+			           rb=(not self.junior))
 		p.menuItem(l = "Show Basic Gui",
 			       c = lambda x: p.mel.qPlaylistWindow(1), rb=self.junior)
 
@@ -119,50 +131,38 @@ class qPlayerMenu(object): # junior = 1
 		p.menuItem(l='Image Planes', sm=True, to=True)
 
 		item = p.menuItem(l = "Set Image Plane Transparency",
-			              ann = qcmd.setClipTransparency.__doc__,
-			              c = lambda x: qcmd.setClipTransparency())
+			              ann = seqsetup.setClipTransparency.__doc__,
+			              c = lambda x: seqsetup.setClipTransparency())
 		p.menuItem(optionBox=True,
 			       c = lambda x: self.setPreferenceWindow(\
 		                                 label = 'Image Plane Transparency', \
 		                                 optionVarName = 'qPlayer_clipTransparency',
 		                                 dataType = 'float',
 		                                 default = 0.9,
-		                                 callback = qcmd.setClipTransparency))
+		                                 callback = seqsetup.setClipTransparency))
 
 		item = p.menuItem(l = "Set ImagePlane Cache",
-			              ann = qcmd.setImagePlaneCache.__doc__,
-			              c = lambda x: qcmd.setImagePlaneCache())
+			              ann = seqsetup.setImagePlaneCache.__doc__,
+			              c = lambda x: seqsetup.setImagePlaneCache())
 
 		item = p.menuItem(l = "Clear ImagePlane Cache",
-			              ann = qcmd.setImagePlaneCache.__doc__,
-			              c = lambda x: qcmd.clearImagePlaneCache())
+			              ann = seqsetup.clearImagePlaneCache.__doc__,
+			              c = lambda x: seqsetup.clearImagePlaneCache())
 		item = p.menuItem(l = "Delete Image Planes", c = self.deleteImagePlanes)
 
 		p.setParent(self.menu, menu=True)
 		p.menuItem(d=1)
 
-##		# ----------------------------------------------------------------------
-##
-##		item = p.menuItem(l = "Publish ShotList",
-##			              ann = 'Save shotlist to text file. Used for Rv playback.',
-##			              c = self.shotlist_publish)
-##		item = p.menuItem(l = "Submit ShotList to Shotgun",
-##			              ann = 'Save shotlist to Shotgun',
-##			              c = self.shotlist_submit_shotgun)
-		p.menuItem(d=1)
-
 		# ----------------------------------------------------------------------
 
-##		item = p.menuItem(l = "Fix Pelle Audio Bug",
-##		                  c = self.fixAudioBug,
-##		                  ann = 'Try this if sound isn\'t playing')
-
+		item = p.menuItem(l = "Publish ShotList",
+			              ann = 'Save shotlist to Qshot. This is required in order to get correct playback in Rv.',
+			              c = self.publishShotList)
 		p.menuItem(d=1)
-		item = p.menuItem(l = "Reload qPlayer scripts",
-		                  c = lambda x: qcmd.sourceMel(True))
 
 
-	def fixAudioBug(self, *x):
+	def __fixAudioBug(self, *x):
+		"""Some kind of bugfix - cant remember what it is for"""
 		sequenceManager = p.ls(type='sequenceManager')
 		if sequenceManager:
 			sequenceManager[0].enabled.set(False)
@@ -220,20 +220,14 @@ class qPlayerMenu(object): # junior = 1
 		reload(plb)
 		plb.PlayblastGui()
 
-
 	def playblast_cleanup(self, *x):
 		import playblast
 		playblast.blastRestore()
 
-	def shotlist_publish(self, *x):
-		import qshot.publish.publish3 as pub
+	def publishShotList(self, *x):
+		import qshot.programs.maya.publish_shots as pub
 		reload(pub)
-		pub.MayaPublish() # NEW
-
-	def shotlist_submit_shotgun(self, *x):
-		import qshot.publish.publish3 as pub
-		reload(pub)
-		pub.shotgun_submit()
+		pub.publishCommand()
 
 
 class MayaCommandsMenu(QtGui.QMenu, qPlayerMenu):
@@ -250,6 +244,7 @@ class MayaCommandsMenu(QtGui.QMenu, qPlayerMenu):
 
 
 class MayaMenu(QtGui.QMenu, qPlayerMenu):
+	"""Qt version of menu - dont think this is in use"""
 
 	def __init__(self, parent, tearOff=True, mel=False):
 		super(MayaMenu, self).__init__(parent)
@@ -259,13 +254,9 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 		self.actions = {}
 		#self.build()
 
-
-
-
 	def showEvent(self, event):
 		self.clear()
 		self.build()
-
 
 ##	def showEvent(self, event):
 ##		shots = p.sequenceManager(listShots=True)
@@ -276,7 +267,6 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 ##				action.setEnabled(True)
 ##			else:
 ##				action.setDisabled(True)
-
 
 	def menuItem(self, label='', command=None, d=False, annotation='', enabled=True,
 	             checkable=False, checked=False, parent=None, **kwargs):
@@ -369,23 +359,23 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 		# ----------------------------------------------------------------------
 
 		item = self.menuItem(l = "Set Image Plane Transparency...",
-	                      ann = qcmd.setClipTransparency.__doc__,
+	                      ann = seqsetup.setClipTransparency.__doc__,
 	                      c = lambda x: self.setPreferenceWindow(\
 	                          label = 'Image Plane Transparency', \
 	                          optionVarName = 'qPlayer_clipTransparency',
 	                          dataType = 'float',
 	                          default = 0.9,
-	                          callback = qcmd.setClipTransparency),
+	                          callback = seqsetup.setClipTransparency),
 	                      parent=submenu)
 
 		item = self.menuItem(l = "Set ImagePlane Cache",
-	                      ann = qcmd.setImagePlaneCache.__doc__,
-	                      c = lambda x: qcmd.setImagePlaneCache(),
+	                      ann = seqsetup.setImagePlaneCache.__doc__,
+	                      c = lambda x: seqsetup.setImagePlaneCache(),
 	                      parent=submenu)
 
 		item = self.menuItem(l = "Clear ImagePlane Cache",
-	                      ann = qcmd.setImagePlaneCache.__doc__,
-	                      c = lambda x: qcmd.clearImagePlaneCache(),
+	                      ann = seqsetup.setImagePlaneCache.__doc__,
+	                      c = lambda x: seqsetup.clearImagePlaneCache(),
 	                      parent=submenu)
 
 		self.menuItem(d=1, parent=submenu)

@@ -24,7 +24,7 @@
 """Omnibar widget"""
 import os, sys, datetime
 from fnmatch import fnmatch
-from qshot 	import Path
+from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.omnibar.constants as constants
 import qshot.qt.omnibar.omnibar as omnibar
@@ -46,7 +46,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		doc.setDefaultStyleSheet(constants.STYLE)
 
 		srcindex = index.model().mapToSource(index)
-		data = srcindex.data(constants.LONG_NAME_ROLE)
+		data = srcindex.data(constants.DATA_ROLE)
 
 		# todo: what if no thumbnail
 		if 'thumbnail' not in data:
@@ -78,7 +78,6 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 		painter.restore()
 
 
-
 class ProxyModel(QtGui.QSortFilterProxyModel):
 	_searchStrings = {}
 	def __init__(self, parent):
@@ -104,16 +103,15 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 class ShotCompleter(QtGui.QCompleter):
 	def setModel(self, model):
 		self._sourceModel = model
+		self._sourceModel_noReally = model
 		super(ShotCompleter, self).setModel(model)
-
-		def setWords(self, words):
-			self._words = words
 
 	def splitPath(self, path):
 		self._proxyModel = ProxyModel(self)
 		self._proxyModel._path = path
-		self.parent()._view.setModel(self._proxyModel)
-		self._proxyModel.setSourceModel(self._sourceModel)
+		#self.parent()._view.setModel(self._proxyModel)
+		self._proxyModel.setSourceModel(self._sourceModel_noReally)
+		#self.setModel(self._proxyModel)
 		return ""
 
 
@@ -132,10 +130,26 @@ class ShotOmnibar(omnibar.Omnibar):
 	_delegateClass = EntityDelegate
 
 	def doit(self, index):
-		"""Handles executing the proper function based on item selection"""
+		"""Slot, called when selecting item in the completer's view.
+		This is *not* called when just hitting enter in the lineEdit."""
 		self.__debug('')
-		self.somethingSelected.emit(index.data(constants.LONG_NAME_ROLE))
-		self.close()
+		data = index.data(constants.DATA_ROLE)
+		self.somethingSelected.emit(data)
+		self.setText(data['code'])
+		QtGui.QApplication.processEvents()
+
+		# cheap hack:
+		# The completer is using the sourceModel when setting lineEdit text, which
+		# gives us the wrong result (original list rather than filtered one).
+		# Setting the completer's model to be the proxyModel, which some sources
+		# reccomend, doesn't seem to work.
+		# http://stackoverflow.com/questions/5129211/qcompleter-custom-completion-rules)
+		# Instead, just temporarily block all completer signals. It seems
+		# the completer emits `activated` before setting the text on parent.
+		# But this is one really ugly hack that is bound to fail at some point.
+		self._completer.blockSignals(True)
+		QtCore.QTimer.singleShot(500, lambda: self._completer.blockSignals(False))
+
 
 
 class DataLoader(loader.LoaderThread):
@@ -170,18 +184,11 @@ class DataLoader(loader.LoaderThread):
 
 		for s in shots:
 			s['entity_type'] = 'Shot'
-			thumbnail = 123
-##			if s['_thumbnail']:
-##				try:
-##					s['thumbnail'] = eval(s['_thumbnail'])['thumbnail_path'] % 128
-##				except:
-##					s['thumbnail'] = 'error'
-
 			# loader adds items to model (which has been set by ShotOmnibar.setupCompletion)
 			# These are then accessed by ShotCompleter.update()
 			item = QtGui.QStandardItem(s['code'])
 			item.setData(s['code'], constants.FILTER_ROLE)
-			item.setData(s, constants.LONG_NAME_ROLE)
+			item.setData(s, constants.DATA_ROLE)
 
 			self._model.appendRow(item)
 		#print 'got %i in %s' % (len(assets), time.time()-tm)

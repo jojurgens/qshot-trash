@@ -263,13 +263,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		if comboWidth:
 			combo.setMinimumWidth(comboWidth)
 			combo.setMaximumWidth(comboWidth)
-##		self.setToolTip(str(height))
 		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
-##		if isinstance(value, dict):
 		if isinstance(self.combo, cb.CheckBoxCombo):
 			words = [x.get('name', x['code']) for x in value]
 			self.combo.setCheckState(words)

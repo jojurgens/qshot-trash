@@ -170,7 +170,11 @@ class Config(DictMixin):
 
 		if isinstance(prj, dict):
 			prj = prj['code']
-		settings['initial_project'] = self.projects.get(prj)
+		try:
+			settings['initial_project'] = self.projects.get(prj)
+		except qshot.FindOneError:
+			settings['initial_project'] = None
+
 		self._saved_settings = settings
 
 		self.__dict__.update(settings)

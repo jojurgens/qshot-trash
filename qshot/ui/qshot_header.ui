@@ -246,9 +246,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -300,9 +300,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -318,9 +318,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -383,9 +383,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -437,9 +437,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -455,9 +455,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -520,9 +520,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -574,9 +574,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -592,9 +592,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -674,16 +674,17 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	color:rgb(74,74,74);
+	background-color: transparent;
 }
 QPushButton:hover{
-               color:orange;
+	color:orange;
 }
 QPushButton:checked{
-               color:rgb(232,232,232);}
+    color:rgb(1,1,1);
+}
 QPushButton:focus:pressed {
-              color:orange;
+	 color:orange;
 }
 </string>
                  </property>
@@ -700,7 +701,7 @@ QPushButton:focus:pressed {
                   <bool>true</bool>
                  </property>
                  <attribute name="buttonGroup">
-                  <string>buttonGroup</string>
+                  <string notr="true">buttonGroup</string>
                  </attribute>
                 </widget>
                </item>
@@ -718,9 +719,9 @@ QPushButton:focus:pressed {
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -772,9 +773,9 @@ QPushButton:focus:pressed {
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -790,9 +791,9 @@ QPushButton:focus:pressed {
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -855,9 +856,9 @@ QPushButton:focus:pressed {
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -909,9 +910,9 @@ QPushButton:focus:pressed {
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -927,9 +928,9 @@ QPushButton:focus:pressed {
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -992,9 +993,9 @@ QPushButton:focus:pressed {
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1046,9 +1047,9 @@ QPushButton:focus:pressed {
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1064,9 +1065,9 @@ QPushButton:focus:pressed {
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1143,16 +1144,17 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	color:rgb(74,74,74);
+	background-color: transparent;
 }
 QPushButton:hover{
-               color:orange;
+	color:orange;
 }
 QPushButton:checked{
-               color:rgb(232,232,232);}
+    color:rgb(1,1,1);
+}
 QPushButton:focus:pressed {
-              color:orange;
+	 color:orange;
 }
 </string>
                  </property>
@@ -1169,7 +1171,7 @@ QPushButton:focus:pressed {
                   <bool>true</bool>
                  </property>
                  <attribute name="buttonGroup">
-                  <string>buttonGroup</string>
+                  <string notr="true">buttonGroup</string>
                  </attribute>
                 </widget>
                </item>
@@ -1187,9 +1189,9 @@ QPushButton:focus:pressed {
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1241,9 +1243,9 @@ QPushButton:focus:pressed {
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1259,9 +1261,9 @@ QPushButton:focus:pressed {
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1324,9 +1326,9 @@ QPushButton:focus:pressed {
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1378,9 +1380,9 @@ QPushButton:focus:pressed {
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1396,9 +1398,9 @@ QPushButton:focus:pressed {
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1461,9 +1463,9 @@ QPushButton:focus:pressed {
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1515,9 +1517,9 @@ QPushButton:focus:pressed {
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1533,9 +1535,9 @@ QPushButton:focus:pressed {
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -1612,16 +1614,17 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	color:rgb(74,74,74);
+	background-color: transparent;
 }
 QPushButton:hover{
-               color:orange;
+	color:orange;
 }
 QPushButton:checked{
-               color:rgb(232,232,232);}
+    color:rgb(1,1,1);
+}
 QPushButton:focus:pressed {
-              color:orange;
+	 color:orange;
 }
 </string>
                  </property>
@@ -1638,7 +1641,7 @@ QPushButton:focus:pressed {
                   <bool>true</bool>
                  </property>
                  <attribute name="buttonGroup">
-                  <string>buttonGroup</string>
+                  <string notr="true">buttonGroup</string>
                  </attribute>
                 </widget>
                </item>
@@ -1661,9 +1664,9 @@ QPushButton:focus:pressed {
                       <colorrole role="WindowText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1715,9 +1718,9 @@ QPushButton:focus:pressed {
                       <colorrole role="Text">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1733,9 +1736,9 @@ QPushButton:focus:pressed {
                       <colorrole role="ButtonText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1798,9 +1801,9 @@ QPushButton:focus:pressed {
                       <colorrole role="WindowText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1852,9 +1855,9 @@ QPushButton:focus:pressed {
                       <colorrole role="Text">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1870,9 +1873,9 @@ QPushButton:focus:pressed {
                       <colorrole role="ButtonText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1935,9 +1938,9 @@ QPushButton:focus:pressed {
                       <colorrole role="WindowText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -1989,9 +1992,9 @@ QPushButton:focus:pressed {
                       <colorrole role="Text">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -2007,9 +2010,9 @@ QPushButton:focus:pressed {
                       <colorrole role="ButtonText">
                        <brush brushstyle="SolidPattern">
                         <color alpha="255">
-                         <red>64</red>
-                         <green>64</green>
-                         <blue>64</blue>
+                         <red>74</red>
+                         <green>74</green>
+                         <blue>74</blue>
                         </color>
                        </brush>
                       </colorrole>
@@ -2086,16 +2089,17 @@ QPushButton:focus:pressed {
                    </property>
                    <property name="styleSheet">
                     <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	color:rgb(74,74,74);
+	background-color: transparent;
 }
 QPushButton:hover{
-               color:orange;
+	color:orange;
 }
 QPushButton:checked{
-               color:rgb(232,232,232);}
+    color:rgb(1,1,1);
+}
 QPushButton:focus:pressed {
-              color:orange;
+	 color:orange;
 }
 </string>
                    </property>
@@ -2112,7 +2116,7 @@ QPushButton:focus:pressed {
                     <bool>true</bool>
                    </property>
                    <attribute name="buttonGroup">
-                    <string>buttonGroup</string>
+                    <string notr="true">buttonGroup</string>
                    </attribute>
                   </widget>
                  </item>
@@ -2173,9 +2177,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2227,9 +2231,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2245,9 +2249,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2310,9 +2314,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2364,9 +2368,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2382,9 +2386,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2447,9 +2451,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="WindowText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2501,9 +2505,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="Text">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2519,9 +2523,9 @@ color: rgb(88,88,88,222);
                     <colorrole role="ButtonText">
                      <brush brushstyle="SolidPattern">
                       <color alpha="255">
-                       <red>64</red>
-                       <green>64</green>
-                       <blue>64</blue>
+                       <red>74</red>
+                       <green>74</green>
+                       <blue>74</blue>
                       </color>
                      </brush>
                     </colorrole>
@@ -2598,16 +2602,17 @@ color: rgb(88,88,88,222);
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
+	color:rgb(74,74,74);
+	background-color: transparent;
 }
 QPushButton:hover{
-               color:orange;
+	color:orange;
 }
 QPushButton:checked{
-               color:rgb(232,232,232);}
+    color:rgb(1,1,1);
+}
 QPushButton:focus:pressed {
-              color:orange;
+	 color:orange;
 }
 </string>
                  </property>
@@ -2624,7 +2629,7 @@ QPushButton:focus:pressed {
                   <bool>true</bool>
                  </property>
                  <attribute name="buttonGroup">
-                  <string>buttonGroup</string>
+                  <string notr="true">buttonGroup</string>
                  </attribute>
                 </widget>
                </item>
@@ -3138,7 +3143,7 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3212,7 +3217,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3283,7 +3288,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3354,7 +3359,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3425,7 +3430,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3496,7 +3501,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3567,7 +3572,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3638,7 +3643,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3709,7 +3714,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3780,7 +3785,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3851,7 +3856,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>
@@ -3922,7 +3927,7 @@ background-color: transparent</string>
                  <bool>true</bool>
                 </property>
                 <attribute name="buttonGroup">
-                 <string>buttonGroup</string>
+                 <string notr="true">buttonGroup</string>
                 </attribute>
                </widget>
               </item>

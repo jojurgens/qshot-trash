@@ -1,3 +1,7 @@
+__all__ = ['CreateShotWindow', 'createCamera', 'createShot', 'duplicateCamera',
+           'getNewShotValues', 'getSelectedCamera', 'renumberShots']
+
+
 import qshot.programs.maya.commands as qcm
 
 try:
