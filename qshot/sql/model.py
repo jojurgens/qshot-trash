@@ -56,31 +56,37 @@ class Project(_b.EntityBase, DeclarativeBase):
 	"""
 	__tablename__ =  cap('Project')
 
-	agency      = sq.Column(sq.Unicode(256), nullable=True)    #uc
-	client      = sq.Column(sq.Unicode(256), nullable=True)    #uc
-	description = sq.Column(sq.Unicode(2000), nullable=True)   #uc
-	status      = sq.Column(sq.String(32), nullable=True)      #make lc
-	pitch       = sq.Column(sq.Boolean, nullable=True)
-	due         = sq.Column(sq.Date, nullable=True)
-	name        = sq.Column(sq.Unicode(256), nullable=True)    #uc
-	resolution  = sq.Column(sq.String(32), nullable=True)      #lc
-	fps         = sq.Column(sq.Integer, nullable=True)
-	shortname   = sq.Column(sq.String(256), nullable=True)     #lc
-	start_date  = sq.Column(sq.Date, nullable=True)
-	due_date    = sq.Column(sq.Date, nullable=True)
-	year        = sq.Column(sq.Integer,    nullable=True)
-	technique   = sq.Column(sq.String(32), nullable=True)      #make lc
-	project_type= sq.Column(sq.String(32), nullable=True)      #make lc
-	pitch       = sq.Column(sq.Boolean, nullable=True)
+	# main data
+	name         = sq.Column(sq.Unicode(256),  nullable=True)
+	client       = sq.Column(sq.Unicode(256),  nullable=True)
+	project_type = sq.Column(sq.String(32),    nullable=True)
+	technique    = sq.Column(sq.String(32),    nullable=True)
+	status       = sq.Column(sq.String(32),    nullable=True)
+##	shortname    = sq.Column(sq.String(256),   nullable=True)
+	description  = sq.Column(sq.Unicode(2000), nullable=True)
+	tag_str      = sq.Column(sq.Unicode(512),  default=u'')
 
-	credits       = sq.Column(sq.Unicode(2345), nullable=True)  #uc
-	crew_director = sq.Column(sq.Unicode(64), nullable=True)    #uc
-	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)#uc
-	crew_producer = sq.Column(sq.Unicode(64), nullable=True)    #uc
-	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)  #uc
-	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True) #uc
+	# production info
+	start_date  = sq.Column(sq.Date,          nullable=True)
+	due         = sq.Column(sq.Date,          nullable=True) # shotgun calls it due, due_date might be better
+##	due_date    = sq.Column(sq.Date,          nullable=True) # delete
+	year        = sq.Column(sq.Integer,       nullable=True)
+	agency      = sq.Column(sq.Unicode(256),  nullable=True)
+	pitch       = sq.Column(sq.Boolean,       nullable=True)
 
-	project_id     = sq.Column(sq.Integer)
+	# tech
+	resolution  = sq.Column(sq.String(32), nullable=True)
+	fps         = sq.Column(sq.Integer,       nullable=True)
+
+	# credits
+	credits           = sq.Column(sq.Unicode(2345), nullable=True)
+	crew_director     = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_art_director = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_producer     = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_supervisor   = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True)
+
+	project_id     = sq.Column(sq.Integer) # qvisten project number; rename column
 	#timetracker_id = sq.Column(sq.Integer)#_DEFERRED(sq.Column(sq.Integer))
 	#timetracker_active = sq.Column(sq.Boolean)#_DEFERRED(sq.Column(sq.Integer))
 
@@ -88,23 +94,14 @@ class Project(_b.EntityBase, DeclarativeBase):
 	path_movie     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online    = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline   = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	online_verified=sq.Column(sq.Boolean, default=False)
 
-	path_archive = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_tape     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-
+	# paths
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
 	path_online_exists  = sq.Column(sq.Boolean, default=False)
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
 	_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
-
-	online_verified=sq.Column(sq.Boolean, default=False)
-	tag_str        = sq.Column(sq.Unicode(512), default=u'') #uc
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
-
-	# still in use (Overview)
-	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 
 	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
@@ -113,10 +110,17 @@ class Project(_b.EntityBase, DeclarativeBase):
 	file_count     = sq.Column(sq.Integer, nullable=True)
 	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
 
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
+
+	# still in use (Overview)
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+
 	if _INCLUDE_DEPRECATED:
 		timetracker_active = _DEFERRED(sq.Column(sq.Integer))
 		timetracker_id = _DEFERRED(sq.Column(sq.Integer))
-
+		path_archive = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+		path_tape     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -447,6 +451,54 @@ class Config(_b.EntityBase, DeclarativeBase):
 	#ADD COLUMN `environment` TINYINT(1) DEFAULT 0 NULL AFTER `project_config`;
 
 # ==============================================================================
+
+"""
+create table `computer` (
+	`id` int (11),
+	`code` varchar (768),
+	`created_by_str` varchar (192),
+	`updated_by_str` varchar (192),
+	`created_at` datetime ,
+	`updated_at` datetime ,
+	`retired` tinyint (1),
+	`device_type` varchar (72),
+	`production` tinyint (1),
+	`qshot` varchar (72),
+	`qshot_beta` varchar (72),
+	`qshot_alpha` varchar (72),
+	`rv` varchar (72),
+	`primary_owner_name` varchar (384),
+	`ip_address` varchar (192),
+	`last_boot_up_time` datetime ,
+	`location` varchar (384),
+	`manufacturer` varchar (384),
+	`number_of_processors` int (11),
+	`processor_type` varchar (384),
+	`raw_model` varchar (384),
+	`human_readable_memory` varchar (48),
+	`spiceworks_id` varchar (48),
+	`spiceworks_sync` varchar (48),
+	`comment` varchar (6144),
+	`updated_by_id` int (11),
+	`created_by_id` int (11)
+);
+"""
+class Computer(_b.EntityBase, DeclarativeBase):
+	__tablename__ =  'Computer'
+	device_type         = sq.Column(sq.String(72),  default='')  #lc
+	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
+	location            = sq.Column(sq.VARCHAR(128),  default='')  #lc
+	manufacturer        = sq.Column(sq.String(128),  default='')  #lc
+	raw_model           = sq.Column(sq.String(128),  default='')  #lc
+	processor_type      = sq.Column(sq.String(128),  default='')  #lc
+	human_readable_memory = sq.Column(sq.String(128),  default='')  #lc
+	location            = sq.Column(sq.String(128),  default='')  #lc
+	ip_address          = sq.Column(sq.String(128),  default='')  #lc
+	last_boot_up_time   = sq.Column(sq.DateTime)
+	number_of_processors= sq.Column(sq.Integer,     default=0)
+	spiceworks_id       = sq.Column(sq.Integer,     default=0)
+	spiceworks_sync     = sq.Column(sq.DateTime)
+
 
 class Element(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Element')
