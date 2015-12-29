@@ -30,18 +30,23 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
-INSTALLED_APPS = (
+INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'qshot1',
-    'xadmin',
-    'crispy_forms',
-    'reversion',
-)
+    'debug_toolbar',
+    'qshot1'
+]
+try:
+	import xadmin
+	INSTALLED_APPS.append(['xadmin',
+	                       'crispy_forms',
+	                       'reversion'])
+except:
+	pass
 
 MIDDLEWARE_CLASSES = (
     'django.contrib.sessions.middleware.SessionMiddleware',

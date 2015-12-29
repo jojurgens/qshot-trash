@@ -1,11 +1,14 @@
+__all__ = ['select', 'set_value']
+
 import qshot.sql.model as m
 import db as db
 import _base
 
-
 from qshot.loggers import register_logger
 __debug = register_logger('requests').debug
 __critical = register_logger('requests').critical
+
+def __SAVE_VALUES(): pass
 
 def select(table, columns, where, group_by='', order_by='code'):
 	if 'retired' not in where.lower():
@@ -66,6 +69,7 @@ def _set_multi_value(entity_type, ids, key, value):#, append=False, separator=''
 		setattr(rec, key, value)
 	cls.commit()
 	return [r.extract() for r in records]
+
 
 def __asset_sidebar(): pass
 
