@@ -6,7 +6,7 @@ import qshot.loggers
 import qshot.config_tasks as config_tasks
 
 GROUPING_REFACTOR = False
-
+FASTGRID = True
 if 1:
 	def setupModelData(self, caller=''):#, data, parent):
 		"""
@@ -188,23 +188,40 @@ if 1:
 		            'textColor': None,
 		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 		    }
-			import qshot.qgrid.data
-			groupRow = qshot.qgrid.data.GroupingRow(groupCellData)# fastgrid
+			if FASTGRID:
+				import qshot.qgrid.data
+				groupRow = qshot.qgrid.data.GroupingRow(groupCellData)# fastgrid
+			else:
+				rowData = {}
+				for col in columnNames:
+					rowData[col] = groupCellData
+					
+			if FASTGRID:
+				item = self.setupModelData_addRow(
+			                        rowData = groupRow,
+			                        parent = parents[-1],
+			                        columnNames = columnNames,
+			                        isGroupingRow = True,
+				                    groupSortValue = groupSortValue)
 
-##			for col in columnNames:
-##				rowObject[col] = groupCellData
+				self.rows[groupValue] = item
+			else:
+				import qshot.qgrid.model as model
+				item = model.GroupItem(rowData,
+				                       columnNames=columnNames,
+				                       isGroupingRow=True,
+				                       groupLevel=groupLevel)
+				item.groupSortValue = groupSortValue
+				item.groupKey = groupKey
 
-			item = self.setupModelData_addRow(
-		                        rowData = groupRow,
-		                        parent = parents[-1],
-		                        columnNames = columnNames,
-		                        isGroupingRow = True,
-			                    groupSortValue = groupSortValue)
+				self.rows[groupKey] = item
 
-			self.rows[groupValue] = item
 
-		# Make subsequent rows children of the group row
-		parent = self.rows[groupValue]
+		if FASTGRID:
+			# Make subsequent rows children of the group row
+			parent = self.rows[groupValue]
+		else:
+			parent = self.rows[groupKey]
 		return parent
 
 	def setupModelData_addRow(self, rowObject, parent, columnNames,
@@ -226,7 +243,7 @@ if 1:
 				              count = 1,
 				              columnCount = self.rootItem.columnCount())
 		child = parent.lastChild()
-		child.rowObject = rowObject
+		child.rowObject = rowObject # fastgrid
 
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
@@ -237,10 +254,15 @@ if 1:
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
-		# fastgrid
-		child.rowObject = rowObject
-		child.itemRowSourceData = rowObject._rowSourceData
-		child._sourceData_ = rowObject._rowSourceData
+
+		if FASTGRID:
+			# fastgrid
+			child.rowObject = rowObject
+			child.itemRowSourceData = rowObject._rowSourceData
+			child._sourceData_ = rowObject._rowSourceData
+			# /fastgrid
+		else:
+			child.itemDataDict = rowObject
 		# /fastgrid
 		return child
 
