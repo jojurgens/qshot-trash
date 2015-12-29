@@ -173,6 +173,7 @@ class Config(DictMixin):
 		try:
 			settings['initial_project'] = self.projects.get(prj)
 		except qshot.FindOneError:
+			# if spanking new db, no project exists
 			settings['initial_project'] = None
 
 		self._saved_settings = settings

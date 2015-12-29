@@ -53,7 +53,9 @@ class Config(object):
 		else:
 			projectname = projectname_or_code
 
-		if not projectname and code not in self.config and code in self.projects['default']:
+		if not projectname \
+		   and code not in self.config \
+		   and code in self.projects['default']:
 			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
 
 		if projectname:

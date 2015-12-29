@@ -19,6 +19,7 @@ else:
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
+		# Change TEST_DB here to manually override env vars
 		TEST_DB = False
 
 		if TEST_DB:
@@ -31,7 +32,7 @@ else:
 				TEST_DB = False
 
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'knu2t': # joju at home
+	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'

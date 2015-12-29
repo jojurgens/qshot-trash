@@ -17,16 +17,16 @@ def hideWindows():
 	for win in windows: # windows[0].windowTitle()
 		print win, win.name()
 		#if win.name() not in ('MAYAWINDOW', 'MAYAWINDOW|nexFloatWindow'):
-		if str(win) != 'MAYAWINDOW':
+		if win.name() != 'MayaWindow':
 			try:
-				windows[0].setVisible(False)
+				win.setVisible(False)
 			except Exception as err:
 				print err
 
 def restoreWindows():
+	windows = p.lsUI(wnd=True)
 	for win in windows:
 		win.setVisible(True)
-
 
 def squareWindow():
 	MAYAWINDOW.resize(MAYAWINDOW.height(),MAYAWINDOW.height())
