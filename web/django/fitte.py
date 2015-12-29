@@ -18,13 +18,6 @@ manage.py startapp polls
 manage.py makemigrations polls
 manage.py makemigrations qshot1
 
-"""
-Download the latest source tarball from
-https://github.com/sshwsfc/django-xadmin or git clone the repository. Then
-execute the following in the project directory:
-
-pip install -r requirements.txt
-"""
 
 https://docs.djangoproject.com/en/1.8/intro/tutorial02/#customize-the-admin-form
 Customize the admin form - https://docs.djangoproject.com/en/1.8/intro/tutorial02/#customize-the-admin-form

@@ -1,27 +1,19 @@
-<html>
-    <head>
-        <title>My funky example</title>
-        <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.3.2/jquery.min.js"></script>
+{% load staticfiles %}
+{% include "qshot1/header.html" %}
 
-        <script>
-        $(document).ready(function(){
-          $('.trigger').click(function(e){
-              e.preventDefault();
-              var link = $(this).attr("href");
+QSHOT HAHAHA
 
-              $('#target').load(link);
+<table>
+    {% for link in links%}
+        <tr>
+            <td><a href="{{ link.url }}">{{ link.name }}</td><td> {{ link.url }} </td>
+        </tr>
+    {% endfor %}
+</table>
 
-          });
-        });
-        </script>
-
-    </head>
-<body>
-
-<h2>{{ x.name}}</h2>
 {% load staticfiles %}
 
-
+<!--
 <table>
     <tr>
         <td valign=top width=300>
@@ -51,7 +43,6 @@
 </table>
 
 
-<!--
 <table>
     <tr>
         <td><b>Name</td>

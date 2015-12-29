@@ -1,30 +1,38 @@
 {% load staticfiles %}
+{% include "qshot1/header.html" %}
 
-<html>
-<head>
-    <title>Qshot Projects</title>
-    <script src="{% static "webix/codebase/webix.js" type="text/javascript" %}" charset="utf-8"></script>
-    <link rel="stylesheet" href="{% static "webix/codebase/webix.css" %}" type="text/css" charset="utf-8">
-</head>
-<body>
-	<div id="testA"></div>
+<table class="table table-bordered table-striped table-hover">
+<thead>
+    {% for k, v in data %}
+        <th scope="col" class="sortable"> {{k}} </th>
+    {% endfor %}
 
-	<script>
-	var dtable = webix.ui({
-			container: "testA",
-			view: "datatable",
-			url: "fetchprojects",
-			save:"save_script.php",
-			columns:[
-				{ id:"name",   header:"Name",    width:300, template:"<strong>#name#</strong>"},
-				{ id:"project_type",    header:"Type" , width:120},
-				{ id:"technique",   header:"Technique",         width:100},
-				{ id:"status",   header:"Status",         width:100},
-				{ id:"code",   header:"Code",         width:180}
-				/*{ id:"id",   header:"Id",         width:100}*/
-			],
-			autowidth:true,
-			autoheight:true
-	});
-	</script>
+    {% for k, v in data %}
+        <tr>
+            <td><b>{{ k }}</td><td> {{ v }} </td>
+        </tr>
+    {% endfor %}
+</table>
+
+
+<table class="table table-bordered table-striped table-hover">
+    <tr>
+        <th scope="col" class="sortable"><b>Name</td>
+        <th scope="col" class="sortable"><b>Project Type</td>
+        <th scope="col" class="sortable"><b>Technique</td>
+        <th scope="col" class="sortable"><b>Status</td>
+        <th scope="col" class="sortable"><b>Code</td>
+        <th scope="col" class="sortable"><b>Id</td>
+    </tr>
+    {% for prj in projects %}
+        <tr>
+            <td><a href="http://127.0.0.1:8000/qshot/project/{{prj.code}}">{{ prj.name }}</a></td>
+            <td> {{ prj.project_type }} </th>
+            <td> {{ prj.technique }} </th>
+            <td> {{ prj.status }} </th>
+            <td> {{ prj.code }} </th>
+            <td> {{ prj.id }} </th>
+        </tr>
+    {% endfor %}
+</table>
 </body>
