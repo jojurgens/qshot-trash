@@ -17,20 +17,24 @@ cache.last-mime-type = {loc('../../qshot-dev-notes/qshot/qt/widgets/checkBoxComb
                         loc('sql/_maintenance/maintenance.py'): 'text/x-pyth'\
         'on',
                         loc('sql/session.py'): 'text/x-python',
-                        loc('unknown:<untitled> #61'): 'text/x-diff',
-                        loc('unknown:<untitled> #70'): 'text/x-python',
-                        loc('unknown:<untitled> #63'): 'text/x-python',
-                        loc('unknown:<untitled> #64'): 'text/x-python',
-                        loc('unknown:<untitled> #62'): 'text/x-python',
-                        loc('unknown:<untitled> #68'): 'text/x-python',
-                        loc('unknown:<untitled> #69'): 'text/x-diff',
-                        loc('unknown:<untitled> #65'): 'text/x-python',
-                        loc('unknown:<untitled> #67'): 'text/x-python',
-                        loc('unknown:<untitled> #66'): 'text/x-python',
-                        loc('unknown:<untitled> #71'): 'text/x-diff',
-                        loc('unknown:<untitled> #60'): 'text/x-python',
-                        loc('unknown:<untitled> #72'): 'text/x-diff'}
-debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init__.py'): {8: (0,
+                        loc('unknown:<untitled> #43'): 'text/x-diff',
+                        loc('unknown:<untitled> #31'): 'text/x-diff',
+                        loc('unknown:<untitled> #37'): 'text/x-diff',
+                        loc('unknown:<untitled> #32'): 'text/x-python',
+                        loc('unknown:<untitled> #39'): 'text/x-python',
+                        loc('unknown:<untitled> #38'): 'text/x-python',
+                        loc('unknown:<untitled> #41'): 'text/x-diff',
+                        loc('unknown:<untitled> #36'): 'text/x-python',
+                        loc('unknown:<untitled> #42'): 'text/x-python',
+                        loc('unknown:<untitled> #35'): 'text/x-python',
+                        loc('unknown:<untitled> #34'): 'text/x-python',
+                        loc('unknown:<untitled> #40'): 'text/x-python',
+                        loc('unknown:<untitled> #33'): 'text/x-python'}
+debug.breakpoints = {loc('file:S:/pipeline/resources/python/pipeline/pyblish/labs - development tests/python/messaging/chat/logger/gui.py'): {25: (0,
+        None,
+        1,
+        0)},
+                     loc('../../../Python26/Lib/site-packages/sqlalchemy/__init__.py'): {8: (0,
         None,
         1,
         0)},
@@ -74,7 +78,7 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
         None,
         1,
         0)},
-                     loc('api/version.py'): {60: (0,
+                     loc('api/version.py'): {61: (0,
         None,
         1,
         0)},
@@ -178,6 +182,10 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
         None,
         1,
         0)},
+                     loc('entities/project/find.py'): {15: (0,
+        None,
+        1,
+        0)},
                      loc('entities/project/page/project_details.py'): {283: (0,
         None,
         1,
@@ -218,10 +226,14 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
         None,
         1,
         0)},
-                     loc('entities/user/find.py'): {74: (0,
+                     loc('entities/user/find.py'): {47: (0,
         None,
         1,
-        0)},
+        0),
+        74: (0,
+             None,
+             1,
+             0)},
                      loc('entities/user/page/user_details_save.py'): {139: (0,
         None,
         1,
@@ -298,15 +310,15 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
               None,
               1,
               0)},
-                     loc('gui/pages/filterwidgets.py'): {273: (0,
-        None,
-        1,
-        0)},
                      loc('gui/thumbnail/thumbnail.py'): {399: (0,
         None,
         1,
         0)},
                      loc('gui/thumbnail/thumbnail_scratch.py'): {227: (0,
+        None,
+        1,
+        0)},
+                     loc('gui/widgets/searchField.py'): {50: (0,
         None,
         1,
         0)},
@@ -530,7 +542,7 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
         None,
         1,
         0)},
-                     loc('reader_new.py'): {230: (0,
+                     loc('reader_new.py'): {231: (0,
         None,
         1,
         0)},
@@ -666,10 +678,6 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
              None,
              1,
              0)},
-                     loc('sql/model.py'): {1691: (0,
-        None,
-        1,
-        0)},
                      loc('sql/session.py'): {267: (0,
         None,
         1,
@@ -725,15 +733,94 @@ debug.breakpoints = {loc('../../../Python26/Lib/site-packages/sqlalchemy/__init_
                      loc('../../qshot/qshot/projects/solan2/solan_scan_comp_folders.py'): {59: (0,
         None,
         1,
-        0)},
-                     loc('file:S:/pipeline/resources/python/pipeline/pyblish/labs - development tests/python/messaging/chat/logger/gui.py'): {25: (0,
-        None,
-        1,
         0)}}
-debug.err-values = {loc('../../../Program Files (x86)/Wing IDE 5.1/src/testing/runners/run_unittests_xml.py'): {},
+debug.err-values = {loc('../web/django/mysite/urls.py'): {'stack[9].globals.'\
+        'settings': (-2,
+                     None,
+                     None,
+                     'error',
+                     None,
+                     1,
+                     None,
+                     1,
+                     '<error handling value>',
+                     "Runtime failure details:\nException: <class 'django.co"\
+                     "re.exceptions.ImproperlyConfigured'>\nValue = Requeste"\
+                     "d settings, but settings are not configured. You must "\
+                     "either define the environment variable DJANGO_SETTINGS"\
+                     "_MODULE or call settings.configure() before accessing "\
+                     "settings.\nTraceback (innermost last):\n  File \"C:\\"\
+                     "src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\""\
+                     ", line 2672, in _AddNameSpaceEntries\n\n  File \"C:\\"\
+                     "src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\""\
+                     ", line 2528, in _BuildValueWrapper\n\n  File \"C:\\src"\
+                     "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", li"\
+                     "ne 2047, in _GetShortValue\n\n  File \"C:\\src\\ide\\"\
+                     "bin\\2.7\\src/debug/tserver\\dbginspect.pyc\", line 75"\
+                     "0, in GetStr\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/d"\
+                     "ebug/tserver\\dbginspect.pyc\", line 313, in GetAttrFr"\
+                     "omClass\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/"\
+                     "tserver\\dbginspect.pyc\", line 308, in GetAttr\n\n  F"\
+                     "ile \"c:\\Python27\\lib\\site-packages\\django\\utils"\
+                     "\\functional.py\", line 204, in inner\n\n    self._set"\
+                     "up()\n\n  File \"c:\\Python27\\lib\\site-packages\\dja"\
+                     "ngo\\conf\\__init__.py\", line 41, in _setup\n\n    % "\
+                     "(desc, ENVIRONMENT_VARIABLE))\n",
+                     None,
+                     0),
+        'stack[9].locals': (-2,
+                            None,
+                            None,
+                            'error',
+                            None,
+                            1,
+                            None,
+                            1,
+                            '<error handling value>',
+                            "Runtime failure details:\nException: <class 'dj"\
+                            "ango.core.exceptions.ImproperlyConfigured'>\nVa"\
+                            "lue = Requested settings, but settings are not "\
+                            "configured. You must either define the environm"\
+                            "ent variable DJANGO_SETTINGS_MODULE or call set"\
+                            "tings.configure() before accessing settings.\n"\
+                            "Traceback (innermost last):\n  File \"C:\\src\\"\
+                            "ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc"\
+                            "\", line 2787, in PackValue\n\n  File \"C:\\src"\
+                            "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.py"\
+                            "c\", line 2419, in _BuildValueWrapper\n\n  File"\
+                            " \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\"\
+                            "dbgutils.pyc\", line 2047, in _GetShortValue\n"\
+                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
+                            "erver\\dbginspect.pyc\", line 757, in GetStr\n"\
+                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
+                            "erver\\dbginspect.pyc\", line 796, in GetRepr\n"\
+                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
+                            "erver\\dbginspect.pyc\", line 1001, in BuildRep"\
+                            "r\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug"\
+                            "/tserver\\dbginspect.pyc\", line 1019, in _Appe"\
+                            "ndRepr\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/"\
+                            "debug/tserver\\dbginspect.pyc\", line 1076, in "\
+                            "_TryAppendBuiltinRepr\n\n  File \"C:\\src\\ide"\
+                            "\\bin\\2.7\\src/debug/tserver\\dbginspect.pyc\""\
+                            ", line 1134, in _AppendBuiltinDictRepr\n\n  Fil"\
+                            "e \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\"\
+                            "dbginspect.pyc\", line 1023, in _AppendRepr\n\n"\
+                            "  File \"C:\\src\\ide\\bin\\2.7\\src/debug/tser"\
+                            "ver\\dbginspect.pyc\", line 313, in GetAttrFrom"\
+                            "Class\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/d"\
+                            "ebug/tserver\\dbginspect.pyc\", line 308, in Ge"\
+                            "tAttr\n\n  File \"c:\\Python27\\lib\\site-packa"\
+                            "ges\\django\\utils\\functional.py\", line 204, "\
+                            "in inner\n\n    self._setup()\n\n  File \"c:\\"\
+                            "Python27\\lib\\site-packages\\django\\conf\\__i"\
+                            "nit__.py\", line 41, in _setup\n\n    % (desc, "\
+                            "ENVIRONMENT_VARIABLE))\n",
+                            None,
+                            0)},
+                    loc('../../../Program Files (x86)/Wing IDE 5.1/src/testing/runners/run_unittests_xml.py'): {},
                     loc('../database_config.py'): {},
                     loc('../docs_api_build/build.py'): {},
-                    loc('gui/main.py'): {'stack[13].locals': (-2,
+                    loc('gui/main.py'): {'stack[11].globals': (-2,
         None,
         None,
         'error',
@@ -750,13 +837,100 @@ debug.err-values = {loc('../../../Program Files (x86)/Wing IDE 5.1/src/testing/r
         "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", line 1918, in __PruneC"\
         "onstructMap\n",
         None,
-        0)},
+        0),
+        'stack[11].locals': (-2,
+                             None,
+                             None,
+                             'error',
+                             None,
+                             1,
+                             None,
+                             1,
+                             '<error handling value>',
+                             "Runtime failure details:\nException: <type 'ex"\
+                             "ceptions.AssertionError'>\nValue = \nTraceback"\
+                             " (innermost last):\n  File \"C:\\src\\ide\\bin"\
+                             "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line"\
+                             " 2757, in PackValue\n\n  File \"C:\\src\\ide\\"\
+                             "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", l"\
+                             "ine 1811, in AddToConstructMap\n\n  File \"C:"\
+                             "\\src\\ide\\bin\\2.7\\src/debug/tserver\\dbgut"\
+                             "ils.pyc\", line 1918, in __PruneConstructMap\n",
+                             None,
+                             0),
+        'stack[13].locals': (-2,
+                             None,
+                             None,
+                             'error',
+                             None,
+                             1,
+                             None,
+                             1,
+                             '<error handling value>',
+                             "Runtime failure details:\nException: <type 'ex"\
+                             "ceptions.AssertionError'>\nValue = \nTraceback"\
+                             " (innermost last):\n  File \"C:\\src\\ide\\bin"\
+                             "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line"\
+                             " 2757, in PackValue\n\n  File \"C:\\src\\ide\\"\
+                             "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", l"\
+                             "ine 1811, in AddToConstructMap\n\n  File \"C:"\
+                             "\\src\\ide\\bin\\2.7\\src/debug/tserver\\dbgut"\
+                             "ils.pyc\", line 1918, in __PruneConstructMap\n",
+                             None,
+                             0),
+        'stack[21].globals': (-2,
+                              None,
+                              None,
+                              'error',
+                              None,
+                              1,
+                              None,
+                              1,
+                              '<error handling value>',
+                              "Runtime failure details:\nException: <type 'e"\
+                              "xceptions.AssertionError'>\nValue = \nTraceba"\
+                              "ck (innermost last):\n  File \"C:\\src\\ide\\"\
+                              "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", "\
+                              "line 2757, in PackValue\n\n  File \"C:\\src\\"\
+                              "ide\\bin\\2.7\\src/debug/tserver\\dbgutils.py"\
+                              "c\", line 1811, in AddToConstructMap\n\n  Fil"\
+                              "e \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver"\
+                              "\\dbgutils.pyc\", line 1918, in __PruneConstr"\
+                              "uctMap\n",
+                              None,
+                              0),
+        'stack[21].locals': (-2,
+                             None,
+                             None,
+                             'error',
+                             None,
+                             1,
+                             None,
+                             1,
+                             '<error handling value>',
+                             "Runtime failure details:\nException: <type 'ex"\
+                             "ceptions.AssertionError'>\nValue = \nTraceback"\
+                             " (innermost last):\n  File \"C:\\src\\ide\\bin"\
+                             "\\2.7\\src/debug/tserver\\dbgutils.pyc\", line"\
+                             " 2757, in PackValue\n\n  File \"C:\\src\\ide\\"\
+                             "bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", l"\
+                             "ine 1811, in AddToConstructMap\n\n  File \"C:"\
+                             "\\src\\ide\\bin\\2.7\\src/debug/tserver\\dbgut"\
+                             "ils.pyc\", line 1918, in __PruneConstructMap\n",
+                             None,
+                             0)},
                     loc('projectpaths/resolve_path.py'): {},
                     loc('projects/assetlib_demo/gui/asset_page.py'): {},
+                    loc('reader.py'): {},
                     loc('sql/model.py'): {},
                     loc('../tests/test_api_fetch.py'): {},
                     loc('../tests/testgui.py'): {}}
-debug.recent-run-args = {loc('api/movie.py'): [u'solan2',
+debug.exceptions-ignored = {loc('gui/pages/entity_tabs.py'): {215: True}}
+debug.recent-run-args = {loc('file:S:/pipeline/qube/qube_batch/quicktime_export.py'): [u'0'],
+                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_17.35.56.py'): [u'0'],
+                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): [u'2'],
+                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): [u'0'],
+                         loc('api/movie.py'): [u'solan2',
         u'knutsen'],
                          loc('api/thumbnail.py'): [u'refresh_thumbnails2 "{\'entities\': [21844L], \'rotate\': 180, \'fit\': None, \'entity_type\': \'Version\'}"'],
                          loc('apps/export_shots_to_mov/export_shots_to_mov.py'): [u'solan2 comp 309 1'],
@@ -843,11 +1017,7 @@ debug.recent-run-args = {loc('api/movie.py'): [u'solan2',
                          loc('../../qshot_2_2_9_b/qshot/apps/sm_raw_to_exr/convert_frame.py'): [u'N:/solan2/footage/q009.0/shots/q009.0_s020.0/take/q009-0_s020-0.dgn/q009-0_s020-0_Take_anim1-t1/q009-0_s020-0_anim1-t1_X1/q009-0_s020-0_anim1-t1_X1_0001.cr2'],
                          loc('../../qshot_2_2_9_b/qshot/entities/version/scan_folders4.py'): [u'solan2 q009.0_s020.0 resize'],
                          loc('../../qshot_2_2_9_b/qshot/programs/dragon/scan_scene.py'): [u'solan2 q079.0_s002.0_anim1_t1'],
-                         loc('../../qshot_2_3_2/qshot/programs/dragon/move_takes.py'): [u'q032.0_s004.0'],
-                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export.py'): [u'0'],
-                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_17.35.56.py'): [u'0'],
-                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): [u'2'],
-                         loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): [u'0']}
+                         loc('../../qshot_2_3_2/qshot/programs/dragon/move_takes.py'): [u'q032.0_s004.0']}
 debug.show-args-dialog = {loc('gui/main.py'): False}
 debug.var-col-widths = [0.4403225806451613,
                         0.5596774193548387]
@@ -888,27 +1058,38 @@ edit.file-encoding = {loc('../../programfiles/rv 4.10/plugins/Packages/PACKAGE')
                       loc('../../qscripts2/.gitignore'): 'latin_1',
                       loc('../.gitignore'): 'latin_1'}
 gui.filesets = (1,
-                {'page': ({},
-                          [loc('entities/movie/page/movie_page.py'),
-                           loc('entities/config/page/config_page.py'),
+                {'load': ({'key-binding': 'Ctrl-Alt-Shift-L'},
+                          [loc('gui/pages/entity_tabs.py'),
+                           loc('api/requests.py'),
+                           loc('reader2.py'),
+                           loc('entities/user/find.py'),
+                           loc('entities/note/page/note_page_scratch.py'),
+                           loc('reader_new.py'),
+                           loc('gui/pages/entity_grid_load.py'),
+                           loc('reader.py')]),
+                 'page': ({'key-binding': 'Ctrl-Alt-Shift-P'},
+                          [loc('entities/version/page/version_page.py'),
+                           loc('entities/scene/page/scene_page.py'),
                            loc('entities/smcuts/page/smcuts_page.py'),
-                           loc('entities/hakketasks/page/hakketasks_page.py'),
-                           loc('entities/asset/page/asset_page.py'),
-                           loc('gui/pages/entity_page_gui.py'),
-                           loc('entities/ticket/page/ticket_page.py'),
-                           loc('entities/sequence/page/sequence_page.py'),
-                           loc('entities/take/page/take_page.py'),
-                           loc('entities/assetfile/page/assetfile_page.py'),
-                           loc('entities/user/page/user_page.py'),
-                           loc('gui/pages/entity_page.py'),
-                           loc('entities/task/page/task_page.py'),
-                           loc('entities/shot/page/shot_page.py'),
                            loc('entities/cut/page/cut_page.py'),
-                           loc('entities/note/page/note_page.py'),
+                           loc('entities/task/page/task_page.py'),
+                           loc('entities/hakketasks/page/hakketasks_page.py'),
+                           loc('entities/take/page/take_page.py'),
+                           loc('entities/computer/page/computer_page.py'),
+                           loc('entities/assetfile/page/assetfile_page.py'),
+                           loc('entities/movie/page/movie_page.py'),
+                           loc('gui/pages/entity_page.py'),
+                           loc('entities/asset/page/asset_page.py'),
+                           loc('entities/ticket/page/ticket_page.py'),
+                           loc('gui/pages/entity_page_gui.py'),
                            loc('entities/project/page/project_page.py'),
-                           loc('entities/version/page/version_page.py'),
-                           loc('entities/scene/page/scene_page.py')]),
-                 'sidebar': ({},
+                           loc('entities/note/page/note_page.py'),
+                           loc('gui/pages/entity_page_SCRATCH.py'),
+                           loc('entities/sequence/page/sequence_page.py'),
+                           loc('entities/config/page/config_page.py'),
+                           loc('entities/shot/page/shot_page.py'),
+                           loc('entities/user/page/user_page.py')]),
+                 'sidebar': ({'key-binding': 'Ctrl-Alt-Shift-B'},
                              [loc('gui/pages/sidebar.py'),
                               loc('gui/pages/sidebar_box2.py'),
                               loc('gui/pages/sidebar_filters.py'),
@@ -939,6 +1120,9 @@ gui.filesets = (1,
                                   loc('entities/task/page/task_sidebar.py'),
                                   loc('entities/version/page/version_sidebar.py'),
                                   loc('entities/ticket/page/ticket_sidebar.py')])})
+gui.keymap-override = {'Ctrl-Alt-Shift-B': u'fileset-load(name="sidebar")',
+                       'Ctrl-Alt-Shift-L': u'fileset-load(name="load")',
+                       'Ctrl-Alt-Shift-P': u'fileset-load(name="page")'}
 guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                             'windows': [{'name': 'Gxd1UcdXUgGleecX0RUz2ItBPC'\
         'v793nt',

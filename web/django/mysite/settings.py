@@ -30,17 +30,23 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
-INSTALLED_APPS = (
+INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'qshot1',
-    'xadmin',
-    'crispy_forms',
-)
+    'debug_toolbar',
+    'qshot1'
+]
+try:
+	import xadmin
+	INSTALLED_APPS.append(['xadmin',
+	                       'crispy_forms',
+	                       'reversion'])
+except:
+	pass
 
 MIDDLEWARE_CLASSES = (
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -80,7 +86,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'qshot3',
+        'NAME': 'dildo',
         'USER': 'root',
         'PASSWORD': 'a',
         'HOST': '127.0.0.1',
@@ -107,3 +113,5 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/1.8/howto/static-files/
 
 STATIC_URL = '/static/'
+
+TEMPLATE_DEBUG = True

@@ -9,52 +9,56 @@ def goddamn_json(obj):
     if isinstance(obj, datetime.datetime):
         return str(obj)
 
-kaka = """<br><br>
-<a href="http://127.0.0.1:8000/qshot1/index/big_buck_bunny">                  project/big_buck_bunny</a><br>
-<a href="http://127.0.0.1:8000/qshot1/index/big_buck_bunny/seqs">             project/big_buck_bunny/seqs</a><br>
-<a href="http://127.0.0.1:8000/qshot1/index/big_buck_bunny/seq/q001.0">       project/big_buck_bunny/seq/q001.0</a><br>
-<a href="http://127.0.0.1:8000/qshot1/index/big_buck_bunny/seq/q001.0/shots"> project/big_buck_bunny/seq/q001.0/shots</a><br>
-<a href="http://127.0.0.1:8000/qshot1/index/big_buck_bunny/shot/q001.0_s001.0"> project/big_buck_bunny/shot/q001.0_s001.0</a><br>
-"""
 def index(request):
-    return project(request, 'knutsen')
+    return render(request, 'qshot1/index.html', {'links': [
+        {'url': 'http://127.0.0.1:8000/qshot/projects',        'name': 'Project List', },
+        {'url': 'http://127.0.0.1:8000/qshot/project/pelle2',  'name': 'Hakkebakke', },
+        {'url': 'http://127.0.0.1:8000/qshot/project/knutsen', 'name': 'Knutsen',    },
+        {'url': 'http://127.0.0.1:8000/qshot/project/solan',   'name': 'Solan',      },
+        {'url': 'http://127.0.0.1:8000/qshot/project/solan2',  'name': 'Solan 2',    },
+        {'url': 'http://127.0.0.1:8000/qshot/project/pelle2',  'name': 'Pelle 2',    },
+        {'url': 'http://127.0.0.1:8000/qshot/project/big_buck_bunny', 'name': 'Big Buck Bunny'}
+    ]})
 
-##def get_fields(obj):
-##    return [(field.name, field.value_to_string(obj)) for field in obj._meta.fields]
-
-def get_thumbnail(entity):
-    from qshot import Path
-    try:
-        thm = eval(entity._thumbnail)
-        thm = Path(thm['thumbnail_path'] % 320)
-        if not Path(thm).exists():
-            thm = Path(eval(entity._thumbnail)['thumbnail_path']  % 300)
-        print
-        target = Path(r'C:/qvisten_pipeline/qvisling/qshot1/static/thumbnails/'
-                      '%s/Project/%s' % (entity.code, thm.name))
-        if not target.exists() and thm.exists():
-            thm.copy(target)
-        return 'thumbnails/%s/Project/%s' % (entity.code, thm.name)
-    except Exception as err:
-        return ''
-    return ''
-
-def projects(request):
-##    projects = []
-##    for prj in m.Project.objects.filter():
-##        projects.append(dict((k,prj[k]) \
-##                             for k in ['name', 'code', 'agency', 'client',
-##                                       'project_type', 'technique', 'status', 'due']))
-##    context = {
-##        'entity_type': 'Project',
-##        'projects': projects,
-##    }
-    return render(request, 'qshot1/project.html', {'entity_type': 'Project'})
+def projectlist(request):
+    #import wingdbstub
+    projects = _get_projects()
+    context = {
+        'entity_type': 'Project',
+        'projects': projects,
+    }
+    return render(request, 'qshot1/projects.html', context)
 
 def fetch_projects(request):
+    projects = _get_projects()
+    entities = json.dumps(projects, default=goddamn_json)
+    return HttpResponse(entities)
+
+
+def project(request, code):
+    entity = m.Project.objects.filter(code=code)[0]
+    data = {}
+    for field in entity._meta.fields:
+        key = field.name
+
+    values = dict((k,entity[k]) \
+                  for k in ['name', 'code', 'agency', 'client',
+                            'project_type', 'technique', 'status', 'due']),
+    context = {
+        'thumbnail': _get_thumbnail(entity),
+        'projectname': entity.name,
+        'data': [(field.name, entity[field.name])
+                  for field in entity._meta.fields
+                  if field.name != '_thumbnail']
+    }
+    return render(request, 'qshot1/project.html', context)
+
+def _get_projects():
     projects = []
     for prj in m.Project.objects.filter():
-        if prj.code in ('',None,'test','xx') or 'unittest' in prj.code:
+        if prj.code in ('',None,'test','xx','my_happy_project','z delete') \
+           or 'unittest' in prj.code\
+           or prj.retired:
             continue
         entry = {}
         for k in ['name', 'code', 'agency', 'client',
@@ -65,25 +69,8 @@ def fetch_projects(request):
                 entry[k] = prj[k]
         projects.append(entry)
     projects = sorted(projects, key=lambda x: x['name'].lower())
-    entities = json.dumps(projects, default=goddamn_json)
-    return HttpResponse(entities)
+    return projects
 
-
-def project(request, code):
-    projects = m.Project.objects.filter()
-    current = m.Project.objects.filter(code=code)[0]
-    values = dict((k,current[k]) \
-                  for k in ['name', 'code', 'agency', 'client',
-                            'project_type', 'technique', 'status']),
-    context = {
-        'x': current,
-        'thumbnail': get_thumbnail(current),
-        'projects': projects,
-        'values': dict((k,current[k]) \
-                        for k in ['name', 'code', 'agency', 'client',
-                                  'project_type', 'technique', 'status']),
-    }
-    return render(request, 'qshot1/index.html', context)
 
 def assets(request, projectname):
     entities = m.Asset.objects.filter(projectname=projectname, retired=0)
@@ -127,3 +114,29 @@ def shots(request, code):
 
 def shot(request, code):
     return HttpResponse("shot %s" % (code, kaka))
+
+##def get_fields(obj):
+##    return [(field.name, field.value_to_string(obj)) for field in obj._meta.fields]
+
+def _get_thumbnail(entity):
+    import wingdbstub
+    from qshot import Path
+    thm = ''
+    if 1:
+        thumbdata = eval(entity._thumbnail)
+        thm = Path(thumbdata['thumbnail_path'])
+        if '%' in thm:
+            thm = Path(thumbdata['thumbnail_path'] % 320)
+            if not Path(thm).exists():
+                thm = Path(thumbdata['thumbnail_path']  % 300)
+
+        target = Path(r'C:/qvisten_pipeline/qshot-dev/web/django2/qshot1/static/thumbnails/'
+                      '%s/Project/%s' % (entity.code, thm.name))
+
+        if not target.exists() and thm.exists():
+            thm.copy(target)
+
+        return '/static/thumbnails/%s/Project/%s' % (entity.code, thm.name)
+##    except Exception as err:
+##        return repr(err)+'/static/thumbnails/%s/Project/%s' + str(entity.code) + str(thm)
+    return 'fuckno'

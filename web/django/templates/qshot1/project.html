@@ -1,0 +1,86 @@
+{% load staticfiles %}
+{% include "qshot1/header.html" %}
+<h2>{{ data.code}}</h2>
+<h2>{{ projectname}}</h2>
+ <img src="{{thumbnail}}">
+
+<table class="table table-bordered table-striped table-hover">
+    {% for k, v in data %}
+        <tr>
+            <td width=90px><b>{{ k }}</td><td> {{ v }} </td>
+        </tr>
+    {% endfor %}
+</table>
+
+<!--
+<table>
+    <tr>
+        <td valign=top width=300>
+            <img src="/static/{{thumbnail}}">
+    <img src="file:///S:/pipeline/qshot_storage/thumbnails/Project/408/thumbnail_320.jpg">
+
+            <table>
+                {% for k, v in values.items %}
+                    <tr>
+                        <td width=90px><b>{{ k }}</td><td> {{ v }} </td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
+        </td>
+        <td valign=top>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
+            <div id="target" style="overflow:scroll; height:600px; width:400px"></div>
+        </td>
+        <td valign=top>
+            <a href="http://127.0.0.1:8000/qshot/project/knutsen">Knutsen</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/solan">Solan</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/solan2">Solan 2</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/pelle2">Pelle 2</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/big_buck_bunny">Big Buck Bunny</a><br>
+        </td>
+    </tr>
+</table>
+-->
+
+
+
+
+
+<table>
+    <tr>
+        <td valign=top width=300>
+            <img src="/static/{{thumbnail}}">
+    <img src="file:///S:/pipeline/qshot_storage/thumbnails/Project/408/thumbnail_320.jpg">
+
+            <table>
+                {% for k, v in values.items %}
+                    <tr>
+                        <td><b>{{ k }}</td><td> {{ v }} </td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
+        </td>
+        <td valign=top>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
+            <div id="target" style="overflow:scroll; height:600px; width:400px"></div>
+        </td>
+        <td valign=top>
+            <a href="http://127.0.0.1:8000/qshot/project/knutsen">Knutsen</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/solan">Solan</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/solan2">Solan 2</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/pelle2">Pelle 2</a><br>
+            <a href="http://127.0.0.1:8000/qshot/project/big_buck_bunny">Big Buck Bunny</a><br>
+        </td>
+    </tr>
+</table>
+
+
+
+
+</body>

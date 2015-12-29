@@ -53,9 +53,13 @@ import qshot.config_tasks as _config_tasks
 
 from find import *
 # tm = _print_time('find', tm)
+
 import entitylist
 from entitylist import *
 # tm = _print_time('entitylist', tm)
+
+import requests
+from requests import *
 
 import activity
 import asset
