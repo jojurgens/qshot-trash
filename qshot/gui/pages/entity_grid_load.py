@@ -176,10 +176,12 @@ class GridLoader(object):
 			self._loadlog(message)
 		else:
 			for e in entity_list:
+				# fastgrid-------------------------------------------------------------------------------
 				if 'tasks' not in e:
-					if not qshot.QGRID_ENTITY: # @ent_or_dict
+					if not qshot.QGRID_ENTITY: # @ent_or_dict 
 						# Using plain dicts, not Entity - havent quite decided yet
 						e['tasks'] = 'deferred_load' # @ent_or_dict
+				# fastgrid-------------------------------------------------------------------------------
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
@@ -206,7 +208,7 @@ class GridLoader(object):
 
 			if not self._instaLoadTasks():
 				tm = time.time()
-				tasks = read._fetch_linked_tasks(entity_type, entity_list,
+				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 
 				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
@@ -587,7 +589,7 @@ class GridLoader(object):
 		raise Exception('self.parent.inject2;')
 
 def extract_entitylist(entitylist):
-	if qshot.QGRID_ENTITY:
+	if qshot.QGRID_ENTITY: # fastgrid
 		return entitylist
 	if 'entitylist' in str(type(entitylist)):
 		extract = []

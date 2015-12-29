@@ -2,8 +2,6 @@ import os
 from qshot.qt import QtGui, QtCore
 from qshot import QT_VERSION
 
-if QT_VERSION.lower()=='pyqt5':
-	from PyQt5.phonon import Phonon
 if QT_VERSION.lower()=='pyqt4':
 	from PyQt4.phonon import Phonon
 else:

@@ -188,11 +188,13 @@ class Entity(_basebase):
 			print '__setattr__', key
 		self.__dict__[key] = value
 
+		# fastgrid
 		if key in meta['schema']:
 			if 'relationship' in meta['schema'][key]\
 			   and key!='project':
 				raise Exception('RELATIONSHIP ATTR')
 			else:
+				# /fastgrid
 				self._KoLuMnS[key] = meta['schema'][key]
 
 		elif key[1:] in meta['schema'] \
@@ -211,8 +213,10 @@ class Entity(_basebase):
 		self._KoLuMnS[key] = 'setattr'
 
 	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
+		# fastgrid
 		if use_list and inject_hack_shit:
 			raise Exception('use_list and inject_hack_shit')
+		# /fastgrid
 		if use_list:
 			if not value:
 				elist = []
@@ -229,8 +233,10 @@ class Entity(_basebase):
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
+			# fastgrid
 			if inject_hack_shit:# @ent_or_dict
 				self.__dict__[key] = value
+				# /fastgrid
 			else:
 				self.__dict__['_'+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'

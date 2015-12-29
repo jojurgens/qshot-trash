@@ -310,6 +310,7 @@ class EditDelegate_mixin(object):
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def getData(self, index, cellOnly=False):
+# fastgrid----------------------------------------------------------------------
 		"""Equivalent to
 		``data = data or index.internalPointer().itemData[index.column()]``,
 		but also replaces placeHolder cells."""
@@ -323,7 +324,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			return cell
 		else:
 			return item, cell
-
+# /end fastgrid-----------------------------------------------------------------
 
 	def paint(self, painter, option, index):
 		if TIMING:
@@ -399,6 +400,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def paintEmptyCell(self, painter, option, index, cell):
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
+# fastgrid removed self.drawGrid
 ##		except
 ##		import qshot.lib.helpers as h
 ##		self.drawGrid(painter, option, index)

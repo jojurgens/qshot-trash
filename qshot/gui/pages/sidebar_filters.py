@@ -55,6 +55,7 @@ if 1:
 				continue
 
 			if code=='quickfilters':
+				print 'skip quickfilters'
 				continue
 
 			conditions = box.getCondition('SideBar.getSidebarFilters')

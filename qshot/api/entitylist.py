@@ -204,15 +204,19 @@ class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 
 class ShotEntity(Entity, _TaskMixin):
 	entity_type = 'Shot'
-	_meta = {
+	# fastgrid
+	_meta = { 
 	    'custom_columns': ['audio_offset_frames',
 	                       'version_latest',
 	                       'seconds']
-	}
+	} 
+	# /fastgrid
 
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
-# unbelievably incompetent:
+
+# /fastgrid
+# unbelievably incompetent - removed in fastgrid
 ##		FUCKERS = {}
 ####		if data['projectname'] == 'knutsen':
 ####			for k in data.keys():
@@ -222,6 +226,7 @@ class ShotEntity(Entity, _TaskMixin):
 ##			if k not in self._schema and k not in ('_columns','NAME','entity_type'):
 ##				FUCKERS[k] = data.pop(k)
 ##		self._fuckers = FUCKERS
+# /fastgrid
 
 	def _get_task(self, step, status):
 		"""Get *single* task of given step."""
@@ -378,9 +383,11 @@ class VersionEntity(Entity):
 
 	#@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
+		# fastgrid
 		import qshot.api.version as api_version
-		return 'fuck you oh so much'
+		return 'fuck you oh so much'# fastgrid
 		#self.PATH = vmodel.pathXX(self.__dict__)
+		# /fastgrid
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 
 	def edit_info(self, separator=''):
@@ -551,7 +558,7 @@ class GalleryList(EntityList):
 
 class TaskEntity(Entity):
 	entity_type = 'Task'
-	_meta = {
+	_meta = {# fastgrid
 	    'custom_columns': ['note_count']
 	}
 
@@ -675,7 +682,7 @@ if __name__=='__main__':
 
 	# SHOT>Shot.tasks
 	shots = _api.find_one('Shot', projectname='knutsen',
-	                  code='q002.0_s001.0')
+	                  code='q002.0_s001.0')# fastgrid
 	shot_tasks =  shots.fetch_tasks()
 	shots[1]
 	for s in shots:

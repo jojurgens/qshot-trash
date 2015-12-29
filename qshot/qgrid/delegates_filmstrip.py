@@ -790,6 +790,7 @@ if 1:
 
 		item = index.internalPointer()
 		text = item.getRowCellValue('code')
+		# fastgrid: Removed Rulletrappen hack
 
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,

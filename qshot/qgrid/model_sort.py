@@ -189,7 +189,7 @@ if 1:
 		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 		    }
 			import qshot.qgrid.data
-			groupRow = qshot.qgrid.data.GroupingRow(groupCellData)
+			groupRow = qshot.qgrid.data.GroupingRow(groupCellData)# fastgrid
 
 ##			for col in columnNames:
 ##				rowObject[col] = groupCellData
@@ -237,9 +237,11 @@ if 1:
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
+		# fastgrid
 		child.rowObject = rowObject
 		child.itemRowSourceData = rowObject._rowSourceData
 		child._sourceData_ = rowObject._rowSourceData
+		# /fastgrid
 		return child
 
 
@@ -456,7 +458,7 @@ if 1:
 						key = item1.itemData[0]['value']
 						_dibugg2__.setdefault(key, [])
 						for item2 in item1.childItems:
-							data = item2.rowObject._sourceData
+							data = item2.rowObject._sourceData # fastgrid
 							_dibugg2__[key].append([i, data['code'],
 							                        data['cut_duration']])
 			except:

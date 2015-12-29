@@ -34,7 +34,6 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
 ##	if USERNAME in ('jo','joju'):
 ##		QT_VERSION = 'PyQt4'
-QT_VERSION = 'PyQt5'
 
 # ==============================================================================
 

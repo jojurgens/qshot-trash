@@ -515,6 +515,7 @@ class Controller(QtCore.QObject):
 
 
 ####		self.signal_dataLoaded.emit(data)
+# fastgrid disabled
 ##		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
 ##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
 ##		else:

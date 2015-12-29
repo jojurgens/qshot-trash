@@ -153,7 +153,7 @@ class GridInject(object):
 
 						# inject the updated task into grid, and highlight if
 						# more than one is being updated
-						if cell.__class__.__name__ == 'PlaceHolderCell':
+						if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
 							raise TypeError('PlaceHolderCell')
 						cell.inject(t, self.model(), highlight=highlight)
 						del(saved_tasks[t['id']])
@@ -270,7 +270,7 @@ class GridInject(object):
 		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
 			key # breakpoint
 
-		if CONFIG.FASTGRID:
+		if CONFIG.FASTGRID:# fastgrid
 			rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 		else:
 			rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
@@ -281,7 +281,7 @@ class GridInject(object):
 				continue
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-
+# fastgrid----------------------------------------------------------------------
 			cell    = row.rowGet(key, None)
 			if not cell:
 				# 2015-12-06 issue - bbb sequence results contains tasks, but columns not defined
@@ -302,6 +302,7 @@ class GridInject(object):
 						                      use_list=False, inject_hack_shit=True)
 				else:
 					ent[key]= data.get(ID)
+# / end fastgrid-----------------------------------------------------------------
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934

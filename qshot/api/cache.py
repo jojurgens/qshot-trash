@@ -317,7 +317,7 @@ class ProjectCache(object):
 			              'rulletrappen', 'hakkebakke_pilot',
 			              'kongsberg','kongsberg_dc','kongsberg_uae',
 			              'goretex_lucywalker')
-			ORDER BY name'''% ', '.join(self._columns)
+			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_more_projects_hack')
@@ -329,7 +329,7 @@ class ProjectCache(object):
 		if not self._testprojects or refresh:
 			query = ("SELECT %s FROM Project WHERE status = 'test' "
 			         "AND retired!=1  ORDER BY name ") \
-			         % ', '.join(self._columns)
+			         % ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._testprojects =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_testprojects')

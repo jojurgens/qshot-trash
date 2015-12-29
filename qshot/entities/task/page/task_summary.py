@@ -141,10 +141,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def setCellData(self, task=None):
 		tm = time.time()
 		if not task: # injectColumn passes Task
-			if qshot.QGRID_ENTITY:
+			if qshot.QGRID_ENTITY: # fastgrid
 				if '_tasks' not in self._rowSourceData:
 					self.value = None
 					return
+				# fastgrid//
 			else:
 				if not self._rowSourceData['tasks']:
 					self.value = None

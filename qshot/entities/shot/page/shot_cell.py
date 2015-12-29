@@ -8,7 +8,7 @@ class ShortNameDelegate(delegates.BaseDelegate):
 	"""Solan a9 e32 f21"""
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item = index.internalPointer()
-		data = item.itemDataNOFUCK[index.column()]
+		data = item.itemDataNOFUCK[index.column()] # fastgrid
 		fontColor, backgroundColor = super(ShortNameDelegate, self).getColors(painter, option, index, data)
 
 		from qshot.configg.gui import SCHEME

@@ -475,11 +475,13 @@ class ImageDelegate(BaseDelegate):
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, cell, pth=''):
+# fastgrid----------------------------------------------------------------------
 		try:
 			import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
 			delegates_filmstrip._paintImage(self, painter, option, index, cell, pth)
 		except:
 			self.paintText(painter, option, index, cell, None, '#-21')
+# /end fastgrid-----------------------------------------------------------------
 
 	def _paintIcon(self, pth, option, painter):
 		pixmap = QtGui.QPixmap(pth)
@@ -830,6 +832,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._paintGroupRow(option, painter)
 			return
 
+
+# fastgrid----------------------------------------------------------------------
 		imageColumnKey = [c.code for c in index.model().COLUMNS
 		                  if c['datatype'] in ('image','filmstrip')]
 		img = item.getRowCellValue(imageColumnKey[0], eager=True)
@@ -854,6 +858,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if self.gridXConfig['gradiated']:
 ##				self.drawGradient(painter, option, index)
 		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+# /end fastgrid-----------------------------------------------------------------
 
 
 		if 1:
@@ -1059,8 +1064,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
-		projectname = item.itemRowSourceData.get('projectname')
-		entity_type = item.itemRowSourceData.get('entity_type')
+		projectname = item.itemRowSourceData.get('projectname')# fastgrid
+		entity_type = item.itemRowSourceData.get('entity_type')# fastgrid
 
 		if entity_type=='Version':
 			# such an ugly hack, should move to totalHeight and then totally extract

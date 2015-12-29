@@ -72,6 +72,7 @@ class TreeItem(object):
 		self.parentItem = parent
 		self.itemData = data
 		self.childItems = []
+# fastgrid----------------------------------------------------------------------
 		self.DATA = displayData
 		self.rowObject = None
 
@@ -113,6 +114,13 @@ class TreeItem(object):
 		if self.isGroupingRow:
 			return None
 		return self.DATA.columns.get(key)
+	"""
+	def value(self, modelIndex):
+	def toDict(self):
+	def sourceData(self):
+	def sourceData_JUST_ONE(self):
+	"""
+# /end fastgrid------------------------------------------------------------------
 
 	# --------------------------------------------------------------------------
 	# --------------------------------------------------------------------------
@@ -158,7 +166,7 @@ class TreeItem(object):
 
 		for row in range(count):
 			data = [None for v in range(columnCount)]
-			item = TreeItem(data, self, displayData=self.DATA)
+			item = TreeItem(data, self, displayData=self.DATA)# fastgrid - added displayData arg
 			self.childItems.insert(position, item)
 
 		return True
@@ -202,6 +210,7 @@ class TreeItem(object):
 			child.removeColumns(position, columns)
 
 		return True
+# fatgrid: removed setData()
 
 
 
@@ -320,7 +329,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 1'
-
+# fastgrid removed
 ##		if role == Qt.FontRole: # why? probably bullshit
 ##			font = QtGui.QFont()
 ##			font.setPointSize(26)
@@ -909,7 +918,7 @@ class TreeModel(TreeModelCore):
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
-		self.rootItem = TreeItem(headers, root=True, displayData=data)
+		self.rootItem = TreeItem(headers, root=True, displayData=data)# fastgrid - added displayData arg
 		self.setupModelData(caller)
 
 

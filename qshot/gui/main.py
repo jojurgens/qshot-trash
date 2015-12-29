@@ -71,7 +71,7 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 	signal_view_doubleclicked           = QtCore.pyqtSignal(object, object)
 	signal_project_changed              = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
-	signal_data_loaded                  = QtCore.pyqtSignal(object)
+	signal_data_loaded                  = QtCore.pyqtSignal(object) # fastgrid - signal_data_loaded emits object
 
 	def __init__(self,
 	             parent=None,

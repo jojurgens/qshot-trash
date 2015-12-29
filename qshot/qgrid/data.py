@@ -12,7 +12,7 @@ import qshot.loggers
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-
+# fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
 	def __init__(self, data, columns):
 		if isinstance(data, dict):
@@ -97,7 +97,7 @@ class GroupingRow(DictMixin):
 	def rowGet(self, key):
 		return self.__dict__
 
-
+# /end fastgrid------------------------------------------------------------------
 
 TIMING = qshot.loggers.TIMING['qgrid.data']
 
@@ -426,7 +426,7 @@ class DisplayData(QtCore.QObject):
 ##		row['  copy of orig rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 ##		rowdata['  ORIGINAL rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 		#if SPEEDY_GONZALES:
-		row = Row(row, self.columns)
+		row = Row(row, self.columns) # fastgrid
 		TIMING['rowdata.copy'] += time.time()-tm
 
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
@@ -436,6 +436,7 @@ class DisplayData(QtCore.QObject):
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
 			if SPEEDY_GONZALES:
+# fastgrid----------------------------------------------------------------------
 				row.__dict__[cn] = PLACEHOLDER
 				row._lazyColumns[cn] = {'class': cellClass,
 								        'rowNum': i,
@@ -469,6 +470,7 @@ class DisplayData(QtCore.QObject):
 				if isinstance(v, Cell):
 					# no idea about this
 					raise Exception('original source data has been modified')
+# / end fastgrid------------------------------------------------------------------
 
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM
@@ -485,19 +487,20 @@ class DisplayData(QtCore.QObject):
 
 
 	def find(self, key, value):
-		rows = [x for x in self.rows if x._rowSourceData[key] == value]
+		rows = [x for x in self.rows if x._rowSourceData[key] == value] # fastgrid
 		return rows
 
 
 	def find_one(self, key, value):
 		rows = self.find(key, value)
 		if len(rows) > 1:
-			raise Exception('Found %i rows matching criteria' % len(rows))
+			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
 		if not rows:
-			raise Exception('Found no rows matching criteria')
+			raise Exception('Found no rows matching criteria') # fastgrid always raise
 
 		return rows[0]
 
+# fastgrid----------------------------------------------------------------------
 class PlaceHolderCell(Cell):
 	from qshot import sdict
 	class ColumnConfig(sdict):
@@ -528,3 +531,4 @@ PLACEHOLDER.__dict__.update({'class': None,
                              'controller': None,
                              'value': None,
                              'value_display': '[e413-x2]'})
+# /end fastgrid-----------------------------------------------------------------

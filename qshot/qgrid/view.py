@@ -163,6 +163,7 @@ class DragDropMixin(QtCore.QObject):
 
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
+			# fastgrid
 			if item:# and item.columnConfig(indexAt):
 				colConfig = item.columnConfig(indexAt)
 				if colConfig.code == 'PLACEHOLDER':
@@ -170,6 +171,7 @@ class DragDropMixin(QtCore.QObject):
 					raise TypeError('placeholder')
 				elif colConfig.singleClick:
 					self.edit(indexAt)
+			# /fastgrid
 
 
 	def _mouseMoveEvent(self, event):

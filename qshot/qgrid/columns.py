@@ -487,7 +487,7 @@ class ColumnList(DictMixin):
 	def get(self, x):#, default=-1):
 		self.__debug('')
 		if isinstance(x, QtCore.QModelIndex):
-			num = x.column()
+			num = x.column() # fastgrid
 		elif isinstance(x, int):
 			num = x
 		elif isinstance(x, basestring):

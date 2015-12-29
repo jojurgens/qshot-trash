@@ -87,7 +87,7 @@ class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 		if cell['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, cell)
 
-		painter.save()
+		painter.save() # fastgrid
 		self.paintBackground(painter, option, index, cell)
 
 		if cell.get('pixmap'):

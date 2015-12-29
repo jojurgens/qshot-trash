@@ -523,7 +523,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).showEvent(event)
 		if not self._built:#and self.height()>0:
 			#self.build() # bug737 lazy showEvent buyild not working
-			try:
+			try: # fastgrid try/except
 				if hasattr(self.content, 'toolBar'):
 					tb = self.content.GUI.toolBar.view_buttons_controller.on_first_show()
 			except Exception as err:

@@ -262,7 +262,7 @@ class PageManager(QtGui.QWidget):
 		self.__debug('')
 
 		previous_page = self.currentPage()
-		
+
 
 
 		def _pageAlreadySelected():
@@ -287,8 +287,8 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(False)
 				previous_page._after_page_selected('unused_argument', **after_switch_args)
 				headerWidget.setActive(True)
-			return
-		
+			return previous_page
+
 		if 0:
 			if previous_page:
 				# dont try to load page if it is already selected
