@@ -45,6 +45,50 @@ TIMING = {
 TIMING = None
 ii = {'i': 0, 'getItem': 666} # grouping
 
+# jadda jadda, refactor again - using decorator
+TIMING2 = {
+    'count': 0,
+    'TreeItem.child': [0,0],
+    'TreeItem.parent': [0,0],
+    'TreeModel.data': [0,0],
+    'TreeModel.getItem': [0,0],
+    'TreeModel.index': [0,0],
+    'TreeModel.parent': [0,0],
+    'TreeModel.rowCount': [0,0],
+    'TreeModel.columnCount': [0,0],
+    'TreeModel.setupModelData': [0,0],
+}
+def timing2(func):
+	def print_line(timing, count, what):
+		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
+	def do_print():
+		if TIMING2['count'] % 5000 == 0:
+			TIMING2['count'] = 0
+			print '-'*80
+			print 'TIMING2:'
+			prints = [(v[1],v[0],k) for k,v in TIMING2.items() if k!='count' and v[1]]
+			for timing, count, what in sorted(prints):
+				print_line(timing, count, what)
+
+	def wrapper(*args, **kw):
+		name = args[0].__class__.__name__ + '.' + func.func_name
+		tm = time.time()
+		# execute the method/function
+		res = func(*args, **kw)
+
+		# add timing data
+		TIMING2['count'] += 1
+		TIMING2[name][0] += 1
+		TIMING2[name][1] += time.time()-tm
+
+		# maybe print timing
+		if TIMING2['count'] % 5000 == 0:
+			do_print()
+
+		return res
+
+	return wrapper
+
 def FUCKPRINT(text): # grouping
 	if ii['i'] < 100:
 		print ii['i'],text
@@ -138,6 +182,7 @@ class TreeItem(object):
 				return None
 		return self.itemData[colNum]
 
+	@timing2
 	def child(self, row): # qt unchanged
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
@@ -239,6 +284,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
 	# most data() functionality removed in grouping branch
+	@timing2
 	def data(self, index, role):
 		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
 		``Cell`` referred to by the ``index`` (*QModelIndex*).
@@ -251,7 +297,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
 				        Qt.DecorationRole):
-			_timing('data', tm) if TIMING else None
 			return None
 
 		if FASTGRID:
@@ -493,6 +538,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	def __THA_SHIT(): pass
 
 
+	@timing2
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		"""
 		Returns the index of the item in the model specified by the given row ,
@@ -625,6 +671,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return success
 
 
+	@timing2
 	def parent(self, index):
 		'''
 		Returns the parent of the model item with the given index. If the item has
@@ -739,6 +786,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		
 	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
+	@timing2
 	def getItem(self, index, caller=''):
 		""" Original Qt: ::
 
@@ -799,7 +847,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		self.endRemoveRows()
 		return success
 
-
+	@timing2
 	def rowCount(self, parent=None): # qt unchanged
 		'''Number of rows. This DOES NOT count expanded rows, gotta fix???
 
@@ -822,14 +870,11 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return count
 
 
+	@timing2
 	def columnCount(self, parent=None):
-		'''Returns the number of columns for the children of the given parent.
-
-		``( const QModelIndex & parent = QModelIndex() )``.
-		Returns ``int``.'''
-		#self.log2(c='TreeModelCore', a='parent=%s' % parent)
-
-		#When implementing a table based model, columnCount() should return 0 when the parent is valid.
+		'''Returns the number of columns for the children of the given parent.'''
+		# Where's this comment from?
+		## When implementing a table based model, columnCount() should return 0
 		tm = time.time() if TIMING else None
 		if qshot.loggers.annoying_logging['Model.columnCount']:
 			self.__nag(self._call_counter['columnCount'])
@@ -953,6 +998,7 @@ class TreeModel(TreeModelCore):
 			print 'Model.setGrouping() - sort error'
 
 
+	@timing2
 	def setupModelData(self, caller=''):#, data, parent):
 		"""
 		Takes the original data in self.DATA and sets it up with the grouping it
