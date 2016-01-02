@@ -40,7 +40,6 @@ TIMING = {
     'columnCount': [0,0],
     'index>createIndex': [0,0],
     'parent>createIndex': [0,0],
-
 }
 TIMING = None
 ii = {'i': 0, 'getItem': 666} # grouping
@@ -116,7 +115,12 @@ if TIMING:
 GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
-AVOID_DOUBLE_CALLS = False
+
+# If REDUCE_METHOD_CALLS is True, we duplicate the functionaliy of getItem(),
+# parent() etc, rather than calling these methods. This reduces the number of
+# function calls a lot, and makes it easier to time each method.
+REDUCE_METHOD_CALLS = True
+REDUCE_METHOD_CALLS_assertions = False
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None):
@@ -240,13 +244,11 @@ class TreeItem(object):
 			self.childItems.insert(position, item)
 
 
-	def parent(self): # qt unchanged
-		# self.log3()
 	@timing2
 	def parent(self):
 		return self.parentItem
 
-	def setParent(self, item): # grouping?
+	def setParent(self, item):
 		if not item:
 			item
 		self.parentItem = item
@@ -330,25 +332,22 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				print 'TreeItem.data() got colNum',colNum
 			return None
 
-		if FASTGRID:
-			dark = self.dark
-
-
-			#-----------------------------------------------------------------------
-			# avoid thousands of calls to self.getItem
-	##		item = self.getItem(index) # qt
+		if REDUCE_METHOD_CALLS:
 			if index.isValid():
 				item = index.internalPointer()
 				if not item:
 					item = self.rootItem
 			else:
 				item = self.rootItem
-			#-----------------------------------------------------------------------
+			if REDUCE_METHOD_CALLS_assertions:
+				assert item is self.getItem(index)
+		else:
+			item = self.getItem(index)
 
-			if item.isGroupingRow:
-				return item.rowObject.value
+		if item.isGroupingRow:
+			return item.rowObject.value
 
-			cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
+		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
 		if not cell:
 			# fastgrid - is this ever reached?
 			if role == Qt.DisplayRole:
@@ -359,7 +358,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				return 'fuck whaaaaaat'
 			_timing('data', tm) if TIMING else None
 			return None
-
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
@@ -476,10 +474,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		Appearance/metadata roles:
 
 		* 6: 'FontRole'             The font used for items rendered with the default delegate. (QFont)
-		* 7: 'TextAlignmentRole'	  The alignment of the text for items rendered with the default delegate. (Qt::AlignmentFlag)
-		* 8: 'BackgroundRole'	      The background brush used for items rendered with the default delegate. (QBrush)
-		* 9: 'ForegroundRole'	      The foreground brush (text color, typically) used for items rendered with the default delegate. (QBrush)
-		* 10: 'CheckStateRole'	  This role is used to obtain the checked state of an item. (Qt::CheckState)
+		* 7: 'TextAlignmentRole'	The alignment of the text for items rendered with the default delegate. (Qt::AlignmentFlag)
+		* 8: 'BackgroundRole'	    The background brush used for items rendered with the default delegate. (QBrush)
+		* 9: 'ForegroundRole'	    The foreground brush (text color, typically) used for items rendered with the default delegate. (QBrush)
+		* 10: 'CheckStateRole'	    This role is used to obtain the checked state of an item. (Qt::CheckState)
 		* 14: 'InitialSortOrderRole' 4.8 - Obtain the initial sort order of a header view section. (Qt::SortOrder).
 		'''
 		# self.log4(c='TreeModelCore', a='index=%s' % index)
@@ -610,7 +608,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 ##		if parent.isValid() and parent.column() != 0:
 ##			return QtCore.QModelIndex()
 		#-----------------------------------------------------------------------
-		if FASTGRID:
+		if REDUCE_METHOD_CALLS:
 			# The following duplicates the functionaliy of self.getItem(parent)
 			# This is to avoid thousands of calls to Model.getItem
 			if parent.isValid():
@@ -619,12 +617,16 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 					parentItem = self.rootItem
 			else:
 				parentItem = self.rootItem
+			tm = _timing('index>parentItem', tm) if TIMING else None
+			if REDUCE_METHOD_CALLS_assertions:
+				assert parentItem is self.getItem(parent, 'index')
+				tm = time.time()
 		else:
 			parentItem = self.getItem(parent, 'index')
 		#-----------------------------------------------------------------------
 
 		childItem = None
-		if FASTGRID:
+		if REDUCE_METHOD_CALLS:
 			#-----------------------------------------------------------------------
 			# The following duplicates the functionaliy of TreeItem.child
 			# This is to avoid thousands of calls to parentItem.child(row)
@@ -640,8 +642,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 				childItem = parentItem.childItems[row]
 				tm = _timing('index>childItem', tm) if TIMING else None
+				if REDUCE_METHOD_CALLS_assertions:
+					assert childItem is parentItem.child(row)
+					tm = time.time()
 		else:
 			childItem = parentItem.child(row)
+
 		if childItem:
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
@@ -711,30 +717,40 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# ----------------------------------------------------------------------
 		# avoid calls to self.getItem(index)
-		childItem = index.internalPointer()
-		if not childItem:
-			childItem = self.rootItem
+		if REDUCE_METHOD_CALLS:
+			childItem = index.internalPointer()
+			if not childItem:
+				childItem = self.rootItem
 
-		if not isinstance(childItem, TreeItem):
-			message = 'WTF - childItem type: %s %s %s' \
-				% (type(childItem), id(childItem), childItem)
-			self.__critical(message)
-			print 'TreeModelCore.parent', message
-			_timing('parent', tm) if TIMING else None
-			return QtCore.QModelIndex()
+			if not isinstance(childItem, TreeItem):
+				message = 'WTF - childItem type: %s %s %s' \
+					% (type(childItem), id(childItem), childItem)
+				self.__critical(message)
+				print 'TreeModelCore.parent', message
+				_timing('parent', tm) if TIMING else None
+				return QtCore.QModelIndex()
+			if REDUCE_METHOD_CALLS_assertions:
+				assert childItem is self.getItem(index)
+		else:
+			childItem is self.getItem(index)
 		# ----------------------------------------------------------------------
 
 		# avoid calls to TreeItem.parent, ie childItem.parent()
-		try:
-			parentItem = childItem.parentItem
-		except Exception as err:
-			print 'childItem:', childItem
-			print 'rootItem:', self.rootItem
-			print 'itemData:', childItem.itemData
-			print 'childItem.parentItem error:', err
-			nag('%i b - fuck me' % count)
-			_timing('parent', tm) if TIMING else None
-			return QtCore.QModelIndex()
+		if REDUCE_METHOD_CALLS:
+			try:
+				parentItem = childItem.parentItem
+			except Exception as err:
+				print 'childItem:', childItem
+				print 'rootItem:', self.rootItem
+				print 'itemData:', childItem.itemData
+				print 'childItem.parentItem error:', err
+				nag('%i b - fuck me' % count)
+				_timing('parent', tm) if TIMING else None
+				return QtCore.QModelIndex()
+			if REDUCE_METHOD_CALLS_assertions:
+				assert parentItem is childItem.parent()
+		else:
+			parentItem = childItem.parent()
 
 		if parentItem == self.rootItem:
 			if __logging: nag('%i c - parentItem==rootItem' % count)
@@ -768,7 +784,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		_timing('parent', tm) if TIMING else None
 		return index
-		
+
 	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
 	@timing2
