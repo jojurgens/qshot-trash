@@ -657,26 +657,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('index5', tm) if TIMING else None
 		return index
 
-
-	def insertRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
-		'''
-		Insert ``count`` rows into the model before the given row. Items in the new row
-		will be children of the item represented by the parent model index.
-
-		``( int row, int count, const QModelIndex & parent = QModelIndex() )``. Returns ``bool``.
-
-		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#insertRows
-		'''
-		self.__debug('')
-
-		parentItem = self.getItem(parent)
-		self.beginInsertRows(parent, position, position + rows - 1)
-		success = parentItem.insertChildren(position, rows,
-				                            self.rootItem.columnCount())
-		self.endInsertRows()
-		return success
-
-
 	@timing2
 	def parent(self, index):
 		'''
@@ -1122,16 +1102,6 @@ class TreeModel(TreeModelCore):
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
-
-##	def findRows(self, key, value):
-##		# this is shit; won't find collapsed rows
-##		indexes = []
-##		for i in range(self.rowCount()):
-##			index = self.index(i, 0)
-##			data = index.internalPointer().sourceData()
-##			if data.get(key) == value:
-##				indexes.append(index)
-##		return indexes
 
 	def getIndexes(self, colNum=DEFAULT_COLNUM):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
