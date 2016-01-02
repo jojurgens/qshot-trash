@@ -72,178 +72,59 @@ if TIMING:
 GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
+AVOID_DOUBLE_CALLS = False
+
 class TreeItem(object):
-	def __init__(self, data, parent=None, root=False, displayData=None):
-		if FASTGRID_WINS:
-			#self.log2(loc=locals())
-			if not data:
-				raise TypeError('data not specified') # not touched
-			if not parent and not root:
-				raise TypeError('parent not specified') # not touched
+	def __init__(self, rowObject, parent=None, root=False, displayData=None):
+		#self.log2(loc=locals())
 
-			self.parentItem = parent
-			self.itemData = data
-			self.childItems = []
-# fastgrid----------------------------------------------------------------------
-			self.DATA = displayData
-			self.rowObject = None
+		self.parentItem = parent
+		self.itemData = rowObject
+		self.childItems = []
+		self.DATA = displayData
+		self.rowObject = None
 
-			import data
-			isinstance(self.rowObject, data.Row)
-		else: # old grouping code
-			self.childItems = []
-			self.parentItem = parent
-			self._asDict_ = {}
-			if root:
-				self.itemData = data
-			else:
-				self.itemData = []
-				for num, key in enumerate(columnNames):# include hidden
-					# Set data on the child that was just added
-					# ie self.rootItems[0].childData = [Data, Data]
-					# 2015: why are we doing this here?
-					cellData = data.get(key) # qgrid.data.Row
-					self.itemData.append(cellData)
-	##				self.setData(-666, cellData) # qgrid.data.Cell
-
-			if not root:
-				self._sourceData_ = None if isGroupingRow else cellData._rowSourceData
-			else:
-				self._sourceData_ = None
-			self.isGroupingRow = isGroupingRow
-			self.itemDataDict = data
-
-			self.ROOT = False
-			# self.value = '' # crash? let's just try to disable it
-			if self.ROOT:
-				self.value = 'ROOT'
-				self.ID = 'root'
+		import data
+		isinstance(self.rowObject, data.Row)
 
 
-	if not FASTGRID:
-		def get(self, colname):
-			'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-			print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
-			if self.isGroupingRow:
-				return {}
-			entry = [e for e in self.itemData if e._columnConfig.code == colname]
-			return entry and entry[0] or {}
+	def setData(self, column, value):
+		# self.log3(loc=locals())
+		if column < 0 or column >= len(self.itemData):
+			raise Exception('column < 0 or column >= len(self.itemData)')
 
-		def getCell(self, column):
-			'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-			if isinstance(column, QtCore.QModelIndex):
-				return self.itemData[column.column()]
-	##			column = self.COLUMNS.getColName(index.column())
-			elif isinstance(column, int):
-	##			column = self.COLUMNS.getColName(column)
-				return self.itemData[column]
+		self.itemData[column] = value
+		return True # does original Qt method do this?
 
-			# hmmm - bug 2014-10-29
-			# what exactly should we do when this is called on a groupingRow?
-			# it fails anyway, so whatever
-			entry = [e for e in self.itemData \
-			        if not e['isGroupingRow'] and e._columnConfig.code == column]
-			return entry and entry[0] or {}
+	def getRowCellValue(self, key, eager=False):
+		'''Gets the value for the current column. This is usually the same as the
+		original source data. It is *not* necessarily the same as ``value_display``
+		(the value that is shown in the gui) or ``value_sort``.'''
+		return self.rowObject.rowGetCellValue(key, eager=eager)
 
-
-		def getValue(self, key):
-			return self.get(key).get('value')
-
-		def getDisplayValue(self, key, default=qshot.NO_VALUE):
-			'''Get the text that is displayed in the gui.'''
-			if key not in self.toDict():
-				if default != qshot.NO_VALUE:
-					return default
-				else:
-					raise KeyError('Model.getDisplayValue(%s)' % key)
-			return self.get(key).get('value_display')
-
-		def getSortValue(self, key, default=qshot.NO_VALUE):
-			'''Get the text that is used when sorting the column.'''
-			if key not in self.toDict():
-				# just in case requested sort key doesnt actually exist on item
-				if default != qshot.NO_VALUE:
-					return default
-				else:
-					raise KeyError('Model.getSortValue(%s)' % key)
-			cell = self.getCell(key)
-			return cell.get('value_sort', cell.value) or cell.value
-
-		def cell(self, what):
-			if isinstance(what, QtCore.QModelIndex):
-				return what.internalPointer().itemData[what.column()]
-			elif isinstance(what, int):
-				return self.itemData[what]
-			elif isinstance(what, basestring):
-				return self.toDict()[what]
-			else:
-				raise TypeError('Argument must be QModelIndex, column number or column code')
-
-		def columnConfig(self, what):
-			if self.isGroupingRow:
-				return None
-			return self.cell(what)._columnConfig
-
-		def value(self, modelIndex):
-			#raise Exception('deprecated?')
-			return self.itemData[modelIndex.column()].value
-
-		def toDict(self): # not touched
-			'''Returns dict of cells keyed by column name'''
-			return dict([(cell._column['name'],cell) for cell in self.itemData])
-
-		def sourceData(self):
-			return self.itemData[0]._rowSourceData
-
-		def sourceData_JUST_ONE(self): # make sure everyone calls this BEFORE deciding on name of method
-			return self.itemData[0]._rowSourceData
-
-	if FASTGRID:
-		def setData(self, column, value):
-			# self.log3(loc=locals())
-			if column < 0 or column >= len(self.itemData):
-				raise Exception('column < 0 or column >= len(self.itemData)')
-
-			self.itemData[column] = value
-			return True # does original Qt method do this?
-
-		def getRowCellValue(self, key, eager=False):
-			'''Gets the value for the current column. This is usually the same as the
-			original source data. It is *not* necessarily the same as ``value_display``
-			(the value that is shown in the gui) or ``value_sort``.'''
-			return self.rowObject.rowGetCellValue(key, eager=eager)
-
-		def getRowCell(self, key, eager=False, caller=''):
-			"""
-			Gets the cell from the Row instance. This automatically replaces
-			PlaceHolder cells with real cells. It is called by:
-
-			* HtmlBoxDelegate.paint
-			* FilmStripDelegate._getData
-			* FilmStripDelegate_paintFilmStrip
-			* FilmStripDelegate.thumbBox_paintText
-			oh, and a lot more by now
-			"""
-			return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
-
-		def sourceData(self):
-			assert self.itemRowSourceData is self.rowObject._rowSourceData
-			return self.itemRowSourceData
-
-		def columnConfig(self, key=None, caller=''):
-			if self.isGroupingRow:
-				return None
-			return self.DATA.columns.get(key)
+	def getRowCell(self, key, eager=False, caller=''):
 		"""
-		def value(self, modelIndex):
-		def toDict(self):
-		def sourceData(self):
-		def sourceData_JUST_ONE(self):
+		Gets the cell from the Row instance. This automatically replaces
+		PlaceHolder cells with real cells. It is called by:
+
+		* HtmlBoxDelegate.paint
+		* FilmStripDelegate._getData
+		* FilmStripDelegate_paintFilmStrip
+		* FilmStripDelegate.thumbBox_paintText
+		oh, and a lot more by now
 		"""
+		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
+
+	def sourceData(self):
+		assert self.itemRowSourceData is self.rowObject._rowSourceData
+		return self.itemRowSourceData
+
+	def columnConfig(self, key=None, caller=''):
+		if self.isGroupingRow:
+			return None
+		return self.DATA.columns.get(key)
 # /end fastgrid------------------------------------------------------------------
 
-	# --------------------------------------------------------------------------
-	# --------------------------------------------------------------------------
 	# --------------------------------------------------------------------------
 
 	def _data(self, colNum): # qt unchanged
@@ -296,48 +177,16 @@ class TreeItem(object):
 		# self.log3()
 		return len(self.itemData)
 
-	if FASTGRID:
-		def insertChildren(self, position, count, columnCount): # qt unchanged
-			#self.log2(loc=locals())
-			if position < 0 or position > len(self.childItems):
-				return False
+	def insertChildren(self, position, count, columnCount): # qt unchanged
+		#self.log2(loc=locals())
+		if position < 0 or position > len(self.childItems):
+			return False
 
-			for row in range(count):
-				data = [None for v in range(columnCount)]
-				item = TreeItem(data, self, displayData=self.DATA)# fastgrid - added displayData arg
-				self.childItems.insert(position, item)
-
-			return True
-	else:
-		def insertChildren(self, item, parent=None, position=None):
-			if position is None:
-				position = parent.childCount()
-			if position < 0 or position > len(self.childItems):
-				return False
-
+		for row in range(count):
+			data = [None for v in range(columnCount)]
+			item = TreeItem(data, self, displayData=self.DATA)# fastgrid - added displayData arg
 			self.childItems.insert(position, item)
-			if parent:
-				item.parentItem = parent
-			return item
 
-		def appendChild(self, item):
-			if not item:
-				item
-			self.childItems.append(item)
-
-	if FASTGRID:
-		def insertColumns(self, position, columns): # qt unchanged
-			#self.log2(loc=locals())
-			if position < 0 or position > len(self.itemData):
-				return False
-
-			for column in range(columns):
-				self.itemData.insert(position, None)
-
-			for child in self.childItems:
-				child.insertColumns(position, columns)
-
-			return True
 
 	def parent(self): # qt unchanged
 		# self.log3()
@@ -349,46 +198,15 @@ class TreeItem(object):
 		self.parentItem = item
 
 
-	if FASTGRID:
-		def removeChildren(self, position, count): # qt unchanged
-			#self.__debug('')
-			if position < 0 or position + count > len(self.childItems):
-				return False
-
-			for row in range(count):
-				self.childItems.pop(position)
-
-			return True
-
-		def removeColumns(self, position, columns): # qt unchanged
-			#self.__debug('')
-			if position < 0 or position + columns > len(self.itemData):
-				return False
-
-			for column in range(columns):
-				self.itemData.pop(position)
-
-			for child in self.childItems:
-				child.removeColumns(position, columns)
-
-	"""
-	I THINK this is the old one that was moved
-	def setData(self, column, value):
-		if column < 0 or column >= len(self.itemData):
+	def removeChildren(self, position, count): # qt unchanged
+		#self.__debug('')
+		if position < 0 or position + count > len(self.childItems):
 			return False
 
-		self.itemData[column] = value
-		if isinstance(value, dict):
-			value
-
-		# grouping trouble #4934
-		if value['isGroupingRow']:
-			self._sourceData_ = None
-		else:
-			self._sourceData_ = value._rowSourceData
+		for row in range(count):
+			self.childItems.pop(position)
 
 		return True
-	"""
 
 
 class RootItem(TreeItem): # GROUPING
@@ -787,27 +605,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('index5', tm) if TIMING else None
 		return index
 
-	#if FASTGRID:
-	def insertColumns(self, colnum, count, parent=QtCore.QModelIndex()): # qt unchanged
-		'''Inserts ``count`` new columns into the model before the given ``colnum`` number.
-		The items in each new column will be children of the item represented by the
-		parent model index.
-
-		:param int colnum:
-		:param int count:
-		:param QModelIndex parent:
-
-		Returns ``bool``
-
-		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#insertColumns
-		'''
-		self.__debug('')
-
-		self.beginInsertColumns(parent, colnum, colnum + count - 1)
-		success = self.rootItem.insertColumns(colnum, count)
-		self.endInsertColumns()
-		return success
-
 
 	def insertRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
 		'''
@@ -848,20 +645,19 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#parent'''
 
 
-		""" Original Qt: ::
+		# Original Qt:
+		#def parent(self, index):
+		#	if not index.isValid():
+		#		return QtCore.QModelIndex()
+		#
+		#	childItem = self.getItem(index)
+		#	parentItem = childItem.parent()
+		#
+		#	if parentItem == self.rootItem:
+		#		return QtCore.QModelIndex()
+		#
+		#	return self.createIndex(parentItem.childNumber(), 0, parentItem)
 
-		    def parent(self, index):
-			    if not index.isValid():
-				    return QtCore.QModelIndex()
-
-			    childItem = self.getItem(index)
-				parentItem = childItem.parent()
-
-				if parentItem == self.rootItem:
-					return QtCore.QModelIndex()
-
-				return self.createIndex(parentItem.childNumber(), 0, parentItem)
-		"""
 		__logging = qshot.loggers.annoying_logging['Model.parent']
 		tm = time.time() if TIMING else None
 		if __logging:
@@ -982,35 +778,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return self.rootItem
 
 
-	#if FASTGRID:
-	def removeColumns(self, position, count, parent=QtCore.QModelIndex()): # qt unchanged - todo: Wrong arg names?
-		'''
-		On models that support this, removes *count* columns starting with the given
-		*column* under *parent* from the model.
 
-		``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
-		Returns ``bool``.
-
-		:param int position:
-		:param int columns:
-		:param QModelIndex parent:
-		:return bool:
-
-		Returns true if the columns were successfully removed; otherwise returns false.
-
-		http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeColumns
-		'''
-		self.__debug('')
-
-		self.beginRemoveColumns(parent, position, position + count - 1)
-		success = self.rootItem.removeColumns(position, count)
-		self.endRemoveColumns()
-
-		if self.rootItem.columnCount() == 0:
-			self.removeRows(0, self.rowCount())
-
-		return success
-		
 	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
 		'''On models that support this, removes ``count`` rows starting with the given
 		row under parent parent from the model.
@@ -1409,78 +1177,3 @@ if __name__=='__main__':
 
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 	app.exec_()
-
-##if __name__=='__main__':
-##	#app = QtGui.QApplication([])
-##	from qshot.qgrid.controller import Controller
-####	grid = Controller(None,
-####		              lazy = False,
-####		              name = 'asdfasf',
-####		              app_id = ['sadasd', 'asdasd'],
-####		              columnConfig = [{'SORT_FIELD':,  'code': 'code', 'niceName':'Name'},
-####	                                  {'SORT_FIELD':,  'code': 'xxx', 'nicename':'B'}],
-####		              data = [{'SORT_FIELD':,  'code': 'a1', 'b': 'b1'},
-####		                      {'SORT_FIELD':,  'code': 'a2', 'b': 'b2'},
-####		                      {'SORT_FIELD':,  'code': 'a3', 'b': 'b3'},
-####		                      {'SORT_FIELD':,  'code': 'a1', 'b': 'b1'}])
-##	def test_item_getters():
-##		model = grid.model()
-##
-##		item = model.getItems()[0]
-##		item.get('code')
-##		cell = item.get('code')
-##		assert '.Cell' in str(type(cell))
-##		assert item.getValue('code') == cell.value == 'a1'
-##		assert item.getDisplayValue('code') == cell.value_display == 'a1'
-##		assert item.getSortValue('code') == cell.value_sort == None
-##
-##	def testBang(grid):
-##		isinstance(model, TreeModel)
-##		indexes = model.getIndexes(0)
-##		indexesAll = model.getAllIndexes()
-##		index = indexes[0]
-##		item = index.internalPointer()
-##
-##		cell_from_index = item.cell(index)
-##		cell_from_colnum= item.cell(0)
-##		cell_from_code  = item.cell('code')
-##
-##		assert cell_from_index is cell_from_colnum is cell_from_code
-##
-##		get = item.get('code')
-##		cell = item.cell(index)
-##		getValue = item.getValue('code')
-##		getDisplayValue = item.getDisplayValue('code')
-##		sourceData = item.sourceData()
-##		#item.value()
-##
-##	test_item_getters(grid)
-##	testBang(grid)
-##	app.exec_()
-
-##	# extract data from the grid
-##	data = [row['code'] for row in grid.DATA.sourceData]
-##	combo = QtGui.QComboBox(
-##	#for i, row in enumerate(grid.DATA.sourceData):
-##	#	data
-##
-##	AD = grid.DATA
-##	gridCopy = Controller(None,
-##		              lazy = False,
-##		              name = 'asdfasf',
-##		              app_id = ['asdfasd', 'asdfasdf'],
-##		              columnConfig = grid._initialArguments['columnConfig'],
-##		              data = grid.DATA.sourceData)
-##	def onSelectionChanged(*x):
-##		prinxt 'onSelectionChanged', x
-##	gridCopy.signal_selectionChanged.connect(onSelectionChanged)
-##
-##	combo = QtGui.QComboBox()
-##	combo.setView(gridCopy.VIEW)
-##	combo.setModel(gridCopy.MODEL)
-##	combo.view().setMinimumWidth(200)
-##	combo.view().header().hide()
-##	combo.show()
-##	app.exec_()
-
-
