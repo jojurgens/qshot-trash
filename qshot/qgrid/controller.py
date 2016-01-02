@@ -81,7 +81,7 @@ class Controller(QtCore.QObject):
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 
-	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
+	signal_modelDataEdited = QtCore.pyqtSignal(object, object, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
 	signal_injectedColumn = QtCore.pyqtSignal(str, dict)

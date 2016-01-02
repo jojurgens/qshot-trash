@@ -123,7 +123,7 @@ class ViewContextMenu(QtGui.QMenu):
 		conf = self.first.columnConfig
 		#if 'qshot-dev' in __file__: self.makeAction('%s (%s)' % (conf.nicename, conf.code), enabled=False)
 		if conf.nicename!='Thumbnail':
-			self.makeAction(conf.nicename, enabled=False)
+			self.makeAction(conf.nicename+'-@!', enabled=False)
 		self.addSeparator()
 
 		if 'ListView' in str(self.parent()):

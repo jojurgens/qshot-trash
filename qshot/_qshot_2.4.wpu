@@ -17,19 +17,19 @@ cache.last-mime-type = {loc('../../qshot-dev-notes/qshot/qt/widgets/checkBoxComb
                         loc('sql/_maintenance/maintenance.py'): 'text/x-pyth'\
         'on',
                         loc('sql/session.py'): 'text/x-python',
-                        loc('unknown:<untitled> #43'): 'text/x-diff',
-                        loc('unknown:<untitled> #31'): 'text/x-diff',
-                        loc('unknown:<untitled> #37'): 'text/x-diff',
-                        loc('unknown:<untitled> #32'): 'text/x-python',
-                        loc('unknown:<untitled> #39'): 'text/x-python',
-                        loc('unknown:<untitled> #38'): 'text/x-python',
-                        loc('unknown:<untitled> #41'): 'text/x-diff',
-                        loc('unknown:<untitled> #36'): 'text/x-python',
-                        loc('unknown:<untitled> #42'): 'text/x-python',
-                        loc('unknown:<untitled> #35'): 'text/x-python',
-                        loc('unknown:<untitled> #34'): 'text/x-python',
-                        loc('unknown:<untitled> #40'): 'text/x-python',
-                        loc('unknown:<untitled> #33'): 'text/x-python'}
+                        loc('unknown:<untitled> #500'): 'text/x-diff',
+                        loc('unknown:<untitled> #501'): 'text/x-diff',
+                        loc('unknown:<untitled> #502'): 'text/x-diff',
+                        loc('unknown:<untitled> #503'): 'text/x-python',
+                        loc('unknown:<untitled> #504'): 'text/x-python',
+                        loc('unknown:<untitled> #505'): 'text/x-python',
+                        loc('unknown:<untitled> #506'): 'text/x-diff',
+                        loc('unknown:<untitled> #507'): 'text/x-python',
+                        loc('unknown:<untitled> #508'): 'text/x-python',
+                        loc('unknown:<untitled> #509'): 'text/x-python',
+                        loc('unknown:<untitled> #510'): 'text/x-python',
+                        loc('unknown:<untitled> #511'): 'text/x-python',
+                        loc('unknown:<untitled> #512'): 'text/x-python'}
 debug.breakpoints = {loc('file:S:/pipeline/resources/python/pipeline/pyblish/labs - development tests/python/messaging/chat/logger/gui.py'): {25: (0,
         None,
         1,
@@ -179,10 +179,6 @@ debug.breakpoints = {loc('file:S:/pipeline/resources/python/pipeline/pyblish/lab
              1,
              0)},
                      loc('entities/note/page/note_page.py'): {66: (0,
-        None,
-        1,
-        0)},
-                     loc('entities/project/find.py'): {15: (0,
         None,
         1,
         0)},
@@ -734,89 +730,9 @@ debug.breakpoints = {loc('file:S:/pipeline/resources/python/pipeline/pyblish/lab
         None,
         1,
         0)}}
-debug.err-values = {loc('../web/django/mysite/urls.py'): {'stack[9].globals.'\
-        'settings': (-2,
-                     None,
-                     None,
-                     'error',
-                     None,
-                     1,
-                     None,
-                     1,
-                     '<error handling value>',
-                     "Runtime failure details:\nException: <class 'django.co"\
-                     "re.exceptions.ImproperlyConfigured'>\nValue = Requeste"\
-                     "d settings, but settings are not configured. You must "\
-                     "either define the environment variable DJANGO_SETTINGS"\
-                     "_MODULE or call settings.configure() before accessing "\
-                     "settings.\nTraceback (innermost last):\n  File \"C:\\"\
-                     "src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\""\
-                     ", line 2672, in _AddNameSpaceEntries\n\n  File \"C:\\"\
-                     "src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\""\
-                     ", line 2528, in _BuildValueWrapper\n\n  File \"C:\\src"\
-                     "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", li"\
-                     "ne 2047, in _GetShortValue\n\n  File \"C:\\src\\ide\\"\
-                     "bin\\2.7\\src/debug/tserver\\dbginspect.pyc\", line 75"\
-                     "0, in GetStr\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/d"\
-                     "ebug/tserver\\dbginspect.pyc\", line 313, in GetAttrFr"\
-                     "omClass\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/"\
-                     "tserver\\dbginspect.pyc\", line 308, in GetAttr\n\n  F"\
-                     "ile \"c:\\Python27\\lib\\site-packages\\django\\utils"\
-                     "\\functional.py\", line 204, in inner\n\n    self._set"\
-                     "up()\n\n  File \"c:\\Python27\\lib\\site-packages\\dja"\
-                     "ngo\\conf\\__init__.py\", line 41, in _setup\n\n    % "\
-                     "(desc, ENVIRONMENT_VARIABLE))\n",
-                     None,
-                     0),
-        'stack[9].locals': (-2,
-                            None,
-                            None,
-                            'error',
-                            None,
-                            1,
-                            None,
-                            1,
-                            '<error handling value>',
-                            "Runtime failure details:\nException: <class 'dj"\
-                            "ango.core.exceptions.ImproperlyConfigured'>\nVa"\
-                            "lue = Requested settings, but settings are not "\
-                            "configured. You must either define the environm"\
-                            "ent variable DJANGO_SETTINGS_MODULE or call set"\
-                            "tings.configure() before accessing settings.\n"\
-                            "Traceback (innermost last):\n  File \"C:\\src\\"\
-                            "ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc"\
-                            "\", line 2787, in PackValue\n\n  File \"C:\\src"\
-                            "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.py"\
-                            "c\", line 2419, in _BuildValueWrapper\n\n  File"\
-                            " \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\"\
-                            "dbgutils.pyc\", line 2047, in _GetShortValue\n"\
-                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
-                            "erver\\dbginspect.pyc\", line 757, in GetStr\n"\
-                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
-                            "erver\\dbginspect.pyc\", line 796, in GetRepr\n"\
-                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
-                            "erver\\dbginspect.pyc\", line 1001, in BuildRep"\
-                            "r\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug"\
-                            "/tserver\\dbginspect.pyc\", line 1019, in _Appe"\
-                            "ndRepr\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/"\
-                            "debug/tserver\\dbginspect.pyc\", line 1076, in "\
-                            "_TryAppendBuiltinRepr\n\n  File \"C:\\src\\ide"\
-                            "\\bin\\2.7\\src/debug/tserver\\dbginspect.pyc\""\
-                            ", line 1134, in _AppendBuiltinDictRepr\n\n  Fil"\
-                            "e \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\"\
-                            "dbginspect.pyc\", line 1023, in _AppendRepr\n\n"\
-                            "  File \"C:\\src\\ide\\bin\\2.7\\src/debug/tser"\
-                            "ver\\dbginspect.pyc\", line 313, in GetAttrFrom"\
-                            "Class\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/d"\
-                            "ebug/tserver\\dbginspect.pyc\", line 308, in Ge"\
-                            "tAttr\n\n  File \"c:\\Python27\\lib\\site-packa"\
-                            "ges\\django\\utils\\functional.py\", line 204, "\
-                            "in inner\n\n    self._setup()\n\n  File \"c:\\"\
-                            "Python27\\lib\\site-packages\\django\\conf\\__i"\
-                            "nit__.py\", line 41, in _setup\n\n    % (desc, "\
-                            "ENVIRONMENT_VARIABLE))\n",
-                            None,
-                            0)},
+debug.err-values = {None: {},
+                    loc('../../dedafx-dev/python/vineyard/FarmManager.py'): {},
+                    loc('../../dedafx-dev/python/vineyard/gui/NodeView.py'): {},
                     loc('../../../Program Files (x86)/Wing IDE 5.1/src/testing/runners/run_unittests_xml.py'): {},
                     loc('../database_config.py'): {},
                     loc('../docs_api_build/build.py'): {},
@@ -924,8 +840,92 @@ debug.err-values = {loc('../web/django/mysite/urls.py'): {'stack[9].globals.'\
                     loc('reader.py'): {},
                     loc('sql/model.py'): {},
                     loc('../tests/test_api_fetch.py'): {},
-                    loc('../tests/testgui.py'): {}}
-debug.exceptions-ignored = {loc('gui/pages/entity_tabs.py'): {215: True}}
+                    loc('../tests/testgui.py'): {},
+                    loc('../web/django/mysite/urls.py'): {'stack[9].globals.'\
+        'settings': (-2,
+                     None,
+                     None,
+                     'error',
+                     None,
+                     1,
+                     None,
+                     1,
+                     '<error handling value>',
+                     "Runtime failure details:\nException: <class 'django.co"\
+                     "re.exceptions.ImproperlyConfigured'>\nValue = Requeste"\
+                     "d settings, but settings are not configured. You must "\
+                     "either define the environment variable DJANGO_SETTINGS"\
+                     "_MODULE or call settings.configure() before accessing "\
+                     "settings.\nTraceback (innermost last):\n  File \"C:\\"\
+                     "src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\""\
+                     ", line 2672, in _AddNameSpaceEntries\n\n  File \"C:\\"\
+                     "src\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\""\
+                     ", line 2528, in _BuildValueWrapper\n\n  File \"C:\\src"\
+                     "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc\", li"\
+                     "ne 2047, in _GetShortValue\n\n  File \"C:\\src\\ide\\"\
+                     "bin\\2.7\\src/debug/tserver\\dbginspect.pyc\", line 75"\
+                     "0, in GetStr\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/d"\
+                     "ebug/tserver\\dbginspect.pyc\", line 313, in GetAttrFr"\
+                     "omClass\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/"\
+                     "tserver\\dbginspect.pyc\", line 308, in GetAttr\n\n  F"\
+                     "ile \"c:\\Python27\\lib\\site-packages\\django\\utils"\
+                     "\\functional.py\", line 204, in inner\n\n    self._set"\
+                     "up()\n\n  File \"c:\\Python27\\lib\\site-packages\\dja"\
+                     "ngo\\conf\\__init__.py\", line 41, in _setup\n\n    % "\
+                     "(desc, ENVIRONMENT_VARIABLE))\n",
+                     None,
+                     0),
+        'stack[9].locals': (-2,
+                            None,
+                            None,
+                            'error',
+                            None,
+                            1,
+                            None,
+                            1,
+                            '<error handling value>',
+                            "Runtime failure details:\nException: <class 'dj"\
+                            "ango.core.exceptions.ImproperlyConfigured'>\nVa"\
+                            "lue = Requested settings, but settings are not "\
+                            "configured. You must either define the environm"\
+                            "ent variable DJANGO_SETTINGS_MODULE or call set"\
+                            "tings.configure() before accessing settings.\n"\
+                            "Traceback (innermost last):\n  File \"C:\\src\\"\
+                            "ide\\bin\\2.7\\src/debug/tserver\\dbgutils.pyc"\
+                            "\", line 2787, in PackValue\n\n  File \"C:\\src"\
+                            "\\ide\\bin\\2.7\\src/debug/tserver\\dbgutils.py"\
+                            "c\", line 2419, in _BuildValueWrapper\n\n  File"\
+                            " \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\"\
+                            "dbgutils.pyc\", line 2047, in _GetShortValue\n"\
+                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
+                            "erver\\dbginspect.pyc\", line 757, in GetStr\n"\
+                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
+                            "erver\\dbginspect.pyc\", line 796, in GetRepr\n"\
+                            "\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug/ts"\
+                            "erver\\dbginspect.pyc\", line 1001, in BuildRep"\
+                            "r\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/debug"\
+                            "/tserver\\dbginspect.pyc\", line 1019, in _Appe"\
+                            "ndRepr\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/"\
+                            "debug/tserver\\dbginspect.pyc\", line 1076, in "\
+                            "_TryAppendBuiltinRepr\n\n  File \"C:\\src\\ide"\
+                            "\\bin\\2.7\\src/debug/tserver\\dbginspect.pyc\""\
+                            ", line 1134, in _AppendBuiltinDictRepr\n\n  Fil"\
+                            "e \"C:\\src\\ide\\bin\\2.7\\src/debug/tserver\\"\
+                            "dbginspect.pyc\", line 1023, in _AppendRepr\n\n"\
+                            "  File \"C:\\src\\ide\\bin\\2.7\\src/debug/tser"\
+                            "ver\\dbginspect.pyc\", line 313, in GetAttrFrom"\
+                            "Class\n\n  File \"C:\\src\\ide\\bin\\2.7\\src/d"\
+                            "ebug/tserver\\dbginspect.pyc\", line 308, in Ge"\
+                            "tAttr\n\n  File \"c:\\Python27\\lib\\site-packa"\
+                            "ges\\django\\utils\\functional.py\", line 204, "\
+                            "in inner\n\n    self._setup()\n\n  File \"c:\\"\
+                            "Python27\\lib\\site-packages\\django\\conf\\__i"\
+                            "nit__.py\", line 41, in _setup\n\n    % (desc, "\
+                            "ENVIRONMENT_VARIABLE))\n",
+                            None,
+                            0)}}
+debug.exceptions-ignored = {loc('entities/version/page/version_columns.py'): {192: True},
+                            loc('gui/pages/entity_tabs.py'): {215: True}}
 debug.recent-run-args = {loc('file:S:/pipeline/qube/qube_batch/quicktime_export.py'): [u'0'],
                          loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_17.35.56.py'): [u'0'],
                          loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): [u'2'],

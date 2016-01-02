@@ -655,7 +655,12 @@ def _build_datewidget(self):
 
 		if len(self.selected)==1:
 			step = self.columnConfig.step
-			tasks = [t for t in self.data['tasks'] if t['step']==step]
+			try:
+				tasks = [t for t in self.data['tasks'] if t['step']==step]
+			except:
+				print 'fastgrid entity not dict error'
+				tasks = [t for t in self.data._tasks if t['step']==step]
+
 			if tasks:
 				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
 				data = dict((str(k),v) for k, v in tasks[0].items())

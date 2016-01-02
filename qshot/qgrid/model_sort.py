@@ -58,7 +58,7 @@ if 1:
 
 					# fastgrid
 					# Lazy cell may not have been been evaluated yet. Eager load it if needed.
-					groupCell = row.rowGetCell('title', eager=True)
+					groupCell = row.rowGetCell(self.modelGroupBy, eager=True)
 
 					groupValue = (groupCell.get('value_grouping')\
 					              or groupCell.value_display)
@@ -195,7 +195,7 @@ if 1:
 				rowData = {}
 				for col in columnNames:
 					rowData[col] = groupCellData
-					
+
 			if FASTGRID:
 				item = self.setupModelData_addRow(
 			                        rowData = groupRow,

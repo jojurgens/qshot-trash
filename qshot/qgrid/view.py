@@ -1183,20 +1183,20 @@ class ViewBase(DragDropMixin):
 ####					menu = first.columnConfig.cellContextMenu(self, position,
 ####							                    selected, columnConfig=first.columnConfig)
 ####				else:
-			try:
+			if 1:
 				menu = first.columnConfig.cellContextMenu(self, position,
 			                            selected, columnConfig=first.columnConfig)
-			except TypeError as err:
-				# BREAKPOINT 2015-10-07
-				# dont think this ever happens, actually
-				# 2015-08-24 oh yeas it does!
-				# https://rollbar.com/flipthefrog/Qshot/items/327/
-				# set some dbug vars so we can know where we are in Rollbar
-				errmess = repr(err)
-				selected_ID = selected[0]['sourcedata']
-				selected_ID = selected_ID.get('ID', '%s/%s' \
-				                    % (selected_ID['code'],selected_ID['id']))
-				menu = first.columnConfig.cellContextMenu(self)
+##			except TypeError as err:
+##				# BREAKPOINT 2015-10-07
+##				# dont think this ever happens, actually
+##				# 2015-08-24 oh yeas it does!
+##				# https://rollbar.com/flipthefrog/Qshot/items/327/
+##				# set some dbug vars so we can know where we are in Rollbar
+##				errmess = repr(err)
+##				selected_ID = selected[0]['sourcedata']
+##				selected_ID = selected_ID.get('ID', '%s/%s' \
+##				                    % (selected_ID['code'],selected_ID['id']))
+##				menu = first.columnConfig.cellContextMenu(self)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
