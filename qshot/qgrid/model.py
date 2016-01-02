@@ -140,11 +140,13 @@ class TreeItem(object):
 		self.itemData[column] = value
 		return True # does original Qt method do this?
 
+
 	def getRowCellValue(self, key, eager=False):
 		'''Gets the value for the current column. This is usually the same as the
 		original source data. It is *not* necessarily the same as ``value_display``
 		(the value that is shown in the gui) or ``value_sort``.'''
 		return self.rowObject.rowGetCellValue(key, eager=eager)
+
 
 	def getRowCell(self, key, eager=False, caller=''):
 		"""
@@ -159,17 +161,17 @@ class TreeItem(object):
 		"""
 		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
 
+
 	def sourceData(self):
 		assert self.itemRowSourceData is self.rowObject._rowSourceData
 		return self.itemRowSourceData
+
 
 	def columnConfig(self, key=None, caller=''):
 		if self.isGroupingRow:
 			return None
 		return self.DATA.columns.get(key)
-# /end fastgrid------------------------------------------------------------------
-
-	# --------------------------------------------------------------------------
+# /end fastgrid-----------------------------------------------------------------
 
 	def _data(self, colNum): # qt unchanged
 		# self.log3(loc=locals())
@@ -194,13 +196,16 @@ class TreeItem(object):
 			return	None
 		return self.childItems[row]
 
+
 	def lastChild(self): # new
 		# self.log3()
 		return self.child(self.childCount()-1)
 
+
 	def childCount(self): # qt unchanged
 		# self.log3()
 		return len(self.childItems)
+
 
 	def childNumber(self): # qt unchanged  # not touched
 		"""Returns the index number of ``self`` in parent item's list of children"""
@@ -218,9 +223,11 @@ class TreeItem(object):
 					return parentChildren.index(self)
 		return 0
 
+
 	def columnCount(self): # qt unchanged
 		# self.log3()
 		return len(self.itemData)
+
 
 	def insertChildren(self, position, count, columnCount): # qt unchanged
 		#self.log2(loc=locals())
@@ -235,6 +242,8 @@ class TreeItem(object):
 
 	def parent(self): # qt unchanged
 		# self.log3()
+	@timing2
+	def parent(self):
 		return self.parentItem
 
 	def setParent(self, item): # grouping?
@@ -274,7 +283,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__nag     = qshot.loggers.register_logger(__logname).warn
+	__nag     = lambda x: x #qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	DATA_EDITED = QtCore.pyqtSignal(object, object, object, int)
@@ -566,19 +575,18 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if qshot.loggers.annoying_logging['Model.index']:
 			#self.__nag('%i - index(%i, %i, %s)' % (self._call_counter['index'],row, column, parent))
 			self._call_counter['index'] += 1
-		""" Original Qt: ::
+		# Original Qt:
+		# def index(self, row, column, parent=QtCore.QModelIndex()):
+		# 	if parent.isValid() and parent.column() != 0:
+		# 		return QtCore.QModelIndex()
+		#
+		# 	parentItem = self.getItem(parent)
+		# 	childItem = parentItem.child(row)
+		# 	if childItem:
+		# 		return self.createIndex(row, column, childItem)
+		# 	else:
+		# 		return QtCore.QModelIndex()
 
-			def index(self, row, column, parent=QtCore.QModelIndex()):
-				if parent.isValid() and parent.column() != 0:
-					return QtCore.QModelIndex()
-
-				parentItem = self.getItem(parent)
-				childItem = parentItem.child(row)
-				if childItem:
-					return self.createIndex(row, column, childItem)
-				else:
-					return QtCore.QModelIndex()
-		"""
 		if parent.isValid() and parent.column() != 0:
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('invalid index')
@@ -613,8 +621,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				parentItem = self.rootItem
 		else:
 			parentItem = self.getItem(parent, 'index')
-
-		tm = _timing('index>parentItem', tm) if TIMING else None
 		#-----------------------------------------------------------------------
 
 		childItem = None
@@ -690,7 +696,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		leading to infinite recursion.
 
 		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#parent'''
-
 
 		# Original Qt:
 		#def parent(self, index):
@@ -797,32 +802,22 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				       return item
 				return self.rootItem
 		"""
-		tm = time.time() if TIMING else None
-		logging = qshot.loggers.annoying_logging['Model.getItem']
-		if logging:
-			# insane amount of logging due to lots of crashing when performing removeRows
-			self._call_counter['getItem'] += 1
-			count = self._call_counter['getItem']
-			self.__nag(count)
+##		# insane amount of logging due to lots of crashing when performing removeRows
+##		logging = qshot.loggers.annoying_logging['Model.getItem']
+##		if logging: self.__nag('Model.getItem()')
 
-		if index.isValid():
-			if logging:
-				self.__nag('%i a - index.internalPointer()' % count)
+		if index and index.isValid():
+			##if logging: self.__nag('Model.getItem() > index.internalPointer()')
 
 			item = index.internalPointer()
 
-			if logging:
-				self.__nag('%i a- item: %s' % (count, item))
+			##if logging: self.__nag('%i a- item: %s' % (count, item))
 
 			if item:
-				if logging:
-					self.__nag('%i - index>item' % count)
+				##if logging: self.__nag('%i - index>item' % count)
 				return item
 
-		if logging:
-			self.__nag('%i - rootItem' % count)
-
-		_timing('getItem', tm) if TIMING else None
+		##if logging: self.__nag('%i - rootItem' % count)
 		return self.rootItem
 
 
@@ -854,19 +849,38 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		``( const QModelIndex & parent = QModelIndex() )``.
 		Returns ``int``.
 		'''
-		# Where's this comment from?>
-		# When implementing a table based model, columnCount() should return 0
-		# when the parent is valid.
-		tm = time.time() if TIMING else None
-		if qshot.loggers.annoying_logging['Model.rowCount']:
-			self.__nag(self._call_counter['rowCount'])
-			self._call_counter['rowCount'] += 1
+		# Where's this comment from?
+		## When implementing a table based model, columnCount() should return 0
+		## when the parent is valid.
+##		tm = time.time() if TIMING else None
+##		if qshot.loggers.annoying_logging['Model.rowCount']:
+##			self.__nag(self._call_counter['rowCount'])
+##			self._call_counter['rowCount'] += 1
+##
+##		parent = parent or QtCore.QModelIndex()
+##		parentItem = self.getItem(parent)
+##		count = parentItem.childCount()
 
-		parent = parent or QtCore.QModelIndex()
-		parentItem = self.getItem(parent)
+		#-----------------------------------------------------------------------
+		if REDUCE_METHOD_CALLS:
+			# The following duplicates the functionaliy of self.getItem(parent)
+			# This is to avoid thousands of calls to Model.getItem
+			if parent and parent.isValid():
+				parentItem = parent.internalPointer()
+				if not parentItem:
+					parentItem = self.rootItem
+			else:
+				parentItem = self.rootItem
+			##tm = _timing('index>parentItem', tm) if TIMING else None
+			if REDUCE_METHOD_CALLS_assertions:
+				assert parentItem is self.getItem(parent, 'rowCount')
+				tm = time.time()
+		else:
+			parentItem = self.getItem(parent, 'index')
+		#-----------------------------------------------------------------------
 		count = parentItem.childCount()
 
-		_timing('rowCount', tm) if TIMING else None
+##		_timing('rowCount', tm) if TIMING else None
 		return count
 
 
