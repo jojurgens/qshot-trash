@@ -96,7 +96,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Submit Nuke 5k Denoise',
 				        lambda *x: self.submit_denoise(True),
 				        icon = qicons2.apps.qube_noise,
-		                tooltip = qshot.help.take_submit_denoise)
+		                tooltip = qshot.help.take_submit_denoise_5k)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
