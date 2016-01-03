@@ -6,7 +6,7 @@ import qshot.loggers
 import qshot.config_tasks as config_tasks
 
 GROUPING_REFACTOR = False
-
+FASTGRID = True
 if 1:
 	def setupModelData(self, caller=''):#, data, parent):
 		"""
@@ -24,7 +24,7 @@ if 1:
 		if not self.DATA:
 			return
 
-		parent = self.rootItem # rootItem = header
+		parent = self.rootItem # rootItem is the header row
 		parents = [self.rootItem]
 		columnNames = self.COLUMNS.getColumnNames()
 		assert columnNames == parent.itemData
@@ -56,13 +56,15 @@ if 1:
 					# OTHER GROUPING
 					colConfig = self.COLUMNS[GROUP_COLNAME]
 
-					groupValue = row[GROUP_COLNAME].get('value_grouping')\
-					    or row[GROUP_COLNAME]['value_display']
-
 					# fastgrid
+					# Lazy cell may not have been been evaluated yet. Eager load it if needed.
+					groupCell = row.rowGetCell(self.modelGroupBy, eager=True)
+
+					groupValue = (groupCell.get('value_grouping')\
+					              or groupCell.value_display)
+
 					if groupValue == '[e413-x2]':
-						row.replacePlaceHolderCell(GROUP_COLNAME)
-						#self.replacePlaceHolderCell(row, GROUP_COLNAME)
+						raise Exception('[e413-x2]')
 					# /fastgrid
 
 					if colConfig.datatype == 'datetime':
@@ -186,56 +188,82 @@ if 1:
 		            'textColor': None,
 		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 		    }
-			rowData = {}
+			if FASTGRID:
+				import qshot.qgrid.data
+				groupRow = qshot.qgrid.data.GroupingRow(groupCellData)# fastgrid
+			else:
+				rowData = {}
+				for col in columnNames:
+					rowData[col] = groupCellData
 
-			for col in columnNames:
-				rowData[col] = groupCellData
+			if FASTGRID:
+				item = self.setupModelData_addRow(
+			                        rowData = groupRow,
+			                        parent = parents[-1],
+			                        columnNames = columnNames,
+			                        isGroupingRow = True,
+				                    groupSortValue = groupSortValue)
 
-			row = self.setupModelData_addRow(
-		                        rowData = rowData,
-		                        parent = parents[-1],
-		                        columnNames = columnNames,
-		                        isGroupingRow = True,
-			                    groupSortValue = groupSortValue)
+				self.rows[groupValue] = item
+			else:
+				import qshot.qgrid.model as model
+				item = model.GroupItem(rowData,
+				                       columnNames=columnNames,
+				                       isGroupingRow=True,
+				                       groupLevel=groupLevel)
+				item.groupSortValue = groupSortValue
+				item.groupKey = groupKey
 
-			self.rows[groupValue] = row
+				self.rows[groupKey] = item
 
-			del(groupText, groupCellData, rowData, row, col)
 
-		# Make subsequent rows children of the group row
-		parent = self.rows[groupValue]
+		if FASTGRID:
+			# Make subsequent rows children of the group row
+			parent = self.rows[groupValue]
+		else:
+			parent = self.rows[groupKey]
 		return parent
 
-	def setupModelData_addRow(self, treeItem, parent, columnNames, isGroupingRow, groupSortValue):#, key):
+	def setupModelData_addRow(self, rowObject, parent, columnNames,
+	                          isGroupingRow, groupSortValue):#, key):
 		'''Called by setupModelData. Called with data dict for row and parent
 		TreeNode. Data may be string (if grouping row) or dict.'''
 
 ##		if qshot.loggers.annoying_logging['Model.setupModelData_addRow']:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
-
-##		len_treeItem     = treeItem and len(treeItem) or 0
+##		len_treeItem     = rowObject and len(rowObject) or 0
 ##		len_columnNames = columnNames and len(columnNames) or 0
-##		self.log2(a='treeItem<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
+##		self.log2(a='rowObject<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
 
-		colConfig = None
+##		colConfig = None
 ##		if key:
 ##			colConfig = self.COLUMNS[key]
 		parent.insertChildren(position = parent.childCount(),
 				              count = 1,
 				              columnCount = self.rootItem.columnCount())
 		child = parent.lastChild()
+		child.rowObject = rowObject # fastgrid
 
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
 			# ie self.rootItems[0].childData = [Data, Data]
-			cell = treeItem.get(key) # qgrid.data.Row
+			cell = rowObject.rowGet(key) # qgrid.data.Row
 			child.setData(num, cell) # qgrid.data.Cell
 
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
-		child.itemDataDict = treeItem
+
+		if FASTGRID:
+			# fastgrid
+			child.rowObject = rowObject
+			child.itemRowSourceData = rowObject._rowSourceData
+			child._sourceData_ = rowObject._rowSourceData
+			# /fastgrid
+		else:
+			child.itemDataDict = rowObject
+		# /fastgrid
 		return child
 
 
@@ -357,7 +385,7 @@ if 1:
 		#if fnmatch(GROUP_COLNAME, '*:*/*:*'):
 		# some stupid bug, think its when calling from grouping submenu
 		step, what = GROUP_COLNAME.split(':')[1].split('/')
-		cell = row.get('task:'+step)
+		cell = row.rowGet('task:'+step)
 
 		if not cell:
 			groupValue = 'No Task'
@@ -452,8 +480,8 @@ if 1:
 						key = item1.itemData[0]['value']
 						_dibugg2__.setdefault(key, [])
 						for item2 in item1.childItems:
-							data = item2.itemDataDict
-							_dibugg2__[key].append([i, data['code'].value,
-							                        data['cut_duration'].value])
+							data = item2.rowObject._sourceData # fastgrid
+							_dibugg2__[key].append([i, data['code'],
+							                        data['cut_duration']])
 			except:
 				pass

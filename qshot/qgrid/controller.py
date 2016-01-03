@@ -41,7 +41,7 @@ class Controller(QtCore.QObject):
 		'''Any kind of command that may be emitted from a context menu. Use this to
 		semnd arbitrary signals from view context menus to any parent gui widget.'''
 
-	signal_dataLoaded = QtCore.pyqtSignal(list)
+	signal_dataLoaded = QtCore.pyqtSignal(object)
 	'''Emitted whenever new data has been loaded into the model'''
 
 	signal_doubleClick = QtCore.pyqtSignal(object, object)
@@ -81,7 +81,7 @@ class Controller(QtCore.QObject):
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 
-	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
+	signal_modelDataEdited = QtCore.pyqtSignal(object, object, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
 	signal_injectedColumn = QtCore.pyqtSignal(str, dict)
@@ -363,9 +363,6 @@ class Controller(QtCore.QObject):
 		if not rows:
 			return
 
-		#for x in rows:
-		#	print x.row(), x.column(), x.internalPointer().getCell('code')['value']
-
 		if which == 'next':
 			newRow = rows[-1].row()+1
 			if newRow >= self.model().rowCount():
@@ -517,11 +514,12 @@ class Controller(QtCore.QObject):
 ##		                    _initial_sort=True)
 
 
-##		self.signal_dataLoaded.emit(data)
-		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
-			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
-		else:
-			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
+####		self.signal_dataLoaded.emit(data)
+# fastgrid disabled
+##		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
+##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
+##		else:
+		self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
 
 		if emit_layout_changed:
 			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)

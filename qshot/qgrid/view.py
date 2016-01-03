@@ -163,9 +163,15 @@ class DragDropMixin(QtCore.QObject):
 
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			if item and item.columnConfig(indexAt)\
-			   and item.columnConfig(indexAt).singleClick:
-				self.edit(indexAt)
+			# fastgrid
+			if item:# and item.columnConfig(indexAt):
+				colConfig = item.columnConfig(indexAt)
+				if colConfig.code == 'PLACEHOLDER':
+					colConfig = item.columnConfig(indexAt)
+					raise TypeError('placeholder')
+				elif colConfig.singleClick:
+					self.edit(indexAt)
+			# /fastgrid
 
 
 	def _mouseMoveEvent(self, event):
@@ -458,11 +464,10 @@ class DragDropMixin(QtCore.QObject):
 			return True
 
 		itemAt = indexAt.internalPointer()
-		if not itemAt:
+		if not itemAt or itemAt.isGroupingRow:
 			return False
-		columnConfig = itemAt.columnConfig(indexAt)
-		if not columnConfig:
-			return
+
+		columnConfig = itemAt.columnConfig(indexAt, caller='View.isDraggable')
 		if columnConfig.draggable:
 			# whole cell is draggable
 			return True
@@ -1053,10 +1058,10 @@ class ViewBase(DragDropMixin):
 	TIMER_GET_SELECTED = 0
 
 	def getSelected(self):
-		# TODO: ? Get selected column number. This remains the same when columns are reordered. Maybe it's SelectionModel, dunno
+		# TODO: ? Get selected column number. This remains the same when columns
+		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
-		#return []
-		#print 'getSelected',
+
 		tm = time.time()
 		indexes = self.selectionModel().selectedRows()
 		currentIndex = self.selectionModel().currentIndex()
@@ -1067,24 +1072,31 @@ class ViewBase(DragDropMixin):
 				continue
 			colnum = currentIndex.column()
 			# this fails if grouping, i think
-			columnConfig = item.itemData[colnum]._column
+			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
 			# jammen faen da
 			# item.columnConfig(index)
 
+			#try:
+			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			#except AttributeError:
+			#	columnConfig = -111 # visualIndex or something?
+
+			cell = item.getRowCell(colnum)
 			rows.append(sdict(
 				#item =      item,
 				#row =      item,
 				treeItemx = item,
+			    celldata   = cell,
 				#index =    index,
 				#currentIndex = currentIndex,
 				rownum =   index.row(),
 				colnum =   colnum,
-				rowdata =  item.itemData,
-				sourcedata = {},
-				columnConfig = columnConfig,
-				celldata = item.itemData[colnum]
+				#rowdata =  item.itemData,
+				sourcedata = item.itemRowSourceData,
+				columnConfig = item.columnConfig(colnum, caller='View.getSelected'),
+				#celldata = item.getRowCell[colnum]
 			))
-			rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
+			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
 			self.__debug('getSelected %i rows'%len(rows))
 
 		self.TIMER_GET_SELECTED += (time.time()-tm)
@@ -1171,19 +1183,20 @@ class ViewBase(DragDropMixin):
 ####					menu = first.columnConfig.cellContextMenu(self, position,
 ####							                    selected, columnConfig=first.columnConfig)
 ####				else:
-			try:
+			if 1:
 				menu = first.columnConfig.cellContextMenu(self, position,
 			                            selected, columnConfig=first.columnConfig)
-			except TypeError as err:
-				# BREAKPOINT 2015-10-07
-				# dont think this ever happens, actually
-				# 2015-08-24 oh yeas it does!
-				# https://rollbar.com/flipthefrog/Qshot/items/327/
-				# set some dbug vars so we can know where we are in Rollbar
-				errmess = repr(err)
-				selected_ID = selected[0]['sourcedata']['ID']
-				selected_data = selected[0]['sourcedata']['ID']
-				menu = first.columnConfig.cellContextMenu(self)
+##			except TypeError as err:
+##				# BREAKPOINT 2015-10-07
+##				# dont think this ever happens, actually
+##				# 2015-08-24 oh yeas it does!
+##				# https://rollbar.com/flipthefrog/Qshot/items/327/
+##				# set some dbug vars so we can know where we are in Rollbar
+##				errmess = repr(err)
+##				selected_ID = selected[0]['sourcedata']
+##				selected_ID = selected_ID.get('ID', '%s/%s' \
+##				                    % (selected_ID['code'],selected_ID['id']))
+##				menu = first.columnConfig.cellContextMenu(self)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1509,7 +1522,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if item.isGroupingRow:
 			return()
 
-		columnConfig = item.cell(index)._columnConfig
+		columnConfig = item.columnConfig(index)
 		if columnConfig.get('showMenuOnSingleClick'):
 			self.contextMenu(None)
 			return
@@ -1518,9 +1531,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.setActiveCell(index)
 
 		if CHECKBOX_BETA:
-			data = index.internalPointer().itemData[index.column()]
-			if data['datatype']=='bool':
-				data['value'] = not data['value']
+			cell = index.internalPointer().itemData[index.column()]
+			if cell.datatype=='bool':
+				cell.value = not data['value']
 			self.model().layoutChanged.emit()
 
 		row,col = index.row(), index.column()
@@ -1539,7 +1552,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if item.isGroupingRow:
 			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
 			return
-		columnConfig = item.cell(index)._columnConfig
+		columnConfig = item.columnConfig(index)
 		if columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
@@ -1602,7 +1615,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			}
 			args.update(col.get('cellDelegateArgs',{}))
 
-			# todo: using both datatype and delegate is messy
+			# fixme: using both datatype and delegate is messy
 			# eg {datatype':'entity',html:True}
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](**args)
@@ -1627,7 +1640,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				 or col['html']\
 				 or (col.get('delegate')=='html' or col.get('wordwrap'))\
 				 and (col['datatype'] not in ('entity', 'entitylist')):
-				# todo: clean up html delegate mess
+				# fixme: clean up html delegate mess
 				# silly: neeed to assert that this aint another delgate class (Entity)
 				delegate = delegates.HtmlDelegate(**args)
 

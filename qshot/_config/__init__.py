@@ -34,7 +34,7 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 # debug KeyValue when setting data
 
 # FastGrid - Lazy load settings
-FASTGRID = False
+FASTGRID = True
 FASTGRID_minimum = 0
 LAZY_LOAD_VERSIONS = 100
 

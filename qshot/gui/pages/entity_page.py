@@ -1007,7 +1007,7 @@ class EntityPage(object):
 		Loads the DetailsTab if required, The same signal is picked up by
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
-		sourceRows = [r.sourcedata for r in items]
+		sourceRows = [r.sourcedata for r in items if r.sourcedata]
 		if self.GUI.details and self.GUI.details.isVisible()\
 		  and self.page_type!='Project': # Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db

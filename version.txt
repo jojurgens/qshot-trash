@@ -1,6 +1,5 @@
-3.0 alpha 2
-3.0_alpha_2
-3.0
+3.0-fastgrid
+3.0-fastgrid
 2.5_beta_8c
 doc:2.5x
 released:2025-11-07

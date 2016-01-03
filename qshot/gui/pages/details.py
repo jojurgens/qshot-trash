@@ -1213,7 +1213,8 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
+				'{cut_duration} fr/{seconds}'.format(
+			        **qshot._entity_dict(sourcedata[0])))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None

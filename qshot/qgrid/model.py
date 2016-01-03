@@ -5,6 +5,7 @@ import _import_modules as QGRID_CONFIG
 import qshot
 import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
+QGRID_CONFIG2.MODELTEST = False
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
@@ -39,9 +40,58 @@ TIMING = {
     'columnCount': [0,0],
     'index>createIndex': [0,0],
     'parent>createIndex': [0,0],
-
 }
 TIMING = None
+ii = {'i': 0, 'getItem': 666} # grouping
+
+# jadda jadda, refactor again - using decorator
+TIMING2 = {
+    'count': 0,
+    'TreeItem.child': [0,0],
+    'TreeItem.parent': [0,0],
+    'TreeModel.data': [0,0],
+    'TreeModel.getItem': [0,0],
+    'TreeModel.index': [0,0],
+    'TreeModel.parent': [0,0],
+    'TreeModel.rowCount': [0,0],
+    'TreeModel.columnCount': [0,0],
+    'TreeModel.setupModelData': [0,0],
+}
+def timing2(func):
+	def print_line(timing, count, what):
+		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
+	def do_print():
+		if TIMING2['count'] % 5000 == 0:
+			TIMING2['count'] = 0
+			print '-'*80
+			print 'TIMING2:'
+			prints = [(v[1],v[0],k) for k,v in TIMING2.items() if k!='count' and v[1]]
+			for timing, count, what in sorted(prints):
+				print_line(timing, count, what)
+
+	def wrapper(*args, **kw):
+		name = args[0].__class__.__name__ + '.' + func.func_name
+		tm = time.time()
+		# execute the method/function
+		res = func(*args, **kw)
+
+		# add timing data
+		TIMING2['count'] += 1
+		TIMING2[name][0] += 1
+		TIMING2[name][1] += time.time()-tm
+
+		# maybe print timing
+		if TIMING2['count'] % 5000 == 0:
+			do_print()
+
+		return res
+
+	return wrapper
+
+def FUCKPRINT(text): # grouping
+	if ii['i'] < 100:
+		print ii['i'],text
+		ii['i'] = ii['i']+1
 if TIMING:
 	def _timing(what, tm):
 		def print_line(timing, count, what):
@@ -52,122 +102,93 @@ if TIMING:
 			TIMING[what][0] += 1
 			TIMING[what][1] += time.time()-tm
 
-			if TIMING['count'] % 50000 == 0:
+			if TIMING['count'] % 5000 == 0:
 				TIMING['count'] = 0
 				print '-'*80
+				print 'TIMING:'
 				prints = [(v[1],v[0],k) for k,v in TIMING.items() if k!='count' and v[1]]
 				for timing, count, what in sorted(prints):
 					print_line(timing, count, what)
-				print TIMING['index1'],TIMING['index2'],TIMING['index3'],TIMING['index5'],'\n'
+				#print TIMING['index1'],TIMING['index2'],TIMING['index3'],TIMING['index5'],'\n'
 		return time.time()
 
+GROUPING = False
+FASTGRID = True
+FASTGRID_WINS = True
+
+# If REDUCE_METHOD_CALLS is True, we duplicate the functionaliy of getItem(),
+# parent() etc, rather than calling these methods. This reduces the number of
+# function calls a lot, and makes it easier to time each method.
+REDUCE_METHOD_CALLS = True
+REDUCE_METHOD_CALLS_assertions = False
+
 class TreeItem(object):
-	def __init__(self, data, parent=None, root=False):
+	def __init__(self, rowObject, parent=None, root=False, displayData=None):
 		#self.log2(loc=locals())
-		if not data:
-			raise TypeError('data not specified') # not touched
-		if not parent and not root:
-			raise TypeError('parent not specified') # not touched
 
 		self.parentItem = parent
-		self.itemData = data
+		self.itemData = rowObject
 		self.childItems = []
+		self.DATA = displayData
+		self.rowObject = None
 
-		self._asDict_ = {}
-		self._sourceData_ = {}
+		import data
+		isinstance(self.rowObject, data.Row)
 
 
-	def get(self, colname):
-		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-		#print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
-		if self.isGroupingRow:
-			return {}
-		entry = [e for e in self.itemData if e._columnConfig.code == colname]
-		return entry and entry[0] or {}
+	def setData(self, column, value):
+		# self.log3(loc=locals())
+		if column < 0 or column >= len(self.itemData):
+			raise Exception('column < 0 or column >= len(self.itemData)')
 
-	def getCell(self, column):
-		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-		if isinstance(column, QtCore.QModelIndex):
-			return self.itemData[column.column()]
-##			column = self.COLUMNS.getColName(index.column())
-		elif isinstance(column, int):
-##			column = self.COLUMNS.getColName(column)
-			return self.itemData[column]
+		self.itemData[column] = value
+		return True # does original Qt method do this?
 
-		# hmmm - bug 2014-10-29
-		# what exactly should we do when this is called on a groupingRow?
-		# it fails anyway, so whatever
-		entry = [e for e in self.itemData \
-		        if not e['isGroupingRow'] and e._columnConfig.code == column]
-		return entry and entry[0] or {}
 
-	def getValue(self, key):
+	def getRowCellValue(self, key, eager=False):
 		'''Gets the value for the current column. This is usually the same as the
-		original source data, and equivalent to calling ``self.get(key)['value']``.
+		original source data. It is *not* necessarily the same as ``value_display``
+		(the value that is shown in the gui) or ``value_sort``.'''
+		return self.rowObject.rowGetCellValue(key, eager=eager)
 
-		Note that the value is not necessarily the same as ``value_display``
-		(whatever is shown in the gui) or ``value_sort``. Use ``getDisplayValue()``
-		and ``getSortlayValue()`` for those.
 
-		This does not work with sourcedata keys that are not defined as a column.'''
-		return self.get(key).get('value')
+	def getRowCell(self, key, eager=False, caller=''):
+		"""
+		Gets the cell from the Row instance. This automatically replaces
+		PlaceHolder cells with real cells. It is called by:
 
-	def getDisplayValue(self, key, default=qshot.NO_VALUE):
-		'''Get the text that is displayed in the gui.'''
-		if key not in self.toDict():
-			if default != qshot.NO_VALUE:
-				return default
-			else:
-				raise KeyError('Model.getDisplayValue(%s)' % key)
-		return self.get(key).get('value_display')
+		* HtmlBoxDelegate.paint
+		* FilmStripDelegate._getData
+		* FilmStripDelegate_paintFilmStrip
+		* FilmStripDelegate.thumbBox_paintText
+		oh, and a lot more by now
+		"""
+		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
 
-	def getSortValue(self, key, default=qshot.NO_VALUE):
-		'''Get the text that is used when sorting the column.'''
-		if key not in self.toDict():
-			if default != qshot.NO_VALUE:
-				return default
-			else:
-				raise KeyError('Model.getSortValue(%s)' % key)
-		return self.get(key).get('value_sort')
-
-	def cell(self, what):
-		if isinstance(what, QtCore.QModelIndex):
-			return what.internalPointer().itemData[what.column()]
-		elif isinstance(what, int):
-			return self.itemData[what]
-		elif isinstance(what, basestring):
-			return self.toDict()[what]
-		else:
-			raise TypeError('Argument must be QModelIndex, column number or column code')
-
-	@_assertModelIndex
-	def columnConfig(self, what):
-		if self.isGroupingRow:
-			return None
-		return self.cell(what)._columnConfig
-
-	def value(self, modelIndex):
-		#raise Exception('deprecated?')
-		return self.itemData[modelIndex.column()].value
-
-	def toDict(self): # not touched
-		'''Returns dict of cells keyed by column name'''
-		return dict([(cell._column['name'],cell) for cell in self.itemData])
 
 	def sourceData(self):
-		return self.itemData[0]._rowSourceData
+		assert self.itemRowSourceData is self.rowObject._rowSourceData
+		return self.itemRowSourceData
 
-	def sourceData_JUST_ONE(self):
-		return self.itemData[0]._rowSourceData
 
-	# --------------------------------------------------------------------------
-	# --------------------------------------------------------------------------
-	# --------------------------------------------------------------------------
+	def columnConfig(self, key=None, caller=''):
+		if self.isGroupingRow:
+			return None
+		return self.DATA.columns.get(key)
+# /end fastgrid-----------------------------------------------------------------
 
-	def data(self, column): # qt unchanged
+	def _data(self, colNum): # qt unchanged
 		# self.log3(loc=locals())
-		return self.itemData[column]
+		if GROUPING:
+			if colNum < 0: # grouping branch
+				# Qt -1 is not the same as Python -1
+				# is this ever reached?
+				if not QGRID_CONFIG2.MODELTEST:
+					print 'TreeItem.data() got colNum',colNum
+				return None
+		return self.itemData[colNum]
 
+	@timing2
 	def child(self, row): # qt unchanged
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
@@ -175,27 +196,42 @@ class TreeItem(object):
 			# Negative numbers mean one thing in Python, another in Qt.
 			return QtCore.QModelIndex()
 
-##		self.counter_child += 1
-##		self.log3(a="row='%s'"%row, message='calls: %i'%# self.counter_child)
+		if GROUPING and row >= len(self.childItems):
+			return	None
 		return self.childItems[row]
+
 
 	def lastChild(self): # new
 		# self.log3()
 		return self.child(self.childCount()-1)
 
+
 	def childCount(self): # qt unchanged
 		# self.log3()
 		return len(self.childItems)
 
+
 	def childNumber(self): # qt unchanged  # not touched
-		self.__debug('')
+		"""Returns the index number of ``self`` in parent item's list of children"""
+		#self.__debug('')
 		if self.parentItem != None:
-			return self.parentItem.childItems.index(self)
+			if FASTGRID:
+				return self.parentItem.childItems.index(self)
+			else:
+				parentChildren = self.parentItem.childItems
+				if parentChildren:
+					"""
+					for  c in parentChildren:
+						print c.groupKey
+						print 'self:',self.groupKey"""
+					return parentChildren.index(self)
 		return 0
+
 
 	def columnCount(self): # qt unchanged
 		# self.log3()
 		return len(self.itemData)
+
 
 	def insertChildren(self, position, count, columnCount): # qt unchanged
 		#self.log2(loc=locals())
@@ -204,27 +240,19 @@ class TreeItem(object):
 
 		for row in range(count):
 			data = [None for v in range(columnCount)]
-			item = TreeItem(data, self)
+			item = TreeItem(data, self, displayData=self.DATA)# fastgrid - added displayData arg
 			self.childItems.insert(position, item)
 
-		return True
 
-	def insertColumns(self, position, columns): # qt unchanged
-		#self.log2(loc=locals())
-		if position < 0 or position > len(self.itemData):
-			return False
-
-		for column in range(columns):
-			self.itemData.insert(position, None)
-
-		for child in self.childItems:
-			child.insertColumns(position, columns)
-
-		return True
-
-	def parent(self): # qt unchanged
-		# self.log3()
+	@timing2
+	def parent(self):
 		return self.parentItem
+
+	def setParent(self, item):
+		if not item:
+			item
+		self.parentItem = item
+
 
 	def removeChildren(self, position, count): # qt unchanged
 		#self.__debug('')
@@ -236,43 +264,28 @@ class TreeItem(object):
 
 		return True
 
-	def removeColumns(self, position, columns): # qt unchanged
-		#self.__debug('')
-		if position < 0 or position + columns > len(self.itemData):
-			return False
 
-		for column in range(columns):
-			self.itemData.pop(position)
+class RootItem(TreeItem): # GROUPING
+	def __init__(self, *args, **kwargs):
+		super(RootItem, self).__init__(*args, **kwargs)
+		self.ROOT = True
+		self.ID = 'root'
 
-		for child in self.childItems:
-			child.removeColumns(position, columns)
-
-		return True
-
-	def setData(self, column, value): # qt unchanged
-		# self.log3(loc=locals())
-		if column < 0 or column >= len(self.itemData):
-			return False
-
-		self.itemData[column] = value
-		if isinstance(value, dict):
-			value
-
-		# grouping trouble #4934
-		if value['isGroupingRow']:
-			self._sourceData = None
-		else:
-			self._sourceData_ = value._rowSourceData
-
-		return True
-
+class GroupItem(TreeItem): # GROUPING
+	def __init__(self, *args, **kwargs):
+		self.groupLevel = kwargs.pop('groupLevel')
+		super(GroupItem, self).__init__(*args, **kwargs)
+		self.value = self.itemData[0]['value']
+		self._GROUP = self.value
+		self.ROOT = False
+		self.ID = 'group "%s"' % self.value
 
 
 class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__nag     = qshot.loggers.register_logger(__logname).warn
+	__nag     = lambda x: x #qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	DATA_EDITED = QtCore.pyqtSignal(object, object, object, int)
@@ -281,6 +294,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
+	# most data() functionality removed in grouping branch
+	@timing2
 	def data(self, index, role):
 		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
 		``Cell`` referred to by the ``index`` (*QModelIndex*).
@@ -289,98 +304,87 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		functionality (colors, fonts, aligment, etc) that is usually handled by
 		this method are implemented in the delegates.
 		'''
-		tm = time.time() if TIMING else None
+		if role not in (Qt.DisplayRole,
+				        Qt.EditRole,
+				        Qt.ToolTipRole,
+				        Qt.DecorationRole):
+			return None
+
+		if FASTGRID:
+			tm = time.time() if TIMING else None
+
+			if not index.isValid():
+				_timing('data', tm) if TIMING else None
+				return None
+
+		if not index.isValid():
+			return None
 
 		if qshot.loggers.annoying_logging['Model.data']:
 			self.__nag(self._call_counter['data'])
 			self._call_counter['data'] += 1
 
-		if not index.isValid():
-			_timing('data', tm) if TIMING else None
-			return None
-
 		colNum = index.column()
-
-		if role not in (Qt.DisplayRole,
-				        Qt.EditRole,
-				        Qt.ToolTipRole,
-				        Qt.DecorationRole):
-			_timing('data', tm) if TIMING else None
+		if colNum < 0:
+			# Qt -1 is not the same as Python -1
+			# Is this ever reached?
+			if not QGRID_CONFIG2.MODELTEST:
+				print 'TreeItem.data() got colNum',colNum
 			return None
 
-		dark = self.dark
-
-
-		#-----------------------------------------------------------------------
-		# avoid thousands of calls to self.getItem
-##		item = self.getItem(index) # qt
-		if index.isValid():
-			item = index.internalPointer()
-			if not item:
+		if REDUCE_METHOD_CALLS:
+			if index.isValid():
+				item = index.internalPointer()
+				if not item:
+					item = self.rootItem
+			else:
 				item = self.rootItem
+			if REDUCE_METHOD_CALLS_assertions:
+				assert item is self.getItem(index)
 		else:
-			item = self.rootItem
-		#-----------------------------------------------------------------------
+			item = self.getItem(index)
 
-		data = item.data(colNum)
-		# fastgrid
-		if qsconfig.FASTGRID and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
-			data = item.replacePlaceHolderCell(index.row(), index.column())
+		if item.isGroupingRow:
+			return item.rowObject.value
 
-##				row = self.DATA.rows[index.row()]
-##				c = row.LAZY[colNum]
-##				cellClass = c['class']
-####				cell = cellClass(i, cn, rowdata, columnConfig,
-####				                    gridConfig = self.gridConfig,
-####				                    requestRefreshCallback = self.requestRefreshCallback,
-####				                    sourceData = self.sourceData,
-####				                    controller = self.controller)
-##				cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
-##				                 c['columnConfig'],
-##				                 gridConfig = c['gridConfig'],
-##				                 requestRefreshCallback = c['requestRefreshCallback'],
-##				                 sourceData = c['sourceData'],
-##				                 controller = c['controller'])
-##				row[c['key']] = cell
-##				data = cell
-##				item.itemData[colNum] = cell
-		# /fastgrid
-
-		if not data:
+		cell = item.getRowCell(index.column(), eager=True, caller='Model.data>')
+		if not cell:
+			# fastgrid - is this ever reached?
 			if role == Qt.DisplayRole:
 				_timing('data', tm) if TIMING else None
-				return '...'
+				return 'fuck whaaaaaat'
 			if role == Qt.EditRole:
 				_timing('data', tm) if TIMING else None
-				return ''
+				return 'fuck whaaaaaat'
 			_timing('data', tm) if TIMING else None
 			return None
-
-		# tooltip
-		if role == Qt.ToolTipRole:
-			if guiConfig.fancy_tooltip2:
-				self.areaTip.showItemTip(self.VIEW, index)
-			elif guiConfig.fancy_tooltip2:
-				if data['_columnConfig']['showTooltip']:
-					_timing('data', tm) if TIMING else None
-					return data['tooltip']
-			elif data['tooltip']:
-				_timing('data', tm) if TIMING else None
-				return data['tooltip']
-			else:
-				_timing('data', tm) if TIMING else None
-				return ''
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
+			if QGRID_CONFIG2.MODELTEST:
+				if isinstance(cell, basestring):
+					return cell
 			_timing('data', tm) if TIMING else None
-			return data['value_display']
+			return cell.value_display
 
-		if role == Qt.EditRole:
+		elif role == Qt.EditRole:
 			# The data to show when editing the field
-			value = data.get('value_edit', data.get('value'))
-			return value
+			return cell.get('value_edit', cell.get('value'))
 
+		elif role == Qt.ToolTipRole:
+##			# tooltip - this is done in too many ways
+##			if guiConfig.fancy_tooltip2:
+##				self.areaTip.showItemTip(self.VIEW, index)
+##			elif guiConfig.fancy_tooltip2:
+##			if cell['_columnConfig']['showTooltip']:
+##				_timing('data', tm) if TIMING else None
+##				return cell['tooltip']
+			if cell['tooltip']:
+				_timing('data', tm) if TIMING else None
+				return cell['tooltip']
+			else:
+				_timing('data', tm) if TIMING else None
+				return ''
 		_timing('data', tm) if TIMING else None
 		return None
 
@@ -402,19 +406,19 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 1'
-
-		if role == Qt.FontRole: # why? probably bullshit
-			font = QtGui.QFont()
-			font.setPointSize(26)
-			font.setBold(True)
-			return font
+# fastgrid removed
+##		if role == Qt.FontRole: # why? probably bullshit
+##			font = QtGui.QFont()
+##			font.setPointSize(26)
+##			font.setBold(True)
+##			return font
 
 		if role != Qt.EditRole:
 			return False
 
 		treeItem = self.getItem(index) # TreeItem
-		cell = treeItem.getCell(index)
-		cellData = self.getItem(index).itemData[index.column()]
+		cell = treeItem.getRowCell(index)
+		#cellData = self.getItem(index).itemData[index.column()]
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 2'
 
@@ -428,7 +432,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 4'
 
-		if cellData['value_edit'] == newValue:
+		if cell.value_edit == newValue:
 			return False
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 5'
@@ -437,16 +441,15 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# Emit the data changed signal, which will be picked up by someone...?
 		self.__signal('emit DATA_EDITED')
-		self.DATA_EDITED.emit(cellData._columnConfig,  cellData._rowSourceData,
+		self.DATA_EDITED.emit(cell._columnConfig,  cell._rowSourceData,
 				              newValue, int(time.time()))
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 6'
 
 		# todo: wait for ok signal from EntityPage, *then* do the insert?
-
 		# task deprecate
 		# TODO: Set value here; Wait for signal when thing is saved for real
-		if cellData._columnConfig.datatype not in ('task', 'task2'):
+		if cell._columnConfig.datatype not in ('task', 'task2'):
 			# todo: Need setValue method on cell that can take value as argument
 			cell.value = newValue
 			cell.setCellData()
@@ -471,10 +474,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		Appearance/metadata roles:
 
 		* 6: 'FontRole'             The font used for items rendered with the default delegate. (QFont)
-		* 7: 'TextAlignmentRole'	  The alignment of the text for items rendered with the default delegate. (Qt::AlignmentFlag)
-		* 8: 'BackgroundRole'	      The background brush used for items rendered with the default delegate. (QBrush)
-		* 9: 'ForegroundRole'	      The foreground brush (text color, typically) used for items rendered with the default delegate. (QBrush)
-		* 10: 'CheckStateRole'	  This role is used to obtain the checked state of an item. (Qt::CheckState)
+		* 7: 'TextAlignmentRole'	The alignment of the text for items rendered with the default delegate. (Qt::AlignmentFlag)
+		* 8: 'BackgroundRole'	    The background brush used for items rendered with the default delegate. (QBrush)
+		* 9: 'ForegroundRole'	    The foreground brush (text color, typically) used for items rendered with the default delegate. (QBrush)
+		* 10: 'CheckStateRole'	    This role is used to obtain the checked state of an item. (Qt::CheckState)
 		* 14: 'InitialSortOrderRole' 4.8 - Obtain the initial sort order of a header view section. (Qt::SortOrder).
 		'''
 		# self.log4(c='TreeModelCore', a='index=%s' % index)
@@ -489,7 +492,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		return  Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 		        Qt.ItemIsSelectable | Qt.ToolTip
-
+# fastgrid - was removed in grouping
 ##		if not index.isValid():
 ##			result = 0
 ##		else:
@@ -536,26 +539,15 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			if columnConfig.get('headerIcon'):
 				return columnConfig['headerIcon']
 
-			if name in ('Cleanup', 'Comp', 'FX', 'comments', 'comments_cleanup', 'take_notes'):
-				if name=='Cleanup':
-					return QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\icons\tasks\cleanup_12")
-
-				elif name=='Comp':
-					return QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\icons\tasks\comp_12.png")
-
-				elif name=='FX':
-					return QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\icons\tasks\fx_12.png")
-
-				else:
-					return QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\icons\view\comments.png")
-
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
 			return self.COLUMNS._columns_[section]['tooltip']
 
+	def __THA_SHIT(): pass
 
 
-	def index(self, row, column, parent=QtCore.QModelIndex()): # qt unchanged
-		'''
+	@timing2
+	def index(self, row, colNum, parent=QtCore.QModelIndex()):
+		"""
 		Returns the index of the item in the model specified by the given row ,
 		column and parent index.
 
@@ -575,24 +567,37 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		When reimplementing this function in a subclass, call
 		``QtCore.QAbstractItemModel.createIndex()`` to generate model indexes
 		that other components can use to refer to items in your model.
-		'''
+		"""
 		tm = time.time() if TIMING else None
 
 		if qshot.loggers.annoying_logging['Model.index']:
 			#self.__nag('%i - index(%i, %i, %s)' % (self._call_counter['index'],row, column, parent))
 			self._call_counter['index'] += 1
+		# Original Qt:
+		# def index(self, row, column, parent=QtCore.QModelIndex()):
+		# 	if parent.isValid() and parent.column() != 0:
+		# 		return QtCore.QModelIndex()
+		#
+		# 	parentItem = self.getItem(parent)
+		# 	childItem = parentItem.child(row)
+		# 	if childItem:
+		# 		return self.createIndex(row, column, childItem)
+		# 	else:
+		# 		return QtCore.QModelIndex()
 
 		if parent.isValid() and parent.column() != 0:
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('invalid index')
 			_timing('index1', tm) if TIMING else None
-			print 'invalid 1'
+			raise exception('invalid 1')
 			return QtCore.QModelIndex() # breakpoint
+		# FUCKPRINT('        index(%i, %i, %s)' % (row, colNum, parent))
 
-		if row < 0 or column < 0: # ModelTest
+		if row < 0 or colNum < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
-			if not self._running_modelTest:
+			# Qt -1 is not the same as Python -1
+			if not QGRID_CONFIG2.MODELTEST:
 				print 'Called Model.index() with negative numbers(%i/%i)' % (row, column)
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('index() negative row and column numbers')
@@ -600,41 +605,55 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex() # breakpoint
 
 		tm = _timing('index4', tm) if TIMING else None
-
+##		if parent.isValid() and parent.column() != 0:
+##			return QtCore.QModelIndex()
 		#-----------------------------------------------------------------------
-		# The following duplicates the functionaliy of self.getItem(parent)
-		# This is to avoid thousands of calls to Model.getItem
-		if parent.isValid():
-			parentItem = parent.internalPointer()
-			if not parentItem:
+		if REDUCE_METHOD_CALLS:
+			# The following duplicates the functionaliy of self.getItem(parent)
+			# This is to avoid thousands of calls to Model.getItem
+			if parent.isValid():
+				parentItem = parent.internalPointer()
+				if not parentItem:
+					parentItem = self.rootItem
+			else:
 				parentItem = self.rootItem
+			tm = _timing('index>parentItem', tm) if TIMING else None
+			if REDUCE_METHOD_CALLS_assertions:
+				assert parentItem is self.getItem(parent, 'index')
+				tm = time.time()
 		else:
-			parentItem = self.rootItem
-		tm = _timing('index>parentItem', tm) if TIMING else None
-
+			parentItem = self.getItem(parent, 'index')
 		#-----------------------------------------------------------------------
 
-		# The following duplicates the functionaliy of TreeItem.child
-		# This is to avoid thousands of calls to parentItem.child(row)
-		if parentItem.childItems:
-			if row >= len(parentItem.childItems):  # ModelTest
-				if not self._running_modelTest:
-					print 'Called Model.index() with too high row number (%i/%i)' \
-					      % (row, len(parentItem.childItems))
-					self.__nag('Called Model.index() with too high row number (%i/%i)' \
-					      % (row, len(parentItem.childItems)))
-				_timing('index3', tm) if TIMING else None
-				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
+		childItem = None
+		if REDUCE_METHOD_CALLS:
+			#-----------------------------------------------------------------------
+			# The following duplicates the functionaliy of TreeItem.child
+			# This is to avoid thousands of calls to parentItem.child(row)
+			if parentItem.childItems:
+				if row >= len(parentItem.childItems):  # ModelTest
+					if not QGRID_CONFIG2.MODELTEST:
+						print 'Called Model.index() with too high row number (%i/%i)' \
+						      % (row, len(parentItem.childItems))
+						self.__nag('Called Model.index() with too high row number (%i/%i)' \
+						      % (row, len(parentItem.childItems)))
+					_timing('index3', tm) if TIMING else None
+					return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
-			childItem = parentItem.childItems[row]
-			tm = _timing('index>childItem', tm) if TIMING else None
+				childItem = parentItem.childItems[row]
+				tm = _timing('index>childItem', tm) if TIMING else None
+				if REDUCE_METHOD_CALLS_assertions:
+					assert childItem is parentItem.child(row)
+					tm = time.time()
+		else:
+			childItem = parentItem.child(row)
 
-			if childItem:
-				if qshot.loggers.annoying_logging['Model.index']:
-					self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
-				index = self.createIndex(row, column, childItem)
-				_timing('index>createIndex', tm) if TIMING else None
-				return index
+		if childItem:
+			if qshot.loggers.annoying_logging['Model.index']:
+				self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
+			index = self.createIndex(row, colNum, childItem)
+			_timing('index>createIndex', tm) if TIMING else None
+			return index
 
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() return QtCore.QModelIndex()')
@@ -644,48 +663,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('index5', tm) if TIMING else None
 		return index
 
-
-	def insertColumns(self, colnum, count, parent=QtCore.QModelIndex()): # qt unchanged
-		'''Inserts ``count`` new columns into the model before the given ``colnum`` number.
-		The items in each new column will be children of the item represented by the
-		parent model index.
-
-		:param int colnum:
-		:param int count:
-		:param QModelIndex parent:
-
-		Returns ``bool``
-
-		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#insertColumns
-		'''
-		self.__debug('')
-
-		self.beginInsertColumns(parent, colnum, colnum + count - 1)
-		success = self.rootItem.insertColumns(colnum, count)
-		self.endInsertColumns()
-		return success
-
-
-	def insertRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
-		'''
-		Insert ``count`` rows into the model before the given row. Items in the new row
-		will be children of the item represented by the parent model index.
-
-		``( int row, int count, const QModelIndex & parent = QModelIndex() )``. Returns ``bool``.
-
-		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#insertRows
-		'''
-		self.__debug('')
-
-		parentItem = self.getItem(parent)
-		self.beginInsertRows(parent, position, position + rows - 1)
-		success = parentItem.insertChildren(position, rows,
-				                            self.rootItem.columnCount())
-		self.endInsertRows()
-		return success
-
-
-	def parent(self, index): # qt unchanged
+	@timing2
+	def parent(self, index):
 		'''
 		Returns the parent of the model item with the given index. If the item has
 		no parent, an invalid ``QModelIndex`` is returned.
@@ -703,14 +682,30 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		leading to infinite recursion.
 
 		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#parent'''
-		logging = qshot.loggers.annoying_logging['Model.parent']
+
+		# Original Qt:
+		#def parent(self, index):
+		#	if not index.isValid():
+		#		return QtCore.QModelIndex()
+		#
+		#	childItem = self.getItem(index)
+		#	parentItem = childItem.parent()
+		#
+		#	if parentItem == self.rootItem:
+		#		return QtCore.QModelIndex()
+		#
+		#	return self.createIndex(parentItem.childNumber(), 0, parentItem)
+
+		__logging = qshot.loggers.annoying_logging['Model.parent']
 		tm = time.time() if TIMING else None
-		if logging:
-			# insane amount of logging due to lots of crashing when performing removeRows
-			nag = self.__nag
+		if __logging:
+			# insane amount of __logging due to lots of crashing when
+			# performing removeRows
+			nag = nag
 			self._call_counter['parent'] += 1
 			count = self._call_counter['parent']
 			nag('%i %s' % (count, index))
+		# -------------------------------------------
 
 		valid = False
 		try:
@@ -722,42 +717,50 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# ----------------------------------------------------------------------
 		# avoid calls to self.getItem(index)
-		childItem = index.internalPointer()
-		if not childItem:
-			childItem = self.rootItem
+		if REDUCE_METHOD_CALLS:
+			childItem = index.internalPointer()
+			if not childItem:
+				childItem = self.rootItem
 
-		if not isinstance(childItem, TreeItem):
-			message = 'WTF - childItem type: %s %s %s' \
-				% (type(childItem), id(childItem), childItem)
-			self.__critical(message)
-			print 'TreeModelCore.parent', message
-			_timing('parent', tm) if TIMING else None
-			return QtCore.QModelIndex()
+			if not isinstance(childItem, TreeItem):
+				message = 'WTF - childItem type: %s %s %s' \
+					% (type(childItem), id(childItem), childItem)
+				self.__critical(message)
+				print 'TreeModelCore.parent', message
+				_timing('parent', tm) if TIMING else None
+				return QtCore.QModelIndex()
+			if REDUCE_METHOD_CALLS_assertions:
+				assert childItem is self.getItem(index)
+		else:
+			childItem is self.getItem(index)
 		# ----------------------------------------------------------------------
 
 		# avoid calls to TreeItem.parent, ie childItem.parent()
-		try:
-			parentItem = childItem.parentItem
-		except Exception as err:
-			print 'childItem:', childItem
-			print 'rootItem:', self.rootItem
-			print 'itemData:', childItem.itemData
-			print 'childItem.parentItem error:', err
-			nag('%i b - fuck me' % count)
-			_timing('parent', tm) if TIMING else None
-			return QtCore.QModelIndex()
+		if REDUCE_METHOD_CALLS:
+			try:
+				parentItem = childItem.parentItem
+			except Exception as err:
+				print 'childItem:', childItem
+				print 'rootItem:', self.rootItem
+				print 'itemData:', childItem.itemData
+				print 'childItem.parentItem error:', err
+				nag('%i b - fuck me' % count)
+				_timing('parent', tm) if TIMING else None
+				return QtCore.QModelIndex()
+			if REDUCE_METHOD_CALLS_assertions:
+				assert parentItem is childItem.parent()
+		else:
+			parentItem = childItem.parent()
 
 		if parentItem == self.rootItem:
-			if logging:
-				nag('%i c - parentItem==rootItem' % count)
+			if __logging: nag('%i c - parentItem==rootItem' % count)
 			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 
 		if not parentItem:
-			if qsconfig.debugging.printInvalidParentItem and not self._running_modelTest:
+			if qsconfig.debugging.printInvalidParentItem and not QGRID_CONFIG2.MODELTEST:
 				print 'TreeModelCore.parent() - invalid parentItem'
-			if logging:
-				nag('%i d - invalid parentItem' % count)
+			if __logging: nag('%i d - invalid parentItem' % count)
 			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 
@@ -765,83 +768,55 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if parentItem.parentItem != None: # reduces shitload of calls
 			childNumber = parentItem.parentItem.childItems.index(parentItem)
-			if logging:
-				nag('childNumber a: %i'%count)
+			if __logging: nag('childNumber a: %i'%count)
 		else:
 			childNumber = 0
-			if logging:
-				nag('childNumber b: 0')
+			if __logging: nag('childNumber b: 0')
 ##		assert parentItem.childNumber() == childNumber
 
-		if logging: nag('%i e1 - create index'%count)
+		if __logging: nag('%i e1 - create index'%count)
 
 		tmx = time.time() if TIMING else None
 		index = self.createIndex(childNumber, 0, parentItem)
 		_timing('parent>createIndex', tmx) if TIMING else None
 
-		if logging: nag('%i e2 - created index'%count)
+		if __logging: nag('%i e2 - created index'%count)
 
 		_timing('parent', tm) if TIMING else None
 		return index
 
+	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
-	def getItem(self, index):
-		tm = time.time() if TIMING else None
-		logging = qshot.loggers.annoying_logging['Model.getItem']
-		if logging:
-			# insane amount of logging due to lots of crashing when performing removeRows
-			self._call_counter['getItem'] += 1
-			count = self._call_counter['getItem']
-			self.__nag(count)
+	@timing2
+	def getItem(self, index, caller=''):
+		""" Original Qt: ::
 
-		if index.isValid():
-			if logging:
-				self.__nag('%i a - index.internalPointer()' % count)
+		    def getItem(self, index):
+		        if index.isValid():
+				   item = index.internalPointer()
+				   if item:
+				       return item
+				return self.rootItem
+		"""
+##		# insane amount of logging due to lots of crashing when performing removeRows
+##		logging = qshot.loggers.annoying_logging['Model.getItem']
+##		if logging: self.__nag('Model.getItem()')
+
+		if index and index.isValid():
+			##if logging: self.__nag('Model.getItem() > index.internalPointer()')
 
 			item = index.internalPointer()
 
-			if logging:
-				self.__nag('%i a- item: %s' % (count, item))
+			##if logging: self.__nag('%i a- item: %s' % (count, item))
 
 			if item:
-				if logging:
-					self.__nag('%i - index>item' % count)
+				##if logging: self.__nag('%i - index>item' % count)
 				return item
 
-		if logging:
-			self.__nag('%i - rootItem' % count)
-
-		_timing('getItem', tm) if TIMING else None
+		##if logging: self.__nag('%i - rootItem' % count)
 		return self.rootItem
 
 
-	def removeColumns(self, position, count, parent=QtCore.QModelIndex()): # qt unchanged - todo: Wrong arg names?
-		'''
-		On models that support this, removes *count* columns starting with the given
-		*column* under *parent* from the model.
-
-		``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
-		Returns ``bool``.
-
-		:param int position:
-		:param int columns:
-		:param QModelIndex parent:
-		:return bool:
-
-		Returns true if the columns were successfully removed; otherwise returns false.
-
-		http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeColumns
-		'''
-		self.__debug('')
-
-		self.beginRemoveColumns(parent, position, position + count - 1)
-		success = self.rootItem.removeColumns(position, count)
-		self.endRemoveColumns()
-
-		if self.rootItem.columnCount() == 0:
-			self.removeRows(0, self.rowCount())
-
-		return success
 
 	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
 		'''On models that support this, removes ``count`` rows starting with the given
@@ -863,37 +838,53 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		self.endRemoveRows()
 		return success
 
-
+	@timing2
 	def rowCount(self, parent=None): # qt unchanged
 		'''Number of rows. This DOES NOT count expanded rows, gotta fix???
 
 		``( const QModelIndex & parent = QModelIndex() )``.
 		Returns ``int``.
 		'''
-		# Where's this comment from?>
-		# When implementing a table based model, columnCount() should return 0
-		# when the parent is valid.
-		tm = time.time() if TIMING else None
-		if qshot.loggers.annoying_logging['Model.rowCount']:
-			self.__nag(self._call_counter['rowCount'])
-			self._call_counter['rowCount'] += 1
+		# Where's this comment from?
+		## When implementing a table based model, columnCount() should return 0
+		## when the parent is valid.
+##		tm = time.time() if TIMING else None
+##		if qshot.loggers.annoying_logging['Model.rowCount']:
+##			self.__nag(self._call_counter['rowCount'])
+##			self._call_counter['rowCount'] += 1
+##
+##		parent = parent or QtCore.QModelIndex()
+##		parentItem = self.getItem(parent)
+##		count = parentItem.childCount()
 
-		parent = parent or QtCore.QModelIndex()
-		parentItem = self.getItem(parent)
+		#-----------------------------------------------------------------------
+		if REDUCE_METHOD_CALLS:
+			# The following duplicates the functionaliy of self.getItem(parent)
+			# This is to avoid thousands of calls to Model.getItem
+			if parent and parent.isValid():
+				parentItem = parent.internalPointer()
+				if not parentItem:
+					parentItem = self.rootItem
+			else:
+				parentItem = self.rootItem
+			##tm = _timing('index>parentItem', tm) if TIMING else None
+			if REDUCE_METHOD_CALLS_assertions:
+				assert parentItem is self.getItem(parent, 'rowCount')
+				tm = time.time()
+		else:
+			parentItem = self.getItem(parent, 'index')
+		#-----------------------------------------------------------------------
 		count = parentItem.childCount()
 
-		_timing('rowCount', tm) if TIMING else None
+##		_timing('rowCount', tm) if TIMING else None
 		return count
 
 
+	@timing2
 	def columnCount(self, parent=None):
-		'''Returns the number of columns for the children of the given parent.
-
-		``( const QModelIndex & parent = QModelIndex() )``.
-		Returns ``int``.'''
-		#self.log2(c='TreeModelCore', a='parent=%s' % parent)
-
-		#When implementing a table based model, columnCount() should return 0 when the parent is valid.
+		'''Returns the number of columns for the children of the given parent.'''
+		# Where's this comment from?
+		## When implementing a table based model, columnCount() should return 0
 		tm = time.time() if TIMING else None
 		if qshot.loggers.annoying_logging['Model.columnCount']:
 			self.__nag(self._call_counter['columnCount'])
@@ -940,7 +931,6 @@ class TreeModel(TreeModelCore):
 		#self.modelSortTaskBy = sortTasks
 		self.DICT = self.__dict__
 		self._initial_sort_done = False
-		self._running_modelTest = False
 		self.GROUPING_2015 = GROUPING_2015
 		self.controller = controller
 
@@ -991,7 +981,7 @@ class TreeModel(TreeModelCore):
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
-		self.rootItem = TreeItem(headers, root=True)
+		self.rootItem = TreeItem(headers, root=True, displayData=data)# fastgrid - added displayData arg
 		self.setupModelData(caller)
 
 
@@ -1018,6 +1008,7 @@ class TreeModel(TreeModelCore):
 			print 'Model.setGrouping() - sort error'
 
 
+	@timing2
 	def setupModelData(self, caller=''):#, data, parent):
 		"""
 		Takes the original data in self.DATA and sets it up with the grouping it
@@ -1128,16 +1119,6 @@ class TreeModel(TreeModelCore):
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
-##	def findRows(self, key, value):
-##		# this is shit; won't find collapsed rows
-##		indexes = []
-##		for i in range(self.rowCount()):
-##			index = self.index(i, 0)
-##			data = index.internalPointer().sourceData()
-##			if data.get(key) == value:
-##				indexes.append(index)
-##		return indexes
-
 	def getIndexes(self, colNum=DEFAULT_COLNUM):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
@@ -1242,78 +1223,3 @@ if __name__=='__main__':
 
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 	app.exec_()
-
-##if __name__=='__main__':
-##	#app = QtGui.QApplication([])
-##	from qshot.qgrid.controller import Controller
-####	grid = Controller(None,
-####		              lazy = False,
-####		              name = 'asdfasf',
-####		              app_id = ['sadasd', 'asdasd'],
-####		              columnConfig = [{'SORT_FIELD':,  'code': 'code', 'niceName':'Name'},
-####	                                  {'SORT_FIELD':,  'code': 'xxx', 'nicename':'B'}],
-####		              data = [{'SORT_FIELD':,  'code': 'a1', 'b': 'b1'},
-####		                      {'SORT_FIELD':,  'code': 'a2', 'b': 'b2'},
-####		                      {'SORT_FIELD':,  'code': 'a3', 'b': 'b3'},
-####		                      {'SORT_FIELD':,  'code': 'a1', 'b': 'b1'}])
-##	def test_item_getters():
-##		model = grid.model()
-##
-##		item = model.getItems()[0]
-##		item.get('code')
-##		cell = item.get('code')
-##		assert '.Cell' in str(type(cell))
-##		assert item.getValue('code') == cell.value == 'a1'
-##		assert item.getDisplayValue('code') == cell.value_display == 'a1'
-##		assert item.getSortValue('code') == cell.value_sort == None
-##
-##	def testBang(grid):
-##		isinstance(model, TreeModel)
-##		indexes = model.getIndexes(0)
-##		indexesAll = model.getAllIndexes()
-##		index = indexes[0]
-##		item = index.internalPointer()
-##
-##		cell_from_index = item.cell(index)
-##		cell_from_colnum= item.cell(0)
-##		cell_from_code  = item.cell('code')
-##
-##		assert cell_from_index is cell_from_colnum is cell_from_code
-##
-##		get = item.get('code')
-##		cell = item.cell(index)
-##		getValue = item.getValue('code')
-##		getDisplayValue = item.getDisplayValue('code')
-##		sourceData = item.sourceData()
-##		#item.value()
-##
-##	test_item_getters(grid)
-##	testBang(grid)
-##	app.exec_()
-
-##	# extract data from the grid
-##	data = [row['code'] for row in grid.DATA.sourceData]
-##	combo = QtGui.QComboBox(
-##	#for i, row in enumerate(grid.DATA.sourceData):
-##	#	data
-##
-##	AD = grid.DATA
-##	gridCopy = Controller(None,
-##		              lazy = False,
-##		              name = 'asdfasf',
-##		              app_id = ['asdfasd', 'asdfasdf'],
-##		              columnConfig = grid._initialArguments['columnConfig'],
-##		              data = grid.DATA.sourceData)
-##	def onSelectionChanged(*x):
-##		prinxt 'onSelectionChanged', x
-##	gridCopy.signal_selectionChanged.connect(onSelectionChanged)
-##
-##	combo = QtGui.QComboBox()
-##	combo.setView(gridCopy.VIEW)
-##	combo.setModel(gridCopy.MODEL)
-##	combo.view().setMinimumWidth(200)
-##	combo.view().header().hide()
-##	combo.show()
-##	app.exec_()
-
-

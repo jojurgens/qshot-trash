@@ -43,6 +43,9 @@ import qshot.sql.model as m
 import qshot.config_tasks as cnft
 import qshot.reader_new as read3
 
+import qshot.loggers as loggers
+PRTIME= loggers.print_timing
+
 NO_VALUE = qshot.NO_VALUE
 COUNT_CALLS = 0
 if 1:
@@ -453,7 +456,11 @@ WHERE Shot.retired = 0
 		    'code':         x['Asset.code'],
 		    'shortname':    x['Asset.shortname'],
 		    'type':         x['Asset.type']})
-	#print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
+
+	tm, time_load, message = PRTIME('shot_fetch_assets', 'Shot',
+                                    '203: fetched %i assets' % len(assets),
+                                    tm, time_load=None, print_=True)
+
 	callback(assets)
 
 

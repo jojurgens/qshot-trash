@@ -127,6 +127,7 @@ class Entity(_basebase):
 		for k, v in data.items():
 			self.__dict__[k] = v
 		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
+
 		schema = SCHEMA[self.entity_type]
 		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
 		                                 for k in data.keys())
@@ -183,17 +184,18 @@ class Entity(_basebase):
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
-		   and key not in ('_fuckers','PATH','_inject_debug_data',
-		                     'seconds', 'audio_offset_frames'):
-			print KeyError(key)
+		   and key not in ('_fuckers','PATH','_inject_debug_data'):
+			print '__setattr__', key
 		self.__dict__[key] = value
 
+		# fastgrid
 		if key in meta['schema']:
-##			if 'relationship' in meta['schema'][key]\
-##			   and key!='project':
-##				raise Exception('RELATIONSHIP ATTR')
-##			else:
-			self._KoLuMnS[key] = meta['schema'][key]
+			if 'relationship' in meta['schema'][key]\
+			   and key!='project':
+				raise Exception('RELATIONSHIP ATTR')
+			else:
+				# /fastgrid
+				self._KoLuMnS[key] = meta['schema'][key]
 
 		elif key[1:] in meta['schema'] \
 		    and meta['schema'][key[1:]]['type'] == 'RelationshipProperty':
@@ -210,7 +212,11 @@ class Entity(_basebase):
 		self.__dict__[key] = value
 		self._KoLuMnS[key] = 'setattr'
 
-	def set_relationship_attr(self, key, value, use_list=False):
+	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
+		# fastgrid
+		if use_list and inject_hack_shit:
+			raise Exception('use_list and inject_hack_shit')
+		# /fastgrid
 		if use_list:
 			if not value:
 				elist = []
@@ -227,7 +233,12 @@ class Entity(_basebase):
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
-			self.__dict__['_'+key] = value
+			# fastgrid
+			if inject_hack_shit:# @ent_or_dict
+				self.__dict__[key] = value
+				# /fastgrid
+			else:
+				self.__dict__['_'+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 

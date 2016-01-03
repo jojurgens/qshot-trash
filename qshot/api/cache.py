@@ -3,7 +3,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.loggers import TIMING_QUERY
 from qshot.lib.dicts import BasicDict
-import _base
+import _all as api
 import db as db
 
 class CachedEntity(BasicDict):
@@ -153,7 +153,7 @@ _PRINT_QUERY_TIMING = True
 whore = str.capitalize
 class ProjectCache(object):
 	__shared_state__ = {}
-	_columns = _base.DEFAULT_PROJECT_COLUMNS
+	_columnsxxxxxxxxx = api.DEFAULT_PROJECT_COLUMNS
 
 	projects            = {}
 	"""booger"""
@@ -242,7 +242,7 @@ class ProjectCache(object):
 			if id not in cls.projects_by_id:
 				result = _execute('Project',
 				                  ('SELECT %s FROM Project WHERE id=%i') \
-				                  % (', '.join(cls._columns), id),
+				                  % (', '.join(cls._columnsxxxxxxxxx), id),
 				                  query_name = 'ProjectCache.get')
 				if result:
 					cls._add_shit(result)
@@ -259,7 +259,7 @@ class ProjectCache(object):
 			if code not in cls.projects:
 				result = _execute('Project',
 				                  "SELECT %s FROM Project WHERE code='%s'"\
-				                  % (', '.join(cls._columns), code),
+				                  % (', '.join(cls._columnsxxxxxxxxx), code),
 				                  query_name = 'ProjectCache.get')
 				if result:
 					cls._add_shit(result)
@@ -274,7 +274,7 @@ class ProjectCache(object):
 		"""Returns main data for projects projects with status *active*"""
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
-			         % ', '.join(cls._columns))
+			         % ', '.join(cls._columnsxxxxxxxxx))
 			result = _execute('Project',  query,
 			                  query_name = 'ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
@@ -297,7 +297,7 @@ class ProjectCache(object):
 			       AND Task.project_id=Project.id
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
-			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
+			    ORDER BY Project.name"""% (', '.join(cls._columnsxxxxxxxxx), _INCLUDE_BUNNY)
 			cls._active_projects_with_tasks = _execute('Project', query,
 			                                           query_name = 'ProjectCache.get_active_projects_with_tasks')
 
@@ -317,7 +317,7 @@ class ProjectCache(object):
 			              'rulletrappen', 'hakkebakke_pilot',
 			              'kongsberg','kongsberg_dc','kongsberg_uae',
 			              'goretex_lucywalker')
-			ORDER BY name'''% ', '.join(self._columns)
+			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_more_projects_hack')
@@ -329,7 +329,7 @@ class ProjectCache(object):
 		if not self._testprojects or refresh:
 			query = ("SELECT %s FROM Project WHERE status = 'test' "
 			         "AND retired!=1  ORDER BY name ") \
-			         % ', '.join(self._columns)
+			         % ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._testprojects =\
 			    _execute('Project', query,
 			             query_name = 'ProjectCache._get_testprojects')

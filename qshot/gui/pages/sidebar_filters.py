@@ -57,7 +57,7 @@ if 1:
 			if code=='quickfilters':
 				print 'skip quickfilters'
 				continue
-			#if hasattr._boxType in ('entityList',):
+
 			conditions = box.getCondition('SideBar.getSidebarFilters')
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)

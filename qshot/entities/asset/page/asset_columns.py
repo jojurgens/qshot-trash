@@ -18,8 +18,11 @@ EDIT = True
 
 
 def get_types(parent, option, index, projectname=None):
-	# 2.4: return ProjectConfig.get(projectname, 'asset_types')
-	projectname = projectname or index.internalPointer()._sourceData_['projectname']
+	# fastgrid
+	if not projectname:
+		it = index.internalPointer()
+		it.itemRowSourceData['projectname']
+	# fastgrid//
 	return get_types_query(projectname)
 
 def get_types_query(projectname):

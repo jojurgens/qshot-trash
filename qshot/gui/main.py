@@ -47,7 +47,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _loggers.timing('Startup', 'Main Imports', _tm)
 
-# Don't execute sys.exit when closing window if running profiler
+# Don't execute sys.exit when closing if running profiler
 SYS_EXIT = 'cProfile' not in sys.argv
 
 # ==============================================================================
@@ -69,9 +69,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
-	signal_view_doubleclicked = QtCore.pyqtSignal(object, object)
-	signal_project_changed    = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
-	signal_data_loaded         = QtCore.pyqtSignal(list)
+	signal_view_doubleclicked           = QtCore.pyqtSignal(object, object)
+	signal_project_changed              = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
+	signal_data_loaded                  = QtCore.pyqtSignal(object) # fastgrid - signal_data_loaded emits object
 
 	def __init__(self,
 	             parent=None,

@@ -359,7 +359,7 @@ class QuerySet(object):
 			    .group_by(self.table.id)
 			#self.join([attr], [other_attr.in_(value)])
 		else:
-			raise Exception('fuck you whore')
+			raise Exception('join fail haha')
 ##			# one to many
 ##			attr = joins[0][0].split('.')[0]
 ##			attr = getattr(self.table, attr)

@@ -51,7 +51,6 @@ import qshot.config_tasks as _config_tasks
 # tm = _print_time('qshot.config_tasks', tm)
 
 
-import find
 from find import *
 # tm = _print_time('find', tm)
 

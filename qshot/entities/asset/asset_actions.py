@@ -221,7 +221,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 	if not valid:
 		try:
 			item = rows[0].treeItemx
-			item.cell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
+			item.getRowCell(column).highlightCell(item.parent().model(), (200,1,1), 4000)
 		except:
 			pass
 		QtGui.QMessageBox.critical(widget, 'Error', message,

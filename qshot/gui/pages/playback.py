@@ -78,7 +78,7 @@ class PlaybackMixin(object):
 		self._debug('')
 		item = index.internalPointer()
 		if item:
-			cell = item.cell(index)
+			cell = item.getRowCell(index)
 			if cell._columnConfig['datatype'] in ('thumbnail', 'filmstrip')\
 			   or 'ListView' in view.__class__.__name__:
 				self.cmd_play(slectedOnly=True)

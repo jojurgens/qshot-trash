@@ -455,7 +455,7 @@ class ImageDelegate(BaseDelegate):
 
 	def paint(self, painter, option, index, pth=None):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		cell = index.internalPointer().itemData[index.column()]
+		cell = self.getData(index, True)
 
 		if cell['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index, cell)
@@ -475,10 +475,13 @@ class ImageDelegate(BaseDelegate):
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, cell, pth=''):
-		import qshot.qgrid.scratch as scratch
-		if CONFIG.debug['reload_paint_thumbnail']:
-			reload(scratch)#
-		scratch._paintImage(self, painter, option, index, cell, pth)
+# fastgrid----------------------------------------------------------------------
+		try:
+			import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
+			delegates_filmstrip._paintImage(self, painter, option, index, cell, pth)
+		except:
+			self.paintText(painter, option, index, cell, None, '#-21')
+# /end fastgrid-----------------------------------------------------------------
 
 	def _paintIcon(self, pth, option, painter):
 		pixmap = QtGui.QPixmap(pth)
@@ -502,7 +505,7 @@ class ImageDelegate(BaseDelegate):
 
 
 	def sizeHint(self, option, index):
-		cell = index.internalPointer().itemData[index.column()]
+		cell = self.getData(index, True)
 		if cell['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 
@@ -823,40 +826,48 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def paint(self, painter, option, index):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
-
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
+		item, cell = self.getData(index)
 
 		if item.isGroupingRow:
 			self._paintGroupRow(option, painter)
 			return
 
-		sourcedata = item.cell(index)._rowSourceData
-		imageColumns = [c for c in index.model().COLUMNS
-		                if c['datatype'] in ('image','filmstrip')]
 
-		img = item.getCell(imageColumns[0]['name'])['value'] or ''
-		if isinstance(img, dict):
-			# moviedrop bug
-			if 'thumbnail_path' not in img and 'thumbnail' in img:
-				img = img['thumbnail']['path']
-			else:
-				img = img['thumbnail_path']
+# fastgrid----------------------------------------------------------------------
+		imageColumnKey = [c.code for c in index.model().COLUMNS
+		                  if c['datatype'] in ('image','filmstrip')]
+		img = item.getRowCellValue(imageColumnKey[0], eager=True)
+
+		if not img or img == 'deferred':
+			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+			return
+
+		#img = item.itemGetCell(imageColumns[0]['name'])['value'] or ''
+##		if isinstance(img, dict):
+##			# moviedrop bug
+##			if 'thumbnail_path' not in img and 'thumbnail' in img:
+##				img = img['thumbnail']['path']
+##			else:
+		img = img['thumbnail_path']
 		if '%' in img:
 			img = img % self.getThumbnailSize(self.imageWidth)
 
-		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
 ##			painter.fillRect(option.rect, backgroundColor)
 ##			self.drawGrid(painter, option, index, drawTopGridLine)
 ##			if self.gridXConfig['gradiated']:
 ##				self.drawGradient(painter, option, index)
+		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+# /end fastgrid-----------------------------------------------------------------
 
-		if imageColumns:
+
+		if 1:
 			"""
 			FUCK YOU< YOU INCOMPETENT SHIT
 			if img and img not in self.pixmaps:
 				pixmap = QtGui.QPixmap(img)
 				self.pixmaps[img] = [pixmap, pixmap.width()]
-			"""
+
 
 ##			if self.FISKEFEST:
 ##				html = self._get_html__infoBox(img, item, doc)
@@ -872,7 +883,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 ##				if sourcedata:
 			#if 1:
-
+"""
 
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
@@ -888,7 +899,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				print '        total', round(self._TIMING['total'], 3)
 				print '        paint', round(self._TIMING['paint'], 3)
 				print '  total+paint', round(self._TIMING['total+paint'], 3)
-
+		"""
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
 ##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
@@ -911,10 +922,11 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if 'jsj' in __file__:
 ##				relo ad(scratch)
 ##			scratch.doRemainingThing(**locals())
+"""
 
 
 ##	def UGLY_FILMSTRIP_HACK(self, index, item, imageColumns):
-##		data = item.cell(index)
+##		data = item.getRowCell(index)
 ##		if imageColumns[0].code in data._rowSourceData:
 ##			sourcedata = data._rowSourceData[imageColumns[0].code]
 ##
@@ -1049,12 +1061,11 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		if item.isGroupingRow:
 			return QtCore.QSize(self.totalWidth-4, 4)
 
-		rowdata = item.sourceData()
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
-		projectname = rowdata.get('projectname')
-		entity_type = rowdata.get('entity_type')
+		projectname = item.itemRowSourceData.get('projectname')# fastgrid
+		entity_type = item.itemRowSourceData.get('entity_type')# fastgrid
 
 		if entity_type=='Version':
 			# such an ugly hack, should move to totalHeight and then totally extract
@@ -1113,8 +1124,8 @@ class CheckBoxDelegate(ImageDelegate):
 		super(CheckBoxDelegate, self).paint(painter, option, index, icon)
 
 	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+		cell = index.internalPointer().itemData[index.column()]
+		if cell['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 
 		return QtCore.QSize(1, 20)
