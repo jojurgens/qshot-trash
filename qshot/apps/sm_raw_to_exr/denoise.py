@@ -245,7 +245,7 @@ def submit_qshot(projectname, take_name, step='denoise',
 	return qb.submit(args)[0]
 
 
-def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
+def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
 	if not exposures:
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]
@@ -309,7 +309,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 
 
 		if exposure == 1: # todo: what if x2 s main?
-			if rvio and 'anim1' in take['code']:
+			if rvio and 'anim1' in take['code'] and not five_k:
 				# SUBMIT RVIO JOB
 				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
 			                             audio, audio_offset,
