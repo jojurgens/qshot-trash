@@ -10,7 +10,7 @@ https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 Qshot 2.5.3d - 2015-01-04
 
 * Submit 5k denoise
-* QTray/QLaucnh - changed icon back; added Adobe CC dialog
+* QTray/QLaunch - changed icon back; added Adobe CC dialog
 * Moved ScheduleBoard to subfolder
 * ScheduleBoard skips the Christmas weeks
 * Merge branch 'stable_2015-11-09' into hotfix
@@ -26,7 +26,6 @@ Qshot 2.5.3c - 2015-12-26
   - Repaired Solan/Hakke shot
   - takepaths: Added exposure_name_x, exposure_dir_x
 * projectpaths merge down from 3.0
-* launch rocket icon; load Maya Custom Env from qscripts_current
 * Hakke editorial tasks; added statuses and icons
 * Import Take cleaning - imported q008.7_s063.5 anim1
 * Fix showing block/render in Task page versions tab
