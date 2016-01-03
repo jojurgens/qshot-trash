@@ -258,7 +258,7 @@ class QuerySet(object):
 		return self
 
 	def add_text_search(self, entity_type, text):
-		self.query = qh.text_search(self, entity_type, text)
+		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
 
 	def add_project(self, project): # move to find
