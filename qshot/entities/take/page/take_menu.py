@@ -89,9 +89,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						    icon = qicons2.qshot.processing)
 
 		self.makeAction('Submit Nuke Denoise',
-				        lambda *x: self.submit_denoise(),
+				        lambda *x: self.submit_denoise(False),
 				        icon = qicons2.apps.qube_noise,
 		                tooltip = qshot.help.take_submit_denoise)
+
+		self.makeAction('Submit Nuke 5k Denoise',
+				        lambda *x: self.submit_denoise(True),
+				        icon = qicons2.apps.qube_noise,
+		                tooltip = qshot.help.take_submit_denoise_5k)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -115,9 +120,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#shot_actions.solan_search_for_comp_versions(self)
 
 	# moved in 3.0
-	def submit_denoise(self, force=False):
+	def submit_denoise(self, five_k=False, force=False):
 		takes = [slected.sourcedata for slected in self.selected]
-		result, errors = take_actions.submit_denoise(takes, force)
+		result, errors = take_actions.submit_denoise(takes, five_k, force)
 		text = ''
 		if errors:
 			text = (errors + '\n\n' + result) if result else errors
@@ -133,7 +138,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 					                               QtGui.QMessageBox.Yes)
 				if reply == QtGui.QMessageBox.Yes:
-					self.submit_denoise(True)
+					self.submit_denoise(five_k, True)
 		elif result:
 			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
 						                  QtGui.QMessageBox.Ok)

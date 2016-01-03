@@ -352,7 +352,7 @@ if 1:
 
 		if what == 'shotdir':
 			what = 'shot_dir'
-		if what == 'compdir':
+		if what in ('comp','compdir'):
 			what = 'comp_dir'
 		if what == 'seqdir':
 			what = 'seq_dir'

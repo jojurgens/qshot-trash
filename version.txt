@@ -1,14 +1,20 @@
 2.5.3
-2.5.3c
+2.5.3d
 doc:2.5.3
-released:2015-11-19
+released:2015-01-04
 
-https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
-Qshot 2.5.3
---------------------------------------------------------------------------------
+Qshot 2.5.3d - 2015-01-04
+
+* Submit 5k denoise
+* QTray/QLaucnh - changed icon back; added Adobe CC dialog
+* Moved ScheduleBoard to subfolder
+* ScheduleBoard skips the Christmas weeks
+* Merge branch 'stable_2015-11-09' into hotfix
+
 
 Qshot 2.5.3c - 2015-12-26
 
