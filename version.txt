@@ -1,11 +1,19 @@
-2.5.3
-2.5.3d
-doc:2.5.3
-released:2015-01-04
+2.5.4
+2.5.4
+doc:2.5.4
+released:XXXX
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+Qshot 2.5.3e - 2015-01-04
+
+* Repaired task summary tooltip (icon fail)
+* Added qicons.Resources(), getStatusIcon(), getStepIcon()
+* Fixed help.take_submit_denoise_5k - stopped take menu from working
+* Skip some tasks in card view (needs config)
+
 
 Qshot 2.5.3d - 2015-01-04
 

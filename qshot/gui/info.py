@@ -2,14 +2,23 @@ HTML = {
     'Shot':  u'''
 <table border="0">
   <tr>
-    <!-- TITLE -->
 	<td valign ="top" colspan=2>
-      <strong><font size="+1">{code}</strong></font>
+      <strong><font size="+1">{code} and anal</strong></font> <!-- TITLE -->
 	</tr>
     {shot_title}
+</table>
+<table border="0">
    <!-- TASK ROWS -->
 </table>
 ''',
+
+##    'Shot':  u'''
+##<strong><font size="+1">{code} and anal</strong></font><br>
+##    {shot_title}
+##<table border="0">
+##   <!-- TASK ROWS -->
+##</table>
+##''',
 
 
     'Assetfile':  u'''
@@ -207,8 +216,17 @@ HTML = {
 </table>''',
 }
 
+import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 from qshot.qt import QtGui
+
+
+"""
+This is kind of a mess: there are far too many ways to get the status/step icons
+ - step_status_config.get_step_icon() lists ALL step types and returns qshot.Icon instances
+ - info.task_rows() generates qrc resources on the fly
+ - icons.getStatusIcon() returns urls for existing qrc icons
+"""
 
 def task_row(self, task, doc):
 	task_data = {'c':'<font color=grey>', '/c': '</font>'}
@@ -216,15 +234,17 @@ def task_row(self, task, doc):
 	    = task['step'].capitalize(), task['usernames'], task['status']
 
 	cached_icons = self._icons['status']
-	if status and not cached_icons.get(status):
-		#if status in (None, ''):
-		#	cached_icons[status] = task_data['icon'] = \
+	if status=='wtg':
+		cached_icons[status] = task_data['icon'] \
+		    = qicons.gui.transparent.fslash
+	elif status and not cached_icons.get(status):
 		cached_icons[status] = task_data['icon'] = \
-		    config_tasks.STATUSES[status].icon
-	task_data['icon'] = cached_icons[status]
+		    config_tasks.STATUSES[status].icon.fslash
+
+	task_data['icon'] = cached_icons[status].fslash
 	doc.addResource(QtGui.QTextDocument.ImageResource,
 	                cached_icons[status].QUrl,
 	                cached_icons[status].QPixmap)
 
-	return  ('<tr><td><b> {c}{step}:{/c} </b></td> '
+	return  ('<tr><td width=70px><b> {c}{step}:{/c} </b></td> '
 	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)

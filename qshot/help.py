@@ -27,7 +27,7 @@ take_submit_denoise = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are resized to 2k."""[1:]
 
-take_submit_denoise = """
+take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are <i>not</i> resized."""[1:]
 
