@@ -47,13 +47,13 @@ class SplitTabWidget(QtGui.QSplitter):
         self.setObjectName(objectName)#jj
         self.DICT = self.__dict__#jj
         self._tabPosition = None
-        self.clear()
+        self.removeTabWidgets()
 
         QtCore.QObject.connect(QtGui.qApp,
                 QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
                 self._focus_changed)
 
-    def clear(self):
+    def removeTabWidgets(self):
         """ Restore the widget to its pristine state. """
 
         w = None

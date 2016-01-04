@@ -191,7 +191,7 @@ class LoadManager(object):
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
 		if not rows:
-			self.page.sub_tabs.clear()
+			self.page.sub_tabs.clearTabs()
 			return
 		#if doMegaLoad:
 		#	print 'loadSubtabs megaLoad
