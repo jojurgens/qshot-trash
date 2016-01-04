@@ -894,8 +894,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _on_grid_selection_changed_DATA(self, view, rows):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible()\
-		  and self.page_type!='Project': # Project form has same name as newer Shot Details
-			# should do this in _after_grid_selection_changed() if details loading loads more data from db
+		  and self.page_type!='Project':
+			# This probably is never reached - project switching is done in
+			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+			# Project form has same name as newer Shot Details
+			# should do this in _after_grid_selection_changed()
+			# if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
 		self.__log.debug('_on_grid_selection_changed_DATA done')
