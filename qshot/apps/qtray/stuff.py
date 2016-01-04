@@ -153,6 +153,27 @@ def rv(x32, revolver=False):
 	else:
 		os.startfile(qenv.get_rv())
 
+def adobe_cc(parent):
+	PASSWORD = 'kn4o9skn4o9s'
+	from qshot.qt import QtGui
+	dlg = QtGui.QDialog(parent)
+	w = QtGui.QWidget()
+	lb = QtGui.QLabel('Log in with it@qvisten.no\nPassword:')
+	l = QtGui.QVBoxLayout(w)
+	dlg.setLayout(l)
+	t = QtGui.QLineEdit(PASSWORD)
+	b = QtGui.QPushButton('Copy')
+	def copyPassword(*x):
+		clip = QtGui.QApplication.clipboard()
+		clip.setText(PASSWORD)
+		dlg.close()
+	b.clicked.connect(copyPassword)
+	l.addWidget(lb)
+	l.addWidget(t)
+	l.addWidget(b)
+	dlg.show()
+	return dlg
+
 
 def kill_all_rvs(*x):
 	'''Kill all running instances of RV Solo.'''
@@ -380,6 +401,7 @@ PROGRAM_FILES = {
     'submenu': True,
     'icon': qicons.executable,
     'children': [
+        {'label': 'Adobe CC Login',          'icon': qicons.apps.adobe_cc,     'func': lambda x: adobe_cc(x),},
         #{'label': 'Qube',                   'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=False)},
         #'start': HERE + '/rv.pyw'
         #{'label': 'Qube (debug mode)',      'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=True)},
@@ -466,5 +488,9 @@ CONTENTS = [
 
 
 if __name__=='__main__':
+	from qshot.qt import QtGui
+	app = QtGui.QApplication([])
+	w = adobe_cc()
+	app.exec_()
 	import qtools.systray
 	qtools.systray.main()
