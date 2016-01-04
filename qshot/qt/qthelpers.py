@@ -52,7 +52,7 @@ def makeBrush(arg):
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
-               actionName = None):
+               actionName = None, shortcut = ''):
 	action = QtGui.QAction(parent)
 ##	try:
 ##		print '   -- makeAction', label
@@ -79,7 +79,6 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 		action.setToolTip(getattr(qshot.help, actionName))
 		action.setStatusTip(getattr(qshot.help, actionName))
 
-
 	if not enabled:
 		action.setDisabled(True)
 
@@ -94,7 +93,11 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	if actionGroup:
 		actionGroup.addAction(action)
 
-	parent.addAction(action)
+	if shortcut:
+		action.setShortcut(shortcut)
+
+	if parent:
+		parent.addAction(action) # what if its just a widget
 	return action
 
 def createSpacer(parent, width, height, expanding):
@@ -363,7 +366,7 @@ def showMessageBox(widget, level, title='', message=''):
 	else:
 		box = QtGui.QMessageBox.information
 	box = box(widget, title, message)
-	
+
 def addWidgetToolTips(parentWidget):
 	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
 	path to widget, ."""

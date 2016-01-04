@@ -201,6 +201,9 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	passed, this will create a condition with the project filter added. It
 	may also fire off a databasse query, if user is passing project name and
 	project doesn't exist in ProjectCache"""
+	if project == 'HACK SHIT':
+		# dirty gui hack, jsut pretend like everything is okay
+		return conditions, fancyfilters
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
 	if not project:

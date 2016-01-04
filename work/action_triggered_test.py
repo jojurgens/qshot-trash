@@ -1,82 +1,44 @@
 from qshot.qt import QtGui, QtCore
 from qshot.qt.qthelpers import makeAction
 
-class Widget(QtGui.QWidget):
-    def __init__(self, p):
-        super(Widget, self).__init__(p)
-        l = QtGui.QVBoxLayout()
-        self.setLayout(l)
-        
-        action = QtGui.QAction(self)
-        action.setShortcut('Ctrl+S')
-        action.triggered.connect(self.shitbang)
-        self.addAction(action)
-        
-##        action = QtGui.QAction(self)
-##        action.setCheckable(True)
-##        action.setShortcut('Ctrl+D')
-##        action.triggered.connect(self.shitbang)
-##        self.addAction(action)
-##
-##        self.butt1 = QtGui.QPushButton('a')
-##        self.butt1.clicked.connect(self.shitbang)
-##        l.addWidget(self.butt1)
-##
-##        self.butt2 = QtGui.QPushButton('b')
-##        self.butt2.clicked.connect(self.shitbang)
-##        self.butt2.setCheckable(True)
-##        l.addWidget(self.butt2)
-##
-##        menu = QtGui.QMenu(self)
-##        makeAction(menu, 'a', self.shitbang)
-##        makeAction(menu, 'b', self.shitbang, checkable=True)
-##                
-##        self.butt3 = QtGui.QPushButton('b')
-##        self.butt3.setMenu(menu)
-##        l.addWidget(self.butt3)
-
-    def shitbang(self, *x):
-        print x
-
 class Widget2(QtGui.QWidget):
     def __init__(self, p):
         super(Widget2, self).__init__(p)
         l = QtGui.QVBoxLayout()
         self.setLayout(l)
-        
-        action = QtGui.QAction(self)
-        action.setShortcut('Ctrl+S')
-        action.triggered[bool].connect(self.shitbang)
-        self.addAction(action)
-        
-        action = QtGui.QAction(self)
-        action.setCheckable(True)
-        action.setShortcut('Ctrl+D')
-        action.triggered[bool].connect(self.shitbang)
-        self.addAction(action)
 
-        self.butt1 = QtGui.QPushButton('a')
-        self.butt1.clicked[bool].connect(self.shitbang)
+        self.action1 = makeAction(self, 'action-S', lambda x: self.shitbang('S'), shortcut='Ctrl+S')
+        self.action2 = makeAction(self, 'action-D', lambda x: self.shitbang('D'), shortcut='Ctrl+D')
+
+        self.butt1 = QtGui.QPushButton('S')
+        self.butt1.clicked.connect(lambda x: shotbang('S'))
         l.addWidget(self.butt1)
 
-        self.butt2 = QtGui.QPushButton('b')
-        self.butt2.clicked[bool].connect(self.shitbang)
+        self.butt2 = QtGui.QPushButton('D')
+        self.butt2.clicked[bool].connect(lambda x: shotbang('D'))
         self.butt2.setCheckable(True)
         l.addWidget(self.butt2)
 
+
+        self.butt3 = QtGui.QPushButton('1')
         menu = QtGui.QMenu(self)
-        makeAction(menu, 'a', self.shitbang)
-        makeAction(menu, 'b', self.shitbang, checkable=True)
-                
-        self.butt3 = QtGui.QPushButton('b')
+        menu.addAction(self.action1)
+        menu.addAction(self.action2)
         self.butt3.setMenu(menu)
         l.addWidget(self.butt3)
-        
+
+        self.butt4 = QtGui.QPushButton('2')
+        menu = QtGui.QMenu(self)
+        menu.addAction(self.action1)
+        menu.addAction(self.action2)
+        self.butt4.setMenu(menu)
+        l.addWidget(self.butt4)
+
     def shitbang(self, *x):
         print x
 
 if __name__=='__main__':
     app = QtGui.QApplication([])
-    widget =  Widget(None)
+    widget =  Widget2(None)
     widget.show()
     app.exec_()

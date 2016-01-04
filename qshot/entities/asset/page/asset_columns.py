@@ -61,39 +61,38 @@ def invalidate_asset_techniques_cache(value):
 def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
 
-
-def fitteflesk(self):
-	code = self._columnConfig.code
-	meta = self._rowSourceData['path_meta']
-	color = ''
-	if code=='path_root':
-		if meta['root_exists'] is False:
-			color = 'red'
-		elif meta['root_exists'] is None:
-			color = 'grey'
-
-	elif code=='path_ref':
-		if meta['ref_exists'] is False:
-			color = 'red'
-		elif meta['ref_exists'] is None:
-			color = 'grey'
-	if color:
-		self.value_display = '<font color=grey>%s</font>' % self.value_display
-
 from qshot.qt.color import Color2
 class PathCell(qshot.qgrid.data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
 		super(PathCell, self).setCellData()
-		import qshot.entities.asset.page.asset_columns as ass
-		ass.fitteflesk(self)
+		self.setTextColor()
 		self._cellTime = time.time()-tm
+
+	def setTextColor(self):
+		meta = self._rowSourceData.path_meta
+		if not meta:
+			return
+		code = self._columnConfig.code
+		color = ''
+		if code=='path_root':
+			if meta['root_exists'] is False:
+				color = 'red'
+			elif meta['root_exists'] is None:
+				color = 'grey'
+
+		elif code=='path_ref':
+			if meta['ref_exists'] is False:
+				color = 'red'
+			elif meta['ref_exists'] is None:
+				color = 'grey'
+		if color:
+			self.value_display = '<font color=grey>%s</font>' % self.value_display
 
 
 class AssetCell(qshot.qgrid.data.Cell):
 	# almost identical to titsEditor.Cell
-
 
 	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''

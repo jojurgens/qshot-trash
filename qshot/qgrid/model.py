@@ -635,8 +635,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 					if not QGRID_CONFIG2.MODELTEST:
 						print 'Called Model.index() with too high row number (%i/%i)' \
 						      % (row, len(parentItem.childItems))
-						self.__nag('Called Model.index() with too high row number (%i/%i)' \
-						      % (row, len(parentItem.childItems)))
 					_timing('index3', tm) if TIMING else None
 					return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 

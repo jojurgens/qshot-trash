@@ -172,6 +172,12 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 			                           assetdata = self)
 		return self._path
 
+	@property
+	def path_meta(self):
+		if self._path_meta:
+			return eval(self._path_meta)
+		return {}
+
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
@@ -205,11 +211,11 @@ class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 class ShotEntity(Entity, _TaskMixin):
 	entity_type = 'Shot'
 	# fastgrid
-	_meta = { 
+	_meta = {
 	    'custom_columns': ['audio_offset_frames',
 	                       'version_latest',
 	                       'seconds']
-	} 
+	}
 	# /fastgrid
 
 	def __init__(self, data):
