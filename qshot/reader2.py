@@ -130,34 +130,44 @@ if 1:
 
 		# ASSETFILE
 		elif entity_type=='Assetfile':
-			import qshot.api.gallery as api_gallery
-			result = api_gallery.find(query_name=query_name,
+			result = api.gallery.find(query_name=query_name,
 			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
-		# MOVIE
-		elif entity_type=='Movie':
-			result = api.find('Movie', filters,
-			                  query_name=query_name)
+##		# MOVIE
+##		elif entity_type=='Movie':
+##			result = api.find('Movie', filters,
+##			                  query_name=query_name)
 
 		# OTHERS
 		else:
-			if isinstance(filters, int):
-				raise TypeError('filters is int')
-			queryset = api.query.QuerySet(entity_type,
-			                              query_name=query_name,
-			                              project = projectname,
-		                                  **filters)
+			if entity_type not in ('Asset','Movie'):
+				raise Exception('yeah okay') # just checkin'
+			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
+				filters.pop(k, None)
+			if not filters and not projectname:
+				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
 
-			records = queryset.query.all()
-			result = [e.extract() for e in records]
-
-			# temp hack here, haha
-			for i, e in enumerate(result):
-				for k, v in e.items():
-					if 'path' in k and isinstance(v,basestring) \
-					   and '\\' in v and not v.startswith('\\'):
-						e[k] = v.replace('\\','/')
 		return result
+##		# OTHERS
+##		else:
+##			if isinstance(filters, int):
+##				raise TypeError('filters is int')
+##			queryset = api.query.QuerySet(entity_type,
+##			                              query_name=query_name,
+##			                              project = projectname,
+##		                                  **filters)
+##
+##			records = queryset.query.all()
+##			result = [e.extract() for e in records]
+##
+##			# temp hack here, haha
+##			for i, e in enumerate(result):
+##				for k, v in e.items():
+##					if 'path' in k and isinstance(v,basestring) \
+##					   and '\\' in v and not v.startswith('\\'):
+##						e[k] = v.replace('\\','/')
+##		return result
 
 def get_dbconfig(filters, loadObject):
 	query = 'SELECT * FROM Config WHERE retired=0'
