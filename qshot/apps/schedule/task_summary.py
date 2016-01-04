@@ -1,5 +1,6 @@
 import datetime as dt
 import qshot.ui.icons.qrc
+import qshot.icons2 as qicons
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates_scratch as delegates_scratch
 from qshot.config_tasks import STATUSES, STEPS3
@@ -35,7 +36,7 @@ def task_summary(task, webpage=False):
 	data['duration_str'] = data['duration_str'] or ''
 	data.update(delegates_scratch.TAGS)
 
-	data['status_icon'] = _get_status_icon(data['status'], webpage)
+	data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
 	data['status_name'] = STATUSES.get(data['status']).name
 	#data['updated_by_str'] = data['updated_by_str'].capitalize()
 
@@ -73,7 +74,7 @@ def task_summary(task, webpage=False):
 		   and len(data['_metadata'])>1:
 			for status, shot_count, frames, percent in data['_metadata']:
 				status_name = STATUSES.get(status).name
-				status_icon = _get_status_icon(status, webpage)
+				status_icon = qicons.getStatusIcon(status, webpage)
 				shotsss = 'shot' + ('s' if shot_count>1 else '')
 				percent = int(percent)
 
@@ -144,36 +145,6 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 	html += '</table>'
 	return html
 
-
-
-def _get_status_icon(status, webpage=False):
-	# For status icons, use standard html path if standalone webpage;
-	# and Qt resource if inside Qshot
-	if status in (None,'', 'None'):
-		status_icon = ''
-	else:
-		if webpage:
-			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
-		else:
-			status_icon = '<img src=":/status/%s">' % status
-	return status_icon
-
-
-def _get_step_icon(step, webpage=False):
-	# For step icons, use standard html path if standalone webpage;
-	# and Qt resource if inside Qshot
-	if step in (None,'', 'None'):
-		step_icon = ''
-	else:
-		if webpage:
-			step = STEPS3['Shot'].get(step)
-			if step:
-				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
-			else:
-				step_icon = ''
-		else:
-			step_icon = '<img src=":/step/%s">' % step
-	return step_icon
 
 
 def write_html(projectname, steps):

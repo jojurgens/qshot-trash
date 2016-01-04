@@ -377,7 +377,15 @@ STATUS_CODES_NAMES = [
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------
 
-def get_step_icon(step): # deprecate this
+"""
+Note: Step/status icons are kind of a mess: there are far too many ways to get them
+ - step_status_config.get_step_icon() lists ALL step types and returns qshot.Icon instances
+ - info.task_rows() generates qrc resources on the fly
+ - icons.getStatusIcon() returns urls for existing qrc icons
+"""
+
+def get_step_icon(step):
+	"""This will be deprecated. There is a similarly named function in qshot.icons.getStepIcon()"""
 	import qshot.icons2 as qicons2
 	icons = {
 	    'xsheet':   qicons2.qshot.xsheet,
