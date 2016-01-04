@@ -42,10 +42,6 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def __new__(cls, parent, project=None, sequence=None, standalone=False):
 		# dont remeber why we're using __new__
-		cls._version_number = qshot.__version__
-		cls._app_id = ('qScripts','CreateUser_%s%s' \
-			       % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-		cls.name = 'Create ' + cls.entity_type
 
 		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
 
@@ -57,6 +53,8 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def __init__(self, parent, project=None, standalone=False):
 		self.project = resolve('Project', project) if project else None
+		self._app_id = ('qScripts','Create%s_%s' \
+		                % (self.entity_type, qshot.__version__))
 		super(CreateEntity, self).__init__(parent)
 
 
@@ -546,7 +544,6 @@ class CreateSequence(CreateEntity):
 		return entities
 
 
-import qshot.api.scratch as api_scratch
 class CreateShots(CreateEntity):
 	entity_type = 'Shot'
 	ui_file = create_shots_ui
@@ -586,33 +583,17 @@ class CreateShots(CreateEntity):
 		self.gui.l_info.setVisible(insert_after=='')
 		self.gui.l_warning.setVisible(insert_after!='')
 
-
 		new_names = []
-##		if insert_after:
-##			shotnames = sorted(self.shots_by_name)
-##
-##			reload(api_scratch)
-####			next_num = self.get_next_shotnumber(insert_after)
-####			next_name = self.shotname(next_num)
-####			#if next_name in self.shots_by_name:
-####			next_name = insert_after
-####			abc = dict(zip(range(26), list('abcdefghijklmnopqrstuvwxyz')))
-####			for i in range(add):
-####				new_names.append(next_name + abc[i])
-##
-##		else:
+
 		next_num = self.get_next_shotnumber()
 		for i in range(next_num, next_num+add):
 			new_names.append(self.shotname(i))
 
 		setText('\n'.join(new_names))
 
-
 	def get_next_shotnumber(self, insert_after=None):
-		reload(api_scratch)
-		return api_scratch.get_next_shotnumber(self.shots, insert_after)
-
-	#def get_insert_shotnums(self, insert+
+		import qshot.api.shots as api_shots
+		return api_shots.get_next_shotnumber(self.shots)
 
 	def shotname(self, num):
 		return '%s_s%03d.0' % (self.sequence.code, num)

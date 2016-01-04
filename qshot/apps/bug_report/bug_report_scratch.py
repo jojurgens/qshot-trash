@@ -128,7 +128,7 @@ if 1:
 		self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
 
 		self.popup.show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		return self.popup
 
 	def show_info_popup2(self, message, timeout=2000):
@@ -148,7 +148,7 @@ if 1:
 		self.popup2.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
 
 		self.popup2.show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		return self.popup2
 
 

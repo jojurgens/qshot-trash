@@ -11,9 +11,9 @@ else:
 	import qshot
 	if 'external/sqlalchemy' not in sys.path[0]:
 		if os.name=='nt':
-			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy').replace('/','\\'))
+			sys.path.insert(0, (qshot.ROOT_EXTERNAL+ '/sqlalchemy').replace('/','\\'))
 		else:
-			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy'))
+			sys.path.insert(0, (qshot.ROOT_EXTERNAL+ '/sqlalchemy'))
 
 # Make sure that *our* version of SqlALchemy is imported
 if 'sqlalchemy' not in sys.path[0]:

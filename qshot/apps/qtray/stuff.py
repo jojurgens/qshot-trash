@@ -75,6 +75,7 @@ def launch_qshot(version, release=QSHOT, quiet=True):
 ##		os.startfile(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\launch.pyw')
 
 
+
 def refresh_pth_file(version=''):
 	if not version:
 		if 'current' in __file__:
@@ -152,6 +153,27 @@ def rv(x32, revolver=False):
 	else:
 		os.startfile(qenv.get_rv())
 
+def adobe_cc(parent):
+	PASSWORD = 'kn4o9skn4o9s'
+	from qshot.qt import QtGui
+	dlg = QtGui.QDialog(parent)
+	w = QtGui.QWidget()
+	lb = QtGui.QLabel('Log in with it@qvisten.no\nPassword:')
+	l = QtGui.QVBoxLayout(w)
+	dlg.setLayout(l)
+	t = QtGui.QLineEdit(PASSWORD)
+	b = QtGui.QPushButton('Copy')
+	def copyPassword(*x):
+		clip = QtGui.QApplication.clipboard()
+		clip.setText(PASSWORD)
+		dlg.close()
+	b.clicked.connect(copyPassword)
+	l.addWidget(lb)
+	l.addWidget(t)
+	l.addWidget(b)
+	dlg.show()
+	return dlg
+
 
 def kill_all_rvs(*x):
 	'''Kill all running instances of RV Solo.'''
@@ -170,8 +192,8 @@ _QUBE = r"C:\Program Files\pfx\qube\bin\qube.exe"
 if not Path(_QUBE).exists():
 	_QUBE = r"C:\Program Files (x86)\pfx\qube\bin\qube.exe"
 PATHS = {
-    'MovieDrop':          qshot.rootdir  + '/apps/export_movie/gui.pyw',
-    'screenGrab':         qshot.rootdir + '/qt/tank/launch.pyw',
+    'MovieDrop':          qshot.ROOT  + '/apps/export_movie/gui.pyw',
+    'screenGrab':         qshot.ROOT + '/qt/tank/launch.pyw',
     'qRender':            PCKG  + 'qrender/qrender_2_1_1/qrender/gui/_launch_rendersubmit.pyw',
     'healthCheck':        PCKG  + 'qrender/qrender_2_1_1/qrender/gui/_launch_healthCheckGui.pyw',
     'qProject':           PCKG  + 'qproject/qproject_current/qproject/qproject_gui.pyw',
@@ -200,9 +222,9 @@ PATHS = {
 
     'dragonframe':        r"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe",
     'rv':                 r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe",
-    'qtake':              qshot.rootdir+'/programs/dragon/create_take_gui.pyw',
-    'status':             qshot.rootdir+'/apps/task_status.pyw',
-    'moviedrop':          qshot.rootdir+'/apps/export_movie/gui.pyw',
+    'qtake':              qshot.ROOT+'/programs/dragon/create_take_gui.pyw',
+    'status':             qshot.ROOT+'/apps/task_status.pyw',
+    'moviedrop':          qshot.ROOT+'/apps/export_movie/gui.pyw',
     'conform':            r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw",
     'create_project':     'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw'
 }
@@ -379,6 +401,7 @@ PROGRAM_FILES = {
     'submenu': True,
     'icon': qicons.executable,
     'children': [
+        {'label': 'Adobe CC Login',          'icon': qicons.apps.adobe_cc,     'func': lambda x: adobe_cc(x),},
         #{'label': 'Qube',                   'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=False)},
         #'start': HERE + '/rv.pyw'
         #{'label': 'Qube (debug mode)',      'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=True)},
@@ -465,5 +488,9 @@ CONTENTS = [
 
 
 if __name__=='__main__':
+	from qshot.qt import QtGui
+	app = QtGui.QApplication([])
+	w = adobe_cc()
+	app.exec_()
 	import qtools.systray
 	qtools.systray.main()

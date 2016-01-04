@@ -438,4 +438,3 @@ Then how to do a join query that gives us ONLY the shot that contains BOTH x and
 (shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
 with match on either asset, so thats no good
 """
-

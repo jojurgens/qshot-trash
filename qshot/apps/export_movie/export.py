@@ -215,8 +215,11 @@ class ExportMovies(object):
 				self.emit_callback('batch_done_callback', message)
 				return
 
+			projectname = ''
+			if 'kongsberg_ics' in cmd:
+				projectname = 'kongsberg_ics: '
 			name = cmd.split('/')[-1].split('\\')[-1].split('.mov')[0]
-			name = 'p2: %s (qshot rvio, %s)' % (name, os.environ.get('USERNAME', os.environ.get('USER', '')))
+			name = projectname+'%s (qshot rvio, %s)' % (name, os.environ.get('USERNAME', os.environ.get('USER', '')))
 			ARGS = {
 			    'name': name,
 			    'cpus': 1,

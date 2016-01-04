@@ -2,7 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 from qshot import Path
 
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, config_page=None):
 		super(MoviePanel, self).__init__(parent)
 
 		mainLayout = QtGui.QVBoxLayout(self)
@@ -56,7 +56,7 @@ class MovieView(QtWebKit.QWebView):
 
 
 
-		data = ['<table style="font-size:11px; color:rgb(200,200,200)">']
+		data = ['<table style="font-size:11px; color:rgb(200,200,200);">']
 
 		video_info = self._video_info_table(entity)
 

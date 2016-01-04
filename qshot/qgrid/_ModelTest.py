@@ -559,4 +559,11 @@ class ModelTest(QObject):
 
 
 
-
+def installModelTest(model):
+	print 'Install ModelTest'
+	tm = time.time()
+	import qshot.qgrid._ModelTest as m
+	model._running_modelTest = True
+	m.ModelTest(model)
+	model._running_modelTest = False
+	print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)

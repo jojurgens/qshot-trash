@@ -37,7 +37,9 @@ class FilmStrip(object):
 		                               'Shot',
 		                               self._thumbnail,
 		                               self._filmstrip,
-		                               showQuicktimeIcon = self._showQuicktimeIcon)
+		                               parentIsWidget = True,
+		                               showQuicktimeIcon = self._showQuicktimeIcon,
+		)
 		painter.end()
 		#return super(self.__class__, self).paintEvent(event)
 ##		painter.begin(self)
@@ -113,9 +115,7 @@ class FilmStrip(object):
 
 
 class FilmStripLabel(QtGui.QLabel, FilmStrip):
-##	def __init__(self, parent):
-##		FilmStrip.__init__(self, parent)
-##		QtGui.QLabel.__init__(self, parent)
+	_guiType = 'QLabel'
 
 	def __init__(self, parent):
 		self._option = _Option()
@@ -134,6 +134,8 @@ class FilmStripLabel(QtGui.QLabel, FilmStrip):
 
 
 class FilmStripButton(QtGui.QPushButton, FilmStrip):
+	_guiType = 'QPushButton'
+
 	def __init__(self, parent):
 		self._option = _Option()
 		self._thumbnail = None

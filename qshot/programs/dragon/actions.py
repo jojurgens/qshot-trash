@@ -2,7 +2,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
 
-class CreateXsheet(qshot.Command):	
+class CreateXsheet(qshot.Command):
 
 	def main(self, *x):
 		import qshot.programs.dragon.commands as drcommands
@@ -65,11 +65,11 @@ class ExportAudio(qshot.Command):
 		                                      0, 100, self.parent)
 		self.progress.setWindowModality(QtCore.Qt.WindowModal)
 		self.progress.show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 
 		import qshot.programs.dragon.export_audio as export_audio
 ##		export_audio.main(projectname = widget.config_page['projectname'],
-##		                  seqname = widget.SEQNAME)	
+##		                  seqname = widget.SEQNAME)
 		#import qshot.sql.model as m
 		#m.Shot.commit()
 		self.thread = CommandThread(self.parent,
@@ -92,7 +92,7 @@ class ExportAudio(qshot.Command):
 		self.progress.deleteLater()
 		self.thread.deleteLater()
 		self.parent.setCursor(Qt.ArrowCursor)
-		self.messageBox('info', result['message'])	
+		self.messageBox('info', result['message'])
 		import qshot.sql.model as m
 		m.Shot.commit()
 
@@ -101,7 +101,7 @@ def progress(data, *args):
 	widget = QtGui.QProgressDialog(*args+(0,it.__length_hint__()))
 	c=0
 	for v in it:
-		QtCore.QCoreApplication.instance().processEvents()
+		QtCore.QCoreApplication.instance().processEvents() # ok
 		if widget.wasCanceled():
 			raise StopIteration
 		c+=1
@@ -121,7 +121,7 @@ class CommandThread(QtCore.QThread):
 
 	def run(self):
 		import qshot.programs.dragon.export_audio as export_audio
-		callback = self._kwargs.pop('callback', self.callback) 
+		callback = self._kwargs.pop('callback', self.callback)
 		result = self._func(callback=callback, **self._kwargs)
 		self.done.emit(result)
 

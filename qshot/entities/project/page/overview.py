@@ -116,11 +116,11 @@ class Page(EntityPage):
 		             </div>
 		         </body>
 		         </html>'''.format(name = self.project['name'],
-		                           qshot_rootdir = qshot.rootdir,
+		                           qshot_rootdir = qshot.ROOT,
 		                           script = script,
-		                           jquery = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery-1.11.0.min.js' % qshot.rootdir,
-		                           resize = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery.ez-bg-resize.js' % qshot.rootdir,
-		                           css    = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/lib.css' % qshot.rootdir
+		                           jquery = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery-1.11.0.min.js' % qshot.ROOT,
+		                           resize = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery.ez-bg-resize.js' % qshot.ROOT,
+		                           css    = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/lib.css' % qshot.ROOT
 		                           )
 		if not cache:
 			self.gui.webView.settings().setObjectCacheCapacities(0,0,0)

@@ -166,7 +166,7 @@ class DirView(QTreeView):
 	def mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
 		super(DirView, self).mousePressEvent(event)
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ?
 
 		# store index of clicked row. This will be used by mouseMoveEvent to initilize dragging
 		self.is_dragging = False
@@ -1210,7 +1210,7 @@ class ExplorerTreeWidget(DirView):
 	set_next_enabled = Signal(bool)
 
 	def __init__(self, parent=None, show_cd_only=None):
-		DirView.__init__(self, parent)
+		super(ExplorerTreeWidget, self).__init__(parent)
 
 		self.history = []
 		self.histindex = None

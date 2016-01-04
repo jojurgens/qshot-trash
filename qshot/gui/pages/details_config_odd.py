@@ -1,5 +1,4 @@
 import time
-import qshot.sql.helpers as sqh
 from qshot.gui.pages.details_config import *
 
 TIME_OF_DAY = time_of_day('odd')

@@ -71,7 +71,7 @@ COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
                    r' label:{1}  {2}')
 here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
-LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
+LOGVIEW = qshot.ROOT_EXTERNAL + '/logview/logview2.pyw'
 
 import qshot.config_tasks as config_tasks
 from qshot.ui.sm.create_take_ui import Ui_MainWindow
@@ -1044,7 +1044,7 @@ class Form(QtCore.QObject, details._FormBase):
 ##			self.gui.b_sync_server.hide()
 ##		else:
 ##			self.gui.b_sync_server.show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):

@@ -31,7 +31,7 @@ GRID = False
 import qshot
 
 
-ICONS = qshot.shitdir+'/icons/'
+ICONS = qshot.ROOT_PACKAGE+'/icons/'
 PROJECT_ICONS = os.path.dirname(__file__)+'/'
 
 STATUS = [
@@ -40,8 +40,8 @@ STATUS = [
         ('On Hold',      ICONS + "shotgun/status/icon_hld.png"),
         ('Done',         "S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png"),
         ('Cleanup',      ICONS + "icons/tasks/cleanup.png"),
-        ('Ready to Archive',  qshot.rootdir + "/entities/project/page/status/ready_to_archive.png"),
-        ('Archive',      qshot.rootdir + "/entities/project/page/status/archive.png"),
+        ('Ready to Archive',  qshot.ROOT + "/entities/project/page/status/ready_to_archive.png"),
+        ('Archive',      qshot.ROOT + "/entities/project/page/status/archive.png"),
         ('Test',         ICONS + "icons/firebug_16.png")]
 
 

@@ -37,7 +37,7 @@ if __name__=='__main__':
 ##		SPLASH = QtGui.QSplashScreen(_splash_pix)
 ##		SPLASH.setMask(_splash_pix.mask())
 ##		SPLASH.show()
-##		app.processEvents()
+##		app.pro2cessEvents()
 ##
 ##		app.SPLASH_SCREEN_FUCK = True
 

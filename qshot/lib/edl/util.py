@@ -310,6 +310,35 @@ class __MovedFromMainClass:
 			return True
 		return False
 
+
+##	def getImSeqs(self):
+##		#from edl.pretty import Pretty # refactor this, you monkey
+##		#self.pretty = Pretty(self)
+##		imseqs = []
+##		for ed in self.data:
+##			ed.IMSEQ = self.pretty.getImSeq(ed)
+##			imseqs.append(ed.IMSEQ)
+##		return imseqs
+##
+##	def getImSeqs2(self, func=None): # refactored COCK
+##		imseqs = []
+##		for ed in self.data:
+##			IMSEQ = self.pretty.get_imseq_one(ed, func=func)
+##			#imseqs.append(ed.IMSEQ)
+##			imseqs.append((ed, IMSEQ))
+##		return imseqs
+
+##	def html(self, pth='', thumbnails=True, **kwargs):
+##		return self.pretty.html(pth, thumbnails=thumbnails, **kwargs)
+##
+##	def csv(self, thumbnails=True):
+##		'''Make a pretty page.'''
+##		from edl.pretty import Pretty
+##		return Pretty(self).csv()
+##
+##	def shotgun_csv(self, **kwargs):
+##		return self.pretty.shotgun_csv(**kwargs)
+
 #@tracegraph
 def _tracegraph():
 	return getEdlObject(text_liveaction)

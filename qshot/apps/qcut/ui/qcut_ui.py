@@ -6,7 +6,7 @@ utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):

@@ -51,8 +51,11 @@ class BasicDict(object):
 	standard dict. Keys are sorted ("""
 	__marker = object()
 
-	def __init__(self, **kwargs):
-		self.__dict__.update(kwargs)
+	def __init__(self, *args, **kwargs):
+		if args and not kwargs:
+			self.__dict__.update(args[0])
+		else:
+			self.__dict__.update(kwargs)
 
 	def __repr__(self):
 		return repr(self.__dict__)
@@ -241,6 +244,7 @@ class DictMixin_python_orig(object):
 
 
 class DictMixin(DictMixin_python_orig):
+	_marker = object
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -306,8 +310,8 @@ class DictMixin(DictMixin_python_orig):
 		from copy import deepcopy
 		return deepcopy(self)
 
-	def get(self, key, default = -6666666):
-		if default != -6666666:
+	def get(self, key, default = _marker):
+		if default != self._marker:
 			return self.__dict__.get(key, default)
 		return self.__dict__.get(key)
 
@@ -563,6 +567,20 @@ def group_by(data, key, include_orphans=False):
 			sorted_dict.setdefault('_orphans', [])
 			sorted_dict['_orphans'].append(item)
 	return sorted_dict
+
+def dict_update(orig, new):
+	"""Add data to dict, exluding keys that already exist"""
+	for k, v in new.items():
+		if k not in orig:
+			orig[k] = v
+	return orig
+
+def dict_remove(dct, *keys):
+	"""Remove given keys from dict"""
+	for k in keys:
+		if k in dct:
+			dct.pop(k)
+	return dct
 
 
 if __name__=='__main__':

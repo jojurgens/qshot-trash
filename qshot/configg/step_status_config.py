@@ -165,7 +165,7 @@ CONFIG = _(
                             'breakdown','xsheet','shoot', 'denoise',
                             # light/render/comp
                             'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
-                Cut =      ('anim', 'light','render', CLEAN, 'comp'),
+                Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),
@@ -175,7 +175,7 @@ CONFIG = _(
             steps = _(
                 Asset    = ('design', 'model', 'shading', 'rig'),
                 Shot     = ('anim', 'light', 'render', 'comp'),
-                Cut      = ('light', 'render', 'comp', 'offline'),
+                Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),
 
@@ -199,7 +199,7 @@ CONFIG = _(
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor'),
-                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+                #Cut = ('shoot', 'anim', 'light', 'render', CLEAN, 'comp', 'offline'),
                 ),
 
             status = _(
@@ -212,6 +212,25 @@ CONFIG = _(
 
         hakkebakke = _(
             steps = _(
+                AssetXXX = ({'code': 'design',                   'name': 'Design'},
+                         {'code': 'design:concept',           'name': 'Design: Concept',                            'prettyname': 'Concept',                      'shortname': 'Concept',           'substep': True, 'parent_step': 'design'},
+                         {'code': 'design:side_view',         'name': 'Design: Side View',                          'prettyname': 'Side View',                    'shortname': 'Side',         'substep': True, 'parent_step': 'design'},
+                         {'code': 'design:front_view',        'name': 'Design: Front View',                         'prettyname': 'Front View',                   'shortname': 'Front',        'substep': True, 'parent_step': 'design'},
+                         {'code': 'design:rough_head)mech',   'name': 'Design: Rough Head Mech Drawing',            'prettyname': 'Rough Head\nMech Drawing',     'shortname': 'Rgh Head',        'substep': True, 'parent_step': 'design'},
+
+                         {'code': 'sculpt',                   'name': 'Sculpt'},
+                         {'code': 'sculpt:1st_volume',        'name': 'Sculpt: 1st volume sculpt',                  'prettyname': '1st Volume\nSculpt',           'shortname': '1 VolSclp',      'substep': True, 'parent_step': 'sculpt'},
+                         {'code': 'sculpt:turn_paint_vol',    'name': 'Sculpt: Turnarond paintover Volume',         'prettyname': 'Turn/paintover\nvolume',       'shortname': 'Turn Vol', 'substep': True, 'parent_step': 'sculpt'},
+                         {'code': 'sculpt:2nd_volume',        'name': 'Sculpt: 2nd Volume Sculpt',                  'prettyname': '2nd volume\nsculpt',           'shortname': '2 Vol Sculpt',      'substep': True, 'parent_step': 'sculpt'},
+                         {'code': 'sculpt:turn_paint_fur',    'name': 'Sculpt: Turnaround paintover fur and teeth', 'prettyname': 'Turn/paintover\nfur & teeth',  'shortname': 'Fur Teeth',         'substep': True, 'parent_step': 'sculpt'},
+
+                         {'code': 'puppet',                   'name': 'Puppet'},
+                         {'code': 'puppet:mould',             'name': 'Puppet: Moulding, Casting',                  'prettyname': 'Moulding\nCasting',             'shortname': 'Mould',            'substep': True, 'parent_step': 'puppet'},
+                         {'code': 'puppet:costume_design',    'name': 'Puppet: Costume proposition',                'prettyname': 'Costume\nproposition',          'shortname': 'Costume',          'substep': True, 'parent_step': 'puppet'},
+                         {'code': 'puppet:armature_design',   'name': 'Puppet: Armature Design',                    'prettyname': 'Armature\nDesign',              'shortname': 'Armature',         'substep': True, 'parent_step': 'puppet'},
+                         {'code': 'puppet:color_design_headd','name': 'Puppet: Color reference for head and hands', 'prettyname': 'Color reference\nhead & hands', 'shortname': 'Color head',       'substep': True, 'parent_step': 'puppet'},
+                         {'code': 'puppet:paint_head_hand',   'name': 'Puppet: Paint head and hands',               'prettyname': 'Paint\nhead & hands',           'shortname': 'Paint head',       'substep': True, 'parent_step': 'puppet'},
+                         ),
                 Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
                 Shot     = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp'),
                 Asset    = ('design', 'qvisten_build', 'pedri_build'),
@@ -283,7 +302,6 @@ CONFIG = _(
             steps = _(
                 Shot = ('anim','cleanup','comp'))
         ),
-
         pelle2 = _(
             steps = _(
                 Shot = ('anim','light','comp')),
@@ -310,7 +328,7 @@ CONFIG = _(
     ) # end tasks
 )
 
-NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic',
+NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarig',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',]
 for prj in NO_TASKS:
 	CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
@@ -420,6 +438,7 @@ def get_step_icon(step): # deprecate this
 	    'turnaround':    qicons2.qshot.Rotate270AntiClockwise3Green,
 	    'maipo/aukrust': qicons2.shotgun.rev,
 	    'action_pose':   qicons2.qshot.action_pose,
+	    'puppet':        qicons2.qshot.action_pose,
 	    'sendoff':       qicons2.qshot.sendoff,
 	    'john_wright':   qicons2.qshot.john_wright,
 	    'pedri':         qicons2.qshot.pedri,

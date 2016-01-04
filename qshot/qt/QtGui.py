@@ -36,14 +36,14 @@ if PYSIDE or qt5:
 		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
 		self.setContentsMargins(value,value,value,value)
 
-		
+
 	def topLevelWidget(self):
 		"""Adds a topLevelWidget() method. This is obsolete, but still available in PyQt4"""
 		windows = []
 		for x in QApplication.topLevelWidgets():
-			if isinstance(x, QMainWindow):	
+			if isinstance(x, QMainWindow):
 				windows.append(x)
-		if len(windows) > 1:	
+		if len(windows) > 1:
 			import qshot.gui.main
 			for w in windows:
 				if isinstance(w, qshot.gui.main.QshotWindow):

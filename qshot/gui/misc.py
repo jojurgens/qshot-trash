@@ -365,7 +365,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
+		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
 
 	def show_shell(self, *x):
 		self.__debug('')
@@ -421,11 +421,11 @@ class ConfigMenu(QtGui.QMenu):
 
 			qth.makeAction(self, 'Show Log Window',
 			               self.show_logwindow,
-			               qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
+			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 			qth.makeAction(self, 'DictEditor',
 			               self.show_dicteditor,
-			               qshot.shitdir + '/external/spyderlib-dictedit.png')
+			               qshot.ROOT_EXTERNAL+ '/spyderlib-dictedit.png')
 
 			def api_docs():
 				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
@@ -608,15 +608,15 @@ class DebugMenu(QtGui.QMenu):
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
 		               parent.show_shell,
-		               qshot.shitdir + '/external/cmdprompt.png')
+		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                parent.show_logwindow,
-	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
+	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
 	                   parent.show_dicteditor,
-	                   qshot.shitdir + '/external/spyderlib-dictedit.png')
+	                   qshot.ROOT_EXTERNAL+ '/spyderlib-dictedit.png')
 
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
@@ -1135,7 +1135,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.shitdir + '/docs/index.html'
+		url = qshot.ROOT_PACKAGE + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 	def _swallow(self, *args, **kwargs):

@@ -12,19 +12,11 @@
 Bindings independant QtGui module
 """
 #from qshot.qt.QtGui import *
-import os
-if os.environ['QT_API'] == 'PyQt':
-    from PyQt4.QtGui import *
-else:
-    from PySide.QtGui import *
-
-"""
-import os
 try:
-    from qshot.qt import QtGui
+    from qshot.qt.QtGui import *
 except:
+    import os
     if os.environ['QT_API'] == 'PyQt':
         from PyQt4.QtGui import *
     else:
         from PySide.QtGui import *
-"""

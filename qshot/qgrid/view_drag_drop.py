@@ -22,6 +22,8 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 				passes.append('beauty')
 
 	for rpass in passes:
+		if sourcedata['step']=='animatic' and 'solan' in sourcedata['projectname']:
+			return
 		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
 		layer = ''
 		if sourcedata['layer']:

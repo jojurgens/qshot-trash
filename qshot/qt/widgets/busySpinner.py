@@ -358,7 +358,7 @@ class Spinner(busySpinner.Busy_Indicator_Widget):
 		if len(thread_manager.running_threads)>1:
 			self._label.show()
 		self.set_label_and_tooltip(thread_manager)
-		#QtGui.QApplication.processEvents()
+		#QtGui.QApplication.pro2cessEvents()
 		#self.thread_manager = thread_manager
 
 	def on_thread_stopped(self, thread_manager):

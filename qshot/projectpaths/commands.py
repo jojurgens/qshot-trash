@@ -6,8 +6,8 @@ class FileBrowser(object):
 	def get_assetpath(cls, what, dev, data, step):
 		"""Basic hack; used by Qshot's FileBrowser panel"""
 		d = data[0]
-		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
-			return d['path_root']
+##		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
+##			return d['path_root']
 		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
 
 		dev = ['','/dev'][dev]
@@ -51,7 +51,7 @@ class __TaskCommands(object):
 			else:
 				import qshot.programs.subversion as qsvn
 				svnpath = Path(qsvn.__file__).parent / 'svn.py'
-				#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
+				#svn = qshot.ROOT +  r"/packages/qsvn/svn.py"
 				cmd = 'start "" "%s"\n' % rootdir
 				cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
 

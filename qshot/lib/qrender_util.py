@@ -7,7 +7,7 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
 	import qrender.config as config
-	
+
 def get_reservations(project='', reservations=None, **args):
 	'''Project specific overrides for Knerten and Jotun. **DEPRECATEd**.'''
 	res = reservations and reservations.copy() or {}
@@ -34,15 +34,16 @@ def notes(source, dest, cmd='', notes=''):
 
 
 def to_unc(pth, drivemap=None):
-	'''Replaces drive letters in given path with corresponding unc path on Windows.
+	"""
+	Replaces drive letters in given path with corresponding unc path on Windows.
 
-	Uses ``config.drivemap` if no mapping passed.
+    Uses ``config.drivemap` if no mapping passed.
 
-	  >>> print to_unc('P:/myProject', {'p:': r'\\server/projects'})
-	  \\server\projects\myProject
-	  >>> print to_unc('P:/myProject', {'P': r'\\server\projects'})
-	  \\server\projects\myProject
-	  '''
+      >>> print to_unc('P:/myProject', {'p:': r'\\server/projects'})
+      \\server\projects\myProject
+      >>> print to_unc('P:/myProject', {'P': r'\\server\projects'})
+      \\server\projects\myProject
+	"""
 	if not drivemap:
 		drivemap = config.drivemap
 	pth = unicode(pth).replace('/', '\\')

@@ -459,7 +459,7 @@
         <number>3</number>
        </property>
        <item>
-        <widget class="FilmStripButton" name="button_shoot">
+        <widget class="FilmStripButton" name="logoButton">
          <property name="minimumSize">
           <size>
            <width>41</width>

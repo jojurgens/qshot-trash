@@ -47,7 +47,8 @@ if 1:
 	                    thumbnail=None,
 	                    filmstrip=None,
 	                    isLabel=False,
-	                    showQuicktimeIcon=False):
+	                    showQuicktimeIcon=False,
+	                    parentIsWidget = False):
 		if TIMING:
 			tm_total = time.time()
 			self.CALLS += 1

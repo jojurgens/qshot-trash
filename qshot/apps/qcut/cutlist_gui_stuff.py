@@ -1,6 +1,6 @@
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import config as CONFIG
 
 

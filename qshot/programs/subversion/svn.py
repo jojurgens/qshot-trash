@@ -13,6 +13,10 @@ committing files, etc.
 .. |add_commit| replace:: :meth:`~qlib.svn.Client.add_commit`
 .. |add_all| replace:: :meth:`~qlib.svn.Client.add_all`
 '''
+
+# IGNORE STRING:
+# texture temp work_*  *.obj *.abc *.ass *.pyc *-.iff *.png *.exr *.dpx *.png *.jpg *.jpeg *.mayaSwatches
+
 import time, sys, os
 # ------------------------------------------------------------------------------
 # set sys.path

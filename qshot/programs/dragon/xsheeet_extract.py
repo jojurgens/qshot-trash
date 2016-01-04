@@ -1,10 +1,13 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+import os,sys
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
 
 if __name__=='__main__':
 	from qshot.api.find import fancyfind, m

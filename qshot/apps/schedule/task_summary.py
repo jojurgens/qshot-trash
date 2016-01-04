@@ -1,18 +1,25 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
 import datetime as dt
 import qshot.ui.icons.qrc
+import qshot.gui.info as info
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates_scratch as delegates_scratch
 from qshot.config_tasks import STATUSES, STEPS3
+import qshot.reader2 as read
 
 def task_summary(task, webpage=False):
+	if '_metadata' not in task:
+		task.update(read._fetch_more_taskdata(task['id']))
 	if 'metadata' not in task:
-		try:
-			if task['_metadata']:
+		if task['_metadata']:
+			try:
 				task['metadata'] = eval(task['_metadata']) # security risk, woohoo
-			else:
+			except:
+				print 'EVAL METADATA FAIL'
+				print task['_metadata']
 				task['metadata'] = None
-		except Exception as err:
-			print 'Decoding Task metadata failed:', repr(err)
+		else:
 			task['metadata'] = None
 
 
@@ -35,7 +42,7 @@ def task_summary(task, webpage=False):
 	data['duration_str'] = data['duration_str'] or ''
 	data.update(delegates_scratch.TAGS)
 
-	data['status_icon'] = _get_status_icon(data['status'], webpage)
+	data['status_icon'] = info.get_status_icon(data['status'], webpage)
 	data['status_name'] = STATUSES.get(data['status']).name
 	#data['updated_by_str'] = data['updated_by_str'].capitalize()
 
@@ -73,7 +80,7 @@ def task_summary(task, webpage=False):
 		   and len(data['_metadata'])>1:
 			for status, shot_count, frames, percent in data['_metadata']:
 				status_name = STATUSES.get(status).name
-				status_icon = _get_status_icon(status, webpage)
+				status_icon = info.get_status_icon(status, webpage)
 				shotsss = 'shot' + ('s' if shot_count>1 else '')
 				percent = int(percent)
 
@@ -112,14 +119,17 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
                 %s <b>%s</b>
                 <tr><td style="width: 66px" align=right>{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
                 <tr><td style="width: 66px" align=right>{f}Artist: {/f}</td><td> {usernames}</td></tr>
-    """ % (_get_step_icon(task['step'], webpage), task['code'])
+    """ % (info.get_step_icon(task['step'], webpage), task['code'])
+	if task.get('asset_id') :
+		# no fancy Tripletex summary stuff on assets
+		return html
+
 	entry = data['metadata']
 	if entry and not isinstance(entry, list):
 		if not entry.get('summary'):
 			return ''
 		# additional scheduling data - only on some shits
 		entry = entry.copy()
-		entry.update(delegates_scratch.TAGS)
 
 		entry['worked']      = task['worked']
 		if 'days' in entry: # maybe not on assets?
@@ -128,7 +138,7 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 			entry['end']         = pretty_datex(entry['days'][-1]['date'])
 		else:
 			entry['actual_days'] = entry['start'] = entry['end'] = ''
-
+		entry.update(delegates_scratch.TAGS)
 
 		html += ("""
 		        <tr>{tdr}{f}Days:        {/f}</td><td> {worked}      </td></tr>
@@ -143,37 +153,6 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 				html += '{user} ({days} days)<br>'.format(**summ)
 	html += '</table>'
 	return html
-
-
-
-def _get_status_icon(status, webpage=False):
-	# For status icons, use standard html path if standalone webpage;
-	# and Qt resource if inside Qshot
-	if status in (None,'', 'None'):
-		status_icon = ''
-	else:
-		if webpage:
-			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
-		else:
-			status_icon = '<img src=":/status/%s">' % status
-	return status_icon
-
-
-def _get_step_icon(step, webpage=False):
-	# For step icons, use standard html path if standalone webpage;
-	# and Qt resource if inside Qshot
-	if step in (None,'', 'None'):
-		step_icon = ''
-	else:
-		if webpage:
-			step = STEPS3['Shot'].get(step)
-			if step:
-				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
-			else:
-				step_icon = ''
-		else:
-			step_icon = '<img src=":/step/%s">' % step
-	return step_icon
 
 
 def write_html(projectname, steps):
@@ -209,7 +188,7 @@ def write_html(projectname, steps):
 		HTML.append('</tr>')
 	HTML.append('</table>')
 	from qshot import Path
-	Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\task_summary_%s.html'%projectname).write('\n'.join(HTML))
+	Path(r'c:\qvisten_pipeline\task_summary_%s.html'%projectname).write('\n'.join(HTML))
 
 
 

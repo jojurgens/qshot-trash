@@ -29,13 +29,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-	#def add_column_specific_actions(self):
-	#	'''Show extra menu items if it is defined for selected column'''
+
 
 
 	def add_items(self):
 		self.__debug('')
-
 ##		self.addSeparator()
 ##		if self.first.columnConfig.code == 'assets':
 ##			import qshot.gui.titsEditor as tits
@@ -153,15 +151,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def search_for_takes_hacky(self):
 		self.parent().setCursor(Qt.BusyCursor)
-		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
 
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
 		for sl in self.selected:
 			scan.find_takes([sl.sourcedata])
-		self.signal_command.emit('reload_subtab', {'tab': 'Take'})#, 'processEvents':True})
-		#QtGui.QApplication.processEvents()
+		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
+		#QtGui.QApplication.pro2cessEvents()
 		#scan.find_takes([x.sourcedata for x in self.selected])
 		self.parent().setCursor(Qt.ArrowCursor)
 

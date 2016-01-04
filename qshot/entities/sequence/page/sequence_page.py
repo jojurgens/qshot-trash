@@ -18,26 +18,3 @@ class Page(shot_page.Page):
 	        }
 	    }
 	}
-
-
-if __name__=='__main__':
-	from qshot.qt import QtGui, QtCore
-	class LILI(QtGui.QLineEdit):
-		def __init__(self, parent):
-			super(LILI, self).__init__(parent)
-			#def __dirCompleter(self):
-			# completer = TagsCompleter(self.addPathEdit, self.xmlDataObj.xmlData().values())
-			dirModel = QtGui.QFileSystemModel()
-			dirModel.setRootPath(QtCore.QDir.currentPath())
-			dirModel.setFilter(QtCore.QDir.AllDirs | QtCore.QDir.NoDotAndDotDot | QtCore.QDir.Files)
-			dirModel.setNameFilterDisables(0)
-			completer = QtGui.QCompleter(dirModel,self)
-			completer.setModel(dirModel)
-			print dir(completer)
-			completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
-			self.setCompleter(completer)
-
-	app = QtGui.QApplication([])
-	w = LILI(None)
-	w.show()
-	app.exec_()

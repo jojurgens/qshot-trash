@@ -98,7 +98,7 @@ class MainWindow(QtGui.QMainWindow):
 		return window
 
 
-	def centerOnScreen (self):
+	def centerOnScreen(self):
 		'''Centers the window on the screen.'''
 		# http://bashelton.com/2009/06/pyqt-center-on-screen
 		# works by taking the desktop's current resolution and
@@ -106,13 +106,12 @@ class MainWindow(QtGui.QMainWindow):
 		# window size (including the border) and subtracts that from the viewport
 		# half. This provides an origin for the upper-left corner of the window to be
 		# located such that the window itself is fully 'centered'.
-
 		resolution = QtGui.QDesktopWidget().screenGeometry()
 		self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
 			              (resolution.height() / 2) - (self.frameSize().height() / 2))
 
 
-	def settingsWrite(self): # move to qtlib_window
+	def settingsWrite(self):
 		if not self._app_id:
 			return
 		settings = QtCore.QSettings(*self._app_id)

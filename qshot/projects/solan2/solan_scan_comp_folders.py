@@ -80,7 +80,7 @@ def go_baby(projects, steps=None, shotnames=None,
 ##import subprocess
 ##def scan_movies(self, *x):
 ##	from qshot import Path
-##	cmd = 'C:/Python26/python.exe ' + qshot.rootdir + '/api/movie.py ' + self.config_page['projectname']
+##	cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
 ##	process = subprocess.Popen(cmd)
 ##	process.communicate()
 ##
@@ -108,7 +108,7 @@ if __name__=='__main__':
 ##			import subprocess
 ##			from qshot import Path
 ##
-##			cmd = 'C:/Python26/python.exe ' + qshot.rootdir + '/api/movie.py solan2'
+##			cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py solan2'
 ##			process = subprocess.Popen(cmd)
 ##			process.communicate()
 ##			print 'UPDATED MOVIES'

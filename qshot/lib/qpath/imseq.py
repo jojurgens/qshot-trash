@@ -125,7 +125,6 @@ class Imseq(object):
 		return [self._cache['sizes'][k] \
 	            for k in sorted(self._cache['sizes'].keys())]
 
-
 	def length_files(self):
 		# TODO: comfusing: imseq.length is length from start to end, not len(imq.files)
 		# perhaps use another name
@@ -334,6 +333,8 @@ def extract_frameranges(files, start=None, end=None):
 	return result
 
 
+
+
 def extract_sequences(files,
                       minimum_length = MINIMUM_LENGTH,
                       return_split = False,
@@ -345,7 +346,34 @@ def extract_sequences(files,
 
 	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
+
+	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
+	# 3.0
+	"""
+	# Check for duplicate entries. This makes no sense on Windows, but is
+	# possible on Linux if files have same name but different case
+	_strip_dupes = set([f.lower() for f in files])
+	if len(_strip_dupes) != len(files):
+		raise RuntimeError("Duplicate entries in 'files'") # len(_strip_dupes), len(files)
+
+	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple, set)):
+		raise TypeError('exclude_filetypes must be list')
+	if not isinstance(files,  (list, tuple, set)):
+		raise TypeError('files must be list')
+
+	# modify `files` if it's from scandir.walk()
+	if len(files)==3 and isinstance(files[0], basestring) \
+	   and isinstance(files[1], list) and isinstance(files[2], list):
+		f, ff = None, []
+		for f in files[2]:
+			ff.append('%s/%s' % (files[0], f))
+		files = ff
+		del(f, ff)
+
+	if not files:
+		return []
+	"""
 	# remove goddamn '+4+300' files created by stupid ImageMagick
 	for f in files:
 		if f.endswith('+4+300'):

@@ -11,23 +11,9 @@
 """
 Bindings independant QtCore module
 """
-import os
-if os.environ['QT_API'] == 'PyQt':
-    from PyQt4.QtCore import *
-    from PyQt4.Qt import Qt
-    from PyQt4.QtCore import pyqtSignal as Signal
-    from PyQt4.QtCore import pyqtSlot as Slot
-    from PyQt4.QtCore import pyqtProperty as Property
-    from PyQt4.QtCore import QT_VERSION_STR as __version__
-else:
-    #import PySide.QtCore
-    #__version__ = PySide.QtCore.__version__
-    from PySide.QtCore import *
-#from qshot.qt.QtCore import *
 
-"""
 try:
-    from qshot.qt import QtCore
+    from qshot.qt.QtCore import *
 except:
     import os
     if os.environ['QT_API'] == 'PyQt':
@@ -38,7 +24,5 @@ except:
         from PyQt4.QtCore import pyqtProperty as Property
         from PyQt4.QtCore import QT_VERSION_STR as __version__
     else:
-        import PySide.QtCore
-        __version__ = PySide.QtCore.__version__
+        from PySide.QtCore import __version__
         from PySide.QtCore import *
-"""

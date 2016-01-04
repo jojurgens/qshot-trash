@@ -1,5 +1,5 @@
 import qshot
-BETA = qshot.__version__.startswith('2.4')
+BETA = qshot.__version__.startswith('3')
 OVERLAY = True
 import qshot.config as CONFIG
 from qshot import Path
@@ -288,8 +288,10 @@ def _do_cut(cut, options, i, rvio=False):
 ##			pass
 	#if rvio or ('_entity' in cut and '_version' in cut):
 	#	cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
-	if not cut.get('entity_type')=='Playlistentry':
+	if not rvio and not cut.get('entity_type')=='Playlistentry':
 		_do_hud(cut, options)
+	else:
+		cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')

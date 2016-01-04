@@ -43,6 +43,8 @@ class DatabaseError(BaseException):
 PRINT_SETTING_DATA = False
 
 # 2.5
+TEXT_SEARCH_DELAY = None
+OMINIBAR_SHOTSEARCH = False
 CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 ASSTOOL_TEST = False
 NOTE_REDESIGN = False

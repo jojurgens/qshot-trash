@@ -18,7 +18,7 @@ class ProgressBarDialog(QtGui.QDialog):
 		self.pushButton.clicked[bool].connect(self.cancel)
 
 		self.show()
-		#self.app.processEvents()
+
 
 	def setupUi(self, Dialog):
 
@@ -68,7 +68,6 @@ class ProgressBarDialog(QtGui.QDialog):
 	def setText(self, text):
 		#return
 		self.label.setText(text)
-		#QtGui.QApplication.processEvents()
 
 	def setValue(self, value):
 		self.progressBar.setValue(value)
@@ -76,4 +75,3 @@ class ProgressBarDialog(QtGui.QDialog):
 	def increaseValue(self, value):
 		self.progressBar.setValue(self.progressBar.value()+1)
 		#self.progressBar.update()
-		#QtGui.QApplication.processEvents()

@@ -31,7 +31,6 @@ except:
 	import pathstr as _pathstr
 
 import socket as _socket
-
 FILELIST = list
 
 _base = os.path.supports_unicode_filenames and unicode or str
@@ -145,7 +144,7 @@ class PathStr(_base):
 		# normalize path
 		newpath = os_path.join(*args)
 
-		# backslashes - one of the worst ideas in computing history
+		# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
 		if backslash is None and class_.BACKSLASH is False:
 			# if any part of the original path contains backslashes
 			if any(['\\' in x for x in args]):
@@ -248,12 +247,14 @@ class PathStr(_base):
 
 	# Adding a path and a string yields a path.
 	def __add__(self, more): # orendorff
-		'''
-		Adding a path and a string yields a path.
+		"""
+		Adding a Path and a string yields a path. Adding a string and *then** a
+		Path yields a string."""
 
-		It's possible that this ought to be deprecated. 'very long text ' + Path will give
-		us a new path object, even though what we probably expect is a text string.
-		Then again, people should just use 'very long text %s' % path'''
+		# It's possible that this ought to be deprecated. 'very long text ' + Path will give
+		# us a new path object, even though what we probably expect is a text string.
+		# Then again, people should just use 'very long text %s' % path
+
 		if not isinstance(more, basestring):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
@@ -272,19 +273,21 @@ class PathStr(_base):
 ##	__getslice___ = __getitem___
 
 	def __radd__(self, other): # orendorff
+		# 3.0:  other + unicode(self)
 		if isinstance(other, basestring):
 			return self.__class__(other.__add__(self))
 		else:
 			return NotImplemented
 
-	# The / operator joins paths.
 	def __div__(self, rel): # orendorff
-		""" fp.__div__(rel) == fp / rel == fp.joinpath(rel)
+		""" The / operator joins paths. ::
+
+		  fp.__div__(rel) == fp / rel == fp.joinpath(rel)
 
 		Join two path components, adding a separator character if
 		needed.
 		"""
-		return self.__class__(self.str, rel)
+		return self.__class__(unicode(self), rel)
 
 	# Make the / operator work even when true division is enabled.
 	__truediv__ = __div__
@@ -423,7 +426,7 @@ class PathStr(_base):
 		return self.__class__(self.str.lower())
 
 	def split(self, *args):
-		'''Same as str.split. Returns strings; use ``splitstr``` to have it return Path object.'''
+		'''Same as str.split, but returns a Path instance. Use Path.splitstr to get a string back.'''
 
 		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
 		# little unintuitive what this method actually does. However, the user may
@@ -526,6 +529,7 @@ class PathStr(_base):
 		  >>> Path('c:/dir1/dir2/file.txt').split()
 		  (Path(u'c:/dir1/dir2'), u'file.txt')
 		"""
+		# TODO 2015-04-12 - This is the same as os.path.split, confusing - but better if Path.split act like str.split
 		parent, child = os_path.split(self)
 		return self.__class__(parent), child
 
@@ -750,6 +754,7 @@ class PathStr(_base):
 		return self.__class__(drive), rel
 
 	def splitnum(self, numstring='', join=False):
+		# todo 2015-05-20: Deal with tar.gz, ass.gz
 		if self=='':
 			raise ValueError('empty path')
 		splat = _pathstr.splitnum(self, numstring, join)
@@ -1496,7 +1501,7 @@ class FileOperations(object):
 	#rmtree = rmdir
 
 	def copy_to(self, destination_dir, **kwargs):
-		'''Same as `copy``, except it takes the target directory as argument,
+		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
 		if 'qshot-dev' in __file__:
@@ -1578,22 +1583,7 @@ class FileOperations(object):
 		if os.path.exists(destination):
 			if skip_existing:
 				return self
-			compare_age = self._copy_compare(destination)
-
-			if compare_age=='destination same':
-				# source and dest are identical; nothing more to do.
-				if verbosity==2:
-					print '    destination exists / is same age; abort'
-				#if errors=='strict'
-				# 2014-07-22 return destination even if it exists
-				return destination
-
-			if not overwrite and not overwrite_older:
-				raise OSError('Target exists')
-
-			if compare_age=='destination newer' and not overwrite:
-				raise OSError('A newer file with the same name exists in the target destination')
-
+			# 2015-03-18 - moved rename/rename_existing evaluation first when file exists
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
 				if verbosity==2:
@@ -1604,13 +1594,30 @@ class FileOperations(object):
 				# Automatically rename the new item we're copying
 				destination = self.__class__(self._copy_autoRename(destination))
 
-			elif overwrite or (overwrite_older and compare_age=='destination older'):
-				# Schedule old file to be deleted
-				target_delete_old = True
-
 			else:
-				#return self._copy_handleErrors('exists')
-				raise OSError('Target exists')
+				compare_age = self._copy_compare(destination)
+
+				if compare_age=='destination same':
+					# source and dest are identical; nothing more to do.
+					if verbosity==2:
+						print '    destination exists / is same age; abort'
+					#if errors=='strict'
+					# 2014-07-22 return destination even if it exists
+					return destination
+
+				if not overwrite and not overwrite_older:
+					raise OSError('Target exists')
+
+				if compare_age=='destination newer' and not overwrite:
+					raise OSError('A newer file with the same name exists in the target destination')
+
+				elif overwrite or (overwrite_older and compare_age=='destination older'):
+					# Schedule old file to be deleted
+					target_delete_old = True
+
+				else:
+					#return self._copy_handleErrors('exists')
+					raise OSError('Target exists')
 		#del(compare_age, rename_existing)
 
 		if not os.path.exists(os.path.dirname(destination)):#os.path.exists(os.path.dirname(destination)):if verbosity==2:
@@ -3107,52 +3114,43 @@ class Path(orendorff_path,
 	def _raise_hell(self):
 		'''Purposely raise an exception. Used for debugging.'''
 		raise PathMissing('Oh dear')
+##
+##	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
+##		             rename_on_collision=True, silent=False, hWnd=None):
+##		"""Copy a file or folder using Windows' API. This will show the standard
+##		copy dialog. Copying in this way allows the possibility of undo,
+##		auto-renaming, and showing the "flying file" animation during the copy.
+##
+##		The default options allow for undo, don't automatically clobber on a name
+##		clash, automatically rename on collision and display the animation.
+##		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
+##		the existing files silently.
+##
+##		This method requires Win32 to be installed, and is only available on Windows.
+##		"""
+##		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
+##			      no_confirm=True,
+##			      rename_on_collision=False, silent=False, hWnd=None)
 
-	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
-		             rename_on_collision=True, silent=False, hWnd=None):
-		"""Copy a file or folder using Windows' API. This will show the standard
-		copy dialog. Copying in this way allows the possibility of undo,
-		auto-renaming, and showing the "flying file" animation during the copy.
+##	def windows_move(self, target):
+##		pass
+##	def windows_rename(self, target):
+##		pass
+##	def windows_delete(self, target):
+##		pass
 
-		The default options allow for undo, don't automatically clobber on a name
-		clash, automatically rename on collision and display the animation.
-		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
-		the existing files silently.
-
-		This method requires Win32 to be installed, and is only available on Windows.
-		"""
-		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
-			      no_confirm=True,
-			      rename_on_collision=False, silent=False, hWnd=None)
-
-	def windows_move(self, target):
-		pass
-	def windows_rename(self, target):
-		pass
-	def windows_delete(self, target):
-		pass
-
-	def robocopy(self):
-		"""Copy ``self`` using Windows' RoboCopy program."""
-		pass
+##	def robocopy(self):
+##		"""Copy ``self`` using Windows' RoboCopy program."""
+##		pass
 
 	def hard_link_to(self, other):
-		"""Create `other` as a hard link to this file.
-
-		:param other: anything accepted by :func:`file`
-		:returns: :class:`File` object corresponding to `other`
-		"""
-		other = file(other)
-		wrapped(
-			win32file.CreateHardLink,
-			other._normpath,
-			self._normpath
-		)
-		return other
+		"""Create `other` as a hard link to this file."""
+		import win32file
+		win32file.CreateHardLink(other, self)
+		return self.__class__(other)
 
 	def hard_link_from(self, other):
-		"""Create this file as a hard link from other
-
+		"""Create this file as a hard link from other.
 		:param other: anything accepted by :func:`file`
 		:returns: this :class:`File` object
 		"""

@@ -4,16 +4,16 @@ _ = sdict
 
 
 ODD_STATUS_DEFAULT = ['wtg', # Not Ready
-                       'rdy', # Ready
-                       'ip',  # In Progress
-                       'view',# View
-                       'rev', # To Approval
-                       'apr', # Approved
-                       'rej', # Rejected
-                       'fin', # Final
-                       'hld', # Stopped/On Hold
-                       'omt'  # Omit
-                       ]
+                      'rdy', # Ready
+                      'ip',  # In Progress
+                      'view',# View
+                      'rev', # To Approval
+                      'apr', # Approved
+                      'rej', # Rejected
+                      'fin', # Final
+                      'hld', # Stopped/On Hold
+                      'omt'  # Omit
+                      ]
 
 ODD_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
                      bgsketch   = ODD_STATUS_DEFAULT[:],

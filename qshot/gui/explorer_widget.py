@@ -77,8 +77,7 @@ class AdressBar(QtGui.QToolBar):
 
 		self._setup_navigation_actions()
 
-		self.adress_field = PathCompleterLineEdit(self)#QtGui.QLineEdit(self)
-		#self.adress_field.setText(r'N:\pelle2\footage')
+		self.adress_field = PathCompleterLineEdit(self)
 		self.adress_field.setMinimumWidth(180)
 		if CONFIG.IS_DEV:
 			self.setToolTip('fd489')
@@ -145,7 +144,6 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
-##	signal_selection_changed = QtCore.Signal(list)
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,
@@ -158,7 +156,7 @@ class ExplorerWidget(QtGui.QWidget):
 		         show_icontext = True,
 		         projectname_HACK = '',
 		         SUBTAB_ARGS=None):
-		QtGui.QWidget.__init__(self, parent)
+		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')
@@ -170,7 +168,6 @@ class ExplorerWidget(QtGui.QWidget):
 		self.WHAT_HACK = None
 		self.WHAT_HACK_2 = None # solan tasks hack
 
-
 		# jj: make valid_types optional
 		valid_types = valid_types or [] # jj
 
@@ -179,7 +176,6 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.setup(name_filters=name_filters,
 				              valid_types=valid_types,
 				              show_all=show_all)
-
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
@@ -192,11 +188,11 @@ class ExplorerWidget(QtGui.QWidget):
 
 		vlayout = QtGui.QVBoxLayout()
 		vlayout.setMargin(0)
+
 		if ADRESSBAR:
 			self.adress_bar = AdressBar(self, self.treewidget, SUBTAB_ARGS)
 			vlayout.addWidget(self.adress_bar)
 		vlayout.addWidget(self.toolbar)
-
 
 		hlayout = QtGui.QHBoxLayout()
 		vlayout.addLayout(hlayout)
@@ -230,7 +226,6 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def on_selection_changed(self, paths):
 		self.__debug('')
-		#prinxt paths[0]
 		if paths:
 			if self.sub_panel.currentIndex() == 0:
 				ok = self.tab_fileinfo.load(paths[0])
@@ -242,8 +237,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.setText(path)
 
 	def load_debug_tab(self, text):
-		pass
-##		self.tab_debug.load(text)
+		'self.tab_debug.load(text)'
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
@@ -480,7 +474,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_buttons(self):
 		self.buttons = {}
-		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}}
+		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}}
 		self.addWidget(QtGui.QLabel('   '))
 
 		action = ex.create_action(self, text='TISSEFANT')
@@ -500,7 +494,8 @@ class ToolBar(QtGui.QToolBar):
 
 		for entity_type, category in (('Asset',self._get_buttons__asset()),
 				                      ('Sequence', self._get_buttons__sequence()),
-				                      ('Shot', self._get_buttons__shot())):
+				                      ('Shot', self._get_buttons__shot()),
+				                      ('Take', self._get_buttons__take())):
 			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
 
 			if not X:
@@ -513,7 +508,8 @@ class ToolBar(QtGui.QToolBar):
 				X = True
 
 			for (name, code) in category:
-				triggered = lambda e=entity_type, w=code: switch_dir(e,w)
+				# @09340
+				triggered = lambda checked, e=entity_type, w=code: switch_dir(e,w)
 				action = ex.create_action(self, text=name, triggered=triggered)
 				action.entity_type = entity_type
 				self.addAction(action)
@@ -532,24 +528,26 @@ class ToolBar(QtGui.QToolBar):
 			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
 						   ('Comp','compdir'),('Comp Output','output_comp'),
 						   ('Plate','plate'), ('grShots','grShots'))
-		elif projectname=='solan2':
-			names_codes = (('Editorial','editorial_dir'),
-						   ('X-Sheet','xsheet_dir'),
-						   ('Sequence','seq_dir'),
+		elif projectname in ('solan2','hakkebakke'):
+			names_codes = (('Sequence','seq_dir'),
 						   ('Shot','shot_dir'),
 						   ('Takes','scene_dir'),
 						   ('Plates','plate_root'),
 						   ('Comp','comp_dir'),
-						   ('Comp Output','output_comp'))
+						   ('Comp Output','output_comp'),
+			               ('Editorial','editorial_dir'),
+						   ('X-Sheet','xsheet_dir'),
+						   )
 		else:
-			names_codes = [('Editorial','editorial_sequence'),
-						   ('Sequence','seqdir'),
-						   ('Shot','shotdir'),
-						   ('Anim','animdir'),
-						   ('Light','lightdir'),
-						   ('Comp','compdir'),
-						   ('Render','output_render'),
-						   ('Comp Output','output_comp')]
+			names_codes = [ ('Sequence','seqdir'),
+			                ('Shot','shotdir'),
+			                ('Anim','animdir'),
+			                ('Light','lightdir'),
+			                ('Comp','compdir'),
+			                ('Render','output_render'),
+			                ('Comp Output','output_comp'),
+			                ('Editorial','editorial_sequence'),
+						  ]
 
 		return names_codes
 
@@ -558,21 +556,41 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
-		if projectname=='solan2':
+		if projectname in ('solan2','hakkebakke'):
 			names_codes = (('Sequence','seqdir'),
 						   ('X-Sheets','xsheet'),
 						   ('Editorial','editorial'),
 						   ('Audio','audio'))
+		return names_codes
+
+	def _get_buttons__take(self):
+		names_codes = (('.dgn',  'scene_dir'),
+	                   ('Tests', 'test_dir'),
+	                   ('Take',  'take_dir'),
+	                   ('Backup','backup_dir'),
+	                   ('Hq',    'hq_dir'),
+	                   ('X1','x1'),
+	                   ('X2','x2'),
+	                   ('X3','x3'))
 
 		return names_codes
 
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
-
+		import qshot.config_tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
-		for k in ('design','sculpt','model','shapes','rig','look','output'):
-			names_codes.append((k.capitalize(), k))
+		if projectname in ('solan2','hakkebakke'):
+			return [('Design', 'design'),
+			        ('pedri_PtoQ', 'P to Q'),
+			        ('pedri_QtoP', 'Q to P')]
+		else:
+			steps = config_tasks.get_steps3('Asset', projectname)
+			names_codes.extend([(x.name, x.code) for x in steps
+			                    if x.code not in ('proxy','setdress')])
+			for i, (code, name) in enumerate(names_codes):
+				if code=='shading':
+					names_codes[i] = ('shading','Look')
 		return names_codes#, switch_dir
 
 	def set_shot_enabled(self, on_off):

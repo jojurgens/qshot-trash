@@ -1342,9 +1342,18 @@ def get_test_data():
 
 def test():
     """Dictionary editor test"""
+    from qshot.api.db import execute
+    data = execute('SELECT * FROM Config')
+    for d in data:
+        if d['datatype'] == 'list':
+            d['value'] = d['value'].split('#')
+        elif d['datatype'] == 'eval':
+            print d['value']
+            d['value'] = eval(d['value'].strip())
+
     app = qapplication() #analysis:ignore
     dialog = DictEditor()
-    dialog.setup(get_test_data())
+    dialog.setup(data)
     dialog.show()
     app.exec_()
     print "out:", dialog.get_value()
