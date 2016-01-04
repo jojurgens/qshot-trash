@@ -1010,6 +1010,11 @@ class EntityPage(object):
 		sourceRows = [r.sourcedata for r in items if r.sourcedata]
 		if self.GUI.details and self.GUI.details.isVisible()\
 		  and self.page_type!='Project': # Project form has same name as newer Shot Details
+			# This probably is never reached - project switching is done in
+			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+			# Project form has same name as newer Shot Details
+			# should do this in _after_grid_selection_changed()
+			# if details loading loads more data from db
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.GUI.details.set_values')
 			self.GUI.details.set_values(sourceRows)

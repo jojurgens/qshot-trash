@@ -2,13 +2,15 @@
 # -*- coding: utf-8-*-
 import time
 import datetime as dt
-import os,sys
+
 # ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
 # ------------------------------------------------------------------------------
 
 from qshot.qt import Qg,Qc,Qt
@@ -20,6 +22,7 @@ import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.ui.icons_gui.gui_qrc
+from qshot.apps.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow
 
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 STATUSES = config_tasks.STATUSES
@@ -56,7 +59,6 @@ def _setMargins(*things):
 		except:
 			pass
 
-from qshot.ui.scrolly_ui import Ui_MainWindow
 
 SIZE = 2
 DAY_LABEL_HEIGHT = 30

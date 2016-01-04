@@ -404,7 +404,8 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 # improved a lot in 2.3.7
 def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
-                  thumbnail_subprocess=False):
+                  thumbnail_subprocess=False, five_k=False):
+	_args = locals().copy()
 	print 'scan_platedir(**%s)' % str(locals())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
@@ -415,6 +416,8 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 
 	paths = take_paths.get_paths(**TAKE.__dict__)
 	platedir = paths['plate_dir'].parent
+	if five_k:
+		platedir = platedir.replace('/plate/', '/plate_5k/')
 	if not platedir.exists():
 		return TAKE
 	for versiondir in platedir.dirs('*v0*'):
@@ -443,7 +446,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 
 
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
-                    step='shoot',
+                    step='shoot', five_k = False,
                     verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 
@@ -473,10 +476,11 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 ##	# HQ PROXY DIRTY HACK
 ## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
 	# save versions on current shot
+	five_k_str = '_5k' if five_k else ''
 	args = dict(projectdir = FEATURE+'solan2',
 	            versions_on_disk = versions_on_disk,
-	            name = TAKE.code+'_'+step,
-	            code = TAKE.code+'_'+step,
+	            name = TAKE.code + '_' + step + five_k_str,
+	            code = TAKE.code + '_' + step + five_k_str,
 	            layer = TAKE.layer,
 	            step = step,
 	            db_versions = TAKE.versions,
@@ -575,12 +579,9 @@ if __name__=='__main__':
 	elif what in ('plate', 'denoise','cleanup'):
 		for t in takes:
 			scan_platedir(t, projectname,
-			              #step = (sys.argv[1]
-			              #        if sys.argv in ('denoise','cleanup') else ''),
 			              refresh_thumbnail = None,
-			              commit = True)
-##			              denoise_only = sys.argv[1] == 'denoise',
-##			              cleanup_only=False)
+			              commit = True, 
+			              five_k = True)
 	else:
 		raise Exception('First argument must be take, plate, denoise or cleanup')
 ##	 {'project': 'hakkebakke', 'what': 'doFuckSHit', 

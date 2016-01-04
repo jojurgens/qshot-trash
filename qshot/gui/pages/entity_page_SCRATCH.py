@@ -74,6 +74,12 @@ if 1:
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
+		if hasattr(self, '_afterSelectionChanged_DATA'):
+			# reroute calls to another method - this is just so we can set
+			# breakpoints in one place
+			self._afterSelectionChanged_DATA(view, rows,
+			                                 thisSuckerIsCalledByDetailsTab)
+			return
 		if self.GUI.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
@@ -106,11 +112,6 @@ if 1:
 
 		if self.page_type == 'Cut':## and self.panels['cutInfo'].isVisible():
 			self.loadManager.loadCutInfo(sourcedata)
-
-# 2.5
-##		if self.page_type == 'Project':
-##			self.details.set_values([x.sourcedata for x in rows])
-
 		if self.panels['movieView'] and self.panels['movieView'].isVisible():
 			self.loadManager.loadMoviePanel(sourcedata)
 

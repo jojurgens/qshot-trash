@@ -166,7 +166,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		qtrayIcon = qicons.qvistenIcons.qvistenGreen
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
-		qtrayIcon = qicons.launcher.launch
+		#qtrayIcon = qicons.launcher.launch
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())
 		qtrayButton.setFlat(True)

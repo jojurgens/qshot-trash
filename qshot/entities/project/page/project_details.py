@@ -449,18 +449,17 @@ class Details(QtGui.QWidget):
 
 
 	def _set_thumbnail(self, rows):
-		try:
-			if not rows or len(rows) != 1:
-				thumb = thumbnail2.thumbnail_path('', No2sne, placeholder='gray')
-			elif rows[0]['path_thumbnail']:
-				path, sizes  = rows[0]['path_thumbnail'].split('|')
-				thumb = path % 320
+		if len(rows) > 1:
+			self.thumbnail.setImage(None)
+		elif rows[0]['_thumbnail']:
+			import datetime
+			thumbnail = eval(rows[0]['_thumbnail'])
+			if '%' in thumbnail['thumbnail_path']:
+				thumbpath =  thumbnail['thumbnail_path'] \
+				    % thumbnail['thumbnail_sizes'][0][0]
 			else:
-				thumbdir, image, sizes = thumbnail2.thumbnail_path('',None, placeholder='drop_image')
-				thumb = thumbdir + image % sizes[0]
-			self.thumbnail.setImage(thumb)
-		except:
-			print 'Details.set_thumbnail failed'
+				thumbpath =  thumbnail['thumbnail_path']
+			self.thumbnail.setImage(thumbpath)
 
 
 	def get_values(self):

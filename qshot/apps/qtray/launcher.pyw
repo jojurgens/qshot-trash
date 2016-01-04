@@ -160,10 +160,11 @@ class QLaunch(_base):
 
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+		self.gui.label.hide()
 
 ##		self.gui.logoButton.setIcon(qicons.launcher.launch.QIcon)
 ##		self.gui.logoButton.setIconSize(QtCore.QSize(32, 32))
-##		self.gui.label.hide()
+##
 ##		#self.layout().setMargin(10)
 
 		mmmemeneu = ToolsMenu(self)
@@ -229,7 +230,8 @@ class QLaunch(_base):
 	def _setup_qshot_menu(self):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.5.1']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug',
+		                  'Qshot 2.5.0', 'Qshot 2.5.1', 'Qshot 2.5.2']
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
 	       and qshot.USERNAME in ('jo','joju'):
 			qshot_versions.insert(2, 'Qshot 3 Alpha')
@@ -590,6 +592,6 @@ if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	window = QLaunch()
-	window.setWindowIcon(qicons.launcher.launch.QIcon)
+	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
 	sys.exit(app.exec_())

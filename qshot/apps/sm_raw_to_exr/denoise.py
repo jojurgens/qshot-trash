@@ -91,19 +91,19 @@ USERNAME = os.getenv('USERNAME',os.getenv('USER'))
 UUID = str(uuid.uuid1())
 CHUNKS = 3
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
-FIVE_K = False
 
-def submit_denoise(take, paths, exposure=1, renderargs=None):
+
+def submit_denoise(take, paths, exposure=1, renderargs=None, five_k=False):
 	frameranges = get_framerange(take, paths)
 	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 	nukefile = paths['nuke_denoise_template'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
-	if FIVE_K:
-		# HACK HACK HACK
+	if five_k:
+		# quick'n easy 5k hack
 		output = output.replace('/plate/', '/plate_5k/')
 		if 'plate_5k' not in output:
-			raise Exception('5k')
+			raise Exception("'plate_5k' not in output")
 	output.parent.mkdir()
 
 	jobs = []
@@ -112,7 +112,6 @@ def submit_denoise(take, paths, exposure=1, renderargs=None):
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
-		q200 = 'q200' in take['code']
 
 		chunks = 1
 		if len(framerange)==1:
@@ -149,17 +148,17 @@ def submit_denoise(take, paths, exposure=1, renderargs=None):
 		        'env': {
 		            #'NAP_TIME': '600',
 		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
-		            'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
-		            'NUKE_STARTFRAME':  str(framerange[0]),
-		            'NUKE_ENDFRAME':    str(framerange[-1]),
-		            'NUKE_OUTPUT_EXR':  str(output)+'.exr',
-		            'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
-		            'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
-		            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
-		            'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
-		            'NUKE_DISABLE_NODES': ['','Reformat1'][FIVE_K],
-		            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic',
-		            'qshot_version': qshot.__detailed_version__,
+		            'NUKE_INPUT':         str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
+		            'NUKE_STARTFRAME':    str(framerange[0]),
+		            'NUKE_ENDFRAME':      str(framerange[-1]),
+		            'NUKE_OUTPUT_EXR':    str(output)+'.exr',
+		            'NUKE_OUTPUT_JPEG':   str(output)+'.jpeg',
+		            'NUKE_ROTATE':        ['0','1'][take['rotate']==180],
+		            'NUKE_PATH':         'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
+		            'NUKE_ENABLE_NODES':  ['', 'TURN'][0], # not implemented, but should work in hakke template
+		            'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
+		            'FOUNDRY_LICENSE':    '\\\\qlicense\\license\\foundry_client.lic',
+		            'qshot_version':      qshot.__detailed_version__,
 		            },
 		}
 		args['notes'] = ('{NUKE_INPUT}\n\n'
@@ -279,7 +278,7 @@ def submit_qshot(projectname, take_name, step='denoise',
 	return qb.submit(args)[0]
 
 
-def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
+def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
 	if not exposures:
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]
@@ -332,7 +331,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 
 		if nuke:
 			# SUBMIT NUKE JOB
-			jobs_nuke = submit_denoise(take, paths, exposure, default_render_args)
+			jobs_nuke = submit_denoise(take, paths, exposure, default_render_args, five_k=five_k)
 			if jobs_nuke in (False, []):
 				continue
 			jobs.extend([j['id'] for j in jobs_nuke])
@@ -343,7 +342,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 
 
 		if exposure == 1: # todo: what if x2 s main?
-			if rvio and 'anim1' in take['code']:
+			if rvio and 'anim1' in take['code'] and not five_k:
 				# SUBMIT RVIO JOB
 				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
 			                             audio, audio_offset,

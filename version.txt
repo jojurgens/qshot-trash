@@ -1,11 +1,28 @@
-3.0-fastgrid
-3.0-fastgrid
+3.0
+3.0
 2.5_beta_8c
 doc:2.5x
-released:2025-11-07
+released:2025-xx-xx
 
-https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
+
+Qshot 2.5.3e - 2015-01-04
+
+* Repaired task summary tooltip (icon fail)
+* Added qicons.Resources(), getStatusIcon(), getStepIcon()
+* Fixed help.take_submit_denoise_5k - stopped take menu from working
+* Skip some tasks in card view (needs config)
+
+
+Qshot 2.5.3d - 2015-01-04
+
+* Submit 5k denoise
+* QTray/QLaunch - changed icon back; added Adobe CC dialog
+* Moved ScheduleBoard to subfolder
+* ScheduleBoard skips the Christmas weeks
+* Merge branch 'stable_2015-11-09' into hotfix
+
 
 Qshot 2.5.3c - 2015-12-26
 
@@ -17,7 +34,6 @@ Qshot 2.5.3c - 2015-12-26
   - Repaired Solan/Hakke shot
   - takepaths: Added exposure_name_x, exposure_dir_x
 * projectpaths merge down from 3.0
-* launch rocket icon; load Maya Custom Env from qscripts_current
 * Hakke editorial tasks; added statuses and icons
 * Import Take cleaning - imported q008.7_s063.5 anim1
 * Fix showing block/render in Task page versions tab

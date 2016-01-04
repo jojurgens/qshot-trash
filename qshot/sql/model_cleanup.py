@@ -28,7 +28,8 @@ import qshot.lib.qpath as _qpath
 import sqlalchemy
 from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
-from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
+from qshot.sql._sqlalchemy_imports import not_, or_, and_
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 func = sq.expression.func
 
 import qshot.sql.config as _config
@@ -134,6 +135,16 @@ class Project(_b.EntityBase, DeclarativeBase):
 		_local_paths_hack('path_root', data)
 		return data
 
+	@sq.orm.validates('path_tape')
+	def _validate_lastname(self, key, value):
+		if value and '/' in value:
+			value = value.split('/')[-1]
+		if value and '\\' in value:
+			value = value.split('\\')[-1]
+		if value:
+			value = value.replace('Tape_','')
+		return value
+
 # ==============================================================================
 
 class User(_b.EntityBase, DeclarativeBase):
@@ -195,8 +206,8 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 props and sets.
 
 We consider matte paintings, background plates and so on as elements,
-rather than assets. We do not have any definition or tracking of sub asset
-components, such as individdual Maya files and textures.
+rather than assets. We do not have any definition or tracking of sub-asset
+components, such as textures and shaders.
 
 All new assets must be initialized with a :class:`~qshot.sql.model.Project`
 link and a name (code). The name should preferably not have any spaces and
@@ -205,7 +216,7 @@ none-standard characters, but this is not an absolute requirement.
 Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.
 
 The `type` property is used to distinguish between different asset types -
-such as *char, prop,set, vehicle* and *setdress*.
+such as *char, prop, set, vehicle* and *setdress*.
 """
 
 	__tablename__ =  cap('Asset')
@@ -517,8 +528,8 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 	if INCLUDE_DEPRECATED:
-		__path_thumbnail_source  = DEFERRED(sq.Column(sq.String(256),  nullable=True))
-		__path_thumbnail         = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#__path_thumbnail_source  = DEFERRED(sq.Column(sq.String(256),  nullable=True))
+		#__path_thumbnail         = DEFERRED(sq.Column(sq.String(256),  nullable=True))
 		animatic_2               = DEFERRED(sq.Column(sq.Integer, nullable=True))
 		animatic_3               = DEFERRED(sq.Column(sq.Integer, nullable=True))
 		fps                      = DEFERRED(sq.Column(sq.Integer, nullable=True))
@@ -706,6 +717,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):
 			value = ''
+		else:
+			value = value.replace('\\','/').replace('"','')
 		return value
 
 	@sq.orm.validates('sequence')
@@ -733,7 +746,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		cut_out = cut_out or self.cut_out
 
 		if cut_in is not None and cut_out is not None:
-			duration = cut_out - cut_in + 1
+			if (cut_in, cut_out) == (0,0):
+				duration = 0
+			else:
+				duration = cut_out - cut_in + 1
 			if self.cut_duration != duration:
 				self.cut_duration = duration
 		else:
@@ -1155,6 +1171,23 @@ class Take(_b.EntityBase, DeclarativeBase,
 		take          = DEFERRED(sq.Column(sq.String(32)))
 		xml           = DEFERRED(sq.Column(sq.String(32)))
 		audio_offset_dragon = DEFERRED(sq.Column(sq.Integer))
+
+	@sq.orm.validates('main')
+	def _validate_main(self, key, value):
+		if hasattr(self, 'NO_VALIDATION'):
+			return value
+		parent_shot = self.shots[0]
+		for take in parent_shot.takes:
+			if take is not self:
+				take.NO_VALIDATION = True
+				take.main = False
+				del(take.NO_VALIDATION)
+				for version in take.versions:
+					version.master = False
+			else:
+				for version in self.versions:
+					version.master = True
+		return value
 
 ##	@property
 ##	def overrides(self):

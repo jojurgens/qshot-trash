@@ -1,12 +1,13 @@
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id

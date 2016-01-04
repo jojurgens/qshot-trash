@@ -470,6 +470,13 @@ class Command(object):
 		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 		windowList[what].append(gui)
 
+def copy_data(entity):
+	"""Extracts a copy of the __dict__ on an Entity instance, or just copies it
+	if given entity is a dict already"""
+	try:
+		return entity.__dict__.copy()
+	except:
+		return entity.copy()
 
 def _entity_dict(entity):
 	if isinstance(entity, dict):

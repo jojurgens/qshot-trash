@@ -16,14 +16,23 @@ HTML = {
     'Shot':  u'''
 <table border="0">
   <tr>
-    <!-- TITLE -->
 	<td valign ="top" colspan=2>
-      <strong><font size="+1">{code}</strong></font>
+      <strong><font size="+1">{code} and anal</strong></font> <!-- TITLE -->
 	</tr>
     {shot_title}
+</table>
+<table border="0">
    <!-- TASK ROWS -->
 </table>
 ''',
+
+##    'Shot':  u'''
+##<strong><font size="+1">{code} and anal</strong></font><br>
+##    {shot_title}
+##<table border="0">
+##   <!-- TASK ROWS -->
+##</table>
+##''',
 
 
     'Assetfile':  u'''
@@ -232,44 +241,35 @@ HTML = {
 ''',
 }
 
-from qshot.config_tasks import STATUSES, STEPS3
+import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
+from qshot.qt import QtGui
 
-def task_row(task):
+
+"""
+This is kind of a mess: there are far too many ways to get the status/step icons
+ - step_status_config.get_step_icon() lists ALL step types and returns qshot.Icon instances
+ - info.task_rows() generates qrc resources on the fly
+ - icons.getStatusIcon() returns urls for existing qrc icons
+"""
+
+def task_row(self, task, doc):
 	task_data = {'c':'<font color=grey>', '/c': '</font>'}
-	task_data['step'] = task['step'].capitalize()
-	task_data['user'] = task['usernames']
-	if task['status']:
-		task_data['icon'] = get_status_icon(task['status'])
-	else:
-		task_data['icon'] = ''
+	task_data['step'], task_data['user'], status\
+	    = task['step'].capitalize(), task['usernames'], task['status']
 
-	html = ('<tr><td><b> {c}{step}:{/c} </b></td> '
-	         '<td>{icon} {user}</td></tr>').format(**task_data)
+	cached_icons = self._icons['status']
+	if status=='wtg':
+		cached_icons[status] = task_data['icon'] \
+		    = qicons.gui.transparent.fslash
+	elif status and not cached_icons.get(status):
+		cached_icons[status] = task_data['icon'] = \
+		    config_tasks.STATUSES[status].icon.fslash
 
-	return  STEPS3['Shot'].get(task['step']), html
+	task_data['icon'] = cached_icons[status].fslash
+	doc.addResource(QtGui.QTextDocument.ImageResource,
+	                cached_icons[status].QUrl,
+	                cached_icons[status].QPixmap)
 
-def get_status_icon(status, html=False):
-	"""Return Qt resource or html compatible url path to status icon"""
-	if status in (None,'', 'None'):
-		status_icon = ''
-	else:
-		if html:
-			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
-		else:
-			status_icon = '<img src=":/status/%s">' % status
-	return status_icon
-
-def get_step_icon(step, html=False):
-	"""Return Qt resource or html compatible url path to status icon"""
-	if step in (None,'', 'None'):
-		step_icon = ''
-	else:
-		if html:
-			step = STEPS3['Shot'].get(step)
-			if step:
-				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
-			else:
-				step_icon = ''
-		else:
-			step_icon = '<img src=":/step/%s">' % step
-	return step_icon
+	return  ('<tr><td width=70px><b> {c}{step}:{/c} </b></td> '
+	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)

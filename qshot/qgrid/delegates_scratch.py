@@ -60,7 +60,7 @@ def getCardHtml(self, data, doc=None):
 
 	if 'tasks' in data and data['tasks']!='deferred_load':
 		for task in config_tasks.sort_tasks_by_step(data['tasks']):
-			if task['step'] in ('xsheet','editorial','focus'):
+			if task['step'] in ('xsheet','editorial','edit','focus'):
 				continue
 			tasks_html.append(info.task_row(task))
 		try:
