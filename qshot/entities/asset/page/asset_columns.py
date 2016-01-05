@@ -58,65 +58,45 @@ def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
 
 
-def fitteflesk(self):
-	code = self._columnConfig.code
-	meta = self._rowSourceData['path_meta']
-	color = ''
-	if code=='path_root':
-		if meta['root_exists'] is False:
-			color = 'red'
-		elif meta['root_exists'] is None:
-			color = 'grey'
 
-	elif code=='path_ref':
-		if meta['ref_exists'] is False:
-			color = 'red'
-		elif meta['ref_exists'] is None:
-			color = 'grey'
-	if color:
-		self.value_display = '<font color=grey>%s</font>' % self.value_display
+class AssetPathCell(qshot.qgrid.data.Cell):
 
-from qshot.qt.color import Color2
-class PathCell(qshot.qgrid.data.Cell):
-
-	def set_data(self):
+	def setCellData(self):
 		tm = time.time()
-		import qshot.entities.asset.page.asset_columns as ass
-		super(PathCell, self).set_data()
-		#re load(ass)
-		ass.fitteflesk(self)
+		super(AssetPathCell, self).setCellData()
+		self.setTextColor()
+		self._cellTime = time.time()-tm
 
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
+	def setTextColor(self):
+		meta = self._rowSourceData.path_meta
+		if not meta:
+			return
+		code = self._columnConfig.code
+		color = ''
+		if code=='path_root':
+			if meta['root_exists'] is False:
+				color = 'red'
+			elif meta['root_exists'] is None:
+				color = 'grey'
+
+		elif code=='path_ref':
+			if meta['ref_exists'] is False:
+				color = 'red'
+			elif meta['ref_exists'] is None:
+				color = 'grey'
+		if color:
+			self.value_display = '<font color=grey>%s</font>' % self.value_display
 
 
-##		data = self._rowSourceData.get(self._columnConfig.code)
-##		self.value = data and data or ''
-##		self.value_sort = self.value
-##		self.value_display = self.value
-##
-##		img = self._icons.get(self._rowSourceData['link_type'])
-##		if img:
-##			self.pixmap = self.PIXMAP(img)
-##		else:
-##			self.pixmap = ''
-
-##class PathDelegate(BaseDelegate):
-##	#__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
-##
-##
-##	def paint(self, painter, option, index):
-##		'''Paints an icon on the left of the text'''
-##		import qshot.entities.task.page.scratch as scratch
-##		if QCONFIG.debug['reload_paint_task']:
-##			reloax(scratch)
-##		scratch.paint_path(self, painter, option, index)
+class AssetPathMenu(qshot.gui.menus.ViewContextMenu):
+	def add_items(self):
+		super(AssetPathMenu, self).add_items()
+		self.__debug('')
+		data = self.first.sourcedata
 
 
 class AssetCell(qshot.qgrid.data.Cell):
 	# almost identical to titsEditor.Cell
-
 
 	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
@@ -210,10 +190,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellClass': PathCell}),
+		                                                           'cellContextMenu': AssetPathMenu,
+		                                                           'cellClass': AssetPathCell}),
 			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellClass': PathCell}),
+		                                                           'cellContextMenu': AssetPathMenu,
+		                                                           'cellClass': AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),

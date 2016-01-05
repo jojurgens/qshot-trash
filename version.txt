@@ -60,7 +60,7 @@ Qshot 2.5.3a - 2015-12-11
  * Take Quicktime panel
  * Happy seq editorial status button (hakke google doc)
  * Note page
-   - Open/close from contextmenu; 
+   - Open/close from contextmenu;
    - proper reload preserving closed notes in list
    - Select multiple notes in note grid
    - Disable editor on multiselect
@@ -102,7 +102,7 @@ Qshot 2.5.3a - 2015-12-11
  * Fixed goddamn Hakkebakke animatic audio bug on q016_s002/s003, q012_s002
  * Weekly html: use hex colors
  * Removed old ShotForm resize code, and some more
- * Fix menu action tooltip on the left (QFontMetrics); 
+ * Fix menu action tooltip on the left (QFontMetrics);
    use qth.makeAction()>actionName to set tooltip from qshot.help
  * Fixed "NameError: name 'FUCK' is not defined" (yes, really)
  * QTray: Fied showing task status window
@@ -112,8 +112,8 @@ Qshot 2.5.3a - 2015-12-11
 
 **Note refactor - not published**
   - Qshot 3.0 compatibility
-  - Move openCloseButtons to new class; 
-  - Fixed jumping checkBox; 
+  - Move openCloseButtons to new class;
+  - Fixed jumping checkBox;
   - debug use QGroupBox for container widgets
   - Extracted header (title/tearoff) to separate NotePanelHeader class
   - Got rid of goddamn annoying Show Closed Notes checkbox
@@ -197,7 +197,7 @@ Scan denoise versions (Qube submit)
 * Angel's shotgroup html thing, now also single shots
 * Added help module; backported QMenu action tooltips
 * PathJunior - fuckit
-* Odd ShotDetails: 
+* Odd ShotDetails:
   Trying new layout with resizable movie area
   Show correct step movie, use projectpaths_new
   Boxes on left
@@ -205,7 +205,7 @@ Scan denoise versions (Qube submit)
 * MovieDrop bugfixes - standalone seems to work
 * Add import_animatic_03
   Deprecate lots of old Solan stuff
-* SQL maintenance GIGA update, almost everything works with odd/hakke 
+* SQL maintenance GIGA update, almost everything works with odd/hakke
 * ScheduleBoard
   tooltip and show seconds
   joinedload assets
@@ -229,11 +229,11 @@ Scan denoise versions (Qube submit)
 * LOOK: Use css for checkBoxes
 
 **2.5.1 2015-10-19**
-* Cron jobs: 
+* Cron jobs:
   - refresh_take_data
   - set_shoot_dates
 * Clean and pretty looks. Mega clean palette/EditScheme dialog
-* Asset text colors. 
+* Asset text colors.
   Asset tooltip in ShotList
 * Removed qshot.__id_previous__
   Removed old try/except getting previous version qnad using doc version;
@@ -373,7 +373,7 @@ Odd custom Task statuses
   - Refactor Version.pathXX() - splits root and base
 * RV fullscreen argument. Buggy; disabled
 
- 
+
 **2.5_beta_4 2015-09-14**
 * Shotcards!
 * Shot count on Asset page
@@ -445,7 +445,7 @@ Odd custom Task statuses
 * Split shots script
 * RV SESSION dont die when HUD fails. Added debug vars
 * Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
- 
+
 
 
 **2.5.0**

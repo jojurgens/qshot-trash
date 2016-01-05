@@ -47,3 +47,5 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 		self.addSeparator()
+
+
