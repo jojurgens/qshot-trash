@@ -224,6 +224,15 @@ class ExplorerWidget(QtGui.QWidget):
 		# no no no, this is bad! use enter key
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
 
+	def _debug_info(self):
+		exploreTab = self.parent()
+		info = {"INFO": self._shitfuck_args['kwargs']}
+		info['INFO'].update({
+		    'self.what': self.what,
+		    'exploreTab': exploreTab._WIDGETNAMEX})
+		return info
+
+
 	def on_selection_changed(self, paths):
 		self.__debug('')
 		if paths:

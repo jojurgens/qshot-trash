@@ -352,6 +352,8 @@ if 1:
 
 		if what == 'shotdir':
 			what = 'shot_dir'
+		if what in ('denoise','cleanup'):
+			what = 'plate_dir'
 		if what in ('comp','compdir'):
 			what = 'comp_dir'
 		if what == 'seqdir':
