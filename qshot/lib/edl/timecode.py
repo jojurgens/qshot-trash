@@ -94,6 +94,9 @@ class TimeCode(unicode):
 		#new.id = id(new)
 		return new
 
+	def __getstate__(self):
+		return self.__dict__
+
 	@property
 	def str(self):
 		return str(self)
