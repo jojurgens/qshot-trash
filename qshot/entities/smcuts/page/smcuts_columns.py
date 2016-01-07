@@ -44,27 +44,28 @@ class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, gridConfig=None, **swallow):
+	def __init__(self, projectname=None, **swallow):
 		self.__debug('')
+		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
-			('hack',          '.',        'str',   False,    {'width':15, 'hidden':True, 'private':True}),
+			('hack',          '.',        'str',   False,   {'width':15, 'hidden':True, 'private':True}),
 			('shotname',      'Shot',     'str',   False,   {'headerName': '\nShot'}),
 			('seq_in',        '',         'int',   False,   {'headerName': 'Seq\nIn'}),
 			('seq_out',       '',         'int',   False,   {'headerName': 'Seq\nOut'}),
-			('take_in',       '',         'int',   False,   {'headerName': 'Take\nIn'}),
-			('pre_silence',   '',         'int',   False,   {'headerName': 'Pre\nSilence'}),
-			('head',          '',         'int',   False,   {'headerName': '\nHead'}),
+			('take_in',       '',         'int',   False,   {'headerName': 'Take\nIn',     'hidden': not SM}),
+			('pre_silence',   '',         'int',   False,   {'headerName': 'Pre\nSilence', 'hidden': not SM}),
+			('head',          '',         'int',   False,   {'headerName': '\nHead',       'hidden': not SM}),
 			('seq_audio_in',  '',         'int',   False,   {'headerName': 'Seq audio\nIn'}),
 			('seq_audio_out', '',         'int',   False,   {'headerName': 'Seq audio\nOut'}),
 			('shot_audio_in', '',         'int',   False,   {'headerName': 'Shot audio\nIn'}),
 			('shot_audio_out','',         'int',   False,   {'headerName': 'Shot audio\nOut'}),
 			('shot_in',       '',         'int',   False,   {'headerName': 'Shot\nIn'}),
 			('shot_out',      '',         'int',   False,   {'headerName': 'Shot\nOut'}),
-			('tail',          '',         'int',   False,   {'headerName': '\nTail'}),
-			('post_silence',  '',         'int',   False,   {'headerName': 'Post\nSilence'}),
-			('take_out',      '',         'int',   False,   {'headerName': 'Take\nOut'}),
+			('tail',          '',         'int',   False,   {'headerName': '\nTail',        'hidden': not SM}),
+			('post_silence',  '',         'int',   False,   {'headerName': 'Post\nSilence', 'hidden': not SM}),
+			('take_out',      '',         'int',   False,   {'headerName': 'Take\nOut',     'hidden': not SM}),
 			('length_shot',   '',         'int',   False,   {'headerName': 'Length\nShot'}),
-			('length_take',   '',         'int',   False,   {'headerName': 'Length\nTake'}),
+			('length_take',   '',         'int',   False,   {'headerName': 'Length\nTake',  'hidden': not SM}),
 			('length_audio',  '',         'int',   False,   {'headerName': 'Length\nAudio'}),
 			('offset_sec_str','',         'int',   False,   {'headerName': 'Offset\nSeconds'}),
 			('offset',        '',         'int',   False,   {'headerName': 'Offset'}),

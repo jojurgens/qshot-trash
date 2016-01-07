@@ -49,7 +49,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		self.addWidget(fileTabParent)
 
 	def load(self, projectname, seqname):
-		self.content.loadManager.load(projectname, seqname)
+		self.content.load(projectname, seqname)
 		# bug 2015-03-06 show correct projectdir from db
 		self.audioFileView.setRoot(CONFIG.FEATURE+'%s/editorial/sequences/%s/audio/shots' % (projectname,seqname))
 		self.xsheetFileView.setRoot(CONFIG.FEATURE+'%s/footage/%s/xsheets/xsheet_%s.dgn' % (projectname,seqname,seqname))
@@ -97,7 +97,7 @@ class AudioFileView(QtGui.QTreeView):
 			self.audioButton.setAudio(files[0], False)
 		else:
 			self.audioButton.setAudio(None, False)
-			
+
 
 	def mouseDoubleClickEvent(self, event):
 		super(AudioFileView, self).mouseDoubleClickEvent(event)

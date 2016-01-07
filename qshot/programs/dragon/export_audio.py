@@ -54,7 +54,7 @@ import subprocess
 from qshot.lib.edl import f2t
 import qshot.projectpaths.resolve_path as rsp
 
-TEST_RUN = False
+TEST_RUN = True
 MINIMUM_AUDIO_LENGTH = 30
 
 def export_shot_audio(audio_seq='', audio_shot='',
@@ -74,7 +74,7 @@ def export_shot_audio(audio_seq='', audio_shot='',
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
 	"""
-	# rv has some bug with extracting very short audio	
+	# rv has some bug with extracting very short audio
 	length_audio -= 1
 	if length_audio < MINIMUM_AUDIO_LENGTH:
 		length_audio = MINIMUM_AUDIO_LENGTH
@@ -129,11 +129,11 @@ def export_shot_audio(audio_seq='', audio_shot='',
 def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=True):
 	cut.pop('shot', None)
 	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
-		# rv has some bug with extracting very short audio	
+		# rv has some bug with extracting very short audio
 		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
 	else:
 		cut['length_audio'] += 1
-		
+
 	audiofile = None
 	path_root = shot.project.path_root
 	path_base = audio_shot.replace(path_root+'/','')
@@ -279,7 +279,11 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
-		for x in ('Vo','VoMu','Mu'):
+		audio_versions = ['']
+		if projectname == 'hakkebakke':
+			audio_versions = ['Vo','VoMu','Mu']
+
+		for x in audio_versions:
 			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
 
 			result = export_shot_audio(overwrite=overwrite,

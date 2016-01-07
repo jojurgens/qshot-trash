@@ -351,7 +351,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
 		# Sequence > SmCuts
-		if page_type == 'Sequence' and self._stopMotion:
+		if page_type == 'Sequence' and self._stopMotion\
+		   or self.config_page['projectname'] == 'odd':
 				# todo 2015-03-06 make sure tecchnique is included in project dict
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
