@@ -102,8 +102,6 @@ def startup(): # print '\n'.join(sorted(sys.path))
 	#print '\n'.join(sys.path)
 	#print '-'*80
 	#sys
-	if EXECUTABLE == 'maya':
-		_maya_startup()
 	if EXECUTABLE in ('nuke','hiero'):
 		_foundry_startup()
 
@@ -117,8 +115,10 @@ def startup(): # print '\n'.join(sorted(sys.path))
 ##else:
 ##	MAYA_SITE_PACKAGES = None
 
-def _maya_startup():
-	import maya.mel as mel
+def _maya_startup(maya_mel):
+	"""
+	This is called from Maya's usersetup. We must mass the maya.mel module here, 
+	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way, but whatev"""
 	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',
 		         r'C:\qvisten_pipeline\python\py27-x64',
@@ -127,10 +127,10 @@ def _maya_startup():
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
 
-	if 'scripts/others' in mel.eval('whatIs performFileDropAction'):
+	if 'scripts/others' in maya_mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
 		ovr.performFileDropAction()
-		print 'performFileDropAction:',mel.eval('whatIs performFileDropAction'),'# 39831'
+		print 'performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831'
 		#print qshotDrop
 
 def _foundry_startup():
