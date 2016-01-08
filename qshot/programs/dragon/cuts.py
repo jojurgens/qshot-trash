@@ -6,27 +6,29 @@ import qshot.programs.dragon.paths as drpaths
 HELP = {
     'shotname': 'Make a wild guess',
 
-    'seq_in':        ('The start of the shot relative to the sequence. This is the '
-                      'same as the Premiere/FinalCut frame numbers. '
-                      'Each Premiere sequence starts on 0, so this number is shot_offset '
-                      'minus 1 from the Dragon numbers'),
+   'seq_in':        ('The start of the shot relative to the sequence. This is the'
+                     ' same as the Premiere/FinalCut frame numbers.'
+                     ' Each Premiere sequence starts on 0, so for stopo motion,'
+                     ' this number is shot_offset minus 1 from the Dragon numbers'),
 
     'seq_out':       ('The end of the shot relative to the sequence. This is the '
                       'same as the Premiere/FinalCut frame numbers. '
                       'Each Premiere sequence starts on 0, so this number is shot_offset '
                       'minus 1 from the Dragon numbers'),
 
-    'take_in':       ('The start frame of the take. This is always 1 in DragonFrame.\n\n'
+    'take_in':       ('The start frame of the take. This is always 1 in DragonFrame,'
+                     ' and 0 in Maya.\n\n'
                       '<i>0 + shot_offset</i>'),
 
     'take_out':      ('The end frame of the take.\n\n'
                       '<i>shot_out + tail + post_silence</i>'),
 
     'pre_silence':   ('Use <i>pre_silence</i> instead of <i>head</i> on first shot in sequence. '
-                      'Offset audio in Dragon the same amount.'),
+                      'Offset audio in Dragonframe or Maya the same amount.'),
 
-    'post_silence':  ('Use <i>post_silence</i> instead of <i>tail</i> on last shot in sequence. '
-                      'Offset <i>endFrame</i> from the end of audio in Dragon the same amount.'),
+    'post_silence':  ('Use <i>post_silence</i> instead of <i>tail</i> on last shot '
+                     'in sequence. Offset <i>endFrame</i> from the end of audio in '
+                     'Dragonframe or Maya the same amount.'),
 
     'head':          ('Frames to shoot before shot starts (except on the first shot,'
                       'where we use ``pre_silence``). Default is %i') % HEAD,
@@ -41,7 +43,7 @@ HELP = {
     'shot_audio_in': ('The frame to start audio on in Dragon.\n\n'
                       '<i>take_in + pre_silence</i>'),
     'shot_audio_out': ('The frame to end audio on in Dragon.\n\n'
-                      '<i>take_out - post_silence</i>'),
+                       '<i>take_out - post_silence</i>'),
 
     'seq_audio_in':  ('The point to start extracting shot audio from the sequence audio.\n\n'
                       '<i>seq_in - head</i>'),
@@ -110,48 +112,49 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	take_out   = shot_out + tail + post_silence
 
 	paths = drpaths.get_paths(projectname, seqname, shotname,
-	                          get_audio=get_audio, shot=shot)
+		                      get_audio=get_audio, shot=shot)
 
 	# this is what we actually need:
-    ## 'start': start,
-    ## 'length_audio': length_audio,
-    ## 'offset_sec': offset_sec,
-    ## 'audio_seq': audio_seq,
-    ## 'audio_shot': audio_shot}
+	## 'start': start,
+	## 'length_audio': length_audio,
+	## 'offset_sec': offset_sec,
+	## 'audio_seq': audio_seq,
+	## 'audio_shot': audio_shot}
 
 	data = {
-	    'fps':            fps,
-	    'head':           None,#head,
-	    'is_first':       None,#is_first,
-	    'is_last':        None,#is_last,
-	    'length_shot':    None,#length_shot,
-	    'shot_offset':    None,#shot_offset,
+		'fps':            fps,
 	    'offset_sec':     float(seq_in - head - seq_offset) / -fps,
-	    'offset_sec_str': None,#"%.3f" % (float(seq_in - head) / -fps),
-	    #'path_root':      projectdir,
-	    'post_silence':   None,#post_silence,
-	    'pre_silence':    None,#pre_silence,
-	    'seq_audio_in':   None,#seq_in  - head - seq_offset,
-	    'seq_audio_out':  None,#seq_out + tail - seq_offset,
-	    'seq_in':         None,#seq_in         - seq_offset,
-	    'seq_out':        None,#seq_out        - seq_offset,
-	    'shot':           None,#shot, # hngggghhh - export_audio needs this
-	    'shot_audio_in':  None,#take_in + pre_silence,
-	    'shot_audio_out': None,#take_out - post_silence,
-	    'shot_in':        None,#pre_silence + head + shot_offset,
-	    'shot_out':       None,#shot_out,
-	    'shotname':       None,#shotname,
-	    'tail':           None,#tail,
-	    'take_in':        None,#take_in,
-	    'take_out':       None,#take_out,
+	    'all_data': {
+	        'head':           head,
+	        'is_first':       is_first,
+	        'is_last':        is_last,
+	        'length_shot':    length_shot,
+	        'shot_offset':    shot_offset,
+	        'length_take':    take_out - take_in + 1,
+	        'offset_sec_str': "%.3f" % (float(seq_in - head) / -fps),
+	        #'path_root':      projectdir,
+	        'post_silence':   post_silence,
+	        'pre_silence':    pre_silence,
+	        'seq_audio_in':   seq_in  - head - seq_offset,
+	        'seq_audio_out':  seq_out + tail - seq_offset,
+	        'seq_in':         seq_in         - seq_offset,
+	        'seq_out':        seq_out        - seq_offset,
+	        'shot':           shot, # hngggghhh - export_audio needs this
+	        'shot_audio_in':  take_in + pre_silence,
+	        'shot_audio_out': take_out - post_silence,
+	        'shot_in':        pre_silence + head + shot_offset,
+	        'shot_out':       shot_out,
+	        'shotname':       shotname,
+	        'tail':           tail,
+	        'take_in':        take_in,
+	        'take_out':       take_out},
 	}
 	if 'audio_seq' in paths:
 		#data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
 		data['audio_seq']      = Path(paths['audio_seq'])
 		data['audio_shot']      = Path(paths['audio_shot'])
 		data['audio_shot_name'] = data['audio_shot'].name
-	data['length_take']     = take_out - take_in + 1
-	data['length_audio']    = data['length_take'] - pre_silence - post_silence
+	data['length_audio']    = data['all_data']['length_take'] - pre_silence - post_silence
 
 
 ##	assert take_out == pre_silence + head + length_shot + tail + post_silence + shot_offset
@@ -159,21 +162,21 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 ##	assert data['length_audio'] == data['length_shot'] + HEAD + TAIL - pre_silence - post_silence
 
 
-##	calculations = {
-##	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, shot_offset, data['take_out'])),
-##	    'take_out':       ('PISS: %i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
-##	    'seq_audio_in':   (('seq_in - head - seq_offset: '
-##	                        '%i - %i - %i = %i')          % (seq_in,      head,          seq_offset,   data['seq_audio_in'])),
-##	    'shot_audio_in':  ('PISS: %i + %i = %i'           % (take_in,     pre_silence,                 data['shot_audio_in'])),
-##	    'shot_audio_out': ('PISS: %i - %i = %i'           % (take_out,    post_silence,                data['shot_audio_out'])),
-##	    'seq_audio_out':  (('seq_out - tail - seq_offset: '
-##	                        '%i + %i %i = %i')            % (seq_out,     tail,          seq_offset,   data['seq_audio_out'])),
-##	    'shot_in':        ('PISS: %i + %i + %i = %i'      % (pre_silence, head,          shot_offset,       data['shot_in'])),
-##	    'shot_out':       ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
-##	    'length_shot':    ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['length_shot'])),
-##	    'length_take':    ('PISS: %i - %i + 1 = %i'       % (take_out,    take_in,                     data['length_take'])),
-##	    'offset_sec':     ('PISS: (%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['offset_sec_str']))
-##	}
+	calculations = {
+	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, shot_offset, data['take_out'])),
+	    'take_out':       ('PISS: %i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['all_data']['take_out'])),
+	    'seq_audio_in':   (('seq_in - head - seq_offset: '
+	                        '%i - %i - %i = %i')          % (seq_in,      head,          seq_offset,   data['all_data']['seq_audio_in'])),
+	    'shot_audio_in':  ('PISS: %i + %i = %i'           % (take_in,     pre_silence,                 data['all_data']['shot_audio_in'])),
+	    'shot_audio_out': ('PISS: %i - %i = %i'           % (take_out,    post_silence,                data['all_data']['shot_audio_out'])),
+	    'seq_audio_out':  (('seq_out - tail - seq_offset: '
+	                        '%i + %i %i = %i')            % (seq_out,     tail,          seq_offset,   data['all_data']['seq_audio_out'])),
+	    'shot_in':        ('PISS: %i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['all_data']['shot_in'])),
+	    'shot_out':       ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['shot_out'])),
+	    'length_shot':    ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['length_shot'])),
+	    'length_take':    ('PISS: %i - %i + 1 = %i'       % (take_out,    take_in,                     data['all_data']['length_take'])),
+	    'offset_sec':     ('PISS: (%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['all_data']['offset_sec_str']))
+	}
 	data['calculations'] = {}#calculations
 
 	return data
@@ -184,8 +187,8 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 	from qshot.sql.model import Shot
 	# use resolve here
 	shots = shots or Shot.find(Shot.projectname==projectname,
-	                           Shot.seqname==seqname,
-	                           joinedload=['sequence'])
+		                       Shot.seqname==seqname,
+		                       joinedload=['sequence'])
 	#&*(^^&^)@&(
 	shots = sorted(shots, key=lambda x: x.code)
 	cutlist = []
@@ -210,15 +213,15 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 		is_first = i == 0 and s.sequence.seq_grouping not in ('middle','last')
 		is_last = (i==len(shots)-1) and s.sequence.seq_grouping not in ('first', 'middle')
 		cut = get_frameshit(s.projectname,
-		                    s.seqname,
-		                    s.code,
-		                    s.edit_in,
-		                    s.edit_out,
-		                    project_root,
-		                    is_first = is_first,
-		                    is_last = is_last,
-		                    shot = s,
-		                    get_audio = True)
+				            s.seqname,
+				            s.code,
+				            s.edit_in,
+				            s.edit_out,
+				            project_root,
+				            is_first = is_first,
+				            is_last = is_last,
+				            shot = s,
+				            get_audio = True)
 		cutlist.append(cut)
 	return cutlist
 
@@ -226,10 +229,10 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 def print_table(cutlist, print_=True):
 	import qshot.lib.prettytable
 	headers = ('shotname,seq_in,seq_out,'
-	           'take_in,pre_silence,head,shot_in,'
-	           'shot_out,tail,post_silence,take_out,'
-	           'length_shot,length_take,length_audio,'
-	           'seq_audio_in,seq_audio_out,offset_sec').split(',')
+		       'take_in,pre_silence,head,shot_in,'
+		       'shot_out,tail,post_silence,take_out,'
+		       'length_shot,length_take,length_audio,'
+		       'seq_audio_in,seq_audio_out,offset_sec').split(',')
 	table = qshot.lib.prettytable.PrettyTable(headers)
 	for h in headers:
 		table.align[h] = 'r'

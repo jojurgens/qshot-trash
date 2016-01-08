@@ -134,6 +134,8 @@ class ImportSequence(object):
 			self.move_to_shotfolders()
 
 		for i, cut in enumerate(self.cuts):
+			if cut.CODE not in [u'q001.0_s033.0', u'q001.0_s034.0', u'q001.0_s035.0']:
+				continue
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self.create_or_update_shot(cut, overwrite_data)
 			version = create_version(shot, cut, self.paths)
@@ -435,19 +437,7 @@ def batch_import(projectname, entries, prompt=False):
 ##		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 ##		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 ##	changes = []
-##	NEW_SHIT = [('q001.0', 3),
-##              ('q003.0', 2),
-##              ('q004.0', 2),
-##              ('q010.0', 2),
-##              ('q011.0', 2),
-##              ('q013.0', 2),
-##              ('q015.5', 2),
-##              ('q017.0', 2),
-##              ('q018.0', 3),
-##              ('q019.0', 2),
-##              ('q020.4', 2),
-##              ('q021.0', 2),
-##              ('q022.0', 3)]
+##	NEW_SHIT = [('q001.0', 4),]
 ##	result = batch_import('hakkebakke', NEW_SHIT)
 
 #('q018.0', 3),
@@ -761,39 +751,32 @@ q022.0_s027.0
 x001.0_s002.0"""
 
 
-SEQS = ['q001.0',
-        'q003.0',
-        'q004.0',
-        'q010.0',
-        'q011.0',
-        'q013.0',
-        'q015.5',
-        'q017.0',
-        'q018.0',
-        'q019.0',
-        'q020.4',
-        'q021.0',
-        'q022.0']
+##SEQS = ['q001.0',]
+##
+##from qshot.sql.model import Sequence
+##seqs = Sequence.find(Sequence.projectname=='hakkebakke',
+##                     Sequence.code.in_(SEQS),
+##                     joinedload=['shots'])
+##for q in seqs:
+##	print '-'*80
+##	print q
+##	shots = [s for s in q.shots if not s.retired and s.status!='omt']
+##	shots = sorted(shots, key=lambda s: s.cut_in)
+####	if not shots[0].cut_in==86400:
+####		print 'FUCKFACE', q, shots[0], shots[0].cut_in
+####	else:
+##s.commit()
 
-from qshot.sql.model import Sequence
-seqs = Sequence.find(Sequence.projectname=='hakkebakke',
-                     Sequence.code.in_(SEQS),
-                     joinedload=['shots'])
-for q in seqs:
-	print '-'*80
-	print q
-	shots = [s for s in q.shots if not s.retired and s.status!='omt']
-	shots = sorted(shots, key=lambda s: s.cut_in)
-	if not shots[0].cut_in==86400:
-		print 'FUCKFACE', q, shots[0], shots[0].cut_in
-	else:
-		for s in shots:
-			if not s.cut_in >= 86400:
-				print 'WRONG NUMBERS', s, s.cut_in
-			else:
-				print s.cut_in, s.cut_in - 86400
-				s.edit_in  = s.edit_in - 86400
-				s.edit_out = s.edit_out - 86400
-				s.cut_in   = s.cut_in - 86400
-				s.cut_out  = s.cut_out - 86400
-s.commit()
+['q001.0',
+ 'q003.0',
+ 'q004.0',
+ 'q010.0',
+ 'q011.0',
+ 'q013.0',
+ 'q015.5',
+ 'q017.0',
+ 'q018.0',
+ 'q019.0',
+ 'q020.4',
+ 'q021.0',
+ 'q022.0']

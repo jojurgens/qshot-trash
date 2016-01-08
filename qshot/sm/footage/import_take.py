@@ -38,10 +38,10 @@ def import_take(target_take, sourcedir, dry_run=False):
 	"""
 	sourcedir = Path(sourcedir)
 	targetpaths = take_paths.get_paths(target_take['projectname'],
-	                             target_take['seqname'],
-	                             target_take['shotname'],
-	                             target_take['layer'],
-	                             target_take['takenum'])
+	                                   target_take['seqname'],
+	                                   target_take['shotname'],
+	                                   target_take['layer'],
+	                                   target_take['takenum'])
 	exposures = len(Path(sourcedir).dirs('*X*'))
 
 	backup     = sourcedir.dirs('*_backup')
@@ -50,6 +50,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	if not dry_run:
 		sourcedir.startfile()
+		targetpaths['take_dir'].mkdir()
 		targetpaths['take_dir'].startfile()
 
 	MOVE = {}
@@ -149,10 +150,10 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 
 if __name__=='__main__':
 	target_take = {'projectname': 'hakkebakke',
-	               'seqname': 'q008.7',
-	               'shotname': 'q008.7_s063.5',
-	               'layer': 'anim1',
+	               'seqname': 'q009.3',
+	               'shotname': 'q009.3_s025.0',
+	               'layer': 'fg1',
 	               'takenum': 1}
 	import_take(target_take,
-	            r'G:\hakkebakke\footage\q008.7\shots\q008.7_s064.0\take\q008-7_s064-0.dgn\q008-7_s064-0_Take_anim2-t1',
-	            dry_run = True)
+	            r'\\Smunit03\qvisten\hakkebakke\shooting\q009-3_s025-0.dgn\q009-3_s025-0_Take_fg-t1',
+	            dry_run = False)
