@@ -54,7 +54,7 @@ import subprocess
 from qshot.lib.edl import f2t
 import qshot.projectpaths.resolve_path as rsp
 
-TEST_RUN = True
+TEST_RUN = False
 MINIMUM_AUDIO_LENGTH = 30
 
 def export_shot_audio(audio_seq='', audio_shot='',
@@ -74,7 +74,7 @@ def export_shot_audio(audio_seq='', audio_shot='',
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
 	"""
-	# rv has some bug with extracting very short audio
+	# rv has some bug with extracting very short audio, so enforce minimum length
 	length_audio -= 1
 	if length_audio < MINIMUM_AUDIO_LENGTH:
 		length_audio = MINIMUM_AUDIO_LENGTH
@@ -116,7 +116,10 @@ def export_shot_audio(audio_seq='', audio_shot='',
 
 	audio_shot.parent.mkdir()
 	print ARGS['rv_command']
-	pr = subprocess.Popen(ARGS['rv_command'])
+	pr = subprocess.Popen(ARGS['rv_command'],
+	                      stdout=subprocess.PIPE,
+	                      stderr=subprocess.STDOUT,
+	                      creationflags=0x08000000)
 	print pr.communicate()
 
 ##	if callback:
@@ -183,7 +186,7 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 				              path_base  = path_base,
 		                      offset_seconds = cut['offset_sec'],
 		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
-		audiofile.add_to_session()
+		#audiofile.add_to_session()
 	audiofile.data = data
 
 	data['audiofile_record'] = audio_name
@@ -208,9 +211,9 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	                    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
 	                            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
 	                    data = data)
-	activity.add_to_session()
-	if commit:
-		Shot.commit()
+##	activity.add_to_session()
+##	if commit:
+##		Shot.commit()
 	return audiofile
 
 
@@ -296,11 +299,11 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 				if not TEST_RUN:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
 					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-					if x=='Vo':
+					if not audio_versions or x=='Vo':
 						_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
 
 					# set audio info on shot record
-					shot.audio = rsp.split_project(audio_shot)
+					shot.audio = rsp.chop_project(audio_shot)
 					shot.audio_offset = [0, 10][cut['is_first']]
 
 					Shot.commit()

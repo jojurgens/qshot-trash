@@ -114,19 +114,14 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	paths = drpaths.get_paths(projectname, seqname, shotname,
 		                      get_audio=get_audio, shot=shot)
 
-	# this is what we actually need:
-	## 'start': start,
-	## 'length_audio': length_audio,
-	## 'offset_sec': offset_sec,
-	## 'audio_seq': audio_seq,
-	## 'audio_shot': audio_shot}
-
 	data = {
 		'fps':            fps,
 	    'offset_sec':     float(seq_in - head - seq_offset) / -fps,
+	    'shot':           shot, # hngggghhh - export_audio needs this
+		'head':           head,
+		'tail':           tail,
+	    'is_first':       is_first,
 	    'all_data': {
-	        'head':           head,
-	        'is_first':       is_first,
 	        'is_last':        is_last,
 	        'length_shot':    length_shot,
 	        'shot_offset':    shot_offset,
@@ -139,13 +134,11 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	        'seq_audio_out':  seq_out + tail - seq_offset,
 	        'seq_in':         seq_in         - seq_offset,
 	        'seq_out':        seq_out        - seq_offset,
-	        'shot':           shot, # hngggghhh - export_audio needs this
 	        'shot_audio_in':  take_in + pre_silence,
 	        'shot_audio_out': take_out - post_silence,
 	        'shot_in':        pre_silence + head + shot_offset,
 	        'shot_out':       shot_out,
 	        'shotname':       shotname,
-	        'tail':           tail,
 	        'take_in':        take_in,
 	        'take_out':       take_out},
 	}
