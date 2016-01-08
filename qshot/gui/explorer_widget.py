@@ -401,7 +401,7 @@ class ToolBar(QtGui.QToolBar):
 
 			# jj: added open folder action
 			self.addWidget(QtGui.QLabel(' '))
-			def open_dir():
+			def open_dir(*x):
 				path = Path(self.adress_field.text())
 				if not path.exists():
 					for i in range(20):
@@ -685,20 +685,22 @@ def _override_create_file_manage_actions(self, fnames):
 	actions = []
 
 	if 'maya' in sys.executable.lower():
-		import qshot.programs.maya.maya_overrides as maya_overrides
+		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
+		import qshot.programs.maya.scene as mscene
 		#maya_overrides.explorer_contextMenu(self, names)
-		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+
 		maya_open = ex.create_action(self,'Open',
-				                     enabled = is_mayafile,
-				                     icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                     triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
+				                     enabled = isMayaFile,
+				                     icon = fileTypeIcon,
+				                     triggered = lambda *x: mscene.openFile(fnames[0]))
 		maya_reference = ex.create_action(self,'Create Reference',
-				                          enabled = is_mayafile,
-				                          icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                          enabled = False,#isMayaFile,
+				                          icon = fileTypeIcon,
 				                          triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
 		maya_launch = ex.create_action(self,'Open in New Maya',
-				                       enabled = is_mayafile,
-				                       icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                          enabled = False, # - just allow everything
+				                       icon = fileTypeIcon,
 				                       triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]

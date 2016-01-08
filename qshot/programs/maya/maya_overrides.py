@@ -64,7 +64,6 @@ def performFileDropAction():
 
 
 def qshotDrop(mimedata):
-	print 'DROP BUNNY'
 	errors = []
 	if mimedata.lower().split('.')[-1] in ('jpg','jpeg','png','iff','tif','tiff'):
 		print 'IMAGE'

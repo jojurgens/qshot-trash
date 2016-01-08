@@ -270,8 +270,8 @@ if 1:
 		if what=='animdir' and data[0]['project']['project_type']=='Commercial':
 			path = self.projectpaths.get('shotdir')+'/anim'
 		else:
-			path = self.projectpaths.get(what)
-		if projectname == 'solan':
+			path = self.projectpaths.get(what, projectname=self.projectname,
+			                            seqname=self.seqname, shotname=self.shotname)
 			if self.what == 'plate':
 				path = path + '/plate'
 			elif self.what == 'grExports':
