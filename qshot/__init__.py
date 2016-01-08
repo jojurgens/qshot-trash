@@ -40,7 +40,7 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 _FILE = open(_version, 'r')
-_text = _FILE.read().split('\n')
+_text = [x.strip() for x in _FILE.read().split('\n')]
 _FILE.close()
 
 __author__ = 'Jo Jurgens'

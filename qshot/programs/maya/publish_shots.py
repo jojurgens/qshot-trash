@@ -12,7 +12,7 @@ This will be changed in Qshot 3.0.
 """
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'get_logname', 'mayaPublish', 'path_to_sceneName', 'seq_from_path',
-            'validateShotNames', 'validateUniqueNames']
+            'validateShotNames', 'validateUniqueNames', 'publishCommand']
 
 import os, sys, imp
 # ------------------------------------------------------------------------------

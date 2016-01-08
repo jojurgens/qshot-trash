@@ -23,7 +23,6 @@ if 'maya' in sys.executable.lower():
 	import maya.cmds as m
 	import apps.maya.scene.sceneState as sceneState
 	import apps.maya.scene.reference as reference
-	from apps.maya.model.commands import setSmoothing
 else:
 	import qshot.programs.maya._fake_pymel.pymel.all as p
 	import qshot.programs.maya._fake_pymel.maya.cmds as m
@@ -226,7 +225,7 @@ class PlayBlast(object):
 
 				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio, audioOffset)
 
-			if self.config['movie']:			
+			if self.config['movie']:
 				self.submitQube(self.projectname, shot, seqname, shotName,
 					            start, end, self.step, version, blasted)
 
