@@ -1253,7 +1253,8 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 		self.setLayout(layout)
 
 		from qshot.gui.explorer_widget import ExplorerWidget
-		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS)
+		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS,
+		                              objectName = self._WIDGETNAMEX+'/ExplorerWidget')
 		layout.addWidget(self.content)
 
 	def clear(self):
