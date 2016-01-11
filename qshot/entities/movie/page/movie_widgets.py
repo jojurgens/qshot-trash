@@ -34,11 +34,26 @@ class MovieView(QtWebKit.QWebView):
 			self._current_quicktime = ''
 			return
 
+		if entity['entity_type']=='Task' and entity['projectname'] != 'odd':
+			self.webView.setHtml('<font color=lightgrey>This only works on odd for now, sorry</font>')
+			self.webView.show()
+			return
+
 		width, height, resized = self._resize_thumb_webview(parent_widget=None)
 		if entity['entity_type']=='Movie':
 			movie_path = entity['path_base']
+		elif entity['entity_type']=='Task':
+			if entity['projectname'] == 'odd':
+				import qshot.projectpaths.projectpaths_new as prpnew
+				ppaths = prpnew.ProjectPaths(entity['projectname'],
+				                             entity['code'][:6],
+				                             entity['code'][:13],
+				                             step=entity['step'])
+				movie_path = ppaths.movie_shot
+
 		else:
 			movie_path = entity['movie']
+
 
 
 		data = ['<table style="font-size:11px; color:rgb(200,200,200);">']
@@ -90,7 +105,7 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.show()
 
 	def _video_info_table(self, entity):
-		if entity['entity_type'] == 'Cut':
+		if entity['entity_type'] in('Cut','Task'):
 			return []
 		if 'info' not in entity and entity['_info']:
 			entity['info'] = eval(entity['_info'])

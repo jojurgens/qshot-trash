@@ -304,11 +304,18 @@ def _do_cut(cut, options, i, rvio=False):
 	return cut_text
 
 
-@qshot.catch_errors
-def _do_hud(cut, options):
-	huds = overlay_hud.Huds(cut, options)
-	cut.update(huds.text)
 
+def _do_hud(cut, options):
+	try:
+		huds = overlay_hud.Huds(cut, options)
+		cut.update(huds.text)
+	except Exception as err:
+		huds = overlay_hud.Huds(cut, options)
+		cut.update(huds.text)
+		cut.update({'metadata': '',
+		            'hud_bottom_left':'',
+		            'hud_bottom_right':'',
+		            'fuckfail': repr(err)})
 
 if __name__=='__main__':
 	session(cutlist).startfile()

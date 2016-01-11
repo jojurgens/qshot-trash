@@ -18,7 +18,7 @@ class SeqPath(Path):
 
 	def __new__(class_, projectname, code):
 		class_._projectpaths = ProjectPaths(projectname, code)
-		path = class_._projectpaths.get('seqdir')
+		path = class_._projectpaths.get('seqdir', seqname=code)
 		return unicode.__new__(class_, unicode(path))
 
 	def __init__(self, projectname, code):
@@ -26,7 +26,6 @@ class SeqPath(Path):
 		self._projectpaths = ProjectPaths(projectname, code)
 		self.projectname = projectname
 		self.code = code
-
 
 	@property
 	def animdir(self):

@@ -244,12 +244,12 @@ class QuerySet(object):
 		return self.query.count()
 
 	def group_by(self, *columns):
-		raise_debug_error('__len__')
+		raise_debug_error('group_by')
 		self.query = self.query.group_by(*columns)
 		return self
 
 	def order_by(self, *columns):
-		raise_debug_error('__len__')
+		raise_debug_error('order_by')
 		self.query = self.query.order_by(*columns)
 		return self
 
@@ -258,10 +258,10 @@ class QuerySet(object):
 		return self
 
 	def add_text_search(self, entity_type, text):
-		self.query = qh.text_search(self, entity_type, text)
+		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
 
-	def add_project(self, project):
+	def add_project(self, project): # move to find
 		if project == _default_projects['no_project']['code']:
 			return self
 		elif project==_default_projects['qvisten_assets']['code']:
@@ -285,11 +285,13 @@ class QuerySet(object):
 		self.query = self.query.filter(clause)
 		return self
 
+
 	def include_ids(self, ids):
 		self.args['include_ids'].append(ids)
 		query_ids = self.table.query().filter(self.table.id.in_(ids))
 		self.query = self.query.union(query_ids)
 		return self.query
+
 
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
 		if linked and linked.get('Task'):
@@ -298,6 +300,7 @@ class QuerySet(object):
 			                                            goddamn_linked_task_cocksucker=goddamn_linked_task_cocksucker)
 		else:
 			raise NotImplementedError('tasks only')
+
 
 	def add_joins(self, joins):
 		#print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
@@ -356,7 +359,7 @@ class QuerySet(object):
 			    .group_by(self.table.id)
 			#self.join([attr], [other_attr.in_(value)])
 		else:
-			raise Exception('fuck you whore')
+			raise Exception('join fail haha')
 ##			# one to many
 ##			attr = joins[0][0].split('.')[0]
 ##			attr = getattr(self.table, attr)
@@ -437,7 +440,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 
 	none_user_clauses = []
 	MULTI_ALIAS = True
-	if MULTI_ALIAS: # huh?
+	if MULTI_ALIAS: # huh? Must have been trying out sonething
 		aliases = []
 	user_condition = []
 	for condition_group in task_filters['conditions']:
@@ -506,9 +509,10 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	return shot_query
 
 def raise_debug_error(x):
+	"""Make sure that certain methods are never use. Hacky, isnt it?"""
 	qshot.ArgumentError('Deprecated argument: '+x)
 
-def _merge_fancyfilters_w_conditions(conditions, fancyfilters):
+def _merge_fancyfilters_w_conditions(conditions, fancyfilters):# move to find
 	if fancyfilters: # 2015-10-04
 		if not isinstance(fancyfilters[0], list):
 			fancyfilters = [fancyfilters]
@@ -523,7 +527,7 @@ def _merge_fancyfilters_w_conditions(conditions, fancyfilters):
 			conditions = {'operator': 'all', 'conditions': fancyfilters}
 	return conditions
 
-def validate_fancyfilters(fancyfilters):
+def validate_fancyfilters(fancyfilters):# move to find
 	if fancyfilters is None:
 		return []
 	if len(fancyfilters)==3 \
@@ -565,7 +569,9 @@ COLUMNS = {
 }
 
 if __name__=='__main__':
-	# seriously, does this make any fifference at all
+	# seriously, does this make any difference at all
+	# it must have done, since I've obviously struggled with it
+	# but can't remember
 	ARGS = {'entity_type': 'Shot',
 	        'goddamn_linked_task_cocksucker': False,
 	        'exclude_omitted': True,
@@ -578,22 +584,22 @@ if __name__=='__main__':
 	                            'operator': 'all'}},
 	        'project': u'big_buck_bunny'}
 	query1_no_join_grouped = QuerySet(**ARGS)
-	query1_no_join_grouped = query1_no_join_grouped.all()
+	query1_no_join_grouped = query1_no_join_grouped.query.all()
 
 	ARGS['goddamn_linked_task_cocksucker'] = True
 	query2_no_join_noGroup = QuerySet(**ARGS)
-	query2_no_join_noGroup = query2_no_join_noGroup.all()
+	query2_no_join_noGroup = query2_no_join_noGroup.query.all()
 
 	ARGS.update({'goddamn_linked_task_cocksucker': False,
 	             'joined': ['tasks']})
 	query3_w_join_noGroup = QuerySet(**ARGS)
-	query3_w_join_noGroup = query3_w_join_noGroup.all()
+	query3_w_join_noGroup = query3_w_join_noGroup.query.all()
 
 
 	ARGS.update({'goddamn_linked_task_cocksucker': True,
 	             'joined': ['tasks']})
 	query4_w_join_grouped = QuerySet(**ARGS)
-	query4_w_join_grouped = query4_w_join_grouped.all()
+	query4_w_join_grouped = query4_w_join_grouped.query.all()
 
 	print 'query1_no_join_grouped %s/%s' % (len(query1_no_join_grouped), len(query1_no_join_grouped[0].tasks))
 	print 'query2_no_join_noGroup %s/%s' % (len(query2_no_join_noGroup), len(query2_no_join_noGroup[0].tasks))

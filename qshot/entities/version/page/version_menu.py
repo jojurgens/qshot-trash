@@ -23,21 +23,34 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		if not self.parent_is_subtab():
 			self.makeAction("Jump to ShotList",
-				            self.jump_to_shotlist,
-				            icon = qicons2.arrow.thin_left_12)
+				            lambda *x: self.jump_to_shotlist(),
+				            icon = qicons2.arrow.thin_left_12,
+			                actionName = 'version_jump_to_shotlist')
 
 			self.makeAction("Load All Shot versions",
 				            self.loadSiblings,
-				            icon = qicons2.arrow.thin_down_8)
+				            icon = qicons2.arrow.thin_down_8,
+			                actionName = 'version_load_all_shotversions')
 		self.addSeparator()
+		self.makeAction("Open Version Folder",
+	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
+	                    icon = qicons2.actions.nounproject_folder_open)
+		self.addSeparator()
+		self.makeAction('Compare Selected',
+				        lambda *x: rv_compare(self, 'wipe_selected'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==2,
+		                actionName = 'version_wipe_selected')
+		self.addSeparator()
+
 		self.makeAction("Move Files",
 	                    lambda *x: self.purgeMove('move'),
 	                    icon = qicons2.actions.move_files,
-		                tooltip = help.version_move_files)
+				        actionName = 'version_move_files')
 		self.makeAction("Purge Files",
 	                    lambda *x: self.purgeMove('purge'),
 	                    icon = qicons2.actions.kill,
-		                tooltip = help.version_purge_files)
+		                actionName = 'version_purge_files')
 		self.addSeparator()
 ##		self.makeAction('Rvio: Exr to jpg',
 ##		                lambda *x: self.rvio_command('exr_to_jpg'),
@@ -133,3 +146,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def parent_is_subtab(self):
 		page = self.parent_page()
 		return page.config_page['is_subtab']
+
+
+def rv_compare(widget, what):
+	slected = widget.selectedEntities()
+	from qshot.sql.model import Version
+	versions = Version.find(Version.id.in_([x['id'] for x in slected]))
+	import subprocess
+	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
+               '"%s" "%s" -wipe') % (versions[0].pathXX(), versions[1].pathXX())
+	print command
+	subprocess.Popen(command)

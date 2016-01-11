@@ -100,9 +100,9 @@ class _basebase(object):
 		tm = time.time()
 		if isinstance(self, EntityList):
 			for s in self:
-				setattr(s, here_backref, [])
+				s.set_relationship_attr(here_backref, []) # breakpoint 2015-12-01
 		else:
-			setattr(self, here_backref, [])
+			self.set_relationship_attr(here_backref, [])
 
 		#shot_take_relations = dict((s.id, []) for s in self)
 		TAKES = []
@@ -127,6 +127,7 @@ class Entity(_basebase):
 		for k, v in data.items():
 			self.__dict__[k] = v
 		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
+
 		schema = SCHEMA[self.entity_type]
 		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
 		                                 for k in data.keys())
@@ -175,7 +176,7 @@ class Entity(_basebase):
 
 
 	def __setattr__(self, key, value):
-		"""A lot of denig stuff that has no real value. This is just to track
+		"""A lot of debug stuff that has no real value. This is just to track
 		which attrs are set when"""
 		if key == '__dict__':
 			self.__dict__ = value
@@ -184,14 +185,16 @@ class Entity(_basebase):
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
 		   and key not in ('_fuckers','PATH','_inject_debug_data'):
-			print KeyError(key)
+			print '__setattr__', key
 		self.__dict__[key] = value
 
+		# fastgrid
 		if key in meta['schema']:
 			if 'relationship' in meta['schema'][key]\
 			   and key!='project':
 				raise Exception('RELATIONSHIP ATTR')
 			else:
+				# /fastgrid
 				self._KoLuMnS[key] = meta['schema'][key]
 
 		elif key[1:] in meta['schema'] \
@@ -201,14 +204,19 @@ class Entity(_basebase):
 		elif key in meta['custom_columns']:
 			self._KoLuMnS[key] = None
 
-		elif key not in meta['extra_shitbang'] and key not in ('_fuckers','PATH','_inject_debug_data'):
+		elif key not in meta['extra_shitbang'] \
+		     and key not in ('_fuckers','PATH','_inject_debug_data'):
 			self._UnKn0Wn_bOogErs.append((key, value))
 
 	def _setattr(self, key, value):
 		self.__dict__[key] = value
 		self._KoLuMnS[key] = 'setattr'
 
-	def set_relationship_attr(self, key, value, use_list=False):
+	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
+		# fastgrid
+		if use_list and inject_hack_shit:
+			raise Exception('use_list and inject_hack_shit')
+		# /fastgrid
 		if use_list:
 			if not value:
 				elist = []
@@ -225,7 +233,12 @@ class Entity(_basebase):
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
-			self.__dict__['_'+key] = value
+			# fastgrid
+			if inject_hack_shit:# @ent_or_dict
+				self.__dict__[key] = value
+				# /fastgrid
+			else:
+				self.__dict__['_'+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 
@@ -823,3 +836,10 @@ class EntityList(_List_BaseClass, _basebase):
 			else:
 				values.append(value)
 		return values
+
+	def to_dict(self, key='code'):
+		# just make sure key is present in all members, and is unique
+		if len(self.collate(key)) != len(set(self.collate(key))):
+			raise KeyError("More than one entity in list has same value for key '%s'" % key)
+		data = dict((x[key],x) for x in self)
+		return data

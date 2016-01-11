@@ -59,7 +59,7 @@ if IS_NUKE and not NUKE_PATH:
 		         'Usually, this should be set to\n'
 		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke\n'
 		         'or\n'
-		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke_pelle2.')
+		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke2\n')
 	raise OSError('NUKE_PATH not set')
 
 #-------------------------------------------------------------------------------

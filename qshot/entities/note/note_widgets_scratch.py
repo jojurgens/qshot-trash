@@ -1,4 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.gui.widgets as entity_widgets
@@ -143,11 +144,35 @@ def STEP_MENU_refresh(self, note):
 	menu.signal_entitymenu_changed.connect(lambda step: _set_step_button_icon(self, steps, step))
 ##	menu.show()
 
+def STEP_MENU_GRID_refresh(menu, notes):
+	menu.clear()
+	if not all([x['projectname']==notes[0]['projectname'] for x in notes])\
+	   or not all([x['linked_entity_type']==notes[0]['linked_entity_type'] for x in notes]):
+		qth.makeAction(menu, 'Can only set step when all selected notes belong to same project and to samme entity type (Shot or Asset, etc)')
+		return
+	note = notes[0]
+	if 'project' in note:
+		projectname = note['project']['code']
+	else:
+		projectname = note['projectname']
+
+	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
+	menu.add_items(steps, 'name', first_empty=False)
+	menu.signal_entitymenu_changed.connect(
+	    lambda step: set_step_multi(menu, notes, step))
+	return menu
+
 
 def set_step(self, note, step):
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
+
+def set_step_multi(menu, notes, step):
+	assert isinstance(notes, (list,tuple))
+	import qshot.api.note as note_api
+	note_api.set_step(notes, step)
+	menu.signal_entitymenu_saved.emit(notes)
 
 
 def _set_step_button_icon(self, steps, current_step):

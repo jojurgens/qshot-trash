@@ -8,7 +8,7 @@ class ShortNameDelegate(delegates.BaseDelegate):
 	"""Solan a9 e32 f21"""
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item = index.internalPointer()
-		data = item.itemData[index.column()]
+		data = item.itemDataNOFUCK[index.column()] # fastgrid
 		fontColor, backgroundColor = super(ShortNameDelegate, self).getColors(painter, option, index, data)
 
 		from qshot.configg.gui import SCHEME
@@ -65,23 +65,23 @@ class ShortNameDelegate(delegates.BaseDelegate):
 		painter.restore()
 
 
-class PriorityColorDelegate(delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(22,22,22)
-
-		if data['value'] in (1,'1'):
-			backgroundColor = Color2((255,224,123)).qbrush
-		elif data['value'] in (2,'2'):
-			backgroundColor = Color2((254,194,58)).qbrush
-		elif data['value'] in (3,'3'):
-			backgroundColor = Color2((255,90,90)).qbrush
-		else:
-			backgroundColor = Color2((120,120,120)).qbrush
-
-		return fontColor, backgroundColor
+##class PriorityColorDelegate(delegates.BaseDelegate):
+##	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+##		data = data or index.internalPointer().itemData[index.column()]
+##		columnCode = data._columnConfig['code']
+##
+##		fontColor =  QtGui.QColor(22,22,22)
+##
+##		if data['value'] in (1,'1'):
+##			backgroundColor = Color2((255,224,123)).qbrush
+##		elif data['value'] in (2,'2'):
+##			backgroundColor = Color2((254,194,58)).qbrush
+##		elif data['value'] in (3,'3'):
+##			backgroundColor = Color2((255,90,90)).qbrush
+##		else:
+##			backgroundColor = Color2((120,120,120)).qbrush
+##
+##		return fontColor, backgroundColor
 
 
 class TagDelegate(delegates.BaseDelegate):

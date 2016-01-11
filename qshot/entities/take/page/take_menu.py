@@ -50,6 +50,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.setup_folder_actions()
 		self.addSeparator()
+		self.makeAction('Compare Selected', # Compare, not Wipe. Alvaro got nervous
+				        lambda *x: take_actions.rv_compare(self, 'wipe_selected'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==2,
+		                actionName = 'take_wipe_selected')
+		self.makeAction('Compare Denoise/Cleanup',
+				        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
+				        icon = qicons2.apps.rv,
+		                enabled = len(self.selected)==1,
+		                actionName = 'take_denoise_cleanup')
+		self.addSeparator()
+
 
 		self.makeAction('Refresh Take Data', 
 				        self.scan_scene,
@@ -62,7 +74,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction('Check Conform',
 				        self.check_conform,
-				        icon = qicons.actions.renumber,
+				        icon = qicons.qshot.conform,
 		                tooltip = qshot.help.take_check_conform)
 
 ##		self.makeAction('Set as Main Take',
@@ -76,9 +88,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						    icon = qicons2.qshot.processing)
 
 		self.makeAction('Submit Nuke Denoise',
-				        self.submit_denoise,
+				        lambda *x: self.submit_denoise(False),
 				        icon = qicons2.apps.qube_noise,
 		                tooltip = qshot.help.take_submit_denoise)
+
+		self.makeAction('Submit Nuke 5k Denoise',
+				        lambda *x: self.submit_denoise(True),
+				        icon = qicons2.apps.qube_noise,
+		                tooltip = qshot.help.take_submit_denoise_5k)
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -102,17 +119,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		#import qshot.entities.shot.page.shot_actions as shot_actions
 		#shot_actions.solan_search_for_comp_versions(self)
-		
+
 	# moved in 3.0
-	# compat
-	def submit_denoise(self, *x):
+	def submit_denoise(self, five_k=False, force=False):
 		takes = [slected.sourcedata for slected in self.selected]
-		errors, result = take_actions.submit_denoise(takes)
+		result, errors = take_actions.submit_denoise(takes, five_k, force)
 		text = ''
 		if errors:
 			text = (errors + '\n\n' + result) if result else errors
-			QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-						              QtGui.QMessageBox.Ok)
+			if '*9898*/*/*/*/The footage has not been copied to the server' in text:
+				QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
+				                          QtGui.QMessageBox.Ok)
+			else:
+				msg = ("\n\nDo you still want to submit the job? Please be very "
+				       "careful if you do this - this can easily cause all kinds of grief.")
+				reply = QtGui.QMessageBox.question(self,
+					                               'Error',
+					                               errors + msg,
+					                               QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+					                               QtGui.QMessageBox.Yes)
+				if reply == QtGui.QMessageBox.Yes:
+					self.submit_denoise(five_k, True)
 		elif result:
 			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
 						                  QtGui.QMessageBox.Ok)
@@ -131,13 +158,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				import subprocess
 				process = subprocess.Popen(cmd)
 	# moved in 3.0
-	def beyond_compare(self): # compat
+	def beyond_compare(self):
 		take = self.first.sourcedata
 		import qshot.sm.footage.move_takes as move_takes
-		move_takes.beyond_compare(take['projectname'],'',
-				                  take['shotname'],
-				                  take['machine'])
-
+		try:
+			move_takes.beyond_compare(take['projectname'],'',
+				                      take['shotname'],
+				                      take['machine'])
+		except OSError:
+			msgBox = QtGui.QMessageBox(self)
+			msgBox.setWindowTitle('Goddamn')
+			msgBox.setTextFormat(Qt.RichText)
+			msgBox.setText(('Beyond Compare is not installed. Download from '
+			                '<a href="http://www.scootersoftware.com/download.php" style="color:lightBlue">'
+			                'http://www.scootersoftware.com/download.php</a>'))
+			msgBox.exec_()
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]

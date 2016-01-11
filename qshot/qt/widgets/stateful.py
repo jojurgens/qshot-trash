@@ -177,9 +177,9 @@ if 1:#not QtGui.qt5:
 	class StatefulTabWidget(QtGui.QTabWidget):
 		__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
-		def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
+		def __init__(self, parent, objectName='', config_page=None):
 			super(StatefulTabWidget, self).__init__(parent)
-			_statefulWidget_init(self, parent, _WIDGETNAMEX, config_page)
+			_statefulWidget_init(self, parent, objectName, config_page)
 
 			self.setDocumentMode(look['documentMode'])
 			self._beingTornOff = False

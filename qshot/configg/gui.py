@@ -13,7 +13,7 @@ if qshot.EXECUTABLE == 'rv':
 elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
 else:
-	SCHEME = 'darker'
+	SCHEME = 'dark'
 
 print_calls = {
     'startup': False,
@@ -43,7 +43,7 @@ default_page_config = {
 
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
-	'has_movie': ['Movie', 'Cut'],
+	'has_movie': ['Movie', 'Cut', 'Task'],
 	'has_notes': ['Asset', 'Task', 'Shot', 'Cut'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['Shot', 'User','Asset','Sequence','Take'],

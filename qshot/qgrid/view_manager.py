@@ -363,7 +363,7 @@ class ViewManager(object):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
-			id = item.getCell('id')['value']
+			id = item.getRowCellValue('id')
 			if id in ids:
 				indexes.append(index)
 				items.append(item)

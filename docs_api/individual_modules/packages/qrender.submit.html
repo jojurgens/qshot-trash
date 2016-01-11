@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qrender.submit &mdash; Qshot 2.3x documentation</title>
+  <title>qrender.submit &mdash; Qshot 3.0_alpha_2 documentation</title>
   
 
   
@@ -30,10 +30,7 @@
   
 
   
-    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
-        <link rel="up" title="QRender" href="../../package_qrender.html"/>
-        <link rel="next" title="QRender example" href="../../text/qrender.html"/>
-        <link rel="prev" title="qrender" href="qrender.html"/> 
+    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../../index.html"/> 
 
   
   <script src="../../_static/js/modernizr.min.js"></script>
@@ -60,7 +57,7 @@
           
           
             <div class="version">
-              2.3x
+              3.0 alpha 2
             </div>
           
         
@@ -81,34 +78,9 @@
         
           
           
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../../text/api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qpath.html">qpath</a></li>
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../text/_tutorials.html">Titorials</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../package_qshot.html">Qshot modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../package_qload.html">qLoad</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../../package_qrender.html">QRender</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="qrender.html">qrender</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="">qrender.submit</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#base">base</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#maya-submit-arnold">maya_submit_arnold</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#maya-submit-arnold-helpers">maya_submit_arnold_helpers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#renderargs">renderargs</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.renderpaths">renderpaths</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-qrender.submit.shared">shared</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#submit">submit</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#submit-nuke">submit_nuke</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#submit-script">submit_script</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../../package_qrender.html#indices-and-tables">Indices and tables</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/qrender.html">QRender example</a></li>
 </ul>
 
           
@@ -139,8 +111,6 @@
   <ul class="wy-breadcrumbs">
     <li><a href="../../index.html">Docs</a> &raquo;</li>
       
-          <li><a href="../../package_qrender.html">QRender</a> &raquo;</li>
-      
     <li>qrender.submit</li>
       <li class="wy-breadcrumbs-aside">
         
@@ -168,8 +138,63 @@
 <div class="section" id="maya-submit-arnold">
 <h2>maya_submit_arnold<a class="headerlink" href="#maya-submit-arnold" title="Permalink to this headline">¶</a></h2>
 </div>
-<div class="section" id="maya-submit-arnold-helpers">
-<h2>maya_submit_arnold_helpers<a class="headerlink" href="#maya-submit-arnold-helpers" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="module-qrender.submit.maya_submit_arnold_helpers">
+<span id="maya-submit-arnold-helpers"></span><h2>maya_submit_arnold_helpers<a class="headerlink" href="#module-qrender.submit.maya_submit_arnold_helpers" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.check_shotnames">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">check_shotnames</tt><big>(</big><em>shots</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#check_shotnames"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.check_shotnames" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.extract_version_number">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">extract_version_number</tt><big>(</big><em>name</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#extract_version_number"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.extract_version_number" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extract the version number from a render path. This assumes that the path
+<em>ends</em> with v001, v002 etc, and will fail if folder is named incorrectly.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">extract_version_number</span><span class="p">(</span><span class="s">&#39;myProject/myRender-v001&#39;</span><span class="p">)</span>
+<span class="go">1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">extract_version_number</span><span class="p">(</span><span class="s">&#39;myProject/myRender-v1&#39;</span><span class="p">)</span>
+<span class="go">ValueError: Failed to extract version number. Check the ScriptEditor for details.</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.get_anim_revision">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">get_anim_revision</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#get_anim_revision"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.get_anim_revision" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the svn revision for the anim file that the current
+light file is based on</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.get_metadata">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">get_metadata</tt><big>(</big><em>package</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#get_metadata"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.get_metadata" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.get_next_available_version_number">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">get_next_available_version_number</tt><big>(</big><em>frame</em>, <em>auto_increment=True</em>, <em>layer='main'</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#get_next_available_version_number"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.get_next_available_version_number" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.get_renderpaths">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">get_renderpaths</tt><big>(</big><em>projectname</em>, <em>seqname</em>, <em>shotname</em>, <em>step='render'</em>, <em>layer='main'</em>, <em>version='[VERSION]'</em>, <em>single_frame=False</em>, <em>single_frame_layer=False</em>, <em>auto_increment=True</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#get_renderpaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.get_renderpaths" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.get_svn_revision">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">get_svn_revision</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#get_svn_revision"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.get_svn_revision" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qrender.submit.maya_submit_arnold_helpers.is_renderdir">
+<tt class="descclassname">qrender.submit.maya_submit_arnold_helpers.</tt><tt class="descname">is_renderdir</tt><big>(</big><em>renderdir</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/maya_submit_arnold_helpers.html#is_renderdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.maya_submit_arnold_helpers.is_renderdir" title="Permalink to this definition">¶</a></dt>
+<dd><p>::
+&gt;&gt;&gt; is_renderdir(&#8216;myProject/myRender-v001&#8217;)
+True
+&gt;&gt;&gt; is_renderdir(&#8216;myProject/myRender-v001-test&#8217;)
+False</p>
+</dd></dl>
+
 </div>
 <div class="section" id="renderargs">
 <h2>renderargs<a class="headerlink" href="#renderargs" title="Permalink to this headline">¶</a></h2>
@@ -178,8 +203,8 @@
 <span id="renderpaths"></span><h2>renderpaths<a class="headerlink" href="#module-qrender.submit.renderpaths" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qrender.submit.renderpaths.ProjectPaths">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">ProjectPaths</tt><big>(</big><em>MAGIC=True</em>, <em>scene=''</em>, <em>range=None</em>, <em>errors='strict'</em>, <em>project=''</em>, <em>projecttype=''</em>, <em>seq=''</em>, <em>shot=''</em>, <em>name=''</em>, <em>subrange=''</em>, <em>type=''</em>, <em>rootdir=''</em>, <em>renderdir=''</em>, <em>rendertempdir=''</em>, <em>projectdir=''</em>, <em>seqdir=''</em>, <em>shotdir=''</em>, <em>step=''</em>, <em>strip_step=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">ProjectPaths</tt><big>(</big><em>MAGIC=True</em>, <em>scene=''</em>, <em>range=None</em>, <em>errors='strict'</em>, <em>project=''</em>, <em>projecttype=''</em>, <em>seq=''</em>, <em>shot=''</em>, <em>name=''</em>, <em>subrange=''</em>, <em>type=''</em>, <em>rootdir=''</em>, <em>projectdir=''</em>, <em>seqdir=''</em>, <em>shotdir=''</em>, <em>step=''</em>, <em>strip_step=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="http://docs.python.org/library/functions.html#object" title="(in Python v2.7)"><tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></a></p>
 <p>When given the path to a scenefile, extracts project, sequence and
 shot names, as well as number of different directories.</p>
 <p><strong>project</strong></p>
@@ -203,64 +228,64 @@ path. This assumes that each project type is on a different drive.
 </div>
 <dl class="method">
 <dt id="qrender.submit.renderpaths.ProjectPaths.all">
-<tt class="descname">all</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.all" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">all</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths.all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.ProjectPaths.get">
-<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.get" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.get" title="Permalink to this definition">¶</a></dt>
 <dd><p>Emulates dict <tt class="docutils literal"><span class="pre">get</span></tt> method.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.ProjectPaths.get_step_from_name">
-<tt class="descname">get_step_from_name</tt><big>(</big><em>name=None</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.get_step_from_name" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_step_from_name</tt><big>(</big><em>name=None</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths.get_step_from_name"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.get_step_from_name" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.ProjectPaths.safe_name">
-<tt class="descname">safe_name</tt><big>(</big><em>name</em>, <em>allow='_.-'</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.safe_name" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">safe_name</tt><big>(</big><em>name</em>, <em>allow='_.-'</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths.safe_name"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.safe_name" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns string formatted for use as file or directory name. Replaces
 spaces with underscore, illegal characters, etc. Allows <tt class="docutils literal"><span class="pre">azAZ_.-09</span></tt>.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.ProjectPaths.splitversion">
-<tt class="descname">splitversion</tt><big>(</big><em>name</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.splitversion" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">splitversion</tt><big>(</big><em>name</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths.splitversion"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.splitversion" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.ProjectPaths.version">
-<tt class="descname">version</tt><big>(</big><em>name</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.version" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">version</tt><big>(</big><em>name</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#ProjectPaths.version"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.ProjectPaths.version" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qrender.submit.renderpaths.RenderBlastPaths">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">RenderBlastPaths</tt><big>(</big><em>scene=''</em>, <em>use_layer_dir=False</em>, <em>imageformat='png'</em>, <em>default_pass_name=''</em>, <em>default_layer_name=''</em>, <em>renderdir_name='output_anim'</em>, <em>name_template_render='%(name)s.%(framenum_pad)s.%(filetype)s'</em>, <em>strip_step=False</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderBlastPaths" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">RenderBlastPaths</tt><big>(</big><em>scene=''</em>, <em>use_layer_dir=False</em>, <em>imageformat='png'</em>, <em>default_pass_name=''</em>, <em>default_layer_name=''</em>, <em>renderdir_name='output_anim'</em>, <em>name_template_render='%(name)s.%(framenum_pad)s.%(filetype)s'</em>, <em>strip_step=False</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderBlastPaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderBlastPaths" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qrender.submit.renderpaths.RenderPaths" title="qrender.submit.renderpaths.RenderPaths"><tt class="xref py py-class docutils literal"><span class="pre">qrender.submit.renderpaths.RenderPaths</span></tt></a></p>
 <dl class="method">
 <dt id="qrender.submit.renderpaths.RenderBlastPaths.get_ass">
-<tt class="descname">get_ass</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderBlastPaths.get_ass" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_ass</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderBlastPaths.get_ass"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderBlastPaths.get_ass" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qrender.submit.renderpaths.RenderPaths">
-<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">RenderPaths</tt><big>(</big><em>scene=''</em>, <em>range=''</em>, <em>layer=''</em>, <em>use_layer_dir=False</em>, <em>parent_job_type=''</em>, <em>renderdir=''</em>, <em>renderdir_name='output_render'</em>, <em>rendertempdir=''</em>, <em>render_rootdir=''</em>, <em>imageformat=''</em>, <em>logfile=''</em>, <em>moviedir=''</em>, <em>movie_rootdir=''</em>, <em>movie_copydir=''</em>, <em>movie_copy_name=''</em>, <em>moviename=''</em>, <em>default_pass_name='beauty'</em>, <em>default_layer_name='masterLayer'</em>, <em>name_template='%(name)s_%(layername)s'</em>, <em>name_template_ass='%(name)s.%(framenum_pad)s.ass'</em>, <em>name_template_render='%(name)s-%(passname)s.%(framenum_pad)s.%(filetype)s'</em>, <em>use_step_dir=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">RenderPaths</tt><big>(</big><em>scene=''</em>, <em>range=''</em>, <em>layer=''</em>, <em>use_layer_dir=False</em>, <em>parent_job_type=''</em>, <em>renderdir=''</em>, <em>renderdir_name='output_render'</em>, <em>rendertempdir=''</em>, <em>render_rootdir=''</em>, <em>imageformat=''</em>, <em>logfile=''</em>, <em>moviedir=''</em>, <em>movie_rootdir=''</em>, <em>movie_copydir=''</em>, <em>movie_copy_name=''</em>, <em>moviename=''</em>, <em>default_pass_name='beauty'</em>, <em>default_layer_name='masterLayer'</em>, <em>name_template='%(name)s_%(layername)s'</em>, <em>name_template_ass='%(name)s.%(framenum_pad)s.ass'</em>, <em>name_template_render='%(name)s-%(passname)s.%(framenum_pad)s.%(filetype)s'</em>, <em>use_step_dir=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderPaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qrender.submit.renderpaths.ProjectPaths" title="qrender.submit.renderpaths.ProjectPaths"><tt class="xref py py-class docutils literal"><span class="pre">qrender.submit.renderpaths.ProjectPaths</span></tt></a></p>
 <p>When given the path to a scenefile, extracts project, sequence and
 shot names, as well as number of different directories.</p>
 <dl class="method">
 <dt id="qrender.submit.renderpaths.RenderPaths.all">
-<tt class="descname">all</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.all" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">all</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderPaths.all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.RenderPaths.get_ass">
-<tt class="descname">get_ass</tt><big>(</big><em>as_str=False</em>, <em>backslash=False</em>, <em>chunks=False</em>, <em>qube_formatting=False</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.get_ass" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_ass</tt><big>(</big><em>as_str=False</em>, <em>backslash=False</em>, <em>chunks=False</em>, <em>qube_formatting=False</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderPaths.get_ass"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.get_ass" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns path to the first temp file (ass, rib, mi) in render. May also be
 accessed with default settings as <tt class="docutils literal"><span class="pre">RenderPaths.firstass</span></tt>.</p>
 <p>This works the same way as <a href="#id1"><span class="problematic" id="id2">|get_frame|</span></a>. See the documentation for
@@ -270,7 +295,7 @@ that method for details.</p>
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.RenderPaths.get_frame">
-<tt class="descname">get_frame</tt><big>(</big><em>as_str=False</em>, <em>backslash=False</em>, <em>chunks=False</em>, <em>qube_formatting=False</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.get_frame" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_frame</tt><big>(</big><em>as_str=False</em>, <em>backslash=False</em>, <em>chunks=False</em>, <em>qube_formatting=False</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderPaths.get_frame"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.get_frame" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns path to the first frame in render. May also be accessed with
 default settings as <tt class="docutils literal"><span class="pre">RenderPaths.frame</span></tt>.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">paths</span> <span class="o">=</span> <span class="n">RenderPaths</span><span class="p">(</span><span class="s">&#39;N:/myProject/q02/s01/anim/q01_s01_anim.ma&#39;</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="s">&#39;1-10&#39;</span><span class="p">)</span>
@@ -299,7 +324,7 @@ if <tt class="docutils literal"><span class="pre">as_str</span></tt>, and return
 
 <dl class="method">
 <dt id="qrender.submit.renderpaths.RenderPaths.getarg">
-<tt class="descname">getarg</tt><big>(</big><em>key</em>, <em>default</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.getarg" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">getarg</tt><big>(</big><em>key</em>, <em>default</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#RenderPaths.getarg"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.RenderPaths.getarg" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -312,18 +337,18 @@ if <tt class="docutils literal"><span class="pre">as_str</span></tt>, and return
 
 <dl class="function">
 <dt id="qrender.submit.renderpaths.refresh">
-<tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.refresh" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#refresh"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.refresh" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qrender.submit.renderpaths.renderpaths">
-<tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">renderpaths</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.renderpaths" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">renderpaths</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#renderpaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.renderpaths" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns a RenderPaths or RenderBlastPaths instance, depending on the render <tt class="docutils literal"><span class="pre">type</span></tt></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qrender.submit.renderpaths.splitversion">
-<tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">splitversion</tt><big>(</big><em>name</em><big>)</big><a class="headerlink" href="#qrender.submit.renderpaths.splitversion" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qrender.submit.renderpaths.</tt><tt class="descname">splitversion</tt><big>(</big><em>name</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/renderpaths.html#splitversion"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.renderpaths.splitversion" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns the part of a name that comes before the version string.</p>
 <p>This assumes that the version number comes after an underscore, is prefixed
 by &#8216;v&#8217; and is followed only by digits.</p>
@@ -352,12 +377,12 @@ following text, no splitting will be done.</p>
 <span id="shared"></span><h2>shared<a class="headerlink" href="#module-qrender.submit.shared" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qrender.submit.shared.get_jobname">
-<tt class="descclassname">qrender.submit.shared.</tt><tt class="descname">get_jobname</tt><big>(</big><em>jobname=''</em>, <em>name=''</em>, <em>project=''</em>, <em>scene=''</em>, <em>type=''</em>, <em>jobtype=''</em>, <em>user='jo'</em>, <em>**args</em><big>)</big><a class="headerlink" href="#qrender.submit.shared.get_jobname" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qrender.submit.shared.</tt><tt class="descname">get_jobname</tt><big>(</big><em>jobname=''</em>, <em>name=''</em>, <em>project=''</em>, <em>scene=''</em>, <em>type=''</em>, <em>jobtype=''</em>, <em>user='joju'</em>, <em>**args</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/shared.html#get_jobname"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.shared.get_jobname" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qrender.submit.shared.get_project_prefix">
-<tt class="descclassname">qrender.submit.shared.</tt><tt class="descname">get_project_prefix</tt><big>(</big><em>name</em>, <em>args</em><big>)</big><a class="headerlink" href="#qrender.submit.shared.get_project_prefix" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qrender.submit.shared.</tt><tt class="descname">get_project_prefix</tt><big>(</big><em>name</em>, <em>args</em><big>)</big><a class="reference internal" href="../../_modules/qrender/submit/shared.html#get_project_prefix"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qrender.submit.shared.get_project_prefix" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -377,22 +402,13 @@ following text, no splitting will be done.</p>
           </div>
           <footer>
   
-    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
-      
-        <a href="../../text/qrender.html" class="btn btn-neutral float-right" title="QRender example" accesskey="n">Next <span class="fa fa-arrow-circle-right"></span></a>
-      
-      
-        <a href="qrender.html" class="btn btn-neutral" title="qrender" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous</a>
-      
-    </div>
-  
 
   <hr/>
 
   <div role="contentinfo">
     <p>
     FUCK YOUR UGLY FACE (tm)
-        &copy; Copyright 2014, Jo Jurgens.
+        &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
@@ -414,7 +430,7 @@ following text, no splitting will be done.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'2.3x',
+            VERSION:'3.0_alpha_2',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

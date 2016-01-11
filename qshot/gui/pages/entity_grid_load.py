@@ -5,6 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.reader_new as read3
+import qshot.lib.helpers as h
 from qshot.gui.splashscreen import SPLASH
 
 import qshot.loggers as loggers
@@ -12,6 +13,7 @@ PRTIME= loggers.print_timing
 _LOGNAME = loggers.get_logname(__file__)
 
 LOAD_LOGGING = True
+PRINT_TIMING_OH_YEAH = True
 
 
 class GridLoader(object):
@@ -54,13 +56,10 @@ class GridLoader(object):
 			self._current_filters = filters
 
 		self._beforeLoad(clear=clear,
-		                 maintain_selection=maintain_selection,
-		                 clear_subtabs=clear_subtabs,
-		                 new_rows=select_rows)
-		#self.current_load_id = time.time()
+		                 maintain_selection = maintain_selection,
+		                 clear_subtabs = clear_subtabs,
+		                 new_rows = select_rows)
 
-##		if CONFIG.debug['print_query_timing']:
-##			print ('-'*80) + '# 8787'
 		CONFIG.debug['load_time_total'] = time.time()
 
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
@@ -83,8 +82,9 @@ class GridLoader(object):
 			                                loadObject = loadObject,
 			                                query_name = 'GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
+
 			if entity_list2 == 'FUCK OFF': # take hack
-				print Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				raise Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 
 			if loadObject:
@@ -135,10 +135,13 @@ class GridLoader(object):
 		                                              % self.pageType),
 		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
+		for e in entity_list:
+			e['  _loadProgressively 1'] = {entity_list.__class__.__name__: '%s - %s' % (id(entity_list),h.address(entity_list)),
+			                               e.__class__.__name__:  '%s - %s' % (id(e),h.address(e))}
 
 		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
-		                                '202: fetched %i {0}s'.format(entity_type.lower())
-		                                % len(entity_list), tm, time_load=time_load)
+		                                '_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
+		                                tm, time_load=time_load, print_=PRINT_TIMING_OH_YEAH)
 		self._loadlog(message)
 
 		if not entity_list:
@@ -161,26 +164,31 @@ class GridLoader(object):
 			tm = time.time()
 			self.__debug('fetch tasks right away; sorting by '+\
 			              self.parent.model().modelSortConfig['name'].split(':')[-1])
-			tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
 
 				tm, time_load, message = PRTIME('loadProgressive instaTasks', self.pageType,
-				                                'fetched %i tasks (none-deferred)' \
-				                                % len(tasks), tm, time_load=time_load)
+				                                '_loadProgressively-2: %i tasks' % len(entity_list),
+				                                tm, time_load=time_load,
+				                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
 		else:
 			for e in entity_list:
+				# fastgrid-------------------------------------------------------------------------------
 				if 'tasks' not in e:
-					#raise Exception('not supposed to happen 2015-07-06')
-					e['tasks'] =  'deferred_load'
+					if not qshot.QGRID_ENTITY: # @ent_or_dict 
+						# Using plain dicts, not Entity - havent quite decided yet
+						e['tasks'] = 'deferred_load' # @ent_or_dict
+				# fastgrid-------------------------------------------------------------------------------
 
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
-
 		self._afterLoad(entity_list, caller='Grid._loadProgressively',
 		                emit_selection_changed=emit_selection_changed)
+		QtGui.QApplication.processEvents()
+
 
 		tm, time_build, message = PRTIME('loadProgressive build',
 		                                 self.pageType, 'build %i rows'
@@ -200,11 +208,13 @@ class GridLoader(object):
 
 			if not self._instaLoadTasks():
 				tm = time.time()
-				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 
 				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
-				                            'fetch %i tasks'  % tasks['count'], tm, time_load=time_load)
+				                            '_loadProgressively-3: %i tasks' % tasks['count'],
+				                            tm, time_load=time_load,
+				                            print_=PRINT_TIMING_OH_YEAH)
 
 				# inject tasks
 				parent.inject_column('tasks', tasks['tasks_by_entity'])
@@ -266,9 +276,6 @@ class GridLoader(object):
 		self._loadlog('')
 		tm = time.time()
 		columns = read3.LOAD_COLUMNS['Version']['main']
-##		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
-##	                                         columns = columns,
-##	                                         inject = False)
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
 		                                            inject_thumbnail = False,
@@ -278,7 +285,9 @@ class GridLoader(object):
 
 		if LOAD_LOGGING:
 			tm, time_load, message = PRTIME('loadProgressive versions', self.pageType,
-			                                'fetch %i versions'  % len(versions), tm, time_load=time_load)
+			                                'fetch %i versions'  % len(versions),
+			                                tm, time_load=time_load,
+			                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
 			#parent.__info(message)
 
@@ -305,14 +314,8 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					import qshot.api
-					if qshot.api.RETURN_TYPE==1:
-						# With old style api, version is a dict
-						for k, v in version.items():
-							shots_by_id[shot_id]['Version>'+k] = v
-					else:
-						for c in version._KoLuMnS:
-							shots_by_id[shot_id]['Version>'+c] = version[c]
+					for c in version._KoLuMnS:
+						shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
 					if version['_thumbnail']:
@@ -413,7 +416,7 @@ class GridLoader(object):
 		if new_rows:
 			parent._selected_rows = new_rows
 		elif maintain_selection:
-			parent._selected_rows = [x.treeItemx.getCell('id')['value']\
+			parent._selected_rows = [x.treeItemx.getRowCellValue('id')\
 			                         for x in parent.view().getSelected()\
 			                         if not x.treeItemx.isGroupingRow]
 		else:
@@ -586,6 +589,8 @@ class GridLoader(object):
 		raise Exception('self.parent.inject2;')
 
 def extract_entitylist(entitylist):
+	if qshot.QGRID_ENTITY: # fastgrid
+		return entitylist
 	if 'entitylist' in str(type(entitylist)):
 		extract = []
 		for i, x in enumerate(entitylist):

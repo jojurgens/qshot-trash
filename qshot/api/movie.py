@@ -7,6 +7,8 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+__all__ = ['Kreate_if','set_movie_info','find_outdated_movies']
+
 import datetime as dt
 NOW = dt.datetime.now()
 import qshot
@@ -74,9 +76,12 @@ def Kreate_if(entity, step='', moviefile='', is_master=False, commit=True):
 	return movie
 
 def _set_thumbnail(entity, step, movie):
-	if entity.projectname=='solan2':
+	if entity.projectname in ('solan2','hakkebakke'):
+		# Comp movie may actually represent the denoise or cleanup, so use
+		# thumbnail from whichever Version is available
 		if step=='comp':
-			step_versions = [v for v in entity.versions if v.step in ('denoise','cleanup','comp') and v.master]
+			step_versions = [v for v in entity.versions
+			                 if v.step in ('denoise','cleanup','comp') and v.master]
 			if step_versions:
 				step_versions = sorted(step_versions, key=lambda v: v.newest)
 				movie._thumbnail = step_versions[-1]._thumbnail
@@ -414,7 +419,7 @@ if __name__=='__main__':
 	#qshot.attach_rollbar()
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
-		if 'solan' in projectname:
+		if 'solan' in projectname or 'solan' in projectname:
 			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
 			                  or_(Movie.info_date==None,

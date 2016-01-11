@@ -28,14 +28,7 @@ def create_missing_filmstrips(projectname):
 	missing_filmstrips = []
 	missing_thumbnails = []
 	for v in versions.records:
-		if v.id in [20305L, 18377L, 20160L, 20450L, 12683L, 21568L, 21597L, 21598L, 27727L, 12578L,
-		            12642L, 12643L, 22046L, 24301L, 19414L, 22423L, 23570L, 18725L, 12325L, 19105L, 19356L, 19411L, 24749L, 24763L,
-		            26088L, 26089L, 26090L, 26091L, 26092L, 26093L, 26094L, 26099L, 26096L, 26097L,
-		            24024L, 22050L, 21882L, 25972L, 26727L, 27046L, 26938L, 27741L, 27742L, 23308L,
-		            23309L, 27348L, 27400L, 27786L, 26730L, 26668L, 26666L, 24306L, 24339L, 24375L, 26924L]:
-			continue
-
-		if v.length == 1:
+		if v.length == 1: # huh, not thumbnail?
 			continue
 		thumb = v.thumbnail
 		if thumb:
@@ -70,6 +63,19 @@ def create_missing_filmstrips(projectname):
 	print '\n'.join(sorted(prent))
 	print 'DOING %i thumbnails' % len(missing_filmstrips)
 	print '-'*80
+	missing_both = []
+	all_missing = set(missing_filmstrips + missing_thumbnails)
+	for v in all_missing:
+		if v in missing_filmstrips and v in missing_thumbnails:
+			missing_both.append(v)
+			missing_filmstrips.pop(missing_filmstrips.index(v))
+			missing_thumbnails.pop(missing_thumbnails.index(v))
+
+	if missing_both:
+		api_thumbnail.refresh_thumbnails2('Version', missing_both,
+			                              refresh_thumbnail=True,
+			                              refresh_filmstrip=True)
+
 	if missing_filmstrips:
 		api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
 			                              refresh_thumbnail=False,
@@ -88,12 +94,12 @@ def main(projectname):
 
 if __name__=='__main__':
 	import time
-	while 1:
-		tm = time.time()
-		if len(sys.argv)>1:
-			main(sys.argv[1])
-		else:
-			main('solan2')
-		#time.sleep(900)
+	tm = time.time()
+	if len(sys.argv)>1:
+		main(sys.argv[1])
+	else:
+		main('hakkebakke')
+		main('odd')
+	#time.sleep(900)
 	print round(time.time()-tm, 3)
 

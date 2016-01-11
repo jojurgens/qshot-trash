@@ -27,12 +27,14 @@ import os
 import sys
 import fnmatch
 import qshot.qt.omnibar.constants as constants
+import qshot.icons2 as qicons2
+from qshot import Path
 
 
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
 	"""QItemDelegate to display items in the listview"""
-	def __init__(self, editor, root, parent=None):
+	def __init__(self, parent, editor=None, root=None):
 		super(OmnibarDelegate, self).__init__(parent)
 
 		self._editor = editor
@@ -75,7 +77,6 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 				filepath.name[idx:idx + len(editortext)],
 				filepath.name[idx + len(editortext):]
 			)
-			#filepath = filepath.parent / filename
 			html = '<body><b><font size=+1>%s</font></b><br><font color=grey>%s</font></body>' % (text, filepath)
 		doc.setHtml(html)
 
@@ -96,78 +97,69 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 class OmniCompleter(QtGui.QCompleter):
 	def __init__(self, proxy, parent=None):
 		super(OmniCompleter, self).__init__(parent)
-
 		self._proxy = proxy
 
 	def splitPath(self, path):
 		self._proxy.setFilterFixedString(str(path).lower())
-
 		return []
 
-from qshot import Path
-class Omnibar(QtGui.QLineEdit):
+import qshot.qt.widgets.lineEdit
+class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
-	def __init__(self, parent=None, loader=None, custom=None,
-	             showSearchButton=True, autoClose=False):
+
+	_placeHolderText = 'Loading Shots...'
+	_viewMaximumWidth = 250
+	_viewMaximumHeight = 350
+	_sourceModelClass = QtGui.QStandardItemModel
+	_proxyModelClass = QtGui.QSortFilterProxyModel
+	_proxyFilterRole = constants.FILTER_ROLE
+	_completerClass = OmniCompleter
+	_delegateClass = OmnibarDelegate
+
+	def __init__(self, parent=None, loader=None,
+	             showSpinner=True, autoClose=False):
 		super(Omnibar, self).__init__(parent)
 
 		self._autoClose = autoClose
-		## -- locals
-		custom = custom or []
-		width = 100
-		height = 25
-		#self.setPlaceholderText('Search Projects...')
+		self._showSpinner = showSpinner
 
-		if showSearchButton:
-			self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
-			import qshot.icons2 as qicons2
-			self.button = QtGui.QToolButton(self)
-			self.button.setIcon(qicons2.actions.search.getQIcon())
-			self.button.setStyleSheet('border: 3px; padding: 3px;')
-			self.button.setCursor(QtCore.Qt.ArrowCursor)
-
-			self._label = QtGui.QLabel(self)
-			self._label.setMovie(self._movie)
-			self._label.move(width - 18, 2)
-			self._label_hidden = False
-		else:
-			self._label = False
+		if showSpinner:
+			self._buildSpinner()
 
 		if loader is not None:
 			self.setupCompletion(loader)
+		self.textChanged.connect(self.onTextChanged)
 
-		## -- Setup UI
-		#self.setMaximumSize(QtCore.QSize(width, height))
-		#self.setMinimumSize(QtCore.QSize(width, height))
 		self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		self.setStyleSheet(constants.MAIN_STYLE)
 		self.setEnabled(False)
-		self.setPlaceholderText('Gathering files...')
-		#self.installEventFilter(OmnibarEventFilter(self))
-
-##		for cmd in custom:
-##			item = QtGui.QStandardItem('#%s' % cmd[0])
-##			item.setData('#%s' % cmd[0].lower(), constants.FILTER_ROLE)
-##			item.setData(cmd[1], constants.LONG_NAME_ROLE)
-##			item.setData(cmd[2], constants.COMMAND_ROLE)
-##			self._model.appendRow(item)
+		if self._placeHolderText:
+			self.setPlaceholderText(self._placeHolderText)
+##		self.installEventF	ilter(OmnibarEventFilter(self))
 
 
 	def hideSearchIcon(self):
 		self._label.hide()
 		self._label_hidden = True
 
+
 	def setupCompletion(self, loader):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
 		self._view = view
-		self._model = QtGui.QStandardItemModel(self)
-		self._proxy = QtGui.QSortFilterProxyModel(self)
-		self._proxy.setFilterRole(constants.FILTER_ROLE)
+		if self._viewMaximumWidth:
+			self._view.setMinimumWidth(self._viewMaximumWidth)
+		if self._viewMaximumHeight:
+			self._view.setMaximumHeight(self._viewMaximumHeight)
 
-		self._completer = OmniCompleter(self._proxy, self)
+		self._model = self._sourceModelClass(self)
+		self._proxy = self._proxyModelClass(self)
+		if self._proxyFilterRole:
+			self._proxy.setFilterRole(self._proxyFilterRole)
+
+		self._completer = self._completerClass(self._proxy, self)
 		self._loader.setModel(self._model)
 		self.setCompleter(self._completer)
 
@@ -175,27 +167,37 @@ class Omnibar(QtGui.QLineEdit):
 		self._completer.setPopup(view)
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
-
 		view.setModel(self._proxy)
-		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
+		view.setItemDelegate(self._delegateClass(self, self, len(self._loader)))
 
-		## -- Events
-		self._completer.activated.connect(self.doit)
-		self._loader.finished.connect(self.endGather)
+		# -- Events
+		self._completer.activated[QtCore.QModelIndex].connect(lambda x: self.doit(x))
+		self._loader.finished.connect(lambda: self.endGather())
 
 		if self._label:
 			self._movie.start()
 		self._loader.start()
 
+
 	def showEvent(self, event):
 		self.setText('')
 		return super(Omnibar, self).showEvent(event)
 
+
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
-		self.somethingSelected.emit(index.data(constants.DATA_ROLE))
+		if isinstance(index, basestring):
+			# bug 37839 - _completer.activated passes string, not data
+			data = self._loader._DATA_HACK
+			entry = dict((x['name'],x) for x in data).get(index)
+			if not entry:
+				entry = dict((x['code'],x) for x in data).get(index)
+			self.somethingSelected.emit(entry)
+		else:
+			self.somethingSelected.emit(index.data(constants.DATA_ROLE))
 		if self._autoClose:
 			self.close()
+
 ##        command = index.data(constants.COMMAND_ROLE)
 ##        if hasattr(command, '__call__'):
 ##            if index.data()[0] == '#':
@@ -218,6 +220,7 @@ class Omnibar(QtGui.QLineEdit):
 			except:
 				pass
 
+
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
 		self._proxy.setSourceModel(self._model)
@@ -229,12 +232,28 @@ class Omnibar(QtGui.QLineEdit):
 		self._label_hidden = True
 
 
-class OmnibarEventFilter(QtCore.QObject):
-	"""A Simple event filter to close the window when focus is lost"""
-	def eventFilter(self, obj, event):
-		if event.type() == QtCore.QEvent.FocusOut:
-			obj.close()
-			return True
-		else:
-			return QtCore.QObject.eventFilter(self, obj, event)
+	def _buildSpinner(self):
+		self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
+		self.button = QtGui.QToolButton(self)
+		self.button.setIcon(qicons2.actions.search.getQIcon())
+		self.button.setStyleSheet('border: 3px; padding: 3px;')
+		self.button.setCursor(QtCore.Qt.ArrowCursor)
+
+		self._label = QtGui.QLabel(self)
+		self._label.setMovie(self._movie)
+		self._label.move(self.width() - 18, 2)
+		self._label_hidden = False
+
+	def onTextChanged(self, text):
+		print 'textChanged', text
+
+
+##class OmnibarEventFilter(QtCore.QObject):
+##	"""A Simple event filter to close the window when focus is lost"""
+##	def eventFilter(self, obj, event):
+##		if event.type() == QtCore.QEvent.FocusOut:
+##			obj.close()
+##			return True
+##		else:
+##			return QtCore.QObject.eventFilter(self, obj, event)
 

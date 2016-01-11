@@ -50,6 +50,12 @@ class ToolBar(ToolBar):
 	def add_last(self):
 		pass
 
+	def add_view_buttons(self):
+		super(ToolBar, self).add_view_buttons()
+		from qshot.gui.misc import setup_reload_button
+		butt = setup_reload_button()
+		self.addWidget(butt)
+
 	def _emitChanged(self, *x):
 		text = self.searchLine.text()
 		columns = self.searchColumnsCombo.currentText().lower()

@@ -1,5 +1,6 @@
 """Why the fuck doesnt this work w sqlite"""
-
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
 
 SQLITE = True
 if SQLITE:

@@ -1,4 +1,13 @@
-import pymel.all as p
+__all__ = ['goToEnd', 'goToStart', 'go_to_end', 'play',
+           'set_playback_range_to_selected', 'stepFrame', 'step_frame_next',
+           'step_frame_previous', 'step_key_or_shot_next', 'step_key_or_shot_previous']
+
+import sys
+if 'maya' in sys.executable.lower():
+	import pymel.all as p
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+	import qshot.programs.maya._fake_pymel.maya.cmds as m
 
 def _commands(which):
 	commands = {

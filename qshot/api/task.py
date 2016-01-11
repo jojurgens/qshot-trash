@@ -301,29 +301,31 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
                        thumbnail=False, scoped_session=False):
 	"""Helper function to get all users with tasks on given step on given project.
 
-	For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
-	following query, and return a dict looking something like this: ::
+    For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
+    following query ::
 
-	    SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
-		      User.active AS "active", COUNT(User.id) AS "task_count"
-		FROM (SELECT Task.id AS `Task_id`  FROM Task
-		    WHERE Task.retired = 0
-		        AND Task.link_type='Asset'
-		        AND Task.projectname='knutsen'
-		        AND Task.step='model'
-		) AS anon_1
-		INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
-		INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
-		GROUP BY User.id
-		ORDER BY User.name
+        SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+              User.active AS "active", COUNT(User.id) AS "task_count"
+        FROM (SELECT Task.id AS `Task_id`  FROM Task
+            WHERE Task.retired = 0
+                AND Task.link_type='Asset'
+                AND Task.projectname='knutsen'
+                AND Task.step='model'
+        ) AS anon_1
+        INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+        INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+        GROUP BY User.id
+        ORDER BY User.name
 
-		# result:
-		['active': 1,
-		 'entity_type': 'Asset',
-		 'id': 826,
-		 'name': u'Chuckie Banana',
-		 'shortname': u'Chuckie',
-		 'task_count': 10}]
+...and return a dict looking something like this:
+
+        # result:
+        ['active': 1,
+         'entity_type': 'Asset',
+         'id': 826,
+         'name': u'Chuckie Banana',
+         'shortname': u'Chuckie',
+         'task_count': 10}]
 
 	"""
 	#if not CONFIG.debug['load_asset_sidebar']:

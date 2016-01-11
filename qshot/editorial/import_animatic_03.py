@@ -32,7 +32,8 @@ class ImportSequence(object):
 	             animatic_version = 1,
 	             edit_version = 1,
 	             sequence_record = None,
-	             shot_records = None):
+	             shot_records = None,
+	             custom_edit_name = False):
 		self.args = locals().copy()
 		for k in ('self','project'):
 			del(self.args[k])
@@ -44,7 +45,8 @@ class ImportSequence(object):
 
 		self.project = project
 		self.paths = self.get_paths(project.code, seqname,
-		                            animatic_version, edit_version)
+		                            animatic_version, edit_version,
+		                            custom_edit_name=custom_edit_name)
 
 		if sequence_record:
 			self.sequence = sequence_record
@@ -179,10 +181,12 @@ def apply_cutdata_to_shot(shot, cut, audio_path):
 			changed.append([shot, k,v])
 ##	shot.audio =    audio_path
 ##	shot.audio_offset = cut.edit_in.frame
-	if changed:
-		print '%s/%s source in/out: %s/%s, edit in/out: %s/%s' % (shot.code, cut.clip_name,
-			                                                      cut.source_in.frame, cut.source_out.frame,
-			                                                      cut.edit_in.frame, cut.edit_out.frame)
+	#if changed and (shot.cut_duration != cut.edit_length):
+	print (('%s/%s source in/out: %s/%s, edit in/out: %s/%s - '
+           'length: %s > %s') % (shot.code, cut.clip_name,
+                               cut.source_in.frame, cut.source_out.frame,
+                               cut.edit_in.frame, cut.edit_out.frame,
+                               shot.cut_duration, cut.edit_length))
 
 
 def create_version(shot, cut, paths):
@@ -250,12 +254,16 @@ def get_paths(projectname,
               seqname,
               animatic_version = 1,
               edit_version = 1,
-              get_template = False):
+              get_template = False,
+              custom_edit_name=False):
 
 	paths = {}
 	paths['seqname'] = seqname
 	paths['edit_version'] = edit_version
-	paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
+	if custom_edit_name:
+		paths['edit_version_name'] = edit_version
+	else:
+		paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
 	paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
 	paths['root']      = PROJECT_ROOT[projectname]
 	paths['seq']       = '{root}/editorial/sequences/{seqname}'
@@ -313,8 +321,9 @@ def check_cut_duration():
 if __name__=='__main__':
 	project = Project.find_one(Project.code=='hakkebakke')
 	importer = ImportSequence(project,
-	                          'q014.0',
-	                          edit_version = 2)
+	                          'q016.0',
+	                          edit_version = 'v003',
+	                          custom_edit_name= True)
 	raw_input('Happy monkey?')
 	importer.main(move_to_shotfolders = False,
 	              auto_name_shots = False,

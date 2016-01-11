@@ -32,10 +32,19 @@ class NukeActions(QtCore.QObject):
 	                   icon = qicons.logos.nuke8)
 		self.menu.addSeparator()
 
-	def refresh(self, shot):
-		self.shot = dict((str(k),v) for k,v in shot.items())
-		#shot['shotname'] = shot['code'][:13]
-		#shot['seqname'] = shot['code'][:6]
+
+	def refresh(self, entity):
+		if entity['entity_type'] == 'Shot':
+			self.shot = dict((str(k),v) for k,v in entity.items())
+		else:
+			import qshot.sql.model as m
+			table = m.TABLES[entity['entity_type']]
+			if entity['entity_type'] in ('Note', 'Take'):
+				entity = table.find_one(table.id==entity['id'], joinedload=['shots'])
+				self.shot = entity.shots[0].extract()
+			else:
+				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
+				self.shot = entity.shot.extract()
 
 		try:
 			self.paths = take_paths.get_paths(**self.shot)
@@ -173,13 +182,13 @@ def create_nuke_files(what, data, paths, **args):
 	signature = LoggedInUser.signature or ''
 	shotname = data.get('shotname', data['code'])
 	if what == 'comp':
-		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
+		template = paths['nuke_comp_template']
 		target = paths['comp_dir'] / shotname+'_comp_v001_%s.nk' % signature
 	else:
-		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_cleanup_template_v0*.nk')
+		template = paths['nuke_cleanup_template']
 		target = paths['comp_dir'] / shotname+'_cleanup_v001_%s.nk' % signature
 
-	templates[-1].copy(target)
+	template.copy(target)
 	target.touch()
 	return target
 

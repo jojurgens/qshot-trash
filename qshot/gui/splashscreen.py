@@ -15,18 +15,10 @@ SPLASHES = {
             'messageColor': (166,166,166),
             'fontSize':     11
 	    },
-	    'plunkert': {
-	        'path': r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\spur.typepad.com dave plunkert.jpg",
-	        'versionColor': (222,222,222),
-	        'titleOffsetX': 90,
-	        'titleOffsetY': 0,
-            'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-            'messageColor': (166,166,166),
-            'fontSize':     11
-	    },
 	    'pig': {
 	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\qshot_2.4.jpg",
 	        'versionColor': (22,22,22),
+            'drawLogo': True,
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
@@ -34,18 +26,17 @@ SPLASHES = {
             'fontSize':     12
 	    },
 
-	    '24': {
-	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\qshot_2.4.jpg",
-	        'versionColor': (250,250,1),
-            'drawLogo': False,
+	    'cats': {
+	        'path': r"E:\sync\OneDrive\Pictures\splash\logo\cats.jpg",
+	        'versionColor': (222,222,222),
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-            'messageColor': (250,250,1),
+            'messageColor': (180,180,180),
             'fontSize':     11
 	    }
 	}
-X = SPLASHES['24']
+X = SPLASHES['cats']
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 

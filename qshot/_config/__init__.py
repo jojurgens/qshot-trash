@@ -34,11 +34,15 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 # debug KeyValue when setting data
 
 # FastGrid - Lazy load settings
-FASTGRID = False
+FASTGRID = True
 FASTGRID_minimum = 0
 LAZY_LOAD_VERSIONS = 100
 
 PRINT_SETTING_DATA = False
+# 2.5
+TEXT_SEARCH_DELAY = None
+OMINIBAR_SHOTSEARCH = False
+
 TASK_LIMIT_BANG = False
 # 2.3.7
 SPLITTABWIDGET = True

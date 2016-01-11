@@ -191,7 +191,7 @@ class LoadManager(object):
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
 		if not rows:
-			self.page.sub_tabs.clear()
+			self.page.sub_tabs.clearTabs()
 			return
 		#if doMegaLoad:
 		#	print 'loadSubtabs megaLoad
@@ -242,7 +242,8 @@ class LoadManager(object):
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
 		self._loadlog('loadCutInfo')
-		self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
+		if 'cutInfo' in  self.page.panels:
+			self.page.panels['cutInfo'].load(sourcedata)# 2.37 load refactor
 
 	def loadMoviePanel(self, sourcedata):
 		self.__log.info('loadMoviePanel')
@@ -290,6 +291,7 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
 	_PAGES_BY_NAMES = {}
+
 	def __init__(self, parent,
 	             project = None,
 	             projectname = '',
@@ -464,9 +466,10 @@ class EntityPage(object):
 			if CONFIG.EMIT_INDEXES:
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
-				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_command.connect(self._command_delegator)
+
+			if qshot.SIGCMD_FROM_VIEW:
+				self.CONTROLLER.signal_command_view.connect(
+				    lambda *x: self._command_delegator(*x))
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
 
@@ -587,7 +590,6 @@ class EntityPage(object):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
-
 	@property
 	def ENTITY_LIST2(self):
 		return self.GRID.ENTITY_LIST2
@@ -601,7 +603,6 @@ class EntityPage(object):
 				return len(entity_list)
 			else:
 				return len(entity_list._raw) # query iter
-
 
 	def iter(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -631,12 +632,12 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-
+	#@qshot.swallow
 	def clear_subtabs(self):
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
-		if self.GUI.detailsTabActive() and self.isMainTab():
+		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
 
@@ -775,10 +776,9 @@ class EntityPage(object):
 			self.view2().setCursor(Qt.ArrowCursor)
 
 			if hasattr(self, 'clear_subtabs'):
-				try:
-					self.clear_subtabs()
-				except Exception as err:
-					print 'ERROR: self.clear_subtabs', err
+				self.clear_subtabs()
+				#except Exception as err:
+				#	print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			#detailsTab = self.GUI.detailsTab()
@@ -852,7 +852,7 @@ class EntityPage(object):
 
 	def hide_rows(self, ids=None, selected=False):
 		bar = self.sidebar
-		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+		if not bar or not hasattr(bar, 'customSearch'):
 			return
 		if ids:
 			print 'hide_rows() sksdkjskjskjskjf'
@@ -863,15 +863,25 @@ class EntityPage(object):
 		#bar.customSearch.setVisible(False)
 		if selected:
 			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
-			bar.customSearch.checkbox.setText('Selected Hidden')
+			bar.customSearch.checkBox.setText('Selected Hidden')
 		else:
 			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
-			bar.customSearch.checkbox.setText('Show Selected Only')
+			bar.customSearch.checkBox.setText('Show Selected Only')
 ##		bar.customSearch.show()
 		bar.customSearch.checkBox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
 
+	def setUrl(self, url):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'customSearch'):
+			return
+		bar.customSearch.checkBox.setVisible(True)
+		bar.customSearch.lineEdit.setVisible(True)
+		bar.customSearch.lineEdit.setText(url)
+		bar.customSearch.checkBox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -988,15 +998,23 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
 
+		if not qshot.SIGCMD_FROM_VIEW and hasattr(menu, 'signal_command'):
+			menu.signal_command.connect(lambda *x: self._command_delegator(*x))
+
 
 	def _on_grid_selection_changed_DATA(self, view, items):
 		"""Called when Controller.signal_selectionChanged_DATA is emitted.
 		Loads the DetailsTab if required, The same signal is picked up by
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
-		sourceRows = [r.sourcedata for r in items]
+		sourceRows = [r.sourcedata for r in items if r.sourcedata]
 		if self.GUI.details and self.GUI.details.isVisible()\
 		  and self.page_type!='Project': # Project form has same name as newer Shot Details
+			# This probably is never reached - project switching is done in
+			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+			# Project form has same name as newer Shot Details
+			# should do this in _after_grid_selection_changed()
+			# if details loading loads more data from db
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.GUI.details.set_values')
 			self.GUI.details.set_values(sourceRows)
@@ -1032,7 +1050,7 @@ class EntityPage(object):
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan
 			reload(scan)
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
+			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 			                                      dropped):
 				self.reloadGrid('Version _on_received_drop')
 			return
@@ -1137,14 +1155,14 @@ class EntityPage(object):
 		pass
 
 
-	def _after_page_selected(self, previous_page, **kwargs):
+	def _after_page_selected(self, previous_page, setUrl=None, **kwargs):
 		'''Called by Main.setPage. Page has already been switched when we get
 		here.
 
 		Automatic loading of data when showing a page for the first time is
 		usually done from here.
 
-		:param EntityPage previous_page: The previously shown page.
+		:param EntityPage previous_page: The previously shown page. NOT IN USE
 		This may be used to synchronize selection/entities between pages.'''
 		self.__log.debug('')
 
@@ -1176,11 +1194,16 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
-		initial_load_ok = True
-		if kwargs.get('cancel_initial_load'):
-			initial_load_ok = False
-		if self._initialLoadDone:
-			initial_load_ok = False
+
+		if setUrl:
+			self.setUrl(setUrl)
+
+		else:
+			initial_load_ok = True
+			if kwargs.get('cancel_initial_load'):
+				initial_load_ok = False
+			if self._initialLoadDone:
+				initial_load_ok = False
 
 		window = self.widget.parent().parent().parent()
 		if hasattr(window, 'BUILDING_WINDOW'):
@@ -1360,6 +1383,7 @@ class EntityPage(object):
 				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
+			# [(entity_type, id), (entity_type, id)]
 			entities = args['entities']
 			key = args['key']
 			if not all([e[0]==entities[0][0] for e in entities]):
@@ -1432,6 +1456,8 @@ class EntityPage(object):
 			window = self.config_global['mainwindow_instance']
 			window._command_delegator(what, args)
 
+##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
+##			self.cmd_open_dir()
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
@@ -1474,6 +1500,7 @@ class EntityPage(object):
 ##		print x
 
 	def cmd_refresh_thumbnails(self, fit=None):
+		self.__log.debug('')
 		entities = self.get_selected_entities()
 		import qshot.thumbnail.thumbnail_25 as thumbnail_25
 		thumbnail_25.refresh_thumbnails(self.page_type, entities, fit)
@@ -1481,6 +1508,7 @@ class EntityPage(object):
 
 
 	def cmd_thumbnail_command(self, what):
+		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
 		if what == 'refresh_filmstrip_only':
 			entities = self.get_selected_entities()
 			import qshot.thumbnail.thumbnail_25 as thumbnail_25
@@ -1507,6 +1535,7 @@ class EntityPage(object):
 
 
 	def cmd_open_dir(self, paths=''):
+		self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		if paths and isinstance(paths, basestring):
 			paths = paths,
 
@@ -1533,7 +1562,8 @@ class EntityPage(object):
 				return
 
 		if self.page_type in ('Shot', 'Version'):
-			if self.project['technique'] == 'Stop Motion':
+			if self.page_type == 'Shot' \
+			   and self.project['technique'] == 'Stop Motion':
 				import qshot.entities.take.page.take_actions as take_actions
 				take_actions.open_shot_folder(self.widget, self.selectedEntities())
 				return
@@ -1594,6 +1624,7 @@ class EntityPage(object):
 			                           QtGui.QMessageBox.Ok)
 
 	def cmd_create(self):
+		self.__log.debug('')
 		def after_save(records):
 			ids = [r['id'] for r in records]
 			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,

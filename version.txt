@@ -3,29 +3,165 @@
 3.0
 2.5_beta_8c
 doc:2.5x
-released:2015-11-25
+released:2016-01-07
 
-https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
+
+3.0 alpha 3 - 2016-01-07
+Released to Morten, Yaprak
 
 3.0 alpha 2 - 2015-11-25
 Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
-2.5.2-d - 2015-11-19
-* Added Odd to Qread projects
+Qshot 2.5.3e - 2015-01-04
 
-2.5.2-3 - 2015-11-18
+* Repaired task summary tooltip (icon fail)
+* Added qicons.Resources(), getStatusIcon(), getStepIcon()
+* Fixed help.take_submit_denoise_5k - stopped take menu from working
+* Skip some tasks in card view (needs config)
+
+
+Qshot 2.5.3d - 2015-01-04
+
+* Submit 5k denoise
+* QTray/QLaunch - changed icon back; added Adobe CC dialog
+* Moved ScheduleBoard to subfolder
+* ScheduleBoard skips the Christmas weeks
+* Merge branch 'stable_2015-11-09' into hotfix
+
+
+Qshot 2.5.3c - 2015-12-26
+
+* Switch to qshot4 database
+* Bugfixes ExplorerWidget:
+  - Fix linkButtons
+  - Cleaning goddamn spaghetti shitcode, bug bonanza
+  - Added link buttons to Take
+  - Repaired Solan/Hakke shot
+  - takepaths: Added exposure_name_x, exposure_dir_x
+* projectpaths merge down from 3.0
+* Hakke editorial tasks; added statuses and icons
+* Import Take cleaning - imported q008.7_s063.5 anim1
+* Fix showing block/render in Task page versions tab
+
+
+Qshot 2.5.3b - 2015-12-16
+
+* Allow submitting takes to denoise even if shoot not done
+* Doing Nuke refactor
+  - moved sql functionality to DataLoader class
+  - ProjectMenu currentIndexChanged refreshes sequence combo
+* Added WishList to Hakke cleanup task statuses (alvaro request)
+
+
+Qshot 2.5.3a - 2015-12-11
+
+**NEW FEATURES**
+ * Shot < > Assets search for multiple entities
+ *  HAKKE COMP START
+    - scan denoise/cleanup works; some fixes
+    - Mega upgrade Nuke menu; create/launch Nuke commands
+ * RV play from Task/Note page
+ * Rv Compare (not Wipe. Alvaro got nervous)
+ * Take Quicktime panel
+ * Happy seq editorial status button (hakke google doc)
+ * Note page
+   - Open/close from contextmenu;
+   - proper reload preserving closed notes in list
+   - Select multiple notes in note grid
+   - Disable editor on multiselect
+
+**IMPROVED**
+ * Show test projects in Project menu
+ * Hakke find movies
+ * Hakke Odd thumbnail maintenance
+ * Dirty hack movie tab
+ * Fix Open Version dir in Version contextmenu
+ * Open actual take version on SM
+ * Take compare: Show error dialog if BeyondCompare not installed
+ * Restored LUT column
+ * Swede made his first change - 'max_cpus': -1
+ * Compat
+   * downgrade remove noChrome
+   * downgrade header buttons; noChrome
+   * downgrade remove header url, setUrl methods
+   * downgrade ConfigMenu stylesheet, widget toolips w hieracrhy
+   * downgrade ThumbnailMenu class
+ * Import Animatic: Custom version name (hakke q001 s1s2)
+ * Warning when trying to play before versions have loaded
+ * wordwrap: Remove existing breaks
+* Doing Shot completer/fnmatch shots
+* Maya batch screengrab hack
+* Drop version - improved and run commandline
+* Wonderful Xsheet script for Carl
+* ProjectPaths - use template['image_sequence'] for any kind of step
+* Added Path.format() method - returns instance of same class
+* RV: Sensible error message when trying to play take w no frames
+* ODD scan_folders4 - finding color2d works
+* Accordion: Take out A LOT of trash
+* refresh_take_data: pass 2 to run on ALL shots, disregarding tasks
+* set_seq_tasks: Removed comp.wish
+
+**BUG FIXES**
+ * Repaired Project search field in Project menu
+ * Added Georg's Mac to database exceptions
+ * Fixed goddamn Hakkebakke animatic audio bug on q016_s002/s003, q012_s002
+ * Weekly html: use hex colors
+ * Removed old ShotForm resize code, and some more
+ * Fix menu action tooltip on the left (QFontMetrics);
+   use qth.makeAction()>actionName to set tooltip from qshot.help
+ * Fixed "NameError: name 'FUCK' is not defined" (yes, really)
+ * QTray: Fied showing task status window
+ * Weekly Shotcards: Dont just print week 10
+ * Repaired OmniBar search (hacky)
+ * maintenance.cleanup_task_users(): Dont die on username unicode error etc
+
+**Note refactor - not published**
+  - Qshot 3.0 compatibility
+  - Move openCloseButtons to new class;
+  - Fixed jumping checkBox;
+  - debug use QGroupBox for container widgets
+  - Extracted header (title/tearoff) to separate NotePanelHeader class
+  - Got rid of goddamn annoying Show Closed Notes checkbox
+  - Only disable buttons etc when closed not; set text inputs to readOnly
+
+
+Qshot 2.5.2
+--------------------------------------------------------------------------------
+
+**2.5.2-g - 2015-11-30**
+* Stupid double call to signal_command (Morten's rotate bug)
+* Scan versions bugfixes for Odd (outline)
+  Extract passes even if NO beauty pass? Not totally sure
+* Stupid [VoMu] audio bug
+
+**2.5.2-f - 2015-11-27**
+* Clean QLaunch - Maya, TaskStatus
+
+**2.5.2-e - 2015-11-25**
+* Disable Take Qube denoise submit in 2.5.2
+* Fix EntityPage receive signal_command from contextMenu
+* Fix Open Version dir in Version contextmenu; open actual take version on SM
+* Restored LUT column
+* Swede made his first change - 'max_cpus': -1
+
+**2.5.2-d - 2015-11-19**
+* Added Odd to Qread projects
+* Added Nuke Qshot 3 eta to QLaunch; Nuke config as dict
+
+**2.5.2-3 - 2015-11-18**
 * BugReport thumbnail fail fixed
 * RV fix playback from seq page (load shot tasks)
 * DENOISE WORKS!
 * sequence_thumbnails.py updated
 
-2.5.2-2 - 2015-11-11
+**2.5.2-2 - 2015-11-11**
 Scan denoise versions (Qube submit)
 
 
-2.5.2 2015-11-09
+**2.5.2 2015-11-09**
 
 * Qtray/QLaunch:
   Read Maya versions from config file
@@ -41,7 +177,7 @@ Scan denoise versions (Qube submit)
 * TAKE: Show user feedback & errors when running scan_take - dont die on all if one take dies
 
 
-2.5.2 beta 2 2015-11-03
+**2.5.2 beta 2 2015-11-03**
 * Fix adding more thumbnailBoxes to NoteEdit when we run out
 * TAKE scan_scene - use thumbnail3.MakeThumbnail
 * More moving attachments
@@ -62,14 +198,14 @@ Scan denoise versions (Qube submit)
   tits tits tits
   boobs are fun
 
-2.5.2 beta 1 - 2015-10-30
+**2.5.2 beta 1 - 2015-10-30**
 
 * Thumbnail refactor - updated all (hopefully) scripts to use qshot_storage2
 * Moving a million thumbnails
 * Angel's shotgroup html thing, now also single shots
 * Added help module; backported QMenu action tooltips
 * PathJunior - fuckit
-* Odd ShotDetails: 
+* Odd ShotDetails:
   Trying new layout with resizable movie area
   Show correct step movie, use projectpaths_new
   Boxes on left
@@ -77,7 +213,7 @@ Scan denoise versions (Qube submit)
 * MovieDrop bugfixes - standalone seems to work
 * Add import_animatic_03
   Deprecate lots of old Solan stuff
-* SQL maintenance GIGA update, almost everything works with odd/hakke 
+* SQL maintenance GIGA update, almost everything works with odd/hakke
 * ScheduleBoard
   tooltip and show seconds
   joinedload assets
@@ -94,19 +230,18 @@ Scan denoise versions (Qube submit)
 * SideBar.setHeightFromItemCount
 * Version sidebar hack - show Render step, not Light
 
-
-2.5.1-v2 2015-10-21
+**2.5.1-v2 2015-10-21**
 * Fixed stupid sys.argv error on shutdown
 * Deprecate config['has_takes'], just check project technique
 * FILTERS: Repaired Take camera/shoot filter boxes
 * LOOK: Use css for checkBoxes
 
-2.5.1 2015-10-19
-* Cron jobs: 
+**2.5.1 2015-10-19**
+* Cron jobs:
   - refresh_take_data
   - set_shoot_dates
 * Clean and pretty looks. Mega clean palette/EditScheme dialog
-* Asset text colors. 
+* Asset text colors.
   Asset tooltip in ShotList
 * Removed qshot.__id_previous__
   Removed old try/except getting previous version qnad using doc version;
@@ -114,23 +249,25 @@ Scan denoise versions (Qube submit)
 * Bugfix Project form loading; validate Project.path_tape
 * RollBar - use debug_info() method, make auto summary of entitylists
 
-
-2.5_beta_9 2015-10-15 (Grini SM only)
+2.5.0
+---------------------------------------------------------------------------
+**2.5_beta_9 2015-10-15 (Grini SM only)**
 * Activity:
-  shot_created, shot_edit_changed, version_created, shot_renamed
-  thumbnails/icons
-  Avoid pickling qpath
+  - shot_created, shot_edit_changed, version_created, shot_renamed
+  - thumbnails/icons
+  - Avoid pickling qpath
 * Schedule Board:
-  Comment box
-  Move shot up and down inside Unit/Day box
+  - Comment box
+  - Move shot up and down inside Unit/Day box
 * Take
   - Fixed/moved move_takes
-  - Started qshot.sm - refactoring create_take,
+  - Started qshot/sm - refactoring create_take,
   - create_take - removed unused functions: _verify_xsheet() _verify_audio
   - Removing unicorn, better missing xsheet message
   - Export Music only audio
   - Take versions inherit master from take
-  - sql.model.Take: Added _validate_main() (Take.main() - auto set master on child versions;
+  - sql.model.Take: Added _validate_main() (Take.main()
+  - auto set master on child versions;
                     set other takes/versions to Master=False)
   - Reload grid and any parentPage when setting Take.master
   - ToolBar: Removed QuickAdd box
@@ -141,27 +278,25 @@ Scan denoise versions (Qube submit)
 * SubTabs: get parent page - isSubTab(), subTabParent()
 * Hide History tab
 
-
-2.5_beta_8c 2015-10-08
+**2.5_beta_8c 2015-10-08**
 Odd custom Task statuses
 
-2.5_beta_8b 2015-10-07
+**2.5_beta_8b 2015-10-07**
 * Open/Create Asset folders/files - big hacky refactor. Support multiple assets
 * Odd ShotForm: Removed Set, added Char
-* Task Summary: Show `None` to Georg and Jo.
+* Task Summary: Show None to Georg and Jo.
 * Qgrid: Deprecated hacky reload of menu; Georg's task menu is failing, can't reproduce
-* TASK SUMMARY: Show `None` to Georg and Jo. Removed deprectaed asset file code
+* Removed deprecated asset file code
 * pageTest
 * PySide/Pyqt4 switching docs, added QtXX.__file_original__; qshot,qt.mayaWindow()
 
-
-2.5_beta8 2015-10-06
+**2.5_beta8 2015-10-06**
 * Add pageType labels to toolbars
 * RV hakke matte & crop
 * DRAGON PATHS: Fixed error with resolve_takedata_from_path() when UNC
 * Path: Added isunc()
 
-2.5_beta_7 2015-10-05
+**2.5_beta_7 2015-10-05**
 
 * HakkeBakke QuickFilters work
 * PySide fixes
@@ -176,238 +311,207 @@ Odd custom Task statuses
 * Misc ODD stuff
 * Silly gui unittest (click through all pages)
 
-2.5_beta_6c 2015-09-29
-  Fixed AssetContextmenu (sm mattepaint etc)
-  Dont die if missing FontAwesome
-  xport_export_breakdown_shotlist.pyw - set sys.path
-  TagWidget dont raise when no completer
-  ODD Shot form etc - lotsa improve asset boxes
-  2.5/3.0 compatibility fixes
+**2.5_beta_6c 2015-09-29**
+* Fixed AssetContextmenu (sm mattepaint etc)
+* Dont die if missing FontAwesome
+* xport_export_breakdown_shotlist.pyw - set sys.path
+* TagWidget dont raise when no completer
+* ODD Shot form etc - lotsa improve asset boxes
+* 2.5/3.0 compatibility fixes
 
-2.5_beta_6c 2015-09-28
-  Fixed AssetContextmenu (sm mattepaint etc)
-  Dont die if missing FontAwesome
-  xport_export_breakdown_shotlist.pyw - set sys.path
-  TagWidget dont raise when no completer
+**2.5_beta_6c 2015-09-28**
+* Fixed AssetContextmenu (sm mattepaint etc)
+* Dont die if missing FontAwesome
+* Export_export_breakdown_shotlist.pyw - set sys.path
+* TagWidget dont raise when no completer
 
-2.5_beta_6b 2015-09-28
-  FIRST HAKKE SHOOT - (used while shooting on Monday)
-  FIRST HAKKE SHOOT - (used while shooting on Monday)
-  Open folder conmmands:
-    Take  menu: Show nice error message when shot folder doesnt exist
-                Offer to create sm shot folder w subfolders
-    Improved open Shot folder, Curent Version Folder commands
+**2.5_beta_6b 2015-09-28**
+* FIRST HAKKE SHOOT - (used while shooting on Monday)
+* Open folder conmmands (take menu):
+  - Show nice error message when shot folder doesnt exist
+  - Offer to create sm shot folder w subfolders
+  - Improved open Shot folder, Curent Version Folder commands
 * SubTabs: Put Take, shotcard first;
-  Fixed bug w loading first shot in parent grid instead of the one thats been updated
+* SubTabs: Fixed bug w loading first shot in parent grid instead of the one thats been updated
 * Fixed parent() on ConfigMenu (self.owner has been removed)
 * Remove all instances of Path from dict or list
 
-
-2.4 beta 12 - 2015-09-23
-  Maya publish shots/playblast works with all projects (Odd)
-
-2.4 beta 11 - 2015-06-16 - 2015-08-10
-  Switched to qshot_64 folder for Maya/Nuke
-  Fixed some Maya import issues - Qload works w 2014/2016
-  Qshot more or less works in Maya
-  Quicktime export: Dont skip 'v000' Versions
-  Updated MySql user/passw
-
-2.4 beta 10/ - 2015-06-16
-  Sync w 2.3.8-v9
-  Couple of Submit batch Quicktime fixes
-  
-  
-2.5_beta_6 2015-09-25
-  FIRST HAKKE SHOOT - (used while shooting on Monday)
-  Open folder conmmands:
-    Take  menu: Show nice error message when shot folder doesnt exist
-                Offer to create sm shot folder w subfolders
-    Improved open Shot folder, Curent Version Folder commands
-
-2.5_beta_6 2015-09-25
+**2.5_beta_6 2015-09-25**
 * HAKKE SHOOT - (Janne created first couple of takes on Friday)
-  Goddamn take machine/local_shoot hack
-  Reraise caught exceptions; some cleaning
+  - Goddamn take machine/local_shoot hack
+  - Reraise caught exceptions; some cleaning
 * TAKE: Register activity when creating take
 * Dragon Paths
-  Caching because of db requests
-  Fixed bugs to make sure we're getting paths for same take when using cache
+  - Caching because of db requests
+  - Fixed bugs to make sure we're getting paths for same take when using cache
 * Scan Versions
-  Include filetypes, instead of exclude
-  Scan for movies: Fixes for scanning any project (odd)
+  - Include filetypes, instead of exclude
+  - Scan for movies: Fixes for scanning any project (odd)
 * Xsheet
-  Used on Hakke q6, 6.5, q8x
-  Major fix wrong shot_out/tail, Rv audio length
-  Use db to get audio paths (hacky)
-Audio
-  Updated for Hakke
-  Use audio set on seq
-  qshot.Command with thread
-  seq_grouping - Compensate for split sequences; first/middle/last
-* Activity/History Panel
-  Implemented for Audio, Xsheet, Create shot version take; cut changes
+  - Used on Hakke q6, 6.5, q8x
+  - Major fix wrong shot_out/tail, Rv audio length
+  - Use db to get audio paths (hacky)
+* Audio
+  - Updated for Hakke
+  - Use audio set on seq
+  - qshot.Command with thread
+  - seq_grouping - Compensate for split sequences; first/middle/last
+* Activity/History Panel- Implemented for Audio, Xsheet, Create shot version take; cut changes
 * Odd er et Egg
-  Show Shot Details page
-  Updated Qcut to work w it
-* Schedule Board
-  Changed shoot week; fixed right click
+  - Show Shot Details page
+  - Updated Qcut to work w it
+* Schedule Board - Changed shoot week; fixed right click
 
 
-2.5_beta_5 2015-09-21
-  Bugfix: First shot's thumbnail not loading in detail page. Very hacky
-  Asset.path dont fail when given asset without project
-  Move hakke shots to hakke_purgatory
-  Hakkebakke ScheduleBoard
-  Shotcard Extra Layers bugfixes
-
-2.5_beta_4c 2015-09-16
-  Merged to MASTER branch
-  Bugfixes
+**2.5_beta_5 2015-09-21**
+* Bugfix: First shot's thumbnail not loading in detail page. Very hacky
+* Asset.path dont fail when given asset without project
+* Move hakke shots to hakke_purgatory
+* Hakkebakke ScheduleBoard
+* Shotcard Extra Layers bugfixes
 
 2.5_beta_4b 2015-09-15
-  Fix save multi entities
-  Added Export Shotlist html
-  Fixed the goddamn scrubbable thumbnails
-  Thumbnail refactor:
-    Starting buggest ever thumbnail refactor - qshot.thumbnail!
-    Fix updating filmstrip and thumbnails separately
-    Call ugly old filmstrip.Version__create_thumbnail_and_filmstrip OR fancy new thumbnail3.MakeThumbnail
-    Refactor Version.pathXX() - splits root and base
-  RV fullscreen argument. Buggy; disabled
-
-2.5_beta_4 2015-09-14
-  Shotcards!
-  Shot count on Asset page
-  Basic filtering by asset on Shot page
-  Major thumbnail/filmstrip cleaning. Better recreate_thumbnails
-  Database error Restart button works
-  Added DragonFrame debug tab to shot page
-  ShotForm:
-    Clear page when no rows loaded in grid
-    AngelScroll (tm) - Control + ScrollWheel to navigate
-  Terrible page reloading hacks
-  Removed
-    'main_area_tabs_for_fucks_sake' - use Page.hasMainTabs()
-    details.LayersToShoot
-    removed solan_sidebar_hack
-  Backported API docs; added DragonFrame api docs
-  Send bug report mail directly in QThread, not subprocess
-  api.query:
-    9786976 - Fixed some bugs with removing relational conditions
-    Refactoring relational query - gather multiple clauses
-  Compatibility: Extracting entity_page_gui, entity_grid_load - not in use
-  filterwidgets.py;
-    Extracted ClearableCombo etc
-    pass itemData(), not just Asset.code
-    Clean/bugfix
-  gathering filters
-  ShotGroup cleaning. Goddamn TinyInt bug
+* Fix save multi entities
+* Added Export Shotlist html
+* Fixed the goddamn scrubbable thumbnails
+* Thumbnail refactor:
+  - Starting buggest ever thumbnail refactor - qshot.thumbnail!
+  - Fix updating filmstrip and thumbnails separately
+  - Call ugly old filmstrip.Version__create_thumbnail_and_filmstrip OR fancy new thumbnail3.MakeThumbnail
+  - Refactor Version.pathXX() - splits root and base
+* RV fullscreen argument. Buggy; disabled
 
 
-2.5_beta_3 2015-09-09
-  Note attachments delete and restore buttons, contextmenu
-  api.note.modify_attachments()
-  shotgroup cleaning, refactor
-  Gallery
-    open file bugfixes
-    use ffmpeg for quicktime thumbnail extraction
-    Shot Form: Cleaning/taking out the trash - gathered up most thumbnail
-               functionality to one method; extracted more set wigdet value
-               methods on Form; omnibar Shots takes project argument
-  Added resolve_path.py
-  Tank ThumbnailWidget - append H.M.S to filename
-  Added vfx mattepaint and backdrop checkboxes
+**2.5_beta_4 2015-09-14**
+* Shotcards!
+* Shot count on Asset page
+* Basic filtering by asset on Shot page
+* Major thumbnail/filmstrip cleaning. Better recreate_thumbnails
+* Database error Restart button works
+* Added DragonFrame debug tab to shot page
+* ShotForm:
+  - Clear page when no rows loaded in grid
+  - AngelScroll (tm) - Control + ScrollWheel to navigate
+* Terrible page reloading hacks
+* Removed
+  - 'main_area_tabs_for_fucks_sake' - use Page.hasMainTabs()
+  - details.LayersToShoot
+  - removed solan_sidebar_hack
+* Backported API docs; added DragonFrame api docs
+* Send bug report mail directly in QThread, not subprocess
+* api.query:
+  - Fixed some bugs with removing relational conditions
+  - Refactoring relational query - gather multiple clauses
+* Compatibility: Extracting entity_page_gui, entity_grid_load - not in use
+* filterwidgets.py;
+  - Extracted ClearableCombo etc
+  - pass itemData(), not just Asset.code
+  - Clean/bugfix
+* gathering filters
+* ShotGroup cleaning. Goddamn TinyInt bug
 
 
-2.5_beta_2c 2015-09-07
- Giga thumbnail refactor
-  Removed
-    'main_area_tabs_for_fucks_sake' - use Page.hasMainTabs();
-    details.LayersToShoot;
-    solan_sidebar_hack
-
-  
-  
-2.5.0 beta 2 2015-09-02
-
-  Create Asset hakke hacks
-  ShotForm font size, ui tweaking
-  Delete Note attachment (didn't work - disabled)
-  ShotForm Copy/paste assets commands in Edit button menu
-  Asset/tags bug fixes and such
-  Bunch of open/close Note bugfixes
-  Rollbar error reporting on Shotform save fail
-  Trying very fancy shot actions/open_takefolder(): Implemented as class with logging and much niceness
-  Qgrid - Fixed showing contextmenu on doubleclick
-  backported api.db
-  Change Hide Selected hotkey
-  Hakke breakdown html list
-  Added pasteBuffer dict (used by asset editor)
-  2.5/3.0 compatibility hacks
-  sql: Table.columns() option to return relationships and/or column attributes
-  Split shots script
-  RV SESSION dont die when HUD fails. Added debug vars
-  Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
+**2.5_beta_3 2015-09-09**
+* Note attachments delete and restore buttons, contextmenu
+* api.note.modify_attachments()
+* shotgroup cleaning, refactor
+* Gallery
+  - open file bugfixes
+  - use ffmpeg for quicktime thumbnail extraction
+  - Shot Form: Cleaning/taking out the trash - gathered up most thumbnail
+             functionality to one method; extracted more set wigdet value
+             methods on Form; omnibar Shots takes project argument
+* Added resolve_path.py
+* Tank ThumbnailWidget - append H.M.S to filename
+* Added vfx mattepaint and backdrop checkboxes
 
 
+**2.5_beta_2c 2015-09-07**
+* Giga thumbnail refactor
+* Removed
+  - 'main_area_tabs_for_fucks_sake' - use Page.hasMainTabs();
+  - details.LayersToShoot;
+  - solan_sidebar_hack
 
-  2.5.0
+**2.5.0 beta 2 2015-09-02**
 
-  PlayLists (basic version)
-  Hakke Animatic:
-     Much improved system for importing animatics.
-     Uses Quicktime only - no image sequences
-  Hakke Shot Form:
-    Big redesign and refactor
-    Assigning assets rewritten - used Asset records/TaEditor gui
-    Refactor; extract widgets to classes (webView etc)
-    Hakke assets
-  TagEditor - lots of cleanup and refactor. Used with assets
-  Nuke QRead updated for use with Kongsberg
-  Shot page show assets
-  Improved Create Asset dialog
-  Rv:
-    Improved Rv Quicktime playback
-    Avoid Rv crash when missing audio
-    rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
-  Search for Versions:
-    Set self.versions, self.files on SearchShotFolder class
-    Fix scan_scene - find_versions_on_disk returns list of versions, files
-    Various search for Solan mismatch comp dates
-    Added Versionfiles
-  QTray gigaclean:
-    added launcher2 ui, moved most program launch methods to separate functions, general refactor and organise
-  QGrid:
-    Dont show grouping menu when its ListView
-    Show checkBox on grouped item in grouping menu
-    Pass highlight arg to _on_data_edited(), _after_data_changed()
-  Thumbnails/filmstrip
-    A lot of refactor, cleaning, extract filmstrip from movie
-  Cleanup Shot right click menu
-    Refactor and cleaning - move stuff into submenus, define actions better
-    Show Delete in Take/Sequence contextmenu
-  Rename/move shot commands
-  Fixed 'open selected version' action
-  Backport create_entities
-  Backport explorer, shot_columns
-  query.filter(cls.retired==0)
-  Fix showing Add Sequence button in Seq page
-  Scan versions: Dont fail when renderdir path given with backslash
-  Added selectedEntities(), enities() to menu class
-  Hacky submit 5k denoise (Cappelen book)
-  model cleaning - column lengths - getting ready to deprecate stupid columns
-  Put page link buttons in scrollArea, some header ui/stylesheet cleaning; improve width of buttons
-  Use a lambda, you eeeeddiot
-  fastwalk() subdirs argument
-  sql.execute takes precommit argument. precommit is bad
-  Fixed building ui with Python 2.7
-  logging w line numbers
+* Create Asset hakke hacks
+* ShotForm font size, ui tweaking
+* Delete Note attachment (didn't work - disabled)
+* ShotForm Copy/paste assets commands in Edit button menu
+* Asset/tags bug fixes and such
+* Bunch of open/close Note bugfixes
+* Rollbar error reporting on Shotform save fail
+* Trying very fancy shot actions/open_takefolder(): Implemented as class with logging and much niceness
+* Qgrid - Fixed showing contextmenu on doubleclick
+* backported api.db
+* Change Hide Selected hotkey
+* Hakke breakdown html list
+* Added pasteBuffer dict (used by asset editor)
+* 2.5/3.0 compatibility hacks
+* sql: Table.columns() option to return relationships and/or column attributes
+* Split shots script
+* RV SESSION dont die when HUD fails. Added debug vars
+* Repaired Version drag'n drop; dragdrop Take thumbnail; other dragdrop fixes
 
-  Project Page: Added path_archive, path_tape
-  QT: Added setValue2 function - defaults blockSignals=True, useSetValueMethod=True
-  Backport boring stuff from Qshot 3
-  ui: Hide separator lines in MainWindow top header
+
+
+**2.5.0**
+
+* PlayLists (basic version)
+* Hakke Animatic:
+  - Much improved system for importing animatics.
+  - Uses Quicktime only - no image sequences
+* Hakke Shot Form:
+  - Big redesign and refactor
+  - Assigning assets rewritten - used Asset records/TaEditor gui
+  - Refactor; extract widgets to classes (webView etc)
+  - Hakke assets
+* TagEditor - lots of cleanup and refactor. Used with assets
+* Nuke QRead updated for use with Kongsberg
+* Shot page show assets
+* Improved Create Asset dialog
+* Rv:
+  -  Improved Rv Quicktime playback
+  -  Avoid Rv crash when missing audio
+  -  rvio argument to PlayList.rvio_command(), PlayList.get_input() session() - avoid HUD error
+* Search for Versions:
+  - Set self.versions, self.files on SearchShotFolder class
+  - Fix scan_scene - find_versions_on_disk returns list of versions, files
+  - Various search for Solan mismatch comp dates
+  - Added Versionfiles
+* QTray gigaclean:
+  - added launcher2 ui
+  - moved most program launch methods to separate functions
+  - general refactor and organise
+* QGrid:
+  - Dont show grouping menu when its ListView
+  - Show checkBox on grouped item in grouping menu
+  - Pass highlight arg to _on_data_edited(), _after_data_changed()
+* Thumbnails/filmstrip: A lot of refactor, cleaning, extract filmstrip from movie
+* Cleanup Shot right click menu:
+  - Refactor and cleaning - move stuff into submenus, define actions better
+  - Show Delete in Take/Sequence contextmenu
+* Rename/move shot commands
+* Fixed 'open selected version' action
+* Backport create_entities
+* Backport explorer, shot_columns
+* query.filter(cls.retired==0)
+* Fix showing Add Sequence button in Seq page
+* Scan versions: Dont fail when renderdir path given with backslash
+* Added selectedEntities(), enities() to menu class
+* Hacky submit 5k denoise (Cappelen book)
+* model cleaning - column lengths - getting ready to deprecate stupid columns
+* Put page link buttons in scrollArea, some header ui/stylesheet cleaning; improve width of buttons
+* Use a lambda, you eeeeddiot
+* fastwalk() subdirs argument
+* sql.execute takes precommit argument. precommit is bad
+* Fixed building ui with Python 2.7
+* logging w line numbers
+* Project Page: Added path_archive, path_tape
+* QT: Added setValue2 function - defaults blockSignals=True, useSetValueMethod=True
+* Backport boring stuff from Qshot 3
+* ui: Hide separator lines in MainWindow top header
 
 --------------------------------------------------------------------------------
 

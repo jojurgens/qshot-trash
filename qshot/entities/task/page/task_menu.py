@@ -22,98 +22,10 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 """
 
 
+# removed
+##def sm_comp_actions(parent_menu_entity_type, menu, data):
 
-def sm_comp_actions(parent_menu_entity_type, menu, data):
-	self = menu
-	def _add_solan_comp_shit(self, data):
-		if parent_menu_entity_type=='Task' and data['step'] not in ('comp','cleanup'):
-			return
-		else:
-			import qshot.programs.dragon.paths as take_paths
-			data = dict((str(k),v) for k,v in data.items())
-			data['shotname'] = data['code'][:13]
-			data['seqname'] = data['code'][:6]
-
-			try:
-				paths = take_paths.get_paths(**data)
-			except Exception as err:
-				qth.makeAction(menu, "Error 38382: "+repr(err), enabled=False)
-				return
-
-			comp_files, cleanup_files = [],[]
-			comp_dir_exists = paths['comp_dir'].exists()
-
-			if comp_dir_exists:
-				comp_files = [f for f in paths['comp_dir'].files('*.nk') if 'cleanup' not in f]# and 'carl' not in f.lower() and 'eva' not in f.lower()]
-				cleanup_files = [f for f in paths['comp_dir'].files('*.nk')]#  if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
-
-			def nukeActions(parent, what, icon, files, nuke_versions):
-				for v in nuke_versions:
-					if not v:
-						parent.addSeparator()
-					else:
-						nuke_version, nukeX, assist = v
-						nukeXstr = ['','X'][nukeX]
-						label = 'Nuke'
-						if assist:
-							label = 'Nuke {nuke_version} Assist'.format(**locals())
-						else:
-							label = 'Nuke{nukeXstr} {nuke_version}'.format(**locals())
-
-##						args = {'nv': nuke_version, 'nx': nukeX, 'ass': assist, 'ff'=comp_files[-1]}
-##						qth.makeAction(parent, label,
-##						    lambda nv=nuke_version, nx=nukeX, ass=assist, ff=comp_files[-1]: \
-##						    solan_nukeshit('open_nukecomp', nv, nx, ass, ff),
-##							           icon = icon)
-						args = [files[-1], nuke_version, nukeX, assist]
-						qth.makeAction(parent, label,
-						               lambda x, args=args: solan_nukeshit('startfile', *args),
-						               icon = icon)
-
-##			for label, files, what, icon, nuke in [
-##			    ('Launch Nuke Comp','open_nukecomp' comp_files,
-##			     qicons.logos.nuke8, qicons.apps.nuke_green),
-##			    ('Launch Nuke Cleanup','open_nukecomp' comp_files)]:
-			if comp_files:
-				nukeMenu = QtGui.QMenu(self)
-				nukeMenu.setTitle('Launch Nuke Comp')
-				nukeMenu.setIcon(qicons.logos.nuke8.QIcon)
-				menu.addMenu(nukeMenu)
-				nukeActions(nukeMenu, 'open_nukecomp', qicons.logos.nuke8, comp_files,
-				            ((8,False, False), (8,True,False), None,
-				             (9,False, False), (9,True,False)))
-			else:
-				qth.makeAction(menu, "Create Nuke Comp",
-				               lambda *x: solan_create_compshit('comp', data, paths),
-				               icon = qicons.apps.nuke_new)
-
-			if cleanup_files:
-				nukeMenu = QtGui.QMenu(self)
-				nukeMenu.setTitle('Launch Nuke Cleanup')
-				nukeMenu.setIcon(qicons.apps.nuke_green.QIcon)
-				menu.addMenu(nukeMenu)
-				nukeActions(nukeMenu, 'open_nukecomp', qicons.apps.nuke_green, cleanup_files,
-				            ((8,False, False), (8,True,False), None,
-				             (9,False, False), (9,True,False), (9,False,True)))
-			else:
-				qth.makeAction(menu, "Create Nuke Cleanup",
-				               lambda *x: solan_create_compshit('cleanup', data, paths),
-				               icon = qicons.apps.nuke_green_new)
-
-			menu.addSeparator()
-			qth.makeAction(menu, "Open Comp Folder",
-			               lambda *x: solan_nukeshit('open_compdir', paths),
-			               icon = qicons.folders.folder_nuke,
-			               enabled = comp_dir_exists)
-			qth.makeAction(menu, "Open Comp Output",
-			               lambda *x: solan_nukeshit('open_comp_outdir', paths),
-			               icon = qicons.folders.folder_imseq,
-			               enabled = paths['output_comp_root'].exists())
-			qth.makeAction(menu, "Open Plate Folder",
-			               lambda *x: solan_nukeshit('open_platedir', paths),
-			               icon = qicons.folders.folder_imseq,
-			               enabled = paths['plate_dir'].parent.parent.exists())
-
+""" MOVE TO sm_nuke whatever
 			if qshot.EXECUTABLE == 'nuke':
 				self.addSeparator()
 				qth.makeAction(menu, "Load Footage",
@@ -122,74 +34,11 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				qth.makeAction(menu, "Open Template",
 					           lambda *x: open_template('comp'),
 					           icon = qicons.logos.nuke8)
+"""
 
 
 
-			if parent_menu_entity_type=='Task':
-				scene_dir_exists = True
-				if 'smunit' not in paths['scene_dir']:
-					scene_dir_exists = paths['scene_dir'].exists()
-				qth.makeAction(menu, "Open Take Folder",
-				               lambda *x: solan_nukeshit('open_takedir', paths),
-				               icon = qicons.apps.dragon_framefolder_16,
-				               enabled = scene_dir_exists)
-			menu.addSeparator()
-		return data
-
-
-	def solan_create_compshit(what, data, paths):
-		from qshot import Path, LoggedInUser
-		if what == 'comp':
-			templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
-			target = paths['comp_dir'] / data['shotname']+'_comp_v001_%s.nk' % LoggedInUser.signature
-		else:
-			templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_cleanup_template_v0*.nk')
-			target = paths['comp_dir'] / data['shotname']+'_cleanup_v001_%s.nk' % LoggedInUser.signature
-
-		templates[-1].copy(target)
-		_launch_nukecomp(target)
-		target.touch()
-
-	def _launch_nukecomp(filepath, nukeversion=9, nukeX=False, assist=False):
-		nukeX = ['', ' --nukex '][nukeX]
-		assist = ['', ' --nukeassist '][assist]
-		cmd = ('set NUKE_PATH=S:\\pipeline\\qscripts\\qscripts_current\\qscripts\\apps\\nuke\n'
-		       'set FOUNDRY_LICENSE_FILE=\\\\qlicense\\license\\foundry_client.lic\n'
-		       'C:\\qvisten_pipeline\\programfiles\\Nuke{nukeversion}'
-		       '\\Nuke{nukeversion}.0.exe {nukeX}{assist} "{filepath}"').format(**locals())
-		bat = Path().tempfile(suffix='.bat').write(cmd)
-		import subprocess
-		subprocess.Popen(bat)
-
-	def solan_nukeshit(what, filepath, nukeversion=8, nukeX=False, assist=False):
-		def open_dir(path):
-			if not path.exists():
-				reply = QtGui.QMessageBox.question(parent(),
-				                                   'Folder Missing',
-				                                   'The folder %s could does not exist. Do you want to create it?'%path,
-				                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				                                   QtGui.QMessageBox.No)
-				if reply==QtGui.QMessageBox.Yes:
-					path.mkdir()
-				else:
-					return
-			path.startfile()
-		print locals()
-		if what in ('startfile'):
-			_launch_nukecomp(filepath, nukeversion, nukeX, assist)
-		elif what=='open_compdir':
-			open_dir(filepath['comp_dir'])
-		elif what=='open_comp_outdir':
-			open_dir(filepath['output_comp_root'])
-		elif what=='open_platedir':
-			open_dir(filepath['plate_dir'].parent.parent)
-		elif what=='open_takedir':
-			open_dir(filepath['scene_dir'])
-		else:
-			raise ArithmeticError(what)
-
-	_add_solan_comp_shit(self, data)
-
+""" 
 	def load_footage(self):
 		data = self.firstEntity()
 		import qshot.sm.nuke.load_takes_comp as load
@@ -199,8 +48,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 	def open_template(self, what='comp'):
 		import nuke
 		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
-
-# task menu, version menu, are almost the same
+"""
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
@@ -211,14 +59,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		data = self.first.sourcedata
 
+		if data['link_type']=='Shot' \
+		   and data['projectname']=='hakkebakke':
+
+			import qshot.sm.nuke.nuke_sm_actions as nukeactions
+			nukeactions.buildMenu(self, data)
+			self.addSeparator()
+
 		if not self.parent_is_subtab():
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
 				                self.jump_to_shotlist,
 				                icon = qicons.arrow.thin_right_12)
-
-		if data['link_type']=='Shot' and data['projectname']=='solan2':
-			sm_comp_actions('Task', self, data)
 		self.addSeparator()
 
 
@@ -264,7 +116,7 @@ class _TaskSummaryMenu_base(object):
 
 		step = self.columnConfig.step
 		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
-		USER = DATE
+		USER = step not in ('breakdown', 'shoot', 'convert')
 
 		tm = time.time()
 		self.__debug('')
@@ -272,10 +124,19 @@ class _TaskSummaryMenu_base(object):
 		data = self.first.sourcedata
 
 		# solan comp shit
-		if step in ('comp','cleanup') and data['projectname']=='solan2':
-			task = [t for t in data['tasks'] if t['step'] == step]
-			if task:
-				sm_comp_actions('Task', self, task[0])
+		try:
+			if step in ('comp','cleanup') \
+			   and data['project']['technique']=='Stop Motion':
+				import qshot.sm.nuke.nuke_sm_actions as nukeactions
+				nukeactions.buildMenu(self.parent_menu, data)
+				self.parent_menu
+		except:
+			qth.makeAction(self.parent_menu,
+			               'Comp menu error. Please tell Jo')
+##		if step in ('comp','cleanup') and data['projectname']=='solan2':
+##			task = [t for t in data['tasks'] if t['step'] == step]
+##			if task:
+##				sm_comp_actions('Task', self, task[0])
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
@@ -393,8 +254,8 @@ class _TaskSummaryMenu_base(object):
 		self.__debug('')
 
 		entities = []
-		for ent in self.selected:
-			ent = ent['sourcedata']
+		for item in self.selectedItems:
+			ent = item.itemRowSourceData
 			if 'tasks' in ent:
 				tasks_by_step = dict((t['step'], t) for t in ent['tasks'])
 			else:
@@ -508,7 +369,8 @@ class _TaskSummaryMenu_base(object):
 
 
 #class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
-class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
+class TaskSummaryMenu(_TaskSummaryMenu_base,
+                      qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(dict)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
@@ -521,9 +383,10 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 		self.parent_menu = self
 		self.DICT = self.__dict__
 		self.selected = selected
+		self.selectedItems = parent.getSelectedItems()
 		self.single = len(selected)==1
 		self.first = selected and selected[0] or {}
-		self.first = selected and selected[0] or {}
+		self.firstItem = self.selectedItems and self.selectedItems[0] or None
 		self.columnConfig = columnConfig
 
 		if self.first:
@@ -607,6 +470,7 @@ class TaskDateMenu(TaskSummaryMenu):
 		wac=QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.form)
 		self.addAction(wac)
+
 
 def tr(x, text, *xxx):
 	return text

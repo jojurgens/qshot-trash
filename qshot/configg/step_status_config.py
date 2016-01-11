@@ -33,7 +33,7 @@ tasks:
                 comp:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
                 convert:  ['urg', 'ip', 'rej', 'fin', 'omt', 'hld']
                 default:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
-                editorial:  ['audio_error', 'audio_skip', 'audio_fx', 'edit_error', 'conform_error', 'conform_error_fixed', 'retime', 'merge', 'tv_crowd']
+                editorial:  ['audio_error', 'audio_skip', 'audio_fx', 'edit_error', 'conform_error', 'conform_error_fixed', 'retime', 'merge_shots', 'tv_crowd']
                 shoot:  ['wtg', 'rdy', 'ip', 'apr', 'fin', 'omt', 'hld']
                 xsheet:  ['urg', 'rdy', 'rev', 'rej', 'fin', 'omt', 'hld']
         steps:
@@ -56,10 +56,13 @@ _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'f
 # custom solan status (delivered)
 _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
                             comp  =   _STATUS_DEFAULT[:],
+                            cleanup  =   _STATUS_DEFAULT[:],
                             xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
-                            editorial = ['audio_xsheet_error','audio_error','audio_fixed',
-                                         'audio_correct','edit_error','conform_error',
-                                         'conform_error_fixed','retime','merge','tv_crowd','rev','apr','rej'],
+                            editorial = ['audio_xsheet_error','audio_error',
+                                         'edit_error','conform_error',
+										'retime','length_change',
+                                        'merge_shots','split_shots',
+                                        'rev','apr','rej'],
                             shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
                             convert =   ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
@@ -73,13 +76,14 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                             )
 #comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
+_TASK_STATUS_SOLAN.cleanup.insert(-3, 'wish')
 _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
 
 
-                     
+
 
 # pelle slap/prw status
 _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
@@ -118,7 +122,7 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready', 
+             Asset = ['design', 'model', 'layout_ready',
                       'anim_ready', 'render_ready', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
@@ -150,10 +154,10 @@ CONFIG = _(
                 Shot     = ('editorial','edit',
                             'animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve',
-                            'layout', 'block', 
+                            'layout', 'block',
                             'bgsketch', 'projection',
                             'anim',
-                            
+
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
                             'focus', 'sim',
@@ -205,23 +209,6 @@ CONFIG = _(
                 Task = _TASK_STATUS_SOLAN
             ),
         ),
-        
-##        hakkebakke = _(
-##            steps = _(
-##                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
-##                Shot = ('xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
-##                Asset = ('design', 'qvisten_build', 'pedri_build'),
-##                Cut = ('light','render', CLEAN, 'comp', 'offline'),
-##                ),
-##
-##            status = _(
-##                Shot = ['rdy', 'Shooting', 'Shoot Done',
-##                        'Converted', 'Argentina', 'Cleaned', 'Comp',
-##                        'fin', 'omt', 'hld'],
-##                Task = _TASK_STATUS_SOLAN
-##            ),
-##        ),
-
 
         hakkebakke = _(
             steps = _(
@@ -245,7 +232,7 @@ CONFIG = _(
                          {'code': 'puppet:paint_head_hand',   'name': 'Puppet: Paint head and hands',               'prettyname': 'Paint\nhead & hands',           'shortname': 'Paint head',       'substep': True, 'parent_step': 'puppet'},
                          ),
                 Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
-                Shot     = ('animatic', 'xsheet', 'shoot', 'denoise', 'cleanup', 'vfx', 'comp'),
+                Shot     = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp'),
                 Asset    = ('design', 'qvisten_build', 'pedri_build'),
                 Cut      = ('light','render', CLEAN, 'comp', 'offline'),
                 ),
@@ -263,7 +250,7 @@ CONFIG = _(
                                'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                   'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
@@ -377,15 +364,17 @@ STATUS_CODES_NAMES = [
     ('denoised', 'Denoised'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
-    ('audio_error','Audio Error'),
+    ('audio_error','Playback Audio Error'),
     ('audio_fixed','Audio Fixed'),
     ('audio_correct','Audio Correct'),
 
     ('edit_error','Edit Error'),
     ('conform_error','Conform Error'),
     ('conform_error_fixed','Conform Error Fixed'),
-    ('merge', 'Merge Shots'),
+    ('merge_shots', 'Merge Shots'),
+    ('split_shots', 'Split Shots'),
     ('retime','Retime'),
+    ('length_change','Length Changed'),
     ('tv_crowd','Tv/Crowd'),
     ('missing','Missing'),
     ('new','New'),
@@ -406,7 +395,15 @@ STATUS_CODES_NAMES = [
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------
 
-def get_step_icon(step): # deprecate this
+"""
+Note: Step/status icons are kind of a mess: there are far too many ways to get them
+ - step_status_config.get_step_icon() lists ALL step types and returns qshot.Icon instances
+ - info.task_rows() generates qrc resources on the fly
+ - icons.getStatusIcon() returns urls for existing qrc icons
+"""
+
+def get_step_icon(step):
+	"""This will be deprecated. There is a similarly named function in qshot.icons.getStepIcon()"""
 	import qshot.icons2 as qicons2
 	icons = {
 	    'xsheet':   qicons2.qshot.xsheet,
@@ -465,7 +462,7 @@ def get_step_icon(step): # deprecate this
 	for x in ('bglayout','bgsketch','bgcolor'):
 		icons[x] = qicons2.qshot.texture
 	for x in ('animatic','animatic1','animatic2','animatic3',
-	          'editorial','edit','offline'): 
+	          'editorial','edit','offline'):
 		icons[x] = qicons2.qshot.cut
 
 	if not step:

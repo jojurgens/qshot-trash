@@ -144,7 +144,7 @@ class PathStr(_base):
 		# normalize path
 		newpath = os_path.join(*args)
 
-			# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
+		# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
 		if backslash is None and class_.BACKSLASH is False:
 			# if any part of the original path contains backslashes
 			if any(['\\' in x for x in args]):
@@ -250,6 +250,11 @@ class PathStr(_base):
 		"""
 		Adding a Path and a string yields a path. Adding a string and *then** a
 		Path yields a string."""
+
+		# It's possible that this ought to be deprecated. 'very long text ' + Path will give
+		# us a new path object, even though what we probably expect is a text string.
+		# Then again, people should just use 'very long text %s' % path
+
 		if not isinstance(more, basestring):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
@@ -418,7 +423,7 @@ class PathStr(_base):
 		return self.__class__(self.str.lower())
 
 	def split(self, *args):
-		'''Same as str.split.'''
+		'''Same as str.split, but returns a Path instance. Use Path.splitstr to get a string back.'''
 
 		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
 		# little unintuitive what this method actually does. However, the user may
@@ -521,7 +526,7 @@ class PathStr(_base):
 		  >>> Path('c:/dir1/dir2/file.txt').split()
 		  (Path(u'c:/dir1/dir2'), u'file.txt')
 		"""
-		# TODO 2015-04-12 - This is ythe same as os.path.split, confusing - but better if Path.split act like str.split
+		# TODO 2015-04-12 - This is the same as os.path.split, confusing - but better if Path.split act like str.split
 		parent, child = os_path.split(self)
 		return self.__class__(parent), child
 
@@ -1499,7 +1504,7 @@ class FileOperations(object):
 		if 'qshot-dev' in __file__:
 			if destination_dir.name == self.name and '.' in self.name and self.isfile():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
-			
+
 		return self.copy(destination, **kwargs)
 
 	def copy(self,
@@ -2827,6 +2832,9 @@ class Path(orendorff_path,
 	#__doc__ = qpath_lib._doc.DOC
 	ISDIR = None
 	ISFILE = None
+
+	def format(self, *args, **kwargs):
+		return self.__class__(unicode(self).format(*args,**kwargs))
 
 	PathMissing = PathMissing
 	'''Missing path exception'''

@@ -5,10 +5,7 @@ tm = time.time()
 import qshot as _qshot__init__
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
-
 _ROOT = Path(__file__).up(2) + '/icons/'
-if 'library.zip' in _ROOT:
-	_ROOT = 'C:/qvisten_pipeline/qshot-dev/icons/' # py2exe
 
 class Icon(Path):
 	__cached_pixmaps__ = {}
@@ -303,3 +300,121 @@ def getProjectIcon(type, what):
 
 	name = what.lower().replace(' ','_').replace('/','_')
 	return icons.get(name)
+
+
+"""
+Note: Step/status icons are kind of a mess: there are far too many ways to get them
+ - step_status_config.get_step_icon() lists ALL step types and returns qshot.Icon instances
+ - info.task_rows() generates qrc resources on the fly
+ - icons.getStatusIcon() returns urls for existing qrc icons
+"""
+class Resources(object):
+	"""Lists all available qrc resources"""
+	__shared_state = {}
+	__warnings = []
+	def __init__(self):
+		if not self.__shared_state:
+			self._init()
+		self.__dict__ = self.__shared_state
+
+	@classmethod
+	def _init(cls):
+		from qshot.qt import QtCore
+		if not cls.__shared_state:
+			it = QtCore.QDirIterator(':', QtCore.QDirIterator.Subdirectories)
+			while it.hasNext():
+				if it.next():
+					cls.__shared_state[_os.path.splitext(it.fileName())[0]] = it.filePath()
+
+	@classmethod
+	def all(cls):
+		cls._init()
+		return cls.__shared_state
+
+	@classmethod
+	def refresh(cls):
+		cls.__shared_state.clear()
+		cls.__warnings = []
+		cls._init()
+
+	@classmethod
+	def exists(cls, name):
+		cls._init()
+		if name not in cls.__shared_state:
+			if name not in cls.__warnings:
+				print "Missing qrc resource: '%s'" % name
+				cls.__warnings.append(name)
+			return False
+		return True
+
+##if __name__=='__main__':
+##	res = Resources.all()
+##	res
+
+def getStatusIcon(status, html=False):
+	"""Return Qt resource or html compatible url path to status icon"""
+	# this function was originally info.get_status_icon() and/or
+	# task_summary._get_status_icon() - but it all got messed up between branches
+	if status in (None,'', 'None'):
+		status_icon = ''
+	else:
+		if html:
+			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
+		else:
+			Resources.exists(status)
+##				from qshot.qt import QtGui
+##				doc = QtGui.QTextDocument()
+##				doc.addResource
+##				doc.addResource(QtGui.QTextDocument.ImageResource,
+##				                shotgun.Sequence_dark.QUrl,
+##				                shotgun.Sequence_dark.QPixmap)
+##				doc.deleteLater()
+
+			status_icon = '<img src=":/status/%s">' % status
+	return status_icon
+
+def getStepIcon(step, html=False):
+	"""Return Qt resource or html compatible url path to status icon"""
+	# this function was originally info.get_step_icon() and/or
+	# task_summary._get_step_icon() - but it all got messed up between branches
+	if step in (None,'', 'None'):
+		step_icon = ''
+	else:
+		if html:
+			step = STEPS3['Shot'].get(step)
+			if step:
+				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
+			else:
+				step_icon = ''
+		else:
+			step_icon = '<img src=":/step/%s">' % step
+	return step_icon
+
+"""
+def get_status_icon(status, html=False):
+	'''Return Qt resource or html compatible url path to status icon'''
+
+	if status in (None,'', 'None'):
+		status_icon = ''
+	else:
+		if html:
+			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
+		else:
+			status_icon = '<img src=":/status/%s">' % status
+	return status_icon
+
+def get_step_icon(step, html=False):
+	'''Return Qt resource or html compatible url path to status icon'''
+	if step in (None,'', 'None'):
+		step_icon = ''
+	else:
+		if html:
+			step = STEPS3['Shot'].get(step)
+			if step:
+				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
+			else:
+				step_icon = ''
+		else:
+			step_icon = '<img src=":/step/%s">' % step
+	return step_icon
+"""

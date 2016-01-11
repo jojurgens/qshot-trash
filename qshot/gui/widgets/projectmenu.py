@@ -6,12 +6,15 @@ from qshot.loggers import register_logger, get_logname
 import qshot.icons2 as qicons
 import qshot.api.cache as api_cache
 import qshot.qt.qthelpers as qth
+import qshot.qt.omnibar.omnibar as omnibar
+import qshot.qt.omnibar.loader as loader
+import qshot.qt.omnibar.constants as constants
 
 _LOGNAME = get_logname(__file__)
 
 class ProjectMenu(QtGui.QMenu):
 	changed = QtCore.pyqtSignal(object)
-	project_menu_changed = QtCore.pyqtSignal(dict)
+	project_menu_changed = QtCore.pyqtSignal(object)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
 
@@ -40,7 +43,7 @@ class ProjectMenu(QtGui.QMenu):
 		project_cache = api_cache.ProjectCache()
 		main_projects = project_cache.active_projects
 		main_projects = [x for x in main_projects if x['code'] != 'z delete']
-		more_projects = project_cache._more_projects_hack
+		more_projects = project_cache._get_more_projects_hack()
 		test_projects = project_cache._get_testprojects()
 
 		show_last = []
@@ -129,55 +132,56 @@ class ProjectMenu(QtGui.QMenu):
 
 
 	def _build_omnibar(self):
-		import qshot.qt.omnibar.omnibar as omnibar
-		import qshot.qt.omnibar.loader as loader
-		import qshot.qt.omnibar.constants as constants
-
-		class DataLoader(loader.LoaderThread):
-			"""Thread to populate the initial file list"""
-			def __init__(self, root='', mask=None, func=None, parent=None):
-				super(DataLoader, self).__init__(func, parent)
-				self._root = root
-				self._mask = mask
-
-			def __len__(self):
-				"""Returns how much of the long name to trim"""
-				return len(self._root)
-
-			def run(self):
-				tm = time.time()
-				from qshot.api.db import execute
-				assets = execute(("SELECT id, code, name, project_type, agency, client, "
-				                  "year, technique, status FROM Project"),
-				                 query_name = 'ProjectMenu DataLoader',
-				                 scoped_session=True)
-				for ass in assets:
-					subject = (ass['name'] or ass['code'])
-					item = QtGui.QStandardItem(subject)
-					content = str(ass['year']) or ''
-					item.setData(subject.lower(), constants.FILTER_ROLE)
-					item.setData(ass, constants.DATA_ROLE)
-					item.setData('{project_type}/{technique} - {year}'.format(**ass),
-					             constants.LONG_NAME_ROLE)
-					#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
-					#             constants.LONG_NAME_ROLE)
-					#item.setData(self._func, constants.COMMAND_ROLE)
-
-					self._model.appendRow(item)
-				#print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
-
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader)
-		omnibar._view.setMinimumWidth(250)
-		omnibar._view.setMaximumHeight(600)
+		omnbar = omnibar.Omnibar(self, loader)
+		omnbar._view.setMinimumWidth(250)
+		omnbar._view.setMaximumHeight(600)
 
 		def shitSelected(slef, project):
 			icon = slef._get_icon(project)
 			slef._on_project_selected(project, icon)
 			slef.hide()
 
-		omnibar.somethingSelected.connect(lambda x: shitSelected(self, x))
-		return omnibar
+		omnbar.somethingSelected.connect(lambda x: shitSelected(self, x))
+		return omnbar
+
+
+class DataLoader(loader.LoaderThread):
+	"""Thread to populate the initial file list"""
+	def __init__(self, root='', mask=None, func=None, parent=None):
+		super(DataLoader, self).__init__(func, parent)
+		self._root = root
+		self._mask = mask
+
+	def __len__(self):
+		"""Returns how much of the long name to trim"""
+		return len(self._root)
+
+	def run(self):
+		tm = time.time()
+		from qshot.api.db import execute
+		assets = execute(("SELECT id, code, name, project_type, agency, client, "
+	                      "year, technique, status FROM Project"),
+	                     query_name = 'ProjectMenu DataLoader',
+	                     scoped_session=True)
+
+		# bug 37839 - _completer.activated passes string, not data
+		self._DATA_HACK = assets
+
+		for ass in assets:
+			subject = (ass['name'] or ass['code'])
+			item = QtGui.QStandardItem(subject)
+			content = str(ass['year']) or ''
+			item.setData(subject.lower(), constants.FILTER_ROLE)
+			item.setData(ass, constants.DATA_ROLE)
+			item.setData('{project_type}/{technique} - {year}'.format(**ass),
+		                 constants.LONG_NAME_ROLE)
+			#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
+			#             constants.LONG_NAME_ROLE)
+			#item.setData(self._func, constants.COMMAND_ROLE)
+
+			self._model.appendRow(item)
+		#print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 
 class ProjectMenuButton(QtGui.QPushButton):

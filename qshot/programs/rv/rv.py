@@ -23,27 +23,43 @@ RV_DEFAULTS = {
     'quality': 0.9,
     'codec': 'avc1'
 }
-
-def get_playlist_from_tasks(tasks, proxy):
-	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
-	import qshot.api
+def get_playlist_from_tasks(tasks, proxy, error_callback=None):
+	entity_type = tasks[0]['entity_type']
 	from qshot.entities.version import version
-
-	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
-	shots = dict((s['id'], s) for s in shots)
+	if entity_type=='Note':
+		# just query notes here to get to shot. Horrible crap hack
+		import qshot.sql.model as m
+		shots = m.Note.find_one(m.Note.id==tasks[0]['id'],
+		                        joinedload=['shots'])
+		shot = shots.shots[0]
+		shot.tasks
+		shot.versions
+		shot = shot.extract()
+	else:
+		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+		import qshot.api
+		shots = qshot.api.find_by_id('Shot',
+		                             shot_ids, ['versions','tasks'], True)
+		shots = dict((s['id'], s) for s in shots)
 
 	versions = []
 	for t in tasks:
-		if t['link_type']=='Asset':
+		if t.get('link_type', t.get('linked_entity_type'))=='Asset':
 			continue
-		shot = shots[t['shot_id']]
-		step = t['step']
+		if entity_type=='Task':
+			shot = shots[t['shot_id']]
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
 		step = t['step'] # 2.3
+		if not step:
+			if error_callback:
+				error_callback('Step not set on selected %s' % entity_type)
+			return False
+
 		if step=='light':
 			step= 'render'
-		latest_version = version.get_latest_version(step, shot['versions'])
+		latest_version = version.get_latest_version(step, shot['versions'],
+		                                            master_only=True)
 
 		if latest_version:
 			latest_version['shot'] = shot
@@ -54,83 +70,151 @@ def get_playlist_from_tasks(tasks, proxy):
 				print 'No matching version found for task', t['code']
 			except UnicodeDecodeError:
 				print 'No matching version found for task', t['id']
+	if not versions:
+		if error_callback:
+			error_callback('Could not find any versions for pipeline step %s' % (step.capitalize()))
+		return False
 
-	return get_playlist(versions, proxy)
-
-def get_playlist(entities, proxy):
-	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	playlist = []
-##	options = self.config_global['playback'].copy()
-##	if self.page_type == 'Sequence':
-##		import qshot.reader2
-##		seq_ids = [e['id'] for e in entities]
-##		seqnames = [e['code'] for e in entities]
-##
-##		entities = qshot.reader2.find_shots(
-##		    project = self.projectname,
-##		    step = 'comp',
-##		    seqnames = [e['code'] for e in entities])
-
-	for e in entities:
-		# todo: head/tail (from version)
-		if e['entity_type']=='Shot':
-			entry = DO_SHOT_BANG(e, options)
-			playlist.append(entry)
-
-		elif e['entity_type'] == 'Version':
-			entry = DO_VERSION_BANG(e)
-			playlist.append(entry)
+	for v in versions:
+		if v['audio']:
+			audio = v['audio']
+			audio_offset = v['audio_offset']
+		elif v.get('shot'):
+			audio = v['shot']['audio']
+			audio_offset = v['shot']['audio_offset'] or 0
+			audio_offset = audio_offset - (v['shot']['cut_in']-v['source_in'])
 		else:
-			raise NotImplementedError(self.page_type)
+			audio, audio_offset = None,None
+
+		entry = {
+		    '_entity': v['shot'],
+		    '_version': v,
+		    'code': v['shot']['code'],
+		    'cut_in': v['source_in'],
+		    'cut_out': v['source_out'],
+		    'source': v['path_proxy'],
+		    'audio': audio,
+		    'rotate': v['rotate'],
+		    'audio_offset_frames': audio_offset,
+		    'hello-2sd2': '23-dmk'}
+
+		if v['step'] == 'shoot':
+			entry = _hq_take_hack(None, entry)
+
+		playlist.append(entry)
 	return playlist
+##
+##FITTEBOING = True
+##def get_playlist_from_tasks(tasks, proxy):
+##	if FITTEBOING:
+##		return get_playlist_from_tasks_REFACTOR(tasks, proxy)
+##	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+##	import qshot.api
+##	from qshot.entities.version import version
+##
+##	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
+##	shots = dict((s['id'], s) for s in shots)
+##
+##	versions = []
+##	for t in tasks:
+##		if t['link_type']=='Asset':
+##			continue
+##		shot = shots[t['shot_id']]
+##		step = t['step']
+##
+##		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
+##		step = t['step'] # 2.3
+##		if step=='light':
+##			step= 'render'
+##		latest_version = version.get_latest_version(step, shot['versions'])
+##
+##		if latest_version:
+##			latest_version['shot'] = shot
+##			latest_version['TASK'] = t # todo: link versions and tasks?
+##			versions.append(latest_version)
+##		else:
+##			try:
+##				print 'No matching version found for task', t['code']
+##			except UnicodeDecodeError:
+##				print 'No matching version found for task', t['id']
+##
+##	return get_playlist(versions, proxy)
+##
+##def get_playlist(entities, proxy):
+##	"""Extracts Rv playlist data from a list of Shot or Version entities"""
+##	playlist = []
+####	options = self.config_global['playback'].copy()
+####	if self.page_type == 'Sequence':
+####		import qshot.reader2
+####		seq_ids = [e['id'] for e in entities]
+####		seqnames = [e['code'] for e in entities]
+####
+####		entities = qshot.reader2.find_shots(
+####		    project = self.projectname,
+####		    step = 'comp',
+####		    seqnames = [e['code'] for e in entities])
+##
+##	for e in entities:
+##		# todo: head/tail (from version)
+##		if e['entity_type']=='Shot':
+##			entry = DO_SHOT_BANG(e, options)
+##			playlist.append(entry)
+##
+##		elif e['entity_type'] == 'Version':
+##			entry = DO_VERSION_BANG(e)
+##			playlist.append(entry)
+##		else:
+##			raise NotImplementedError(self.page_type)
+##	return playlist
 
 
-# used by task playback - BROKEN
-# is this ever reached?
-def DO_SHOT_BANG(e, options):
-	source = ''
-	version = e.get('version_latest', {})
-	# RAISE IF NO VERSION
-	audio, audio_offset = e['audio'], e['audio_offset']
-	cut_in, cut_out = e['cut_in'], e['cut_out']
-	if version:
-		if options['format']=='fullres':
-			source = version['path_fullres']
-		else:
-			source = version['path_proxy']
-
-		# audio data *may* be stored on Version. Use that if so; otherwise,
-		# use audio on Shot (if available)
-		if version['audio']:
-			audio, audio_offset = e['audio'], e['audio_offset']
-
-		if e['projectname']=='solan':
-			cut_in, cut_out = version['source_in'],version['source_out']
-##			audio, audio_offset = None, None
-
-##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
-##			# OR Version.source_in/out
-##			CUTCOCK = (e['cut_in'], e['cut_out'],
-##		               version['source_in'],version['source_out'])
-
-	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-		cut_in, cut_out = None, None # breakpoint
-
-	if audio_offset is None:
-		audio_offset = 0
-	if ':' not in audio:
-		audio
-	audio_offset += options['audio_offset']
-
-	return {
-		'code': e['code'],
-		'cut_in': cut_in,
-		'cut_out': cut_out,
-		'source': source,
-		'audio': audio,
-		'audio_offset_frames': audio_offset,
-		'hello-get_playlist_from_shotlist': 'ddje9ejk'
-	}
+### used by task playback - BROKEN
+### is this ever reached?
+##def DO_SHOT_BANG(e, options):
+##	source = ''
+##	version = e.get('version_latest', {})
+##	# RAISE IF NO VERSION
+##	audio, audio_offset = e['audio'], e['audio_offset']
+##	cut_in, cut_out = e['cut_in'], e['cut_out']
+##	if version:
+##		if options['format']=='fullres':
+##			source = version['path_fullres']
+##		else:
+##			source = version['path_proxy']
+##
+##		# audio data *may* be stored on Version. Use that if so; otherwise,
+##		# use audio on Shot (if available)
+##		if version['audio']:
+##			audio, audio_offset = e['audio'], e['audio_offset']
+##
+##		if e['projectname']=='solan':
+##			cut_in, cut_out = version['source_in'],version['source_out']
+####			audio, audio_offset = None, None
+##
+####			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
+####			# OR Version.source_in/out
+####			CUTCOCK = (e['cut_in'], e['cut_out'],
+####		               version['source_in'],version['source_out'])
+##
+##	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
+##		cut_in, cut_out = None, None # breakpoint
+##
+##	if audio_offset is None:
+##		audio_offset = 0
+##	if ':' not in audio:
+##		audio
+##	audio_offset += options['audio_offset']
+##
+##	return {
+##		'code': e['code'],
+##		'cut_in': cut_in,
+##		'cut_out': cut_out,
+##		'source': source,
+##		'audio': audio,
+##		'audio_offset_frames': audio_offset,
+##		'hello-get_playlist_from_shotlist': 'ddje9ejk'
+##	}
 
 
 # used by task playback - BROKEN
@@ -145,13 +229,13 @@ def DO_VERSION_BANG(e, proxy=True):
 	else:
 		audio, audio_offset = None,None
 	return {
-		'code': e['shot']['code'],
-		'cut_in': e['source_in'],
-		'cut_out': e['source_out'],
-		'source': e['path_proxy'],
-		'audio': audio,
-		'audio_offset_frames': audio_offset,
-		'hello-2sd2': '23-dmk'
+	    'code': e['shot']['code'],
+	    'cut_in': e['source_in'],
+	    'cut_out': e['source_out'],
+	    'source': e['path_proxy'],
+	    'audio': audio,
+	    'audio_offset_frames': audio_offset,
+	    'hello-2sd2': '23-dmk'
 	}
 
 
@@ -180,6 +264,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		if not BETA:
 			import qshot.reader2
 		if STEP_when_called_from_another_script:
+			# dont think this is in use - maybe MovieDrop?
 			STEP = STEP_when_called_from_another_script
 		else:
 			print 'force date as playback step with sequence'
@@ -201,7 +286,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		print 'Quick and dirty play take hack' # 2014-06-13
 		from qshot.sql.model import Take
 		takes = Take.find(Take.id.in_([e['id'] for e in entities]),
-	                      joinedload=['versions','audio_file'])
+		                  joinedload=['versions','audio_file'])
 
 		playback_shots = []
 		for take in takes:
@@ -216,19 +301,19 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				audio_offset_hack = 0
 
 			playback_shots.append({
-		        '_entity': take,
-		        '_version':v,
-		        'code':    v['code'],
-		        'cut_in':  v['source_in'],
-		        'cut_out': v['source_out'],
-		        'rotate':  v['rotate'],
-		        'source':  v.pathXX(),
-		        # 2014-09-11 dont play aduio
-		        'audio':   take.audio,
-		        # todo 2014-06-13: cleanup audio_offset
-		        'audio_offset_frames': audio_offset_hack,
-		        'hello-2sd2': '234122mk'
-		    })
+			    '_entity': take,
+			    '_version':v,
+			    'code':    v['code'],
+			    'cut_in':  v['source_in'],
+			    'cut_out': v['source_out'],
+			    'rotate':  v['rotate'],
+			    'source':  v.pathXX(),
+			    # 2014-09-11 dont play aduio
+			    'audio':   take.audio,
+			    # todo 2014-06-13: cleanup audio_offset
+			    'audio_offset_frames': audio_offset_hack,
+			    'hello-2sd2': '234122mk'
+			})
 
 		if OPTIONS:
 			OPTIONS.pop('playback_format', None)
@@ -249,15 +334,15 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				movie = e['thumbnail'].get('movie')
 				if movie:
 					playback_shots.append({
-				        'code': e['code'],
-				        'format': 'movie',
-				        'source': movie['path'],
-				        'hello-get_playlist_from_shotlist': '2315423qwdr'
+					    'code': e['code'],
+					    'format': 'movie',
+					    'source': movie['path'],
+					    'hello-get_playlist_from_shotlist': '2315423qwdr'
 ##					    'cut_in': cut_in,
 ##					    'cut_out': cut_out,
 ##					    'audio': audio,
 ##					    'audio_offset_frames': audio_offset,
-				    })
+					})
 			else:
 				source = ''
 				version = e.get('version_latest', {})
@@ -270,17 +355,24 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					if cut_in is None:
 						cut_in = 0
 					playback_shots.append({
-				        '_entity': e, '_version': '', 'code':    e['code'],
-				        'format':  'imseq', 'cut_in':  cut_in, 'cut_out': cut_in + 10,
-				        'rotate':  0, 'source':  e['code'],
-				        'audio':'', 'audio_offset_frames': 0,
-				        'hello-get_playlist_from_shotlist': '34e34'
-				    })
+					    '_entity': e, '_version': '', 'code':    e['code'],
+					    'format':  'imseq', 'cut_in':  cut_in, 'cut_out': cut_in + 10,
+					    'rotate':  0, 'source':  e['code'],
+					    'audio':'', 'audio_offset_frames': 0,
+					    'hello-get_playlist_from_shotlist': '34e34'
+					})
 					continue
 
-				if version['step'] == 'animatic' and version['project']['code'] == 'solan2':
+				if version['step'] == 'animatic' and version['project']['code'] in ('hakkebakke', 'solan2'):
 					# PROJECT OVERRIDE
-					audio, audio_offset = version['audio'], version['audio_offset']
+					if version['audio'] == 'x':
+						# Goddamn Hakkebakke animatic audio bug on q016.0_s002.0 q016.0_s003.0, q012.0_s002.0
+						audio, audio_offset = None, None
+					else:
+						if version['audio']:
+							audio = version['audio']
+						if version['audio_offset'] is not None:
+							audio_offset = version['audio_offset']
 
 				if version['step'] == 'animatic' and version['project']['code'] == 'hakkebakke':
 					print 'hakkebakke animatic rvio hack'
@@ -295,7 +387,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
-
+				elif BETA:
+					resolve_version_paths(version, OPTIONS['format']) # 2.4
+					source = version['source_path']
 				elif OPTIONS['format']=='fullres':
 					source = version['path_fullres']
 				else:
@@ -305,8 +399,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					# PROJECT OVERRIDE
 					cut_in, cut_out = version['source_in'],version['source_out']
 					source = str(source).replace('\\','/')\
-				        .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-				        .replace('n:/solan', 'R:/featUre/SOlAn')
+					    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
+					    .replace('n:/solan', 'R:/featUre/SOlAn')
 
 				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
 					cut_in, cut_out = None, None # breakpoint
@@ -319,67 +413,67 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					handles = 0
 					# compare this with 2.5!
 					cut_in, cut_out, audio_offset = \
-				        _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-				                        single_cut = len(entities)==1)
+					    _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
+					                single_cut = len(entities)==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
-			        '_entity': e,
-			        '_version':version,
-			        'code':    e['code'],
-			        'format':  'imseq',
-			        'cut_in':  cut_in,
-			        'cut_out': cut_out,
-			        'rotate':  rotate,
-			        'source':  source,
-			        'audio':   audio,
-			        'audio_offset_frames': audio_offset,
-			        'hello-get_playlist_from_shotlist': 'ddje9ejk'
-			    })
+				    '_entity': e,
+				    '_version':version,
+				    'code':    e['code'],
+				    'format':  'imseq',
+				    'cut_in':  cut_in,
+				    'cut_out': cut_out,
+				    'rotate':  rotate,
+				    'source':  source,
+				    'audio':   audio,
+				    'audio_offset_frames': audio_offset,
+				    'hello-get_playlist_from_shotlist': 'ddje9ejk'
+				})
 
 		elif PAGE_TYPE == 'Version':
 			if BETA:
 				resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
-		        '_entity': e,
-		        '_version':e,
-		        'code':    e['shot']['code'],
-		        'cut_in':  e['source_in'],
-		        'cut_out': e['source_out'],
-		        'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
-		        'audio':   e['audio'],
-		        'audio_offset_frames': e['audio_offset'],
-		        'hello-2sd2': '23-dmk'
-		    })
+			    '_entity': e,
+			    '_version':e,
+			    'code':    e['shot']['code'],
+			    'cut_in':  e['source_in'],
+			    'cut_out': e['source_out'],
+			    'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
+			    'audio':   e['audio'],
+			    'audio_offset_frames': e['audio_offset'],
+			    'hello-2sd2': '23-dmk'
+			})
 
 		elif PAGE_TYPE == 'Cut': # 2.3.7 CutPage
 			if e['shotname'] == 'None':
 				continue
 			playback_shots.append({
-		        '_entity': e,
-		        '_version':e['version_latest'],
-		        'code':    e['shotname'],
-		        'cut_in':  e['conform_source_in'],
-		        'cut_out': e['conform_source_out'],
-		        'source':  e['version_latest']['path_proxy'],
-		        'audio':   '',#e['audio'],
-		        'audio_offset_frames': 0,#e['audio_offset'],
-		        'hello-2sd2': '7879872'
-		    })
+			    '_entity': e,
+			    '_version':e['version_latest'],
+			    'code':    e['shotname'],
+			    'cut_in':  e['conform_source_in'],
+			    'cut_out': e['conform_source_out'],
+			    'source':  e['version_latest']['path_proxy'],
+			    'audio':   '',#e['audio'],
+			    'audio_offset_frames': 0,#e['audio_offset'],
+			    'hello-2sd2': '7879872'
+			})
 
 		elif PAGE_TYPE == 'Playlist':
 			playback_shots.append({
-		        '_entity': e['shot'],
-		        '_version':e['version'],
-		        'entity_type': 'Playlistentry',
-		        'code':    e['shot']['code'],
-		        'cut_in':  e['shot']['cut_in'],
-		        'cut_out': e['shot']['cut_out'],
-		        'source':  e['version']['path_proxy'],
-		        'audio':   e['version']['audio'] or e['shot']['audio'],
-		        'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
-		        'hello-2sd2': '898989'
-		    })
+			    '_entity': e['shot'],
+			    '_version':e['version'],
+			    'entity_type': 'Playlistentry',
+			    'code':    e['shot']['code'],
+			    'cut_in':  e['shot']['cut_in'],
+			    'cut_out': e['shot']['cut_out'],
+			    'source':  e['version']['path_proxy'],
+			    'audio':   e['version']['audio'] or e['shot']['audio'],
+			    'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
+			    'hello-2sd2': '898989'
+			})
 
 
 		else:
@@ -396,9 +490,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if ':' not in cut['audio']:
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
 	return OPTIONS, playback_shots
-
-##	self.options = OPTIONS
-##	self.playlist = playback_shots
 
 def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
@@ -430,10 +521,10 @@ def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cu
 		audio_offset -= head
 	elif play_range == 'handles':
 		handles_project = options['handle_length'].get(projectname,
-				                                       options['handle_length']['default'])
+		                                               options['handle_length']['default'])
 		#if handles_project:
 		handles = handles_project.get(version['step'],
-				                      handles_project.get('default'))
+		                              handles_project.get('default'))
 		handles = handles[0]
 
 		audio_offset -= cut_in - version['source_in'] # i THINK this works
@@ -610,16 +701,16 @@ class PlayList(sdict):
 		args['overlay'] = ''
 
 		cmd = ('"%(executable)s" %(source)s '
-			   ' -outfps %(outfps)s '
-			   ' -codec "%(codec)s" '
-			   ' -quality %(quality)s '
-			   ' -outgamma %(outgamma)s '
-			   ' -rthreads %(rthreads)s '
-			   '%(cineon_srgb)s'
-			   '%(outres)s'
-			   ' %(overlay)s'
-			   ' -v '
-			   ' -o "%(output)s"') % args
+		       ' -outfps %(outfps)s '
+		       ' -codec "%(codec)s" '
+		       ' -quality %(quality)s '
+		       ' -outgamma %(outgamma)s '
+		       ' -rthreads %(rthreads)s '
+		       '%(cineon_srgb)s'
+		       '%(outres)s'
+		       ' %(overlay)s'
+		       ' -v '
+		       ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
 ##		cmd = cmd.replace('100-280','200-250').replace(r'\sequences\q009.0\shots\comp\q009.0_s013.5_comp_v002',
@@ -689,7 +780,7 @@ class PlayList(sdict):
 ##		return result
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
-		          unc=False, rvpush=False, rvio=False):
+	              unc=False, rvpush=False, rvio=False):
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
@@ -699,7 +790,7 @@ class PlayList(sdict):
 ##		source = inp.get('source', inp.get('image_sequence'))
 		try:
 			is_quicktime = any([Path(inp['source']).ext.lower() in ('.mov','.mp4',',mv4')\
-						        for inp in INPUT])
+			                    for inp in INPUT])
 		except:
 			is_quicktime = False
 
@@ -748,21 +839,22 @@ class PlayList(sdict):
 ##		for entry in INPUT:
 ##		entity = entry['_entity']
 		takepath = entry['source']
-		if entry['_entity']['entity_type'] == 'Shot':
-			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
-		else:
-			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
+		if '.dgn' in takepath:
+			if entry['_entity']['entity_type'] == 'Shot':
+				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
+			else:
+				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
 
-		paths = tpaths.get_paths(**takedata)
-		take_version = self.rv_options['take_version']
-		if take_version == '5k':
-			takepath = paths['frame'].replace('.%s', '.jpg')
-		elif take_version == 'raw':
-			takepath = paths['frame'].replace('.%s', '.cr2')
-		else:
-			takepath = paths['frame_hq'].replace('.%s', '.jpg')
+			paths = tpaths.get_paths(**takedata)
+			take_version = self.rv_options['take_version']
+			if take_version == '5k':
+				takepath = paths['frame'].replace('.%s', '.jpg')
+			elif take_version == 'raw':
+				takepath = paths['frame'].replace('.%s', '.cr2')
+			else:
+				takepath = paths['frame_hq'].replace('.%s', '.jpg')
 
-		entry['source'] = takepath
+			entry['source'] = takepath
 		return entry
 
 
@@ -818,13 +910,13 @@ class PlayList(sdict):
 			return self.movieproc(imseq, shot)
 
 		shot['_command_string'] = '[ "%s" %s %s ]' \
-	        % (imseq, framerange, shot.get('audio_string',''))
+		    % (imseq, framerange, shot.get('audio_string',''))
 
 		if self.args['gaps']: # DECREPATING!?
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
 			shot['_command_string'] += ((' [ solid,red=.5,green=.5,blue=.5,'
-						                 'audio=sine,freq=500,amp=0.1,'
-						                 'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
+			                             'audio=sine,freq=500,amp=0.1,'
+			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
 
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
@@ -861,19 +953,19 @@ class PlayList(sdict):
 		length = 6
 		try:
 			movieproc = dict([x.strip().split('=') \
-						      for x in imseq.replace('solid','').replace(' ','').split(',') if x])
+			                  for x in imseq.replace('solid','').replace(' ','').split(',') if x])
 		except:
 			movieproc = {}
 
 		shot['_command_string'] = (
-			' [ solid,red=%(red)s,green=%(green)s,blue=%(blue)s,'
-			'start=%(start)s,end=%(end)s,fps=%(fps)s.movieproc ] ') % {
-				'red':   movieproc.get('red', 0.5),
-				'green': movieproc.get('green', 0.5),
-				'blue':  movieproc.get('blue', 0.5),
-				'start': movieproc.get('start', 1),
-				'end':   movieproc.get('end', 6),
-				'fps':   movieproc.get('fps', 24)}
+		    ' [ solid,red=%(red)s,green=%(green)s,blue=%(blue)s,'
+		    'start=%(start)s,end=%(end)s,fps=%(fps)s.movieproc ] ') % {
+		        'red':   movieproc.get('red', 0.5),
+		        'green': movieproc.get('green', 0.5),
+		        'blue':  movieproc.get('blue', 0.5),
+		        'start': movieproc.get('start', 1),
+		        'end':   movieproc.get('end', 6),
+		        'fps':   movieproc.get('fps', 24)}
 
 		return shot['_command_string']
 
@@ -889,14 +981,14 @@ class PlayList(sdict):
 
 
 		shot['_command_string'] += (' -outres 1280 720 -overlay textburn '
-				                    '"%(up_left)s" "%(up)s" "%(up_right)s" '
-				                    '"%(down_left)s" "%(down)s" "%(down_right)s" '
-				                    '%(transparency)f %(size)f'
-				                    ) % rvio_overlay
+		                            '"%(up_left)s" "%(up)s" "%(up_right)s" '
+		                            '"%(down_left)s" "%(down)s" "%(down_right)s" '
+		                            '%(transparency)f %(size)f'
+		                            ) % rvio_overlay
 
 
 		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
-				 '"Render Date=%(up)s" ') % rvio_overlay
+		         '"Render Date=%(up)s" ') % rvio_overlay
 		if rvio_overlay['comp_comments']:
 			comment = rvio_overlay['comp_comments']
 			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
@@ -949,11 +1041,11 @@ class PlayList(sdict):
 
 
 		overlay = (' -overlay textburn'
-				   ' "%(up_left)s" "%(up)s" "%(up_right)s"'
-				   ' "%(down_left)s" "%(down)s" "%(down_right)s"'
-				   ' %(transparency)f %(size)f'
+		           ' "%(up_left)s" "%(up)s" "%(up_right)s"'
+		           ' "%(down_left)s" "%(down)s" "%(down_right)s"'
+		           ' %(transparency)f %(size)f'
 		           ' -overlay frameburn .9 1 15'
-				   ) % rvio_overlay
+		           ) % rvio_overlay
 		return overlay
 
 	def add_overlay__knutsen(self, shot, version):
@@ -1005,11 +1097,11 @@ class PlayList(sdict):
 
 
 		overlay = (' -overlay textburn '
-				   ' "%(up_left)s" "%(up)s" "%(up_right)s"'
-				   ' "%(down_left)s" "%(down)s" "%(down_right)s"'
-				   ' %(transparency)f %(size)f'
+		           ' "%(up_left)s" "%(up)s" "%(up_right)s"'
+		           ' "%(down_left)s" "%(down)s" "%(down_right)s"'
+		           ' %(transparency)f %(size)f'
 		           ' -overlay frameburn .9 1 15'
-				   ) % rvio_overlay
+		           ) % rvio_overlay
 		return overlay
 
 
@@ -1070,7 +1162,7 @@ class PlayList(sdict):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:
 					calculate_just_to_be_sure = \
-						float(cut['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
+					    float(cut['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
 
 					if cut['audio_offset_seconds'] != calculate_just_to_be_sure:
 						raise ValueError('audio_offset mismatch')
@@ -1160,17 +1252,17 @@ class Rv(object):
 	rvPushTag2 = None
 
 	def __init__(self,
-		         INPUT = None,
-		         gaps = 0,
-		         network = True,
-		         port = 45124,
-		         rvpush = False,
-		         rvio_overlay = False,
-		         rvpush_operation = '',
-		         rvpush_tag = RVPUSH_TAG,
-		         fullscreen = False,
-		         audio = -666,
-		         **kwargs):
+	             INPUT = None,
+	             gaps = 0,
+	             network = True,
+	             port = 45124,
+	             rvpush = False,
+	             rvio_overlay = False,
+	             rvpush_operation = '',
+	             rvpush_tag = RVPUSH_TAG,
+	             fullscreen = False,
+	             audio = -666,
+	             **kwargs):
 		self.__debug('')
 		if audio!=-666:
 			audio
@@ -1227,9 +1319,9 @@ class Rv(object):
 
 		import subprocess
 		process = subprocess.Popen(cmd, shell=False,
-				                   stdout = subprocess.PIPE,
-				                   stderr = subprocess.STDOUT,
-				                   creationflags = 0x08000000)
+		                           stdout = subprocess.PIPE,
+		                           stderr = subprocess.STDOUT,
+		                           creationflags = 0x08000000)
 		return self
 
 	def use_session(self):
@@ -1305,12 +1397,12 @@ class Rv(object):
 		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
 		if self.use_session():# and not is_quicktime:
 			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} "{input_string}" {fullscreen} '\
-				   .format(**locals()))
+			       .format(**locals()))
 			if os.name=='nt':
 				cmd = cmd.replace('/','\\')
 		else:
 			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string} {fullscreen} '\
-				   .format(**locals()))
+			       .format(**locals()))
 
 		print '.'*80
 		print cmd
@@ -1319,9 +1411,9 @@ class Rv(object):
 
 		import subprocess
 		process = subprocess.Popen(cmd, shell=False,
-				                   stdout=subprocess.PIPE,
-				                   stderr=subprocess.STDOUT,
-				                   creationflags=0x08000000)
+		                           stdout=subprocess.PIPE,
+		                           stderr=subprocess.STDOUT,
+		                           creationflags=0x08000000)
 		import time
 		tm = time.time()
 		i = 0
@@ -1333,9 +1425,9 @@ class Rv(object):
 		try:
 			cmd2 = "%(rvpush_exe)s -tag %(tag)s mu-eval \"play()\"" % locals()
 			subprocess.Popen(cmd2, shell=False,
-						     stdout=subprocess.PIPE,
-						     stderr=subprocess.STDOUT,
-						     creationflags=0x08000000)
+			                 stdout=subprocess.PIPE,
+			                 stderr=subprocess.STDOUT,
+			                 creationflags=0x08000000)
 		except:
 			print 'rvpush command failed'
 
@@ -1347,7 +1439,7 @@ class Rv(object):
 		rv_options = self.rv_options.copy()
 		rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,
-				                          head=head, tail=tail, **rv_options)
+		                                  head=head, tail=tail, **rv_options)
 
 
 ##	def convert(self, output, callback=None, wait=False, head=0, tail=0,
@@ -1431,26 +1523,53 @@ keys = (
 
 
 
+
+def _hq_take_hack(rv_options, entry):
+	import qshot.programs.dragon.paths as tpaths
+	takepath = entry['source']
+	if '.dgn' in takepath:
+		try:
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
+		except:
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
+
+		paths = tpaths.get_paths(**takedata)
+		take_version = rv_options['take_version'] if rv_options else ''
+		if take_version == '5k':
+			takepath = paths['frame'].replace('.%s', '.jpg')
+		elif take_version == 'raw':
+			takepath = paths['frame'].replace('.%s', '.cr2')
+		else:
+			takepath = paths['frame_hq'].replace('.%s', '.jpg')
+
+		entry['source'] = takepath
+	return entry
+
+
+
 def kill(self):
 	'''Kill all running instances of RV Solo.'''
 	os.system("taskkill /im rv.exe /f")
 
-##if __name__=='__main__':
-##	# solan: cut_in is 47, but footage starts on 1
-##	rv = Rv(
-##		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
-##	      'audio_offset_frames': 0,
-##	      'code': u'q002.0_s002.0',
-##	      'cut_in': 47,
-##	      'cut_out': 96,
-##	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
-##	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
-##	      }])
-##	rv.play()
-
-
+def compare(first, second):
+	print ':LHHG'
 
 """
+if __name__=='__main__':
+	# solan: cut_in is 47, but footage starts on 1
+	rv = Rv(
+		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
+	      'audio_offset_frames': 0,
+	      'code': u'q002.0_s002.0',
+	      'cut_in': 47,
+	      'cut_out': 96,
+	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
+	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
+	      }])
+	rv.play()
+
+
+
 {'audio': u'N:/knutsen/editorial/sequences/q002.0/audio/q002.0_v001.wav',
 				   'audio_offset_frames': 0,
 				   'cut_in': 1001,

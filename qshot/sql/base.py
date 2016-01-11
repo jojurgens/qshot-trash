@@ -161,6 +161,8 @@ class Base(object):
 		else:
 			setattr(self, key, value)
 
+##	def __contains__(self, key):
+##		return key in self.__dict__
 
 	def __getitem__(self, key):
 		return getattr(self, key)
@@ -474,7 +476,7 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		_LOG.critical('SQL Query: found %i %s%s in %s seconds'
+		_LOG.warn('SQL Query: found %i %s%s in %s seconds'
 					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 						 round(time.time()-tm, 4)))
 

@@ -31,28 +31,6 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 
 	def setDefaultSize(self, width, height):
 		return
-##		print 'SET DEFAULT SIZE', width, height
-##		if width:
-##			self.setMinimumWidth(width)
-##			self.setMaximumWidth(width)
-##		else:
-##			self.setMinimumWidth(0)
-##			self.setMaximumWidth(0)
-##
-##		if height:
-##			self.setMinimumHeight(height)
-##			self.setMaximumHeight(height)
-##		else:
-##			self.setMinimumHeight(16777215)
-##			self.setMaximumHeight(16777215)
-
-##	def showEvent(self, event):
-##		super(_AutoResizeScrollArera, self).showEvent(event)
-##		if self.splitter:
-##			sizes = self.splitter.sizes()
-##			self.setDefaultSize(None, None)
-##			self.splitter.setSizes(sizes)
-
 
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
@@ -60,12 +38,11 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		h2 = int(w / 1.777777)
 		if h2 > h:
 			w2 = int(h * 1.777777)
-			#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+##			print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
 			self.thumbSucker.resize(w2, h)
 			self.thumbSucker.setMaximumWidth(w2)
 			self.thumbSucker.setMaximumHeight(h)
 		else:
-			#print 'FUCK YOUR UGLY FACE',  w, h
 			self.thumbSucker.resize(w, h2)
 		self.resized.emit()
 
@@ -227,11 +204,6 @@ class ThumbnailController(object):
 		self.__debug('')
 		panel = self.panel
 		panel.gui.webView.hide()
-##		if hasattr(panel.gui.thumbSucker23, 'initialShowHack'):
-##			panel.gui.thumbSucker23.fitHeight()
-##		else:
-##			QtGui.QApplication.pro2cessEvents()
-####			panel.gui.thumbSucker23.fitHeight()
 
 		panel.gui.thumbSucker23.initialShowHack = True
 		panel.gui.webView.setHtml('')
@@ -264,55 +236,9 @@ class ThumbnailController(object):
 # A couple of methods for setting size of panel. Dont really belong here, but
 # easier to have it all in oneplace
 
-##def setThumbHeight(self, scrollArea, size='auto'):
-##	return
-##	#LOG('')
-##	#if not self.isVisible():
-##	#	return
-##	w,h = scrollArea.width(), scrollArea.height()
-##	h_16_9 = int(w / 1.777777)
-##	w_16_9 = int(h * 1.777777)
-##
-##	if h_16_9 < h:
-##		self.resize(w_16_9, h_16_9)
-##	else:
-##		self.resize(w, h)
-####	print 'aaaa', w_16_9, h_16_9
-####	if size=='tiny':
-####		w,h = 240, int(240/1.777777)
-####	self.resize(QtCore.QSize(w,h))
-####	#self.setMinimumWidth(w)
-####	#self.setMaximumWidth(w)
-####	self.setMinimumHeight(h)
-####	self.setMaximumHeight(h)
-####	if not SHITBANG_SPLITTER:
-####		scrollArea.setMinimumHeight(h+0)
-####		scrollArea.setMaximumHeight(h+0)
-####	#print 'thumb', w,h
-
-
 def _resize_thumb_webview(parentWidget, size='auto'):
 	thumb = parentWidget.gui.thumbSucker23
 	width,height = thumb.width(), thumb.height()
-
-##	if size=='tiny':
-##		width,height = 240, int(240/1.777777)
-##	else:
-##		container_widget = parentWidget.gui.mainFrame_right
-##		#container_widget = parentWidget.gui.scrollArea
-##		rect = container_widget.visibleRegion().boundingRect()
-##		parent_w, parent_h = rect.width(), rect.height()
-##		if parent_w == 0 or parent_w == 0:
-##			print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-##			return None, None, None
-##
-##		width = parent_w - 20 # is scrollbar visible
-##		if width > 720:
-##			width = 720
-##		height = int(width/1.7777)
-####		parentWidget.gui.debugLabel.setText('%s %s / %s %s - %s' \
-####		                            % (width, height, parent_w, parent_h, resized ))
-
 	w,h = 12,12
 
 ##	resized = False
@@ -350,27 +276,6 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 
 		size_actionGroup = QtGui.QActionGroup(self)
 		size_actionGroup.setExclusive(True)
-
-####		print 'size_tiny', self._config['size_tiny']
-####		print 'size_small', self._config['size_small']
-####		print 'size_auto', self._config['size_auto']
-##		self._config.setdefault('size_tiny', False)
-##		self._config.setdefault('size_small', False)
-##		self._config.setdefault('size_auto', True)
-##		if (self._config['size_tiny'] + self._config['size_small']
-##		    + self._config['size_auto']) > 1:
-##			self._config['size_tiny'] = False
-##			self._config['size_small'] = False
-##			self._config['size_auto'] = True
-##
-##
-##		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
-##		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
-##		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
-####
-##		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
-##		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
-##		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
 
 	def _add_action(self, label, key, action_group=None):
 		def set_value(key, value):

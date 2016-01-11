@@ -1,3 +1,6 @@
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
 import doctest
 

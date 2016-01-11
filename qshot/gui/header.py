@@ -12,7 +12,7 @@ from qshot import Path
 ##import qshot.gui.misc as misc
 #from qshot.gui.main import *
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = True#'qshot-dev' in __file__#os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
@@ -75,7 +75,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		except:
 			pass
 		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
-
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
@@ -166,7 +165,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		buttonLayout.addWidget(bugButton)
 
 		qtrayIcon = qicons.qvistenIcons.qvistenGreen
-		#qtrayIcon = qicons.qvistenIcons.qvisten_bw
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
+		#qtrayIcon = qicons.launcher.launch
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
 		qtrayButton = QtGui.QPushButton()
 		qtrayButton.setIcon(qtrayIcon.getQIcon())
 		qtrayButton.setFlat(True)
@@ -219,7 +220,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 			if dev or database_config.mysql_test_database:
 				self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
-
 	def _add_projectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 		                                           self.projectButton)
@@ -349,7 +349,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.nextButton.hide()
 			self.previousButton.hide()
 			self.linkButton.hide()
-		#if not CONFIG.IS_DEV2:
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
@@ -375,7 +374,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
 				widget.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
 	def _adjust_button_widths(self):
 		if config_gui.SCHEME == 'motif':
 			for k in dir(self):

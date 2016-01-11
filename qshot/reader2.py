@@ -43,6 +43,9 @@ import qshot.sql.model as m
 import qshot.config_tasks as cnft
 import qshot.reader_new as read3
 
+import qshot.loggers as loggers
+PRTIME= loggers.print_timing
+
 NO_VALUE = qshot.NO_VALUE
 COUNT_CALLS = 0
 if 1:
@@ -112,8 +115,9 @@ if 1:
 
 		# VERSION
 		elif entity_type=='Version':
-			result = read3.READ_find_versions(project=projectname,
-			                                  query_name=query_name, **filters)
+			# 2015-12-28 - pray that we dont need projectname, cause Task page
+			# doesn't have it - project=projectname,
+			result = read3.READ_find_versions(query_name=query_name, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
@@ -126,34 +130,44 @@ if 1:
 
 		# ASSETFILE
 		elif entity_type=='Assetfile':
-			import qshot.api.gallery as api_gallery
-			result = api_gallery.find(query_name=query_name,
+			result = api.gallery.find(query_name=query_name,
 			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
-		# MOVIE
-		elif entity_type=='Movie':
-			result = api.find('Movie', filters,
-			                  query_name=query_name)
+##		# MOVIE
+##		elif entity_type=='Movie':
+##			result = api.find('Movie', filters,
+##			                  query_name=query_name)
 
 		# OTHERS
 		else:
-			if isinstance(filters, int):
-				raise TypeError('filters is int')
-			queryset = api.query.QuerySet(entity_type,
-			                              query_name=query_name,
-			                              project = projectname,
-		                                  **filters)
+			if entity_type not in ('Asset','Movie'):
+				raise Exception('yeah okay') # just checkin'
+			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
+				filters.pop(k, None)
+			if not filters and not projectname:
+				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
 
-			records = queryset.query.all()
-			result = [e.extract() for e in records]
-
-			# temp hack here, haha
-			for i, e in enumerate(result):
-				for k, v in e.items():
-					if 'path' in k and isinstance(v,basestring) \
-					   and '\\' in v and not v.startswith('\\'):
-						e[k] = v.replace('\\','/')
 		return result
+##		# OTHERS
+##		else:
+##			if isinstance(filters, int):
+##				raise TypeError('filters is int')
+##			queryset = api.query.QuerySet(entity_type,
+##			                              query_name=query_name,
+##			                              project = projectname,
+##		                                  **filters)
+##
+##			records = queryset.query.all()
+##			result = [e.extract() for e in records]
+##
+##			# temp hack here, haha
+##			for i, e in enumerate(result):
+##				for k, v in e.items():
+##					if 'path' in k and isinstance(v,basestring) \
+##					   and '\\' in v and not v.startswith('\\'):
+##						e[k] = v.replace('\\','/')
+##		return result
 
 def get_dbconfig(filters, loadObject):
 	query = 'SELECT * FROM Config WHERE retired=0'
@@ -287,24 +301,27 @@ def _fetch_linked_tasks(link_type,
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
+		if '_note_count' in t:
+			note_count = (eval(t['_note_count'])
+			              if t['_note_count'] else None)
+		else:
+			note_count = None
+
 		t.update({
 		    'entity_type': 'Task',
 		    'hello':       '393012',
-		    'note_count':   (eval(t['_note_count'])
-		                     if t['_note_count'] else None),
+		    'note_count':   note_count,
 		    'projectname':  parent_entity['projectname'],
 		    'project':      parent_entity['project'],
 		    'link_type':    link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
-
-
-		    '---------'+link_type.lower(): parent_entity # shot, sequence, asset, etc
+		    '------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
 		tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
 
 		if inject:
-			parent_entity['tasks'] = tasks_by_entity.get(e['id'], [])
+			parent_entity['tasks'] = tasks_by_entity.get(parent_entity['id'], [])
 
 	for id in entity_list.keys():
 		if id not in tasks_by_entity:
@@ -449,7 +466,11 @@ WHERE Shot.retired = 0
 		    'code':         x['Asset.code'],
 		    'shortname':    x['Asset.shortname'],
 		    'type':         x['Asset.type']})
-	#print './----/-/-/-/-   Shot>Asset threaded query', round(time.time()-tm, 3)
+
+	tm, time_load, message = PRTIME('shot_fetch_assets', 'Shot',
+                                    '203: fetched %i assets' % len(assets),
+                                    tm, time_load=None, print_=True)
+
 	callback(assets)
 
 

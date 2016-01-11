@@ -63,14 +63,14 @@ def go_baby(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
-##	if 'qshot-dev' in __file__:
-##		try:
-##			import qshot.gui.misc as misc
-##			misc.wingDebug()
-##		except:
-##			pass
-##	else:
-##		qshot.attach_rollbar(swallow_stdout=False)
+	if 'qshot-2dev' in __file__:
+		try:
+			import qshot.gui.misc as misc
+			misc.wingDebug()
+		except:
+			pass
+	else:
+		qshot.attach_rollbar(swallow_stdout=False)
 	tm = time.time()
 	metadata = None
 	args = sys.argv

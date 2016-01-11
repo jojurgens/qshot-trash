@@ -144,26 +144,11 @@ if 0:# and 'qshot-dev' in __file__:
 
 # ------------------------------------------------------------------------------
 
-
-def setup_database(database  = database_config.DATABASE,
-                   in_memory = database_config.IN_MEMORY,
-                   dbpath    = database_config.SQLITE_PATH,
-                   echo      = False,
-                   create    = False,
-                   test_db   = False,):
-
-	import qshot.sql.model
-	session = init(database, in_memory, dbpath, echo,
-	               create, test_db)
-	return session
-
-
 def init(database  = database_config.DATABASE,
          in_memory = database_config.IN_MEMORY,
          dbpath    = database_config.SQLITE_PATH,
          echo      = False,
          create    = False,
-         test_db   = False,
          event_logging = True):
 
 	engine = None
@@ -181,7 +166,6 @@ def init(database  = database_config.DATABASE,
 
 	else:
 		mysql_url = database_config.mysql_url
-		#mysql_url = 'mysql://DONT_CONNECT_HACK:hahaha@80.241.87.189:3306/qshot'
 		# +'?charset=utf8'
 
 		import qshot.config
@@ -200,6 +184,7 @@ def init(database  = database_config.DATABASE,
 		# todo: check if table exists
 		tm = time.time()
 		import qshot.sql.base as _base
+		import qshot.sql.model
 		_base.DeclarativeBase.metadata.create_all(engine)
 		print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
@@ -317,6 +302,8 @@ def _update_session_info(column, value):
 		pass
 
 
+if __name__=='__main__':
+	init(create=True)
 
 # The main session
 SESSION = init()
@@ -333,8 +320,6 @@ EVENTLOG_SESSION = init(event_logging=False)
 
 
 if __name__=='__main__':
-	setup_database()
-
 	import 	qshot.sql.model as m
 	pr = m.Project('test')
 	s = m.Shot('test', project=pr)

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>EDL &mdash; Qshot 2.3x documentation</title>
+  <title>EDL &mdash; Qshot 3.0_alpha_2 documentation</title>
   
 
   
@@ -30,7 +30,8 @@
   
 
   
-    <link rel="top" title="Qshot 2.3x documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 3.0_alpha_2 documentation" href="../index.html"/>
+        <link rel="up" title="Titorials" href="_tutorials.html"/>
         <link rel="next" title="qpath" href="qpath.html"/>
         <link rel="prev" title="Stop Motion Workflow" href="dragon.html"/> 
 
@@ -59,7 +60,7 @@
           
           
             <div class="version">
-              2.3x
+              3.0 alpha 2
             </div>
           
         
@@ -81,34 +82,30 @@
           
           
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="api.html">Api Tutorial</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sql.html">Database Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dragon.html">Stop Motion Workflow</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="">EDL</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#introduction">Introduction</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#the-structure-of-an-edl">The Structure of an EDL</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="_tutorials.html">Titorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api.html">Api Tutorial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dragon.html">Stop Motion Workflow</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="">EDL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#introduction">Introduction</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-structure-of-an-edl">The Structure of an EDL</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#api">API</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#parsing-edls">Parsing EDLs</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#example">Example</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#editdecisions">EditDecisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#api">API</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#parsing-edls">Parsing EDLs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#technical-terror">Technical terror</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#timecodes">Timecodes</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#technical-terror">Technical terror</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#timecodes">Timecodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#solan-example">Solan example</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#solan-example">Solan example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qpath.html">qpath</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qpath.html">qpath</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../package_qshot.html">Qshot modules</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qload.html">qLoad</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../package_qrender.html">QRender</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qrender.html">QRender example</a></li>
 </ul>
 
           
@@ -138,6 +135,8 @@
 <div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
     <li><a href="../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="_tutorials.html">Titorials</a> &raquo;</li>
       
     <li>EDL</li>
       <li class="wy-breadcrumbs-aside">
@@ -569,7 +568,7 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
   <div role="contentinfo">
     <p>
     FUCK YOUR UGLY FACE (tm)
-        &copy; Copyright 2014, Jo Jurgens.
+        &copy; Copyright 2016, Jo Jurgens.
 
     </p>
   </div>
@@ -591,7 +590,7 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'2.3x',
+            VERSION:'3.0_alpha_2',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

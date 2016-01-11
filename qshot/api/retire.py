@@ -15,6 +15,16 @@ import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 
+__all__ =['purge_shot', 'retire', 'retire_asset', 'retire_message',
+          'retire_note', 'retire_sequence', 'retire_shot', 'retire_take',
+          'retire_task', 'retire_version']
+
+"""
+import qshot.api.retire as xx;
+print [x for x in dir(xx) if x.startswith('retire') or x.startswith('purge')]
+"""
+
+
 config = {
     'Asset': {
         'parents': ['Project'],
@@ -288,7 +298,7 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 
 
 ##if __name__=='__main__':
-##	for x in [25019]:
+##	for x in [24510, 24511, 24512, 24513, 24514, 24515, 24516, 24517, 24518, 24519, 24520, 24521]:
 ##		purge_shot(x)
 
 def retire_task(rec, commit=True):

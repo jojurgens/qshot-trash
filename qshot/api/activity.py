@@ -64,43 +64,43 @@ ACTIONS = {
 
 """
 
-"""
-/*
-SELECT count(entity_type),entity_type,
-	count(attribute_name),attribute_name
- FROM EventLog
- WHERE projectname='hakkebakke'
-	and entity_type NOT IN ('Asset', 'Assetfile', 'Activity', 'Sequence', 'Note', 'ShotGroup')
-	group by entity_type, attribute_name
-*/
-
-SELECT * FROM EventLog WHERE entity_type='Shot' AND event_type = 'create' AND projectname='hakkebakke'
-
-SELECT id,old_value,new_value,entity_id,USER,created_at FROM EventLog WHERE entity_type='Shot' AND attribute_name='code' AND old_value IS NOT NULL AND projectname='hakkebakke'
-
-SELECT description,id,old_value,new_value,entity_id,USER,created_at
-FROM EventLog WHERE entity_type='Task' AND attribute_name='usernames' AND projectname='hakkebakke'
-AND NOT (old_value IS NULL AND new_value="''")
-ORDER BY id
-
-SELECT `user`, old_value,new_value,entity_id,created_at,description,id
-FROM EventLog WHERE entity_type='Task' AND attribute_name='status'
-AND projectname='hakkebakke'
-AND entity_name LIKE 'q%.%_s%.%'
-AND entity_name NOT LIKE '%xsheet'
-AND NOT (`user` = 'jo' AND new_value IN ("''","'rdy'","'wtg'"))
-AND NOT (old_value IS NULL AND new_value="''")
-AND NOT (old_value = "''" AND new_value="wtg")
-/*AND NOT (old_value IS NULL AND new_value="wtg")
-
-AND NOT (old_value = 'wtg' AND new_value iS NULL)*/
-ORDER BY id
-
-
-DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
-
-SELECT id,_thumbnail FROM VERSION WHERE projectname='knutsen' AND CODE LIKE 'q002.0%' GROUP BY shot_id ORDER BY created_at
-"""
+##"""
+##/*
+##SELECT count(entity_type),entity_type,
+##	count(attribute_name),attribute_name
+## FROM EventLog
+## WHERE projectname='hakkebakke'
+##	and entity_type NOT IN ('Asset', 'Assetfile', 'Activity', 'Sequence', 'Note', 'ShotGroup')
+##	group by entity_type, attribute_name
+##*/
+##
+##SELECT * FROM EventLog WHERE entity_type='Shot' AND event_type = 'create' AND projectname='hakkebakke'
+##
+##SELECT id,old_value,new_value,entity_id,USER,created_at FROM EventLog WHERE entity_type='Shot' AND attribute_name='code' AND old_value IS NOT NULL AND projectname='hakkebakke'
+##
+##SELECT description,id,old_value,new_value,entity_id,USER,created_at
+##FROM EventLog WHERE entity_type='Task' AND attribute_name='usernames' AND projectname='hakkebakke'
+##AND NOT (old_value IS NULL AND new_value="''")
+##ORDER BY id
+##
+##SELECT `user`, old_value,new_value,entity_id,created_at,description,id
+##FROM EventLog WHERE entity_type='Task' AND attribute_name='status'
+##AND projectname='hakkebakke'
+##AND entity_name LIKE 'q%.%_s%.%'
+##AND entity_name NOT LIKE '%xsheet'
+##AND NOT (`user` = 'jo' AND new_value IN ("''","'rdy'","'wtg'"))
+##AND NOT (old_value IS NULL AND new_value="''")
+##AND NOT (old_value = "''" AND new_value="wtg")
+##/*AND NOT (old_value IS NULL AND new_value="wtg")
+##
+##AND NOT (old_value = 'wtg' AND new_value iS NULL)*/
+##ORDER BY id
+##
+##
+##DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
+##
+##SELECT id,_thumbnail FROM VERSION WHERE projectname='knutsen' AND CODE LIKE 'q002.0%' GROUP BY shot_id ORDER BY created_at
+##"""
 
 def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	u = username = qshot.LoggedInUser.name.capitalize()
@@ -162,13 +162,13 @@ def shot_created(projectname):
 		code = action['code'].format(projectname=shot.projectname,
 		                             code=event['entity_name'], id=shot_id),
 		activity = 	Activity(code,
-		                    group = action_name,
-		                    _thumbnail = versions.get(shot.id, ''),
-		                    name = action['name'],
-		                    event_id = event['id'],
-		                    text = ('Length: {cut_duration} - '
-		                            'Cut: {cut_in}-{cut_out} - '
-		                            'Edit: {edit_in}-{edit_out}'))
+		                        group = action_name,
+		                        _thumbnail = versions.get(shot.id, ''),
+		                        name = action['name'],
+		                        event_id = event['id'],
+		                        text = ('Length: {cut_duration} - '
+		                                'Cut: {cut_in}-{cut_out} - '
+		                                'Edit: {edit_in}-{edit_out}'))
 		data = _add_shot_data(activity, shot)
 
 		activity.data = data

@@ -65,7 +65,7 @@ class StepCell3(qshot.qgrid.data.Cell):
 		elif entity_type == 'Note':
 			entity_type = self._rowSourceData['linked_entity_type']
 
-		if self._rowSourceData['projectname']=='hakkebakke':
+		if self._rowSourceData.get('projectname')=='hakkebakke':
 			if not self._hakkestepshack:
 				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
 				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)
@@ -306,16 +306,21 @@ def pretty_date2(date, date_format='%b %d'):
 class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
-		data = index.internalPointer().itemData[index.column()]
-		if 'note_count' not in data._rowSourceData:
-			# lazy set data right here, bitch
-			if data._rowSourceData['_note_count']:
-				note_count = data._rowSourceData['note_count'] = \
-					eval(data._rowSourceData['_note_count'])
+		item, cell = self.getData(index)
+		rowData = cell._rowSourceData
+
+		if '_note_count' not in rowData \
+		   and 'note_count' not in rowData:
+			return
+		if 'note_count' not in rowData:
+			# lazy set cell right here, bitch
+			if rowData['_note_count']:
+				note_count = rowData['note_count'] = \
+					eval(rowData['_note_count'])
 			else:
-				note_count = data._rowSourceData['note_count'] = None
+				note_count = rowData['note_count'] = None
 		else:
-			note_count = data._rowSourceData['note_count']
+			note_count = rowData['note_count']
 
 		if note_count:
 			if note_count['open']:
@@ -331,8 +336,9 @@ class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
-		data = index.internalPointer().itemData[index.column()]
-		note_count = data._rowSourceData['note_count'] # task.lazy: .get('note_count')
+		cell = self.getData(index, True)
+
+		note_count = cell._rowSourceData['note_count'] # task.lazy: .get('note_count')
 		if note_count:
 			if note_count['open']:
 				if note_count['open_todo']:

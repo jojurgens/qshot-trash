@@ -5,7 +5,7 @@ REG = '[a-zA-Z0-9_.-]+'
 
 urlpatterns = [
     url(r'^$', views.index, name='index'),
-    url(r'^projects', views.projects, name='projects'),
+    url(r'^projects', views.projectlist, name='projects'),
     url(r'^fetchprojects', views.fetch_projects, name='projects'),
 
     # project/bunny
@@ -26,9 +26,11 @@ urlpatterns = [
     # project/bunny/shot/q001.0_s001.0
     url(r'^project/(?P<projectname>%s)/shot/(?P<seqname>%s)'%(REG,REG), views.shots, name='shots'),
 ]
-# http://127.0.0.1:8000/qshot1/big_buck_bunny
-# http://127.0.0.1:8000/qshot1/big_buck_bunny/seqs/
-# http://127.0.0.1:8000/qshot1/big_buck_bunny/shots/
-# http://127.0.0.1:8000/qshot1/big_buck_bunny/seq/q001
-# http://127.0.0.1:8000/qshot1/big_buck_bunny/seq/q001/shots
-# http://127.0.0.1:8000/qshot1/big_buck_bunny/seq/q001/shot/q001_s001
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny/
+
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny/seqs/
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny/shots/
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny/seq/q001
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny/seq/q001/shots
+# http://127.0.0.1:8000/qshot/project/big_buck_bunny/seq/q001/shot/q001_s001

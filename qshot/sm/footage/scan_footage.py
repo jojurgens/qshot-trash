@@ -404,7 +404,8 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 # improved a lot in 2.3.7
 def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
-                  thumbnail_subprocess=False):
+                  thumbnail_subprocess=False, five_k=False):
+	_args = locals().copy()
 	print 'scan_platedir(**%s)' % str(locals())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
@@ -414,36 +415,38 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	del(take)
 
 	paths = take_paths.get_paths(**TAKE.__dict__)
-	exposure_dir = paths['plate_dir']
-	#exposure_dir = exposure_dir.replace('v001','v002')
-
-	if not exposure_dir.exists():
+	platedir = paths['plate_dir'].parent
+	if five_k:
+		platedir = platedir.replace('/plate/', '/plate_5k/')
+	if not platedir.exists():
 		return TAKE
+	for versiondir in platedir.dirs('*v0*'):
+		step = 'denoise' if 'v001' in versiondir else 'cleanup'
 
-	db_versions = _create_version(project, shot, TAKE, TAKE,
-	                              paths['plate_dir'],
-	                              'denoise', vrb, st)
+		db_versions = _create_version(project, shot, TAKE, TAKE,
+			                          versiondir,
+			                          step, vrb, st)
 
-	if not db_versions:
-		return TAKE
+		if not db_versions:
+			return TAKE
 
-	if TAKE.status in ('Shoot Done','shoot_done'):
-		TAKE.status = 'Denoised'
-		TAKE.commit()
+		if TAKE.status in ('Shoot Done','shoot_done'):
+			TAKE.status = 'Denoised'
+			TAKE.commit()
 
-	if refresh_thumbnail or not db_versions[0]._thumbnail:
-		_create_thumbnail(project, TAKE, db_versions,
-			              refresh_thumbnail = True,
-			              thumbnail_subprocess = True,
-			              start_time = st,
-			              verbosity = vrb,
-			              rotate = 0) # never rotate denoise thumbnail
+		if refresh_thumbnail or not db_versions[0]._thumbnail:
+			_create_thumbnail(project, TAKE, db_versions,
+				              refresh_thumbnail = True,
+				              thumbnail_subprocess = True,
+				              start_time = st,
+				              verbosity = vrb,
+				              rotate = 0) # never rotate denoise thumbnail
 	TAKE.commit()
 	return TAKE
 
 
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
-                    step='shoot',
+                    step='shoot', five_k = False,
                     verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 
@@ -473,10 +476,11 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 ##	# HQ PROXY DIRTY HACK
 ## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
 	# save versions on current shot
+	five_k_str = '_5k' if five_k else ''
 	args = dict(projectdir = FEATURE+'solan2',
 	            versions_on_disk = versions_on_disk,
-	            name = TAKE.code+'_'+step,
-	            code = TAKE.code+'_'+step,
+	            name = TAKE.code + '_' + step + five_k_str,
+	            code = TAKE.code + '_' + step + five_k_str,
 	            layer = TAKE.layer,
 	            step = step,
 	            db_versions = TAKE.versions,
@@ -561,8 +565,11 @@ if __name__=='__main__':
 		                  joinedload=['takes'])
 		import itertools
 		takes = itertools.chain(*[s.takes for s in shots])
-	else:
+	elif takes != 'x':
 		takes = [x.strip() for x in takes.split(',') if x.strip()]
+	else:
+		from qshot.sql.model import Take
+		takes = Take.find(Take.projectname=='hakkebakke')
 
 
 	if what == 'take':
@@ -572,12 +579,9 @@ if __name__=='__main__':
 	elif what in ('plate', 'denoise','cleanup'):
 		for t in takes:
 			scan_platedir(t, projectname,
-			              #step = (sys.argv[1]
-			              #        if sys.argv in ('denoise','cleanup') else ''),
 			              refresh_thumbnail = None,
-			              commit = True)
-##			              denoise_only = sys.argv[1] == 'denoise',
-##			              cleanup_only=False)
+			              commit = True, 
+			              five_k = True)
 	else:
 		raise Exception('First argument must be take, plate, denoise or cleanup')
 ##	 {'project': 'hakkebakke', 'what': 'doFuckSHit', 

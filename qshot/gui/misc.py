@@ -29,7 +29,9 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	if args['projectname']  in ('solan2','hakkebakke'):
 		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'denoise {projectname} {shotnames} x').format(**args)
+		           'denoise {projectname} {shotnames} x x').format(**args)
+		command += ('\n{python} {root}/sm/footage/scan_footage.py '
+		           'cleanup {projectname} {shotnames} x x').format(**args)
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
@@ -84,28 +86,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		project_cache = project_find.CachedQueries()
 		projects1 = project_cache.active_projects
-		projects2 = project_cache.more_projects_hack
+		testprojects = project_cache.get_testprojects()
 
 		main_projects =  [x for x in projects1 if 'delete' not in x['code']]
 		more_projects = []
 		show_last = []
-##		for p in projects1:
-##			if p['code'] in ('knutsen',
-##			                 'amnesty_international',
-##			                 'kongsberg_ics',
-##			                 'odd',
-##			                 'hakkebakke',
-##			                 'solan2'):
-##				main_projects.append(p)
-##			else:
-##				more_projects.append(p)
-
-##		for p in projects2:
-##			if p['code'] in ('rulletrappen',
-##			                 'solan',
-##			                 'hakkebakke_pilot'):
-##				show_last.append(p)
-
 		self.addSeparator()
 
 		self.add_project_actions(self, main_projects)
@@ -118,12 +103,19 @@ class ProjectButtonMenu(QtGui.QMenu):
 			self.addMenu(submenu_in_production)
 			self.add_project_actions(submenu_in_production, more_projects)
 
+		old_projects = project_cache.get_more_projects_hack()
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects,
-		                         [p for p in projects2 if p and p['status'] != 'Test'])
+		self.add_project_actions(submenu_old_projects, old_projects)
+
+		testprojects = project_cache.get_testprojects()
+		submenu_testprojects = QtGui.QMenu(self)
+		submenu_testprojects.setTearOffEnabled(True)
+		submenu_testprojects.setTitle('Test Projects')
+		self.addMenu(submenu_testprojects)
+		self.add_project_actions(submenu_testprojects, testprojects)
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self.add_project_actions(self, [x])
@@ -202,23 +194,27 @@ class ProjectButtonMenu(QtGui.QMenu):
 				assets = execute(("SELECT id, code, name, project_type, agency, client, "
 			                      "year, technique, status FROM Project"),
 				                 scoped_session=True)
+				# bug 37839 - _completer.activated passes string, not data
+				self._DATA_HACK = assets
+
 				for ass in assets:
 					subject = (ass['name'] or ass['code'])
 					item = QtGui.QStandardItem(subject)
 					content = str(ass['year']) or ''
 					item.setData(subject.lower(), constants.FILTER_ROLE)
 					item.setData(ass, constants.DATA_ROLE)
+
 					item.setData('{project_type}/{technique} - {year}'.format(**ass),
 				                 constants.LONG_NAME_ROLE)
-					#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
-					#             constants.LONG_NAME_ROLE)
-					#item.setData(self._func, constants.COMMAND_ROLE)
+##					item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
+##					            constants.LONG_NAME_ROLE)
+##					item.setData(self._func, constants.COMMAND_ROLE)
 
 					self._model.appendRow(item)
-				#print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
+##				print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader)
+		omnibar = omnibar.Omnibar(self, loader, autoClose=True)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
@@ -349,8 +345,9 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		# TaskStatus
-		actions._showTaskStatusAction(self, 'action', 'Shot', 'odd')
-		#self.addSeparator()
+		qth.makeAction(self, 'Schedule/Status',
+		               lambda *x: actions.showScheduleWindow(self.mainWindow()),
+				       qicons.view.calendar)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
@@ -574,8 +571,12 @@ class DebugMenu(QtGui.QMenu):
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Add Tooltips',
-		               lambda *x: self.addToolTips(),
+		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12)
+
+##		qth.makeAction(submenu, 'Find Widget bny Address',
+##		               lambda *x: self.findByAddress(),
+##		               qicons.icons.info_12)
 		submenu.addSeparator()
 
 
@@ -599,29 +600,13 @@ class DebugMenu(QtGui.QMenu):
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
-	def addToolTips(self):
-		def widgetShortName(w):
-			return str(w)[1:].split(' ')[0]\
-			       .replace('PyQt4.QtGui.','')\
-			       .replace('PySide.QtGui.','')\
-			       .replace('qshot.','')
-		widgets = self.parent().parent().findChildren(QtGui.QWidget)
-		for w in widgets:
-			widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
-			objectName = w.objectName()
+	def addWidgetToolTips(self):
+		qth.addWidgetToolTips(self.parent().parent())
 
-			daddies = []
-			daddy = w
-			i = 0
-			while i < 20 and daddy is not None:
-				daddy = daddy.parent()
-				if daddy is not None:
-					daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
-					i += 1
-
-			tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
-			tooltip += '<br>'.join(daddies)
-			w.setToolTip(tooltip)
+##	def findByAddress(self):
+##		w = qth.findByAddress(self.parent().parent())
+##		if w:
+##			print w, w.objectName()
 
 
 	def showTimingInfo(self):
@@ -1332,7 +1317,6 @@ def runPageTest(window):
 	setPage('User')
 	setPage('Task')
 	setPage('Note')
-
 
 	#page = window.setPage('Asset')
 	def testAsset():

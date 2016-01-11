@@ -34,12 +34,7 @@ class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
-
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
-##	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
-##	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
-##	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
-##	_sig_hide_info_popup = QtCore.pyqtSignal()
 
 	__critical = register_logger(_LOGNAME+'.Details').critical
 	__debug = register_logger(_LOGNAME+'.Details').debug
@@ -90,8 +85,6 @@ class Details(QtGui.QWidget):
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID.LOADER._current_filters)
 
-		print self
-
 	def __repr__(self):
 		rpr = super(Details, self).__repr__()
 		try:
@@ -138,13 +131,6 @@ class Details(QtGui.QWidget):
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
 		self.gui.webView.linkToFormHack(self)
-
-##		def change_size_bababa(size):
-##			details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##			                        self.gui.TOP_SHITBANG,
-##			                        size)
-##
-##		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
@@ -288,7 +274,7 @@ class Details(QtGui.QWidget):
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
-		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
+		self.GRID.CONTROLLER.signal_command_view.connect(self._command_delegator)
 
 		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(
 		    self._on_parent_grid_injected_column)
@@ -307,7 +293,6 @@ class Details(QtGui.QWidget):
 			layout.addWidget(self.entity_page.toolBar)
 			layout.addLayout(self.gui.grid_mainLayout)
 		else:
-			#self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
 			self.DADDY.sidebar.mainLayout.insertWidget(2, self.entity_page.GRID.CONTROLLER.VIEW)
 			self.DADDY.sidebar.mainLayout.setContentsMargins(20,10,0,0)# ltrb
 			self.DADDY.sidebar.mainLayout.setSpacing(10)
@@ -320,21 +305,8 @@ class Details(QtGui.QWidget):
 ##		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
 ##	        self._after_grid_selection_changed)
 
-		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
-
-
-	def showEvent(self, event):
-		super(Details, self).showEvent(event)
-##		if UI2:
-##			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-##				details_moviepanel._resize_thumb_webview(self,
-##				                                         self.get_preview_area_size())
-##			else:
-##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##				                                  self.gui.TOP_SHITBANG,
-##				                                  self.get_preview_area_size())
-		#QtGui.QApplication.pro2cessEvents()
-		#self.resizeEvent()
+		self.GRID.CONTROLLER.signal_command_view.connect(
+		    lambda *x: self._receive_command_from_view(*x))
 
 	def __load(): pass
 
@@ -355,7 +327,11 @@ class Details(QtGui.QWidget):
 		of order when the user is switching selected row in grid very quickly,
 		like when using Control + mouse wheel
 		"""
-		entity = self.GRID.CONTROLLER.selectedData()[0]
+		entity = self.GRID.CONTROLLER.selectedData()
+		if not entity:
+			return
+		else:
+			entity = entity[0]
 		self.gui.quicktimeSettingsButton.setStyleSheet("""
 QPushButton {
 	padding: 1px;
@@ -405,6 +381,7 @@ QPushButton::menu-indicator {
 		self.current_entity = entity
 		self.__critical('load entity in Shot Form: '+entity['code'])
 
+# 2015-12-06 - shot entities dont have thumbnail
 		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
 			self.setThumbnail__HACK(entity)
 		self.form.load([entity])
@@ -439,9 +416,6 @@ QPushButton::menu-indicator {
 
 		self.setThumbnail(entity)
 		self.showThumbnail()
-##		details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##		                                  self.gui.TOP_SHITBANG,
-##		                                  self.get_preview_area_size())
 
 	def setThumbnail(self, entity):
 		self.thumbController.setThumbnail(entity)
@@ -449,9 +423,6 @@ QPushButton::menu-indicator {
 
 	def clear(self): # from messy home version. test this!
 		self.__debug('DetailsTab.clear_form')
-##		super(DetailsTab, self).clear()
-
-		self.__debug('DetailsTab.clear clear webview')
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
@@ -598,31 +569,6 @@ QPushButton::menu-indicator {
 
 	def _on_hotkey_pressed(self, hotkey):
 		return scratch._on_hotkey_pressed(self, hotkey)
-
-
-##	def get_preview_area_size(self):
-##		size = self.config_page['config_global'].playback['quicktime']
-##		if size.get('size_tiny')==True:
-##			return 'tiny'
-##		elif size.get('size_small')==True:
-##			return 'tiny'
-##		return 'auto'
-
-##	def resizeEvent(self, event):
-##		super(Details, self).resizeEvent(event)
-##		if UI2:
-##			self._resized.emit()
-##			if hasattr(self.gui, 'thumbSucker23'):
-##				details_moviepanel.setThumbHeight(self.gui.thumbSucker23,
-##					                    self.gui.TOP_SHITBANG,
-##					                    self.get_preview_area_size())
-
-##	def _delayed_resizeEvent(self):
-##		if hasattr(self.gui, 'webView'):
-##			if self.gui.webView.isVisible():
-##				self.gui.webView.set_webview(resize_only=True,
-##				                             size=self.get_preview_area_size())
-##			#self.gui.webView.show()
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
@@ -922,8 +868,6 @@ class _FormBase(object):
 			return
 		# DEPRECATE OR MOVE
 		from qshot.qt.gpl.message import PopupMessageWidget
-		#if not hasattr(self.DADDY, '_saved_popupmessage'):
-		#	return
 		if self._saved_popupmessage:
 			self._saved_popupmessage.hide()
 		w = self.gui.widget
@@ -1269,7 +1213,8 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
+				'{cut_duration} fr/{seconds}'.format(
+			        **qshot._entity_dict(sourcedata[0])))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None

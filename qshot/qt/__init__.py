@@ -1,7 +1,7 @@
 """
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running inside
-Maya or Nuke, in which case PySide will be preferred.
+Maya, in which case PySide will be preferred.
 
 PyQt5 can also be used, if it is installed. You may need to set the environment variable
 ``QT_QPA_PLATFORM_PLUGIN_PATH`` to the path to *...PyQt5/plugins/platforms*.
@@ -41,7 +41,6 @@ The same goes for finding the main Maya window: ::
 This will use ``sip`` or ``shiboken``, depending on which Qt
 version has been chosen. It will return ``None`` when used in standalone
 Maya, so the same code can run in standalone Python.
-
 """
 
 # Hiero Python 2.6.5
@@ -60,46 +59,21 @@ Maya, so the same code can run in standalone Python.
 
 import os, sys
 import __main__
-
-##if 'Maya2014' in sys.executable:
-##	# temp hack: foce using Maya's PySide
-##	sys.path.insert(0, r'C:\Program Files\Autodesk\Maya2014\Python\Lib\site-packages')
-##elif not 'nuke' in sys.executable.lower() \
-##     and not 'hiero' in sys.executable.lower()\
-##     and not 'python27' in sys.executable.lower():
-##	if os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
-##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
-##		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
-
-
-"""
-NUKE
-
-import wing
-wing.Ensure()
-sys.path.insert(0, r'C:\qvisten_pipeline\qshot_64')
-sys.path.insert(1, r'C:\qvisten_pipeline\python\py27-x64')
-sys.path.insert(2, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
-import PyQt4
-import MySQLdb
-
-import qshot
-qshot.qshot()
-
-"""
 import qshot
 import sys, os
 import __main__
 
-if qshot.QT_VERSION == 'PyQt5':
+if qshot.QT_VERSION.lower() == 'pyqt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 
-if qshot.QT_VERSION == 'PyQt4':
+if qshot.QT_VERSION.lower() == 'pyqt4':
 	if qshot.EXECUTABLE=='python26-32':
 		if r'C:\Python26\Lib\site-packages\PyQt4' not in sys.path\
 		   and os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
 		   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
 			sys.path.insert(0, r'C:\Python26\Lib\site-packages')
+
+##if qshot.QT_VERSION.lower() != 'pyside':
 	try:
 		import sip
 		sip.setapi(u'QDate', 2)
@@ -110,7 +84,7 @@ if qshot.QT_VERSION == 'PyQt4':
 		sip.setapi(u'QUrl', 2)
 		sip.setapi(u'QVariant', 2)
 	except:
-		# Let's just asume this has already been done; it'll fail soon enough otherwise
+		# Let's just asume this has already been done; it will fail soon enough otherwise
 		pass
 
 import QtGui
@@ -203,6 +177,7 @@ def isdeleted(widget):
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:
+		from PySide import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
 		uifile.open(QtCore.QFile.ReadOnly)

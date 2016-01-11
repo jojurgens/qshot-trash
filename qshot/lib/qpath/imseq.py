@@ -352,6 +352,12 @@ def extract_sequences(files,
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
+	# Check for duplicate entries. This makes no sense on Windows, but is
+	# possible on Linux if files have same name but different case
+	_strip_dupes = set([f.lower() for f in files])
+	if len(_strip_dupes) != len(files):
+		raise RuntimeError("Duplicate entries in 'files'") # len(_strip_dupes), len(files)
+
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple, set)):
 		raise TypeError('exclude_filetypes must be list')
 	if not isinstance(files,  (list, tuple, set)):

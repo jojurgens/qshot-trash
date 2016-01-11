@@ -228,19 +228,20 @@ DICT_CURSOR = True
 
 class ConnectionWrapper(object): # waste of time
 	"""
-	Execute a query using standard SQL instead of SqlAlchemy.
-	The query string is executed by compiling ``self._queryset.query``
-	to a SELECT statement.
+    Execute a query using standard SQL instead of SqlAlchemy.
+    The query string is executed by compiling ``self._queryset.query``
+    to a SELECT statement.
 
-	Result is a list of dicts.
+    Result is a list of dicts.
 
-	**expire** (bool): If True, immediately delete session and do not store
-	any SqlAlchemy objects in Entity object.
-
-	**query_name**: Used for debug and logging
-
-	**session**: Execute query on given session, rather than opening a new
-	MySQLdb session. Note that the session will not be auto committed.
+    * **expire** (bool):
+      If True, immediately delete session and do not store
+      any SqlAlchemy objects in Entity object.
+    * **query_name**:
+      Used for debug and logging
+    * **session**:
+      Execute query on given session, rather than opening a new
+      MySQLdb session. Note that the session will not be auto committed.
 	"""
 	def __init__(self,
 	             connection = None,
@@ -272,7 +273,7 @@ class ConnectionWrapper(object): # waste of time
 
 		querystring = querystring.replace('"Asset".','Asset.')
 		result = execute(querystring,
-	                     query_name=query_name,
+	                     query_name = query_name,
 	                     inject = kwargs,
 	                     cursor = self.cursor())
 		if not SQLITE and self._auto_close:
@@ -358,11 +359,11 @@ def execute(statement,
             timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
-	Returns:
+    Returns:
 
-	 * SELECT: List of dicts
-	 * INSERT: Last row id
-	 * UPDATE: Number of rows affected
+     * SELECT: List of dicts
+     * INSERT: Last row id
+     * UPDATE: Number of rows affected
 	 """
 	def EXECUTE(cursor, x):
 		tm = time.time()
@@ -370,7 +371,7 @@ def execute(statement,
 			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
 			timing['execute'] = time.time() - tm
-			return resultproxy.cursor
+			return resultproxy
 		else:
 			cursor = cursor or connection.cursor()
 			result = cursor.execute(x)
@@ -380,7 +381,7 @@ def execute(statement,
 	timing = timing or {}
 	timing['time_total'] = time.time()
 
-	if query_name in (None,'','api.find'):
+	if query_name in (None,'','api.find'): # figure out the query name - this is useful for debug purposes but not important
 		if caller:
 			query_name = caller
 		else:
@@ -393,23 +394,16 @@ def execute(statement,
 	if query_name is not None and not isinstance(query_name, basestring):
 		raise TypeError(query_name)
 
+	# Connect to MySQL database - unless an already established connection has
+	# been passed. If this is an SqLite unittest, we do other shit
 	existing_connection = connection is not None
 	if not SQLITE and (not connection and not cursor):
 		tm = time.time()
 		connection = connect()
 		timing['connect'] = time.time() - tm
 
-	operation = 'select'
-	if isinstance(statement, (list,tuple)):
-		operation = statement[0][:30].lower().strip().split(' ')[0]
-	else:
-		operation = statement[:30].lower()\
-		    .strip().split(' ')[0].split('\t')[0]
-
-	if operation.strip() not in ('select','update','insert')\
-	   and not (operation == 'delete' and _kdowbfpo2bfol)\
-	   and statement != 'SHOW PROCESSLIST':
-		raise Exception('security through stupidity')
+	# Figure out if query is SELECT, UPDATE, INSERT or DELETE
+	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
 
 	tm = time.time()
 	if not SQLITE:
@@ -417,11 +411,16 @@ def execute(statement,
 
 	timing['start'] = time.time() - tm
 
+	sqlite_resultproxy = None
 	if isinstance(statement, (list,tuple)):
+		raise Exception('die, mothafucka')
 		for x in statement:
 			cursor = EXECUTE(cursor, x)
 	else:
-		cursor = EXECUTE(cursor, statement)
+		if SQLITE:
+			sqlite_resultproxy = EXECUTE(cursor, statement)
+		else:
+			EXECUTE(cursor, statement)
 
 	if commit or (operation != 'select' and commit is not False):
 		tm = time.time()
@@ -436,7 +435,13 @@ def execute(statement,
 
 	if operation=='select':
 		tm = time.time()
-		result = cursor.fetchall()
+		if SQLITE:
+			result = []
+			for row in sqlite_resultproxy.cursor.fetchall():
+				result.append(dict(zip(sqlite_resultproxy.keys(), row)))
+		else:
+			result = cursor.fetchall()
+
 		timing['fetchall'] = time.time() - tm
 
 		if inject:
@@ -458,6 +463,23 @@ def execute(statement,
 		timing['time_total'] = time.time() - timing['time_total']
 		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 		return cursor.rowcount
+
+def _get_operation(statement, _kdowbfpo2bfol):
+	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""
+	operation = 'select'
+	if isinstance(statement, (list,tuple)):
+		operation = statement[0][:30].lower().strip().split(' ')[0]
+	else:
+		operation = statement[:30].lower()\
+		    .strip().split(' ')[0].split('\t')[0]
+
+	# Incredibly stupid protection against SQL injection. Better than
+	# nothing I guess, at least for providing a false feeling of security
+	if operation.strip() not in ('select','update','insert')\
+	   and not (operation == 'delete' and _kdowbfpo2bfol)\
+	   and statement != 'SHOW PROCESSLIST':
+		raise Exception('security through stupidity')
+	return operation
 
 def print_query(query):
 	import qshot.sql.helpers as sqh

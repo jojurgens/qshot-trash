@@ -265,30 +265,10 @@ class PushButton(q.QPushButton, _Base):
 
 
 class FlatHoverButt2(PushButton):
-	def __init__(self, parent,
-	             text = '',
-	             icon = None,
-	             flat = True,
-	             clicked = None,
-
-	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             #onChanged = None,
-	             parentLayout = None,
-	             debugColor = 'green',):
-		kwargs = locals().copy();del(kwargs['self'], kwargs['flat'])
-		super(FlatHoverButt2, self).__init__(flat=True, **kwargs)
-		self.setFlat(True)
+	def __init__(self, parent, **kwargs):
+		kwargs['flat'] = True
+		kwargs['debugColor'] = 'lightGreen'
+		super(FlatHoverButt2, self).__init__(parent, **kwargs)
 		self.setMouseTracking(True)
 		self.setFocusPolicy(Qt.NoFocus)
 
@@ -338,6 +318,45 @@ class PushButton(QtGui.QPushButton, _Base):
 		self.setFlat(flat)
 		if clicked:
 			self.clicked[bool].connect(clicked)
+# 2.5
+"""
+
+class PushButton(QtGui.QPushButton, _Base):
+	def __init__(self, parent,
+	             text = '',
+	             icon = None,
+	             flat = False,
+	             clicked = None,
+	             checkable = False,
+	             checked = False,
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             fixedSize = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             noFocus = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green'):
+		QtGui.QPushButton.__init__(self, parent)
+		args = locals().copy();del(args['self'])
+		_Base.__init__(self, **args)
+
+		self.setCheckable(checkable)
+		self.setChecked(False)
+		self.setFlat(flat)
+		if clicked:
+			self.clicked[bool].connect(clicked)
+"""
 if __name__=='__main__':
 	app = q.QApplication([])
 	def callback():

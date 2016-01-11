@@ -13,6 +13,7 @@ import qshot.config_tasks as cnf_tasks
 
 
 class SideBar(shot_sidebar.SideBar):
+	page_type = 'Version'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Version)')
 
 	def __init__(self, *args, **kwargs):
@@ -107,7 +108,7 @@ class SideBar(shot_sidebar.SideBar):
 
 ##	def getSidebarFilters(self, caller='?'):
 ##		filters = super(SideBar, self).get_standard_filters(caller)
-##		if filters.pop('custom_search_filter', None):
+##		if filters.get('custom_search_filter', None):
 ##			return filters
 ##		filters['conditions'] = super(SideBar, self).getSidebarFilters(caller)
 ##

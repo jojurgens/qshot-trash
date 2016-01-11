@@ -53,7 +53,7 @@ global proc string[] getCameraChoicesForShots()
 	}
 	string $cameraSets[] = `ls -type cameraSet`;
 	appendStringArray($allCameras, $cameraSets, size($cameraSets));
-	
+
 	return $allCameras;
 }
 
@@ -81,7 +81,6 @@ python("shots = p.sequenceManager(listShots=True)\n"+
 "            s.addAttr('version', at='long', k=True, dv=1)");
 */
 if (!`scriptedPanelType -exists shotPlaylistPanel`)
-
 //
 // If you change this, you must also change the one in
 // initScriptedPanels.mel
@@ -141,8 +140,9 @@ global proc initShotPlaylistPanel(string $panel)
 	rebuildShotPlaylist($panel);
 }
 
-
-
+proc _buildShotScrollArea(string $scrollLayout)
+/// This is the original AutoDesk proc - it is overridden further down
+{}
 
 global proc addShotPlaylistPanel(string $panel)
 //
@@ -226,6 +226,7 @@ global proc addShotPlaylistPanel(string $panel)
 	setParent $shotLayoutForm; // from scrollLayout
 
 	// Create a refresh button.
+	/* start Qshot */
 	global int $gPlayListJunior;
 	string $buttonLayout = `formLayout`;
 		string $goTo_1 = `button -l ">|"   -ann "Go to last frame of previous shot" -c "python \"qmc.goToShot('previous', 1, blockScriptJobs=True)\""`;
@@ -258,6 +259,7 @@ global proc addShotPlaylistPanel(string $panel)
 			-af $rfrshb right 0
 			-af $rfrshb top 0
 			$buttonLayout;
+	/* end Qshot */
 
 	formLayout -edit
 		-attachForm		$shotHeaders "left"			4
@@ -351,19 +353,7 @@ global proc deleteShotPlaylistPanel(string $panel)
 //
 {
 }
-/*
-2012
-global proc shotPlaylistBuildCameraMenu(string $optionMenu, string $shot)
-{
-	string $otherCameras[] = getAllCamerasExcept( getShotsCamera( $shot ) );
 
-	int $i;
-	for ($i=0; $i<size($otherCameras); $i++)
-		menuItem -label $otherCameras[$i];
-}
-*/
-
-// 2014
 global proc shotPlaylistBuildCameraMenu(string $optionMenu)
 {
 	string $allCameras[] = getCameraChoicesForShots();
@@ -517,27 +507,7 @@ global proc shotPlaylistSetClipField(string $shot, string $textField)
 	textField -e -text $img $textField;
 }
 
-/*
-2012
-global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
-{
-	string $cc = `shot -q -cc $shot`;
-	if ($cc == "")
-		return;
 
-	string $parent[] = `listRelatives -path -parent $cc`;
-	if (size($parent) > 0)
-	{
-		string $shapes[] = `listRelatives -path -shapes $parent[0]`;
-		if (size($shapes) == 1)
-			optionMenu -e -value $parent[0] $optionMenu;
-		else
-			optionMenu -e -value $cc $optionMenu;
-	}
-	else
-		optionMenu -e -value $cc $optionMenu;
-}
-*/
 
 // 2014
 global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
@@ -549,8 +519,6 @@ global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
 	string $cc = `shot -q -cc $shot`;
 	if ($cc == "")
 		return;
-	// jj @ home - strange error; trying to set shape
-	python("if '
 	catch(`optionMenu -e -value $cc $optionMenu`);
 	*/
 }
@@ -711,6 +679,15 @@ global proc string[] getPlaylistShotList()
 	string $shotList[] =`sequenceManager -listShots`;
 
 	return $shotList;
+}
+
+global proc createPlaylistMenus(string $parent)
+//
+// Description:
+//	This procedure can be used to create a customized menu bar to be displayed
+//  in the Playlist.
+//
+{
 }
 
 global proc createPlaylistToolbar(string $parentForm)
@@ -1099,7 +1076,7 @@ global proc createPlaylistColumnHeader(string $key, string $parent)
 		}
 		if ($key == "AUDIO_POSITION"){
 			text -align "right" -font boldLabelFont -width 40 -label "a.Start";
-		
+
 	}
 }
 
@@ -1271,7 +1248,7 @@ global proc createPlaylistMenus(string $parent)
 //
 {
 	global int $gPlayListJunior;
-	python("qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
+	python("reload(qc_menus); qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
 }
 
 global proc string[] qPlaylistWindow(int $junior){
@@ -1285,7 +1262,7 @@ global proc string[] qPlaylistWindow(int $junior){
 	string $version = python("qshot.__version__");
 	string $win=`window -t ("qPlaylist "+$version) qPlaylistWindow`;
 	window -e -w 195 qPlaylistWindow;
-	
+
 	python "qmc2.addCustomShotAttrs()";
 
 	/*if ($junior){
@@ -1300,8 +1277,9 @@ global proc string[] qPlaylistWindow(int $junior){
 	playlistTimeChangedCB();
 
 	window -e -resizeToFitChildren 1 $win;
+
 	scriptJob -e "SceneOpened" ("qPlaylistWindow("+$gPlayListJunior+")") -parent $win;
-	
+
 
 	showWindow;
 	return {$win, $playList_timeChangedSJ};

@@ -65,8 +65,10 @@ class ViewContextMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 
 		self.selected = parent.getSelected()
+		self.selectedItems = parent.getSelectedItems()
 		self.single = len(self.selected)==1
 		self.first = self.selected and self.selected[0] or {}
+		self.firstItem = self.selectedItems and self.selectedItems[0] or None
 		self.something_selected = len(self.selected)>0
 
 		if self.first: # hack
@@ -119,12 +121,19 @@ class ViewContextMenu(QtGui.QMenu):
 		if not self.first:
 			return
 		conf = self.first.columnConfig
+		#if 'qshot-dev' in __file__: self.makeAction('%s (%s)' % (conf.nicename, conf.code), enabled=False)
+		if conf.nicename!='Thumbnail':
+			self.makeAction(conf.nicename+'-@!', enabled=False)
+		self.addSeparator()
+
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
 				self.makeAction('Edit Tags...', # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
+
 		elif conf.datatype == 'bool' and conf.editable:
+			self.makeAction(conf.nicename, enabled=False)
 			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),
@@ -132,6 +141,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('Uncheck',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, False),
 		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
+			self.addSeparator()
+
 		elif len(self.selected)>1:
 			if conf.datatype in ('str','int','float') and conf.editable and conf.multiEdit:
 				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
@@ -141,6 +152,8 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
+		elif conf.nicename!='Thumbnail':
+			self.makeAction(conf.nicename, enabled=False)
 
 ##		m1 = QtGui.QMenu(self)
 ##		m1.setTitle("Set Status")
@@ -187,6 +200,19 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
+##		self.makeAction("Copy Link",
+##	                    self.load_siblings,
+##	                    icon = qicons2.icons.link)
+
+		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
+		self.copyMenu.signal_copyUrl.connect(
+		    lambda: self.signal_command.emit('copyLink',
+		                                     {'entities': self.selectedEntities()}))
+##		self.addAction(self.copyMenu._copyLinkAction)
+		self.addMenu(self.copyMenu)
+		self.copyMenu.setTitle('Copy')
+		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
+
 		#if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
 		if not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
@@ -198,11 +224,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
-
-		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
-		self.addMenu(self.copyMenu)
-		self.copyMenu.setTitle('Copy')
-		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 	def add_items(self):
 		self.__debug('')
@@ -254,17 +275,16 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.addSeparator()
 		self.makeAction('Show History',
-		                self.SHOW_HISTORY_FUCK_YEAH)
+		                self.SHOW_HISTORY_FUCK_YEAH,
+		                actionName='show_row_history')
+
 		columnName = self.first.columnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
-		                self.SHOW_HISTORY_FUCK_YEAH_column)
+		                self.SHOW_HISTORY_FUCK_YEAH_column,
+		                actionName='show_column_history')
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
-
-##	def add_view_menus(self):
-##		import qshot.qgrid.menus as qgrid_menus
-##		qgrid_menus
 
 	def parent_page(self):
 		# hacky
@@ -438,11 +458,28 @@ class ViewContextMenu(QtGui.QMenu):
 	def showActionToolTip(self, action):
 		tip = action.toolTip()
 		if tip and tip != action.text():
+			desktop = QtGui.QApplication.desktop()
+			geometry = desktop.screenGeometry(self)
+
 			pos = QtGui.QCursor.pos()
 			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+
 			actionGeo = action.parent().actionGeometry(action)
 			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
-			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+
+			availableSpace = geometry.width() - (menuGlobalPos.x() + self.width())
+			tipFont = QtGui.QToolTip.font()
+			metrics = QtGui.QFontMetrics(tipFont)
+			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
+			if availableSpace < textWidth:
+				print 'Not enough space for tooltip:', availableSpace, textWidth
+				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
+			else:
+				print 'Got space:', availableSpace
+				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#	# not enough space to the right of the menu
+			#	pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+			#pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#offsetPos = QtCore.QPoint(
 			if 'qshot-dev' in __file__ and tip:
 				if tip != action.text() and tip+'...' != action.text():
@@ -826,10 +863,24 @@ class SelectionMenu(QtGui.QMenu):
 
 class CopyMenu(QtGui.QMenu):
 	useSelectedRows = True
+	signal_copyUrl = QtCore.Signal()
 	def __init__(self, parent, config_page):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
+
+		if self.page_type in ('Shot','Asset'):
+			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
+			                                  lambda x: self.signal_copyUrl.emit(),
+			                                  icon = qicons2.icons.link)
+		else:
+			self._copyLinkAction = None
+
+##		self._copyRvLinkAction = makeAction(self, "Copy Rv Link  (control+R)",
+##		                                  lambda x: self.signal_copyUrl.emit(),
+##		                                  icon = qicons2.icons.link)
+		#ac.setShortcut('Ctrl+L')
+		self.addSeparator()
 
 		makeAction(self, 'Copy %s Names' % self.page_type,
 		           lambda *x: self.copyNames())

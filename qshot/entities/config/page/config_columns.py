@@ -5,18 +5,22 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 	def __init__(self, gridConfig=None, **swallow):
 		self._columns_config = [
-			('hack',          '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
-			('id',            'id',        'id',       False,  {}),
-		    ('entity_type',   '',          'str',      False,  {'hidden':True}),
-		    ('type',          '',          'str',      True,   {}),
-		    ('projectname',   'Project',   'str',      True,   {}),
-		    ('username',      'User',      'str',      True,   {}),
-			('category',      '',          'str',      True,   {}),
-			('code',          '',          'str',      True,   {}),
-			('value',         '',          'str',      True,   {}),
-			('datatype',      '',          'str',      True,   {}),
-			('description',   '',          'str',      True,   {})
+			('hack',          '.',               'str',       False,  {'width':15, 'hidden':True, 'private':True}),
+			('id',            'id',              'id',        False,  {}),
+		    ('protected',     '\nProtected',      'bool',     True,   {}),
+		    ('qshot',         'Qshot\nConfig',    'bool',     True,   {}),
+		    ('project_config','Project\nConfig',  'bool',     True,   {}),
+		    ('environment',   '\nEnvironment',    'bool',     True,   {}),
+		    ('type',          '\nType',           'str',      True,   {}),
+		    ('projectname',   'Project\nName',    'str',      True,   {}),
+		    ('username',      '\nUser',           'str',      True,   {}),
+			('category',      '\nCategory',       'str',      True,   {}),
+			('code',          '\nCode',           'str',      True,   {'showTooltip':True}),
+			('value',         '\nValue',          'str',      True,   {'showTooltip':True}),
+			('datatype',      'Data\nType',       'str',      True,   {}),
+			('description',   '\nDescription',    'str',      True,   {'showTooltip':True})
 		]
+		#('entity_type',   'Entity\nType',          'str',      False,  {'hidden':True}),
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],

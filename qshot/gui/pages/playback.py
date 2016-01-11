@@ -78,7 +78,7 @@ class PlaybackMixin(object):
 		self._debug('')
 		item = index.internalPointer()
 		if item:
-			cell = item.cell(index)
+			cell = item.getRowCell(index)
 			if cell._columnConfig['datatype'] in ('thumbnail', 'filmstrip')\
 			   or 'ListView' in view.__class__.__name__:
 				self.cmd_play(slectedOnly=True)
@@ -133,9 +133,14 @@ class PlaybackMixin(object):
 			return
 
 		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
-
-		# bug #383471: Shouldnt playback.do_rv() take step argument?
-		# yes, it should. Maybe some merge error
+		try:
+			if any([x['version_latest'] == 'deferred_load' for x in entities]):
+				QtGui.QMessageBox.warning(self.widget, 'No Versions Loaded',
+					                      'Please wait until the Versions have loaded',
+					                      QtGui.QMessageBox.Ok)
+				return
+		except:
+			pass
 		rrvv = do_rv(self.page_type, entities,
 		             step = getattr(self, 'step', None),
 	                 playback_settings = self.config_global['playback'],
@@ -680,15 +685,16 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
 	options, playlist = None, None
 	self = 1
-	if BETA and entity_type=='Take':
-		raise NotImplementedError('Take')
-	if entity_type=='Task':
+	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()
 		options.pop('playback_format', None)
 		options = dict((str(k), v) for k,v in options.items())
 
 		playlist = rv.get_playlist_from_tasks(entities,
-	                                          options['format']=='proxy')
+	                                          options['format']=='proxy',
+		                                      error_callback=error_callback)
+		if playlist is False:
+			return False, False
 	else:
 		options, playlist = rv.get_playlist_from_shotlist(None, entities,
 		                                                  PAGE_TYPE=entity_type,
@@ -697,14 +703,21 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
 		if not playlist and entity_type == 'Sequence':
 			error_callback('None of the selected sequences appear to have any shots.')
-			return
+			return options, None
 
 		elif not any([e['source'] for e in playlist]):
 			if entity_type == 'Sequence':
 				message = ('None of the shots belonging to the selected sequences have\n'
-			               'associated image sequences. ')
+			               'associated image saequences. ')
 			#elif slectedOnly:
 			#	message = 'None of the selected shots have associated image sequences. '
+			elif entity_type == 'Take'\
+			     and not any([x['source']['length_real'] for x in playlist]):
+				message = ("The selected Take has no frames. If you know that it "
+				           "does, right click it and run 'Refresh Take Data', then "
+				           "reload this page and try again")
+				error_callback(message, 'No footage found')
+				return options, None
 			else:
 				message = 'None of the current shots have associated image sequences. '
 
@@ -714,6 +727,8 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 				message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
 			                'dpx/exr footage exists for this shot. Try switching to Proxy.')
 			error_callback(message, 'No footage found')
+			return options, None
+
 	return options, playlist
 
 # 2.2.8 djv
@@ -778,6 +793,8 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
+	if not playlist:
+		return False
 
 	rvpush_operation = options.pop('rvpush')
 	if rvpush_operation=='':

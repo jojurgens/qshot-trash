@@ -7,9 +7,11 @@ import qshot.sql.model as m
 
 class Config(object):
 	def __init__(self, ids=None):
-		self.projects = {}
 		self.all = {}
+		self.projects = {}
 		self.config = {}
+		self.qshot = {}
+
 		tm = time.time()
 		result = db.execute("SELECT * FROM config WHERE retired=0",
 		                    query_name = 'api.config.Config #98788')
@@ -47,21 +49,22 @@ class Config(object):
 	def get(self, projectname_or_code, code=None, default=qshot.NULL, value_only=True):
 		if projectname_or_code and not code:
 			code = projectname_or_code
-			projectname = code
+			projectname = None
 		else:
 			projectname = projectname_or_code
-		if code is None:
-			value = self.config[code]
-		elif not projectname:
-			value = self.config[code]
-			#if 	not value:
-			#	value = self.projects.get('default').get(code)
+
+		if not projectname \
+		   and code not in self.config \
+		   and code in self.projects['default']:
+			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
+
+		if projectname:
+			value = self.projects[projectname].get(code, default)
 		else:
-			value = self.projects.get(projectname, {}).get(code)
-		if not value:
-			if default != qshot.NULL:
-				return default
-			return self.config[code]
+			value = self.config.get(code, default)
+
+		if value==qshot.NULL:
+			raise KeyError(code)
 
 		if value_only:
 			return value['value']
@@ -124,9 +127,9 @@ class Config(object):
 		pname = res['projectname']# or 'no_project'
 		if pname:
 			self.projects.setdefault(pname, {})
-			self.projects[pname][res['code']] = res['value']
+			self.projects[pname][res['code']] = res
 		else:
-			self.config[res['code']] = res['value']
+			self.config[res['code']] = res
 
 
 

@@ -287,7 +287,7 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller='?', **gui_values):
 		filters = self.get_standard_filters(caller)
-		if filters.pop('custom_search_filter', None):
+		if filters.get('custom_search_filter', None):
 			return filters
 		if filters:
 			# okay, so this has filters and the we get completely different way below

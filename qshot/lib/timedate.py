@@ -56,19 +56,19 @@ def datetime_to_epoch(datetime_):
 def epoch_to_datetime(epoch):
 	"""::
 
-	  >>> epoch = 1366972117.4811699
-	  >>> struct = time.localtime(epoch)
-	  >>> struct
-	  time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)
-	  ...
-	  >>> dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
-	  datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
-	  ...
-	  >>> dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds
-	  datetime.datetime(2013, 4, 26, 12, 28, 37)
-	  ...
-	  >>> epoch_to_datetime(epoch)
-	  datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
+      >>> epoch = 1366972117.4811699
+      >>> struct = time.localtime(epoch)
+      >>> struct
+      time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)
+      ...
+      >>> dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
+      datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
+      ...
+      >>> dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds
+      datetime.datetime(2013, 4, 26, 12, 28, 37)
+      ...
+      >>> epoch_to_datetime(epoch)
+      datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
 	"""
 	# doct tests fail, even though they appear to be correct
 	struct = time.localtime(epoch)
@@ -78,16 +78,16 @@ def epoch_to_datetime(epoch):
 def get_dates(files=None, epochs=None):
 	""" ::
 
-	  >> get_dates(['imseq.py', 'qpath.py'])
-	  {'age_difference': datetime.timedelta(1, 76427, 2),
-	   'datetimes': [datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
-					 datetime.datetime(2014, 5, 5, 18, 58, 38)],
-	   'days': {'2014-05-05': 1, '2014-05-07': 1},
-	   'first': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
-	   'last': datetime.datetime(2014, 5, 5, 18, 58, 38),
-	   'newest': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
-	   'oldest': datetime.datetime(2014, 5, 5, 18, 58, 38)}
-	"""
+      >> get_dates(['imseq.py', 'qpath.py'])
+      {'age_difference': datetime.timedelta(1, 76427, 2),
+       'datetimes': [datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
+                     datetime.datetime(2014, 5, 5, 18, 58, 38)],
+       'days': {'2014-05-05': 1, '2014-05-07': 1},
+       'first': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
+       'last': datetime.datetime(2014, 5, 5, 18, 58, 38),
+       'newest': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
+       'oldest': datetime.datetime(2014, 5, 5, 18, 58, 38)}
+    """
 	# epochs = list of file's epochs, as returned by os.path.getmtime
 	if not files and not epochs:
 		raise ValueError('Neither files or epochs specified')
@@ -325,25 +325,25 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 '''
 
 def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
-	'''
-	Convert a float representing seconds to string.
-	For example ``'1 hr, 2 min, 3 sec'`` or ``'01:02:03'``. ::
+	"""
+    Convert a float representing seconds to string.
+    For example ``'1 hr, 2 min, 3 sec'`` or ``'01:02:03'``. ::
 
-	  >>> sec2str(5000)
-	  '1 hours, 23 minutes, 20 seconds'
-	  >>> sec2str(5000, shortname=True)
-	  '1 hr, 23 min, 20 sec'
-	  >>> sec2str(5000, pretty=False)
-	  '01:23:20'
+      >>> sec2str(5000)
+      '1 hours, 23 minutes, 20 seconds'
+      >>> sec2str(5000, shortname=True)
+      '1 hr, 23 min, 20 sec'
+      >>> sec2str(5000, pretty=False)
+      '01:23:20'
 
-	This is the same as: ::
+    This is the same as: ::
 
-	  >>> t1, t2 = time.time(), time.time() + 1
-	  >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
-	  '00:00:05.653'
+      >>> t1, t2 = time.time(), time.time() + 1
+      >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
+      '00:00:05.653'
 
-	  http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
-	'''
+      http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
+    """
 	if isinstance(t, (int, long)):
 		t = float(t)
 

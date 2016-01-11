@@ -35,10 +35,10 @@ def list_unique(data, preserve_order=False, idfun=None):
 def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 	'''Cleans a ``list`` of duplicates and items with value None or ''
 
-	:param list data: The ``list`` to act upon.
-	:param bool unique: Remove duplicate entries. Default True.
-	:param bool remove_none: Remove items with value ``None`` or ``""``. Default True.
-	:param bool sort: Sort list. Default True.
+    :param list data: The ``list`` to act upon.
+    :param bool unique: Remove duplicate entries. Default True.
+    :param bool remove_none: Remove items with value ``None`` or ``""``. Default True.
+    :param bool sort: Sort list. Default True.
 	'''
 
 	if unique:
@@ -52,15 +52,15 @@ def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 
 def numsort( l ):
 	"""
-	Sort the given list alphanumerically, the way that humans expect. ::
+    Sort the given list alphanumerically, the way that humans expect. ::
 
-	  >>> data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-	  >>> sorted(data)
-	  ['a0004a', 'a002', 'a01', 'a05', 'a05.5', 'a06a', 'a3', 'a7a']
-	  >>> numsort(data)
-	  ['a01', 'a002', 'a3', 'a0004a', 'a05', 'a05.5', 'a06a', 'a7a']
+      >>> data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
+      >>> sorted(data)
+      ['a0004a', 'a002', 'a01', 'a05', 'a05.5', 'a06a', 'a3', 'a7a']
+      >>> numsort(data)
+      ['a01', 'a002', 'a3', 'a0004a', 'a05', 'a05.5', 'a06a', 'a7a']
 
-	http://www.blog.pythonlibrary.org/2012/01/07/reportlab-converting-hundreds-of-images-into-pdfs/
+    http://www.blog.pythonlibrary.org/2012/01/07/reportlab-converting-hundreds-of-images-into-pdfs/
 	"""
 	import re
 	convert = lambda text: int(text) if text.isdigit() else text
@@ -82,13 +82,14 @@ def numsort( l ):
 ##print [x for x in flatten([1,2,3,[2,3,4,5]])]
 
 def flatten(x):
-	""" Flatten a list of lists recursively.
-
-	   >>> flatten([1, 2, [3, [3, 4, 5], 6], [[7]]])
-	   [1, 2, 3, 3, 4, 5, 6, 7]
-
-	http://stackoverflow.com/questions/2158395/flatten-an-irregular-list-of-lists-in-python
 	"""
+    Flatten a list of lists recursively.
+
+       >>> flatten([1, 2, [3, [3, 4, 5], 6], [[7]]])
+       [1, 2, 3, 3, 4, 5, 6, 7]
+
+    http://stackoverflow.com/questions/2158395/flatten-an-irregular-list-of-lists-in-python
+    """
 	result = []
 	for el in x:
 		if hasattr(el, "__iter__") and not isinstance(el, basestring):
@@ -99,13 +100,14 @@ def flatten(x):
 
 
 def group_ranges(numbers):
-	'''Groups a series of numbers into ranges.::
+	"""
+    Groups a series of numbers into ranges.::
 
-	  >>> group_ranges([1,2,3,6,7,8,11])
-	  [[1, 2, 3], [6, 7, 8], [11]]
+      >>> group_ranges([1,2,3,6,7,8,11])
+      [[1, 2, 3], [6, 7, 8], [11]]
 
-	Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**
-	'''
+    Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**
+    """
 	def _group(numbers):
 		from itertools import groupby, count
 		def as_range(iterable): # not sure how to do this part elegantly
@@ -120,17 +122,17 @@ def group_ranges(numbers):
 
 
 def range_str(*numbers):
-	'''Given a list containing lists of numbers, returns a formatted string.::
-	>>> range_str([1,7], 11,12, [18,19,20])
-	'1, 7, 11-12, 18-20'
-	>>> range_str([1,2,3,4,10,11,12])
-	'1-4, 10-12'
-	>>> range_str(1,4, [2,3], [5, 11,10)
-	'1-5, 10-11'
-	>>> range_str(1,6, [2,3], [5, [11,10]])
-	'1-3, 5-6, 10-11'
-
-	'''
+	"""
+    Given a list containing lists of numbers, returns a formatted string.::
+    >>> range_str([1,7], 11,12, [18,19,20])
+    '1, 7, 11-12, 18-20'
+    >>> range_str([1,2,3,4,10,11,12])
+    '1-4, 10-12'
+    >>> range_str(1,4, [2,3], [5, 11,10)
+    '1-5, 10-11'
+    >>> range_str(1,6, [2,3], [5, [11,10]])
+    '1-3, 5-6, 10-11'
+    """
 	numbers = flatten(numbers)
 	numbers = sorted(set(numbers))
 	ranges = group_ranges(numbers)
@@ -223,7 +225,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 	text = text.replace('  ', replace)
 	#text = text = replace(' ', '_')
 
-	text = strip_silly(text)
+	text = strip_silly(text, scandinavian=scandinavian)
 	safe_text = []
 	for c in text:
 		if c in safe_chars:
@@ -258,24 +260,25 @@ def unicode_hack(text, replace='#'):
 
 
 def plural(value, word, plural=None):
-	'''Prints number of something. Singular if just 1, plural if more.
+	"""
+    Prints number of something. Singular if just 1, plural if more.
 
-	:param int value:
-	  The value to print
-	:param str word:
-	  The word to print
-	:param str plural: (optional).
-	  The plural form of the word. If None, an *s* is just added to the word.
+    :param int value:
+      The value to print
+    :param str word:
+      The word to print
+    :param str plural: (optional).
+      The plural form of the word. If None, an *s* is just added to the word.
 
-	Example: ::
+    Example: ::
 
-	    >>> plural(1, 'entity') # hack: words ending with 'y' are automatically converted to 'ies' when multi
-	    '1 entity'
-	    >>> plural(2, 'entity')
-	    '2 entities'
-	    >>> plural(2, 'wordWithStrangePluralForm', 'wordWithStrangePluralFormyeses')
-	    '2 wordWithStrangePluralFormyeses'
-	'''
+        >>> plural(1, 'entity') # hack: words ending with 'y' are automatically converted to 'ies' when multi
+        '1 entity'
+        >>> plural(2, 'entity')
+        '2 entities'
+        >>> plural(2, 'wordWithStrangePluralForm', 'wordWithStrangePluralFormyeses')
+        '2 wordWithStrangePluralFormyeses'
+    """
 	if value==1:
 		return str(value)+' '+word
 	else:
@@ -285,6 +288,7 @@ def plural(value, word, plural=None):
 			return str(value)+' '+str_plural(word)
 	return word
 #re.findall('[A-Z][^A-Z]*', typ)
+
 def str_plural(word):
 	_word = word.lower()
 	if _word.endswith('y') and word[-2].lower() in ('a','e','i','o','u','y'):
@@ -301,13 +305,18 @@ def str_plural(word):
 
 	return '%ss' % word
 
-def wordwrap(text, width=79):
+def wordwrap(text, width=79, remove_existing_breaks=False):
 	"""
-	A word-wrap function that preserves existing line breaks and most spaces in
-	the text. Expects that existing line breaks are posix newlines (\n).
+    A word-wrap function that preserves existing line breaks and most spaces in
+    the text. Expects that existing line breaks are posix newlines (\n).
 
-	http://code.activestate.com/recipes/148061/
-	"""
+    http://code.activestate.com/recipes/148061/
+    """
+	if remove_existing_breaks:
+		text =  text.replace('\n\n','\r\r')
+		text =  text.replace('\n',' ')
+		text =  text.replace('\r\r','\n\n')
+		text = ' '.join([x.strip() for x in text.split(' ') if x])
 	return reduce(lambda line, word, width=width: '%s%s%s' %
 		          (line,
 		           ' \n'[(len(line)-line.rfind('\n')-1
@@ -335,35 +344,35 @@ def dict_remove(dct, *keys):
 def __date_time(): pass
 
 class TimeFloat(float):
-	'''
-	Usage: ::
+	"""
+    Usage: ::
 
-	   >> from qshot.lib.qpath import Path
-	   >> p = Path('c:/Python25/python.exe')
+       >> from qshot.lib.qpath import Path
+       >> p = Path('c:/Python25/python.exe')
 
-	   >> p.created()
-	   1176879088.0
+       >> p.created()
+       1176879088.0
 
-	   >> p.created().datetime
-	   datetime.datetime(2007, 4, 18, 8, 51, 28, 2)
+       >> p.created().datetime
+       datetime.datetime(2007, 4, 18, 8, 51, 28, 2)
 
-	   >> p.created().time
-	   (2007, 4, 18, 8, 51, 28, 2, 108, 1)
+       >> p.created().time
+       (2007, 4, 18, 8, 51, 28, 2, 108, 1)
 
-	   >> p.created().str
-	   '2007-04-18 08:51:28'
+       >> p.created().str
+       '2007-04-18 08:51:28'
 
-	   >> p.created().filename
-	   '2007-04-18_08.51.28' # strig that is safe to use in filename
+       >> p.created().filename
+       '2007-04-18_08.51.28' # strig that is safe to use in filename
 
-	   >> p.created().format('%A, %d %B, %Y')
-	   'Wednesday, 18 April, 2007'
+       >> p.created().format('%A, %d %B, %Y')
+       'Wednesday, 18 April, 2007'
 
-	   >> p.created().str('A, d B, Y')
-	   'Wednesday, 18 April, 2007'
+       >> p.created().str('A, d B, Y')
+       'Wednesday, 18 April, 2007'
 
-	See http://docs.python.org/library/time.html#time.strftime for formatting options.
-	'''
+    See http://docs.python.org/library/time.html#time.strftime for formatting options.
+    """
 
 	def __new__(self, value):
 		return float.__new__(self, value)
@@ -420,12 +429,12 @@ class TimeFloat(float):
 
 def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None):
 	"""
-	Get a datetime object or an Epoch timestamp and return a
-	pretty string like *'an hour ago', 'Yesterday', '3 months ago',
-	'just now'*, etc
+    Get a datetime object or an Epoch timestamp and return a
+    pretty string like *'an hour ago', 'Yesterday', '3 months ago',
+    'just now'*, etc
 
-	Adapted from http://stackoverflow.com/questions/1551382/python-user-friendly-time-format
-	"""
+    Adapted from http://stackoverflow.com/questions/1551382/python-user-friendly-time-format
+    """
 	from datetime import datetime
 	from datetime import timedelta
 	import time
@@ -531,26 +540,26 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 '''
 
 def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
-	'''
-	Convert a float representing seconds to string. ::
+	"""
+    Convert a float representing seconds to string. ::
 
-	  >>> sec2str(5000)
-	  '1 hours, 23 minutes, 20 seconds'
-	  >>> sec2str(5000, shortname=True)
-	  '1 hr, 23 min, 20 sec'
-	  >>> sec2str(5000, pretty=False)
-	  '01:23:20'
-	'''
-	'''
+      >>> sec2str(5000)
+      '1 hours, 23 minutes, 20 seconds'
+      >>> sec2str(5000, shortname=True)
+      '1 hr, 23 min, 20 sec'
+      >>> sec2str(5000, pretty=False)
+      '01:23:20'
+    '''
+    '''
 
-	This is the same as: ::
+    This is the same as: ::
 
-	  >>> t1, t2 = time.time(), time.time() + 1
-	  >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
-	  '00:00:05.653'
+      >>> t1, t2 = time.time(), time.time() + 1
+      >>> time.strftime("%H:%M:%S", time.gmtime(t2-t1))+(".%03d" % (((t2-t1)-int(t2-t1))*1000))
+      '00:00:05.653'
 
-	  http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
-	'''
+      http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/
+    """
 	if isinstance(t, (int, long)):
 		t = float(t)
 
@@ -612,17 +621,18 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 
 
 def days_in_month(year=None, month=None, offset=0):
-	'''Returns tuple of first and last day in given month. Offsets may be
-	applied as number of months. This takes into account 30/31 days per month
-	and leap years. ::
+	"""
+    Returns tuple of first and last day in given month. Offsets may be
+    applied as number of months. This takes into account 30/31 days per month
+    and leap years. ::
 
-	   get_days_in_month(2014, 1)
-	   (1, 31)
-	   get_days_in_month(2014, 1, -1)
-	   (1, 31)
-	   get_days_in_month(2014, 1, 1)
-	   (1, 28)
-	'''
+       get_days_in_month(2014, 1)
+       (1, 31)
+       get_days_in_month(2014, 1, -1)
+       (1, 31)
+       get_days_in_month(2014, 1, 1)
+       (1, 28)
+    """
 	from datetime import date, timedelta
 
 	year = year or date.today().year
@@ -684,27 +694,28 @@ def run_test(module, verbosity=1):
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
 def assert_raises(exception, function, *args, **kw):
-	"""Assert that calling ``function`` with given arguments results in the
-	expected Exception and (optionally) error message. ::
-
-		def do_something(arg1, args2=2):
-			raise RuntimeError('Total Fail')
-
-		def do_something2():
-			return
-
-		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-		# result: True
-
-		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-		# Result:
-		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-
-
-		assert_raises(RuntimeError, do_something2)
-		# Result:
-		# AssertionError: Expected RuntimeError; got TypeError
 	"""
+    Assert that calling ``function`` with given arguments results in the
+    expected Exception and (optionally) error message. ::
+
+        def do_something(arg1, args2=2):
+            raise RuntimeError('Total Fail')
+
+        def do_something2():
+            return
+
+        assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
+        # result: True
+
+        assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
+        # Result:
+        # AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
+
+
+        assert_raises(RuntimeError, do_something2)
+        # Result:
+        # AssertionError: Expected RuntimeError; got TypeError
+    """
 	error_message = kw.pop('error_message', '')
 	def assert_message(err):
 		if error_message and err.args[0] != error_message:
@@ -743,11 +754,11 @@ def __misc():pass
 
 def extract_sys_argv(args=None):
 	"""
-	Ugly hack to extract keyword arguments from commandline call. ::
+    Ugly hack to extract keyword arguments from commandline call. ::
 
-	  >> $ hello.py -arg1 val1 -arg2 val2
-	  {'arg1': 'val1', 'arg2': 'val2'}
-	"""
+      >> $ hello.py -arg1 val1 -arg2 val2
+      {'arg1': 'val1', 'arg2': 'val2'}
+    """
 	args = args or sys.argv[1:]
 	dct = {}
 	if len(args)>1:
@@ -804,8 +815,8 @@ if __name__=='__main__':
 ##				for ,  in enumerate():
 ##					if isinstance(list_content, (list,tup;
 ##				expect = [str(type(t)).split("'")[1]
-##				raise TypeError('Expected list of %s; found %s' 
-##				                % (str(type(x)).split("'")[1], 
+##				raise TypeError('Expected list of %s; found %s'
+##				                % (str(type(x)).split("'")[1],
 ##				                   str(type(xx)).split("'")[1]))
 
 ##def typecheck_int_long(x):

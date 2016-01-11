@@ -822,7 +822,10 @@ class QCodeEdit(QtGui.QPlainTextEdit):
 
         :param txt: The new text to set.
         """
-        QtGui.QPlainTextEdit.setPlainText(self, txt)
+        try:
+            QtGui.QPlainTextEdit.setPlainText(self, txt)
+        except Exception as err:
+            print 'pcef.core.editor', repr(err)
         self.__originalText = txt
         self.__onSettingsChanged("", "", "")
         self.newTextSet.emit()

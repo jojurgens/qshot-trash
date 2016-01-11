@@ -1,8 +1,8 @@
 import os, sys, time
 from sphinx import main
-sys.path.append(r'C:\Program Files\Autodesk\Maya2014\Python\lib\site-packages')
-sys.path.append(r'C:\qvisten_pipeline\qload')
-sys.path.append(r'C:\qvisten_pipeline\qrender')
+sys.path.append(r'C:\Python26\Lib\site-packages\sphinx-1.2.2-py2.6.egg\sphinx')
+sys.path.append(r'C:\Python27\Lib\site-packages\sphinx\themes')
+
 print sys.version
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -14,24 +14,6 @@ docroot = os.path.dirname(__file__)
 SOURCE = docroot
 TARGET = qshot.ROOT_PACKAGE + '/docs_api'
 
-"""
-c:\Python26\Lib\site-packages\docutils-0.7-py2.6.egg\docutils\parsers\rst\__init__.py
-Parser
-['--tab-width'],
-          {'metavar': '<width>', 'type': 'int', 'default': 4,
-           'validator': frontend.validate_nonnegative_int}),
-"""
-
-from qshot.qt import QtGui
-app = QtGui.QApplication([])
-
-def touch():
-	files = Path(docroot, 'generated/packages')
-	files = files.files()
-
-	for f in files:
-		print f.str
-		f.touch()
 
 def build(**kwargs):
 	"""::
@@ -60,28 +42,8 @@ def build(**kwargs):
 	  * with -a, write all files.
 	  * with filenames, write these."""
 	tm = time.time()
-	try:
-		import tabulate
-		import _build_model_doc
-		_build_model_doc.build()
-	except:
-		print 'Failed to build sql moel docs'
 	os.chdir(docroot)
-
-##	import pymel.internal.cmdcache as cmdcache
-##	cmdcache.fixCodeExamples()
 	opts = ['']
-##	opts += '-b html -d build/doctrees'.split()
-
-##	# set some defaults
-##	if 'graphviz_dot' not in kwargs:
-##		if os.name == 'posix':
-##			dot = '/usr/local/bin/dot'
-##		else:
-##			dot = 'C:\\graphviz\\bin\\dot.exe'
-##		if not os.path.exists(dot):
-##			raise TypeError( 'cannot find graphiz dot executable' )
-##		kwargs['graphviz_dot'] = dot
 
 	for key, value in kwargs.iteritems():
 		if not key.startswith('-'):

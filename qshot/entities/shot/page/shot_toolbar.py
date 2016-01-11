@@ -19,7 +19,8 @@ TASKFILTERS = False
 
 
 
-class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
+class ToolBar(tb3.ToolBar,
+              playback.PlaybackButtons):
 	page_type = 'Shot'
 	toolbar_sequence_selected = QtCore.pyqtSignal(str)
 	toolbar_step_selected = QtCore.pyqtSignal(str)
@@ -109,17 +110,24 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				if STOP_MOTION:
 					self.addSeparator()
 					mainWindow = parent.config_global.mainwindow_instance
-					qth.makeAction(self, 'Schedule Board',
-						           lambda: shot_actions.showScheduleBoard(window),
+
+					qth.makeAction(self, 'Show Schedule/Status',
+						           lambda: actions.showScheduleWindow(
+					                                  window, entity_type='Weekly',
+					                                  projectname='hakkebakke'),
 						           qicons.view.calendar.getQIcon())
-					actions._showTaskStatusAction(self, 'menu',
-					                                 'Shot', 'hakkebakke',
-					                                 text='Task Status',
-					                                 mainWindow=mainWindow)
-					actions._showTaskStatusAction(self, 'menu',
-					                                 'Weekly', 'hakkebakke',
-					                                 text='Weekly Output',
-					                                 mainWindow=mainWindow)
+
+##					qth.makeAction(self, 'Schedule Board',
+##						           lambda: shot_actions.showScheduleBoard(window),
+##						           qicons.view.calendar.getQIcon())
+##					actions._showTaskStatusAction(self, 'menu',
+##					                                 'Shot', 'hakkebakke',
+##					                                 text='Task Status',
+##					                                 mainWindow=mainWindow)
+##					actions._showTaskStatusAction(self, 'menu',
+##					                                 'Weekly', 'hakkebakke',
+##					                                 text='Weekly Output',
+##					                                 mainWindow=mainWindow)
 
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
@@ -137,11 +145,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 
-##		if projectname in ('solan2','solan2_animatic3') and self.page_type=='Shot':
-##			self.add_play_both_button(None, self.mainLayout, label='')
-
-		#self.add_play_options_button(None, self.mainLayout, label='')
-
 		qth.createSpacer(self.mainLayout, 1, 1, False)
 		self.add_step_combo(None, self.mainLayout)
 		qth.createSpacer(self.mainLayout, 10, 1, False)
@@ -151,13 +154,18 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('    '))
 
-		if projectname=='odd':
-			self.status_gui_button =\
-			    actions._showTaskStatusAction(self, 'button',
-			                                  'Shot', projectname)
+		if projectname=='odd' \
+		   or (projectname=='hakkebakke' and self.page_type=='Sequence'):
+			def callback():
+				actions.showScheduleWindow(self.mainWindow(),
+				                           entity_type='Shot',
+				                           projectname=projectname,
+				                           forceTab = True)
+			self.status_gui_button = \
+			    actions.makeCommandButton(self.mainLayout, 'Task Status', callback,
+			                              qicons2.view.bar_chart_grey.QIcon, flat=False)
 		super(ToolBar, self).add_items()
 
-		#qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def set_rv_option(self, key, value):
 		print 'set_rv_option', key, value

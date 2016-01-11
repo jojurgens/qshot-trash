@@ -7,7 +7,7 @@ import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot.gui.widgets.searchField import SearchField
+from qshot.gui.widgets.searchField import SearchField, omniShotSearch
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 _MAINTAB_DOCUMENTMODE = True
@@ -218,10 +218,11 @@ class PageLayout(qWidget):
                              self.splitter_main_vertical,
                              'vertical',
                              tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
-		if self.page.GUI.hasMainTabs():
-			self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
-		                                                 QtGui.QSizePolicy.Fixed,
-		                                                 QtGui.QSizePolicy.Fixed))
+		# space above NotePanel
+##		if self.page.GUI.hasMainTabs():
+##			self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
+##		                                                 QtGui.QSizePolicy.Fixed,
+##		                                                 QtGui.QSizePolicy.Fixed))
 
 
 	def _add_main_tabwidget(self):
@@ -500,13 +501,17 @@ class SidebarWidget(qWidget):
 		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
+		if config_page['page_type'] == 'Shot'\
+		   and CONFIG.OMINIBAR_SHOTSEARCH:
+			self.search_lineedit_UGLY = omniShotSearch(self, config_page['projectname'])
+		else:
+			self.search_lineedit_UGLY = SearchField(self)
 
-		self.search_lineedit_UGLY = SearchField(self)
-		TIP(self.search_lineedit_UGLY, 'kw131')
-
-		delay = cnf['textsearch_delay']
-		self.search_lineedit_UGLY.setDelay(
-	            delay.get(prj, delay['default']))
+		# deprecating delay
+		if CONFIG.TEXT_SEARCH_DELAY is not None:
+			delay = cnf['textsearch_delay']
+			self.search_lineedit_UGLY.setDelay(
+				    delay.get(prj, delay['default']))
 
 		minLength = cnf['textsearch_minimumLength']
 		self.search_lineedit_UGLY.setMinimumLength(

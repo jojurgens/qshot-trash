@@ -233,8 +233,8 @@ class EntityPage_Gui(object):
 		                                           'app_id': self.config_global['app_id'],
 		                                           'config_global': self.config_global},
 		                                          self)
+		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
-
 
 		import qshot.qt.widgets.stateful as stateful
 		self.page_layout.mainSplitter_right_horSplitter = \
@@ -243,14 +243,9 @@ class EntityPage_Gui(object):
 		                              initialSize = (None, 100),
 		                              stretchFactor = [(0,1),(1,0)])
 
-		splitttt = self.page_layout.mainSplitter_right_horSplitter
-		splitttt.addWidget(self.sidePanel)
-
-		#splitttt.insertWidget(0, QtGui.QPushButton('skjdksjkdjskjdksjdkj'))
-		self.page_layout.mainSplitter_rightLayout.addWidget(splitttt)
-
-
-		config = self.config_page
+		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
+		rightSplitter.addWidget(self.sidePanel)
+		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
 		return self.sidePanel
 
 
@@ -346,6 +341,10 @@ class EntityPage_Gui(object):
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
+			#def bhsghgdgshdgshgd():
+			#	self._onLazyWidgetBuilt(*x)
+			sub_tabs.signal_subTabs_lazyWidgetBuilt.connect(
+			    lambda *x: self._onLazyWidgetBuilt(*x))
 ##			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 ##			parent_layout.addWidget(sub_tabs.debugLabelHack)
 
@@ -408,16 +407,23 @@ class EntityPage_Gui(object):
 ##			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-		    sidebar.sidebar_filters_changed)
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-		    sidebar.sidebar_filters_changed)
-
-		if self.page_type=='Task':
+		if CONFIG.TEXT_SEARCH_DELAY:
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-			    sidebar.FILTERS_CHANGED)
+			    sidebar.sidebar_filters_changed)
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-			    sidebar.FILTERS_CHANGED)
+			    sidebar.sidebar_filters_changed)
+
+			if self.page_type=='Task':
+				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
+				    sidebar.FILTERS_CHANGED)
+				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
+				    sidebar.FILTERS_CHANGED)
+		else:
+			def thatThingWasDone_diddleDiddle():
+				print 'DINGBAT DILDO--------------------------------------------'
+				sidebar._emit_filters_changed()
+			sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+		                            lambda text: thatThingWasDone_diddleDiddle())
 
 		return sidebar
 
@@ -651,7 +657,7 @@ class EntityPage_Gui(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __toolbars():pass
+	def __TOOLBARS():pass
 
 
 	def disable_toolbar(self, busycursor=True):
@@ -670,7 +676,7 @@ class EntityPage_Gui(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
-	def __query_gui(): pass
+	def __QUERY_GUI(): pass
 
 	def hasMainTabs(self):
 		return self.page_type=='Shot'\
@@ -702,7 +708,9 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
 		if self.hasMainTabs():
-			return self.currentMainTab(errors='strict') is self.currentMainTab()
+			#import qshot.gui.pages.entity_page as entity_page
+			currentTab = self.currentMainTab(errors='strict')
+			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
 
 	def detailsTab(self):
@@ -741,7 +749,7 @@ class EntityPage_Gui(object):
 
 
 
-	def __settings():pass
+	def __SETTINGS():pass
 
 	def _view_Qsettings(self, etype='', projectname=''):
 		self.__log.debug('')
@@ -793,6 +801,8 @@ class EntityPage_Gui(object):
 	def selectedEntities(self, *args, **kwargs):
 		return self.page.selectedEntities()
 
+	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
+		self.widget.signal_show_info_popup.emit('#i8349: Built %s' % label, 2000)
 
 
 

@@ -141,9 +141,15 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def setCellData(self, task=None):
 		tm = time.time()
 		if not task: # injectColumn passes Task
-			if not self._rowSourceData['tasks']:
-				self.value = None
-				return
+			if qshot.QGRID_ENTITY: # fastgrid
+				if '_tasks' not in self._rowSourceData:
+					self.value = None
+					return
+				# fastgrid//
+			else:
+				if not self._rowSourceData['tasks']:
+					self.value = None
+					return
 		self.value = task
 		if CONFIG.FASTGRID:
 			if 	task:
@@ -231,15 +237,13 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
+		r = option.rect
 		tm = tm1 = time.time()
-		rowNum, colNum, item, cell, displayValue = self.getData(index)
-		TIMING['paint-1a'] += time.time()-tm1
-		tm1 = time.time()
-
+		cell = self.getData(index, True)
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
-		r = option.rect
+
 		task = cell.value
 		entity_type = cell._rowSourceData['entity_type']
 		TIMING['paint-1b'] += time.time()-tm1
@@ -651,7 +655,12 @@ def _build_datewidget(self):
 
 		if len(self.selected)==1:
 			step = self.columnConfig.step
-			tasks = [t for t in self.data['tasks'] if t['step']==step]
+			try:
+				tasks = [t for t in self.data['tasks'] if t['step']==step]
+			except:
+				print 'fastgrid entity not dict error'
+				tasks = [t for t in self.data._tasks if t['step']==step]
+
 			if tasks:
 				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
 				data = dict((str(k),v) for k, v in tasks[0].items())

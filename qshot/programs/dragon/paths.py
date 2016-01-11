@@ -232,9 +232,12 @@ def get_paths(projectname = '',
 
 	args['take_dir']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
 
+	# Note: we're phasing out any use of X1 in exposure name and paths - use X%i instead
 	# exposure
 	args['exposure_name']  = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
+	args['exposure_name_x']= '{scene_name}_{take_name}_X%i'.format(**args)
 	args['exposure_dir']   = '{take_dir}/{exposure_name}'.format(**args)
+	args['exposure_dir_x'] = '{take_dir}/{exposure_name_x}'.format(**args)
 
 	# backup
 	args['backup_dir']     = '{take_dir}/{scene_name}_{take_name}_backup'.format(**args)
@@ -268,10 +271,10 @@ def get_paths(projectname = '',
 
 	args['xml']            = args['take_dir'] + '/take.xml'
 
-	#if projectname=='solan2':
-	args['comp_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
-
-	#if projectname=='solan2':
+	# hack haha
+	args['nuke_denoise_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+	args['nuke_cleanup_template'] = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
+	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
 
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:

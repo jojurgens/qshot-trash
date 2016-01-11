@@ -16,20 +16,21 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		butt = QtGui.QPushButton('Update')
 		butt.setIcon(qicons.actions.search.getQIcon())
-		butt.clicked.connect(self.scan_movies)
+		butt.clicked.connect(lambda x: self.scan_movies())
 		self.addWidget(butt)
-		butt = QtGui.QPushButton('Convert Quicktimes')
-		butt.setIcon(qicons.shotgun.dlvr.getQIcon())
-		butt.clicked.connect(self.convert_quicktimes)
-		self.addWidget(butt)
+##		butt = QtGui.QPushButton('Convert Quicktimes')
+##		butt.setIcon(qicons.shotgun.dlvr.getQIcon())
+##		butt.clicked.connect(self.convert_quicktimes)
+##		self.addWidget(butt)
 
 		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons.actions.search)
 		#ac.setText('Update')
 
-	def scan_movies(self, *x):
+	def __scan_movies(self, commandOnly=False):
 		from qshot import Path
-		cmd = ('%s %s/api/movie.py %s'
-		       % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
+		cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
+		if commandOnly:
+			return cmd
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
 

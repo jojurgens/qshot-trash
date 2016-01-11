@@ -14,7 +14,8 @@ _LOGNAME = get_logname(__file__)
 
 PLAYBUTTONS = True
 
-class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
+class ToolBar(tb3.ToolBar,
+              playback.PlaybackButtons):
 
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()

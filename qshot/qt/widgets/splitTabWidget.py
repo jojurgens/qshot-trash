@@ -46,13 +46,14 @@ class SplitTabWidget(QtGui.QSplitter):
         QtGui.QSplitter.__init__(self, parent)#jj
         self.setObjectName(objectName)#jj
         self.DICT = self.__dict__#jj
-        self.clear()
+        self._tabPosition = None
+        self.removeTabWidgets()
 
         QtCore.QObject.connect(QtGui.qApp,
                 QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
                 self._focus_changed)
 
-    def clear(self):
+    def removeTabWidgets(self):
         """ Restore the widget to its pristine state. """
 
         w = None
@@ -566,6 +567,17 @@ class SplitTabWidget(QtGui.QSplitter):
 
         return (icon, text, text_color, w)
 
+    def setTabPosition(self, position):
+        from qshot.configg.colors.dark_stylesheet import DARK_TABS
+        style = DARK_TABS.replace('/*xxx*/ border-bottom:',
+                                  '/*xxx*/ border-left:')
+
+        for tw in self.findChildren(_TabWidget, None):
+            tw.setTabPosition(position)
+            tw.setStyleSheet(style)
+        self._tabPosition = position
+
+
     def _hotspot(self, pos):
         """ Return a tuple of the tab widget, hotspot and hostspot geometry (as
         a tuple) at the given position.
@@ -764,9 +776,9 @@ class _TabWidget(QtGui.QTabWidget):
 
         # We explicitly pass the parent to the tab bar ctor to work round a bug
         # in PyQt v4.2 and earlier.
-        self.TAB_BAR = _DragableTabBar(self._root, self)
-        self.TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleased(x))
-        self.setTabBar(self.TAB_BAR)
+        TAB_BAR = _DragableTabBar(self._root, self)
+        TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleasedJJhack(x))
+        self.setTabBar(TAB_BAR)
 
         self.setTabsClosable(CLOSABLE)
         self.tabCloseRequested.connect(self._close_tab)
@@ -846,6 +858,7 @@ class _TabWidget(QtGui.QTabWidget):
 class _DragableTabBar(QtGui.QTabBar):
     """ The _DragableTabBar class is a QTabBar that can be dragged around. """
     mouseReleased = QtCore.Signal(object)
+
     def __init__(self, root, parent):
         """ Initialise the instance. """
 

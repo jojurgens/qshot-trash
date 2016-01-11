@@ -1,69 +1,123 @@
 import os, sys, time
 from datetime import datetime, timedelta
 import pprint
-#from qshot import Path # temp until fxed in thumbnail eval
-
 from _import_modules import *
 import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
-#from UserList import UserList
 from qshot.qt.color import Color2 # temp backw compatible hack
 
 import qshot.loggers
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-# way too much work at this point
-##class Row(DictMixin):
-##	def __init__(self):
-##		self.__dict__['_lazyColumns'] = {}
-##
-##	def get(self, key):
-##		return self._lazyColumns[key]
-##
-##	def __setattribute__(self, key, value):
-##		key
-##	def __init__(self, parent):
-##		self._parent = parent
-##	def __setitem__(self, key, value):
-##		self.__dict__[key] = value
-##	def __getitem__(self, key):
-##		return self.__dict__[key]
-##
-##	def __len__(self):
-##		return len(self.__dict__)
-##
-##	def get(self, x, default=-666):
-##		if k not in self.__dict__ and default==-666:
-##			raise KeyError(x)
-##		return self.__dict__.get(x, default)
+# fastgrid----------------------------------------------------------------------
+class Row(DictMixin):
+	def __init__(self, data, columns):
+		if isinstance(data, dict):
+			self.__dict__ = data.copy()
+			self._rowSourceData = data # this will be changed, dont use it
+		else:
+			self.__dict__ = data.__dict__.copy() # if Entity - eg UserEntity
+			self._rowSourceData = data
+
+		self._columns = columns
+		self._lazyColumns = {}
+		self.LAZY = []
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __len__(self):
+		return len(self.__dict__)
+
+	def __repr__(self):
+		return '<Row object at %s>' % hex(id(self)).upper().replace('X', 'x')
+
+	def get(self, key, x=0):
+		raise AttributeError('use rowGet')
+
+	# note: The method names are stupid, I know, but it makes it easier to
+	# locate usage of them when searching
+	def rowGet(self, key, default=-666):
+		if key in ('',' '):
+			return PLACEHOLDER
+		if key not in self.__dict__ and default==-666:
+			raise KeyError(key)
+		return self.__dict__.get(key, default)
+
+	def rowGetCell(self, key, eager=False, caller=''):
+		if isinstance(key, QtCore.QModelIndex):
+			key = key.column()
+		if isinstance(key, int):
+			key = self._columns._columns_[key].code
+
+		cell = self.__dict__[key]
+		if isinstance(cell, PlaceHolderCell):
+			if eager:
+				cell = self._replacePlaceHolderCell(key, caller+'Row.rowGetCell.')
+			else:
+				return None
+		return cell
+
+	def rowGetCellValue(self, key, eager=False):
+		cell = self.rowGetCell(key, eager)
+		if not cell:
+			return self.LAZY[0]['rowSourceData'][key]
+		return cell.value
+
+	def _replacePlaceHolderCell(self, colname, caller=''):
+		tm = time.time()
+		c = dict((x['key'], x) for x in self.LAZY)[colname]
+		#row = self.DATA.rows[rowNum]
+		#c = row.LAZY[colNum]
+		cellClass = c['class']
+		cell = cellClass(c['rowNum'], c['key'], c['rowSourceData'],
+                         c['columnConfig'],
+                         gridConfig = c['gridConfig'],
+                         requestRefreshCallback = c['requestRefreshCallback'],
+                         sourceData = c['sourceData'],
+                         controller = c['controller'])
+		self[c['key']] = cell
+
+##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
+##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
+		return cell
 
 
-DEV = 'qshot-dev' in __file__
+class GroupingRow(DictMixin):
+	def __init__(self, data):
+		self.__dict__ = data
+		self._rowSourceData = self.__dict__
 
-#class agagga(object)
+	def rowGet(self, key):
+		return self.__dict__
+
+# /end fastgrid------------------------------------------------------------------
 
 TIMING = qshot.loggers.TIMING['qgrid.data']
 
-class Cell(DictMixin): # TODO: base dict; not sdict
+class Cell(DictMixin):
 	_lazySetData = False
 	_inherit_from_columnConfig = (
-	    'textColor', 'cellContextMenu', 'isGroupingRow')
-	#
+		'textColor', 'cellContextMenu', 'isGroupingRow')
+
 	_required_keys = ('backgroundColor','foregroundColor')
 	_pixmaps = {}
 
 	def __init__(self,
-	             rowNum,
-	             key,
-	             rowSourceData,
-	             columnConfig,
-	             requestRefreshCallback = None,
-	             gridConfig = None,
-	             sourceData = None,
-	             controller = None):
+		         rowNum,
+		         key,
+		         rowSourceData,
+		         columnConfig,
+		         requestRefreshCallback = None,
+		         gridConfig = None,
+		         sourceData = None,
+		         controller = None):
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
 		self.controller = controller
@@ -143,17 +197,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 	def setCellData(self):
 		tm = time.time()
 		self.value_edit = self.value
-##		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
-##			values = []
-##			# VERY TEMP HACK!!! asset page sequence field
-##			for seq in self.value:
-##				code = seq['code']
-##				if code.endswith('.0'):
-##					seq['name'] = 'q'+str(int(code[1:4]))
-##				else:
-##					seq['name'] = 'q'+str(float(code[1:]))
-##
-##			#names = [q['code'] for q in self.value]
 
 		if isinstance(self.value,basestring):
 			self.value_display = self.value
@@ -250,7 +293,7 @@ class DisplayData(QtCore.QObject):
 	_required_keys2 = ('isGroupingRow',)
 
 	# cache all QColor instances, to avoid creating the same colors over and over again
-	colors = {}
+	__colorsXXX = {}
 
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
@@ -267,6 +310,7 @@ class DisplayData(QtCore.QObject):
 			'timecodes': []
 		}
 		self.DIE = False
+		self.DICT = self.__dict__
 		self.controller = controller
 		self.requestRefreshCallback = requestRefreshCallback
 		self.gridConfig = gridConfig
@@ -283,6 +327,7 @@ class DisplayData(QtCore.QObject):
 			sourceData = self.sourceData
 		else:
 			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
+		self._dataLength = len(sourceData)
 
 		for i, row in enumerate(sourceData):
 			if self.DIE:
@@ -296,6 +341,7 @@ class DisplayData(QtCore.QObject):
 
 	@property
 	def data(self):
+		print 'DEPRECTAED: DisplayData.data'
 		return self.rows
 
 	@property
@@ -344,7 +390,8 @@ class DisplayData(QtCore.QObject):
 		if highlighted:
 			def restore_color():
 				setHighlight(False)
-				self.emitLayoutChanged.emit()
+				# todo 2015-11-09: should Data class really have signals?
+				self.emitLayoutChanged.emit() # sho
 				#if callable(callback):
 				#	callback()
 			QtCore.QTimer.singleShot(1500, restore_color)
@@ -357,12 +404,12 @@ class DisplayData(QtCore.QObject):
 				row[cn] = None
 
 		#self._data_orig.append(row)
-		rowdata = self.setRowData(len(self.data), row)
+		rowdata = self.setRowData(len(self.rows), row)
 ##		if highlight:
 ##			for cn in self.columnNames:
 ##				if isinstance(rowdata[cn], Cell):
 ##					rowdata[cn].highlight(highlight)
-		self.data.append(rowdata)
+		self.rows.append(rowdata)
 		return rowdata
 
 	ROW_TIME = 0
@@ -370,81 +417,118 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-		#rowdata = rowdata
-		row = rowdata.copy() # is this necessary? 2014-10-30 - yes, seriously? 2015-05-23
+		SPEEDY_GONZALES = (qshotConfig.FASTGRID
+		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
+
+		row = rowdata#.copy()
+####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
+####		rowdata['  ORIGINAL rowdata'] = (h.address(rowdata), h.address(row))
+##		row['  copy of orig rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
+##		rowdata['  ORIGINAL rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
+		#if SPEEDY_GONZALES:
+		row = Row(row, self.columns) # fastgrid
 		TIMING['rowdata.copy'] += time.time()-tm
 
-		for cn in self.columnNames: # blahhhrggh, refactor this, bitch
+		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
 			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
-
-			SPEEDY_GONZALES = False
-			if columnConfig.hidden and SPEEDY_GONZALES:
+			if SPEEDY_GONZALES:
+# fastgrid----------------------------------------------------------------------
+				row.__dict__[cn] = PLACEHOLDER
 				row._lazyColumns[cn] = {'class': cellClass,
-				                        'rowNum': i,
-				                        'key': cn,
-				                        'rowSourceData': rowdata,
-				                        '_columnConfig': columnConfig,
-				                        'columnConfig': columnConfig,
-				                        'requestRefreshCallback': self.requestRefreshCallback,
-				                        'gridConfig': self.gridConfig,
-				                        'sourceData':  self.sourceData,
-				                        'isGroupingRow': False,
-				                        'controller': self.controller}
+								        'rowNum': i,
+								        'key': cn,
+
+								        'rowSourceData': rowdata, # not a copy
+								        '_columnConfig': columnConfig,
+								        'columnConfig': columnConfig,
+								        'requestRefreshCallback': self.requestRefreshCallback,
+								        'gridConfig': self.gridConfig,
+								        'sourceData':  self.sourceData,
+								        'controller': self.controller}
+				row.LAZY.append(row._lazyColumns[cn])
 			else:
 				row[cn] = cellClass(i, cn, rowdata, columnConfig,
-					                gridConfig = self.gridConfig,
-					                requestRefreshCallback = self.requestRefreshCallback,
-					                sourceData = self.sourceData,
-					                controller = self.controller)
-				self.CELL_COUNT += 1
-				TIMING['init Cell'] += time.time()-tm
+				                    gridConfig = self.gridConfig,
+				                    requestRefreshCallback = self.requestRefreshCallback,
+				                    sourceData = self.sourceData,
+				                    controller = self.controller)
 
-##
-##		for v in rowdata.values():
-##			if isinstance(v, Cell):
-##				raise Exception('original source data has been modified')
-##		for r in row.values():
-##			if isinstance(r, dict):
-##				raise TypeError('expected cell, got dict')
+			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
+			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
+
+		if isinstance(rowdata, dict):
+			for v in rowdata.values():
+				if isinstance(v, Cell):
+					# no idea about this
+					raise Exception('original source data has been modified')
+		else:
+			for v in rowdata.__dict__.values():
+				if isinstance(v, Cell):
+					# no idea about this
+					raise Exception('original source data has been modified')
+# / end fastgrid------------------------------------------------------------------
+
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM
 		return row
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
-		return len(self.data)
+		return len(self.rows)
 
 	def __iter__(self):
-		# keys = [k for k in self.data if k not in ('_ROWNUM','_SOURCE_DATA')]:
-		for row in self.data:
+		# keys = [k for k in self.rows if k not in ('_ROWNUM','_SOURCE_DATA')]:
+		for row in self.rows:
 			yield row
 
 
 	def find(self, key, value):
-		rows = []
-		for row in self.data:
-			# TEMP HACKS
-			if key == 'code' and not isinstance(row['code'], dict) and 'shotname' in row:
-				if row['code']==value:
-					rows.append(row)
-			elif row[key]['value']==value:
-				rows.append(row)
+		rows = [x for x in self.rows if x._rowSourceData[key] == value] # fastgrid
 		return rows
 
 
-	def find_one(self, key, value, errors='strict'):
+	def find_one(self, key, value):
 		rows = self.find(key, value)
 		if len(rows) > 1:
-			if errors == 'strict':
-				raise Exception('Found %i rows matching criteria' % len(rows))
-			return None
+			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
 		if not rows:
-			if errors == 'strict':
-				raise Exception('Found no rows matching criteria')
-			return None
+			raise Exception('Found no rows matching criteria') # fastgrid always raise
 
 		return rows[0]
+
+# fastgrid----------------------------------------------------------------------
+class PlaceHolderCell(Cell):
+	from qshot import sdict
+	class ColumnConfig(sdict):
+		def __init__(self):
+			self.__dict__ = {'yet_another_color_config': None,
+			                 'code': 'PLACEHOLDER',
+			                 'columnGroup': 'PLACEHOLDER',
+                             'draggable': False,
+			                 'datatype': 'PLACEHOLDER'}
+
+	def __init__(self):
+		self._columnConfig = self.ColumnConfig()
+
+	def setCellData(self, *x):
+		self
+
+
+PLACEHOLDER = PlaceHolderCell()
+PLACEHOLDER.__dict__.update({'class': None,
+                             'rowNum': 0,
+                             'key': 'cn',
+                             'rowSourceData': {},
+                             '_rowSourceData': {},
+                             'requestRefreshCallback': None,
+                             'gridConfig': {},
+                             'sourceData':  [],
+                             'isGroupingRow': False,
+                             'controller': None,
+                             'value': None,
+                             'value_display': '[e413-x2]'})
+# /end fastgrid-----------------------------------------------------------------

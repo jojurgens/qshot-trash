@@ -1,11 +1,10 @@
-
+import qshot
 import qshot.qgrid.columns
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
-
 
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
@@ -139,6 +138,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 
 
+DBCONFIG = qshot.dbconfig()
 class ProjectStatusColumn(qshot.qgrid.columns.Column):
 	_icon_class = qicons.ProjectStatusIcons
 	_defaults = {
@@ -148,9 +148,8 @@ class ProjectStatusColumn(qshot.qgrid.columns.Column):
 	    'nicename':          'Status',
 	    'width':              69, # todo: why not work when setting in columns config
 	    'cellClass':          project_cell.ProjectStatusCell,
-	    'cellDelegateClass': project_cell.ProjectDelegate,
-	    'listValues':        ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
-	                          'Ready to Archive', 'Archive', 'Test')
+	    'cellDelegateClass':  project_cell.ProjectDelegate,
+	    'listValues':         DBCONFIG.get('project_statuses')
 	}
 
 	def icons(self):
@@ -169,9 +168,7 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	    'width':             98,
 	    'cellClass':         project_cell.ProjectTypeCell,
 	    'cellDelegateClass': project_cell.ProjectDelegate,
-	    'listValues':       ('Commercial','Design','Feature Film','Illustration',
-	                         'Misc', 'Music Video', 'Short Film', 'Promotion',
-	                         'Reversioning', 'Stills', 'Tv Series', 'Web/App')
+	    'listValues':        DBCONFIG.get('project_types')
 	}
 
 
@@ -186,6 +183,5 @@ class ProjectTechniqueColumn(ProjectStatusColumn):
 	    'width': 78,
 	    'cellClass':         project_cell.ProjectTechniqueCell,
 	    'cellDelegateClass': project_cell.ProjectDelegate,
-	    'listValues':       ('3d','2d Digital','2d hand Drawn','Editorial', 'Misc',
-	                         'Stop Motion')
+	    'listValues':        DBCONFIG.get('project_techniques')
 	}

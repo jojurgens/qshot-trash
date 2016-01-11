@@ -273,9 +273,16 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
-				#if v['shot_id'] in shots_on_versions:
-				v['shot'] = shots_on_versions.get(v['shot_id'])
-				v['shot']['entity_type'] = 'Shot'
+				if qshot.QGRID_ENTITY: # @ent_or_dict # fastgrid
+					#if isinstance(v, dict):
+					v['shot'] = shots_on_versions.get(v['shot_id'])
+					v['shot']['entity_type'] = 'Shot'
+				else:
+					v.set_relationship_attr('shot',
+					                        shots_on_versions.get(v['shot_id']),
+					                        inject_hack_shit = True)
+					v['shot']['entity_type'] = 'Shot'
+
 		else:
 			for v in versions:
 				v['shot'] = None
@@ -383,18 +390,20 @@ def find_tasks(filters, limit=None, query_name=''):
 	tasks = result.execute()
 	print 'find_tasks: execute', round(time.time()-tm, 3)
 	tm = time.time()
-	for record in tasks:
-		record['entity_type'] = 'Task'
-
-		for k,v in record.items():
-			kk = k[1:]
-			if kk == 'thumbnail':
-				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
-				if CONFIG.LOAD_SETTINGS['tasks']\
-				   and (defer == 'all' or defer <= len(raw_result)):
-					record[kk] = 'deferred'
-				else:
-					record[kk] = base.extract_thumbnail(v)
-	print 'find_tasks: extract', round(time.time()-tm, 3)
+# fastgrid disabled
+##	for task in tasks:
+##		task.__dict__['_thumbnail_'] = task.__dict__.pop('_thumbnail')
+##		record['entity_type'] = 'Task'
+##
+##		for k,v in record.items():
+##			kk = k[1:]
+##			if kk == 'thumbnail':
+##				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
+##				if CONFIG.LOAD_SETTINGS['tasks']\
+##				   and (defer == 'all' or defer <= len(raw_result)):
+##					record[kk] = 'deferred'
+##				else:
+##					record[kk] = base.extract_thumbnail(v)
+##	print 'find_tasks: extract', round(time.time()-tm, 3)
 
 	return result

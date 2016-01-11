@@ -5,6 +5,7 @@
 import os
 import datetime
 import datetime as dt
+
 import qshot
 from qshot.qt import QtCore, QtGui,Qt
 from qshot import Path
@@ -21,6 +22,7 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
+BETA3 = qshot.__version__.startswith('3')
 
 
 def PANEL_on_hotkey_pressed(self, hotkey):
@@ -63,7 +65,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 ##	, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
 		return
-	if rows:
+	if len(rows)==1:
 		if isinstance(rows[0], QtCore.QModelIndex):
 			row = rows[0].internalPointer()
 			self.box.load_note_in_form(row.sourceData())
@@ -73,8 +75,6 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 	else:
 		self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
 		self.spacerWidgetXXXs.setVisible(True)
-
-
 
 
 def PANEL_load_notes(self, link_type, linked_entity):
@@ -91,6 +91,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	self.box.check_for_unsaved_changes()
 
 	self.linked_entity = linked_entity
+##	if BETA3:
+##		assert linked_entity['entity_type'] in ('Shot','Asset')
+
 	self.box.linked_entity = linked_entity
 
 	if not linked_entity:
@@ -101,47 +104,52 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
 
-##		self.box.clear()
-##		return
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		name = '_'.join(linked_entity['code'].split('_')[:-1])
+		self.headerWidget.titleLabel.setText("Notes on %s \n'%s'" \
+		            % (linked_entity['linked_entity']['entity_type'], name))
+	elif link_type == 'Note':
+		self.headerWidget.titleLabel.setText(
+		    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+		                            linked_entity['link_code']))
 
-	try:
-		if link_type == 'Task':
-			# fottland request 2014-09-18
-			name = '_'.join(linked_entity['code'].split('_')[:-1])
-			self.title_label.setText("Notes on %s \n'%s'" \
-				        % (linked_entity['linked_entity']['entity_type'], name))
-		elif link_type == 'Note':
-			self.title_label.setText(
-				"Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-				                        linked_entity['link_code']))
+	elif linked_entity['entity_type'] == 'Cut':
+		self.headerWidget.titleLabel.setText(
+		    "Notes on shot \n'%s'" % (linked_entity['shotname']))
+	else:
+		self.headerWidget.titleLabel.setText(
+		    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
+		                            linked_entity['code']))
 
-		elif linked_entity['entity_type'] == 'Cut':
-			self.title_label.setText(
-				"Notes on shot \n'%s'" % (linked_entity['shotname']))
-		else:
-			self.title_label.setText(
-				"Notes on %s \n'%s'" % (linked_entity['entity_type'],
-				                        linked_entity['code']))
-	except Exception as err:
-		self.title_label.setText('Error 393012: '+repr(err))
 	if self.DEMO:
 		return
 
 	if link_type=='Task':
 		# fottland request 2014-09-18
 		# show ALL notes when selecting a task
-		notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-		                                             linked_entity['linked_entity'],
-		                                             caller='NoteWidget.load_notes',
-		                                             replies=True)
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+			                                             linked_entity['linked_entity'],
+			                                             caller='NoteWidget.load_notes',
+			                                             replies=True)
+		else:		
+			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+		                                                 linked_entity['linked_entity'], True,
+		                                                 'NoteWidget.load_notes')
 	elif self.linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
 			notes = [self.linked_entity]
 	else:
-		notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
-		                                             self.linked_entity,
-		                                             caller='NoteWidget.load_notes',
-		                                             replies=True)
+		if BETA3:
+			notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
+			                                             self.linked_entity,
+			                                             caller='NoteWidget.load_notes',
+			                                             replies=True)
+		else:
+			notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
+			                                             self.linked_entity, True,
+			                                             'NoteWidget.load_notes')
 ##	assert len(notes_old)==len(notes)
 
 	if notes:
@@ -160,14 +168,14 @@ def PANEL_load_notes(self, link_type, linked_entity):
 
 def showhide_all(self, writing_note=False, writing_reply=False):
 	LOG('')
-##	self.title_label.hide()
+##	self.headerWidget.titleLabel.hide()
 ##	if show and self.isHidden():
 ##		self.show()
 ##		self.state = 'shown'
 ##	elif not show:
 ##		self.hide()
 ##		self.state = 'hidden'
-##		self.title_label.setText('')
+##		self.headerWidget.titleLabel.setText('')
 ##	return
 	self._set_show_closed_notes_visibility(False)
 	self.box.hide()
@@ -176,7 +184,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		LOG('no entity selected in main grid; hide everything')
 		self.state = 'hidden'
 		self.hide()
-		self.title_label.setText('')
+		self.headerWidget.titleLabel.setText('')
 ##		self.box.clear()
 ##		self.box.hide()
 ##		self.state = 'nada'
@@ -185,8 +193,8 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 	else:
 		self.show()
 		self.state = 'shown'
-		self.title_label.show()
-		self.button_add_note.show()
+		self.headerWidget.titleLabel.show()
+		self.openCloseButtons.button_add_note.show()
 		self.button_tools.show()
 		self.spacerWidgetXXXs.show()
 
@@ -238,7 +246,7 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 	if rows:
 		if select_row:
 			#activeRows = [row for row in rows \
-			#              if not rows[0].internalPointer().getCell('closed').get('value')]
+			#              if not rows[0].internalPointer().itemGetCell('closed').get('value')]
 			#if activeRows:
 			# this will emit the signal that will then clear the grid
 			# when grouping is on. Obscure shit

@@ -19,7 +19,7 @@ class GridInject(object):
 			if key=='path_thumbnail':
 				key = 'thumbnail'
 			row  = rows_by_id[int(ID['id'])]
-			cell = row.get(key)
+			cell = row.rowGet(key)
 			if cell:
 				cell.inject(value, self.model())
 
@@ -88,15 +88,17 @@ class GridInject(object):
 			changed # breakpoint
 
 		grids = [self]
-		if hasattr(self.DADDY, 'tab_details') \
-		   and hasattr(self.DADDY.tab_details, 'GRID'):
+		detailsTabGrid = None
+		if hasattr(self._pageGui, 'tab_details') \
+		   and hasattr(self._pageGui.tab_details, 'GRID'):
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			grids.append(self.DADDY.tab_details.GRID)
+			grids.append(self._pageGui.tab_details.GRID)
+			detailsTabGrid = grids[-1]
 
 		for grid in grids:
 			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
 			if CONFIG.FASTGRID:
-				rows_by_id = dict((row.getCellValue('id'), row) for row in grid.data())
+				rows_by_id = dict((row.rowGetCellValue('id'), row) for row in grid.data())
 			else:
 				rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
 
@@ -114,14 +116,13 @@ class GridInject(object):
 				else:
 					row_sourceData[key] = value
 				row  = rows_by_id[int(ID)]
-				cell = row.get(key)
+				cell = row.rowGet(key)
 				if cell:
 					cell.inject(value, self.model())
 
-		if hasattr(self.DADDY, 'tab_details') \
-		   and hasattr(self.DADDY.tab_details, 'GRID'):
+		if detailsTabGrid:
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			self.DADDY.tab_details.setThumbnail(None)
+			detailsTabGrid.setThumbnail(None)
 
 		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
 
@@ -152,6 +153,8 @@ class GridInject(object):
 
 						# inject the updated task into grid, and highlight if
 						# more than one is being updated
+						if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
+							raise TypeError('PlaceHolderCell')
 						cell.inject(t, self.model(), highlight=highlight)
 						del(saved_tasks[t['id']])
 
@@ -199,7 +202,7 @@ class GridInject(object):
 			for row in rows:
 				# Inject the actual cell that was changed
 				entity[colname] = record[colname]
-				cell = row.get(colname) # cell data
+				cell = row.rowGet(colname)
 				if cell:
 					cell.inject(record[colname], self.model(), highlight=highlight)
 
@@ -213,7 +216,7 @@ class GridInject(object):
 					for c in self.columns().getColumnNames():
 						if c in entity and c in record\
 						   and entity[c] != record[c]:
-							cell = row.get(c) # cell data
+							cell = row.rowGet(c)
 							if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
 								continue
 							cell.inject(record[c], self.model(), False)
@@ -245,14 +248,15 @@ class GridInject(object):
 ##			value = data.get(ent['id'], [])
 ##			#ent[key]= data.get(ent['id'], [])
 ##			row     = rows_by_id[ent['id']]
-##			cell    = row.get(key)
+##			cell    = row.rowGet(key)
 
 
 	def inject_column(self, key, data, load_id=None, highlight=False):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
 
-		Used all the time by
+		Used all the time by:
+
 		  * Shot.version_latest
 		  * Task.version_latest
 		  * Shot.assets
@@ -260,19 +264,14 @@ class GridInject(object):
 		  * ScheduleBoard
 
 		``key`` is code of column to be updated. ``data`` is dict ordered by entity id,
-		with values yto inject.
-		For example::
-
-		   >>> key
-		   'shot_count'
-		   >>> data
-		   {5087: 4, 5089: 0, 5106: 10}
+		with values to inject. For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
 		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
 			key # breakpoint
-		if CONFIG.FASTGRID:
-			rows_by_id = dict((row.getCellValue('id'), row) for row in self.data())
+
+		if CONFIG.FASTGRID:# fastgrid
+			rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 		else:
 			rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
@@ -282,8 +281,28 @@ class GridInject(object):
 				continue
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-			cell    = row.get(key)
-			ent[key]= data.get(ID)
+# fastgrid----------------------------------------------------------------------
+			cell    = row.rowGet(key, None)
+			if not cell:
+				# 2015-12-06 issue - bbb sequence results contains tasks, but columns not defined
+				return
+
+			# todo 2015-12-05 - how to know if we're setting a relationship column,
+			# or just boring text/number/bool
+			if not qshot.QGRID_ENTITY: # @ent_or_dict
+				# Using plain dicts, not Entity - havent quite decided yet
+				assert isinstance(ent, dict)
+				ent[key]= data.get(ID)
+			else:
+				assert not isinstance(ent, dict)
+				if key == 'tasks':
+					ent.set_relationship_attr(key, data.get(ID), use_list=False)
+				elif key == 'assets':
+					ent.set_relationship_attr(key, data.get(ID),
+						                      use_list=False, inject_hack_shit=True)
+				else:
+					ent[key]= data.get(ID)
+# / end fastgrid-----------------------------------------------------------------
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
@@ -296,7 +315,7 @@ class GridInject(object):
 				cell.inject_take_shitbang(data.get(ID, []))
 # should we just disable this? it cocks up assets
 ##			else:
-##				__current_value = row.get(key)
+##				__current_value = row.rowGet(key)
 ##				value = data.get(ID, [])
 ##				row[key] = value
 
@@ -306,7 +325,9 @@ class GridInject(object):
 				# set the value, in order for the sorting and grouping to work
 				row['tasks'] = value
 				for task in row['tasks']:
-					taskcell = row.get('task:'+task['step'])
+					# Cant't be sure grid columns are defined for all tasks that
+					# exist in db - so do nothing of no corresponding cell found
+					taskcell = row.rowGet('task:'+task['step'], None)
 					if taskcell:
 						taskcell.setCellData(task)
 			else:
@@ -320,7 +341,8 @@ class GridInject(object):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.
 
-		Used all the time by
+		Used all the time by:
+
 		  * Shot.version_latest
 		  * Task.version_latest
 		  tasks
@@ -357,7 +379,7 @@ class GridInject(object):
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(e['id'], []))
 			else:
-				__current_value = row.get(key)
+				__current_value = row.rowGet(key)
 				value = data.get(e['id'], [])
 				row[key] = value
 
@@ -366,7 +388,7 @@ class GridInject(object):
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
 				for task in row['tasks']:
-					taskcell = row.get('task:'+task['step'])
+					taskcell = row.rowGet('task:'+task['step'])
 					if taskcell:
 						taskcell.setCellData(task)
 

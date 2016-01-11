@@ -42,7 +42,7 @@ SET_COLORS = {
 def extract_shotdata(shots):
 	from qshot.sql.model import Shot, or_
 	dbshots = Shot.find(Shot.id.in_([s['id'] for s in shots]),
-                        joinedload=['assets','takes','versions'])
+                        joinedload=['assets','versions'])
 	shots = [x.extract() for x in dbshots]
 	#shots = Path(Path(__file__).parent, 'shots.pcw').write([x.extract() for x in dbshots], pickle=True)
 
@@ -58,7 +58,7 @@ def do_shot(s):
 	has_dialogue = s['has_dialogue'] not in (False,0,None)
 	has_vfx = any([s[x] not in (False,None,'') \
 	               for x in s.keys() if x.startswith('vfx')])
-	takes = [t['description'].strip() for t in s['takes'] if t['description']]
+##	takes = [t['description'].strip() for t in s['takes'] if t['description']]
 
 	if s['cut_duration']:
 		length = '%s fr - %s sec' % (s['cut_duration'],

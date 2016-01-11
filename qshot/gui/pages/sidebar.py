@@ -15,20 +15,33 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+NAG = loggers.annoying_logging['Sidebar-LogALot']
 
 class RowConfig(object):
 	_all = []
-	def __init__(self, widgetType, code, label, operator, values, active=True, negate=False):
-		self.widgetType, self.code, self.label, self.operator, self.values, self.active, self.negate = \
-		    widgetType, code, label, operator, values, active, negate
+	def __init__(self, widgetType, code, label, operator, values,
+	             active = True,
+	             negate = False,
+	             viewWidth = None,
+	             anyNoneClauses = True,
+	             checkableCombo = False):
+		self.widgetType, self.code, self.label, self.operator, self.values, self.active = \
+		    widgetType, code, label, operator, values, active
+		self.negate, self.anyNoneClauses, self.viewWidth, self.checkableCombo = \
+		    negate, anyNoneClauses, viewWidth, checkableCombo
 
 		# Add 'none 'and 'all' to combos. entries - if the combo values are given
 		# as a old style list) - MOVE THIS TO COMBO OR SOMETHING
 		if widgetType == 'combo':
 			self.width = 135
-			self.values = ['- None','- Any'] + self.values
+			if anyNoneClauses:
+				self.values = ['- None','- Any'] + self.values
 		self._all.append(self)
-		self._tip = pprint.pformat(self.__dict__)
+
+		tip = self.__dict__.copy()
+		tip['values'] = pprint.pformat(tip['values'])[:200]
+		self._tip = pprint.pformat(tip)
 
 	def __getitem__(self, k):
 		return self.__dict__[k]
@@ -42,6 +55,8 @@ class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
+	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug  \
+	    if NAG else lambda x: x
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
@@ -129,15 +144,22 @@ class SideBar(stateful.StatefulScrollArea):
 ##		self.LOAD_IDS.append(time.time())
 		filters = {'custom_search_filter': False}
 
-		if hasattr(self, 'custom_search_checkbox')\
-		   and self.custom_search_checkbox.isChecked():
-			key, value = self.custom_search.text().split(':')
-			filters.update({
-			    'custom_search_filter': True,
-			    'conditions': {'operator': 'all',
-			                   'conditions': [[key, 'is', value.split(',')]]}
-			})
-			return filters
+		if hasattr(self, 'customSearch')\
+		   and self.customSearch.checkBox.isChecked():
+			if self.custom_search.text().strip().startswith('qshot://'):
+				filters.update({
+				    'url': True,
+					'custom_search_filter': True,
+				    'text_search': self.custom_search.text().strip()})
+				return filters
+			else:
+				key, value = self.custom_search.text().split(':')
+				filters.update({
+					'custom_search_filter': True,
+					'conditions': {'operator': 'all',
+					                 'conditions': [[key, 'is', value.split(',')]]}
+					           })
+				return filters
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
@@ -795,9 +817,10 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                             config_page=config_page)
+			                        config_page=config_page)
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
-			self.sidebar.sidebar_filters_changed.connect(self.onChanged_filters)
+			self.sidebar.sidebar_filters_changed.connect(
+			    lambda *x: self.onChanged_filters())
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 

@@ -222,7 +222,8 @@ class TaskFilterBox(QtGui.QFrame):
 
 		for index in indexes:
 			item = index.internalPointer()
-			id = item.get(key)['value']
+			id = item.getRowCellValue('id')
+			assert isinstance(id, (long, int))
 			if isinstance(id, basestring) and 'SORTHACK' in id:
 				id = id.split('-')[-1]
 			if id in ids:

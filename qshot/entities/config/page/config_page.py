@@ -45,12 +45,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True
 	    }
 	}
-
-##	def __init__(self, *args, **kwargs):
-##		kwargs['config_page'] = {'project': {}}
-##		super(Page, self).__init__(*args, **kwargs)
-
-
 	def _afterBuild(self):
 		#super(Page, self).build(*args, **kwargs)
 		self.toolBar.filters_changed.connect(self.filterData)
@@ -66,13 +60,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
+		editPanel = self.editPanel()
+		if 'LazyWidget' in str(editPanel):
+			return
 		if rows:
 			data = rows[0].sourcedata
 			if data['datatype'] == 'list':
-				self.editPanel().load(data['value'].split(','))
+				editPanel.load(data['value'].split(','))
 				return
 		self.editPanel().clear()
-
 
 
 	def _command_delegator(self, what, args):
@@ -152,18 +148,13 @@ class ConfigWindow(QtGui.QMainWindow):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
 
-##	def applyColorScheme(self):
-##		#scheme.applyScheme(self.page.widget)
-##		w = 55
-##		b = 50
-##		colorScheme = scheme.DarkScheme()
-##		colorScheme.applyStyle(self.page.widget)
 
-
-from qshot.qt.widgets.editDataTable import GAbbaGabba
-class EditDataWidget(GAbbaGabba):
+from qshot.qt.widgets.editDataTable import DataTableDialog
+class EditDataWidget(DataTableDialog):
 	def __init__(self, parent, **swallow):
 		super(EditDataWidget, self).__init__(parent)
+		self.okButton.hide()
+		self.cancelButton.hide()
 
 def standaloneCutlist():
 	tm_build = time.time()
@@ -187,5 +178,6 @@ def standaloneCutlist():
 
 if __name__=='__main__':
 	gui = standaloneCutlist()
-	scheme.applyScheme(gui)
+	scheme.CUSTOM_STYLESHEETS = True
+	scheme.applyScheme(gui, applyNewStyleSheet_yesReally=True)
 	APP.exec_()

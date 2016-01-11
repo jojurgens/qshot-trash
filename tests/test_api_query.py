@@ -1,5 +1,8 @@
 # -*- coding: utf-8-*-
 
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
 import _setup_testdata
 import qshot.api

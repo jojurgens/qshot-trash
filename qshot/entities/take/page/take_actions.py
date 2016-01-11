@@ -186,50 +186,50 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	return gui
 
 
-def submit_denoise(takes):
+def submit_denoise(takes, five_k=False, force=False):
 	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
 	result = []
 	errors = []
+	if force:
+		for take in takes:
+			take_db = scan.scan_takedir(take)
+			jobs = denoise.submit(take, five_k=five_k)
+			result.extend(map(str, jobs))
+	else:
+		for take in takes:
+			if take['status'] in ('ip','rdy','hld'):
+				try:
+					status = STATUSES.get(take['status']).name
+				except:
+					status = 'something wrong'
+				errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
+				continue
+			elif take.get('Shoot Status') not in ('fin','apr','omt'): # Shot>Shoot Status failed on q204.0_s002.0_anim1_t1
+				# BUG f392 q204.0_s002.0 4260
+				errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+				print('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+				continue
+			elif not take['moved']:
+				errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
+				continue
 
-	for take in takes:
-		if take['status'] in ('ip','rdy','hld'):
-			try:
-				status = STATUSES.get(take['status']).name
-			except:
-				status = 'something wrong'
-			errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
-			continue
-		elif take.get('Shoot Status') not in ('fin','apr','omt'): # Shot>Shoot Status failed on q204.0_s002.0_anim1_t1
-			# BUG f392 q204.0_s002.0 4260
-			# errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
-			print('Skipped %s - The shoot does not appear to be finished.' % take['code'])
-			continue
-		elif not take['moved']:
-			errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
-			continue
-
-##		take_db = scan.scan_takedir(take)
-		jobs = denoise.submit(take)
-		result.extend(map(str, jobs))
-
-	# callback
+			take_db = scan.scan_takedir(take)
+			jobs = denoise.submit(take, five_k=five_k)
+			result.extend(map(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
 		          % (len(result), ', '.join(result)))
 
 	return result, '\n'.join(errors)
 
-
-
-
+# 3.0
 # def move_to_server(takes, widget=None):
+# 3.0
 # def compare_local_server(take):
-
+# 3.0
 # def scan_scene(takes, widget=None):
-
-
 
 def open_shot_folder(parent, takes):
 	from qshot import Path
@@ -280,3 +280,45 @@ def check_conform(parent, takes):
 
 	QtGui.QMessageBox.information(parent, 'Conform Check',
 	                              message, QtGui.QMessageBox.Ok)
+
+
+def rv_compare(widget, what):
+	slected = widget.selectedEntities()
+	from qshot.sql.model import Take
+
+	if what=='wipe_denoise_cleanup':
+		take = Take.find_one(Take.id==slected[0]['id'], joinedload=['versions'])
+		denoise = sorted([v for v in take.versions if v.step=='denoise'], key=lambda x: x.newest)
+		cleanup = sorted([v for v in take.versions if v.step=='cleanup'], key=lambda x: x.newest)
+		errors = ''
+		if not denoise and not cleanup:
+			errors = 'No denoise and no cleanup found'
+		elif not denoise:
+			errors = 'No denoise found'
+		elif not cleanup:
+			errors = 'No cleanup found'
+		if errors:
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.warning(widget, 'Error', errors,
+			                          QtGui.QMessageBox.Ok)
+			return
+		first = denoise[0].pathXX()
+		second = cleanup[0].pathXX()
+
+	elif what == 'wipe_selected':
+		first_version = slected[0]['version_latest']
+		second_version = slected[1]['version_latest']
+
+		first = first_version['path_base']
+		second = second_version['path_base']
+
+		if first.endswith('%s'):
+			first = first.replace('%s', ('jpg' if '.dgn' in first else 'jpeg'))
+		if second.endswith('%s'):
+			second = second.replace('%s', ('jpg' if '.dgn' in second else 'jpeg'))
+
+	import subprocess
+	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
+               '"%s" "%s" -wipe') % (first, second)
+	print command
+	subprocess.Popen(command)

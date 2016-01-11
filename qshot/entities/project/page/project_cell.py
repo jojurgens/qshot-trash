@@ -79,16 +79,15 @@ def _group(number):
 import qshot.qgrid.delegates
 class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-
 		'''Paints an icon on the left``'''
 
-		painter.save()
 
-		cell = index.internalPointer().itemData[index.column()]
+		cell = self.getData(index, True)
 
 		if cell['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, cell)
 
+		painter.save() # fastgrid
 		self.paintBackground(painter, option, index, cell)
 
 		if cell.get('pixmap'):

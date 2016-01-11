@@ -1,6 +1,6 @@
 import sys, os
 from qshot.qt import QtCore, QtGui
-import qshot.qt.icons as qicons
+import qshot.icons as qicons
 from qshot.qt.phonon import Phonon
 
 SHOWOPTIONS = False

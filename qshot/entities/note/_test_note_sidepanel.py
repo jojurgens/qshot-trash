@@ -175,7 +175,7 @@ def make_horizontal_layout2(noteWidget):
 	leftLayout.insertWidget(0, noteWidget.title_label)
 	leftLayout.insertWidget(1, noteWidget.GRID.CONTROLLER.VIEW)
 	leftLayout.addWidget(noteWidget.show_closed_notes_checkBox)
-	leftLayout.addWidget(noteWidget.openClose_buttonsWidget)
+	leftLayout.addWidget(noteWidget.openCloseButtons)
 ##
 ##			lay.addWidget(widgetLeft)
 ##
@@ -220,7 +220,7 @@ def adjust_horizontal_panel(note_widget):
 	leftLayout.insertWidget(0, note_widget.title_label)
 	leftLayout.insertWidget(1, note_widget.GRID.CONTROLLER.VIEW)
 	leftLayout.addWidget(note_widget.show_closed_notes_checkBox)
-	leftLayout.addWidget(note_widget.openClose_buttonsWidget)
+	leftLayout.addWidget(note_widget.openCloseButtons)
 
 if __name__=='__main__':
 	import datetime

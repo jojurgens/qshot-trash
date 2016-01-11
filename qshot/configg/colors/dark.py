@@ -132,11 +132,15 @@ look = sdict(**{
         'header_subBar': 'background-color: rgb(43,43,43);',# 185
 
         'header_buttons': '''
-                QPushButton{color: rgb(66,66,66);
-                            background-color: transparent;
-                            border-color: transparent;}
-                QPushButton:hover{color: orange}
-                QPushButton:checked{color: white;}''',
+            QPushButton{
+                color:rgb(54,54,54);
+                background-color: transparent;}
+            QPushButton:hover{
+                color:orange;}
+            QPushButton:checked{
+                color:rgb(2,31,208);}
+            QPushButton:focus:pressed {
+                 color:orange;}''',
 
         'subheader_buttons': '''
             QPushButton{color: rgb(180,180,180);
@@ -172,15 +176,17 @@ look = sdict(**{
                 QMenu::item:selected {
                     color: orange;
                 }""",
-        'tooltip': 'QToolTip { color: black; background-color: rgb(245,234,178); border: 1px solid white; }',
+        'tooltip': ('QToolTip { color: black; '
+                    'background-color: rgb(245,234,178); '
+                   ' border: 1px solid black; }'),
 
-        'tooltipXX': """
-                QToolTip {
-                    background-color: rgb(245,234,178);
-                    color: black;
-                    white-space: pre;
-                    border: 1px solid rgb(20,20,20) ;
-                    }""",
+##        'tooltipXX': """
+##                QToolTip {
+##                    background-color: rgb(245,234,178);
+##                    color: black;
+##                    white-space: pre;
+##                    border: 1px solid rgb(20,20,20) ;
+##                    }""",
 
         'buttonMenu_noIndicator': """
                 QPushButton::menu-indicator {

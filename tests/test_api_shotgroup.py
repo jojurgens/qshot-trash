@@ -1,5 +1,7 @@
 """Why the fuck doesnt this work w sqlite"""
 
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
 
 SQLITE = 1
 if SQLITE:
@@ -112,7 +114,7 @@ def run():
 	find_s5 = find_one(shots[5], join_versions=True, precommit=False)
 	x_s1b = find_s1.extract()
 	x_s5 = find_s5.extract()
-	c1a
+	print 'All tests passed'
 
 if __name__=='__main__':
 	run()

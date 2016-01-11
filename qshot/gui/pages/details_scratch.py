@@ -73,9 +73,11 @@ def _after_grid_selection_changed(self, view, rows):
 ##			self.solan_hacktab.page.GRID
 
 		return
-	selection_ids = [r.sourcedata['id'] for r in rows]
+	ITEMS = [r.treeItemx for r in rows] # emitIndexes - fastgrid
+	selection_ids = [it.getRowCellValue('id') for it in ITEMS]
 
 	if getattr(self, 'solan_hacktab', None):
+		raise Exception('solan_hacktab')
 		try:
 			codes = [r.sourcedata['code'] for r in rows]
 			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2

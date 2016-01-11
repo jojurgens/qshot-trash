@@ -77,7 +77,8 @@ class ShotGroupDialogController(object):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntity()
 		findGroupWithEntity() - maybe use """
 		self.__debug('')
-		project_id = self.detailsFormCheapHack.DADDY.current_entity['project_id']
+		project_id = self.detailsFormCheapHack.DADDY.config_page['project']['id']
+
 		self.collections = _find_entitygroup('Shot', project_id)
 		combo = self.widget.combo_group
 		combo.blockSignals(True)
@@ -86,8 +87,6 @@ class ShotGroupDialogController(object):
 		#slect_num = None
 		for i, c in enumerate(self.collections):
 			combo.addItem(c['name'])
-			#if selectGroup and c['id'] == selectGroup['id']:
-			#	slect_num = i
 		combo.blockSignals(False)
 		if selectGroup:
 			self.selectGroup(selectGroup)
@@ -100,10 +99,7 @@ class ShotGroupDialogController(object):
 			if c['id'] == group['id']:
 				index = i+1
 				break
-
 		self.widget.combo_group.setCurrentIndex(index)
-##		if not blockSignals:
-##			self._onGroupSelected(index)
 
 
 	def _onGroupSelected(self, num):
@@ -125,18 +121,15 @@ class ShotGroupDialogController(object):
 
 	def addEntity(self, shot):
 		self.__debug('')
-		#print 'addEntity', x
 		if self.currentGroup:
 			collection = self.currentGroup
 			api_sgroup.add_entity(self.currentGroup, shot)
 		else:
-			#shots_current_collection
 			QtGui.QMessageBox.information(self.widget,
 			            'Error',
 			            'No collection selected. Please select one or create a new one',
 			            QtGui.QMessageBox.Ok)
 			return
-			#collection = api_sgroup.create(shot)
 
 		self.widget.signal_collection_name_changed.emit(collection['name'])
 		self._fillCombo(collection)
@@ -145,9 +138,7 @@ class ShotGroupDialogController(object):
 
 	def _addCurrentEntity(self, *x):
 		self.__debug('')
-		#from qshot.api._base import resolve
 		shot = self.detailsFormCheapHack.DADDY.current_entity
-		#shot = resolve('Shot', shot)
 		self.addEntity(shot)
 
 

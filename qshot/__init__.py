@@ -1,5 +1,6 @@
-
+QGRID_ENTITY = True
 NEW_FILTERS = True
+SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
 HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
@@ -17,6 +18,12 @@ from qshot.startup import (LoggedInUser, get_environment,
 rootdir = ROOT
 _startup.startup()
 
+
+# Some kind of issue with sys.paths being set in Maya. Enforce qshot root folder
+if _sys.path[1] != ROOT_PACKAGE:
+	_sys.path.insert(1, ROOT_PACKAGE)
+import qconfig
+
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
@@ -25,15 +32,15 @@ if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
-	if USERNAME in ('jo','joju'):
-		QT_VERSION = 'PyQt4'
+##	if USERNAME in ('jo','joju'):
+##		QT_VERSION = 'PyQt4'
 
 # ==============================================================================
 
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 _FILE = open(_version, 'r')
-_text = _FILE.read().split('\n')
+_text = [x.strip() for x in _FILE.read().split('\n')]
 _FILE.close()
 
 __author__ = 'Jo Jurgens'
@@ -112,9 +119,10 @@ def catch_errors(func):
 		return res
 	return wrapper
 
+_DIE_ON_ALL2 = True
 def swallow(func):
 	def wrapper(*args, **kw):
-		if _DIE_ON_ALL:
+		if _DIE_ON_ALL2:
 			return func(*args, **kw)
 		try:
 			res = func(*args, **kw)
@@ -276,9 +284,9 @@ def log(level, text):
 def _find(wat, *args, **kwargs):
 	import qshot.api
 	if wat=='find':
-		return api.find(*args, **kwargs)
+		return qshot.api.find(*args, **kwargs)
 	else:
-		return api.find_one(*args, **kwargs)
+		return qshot.api.find_one(*args, **kwargs)
 
 def find(*args, **kwargs):
 	return _find('find', *args, **kwargs)
@@ -369,9 +377,10 @@ class Command(object):
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, lazy=False):
+	def __init__(self, parent=None, lazy=False, **kwargs):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.parent = parent
+		self.args = kwargs
 		if not lazy:
 			#self.before()
 			self.main()
@@ -380,6 +389,8 @@ class Command(object):
 			if self._report:
 				self.report()
 
+	def main(self, *args, **kwargs):
+		raise Exception('The main() method must be implemented on the subclass')
 
 	def warning(self, message):
 		from qshot.qt import QtGui
@@ -435,8 +446,10 @@ class Command(object):
 
 		rollbar.report_message(message, level, None, extra_data)
 
+
 	def raise_exception(self, err):
 		raise type(err), err, _sys.exc_info()[2]
+
 
 	def show_traceback(self, x):
 		from qshot.qt import QtGui
@@ -453,6 +466,17 @@ class Command(object):
 				        message, more_text='\n'.join(stack))
 		self.raise_exception(x)
 
+	def registerGuiToMainWindow(self, what, gui):
+		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
+		windowList[what].append(gui)
+
+def copy_data(entity):
+	"""Extracts a copy of the __dict__ on an Entity instance, or just copies it
+	if given entity is a dict already"""
+	try:
+		return entity.__dict__.copy()
+	except:
+		return entity.copy()
 
 def _entity_dict(entity):
 	if isinstance(entity, dict):
