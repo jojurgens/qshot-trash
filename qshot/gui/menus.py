@@ -139,6 +139,10 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
+		else:
+			self.makeAction(conf.nicename, enabled=False)
+		self.addSeparator()
+
 
 ##		m1 = QtGui.QMenu(self)
 ##		m1.setTitle("Set Status")
@@ -209,6 +213,13 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+
+		if self.parent_page().daddy.page_type in ('Asset',):
+			self.makeAction('Print...', # show_multi_edit_gui
+		                    lambda *x: self.printShit(),
+		                    icon=qicons.actions.printer)
+
+
 
 	def add_items(self):
 		self.__debug('')
@@ -375,6 +386,15 @@ class ViewContextMenu(QtGui.QMenu):
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		self.addMenu(self.thumbnailMenu)
+
+
+	def printShit(self):
+		slecte = self.selectedEntities()
+		import qshot.apps.printlist as printlist
+		printlist.PrintWindow(self, slecte)
+
+
+
 
 ##	def make_folder_action2(self, parent, name, key,
 ##	                        path = '',

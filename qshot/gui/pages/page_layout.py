@@ -36,6 +36,8 @@ class _QtContext(object):
 		self._parent = parent
 		self._parentLayout = layout
 		self.setObjectName(objectName)
+		if not objectName:
+			objectName
 		if hasattr(self, 'setMargin'):
 			self.setMargin(0)
 		if hasattr(self, 'setSpacing'):
@@ -76,7 +78,7 @@ class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
 	def __init__(self, parent, config_page, classes=None, page=None):
-		super(PageLayout, self).__init__(parent, '38938 PageLayout')
+		super(PageLayout, self).__init__(parent, None, '38938 PageLayout')
 		self.__debug('')
 		#_COLORS['color_index'] = 0
 		if _DEBUG or _DEBUG_COLORS:
@@ -119,7 +121,8 @@ class PageLayout(qWidget):
 			if _DEBUG:
 				self.main_layoutX.addWidget(RotatedLabel('main_layoutX'))
 
-			self.sidebar_widget = SidebarWidget(self, self.config_page)
+			self.sidebar_widget = SidebarWidget(self, self.config_page,
+			                                    self.config_page['name']+'/SidebarWidget')
 			TIP(self.sidebar_widget, 'sidebar_widget 23123')
 			if CONFIG.IS_MAYA:
 				self.sidebar_widget.hide()
@@ -149,7 +152,6 @@ class PageLayout(qWidget):
 		self.kakkakak = silly[1]
 		TIP(self.kakkakak_widget, 'kakkakak_widget 92898')
 
-
 		#self.kakkakak = qVBoxLayout()
 		if WITH(self.kakkakak):
 			#self.main_layoutX.addLayout(self.kakkakak)
@@ -157,7 +159,7 @@ class PageLayout(qWidget):
 				self.main_tabWidget = QtGui.QTabWidget(self)
 				TIP(self.main_tabWidget, 'main_tabWidget 34343')
 			else:
-				self.main_tabWidget = qWidget(self)
+				self.main_tabWidget = qWidget(self, objectName='main_tabWidget 23323')
 				TIP(self.main_tabWidget, 'main_tabWidget 23323')
 			self.kakkakak.addWidget(self.main_tabWidget)
 			# space above grid and notes; not sidebar
@@ -339,10 +341,10 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 	else:
 		name += u' ↓'
 	if _DEBUG:
-		widget = qGroupBox(owner, '2213 - '+name)
+		widget = qGroupBox(owner, objectName='2213 - '+name)
 		widget.setTitle(name.split('.')[-1])
 	else:
-		widget = qWidget(owner)
+		widget = qWidget(owner, objectName='2213 - '+name)
 		widget.setContentsMargins(0,0,0,0)
 
 	if _DEBUG or _DEBUG_COLORS:
@@ -387,9 +389,9 @@ class AssetDetails(object): # is this in use?
 
 class SidebarWidget(qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, config_page, objectName=''):
 		self.__debug('')
-		super(SidebarWidget, self).__init__(parent)
+		super(SidebarWidget, self).__init__(parent, objectName=objectName)
 		self.config_page = config_page
 
 		self.setMinimumWidth(config_page['sidebar_width'])

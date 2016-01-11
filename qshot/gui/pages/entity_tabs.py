@@ -192,12 +192,13 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
-
 		super(EntityTabWidget, self).__init__(parent,
 		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+		#self.setStyleSheet('background-color:red')
+		self.setContentsMargins(0,20,0,0) # ltrb
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS

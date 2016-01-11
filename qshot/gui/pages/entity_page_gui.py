@@ -300,6 +300,7 @@ class EntityPage_Gui(object):
 			               'config_global': self.config_global}
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
 			                                       HACK_SHIT_daddy_Page=self)
+			self.page_layout._splitter_center__bottom_layout.setMargin(0)
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 			parent_layout.addWidget(sub_tabs.debugLabelHack)
