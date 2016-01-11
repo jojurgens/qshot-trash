@@ -105,7 +105,7 @@ class FindOneError(Exception):
 	pass
 
 
-_DIE_ON_ALL = True
+_DIE_ON_ALL = False
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
@@ -119,7 +119,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-_DIE_ON_ALL2 = True
+_DIE_ON_ALL2 = False
 def swallow(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL2:

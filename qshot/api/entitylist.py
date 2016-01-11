@@ -391,9 +391,6 @@ class VersionEntity(Entity):
 	def path(self, fullres=False, splitroot=False):
 		# fastgrid
 		import qshot.api.version as api_version
-		return 'fuck you oh so much'# fastgrid
-		#self.PATH = vmodel.pathXX(self.__dict__)
-		# /fastgrid
 		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
 
 	def edit_info(self, separator=''):
