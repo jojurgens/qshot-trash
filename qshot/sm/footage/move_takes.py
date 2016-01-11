@@ -62,12 +62,8 @@ def move(projectname, seqname, shotname):
 				print '   ',v.path_base
 				print '   > ',version_path_template
 				v.path_base = version_path_template
-
 				print '-'*80
-			else:
-				v
-			v
-		v.commit()
+			v.commit()
 
 def submit_move_job(projectname, shotname):
 	import sys, time, subprocess, uuid
