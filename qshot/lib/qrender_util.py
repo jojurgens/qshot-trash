@@ -5,9 +5,12 @@ import os, sys
 try:
 	import qrender.config as config
 except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
-	import qrender.config as config
-	
+	try:
+		sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+		import qrender.config as config
+	except:
+		import qshot.lib._qrender_config as config
+
 def get_reservations(project='', reservations=None, **args):
 	'''Project specific overrides for Knerten and Jotun. **DEPRECATEd**.'''
 	res = reservations and reservations.copy() or {}
