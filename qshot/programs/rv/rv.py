@@ -15,6 +15,8 @@ import qshot.lib.qrender_util as util
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.loggers
 
+PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
+
 # blahrggh - move to global
 RV_DEFAULTS = {
     'outfps': 24,
@@ -103,6 +105,26 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			entry = _hq_take_hack(None, entry)
 
 		playlist.append(entry)
+
+		if PLAY_QUICKTIME_HACK:
+			import qshot.projectpaths.projectpaths_new as prpnew
+			shot = playlist[0]
+			step = shot['_version']['step']
+			if step == 'light':
+				step = 'render'
+			elif step not in ('animatic','block','light','render','comp'):
+				step = 'anim'
+
+			ppaths = prpnew.ProjectPaths('odd',
+		                                 shot['code'].split('_')[0],
+		                                 shot['code'],
+		                                 step=step)
+			movie_path = ppaths.movie_shot
+			print movie_path
+			if movie_path.exists():
+				movie_path.startfile()
+			return None
+
 	return playlist
 ##
 ##FITTEBOING = True
@@ -323,6 +345,27 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
+			import qshot
+			# odd kristin hack
+			if PLAY_QUICKTIME_HACK:
+				import qshot.projectpaths.projectpaths_new as prpnew
+				shot = entities[0]
+				step = shot['version_latest']['step']
+				if step == 'light':
+					step = 'render'
+				elif step not in ('animatic','block','light','render','comp'):
+					step = 'anim'
+
+				ppaths = prpnew.ProjectPaths('odd',
+				                             shot['seqname'],
+				                             shot['code'],
+				                             step=step)
+				movie_path = ppaths.movie_shot
+				print movie_path
+				if movie_path.exists():
+					movie_path.startfile()
+				return None, None
+
 			if quicktime_TEMP_HACK:
 				movie = e['thumbnail'].get('movie')
 				if movie:

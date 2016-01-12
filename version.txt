@@ -1,20 +1,24 @@
 2.5.3
-2.5.3f
+2.5.3g
 doc:2.5.3
-released:2015-01-05
+released:2016-01-12
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
 
-Qshot 2.5.3f - 2015-01-05
+Qshot 2.5.3g - 2016-01-12
+
+* Play Quicktime hack on Kristin's machine
+
+Qshot 2.5.3f - 2016-01-05
 
 * Fix 5k bug on searching for denoise/cleanup versions
 * Fix FileBrowser Task/cleanup
 
 
-Qshot 2.5.3e - 2015-01-04
+Qshot 2.5.3e - 2016-01-04
 
 * Repaired task summary tooltip (icon fail)
 * Added qicons.Resources(), getStatusIcon(), getStepIcon()
@@ -22,7 +26,7 @@ Qshot 2.5.3e - 2015-01-04
 * Skip some tasks in card view (needs config)
 
 
-Qshot 2.5.3d - 2015-01-04
+Qshot 2.5.3d - 2016-01-04
 
 * Submit 5k denoise
 * QTray/QLaunch - changed icon back; added Adobe CC dialog
