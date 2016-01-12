@@ -116,7 +116,7 @@ class ImportSequence(object):
 	         move_to_shotfolders = False,
 	         overwrite_data = True,
 	         auto_name_shots = False,
-	         #create_versions = Fa
+	         shotnames = None
 	         ):
 		if DRY_RUN:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
@@ -134,7 +134,7 @@ class ImportSequence(object):
 			self.move_to_shotfolders()
 
 		for i, cut in enumerate(self.cuts):
-			if cut.CODE not in [u'q001.0_s033.0', u'q001.0_s034.0', u'q001.0_s035.0']:
+			if shotnames and cut.CODE not in shotnames:
 				continue
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self.create_or_update_shot(cut, overwrite_data)
@@ -142,7 +142,7 @@ class ImportSequence(object):
 
 		#picklefile.write(pickledata, pickle=True)
 
-
+		print '\n'.join(sorted(self.messages.values()))
 		if not DRY_RUN:
 			Project.commit()
 
@@ -192,7 +192,7 @@ class ImportSequence(object):
 				cut.NEW = True
 
 		for s in self.shots.values():
-			if not hasattr(s, 'CUT'):
+			if not hasattr(s, 'CUT') and s.status != 'omt':
 				s.status = 'omt'
 				msg = ('<font color=red>  Remove <b>%s</b><br>' % (s.code))
 				self.messages[s.code] = msg
@@ -412,7 +412,7 @@ def check_cut_duration():
 			raise Exception('cut_duration')
 
 
-def batch_import(projectname, entries, prompt=False):
+def batch_import(projectname, entries, prompt=False, shotnames=None):
 	result = {}
 	project = Project.find_one(Project.code==projectname)
 	for seqname, edit_version in entries:
@@ -420,7 +420,8 @@ def batch_import(projectname, entries, prompt=False):
 		                          edit_version = edit_version)
 		importer.main(move_to_shotfolders = False,
 		              auto_name_shots = False,
-		              overwrite_data = True)
+		              overwrite_data = True,
+		              shotnames = shotnames)
 		result[seqname] = importer
 
 	print '<body style="font-family:courier">'
@@ -432,351 +433,10 @@ def batch_import(projectname, entries, prompt=False):
 		print '<hr>'
 	return result
 
-##if __name__=='__main__':
-##	if DRY_RUN:
-##		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
-##		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
-##	changes = []
-##	NEW_SHIT = [('q001.0', 4),]
-##	result = batch_import('hakkebakke', NEW_SHIT)
-
-#('q018.0', 3),
-"""
 if __name__=='__main__':
 	if DRY_RUN:
 		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
-	project = Project.find_one(Project.code=='hakkebakke')
-	importer = ImportSequence(project,
-	                          'q001.0',
-	                          edit_version = 'v003',
-	                          custom_edit_name= False)
-	if 'qshot-dev' not in __file__:
-		raw_input('Happy monkey?')
-	importer.main(move_to_shotfolders = False,
-	              auto_name_shots = False,
-	              overwrite_data = True)
-	check_cut_duration()
-"""
-
-CREATED = """q019.0_s017.6
-q019.0_s017.8
-q019.0_s033.3
-q019.0_s033.7
-q020.4_s040.5
-q020.4_s045.5
-q020.4_s047.5
-q020.4_s053.5
-q020.4_s067.3
-q020.4_s067.7
-q020.4_s091.5
-q020.4_s093.5
-q020.4_s099.2
-q020.4_s099.4
-q020.4_s099.5
-q020.4_s099.6
-q020.4_s099.8
-q020.4_s100.3
-q020.4_s100.7
-q021.0_s053.5
-q022.0_s023.5
-q022.0_s030.3
-q022.0_s030.7
-q022.0_s031.3
-q022.0_s031.7
-q022.0_s034.3
-q022.0_s034.7
-q022.0_s037.5
-q022.0_s042.5
-q022.0_s044.0"""
-
-
-CHANGED = """q001.0_s028.0
-q003.0_s001.0
-q003.0_s008.0
-q004.0_s003.0
-q004.0_s004.0
-q004.0_s006.0
-q004.0_s008.0
-q004.0_s009.0
-q004.0_s010.0
-q004.0_s027.0
-q004.0_s030.0
-q010.0_s001.0
-q010.0_s002.0
-q010.0_s005.0
-q010.0_s006.0
-q010.0_s008.0
-q011.0_s014.0
-q013.0_s005.0
-q013.0_s010.0
-q013.0_s011.0
-q013.0_s013.0
-q013.0_s014.0
-q013.0_s015.0
-q013.0_s016.0
-q013.0_s018.0
-q013.0_s024.0
-q013.0_s025.0
-q013.0_s027.0
-q013.0_s028.0
-q013.0_s029.0
-q015.5_s033.0
-q015.5_s034.0
-q015.5_s035.0
-q015.5_s036.0
-q015.5_s042.0
-q015.5_s044.0
-q015.5_s045.0
-q015.5_s046.0
-q015.5_s047.0
-q015.5_s048.0
-q015.5_s049.0
-q015.5_s050.0
-q015.5_s051.0
-q017.0_s005.0
-q017.0_s006.0
-q017.0_s007.0
-q017.0_s010.0
-q017.0_s013.0
-q017.0_s014.0
-q017.0_s015.0
-q017.0_s016.0
-q017.0_s018.0
-q017.0_s021.0
-q017.0_s024.0
-q017.0_s035.0
-q017.0_s037.0
-q017.0_s042.0
-q018.0_s001.0
-q018.0_s002.0
-q018.0_s009.0
-q018.0_s010.0
-q018.0_s016.0
-q018.0_s017.0
-q018.0_s019.0
-q018.0_s033.0
-q018.0_s040.0
-q018.0_s042.0
-q018.0_s043.0
-q018.0_s044.0
-q018.0_s045.0
-q018.0_s046.0
-q018.0_s047.0
-q019.0_s003.0
-q019.0_s004.0
-q019.0_s005.0
-q019.0_s009.0
-q019.0_s011.0
-q019.0_s012.0
-q019.0_s013.0
-q019.0_s014.0
-q019.0_s017.0
-q019.0_s018.0
-q019.0_s030.0
-q019.0_s031.0
-q019.0_s032.0
-q019.0_s033.0
-q019.0_s034.0
-q019.0_s035.0
-q019.0_s037.0
-q020.4_s009.0
-q020.4_s010.0
-q020.4_s013.0
-q020.4_s014.0
-q020.4_s017.0
-q020.4_s025.0
-q020.4_s026.0
-q020.4_s027.0
-q020.4_s029.0
-q020.4_s030.0
-q020.4_s032.0
-q020.4_s033.0
-q020.4_s039.0
-q020.4_s041.0
-q020.4_s042.0
-q020.4_s043.0
-q020.4_s044.0
-q020.4_s045.0
-q020.4_s047.0
-q020.4_s054.0
-q020.4_s055.0
-q020.4_s056.0
-q020.4_s057.0
-q020.4_s058.0
-q020.4_s059.0
-q020.4_s064.0
-q020.4_s065.0
-q020.4_s066.0
-q020.4_s067.0
-q020.4_s069.0
-q020.4_s070.0
-q020.4_s072.0
-q020.4_s073.0
-q020.4_s074.0
-q020.4_s075.0
-q020.4_s076.0
-q020.4_s078.0
-q020.4_s079.0
-q020.4_s080.0
-q020.4_s081.0
-q020.4_s082.0
-q020.4_s083.0
-q020.4_s084.0
-q020.4_s086.0
-q020.4_s087.0
-q020.4_s089.0
-q020.4_s090.0
-q020.4_s091.0
-q020.4_s092.0
-q020.4_s093.0
-q020.4_s094.0
-q020.4_s097.0
-q020.4_s098.0
-q020.4_s099.0
-q020.4_s100.0
-q020.4_s101.0
-q020.4_s104.0
-q020.4_s105.0
-q020.4_s110.0
-q020.4_s112.0
-q020.4_s113.0
-q020.4_s114.0
-q020.4_s115.0
-q020.4_s116.0
-q020.4_s117.0
-q020.4_s118.0
-q020.4_s119.0
-q021.0_s017.0
-q021.0_s020.0
-q021.0_s021.0
-q021.0_s026.0
-q021.0_s047.0
-q021.0_s052.0
-q021.0_s053.0
-q021.0_s054.0
-q022.0_s001.0
-q022.0_s002.0
-q022.0_s003.0
-q022.0_s004.0
-q022.0_s005.0
-q022.0_s008.0
-q022.0_s009.0
-q022.0_s011.0
-q022.0_s012.0
-q022.0_s013.0
-q022.0_s014.0
-q022.0_s015.0
-q022.0_s016.0
-q022.0_s017.0
-q022.0_s018.0
-q022.0_s019.0
-q022.0_s020.0
-q022.0_s022.0
-q022.0_s024.0
-q022.0_s025.0
-q022.0_s026.0
-q022.0_s028.0
-q022.0_s029.0
-q022.0_s030.0
-q022.0_s031.0
-q022.0_s032.0
-q022.0_s033.0
-q022.0_s034.0
-q022.0_s035.0
-q022.0_s036.0
-q022.0_s038.0
-q022.0_s039.0
-q022.0_s040.0
-q022.0_s041.0
-q022.0_s042.0
-q022.0_s043.0"""
-
-
-REMOVED = """q001.0_s029.0
-q001.0_s033.0
-q001.0_s034.0
-q001.0_s035.0
-q004.0_s029.0
-q010.0_s003.0
-q010.0_s004.0
-q010.0_s007.0
-q011.0_s015.0
-q013.0_s008.0
-q013.0_s009.0
-q013.0_s017.0
-q013.0_s019.0
-q013.0_s020.0
-q013.0_s026.0
-q017.0_s025.0
-q017.0_s026.0
-q017.0_s031.0
-q017.0_s032.0
-q017.0_s038.0
-q017.0_s043.0
-q018.0_s018.0
-q019.0_s036.0
-q019.0_s038.0
-q020.4_s015.0
-q020.4_s016.0
-q020.4_s018.0
-q020.4_s019.0
-q020.4_s020.0
-q020.4_s021.0
-q020.4_s022.0
-q020.4_s023.0
-q020.4_s024.0
-q020.4_s035.0
-q020.4_s036.0
-q020.4_s037.0
-q020.4_s040.0
-q020.4_s062.0
-q020.4_s063.0
-q020.4_s068.0
-q020.4_s071.0
-q020.4_s077.0
-q020.4_s085.0
-q020.4_s088.0
-q020.4_s096.0
-q020.4_s102.0
-q020.4_s103.0
-q020.4_s106.0
-q020.4_s107.0
-q020.4_s108.0
-q020.4_s109.0
-q020.4_s111.0
-q021.0_s018.0
-q021.0_s025.0
-q022.0_s010.0
-q022.0_s027.0
-x001.0_s002.0"""
-
-
-##SEQS = ['q001.0',]
-##
-##from qshot.sql.model import Sequence
-##seqs = Sequence.find(Sequence.projectname=='hakkebakke',
-##                     Sequence.code.in_(SEQS),
-##                     joinedload=['shots'])
-##for q in seqs:
-##	print '-'*80
-##	print q
-##	shots = [s for s in q.shots if not s.retired and s.status!='omt']
-##	shots = sorted(shots, key=lambda s: s.cut_in)
-####	if not shots[0].cut_in==86400:
-####		print 'FUCKFACE', q, shots[0], shots[0].cut_in
-####	else:
-##s.commit()
-
-['q001.0',
- 'q003.0',
- 'q004.0',
- 'q010.0',
- 'q011.0',
- 'q013.0',
- 'q015.5',
- 'q017.0',
- 'q018.0',
- 'q019.0',
- 'q020.4',
- 'q021.0',
- 'q022.0']
+		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
+	changes = []
+	NEW_SHIT = [('q014.7', 4),]
+	result = batch_import('hakkebakke', NEW_SHIT)

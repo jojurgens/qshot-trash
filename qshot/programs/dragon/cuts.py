@@ -121,6 +121,14 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 		'head':           head,
 		'tail':           tail,
 	    'is_first':       is_first,
+	    'shotname':       shotname,
+	    'pre_silence':    pre_silence,
+	    'shot_in':        pre_silence + head + shot_offset,
+	    'shot_out':       shot_out,
+	    'take_out':       take_out,
+
+	    # more data that aren't needed by the Xsheet/Audio scripts, but that are
+	    # displayed in Qshot gui
 	    'all_data': {
 	        'is_last':        is_last,
 	        'length_shot':    length_shot,
@@ -129,18 +137,13 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	        'offset_sec_str': "%.3f" % (float(seq_in - head) / -fps),
 	        #'path_root':      projectdir,
 	        'post_silence':   post_silence,
-	        'pre_silence':    pre_silence,
 	        'seq_audio_in':   seq_in  - head - seq_offset,
 	        'seq_audio_out':  seq_out + tail - seq_offset,
 	        'seq_in':         seq_in         - seq_offset,
 	        'seq_out':        seq_out        - seq_offset,
 	        'shot_audio_in':  take_in + pre_silence,
 	        'shot_audio_out': take_out - post_silence,
-	        'shot_in':        pre_silence + head + shot_offset,
-	        'shot_out':       shot_out,
-	        'shotname':       shotname,
-	        'take_in':        take_in,
-	        'take_out':       take_out},
+	        'take_in':        take_in},
 	}
 	if 'audio_seq' in paths:
 		#data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
@@ -157,15 +160,15 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	calculations = {
 	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, shot_offset, data['take_out'])),
-	    'take_out':       ('PISS: %i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['all_data']['take_out'])),
+	    'take_out':       ('PISS: %i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
 	    'seq_audio_in':   (('seq_in - head - seq_offset: '
 	                        '%i - %i - %i = %i')          % (seq_in,      head,          seq_offset,   data['all_data']['seq_audio_in'])),
 	    'shot_audio_in':  ('PISS: %i + %i = %i'           % (take_in,     pre_silence,                 data['all_data']['shot_audio_in'])),
 	    'shot_audio_out': ('PISS: %i - %i = %i'           % (take_out,    post_silence,                data['all_data']['shot_audio_out'])),
 	    'seq_audio_out':  (('seq_out - tail - seq_offset: '
 	                        '%i + %i %i = %i')            % (seq_out,     tail,          seq_offset,   data['all_data']['seq_audio_out'])),
-	    'shot_in':        ('PISS: %i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['all_data']['shot_in'])),
-	    'shot_out':       ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['shot_out'])),
+	    'shot_in':        ('PISS: %i + %i + %i = %i'      % (pre_silence, head,          shot_offset,  data['shot_in'])),
+	    'shot_out':       ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
 	    'length_shot':    ('PISS: %i + %i = %i'           % (shot_in,     length_shot,                 data['all_data']['length_shot'])),
 	    'length_take':    ('PISS: %i - %i + 1 = %i'       % (take_out,    take_in,                     data['all_data']['length_take'])),
 	    'offset_sec':     ('PISS: (%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['all_data']['offset_sec_str']))

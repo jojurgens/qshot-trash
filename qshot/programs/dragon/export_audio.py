@@ -274,8 +274,12 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	skipped = []
 	created = []
 
+	ONLY_INCLUDE_SHOTS__gotta_implement_this = ['q012.5_s023.0']
 	for i, cut in enumerate(cutlist):
 		shot = cut['shot']
+		if ONLY_INCLUDE_SHOTS__gotta_implement_this\
+		   and shot['code'] not in ONLY_INCLUDE_SHOTS__gotta_implement_this:
+			continue
 		x,y = drpaths.get_db_audio(shot, 'Vo')
 		if opendir and i==0:
 			Path(y).parent.mkdir()
