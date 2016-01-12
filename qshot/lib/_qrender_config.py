@@ -30,7 +30,10 @@ except:
 	# todo: assert that usersetup has run, and is the right version
 	#print '[qSubmit] config.py: Importing qscripts_config failed. Setting sys.path'
 	sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
-	import qscripts_config as qsconfig
+	try:
+		import qscripts_config as qsconfig
+	except:
+		import qshot.lib._qscripts_config as qsconfig
 
 SERVER = qsconfig.server
 
