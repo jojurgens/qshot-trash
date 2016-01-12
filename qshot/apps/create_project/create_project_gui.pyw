@@ -36,8 +36,7 @@ _log('import PyQt: %s' % (round(time.time()-tm, 3)))
 _log(str(QtCore).split("'")[3])
 
 
-import qtlib.window as qtlib_window
-import qshot.qgrid._dependencies.window3 as window3
+import qshot.qt.window as qtwindow
 from qshot.lib.qpath import Path
 from _dependencies.pathField import PathWidget
 from qshot.lib.dicts import odict
@@ -48,7 +47,7 @@ import qshot.apps.create_project.create_project as qproject
 
 _log('import local modules: %s' % (round(time.time()-tm, 3)))
 
-class qProject_Gui(window3.MainWindow):
+class qProject_Gui(qtwindow.MainWindow):
 	_app_id = ('qScripts', 'qProject')
 	def __init__(self, parent=None, app=None, **kwargs):
 		#if 'maya' in sys.executable.lower():
@@ -107,6 +106,9 @@ class qProject_Gui(window3.MainWindow):
 		self.gui.actionShowHelp.setIcon(icon)
 		self.window.showHelp = self.showHelp
 
+
+		self.setValues(kwargs)
+
 	def setupUi(self, parent):
 		self.widget = QtGui.QWidget(self)
 		self.gui = ui.Ui_MainWindow()
@@ -134,14 +136,13 @@ class qProject_Gui(window3.MainWindow):
 
 		projectDirBox_layoutWidget = self.gui.group_productionRoot.children()[0]
 		#= QtGui.QVBoxLayout(self.gui.group_productionRoot)
-		self.gui.projectdir_line = PathWidget(
-	               name = 'projectdir',
-	               showLabel = False,
-	               parentLayout = projectDirBox_layoutWidget,
-	               parentRoot = self.gui.group_productionRoot,
-	               func_onEditingFinished = self.onPathFieldChanged,
-	               func_onReset = self.onPathFieldChanged,
-		           darkScheme = True)
+		self.gui.projectdir_line = PathWidget(name = 'projectdir',
+		                                      showLabel = False,
+		                                      parentLayout = projectDirBox_layoutWidget,
+		                                      parentRoot = self.gui.group_productionRoot,
+		                                      func_onEditingFinished = self.onPathFieldChanged,
+		                                      func_onReset = self.onPathFieldChanged,
+		                                      darkScheme = True)
 		self.gui.projectdir_line.PROJECTDIR_CUSTOM_VALUE = False
 		#self.gui.projectdir_line = pathShit.lineEdit
 ##		QtCore.QObject.connect(self.gui.projectdir_line.lineEdit,
@@ -338,6 +339,25 @@ class qProject_Gui(window3.MainWindow):
 		else:
 			self._values = values
 			return values, True
+
+	def setValues(self, values):
+		widgets = {
+			'project_type':    self.gui.project_type_combo,
+			'product':         self.gui.product_line,
+			'agency':          self.gui.agency_line,
+			'technique':       self.gui.technique_combo,
+			'project_name':    self.gui.project_name_line,
+		    'description':     self.gui.plainTextEdit,
+		    'resolution':      self.gui.resolution_combo,
+			'year':            self.gui.year_spinBox,
+		    #'projectdir':     self.gui.projectdir_line
+			#'project_number':  int(self.project_number_spinBox.value())
+		}
+		for k,v in values.items():
+			if v and k in widgets:
+				qth.setValue(widgets[k], v, True)
+		if values.get('projectdir'):
+			self.gui.projectdir_line.setText(values['projectdir'])
 
 ##	def get_project_type(self):
 ##		return str(self.gui.project_type_combo.currentText())
@@ -606,16 +626,40 @@ def main():
 	qProject_Gui(
         project_name = 'test_project_%s' % random.randint(10000, 99999),
         product = 'create_project_tests',
+        client = 'fuckface',
         app = app
     )
 	sys.exit(app.exec_())
 
 if __name__=='__main__':
 	from random import randint
-	from qtlib.window2 import launch
-	launch(qProject_Gui, dark=True,
-	                    project_name = 'test_project_%s' % randint(10000, 99999),
-	                    product = 'create_project_tests')
+	from qshot.qt.launch import launch
+	"""
+
+		widgets = {
+			'project_type':    self.gui.project_type_combo,
+			'product':         self.gui.product_line.text(),
+			'agency':          self.gui.agency_line.text(),
+			'technique':       self.gui.technique_combo.currentText(),
+			'project_name':    self.gui.project_name_line.text(),
+		    'description':     self.gui.plainTextEdit.toPlainText(),
+		    'resolution':      self.gui.resolution_combo.currentText(),
+			'year':            self.gui.year_spinBox.value(),
+		    'projectdir':     self.gui.projectdir_line.text()
+			#'project_number':  int(self.project_number_spinBox.value())
+		}
+	"""
+	launch(qProject_Gui,
+	       dark = True,
+	       project_type = '#project_type',
+	       product = '#product',
+	       agency = '#agency',
+	       technique = '#technique',
+	       description = '#description',
+	       project_name = '#test_project_%s' % randint(10000, 99999),
+	       client = '#fuckface',
+	       projectdir = 'x:/knullebolla'
+	       )
 ##    )
 ##	import random
 ##	#main()
