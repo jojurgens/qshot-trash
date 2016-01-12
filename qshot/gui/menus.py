@@ -390,8 +390,8 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def printShit(self):
 		slecte = self.selectedEntities()
-		import qshot.apps.printlist as printlist
-		printlist.PrintWindow(self, slecte)
+		import qshot.apps.print_list as print_list
+		print_list.print_assets(slecte)
 
 
 
