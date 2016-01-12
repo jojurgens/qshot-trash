@@ -214,16 +214,18 @@ class FileInfoWidget(QtGui.QWidget):
 			self.movie.player.play()
 
 
-##class DebugTab(QtGui.QWidget):
-##	def __init__(self, parent):
-##		super(DebugTab, self).__init__(parent)
-##		layout = QtGui.QVBoxLayout(self)
-##		self.label = QtGui.QPlainTextEdit('Hi there, Martin')
-##		self.label.setReadOnly(True)
-##		layout.addWidget(self.label)
-##
-##	def load(self, text):
-##		self.label.setPlainText(text)
+class DebugTab(QtGui.QWidget):
+	def __init__(self, parent):
+		super(DebugTab, self).__init__(parent)
+		layout = QtGui.QVBoxLayout(self)
+		self.label = QtGui.QPlainTextEdit('')
+		self.label.setReadOnly(True)
+		layout.addWidget(self.label)
+		font = QtGui.QFont('courier')
+		self.label.setFont(font)
+
+	def load(self, text):
+		self.label.setPlainText(text)
 
 
 ROTFYLLING = 0
@@ -388,11 +390,20 @@ class SvnTab(QtGui.QWidget):
 		self.main_layout.addWidget(self.text)
 
 	def load(self, path):
-		import qsvn.svnlog2 as svnlog
-		log = svnlog.SvnLog()
-		log.read(path, 50)
-		text = log.html()
-		self.text.setHtml(text)
+		try:
+			try:
+				import qsvn.svnlog2 as svnlog
+			except:
+				if r'S:\pipeline\qscripts\qscripts_current\qscripts\packages' not in sys.path:
+					sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages')
+					import qsvn.svnlog2 as svnlog
+
+			log = svnlog.SvnLog()
+			log.read(path, 50)
+			text = log.html()
+			self.text.setHtml(text)
+		except Exception as err:
+			self.text.setHtml(repr(err))
 
 
 def mayaInfoWidget(path=''):

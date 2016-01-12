@@ -141,7 +141,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('Uncheck',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, False),
 		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
-			self.addSeparator()
 
 		elif len(self.selected)>1:
 			if conf.datatype in ('str','int','float') and conf.editable and conf.multiEdit:
@@ -154,6 +153,7 @@ class ViewContextMenu(QtGui.QMenu):
 				                icon=qicons.actions.pencil_outline)
 		elif conf.nicename!='Thumbnail':
 			self.makeAction(conf.nicename, enabled=False)
+		self.addSeparator()
 
 ##		m1 = QtGui.QMenu(self)
 ##		m1.setTitle("Set Status")
@@ -224,6 +224,13 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+
+		if self.parent_page().daddy.page_type in ('Asset',):
+			self.makeAction('Print...', # show_multi_edit_gui
+		                    lambda *x: self.printShit(),
+		                    icon=qicons.actions.printer)
+
+
 
 	def add_items(self):
 		self.__debug('')
@@ -389,6 +396,15 @@ class ViewContextMenu(QtGui.QMenu):
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		self.addMenu(self.thumbnailMenu)
+
+
+	def printShit(self):
+		slecte = self.selectedEntities()
+		import qshot.apps.print_list as print_list
+		print_list.print_assets(slecte)
+
+
+
 
 ##	def make_folder_action2(self, parent, name, key,
 ##	                        path = '',

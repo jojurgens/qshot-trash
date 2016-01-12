@@ -164,42 +164,128 @@ if 1:
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', caller=''):
-		DEBUG(what)
-		if not projectname:
-			projectname = data[0]['projectname']
-		if not seqname:
-			# oh but what the fuck
-			seqname = data[0]['seqname']
-		if not shotname:
-			# oh but what the fuck
-			shotname = data[0]['code']
+		if projectpaths:
+			raise Exception('projectpaths fuck you')
 		if projectname in ('solan2','hakkebakke'):
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
 			                       projectpaths, change_shot, step, caller)
-		len_data = len(data)
-		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, caller]))
 
-		debug_message = (
-		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
-		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', caller='{caller}')\n").format(**locals())
-		debug_message += "self.what/projectname/seqname/shotname = '{what}'/'{projectname}'/'{seqname}'/'{shotname}'".format(**self.__dict__)
+		if not what:
+			what = self.what
+		elif what != self.what:
+			# ugly legacy stuff - should have spent a bit more time on this back in
+			# the day
+			# I think self.what remembers what folders to select - like if you click
+			# a button in Explorer toolbar, this is called with a specific what,
+			# whereas rest of the time, when called by clikcing shit in grid, we
+			# reuse self.what. Which is probably stupid and we should just query the
+			# gui each time
+			print "self.what:'%s', what:'%s'" % (self.what, what)
+			self.what = what
 
-		del(len_data)
+		# oh but VATT the fuck - should we pass project/seq/shot at all or always extract from data?
+		if not projectname:
+			projectname = data[0]['projectname']
+		if not seqname:
+			seqname = data[0]['seqname']
+		if not shotname:
+			# oh but VATT the fuck
+			shotname = data[0]['code']
+
+		getpaths = GetShotPath(self.what, what, data, projectname, seqname, shotname,
+	                           projectpaths, change_shot, step, caller)
+
+
+		if self.popup:
+			self.popup.hide()
+
+		# DO IT!
+		set_dir = self.chdir(getpaths.shotpath)
+
+		# debugga bugga --------------------------------------------------------
+		debugdata = getpaths.__dict__.copy()
+		debugdata.update({'len_data': len(data), 'change_shot': change_shot,
+		                  'caller': caller, 'parent_what': self.what,
+		                  'exists': getpaths.shotpath.exists()})
+		debug_message = """
+set_shot('{VATT}', [{len_data}],
+         '{projectname}', '{seqname}' '{shotname}',
+         change_shot={change_shot}, step='{step}', caller='{caller}')
+
+EXISTS      = {exists}
+what        = '{VATT}'
+self.what   = '{what}'
+parent.what = '{parent_what}'
+projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
+
+{shotpath}
+""".format(**debugdata)
 		self.load_debug_tab(debug_message)
+		print debug_message
+		# ----------------------------------------------------------------------
+		if not set_dir:
+			return False
 
-		import time
-		TM = tm = time.time()
+		if what=='movie_shotdir':
+			self.treewidget.set_name_filters('*comp.mov')
+		else:
+			self.treewidget.set_name_filters('')
 
-		whatHACK = what
+		if change_shot:
+			self.toolbar.set_shot_enabled(shotname not in (None,''))
+			self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
+		if (projectname or self.projectname) in ('pelle','pelle2') \
+	       and (seqname or (self.seqname and not change_shot)):
+			# if project.sequence_based
+			self.toolbar.buttons['animdir'].setEnabled(True)
+
+			#self.show_message('%s/%s' % (what, self.what))
+		return getpaths.shotpath
+
+
+FUCKTHISHITSUCKS_what = []
+FUCKTHISHITSUCKS_step = []
+class GetShotPath(object):
+	def __init__(self, self_what, VATT, data, projectname='', seqname='', shotname='',
+		         projectpaths=None, change_shot=True, step='', caller=''):
+		DEBUG(VATT)
+		if VATT not in FUCKTHISHITSUCKS_what:
+			FUCKTHISHITSUCKS_what.append(VATT)
+		if VATT not in FUCKTHISHITSUCKS_step:
+			FUCKTHISHITSUCKS_step.append(step)
+		FUCKTHISHITSUCKS_step.append(step)
+##		len_data = len(data)
+
+		DEBUG(str([VATT, projectname, seqname, shotname, change_shot, step, caller]))
+
+
+		self.what = self_what
+		self.projectname = projectname
+		self.seqname     = seqname
+		self.shotname    = shotname
+		self.step        = step
+##		del(len_data)
+##		self.load_debug_tab(debug_message)
+##
+##		import time
+##		TM = tm = time.time()
 
 		same = False
 		if (projectname, seqname, shotname) == ('','','')\
 		   or all([projectname==self.projectname, seqname==self.seqname, shotname==self.shotname]):
 			same = True
 
-		self.projectname = projectname or self.projectname
-		self.seqname     = seqname     or self.seqname
-		self.shotname    = shotname    or self.shotname
+##		if projectpaths:
+##			prpaths = projectpaths
+##		elif not same or not prpaths:
+		# todo: need access to sequence? seqdir
+		_prpaths_args = {
+	        'projectname': self.projectname,
+	        'seqname': self.seqname,
+	        'shotname': self.shotname,
+	        'projectdir': data[0]['project']['path_root'],
+	        'shotdir': data[0]['path_root']}
+		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
 		if step:# and not self.what:
 			if step in ('layout','block','anim','vfx','sim'):
@@ -212,66 +298,48 @@ if 1:
 				self.what = 'compdir'
 			else:
 				self.what = 'shotdir'
-		#if step in ('layout', 'block', 'anim'):
-		#		what = 'animdir'
+##		if step in ('layout', 'block', 'anim'):
+##				VATT = 'animdir'
 
-		wwhat = what
+		wwhat = VATT
 		if change_shot:
 			if not shotname:
 				if seqname:
 					# too much trouble for now: maintain anim as selection when selecting new seq
 					# maybe we should always auto select the first row?
-					if self.what=='anim' and (projectname or self.projectname) in ('pelle','pelle2'):
-						what = 'anim'
+					if self.what=='anim' \
+					   and (projectname or self.projectname) in ('pelle','pelle2'):
+						VATT = 'anim'
 					else:
-						what = 'seqdir'
+						VATT = 'seqdir'
 				else:
 					raise ValueError('seqname/shotname')
 			else:
-				what = self.what or 'shotdir'
+				VATT = self.what or 'shotdir'
 
-			if not what:
+			if not VATT:
 				if shotname:
-					what = 'shotdir'
+					VATT = 'shotdir'
 				elif seqname:
 					if self.what=='anim' and (projectname or self.projectname) in ('pelle','pelle2'):
-						what = 'anim'
+						VATT = 'anim'
 					else:
-						what = 'seqdir'
+						VATT = 'seqdir'
 				else:
-					raise ValueError('what')
-			self.toolbar.setCheckState(self.toolbar.buttons[what], True)
+					raise ValueError('VATT')
 
 		else:
-			self.what = what
+			self.what = VATT
 
-		if projectpaths:
-			self.projectpaths = projectpaths
-		elif not same or not self.projectpaths:
-			# todo: need access to sequence? seqdir
-			args = {
-			    'projectname': projectname,
-			    'seqname': seqname,
-			    'shotname': shotname,
-			    'projectdir': data[0]['project']['path_root'],
-			    'shotdir': data[0]['path_root']
-			}
-			if CONFIG.debug['reload_projectpaths']:
-				reload(qshot.projectpaths)#
-			self.projectpaths = qshot.projectpaths.ProjectPaths(**args)
-
-		if self.popup:
-			self.popup.hide()
-
-		tm1 = time.time()-tm
-		tm = time.time()
-		#try:
-		# temp hackshitfuck
-		if what=='animdir' and data[0]['project']['project_type']=='Commercial':
-			path = self.projectpaths.get('shotdir')+'/anim'
+##		tm1 = time.time()-tm
+##		tm = time.time()
+##		#try:
+##		# temp hackshitfuck
+		if VATT=='animdir' and data[0]['project']['project_type']=='Commercial':
+			path = prpaths.get('shotdir')+'/anim'
 		else:
-			path = self.projectpaths.get(what, projectname=self.projectname,
-			                            seqname=self.seqname, shotname=self.shotname)
+			path = prpaths.get(VATT)
+		if projectname == 'solan':
 			if self.what == 'plate':
 				path = path + '/plate'
 			elif self.what == 'grExports':
@@ -290,76 +358,56 @@ if 1:
 
 		# more and more hacking shit
 		if step=='sim':
-			path = self.projectpaths.get('animdir')+'/cache'
+			path = prpaths.get('animdir')+'/cache'
 		if step=='edit':
-			path = self.projectpaths.get('editorial')
+			path = prpaths.get('editorial')
 		elif step=='vfx':
-			path = self.projectpaths.get('shotdir')+'/vfx'
+			path = prpaths.get('shotdir')+'/vfx'
 
-		tm2 = time.time()-tm
-		tm = time.time()
+		self.whawhawhat = VATT
+		self.projectpaths = prpaths
+		self.shotpath = path
+		self.VATT = VATT
 
-		#self.__debug('Set folder: '+ path)
-		set_dir = self.chdir(path, False)
-		if not set_dir:
-			return False
-
-		tm3 = time.time()-tm
-
-		if whatHACK=='movie_shotdir':
-			self.treewidget.set_name_filters('*comp.mov')
-		else:
-			self.treewidget.set_name_filters('')
-
-		if change_shot:
-			self.toolbar.set_shot_enabled(shotname not in (None,''))
-		if (projectname or self.projectname) in ('pelle','pelle2') \
-		   and (seqname or (self.seqname and not change_shot)):
-			# if project.sequence_based
-			self.toolbar.buttons['animdir'].setEnabled(True)
-
-		#self.show_message('%s/%s' % (what, self.what))
-		return True
-
-
-	def set_shot_solan2(self, what, data, projectname='', seqname='', shotname='',
+if 1:
+	def set_shot_solan2(self, VATT, data, projectname='', seqname='', shotname='',
 	                    projectpaths=None, change_shot=True, step='', caller=''):
-		DEBUG(what)
+		DEBUG(VATT)
 		import qshot.programs.dragon.paths
 		reload(qshot.programs.dragon.paths)
-		what = what or self.what
-		self.what = what or 'shot_dir'
+		VATT = VATT or self.what
+		self.what = VATT or 'shot_dir'
 		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
 		path = ''
-		what = self.what
+		VATT = self.what
 		if step:
-			what = step
+			VATT = step
 
-		if what=='shoot':
-			what = 'scene_dir'
-		if what in ('animatic','editorial','editorial_sequence','editorial_dir'):
+		if VATT=='shoot':
+			VATT = 'scene_dir'
+		if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
 			path = paths['editorial_dir']
-		if what=='shoot':
+		if VATT=='shoot':
 			path = paths['scene_dir']
-		if what=='xsheet':
+		if VATT=='xsheet':
 			path = paths['xsheet_dir']
-		if what == 'denoise':
+		if VATT == 'denoise':
 			path = paths['plate_dir']
-		if what in ('cleanup','comp'):
+		if VATT in ('cleanup','comp'):
 			path = paths['comp_dir']
 
-		if what == 'shotdir':
-			what = 'shot_dir'
-		if what in ('comp','compdir'):
-			what = 'comp_dir'
-		if what == 'seqdir':
-			what = 'seq_dir'
-		if what in ('animatic','editorial','editorial_sequence','editorial_dir'):
-			what = 'editorial_dir'
-		path = paths[what]
-		if what == 'output_comp':
+		if VATT == 'shotdir':
+			VATT = 'shot_dir'
+		if VATT in ('comp','compdir'):
+			VATT = 'comp_dir'
+		if VATT == 'seqdir':
+			VATT = 'seq_dir'
+		if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
+			VATT = 'editorial_dir'
+		path = paths[VATT]
+		if VATT == 'output_comp':
 			path  = Path(path).parent
 		if path:
 			return self.chdir(path, False)

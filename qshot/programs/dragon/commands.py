@@ -78,7 +78,7 @@ def create_xsheets(projectname, seqname, callback=None,
 		paths = take_paths.get_paths(projectname, seqname,
 		                             get_audio=False,
 		                             **cut)
-
+		import qshot.programs.dragon.create_take as create_take
 		xml = create_take.create_xsheets(xsheet_path = paths['xsheet'],
 		                                 overwrite = overwrite,
 		                                 callback = callback,

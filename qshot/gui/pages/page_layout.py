@@ -41,11 +41,10 @@ class _QtBase(object):
 		self._parentLayout = parentLayout
 		if parentLayout:
 			parentLayout.addWidget(self)
-		if objectName:
-			self.setObjectName(objectName)
-			TIP(self, objectName)
-		else:
-			self
+			
+		self.setObjectName(objectName)
+		if not objectName:
+			objectName # breakpoint
 		if not _DEBUG:
 			if hasattr(self, 'setMargin'):
 				self.setMargin(0)
@@ -124,7 +123,7 @@ class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
 	def __init__(self, parent, config_page, classes=None, page=None):
-		super(PageLayout, self).__init__(parent, '38938 PageLayout')
+		super(PageLayout, self).__init__(parent, None, '38938 PageLayout')
 		self.__debug('')
 
 		if _DEBUG_COLORS:
@@ -168,7 +167,8 @@ class PageLayout(qWidget):
 			if _DEBUG:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
 
-			self.sidebar_widget = SidebarWidget(self, self.config_page)
+			self.sidebar_widget = SidebarWidget(self, self.config_page,
+			                                    self.config_page['name']+'/SidebarWidget')
 			TIP(self.sidebar_widget, 'sidebar_widget #7182 - parent: mainPageLayout')
 			if CONFIG.IS_MAYA:
 				self.sidebar_widget.hide()
@@ -180,6 +180,7 @@ class PageLayout(qWidget):
                              tip = 'fake nigger')
 				y.addWidget(self.sidebar_widget)
 			else:
+				self.main_tabWidget = qWidget(self, objectName='main_tabWidget 23323')
 				self.mainPageLayout.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
@@ -359,7 +360,7 @@ def _silly_frame(owner, name, parent, direction='vertical', tip=''):
 	else:
 		arrow = u'↓'
 	if _DEBUG:
-		widget = qGroupBox(owner, name)
+		widget = qGroupBox(owner, '2213 - '+name)
 		widget.setTitle(name.split('.')[-1]+arrow)
 		widget.setStyleSheet("""
 		QGroupBox {
@@ -373,7 +374,7 @@ def _silly_frame(owner, name, parent, direction='vertical', tip=''):
 		    padding: 0 3px;
 		}""")
 	else:
-		widget = qWidget(owner, name)
+		widget = qWidget(owner)
 		if not _DEBUG:
 			widget.setContentsMargins(0,0,0,0)
 
@@ -420,9 +421,9 @@ class AssetDetails(object): # is this in use?
 class SidebarWidget(qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, config_page, objectName=''):
 		self.__debug('')
-		super(SidebarWidget, self).__init__(parent)
+		super(SidebarWidget, self).__init__(parent, objectName=objectName)
 		self.setObjectName('SidebarWidget')
 		self.config_page = config_page
 

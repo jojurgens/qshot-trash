@@ -63,6 +63,12 @@ class MakeThumbnail(object):
 		self.entity_argument = entity
 		ent = self.entity = resolve_entity(self.entity_type, self.entity)
 
+
+		# HAKKEVAKKE 1h OFFSET HACKE BALLE
+		#if ent.source_in >= 86400:
+		#	ent.source_in -= 86400
+		#	ent.source_out -= 86400
+
 		self.path, self.ext = \
 		    self._get_path_ext(self.entity_type, self.ext,  self.length, self.path)
 

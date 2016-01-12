@@ -1,5 +1,8 @@
-from qshot import Path
+"""
+Big messy collection of various path related functionality that is used by
+Qshot's gui"""
 
+from qshot import Path
 
 class FileBrowser(object):
 	@classmethod
@@ -27,6 +30,7 @@ class FileBrowser(object):
 			return (root)
 		else:
 			return (root+'/'+what+dev)
+
 
 
 class __TaskCommands(object):

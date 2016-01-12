@@ -331,6 +331,14 @@ class ColumnList(DictMixin):
 			else:
 				c['tooltip'] = '<b>%s</b>' % c['nicename']
 
+			if 'qshot-dev' in __file__:
+				# add debug data - but we only want this on the header
+				c['tooltip'] += '<br>-------------------------------------------<br><b>%s</b>' % c['code']
+				tooltipData = c.__dict__.copy()
+				for k in ('FANCY_NEW','CODE','tooltip','gridConfig'):
+					tooltipData.pop(k,None)
+				c['tooltip'] += '<pre>'+pprint.pformat(tooltipData)+' #3030211'
+
 			if c['datatype'] in ('int','float'):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
 				c['align'] = 'right'
