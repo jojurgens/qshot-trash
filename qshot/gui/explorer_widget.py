@@ -646,7 +646,7 @@ class ToolBar(QtGui.QToolBar):
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
 		self.__debug('')
-		if not self.toolbar.buttons:
+		if not self.buttons:
 			return
 		for butt in self.buttons.values():
 			if butt is not checked_button:

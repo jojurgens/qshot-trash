@@ -438,5 +438,5 @@ if __name__=='__main__':
 		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 	changes = []
-	NEW_SHIT = [('q014.7', 4),]
+	NEW_SHIT = [('q009.7', 3),]
 	result = batch_import('hakkebakke', NEW_SHIT)

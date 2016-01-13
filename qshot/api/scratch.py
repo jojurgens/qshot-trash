@@ -124,7 +124,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 	elif entity_type=='Task':
 		text = text.replace('*','%')
-		text = expand_shotname(text)
+		#text = expand_shotname(text)
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
