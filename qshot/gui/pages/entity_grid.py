@@ -138,6 +138,12 @@ class Grid(entity_grid_inject.GridInject,
 		else:
 			self._current_filters = filters
 
+		# why the hell did this suddenly happen 2016-01-13
+		filters.pop('uid')
+		if not filters  or filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.DADDY.clear()
+			return
+
 		self._before_load(clear=clear,
 		                  maintain_selection=maintain_selection,
 		                  clear_subtabs=clear_subtabs,
