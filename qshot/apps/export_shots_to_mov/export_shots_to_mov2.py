@@ -174,6 +174,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 
 def export_quicktime(entity_type,
                      entities,
+                     output_dir = '',
                      create_new = True,
                      update_changed = True,
                      overwrite_unchanged = False,
@@ -194,7 +195,8 @@ def export_quicktime(entity_type,
 
 	if not entities:
 		if overwrite_unchanged:
-			print 'ERROR: No shots specified'
+			print ('ERROR: No shots specified. This may be because there are no '
+			       'versions with given step on any of the shots')
 		else:
 			print 'Everything up to date'
 		return {'new': [], 'update': [], 'same': []}
@@ -214,14 +216,20 @@ def export_quicktime(entity_type,
 		newest version of given step (or any step, if step is set to Date). This
 		uses the same code as what is used to decide which version is displayed in
 		QshotGui's shotlist"""
-		_get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY,
-		                  kwargs['playback_settings'], prpaths)
+		_get_rvio_command_AND_check_date(entity, output_dir,
+		                                 NEW, SAME, UPDATE, ACTIVITY,
+		                                 kwargs['playback_settings'], prpaths)
 
 
 	# do submit to qube
 	did_what = []
 	projectname = entities[0].projectname
 	project_id = entities[0].project_id
+
+	if NEW:
+		print '\nNEW\n', '\n'.join(['%s > %s' % (x['version_code'],x['movie']) for x in NEW])
+	if NEW:
+		print '\nUPDATE\n', '\n'.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE])
 
 	if not kwargs['qube']:
 		movs = []
@@ -270,7 +278,9 @@ def export_quicktime(entity_type,
 	return result
 
 
-def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, prpaths):
+def _get_rvio_command_AND_check_date(entity, output_dir,
+                                     NEW, SAME, UPDATE, ACTIVITY,
+                                     playback_settings, prpaths):
 	version = entity['version_latest']
 
 	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
@@ -278,7 +288,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	if 'q666' in entity['code']:
 		return
 
-	if entity['projectname'] in ('solan2','odd'):
+	if entity['projectname'] in ('solan2','odd','hakkebakke'):
 		# what if its denoise, oh my
 		force_size_hack = (1280,0)
 	else:
@@ -296,8 +306,12 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	                **options)
 ##		session.play()
 
-	outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
-		                  shotname=entity['code'], step=version['step'])
+	outpath = prpaths.get('movie_shot',
+	                      seqname=entity['seqname'],
+		                  shotname=entity['code'],
+	                      step=version['step'])
+	if output_dir:
+		outpath = Path(output_dir, outpath.name)
 
 	if version['projectname'] == 'solan2' and version['step'] == 'comp':
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
@@ -389,7 +403,12 @@ def do_submit(what, projectname, project_id, entries, batch=BATCH, qube=QUBE):
 
 def main(project, steps, seqs=None, shots=None,
          create_new=True, update_changed=True, overwrite_unchanged=True,
+         output_dir = '',
          batch=BATCH, qube=QUBE):
+	if project=='odd':
+		for i,step in enumerate(steps):
+			if step=='light':
+				steps[i] = 'render'
 
 	if isinstance(shots, basestring):
 		shots = [shots]
@@ -400,6 +419,7 @@ ex.main(project = '{project}',
         steps = {steps},
         seqs = {seqs},
         shots = {shots},
+        output_dir = '{create_new}',
         create_new = {create_new},
         update_changed = {update_changed},
         overwrite_unchanged = {overwrite_unchanged},
@@ -407,7 +427,7 @@ ex.main(project = '{project}',
 
 	shotrecords = get_shots(project, steps, seqs, shots)
 
-	return export_quicktime('Shot', shotrecords,
+	return export_quicktime('Shot', shotrecords, output_dir,
 	                        create_new, update_changed, overwrite_unchanged,
 	                        batch, qube)
 
@@ -415,6 +435,8 @@ ex.main(project = '{project}',
 
 # odd  layout  x  x  True  True  False
 if __name__=='__main__':
+	print sys.argv
+	print '-'*80
 	FLUSH()
 	if 0:
 		# edit these arguments to run manually
@@ -425,18 +447,25 @@ if __name__=='__main__':
 		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
 	else:
 		# when am i going to learn argparse?
-		project, steps, seqs, shots, create, update, overwrite = sys.argv[1:]
-		create = create in ('1','True')
-		update = update in ('1','True')
-		overwrite = overwrite in ('1','True')
-		steps = [x.strip() for x in steps.split(',')]
-		if seqs=='x':
-			seqs = []
-		else:
-			seqs  = [x.strip() for x in seqs.split(',')]
-		if shots=='x':
-			shots = []
-		else:
-			shots = [x.strip() for x in shots.split(',')]
-
-		result = main(project, steps, seqs, shots, create, update, overwrite)
+		#if len(sys.argv)==2:
+		args = eval(sys.argv[1])
+		result = main(**args)
+##		else:
+##			project, steps, seqs, shots, create, update, overwrite = sys.argv[1:]
+##			create = create in ('1','True')
+##			update = update in ('1','True')
+##			overwrite = overwrite in ('1','True')
+##			outdir = ''
+##			if args:
+##				args.split('=')
+##			steps = [x.strip() for x in steps.split(',')]
+##			if seqs=='x':
+##				seqs = []
+##			else:
+##				seqs  = [x.strip() for x in seqs.split(',')]
+##			if shots=='x':
+##				shots = []
+##			else:
+##				shots = [x.strip() for x in shots.split(',')]
+##
+##			result = main(project, steps, seqs, shots, create, update, overwrite)

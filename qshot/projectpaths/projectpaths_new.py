@@ -476,7 +476,7 @@ class Editorial(PATH):
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
 		if HOSTNAME =='knut':
 			return unicode.__new__(class_, u'E:/sync/odd_editorial')
-		elif HOSTNAME == 'virtuell01':
+		elif HOSTNAME == 'virtuell01 ----- NOOOOOOOO':
 			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
 		else:
 			return unicode.__new__(class_, unicode(projectdir + '/editorial'))
@@ -490,6 +490,11 @@ class Editorial(PATH):
 		self.step = step
 
 	def get_movie_shot(self, seqname='', shotname='', step='', filetype='mov'):
+		if self.projectname in ('hakkebakke','solan3')\
+		   and step in ('denoise','cleanup'):
+			# hack - call all movs comp, they all end up in the same layer in Premiere anyway -
+			step = 'comp'
+
 		tpl = ('sequences/{seqname}/shots/{step}/{shotname}_{step}.{filetype}')
 
 		return PATH(self, tpl.format(seqname = seqname or self.seqname,
