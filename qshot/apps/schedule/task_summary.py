@@ -119,7 +119,7 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
                 %s <b>%s</b>
                 <tr><td style="width: 66px" align=right>{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
                 <tr><td style="width: 66px" align=right>{f}Artist: {/f}</td><td> {usernames}</td></tr>
-    """ % (info.get_step_icon(task['step'], webpage), task['code'])
+    """ % (qicons.getStepIcon(task['step'], webpage), task['code'])
 	if task.get('asset_id') :
 		# no fancy Tripletex summary stuff on assets
 		return html

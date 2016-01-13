@@ -34,6 +34,8 @@ class _QtBase(object):
 	             parentLayout=None,
 	             margin=0, spacing=0):
 		super(_QtBase, self).__init__(parent)
+		if isinstance(parentLayout, basestring):
+			raise TypeError('parentLayout - expected Qt layout; got string')
 		if objectName and not isinstance(objectName, basestring):
 			raise TypeError('objectName')
 		self.DICT = self.__dict__
@@ -41,7 +43,7 @@ class _QtBase(object):
 		self._parentLayout = parentLayout
 		if parentLayout:
 			parentLayout.addWidget(self)
-			
+
 		self.setObjectName(objectName)
 		if not objectName:
 			objectName # breakpoint
@@ -123,7 +125,7 @@ class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
 	def __init__(self, parent, config_page, classes=None, page=None):
-		super(PageLayout, self).__init__(parent, None, '38938 PageLayout')
+		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
 
 		if _DEBUG_COLORS:
