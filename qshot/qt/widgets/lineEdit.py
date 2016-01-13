@@ -188,7 +188,8 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	def reset(self):
 		self.setText(self.defaultText)
 		self.textEditedDelayed.emit('')
-		self._emit_textEditDone()
+		self.textEditDone.emit(self.text())
+		self._textWhenFocused != self.text()
 		self.clearButton.hide()
 
 
