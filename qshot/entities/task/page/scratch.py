@@ -116,6 +116,7 @@ if 1:
 		#painter.save()
 		due = task.get('due_date')
 		status = task.get('status')
+		show_time_range = None
 
 		if PAINT_DATES or entity_type=='Asset':
 			if DURATION_STR:

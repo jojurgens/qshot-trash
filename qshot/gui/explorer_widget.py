@@ -145,6 +145,17 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
+	
+	def _debug_info(self):
+		exploreTab = self.parent()
+		info = {"INFO": self._shitfuck_args['kwargs']}
+		info['INFO'].update({
+		    'self.what': self.what,
+		    'exploreTab': exploreTab._WIDGETNAMEX})
+		return info
+
+
+	
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,
