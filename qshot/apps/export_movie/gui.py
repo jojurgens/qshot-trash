@@ -251,11 +251,11 @@ class ExportMovieWindow(MainWindow):
 		layout.addWidget(self.toolbar)
 		layout.addLayout(self.CONTROLLER.mainLayout)
 
-		self.custom_pathWidget = PathWidget()
+		self.custom_pathWidget = PathWidget(self)
 		self.custom_pathWidget.setStatusTip('Drag and drop a folder here, or use the browse button')
 		self.gui.widget_outputDir.children()[0].addWidget(self.custom_pathWidget)
 
-		self.sequence_pathWidget = PathWidget()
+		self.sequence_pathWidget = PathWidget(self)
 		self.sequence_pathWidget.setStatusTip('Drag and drop a folder here, or use the browse button')
 		layout = QtGui.QVBoxLayout()
 		layout.setMargin(0)
