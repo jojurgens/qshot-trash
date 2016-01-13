@@ -28,15 +28,31 @@ def copyLink(widget, entities):
 	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
 	if not entities:
 		entities = widget.currentPage().get_selected_entities()
-	entity_type = set([x['entity_type'] for x in entities])
+	entity_type = list(set([x['entity_type'] for x in entities]))
+	if len(entity_type) > 1:
+		QtGui.QMessageBox.warning(widget, 'Warning',
+		                          'Can only copy one entity type at a time',
+		                          QtGui.QMessageBox.Ok)
+	entity_type = entity_type[0]
 	projectname = set([x.get('projectname') for x in entities])
 	ids = map(str, [x['id'] for x in entities])
-	url = 'qshot://%s/%s/id=%s' % (list(projectname)[0],
-	                               list(entity_type)[0], ','.join(ids))
+	codes = [x['code'] for x in entities]
+	len_codes = len(','.join(codes))
+
+	links = ','.join(codes)
+	if len(links) > 60 \
+	   or entity_type not in ('Sequence','Shot','Take','Asset'):
+		links = ','.join(ids)
+
+	url = 'qshot://%s/%s/code=%s' % (list(projectname)[0],
+                                     list(entity_type),
+                                     links)
+
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText(url)
-	widget.show_info_popup(('<b>Copied URL for %i selected entities '
-	                        'to memory:</b><br>%s') % (len(entities), url), 3000)
+	widget.show_info_popup(('<b>Copied URL for %i selected %s '
+	                        'to memory:</b><br>%s') \
+	                       % (len(entities), entity_type.lower()+'s', url), 3000)
 	print url
 
 def pasteLink(widget):
