@@ -469,8 +469,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
 		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
-		    ('Ctrl+C',     lambda: self.copyLink(), 'Copy Link'),
-		    ('Ctrl+V',     lambda: self.pasteLink(), 'Paste Link'),
+		    ('Ctrl+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+		    ('Ctrl+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link'),
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
@@ -888,12 +888,19 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what=='copyLink':
 			self.copyLink(**args)
 
-	def copyLink(self, entities=None):
+		elif what=='pasteLink':
+			self.pasteLink(**args)
+
+	def copyLink(self, entities, secretArgument):
+		if secretArgument!=2309309:
+			raise Exception('Not supposed to happen')
 		import qshot.scratch
 		reload(qshot.scratch)
 		return qshot.scratch.copyLink(self, entities)
 
-	def pasteLink(self):
+	def pasteLink(self, entities, secretArgument):
+		if secretArgument!=2309309:
+			raise Exception('Not supposed to happen')
 		import qshot.scratch
 		reload(qshot.scratch)
 		return qshot.scratch.pasteLink(self)

@@ -25,6 +25,7 @@ import qshot.icons2 as qicons2
 
 
 def copyLink(widget, entities):
+	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
 	if not entities:
 		entities = widget.currentPage().get_selected_entities()
 	entity_type = set([x['entity_type'] for x in entities])

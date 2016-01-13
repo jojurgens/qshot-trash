@@ -1239,6 +1239,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
+		if hotkey == 'Ctrl+C':
+			self.widget.signal_command.emit('copyLink',
+			                                {'entities': self.get_selected_entities(),
+			                                 'secretArgument':2309309})
+		if hotkey == 'Ctrl+V':
+			self.widget.signal_command.emit('pasteLink',
+			                                {'entities': self.get_selected_entities(),
+			                                 'secretArgument':2309309})
+
 		if not hasattr(self, 'sidebar'):
 			return
 		bar = self.sidebar
