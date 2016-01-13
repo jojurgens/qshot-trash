@@ -26,7 +26,7 @@ NO_SPLASHSCREEN = False
 EXECUTABLE = 'python26-32'
 
 if '2.7' in sys.version:
-	if '64-bit' in sys.version:
+	if '64-bit' in sys.version or '64 bit' in sys.version:
 		EXECUTABLE = 'python27-64'
 	else:
 		EXECUTABLE = 'python27-32'
@@ -40,33 +40,6 @@ for k in ('maya','hiero','nuke','rv'):
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)
 ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
-
-##if os.name=='nt':
-##	ROOT = ROOT.replace('/','\\')
-##	ROOT_PACKAGE = ROOT_PACKAGE.replace('/','\\')
-##	ROOT_EXTERNAL = ROOT_EXTERNAL.replace('/','\\')
-
-
-### get rid of legacy shit
-##REMOVE_FROM_SYS_PATH = [
-##    r'S:\pipeline\external\python\PyQt\win64',
-##    r'S:\pipeline\external\python\site-packages-64',
-##
-##REMOVE_FROM_SYS_PATH__maya_foundry_rv = [
-##    r'C:\Python27\Lib\site-packages',
-##    'c:\python26\lib\site-packages',
-##    'c:\python26_x64\lib\site-packages',
-
-##PYTHON_QTRAY   = r"C:\Python26\pythonw.exe"
-##PYTHON_QLAUNCH = r"C:\Python26\pythonw.exe"
-##PYTHON_QSHOT   = r"C:\Python26\pythonw.exe"
-##
-##if os.path.exists(r"C:\Python26\qtray.exe"):
-##	PYTHON_QTRAY = r"C:\Python26\qtray.exe"
-##if os.path.exists(r"C:\Python26\qtray.exe"):
-##	PYTHON_QLAUNCH = r"C:\Python26\qtray.exe"
-##if os.path.exists(r"C:\Python26\qshot.exe"):
-##	PYTHON_QSHOT = r"C:\Python26\qshot.exe"
 
 
 def startup(): # print '\n'.join(sorted(sys.path))
@@ -88,7 +61,15 @@ def startup(): # print '\n'.join(sorted(sys.path))
 
 	sys.path.insert(1, ROOT_PACKAGE)
 	sys.path.insert(2, ROOT_EXTERNAL)
-	sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
+	if EXECUTABLE == 'python27-64'\
+	   and r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
+		# fuck it for now - this has already been done someplace else, but dont remember
+		sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
+		#sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+		sys.path.insert(6, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
+	else:
+		sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
+
 
 ##	for i, p in enumerate(sys.path):
 ##		if os.path.basename(p) == 'qscripts'  and p != qscripts_dir:
@@ -117,7 +98,7 @@ def startup(): # print '\n'.join(sorted(sys.path))
 
 def _maya_startup(maya_mel):
 	"""
-	This is called from Maya's usersetup. We must mass the maya.mel module here, 
+	This is called from Maya's usersetup. We must mass the maya.mel module here,
 	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way, but whatev"""
 	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',
