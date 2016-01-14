@@ -139,6 +139,10 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
+		else:
+			self.makeAction(conf.nicename, enabled=False)
+		self.addSeparator()
+
 
 ##		m1 = QtGui.QMenu(self)
 ##		m1.setTitle("Set Status")
@@ -192,13 +196,14 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
 		    lambda: self.signal_command.emit('copyLink',
-		                                     {'entities': self.selectedEntities()}))
+		                                     {'entities': self.selectedEntities(),
+		                                      'secretArgument':2309309}))
 ##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie')\
 			and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
@@ -209,6 +214,13 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+
+		if self.parent_page().daddy.page_type in ('Asset',):
+			self.makeAction('Print...', # show_multi_edit_gui
+		                    lambda *x: self.printShit(),
+		                    icon=qicons.actions.printer)
+
+
 
 	def add_items(self):
 		self.__debug('')
@@ -376,6 +388,15 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.addMenu(self.thumbnailMenu)
 
+
+	def printShit(self):
+		slecte = self.selectedEntities()
+		import qshot.apps.print_list as print_list
+		print_list.print_assets(slecte)
+
+
+
+
 ##	def make_folder_action2(self, parent, name, key,
 ##	                        path = '',
 ##		                    open_parent = False,
@@ -440,23 +461,33 @@ class ViewContextMenu(QtGui.QMenu):
 		return {}
 
 
-
 	def showActionToolTip(self, action):
 		tip = action.toolTip()
 		if tip and tip != action.text():
+			desktop = QtGui.QApplication.desktop()
+			geometry = desktop.screenGeometry(self)
+
 			pos = QtGui.QCursor.pos()
 			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+
 			actionGeo = action.parent().actionGeometry(action)
 			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
-			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-			#offsetPos = QtCore.QPoint(
-			if 'qshot-dev' in __file__ and tip:
-				if tip != action.text() and tip+'...' != action.text():
-					#print tip , action.text()
-					QtGui.QToolTip.showText(pos, tip,
-							                action.parent(),
-							                action.parent().actionGeometry(action))
 
+			availableSpace = geometry.width() - (menuGlobalPos.x() + self.width())
+			tipFont = QtGui.QToolTip.font()
+			metrics = QtGui.QFontMetrics(tipFont)
+			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
+			if availableSpace < textWidth:
+				print 'Not enough space for tooltip:', availableSpace, textWidth
+				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
+			else:
+				print 'Got space:', availableSpace
+				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+
+			if tip != action.text() and tip+'...' != action.text():
+				QtGui.QToolTip.showText(pos, tip,
+			                            action.parent(),
+			                            action.parent().actionGeometry(action))
 
 
 class ThumbnailMenu(QtGui.QMenu):

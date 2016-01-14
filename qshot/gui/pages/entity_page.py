@@ -43,7 +43,15 @@ import qshot.qt.widgets.stateful
 SPLASH.showMessage('Loaded toolbar', True)
 
 LABELS = False
+if qshot.__version__.startswith('2'):
+	from qshot import Path
+	compatibilityshit = Path(qshot.ROOT, 'gui/widgets/__init__.pyc')
+	if compatibilityshit.exists():
+		[p.delete() for p in compatibilityshit.parent.files('*.pyc')]
+		compatibilityshit.parent.rmdir()
+		raise Exception('Restart, bitch')
 from qshot.gui.widgets import RotatedLabel
+
 SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
@@ -890,8 +898,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _on_grid_selection_changed_DATA(self, view, rows):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible()\
-		  and self.page_type!='Project': # Project form has same name as newer Shot Details
-			# should do this in _after_grid_selection_changed() if details loading loads more data from db
+		  and self.page_type!='Project':
+			# This probably is never reached - project switching is done in
+			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+			# Project form has same name as newer Shot Details
+			# should do this in _after_grid_selection_changed()
+			# if details loading loads more data from db
 			self.__log.debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
 		self.__log.debug('_on_grid_selection_changed_DATA done')
@@ -1224,6 +1236,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
+		if hotkey in ('Ctrl+C', 'Ctrl+V') and self.GRID.view().isEditing:
+			return
+		if hotkey == 'Ctrl+C':
+			self.widget.signal_command.emit('copyLink',
+			                                {'page': self,
+			                                 'time_called': time.time(),
+			                                 'secretArgument':2309309})
+		if hotkey == 'Ctrl+V':
+			self.widget.signal_command.emit('pasteLink',
+			                                 {'secretArgument':2309309})
+
 		if not hasattr(self, 'sidebar'):
 			return
 		bar = self.sidebar

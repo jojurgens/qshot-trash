@@ -644,7 +644,31 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
 
-	filters = {'conditions': filters['conditions'],
+	"""filters contains way too much, so recreate
+	{'asset_only': False,
+	 'asset_steps': [],
+	 'conditions': {'conditions': [['projectname', 'is', [u'odd']],
+								   ['status', 'is', ['rev']],
+								   ['link_type', 'is', ['Asset', 'Shot']],
+								   ['step',
+									'is_not',
+									['breakdown', 'shoot', 'xsheet']]],
+					'operator': 'and'},
+	 'dates': {},
+	 'default_projects': False,
+	 'my_tasks': False,
+	 'project': [u'odd'],
+	 'shot_only': False,
+	 'shot_steps': [],
+	 'status': ['rev'],
+	 'step_asset': [],
+	 'step_shot': [],
+	 'text_search': u'',
+	 'users': [],
+	 'work_only': True}
+	"""
+
+	filters = {'conditions':  filters.get('conditions'),
 	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
 	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)

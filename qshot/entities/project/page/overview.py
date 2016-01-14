@@ -182,13 +182,8 @@ class Page(EntityPage):
 
 
 	def _set_projectdata(self):
-		if self.project['path_thumbnail']:
-			icon = QtGui.QIcon()
-			icon.addPixmap(
-		        QtGui.QPixmap(self.project['path_thumbnail'].split('|')[0]%320))
-		values = self.project.copy()
+		values = qshot.copy_data(self.project)
 		self.detailsTabHack.set_values([values])
-
 
 		self.gui.label.setText(u'''
 <table>

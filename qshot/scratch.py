@@ -24,19 +24,47 @@ import qshot.icons2 as qicons2
 
 
 
-def copyLink(widget, entities):
+def copyLink(widget, entities, **kwargs):
+	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
+	if 'time_called' in kwargs:
+		' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
+	tm = time.time()
 	if not entities:
 		entities = widget.currentPage().get_selected_entities()
 	entity_type = set([x['entity_type'] for x in entities])
+	if len(entity_type) > 1:
+		QtGui.QMessageBox.warning(widget, 'Warning',
+		                          'Can only copy one entity type at a time',
+		                          QtGui.QMessageBox.Ok)
+	entity_type = entity_type.pop()
+
 	projectname = set([x.get('projectname') for x in entities])
 	ids = map(str, [x['id'] for x in entities])
-	url = 'qshot://%s/%s/id=%s' % (list(projectname)[0],
-	                               list(entity_type)[0], ','.join(ids))
+	codes = [x['code'] for x in entities]
+	len_codes = len(','.join(codes))
+
+	links = ','.join(codes)
+	link_attr = 'code'
+	if len(links) > 60 \
+	   or entity_type not in ('Sequence','Shot','Take','Asset'):
+		links = ','.join(ids)
+		link_attr = 'id'
+
+	# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
+	#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
+	url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
+
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText(url)
-	widget.show_info_popup(('<b>Copied URL for %i selected entities '
-	                        'to memory:</b><br>%s') % (len(entities), url), 3000)
-	print url
+	print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+
+	urlText = url
+	if len(url)>80:
+		urlText = url[:80]+'...'
+	message = ('<b>Copied URL for %i selected %s '
+	           'to memory:</b><br>%s') \
+	          % (len(entities), entity_type.lower()+'s', urlText)
+	widget.show_info_popup(message, 3000)
 
 def pasteLink(widget):
 	text = QtGui.QApplication.clipboard().text()

@@ -325,6 +325,8 @@ class Base(object):
 	@classmethod
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
+		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
+			return
 		import qshot.config
 		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
 			try:

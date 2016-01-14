@@ -71,11 +71,7 @@ class PopupMessageWidget(QtGui.QLabel):
         self.animationOut.setStartValue(1.0)
         self.animationOut.setEndValue(0)
         self.animationOut.finished.connect(self.hide)
-
-        def timedOut(*x):
-            print 'TIMED OUT', x
         self.timeoutTimer.timeout.connect(self.animationOut.start)
-        self.timeoutTimer.timeout.connect(timedOut)
         self.hide()
 
     def showMessage(self, message, timeout = 2000, icon = None,

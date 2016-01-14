@@ -125,7 +125,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 	if filters['active_projects']:
-		query += "\tAND Project_1.status = 'active'\n AND Project_1.id NOT IN (978,408,409)"
+		query += "\tAND Project_1.status = 'active'\n AND Project_1.id NOT IN (978,408,409)\n"
 
 	if filters['text_search']:
 		import qshot.api.shot as api_shot
@@ -140,6 +140,9 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		          "OR Note.author LIKE '%{text}%' "
 		          "OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
 
+	if qshot.LoggedInUser._USERNAME.lower() in ('jo','carl'):
+		query += ("\nOR (Note.step='editorial' "
+		          "AND Note.closed!=1 and Note.closed IS NOT NULL)\n")
 	query += 'GROUP BY Note.id'
 
 	if not scoped_session:
@@ -239,7 +242,7 @@ def get_user_note_count(mark_as_read=False):
 
 
 if __name__=='__main__':
-	qshot.LoggedInUser.set_user('raymond')
+	qshot.LoggedInUser.set_user('carl')
 	count = get_user_note_count()
 	notes = load(None,
 				 {'active_projects': True,

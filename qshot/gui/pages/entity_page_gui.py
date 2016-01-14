@@ -300,6 +300,7 @@ class EntityPage_Gui(object):
 			               'config_global': self.config_global}
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
 			                                       HACK_SHIT_daddy_Page=self)
+			self.page_layout._splitter_center__bottom_layout.setMargin(0)
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
 			parent_layout.addWidget(sub_tabs.debugLabelHack)
@@ -364,7 +365,14 @@ class EntityPage_Gui(object):
 		else:
 			def thatThingWasDone_diddleDiddle():
 				print 'DINGBAT DILDO--------------------------------------------'
-				sidebar._emit_filters_changed()
+				# this is bound to be buggy
+				filters = sidebar.get_filters()
+				filters.pop('uid', None)
+				if filters == {'custom_search_filter': False, 'text_search': u''}:
+					self.clear()
+					return
+				else:
+					sidebar._emit_filters_changed()
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
 		        lambda text: thatThingWasDone_diddleDiddle())
 

@@ -19,6 +19,7 @@ from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
 import qshot.config as CONFIG
 import qshot.projectpaths
+import qshot.qt.widgets.stateful as stateful
 import qshot.gui.explorer_widget_scratch as scratch
 import qshot.gui.fileinfo_widget as fileinfo_widget
 
@@ -144,6 +145,17 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
+	
+	def _debug_info(self):
+		exploreTab = self.parent()
+		info = {"INFO": self._shitfuck_args['kwargs']}
+		info['INFO'].update({
+		    'self.what': self.what,
+		    'exploreTab': exploreTab._WIDGETNAMEX})
+		return info
+
+
+	
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,
@@ -155,11 +167,13 @@ class ExplorerWidget(QtGui.QWidget):
 		         show_toolbar = True,
 		         show_icontext = True,
 		         projectname_HACK = '',
-		         SUBTAB_ARGS=None):
+	             SUBTAB_ARGS=None,
+	             objectName = ''):
 		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')
+		self.setObjectName(objectName)
 		self.popup = None
 		projectname = projectname_HACK
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
@@ -171,58 +185,65 @@ class ExplorerWidget(QtGui.QWidget):
 		# jj: make valid_types optional
 		valid_types = valid_types or [] # jj
 
+		self.build(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
+
+	def build(self, show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS):
+
 		self.treewidget = ex.ExplorerTreeWidget(self, show_cd_only=show_cd_only)
+		self.treewidget.setObjectName(self.objectName()+'-treewidget')
 		self.treewidget.on_selection_changed.connect(self.on_selection_changed)
 		self.treewidget.setup(name_filters=name_filters,
-				              valid_types=valid_types,
-				              show_all=show_all)
+	                          valid_types=valid_types,
+	                          show_all=show_all)
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
 		# override standard menu
 		self.treewidget.create_context_menu_actions = \
-			lambda: _override__create_context_menu_actions(self.treewidget)
+	        lambda: _override__create_context_menu_actions(self.treewidget)
 
 		# Setup toolbar
 		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
 
 		vlayout = QtGui.QVBoxLayout()
-		vlayout.setMargin(0)
+		self.setLayout(vlayout)
 
 		if ADRESSBAR:
 			self.adress_bar = AdressBar(self, self.treewidget, SUBTAB_ARGS)
 			vlayout.addWidget(self.adress_bar)
 		vlayout.addWidget(self.toolbar)
 
-		hlayout = QtGui.QHBoxLayout()
-		vlayout.addLayout(hlayout)
-		hlayout.addWidget(self.treewidget)
-		vlayout.setMargin(5)
-		hlayout.setMargin(0)
-		self.setLayout(vlayout)
-
+		splitter = stateful.StatefulSplitter(self, self.objectName()+'-splitter')
+		vlayout.addWidget(splitter)
 		self.spacer = QtGui.QWidget(self)
-		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
-		hlayout.addWidget(self.spacer)
+		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed,
+		                          QtGui.QSizePolicy.Expanding)
+		vlayout.addWidget(self.spacer)
 
 		self.sub_panel = QtGui.QTabWidget(self)
 		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-				                                           SUBTAB_ARGS['app_id'])
+	                                                       SUBTAB_ARGS['app_id'])
 		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
-##		self.tab_debug = DebugTab(self.sub_panel)
-##		self.tab_debug.hide()
+		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
+#		self.tab_debug.hide()
 		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
 		self.sub_panel.addTab(self.tab_svn, 'Svn')
-##		self.sub_panel.addTab(self.tab_debug, 'Debug')
+		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
-		hlayout.addWidget(self.sub_panel)
+		splitter.addWidget(self.treewidget)
+		splitter.addWidget(self.sub_panel)
 ##		self.show_widgets
-		self.spacer.show()
+##		self.spacer.show()
 
 		self.treewidget.dir_changed.connect(self.set_url_field)
 
 		# no no no, this is bad! use enter key
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
+
+		vlayout.setContentsMargins(0,0,0,0) # ltrb
+		splitter.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(0,9,0,0)
+
 
 	def on_selection_changed(self, paths):
 		self.__debug('')
@@ -237,7 +258,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.setText(path)
 
 	def load_debug_tab(self, text):
-		'self.tab_debug.load(text)'
+		self.tab_debug.load(text)
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
@@ -253,7 +274,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
-		if set_button:
+		if set_button and self.toolbar.buttons:
 			if data[0]['projectname']=='big_buck_bunny':
 				self.__debug('big_buck_bunny setChecked shotdir button')
 				self.toolbar.buttons['shotdir'].setChecked(True)
@@ -272,14 +293,16 @@ class ExplorerWidget(QtGui.QWidget):
 					self.__debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
-
+		reload(scratch)
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
+		#return
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')
+		self.toolbar.hide()
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
@@ -288,6 +311,7 @@ class ExplorerWidget(QtGui.QWidget):
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')
+		self.toolbar.show()
 		self.treewidget.show()
 		self.sub_panel.show()
 		self.spacer.hide()
@@ -427,7 +451,11 @@ class ToolBar(QtGui.QToolBar):
 			if CONFIG.IS_DEV:
 				self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 			self.addWidget(self.adress_field)
-		self._setup_buttons()
+
+		if self.SUBTAB_ARGS['page_type'] == 'Task':
+			self.buttons = {}
+		else:
+			self._setup_buttons()
 
 
 	def _setup_navigation_actions(self):
@@ -599,6 +627,8 @@ class ToolBar(QtGui.QToolBar):
 			widget.setEnabled(on_off)
 
 	def set_button_visibility(self, entity_type):
+		if not self.buttons:
+			return
 		self.__debug('set_button_visibility %s'%entity_type)
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
@@ -627,6 +657,8 @@ class ToolBar(QtGui.QToolBar):
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
 		self.__debug('')
+		if not self.buttons:
+			return
 		for butt in self.buttons.values():
 			if butt is not checked_button:
 				butt.blockSignals(True)

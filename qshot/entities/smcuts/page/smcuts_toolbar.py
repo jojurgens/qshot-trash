@@ -119,6 +119,19 @@ class ToolBar(tb3.ToolBar):
 		seq = m.Sequence.find_one(m.Sequence.projectname=='hakkebakke',
 		                          m.Sequence.code==self.SEQNAME)
 		seq_audio = Path(seq.audio) if seq.audio else None
+		if not seq_audio:
+			QtGui.QMessageBox.warning(self, 'Unknown sequence audio',
+			                          'The path to the sequence audio has not been entered. Please edit the ',
+			                          QtGui.QMessageBox.Ok)
+
+			# hohom, that command is pretty far away:
+			grid = self.mainWindow().currentPage().GRID.CONTROLLER.viewManager.gridView
+			grid.showColumn('audio')
+			grid.showColumn('seq_grouping')
+			grid.gridConfig['delegates']['verticalHighlight']=='audio'
+			grid.model().layoutChanged.emit()
+			return
+
 		paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
 		if seq_audio and seq_audio.parent.exists():
 			seq_audio.parent.startfile()

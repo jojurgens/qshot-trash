@@ -212,9 +212,9 @@ from qshot.projectpaths.assetpath import assetdir
 
 try:
 	import platform
-	version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
-	if version == (2,7,64):
-		sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
+	version = map(int, (_sys.version[0], _sys.version[2], platform.architecture()[0][:2]))
+	if version == [2,7,64]:
+		_sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
 	del(platform, version)
 except:
 	pass
@@ -584,6 +584,13 @@ class Command(object):
 		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 		windowList[what].append(gui)
 
+def copy_data(entity):
+	"""Extracts a copy of the __dict__ on an Entity instance, or just copies it
+	if given entity is a dict already"""
+	try:
+		return entity.__dict__.copy()
+	except:
+		return entity.copy()
 
 if __name__=='__main__':
 	print get_environment()['text']

@@ -13,5 +13,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, projectname, seqname):
 		import qshot.programs.dragon.cuts as cuts
+		reload(cuts)
+		print 'reload cuts:',cuts
 		cutlist = cuts.get_cutlist(projectname, seqname)
+		for cut in cutlist:
+			cut.update(cut.pop('all_data'))
 		self.GRID._afterLoad(cutlist, emit_selection_changed=True, caller='SmCuts Page.load')

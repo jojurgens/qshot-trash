@@ -118,6 +118,9 @@ class Grid(entity_grid_inject.GridInject,
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
 
+		if filters in (None, qshot.NO_VALUE):
+			filters = {}
+
 ##		if self.auto_load and not filters:
 ##			# hack to ensure that this is only touched once, even if the changed
 ##			# signals are fired multiple times
@@ -138,14 +141,18 @@ class Grid(entity_grid_inject.GridInject,
 		else:
 			self._current_filters = filters
 
+		# why the hell did this suddenly happen 2016-01-13
+		if isinstance(filters, dict):
+			filters.pop('uid', None)
+		if filters  and filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.DADDY.clear()
+			return
+
 		self._before_load(clear=clear,
 		                  maintain_selection=maintain_selection,
 		                  clear_subtabs=clear_subtabs,
 		                  new_rows=select_rows)
 		self.current_load_id = time.time()
-
-		if filters==qshot.NO_VALUE:
-			filters = {}
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'

@@ -27,7 +27,7 @@ take_submit_denoise = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are resized to 2k."""[1:]
 
-take_submit_denoise = """
+take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are <i>not</i> resized."""[1:]
 
@@ -114,6 +114,23 @@ version_jump_to_shotlist = """
 Go to the Shot page and load the shots
 that are parents of currently selected
 versions. """[1:]
+
+shot_load_all_shots_in_seq = """
+Set the sequence filter box to show the sequences
+that the currently selected shots belong to"""[1:]
+
+shot_export_mov_selected = """
+Export all selected shots to Quicktime. Conversion will be run though Qube,
+and the Quicktimes will be saved to the Editorial folder."""[1:]
+if 'qshot-dev' in __file__:
+	shot_export_mov_selected += """
+
+shot_actions.batchExportMoviesWindow >
+qshot.apps.export_shots_to_mov.export_shots_to_mov_gui.Window()"""
+
+shot_export_mov = shot_export_mov_selected.replace('all selected shots',
+                                                   'all currently displayed shots')
+
 
 from qshot.lib.helpers import wordwrap
 for k,v in globals().items():

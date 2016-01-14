@@ -1,17 +1,22 @@
-from qshot import Path
+"""
+Big messy collection of various path related functionality that is used by
+Qshot's gui"""
 
+from qshot import Path
 
 class FileBrowser(object):
 	@classmethod
 	def get_assetpath(cls, what, dev, data, step):
 		"""Basic hack; used by Qshot's FileBrowser panel"""
-		d = data[0]
-##		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
-##			return d['path_root']
+		if isinstance(data, list):
+			data = data[0]
+		d = data
+
 		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
+		if root and ':' not in root:
+			root = Path(data['project']['path_root'], root)
 
 		dev = ['','/dev'][dev]
-
 		if what in ('design','output'):
 			dev = ''
 
@@ -25,6 +30,7 @@ class FileBrowser(object):
 			return (root)
 		else:
 			return (root+'/'+what+dev)
+
 
 
 class __TaskCommands(object):

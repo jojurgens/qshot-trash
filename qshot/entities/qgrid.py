@@ -297,3 +297,28 @@ class SecondsCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_sort = 'zzzz'
 		self._cellTime = time.time()-tm
+
+
+
+
+class PathColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'str',
+	    #'name': 'status',
+	    #'nicename': 'Status',
+	    #'cellClass': 123, # defined below
+	    #'cellDelegateClass': 123, # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'showMenuOnDoubleClick': True,
+	    #'width': 25,
+	    'copyable': False,
+	    #'progressBar': True
+	}
+	def __init__(self, *args, **kwargs):
+		super(PathColumn, self).__init__(*args, **kwargs)
+
+	def contextmenu(self):
+		return None
+
+	def save(self):
+		pass

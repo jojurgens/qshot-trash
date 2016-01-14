@@ -192,12 +192,13 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
-
 		super(EntityTabWidget, self).__init__(parent,
 		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
+		#self.setStyleSheet('background-color:red')
+		self.setContentsMargins(0,20,0,0) # ltrb
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -351,7 +352,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
 		# Sequence > SmCuts
-		if page_type == 'Sequence' and self._stopMotion:
+		if page_type == 'Sequence' and self._stopMotion\
+		   or self.config_page['projectname'] == 'odd':
 				# todo 2015-03-06 make sure tecchnique is included in project dict
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
@@ -1252,7 +1254,8 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 		self.setLayout(layout)
 
 		from qshot.gui.explorer_widget import ExplorerWidget
-		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS)
+		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS,
+		                              objectName = self._WIDGETNAMEX+'/ExplorerWidget')
 		layout.addWidget(self.content)
 
 	def clear(self):
