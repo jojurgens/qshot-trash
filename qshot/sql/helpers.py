@@ -303,9 +303,21 @@ def format_query(statement, bind=None, pretty=True):
 			warnings.simplefilter("ignore", category=sa_exc.SAWarning)
 		if isinstance(statement, Query):
 			if bind is None:
-				bind = statement.session.get_bind(
-					statement._mapper_zero_or_none()
-				)
+				try:
+					bind = statement.session.get_bind(
+						statement._mapper_zero_or_none()
+					)
+				except AttributeError:
+					def _mapper_zero_or_none(slef):
+						# `_mapper_zero_or_none` was removed from slalchemy
+						# at some point after v 0.9.8
+						if slef._primary_entity:
+							return slef._primary_entity.mapper
+						else:
+							return None
+					bind = statement.session.get_bind(
+						_mapper_zero_or_none(statement)
+					)
 			statement = statement.statement
 		elif bind is None:
 			bind = statement.bind

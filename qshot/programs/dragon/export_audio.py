@@ -74,7 +74,7 @@ def export_shot_audio(audio_seq='', audio_shot='',
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
 	"""
-	# rv has some bug with extracting very short audio	
+	# rv has some bug with extracting very short audio, so enforce minimum length
 	length_audio -= 1
 	if length_audio < MINIMUM_AUDIO_LENGTH:
 		length_audio = MINIMUM_AUDIO_LENGTH
@@ -116,7 +116,10 @@ def export_shot_audio(audio_seq='', audio_shot='',
 
 	audio_shot.parent.mkdir()
 	print ARGS['rv_command']
-	pr = subprocess.Popen(ARGS['rv_command'])
+	pr = subprocess.Popen(ARGS['rv_command'],
+	                      stdout=subprocess.PIPE,
+	                      stderr=subprocess.STDOUT,
+	                      creationflags=0x08000000)
 	print pr.communicate()
 
 ##	if callback:
@@ -129,11 +132,11 @@ def export_shot_audio(audio_seq='', audio_shot='',
 def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=True):
 	cut.pop('shot', None)
 	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
-		# rv has some bug with extracting very short audio	
+		# rv has some bug with extracting very short audio
 		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
 	else:
 		cut['length_audio'] += 1
-		
+
 	audiofile = None
 	path_root = shot.project.path_root
 	path_base = audio_shot.replace(path_root+'/','')
@@ -183,7 +186,7 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 				              path_base  = path_base,
 		                      offset_seconds = cut['offset_sec'],
 		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
-		audiofile.add_to_session()
+		#audiofile.add_to_session()
 	audiofile.data = data
 
 	data['audiofile_record'] = audio_name
@@ -208,9 +211,9 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	                    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
 	                            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
 	                    data = data)
-	activity.add_to_session()
-	if commit:
-		Shot.commit()
+##	activity.add_to_session()
+##	if commit:
+##		Shot.commit()
 	return audiofile
 
 
@@ -271,15 +274,23 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	skipped = []
 	created = []
 
+	ONLY_INCLUDE_SHOTS__gotta_implement_this = []#['q012.5_s023.0']
 	for i, cut in enumerate(cutlist):
 		shot = cut['shot']
+		if ONLY_INCLUDE_SHOTS__gotta_implement_this\
+		   and shot['code'] not in ONLY_INCLUDE_SHOTS__gotta_implement_this:
+			continue
 		x,y = drpaths.get_db_audio(shot, 'Vo')
 		if opendir and i==0:
 			Path(y).parent.mkdir()
 			Path(y).parent.startfile()
 
 		cut['audio_shotfiles'] = []
-		for x in ('Vo','VoMu','Mu'):
+		audio_versions = ['']
+		if projectname == 'hakkebakke':
+			audio_versions = ['Vo','VoMu','Mu']
+
+		for x in audio_versions:
 			cut['audio_seq'], cut['audio_shot'] = drpaths.get_db_audio(shot, x)
 
 			result = export_shot_audio(overwrite=overwrite,
@@ -292,11 +303,11 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 				if not TEST_RUN:
 					#cut['audio_seq'], cut['audio_shot'] = result['audio_seq'], result['audio_shot']
 					audio_seq, audio_shot = drpaths.get_db_audio(shot, '[Vo|VoMu]')
-					if x=='Vo':
+					if not audio_versions or x=='Vo':
 						_create_audiofile_db_record(shot, cut, result, audio_shot, commit=False)
 
 					# set audio info on shot record
-					shot.audio = rsp.split_project(audio_shot)
+					shot.audio = rsp.chop_project(audio_shot)
 					shot.audio_offset = [0, 10][cut['is_first']]
 
 					Shot.commit()

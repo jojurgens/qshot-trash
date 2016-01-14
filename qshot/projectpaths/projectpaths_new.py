@@ -157,35 +157,20 @@ class ProjectPaths(object):
 		return self.__class__(**self.initial_args)
 
 
-##	def get_projectdir(self, local=None):
-##		local = (local is not None) and local or self.local
-##		return PROJECTPATHS.get(self.projectname, 'PROJECTNAME_MISSING/')
-##
-##
-##	def __getattr__(self, key):
-##		if hasattr(self.paths, key):
-##			return getattr(self.paths, key)
-##		raise AttributeError(key)
-##
-##
-##	def get_projectdir(self):
-##		if self.projectname:
-##			return PROJECTPATHS.get(self.projectname, 'PROJECTDIR_MISSING')
-##		return 'PROJECTDIR_MISSING'
-
-
 	def get(self, what, seqname='', shotname='', assetname='', step='',
 	        version='', size='', local=None, quiet=False, **kwargs):
+		self.seqname = seqname or self.seqname
+		self.shotname = shotname or self.shotname
+		self.step = step or self.step
 		kwargs.update(locals())
-		# 3.0
-		self.seqname, self.shotname, self.step = seqname, shotname, step
 
-		if 'qshot-dev' not in __file__:
-			# huh? guess this is because these args are is being deprecated
-			self.assetname = assetname
-			self.size = size
-			self.version = version
-		#/ 3.0
+# remove 2016-01-09
+##		if 'qshot-dev' not in __file__:
+##			# huh? guess this is because these args are being deprecated
+##			self.assetname = assetname
+##			self.size = size
+##			self.version = version
+
 		del(kwargs['self'], kwargs['kwargs'])
 
 		if what == 'movie_shot':
@@ -491,7 +476,7 @@ class Editorial(PATH):
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
 		if HOSTNAME =='knut':
 			return unicode.__new__(class_, u'E:/sync/odd_editorial')
-		elif HOSTNAME == 'virtuell01':
+		elif HOSTNAME == 'virtuell01 ----- NOOOOOOOO':
 			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
 		else:
 			return unicode.__new__(class_, unicode(projectdir + '/editorial'))
@@ -505,6 +490,11 @@ class Editorial(PATH):
 		self.step = step
 
 	def get_movie_shot(self, seqname='', shotname='', step='', filetype='mov'):
+		if self.projectname in ('hakkebakke','solan3')\
+		   and step in ('denoise','cleanup'):
+			# hack - call all movs comp, they all end up in the same layer in Premiere anyway -
+			step = 'comp'
+
 		tpl = ('sequences/{seqname}/shots/{step}/{shotname}_{step}.{filetype}')
 
 		return PATH(self, tpl.format(seqname = seqname or self.seqname,

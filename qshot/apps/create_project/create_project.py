@@ -452,7 +452,8 @@ class qProject(object):
 	def svn_add_default_files(self, files=None, commit=True):
 		import qsvn.svn as svn
 		files = files or [
-			    self.paths['projectdir'],
+			    # dont add root: its  the svn root:
+			    ## self.paths['projectdir'],
 			    self.paths['projectdir'] + '/workspace.mel',
 			    self.paths['project_root'],
 			    self.paths['project_root'] + '/default_maya_asset.ma',
@@ -468,7 +469,7 @@ class qProject(object):
 		client  = svn.Client()
 		add = client.add(files)
 		#add.extend(client.add(files[1:]))
-		comitt = svn.Client().commit(files, 'Initial commit by qshot')
+		comitt = svn.Client().commit(files, 'Initial commit by Qshot')
 		print commit
 		return commit
 

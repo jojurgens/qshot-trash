@@ -204,6 +204,9 @@ class EditList(UserList):
 			self.data = self.parser.main()
 		else:
 			self.data = []
+
+	def __getstate__(self):
+		return self.__dict__
 ##		else:
 ##			raise ValueError('Not enough data provided - need edl text or path to edl file')
 
@@ -707,6 +710,8 @@ class Cut(object):
 			self.read(text, fps)
 			#self.pretty = _EditData(self)
 
+	def __getstate__(self):
+		return self.__dict__
 
 	def __repr__(self):
 		# ERROR HERE s0015_act1_vfx_1 vfx 01:01:07:20 01:01:11:11

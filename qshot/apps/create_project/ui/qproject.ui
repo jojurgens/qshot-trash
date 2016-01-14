@@ -46,7 +46,7 @@
            <item>
             <widget class="QGroupBox" name="group_projectSettings">
              <property name="enabled">
-              <bool>true</bool>
+              <bool>false</bool>
              </property>
              <property name="title">
               <string>Project Settings</string>
@@ -118,7 +118,7 @@
                 <item row="4" column="0">
                  <widget class="QLabel" name="project_type_label">
                   <property name="enabled">
-                   <bool>true</bool>
+                   <bool>false</bool>
                   </property>
                   <property name="toolTip">
                    <string>What type of project. This decides where the folder structure will be created.</string>
@@ -137,7 +137,7 @@
                 <item row="4" column="1">
                  <widget class="QComboBox" name="project_type_combo">
                   <property name="enabled">
-                   <bool>true</bool>
+                   <bool>false</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -446,7 +446,7 @@
                 <item>
                  <widget class="QCheckBox" name="options_add_to_db_cb">
                   <property name="enabled">
-                   <bool>true</bool>
+                   <bool>false</bool>
                   </property>
                   <property name="toolTip">
                    <string>Add Project to Shotgun. You can do this later in the Edit Projeft window.</string>
@@ -537,14 +537,14 @@
             <item>
              <widget class="QLineEdit" name="projectdir_line_placeHolder">
               <property name="enabled">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
              </widget>
             </item>
             <item>
              <widget class="QPushButton" name="projectdir_browseButton_placeHolder">
               <property name="enabled">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
               <property name="text">
                <string/>
@@ -680,14 +680,13 @@
          <string>Go Baby Go!</string>
         </property>
         <property name="text">
-         <string>Create Project</string>
+         <string>Create Folders</string>
         </property>
        </widget>
       </item>
      </layout>
     </item>
    </layout>
-   <zorder>group_folderStructur_preview</zorder>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <widget class="QMenuBar" name="menuBar">

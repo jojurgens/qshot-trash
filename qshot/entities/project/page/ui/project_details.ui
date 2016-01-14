@@ -35,7 +35,7 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-83</y>
+        <y>0</y>
         <width>305</width>
         <height>1297</height>
        </rect>
@@ -301,11 +301,16 @@
                <bool>false</bool>
               </property>
               <property name="maxVisibleItems">
-               <number>20</number>
+               <number>30</number>
               </property>
               <item>
                <property name="text">
                 <string/>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2016</string>
                </property>
               </item>
               <item>

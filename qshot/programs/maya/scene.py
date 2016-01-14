@@ -269,31 +269,32 @@ class MayaScene(Path):
 		if self.isdir():
 			super(MayaScene, self).startFile()
 
-	def openFile(self, force=False, loadReferenceDepth='default', returnNewNodes=False, **kwargs):
-		'''Open this file in Maya.
-
-		:param str loadReferenceDepth:
-		  Used to specify which references should be loaded. Valid types are:
-
-		    * *default*: Use Maya preference setting.
-			* *all*: Load all references.
-			* *none*: Load no references.
-			* *topOnly*: Load top-level references only.
-
-		  When ``loadReference`` is *none*, only path validation is performed.
-		  This can be used to replace a reference without triggering reload.
-		:param bool force:
-		  Open the file without saving the current one first.
-		:param bool returnNewNodes:
-		  Return a list of new nodes added to the current scene.
-		:param str type:
-		  Set the type of this file.  By default this can be any one of: mayaAscii,
-		  mayaBinary, mel,  OBJ, directory, plug-in, audio, move, EPS, Adobe(R)
-		  Illustrator(R), image plug-ins may define their own types as well.
-		  Return a string array of file types that match this file.
-		'''
-		p.openFile(str(self), force=force, loadReferenceDepth=loadReferenceDepth,
-		           returnNewNodes=returnNewNodes, type=type)
+#RuntimeError: Valid string arguments for the -loadReferenceDepth flag are 'all', 'none' and 'topOnly'.
+##	def openFile(self, force=False, loadReferenceDepth='default', returnNewNodes=False, **kwargs):
+##		'''Open this file in Maya.
+##
+##		:param str loadReferenceDepth:
+##		  Used to specify which references should be loaded. Valid types are:
+##
+##		    * *default*: Use Maya preference setting.
+##			* *all*: Load all references.
+##			* *none*: Load no references.
+##			* *topOnly*: Load top-level references only.
+##
+##		  When ``loadReference`` is *none*, only path validation is performed.
+##		  This can be used to replace a reference without triggering reload.
+##		:param bool force:
+##		  Open the file without saving the current one first.
+##		:param bool returnNewNodes:
+##		  Return a list of new nodes added to the current scene.
+##		:param str type:
+##		  Set the type of this file.  By default this can be any one of: mayaAscii,
+##		  mayaBinary, mel,  OBJ, directory, plug-in, audio, move, EPS, Adobe(R)
+##		  Illustrator(R), image plug-ins may define their own types as well.
+##		  Return a string array of file types that match this file.
+##		'''
+##		p.openFile(str(self), force=force, loadReferenceDepth=loadReferenceDepth,
+##		           returnNewNodes=returnNewNodes, type=type)
 
 ##	def importFile(self, namespace=''):
 ##		'''Import file into scene.'''
@@ -433,10 +434,10 @@ class FileInfo(object):
 
 
 @mayaFileErrors
-def readCameras(self):
+def readCameras(path):
 	cameras = []
 	i = 0
-	for line in open(self):
+	for line in open(path):
 		if line.startswith('createNode camera'):
 			# createNode camera -n "s00Shape4" -p "s004";
 
@@ -447,8 +448,8 @@ def readCameras(self):
 	return cameras
 
 @mayaFileErrors
-def readRange(self):
-	for line in open(self):
+def readRange(path):
+	for line in open(path):
 		if '-type "string" "playbackOptions -min' in line:
 			#line = '	setAttr ".b" -type "string" "playbackOptions -min 222 -max 333 -ast 111 -aet 444 ";'
 			plb = line.strip().split('"')[-2].split(' ')
@@ -456,9 +457,9 @@ def readRange(self):
 	return sdict(min=None, max=None, ast=None, aet=None)
 
 @mayaFileErrors
-def readReferences(self):
+def readReferences(path):
 	refs = {}
-	for line in open(self):
+	for line in open(path):
 		if line.startswith('requires'):
 			break
 		line = line.replace('"','').replace(';', '')
@@ -476,9 +477,9 @@ def readReferences(self):
 	return refs
 
 @mayaFileErrors
-def readNodes(self):
+def readNodes(path):
 	nodes = []
-	for line in open(self):
+	for line in open(path):
 		if line.startswith('createNode'):
 			l = line.strip().replace('"','')[:-1].split(' ')
 			if len(l)==4:
@@ -494,10 +495,10 @@ def readNodes(self):
 	return nodes
 
 @mayaFileErrors
-def readRequires(self):
+def readRequires(path):
 	things = []
 	requiresLine = False
-	for line in open(self):
+	for line in open(path):
 		if 'requires maya ' in line:
 			continue
 		line = line.strip()
@@ -539,13 +540,13 @@ _attrs_shot = (('startFrame', 'sf', 'float'),
 import fnmatch
 
 @mayaFileErrors
-def readShots(self):
+def readShots(path):
 	shots = []
 	reading_shot = False
 	shots = {}
 	shot = {}
 	sequencer = ''
-	for line in open(self):
+	for line in open(path):
 		line = line.strip()
 		if line.startswith('createNode sequencer'):
 			sequencer = line.split('"')[-2]
@@ -611,8 +612,8 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 	scene needs saving, then asks user if he wants to save. Does Svn Save/commit
 	where applicable.
 
-	Unlike Maya, this does not ask about saving when scene is empty (ie it has 4
-	cameras and less than 100 nodes)."""
+	Unlike Maya, this does not ask about saving when scene is empty (meaning it
+	has four cameras and less than 100 nodes)."""
 	if ignoreEmptyScene and isEmptyScene():
 		#print "Scene is empty."# Don't bother saving"
 		return 2
@@ -660,6 +661,20 @@ def get_svn_revision(scene=None):
 		return -1
 	except:
 		return -666
+
+
+def openFile(path):
+	"""Uses Maya's standard ``performFileAction``, so that all
+	preferences are respected *reference loading, for example)"""
+	savePrompt()
+	path = path.replace('\\','/')
+	operationMode = 'Open'
+	# "Import" "Open" Reference
+	saveOperationMode = p.melGlobals.get('gv_operationMode', 'string')
+	p.melGlobals.set('gv_operationMode', operationMode.capitalize())
+	result = p.mel.performFileAction(path, 1, '')
+	p.melGlobals.set('gv_operationMode', saveOperationMode) # is this necessary?
+	return result
 
 if __name__=='__main__':
 	mf = MayaScene(r"N:\knutsen\footage\q002.0\anim\q002.0_anim.ma")

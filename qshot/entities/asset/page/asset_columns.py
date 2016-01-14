@@ -61,12 +61,13 @@ def invalidate_asset_techniques_cache(value):
 def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
 
-from qshot.qt.color import Color2
-class PathCell(qshot.qgrid.data.Cell):
+
+
+class AssetPathCell(qshot.qgrid.data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
-		super(PathCell, self).setCellData()
+		super(AssetPathCell, self).setCellData()
 		self.setTextColor()
 		self._cellTime = time.time()-tm
 
@@ -89,6 +90,13 @@ class PathCell(qshot.qgrid.data.Cell):
 				color = 'grey'
 		if color:
 			self.value_display = '<font color=grey>%s</font>' % self.value_display
+
+
+class AssetPathMenu(qshot.gui.menus.ViewContextMenu):
+	def add_items(self):
+		super(AssetPathMenu, self).add_items()
+		self.__debug('')
+		data = self.first.sourcedata
 
 
 class AssetCell(qshot.qgrid.data.Cell):
@@ -187,15 +195,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellClass': PathCell}),
+		                                                           'cellContextMenu': AssetPathMenu,
+		                                                           'cellClass': AssetPathCell}),
 			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
-		                                                           'cellClass': PathCell}),
+		                                                           'cellContextMenu': AssetPathMenu,
+		                                                           'cellClass': AssetPathCell}),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),
 
-		    #('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': True}),
+			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
 
 		self.args = {

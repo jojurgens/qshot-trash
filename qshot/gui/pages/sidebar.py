@@ -226,7 +226,7 @@ class SideBar(stateful.StatefulScrollArea):
 				print 'set_accordion_clearButton error'
 	"""
 
-	#@qshot.catch_errors
+	@qshot.catch_errors
 	def applySidebarSettings(self):
 		self._debug2('')
 		#super(SideBar, self).applySidebarSettings()

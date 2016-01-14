@@ -6,7 +6,13 @@ from qshot.lib.dicts import odict
 ##shots = project.shots()
 ##shot = project.shot(1,1)
 
+try:
+	import jinja2
+except:
+	import sys
+	sys.path.append(r'S:\pipeline\external\python\site-packages')
 from jinja2 import Template
+
 DRIVE = 'N:'
 
 class JinPaths(object):

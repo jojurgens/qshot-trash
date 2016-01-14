@@ -466,6 +466,7 @@ def create_xsheets(xsheet_path,
                    shot = None,
                    overwrite = False,
                    **swallow):
+
 	if length_audio:
 		length_audio_ms = int((length_audio / float(fps)) * 1000000)
 		pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
@@ -487,8 +488,9 @@ def create_xsheets(xsheet_path,
 					              'take.xml_'+xsheet_path.modified().filename)
 				if not backupfile.exists():
 					xsheet_path.rename(backupfile)
-		elif callback:
-			callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
+		else:
+			if callback:
+				callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
 
 	args = {'endFrame'    : take_out,

@@ -176,15 +176,17 @@ class Entity(_basebase):
 
 
 	def __setattr__(self, key, value):
-		"""A lot of debug stuff that has no real value. This is just to track
-		which attrs are set when"""
+		"""Monitor what attrs are set on object very strictly. This has no real
+		purpose - it's just to track which attrs are set untul the api design
+		has been settled"""
 		if key == '__dict__':
 			self.__dict__ = value
 		meta = self._meta
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
-		   and key not in ('_fuckers','PATH','_inject_debug_data'):
+		   and key not in ('_fuckers','PATH','_inject_debug_data',
+		                   'thumbnail', 'source_path'):
 			print '__setattr__', key
 		self.__dict__[key] = value
 
@@ -351,11 +353,25 @@ class Entity(_basebase):
 
 	@property
 	def thumbnail(self):
-		if isinstance(self._thumbnail, basestring):
-			from qshot import Path
-			import datetime
-			self._thumbnail = eval(self._thumbnail)
-		return self._thumbnail
+		if not hasattr(self, '_thumbnail_decoded'):
+			if self._thumbnail:
+				from qshot import Path
+				import datetime
+				try:
+					self._thumbnail_decoded = eval(self._thumbnail)
+				except:
+					self._thumbnail_decoded = {}
+			else:
+				self._thumbnail_decoded = {}
+		return self._thumbnail_decoded
+
+	def thumbnail_path(self, size=None):
+		thm = self.thumbnail
+		if thm:
+			return thm['thumbnail_path']
+		else:
+			return "C:/qvisten_pipeline/qshot-dev/icons/gui/transparent.png"
+		return ''
 
 class _List_BaseClass(object):
 	def __repr__(self):
@@ -513,6 +529,8 @@ class EntityList(_List_BaseClass, _basebase):
 		# executes lazy queries automatically when called
 		raw = self._iter_or_len_or_fuck(True)
 		return iter(raw)
+
+	iteritems = __iter__
 
 ##	def length(self):
 ##		raw = self._iter_or_len_or_fuck(True)

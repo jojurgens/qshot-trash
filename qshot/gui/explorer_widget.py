@@ -19,6 +19,7 @@ from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
 import qshot.config as CONFIG
 import qshot.projectpaths
+import qshot.qt.widgets.stateful as stateful
 import qshot.gui.explorer_widget_scratch as scratch
 import qshot.gui.fileinfo_widget as fileinfo_widget
 
@@ -155,11 +156,13 @@ class ExplorerWidget(QtGui.QWidget):
 		         show_toolbar = True,
 		         show_icontext = True,
 		         projectname_HACK = '',
-		         SUBTAB_ARGS=None):
+	             SUBTAB_ARGS=None,
+	             objectName = ''):
 		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')
+		self.setObjectName(objectName)
 		self.popup = None
 		projectname = projectname_HACK
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
@@ -171,58 +174,65 @@ class ExplorerWidget(QtGui.QWidget):
 		# jj: make valid_types optional
 		valid_types = valid_types or [] # jj
 
+		self.build(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
+
+	def build(self, show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS):
+
 		self.treewidget = ex.ExplorerTreeWidget(self, show_cd_only=show_cd_only)
+		self.treewidget.setObjectName(self.objectName()+'-treewidget')
 		self.treewidget.on_selection_changed.connect(self.on_selection_changed)
 		self.treewidget.setup(name_filters=name_filters,
-				              valid_types=valid_types,
-				              show_all=show_all)
+	                          valid_types=valid_types,
+	                          show_all=show_all)
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
 		# override standard menu
 		self.treewidget.create_context_menu_actions = \
-			lambda: _override__create_context_menu_actions(self.treewidget)
+	        lambda: _override__create_context_menu_actions(self.treewidget)
 
 		# Setup toolbar
 		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
 
 		vlayout = QtGui.QVBoxLayout()
-		vlayout.setMargin(0)
+		self.setLayout(vlayout)
 
 		if ADRESSBAR:
 			self.adress_bar = AdressBar(self, self.treewidget, SUBTAB_ARGS)
 			vlayout.addWidget(self.adress_bar)
 		vlayout.addWidget(self.toolbar)
 
-		hlayout = QtGui.QHBoxLayout()
-		vlayout.addLayout(hlayout)
-		hlayout.addWidget(self.treewidget)
-		vlayout.setMargin(5)
-		hlayout.setMargin(0)
-		self.setLayout(vlayout)
-
+		splitter = stateful.StatefulSplitter(self, self.objectName()+'-splitter')
+		vlayout.addWidget(splitter)
 		self.spacer = QtGui.QWidget(self)
-		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
-		hlayout.addWidget(self.spacer)
+		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed,
+		                          QtGui.QSizePolicy.Expanding)
+		vlayout.addWidget(self.spacer)
 
 		self.sub_panel = QtGui.QTabWidget(self)
 		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-				                                           SUBTAB_ARGS['app_id'])
+	                                                       SUBTAB_ARGS['app_id'])
 		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
-##		self.tab_debug = DebugTab(self.sub_panel)
-##		self.tab_debug.hide()
+		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
+#		self.tab_debug.hide()
 		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
 		self.sub_panel.addTab(self.tab_svn, 'Svn')
-##		self.sub_panel.addTab(self.tab_debug, 'Debug')
+		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
-		hlayout.addWidget(self.sub_panel)
+		splitter.addWidget(self.treewidget)
+		splitter.addWidget(self.sub_panel)
 ##		self.show_widgets
-		self.spacer.show()
+##		self.spacer.show()
 
 		self.treewidget.dir_changed.connect(self.set_url_field)
 
 		# no no no, this is bad! use enter key
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
+
+		vlayout.setContentsMargins(0,0,0,0) # ltrb
+		splitter.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(0,9,0,0)
+
 
 	def on_selection_changed(self, paths):
 		self.__debug('')
@@ -237,7 +247,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.setText(path)
 
 	def load_debug_tab(self, text):
-		'self.tab_debug.load(text)'
+		self.tab_debug.load(text)
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
@@ -272,14 +282,16 @@ class ExplorerWidget(QtGui.QWidget):
 					self.__debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
-
+		reload(scratch)
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
+		#return
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')
+		self.toolbar.hide()
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
@@ -288,6 +300,7 @@ class ExplorerWidget(QtGui.QWidget):
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')
+		self.toolbar.show()
 		self.treewidget.show()
 		self.sub_panel.show()
 		self.spacer.hide()
@@ -401,7 +414,7 @@ class ToolBar(QtGui.QToolBar):
 
 			# jj: added open folder action
 			self.addWidget(QtGui.QLabel(' '))
-			def open_dir():
+			def open_dir(*x):
 				path = Path(self.adress_field.text())
 				if not path.exists():
 					for i in range(20):
@@ -685,20 +698,22 @@ def _override_create_file_manage_actions(self, fnames):
 	actions = []
 
 	if 'maya' in sys.executable.lower():
-		import qshot.programs.maya.maya_overrides as maya_overrides
+		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
+		import qshot.programs.maya.scene as mscene
 		#maya_overrides.explorer_contextMenu(self, names)
-		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+
 		maya_open = ex.create_action(self,'Open',
-				                     enabled = is_mayafile,
-				                     icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                     triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
+				                     enabled = isMayaFile,
+				                     icon = fileTypeIcon,
+				                     triggered = lambda *x: mscene.openFile(fnames[0]))
 		maya_reference = ex.create_action(self,'Create Reference',
-				                          enabled = is_mayafile,
-				                          icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                          enabled = False,#isMayaFile,
+				                          icon = fileTypeIcon,
 				                          triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
 		maya_launch = ex.create_action(self,'Open in New Maya',
-				                       enabled = is_mayafile,
-				                       icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
+				                          enabled = False, # - just allow everything
+				                       icon = fileTypeIcon,
 				                       triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
