@@ -461,23 +461,33 @@ class ViewContextMenu(QtGui.QMenu):
 		return {}
 
 
-
 	def showActionToolTip(self, action):
 		tip = action.toolTip()
 		if tip and tip != action.text():
+			desktop = QtGui.QApplication.desktop()
+			geometry = desktop.screenGeometry(self)
+
 			pos = QtGui.QCursor.pos()
 			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
+
 			actionGeo = action.parent().actionGeometry(action)
 			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
-			pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-			#offsetPos = QtCore.QPoint(
-			if 'qshot-dev' in __file__ and tip:
-				if tip != action.text() and tip+'...' != action.text():
-					#print tip , action.text()
-					QtGui.QToolTip.showText(pos, tip,
-							                action.parent(),
-							                action.parent().actionGeometry(action))
 
+			availableSpace = geometry.width() - (menuGlobalPos.x() + self.width())
+			tipFont = QtGui.QToolTip.font()
+			metrics = QtGui.QFontMetrics(tipFont)
+			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
+			if availableSpace < textWidth:
+				print 'Not enough space for tooltip:', availableSpace, textWidth
+				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
+			else:
+				print 'Got space:', availableSpace
+				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
+
+			if tip != action.text() and tip+'...' != action.text():
+				QtGui.QToolTip.showText(pos, tip,
+			                            action.parent(),
+			                            action.parent().actionGeometry(action))
 
 
 class ThumbnailMenu(QtGui.QMenu):
