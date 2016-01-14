@@ -212,9 +212,9 @@ from qshot.projectpaths.assetpath import assetdir
 
 try:
 	import platform
-	version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
-	if version == (2,7,64):
-		sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
+	version = map(int, (_sys.version[0], _sys.version[2], platform.architecture()[0][:2]))
+	if version == [2,7,64]:
+		_sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
 	del(platform, version)
 except:
 	pass
