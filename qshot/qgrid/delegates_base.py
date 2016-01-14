@@ -232,13 +232,8 @@ class EditDelegate_mixin(object):
 
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-##		                          completer=self.columnSingle.get('completer'))
 
-##		font = QtGui.QFont()
-##		font.setFamily("Segoe UI")
-##		font.setPointSize(9)
-##		self.eeditor.setFont(font)
-
+		option.widget.isEditing = True
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:
