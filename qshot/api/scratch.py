@@ -129,6 +129,33 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
 
+	elif entity_type=='Take':
+		text_wc = text.replace('*','%')
+		#text = expand_shotname(text)
+		text_wc = '%{0}%'.format(text_wc)
+		text_wc = text_wc.replace('%%','%')
+
+		clauses = (m.Take.code.like(text_wc)
+		           | m.Take.audio.like(text_wc)
+		           | m.Take.comment.like(text_wc)
+		           | m.Take.animator.__eq__(text)
+		           | m.Take.lighting_camera.__eq__(text)
+		           | m.Take.camera_assistant.__eq__(text)
+		           | m.Take.camera.__eq__(text)
+		           | m.Take.lens.__eq__(text)
+		           | m.Take.aperture.__eq__(text)
+		           | m.Take.shutter.__eq__(text) )
+
+		if '.dgn' in text: # q006-0_s007-0.dgn
+			dragon_shotname = text.replace('-','.').replace('.dgn','')
+			clauses  = (clauses
+			            | m.Take.code.like(dragon_shotname+'%')
+			            | m.Take.shotname.__eq__(dragon_shotname))
+
+		q = q.filter(clauses)
+		sqh.print_query(q)
+
+
 	elif entity_type=='Version':
 		text = text.replace('*','%').replace('%%','%').replace('\\','/')
 		text = expand_shotname(text)
