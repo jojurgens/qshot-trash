@@ -49,6 +49,7 @@ if qshot.__version__.startswith('2'):
 	if compatibilityshit.exists():
 		[p.delete() for p in compatibilityshit.parent.files('*.pyc')]
 		compatibilityshit.parent.rmdir()
+		raise Exception('Restart, bitch')
 from qshot.gui.widgets import RotatedLabel
 
 SPLASH.showMessage('Loaded qshot.gui.widgets')
@@ -1239,14 +1240,16 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
+		if hotkey in ('Ctrl+C', 'Ctrl+V') and self.GRID.view().isEditing:
+			return
 		if hotkey == 'Ctrl+C':
 			self.widget.signal_command.emit('copyLink',
-			                                {'entities': self.get_selected_entities(),
+			                                {'page': self,
+			                                 'time_called': time.time(),
 			                                 'secretArgument':2309309})
 		if hotkey == 'Ctrl+V':
 			self.widget.signal_command.emit('pasteLink',
-			                                {'entities': self.get_selected_entities(),
-			                                 'secretArgument':2309309})
+			                                 {'secretArgument':2309309})
 
 		if not hasattr(self, 'sidebar'):
 			return

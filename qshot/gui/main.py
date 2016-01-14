@@ -891,14 +891,15 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what=='pasteLink':
 			self.pasteLink(**args)
 
-	def copyLink(self, entities, secretArgument):
+	def copyLink(self, page, secretArgument, **kwargs):
 		if secretArgument!=2309309:
 			raise Exception('Not supposed to happen')
 		import qshot.scratch
 		reload(qshot.scratch)
-		return qshot.scratch.copyLink(self, entities)
+		entities = page.get_selected_entities(quiet=True)
+		return qshot.scratch.copyLink(self, entities, **kwargs)
 
-	def pasteLink(self, entities, secretArgument):
+	def pasteLink(self, secretArgument):
 		if secretArgument!=2309309:
 			raise Exception('Not supposed to happen')
 		import qshot.scratch
