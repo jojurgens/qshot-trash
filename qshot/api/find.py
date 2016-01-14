@@ -206,7 +206,7 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 		text_search = magic.pop('text_search', None)
 		conditions   = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
-		if any([x!='uuid' for x in magic.keys()]):
+		if any([x not in ('uuid', 'url') for x in magic.keys()]):
 			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
 	elif isinstance(magic, list):
 		fancyfilters = magic
