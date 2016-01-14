@@ -407,8 +407,8 @@ if 1:
 
 		if VATT == 'shotdir':
 			VATT = 'shot_dir'
-		if what in ('denoise','cleanup'):
-			what = 'plate_dir'
+		if VATT in ('denoise','cleanup'):
+			VATT = 'plate_dir'
 		if VATT in ('comp','compdir'):
 			VATT = 'comp_dir'
 		if VATT == 'seqdir':

@@ -1,3 +1,4 @@
+
 import weakref
 import qshot
 import qshot.config as CONFIG
@@ -25,6 +26,7 @@ class Page(shot_page.Page):
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
 	        'sidebar_width': 280,
+	        'has_text_search': True,
 	        #'main_area_tabs': True,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777

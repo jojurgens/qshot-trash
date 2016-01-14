@@ -60,7 +60,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	def _emit_textEditDone(self):
 		if self._textWhenFocused != self.text():
 			self.textEditDone.emit(self.text())
-
+		self._textWhenFocused = self.text()
 
 	def setDelay(self, delay):
 		if not isinstance(delay, (int, float)):

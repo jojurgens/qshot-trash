@@ -7,6 +7,17 @@ https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+Qshot 2.5.4 - 2016-01-12
+* Copy/paste URLs
+* Much improved Qucktime export
+* Merged some code with Qshot 3.0, for easier coding
+* Maya:
+  - Major redesign of the Maya script loading system that runs on startup
+  - Starting redesign of the shot publishing system for Maya
+  - Support for single shot audio files; porting the audio system used on Solan2
+    and Hakkebakke for use with Maya
+
+
 
 Qshot 2.5.3g - 2016-01-12
 
