@@ -1,16 +1,17 @@
 # -*- coding: utf-8-*-
 print 2929
-import qshot
 import pprint
 import datetime
-print 30938398
+import time
+import sys
+import qshot
 
 
 ##	from qshot.apps.bug_report.bug_report_scratch import SendMailThread
 ##	widget.send_mail_thread = SendMailThread(widget, **mail)
 ##	widget.send_mail_thread.start()
 from qshot.api._base import resolve
-
+# os.system(r'rv -play "S:\pipeline\qube\temp\rv_jo\2016-01-16\13\baa4a9e1-bc4f-11e5-957e-d4bed993c8ff.rv"  -encodeURL')
 class MailBase(object):
 	_users = None
 	def __init__(self, note, qt_widget=None):
@@ -33,13 +34,17 @@ class MailBase(object):
 		gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
 		#text = MIMEText(data['text'], 'plain')
 
+		mail_data['to'] = 'jojurgens@gmail.com, jo@qvisten.no'
+		print 'Send mail'
 		message = Message(to = mail_data['to'],
 			              subject = mail_data['subject'],
 			              text = mail_data['text'],
 			              html = mail_data['text'],
 			              attachments = mail_data['attachments'],
-			              sender = 'Qshot <qshotmail@gmail.com>')
+			              sender = ('%s/Qshot <qshotmail@gmail.com>'
+		                            % mail_data['sender']))
 		gmail.send(message)
+		print 'Send mail done'
 
 
 class ReplyMail(MailBase):
@@ -49,14 +54,15 @@ class ReplyMail(MailBase):
 		super(ReplyMail, self).__init__(self.reply.note, qt_widget)
 
 		self.older_replies = [x for x in self.note.replies if x.id != self.reply.id]
+		self.recipients = self.get_recipients()
 
 		self.data = self._collect_data(self.reply.id)
 		self.mail_data = self._create_mail(self.data)
 
 
 	def subject(self, data):
-		text = "{0} replied to note on {1} {2} - '{3}' ({4})"\
-			.format(qshot.LoggedInUser.name.capitalize(),
+		text = "{0}'s note on {1} {2} - '{3}' ({4})"\
+			.format(data['author'],
 			        data['linked_entity_type'],
 			        data['link_code'],
 			        data['subject'],
@@ -65,26 +71,84 @@ class ReplyMail(MailBase):
 
 
 	def body(self, data):
-		import qshot.api.email_templates as tmpl
+		import mail_templates as tmpl
+		reload(tmpl)
+		data['previous_reply'] = ''
+		if data['previous_reply_id']:
+			data['previous_reply'] = tmpl.PREVIOUS_REPLY.format(**data)
+
 		text = tmpl.REPLY_TEMPLATE.format(**data)
 		return text, text
 
+	def get_recipients(self):
+		self.note_author = self.users.get(self.note.author)
+		self.reply_author = self.users.get(self.reply.author)
+
+		# mail should go to original note author - but maybe not if reply is
+		# written by original Note author
+		recipients = [self.users.get(x.author) for x in self.note.replies]
+##		recipients = [usr for usr in reply_users
+##		              if usr not in (self.note_author, self.reply_author)]
+		recipients.append(self.note_author)
+
+##		if self.note_author != self.reply_author:
+##			recipients.append(self.note_author)
+
+		cleaned_recipients = []
+		for usr in recipients:
+			if usr != (self.reply_author) and usr not in cleaned_recipients:
+				cleaned_recipients.append(usr)
+		return cleaned_recipients
+
 
 	def _collect_data(self, reply_id):
-		self.note_author = self.users.get(self.note.author)
 		if not self.note_author:
 			return
-		self.note_author_mail = 'jojurgens@gmail.com'
-		self.note_author_mail = 'jo@qvisten.no'
+		#self.note_author_mail = 'jojurgens@gmail.com'
+		#self.note_author_mail = 'jo@qvisten.no'
 
-		self.data = self.note.extract()
+		data = self.note.extract()
 		#reply = note.replies[-1].extract()
-		self.data.update({
-		    'reply_author': 'Jo',
-		    'reply_code': '2016-01-14 21:55:35.180000',
-		    'reply_content': 'asdasdasd',
-		    'reply_created_at': datetime.datetime(2016, 1, 14, 21, 55, 35),
-		    'reply_id': self.reply.id})
+		recipient_addresses = [usr['email'] for usr in self.recipients if usr['email']]
+		data.update({
+		    'created_at':    data['created_at'].strftime('%A, %b %d - %H:%M'),
+		    'random':        time.time(),
+		    'recipient':     ','.join(recipient_addresses),
+		    'reply_author':  self.reply.author,
+		    'reply_code':    self.reply.code,
+		    'reply_content': self.reply.content,
+		    'reply_created_at': self.reply.created_at.strftime('%A, %b %d - %H:%M'),
+		    'reply_id':      self.reply.id,
+		    'previous_reply_id': None,
+		    'task_html':     ''
+		})
+
+		if self.note.tasks:
+			data.update({
+			    'task_code':  self.note.tasks[0].code,
+			    'task_status':self.note.tasks[0].status,
+			    'task_id':    self.note.tasks[0].id})
+			data['task_html'] = """
+<tr>
+  <td>
+    <strong>Task</strong></td>
+  <td>
+    {task_code} ({task_status})
+    <a href="qshot://{projectname}/Task/id={task_id}" target="_blank">
+	<font color=darkgrey>qshot://{projectname}/Task/id={task_id}</font>
+  </td>
+</tr>""".format(**data)
+
+##		data['previous_reply_id'] = None
+##		if len(self.note.replies) > 1:
+##			data.update({
+##			    'previous_reply_author':  self.note.replies[-2].author,
+##			    'previous_reply_code':    self.note.replies[-2].code,
+##			    'previous_reply_content': self.note.replies[-2].content,
+##			    'previous_reply_id':      self.note.replies[-2].id,
+##			    'previous_reply_created_at': self.note.replies[-2].created_at.strftime('%A, %b %d - %H:%M')})
+##		else:
+##			data['previous_reply_id'] = None
 		return data
 
 
@@ -95,7 +159,7 @@ class ReplyMail(MailBase):
 
 		mail = {
 			'to':         note_author_mail,
-			'author':     'Bobby Bang',#qshot.LoggedInUser.name.capitalize(),
+			'sender':     self.reply_author['name'],
 			'subject':    subject,
 			'text':       body_text,
 			'html':       body_html,
@@ -107,9 +171,11 @@ class ReplyMail(MailBase):
 
 
 
-def reply_added_message(reply_id, qt_widget=None):
+def send_message_when_reply_added(reply_id, qt_widget=None):
+	tm = time.time()
 	mail = ReplyMail(reply_id, qt_widget)
 	mail.send()
+	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
 	return mail
 
 if __name__=='__main__':
@@ -180,5 +246,8 @@ if __name__=='__main__':
 ##	from qshot.qt import QtGui
 ##	app = QtGui.QApplication([])
 ##	widget = QtGui.QWidget()
-	reply_added_message(749)
+	try:
+		reply_added_message(sys.argv[1])
+	except:
+		reply_added_message(421)
 	print 'Did dingdang'
