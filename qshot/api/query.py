@@ -119,7 +119,8 @@ class QuerySet(object):
 					# Used by EntityList._fetch_many_to_many()
 					joins2.append(fancyfilters.pop(i))
 				elif '>' in f[0]:
-					#raise ArgumentError('>')
+					raise ArgumentError('>')
+				elif '>!>' in f[0]:
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
@@ -306,9 +307,9 @@ class QuerySet(object):
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')
 
-		if '>' in joins[0][0]:
+		if '>!>' in joins[0][0]:
 			# many to many
-			attr, other = joins[0][0].split('>')
+			attr, other = joins[0][0].split('>!>')
 			attr = getattr(self.table, attr)
 			other_type, other_attr = other.split('.')
 			other_attr =  getattr(m.TABLES[other_type], other_attr)
@@ -323,6 +324,7 @@ class QuerySet(object):
 			self.join([attr], [other_attr.in_(value)])
 		else:
 			# one to many
+			raise Exception('faen')
 			attr = joins[0][0].split('.')[0]
 			attr = getattr(self.table, attr)
 
