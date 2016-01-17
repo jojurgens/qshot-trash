@@ -323,7 +323,7 @@ class EntityTabWidget(SplitTabWidget):
 			elif tab_name == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
 			else:
-				self.LOAD(tab.load, loadData)
+				self.LOAD(tab.load, allData)
 
 
 	def loadExploreTab(self, page_type, what, data, dev=False):
@@ -1163,19 +1163,27 @@ class LinkedTasksTab(EntityTab):
 			elif data['link_type'] == 'Asset':
 				#ids = set([e['asset_id'] for e in data])
 				result = api.find('Task', Task.asset_id==data['asset_id'])
+				result2 = api.find('Task', ['asset_id','is',ids])
+				print 'LinkedTasksTab.load() - extra debug query 1'
+				assert result == result2
 
 			elif data['link_type'] == 'Shot':
 				result = api.find('Task', Task.shot_id==data['shot_id'])
-
-
-
+				result2 = api.find('Task', ['shot_id','is',ids])
+				print 'LinkedTasksTab.load() - extra debug query 2'
+				assert result == result2
 
 		elif page_type=='Asset':
 			result = api.find('Task', Task.asset_id.in_(ids))
-
+			result2 = api.find('Task', ['asset_id','is',ids])
+			print 'LinkedTasksTab.load() - extra debug query 3'
+			assert result == result2
 
 		elif page_type=='Shot':
 			result = api.find('Task', Task.shot_id.in_(ids))
+			result2 = api.find('Task', ['shot_id','is',ids])
+			print 'LinkedTasksTab.load() - extra debug query 4'
+			assert result == result2
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
@@ -1184,18 +1192,37 @@ class LinkedTasksTab(EntityTab):
 			if asset_ids and shot_ids:
 				result = api.find('Task', _or(Task.asset_id.in_(asset_ids),
 								              Task.shot_id.in_(shot_ids)))
+				result2 = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
+				                                            ['asset_id','is',asset_ids]],
+								            'operator': 'or'})
+				print 'LinkedTasksTab.load() - extra debug query 5'
+				assert result == result2
+
 			elif asset_ids:
 				result = api.find('Task', Task.asset_id.in_(asset_ids))
+				result2 = api.find('Task', ['asset_id','is',asset_ids])
+				print 'LinkedTasksTab.load() - extra debug query 6'
+				assert result == result2
+
 			elif shot_ids:
 				result = api.find('Task', Task.shot_id.in_(shot_ids))
+				result2 = api.find('Task', ['shot_id','is',shot_ids])
+				print 'LinkedTasksTab.load() - extra debug query 7'
+				assert result == result2
 
 		elif page_type=='Movie':
 			shot_ids = set([x['shot_id'] for x in data])
 			result = api.find('Task', Task.shot_id.in_(shot_ids))
+			result2 = api.find('Task', ['shot_id','is',shot_ids])
+			print 'LinkedTasksTab.load() - extra debug query 8'
+			assert result == result2
 
 		elif page_type=='Version':
 			shot_ids = set([x['shot_id'] for x in data])
 			result = api.find('Task', Task.shot_id.in_(shot_ids))
+			result2 = api.find('Task', ['shot_id','is',shot_ids])
+			print 'LinkedTasksTab.load() - extra debug query 9'
+			assert result == result2
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'
@@ -1311,7 +1338,7 @@ class LinkedTakesTab(EntityTab):
 			pass
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+		fancyfilters = [['shots>!>Shot.id', 'is', [s['id'] for s in data]],
 				        #['project_id','is', self.parent_page_config['project']['id']],
 				        ['status','is_not', 'planned']]
 ##		if hasattr(self.content.toolBar, 'subtabLabel'):
