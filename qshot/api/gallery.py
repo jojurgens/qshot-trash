@@ -1,3 +1,13 @@
+# fail rb16 rb25
+if __name__=='__main__':
+	import os, sys, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
 import time
 from _base import resolve
 from qshot.sql.model import Assetfile as AF
@@ -9,9 +19,9 @@ import _all as api
 def _log(level, text, verbosity, start_time=0):
 	if level <= verbosity:
 		if start_time:
-			print '[gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
+			print '[qshot.api.gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
 		else:
-			print '[gallery] ' + text
+			print '[qshot.api.gallery] ' + text
 
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
@@ -69,9 +79,8 @@ def create(entity, dropped,
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
-	_log(1, 'gallery.create(**{%s})'%locals(), verbosity, start_time)
-	caller += 'gallery.create() > '
-	print('gallery.create(**{%s})'%locals())
+	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
+	print('qshot.api.gallery.create(**{%s})'%locals())
 
 	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
@@ -125,6 +134,15 @@ def create(entity, dropped,
 			projectname = entity['projectname']
 
 		filetype = Path(f).filetype
+		if 'code' not in entity:
+			# When gallery items are dropped on tasks, we only know the id of the asset/shot.
+			# this needs to be refactored anyway, so that we can link to the task as well.
+			# We could use the Task.link_code property, I guess, but we're not actually passing the whole task
+			entity_db = api.db.execute('SELECT code FROM {entity_type} WHERE id={id}'\
+			                          .format(**entity))
+			entity['code'] = entity_db[0]['code']
+		else:
+			print 'we got entity.code'
 
 		args = dict(
 		    code          = code,
@@ -250,6 +268,7 @@ def check_unc(f):
 	   and '\\qvisten\\' not in f.lower():
 		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 	return True
+
 def exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
 	# TODO: Pass list of assetfile records
