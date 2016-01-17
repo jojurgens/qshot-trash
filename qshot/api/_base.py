@@ -307,12 +307,17 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		return []
 
 	if isinstance(patterns, entitylist.EntityList):
-		return table.find(table.id.in_([x.id for x in pattern]),
+		return table.find(table.id.in_([x.id for x in patterns]),
 		                  joinedload=joinedload)
 
 	if not isinstance(patterns, (list, tuple)):
 		patterns = [patterns]
 	resolved = []
+
+	if all([isinstance(x, entitylist.Entity) for x in patterns]):
+		return table.find(table.id.in_([x.id for x in patterns]),
+		                  joinedload=joinedload)
+
 
 	project_id = None
 	if project:

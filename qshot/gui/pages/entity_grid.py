@@ -123,7 +123,7 @@ class Grid(entity_grid_inject.GridInject):
 		# validate_save entity_type  key
 		#               Asset        code
 		#               Take         status
-		if self.page_type=='Asset' and column.code=='code':
+		if self.page_type=='Asset' and column['code']=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
 			           'If any work has been done on it, or tasks have already been\n'
 			           'this may cause a lot of problems.\n\n'

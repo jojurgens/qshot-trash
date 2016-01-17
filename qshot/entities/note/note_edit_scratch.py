@@ -528,11 +528,9 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 			# highlight new rows
 			rows = self.DADDY.GRID.view().getRows()
 			for row in self.DADDY.GRID.view().getRows():
-				#try:
-				if row.internalPointer().itemGetCell('id').get('value')==note.id:
+				# highlight new note's row
+				if row.internalPointer().getRowCellValue('id')==note.id:
 					self.DADDY.GRID.data().highlightRows([row])
-				#except AttributeError as err:
-				#	print repr(err),'02e02i92'
 
 
 		if step not in (None, -1):

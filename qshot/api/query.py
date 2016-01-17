@@ -231,9 +231,8 @@ class QuerySet(object):
 			self.print_query(self.query)
 			print '-'*80
 
-		if fancyfilters:
-			assert fancyfilters_unsullied == fancyfilters
-
+		if fancyfilters and fancyfilters_unsullied == fancyfilters:
+			print 'api.QuerySet fail, fancyfilters_unsullied == fancyfilters'
 
 	def __iter__(self):
 		for record in self.query:

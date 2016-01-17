@@ -52,7 +52,7 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
          print_=False, cheap_editorial_hack=False, *args, **kwargs):
 	filters = filters or {}
 	if widget and not filters:
-		filters = filters or self.sidebar.getSidebarFilters('load')
+		filters = filters or widget.sidebar.getSidebarFilters('load')
 	if not widget: # 2016-01-14
 		filters.update(kwargs)
 

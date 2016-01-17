@@ -126,7 +126,7 @@ class NoteWidget(_widgetOrQGroup):
 						               QtGui.QMessageBox.Ok)
 			return
 
-		if not self.linked_entity:
+		if not self.linked_entity: # fail if no note loaded yet
 			typ = self.config_page['page_type'].lower()
 			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
 			QtGui.QMessageBox.critical(self, "Nothing selected",
