@@ -154,7 +154,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
-				#entry.width = _widths.get(code, 50)
 
 		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])

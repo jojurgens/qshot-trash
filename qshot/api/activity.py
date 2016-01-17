@@ -7,6 +7,20 @@ import qshot.sql.events
 from qshot.api.project import ProjectCache
 PROJECTCACHE = ProjectCache()
 
+"""
+UPDATE Activity SET `group` = 'version_purge'  WHERE CODE LIKE '%purged_version%' OR CODE LIKE '%version_already_purged%';
+UPDATE Activity SET `group` = 'xsheet_create'  WHERE CODE LIKE '%Created Xsheet%';
+UPDATE Activity SET `group` = 'audio_create'   WHERE CODE LIKE '%Exported audio%';
+UPDATE Activity SET `group` = 'version_move'   WHERE CODE LIKE '%moved_version%';
+UPDATE Activity SET `group` = 'shot_create'    WHERE CODE LIKE '%Created Shot%';
+UPDATE Activity SET `group` = 'version_create' WHERE CODE LIKE '%Created version%';
+UPDATE Activity SET `group` = 'take_create'    WHERE CODE LIKE '%Created Take%';
+UPDATE Activity SET `group` = 'editorial_change_shot_length' WHERE CODE LIKE 'Changed length%';
+UPDATE Activity SET `group` = 'schedule_week'  WHERE CODE LIKE '%schedule_week%';
+UPDATE Activity SET `group` = 'sequence_tasks_update'  WHERE CODE LIKE 'update_sequence_tasks%';
+SELECT * FROM Activity WHERE `group` IS NULL;
+"""
+
 ACTIONS = {
 ##    'project_gallery-add': [
 ##        'project_gallery', 'Project Gallery - Add items',

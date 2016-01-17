@@ -1387,6 +1387,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
 		self.setModel(model)
+		self.isEditing = False
 
 		self.viewConfig = locals().copy()
 		del(self.viewConfig['self'])
