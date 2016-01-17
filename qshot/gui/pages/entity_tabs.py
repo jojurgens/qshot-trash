@@ -1274,9 +1274,16 @@ class LinkedAssetsTab(EntityTab):
 			assets = Asset.query(joinedload=['tasks'])\
 				.filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
-		#find(Asset.shot_id.in_(ids))
+		# no, you twat
+		##self.content.loadManager.megaLoad(
+		##    [[self.linked_entity_type.lower()+'_id','is',ids]])
+
 		assets = [a.extract() for a in assets]
-		self.content.GRID._afterLoad(assets, caller='LinkedAssetsTab.load')
+		import api.entitylist
+		asset_entities = map(api.entitylist.AssetEntity, assets)
+		assetlist = api.entitylist.AssetList()
+		assetlist._inject_data(asset_entities)
+		self.content.GRID._afterLoad(assetlist, caller='LinkedAssetsTab.load')
 
 
 
