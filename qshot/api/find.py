@@ -81,8 +81,13 @@ def find(entity_type,
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
 
+	if conditions and isinstance(conditions['conditions'], dict):
+		# sanitize - condition dict with another condition dict inside
+		conditions = conditions['conditions']
+		assert 'conditions' in conditions
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all' # move to Query - no, let's have a cleanup conditions fucntion
+
 
 	if project not in (None,'',_NO_VALUE):
 		# Add the project argument to filters or conditions. Note that if neither is
