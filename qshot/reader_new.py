@@ -275,13 +275,14 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 			for v in versions:
 				if qshot.QGRID_ENTITY: # @ent_or_dict # fastgrid
 					#if isinstance(v, dict):
-					v['shot'] = shots_on_versions.get(v['shot_id'])
-					v['shot']['entity_type'] = 'Shot'
+					v.set_relationship_attr('shot',
+					                        shots_on_versions.get(v['shot_id']))
+					v.shot['entity_type'] = 'Shot'
 				else:
 					v.set_relationship_attr('shot',
 					                        shots_on_versions.get(v['shot_id']),
 					                        inject_hack_shit = True)
-					v['shot']['entity_type'] = 'Shot'
+					v.shot['entity_type'] = 'Shot'
 
 		else:
 			for v in versions:
