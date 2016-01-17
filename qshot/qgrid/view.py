@@ -1,3 +1,8 @@
+"""
+http://doc.qt.io/qt-4.8/qtreeview.html
+http://doc.qt.io/qt-4.8/qtreeview-members.html
+
+"""
 '''
 Fancy schamncy
 
@@ -806,6 +811,7 @@ class ViewBase(DragDropMixin):
 		self.sortBy = sortBy
 		self.gridConfig = gridConfig
 		self._popupMessage = None
+		self._isEditingCell = False
 		self._resizingColumns = None
 		self._selectedRowsOnMouseDown = []
 		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
@@ -1301,6 +1307,7 @@ class TreeViewHeader(QtGui.QHeaderView):
 		self.setStretchLastSection(True)
 
 	def mousePressEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
 		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
 		if modifiers != Qt.ControlModifier \
 		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
@@ -1497,6 +1504,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def  scrollTo(self, index, hint):
+		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#scrollTo"""
 		hor = self.horizontalScrollBar().value()
 		super(TreeView, self).scrollTo(index, hint)
 		self.horizontalScrollBar().setValue(hor);
@@ -1571,11 +1579,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def __select(): pass
 
 	def selectAll(self):
+		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectAll"""
 		super(TreeView, self).selectAll()
 		self._emit_ALL_selectionChanged()
 
 
 	def clearSelection(self, blockSignals=False):
+		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
 		# this must be set on both classes. Putting it on ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
 		if not blockSignals:
@@ -1647,12 +1657,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			elif col.get('delegate')=='ProgressBar':
 				delegate = delegates.ProgressBarDelegate(**args)
 
-##				self.setStyleSheet('''
-##				QProgressBar {border: 2px solid grey;
-##				              border-radius: 5px;}
-##				 QProgressBar::chunk {background-color: #05B8CC;
-##					                  width: 20px;}''')
-
 			elif col['datatype'] == 'int':
 				delegate = delegates.SpinBoxDelegate(**args)
 
@@ -1670,7 +1674,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def keyPressEvent(self, event):
-		'''Overrides QtreeView.keyPressEvent'''
+		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
 		self.__debug('')
 		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
 		keyPress = QtCore.QEvent.KeyPress
@@ -1696,6 +1700,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		super(TreeView, self).keyPressEvent(event)
 
 	def keyReleaseEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#keyReleaseEvent"""
 ##		if event.key() == QtCore.Qt.Key_Tab \
 ##		   and self.hasFocus:
 ##			print 'TAB', self
@@ -1782,6 +1787,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def hideColumn(self, name):
+		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
 		col = self.columns().hide(name)
 		#visibleIndex = self.header()
 		self.__debug('%i - hide %s/%i (v: %i)' \
@@ -1790,6 +1796,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def showColumn(self, name):
+		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		self.__debug('')
 		col = self.columns().show(name)
 		self.__debug('%i - show %s/%s (v: %i)' \
@@ -1841,7 +1848,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self._resizingColumns = False
 
 	def wheelEvent(self, event):
-		self._wheelEventHappened = time.time()
 		if QtGui.QApplication.keyboardModifiers() == \
 		   (QtCore.Qt.ControlModifier | QtCore.Qt.ShiftModifier):
 			print 'wheelEvent', event.delta()
@@ -1895,26 +1901,40 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	# otherwise.
 
 	def mousePressEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
 		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
 		super(TreeView, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseReleaseEvent"""
 		self._mouseReleaseEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
 		super(TreeView, self).mouseReleaseEvent(event)
 
 	def mouseMoveEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#mouseMoveEvent"""
 		self._mouseMoveEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
 		super(QTreeView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
+		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#selectionChanged"""
 		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
 		self._selectionChanged(deselected, selected)
+
+	def closeEditor(self, editor, endEditHint):
+		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#closeEditor"""
+		self.isEditing = False
+		super(TreeView, self).closeEditor(editor, endEditHint)
+
+	def editorDestroyed(self, editor):
+		print 'editorDestroyed'
+		self.isEditing = False
+		super(TreeView, self).editorDestroyed(editor)
 
 
 

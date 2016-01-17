@@ -614,15 +614,21 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 		#raise Exception('fisk i farta')
 		return
 
-	reply_id = DATA_save_reply(self._note_values['id'], reply_text)
+	reply = DATA_save_reply(self._note_values['id'], reply_text)
 	self.signal_request_reload.emit(current_node_id)
 	# dont think this does anything
-	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
+	self.signal_reply_saved.emit(self._note_values['id'], reply['id'],
+	                             'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
 	scroll.setSliderPosition(scroll.maximum())
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
+
+	QtGui.QApplication.processEvents() # ok
+	import qshot.api.mail as mail
+	reload(mail)
+	mail.send_message_when_reply_added(reply['id'])
 
 def DATA_save_reply(note_id, reply_text):
 	LOG('')
@@ -633,7 +639,7 @@ def DATA_save_reply(note_id, reply_text):
 	note = find_note(m.Note.id==note_id)
 	note.replies.append(reply)
 	reply.commit()
-	return reply.id
+	return reply
 
 
 

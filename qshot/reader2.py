@@ -387,6 +387,32 @@ def count_notes(task_ids): # not in use
 ##	import qshot.scratch as scratch
 ##	return scratch.find_takes(fancyfilters)
 
+"""
+
+from 2.5.4 - move where it belongs
+filters contains way too much, so recreate
+	{'asset_only': False,
+	 'asset_steps': [],
+	 'conditions': {'conditions': [['projectname', 'is', [u'odd']],
+								   ['status', 'is', ['rev']],
+								   ['link_type', 'is', ['Asset', 'Shot']],
+								   ['step',
+									'is_not',
+									['breakdown', 'shoot', 'xsheet']]],
+					'operator': 'and'},
+	 'dates': {},
+	 'default_projects': False,
+	 'my_tasks': False,
+	 'project': [u'odd'],
+	 'shot_only': False,
+	 'shot_steps': [],
+	 'status': ['rev'],
+	 'step_asset': [],
+	 'step_shot': [],
+	 'text_search': u'',
+	 'users': [],
+	 'work_only': True}
+"""
 
 from UserList import UserList
 class QueryResult(UserList):

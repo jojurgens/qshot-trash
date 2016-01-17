@@ -1,3 +1,4 @@
+
 import weakref
 import qshot
 import qshot.qt.qthelpers as qth
@@ -25,7 +26,8 @@ class Page(shot_page.Page):
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        'sidebar_width': 280
+	        'sidebar_width': 280,
+	        'has_text_search': True,
 	    }
 	}
 

@@ -15,7 +15,7 @@ class CachedQueries(object):
 
 	def get_users(self):
 		#tm = time.time()
-		query = "SELECT id, name, active, location, shortname FROM User ORDER BY code"
+		query = "SELECT id, name, active, location, shortname, email FROM User ORDER BY code"
 		users = db.execute(query,
 		                   query_name = 'user.find.CachedQueries')
 

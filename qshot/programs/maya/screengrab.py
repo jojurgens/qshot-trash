@@ -5,8 +5,8 @@ import qshot.programs.maya.playblast as blast
 
 MAYAWINDOW = qt.mayaWindow()
 WINDOW_ID = QtGui.QApplication.instance().desktop().winId()
-THUMBDIR = 'C:/qvisten_pipeline/'
-PROJECT = 'bp_india'
+THUMBDIR = 'C:/qvisten_pipeline/elias/'
+PROJECT = r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\02_movie01\model'
 
 ##def getVisibleModelPanels():
 ##	return [panel for panel in p.mel.getVisiblePanels() \
@@ -34,7 +34,7 @@ def squareWindow():
 def screenGrab(batch=False):
 	blast.blastSetup(hud=False)
 	filename = p.sceneName().split(PROJECT+'/')[-1].replace('/',';')
-	print p.sceneName(), 'd:/'+filename+'.png'
+	#print p.sceneName(), 'd:/'+filename+'.png'
 	p.currentTime(p.currentTime(q=1))
 	pixmap = qt.QtGui.QPixmap.grabWindow(WINDOW_ID)
 	pixmap.save(THUMBDIR+filename+'.png', 'png')
@@ -52,29 +52,37 @@ def screenGrab(batch=False):
 def main():
 	p.mel.eval('file -prompt off')
 	squareWindow()
-	startdir = r'R:\commercial\BP\bp_india\asset\prop'
+	startdir = PROJECT
 	from qshot import Path
-	files = [f for f in Path(startdir).walk() if f.endswith('.mb') or f.endswith('.mb')]
+	files = [f for f in Path(startdir).walk() \
+	         if f.endswith('.mb') or f.endswith('.ma')]
 	i  = 0
 	for f in files:
-		print f
-		f = f.str.replace('\\','/')
-		if i=="0 or i==1 or i==2":
-			i += 1
+		#print f
+		if 'PLN3' in f:
+			# Maya crash bang boom
+			# N:/elias/preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/PLN3/PLN3_RN.ma
 			continue
 
+		f = f.str.replace('\\','/')
+##		if i==0:#"0 or i==1 or i==2":
+##			i += 1
+##			continue
+
 		if 1:#'.mb' in f or '.ma' in f: # f = files[0]
-			filename = f.split('bp_india/')[-1].replace('/',';')
-			thumbfile = Path(THUMBDIR+filename+'.png')
+			filename = f.split('02_movie01/movie/')[-1].replace('/',';')
+			thumbfile = Path(THUMBDIR+filename+'.png').replace('model;','')
 			textfile = Path(THUMBDIR+filename+'.txt')
-			print thumbfile, thumbfile.exists()
 
 			if not thumbfile.exists() and not textfile.exists():
+				thumbfile.write(repr(err)) # so that we dont try to reopen crashy files
+				print f
+				print thumbfile
+				print
 				typ = ['mayaBinary', 'mayaAscii'][f.lower().endswith('.ma')]
 				try:
 					p.mel.eval('file -f -options "v=0" -typ "%s" -o "%s"' % (typ, f))
 				except Exception as err:
-					thumbfile.write(repr(err))
 					continue
 				screenGrab(1)
 		i += 1

@@ -145,6 +145,17 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
+	
+	def _debug_info(self):
+		exploreTab = self.parent()
+		info = {"INFO": self._shitfuck_args['kwargs']}
+		info['INFO'].update({
+		    'self.what': self.what,
+		    'exploreTab': exploreTab._WIDGETNAMEX})
+		return info
+
+
+	
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,
@@ -263,7 +274,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
-		if set_button:
+		if set_button and self.toolbar.buttons:
 			if data[0]['projectname']=='big_buck_bunny':
 				self.__debug('big_buck_bunny setChecked shotdir button')
 				self.toolbar.buttons['shotdir'].setChecked(True)
@@ -440,7 +451,11 @@ class ToolBar(QtGui.QToolBar):
 			if CONFIG.IS_DEV:
 				self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 			self.addWidget(self.adress_field)
-		self._setup_buttons()
+
+		if self.SUBTAB_ARGS['page_type'] == 'Task':
+			self.buttons = {}
+		else:
+			self._setup_buttons()
 
 
 	def _setup_navigation_actions(self):
@@ -612,6 +627,8 @@ class ToolBar(QtGui.QToolBar):
 			widget.setEnabled(on_off)
 
 	def set_button_visibility(self, entity_type):
+		if not self.buttons:
+			return
 		self.__debug('set_button_visibility %s'%entity_type)
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
@@ -640,6 +657,8 @@ class ToolBar(QtGui.QToolBar):
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
 		self.__debug('')
+		if not self.buttons:
+			return
 		for butt in self.buttons.values():
 			if butt is not checked_button:
 				butt.blockSignals(True)

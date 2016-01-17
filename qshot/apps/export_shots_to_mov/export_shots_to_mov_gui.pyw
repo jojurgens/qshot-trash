@@ -1,4 +1,5 @@
 import os,sys, imp
+import datetime as dt
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -7,121 +8,156 @@ startup.startup()
 del(imp, startup)
 
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import Qc, Qt, Qg
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
+import qshot.qt.widgets.pathWidget as pathWidget
 from qshot.qt.widgets.separator import Separator
 
 
-class Window(QtGui.QDialog):
-	def __init__(self, parent, projectname, 
+class Window(Qg.QDialog):
+	def __init__(self, parent,
 	             seqs=None, shots=None, app_id=qshot.__id__):
 		super(Window, self).__init__(parent)
-		self.projectname = projectname
+		if seqs:
+			self.project = seqs[0]['project']
+		else:
+			self.project = shots[0]['project']
+
 		self.seqs = seqs
 		self.shots = shots
-		self.steps = config_tasks.get_steps3('Shot', projectname, playable=True)
+		self.steps = config_tasks.get_steps3('Shot', self.project['code'], playable=True)
 
 		self.setWindowTitle('Export Quicktime')
-		self.setWindowModality(QtCore.Qt.NonModal)
+		self.setWindowModality(Qt.NonModal)
 		self._app_id = app_id
 		self.resize(800, 500)
 
 		self.DICT = self.__dict__
-		#self.setWindowFlags(Qt.WindowMinimizeButtonHint)
+		#self.setWindowFlags(Qt..WindowMinimizeButtonHint)
 		self.build()
 		self.applySettings()
 
 
 	def build(self):
 		settings = self.settings()
-		self.verticalLayout = QtGui.QHBoxLayout(self)
+		self.verticalLayout = Qg.QHBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
-		self.buttonBox = QtGui.QDialogButtonBox(self)
-		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok) # QtGui.QDialogButtonBox.Cancel|
+		self.buttonBox = Qg.QDialogButtonBox(self)
+		self.buttonBox.setOrientation(Qt.Horizontal)
+		self.buttonBox.setStandardButtons(Qg.QDialogButtonBox.Ok) # Qg.QDialogButtonBox.Cancel|
 
 		self.verticalLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
 		self.processWidget = process_dialog.ProcessWidget(self, None)
-		self.processWidget.setMinimumWidth(380)
+		if self.processWidget:
+			self.processWidget.setMinimumWidth(380)
+			self.verticalLayout.addWidget(self.processWidget)
 
-		self.info = QtGui.QLabel('You can close this window. The process will continue running in the background')
-		self.processWidget.verticalLayout.addWidget(self.info)
-		#self.info.hide()
+		self.outputSettings = _OutputSettingsWidget(self, self.project)
+		self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
-		self.verticalLayout.addWidget(self.processWidget)
+		title = Qg.QLabel('Exporting %i Shots' % len(self.shots))
+		if title:
+			title.setStyleSheet('font-size:12px;font-weight:bold')
+			self.processWidget.verticalLayout.insertWidget(0, title)
+
+
+		self.info = Qg.QLabel('You can close this window. The process will continue running in the background')
+		if self.info:
+			self.processWidget.verticalLayout.addWidget(self.info)
+			self.info.hide()
+
 		self.processWidget.finished.connect(self.onProcessFinished)
 		#self.setLayout(lay)
 
-		self.controlPanel = QtGui.QWidget()
-		self.controlPanel.setFixedWidth(145)
-		self.verticalLayout.addWidget(self.controlPanel)
-		lay2 = QtGui.QVBoxLayout()
-		self.controlPanel.setLayout(lay2)
+		self.controlPanel = Qg.QWidget()
+		if self.controlPanel:
+			self.controlPanel.setFixedWidth(145)
+			self.verticalLayout.addWidget(self.controlPanel)
+			lay2 = Qg.QVBoxLayout()
+			self.controlPanel.setLayout(lay2)
 
-		self.checkBoxes = {}
-		for step in self.steps:
-			step = step['code']
-			cb = QtGui.QCheckBox(step.capitalize())
-			cb.setChecked(True)
-			lay2.addWidget(cb)
-			self.checkBoxes[step] = cb
+			x = Qg.QLabel('')
+			if x:
+				x.setStyleSheet('font-size:12px;font-weight:bold')
+				lay2.addWidget(x)
 
-		lay2.addWidget(Separator())
+			if 1:
+				self.checkBoxes = {}
+				for step in self.steps:
+					step = step['code']
+					cb = Qg.QCheckBox(step.capitalize())
+					cb.setChecked(True)
+					lay2.addWidget(cb)
+					self.checkBoxes[step] = cb
 
-		for code, label, default in [('create', 'Create missing', True),
-		                             ('update', 'Update outdated', True),
-		                             ('overwrite', 'Overwrite unchanged', False)]:
-##		                             ('latest', 'Latest Version Only', True)]:
-			cb = QtGui.QCheckBox(label)
-			cb.setChecked(default)
-##			if code=='latest': # bah
-##				cb.setDisabled(True)
-##				lay2.addWidget(Separator())
-			lay2.addWidget(cb)
-			self.checkBoxes[code] = cb
-		    
-			
-		lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
-		                               QtGui.QSizePolicy.Fixed))
+				lay2.addWidget(Separator())
 
-##		self.button = QtGui.QPushButton('Submit')
-##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
-##		self.button.clicked.connect(self.go)
-		lay2.addWidget(self.buttonBox)
-		lay2.addItem(QtGui.QSpacerItem(1, 1,
-		                               QtGui.QSizePolicy.Fixed,
-		                               QtGui.QSizePolicy.Expanding))
+				for code, label, default in [('create', 'Create missing', True),
+					                         ('update', 'Update outdated', True),
+					                         ('overwrite', 'Overwrite unchanged', False)]:
+		##		                             ('latest', 'Latest Version Only', True)]:
+					cb = Qg.QCheckBox(label)
+					cb.setChecked(default)
+		##			if code=='latest': # bah
+		##				cb.setDisabled(True)
+		##				lay2.addWidget(Separator())
+					lay2.addWidget(cb)
+					self.checkBoxes[code] = cb
+
+
+				lay2.addItem(Qg.QSpacerItem(1, 20, Qg.QSizePolicy.Fixed,
+					                           Qg.QSizePolicy.Fixed))
+
+		##		self.button = Qg.QPushButton('Submit')
+		##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
+		##		self.button.clicked.connect(self.go)
+				lay2.addWidget(self.buttonBox)
+				lay2.addItem(Qg.QSpacerItem(1, 1,
+			                                Qg.QSizePolicy.Fixed,
+			                                Qg.QSizePolicy.Expanding))
 
 		self.addAction
+
 
 	def buildCommand(self):
 		steps = []
 		for step, widget in self.checkBoxes.items():
-			if widget.isChecked():
-				steps.append(step)
+			if step not in ('create','update','overwrite')\
+				and widget.isChecked():
+					steps.append(step)
 		pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
-		
-		seqs  = ','.join(self.seqs) if self.seqs else 'x'
-		shots = ','.join(self.shots) if self.shots else 'x'
-		commands = [[pyscript, 
-		             self.projectname,
-		            ','.join(steps), 
-		            ','.join(self.seqs) if self.seqs else 'x', 
-		            ','.join(self.shots) if self.shots else 'x',
-		            str(self.checkBoxes['create'].isChecked()),
-		            str(self.checkBoxes['update'].isChecked()),
-		            str(self.checkBoxes['overwrite'].isChecked())
-		            ]]	
+
+		seqs  = [x['code'] for x in self.seqs]   if self.seqs  else None
+		shots = [x['code'] for x in self.shots]  if self.shots else None
+
+		self.args = {
+		    'project':     self.project['code'],
+		    'steps':       steps,
+		    'seqs':        seqs,
+		    'shots':       shots,
+		    'output_dir':  self.outputSettings.path(),
+		    'create_new':  self.checkBoxes['create'].isChecked(),
+		    'update_changed': self.checkBoxes['update'].isChecked(),
+		    'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked()}
+		commands = [[pyscript, str(self.args)]]
 		return commands
 
 
 	def accept(self):
 		commands = self.buildCommand()
+		if self.outputSettings.path().lower().startswith('c:'):
+			reply = Qg.QMessageBox.question(self, 'Warning',
+			            ('Your output folder appears to be on your local C drive. '
+			             'This will probably not work, as the movie conversion will '
+			             'be run on the renderfarm.\nAre you sure you want to continue?'),
+			            Qg.QMessageBox.Yes | Qg.QMessageBox.No,
+			            Qg.QMessageBox.No)
+
 		self.processWidget.setCommands(commands)
 		self.processWidget.run()
 		self.info.show()
@@ -136,13 +172,13 @@ class Window(QtGui.QDialog):
 		super(Window, self).closeEvent(event)
 
 	def settings(self):
-		return QtCore.QSettings(*self._app_id)\
-		       .value('export_shots_to_mov-'+self.projectname, {}) 
-	
+		return Qc.QSettings(*self._app_id)\
+		       .value('export_shots_to_mov-'+self.project['code'], {})
+
 	def saveSettings(self):
 		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
-		QtCore.QSettings(*self._app_id)\
-		    .setValue('export_shots_to_mov-'+self.projectname, values)
+		Qc.QSettings(*self._app_id)\
+		    .setValue('export_shots_to_mov-'+self.project['code'], values)
 
 	def applySettings(self, settings=None):
 		settings = settings or self.settings()
@@ -152,16 +188,74 @@ class Window(QtGui.QDialog):
 					self.checkBoxes[k].setChecked(v)
 
 
+class _OutputSettingsWidget(Qg.QGroupBox):
+	def __init__(self, parent, project):
+		super(_OutputSettingsWidget, self).__init__(parent)
+		self.project = project
+		vbox = Qg.QVBoxLayout()
+		self.setLayout(vbox)
+		hbox = Qg.QHBoxLayout()
+		vbox.addLayout(hbox)
+
+		lab = Qg.QLabel("Output Folder:")
+		lab.setStyleSheet('color:rgb(188,188,188)')
+		self.outputEditorial = Qg.QRadioButton('Editorial (default)', self)
+		self.outputEditorial.setChecked(True)
+		self.outputDailies   = Qg.QRadioButton('Dailies', self)
+		self.outputCustom    = Qg.QRadioButton('Custom', self)
+		hbox.addWidget(lab)
+		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
+			hbox.addWidget(x)
+			x.clicked.connect(self._onChecked)
+		hbox.addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
+	                                Qg.QSizePolicy.Minimum))
+		self.customPath = pathWidget.PathWidget(self)
+		self.customPath.setEnabled(False)
+		vbox.addWidget(self.customPath)
+
+
+	def _onChecked(self, *x):
+		outType = self.outputType()
+		self.customPath.setEnabled(True)
+		if outType == 'editorial':
+			self.customPath.setEnabled(False)
+			self.customPath.setText(self.project['path_root']+'/editorial')
+		elif outType == 'dailies':
+			self.customPath.setText(self.project['path_root']+'/editorial/%s'\
+			                        % dt.datetime.now().strftime('%Y-%m-%d'))
+		else:
+			self.customPath.setText('')
+
+
+	def outputType(self):
+		outType = 'editorial'
+		if self.outputDailies.isChecked():
+			outType = 'dailies'
+			self.customPath
+		elif self.outputCustom.isChecked():
+			outType = 'custom'
+		return outType
+
+
+	def path(self):
+		if self.outputType() != 'editorial':
+			return self.customPath.text()
+		return ''
+
+
 if __name__ == "__main__":
-	app = QtGui.QApplication([])
-	mainWidget = QtGui.QWidget()
-	layout = QtGui.QVBoxLayout(mainWidget)
-	widget = QtGui.QPushButton('booger')
+	app = Qg.QApplication([])
+	mainWidget = Qg.QWidget()
+	layout = Qg.QVBoxLayout(mainWidget)
+	widget = Qg.QPushButton('booger')
 	layout.addWidget(widget)
 
-	Form = Window(mainWidget, 'hakkebakke',
-	              shots = [u'q002.0_s001.5', u'q002.0_s002.0',
-	                       u'q002.0_s003.0', u'q002.0_s004.0'])
+	Form = Window(mainWidget,
+	              shots = [{'code': 'q002.0_s001.5',
+	                        'project': {'code': 'hakkebakke', 'id':3939, 'path_root': 'C:/piss'}},
+	                       {'code': 'q002.0_s002.0'},
+	                       {'code': 'q002.0_s003.0'},
+	                       {'code': 'q002.0_s004.0'}])
 	import qshot.qt.darkscheme as scheme
 	scheme.applyScheme(Form)
 	mainWidget.show()

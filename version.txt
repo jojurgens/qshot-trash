@@ -7,7 +7,29 @@ released:2025-xx-xx
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
 
-Qshot 2.5.3e - 2015-01-04
+Qshot 2.5.4 - 2016-01-12
+* Copy/paste URLs
+* Much improved Qucktime export
+* Merged some code with Qshot 3.0, for easier coding
+* Maya:
+  - Major redesign of the Maya script loading system that runs on startup
+  - Starting redesign of the shot publishing system for Maya
+  - Support for single shot audio files; porting the audio system used on Solan2
+    and Hakkebakke for use with Maya
+
+
+
+Qshot 2.5.3g - 2016-01-12
+
+* Play Quicktime hack on Kristin's machine
+
+Qshot 2.5.3f - 2016-01-05
+
+* Fix 5k bug on searching for denoise/cleanup versions
+* Fix FileBrowser Task/cleanup
+
+
+Qshot 2.5.3e - 2016-01-04
 
 * Repaired task summary tooltip (icon fail)
 * Added qicons.Resources(), getStatusIcon(), getStepIcon()
@@ -15,7 +37,7 @@ Qshot 2.5.3e - 2015-01-04
 * Skip some tasks in card view (needs config)
 
 
-Qshot 2.5.3d - 2015-01-04
+Qshot 2.5.3d - 2016-01-04
 
 * Submit 5k denoise
 * QTray/QLaunch - changed icon back; added Adobe CC dialog

@@ -50,7 +50,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,
-	                    icon = qicons2.arrow.thin_right_12)
+	                    icon = qicons2.arrow.thin_right_12,
+		                tooltip = qhelp.shot_load_all_shots_in_seq)
 		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
@@ -87,10 +88,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		           icon = qicons2.apps.quicktime)
 		makeAction(xmenu, "Batch Export Selected to Quicktime",
 		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
-		           icon = qicons2.apps.qube)
+		           icon = qicons2.apps.qube,
+		           tooltip = qhelp.shot_export_mov_selected)
 		makeAction(xmenu, "Batch Export All to Quicktime",
 		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
-		           icon = qicons2.apps.qube)
+		           icon = qicons2.apps.qube,
+		           tooltip = qhelp.shot_export_mov)
 ##		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
 ##		           lambda: shot_actions.batchExportMovies(self, 'comp'),
 ##		           icon = qicons2.apps.qube)

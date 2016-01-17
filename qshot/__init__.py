@@ -213,21 +213,22 @@ except:
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
 
+<<<<<<< HEAD
 def assetdir(project, asset, step=''):
 	from qshot.projectpaths.assetpath import assetdir
 	return assetdir(project, asset, step)
-
+"""
 def _rv_path_hack():
 	try:
 		import platform
 		version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
 		if version == (2,7,64):
-			sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
+			sys.path.insert(0, 'C:\qvisten_pipeline\python\py27-x64')
 		del(platform, version)
 	except:
 		pass
 _rv_path_hack()
-
+"""
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 

@@ -334,7 +334,10 @@ class QLaunch(_base):
 			self.versions['maya'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('maya', version)
-			self.gui.b_maya.setIcon(self.config['maya'][version][0].getQIcon())
+			try:
+				self.gui.b_maya.setIcon(self.config['maya'][version][0].getQIcon())
+			except:
+				pass
 			if version == 'Maya 2014':
 				self.gui.l_maya2.setText('')
 			else:

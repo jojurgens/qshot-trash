@@ -421,7 +421,14 @@ class EntityPage_Gui(object):
 		else:
 			def thatThingWasDone_diddleDiddle():
 				print 'DINGBAT DILDO--------------------------------------------'
-				sidebar._emit_filters_changed()
+				# this is bound to be buggy
+				filters = sidebar.get_filters()
+				filters.pop('uid', None)
+				if filters == {'custom_search_filter': False, 'text_search': u''}:
+					self.clear()
+					return
+				else:
+					sidebar._emit_filters_changed()
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
 		                            lambda text: thatThingWasDone_diddleDiddle())
 

@@ -207,14 +207,15 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
 		    lambda: self.signal_command.emit('copyLink',
-		                                     {'entities': self.selectedEntities()}))
+		                                     {'entities': self.selectedEntities(),
+		                                      'secretArgument':2309309}))
 ##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
-		#if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
-		if not self.parent_is_subtab():
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie')\
+			and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
 				self.addAction(self.selectionMenu.actions['showSelectedOnly'])
@@ -496,14 +497,11 @@ class ViewContextMenu(QtGui.QMenu):
 			#	# not enough space to the right of the menu
 			#	pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 			#pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-			#offsetPos = QtCore.QPoint(
-			if 'qshot-dev' in __file__ and tip:
-				if tip != action.text() and tip+'...' != action.text():
-					#print tip , action.text()
-					QtGui.QToolTip.showText(pos, tip,
-							                action.parent(),
-							                action.parent().actionGeometry(action))
 
+			if tip != action.text() and tip+'...' != action.text():
+				QtGui.QToolTip.showText(pos, tip,
+			                            action.parent(),
+			                            action.parent().actionGeometry(action))
 
 
 class ThumbnailMenu(QtGui.QMenu):

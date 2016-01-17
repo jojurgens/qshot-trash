@@ -233,7 +233,8 @@ projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 
 		if change_shot:
 			self.toolbar.set_shot_enabled(shotname not in (None,''))
-			self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
+			if self.toolbar.buttons:
+				self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
 		if (projectname or self.projectname) in ('pelle','pelle2') \
 	       and (seqname or (self.seqname and not change_shot)):
 			# if project.sequence_based
@@ -331,6 +332,11 @@ class GetShotPath(object):
 		else:
 			self.what = VATT
 
+		if projectname in ('hakkebakke','solan2','solan3'):
+			# difference between dragon paths and normal paths keys, damnit
+			if VATT == 'shot_dir':
+				VATT = 'shotdir'
+
 ##		tm1 = time.time()-tm
 ##		tm = time.time()
 ##		#try:
@@ -339,6 +345,7 @@ class GetShotPath(object):
 			path = prpaths.get('shotdir')+'/anim'
 		else:
 			path = prpaths.get(VATT)
+
 		if projectname == 'solan':
 			if self.what == 'plate':
 				path = path + '/plate'
@@ -400,39 +407,24 @@ if 1:
 
 		if VATT == 'shotdir':
 			VATT = 'shot_dir'
+		if VATT in ('denoise','cleanup'):
+			VATT = 'plate_dir'
 		if VATT in ('comp','compdir'):
 			VATT = 'comp_dir'
 		if VATT == 'seqdir':
 			VATT = 'seq_dir'
 		if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
 			VATT = 'editorial_dir'
+		if VATT == 'cleanup':
+			VATT = 'plate_root'
 		path = paths[VATT]
 		if VATT == 'output_comp':
 			path  = Path(path).parent
+
+		self.whawhawhat = VATT
+		# self.projectpaths = prpaths
+		self.shotpath = path
+		self.VATT = VATT
+
 		if path:
 			return self.chdir(path, False)
-
-
-##def set_button_visibility(self, entity_type):
-##	DEBUG(entity_type)
-##	for k, thing in self.buttons.items():
-##		thing.setVisible(thing.entity_type==entity_type)
-##
-##	if entity_type == 'Asset':
-##		self.dev_checkBox.setEnabled(True)
-##		self.dev_checkBox.setText('dev')
-##		self.dev_checkBox.setMaximumHeight(22)
-##		self.dev_checkBox.setMaximumWidth(222)
-##	elif entity_type=='Shot':
-##		self.dev_checkBox.setEnabled(False)
-##		self.dev_checkBox.setText('')
-##		self.dev_checkBox.setMaximumHeight(1)
-##		self.dev_checkBox.setMaximumWidth(1)
-##	else:
-##		return
-##
-##	select = self.selected_buttons[entity_type]
-##	try:
-##		self.setCheckState(self.buttons2[entity_type][select], True)
-##	except Exception as err:
-##		print 'Failed to set button checkState:',err
