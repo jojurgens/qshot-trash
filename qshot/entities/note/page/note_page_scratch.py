@@ -49,19 +49,23 @@ def equals_or_like(shitbang, value):
 
 
 
-def load(self, filters=None, columns=COLUMNS, scoped_session=False,
-         print_=False, *args, **kwargs):
-	filters = filters or self.get_filters('load')
+def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
+         print_=False, cheap_editorial_hack=False, *args, **kwargs):
+	filters = filters or {}
+	if widget and not filters:
+		filters = widget.get_filters('load')
+	if not widget: # 2016-01-14
+		filters.update(kwargs)
 
 ##	if filters.get('conditions'):
 ##		ids = filters['conditions']['conditions'][0][2]
 ##		query = 'SELECT %s FROM Note WHERE Note.id in (%s)' % (columns, ','.join(ids))
-##		return _do_query(self, query, scoped_session)
+##		return _do_query(widget, query, scoped_session)
 
 	filters = filters.copy()
 
 	for k in ['active_projects', 'project', 'all', 'tasks', 'closed', 'text_search',
-	          'step', 'author', 'type', 'link_code', 'subject', 'sent']:
+	          'step', 'author', 'type', 'link_code', 'subject', 'sent', 'id']:
 		if k not in filters:
 			filters[k] = None
 
@@ -71,7 +75,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 	user = qshot.LoggedInUser.name
 
 	if not scoped_session:
-		LOG('LOAD VERSIONS (vanilla sql)')
+		LOG('LOAD NOTES (vanilla sql)')
 
 	if filters['sent'] or filters['all']:
 		filters['tasks'] = False
@@ -90,7 +94,14 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 	if filters['active_projects']:
 		query += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
 
+
 	query += 'WHERE `Note`.retired = 0\n'
+
+	if filters['id']:
+		if isinstance(filters['id'], (list, tuple)):
+			query += ' AND Note.id IN (%s) ' % ','.join(map(str, filters['id']))
+		else:
+			query += ' AND Note.id = %s ' % filters['id']
 
 	#if not filters['all']:
 		#if filters['author'] and filters['tasks']:
@@ -118,7 +129,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 
 	if filters['type'] == 'info':
 		query += "\tAND `note`.type IN ('info','comment')\n"
-	elif filters['type'] != 'all':
+	elif filters['type'] not in ('', 'all', None):
 		query += "\tAND `note`.type='%s'\n" % filters['type']
 
 	if not filters['closed']:
@@ -156,13 +167,15 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 
 ##	if not scoped_session and 'jxj' in __file__:
 ##		print '\n'+query
-	result = _do_query(self, query, scoped_session)
+	result = _do_query(widget, query, scoped_session)
 
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
 
-def _do_query(widget, query, scoped_session):
-	result = sqh.execute(query, scoped_session=scoped_session)
+def _do_query(widget, query_string, scoped_session):
+	#print '_do_query()'
+	#print query_string
+	result = sqh.execute(query_string, scoped_session=scoped_session)
 
 ##	print '-'*80
 ##	print query
@@ -178,12 +191,12 @@ def _do_query(widget, query, scoped_session):
 		widget.GRID._afterLoad(result, caller='NooNONONONON.load')
 	return result
 
-##	def __init__(self, *args, **kwargs):
-##		super(Page, self).__init__(*args, **kwargs)
-##	def load(self, *args, **kwargs):
-##		super(Page, self).load(*args, **kwargs)
-##	def build(self, *args, **kwargs):
-##		super(Page, self).build(*args, **kwargs)
+##	def __init__(widget, *args, **kwargs):
+##		super(Page, widget).__init__(*args, **kwargs)
+##	def load(widget, *args, **kwargs):
+##		super(Page, widget).load(*args, **kwargs)
+##	def build(widget, *args, **kwargs):
+##		super(Page, widget).build(*args, **kwargs)
 
 
 
@@ -196,7 +209,8 @@ def get_user_note_count(mark_as_read=False):
 	              'closed': False,
 	              'type': 'all',
 	              'text_search': u''},
-	             scoped_session=True)
+	             scoped_session=True,
+	             cheap_editorial_hack=True)
 	user = qshot.LoggedInUser
 	note_ids = map(int, [n['id'] for n in notes])
 
@@ -244,20 +258,21 @@ def get_user_note_count(mark_as_read=False):
 if __name__=='__main__':
 	qshot.LoggedInUser.set_user('carl')
 	count = get_user_note_count()
-	notes = load(None,
-				 {'active_projects': True,
-	              'author': False,
-	              'tasks': True,
-	              'closed': False,
-	              'all': False,
-	              'text_search': u''},
-	             print_=True)
+	notes = load(None, id=14785)
 	notes
-##
-##	notes = load(None,
 ##				 {'active_projects': True,
 ##	              'author': False,
 ##	              'tasks': True,
 ##	              'closed': False,
-##	              'text_search': u''})
+##	              'all': False,
+##	              'text_search': u''},
+##	             print_=True)
 ##	notes
+####
+####	notes = load(None,
+####				 {'active_projects': True,
+####	              'author': False,
+####	              'tasks': True,
+####	              'closed': False,
+####	              'text_search': u''})
+####	notes
