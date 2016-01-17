@@ -213,7 +213,7 @@ QScrollBar:horizontal
 
 QScrollBar::handle:horizontal
 {
-    background-color: rgb(78,78,78);/*dritten*/
+    background-color: [SCROLLBAR_HANDLE];/*dritten*/
     min-width: 5px;
     border-radius: 4px;
 }
@@ -284,7 +284,7 @@ QScrollBar:vertical QTreeView
 
 QScrollBar::handle:vertical
 {
-    background-color: rgb(78,78,78);/*dritten*/
+    background-color: [SCROLLBAR_HANDLE];/*dritten*/
     min-height: 5px;
     border-radius: 4px;
 }
@@ -541,8 +541,8 @@ QHeaderView
 }
 
 QHeaderView::section  {
-    background-color: rgb(80,80,80); /*#3A3939*/
-    color: rbg(241,1,241);
+    background-color: [QHEADER_BGCOLOR]; /*#3A3939*/
+    color: [QHEADER_TEXTCOLOR];
     padding: 4px;
     border: 1px solid #282828; /*#6c6c6c;*/
     border-top: 0px solid transparent; /*#6c6c6c;*/
@@ -577,6 +577,7 @@ QHeaderView::section::horizontal
 
 QHeaderView::section:checked
  {
+
     color: white;
     background-color: #5A5959;
  }

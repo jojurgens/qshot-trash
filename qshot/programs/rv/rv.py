@@ -39,9 +39,9 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		shot = shot.extract()
 	else:
 		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
-		import qshot.api
-		shots = qshot.api.find_by_id('Shot',
-		                             shot_ids, ['versions','tasks'], True)
+		import qshot.api.FUCKFAIL
+##		shots = qshot.api.find_by_id('Shot',
+##		                             shot_ids, ['versions','tasks'], True)
 		shots = dict((s['id'], s) for s in shots)
 
 	versions = []

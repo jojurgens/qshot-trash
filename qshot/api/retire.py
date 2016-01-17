@@ -72,7 +72,6 @@ def _unlink_parents(rec):
 		if hasattr(rec, 'seqname'):
 			rec.seqname = None
 	if 'Asset' in parents: # only single
-		raise Exception('untested')
 		rec.asset = None
 		if hasattr(rec, 'assetname'):
 			rec.assetname = None

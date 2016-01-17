@@ -675,8 +675,14 @@ class EntityList(_List_BaseClass, _basebase):
 				self._by_code_[x['code']] = x
 
 
-
 	def _inject_data(self, data, raw=True, make_nice=True):
+		"""
+		assets = [a.extract() for a in assets]
+		import api.entitylist
+		asset_entities = map(api.entitylist.AssetEntity, assets)
+		assetlist = api.entitylist.AssetList()
+		assetlist._inject_data(asset_entities)
+		"""
 		self._raw = data
 		self._expired = True
 		self._count = len(data)

@@ -37,7 +37,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            error_callback=None,
            thumbnail_data=None,
            save_to_database=True,
-           secret_argument=None):
+           secret_argument=None,
+           caller = ''):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
 		secret_argument
