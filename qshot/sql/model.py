@@ -24,6 +24,7 @@ __all__ = ['commit',
 
 
 _INCLUDE_DEPRECATED = False
+PUBLISH_TABLE = False
 import os, time, sys
 import datetime
 # ------------------------------------------------------------------------------
@@ -1204,6 +1205,40 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
+if PUBLISH_TABLE:
+	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
+	pub2pub = sq.Table('x_published_published', DeclarativeBase.metadata,
+		                    sq.Column("parent_id", sq.Integer, sq.ForeignKey("Published.id"), primary_key=True),
+		                    sq.Column("child_id",  sq.Integer, sq.ForeignKey("Published.id"), primary_key=True))
+
+	class Published(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  cap('Published')
+		"""
+		DROP TABLE `qshot4`.`x_published_published`;
+		DROP TABLE `qshot4`.`published`;
+		"""
+		# children # Downstream Published Files
+		# parents # Upstream Published Files
+
+		id = sq.Column(sq.Integer, primary_key=True)
+
+		file_date  = sq.Column(sq.DateTime)
+		file_exists= sq.Column(sq.Boolean)
+		path_root  = sq.Column(sq.String(64))
+		path_base  = sq.Column(sq.String(256))
+		file_name  = sq.Column(sq.String(64))
+		size_bytes = sq.Column(sq.BigInteger) # long enough?
+		_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
+		info_date  = sq.Column(sq.DateTime,      info={'no_events': True})
+		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+		children = sq.relationship("Published",
+			                       secondary     = pub2pub,
+			                       primaryjoin   = (id == pub2pub.c.parent_id),
+			                       secondaryjoin = (id == pub2pub.c.child_id),
+			                       backref       = "parents")
+
+
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
@@ -1336,9 +1371,9 @@ Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 sqh.setup_one_to_many(Sequence,  Shot)#,  lazy='select')
 sqh.setup_one_to_many(Scene,     Shot)#,  lazy='select')
 
-x_Shot_Asset     = sqh.setup_many_to_many(Shot,     Asset,    lazy='select')
-x_Sequence_Asset = sqh.setup_many_to_many(Sequence, Asset,    lazy='select')
-x_Scene_Asset    = sqh.setup_many_to_many(Scene,    Asset,    lazy='select')
+x_Shot_Asset      = sqh.setup_many_to_many(Shot,     Asset,    lazy='select')
+x_Sequence_Asset  = sqh.setup_many_to_many(Sequence, Asset,    lazy='select')
+x_Scene_Asset     = sqh.setup_many_to_many(Scene,    Asset,    lazy='select')
 ##x_Asset_Element  = sqh.setup_many_to_many(Asset,    Element,  lazy='select') # todo: not lazy on Element side
 ##x_Sequence_Element=sqh.setup_many_to_many(Sequence, Element,  lazy='select') # todo: not lazy on Element side
 ##x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy='select') # todo: not lazy on Element side
@@ -1360,6 +1395,10 @@ x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
 x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
 #x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+
+x_Asset_Published    = sqh.setup_many_to_many(Asset,    Published,    lazy='select')
+x_Sequence_Published = sqh.setup_many_to_many(Sequence, Published,    lazy='select')
+x_Shot_Published     = sqh.setup_many_to_many(Shot,     Published,    lazy='select')
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
