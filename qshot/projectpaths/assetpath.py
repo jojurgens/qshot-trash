@@ -258,7 +258,7 @@ class AssetPath(_AssetPathbase):
 
 	@property
 	def published(self):
-		pth = Path(self, self.code + '.mb')
+		pth = MayaScene(self, self.code + '.mb')
 		return self._apply_dict(pth)
 
 	@property
@@ -334,7 +334,8 @@ class MayaScene(_MayaScene):
 		if self.exists():
 			raise OSError("%s already exists" % self)
 		#default_files_folder = Path(self.projectdir, 'asset/resources')
-		startfile = Path(self.projectdir, 'asset/resources', 'asset_startfile' + self.ext.lower())
+		startfile = Path(self.projectdir, 'asset/resources',
+		                 'asset_startfile' + self.ext.lower())
 
 ##		if self.ext.lower()=='.ma':
 ##			startfile = default_files_folder / 'asset_startfile.ma'
@@ -342,7 +343,8 @@ class MayaScene(_MayaScene):
 ##			startfile = default_files_folder / 'asset_startfile.mb'
 
 		if not startfile.exists():
-			startfile = Path(Path(__file__).parent, 'resources/asset_startfile' + self.ext.lower())
+			startfile = Path(Path(__file__).parent,
+			                 'resources/asset_startfile' + self.ext.lower())
 
 		startfile.copy(self)
 		try:
@@ -546,6 +548,60 @@ def assetdir(project, asset, step='', db=True):
 	if step:
 		path = path.get_step(step)
 	return path
+
+def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
+	steps = steps or ['design','model','look','rig']
+	assdir = assetdir(project, asset)
+	paths = {
+	    'root': assdir,
+	    'published':     assdir.published,
+	    'design.dirs':   assdir.design.default_dirs(),
+	    'model.files':   assdir.model.default_files(),
+	    'look.files':    assdir.look.default_files(),
+	    'texture.files': assdir.texture.default_files(),
+	    'rig.files':     assdir.rig.default_files()
+	}
+	if flatten:
+		flat = []
+		for x in paths.values():
+			if isinstance(x, list):
+				flat.extend(x)
+			else:
+				flat.append(x)
+		#return sorted(flat)
+		if qshot_gui_hack:
+			data = []
+			for i, f in enumerate(flat):
+				f_exists = f.exists()
+				if f_exists:
+					f_date = f.modified().str
+				else:
+					f_date = ''
+				data.append({
+				    'code': f.str,
+				    'id': i,
+				    'step': f.step,
+				    'master': '.ma' in f,
+				    'exists': f_exists,
+				    'date': f_date,
+				    'obj': f})
+			return data
+		return flat
+	return paths
+
+
+def create_files(files):
+	for f in files:
+		print type(f), f
+		f.create()
+	files[0].root.startfile()
+
+
+
+
+
+
+
 
 
 ##if __name__=='__main__':

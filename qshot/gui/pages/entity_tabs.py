@@ -359,6 +359,12 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
+		if page_type == 'Asset':
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.projectfiles.page.projectfiles_tab as tab
+			self.tabs['ProjectFiles'] = tab.SmCutsTab(self, self.config_page)
+			ADD_TAB(self.tabs['ProjectFiles'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'Project Files')
+
 
 	def get_visible_tab(self):
 		visible_tabs =  [t for t in self.tabs.values() if t.isVisible()]
