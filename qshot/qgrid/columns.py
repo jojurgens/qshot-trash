@@ -65,7 +65,7 @@ class ColumnConfig(object):
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
 	                          widthOverrides=None):#, insertAfter=None):
-		colummn_names = [c['code'] for c in self.columns])
+		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
 	        ('created_by_str',    'Created by',  'userlist'),
 	        ('created_at',        'Created on',  'date'),

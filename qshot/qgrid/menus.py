@@ -215,10 +215,10 @@ class ViewMenu(BaseMenu):
 
 			if QCONFIG.debug['show_menu_labels']:
 				makeAction(menu, 'm-7132')
-		else:
-			if any([c.datatype=='task' for c in self.VIEW.columns()]):
-				makeAction(self, 'Show All Tasks',
-				           lambda: self.set_task_display_option('show_all_tasks'))#icon=qicons.shotgun.Task
+##		else:
+##			if any([c.datatype=='task' for c in self.VIEW.columns()]):
+##				makeAction(self, 'Show All Tasks',
+##				           lambda: self.set_task_display_option('show_all_tasks'))#icon=qicons.shotgun.Task
 
 		if QCONFIG.debug['show_menu_labels']:
 			makeAction(self, 'm-7133')
