@@ -1,5 +1,5 @@
 2.5.3
-2.5.3g
+2.5.3h
 doc:2.5.3
 released:2016-01-12
 
@@ -8,18 +8,18 @@ https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 
-Qshot 2.5.3g - 2016-01-12
+Qshot 2.5.3g - 2016-01-18
+* Downgrade movie export window from 2.5.4
 
+Qshot 2.5.3g - 2016-01-12
 * Play Quicktime hack on Kristin's machine
 
 Qshot 2.5.3f - 2016-01-05
-
 * Fix 5k bug on searching for denoise/cleanup versions
 * Fix FileBrowser Task/cleanup
 
 
 Qshot 2.5.3e - 2016-01-04
-
 * Repaired task summary tooltip (icon fail)
 * Added qicons.Resources(), getStatusIcon(), getStepIcon()
 * Fixed help.take_submit_denoise_5k - stopped take menu from working
