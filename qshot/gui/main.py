@@ -469,8 +469,6 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
 		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
-		    ('Ctrl+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
-		    ('Ctrl+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link'),
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
@@ -483,6 +481,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
+		if qshot.BETA_26['copy_paste']:
+			self._hotkeyActions.extend([
+			    ('Ctrl+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+			    ('Ctrl+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
+
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
 			# disabled (meaning another page is already loading).

@@ -28,6 +28,17 @@ opd = _os.path.dirname
 
 # ==============================================================================
 
+# enable beta features
+
+BETA_26 = {
+    'note_email': False,
+    'projectfiles': USERNAME in ('jo','raymond','frode'),
+    'sql_published': USERNAME in ('jo','raymond','frode'),
+    'copy_paste': USERNAME in ('jo','carl')
+}
+
+# ==============================================================================
+
 def __QSHOT_VERSION(): pass
 
 _version = opd(opd(__file__)) + '/version.txt'
@@ -62,7 +73,6 @@ __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'qshot-dev' in _pth:
 	__qscripts_version__ = 'beta'
-
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 

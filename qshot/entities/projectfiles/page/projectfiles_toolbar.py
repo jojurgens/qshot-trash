@@ -33,6 +33,10 @@ class ToolBar(tb3.ToolBar):
 
 		bts = self.buttons
 		tip = 'Export individual audio files for each shot'
+		betaLabel = QtGui.QLabel('BETA!')
+		betaLabel.setStyleSheet('color:red')
+		self.addWidget(betaLabel)
+
 		if 'qshot-dev' in __file__:
 			tip += ('<pre>\nqshot.programs.dragon.actions.ExportAudio > CommandThread >'
 			        '\nqshot.programs.dragon.export_audio.main()</pre>')
@@ -46,7 +50,7 @@ class ToolBar(tb3.ToolBar):
 			        '\nqshot.programs.dragon.commands.create_xsheets()</pre>')
 
 		bts['create_xsheets'] = button(self, 'Open',
-		                               self._create_xsheets, qicons2.filetypes.csv,
+		                               self._create_xsheets, qicons2.folder_open,
 		                               tip, self)
 		self.addWidget(QtGui.QLabel(' '))
 
