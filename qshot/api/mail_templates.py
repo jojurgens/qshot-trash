@@ -22,12 +22,13 @@ REPLY_TEMPLATE = u"""
 <hr>
 {previous_reply}
 
-<!-- RV -->
+<!-- RV
 <div style="color:rgb(88,88,88); font-size:11px;padding-bottom:12px">
 recipient={recipient}<br>
 	<b>Rv Link:</b>
     S:/pipeline/qube/temp/rv_jo/2016-01-16/13/baa4a9e1-bc4f-11e5-957e-d4bed993c8ff.rv
 </div>
+-->
 <span style="color:white">{random}</span>
 <table style="background-color:rgb(220,220,220); border: solid 1px rgb(144,144,144); padding:10px" width=100%>
   <tbody>

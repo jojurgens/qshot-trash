@@ -69,6 +69,7 @@ class NoteEditArea(QtGui.QScrollArea):
 ##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
+		self._emailThreads = []
 
 		if CONFIG.NOTE_HORIZONTAL:
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
