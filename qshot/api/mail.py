@@ -34,17 +34,49 @@ class MailBase(object):
 		gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
 		#text = MIMEText(data['text'], 'plain')
 
-		mail_data['to'] = 'jojurgens@gmail.com, jo@qvisten.no'
-		print 'Send mail'
-		message = Message(to = mail_data['to'],
-			              subject = mail_data['subject'],
-			              text = mail_data['text'],
-			              html = mail_data['text'],
-			              attachments = mail_data['attachments'],
-			              sender = ('%s/Qshot <qshotmail@gmail.com>'
-		                            % mail_data['sender']))
-		gmail.send(message)
-		print 'Send mail done'
+		mail_data.update(
+		    {'to': 'jojurgens@gmail.com, jo@qvisten.no',
+		     #'subject': mail_data['subject'],
+		     #text = mail_data['text'],
+			 'html': mail_data['text'],
+		     'attachments': None,
+			 'sender':('%s/Qshot <qshotmail@gmail.com>'
+		               % mail_data['sender'])})
+
+		self.thread = send_qthread_mail(self.qt_widget, mail_data)
+
+
+def send_qthread_mail(parent, mail_data):
+	from qshot.qt import QtCore,QtGui,Qt
+	from qshot.lib.gmail import GMail, Message
+	from email.mime.text import MIMEText
+
+	class SendMailThread(QtCore.QThread):
+		sendingMail = QtCore.pyqtSignal()
+		mailSent = QtCore.pyqtSignal()
+
+		def __init__(self, parent, mail_data):
+			super(SendMailThread, self).__init__(parent)
+			self.mail_data = mail_data.copy()
+			self.running = False
+
+		def run(self):
+			self.running = True
+
+			gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+			text = MIMEText(self.mail_data['text'], 'plain', charset='utf8')
+
+			self.sendingMail.emit()
+			message = Message(**mail_data)
+			gmail.send(message)
+			self.done = True
+			self.mailSent.emit()
+			self.running = False
+	thread = SendMailThread(parent, mail_data)
+	#if not hasattr(parent, '_threads'):
+
+	thread.start()
+	return thread
 
 
 class ReplyMail(MailBase):
@@ -153,6 +185,7 @@ class ReplyMail(MailBase):
 
 
 	def _create_mail(self, data):
+		#note_author_mail = 'jo@qvisten.no,jojurgens@gmail.com,steven@qvisten.no,georg@qvisten.no,raymond@qvisten.no,it@qvisten.no'
 		note_author_mail = 'jo@qvisten.no'
 		subject = self.subject(data)
 		body_text, body_html = self.body(data)
