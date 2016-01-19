@@ -72,9 +72,12 @@ def create(
 def batch_create(project, xassets, assert_unique = True,
                  add_to_session = None, commit = True,
                  error_callback=None):
+	# TODO: Not sure if add_to_session works correcvtly
 	CRITICAL('create ASSET')
 	if add_to_session is False and commit is True:
 		raise qshot.ArgumentError("add_to_session is False and commit is True")
+	if commit:
+		add_to_session = True
 
 	if not error_callback:
 		def error_callback(error):
@@ -85,7 +88,9 @@ def batch_create(project, xassets, assert_unique = True,
 		error_callback('Name missing on some assets')
 
 	if len(xassets) != len(set(asset_codes)):
-		error_callback('Duplicate asset names')
+		import collections
+		dupes = set([x for x in asset_codes if asset_codes.count(x) > 1])
+		error_callback('Duplicate asset names: %s' % dupes)
 
 	project = base.resolve('Project', project)
 	querystr = ("SELECT code FROM Asset where project_id=%i AND retired=0 AND code IN ('%s')"
@@ -99,13 +104,18 @@ def batch_create(project, xassets, assert_unique = True,
 
 	db_assets = []
 	for data in xassets:
-		ass = m.Asset(project=project)
+		ass = m.Asset()
+		db_assets.append(ass)
+		if add_to_session:
+			ass.project = project
+		#db_assets.
 		columns = m.Asset.columns()
 		for k, v in data.items():
 			if k in columns:
 				ass[k] = v
 			else:
 				print "Warning: No column named '%s' exists on table Asset" % k
+		print ass
 
 	if commit or add_to_session:
 		[ass.add_to_session() for ass in db_assets]

@@ -1,6 +1,7 @@
 import sys
 import qshot.qt as qt
 from qshot.qt import QtGui,QtCore
+from qshot import Path
 import qshot.programs.maya.playblast as blast
 
 MAYAWINDOW = qt.mayaWindow()
@@ -31,33 +32,32 @@ def restoreWindows():
 def squareWindow():
 	MAYAWINDOW.resize(MAYAWINDOW.height(),MAYAWINDOW.height())
 
-def screenGrab(batch=False):
+def screenGrab(batch=False, thumbfile=''):
 	blast.blastSetup(hud=False)
 	filename = p.sceneName().split(PROJECT+'/')[-1].replace('/',';')
 	#print p.sceneName(), 'd:/'+filename+'.png'
 	p.currentTime(p.currentTime(q=1))
 	pixmap = qt.QtGui.QPixmap.grabWindow(WINDOW_ID)
-	pixmap.save(THUMBDIR+filename+'.png', 'png')
+	pixmap.save(thumbfile, 'png')
 	dim = MAYAWINDOW.height()
-	image = QtGui.QImage(THUMBDIR+filename+'.png')
+	image = QtGui.QImage(thumbfile)
 	pos = MAYAWINDOW.pos()
 	copy = image.copy(pos.x()+90, pos.y()+90,
 					  MAYAWINDOW.width()-90, MAYAWINDOW.height()-90);
-	copy.save(THUMBDIR+filename+'.png')
+	copy.save(thumbfile)
 
 	if not batch:
 		restoreWindows()
 
 
-def main():
-	p.mel.eval('file -prompt off')
-	squareWindow()
-	startdir = PROJECT
-	from qshot import Path
+def main(startdir):
+	THUMBDIR = 'C:/qvisten_pipeline/elias/'+Path(startdir).parent.name
 	files = [f for f in Path(startdir).walk() \
 	         if f.endswith('.mb') or f.endswith('.ma')]
 	i  = 0
 	for f in files:
+		if len(f.splitall())!=11:
+			continue
 		#print f
 		if 'PLN3' in f:
 			# Maya crash bang boom
@@ -70,21 +70,22 @@ def main():
 ##			continue
 
 		if 1:#'.mb' in f or '.ma' in f: # f = files[0]
-			filename = f.split('02_movie01/movie/')[-1].replace('/',';')
-			thumbfile = Path(THUMBDIR+filename+'.png').replace('model;','')
-			textfile = Path(THUMBDIR+filename+'.txt')
+			filename = f.split('/model/')[-1].replace('/',';')
+			thumbfile = Path(THUMBDIR, filename+'.png').replace('model;','')
+			textfile = Path(THUMBDIR, filename+'.txt')
+			print thumbfile
 
 			if not thumbfile.exists() and not textfile.exists():
-				thumbfile.write(repr(err)) # so that we dont try to reopen crashy files
+				textfile.write('piss') # so that we dont try to reopen crashy files
 				print f
 				print thumbfile
 				print
 				typ = ['mayaBinary', 'mayaAscii'][f.lower().endswith('.ma')]
 				try:
-					p.mel.eval('file -f -options "v=0" -typ "%s" -o "%s"' % (typ, f))
+					p.mel.eval('file -f -prompt 0 -options "v=0" -typ "%s" -o "%s"' % (typ, f))
 				except Exception as err:
 					continue
-				screenGrab(1)
+				screenGrab(1, thumbfile)
 		i += 1
 ##	windows = p.lsUI(wnd=True)
 ##	for win in windows:
@@ -94,3 +95,10 @@ def main():
 ##				win.setVisible(True)
 ##			except Exception as err:
 ##				print 'window error:', win.name(). err
+
+if __name__=='__main__':
+	squareWindow()
+	main(r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\04_movie02\model')
+	main(r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\01_season01\model')
+	main(r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\02_movie01\model')
+	main(r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\03_season02\model')
