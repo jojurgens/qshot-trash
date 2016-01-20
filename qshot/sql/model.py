@@ -1,26 +1,10 @@
 # -*- coding: utf-8-*-
-__all__ = ['commit',
-           'Project',
-           'User',
-           'Asset',
-           'Assetfile',
-           'Note',
-           'Reply',
-           'Recipient',
-           'Sequence',
-           'Scene',
-           'Shot',
-           'Audiofile',
-           'Playlist',
-           'Playlistentry',
-           'Shotgroup',
-           'Task',
-           'Media',
-           'Movie',
-           'Version',
-           'Take',
-           'TABLES'
-        ]
+__all__ = [ 'AND' , 'Activity' , 'Asset' , 'Assetfile' , 'Audiofile' , 'Base' , 'Computer' ,
+            'Config' , 'DeclarativeBase' , 'Media' , 'Movie' , 'NOT' , 'Note' , 'OR' ,
+            'Playlist' , 'Playlistentry' , 'Project' , 'Recipient' , 'Reply' , 'Retired' ,
+            'Scene' , 'Sequence' , 'Shot' , 'Shotgroup' , 'Take' , 'Task' , 'User' ,
+            'Version' , 'Versionfiles' , 'TABLES' , '_PROJECTABLE' ]
+
 
 
 _INCLUDE_DEPRECATED = False

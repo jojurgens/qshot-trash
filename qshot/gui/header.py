@@ -1,7 +1,15 @@
-##import qshot.qt
-##from qshot.qt import QtCore, QtGui, Qt, __version__
+__main__ = ['Header','NoteCount', 'StatusBarContents']
+
+import time,os
 import qshot
+from qshot.qt import QtCore, QtGui, Qt, __version__
+from qshot import Path
+import qshot.config as CONFIG
 import qshot.ui.qshot_header_ui as qshot_ui
+import qshot.gui.misc as misc
+import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
+import qshot._shameful_hacks as shame
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
@@ -114,15 +122,13 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self._page_switch_menu = ProjectMenuHackbang(self.widget, self._parent, None)
 		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
-		def contextMenuEvent(entity_type, event, button):
-			self._page_switch_menu.ENTITY_TYPE = entity_type
-			self._page_switch_menu.exec_(event.globalPos())
+		shame.obfus_headerButton_contextMenu(self)
 
-		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-		              'Version', 'Assetfile', 'Take'):
-			button = getattr(self, 'pageLink_'+thing)
-			button.contextMenuEvent = \
-			    lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
+##		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
+##		              'Version', 'Assetfile', 'Take'):
+##			button = getattr(self, 'pageLink_'+thing)
+##			button.contextMenuEvent = \
+##			    lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
 
 
 	def _open_projectdir(self):

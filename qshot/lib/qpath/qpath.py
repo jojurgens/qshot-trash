@@ -23,6 +23,11 @@ details s/he doesn't care about.  This makes applications more self-documenting
 and less cluttered.
 """
 
+__all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
+           'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
+           'fakk', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
+           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT']
+
 import time
 import os
 try:
@@ -3373,3 +3378,8 @@ def read_large_file(filename, mode = 'rs', size = '1024'):
                 break
             yield data
 """
+
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and callable(globals()[x])])

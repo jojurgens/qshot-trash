@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+
+__all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmQuickFilters', 'Box_SmShoot',
+           'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
+           'DateEdit', 'LinkLabel', 'QuickFilterButton', 'Separator', 'SideBar']
+
 import os, sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -1135,7 +1140,11 @@ class Box_SmQuickFilters(sidebar_box2.Box):
 			self.labels[settings['date']].setActive(True)
 			self.date_filter = settings['date']
 
-
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
+				  and callable(globals()[x])])
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',

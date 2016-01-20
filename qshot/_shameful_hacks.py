@@ -211,3 +211,14 @@ def __thumbnailX_path(entity_type='', id=None, sizes=None, thumbnail=True,
 		return (STORAGE_SERVER + 'placeholders/',
 		        '%s_%%s.png' % placeholder, [290])
 	return []
+
+def obfus_headerButton_contextMenu(self):
+	def contextMenuEvent(entity_type, event, button):
+		self._page_switch_menu.ENTITY_TYPE = entity_type
+		self._page_switch_menu.exec_(event.globalPos())
+
+	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
+	              'Version', 'Assetfile', 'Take'):
+		button = getattr(self, 'pageLink_'+thing)
+		button.contextMenuEvent = \
+	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)

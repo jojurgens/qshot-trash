@@ -1,4 +1,5 @@
-__all__ = ['QuerySet', 'DateQuery', 'get_days_in_month', 'get_days_in_week']
+__all__ = [ 'QuerySet' , 'DateQuery' , 'get_days_in_month' , 'get_days_in_week' ]
+
 import time
 import pprint
 import datetime as dt

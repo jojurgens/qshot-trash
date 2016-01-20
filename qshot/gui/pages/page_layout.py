@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+__all__ = [ 'AssetDetails' , 'PageLayout' , 'Qt' , 'SearchField' , 'ShitTab' , 'SidebarWidget' ,
+            'TIP' , 'WITH' , 'qGroupBox' , 'qHBoxLayout' , 'qTabWidget' , 'qVBoxLayout' , 'qWidget' ,
+            '_DEBUG_COLORS' , '_DEBUG' ]
 
 from qshot.qt import Qt, QtCore, QtGui
 import qshot.icons2 as qicons

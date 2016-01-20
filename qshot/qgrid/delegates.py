@@ -1,5 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+__all__ = ['BaseDelegate', 'CheckBoxDelegate', 'Color2', 'ColumnError', 'ComboDelegate',
+           'CompleterDelegate', 'DataError', 'DateDelegate', 'EntityDelegate',
+           'FilmStripDelegate', 'FuckDolly', 'GridDelegate', 'GuiError', 'HtmlBoxDelegate',
+           'HtmlDelegate', 'ImageDelegate', 'ModelError', 'ProgressBarDelegate',
+           'Qt', 'SpinBoxDelegate', 'ViewError']
+
 '''
 http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
 
@@ -1266,3 +1272,9 @@ DELEGATES = {
     'ComboDelegate': ComboDelegate,
     'FuckDolly': FuckDolly
 }
+
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
+				  and callable(globals()[x])])
