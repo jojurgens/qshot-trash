@@ -23,27 +23,40 @@ _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
 
-def create(entity=None, projectname='', entity_type='', entity_id=None,
+#api.thumbnail.create('Shot', 'solan2', 'q001.0_s001.0', 'c:/wkkw')
+#api.thumbnail.create(Shot('q001.0_s001.0'))
+
+def create(entity_type, projectname='', entity_id=None,
            source='',
            target = '',
            fit='width',
            rotate = 0,
-           source_width=None,
-           source_height=None,
-           target_width=320,
-           target_height=320,
-           format='',
+           source_width = None,
+           source_height = None,
+           target_width = 320,
+           target_height = 320,
+           format = '',
            callback = None,
-           error_callback=None,
-           thumbnail_data=None,
-           save_to_database=True,
-           secret_argument=None):
+           error_callback = None,
+           thumbnail_data = None,
+           save_to_database = True,
+           secret_argument = None):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
-		secret_argument
-	if entity:
-		entity_type = entity['entity_type']
-		entity_id = entity['id']
+		secret_argument # breakpoint 2016-01-19
+
+	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
+	if isinstance(entity_id, basestring):
+		import qshot.sql.helpers as sqh
+		query = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
+		             % (entity_type, entity_id, projectname))
+		query = sqh.execute(query)
+		assert len(query)==1
+		entity_id = query[0]['id']
+		del(query, sqh)
+	elif not isinstance(entity_id, (int,long)):
+		entity_id = entity_id['id']
+
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
@@ -59,10 +72,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# TODO: Do æøå handling here!
 		str(source)
 	except Exception as err:
-		message = (u'The selected image or a parent folder contains silly characters,\n'
-		           u'such as æ, ø, å. Please rename it first.')
+		message = (u'The sælæcted image år æ pærent følder cåntæins silly chæræcters,\n'
+		           u'such æs Æ, Ø, Å. Please renæme it først.')
 		if error_callback:
-			error_callback('ÆØÅ',message)
+			error_callback(message)
 			return False
 		else:
 			print message
@@ -141,10 +154,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
     })
 
 	if save_to_database:
-		if entity:
-			entity = api.resolve_entity(entity_type, entity)
-		else:
-			entity = api.resolve_entity(entity_type, entity_id)
+		#if entity:
+		#	entity = api.resolve_entity(entity_type, entity)
+		#else:
+		entity = api.resolve_entity(entity_type, entity_id)
 
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
@@ -495,3 +508,32 @@ def clear_thumbnails(SELF, entities):
 		rec._thumbnail = ''
 	table.commit()
 	SELF.GRID.reload(caller='clear_thumbnails')
+
+##if __name__=='__main__':
+##	create('Asset','elias','ART1',
+##	       r"C:\Ebba\div aug12 002.jpg")
+
+if __name__=='__main__':
+	files = {}
+	for f in Path(r'C:\qvisten_pipeline\elias\04_movie02').files('*.png'):
+		stem = f.split(';')[-2]
+		if not f.endswith('.ma.png') and not f.endswith('.mb.png'):
+			print f
+		files.setdefault(stem, [])
+		files[stem].append(f)
+
+	import qshot.sql.helpers as sqh
+	assets = sqh.execute("SELECT id, code, path_root FROM Asset WHERE projectname='elias'")
+	for ass in assets:
+		if ass['code'] in files:
+			prevs = dict((f.split('.')[-3].split('_')[-1], f)
+			             for f in files[ass['code']])
+			if 'HI' in prevs:
+				img = prevs['HI']
+			elif 'LO' in prevs:
+				img = prevs['LO']
+			elif 'RN' in prevs:
+				img = prevs['RN']
+			else:
+				img = prevs.values()[0]
+			create('Asset','elias',ass['id'], img)
