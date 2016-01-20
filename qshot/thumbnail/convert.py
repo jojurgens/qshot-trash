@@ -4,13 +4,18 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-def convert_image_th25(source, target, fit='16:9',
+def convert_image_th25(source, target,
+                       fit='16:9',
                        source_width=0, source_height=0,
                        target_width=0, target_height=0,
-                       fill=None, crop=False, rotate=0,
+                       fill=None,
+                       crop=False,
+                       rotate=0,
                        errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
-	print 'convert_image_th25(**%s)' % locals()
+	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
+	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
+	       "crop={crop}, rotate={rotate})").format(**locals())
 
 	if Path(target).exists():
 		Path(target).remove()
@@ -61,7 +66,8 @@ def convert_image_th25(source, target, fit='16:9',
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
-			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+			image.convert(source, target, define = 'jpeg:size=720x720',
+						  flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
 ##		elif fit in ('height', 'none','',None,'longest'):
@@ -111,9 +117,11 @@ def convert_image_th25(source, target, fit='16:9',
 					size = 'x320'
 					extent = '320^x320'
 
-			FLAGSTRING ="""
--thumbnail {size} -gravity center -background transparent -extent {extent} """[1:]
-			FLAGSTRING = FLAGSTRING.format(**locals())
+			FLAGSTRING = ('-thumbnail {size} '
+			              '-gravity center '
+			              '-background transparent '
+			              '-extent {extent}')\
+			    .format(size=size, extent=extent)
 
 			image.convert(source, target,
 		                  #define = 'jpeg:size=640x480',
@@ -127,7 +135,7 @@ def convert_image_th25(source, target, fit='16:9',
 
 
 """
-FUCK THIS
+The remains of an old struggle:
 		else: # square asset
 			if source_width==source_height:
 				size = '{width}x{height}'

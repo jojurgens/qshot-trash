@@ -56,7 +56,8 @@ def thumbnail_route_saves_hackbang(what, *args, **kwargs):
 		import qshot.thumbnail.entity_types as th25_entity_types
 		return th25_entity_types.save_note_thumbnail_th25(*args, **kwargs)
 
-	elif what in ('gallery_create', 'CreateAsset'):
+	elif what in ('gallery_create', 'CreateAsset',
+	              'EntityPage__on_received_drop'):
 		import qshot.api.thumbnail as api_thumbnail
 		return api_thumbnail.create(*args, **kwargs)
 

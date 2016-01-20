@@ -10,7 +10,9 @@ def convert_thumbnail(self, source, target, fit='16:9',
                       source_width=0, source_height=0,
                       target_width=0, target_height=0,
                       rotate=0,
-                      fill=None, crop=False, errors='strict'):
+                      fill=None, crop=False, errors='strict',
+                      caller = ''):
+	print 'Deprecated function: thumbnail_scratch.convert_thumbnail()'
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_thumbnail(**%s)' % locals()
 

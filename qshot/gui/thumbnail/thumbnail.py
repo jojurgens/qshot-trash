@@ -536,7 +536,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
                    thumbnail_data=None, save_to_database=True,
                    fancy_return='DEPRECATED'):
 	LOG('%s, %s, %s' % (entity_type, id, source))
-	import qshot.config as CONFIG
+	import qshot.config as CONFIG # breakpoint 2016-01-19
 
 	if CONFIG.IS_DEV:
 		import qshot.api.thumbnail as api_thumbnail
@@ -600,19 +600,28 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 ##			thumb_tpl = thumb_tpl.format('jpg')
 			target    = target.format('jpg')
 
+	import qshot.thumbnail.convert as tconvert
+	convert = tconvert.convert_image_th25(source, target, fit,
+	                                      source_width=width,
+	                                      source_hight=height,
+	                                      target_width=target_width,
+	                                      target_height=target_height,
+	                                      fill=entity_type=='User',
+	                                      rotate=rotate)
+
 ##	if Path(target).parent.exists():
 ##		prinxt 'Photoshop temp hack'
 ##		[p.remove() for p in Path(target).parent.files('*.jpg')]
 
 
-	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-	reload(thumbnail_scratch)
-	# HANDLE FFMPEG CRASH HERE?
-	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
-                                                  width, height, fill=entity_type=='User',
-                                                  target_width=target_width,
-	                                              target_height=target_height,
-	                                              rotate=rotate)
+# HANDLE FFMPEG CRASH HERE?
+##	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+##	reload(thumbnail_scratch)
+##	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
+##                                                  width, height, fill=entity_type=='User',
+##                                                  target_width=target_width,
+##	                                              target_height=target_height,
+##	                                              rotate=rotate)
 
 	if not convert:
 		return

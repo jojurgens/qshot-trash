@@ -1010,14 +1010,19 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		else:
 			w,h, fit = 320, 180, '16:9'
 
+
 		import qshot._shameful_hacks as shame
 		# qshot.gui.thumbnail.save_thumbnail
 		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
-		                                     self, self.page_type,
-		                                     self.projectname, id,
-		                                     dropped[0],
-		                                     fit=fit, widget=self, fancy_return=True,
-		                                     target_width=w,target_height=h)
+		                                     projectname = self.projectname,
+		                                     entity_type = self.page_type,
+		                                     entity_id = id,
+		                                     source = dropped[0],
+		                                     fit = fit,
+		                                     error_callback = lambda *x: self.show_error(*x),
+		                                     target_width = w,
+		                                     target_height = h,
+		                                     secret_argument = '2398238')
 		self.reloadGrid(caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
