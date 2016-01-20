@@ -1208,8 +1208,8 @@ class Movie(_b.EntityBase, DeclarativeBase,
 if PUBLISH_TABLE:
 	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
 	pub2pub = sq.Table('x_published_published', DeclarativeBase.metadata,
-		                    sq.Column("parent_id", sq.Integer, sq.ForeignKey("Published.id"), primary_key=True),
-		                    sq.Column("child_id",  sq.Integer, sq.ForeignKey("Published.id"), primary_key=True))
+	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("Published.id"), primary_key=True),
+	                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("Published.id"), primary_key=True))
 
 	class Published(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  cap('Published')
@@ -1221,16 +1221,26 @@ if PUBLISH_TABLE:
 		# parents # Upstream Published Files
 
 		id = sq.Column(sq.Integer, primary_key=True)
+		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 		file_date  = sq.Column(sq.DateTime)
 		file_exists= sq.Column(sq.Boolean)
+		last_seen  = sq.Column(sq.DateTime)
+
+		size_bytes = sq.Column(sq.BigInteger) # long enough?
+		size_kb    = sq.Column(sq.BigInteger) # long enough?
+		size_mb    = sq.Column(sq.Integer)
+
 		path_root  = sq.Column(sq.String(64))
 		path_base  = sq.Column(sq.String(256))
 		file_name  = sq.Column(sq.String(64))
-		size_bytes = sq.Column(sq.BigInteger) # long enough?
-		_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
-		info_date  = sq.Column(sq.DateTime,      info={'no_events': True})
-		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+		file_type  = sq.Column(sq.String(16))
+
+		category   = sq.Column(sq.String(256))
+		comments   = sq.Column(sq.String(256))
+		#_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
+		#info_date  = sq.Column(sq.DateTime,      info={'no_events': True})
+		#_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 		children = sq.relationship("Published",
 			                       secondary     = pub2pub,
@@ -1395,10 +1405,10 @@ x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
 x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
 #x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
-
-x_Asset_Published    = sqh.setup_many_to_many(Asset,    Published,    lazy='select')
-x_Sequence_Published = sqh.setup_many_to_many(Sequence, Published,    lazy='select')
-x_Shot_Published     = sqh.setup_many_to_many(Shot,     Published,    lazy='select')
+if PUBLISH_TABLE:
+	x_Asset_Published    = sqh.setup_many_to_many(Asset,    Published,    lazy='select')
+	x_Sequence_Published = sqh.setup_many_to_many(Sequence, Published,    lazy='select')
+	x_Shot_Published     = sqh.setup_many_to_many(Shot,     Published,    lazy='select')
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
