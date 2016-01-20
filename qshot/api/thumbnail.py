@@ -9,6 +9,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+import qshot
 import qshot.api._base as api
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
@@ -26,37 +27,41 @@ LOG = _logger.debug
 #api.thumbnail.create('Shot', 'solan2', 'q001.0_s001.0', 'c:/wkkw')
 #api.thumbnail.create(Shot('q001.0_s001.0'))
 
-def create(entity_type, projectname='', entity_id=None,
+def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
+	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
+	import qshot.sql.helpers as sqh
+	querystr = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
+                 % (entity_type, code, projectname))
+	print querystr
+	result = sqh.execute(querystr)
+	if not result:
+		raise qshot.FindOneError('Found no matching entities')
+	if len(result) > 1:
+		raise qshot.FindOneError('Found more han one matching entity')
+	return create(None, projectname, entity_type, result[0]['id'], source, **kwargs)
+
+
+def create(entity=None, projectname='', entity_type='', entity_id=None,
            source='',
            target = '',
            fit='width',
            rotate = 0,
-           source_width = None,
-           source_height = None,
-           target_width = 320,
-           target_height = 320,
-           format = '',
+           source_width=None,
+           source_height=None,
+           target_width=320,
+           target_height=320,
+           format='',
            callback = None,
-           error_callback = None,
-           thumbnail_data = None,
-           save_to_database = True,
-           secret_argument = None):
+           error_callback=None,
+           thumbnail_data=None,
+           save_to_database=True,
+           secret_argument=None):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
-		secret_argument # breakpoint 2016-01-19
-
-	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
-	if isinstance(entity_id, basestring):
-		import qshot.sql.helpers as sqh
-		query = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
-		             % (entity_type, entity_id, projectname))
-		query = sqh.execute(query)
-		assert len(query)==1
-		entity_id = query[0]['id']
-		del(query, sqh)
-	elif not isinstance(entity_id, (int,long)):
-		entity_id = entity_id['id']
-
+		secret_argument
+	if entity:
+		entity_type = entity['entity_type']
+		entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 	source = Path(source)
@@ -509,31 +514,39 @@ def clear_thumbnails(SELF, entities):
 	table.commit()
 	SELF.GRID.reload(caller='clear_thumbnails')
 
-##if __name__=='__main__':
-##	create('Asset','elias','ART1',
-##	       r"C:\Ebba\div aug12 002.jpg")
-
 if __name__=='__main__':
-	files = {}
-	for f in Path(r'C:\qvisten_pipeline\elias\04_movie02').files('*.png'):
-		stem = f.split(';')[-2]
-		if not f.endswith('.ma.png') and not f.endswith('.mb.png'):
-			print f
-		files.setdefault(stem, [])
-		files[stem].append(f)
+	temp_create_thumbnail('Asset','test_project2','thing_01',
+	                      r"C:\Users\joju\OneDrive\Pictures\shoot-head-suicide-an-hero.png")
 
-	import qshot.sql.helpers as sqh
-	assets = sqh.execute("SELECT id, code, path_root FROM Asset WHERE projectname='elias'")
-	for ass in assets:
-		if ass['code'] in files:
-			prevs = dict((f.split('.')[-3].split('_')[-1], f)
-			             for f in files[ass['code']])
-			if 'HI' in prevs:
-				img = prevs['HI']
-			elif 'LO' in prevs:
-				img = prevs['LO']
-			elif 'RN' in prevs:
-				img = prevs['RN']
-			else:
-				img = prevs.values()[0]
-			create('Asset','elias',ass['id'], img)
+
+# elias thumbnails
+##if __name__=='__main__':
+##	files = {}
+##	for f in Path(r'C:\qvisten_pipeline\elias\01_season01').files('*.png'):
+##		stem = f.split(';')[-2]
+##		if not f.endswith('.ma.png') and not f.endswith('.mb.png'):
+##			print f
+##		files.setdefault(stem, [])
+##		files[stem].append(f)
+##
+##	import qshot.sql.helpers as sqh
+##	assets = sqh.execute("SELECT id, code, path_root FROM Asset WHERE projectname='elias'")
+##	for ass in assets:
+##		if ass['code'] in files:
+##			for f in files[ass['code']]:
+##				target = Path(ass['path_root']+'/_'+f.split(';')[-1])
+##				if not target.exists():
+##					Path(f).copy(target)
+####		if ass['code'] in files:
+####			prevs = dict((f.split('.')[-3].split('_')[-1], f)
+####			             for f in files[ass['code']])
+####			if 'HI' in prevs:
+####				img = prevs['HI']
+####			elif 'LO' in prevs:
+####				img = prevs['LO']
+####			elif 'RN' in prevs:
+####				img = prevs['RN']
+####			else:
+####				img = prevs.values()[0]
+####			print ass['code']
+####			create('Asset','elias',ass['id'], img)
