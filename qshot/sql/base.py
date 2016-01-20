@@ -577,8 +577,23 @@ class Base(object):
 
 	def __bah(): pass
 
+##	@classmethod
+##	def columns(class_):
+##		'''Return dict of column names and ColumnProperty instances.
+##		::
+##
+##			>>> column = Asset.columns()['code']
+##			>>> column
+##			<sqlalchemy.orm.properties.ColumnProperty object at 0x030D8770>
+##			>>> column.columns
+##			[Column('code', String(length=256), table=<Asset>)]
+##		'''
+##		#for col in model._sa_class_manager.mapper.mapped_table.columns:
+##		from sqlalchemy.orm import class_mapper
+##		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
+##		return columns
 	@classmethod
-	def columns(class_):
+	def columns(class_, relationships=True, columns=True):
 		'''Return dict of column names and ColumnProperty instances.
 		::
 
@@ -590,9 +605,19 @@ class Base(object):
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
-		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
-		return columns
 
+		result = {}
+		for prop in class_mapper(class_).iterate_properties:
+			if prop.strategy_wildcard_key == 'relationship':
+				if relationships:
+					result[prop.key] = prop
+			elif prop.strategy_wildcard_key == 'column':
+				if columns:
+					result[prop.key] = prop
+			else:
+				raise TypeError(prop.strategy_wildcard_key)
+
+		return result
 
 	@classmethod
 	def instrumented_attributes(class_):
