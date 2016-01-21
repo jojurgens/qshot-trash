@@ -55,7 +55,8 @@ publishevent = PublishEvent(code      = '%s/%s-%s' % (asset.code, data['step'],
                             link_code = asset.code,
                             release   = True,
                             anim_release= True,
-                            render_release= True
+                            render_release= True,
+                            path_base = 'preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1'
     )
 
 

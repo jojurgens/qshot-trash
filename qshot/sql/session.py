@@ -294,12 +294,3 @@ EVENTLOG_SESSION = init(event_logging=False)
 
 if __name__=='__main__':
 	setup_database()
-
-	import 	qshot.sql.model as m
-	pr = m.Project('test')
-	s = m.Shot('test', project=pr)
-	a = m.Asset('test', project=pr)
-	s.assets = [a]
-	s.add_to_session()
-	s.commit()
-	s
