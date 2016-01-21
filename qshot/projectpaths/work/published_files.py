@@ -5,12 +5,16 @@ import qshot
 from qshot import Path
 import socket
 from qshot.api._base import resolve
-from qshot.sql.model import Asset, Published
+from qshot.sql.model import Asset, PublishFile, PublishEvent
 
 
 data = {
 	'assets': [6246], # AHO1
+    'step': 'final',
+    'tags':  ['fk_maya'],
     'qpublish_version': '1.0',
+    'date': dt.datetime.now(),
+    'path': 'N:/elias/preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1',
     'comments': '',
     'audit': {'maya_version': '2016',
               'hostname':         socket.gethostname(),
@@ -19,12 +23,12 @@ data = {
               'qpublish_version': '666',
               'qshot_version':    qshot.__detailed_version__},
 	'files': [{'master':    None,
-               'category':  'fk_maya',
                'thumbnail': '',
+               'category':  'high',
                'path':      r'N:/elias/preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1/AHO1_HI.ma'},
               {'master':    None,
-               'category':  'fk_maya',
                'thumbnail': '',
+               'category':  'render',
                'path':     r'N:/elias/preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1/AHO1_RN.ma'
                }]
 }
@@ -32,13 +36,28 @@ data = {
 assets = resolve('Asset', data['assets'])
 asset = assets[0]
 isinstance(asset, Asset)
-published_files = asset.published
+#published_files = asset.published_files
 
 def encode_dict(dct):
 	text = []
 	for k,v in dct.items():
 		text.append('%s>%s' % (k,v))
 	return '#'.join(dct)
+
+
+publishevent = PublishEvent(code      = '%s/%s-%s' % (asset.code, data['step'],
+                                                      data['date'].strftime('%Y-%m-%d %H.%M.%S')),
+                            name      = '%s %s' % (asset.code, data['step']),
+                            step      = data['step'],
+                            link_type = 'Asset',
+                            tagstr    = '#'.join(data['tags']),
+                            comments  = data['comments'],
+                            link_code = asset.code,
+                            release   = True,
+                            anim_release= True,
+                            render_release= True
+    )
+
 
 published_files = []
 for entry in data['files']:
@@ -48,20 +67,21 @@ for entry in data['files']:
 	if path_base.startswith('/'):
 		path_base = path_base[1:]
 
-	pub = Published(code      = '%s/%s/%s' % (asset.projectname, asset.code, f.name) ,
-	                name      = f.name,
-	                path_base = path_base,
-	                link_type = 'Asset',
-	                category  = entry['category'],
-	                link_code = asset.code,
-	                assets    = [asset],
-	                project   = asset.project,
-	                filetype  = f.ext.lower(),
-	                audit     = encode_dict(data['audit']),
-	                anim_master   = 'HI' in f.name,
-	                render_master = 'RN' in f.name,)
+	pub = PublishFile(code      = '%s/%s/%s' % (asset.projectname, asset.code, f.name) ,
+	                  name      = f.name,
+	                  path_base = path_base,
+	                  link_type = 'Asset',
+	                  tagstr    = '#'.join(data['tags']),
+	                  link_code = asset.code,
+	                  assets    = [asset],
+	                  project   = asset.project,
+	                  filetype  = f.ext.lower(),
+	                  audit     = encode_dict(data['audit']),
+	                  anim_master   = 'HI' in f.name,
+	                  render_master = 'RN' in f.name,
+	                  publish_event = publishevent)
 	if f.exists():
-		size = f.size_bytes()
+		size            = f.size_bytes()
 		pub.file_exists = True
 		pub.created     = f.created().datetime
 		pub.modified    = f.modified().datetime
@@ -76,7 +96,9 @@ for x in published_files:
 		if k in ('DATA','retired','_sa_instance_state'):
 			continue
 		print '   %s%s' % (k.ljust(20,'.'),x[k])
-published_files
+
+publishevent.add_to_session()
+publishevent.commit()
 
 ##fa = []
 ##for f in Path(r'N:\Odd\asset\char\odd\model\dev\work_Christer').files():

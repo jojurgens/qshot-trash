@@ -1188,23 +1188,37 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		return data
 
 if PUBLISH_TABLE:
+	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  cap('PublishEvent')
+
+		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+
+		path_base  = sq.Column(sq.String(256))
+		link_type  = sq.Column(sq.Unicode(32))
+
+		# pipeline stuff
+		release        = sq.Column(sq.String(256))
+		anim_release  = sq.Column(sq.Integer)
+		render_release = sq.Column(sq.Integer)
+		step           = sq.Column(sq.String(256))
+		tagstr         = sq.Column(sq.String(2048))
+		comments       = sq.Column(sq.String(9999))
+		data           = sq.Column(sq.PickleType, info={'no_events': True})
+		link_code      = sq.Column(sq.Unicode(256),
+		                          info={'no_events': True},
+		                          doc = ('Helper column - this uses actual entity names (at the time the'
+		                                 'connection is made). Should not be used in production'))
+		audit    = sq.Column(sq.String(256))
+		data     = sq.Column(sq.PickleType, info={'no_events': True})
+
 	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
-	pub2pub = sq.Table('x_published_published', DeclarativeBase.metadata,
-	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("Published.id"), primary_key=True),
-	                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("Published.id"), primary_key=True))
+	pub2pub = sq.Table('x_published_self', DeclarativeBase.metadata,
+	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True),
+	                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True))
 
-	class Published(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  cap('Published')
-		"""
-		DROP TABLE x_asset_published    ;
-		DROP TABLE x_published_published;
-		DROP TABLE x_sequence_published ;
-		DROP TABLE x_shot_published     ;
-		DROP TABLE `qshot4`.`published`;
 
-		"""
-		# children # Downstream Published Files
-		# parents # Upstream Published Files
+	class PublishFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+		__tablename__ =  'PublishFile'
 		name           = sq.Column(sq.Unicode(256),
 		                           doc = ('Friendly representation of the file path. '
 		                                  'Usually just the file name, '
@@ -1212,10 +1226,6 @@ if PUBLISH_TABLE:
 
 		id = sq.Column(sq.Integer, primary_key=True)
 		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-
-		#step
-		#master
-
 
 		created    = sq.Column(sq.DateTime)
 		modified   = sq.Column(sq.DateTime)
@@ -1231,27 +1241,31 @@ if PUBLISH_TABLE:
 
 		# pipeline stuff
 		master        = sq.Column(sq.Boolean)
-		anim_master   = sq.Column(sq.Boolean)
-		render_master = sq.Column(sq.Boolean)
+		release       = sq.Column(sq.String(256))
+		anim_release  = sq.Column(sq.Integer)
+		render_release= sq.Column(sq.Integer)
 		step          = sq.Column(sq.String(256))
-		category      = sq.Column(sq.String(256))
-		comments      = sq.Column(sq.String(256))
+		category      = sq.Column(sq.String(64))
+		tagstr        = sq.Column(sq.String(2048))
+		comments      = sq.Column(sq.String(9999))
 
-		# helper columns - these use actual entity names (at the time the
-		# connection are made). They are just a hack to make manual searching
-		# easier, and should ot be used in production)
-		link_code      = sq.Column(sq.Unicode(256),
-		                           info={'no_events': True},
-		                           doc = ('Helper column - this uses actual entity names (at the time the'
-		                                  'connection is made). Should not be used in production'))
+		link_code     = sq.Column(sq.Unicode(256),
+		                          info={'no_events': True},
+		                          doc = ('Helper column - this uses actual entity names (at the time the'
+		                                 'connection is made). Should not be used in production'))
 
 		data     = sq.Column(sq.PickleType, info={'no_events': True})
-		#audit    = sq.Column(sq.String(256))
-		children = sq.relationship("Published",
+		audit    = sq.Column(sq.String(256))
+
+		# children # Downstream PublishFile records ( ma > mb )
+		# parents # Upstream PublishFile records ( mb > ma )
+		children = sq.relationship("PublishFile",
 			                       secondary     = pub2pub,
 			                       primaryjoin   = (id == pub2pub.c.parent_id),
 			                       secondaryjoin = (id == pub2pub.c.child_id),
 			                       backref       = "parents")
+
+	# sqh.setup_one_to_many(PublishEvent,  PublishFile)
 
 
 
@@ -1411,9 +1425,17 @@ x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
 #x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
 if PUBLISH_TABLE:
-	x_Asset_Published    = sqh.setup_many_to_many(Asset,    Published,  second_attr='published', lazy='select')
-	x_Sequence_Published = sqh.setup_many_to_many(Sequence, Published,  second_attr='published', lazy='select')
-	x_Shot_Published     = sqh.setup_many_to_many(Shot,     Published,  second_attr='published', lazy='select')
+	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
+	#x_Sequence_Pevent = sqh.setup_many_to_many(Sequence, PublishEvent,   second_attr='publish_events', lazy='select')
+	#x_Shot_Pevent     = sqh.setup_many_to_many(Shot,     PublishEvent,   second_attr='publish_events', lazy='select')
+	x_Asset_Pfile    = sqh.setup_many_to_many(Asset,     PublishFile,  second_attr='published_files', lazy='select')
+	x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,  PublishFile,  second_attr='published_files', lazy='select')
+	x_Shot_Pfile     = sqh.setup_many_to_many(Shot,      PublishFile,  second_attr='published_files', lazy='select')
+
+##	sqh.setup_one_to_many(PublishEvent,  PublishFile)
+##	sqh.setup_one_to_many(Asset, PublishEvent)
+##	sqh.setup_one_to_many(Sequence, PublishEvent)
+##	sqh.setup_one_to_many(Shot, PublishEvent)
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
