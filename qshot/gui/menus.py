@@ -883,7 +883,8 @@ class CopyMenu(QtGui.QMenu):
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
-		if self.page_type in ('Shot','Asset'):
+		if self.page_type in ('Shot','Asset')\
+		   and qshot.BETA_26['copy_paste']:
 			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
 			                                  lambda x: self.signal_copyUrl.emit(),
 			                                  icon = qicons2.icons.link)

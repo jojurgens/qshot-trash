@@ -219,7 +219,8 @@ def create(entity, dropped,
 
 				if errors=='strict':
 					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
-					thumb = shame.thumbnail_route_saves_hackbang('gallery_create', **args)
+					thumb = shame.thumbnail_route_saves_hackbang('gallery_create',
+					                                             secret_argument='2398238', **args)
 				else:
 					try:
 						_log(1, '\nthumbnail.create(**(%s))\n'%str(args), verbosity, start_time)

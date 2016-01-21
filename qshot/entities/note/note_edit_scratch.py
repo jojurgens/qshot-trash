@@ -624,9 +624,12 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 		self.DADDY.set_focus_to_grid()
 
 	QtGui.QApplication.processEvents() # ok
-	import qshot.api.mail as mail
-	reload(mail)
-	mail.send_message_when_reply_added(reply['id'])
+
+	if qshot.BETA_26['note_email']:
+		import qshot.api.mail as mail
+		reload(mail)
+		email = mail.send_message_when_reply_added(reply['id'])
+		self._emailThreads.append(email.thread)
 
 def DATA_save_reply(note_id, reply_text):
 	LOG('')

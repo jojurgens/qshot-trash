@@ -4,15 +4,21 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-def convert_imagemagick_thumbnail_25(source, target, fit='16:9',
-                                     source_width=0, source_height=0,
-                                     target_width=0, target_height=0,
-                                     fill=None, rotate=0,
+def convert_imagemagick_thumbnail_25(source, target, 
+                                     fit='16:9',
+                                     source_width=0, 
+									 source_height=0,
+									 source_height=0,
+                                     target_width=0, 
+									 target_height=0,
+                                     fill=None, 
+									 rotate=0,
+                       				 crop=False,
                                      errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
 	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
-	       "rotate={rotate})").format(**locals())
+	       "crop={crop}, rotate={rotate})").format(**locals())
 
 	if Path(target).exists():
 		Path(target).remove()

@@ -37,6 +37,14 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 
 # ==============================================================================
 
+# enable beta features
+
+BETA_26 = {
+    'note_email': False,
+    'projectfiles': USERNAME in ('jo','raymond','frode'),
+    'sql_published': USERNAME in ('jo','raymond','frode'),
+    'copy_paste': USERNAME in ('jo','carl')
+}
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 _FILE = open(_version, 'r')
