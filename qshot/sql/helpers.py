@@ -195,7 +195,7 @@ def setup_one_to_many(one, many):
 	getattr(Shot, one_lower).__doc__ = doc
 '''
 
-def setup_one_to_many(One, Many, print_=False, backref=''):
+def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_attr=''):
 	"""Set up a one to many relationship.
 
 	For example: ::
@@ -228,18 +228,19 @@ def setup_one_to_many(One, Many, print_=False, backref=''):
 	x = {}
 	x['one_name']   = One.__tablename__
 	x['many_name']  = Many.__tablename__
-	x['one_lower']  = x['one_name'].lower()
-	x['many_lower'] = x['many_name'].lower()
+	x['one_lower']  = one_attr  or x['one_name'].lower()
+	x['many_lower'] = many_attr or x['many_name'].lower()
 
 	if x['one_lower'].endswith('y'):
 		x['one_plural']  = '%sies' % x['one_lower'][:-1]
 	else:
 		x['one_plural']  = '%ss' % x['one_lower']
 
-	if x['many_lower'].endswith('y'):
-		x['many_plural']  = '%sies' % x['many_lower'][:-1]
-	else:
-		x['many_plural']  = '%ss' % x['many_lower']
+	if not many_attr:
+		if x['many_lower'].endswith('y'):
+			x['many_plural']  = '%sies' % x['many_lower'][:-1]
+		else:
+			x['many_plural']  = '%ss' % x['many_lower']
 	backref = backref or x['many_plural']
 
 	if print_:
