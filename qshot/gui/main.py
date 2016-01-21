@@ -1,5 +1,6 @@
 # -*- coding: utf-
 # 3.0
+__all__ = ['main','QshotWindow']
 
 import os, sys, time
 TOTAL_TIME = time.time()

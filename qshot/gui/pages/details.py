@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+__all__ = ['Details', 'Form', 'prent2']
 
 import os
 import datetime as dt
@@ -1069,7 +1070,7 @@ class Form(_FormBase):
 					widget.setFocus()
 				action = QtGui.QAction(DADDY)
 				action.setShortcut(hotkey)
-				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w))
+				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
 				DADDY.addAction(action)
 
 			if isinstance(widget, details_widgets.ComboBox):
