@@ -22,9 +22,10 @@ if 'sqlalchemy' not in sys.path[0]:
 	import sqlalchemy
 
 def whore(x):
-	return x.capitalize()
+	return x[0].upper() + x[1:]
+
 def capitalize(x):
-	return x.capitalize()
+	return x[0].upper() + x[1:]
 
 
 """
