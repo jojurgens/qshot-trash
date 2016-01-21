@@ -8,7 +8,7 @@ __all__ = [ 'AND' , 'Activity' , 'Asset' , 'Assetfile' , 'Audiofile' , 'Base' , 
 
 
 _INCLUDE_DEPRECATED = False
-PUBLISH_TABLE = False
+PUBLISH_TABLE = True
 import os, time, sys
 import datetime
 # ------------------------------------------------------------------------------
@@ -216,9 +216,7 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	technique   = sq.Column(sq.String(32), nullable=True,
 		                    doc='3d, 3d rig, stop motion, etc')
 
-	status      = sq.Column(sq.String(16), nullable=True,
-		                    doc = ('Takes a standard list of ``status``es '
-		                           '(in Progress, To Approval, etc). Not in use in gui'))
+	status      = sq.Column(sq.String(16), nullable=True)
 
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 
@@ -1198,34 +1196,57 @@ if PUBLISH_TABLE:
 	class Published(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  cap('Published')
 		"""
-		DROP TABLE `qshot4`.`x_published_published`;
+		DROP TABLE x_asset_published    ;
+		DROP TABLE x_published_published;
+		DROP TABLE x_sequence_published ;
+		DROP TABLE x_shot_published     ;
 		DROP TABLE `qshot4`.`published`;
+
 		"""
 		# children # Downstream Published Files
 		# parents # Upstream Published Files
+		name           = sq.Column(sq.Unicode(256),
+		                           doc = ('Friendly representation of the file path. '
+		                                  'Usually just the file name, '
+		                                  'or parent folder/file name'))
 
 		id = sq.Column(sq.Integer, primary_key=True)
 		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
-		file_date  = sq.Column(sq.DateTime)
+		#step
+		#master
+
+
+		created    = sq.Column(sq.DateTime)
+		modified   = sq.Column(sq.DateTime)
 		file_exists= sq.Column(sq.Boolean)
 		last_seen  = sq.Column(sq.DateTime)
 
 		size_bytes = sq.Column(sq.BigInteger) # long enough?
-		size_kb    = sq.Column(sq.BigInteger) # long enough?
-		size_mb    = sq.Column(sq.Integer)
+		size_mb    = sq.Column(sq.Float, info={'no_events': True})
 
-		path_root  = sq.Column(sq.String(64))
 		path_base  = sq.Column(sq.String(256))
-		file_name  = sq.Column(sq.String(64))
-		file_type  = sq.Column(sq.String(16))
+		filetype   = sq.Column(sq.String(16))
+		link_type  = sq.Column(sq.Unicode(32))
 
-		category   = sq.Column(sq.String(256))
-		comments   = sq.Column(sq.String(256))
-		#_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
-		#info_date  = sq.Column(sq.DateTime,      info={'no_events': True})
-		#_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+		# pipeline stuff
+		master        = sq.Column(sq.Boolean)
+		anim_master   = sq.Column(sq.Boolean)
+		render_master = sq.Column(sq.Boolean)
+		step          = sq.Column(sq.String(256))
+		category      = sq.Column(sq.String(256))
+		comments      = sq.Column(sq.String(256))
 
+		# helper columns - these use actual entity names (at the time the
+		# connection are made). They are just a hack to make manual searching
+		# easier, and should ot be used in production)
+		link_code      = sq.Column(sq.Unicode(256),
+		                           info={'no_events': True},
+		                           doc = ('Helper column - this uses actual entity names (at the time the'
+		                                  'connection is made). Should not be used in production'))
+
+		data     = sq.Column(sq.PickleType, info={'no_events': True})
+		#audit    = sq.Column(sq.String(256))
 		children = sq.relationship("Published",
 			                       secondary     = pub2pub,
 			                       primaryjoin   = (id == pub2pub.c.parent_id),
@@ -1390,9 +1411,9 @@ x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
 #x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
 if PUBLISH_TABLE:
-	x_Asset_Published    = sqh.setup_many_to_many(Asset,    Published,    lazy='select')
-	x_Sequence_Published = sqh.setup_many_to_many(Sequence, Published,    lazy='select')
-	x_Shot_Published     = sqh.setup_many_to_many(Shot,     Published,    lazy='select')
+	x_Asset_Published    = sqh.setup_many_to_many(Asset,    Published,  second_attr='published', lazy='select')
+	x_Sequence_Published = sqh.setup_many_to_many(Sequence, Published,  second_attr='published', lazy='select')
+	x_Shot_Published     = sqh.setup_many_to_many(Shot,     Published,  second_attr='published', lazy='select')
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
@@ -1412,12 +1433,16 @@ if PUBLISH_TABLE:
 # ..............................................................................
 
 # Gallery > Asset
-Asset.files = sq.orm.relationship(cap('Assetfile'),
-                                  back_populates = 'asset',
-                                  lazy=True,
-                                  doc = 'Relationship between and Asset.files and Assetfile.asset')
+# The Asset.files, Sequence.files, Shot.files column are being renamed,
+# so use qshot.GALLERY constant for naming
+# TODO: Why aren't we just using helper function here?
+setattr(Asset, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'asset',
+                            lazy=True,
+                            doc = 'Relationship between and Asset.files and Assetfile.asset'))
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
-                                      back_populates='files',
+                                      back_populates=qshot.GALLERY,
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
@@ -1426,22 +1451,24 @@ Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
 # Gallery > Sequence
-Sequence.files = sq.orm.relationship(cap('Assetfile'),
-                                     back_populates = 'sequence',
-                                     lazy=True)
+setattr(Sequence, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'sequence',
+                            lazy=True))
 Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
-                                         back_populates='files',
+                                         back_populates=qshot.GALLERY,
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
                                          lazy=True)
 Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # Gallery > Shot
-Shot.files = sq.orm.relationship(cap('Assetfile'),
-                                 back_populates = 'shot',
-                                 lazy=True)
+setattr(Shot, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'shot',
+                            lazy=True))
 Assetfile.shot = sq.orm.relationship(cap('Shot'),
-                                     back_populates='files',
+                                     back_populates=qshot.GALLERY,
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))

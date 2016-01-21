@@ -1,22 +1,82 @@
+from __future__ import division
+import os
+import datetime as dt
+import qshot
+from qshot import Path
+import socket
 from qshot.api._base import resolve
 from qshot.sql.model import Asset, Published
 
+
 data = {
 	'assets': [6246], # AHO1
-	'files': [{'master': None,
-               'category': 'fk_maya',
+    'qpublish_version': '1.0',
+    'comments': '',
+    'audit': {'maya_version': '2016',
+              'hostname':         socket.gethostname(),
+              'user':             os.getenv('USERNAME', os.getenv('USER')),
+              'pyblish_version':  '42',
+              'qpublish_version': '666',
+              'qshot_version':    qshot.__detailed_version__},
+	'files': [{'master':    None,
+               'category':  'fk_maya',
                'thumbnail': '',
-               'path': r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\03_season02\model\props\AHO1\AHO1_HI.ma'},
-              {'master': None,
-               'category': 'fk_maya',
+               'path':      r'N:/elias/preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1/AHO1_HI.ma'},
+              {'master':    None,
+               'category':  'fk_maya',
                'thumbnail': '',
-               'path': r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\03_season02\model\props\AHO1\AHO1_RN.ma'
+               'path':     r'N:/elias/preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1/AHO1_RN.ma'
                }]
 }
 
-asset = resolve('Asset',
+assets = resolve('Asset', data['assets'])
+asset = assets[0]
+isinstance(asset, Asset)
+published_files = asset.published
 
+def encode_dict(dct):
+	text = []
+	for k,v in dct.items():
+		text.append('%s>%s' % (k,v))
+	return '#'.join(dct)
 
+published_files = []
+for entry in data['files']:
+	f = Path(entry['path']).fslash
+	isinstance(f, Path)
+	path_base = f.replace(asset.project.path_root, '')
+	if path_base.startswith('/'):
+		path_base = path_base[1:]
+
+	pub = Published(code      = '%s/%s/%s' % (asset.projectname, asset.code, f.name) ,
+	                name      = f.name,
+	                path_base = path_base,
+	                link_type = 'Asset',
+	                category  = entry['category'],
+	                link_code = asset.code,
+	                assets    = [asset],
+	                project   = asset.project,
+	                filetype  = f.ext.lower(),
+	                audit     = encode_dict(data['audit']),
+	                anim_master   = 'HI' in f.name,
+	                render_master = 'RN' in f.name,)
+	if f.exists():
+		size = f.size_bytes()
+		pub.file_exists = True
+		pub.created     = f.created().datetime
+		pub.modified    = f.modified().datetime
+		pub.size_bytes  = size
+		pub.size_mb     = size / 1024
+		pub.last_seen   = dt.datetime.now()
+	published_files.append(pub)
+
+for x in published_files:
+	print '\n',x
+	for k in sorted(x.__dict__):
+		if k in ('DATA','retired','_sa_instance_state'):
+			continue
+		print '   %s%s' % (k.ljust(20,'.'),x[k])
+published_files
 
 ##fa = []
 ##for f in Path(r'N:\Odd\asset\char\odd\model\dev\work_Christer').files():

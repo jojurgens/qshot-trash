@@ -91,6 +91,9 @@ for k in ('maya','hiero','nuke','rv'):
 		EXECUTABLE = k
 del(opd,k)
 
+# refactor galore
+GALLERY = 'files'
+
 # ==============================================================================
 def __EXCEPTIONS(): pass
 
