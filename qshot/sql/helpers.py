@@ -236,12 +236,12 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	else:
 		x['one_plural']  = '%ss' % x['one_lower']
 
-	if not many_attr:
-		if x['many_lower'].endswith('y'):
-			x['many_plural']  = '%sies' % x['many_lower'][:-1]
-		else:
-			x['many_plural']  = '%ss' % x['many_lower']
-	backref = backref or x['many_plural']
+	#if not many_attr:
+	if x['many_lower'].endswith('y'):
+		x['many_plural']  = '%sies' % x['many_lower'][:-1]
+	else:
+		x['many_plural']  = '%ss' % x['many_lower']
+	#backref = backref or x['many_plural']
 
 	if print_:
 		prent = "{many_name}.{one_lower}_id = Column('".format(**x)

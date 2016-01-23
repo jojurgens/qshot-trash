@@ -42,7 +42,7 @@ def encode_dict(dct):
 	text = []
 	for k,v in dct.items():
 		text.append('%s>%s' % (k,v))
-	return '#'.join(dct)
+	return '#'.join(text)
 
 
 publishevent = PublishEvent(code      = '%s/%s-%s' % (asset.code, data['step'],
@@ -52,6 +52,7 @@ publishevent = PublishEvent(code      = '%s/%s-%s' % (asset.code, data['step'],
                             link_type = 'Asset',
                             tagstr    = '#'.join(data['tags']),
                             comments  = data['comments'],
+                            asset     = asset,
                             link_code = asset.code,
                             release   = True,
                             anim_release= True,
@@ -79,8 +80,8 @@ for entry in data['files']:
 	                  filetype  = f.ext.lower(),
 	                  audit     = encode_dict(data['audit']),
 	                  anim_master   = 'HI' in f.name,
-	                  render_master = 'RN' in f.name,
-	                  publish_event = publishevent)
+	                  render_master = 'RN' in f.name)
+	pub.publish_events.append(publishevent)
 	if f.exists():
 		size            = f.size_bytes()
 		pub.file_exists = True
@@ -100,6 +101,7 @@ for x in published_files:
 
 publishevent.add_to_session()
 publishevent.commit()
+publishevent
 
 ##fa = []
 ##for f in Path(r'N:\Odd\asset\char\odd\model\dev\work_Christer').files():

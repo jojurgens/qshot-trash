@@ -435,9 +435,6 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
-
-
-
 	def _build_note_panel(self):
 		'''Todo: Make this page and project dependent'''
 		self.__log.debug('')

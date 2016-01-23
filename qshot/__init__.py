@@ -31,7 +31,7 @@ opd = _os.path.dirname
 # enable beta features
 
 BETA_26 = {
-    'note_email': False,
+    'note_email':    False,
     'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
     'sql_published': USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    USERNAME in ('jo','joju','carl')

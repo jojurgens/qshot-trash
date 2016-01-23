@@ -1188,6 +1188,19 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		return data
 
 if PUBLISH_TABLE:
+	"""
+	DROP TABLE `qshot4`.`x_asset_published`;
+	DROP TABLE `qshot4`.`x_published_published`;
+	DROP TABLE `qshot4`.`x_publishevent_publishfile`;
+	DROP TABLE `qshot4`.`x_sequence_published`;
+	DROP TABLE `qshot4`.`x_sequence_publishfile`;
+	DROP TABLE `qshot4`.`x_shot_published`;
+	DROP TABLE `qshot4`.`x_shot_publishfile`;
+	DROP TABLE `qshot4`.`x_asset_publishfile`;
+	DROP TABLE `qshot4`.`publishevent`;
+	DROP TABLE `qshot4`.`x_published_self`;
+	DROP TABLE `qshot4`.`publishfile`;
+	"""
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  cap('PublishEvent')
 
@@ -1211,6 +1224,7 @@ if PUBLISH_TABLE:
 		audit    = sq.Column(sq.String(256))
 		data     = sq.Column(sq.PickleType, info={'no_events': True})
 
+	# many2many link to same table
 	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
 	pub2pub = sq.Table('x_published_self', DeclarativeBase.metadata,
 	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True),
@@ -1424,18 +1438,19 @@ x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
 x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
 #x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+
 if PUBLISH_TABLE:
 	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
 	#x_Sequence_Pevent = sqh.setup_many_to_many(Sequence, PublishEvent,   second_attr='publish_events', lazy='select')
 	#x_Shot_Pevent     = sqh.setup_many_to_many(Shot,     PublishEvent,   second_attr='publish_events', lazy='select')
-	x_Asset_Pfile    = sqh.setup_many_to_many(Asset,     PublishFile,  second_attr='published_files', lazy='select')
-	x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,  PublishFile,  second_attr='published_files', lazy='select')
-	x_Shot_Pfile     = sqh.setup_many_to_many(Shot,      PublishFile,  second_attr='published_files', lazy='select')
+	x_Pevent_Pfile   = sqh.setup_many_to_many(PublishEvent, PublishFile,first_attr='publish_events', second_attr='published_files', lazy='select')
+	x_Asset_Pfile    = sqh.setup_many_to_many(Asset,        PublishFile,                             second_attr='published_files', lazy='select')
+	x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,     PublishFile,                             second_attr='published_files', lazy='select')
+	x_Shot_Pfile     = sqh.setup_many_to_many(Shot,         PublishFile,                             second_attr='published_files', lazy='select')
 
-##	sqh.setup_one_to_many(PublishEvent,  PublishFile)
-##	sqh.setup_one_to_many(Asset, PublishEvent)
-##	sqh.setup_one_to_many(Sequence, PublishEvent)
-##	sqh.setup_one_to_many(Shot, PublishEvent)
+	sqh.setup_one_to_many(Asset,    PublishEvent, many_attr='publish_events')
+	sqh.setup_one_to_many(Sequence, PublishEvent, many_attr='publish_events')
+	sqh.setup_one_to_many(Shot,     PublishEvent, many_attr='publish_events')
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
