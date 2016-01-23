@@ -268,7 +268,8 @@ class Steps2(Steps):
 	        'animatic', 'animatic1', 'animatic2', 'animatic3',
 	        'setup', 'layout','block','anim','light','render',CLEAN, VFX,'comp'
 	    ],
-	    'Asset': ['design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
+	    'Asset': ['design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading',
+	              'look', 'texture',
 	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress',
 	              'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
 	              'john_wright','pedri','semafor']

@@ -146,7 +146,7 @@ CONFIG = _(
             steps = _(
                 Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
                             'rig', 'facerig', 'customrig', 'skin',
-                            'uv', 'texture', 'shading',
+                            'uv', 'texture', 'shading', 'look',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','focus',
@@ -173,7 +173,7 @@ CONFIG = _(
         default = _(
             status = _STATUS_DEFAULT,
             steps = _(
-                Asset    = ('design', 'model', 'shading', 'rig'),
+                Asset    = ('design', 'model', 'look', 'rig'),
                 Shot     = ('anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
@@ -432,6 +432,7 @@ def get_step_icon(step):
 	    'proxy':    qicons2.qshot.proxy,
 	    'texture':  qicons2.qshot.texture,
 	    'shading':  qicons2.qshot.shading,
+	    'look':     qicons2.qshot.shading,
 	    'shapes':   qicons2.qshot.shapes,
 	    'rig':      qicons2.qshot.rig,
 	    #'rig_custom':qicons2.qshot.rig,
