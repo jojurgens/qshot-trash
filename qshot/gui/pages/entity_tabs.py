@@ -362,14 +362,16 @@ class EntityTabWidget(TearOffableTabWidget):
 				# todo 2015-03-06 make sure tecchnique is included in project dict
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
-				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
+				ADD_TAB(self.tabs['SmCuts'],
+				        qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 		if page_type == 'Asset'\
 		   and qshot.BETA_26['projectfiles']:
 			# todo 2015-03-06 make sure tecchnique is included in project dict
 			import qshot.entities.projectfiles.page.projectfiles_tab as tab
 			self.tabs['ProjectFiles'] = tab.SmCutsTab(self, self.config_page)
-			ADD_TAB(self.tabs['ProjectFiles'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'Project Files')
+			ADD_TAB(self.tabs['ProjectFiles'],
+			        qicons2.filetypes.folders.filestructure.getQIcon(), 'File Structure')
 
 
 	def get_visible_tab(self):
@@ -708,7 +710,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         parent_page_config,
 		         initialView = 'boxView',
 		         sortBy = '',
-		         groupBy = '',
+		         grouping_NEW_CONFIG = '',
 		         toolbar_module = None):
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
@@ -735,7 +737,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'main_area_tabs': False,
 			'gridConfig':{
 				'sortBy': sortBy,
-				'groupBy': groupBy,
+				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
 				'columnWidth_overrideShitbang': {
 				    'thumbnail': 50
 				}}

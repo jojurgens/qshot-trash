@@ -32,80 +32,27 @@ class ToolBar(tb3.ToolBar):
 			return b
 
 		bts = self.buttons
-		tip = 'Export individual audio files for each shot'
-		betaLabel = QtGui.QLabel('BETA!')
-		betaLabel.setStyleSheet('color:red')
+		betaLabel = QtGui.QLabel('This is a beta!  ')
+		betaLabel.setStyleSheet('color:yellow')
 		self.addWidget(betaLabel)
 
-		if 'qshot-dev' in __file__:
-			tip += ('<pre>\nqshot.programs.dragon.actions.ExportAudio > CommandThread >'
-			        '\nqshot.programs.dragon.export_audio.main()</pre>')
-		bts['export_audio']   = button(self, 'Create',
-		                               self._export_audio, qicons2.filetypes.wav,
-		                               tip, self)
+		bts['export_audio']   = button(self, 'Create Files && Folders',
+		                               self.createFilesCommand,
+		                               qicons2.filetypes.folders.folder_open_add,
+		                               '', self)
 
-		tip = 'Create DragonFrame X-Sheet takes for current sequence'
+		tip = 'Create selected files and folders'
 		if 'qshot-dev' in __file__:
 			tip += ('<pre>\nqshot.programs.dragon.actions.CreateXsheet >'
 			        '\nqshot.programs.dragon.commands.create_xsheets()</pre>')
 
-		bts['create_xsheets'] = button(self, 'Open',
-		                               self._create_xsheets, qicons2.folder_open,
-		                               tip, self)
-		self.addWidget(QtGui.QLabel(' '))
-
-		bts['open_audiodir']  = button(self, 'Diddle Dang',
-		                               self._open_audiodir, qicons2.folder_open,
-		                               'Open Audio Folder', self)
-		self.addWidget(QtGui.QLabel(' '))
-
-		bts['open_audiodir']  = button(self, 'Open X-Sheet Folder',
-		                               self._open_xsheets_dir, qicons2.folder_open,
-		                               'Open X-Sheet Folder', self)
-		self.addWidget(QtGui.QLabel(' '))
-
-
-
-
-##		b = QtGui.QPushButton(self)
-##		#b.clicked[bool].connect(lambda x: self.signal_open_xsheets_dir.emit())
-##		b.clicked[bool].connect(self._open_xsheets_dir)
-##		b.setIcon(qicons2.folder_open.getQIcon())
-##		b.setText('Open X-Sheet Folder')
-##		self.addWidget(b)
-##		self.buttons['open_xsheets_dir'] = b
-##
-##
-##
-####		b = QtGui.QPushButton(self)
-####		#b.clicked[bool].connect(lambda x: self.signal_create_xsheets.emit())
-####		b.clicked[bool].connect(self._create_xsheets)
-####		b.setIcon(qicons2.filetypes.csv.getQIcon())
-####		b.setText('Create X-Sheets')
-####		b.setToolTip('Create X-Sheet DragonFrame takes for current sequence')
-####		b.setStatusTip('Create X-Sheet DragonFrame takes for current sequence')
-####		self.addWidget(b)
-####		self.buttons['create_xsheets'] = b
-##		self.addWidget(QtGui.QLabel(' '))
-##
-##
-####		b = QtGui.QPushButton(self)
-####		b.clicked[bool].connect(self._open_audiodir)
-####		b.setIcon(qicons2.folder_open.getQIcon())
-####		b.setText('Open Audio Folder')
-####		self.addWidget(b)
-####		self.buttons['open_audiodir'] = b
-##		self.addWidget(QtGui.QLabel(' '))
-
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()
-		self.view_buttons.set_viewButtons_visibility(False)
+		self.view_buttons.set_viewButtons_visibility(False) # make config
 
 
-	# ACTIONS
-
-	def _export_audio(self, *x):
+	def createFilesCommand(self, *x):
 		import qshot.projectpaths.assetpath as assetpath
 		reload(assetpath)
 		# ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha

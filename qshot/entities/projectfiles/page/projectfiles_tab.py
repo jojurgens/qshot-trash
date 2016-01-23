@@ -8,9 +8,9 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 	def __init__(self, parent, config_page, _WIDGETNAMEX2=''):
 		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
-		#import qshot.entities.asset.page.linked_assets_toolbar as module
 		super(SmCutsTab, self).__init__(parent, 'ProjectFiles', config_page,
 		                                initialView='gridView',
+		                                grouping_NEW_CONFIG = 'step',
 		                                toolbar_module = None)
 
 		fileTabParent = QtGui.QWidget()
@@ -33,20 +33,11 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		explorerPanel.setContentsMargins(0,6,6,0)
 		audioLayout.setMargin(0)
 		self.audioFileView = AudioFileView(self)
-		import qshot.qt.phonon as phonon
-		audioButton = phonon.PlayAudioButton()
-		#audioButton.setAudio(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots/q349.8_s001.0_v001__0000-0073__00-10.wav')
-		self.audioFileView.audioButton = audioButton
 		audioLayout.addWidget(self.audioFileView)
-		audioLayout.addWidget(audioButton)
 
-		self.xsheetFileView = XsheetFileView(self)
-
-		self.fileTab.addTab(explorerPanel, '  Audio  ')
-		self.fileTab.addTab(self.xsheetFileView, '  Info  ')
-
-		#self.addWidget(self.content.widget)
+		self.fileTab.addTab(explorerPanel, '  Explore  ')
 		self.addWidget(fileTabParent)
+
 
 	def load(self, assets):
 		paths = self.content.load(assets)
@@ -54,30 +45,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		if paths:
 			ppaths = sorted([x['code'] for x in paths])
 			self.audioFileView.setRoot(ppaths[0])
-		#	self.audioFileView.show()
-		#else:
-		#	self.audioFileView.hide()
-		#self.xsheetFileView.setRoot(CONFIG.FEATURE+'%s/footage/%s/xsheets/xsheet_%s.dgn' % (projectname,seqname,seqname))
-		#self.content.toolBar.PROJECTNAME = projectname
-		#self.content.toolBar.SEQNAME = seqname
 
-
-
-
-
-class XsheetFileView(QtGui.QTreeView):
-	def __init__(self, parent=None):
-		super(XsheetFileView, self).__init__(parent)
-		model = QtGui.QFileSystemModel()
-		self.setModel(model)
-		self.setContentsMargins(0,10,0,0) # ltrb
-
-
-	def setRoot(self, path):
-		if not os.path.exists(path):
-			path = 'G:/hakkebakke/footage'
-		index = self.model().setRootPath(path)
-		self.setRootIndex(index)
 
 
 class AudioFileView(QtGui.QTreeView):

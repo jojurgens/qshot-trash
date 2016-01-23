@@ -32,9 +32,9 @@ opd = _os.path.dirname
 
 BETA_26 = {
     'note_email': False,
-    'projectfiles': USERNAME in ('jo','raymond','frode'),
-    'sql_published': USERNAME in ('jo','raymond','frode'),
-    'copy_paste': USERNAME in ('jo','carl')
+    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'sql_published': USERNAME in ('jo','joju','raymond','frode'),
+    'copy_paste':    USERNAME in ('jo','joju','carl')
 }
 
 # ==============================================================================
