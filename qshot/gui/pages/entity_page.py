@@ -574,9 +574,16 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def clear_subtabs(self):
+		# this only affects bottom subtabs, or what?
 		self.__log.debug('')
 		if self.sub_tabs:
 			self.sub_tabs.clear()
+
+	def reloadSubtabs(self):
+		# Cheap hack
+		v = self.GRID.view2()
+		rows = self.ENTITY_LIST2
+		self._after_grid_selection_changed_DATA(v, rows)
 
 
 	def get_filters(self, caller='?'):

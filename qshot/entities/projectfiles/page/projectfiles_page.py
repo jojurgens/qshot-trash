@@ -12,6 +12,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	}
 
 	def load(self, assets):
+		self._parentPageAssets_hackBang = assets
 		import qshot.projectpaths.assetpath as assetpath
 		reload(assetpath)
 		paths = assetpath.get_all(assets[0]['projectname'], assets[0]['code'],
@@ -24,3 +25,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.GRID._afterLoad(paths, emit_selection_changed=True,
 		                     caller='ProjectFiles Page.load')
 		return paths
+
+	def reloadGrid(self, *args, **kwargs):
+		self.load(self._parentPageAssets_hackBang)
