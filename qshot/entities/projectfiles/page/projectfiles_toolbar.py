@@ -52,10 +52,11 @@ class ToolBar(tb3.ToolBar):
 
 
 	def showCreateFilesDialog(self, *x):
-		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
-		entities = topPage.ENTITY_LIST2
+		page = self.toolbarParentPage#.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		
 		self.createFilesDialog = \
-		    pr_actions.CreateFilesDialog(topPage.widget, topPage.page_type, topPage.projectname)
+		    pr_actions.CreateFilesDialog(page.widget,
+		                                 page.HACKSHIT_EntityTabWidget_Page, page.projectname)
 		self.createFilesDialog.signal_create_files.connect(
 		    lambda steps: self._createFilesCommand(steps))
 		self.createFilesDialog.show()
@@ -65,7 +66,7 @@ class ToolBar(tb3.ToolBar):
 		return topPage.get_selected_entities()
 
 	def _createFilesCommand(self, steps):
-		entities = self.selectedEntities()
+		entities = self.toolbarParentPage.selectedEntities()
 		if not entities:
 			QtGui.QMessageBox.warning(self, 'Error', 'Nothing Selected',
 			                          QtGui.QMessageBox.Ok)
@@ -73,5 +74,4 @@ class ToolBar(tb3.ToolBar):
 
 		pr_actions.createFilesAction(self, entities, steps)
 
-		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
-		topPage.reloadSubtabs()
+		self.toolbarParentPage.HACKSHIT_EntityTab.reloadShit()
