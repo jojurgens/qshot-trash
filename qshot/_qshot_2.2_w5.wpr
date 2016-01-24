@@ -225,7 +225,10 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
+proj.launch-config = {loc('../external/pyobfuscate.py'): ('project',
+        (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"',
+         '')),
+                      loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
         'oject',
         (u'solan2',
          '')),
@@ -244,7 +247,4 @@ proj.launch-config = {loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
                       loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\
         'roject',
         (u'"{\'project\': u\'hakkebakke\', \'overwrite_unchanged\': False, \'steps\': [\'comp\'], \'create_new\': True, \'shots\': u\'q014.3_s032.0,q014.3_s038.5,q014.3_s028.0,q014.3_s057.0,q014.3_s037.0,q014.3_s034.0,q014.3_s048.0,q014.3_s054.0\', \'seqs\': None, \'update_changed\': True, \'output_dir\': \'\'}"',
-         '')),
-                      loc('../external/pyobfuscate.py'): ('project',
-        (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"',
          ''))}

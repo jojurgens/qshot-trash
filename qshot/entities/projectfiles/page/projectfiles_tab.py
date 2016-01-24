@@ -55,10 +55,6 @@ class AudioFileView(QtGui.QTreeView):
 		self.setModel(model)
 
 	def setRoot(self, path):
-		if not os.path.exists(path):
-			path = path.replace('/shots','')
-		if not os.path.exists(path):
-			path = 'G:/hakkebakke/editorial/sequences'
 		index = self.model().setRootPath(path)
 		self.setRootIndex(index)
 
