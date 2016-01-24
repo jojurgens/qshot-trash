@@ -6,10 +6,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.gui.toolbar3 as tb3
-import qshot.programs.dragon.commands as drcommands
-import qshot.programs.dragon.actions as dractions
-import qshot.programs.dragon.paths as take_paths
-import qshot.projectpaths.assetpath as asssetpath
+import qshot.entities.projectfiles.page.projectfiles_actions as pr_actions
 
 
 class ToolBar(tb3.ToolBar):
@@ -39,7 +36,7 @@ class ToolBar(tb3.ToolBar):
 		self.addWidget(betaLabel)
 
 		bts['export_audio']   = button(self, 'Create Files && Folders',
-		                               self.createFilesCommand,
+		                               self.showCreateFilesDialog,
 		                               qicons2.filetypes.folders.folder_open_add,
 		                               '', self)
 
@@ -54,100 +51,27 @@ class ToolBar(tb3.ToolBar):
 		self.view_buttons.set_viewButtons_visibility(False) # make config
 
 
-	def createFilesCommand(self, *x):
-		import qshot.projectpaths.assetpath as assetpath
-		reload(assetpath)
-
+	def showCreateFilesDialog(self, *x):
 		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		entities = topPage.ENTITY_LIST2
+		self.createFilesDialog = \
+		    pr_actions.CreateFilesDialog(topPage.widget, topPage.page_type, topPage.projectname)
+		self.createFilesDialog.signal_create_files.connect(
+		    lambda steps: self._createFilesCommand(steps))
+		self.createFilesDialog.show()
 
-		paths = topPage.ENTITY_LIST2[0]
-		if not paths:
+	def selectedEntities(self):
+		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		return topPage.get_selected_entities()
+
+	def _createFilesCommand(self, steps):
+		entities = self.selectedEntities()
+		if not entities:
 			QtGui.QMessageBox.warning(self, 'Error', 'Nothing Selected',
 			                          QtGui.QMessageBox.Ok)
 			return
-		import qshot.entities.projectfiles.page.projectfiles_toolbar as lojhoiuhi
-		reload(lojhoiuhi)		
-		self.createFilesDialog = lojhoiuhi.CreateFilesDialog(topPage.widget, topPage.page_type, 
-		                                                     topPage.projectname, paths)
-		self.createFilesDialog.show()
 
+		pr_actions.createFilesAction(self, entities, steps)
 
-class CreateFilesDialog(QtGui.QDialog):
-	import qshot.ui.dialog_buttonsRight_ui as _dialog_ui
-
-	def __init__(self, parent, entity_type, projectname, paths):
-		super(CreateFilesDialog, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.entity_type = entity_type
-		self.projectname = projectname
-		self.paths = paths
-
-		self.gui = self._dialog_ui.Ui_Dialog()
-		self.gui.setupUi(self)
-		self.resize(10,10)
-
-		lay = QtGui.QVBoxLayout(self.gui.frame)
-		lay.setMargin(0)
-
-		settings = self.settings().get('steps', {})
-		self.checkboxes = {}
-		for step in ('Root Folder','Public Files',
-		             'Design','Model','Look','Texture','Rig'):
-			step_code = step.split(' ')[0].lower()
-			cb = QtGui.QCheckBox(step)
-			cb.setChecked(settings.get(step_code, False))
-			self.checkboxes[step_code] = cb
-			lay.addWidget(cb)
-		lay.addWidget(QtGui.QPushButton('Yeah!'))
-		if not settings:	
-			self.checkboxes['root'].setChecked(True)	
-
-	def getValues(self):
-		return [x for x,cb in self.checkboxes.items() if cb.isChecked()]
-
-	def accept(self):
-		steps = [x for x,cb in self.checkboxes.items() if cb.isChecked()]
-		assetpath.create_default_files(self._entity['project'], self._entity, steps)
-
-	def closeEvent(self, event):
-		self.saveSettings()
-		super(CreateFilesDialog, self).closeEvent(event)
-
-	def saveSettings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		steps = dict((k,cb.isChecked()) for k,cb in self.checkboxes.items())
-		qsettings.setValue(('CreateFilesDialog-%s-%s' 
-		                    % (self.entity_type, self.projectname)), 
-		                   {'steps':steps})
-
-	def settings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value(('CreateFilesDialog-%s-%s' 
-		                        % (self.entity_type, self.projectname)),{})
-		
-
-##	def showEvent(self, event):
-##		self.restoreSettings()
-##		if _splashscreen:
-##			_splashscreen.hide()
-##		super(CreateFilesDialog, self).showEvent(event)
-##
-##	def restoreSettings(self):
-##		selectedTab = settings.value('selectedTab', None)
-##		if selectedTab and not self._ignoreSavedTabIndex:
-##			self.tabWidget.setCurrentIndex(selectedTab)
-
-##	def accept(self):
-##		print 'So Happy'
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = CreateFilesDialog(None, None)
-	def happy():
-		print 'YEAH'
-	def sad():
-		print 'NO WAY'
-	widget.accepted.connect(happy)
-	widget.rejected.connect(sad)
-	widget.show()
-	app.exec_()
+		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		topPage.reloadSubtabs()
