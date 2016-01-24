@@ -338,7 +338,7 @@ class EntityPage_Gui(object):
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page = self,
+			                                       HACK_SHIT_daddy_Page = self.page,
 			                                       hideOnTearOff = parent_widget,
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)

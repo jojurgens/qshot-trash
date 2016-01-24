@@ -52,7 +52,7 @@ class ToolBar(tb3.ToolBar):
 
 
 	def showCreateFilesDialog(self, *x):
-		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
 		entities = topPage.ENTITY_LIST2
 		self.createFilesDialog = \
 		    pr_actions.CreateFilesDialog(topPage.widget, topPage.page_type, topPage.projectname)
@@ -60,9 +60,11 @@ class ToolBar(tb3.ToolBar):
 		    lambda steps: self._createFilesCommand(steps))
 		self.createFilesDialog.show()
 
+
 	def selectedEntities(self):
-		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
-		return topPage.get_selected_entities()
+		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		return topPage.selectedEntities()
+
 
 	def _createFilesCommand(self, steps):
 		entities = self.selectedEntities()
@@ -73,5 +75,5 @@ class ToolBar(tb3.ToolBar):
 
 		pr_actions.createFilesAction(self, entities, steps)
 
-		topPage = self.toolbarParentPage.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
 		topPage.reloadSubtabs()

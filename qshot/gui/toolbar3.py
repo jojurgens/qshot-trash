@@ -40,7 +40,6 @@ class ToolBar(QtGui.QToolBar):
 		#self.DADDY = daddy
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 		self.subtabLabel = None
-		self.toolbarParentPage = toolbarParentPage
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})

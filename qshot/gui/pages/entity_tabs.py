@@ -38,6 +38,7 @@ TABNAMES = {
     'shotcards': 'ShotCards',
     'smcuts': 'SmCuts',
     'take': 'Take',
+    'projectfiles': 'ProjectFiles',
     'ASSLIST_ON_SHOTPAGE': 'LinkedAssets',
     'ASSLIST_ON_SEQPAGE': 'LinkedAssets-seq',
     'ASSSHOTLIST_ON_SEQPAGE': 'LinkedAssets-shot',
@@ -195,15 +196,6 @@ class EntityTabWidget(SplitTabWidget):
 				config()
 
 
-	"""
-			if page_type == 'Asset'\
-		   and qshot.BETA_26['projectfiles']:
-			# todo 2015-03-06 make sure tecchnique is included in project dict
-			import qshot.entities.projectfiles.page.projectfiles_tab as tab
-			self.tabs['ProjectFiles'] = tab.SmCutsTab(self, self.config_page)
-			ADD_TAB(self.tabs['ProjectFiles'],
-			        qicons2.filetypes.folders.filestructure.getQIcon(), 'File Structure')
-	"""
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
@@ -643,6 +635,11 @@ class TabConfig(object):
 		   and not (pageType=='Shot' and STOPMOTION):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
 
+		# ProjectFiles	
+		if pageType == 'Asset'\
+		   and qshot.BETA_26['projectfiles']:
+			TABS.append([TABNAMES['projectfiles'], self._addProjectFiles])
+
 ##		# Project > Users/FileSizes
 ##		if pageType == 'Project':
 ##			# try:
@@ -727,6 +724,12 @@ class TabConfig(object):
 		self.daddy.addLazyTab(AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self.parentPageType)
+	def _addProjectFiles(self):
+		# todo 2015-03-06 make sure tecchnique is included in project dict
+		import qshot.entities.projectfiles.page.projectfiles_tab as tab
+		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['projectfiles'],
+		                      'Folder Structure',
+				              qicons2.filetypes.folders.filestructure.getQIcon())
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(LinkedShotsTab, 'Shot',
