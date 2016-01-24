@@ -62,7 +62,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
 				# cheap hack - dont draw both lines pof text when row height is < 30
 				value = value.split('\n')[0]
-			if r.width() > 50:#hack
+			if r.width() > 49:#hack
 				painter.drawText(r.x() + 22,
 					             r.y() + 2,
 					             r.width() - 6,

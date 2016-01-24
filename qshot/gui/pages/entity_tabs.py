@@ -195,6 +195,15 @@ class EntityTabWidget(SplitTabWidget):
 				config()
 
 
+	"""
+			if page_type == 'Asset'\
+		   and qshot.BETA_26['projectfiles']:
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.projectfiles.page.projectfiles_tab as tab
+			self.tabs['ProjectFiles'] = tab.SmCutsTab(self, self.config_page)
+			ADD_TAB(self.tabs['ProjectFiles'],
+			        qicons2.filetypes.folders.filestructure.getQIcon(), 'File Structure')
+	"""
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
 		self.__debug('%s %s' % (class_.__name__, tabname))
 		def build_method():
@@ -454,7 +463,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         parent_page_config,
 		         initialView = 'boxView',
 		         sortBy = '',
-		         groupBy = '',
+		         grouping_NEW_CONFIG = '',
 		         #config_page = None,
 		         toolbar_module = None):
 		tm = time.time()
@@ -487,7 +496,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'main_area_tabs': False,
 			'gridConfig':{
 				'sortBy': sortBy,
-				'groupBy': groupBy,
+				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
 				'columnWidth_overrideShitbang': {
 				    'thumbnail': 50
 				}}

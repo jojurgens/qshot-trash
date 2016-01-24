@@ -21,7 +21,9 @@ class ToolBar(QtGui.QToolBar):
 	             DADDY_DEPRECATE  =  None,
 	             config_global = None,
 	             config_page = None,
-	             view_controller = None):#, projectname_deprecate=''):
+	             view_controller = None,
+	             toolbarParentPage = None, # 2016-01-23 # e38378973
+	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
 
 		self.DICT = self.__dict__
@@ -38,6 +40,7 @@ class ToolBar(QtGui.QToolBar):
 		#self.DADDY = daddy
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 		self.subtabLabel = None
+		self.toolbarParentPage = toolbarParentPage
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
@@ -85,7 +88,7 @@ class ToolBar(QtGui.QToolBar):
 	def _addTitleLabel(self):
 		if 'page_type' in self.config_page:
 			pagetype = self.config_page['page_type']
-			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):	
+			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
 				if pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:
@@ -102,7 +105,7 @@ class ToolBar(QtGui.QToolBar):
 			self.mainLayout.addWidget(self.subtabLabel)
 			#if not 'qshot-dev' not in __file__:
 			#	self.subtabLabel.hide()
-			self.subtabLabel.hide()	
+			self.subtabLabel.hide()
 
 	def add_items(self):
 		pass

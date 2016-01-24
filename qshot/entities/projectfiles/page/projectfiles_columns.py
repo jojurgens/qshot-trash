@@ -1,44 +1,81 @@
 import time
 from qshot.qt import QtGui
 from qshot.qgrid.columns import Column
-from qshot.loggers import register_logger
+from qshot.loggers import register_logger, get_logname
 import qshot.qgrid.data
 import qshot.qgrid.delegates
-import qshot.programs.dragon.cuts as cuts
+import qshot.entities.qgrid as qqgrid
+import qshot.qgrid.data as qdata
+import qshot.config_tasks as conftasks
+import qshot.icons2 as qicons
+_LOGNAME = get_logname(__file__)
 
-_LOGNAME = 'qshot.entities.user.page.user_columns'
 
-class CutTextCell(qshot.qgrid.data.Cell):
+class ProjectFilesIconCell(qdata.Cell):
+
+	def __init__(self, *args, **kwargs):
+		self._steps = conftasks.get_steps_all()
+		self.PIXMAP = {}
+		super(ProjectFilesIconCell, self).__init__(*args, **kwargs)
 	def set_data(self):
 		tm = time.time()
-		super(CutTextCell, self).set_data()
 
-		tooltip = self._columnConfig.tooltip
-		colname = self._columnConfig.code
-		if colname in self._rowSourceData['calculations']:
-			tooltip += '<br><b>%s</b>' % self._rowSourceData['calculations'][colname]
-		self.tooltip = tooltip
+		code = self._columnConfig.code
+		data = self._rowSourceData.get(code)
+		self.value =  self.value_sort = self.value_display = data or ''
+
+		img = None
+		#if code=='status' and self._rowSourceData['closed']:
+		#	img = _ICONS['status']['closed']
+		if self.value:
+			if code=='step':
+				step = self._steps.get(data)
+				if step:
+					img = step.icon
+			elif code=='code':
+				if data.lower().endswith('.ma'):
+					img = qicons.filetypes.ma
+				elif data.lower().endswith('.mb'):
+					img = qicons.filetypes.mb
+				elif data.lower().endswith('.xgen'):
+					img = qicons.filetypes.txt
+				elif data.lower().endswith('.yaml'):
+					img = qicons.filetypes.csv
+				elif data.lower().endswith('.py'):
+					img = qicons.filetypes.py
+				elif not data[-3] == '.':
+					img = qicons.filetypes.folder
+
+		if img:
+			if img not in self.PIXMAP:
+				self.PIXMAP[img] = QtGui.QPixmap(img)
+			self.pixmap = self.PIXMAP[img] # do it like other delegates, should be a method
 
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
 
-class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data, **kwargs):
-		fontColor, backgroundColor = super(CutTextDelegate, self)\
-		    .getColors(painter, option, index, data, **kwargs)
-		code = self.columnSingle.code
-		if code in ('shotname', 'seq_in', 'seq_out', 'length_shot'):
-			fontColor = QtGui.QColor(117,244,255)
-		elif code in ('seq_audio_in', 'seq_audio_out', 'length_audio', 'offset_sec_str', 'audio_shot_name'):
-			fontColor = QtGui.QColor(255,194,160)
-		elif code in ('pre_silence', 'head', 'tail', 'post_silence'):
-			fontColor = QtGui.QColor(178,255,160)
-		else:
-			fontColor = QtGui.QColor(255,249,160)
-		#data['tooltip'] = 'sdjskjfkdjfkdjf'
+class ProjectFileDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data, *args, **kwargs):
+		fontColor, backgroundColor = \
+		    super(ProjectFileDelegate, self).getColors(painter, option, index, data, **kwargs)
+		rowData = data._rowSourceData
+		if not rowData['exists']:
+			fontColor = QtGui.QColor(150,150,150)
 
 		return fontColor, backgroundColor
+
+##class ProjectFileIconDelegate(qqgrid.IconTextDelegate):
+##	def getColors(self, painter, option, index, data, *args, **kwargs):
+##		fontColor, backgroundColor = \
+##		    super(ProjectFileIconDelegate, self).getColors(painter, option, index, data, **kwargs)
+##		rowData = data._rowSourceData
+##		if not rowData['exists']:
+##			fontColor = QtGui.QColor(150,150,150)
+####		#data['tooltip'] = 'sdjskjfkdjfkdjf'
+##
+##		return fontColor, backgroundColor
+
 
 
 IS_DEV = False
@@ -49,11 +86,13 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
-			('step',          '',         'str',   False,  {}),
+			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
+			('step',          '',         'str',   False,  {'cellClass': ProjectFilesIconCell}),
 			('master',        '',         'bool',  False,  {'hidden':True}),
 			('exists',        '',         'bool',  False,  {'hidden':True}),
 			('date',          '',         'str',   False,  {}),
-			('code',          'Path',     'str',   False,  {}),
+			('file_type',     '',         'str',   False,   {'hidden':True}),
+			('code',          'Path',     'str',   False,  {'cellClass': ProjectFilesIconCell}),
 		]
 
 		columns_width = {}
@@ -68,8 +107,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				col = {
 					'code':     code,
 					'name':     code,
-##				    'cellDelegateClass': CutTextDelegate,
-##				    'cellClass': CutTextCell,
+				    'cellDelegateClass': config.get('cellDelegateClass', ProjectFileDelegate),
+				    #'cellClass': ProjectFilesIconCell,
 ##				    'tooltip': cuts.HELP.get(code,''),
 ##				    #'toolTip': cuts.HELP.get('code',''),
 ##					#'grouping': code not in  no_grouping,

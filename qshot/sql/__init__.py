@@ -20,11 +20,11 @@ TABLES = {} # filled by qshot.sql.model
 
 
 def whore(x):
-	return x.capitalize()
+	return x[0].upper() + x[1:]
 
-def cap(x):
-	return x.capitalize()
-capitalize = cap
+def capitalize(x):
+	return x[0].upper() + x[1:]
+
 
 """
 SELECT

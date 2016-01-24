@@ -417,6 +417,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 		records_by_code = dict((r.code, r) for r in records)
 		records_by_shortname = dict((r.shortname, r) for r in records)
 
+		# qvisten hacks
 		if 'Martin Skarb' in pattern:
 			pattern = 'Martin Skarbo'
 		if 'verlie' in pattern:

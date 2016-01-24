@@ -40,10 +40,10 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 # enable beta features
 
 BETA_26 = {
-    'note_email': False,
-    'projectfiles': USERNAME in ('jo','raymond','frode'),
-    'sql_published': USERNAME in ('jo','raymond','frode'),
-    'copy_paste': USERNAME in ('jo','carl')
+    'note_email':    False,
+    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'sql_published': USERNAME in ('jo','joju','raymond','frode'),
+    'copy_paste':    USERNAME in ('jo','joju','carl')
 }
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
@@ -89,6 +89,9 @@ def __SCRIPT_PATHS(): pass
 ##PYTHON = 'C:/python26/python.exe'
 ##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 ##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
+
+# refactor galore
+GALLERY = 'files'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass

@@ -634,12 +634,19 @@ class EntityPage(object):
 
 	#@qshot.swallow
 	def clear_subtabs(self):
+		# this only affects bottom subtabs, or what?
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
 		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
+
+	def reloadSubtabs(self):
+		# Cheap hack
+		v = self.GRID.view2()
+		rows = self.ENTITY_LIST2
+		self._after_grid_selection_changed_DATA(v, rows)
 
 
 	def getPageFilters(self, caller='?'):
