@@ -260,6 +260,7 @@ class AssetPath(_AssetPathbase):
 	def published(self):
 		pth = MayaScene(self, self.code + '.mb')
 		return self._apply_dict(pth)
+	public = published
 
 	@property
 	def design(self):
@@ -590,7 +591,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	return paths
 
 
-def create_files(files):
+def create_default_files(project, entity, steps):
 	for f in files:
 		print type(f), f
 		f.create()

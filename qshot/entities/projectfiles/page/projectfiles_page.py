@@ -16,6 +16,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		reload(assetpath)
 		paths = assetpath.get_all(assets[0]['projectname'], assets[0]['code'],
 		                          flatten=True, qshot_gui_hack=True)
+
+		pp = dict((x['code'][18:],x) for x in paths)
+		# hack this daddy
+		for p in paths:
+			p['_entity'] = assets[0]
 		self.GRID._afterLoad(paths, emit_selection_changed=True,
 		                     caller='ProjectFiles Page.load')
 		return paths
