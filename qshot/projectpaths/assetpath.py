@@ -90,6 +90,7 @@ class _AssetPathbase(Path):
 		         ASSET_ROOT = None,
 		         projectdata = None,
 		         assetdata = None,
+	             error_level = 'warn'
 		         ):
 		loc = locals().copy()
 		del(loc['self'], loc['master'])
@@ -101,6 +102,7 @@ class _AssetPathbase(Path):
 		self.__dict__ = loc
 		self._master = master
 		self.DICT = self.__dict__
+		self.error_level = error_level
 
 		if not isinstance(self.root, AssetPath):
 			self.root = self
@@ -194,6 +196,14 @@ class _AssetPathbase(Path):
 		from qshot.lib.qpath import imseq
 		imseqs = imseq.extract_sequences(files)
 		return imseqs
+
+	def _handle_error(self, exception_type, message, level=''):	
+		level = level or self.error_level
+		if level == 'strict':
+			raise exception_type(message)
+		elif level=='warn':
+			print 'Warning: %s' % message
+		return self
 
 	#def image_sequences(self):
 
@@ -313,9 +323,9 @@ class AssetPath(_AssetPathbase):
 
 class AssetFile(Path):
 
-	def create(self):
+	def create(self, error_level=''):
 		if self.exists():
-			raise OSError("%s already exists" % self)
+			return _handle_error(self, OSError, "%s already exists" % self, error_level)
 		self.parent.mkdir()
 		return self.write('')
 
@@ -329,11 +339,12 @@ class Folder(Path):
 
 class Image(Path):
 	pass
+	
 
 class MayaScene(_MayaScene):
-	def create(self):
+	def create(self, errors='warn'):
 		if self.exists():
-			raise OSError("%s already exists" % self)
+			return _handle_error(self, OSError, "%s already exists" % self, errors)
 		#default_files_folder = Path(self.projectdir, 'asset/resources')
 		startfile = Path(self.projectdir, 'asset/resources',
 		                 'asset_startfile' + self.ext.lower())
@@ -353,6 +364,14 @@ class MayaScene(_MayaScene):
 		except:
 			pass
 		return self
+
+def _handle_error(self, exception_type, message, level=''):	
+	level = level or self.error_level
+	if level == 'strict':
+		raise exception_type(message)
+	elif level=='warn':
+		print 'Warning: %s' % message
+	return self
 
 
 class AssetStepDir(_AssetPathbase):
@@ -551,17 +570,24 @@ def assetdir(project, asset, step='', db=True):
 	return path
 
 def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
+	# Very hacky. 	
+	#``flatten`` arg will be removed; page.load() is using it
 	steps = steps or ['design','model','look','rig']
 	assdir = assetdir(project, asset)
 	paths = {
-	    'root': assdir,
-	    'published':     assdir.published,
+	    'root':          [assdir],
+	    'public':        [assdir.public],
 	    'design.dirs':   assdir.design.default_dirs(),
+	    'model.dirs':    assdir.model.default_dirs(),
 	    'model.files':   assdir.model.default_files(),
+	    'look.dirs':     assdir.look.default_dirs(),
 	    'look.files':    assdir.look.default_files(),
+	    'texture.dirs':  assdir.texture.default_dirs(),
 	    'texture.files': assdir.texture.default_files(),
+	    'rig.dirs':      assdir.rig.default_dirs(),
 	    'rig.files':     assdir.rig.default_files()
 	}
+	    
 	if flatten:
 		flat = []
 		for x in paths.values():
@@ -588,14 +614,34 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    'obj': f})
 			return data
 		return flat
+	else:
+		# haaaaaack
+		paths.update({
+			'design': paths['design.dirs'],
+			'model': paths['model.dirs'] + paths['model.files'],
+			'look':  paths['look.dirs'] + paths['look.files'],
+			'texture':  paths['texture.dirs'] + paths['texture.files'],
+			'rig':  paths['rig.dirs'] + paths['rig.files']
+		})
 	return paths
 
 
-def create_default_files(project, entity, steps):
-	for f in files:
-		print type(f), f
-		f.create()
-	files[0].root.startfile()
+def create_default_files(project, entities, steps, create_dirs='NA', 
+                         create_master_files='NA', create_public_files='NA'):
+	result = {'exists': [],
+	          'created': []}
+	for entity in entities:
+		paths = get_all(project, entity, steps, flatten=False)
+		for step in steps:		
+			for f in paths[step]:
+				if f.exists():					
+					result['exists'].append(f)
+				else:
+					f.create()
+					result['created'].append(f)
+	result =  {'exists': sorted(result['exists']),
+	           'created': sorted(result['created'])}
+	return result
 
 
 
