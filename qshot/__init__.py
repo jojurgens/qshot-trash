@@ -262,6 +262,11 @@ def qshot(*args, **kwargs):
 	import qshot.gui.main
 	return gui.main.main(*args, **kwargs)
 
+def projectFilesWindow(entity_type, projectname):
+	import qshot.entities.projectfiles.page.projectfiles_window as gui
+	reload(gui)
+	return gui.loadWindow(entity_type, projectname)
+
 def wing():
 	import os, sys
 	if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
