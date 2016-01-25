@@ -762,6 +762,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		rows = self.view2().getSelected() # something selected signal
 		return [row.sourcedata for row in rows]
 
+	def selectedEntities(self):
+		return self.get_selected_entities(quiet=True)
 
 	def custom_filter(self):
 		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):

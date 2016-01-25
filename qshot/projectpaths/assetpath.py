@@ -633,6 +633,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				data.append({
 				    'code': f.str,
 				    'id': i,
+				    'entity_type': 'ProjectFile',
 				    'step': f.step,
 				    'master': '.ma' in f,
 				    'exists': f_exists,

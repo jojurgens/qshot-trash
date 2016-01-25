@@ -20,10 +20,10 @@ __email__           = 'team@projexsoftware.com'
 
 import os
 
-from projexui.qt.QtCore import Qt,\
+from qshot.qt.QtCore import Qt,\
                                QPoint
 
-from projexui.qt.QtGui import QApplication,\
+from qshot.qt.QtGui import QApplication,\
                               QColor,\
                               QLabel,\
                               QFrame,\
