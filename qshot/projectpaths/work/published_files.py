@@ -102,121 +102,116 @@ for ass in elias_assets:
 			category = u'fk_render'
 
 		step = 'fk_asset'
-		file_entry = {'code':       u'%s/%s/%s' % (ass.code, step, f.name),
-		              'master':     False,
-		              'comments':   u'thumbnail:'+elias_thumbnails.get(f.name, ''),
-		              'category':   category,
-		              'path':       f.parent,
-	                  'name':       f.name,
-	                  'path_base':  path_base,
-	                  'link_type':  u'Asset',
-	                  'tagstr':     u'fk_asset',
-	                  'link_code':  ass.code,
-	                  'assets':     [ass],
-	                  'project':    ass.project,
-	                  'filetype':   f.ext.lower(),
-	                  'audit':      audit,
-		              'step':       step,
-	                  'anim_master':   u'HI' in f.name,
-	                  'render_master': u'RN' in f.name}
+		pubfile_data = {'code':         u'%s/%s/%s' % (ass.code, step, f.name),
+		                'name':         f.name,
+		                'path_base':    path_base,
+		                'master':       False,
+		                'link_type':    u'Asset',
+		                'link_code':    ass.code,
+		                'step':         step,
+		                'category':     category,
+		                'tagstr':       u'fk_asset',
+		                'file_exists':   False,
+		                'file_ext':     f.ext.lower()[1:],
+		                #'anim_master':  u'HI' in f.name,
+		                #'render_master':u'RN' in f.name,
+		                'comments':     u'thumbnail:'+elias_thumbnails.get(f.name, ''),
+		                'audit':        audit,
+		                'assets':       [ass],
+		                'project':      ass.project,}
 		if f.exists():
 			size = f.size_bytes()
-			file_entry.update({
+			pubfile_data.update({
 			    'file_exists': True,
-			    'created':     f.created().datetime,
-			    'modified':    f.modified().datetime,
-			    'size_bytes':  size,
-			    'size_mb':     size / 1024,
-			    'last_seen':   dt.datetime.now()})
+			    'file_created':     f.created().datetime,
+			    'file_modified':    f.modified().datetime,
+			    'file_last_seen':   dt.datetime.now(),
+			    'file_size_bytes':  size,
+			    'file_size_mb':     size / 1024})
 
-		fk_files.append(file_entry)
+		fk_files.append(pubfile_data)
 
-	publishevent = {
-	    'code':       u'%s/%s/%s' % (ass.code, step,
-	                                 dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')),
+	pubevent_data = {
+	    'code':       u'%s/%s-%s' % (ass.code, step, 'pub001'),
+##	                                 dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')),
 	    'name':       u'%s %s' % (ass.code, step),
+	    'path_base':  path_base,
 	    'link_type':  u'Asset',
 	    'link_code':  ass.code,
-	    'assets':     [ass], # AHO1
-	    'project':    ass.project,
 	    'step':       step,
 	    'tagstr':     u'fk_asset',
-	    'path_base':  path_base,
 	    #'date':       dt.datetime.now(),
 	    #'asset_root': f.parent,
 	    'comments': u'Old files from Filmkameratene\'s Elias',
 	    'audit':     audit,
-	    'published_files': fk_files
+	    'comments':     u'thumbnail:'+elias_thumbnails.get(f.name, ''),
+	    'project':    ass.project,
+	    'assets':     [ass], # AHO1
+	    'published_files': fk_files,
 	}
-	data.append(publishevent)
+	data.append(pubevent_data)
 
 
 
-
-ufor entry in data:
+records = []
+for entry in data:
 	ass = entry['assets']
 	for i, f in enumerate(entry['published_files']):
 		f = PublishFile(**f)
 		entry['published_files'][i] = f
 
+	pubevent_record = PublishEvent(**entry)
+	records.append(pubevent_record)
 
-	publishevent = PublishEvent(code      = '%s/%s-%s' % (asset.code, data['step'],
-		                                                  data['date'].strftime('%Y-%m-%d %H.%M.%S')),
-		                        name      = '%s %s' % (asset.code, data['step']),
-		                        step      = data['step'],
-		                        link_type = 'Asset',
-		                        tagstr    = '#'.join(data['tags']),
-		                        comments  = data['comments'],
-		                        asset     = asset,
-		                        link_code = asset.code,
-		                        release   = True,
-		                        anim_release= True,
-		                        render_release= True,
-		                        path_base = 'preproduction/Elias Assets/Assets Norway Filmkameratene/assets/03_season02/model/props/AHO1'
-		)
+for rec in records:
+	rec.add_to_session()
+PublishEvent.commit()
 
-
-published_files = []
-for entry in data['files']:
-	f = Path(entry['path']).fslash
-	isinstance(f, Path)
-	path_base = f.replace(asset.project.path_root, '')
-	if path_base.startswith('/'):
-		path_base = path_base[1:]
-
-	pub = PublishFile(code      = '%s/%s/%s' % (asset.projectname, asset.code, f.name) ,
-	                  name      = f.name,
-	                  path_base = path_base,
-	                  link_type = 'Asset',
-	                  tagstr    = '#'.join(data['tags']),
-	                  link_code = asset.code,
-	                  assets    = [asset],
-	                  project   = asset.project,
-	                  filetype  = f.ext.lower(),
-	                  audit     = encode_dict(data['audit']),
-	                  anim_master   = 'HI' in f.name,
-	                  render_master = 'RN' in f.name)
-	pub.publish_events.append(publishevent)
-	if f.exists():
-		size            = f.size_bytes()
-		pub.file_exists = True
-		pub.created     = f.created().datetime
-		pub.modified    = f.modified().datetime
-		pub.size_bytes  = size
-		pub.size_mb     = size / 1024
-		pub.last_seen   = dt.datetime.now()
-	published_files.append(pub)
-
-for x in published_files:
-	print '\n',x
-	for k in sorted(x.__dict__):
-		if k in ('DATA','retired','_sa_instance_state'):
-			continue
-		print '   %s%s' % (k.ljust(20,'.'),x[k])
-
-publishevent.add_to_session()
-publishevent.commit()
-publishevent
+for pub in records:
+	pub.code = pub.code.replace('pub-563', 'pub%i' % pub.id)  
+	print pub.code
+PublishEvent
+##published_files = []
+##for entry in data['files']:
+##	f = Path(entry['path']).fslash
+##	isinstance(f, Path)
+##	path_base = f.replace(asset.project.path_root, '')
+##	if path_base.startswith('/'):
+##		path_base = path_base[1:]
+##
+##	pub = PublishFile(code      = '%s/%s/%s' % (asset.projectname, asset.code, f.name) ,
+##	                  name      = f.name,
+##	                  path_base = path_base,
+##	                  link_type = 'Asset',
+##	                  tagstr    = '#'.join(data['tags']),
+##	                  link_code = asset.code,
+##	                  assets    = [asset],
+##	                  project   = asset.project,
+##	                  filetype  = f.ext.lower(),
+##	                  audit     = encode_dict(data['audit']),
+##	                  anim_master   = 'HI' in f.name,
+##	                  render_master = 'RN' in f.name)
+##	pub.publish_events.append(pubevent_data)
+##	if f.exists():
+##		size            = f.size_bytes()
+##		pub.file_exists = True
+##		pub.created     = f.created().datetime
+##		pub.modified    = f.modified().datetime
+##		pub.size_bytes  = size
+##		pub.size_mb     = size / 1024
+##		pub.last_seen   = dt.datetime.now()
+##	published_files.append(pub)
+##
+##for x in published_files:
+##	print '\n',x
+##	for k in sorted(x.__dict__):
+##		if k in ('DATA','retired','_sa_instance_state'):
+##			continue
+##		print '   %s%s' % (k.ljust(20,'.'),x[k])
+##
+##pubevent_data.add_to_session()
+##pubevent_data.commit()
+##pubevent_data
 
 ##fa = []
 ##for f in Path(r'N:\Odd\asset\char\odd\model\dev\work_Christer').files():

@@ -1241,28 +1241,27 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 if PUBLISH_TABLE:
 	"""
-	DROP TABLE `qshot4`.`x_asset_published`;
-	DROP TABLE `qshot4`.`x_published_published`;
-	DROP TABLE `qshot4`.`x_publishevent_publishfile`;
-	DROP TABLE `qshot4`.`x_sequence_published`;
-	DROP TABLE `qshot4`.`x_sequence_publishfile`;
-	DROP TABLE `qshot4`.`x_shot_published`;
-	DROP TABLE `qshot4`.`x_shot_publishfile`;
-	DROP TABLE `qshot4`.`x_asset_publishfile`;
-	DROP TABLE `qshot4`.`publishevent`;
-	DROP TABLE `qshot4`.`x_published_self`;
-	DROP TABLE `qshot4`.`publishfile`;
+	DROP TABLE `qshot4`.`x_asset_publishfile`; 
+	DROP TABLE `qshot4`.`x_published_self`; 
+	DROP TABLE `qshot4`.`x_publishevent_publishfile`; 
+	DROP TABLE `qshot4`.`x_sequence_publishfile`; 
+	DROP TABLE `qshot4`.`x_shot_publishfile`; 
+	DROP TABLE `qshot4`.`publishfile`; 
+	DROP TABLE `qshot4`.`publishevent`; 
 	"""
 
 
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  cap('PublishEvent')
 
-		#name        = sq.Column(sq.String(256))
-		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+		name       = sq.Column(sq.String(256))
 
 		path_base  = sq.Column(sq.String(256))
 		link_type  = sq.Column(sq.Unicode(32))
+		link_code      = sq.Column(sq.Unicode(256),
+		                          info={'no_events': True},
+		                          doc = ('Helper column - this uses actual entity names (at the time the'
+		                                 'connection is made). Should not be used in production'))
 
 		# pipeline stuff
 		#release        = sq.Column(sq.String(256))
@@ -1272,12 +1271,9 @@ if PUBLISH_TABLE:
 		tagstr         = sq.Column(sq.String(2048))
 		comments       = sq.Column(sq.String(9999))
 		data           = sq.Column(sq.PickleType, info={'no_events': True})
-		link_code      = sq.Column(sq.Unicode(256),
-		                          info={'no_events': True},
-		                          doc = ('Helper column - this uses actual entity names (at the time the'
-		                                 'connection is made). Should not be used in production'))
 		audit    = sq.Column(sq.String(256))
 		data     = sq.Column(sq.PickleType, info={'no_events': True})
+		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	# many2many link to same table
 	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
@@ -1288,43 +1284,41 @@ if PUBLISH_TABLE:
 
 	class PublishFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'PublishFile'
+		id = sq.Column(sq.Integer, primary_key=True)
 		name           = sq.Column(sq.Unicode(256),
 		                           doc = ('Friendly representation of the file path. '
 		                                  'Usually just the file name, '
 		                                  'or parent folder/file name'))
 
-		id = sq.Column(sq.Integer, primary_key=True)
-		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-
-		created    = sq.Column(sq.DateTime)
-		modified   = sq.Column(sq.DateTime)
-		file_exists= sq.Column(sq.Boolean)
-		last_seen  = sq.Column(sq.DateTime)
-
-		size_bytes = sq.Column(sq.BigInteger) # long enough?
-		size_mb    = sq.Column(sq.Float, info={'no_events': True})
-
 		path_base  = sq.Column(sq.String(256))
-		filetype   = sq.Column(sq.String(16))
-		link_type  = sq.Column(sq.Unicode(32))
-
-		# pipeline stuff
 		master        = sq.Column(sq.Boolean)
-		#release       = sq.Column(sq.String(256))
-		#anim_release  = sq.Column(sq.Integer)
-		#render_release= sq.Column(sq.Integer)
-		step          = sq.Column(sq.String(256))
-		category      = sq.Column(sq.String(64))
-		tagstr        = sq.Column(sq.String(2048))
-		comments      = sq.Column(sq.String(9999))
 
+		link_type  = sq.Column(sq.Unicode(32))
 		link_code     = sq.Column(sq.Unicode(256),
 		                          info={'no_events': True},
 		                          doc = ('Helper column - this uses actual entity names (at the time the'
 		                                 'connection is made). Should not be used in production'))
+		step          = sq.Column(sq.String(256))
+		category      = sq.Column(sq.String(64))
+		tagstr        = sq.Column(sq.String(2048))
+
+		file_created    = sq.Column(sq.DateTime)
+		file_modified   = sq.Column(sq.DateTime)
+		file_exists     = sq.Column(sq.Boolean)
+		file_last_seen  = sq.Column(sq.DateTime)
+		file_size_bytes = sq.Column(sq.BigInteger) # long enough?
+		file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
+		file_ext        = sq.Column(sq.String(16))
+
+		# pipeline stuff
+		#release       = sq.Column(sq.String(256))
+		#anim_release  = sq.Column(sq.Integer)
+		#render_release= sq.Column(sq.Integer)
+		comments      = sq.Column(sq.String(9999))
 
 		data     = sq.Column(sq.PickleType, info={'no_events': True})
 		audit    = sq.Column(sq.String(256))
+		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 		# children # Downstream PublishFile records ( ma > mb )
 		# parents # Upstream PublishFile records ( mb > ma )
@@ -1335,6 +1329,9 @@ if PUBLISH_TABLE:
 			                       backref       = "parents")
 
 	# sqh.setup_one_to_many(PublishEvent,  PublishFile)
+
+	def __setattr__(self, k, v):
+		self
 
 
 
