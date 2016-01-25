@@ -2,7 +2,8 @@ import projectfiles_tab
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.darkscheme as dar
 import qshot.icons2 as qicons
-
+import qshot.qt.projexui.xtreewidget as xtreewidget 
+ 
 
 if __name__=='__main__':
 	class StupidHack(QtGui.QMainWindow):
@@ -15,11 +16,28 @@ if __name__=='__main__':
 			self.build()
 			
 		def build(self):
+			widget = QtGui.QWidget(self)
+			self.setCentralWidget(widget)
+			layout = QtGui.QHBoxLayout(widget)
+			
+			self.assetList = xtreewidget.assetList('knutsen')
+			self.assetList.setMaximumWidth(180)
+			self.assetList.itemClicked.connect(lambda *x: self.onListClicked(*x))
+			layout.addWidget(self.assetList)
+
 			self.projectFilesTab = \
 			    projectfiles_tab.SmCutsTab(self, self.pageConfig, 'qtake')
 			self.projectFilesTab.content.HACKSHIT_EntityTabWidget_Page = self
-			self.setCentralWidget(self.projectFilesTab)
+			layout.addWidget(self.projectFilesTab)
 			dar.applyScheme(self)
+
+		def onListClicked(self, item, column):
+			entity = item.data(0,0).copy()
+			entity.update({
+			    'projectname': 'knutsen',
+			    'entity_type': 'Asset'
+			    })
+			self.loadSubTab([entity])
 			
 		def loadSubTab(self, entities):
 			self.projectFilesTab.load(entities)
@@ -45,7 +63,7 @@ if __name__=='__main__':
 	               'viewLayout_box': False,
 	               'viewLayout_card': False}
 	stupidHack = StupidHack(None, pageConfig)
-	stupidHack.resize(1000, 800)
+	stupidHack.resize(1200, 750)
 	stupidHack.show()
 
 	stupidHack.loadSubTab([{'code': u'ludvigsen',

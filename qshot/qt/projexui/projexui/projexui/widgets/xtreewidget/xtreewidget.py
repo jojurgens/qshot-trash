@@ -67,6 +67,7 @@ class XTreeWidget(QtGui.QTreeWidget):
     headerMenuAboutToShow   = Signal(QtGui.QMenu, int)
     sortingChanged          = Signal(int, QtCore.Qt.SortOrder)
     itemCheckStateChanged   = Signal(QtGui.QTreeWidgetItem, int)
+    itemClicked             = Signal(object, int)
     itemMiddleClicked       = Signal(object, int)
     itemMiddleDoubleClicked = Signal(object, int)
     itemRightDoubleClicked  = Signal(object, int)
@@ -1294,6 +1295,8 @@ class XTreeWidget(QtGui.QTreeWidget):
         item = self.itemAt(event.pos())
         column = self.columnAt(event.pos().x())
 
+        left_button= event.button() == QtCore.Qt.LeftButton and \
+                     event.modifiers() != QtCore.Qt.ControlModifier
         mid_button = event.button() == QtCore.Qt.MidButton
         ctrl_click = event.button() == QtCore.Qt.LeftButton and \
                      event.modifiers() == QtCore.Qt.ControlModifier
@@ -1309,6 +1312,9 @@ class XTreeWidget(QtGui.QTreeWidget):
 
         if (mid_button or ctrl_click) and item and column != -1:
             self.itemMiddleClicked.emit(item, column)
+
+        if left_button and  item and column != -1:
+            self.itemClicked.emit(item, column)
 
         index = self.indexAt(event.pos())
         sel_model = self.selectionModel()
