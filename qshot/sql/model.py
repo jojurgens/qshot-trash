@@ -1253,18 +1253,21 @@ if PUBLISH_TABLE:
 	DROP TABLE `qshot4`.`x_published_self`;
 	DROP TABLE `qshot4`.`publishfile`;
 	"""
+
+
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  cap('PublishEvent')
 
+		#name        = sq.Column(sq.String(256))
 		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 		path_base  = sq.Column(sq.String(256))
 		link_type  = sq.Column(sq.Unicode(32))
 
 		# pipeline stuff
-		release        = sq.Column(sq.String(256))
-		anim_release  = sq.Column(sq.Integer)
-		render_release = sq.Column(sq.Integer)
+		#release        = sq.Column(sq.String(256))
+		#anim_release  = sq.Column(sq.Integer)
+		#render_release = sq.Column(sq.Integer)
 		step           = sq.Column(sq.String(256))
 		tagstr         = sq.Column(sq.String(2048))
 		comments       = sq.Column(sq.String(9999))
@@ -1307,9 +1310,9 @@ if PUBLISH_TABLE:
 
 		# pipeline stuff
 		master        = sq.Column(sq.Boolean)
-		release       = sq.Column(sq.String(256))
-		anim_release  = sq.Column(sq.Integer)
-		render_release= sq.Column(sq.Integer)
+		#release       = sq.Column(sq.String(256))
+		#anim_release  = sq.Column(sq.Integer)
+		#render_release= sq.Column(sq.Integer)
 		step          = sq.Column(sq.String(256))
 		category      = sq.Column(sq.String(64))
 		tagstr        = sq.Column(sq.String(2048))

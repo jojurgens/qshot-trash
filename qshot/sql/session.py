@@ -319,4 +319,4 @@ EVENTLOG_SESSION = init(event_logging=False)
 
 
 if __name__=='__main__':
-	setup_database()
+	init(create=True)
