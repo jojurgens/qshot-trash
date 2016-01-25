@@ -10,6 +10,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_subtabs': False,
 	    }
 	}
+##	def __init__(self, parent, *args, **kwargs):
+##		self.parentPage = parentPage		
+##		super(Page, self).__init__(parent, *args, **kwargs)
+		
+	def selectedEntities(self):
+		return self._parentPageAssets_hackBang
+		
+	def entities(self):
+		return self.parentPage.ENTITY_LIST2
 
 	def load(self, assets):
 		self._parentPageAssets_hackBang = assets

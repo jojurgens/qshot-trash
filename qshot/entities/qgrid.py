@@ -37,7 +37,8 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			# closed notes textColor hack
 			fontColor = QtGui.QColor(188,188,188)
 		else:
-			fontColor = QtGui.QColor(self._CACHED_COLORS['fontQColor'])
+			fontColor, bacgr = self.getColors(painter, option, index, data)
+			#fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect

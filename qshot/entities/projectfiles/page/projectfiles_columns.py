@@ -28,7 +28,12 @@ class ProjectFilesIconCell(qdata.Cell):
 		#if code=='status' and self._rowSourceData['closed']:
 		#	img = _ICONS['status']['closed']
 		if self.value:
-			if code=='step':
+			if code=='category':
+				if data == 'Master':
+					img = qicons.gui.checkbox_12_blue
+				elif data == 'Public':
+					img = qicons.gui.checkbox_12_green
+			elif code=='step':
 				step = self._steps.get(data)
 				if step:
 					img = step.icon
@@ -55,26 +60,28 @@ class ProjectFilesIconCell(qdata.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
+def _delegate_getColors(data, fontColor, backgroundColor):
+		rowData = data._rowSourceData
+		if not rowData['exists']:
+			fontColor = QtGui.QColor(133,133,133)
+		elif rowData['category'] == 'Public':
+			fontColor = QtGui.QColor('#75e194') # green
+		elif rowData['category'] == 'Master':
+			fontColor = QtGui.QColor('#7ab6f4') # blue
+			
+		return fontColor, backgroundColor
+
 class ProjectFileDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data, *args, **kwargs):
 		fontColor, backgroundColor = \
 		    super(ProjectFileDelegate, self).getColors(painter, option, index, data, **kwargs)
-		rowData = data._rowSourceData
-		if not rowData['exists']:
-			fontColor = QtGui.QColor(150,150,150)
+		return _delegate_getColors(data, fontColor, backgroundColor)
 
-		return fontColor, backgroundColor
-
-##class ProjectFileIconDelegate(qqgrid.IconTextDelegate):
-##	def getColors(self, painter, option, index, data, *args, **kwargs):
-##		fontColor, backgroundColor = \
-##		    super(ProjectFileIconDelegate, self).getColors(painter, option, index, data, **kwargs)
-##		rowData = data._rowSourceData
-##		if not rowData['exists']:
-##			fontColor = QtGui.QColor(150,150,150)
-####		#data['tooltip'] = 'sdjskjfkdjfkdjf'
-##
-##		return fontColor, backgroundColor
+class ProjectFileIconDelegate(qqgrid.IconTextDelegate):
+	def getColors(self, painter, option, index, data, *args, **kwargs):
+		fontColor, backgroundColor = \
+		    super(ProjectFileIconDelegate, self).getColors(painter, option, index, data, **kwargs)
+		return _delegate_getColors(data, fontColor, backgroundColor)
 
 
 
@@ -87,15 +94,37 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		_columns_config = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
-			('step',          '',         'str',   False,  {'cellClass': ProjectFilesIconCell}),
-			('master',        '',         'bool',  False,  {'hidden':True}),
+			('step',          '',         'str',   False,  {'cellClass': ProjectFilesIconCell,
+		                                                    'cellDelegateClass': ProjectFileIconDelegate}),
+			('is_master',     'Master',   'str',   False,  {'hidden':True, 'private':True}),
+			('is_public',     'Public',   'str',   False,  {'hidden':True, 'private':True}),
+			('is_file',       'File',     'str',   False,  {'hidden':True, 'private':True}),
+			('is_dir',        'Folder',   'str',   False,  {'hidden':True, 'private':True}),
+		    ('type',          '',         'str',   False,  {'hidden':True}),
+		    ('category',      '',         'str',   False,  {'hidden':True}),
+##		                                                    'cellClass': ProjectFilesIconCell,
+##		                                                    'cellDelegateClass': ProjectFileIconDelegate}),
 			('exists',        '',         'bool',  False,  {'hidden':True}),
 			('date',          '',         'str',   False,  {}),
-			('file_type',     '',         'str',   False,   {'hidden':True}),
-			('code',          'Path',     'str',   False,  {'cellClass': ProjectFilesIconCell}),
+			('file_type',     '',         'str',   False,  {'hidden':True}),
+			('code',          'Path',     'str',   False,  {'cellClass': ProjectFilesIconCell,
+		                                                    'cellDelegateClass': ProjectFileIconDelegate})
 		]
 
-		columns_width = {}
+		columns_width = {' ': 30,
+		                 'category': 58,
+		                 #'code': 510,
+		                 'date': 111,
+		                 'exists': 39,
+		                 'file_type': 54,
+		                 'hack': 0,
+		                 'id': 10,
+		                 'is_dir': 10,
+		                 'is_file': 10,
+		                 'is_master': 10,
+		                 'is_public': 10,
+		                 'step': 62,
+		                 'type': 50}
 
 		self.columns = []
 		columnconfig = []

@@ -50,7 +50,17 @@ class ToolBar(tb3.ToolBar):
 		super(ToolBar, self).add_view_buttons()
 		self.view_buttons.set_viewButtons_visibility(False) # make config
 
-
+	"""
+		def showCreateFilesDialog(self, *x):
+		page = self.toolbarParentPage#.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		
+		self.createFilesDialog = \
+		    pr_actions.CreateFilesDialog(page.widget,
+		                                 page.HACKSHIT_EntityTabWidget_Page, page.projectname)
+		self.createFilesDialog.signal_create_files.connect(
+		    lambda steps: self._createFilesCommand(steps))
+		self.createFilesDialog.show()
+	"""
 	def showCreateFilesDialog(self, *x):
 		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
 		entities = topPage.ENTITY_LIST2
@@ -75,5 +85,6 @@ class ToolBar(tb3.ToolBar):
 
 		pr_actions.createFilesAction(self, entities, steps)
 
-		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
-		topPage.reloadSubtabs()
+		self.toolbarParentPage.HACKSHIT_EntityTab.reloadShit()
+		#topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
+		#topPage.reloadSubtabs()
