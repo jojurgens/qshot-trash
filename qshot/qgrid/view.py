@@ -173,7 +173,7 @@ class DragDropMixin(QtCore.QObject):
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
 			# fastgrid
-			if item:# and item.columnConfig(indexAt):
+			if item and not item.isGroupingRow:# and item.columnConfig(indexAt):
 				colConfig = item.columnConfig(indexAt)
 				if colConfig.code == 'PLACEHOLDER':
 					colConfig = item.columnConfig(indexAt)

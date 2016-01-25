@@ -11,14 +11,16 @@ if __name__=='__main__':
 		def __init__(self, parent, pageConfig):
 			super(StupidHack, self).__init__(parent)
 			self.pageConfig = pageConfig
+			self.projectname = 'knutsen'
+			self.page_type = 'Asset'
 			self.setWindowTitle('Create Files & Folders')
 			self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
 			self.build()
 			
 		def build(self):
-			widget = QtGui.QWidget(self)
-			self.setCentralWidget(widget)
-			layout = QtGui.QHBoxLayout(widget)
+			self.widget = QtGui.QWidget(self)
+			self.setCentralWidget(self.widget)
+			layout = QtGui.QHBoxLayout(self.widget)
 			
 			self.assetList = xtreewidget.assetList('knutsen')
 			self.assetList.setMaximumWidth(180)
@@ -42,26 +44,27 @@ if __name__=='__main__':
 		def loadSubTab(self, entities):
 			self.projectFilesTab.load(entities)
 
-		#def reloadSubtabs(self):
-		#	self.projectFilesTab.load(self.entities_HACK)				
+		def reloadSubtabs(self):
+			self.projectFilesTab.reloadShit()				
 
 		def selectedEntities(self):
-			return self.projectFilesTab.content
+			return self.projectFilesTab.content.selectedEntities()
 			
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
-	               'auto_load': True,
-	               'classes2': {},
-	               'config_global': {},
-	               'project': {u'code': u'solan2',
-	                           u'id': 409,
-	                           u'name': u'Solan og Ludvig 2',
-	                           u'project_type': u'Feature Film',
-	                           u'status': u'Active'},
-	               'projectname': u'solan2',
-	               'viewLayout_box': False,
-	               'viewLayout_card': False}
+	              'auto_load': True,
+	              'classes2': {},
+	              'config_global': {'app_id': ('qScripts', 'qShot_2.2.3'),
+	                                'app_id_REFACTOR_2015': ('qScripts', 'qShot_2.2.3')},
+	              'project': {u'code': u'solan2',
+	                          u'id': 409,
+	                          u'name': u'Solan og Ludvig 2',
+	                          u'project_type': u'Feature Film',
+	                          u'status': u'Active'},
+	              'projectname': u'solan2',
+	              'viewLayout_box': False,
+	              'viewLayout_card': False}
 	stupidHack = StupidHack(None, pageConfig)
 	stupidHack.resize(1200, 750)
 	stupidHack.show()

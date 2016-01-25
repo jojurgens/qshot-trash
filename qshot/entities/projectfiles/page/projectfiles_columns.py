@@ -4,20 +4,22 @@ from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger, get_logname
 import qshot.qgrid.data
 import qshot.qgrid.delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
 import qshot.entities.qgrid as qqgrid
-import qshot.qgrid.data as qdata
 import qshot.config_tasks as conftasks
 import qshot.icons2 as qicons
 _LOGNAME = get_logname(__file__)
 
 
-class ProjectFilesIconCell(qdata.Cell):
+class ProjectFilesIconCell(qgrid_data.Cell):
 
 	def __init__(self, *args, **kwargs):
 		self._steps = conftasks.get_steps_all()
 		self.PIXMAP = {}
 		super(ProjectFilesIconCell, self).__init__(*args, **kwargs)
-	def set_data(self):
+
+	def setCellData(self):
 		tm = time.time()
 
 		code = self._columnConfig.code
@@ -49,7 +51,7 @@ class ProjectFilesIconCell(qdata.Cell):
 				elif data.lower().endswith('.py'):
 					img = qicons.filetypes.py
 				elif not data[-3] == '.':
-					img = qicons.filetypes.folder
+					img = qicons.folders.folder
 
 		if img:
 			if img not in self.PIXMAP:
@@ -58,7 +60,7 @@ class ProjectFilesIconCell(qdata.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-	setGridDatax = set_data
+
 
 def _delegate_getColors(data, fontColor, backgroundColor):
 		rowData = data._rowSourceData
@@ -86,13 +88,15 @@ class ProjectFileIconDelegate(qqgrid.IconTextDelegate):
 
 
 IS_DEV = False
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname=None, **swallow):
 		self.__debug('')
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
+			('code',          'Path',     'str',   False,  {'cellClass': ProjectFilesIconCell,
+		                                                    'cellDelegateClass': ProjectFileIconDelegate}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
 			('step',          '',         'str',   False,  {'cellClass': ProjectFilesIconCell,
 		                                                    'cellDelegateClass': ProjectFileIconDelegate}),
@@ -106,25 +110,27 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 ##		                                                    'cellDelegateClass': ProjectFileIconDelegate}),
 			('exists',        '',         'bool',  False,  {'hidden':True}),
 			('date',          '',         'str',   False,  {}),
-			('file_type',     '',         'str',   False,  {'hidden':True}),
-			('code',          'Path',     'str',   False,  {'cellClass': ProjectFilesIconCell,
-		                                                    'cellDelegateClass': ProjectFileIconDelegate})
+			('file_type',     '',         'str',   False,  {'hidden':True})
 		]
 
-		columns_width = {' ': 30,
-		                 'category': 58,
-		                 #'code': 510,
-		                 'date': 111,
-		                 'exists': 39,
-		                 'file_type': 54,
-		                 'hack': 0,
-		                 'id': 10,
-		                 'is_dir': 10,
-		                 'is_file': 10,
-		                 'is_master': 10,
-		                 'is_public': 10,
-		                 'step': 62,
-		                 'type': 50}
+		colWidths = {' ': 30,
+		             'category': 58,
+		             'code': 410,
+		             'date': 111,
+		             'exists': 39,
+		             'file_type': 54,
+		             'hack': 0,
+		             'id': 10,
+		             'is_dir': 10,
+		             'is_file': 10,
+		             'is_master': 10,
+		             'is_public': 10,
+		             'step': 62,
+		             'type': 50}
+
+		self.args = {'defaultColumnWidths': colWidths,
+		             'gridConfig': {},
+		             'no_grouping': ['code']}
 
 		self.columns = []
 		columnconfig = []
@@ -152,8 +158,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					col.update(config)
 				#col['headerName'] = code
 
-				if code in columns_width:
-					col['width'] = columns_width[code]
+				#if code in self.defaultColumnWidths:
+				#	col['width'] = self.defaultColumnWidths[code]
 
 				self.columns.append(col)
 			else:
@@ -163,7 +169,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					entry.width = columns_width[entry.code]
 				self.columns.append(entry)
 
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		self._columns_config = _columns_config
+		self.do_that_thing()
+		#self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 
 	def get_nicename(self, name): # not touched
