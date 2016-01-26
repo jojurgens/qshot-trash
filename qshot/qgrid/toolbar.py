@@ -194,6 +194,16 @@ class ViewButtonRow(QtGui.QFrame):
 		for k in ('setView_grid', 'setView_cards', 'setviewLayout_box'):
 			self.buttons[k].setVisible(state)
 
+	def show(self):
+		if getattr(self, 'ALWAYS_HIDE_HACK', False):
+			return
+		super(ViewButtonRow, self).show()
+
+	def setVisible(self, state):
+		if getattr(self, 'ALWAYS_HIDE_HACK', False):
+			return
+		super(ViewButtonRow, self).setVisible(state)
+
 
 
 FLAT = False
@@ -305,6 +315,17 @@ class ViewMenuButton(QtGui.QPushButton):
 			self._viewButtonRow.firstLayout.addLayout(
 				self._viewButtonRow.mainLayout)
 			self.hide()
+
+	def show(self):
+		if getattr(self, 'ALWAYS_HIDE_HACK', False):
+			return
+		super(ViewMenuButton, self).show()
+
+	def setVisible(self, state):
+		if getattr(self, 'ALWAYS_HIDE_HACK', False):
+			return
+		super(ViewMenuButton, self).setVisible(state)
+
 
 
 class ViewWidgetMenu(QtGui.QMenu):

@@ -146,7 +146,7 @@ for ass in elias_assets:
 	    'audit':     audit,
 	    'comments':     u'thumbnail:'+elias_thumbnails.get(f.name, ''),
 	    'project':    ass.project,
-	    'assets':     [ass], # AHO1
+	    'asset':      ass, # AHO1
 	    'published_files': fk_files,
 	}
 	data.append(pubevent_data)
@@ -155,7 +155,6 @@ for ass in elias_assets:
 
 records = []
 for entry in data:
-	ass = entry['assets']
 	for i, f in enumerate(entry['published_files']):
 		f = PublishFile(**f)
 		entry['published_files'][i] = f
@@ -167,9 +166,9 @@ for rec in records:
 	rec.add_to_session()
 PublishEvent.commit()
 
-for pub in records:
-	pub.code = pub.code.replace('pub-563', 'pub%i' % pub.id)  
-	print pub.code
+##for pub in records:
+##	pub.code = pub.code.replace('pub-563', 'pub%i' % pub.id)
+##	print pub.code
 PublishEvent
 ##published_files = []
 ##for entry in data['files']:

@@ -87,7 +87,9 @@ class ToolBar(QtGui.QToolBar):
 	def _addTitleLabel(self):
 		if 'page_type' in self.config_page:
 			pagetype = self.config_page['page_type']
-			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
+
+			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile',
+			                'Playlist','PublishEvent'):
 				if pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:
@@ -225,9 +227,9 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def gridLoaded(self, sourceRows):
-		pass	
-		
-	def mainWindow(self):	
+		pass
+
+	def mainWindow(self):
 		return self.config_global.mainwindow_instance
 
 

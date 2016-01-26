@@ -1241,13 +1241,13 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 if PUBLISH_TABLE:
 	"""
-	DROP TABLE `qshot4`.`x_asset_publishfile`; 
-	DROP TABLE `qshot4`.`x_published_self`; 
-	DROP TABLE `qshot4`.`x_publishevent_publishfile`; 
-	DROP TABLE `qshot4`.`x_sequence_publishfile`; 
-	DROP TABLE `qshot4`.`x_shot_publishfile`; 
-	DROP TABLE `qshot4`.`publishfile`; 
-	DROP TABLE `qshot4`.`publishevent`; 
+	DROP TABLE `qshot4`.`x_asset_publishfile`;
+	DROP TABLE `qshot4`.`x_published_self`;
+	DROP TABLE `qshot4`.`x_publishevent_publishfile`;
+	DROP TABLE `qshot4`.`x_sequence_publishfile`;
+	DROP TABLE `qshot4`.`x_shot_publishfile`;
+	DROP TABLE `qshot4`.`publishfile`;
+	DROP TABLE `qshot4`.`publishevent`;
 	"""
 
 
@@ -1505,9 +1505,9 @@ if PUBLISH_TABLE:
 	x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,     PublishFile,                             second_attr='published_files', lazy='select')
 	x_Shot_Pfile     = sqh.setup_many_to_many(Shot,         PublishFile,                             second_attr='published_files', lazy='select')
 
-	sqh.setup_one_to_many(Asset,    PublishEvent, many_attr='publish_events')
-	sqh.setup_one_to_many(Sequence, PublishEvent, many_attr='publish_events')
-	sqh.setup_one_to_many(Shot,     PublishEvent, many_attr='publish_events')
+	sqh.setup_one_to_many(Asset,    PublishEvent, many_attr='publish_event')
+	sqh.setup_one_to_many(Sequence, PublishEvent, many_attr='publish_event')
+	sqh.setup_one_to_many(Shot,     PublishEvent, many_attr='publish_event')
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
@@ -1634,15 +1634,8 @@ def _install_events():
 				                        retval=True, active_history=False, propagate=True)
 
 _install_events()
-<<<<<<< HEAD
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
-if __name__=='__main__':
-	pr = Project('aaa')
-	s = Shot('s1', project=pr)
-	a = Asset('a1', project=pr)
-	s.assets = [a]
-	s.commit()
 
+_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 """
 UPDATE Task SET retired=1 WHERE shot_id is NULL and asset_id is null and sequence_id is null and project_id IS NULL and retired=0;
@@ -1653,6 +1646,3 @@ UPDATE Task SET link_type=''  WHERE link_type IS NULL
 
 
 """
-=======
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
->>>>>>> 2_3_3
