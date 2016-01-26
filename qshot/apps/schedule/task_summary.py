@@ -5,6 +5,7 @@ import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates_scratch as delegates_scratch
+import qshot.configg.step_status_config as stepstatconf
 from qshot.config_tasks import STATUSES, STEPS3
 import qshot.reader2 as read
 
@@ -119,7 +120,7 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
                 %s <b>%s</b>
                 <tr><td style="width: 66px" align=right>{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
                 <tr><td style="width: 66px" align=right>{f}Artist: {/f}</td><td> {usernames}</td></tr>
-    """ % (info.get_step_icon(task['step'], webpage), task['code'])
+    """ % (stepstatconf.get_step_icon(task['step']), task['code'])
 	if task.get('asset_id') :
 		# no fancy Tripletex summary stuff on assets
 		return html

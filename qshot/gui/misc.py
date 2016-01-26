@@ -354,6 +354,8 @@ class ConfigMenu(QtGui.QMenu):
 
 	def get_settings(self):
 		self.__debug('')
+		if not self._app_id:
+			return
 		qsettings = QtCore.QSettings(*self._app_id)
 
 		settings = {
@@ -361,7 +363,7 @@ class ConfigMenu(QtGui.QMenu):
 			'page': qsettings.value('page'),
 		}
 		return settings
-
+	settings = get_settings	
 
 	def show_logwindow(self, *x):
 		self.__debug('')
