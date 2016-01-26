@@ -1,5 +1,5 @@
 2.5.3
-2.5.3h
+2.5.3i
 doc:2.5.3
 released:2016-01-12
 
@@ -7,8 +7,10 @@ https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+Qshot 2.5.3i - 2016-01-18
+* Replace Nuke bats in QLaunch
 
-Qshot 2.5.3g - 2016-01-18
+Qshot 2.5.3h - 2016-01-18
 * Downgrade movie export window from 2.5.4
 
 Qshot 2.5.3g - 2016-01-12
