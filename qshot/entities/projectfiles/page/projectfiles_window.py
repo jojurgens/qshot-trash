@@ -1,55 +1,84 @@
 import projectfiles_tab  
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.darkscheme as dar
 import qshot.icons2 as qicons
+import qshot.gui.widgets as widgets
+import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget 
  
 
-if __name__=='__main__':
-	class StupidHack(QtGui.QMainWindow):
+class ProjectFilesWindow(qshot.qt.window.MainWindow):
 
-		def __init__(self, parent, pageConfig):
-			super(StupidHack, self).__init__(parent)
-			self.pageConfig = pageConfig
-			self.setWindowTitle('Create Files & Folders')
-			self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
-			self.build()
+	def __init__(self, parent, pageConfig, project=None):
+		super(ProjectFilesWindow, self).__init__(parent, 
+		                                         _refactor_restoreSettings = True,
+		                                         app_id=['qshot','ProjectFilesWindow'])
+		self.pageConfig = pageConfig
+		project = project or self.qsettings().value('project')
+		if isinstance(project, basestring):
+			self.project = {'code': project}	
+		else:
+			self.project = project
 			
-		def build(self):
-			widget = QtGui.QWidget(self)
-			self.setCentralWidget(widget)
-			layout = QtGui.QHBoxLayout(widget)
+		self.page_type = 'Asset'
+		self.setWindowTitle('Create Files & Folders')
+		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
+		self.build()
+		
+	def build(self):
+		self.widget = QtGui.QWidget(self)
+		self.setCentralWidget(self.widget)
+		layout = QtGui.QHBoxLayout(self.widget)
+		
+		self.projectButton = widgets.ProjectMenuButton(self)
+		if self.project:
+			self.projectButton.setProject(self.project['code'])
+			self.projectButton.setText(self.project.get('name', self.project['code']))
+		self.projectButton.changed.connect(lambda prj: self.setProject(prj))
+
+		self.assetList = xtreewidget.assetList(self.project.get('code'))
+		self.assetList.setMaximumWidth(180)
+		self.assetList.itemClicked.connect(lambda *x: self.onListClicked(*x))
+
+		leftLayout = QtGui.QVBoxLayout(None)
+		leftLayout.addWidget(self.projectButton)
+		leftLayout.addWidget(self.assetList)
+		layout.addLayout(leftLayout)
+
+		self.projectFilesTab = \
+	        projectfiles_tab.SmCutsTab(self, self.pageConfig, 'qtake')
+		self.projectFilesTab.content.HACKSHIT_EntityTabWidget_Page = self
+		layout.addWidget(self.projectFilesTab)
+
+	def onListClicked(self, item, column):
+		entity = item.data(0,0)
+		self.loadSubTab([entity])
+		
+	def loadSubTab(self, entities):
+		self.projectFilesTab.load(entities)
+
+	def reloadSubtabs(self):
+		self.projectFilesTab.reloadShit()				
+
+	def selectedEntities(self):
+		return self.projectFilesTab.content
+
+	def setProject(self, projectname):
+		if not isinstance(projectname, basestring):
+			projectname = projectname['code']
+		self.project, assets = xtreewidget.loadAssetList(self.assetList, projectname)
+
+	def settingsWrite(self):	
+		qsettings = super(ProjectFilesWindow, self).settingsWrite()
+		qsettings.setValue('project', self.project['code'])
+
+##	def restoreSettings(self):
+##		qsettings = super(ProjectFilesWindow, self).restoreSettings()	
+##		if not self.project:
+##			if qsettings.value('project'):
+##				self.setProject(qsettings.value('project'))
 			
-			self.assetList = xtreewidget.assetList('knutsen')
-			self.assetList.setMaximumWidth(180)
-			self.assetList.itemClicked.connect(lambda *x: self.onListClicked(*x))
-			layout.addWidget(self.assetList)
 
-			self.projectFilesTab = \
-			    projectfiles_tab.SmCutsTab(self, self.pageConfig, 'qtake')
-			self.projectFilesTab.content.HACKSHIT_EntityTabWidget_Page = self
-			layout.addWidget(self.projectFilesTab)
-			dar.applyScheme(self)
-
-		def onListClicked(self, item, column):
-			entity = item.data(0,0).copy()
-			entity.update({
-			    'projectname': 'knutsen',
-			    'entity_type': 'Asset'
-			    })
-			self.loadSubTab([entity])
-			
-		def loadSubTab(self, entities):
-			self.projectFilesTab.load(entities)
-
-		#def reloadSubtabs(self):
-		#	self.projectFilesTab.load(self.entities_HACK)				
-
-		def selectedEntities(self):
-			return self.projectFilesTab.content
-			
-if __name__=='__main__':
-	app = QtGui.QApplication([])
+def _demo():
 	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
 	               'auto_load': True,
 	               'classes2': {},
@@ -62,12 +91,16 @@ if __name__=='__main__':
 	               'projectname': u'solan2',
 	               'viewLayout_box': False,
 	               'viewLayout_card': False}
-	stupidHack = StupidHack(None, pageConfig)
+	stupidHack = ProjectFilesWindow(None, pageConfig, 'elias')
 	stupidHack.resize(1200, 750)
-	stupidHack.show()
 
-	stupidHack.loadSubTab([{'code': u'ludvigsen',
-	                        'entity_type': 'Asset',
-	                        'id': 4215,
-	                        'projectname': u'knutsen'}])
+	import qshot.qt.darkscheme as dar
+	dar.applyScheme(stupidHack)
+
+	stupidHack.show()	
+	return stupidHack
+	
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	_demo()
 	app.exec_()

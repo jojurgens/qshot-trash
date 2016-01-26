@@ -41,16 +41,8 @@ import __init__
 tm = time.time()
 from projexui.widgets.xtreewidget import *
 
+
 def assetList(projectname):
-	import qshot.sql.helpers as sqh
-	assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
-		                  " AND projectname='%s'"
-	                      " AND type != 'Char subasset'")  % projectname)
-	assetlist = {}
-	for x in assets:
-		typ = x['type'].capitalize()
-		assetlist.setdefault(typ, [])
-		assetlist[typ].append(x)
 
 	widget = XTreeWidget(None)
 
@@ -64,7 +56,28 @@ def assetList(projectname):
 	widget.setHoverMode(XTreeWidget.HoverMode.HoverItems)
 	widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 
+	loadAssetList(widget, projectname)
 	#root = QtGui.QTreeWidgetItem(widget, ["root"])
+	return widget
+
+def loadAssetList(widget, projectname):
+	import qshot.sql.helpers as sqh
+	widget.clear()
+	project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
+		                  " AND code='%s'")  % projectname)
+	project = project[0]
+	assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
+		                  " AND projectname='%s'"
+	                      " AND type != 'Char subasset'")  % projectname)
+	assetlist = {}
+	for x in assets:
+		typ = x['type'].capitalize()
+		x['entity_type'] = 'Asset'
+		x['project'] = project
+		x['projectname'] = projectname
+		assetlist.setdefault(typ, [])
+		assetlist[typ].append(x)
+
 	for typ in sorted(assetlist):
 		assets = sorted(assetlist[typ], key=lambda x: x['code'].lower())
 		typItem = QtGui.QTreeWidgetItem(widget, [typ])
@@ -74,7 +87,7 @@ def assetList(projectname):
 			item.setData(0, 0, ass)
 
 	widget.expandToDepth(1)
-	return widget
+	return project, assets
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
